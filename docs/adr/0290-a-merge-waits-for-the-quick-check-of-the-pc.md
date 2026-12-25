@@ -42,7 +42,10 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
    that reads files of the repository as text runs when one of these files changes (`eng/quick-check/readers.txt`). A change of
    other documents runs the gates only. A file that no rule knows runs each test. A part that ran no test fails, and so does a part
    with a skipped test, except the tests that need files of the owner.
-3. **The slow tests.** `eng/quick-check/slow-tests.txt` lists each test above about 3 seconds, and the tests of one tool, with the
+3. **The slow tests.** The owner removed the slow tests of the engine on 2026-12-24: « Enlève les test objectif pas sur que ca
+   serve / Les test de fond pareil pas l'air utile sur le long term ». A small test of less than about one second holds each rule
+   that would have no guard. A new test of the engine also takes less than about one second: it uses the smallest shapes that show
+   the fault. `eng/quick-check/slow-tests.txt` lists the few tests that have no small form, and the tests of one tool, with the
    files that each one proves. The quick check runs such a test only when the change touches these files or the test itself.
 4. **GitHub.** A push to `main` runs each test on each system. While one run goes on, only the newest push waits. A push to another
    branch starts no run, except a branch whose name starts with `ci/`, for a change that needs another system before its merge.
@@ -61,17 +64,18 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
   and no merge waits for the run now.
 - **A choice of the tests from the code that each one executes.** It is more exact. It needs one more external program and a new
   measure after each change.
-- **Fewer tests.** The slow tests hold the exact calculations of volumes, distances and contacts. Without them the app can say that
-  two parts fit when they touch.
+- **The slow tests stay, for GitHub only.** This was the first choice of TASK-0643. The owner refused it (item 3).
 
 ## Consequences
 
 **Good:** a check before a merge takes about one minute, and the gates are part of it. The lanes do not wait for a runner.
 
 **Bad:** `main` can hold a fault of a slow test or of another system until its run ends, and one run can hold several merges. Then the
-search reads the merges after the last green run. The paths in the list of the slow tests need judgement: a wrong path hides a
+search reads the merges after the last green run. A small test holds the faults that somebody thought of: no test compares two
+methods on a large shape now. The paths in the list of the slow tests need judgement: a wrong path hides a
 fault until the run on GitHub. A run on `main` is the only proof on Linux, macOS and the phone.
 
 ## History
 
 - 2026-12-24 · TASK-0643 · Accepted, from the words of the owner of 2026-12-24.
+- 2026-12-24 · TASK-0645 · Item 3: the owner removed the slow tests of the engine, and small tests hold their rules.

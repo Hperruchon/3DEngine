@@ -12,12 +12,9 @@ public static class LengthTolerance
     // Item 1: the global length value in millimetres. It is the default gap of a contact of CheckTravel.
     public const double Length = 0.01;
 
-    // Item 4: the reference length of a direction in millimetres. Two directions are parallel when two lines along them that
-    // start at one point are at most Length apart after ReferenceLength.
-    public const double ReferenceLength = 10_000;
-
-    // Item 4: the limit of the sine of the angle between two parallel directions, Length / ReferenceLength. It is written as a
-    // number, so that it does not depend on the rounding of the quotient of the two doubles.
+    // Item 4: the reference length of a direction is 10,000 mm. Two directions are parallel when two lines along them that start
+    // at one point are at most Length apart after this length. So the limit of the sine of their angle is Length / 10,000. It is
+    // written as a number, so that it does not depend on the rounding of the quotient of the two doubles.
     public const double Sine = 1e-6;
 
     private static readonly Rational SquaredLength = Rational.FromDouble(Length) * Rational.FromDouble(Length);

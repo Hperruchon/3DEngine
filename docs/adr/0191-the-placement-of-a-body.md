@@ -108,6 +108,7 @@ answered "All A" on 2026-11-27.
      view.
    `Engine.Tests/Commands/PlaceBodyTests.cs` holds one test of each reader: it builds one scene with a `Rotate` and a
    `Translate`, and again with one `PlaceBody` of the same seven numbers, and the two answers must agree.
+   Since TASK-0645 the tests of a section and of the mass of a cut compare with a known size or a formula.
 8. **The surface.** `body.created`, `body.changed` and the snapshot of `/events` give the member `placement`, an object of the
    seven numbers, or null at the identity, as `fault` is null (amends ADR-0037 item 8). `GetBodyInfo` and `GetBodies` give
    the placement too, so a client reads where a body is before it sends an absolute placement. `GetTessellation` gives the
@@ -164,3 +165,4 @@ solids, bit for bit.
   keeps the triangles (read again when `geometry` or `placement` differs), and says that the JSON of a placement holds the
   seven numbers only; `BodyPlacement.IsIdentity` is not written. Finding E249: `Relative` and `Compose` scale each quaternion
   by a power of two first (the answer Q2 A), so each product of two accepted placements gives a turn.
+- 2026-12-24 · TASK-0645 · Item 7: the tests of a section and of the mass of a cut use small bodies and a known answer (ADR-0290 item 3).

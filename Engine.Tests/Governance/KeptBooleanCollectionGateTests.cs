@@ -7,7 +7,7 @@ namespace Engine.Tests.Governance;
 // TASK-0457 (phase P0.186). The projection keeps the result of each boolean step in one static store of the process, at most
 // KernelProjection.BooleanLimit results, and the result of the oldest use goes first (ADR-0059 item 2, TASK-0454). xUnit runs
 // the test classes in parallel. Run 45021528072 on main failed: two tests of KeptBooleanTests filled the store past its limit
-// while A_Sphere_Cuts_A_Hole_Of_One_Name ran, the kept result of its cut left, and the query of the faces made the boolean
+// while a test of the cut of a plate by a sphere ran (P0.293 removed this test), the kept result of its cut left, and the query of the faces made the boolean
 // again. The test counted two booleans and not one.
 //
 // The rule: each type of Engine.Tests whose own code names BooleansOnThisThread, BooleansKept, IsBooleanKept, BooleanLimit or

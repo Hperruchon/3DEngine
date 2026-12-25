@@ -14,6 +14,7 @@ namespace Engine.Core.Geometry;
 internal sealed class RecordingBackend(IGeometryBackend inner)
     : IGeometryBackend, IMeshOps, ITransformOps, IBooleanOps, IExtrudeOps, IMeshImportOps, ISolidMeshOps
 {
+    // The handles that the handler made, in the order of the calls.
     private readonly List<BodyHandle> _made = [];
 
     // The interfaces whose calls the view records.
@@ -23,9 +24,6 @@ internal sealed class RecordingBackend(IGeometryBackend inner)
     public BackendCapabilities Capabilities => inner.Capabilities;
 
     public BackendIdentity Identity => inner.Identity;
-
-    // The handles that the handler made, in the order of the calls.
-    internal IReadOnlyList<BodyHandle> Made => _made;
 
     public T? TryGet<T>() where T : class
     {

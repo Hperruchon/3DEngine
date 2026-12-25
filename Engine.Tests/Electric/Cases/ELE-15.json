@@ -1,0 +1,72 @@
+{
+  "case": "ELE-15",
+  "title": "A regulator behind the main point of Machine B",
+  "source": "electronique, case 15; 4.2 regulator; 4.6",
+  "rows": ["S5.3"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "open voltage of the battery", "value": 6, "unit": "V" },
+    { "name": "resistance of the battery", "value": 0.125, "unit": "ohm" },
+    { "name": "plus side, battery to main point", "value": "0.15 m of AWG 20, and 0.040 ohm of contacts and fuse" },
+    { "name": "minus side, battery to main point", "value": "0.15 m of AWG 20, and 0.010 ohm of contacts" },
+    { "name": "card at the main point", "value": 0.625, "unit": "W" },
+    { "name": "AWG 20", "value": 0.032415, "unit": "ohm/m" },
+    { "name": "AWG 22", "value": 0.05315, "unit": "ohm/m" },
+    { "name": "blocked servo", "value": 2.96, "unit": "ohm" },
+    { "name": "each servo", "value": "its own pair of wires from the main point: 0.3 m of AWG 22 and 0.020 ohm on each side" },
+    { "name": "regulator", "value": "its input is the main point. Its load is the card: 0.625 W at the main point" },
+    { "name": "input that the regulator needs", "value": "three variants: 5.3 V, 6.0 V and 3 V" }
+  ],
+  "answers": [
+    {
+      "name": "input with no blocked servo",
+      "unit": "V",
+      "value": 5.98069575561,
+      "tolerance": 0.001,
+      "added": true,
+      "how": "(6 + sqrt(36 - 4*0.1847245*0.625))/2"
+    },
+    {
+      "name": "input with one blocked servo",
+      "unit": "V",
+      "value": 5.63612252318,
+      "tolerance": 0.001,
+      "sheet": "5.636",
+      "how": "formula of ELE-12, n = 1"
+    },
+    {
+      "name": "input with two blocked servos",
+      "unit": "V",
+      "value": 5.32897596837,
+      "tolerance": 0.001,
+      "added": true,
+      "how": "n = 2: a = 1.12185435"
+    },
+    {
+      "name": "input with three blocked servos",
+      "unit": "V",
+      "value": 5.05347234681,
+      "tolerance": 0.001,
+      "sheet": "5.053",
+      "how": "n = 3: a = 1.18278153"
+    },
+    {
+      "name": "input with four blocked servos",
+      "unit": "V",
+      "value": 4.80496125736,
+      "tolerance": 0.001,
+      "sheet": "4.805",
+      "how": "n = 4: a = 1.24370871"
+    },
+    { "name": "word, it needs 5.3 V", "verdict": "depends", "how": "One alone passes (5.636), four together fail (4.805)." },
+    {
+      "name": "word, it needs 6.0 V",
+      "verdict": "refused",
+      "how": "One blocked servo alone fails (5.636). It fails also with no blocked servo (5.981)."
+    },
+    { "name": "word, it needs 3 V", "verdict": "good", "how": "Four together pass (4.805)." }
+  ],
+  "plantedErrors": [
+    { "error": "The output stays at 5 V although the input is too low.", "name": "word, it needs 6.0 V", "verdict": "good" }
+  ]
+}

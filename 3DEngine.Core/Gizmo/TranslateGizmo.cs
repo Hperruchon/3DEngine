@@ -327,11 +327,5 @@ public static class TranslateGizmo
 
         private static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b)
             => ((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
-
-        private static (double X, double Y, double Z) Unit((double X, double Y, double Z) v)
-        {
-            var length = Math.Sqrt(Dot(v, v));
-            return (v.X / length, v.Y / length, v.Z / length);
-        }
     }
 }

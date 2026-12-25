@@ -178,9 +178,14 @@ public sealed class KeptBooleanTests : IDisposable
         Assert.Equal((Rational)(96 + 8), KernelProjection.Boolean(document, union, larger, Second)!.Volume());
         Assert.Equal(3, PlanarBoolean.BooleansOnThisThread - start);
 
+        // Another second operand makes the boolean again too.
+        var wider = KernelSolid.Box(Second.Polygons[0].Tag.Feature, 2, 3, 8);
+        Assert.Equal((Rational)(96 + 12), KernelProjection.Boolean(document, union, larger, wider)!.Volume());
+        Assert.Equal(4, PlanarBoolean.BooleansOnThisThread - start);
+
         // The same step of another Document makes its own boolean.
         Assert.Equal((Rational)(96 + 8), KernelProjection.Boolean(Guid.NewGuid(), union, larger, Second)!.Volume());
-        Assert.Equal(4, PlanarBoolean.BooleansOnThisThread - start);
+        Assert.Equal(5, PlanarBoolean.BooleansOnThisThread - start);
     }
 
     // The kept results stay at BooleanLimit: the step of the oldest use leaves first.

@@ -25,8 +25,6 @@ public sealed record SketchPicture(IReadOnlyList<ToolPoint> Points, IReadOnlyLis
     // Phase R11c (TASK-0165): the pixel of a position of the plane, or null when it is behind the eye.
     // With no camera there is no function, and a tap takes no intersection.
     public Func<(double X, double Y), (double X, double Y)?>? ToPixel { get; init; }
-
-    public static SketchPicture Empty { get; } = new([], [], []);
 }
 
 // What the tool asks of the session. Each call is one command of the session (ADR-0034 item 4);

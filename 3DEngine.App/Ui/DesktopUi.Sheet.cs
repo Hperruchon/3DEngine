@@ -103,8 +103,6 @@ internal sealed unsafe partial class DesktopUi
         _sheetPad = new SheetPad([], null, (sheet.Views[0].ScaleNumerator, sheet.Views[0].ScaleDenominator));
     }
 
-    public void CloseSheetPad() => _sheetPad = null;
-
     // ADR-0168 item 2 (TASK-0408): the pad of the scale of one view, from "Scale" on the sheet page.
     private void OpenScalePad(Guid sheet, Guid view, (long Numerator, long Denominator) scale)
     {

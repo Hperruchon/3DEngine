@@ -61,8 +61,6 @@ internal static class DiagnosticsScanner
     // "E-SKETCH-" + a field, or string.Concat("W-SKETCH-", "JOINED"), passed, because only a
     // constant value is read. A constant string with the start of a code that is not a full code
     // is a part of a code, and each code is one constant.
-    private static readonly Regex CodeStart = new(@"^[EWI]-[A-Z0-9-]*$", RegexOptions.Compiled);
-
     //
     // Finding T99 of the codebase review of 2026-10-30 (b) (TASK-0123): four more forms passed. A
     // part of a code is also:

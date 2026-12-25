@@ -1,0 +1,53 @@
+{
+  "case": "ELE-27",
+  "title": "Pins, addresses and a bus",
+  "source": "electronique, case 27; 4.1 items 7 and 8; 4.11; faits-a-confirmer 3.1 rows 39 and 40",
+  "rows": ["S5.4", "S5.10"],
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
+  "given": [
+    {
+      "name": "part 1",
+      "value": "five digital outputs of one card, 12 mA each. The card permits 12 mA for a pin and 50 mA for all pins together"
+    },
+    { "name": "part 2", "value": "5 V on a pin that accepts 3.6 V at most" },
+    { "name": "part 3", "value": "two sensors AS5600 on one bus, both with the address 0x36" },
+    { "name": "part 4", "value": "four new servos on one bus, all with the factory address 1" },
+    { "name": "part 5", "value": "a bus sda and scl, and no sheet gives a pull-up" }
+  ],
+  "answers": [
+    { "name": "part 1: current of all pins", "unit": "mA", "value": 60, "tolerance": 6e-8, "added": true, "how": "5 * 12" },
+    {
+      "name": "part 1: word",
+      "verdict": "refused",
+      "place": "the card",
+      "how": "60 mA is above 50 mA. Each pin alone is at its limit of 12 mA, and this is permitted."
+    },
+    {
+      "name": "part 2: word",
+      "verdict": "refused",
+      "sentence": "5 V arrivent sur une broche qui accepte 3,6 V.",
+      "place": "the pin",
+      "how": "5 is larger than 3.6"
+    },
+    {
+      "name": "part 3: word",
+      "verdict": "refused",
+      "sentence": "Deux capteurs ont la même adresse, 0x36.",
+      "place": "the two sensors",
+      "how": "One address is there two times on one bus."
+    },
+    { "name": "part 4: word", "verdict": "refused", "place": "the four servos", "how": "One address is there four times on one bus." },
+    {
+      "name": "part 5: word",
+      "verdict": "depends",
+      "place": "the bus",
+      "how": "No sheet gives a pull-up. A pull-up can be on a part whose sheet does not say it."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "Each pin is checked alone, and the sum is forgotten.", "name": "part 1: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The limits of the RP2040 and the address of the AS5600 were read again in the sheets of the makers (faits-a-confirmer 3.1, rows 39 and 40). They are the same."
+  ]
+}

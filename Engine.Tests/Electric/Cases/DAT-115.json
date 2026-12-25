@@ -1,0 +1,28 @@
+{
+  "case": "DAT-115",
+  "title": "A fuse in warm air",
+  "source": "faits-a-confirmer, case DAT-115; 3.1 row 34; electronique 4.7 test 1",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
+  "given": [
+    { "name": "fuse", "value": "ATOF 5 A" },
+    { "name": "current for hours", "value": 4.5, "unit": "A" },
+    { "name": "current that the 5 A fuse permits at 65 C", "value": 4, "unit": "A" },
+    { "name": "air", "value": "two variants: 65 C and 20 C" }
+  ],
+  "answers": [
+    { "name": "current for the rating at 20 C", "unit": "%", "value": 90, "tolerance": 9e-8, "added": true, "how": "4.5/5 * 100" },
+    { "name": "air of 65 C: word", "verdict": "refused", "place": "the fuse", "how": "4.5 A is above 4 A." },
+    {
+      "name": "air of 20 C: word",
+      "verdict": "depends",
+      "how": "90 % is between 75 % and 110 % (electronique 4.7 test 1). The current is not refused."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The temperature is ignored: 90 % at each temperature.", "name": "air of 65 C: word", "verdict": "depends" }
+  ],
+  "readings": [
+    "DAT-115 says that the current \"is permitted\" at 20 C. Electronique 4.7 test 1 gives \"good\" only up to 75 % of the rating. The two texts agree when \"permitted\" means \"not refused\". The reading \"good\" gives one more \"bon\", so it is not taken."
+  ]
+}

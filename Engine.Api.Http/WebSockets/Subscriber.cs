@@ -42,8 +42,6 @@ internal sealed class Subscriber : IAsyncDisposable
 
     public int ChannelCapacity { get; }
 
-    public bool IsLagged => _lagged;
-
     /// Completes when the pump exits — i.e. the connection should be torn down.
     public Task RunCompleted => _pumpTask;
 

@@ -60,6 +60,7 @@ Out: the program, if the loop shows that it is right.
 
 ## Progress
 
+- 2026-12-25: main taken at v0.642. The conflict was in `eng/test-floor.txt`: the counts of the two changes are added.
 - 2026-12-25: the call of the loop leaves the smoke test.
 - 2026-12-25: run 51683988492 refuted a part of the idea: Back came early, the picker stayed and the activity stopped later. The loop
   left that picker open, so its other runs failed and the job reached its 40 minutes. The loop now closes it and tries a second Back.

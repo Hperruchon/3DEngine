@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http.Json;
@@ -35,76 +34,16 @@ public class HttpConcurrencyTests : IClassFixture<WebApplicationFactory<Program>
         _baseFactory = factory;
     }
 
-    // Before the session, a query read the backend while a command changed it,
-    // and the host answered with HTTP 500.
+    // Before the session, a query read the backend while a command changed it, and the host answered with HTTP 500 by chance
+    // (TASK-0034). The Document and the backend of the host have no section, so no route reads them: a route calls the session.
+    // DocumentSessionConcurrencyTests and DocumentSessionReentryTests hold the section.
     [Fact]
-    public async Task Queries_And_Commands_In_Parallel_Get_No_Http_500()
+    public void No_Route_Reads_The_Document_Or_The_Backend_Of_The_Host()
     {
-        const int commandCount = 1_000;
-        using var factory = _baseFactory.WithWebHostBuilder(_ => { });
-        var http = factory.CreateClient();
+        var routes = Directory.GetFiles(RepositoryFiles.Path("Engine.Api.Http", "Endpoints"), "*.cs");
 
-        var statuses = new ConcurrentDictionary<int, int>();
-        var done = 0;
-
-        // The first body exists before a reader starts. In the first form of the
-        // test each reader turned in a loop with no await until that body existed.
-        // Four such loops held four threads of the pool, which can starve the
-        // server on a runner with few cores (TASK-0045).
-        var firstId = Guid.NewGuid();
-        using (var first = await PostCreateBox(http, firstId))
-            statuses.AddOrUpdate((int)first.StatusCode, 1, (_, n) => n + 1);
-        object newest = firstId; // A boxed Guid, because Volatile needs a reference type.
-
-        var writer = Task.Run(async () =>
-        {
-            try
-            {
-                for (var i = 1; i < commandCount; i++)
-                {
-                    var commandId = Guid.NewGuid();
-                    using var response = await PostCreateBox(http, commandId);
-                    statuses.AddOrUpdate((int)response.StatusCode, 1, (_, n) => n + 1);
-                    Volatile.Write(ref newest, (object)commandId);
-                }
-            }
-            finally
-            {
-                Volatile.Write(ref done, 1);
-            }
-        });
-
-        // Finding T13 of the codebase review of 2026-10-04 (R-0031, TASK-0320): no
-        // assertion said that a reader ran, so a test with no query passed. Each reader
-        // now makes one query at least, and the test counts the queries. Until TASK-0320
-        // a reader could end before its first query.
-        const int readerCount = 4;
-        var queries = 0;
-
-        var readers = Enumerable.Range(0, readerCount).Select(reader => Task.Run(async () =>
-        {
-            do
-            {
-                Interlocked.Increment(ref queries);
-                var bodyId = (Guid)Volatile.Read(ref newest);
-
-                using var cts = new CancellationTokenSource(OperationLimit);
-                using var response = await http.PostAsJsonAsync("/queries", new
-                {
-                    name = "GetBoundingBox",
-                    schemaVersion = 1,
-                    parameters = new { bodyId },
-                }, cts.Token);
-                statuses.AddOrUpdate((int)response.StatusCode, 1, (_, n) => n + 1);
-            }
-            while (Volatile.Read(ref done) == 0);
-        })).ToArray();
-
-        await Task.WhenAll(readers.Append(writer));
-
-        var report = string.Join("; ", statuses.OrderBy(s => s.Key).Select(s => $"HTTP {s.Key}: {s.Value}"));
-        Assert.True(statuses.Keys.All(code => code == 200), report);
-        Assert.True(queries >= readerCount, $"Each of the {readerCount} readers must make a query: the readers made {queries}.");
+        Assert.NotEmpty(routes);
+        Assert.DoesNotContain(routes, route => Regex.IsMatch(File.ReadAllText(route), @"\.(Document|Backend)\b"));
     }
 
     // Finding E9 of the codebase review of 2026-09-30. A subscriber that attached

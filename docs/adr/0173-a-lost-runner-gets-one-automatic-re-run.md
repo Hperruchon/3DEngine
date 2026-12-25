@@ -72,8 +72,8 @@ a red run with no fault of the code stops the work until the owner sees it.
    as the report of item 4 does, with 60 seconds against a wait for ever: the entry of a face in `BodyActionsTests`, the Poll
    of `SheetPageTests`, the turn of `SessionTurnsTests` and the calls of `DocumentSessionReentryTests`. A test that protects
    a stop removes the limit that hid the fault: in `DesktopSurfaceTests` the host of the subscriber has no stop limit, and the
-   host of the partial request keeps the limit of the surface. A test with another real assertion drops its limit: the cut of
-   a plate by a sphere in `CreateSphereAndTorusCommandTests`; a count of the work of the kernel waits for R-0073.
+   host of the partial request keeps the limit of the surface. A test with another real assertion drops its limit, as the
+   cut of a plate by a sphere did in `CreateSphereAndTorusCommandTests` until TASK-0645 removed this test; a count of the work of the kernel waits for R-0073.
    TASK-0449 (phase P0.180): `HostGuardTests` waited 30 seconds from the start of a host process for its exit or its
    address, and on 2026-11-21 one to three of these tests failed at that limit in each full local run. A host process now
    makes progress while it writes a line or uses processor time, and it fails its test only when it does neither for 60

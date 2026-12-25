@@ -1,0 +1,70 @@
+{
+  "case": "ELE-47",
+  "title": "The largest current in a plug",
+  "source": "electronique, case 47; 4.5 current in a conductor; 4.6",
+  "rows": ["S5.3"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "Machine B", "value": "the wires of ELE-12, and the chain of ELE-13" },
+    { "name": "full battery", "value": 7.25, "unit": "V" },
+    { "name": "resistance of the battery", "value": 0.125, "unit": "ohm" },
+    { "name": "each contact and the fuse", "value": 0, "unit": "ohm" },
+    { "name": "card at the main point", "value": 0.625, "unit": "W" },
+    { "name": "blocked servo", "value": 2.96, "unit": "ohm" },
+    { "name": "limit of each plug", "value": 3, "unit": "A" },
+    { "name": "motion", "value": "not calculated yet" }
+  ],
+  "answers": [
+    {
+      "name": "own wires: solved current in the plug of a servo",
+      "unit": "A",
+      "value": 2.04947673652,
+      "tolerance": 0.001,
+      "sheet": "2.049",
+      "how": "Rs = 0.125 + 0.3*0.032415 = 0.1347245. Servo with its wires: 2*0.3*0.05315 + 2.96 = 2.99189. a = 1 + 4*Rs/2.99189 = 1.18011959. V main = 6.13180895. I = 6.13180895/2.99189"
+    },
+    {
+      "name": "chain: solved current in the first plug",
+      "unit": "A",
+      "value": 7.82295385028,
+      "tolerance": 0.001,
+      "sheet": "7.823",
+      "how": "link 2*0.2*0.05315 = 0.02126. Chain from its end: 2.96, 1.48529598, 0.99839915, 0.75840442, then 0.03189 + 0.75840442 = 0.79029442. a = 1.17047381. V main = 6.18243677. I = 6.18243677/0.79029442"
+    },
+    {
+      "name": "own wires: careful sum for the plug of a servo",
+      "unit": "A",
+      "value": 2.44932432432,
+      "tolerance": 2.45e-9,
+      "sheet": "2.449",
+      "how": "one servo at the full voltage with no loss: 7.25/2.96"
+    },
+    {
+      "name": "chain: careful sum for the first plug",
+      "unit": "A",
+      "value": 9.7972972973,
+      "tolerance": 9.8e-9,
+      "sheet": "9.797",
+      "how": "4 * 7.25/2.96"
+    },
+    { "name": "own wires: word of each plug", "verdict": "good", "how": "The careful sum, 2.449 A, is below 3 A." },
+    {
+      "name": "chain: word of the first plug",
+      "verdict": "depends",
+      "sentence": "Bon pendant ce mouvement. Si les 4 moteurs se bloquent, la première prise reçoit 7,8 A pour 3 A.",
+      "place": "the first plug of the chain",
+      "how": "The solved current, 7.823 A, is above 3 A. One blocked servo alone gives at most 2.449 A, so the motion decides (4.6). The answer shows both numbers."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The empty battery with the high contacts is used: 5.0 V, 0.25 ohm, as in ELE-14.",
+      "name": "chain: solved current in the first plug",
+      "unit": "A",
+      "value": 4.21507028907
+    }
+  ],
+  "readings": [
+    "The first half of the sentence, \"Bon pendant ce mouvement\", is only correct when the motion was calculated. Before S6.5 the answer shows the second half only."
+  ]
+}

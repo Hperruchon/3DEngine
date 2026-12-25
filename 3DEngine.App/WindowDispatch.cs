@@ -1,5 +1,4 @@
 using Engine.Contracts.Sketch;
-using ThreeDEngine.Core.Abstractions;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Core.Models;
 using ThreeDEngine.Core.Picking;

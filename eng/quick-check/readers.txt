@@ -14,6 +14,7 @@ Engine.Tests.Governance.PathPatternWorkTests | Engine.Tests/Governance
 Engine.Tests.Guides.AgentGuideExamplesTests | docs/guides/agent-loop.md
 Engine.Tests.Hosting.BackendSelectionTests | **.cs **.csproj
 Engine.Tests.Hosting.DispatchSurfaceGateTests | 3DEngine 3DEngine.Android 3DEngine.App eng **.csproj
+Engine.Tests.Http.HostGuardTests | Engine.Api.Http.Server
 Engine.Tests.Http.HttpConcurrencyTests | .github/workflows/ci.yml
 Engine.Tests.Http.SchemaEndpointGateTests | docs/adr/0008-command-query-event-triad.md
 Engine.Tests.Pipeline.QuickCheckTests | 3DEngine.ImageTests 3DEngine.Tests
@@ -32,3 +33,4 @@ ThreeDEngine.ImageTests.PhoneLifecycleTests | 3DEngine.Android 3DEngine.Vulkan
 ThreeDEngine.ImageTests.SectionViewTests | Engine.Tests/Assembly/BookcaseCase.cs
 ThreeDEngine.ImageTests.SheetAddTests | 3DEngine.App
 ThreeDEngine.Tests.ShaderSourceTests | 3DEngine.Vulkan/Shaders
+Engine.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl

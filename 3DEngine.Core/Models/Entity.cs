@@ -5,8 +5,6 @@ namespace ThreeDEngine.Core.Models;
 /// </summary>
 public class Entity
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
-
     public string Name { get; set; } = string.Empty;
 
     public Transform Transform { get; set; } = Transform.Identity;
@@ -20,8 +18,6 @@ public class Entity
     public (double X, double Y, double Z) Origin { get; set; }
 
     public string? MeshId { get; set; }
-
-    public string? MaterialId { get; set; }
 
     public IList<Entity> Children { get; } = new List<Entity>();
 }

@@ -1,0 +1,26 @@
+{
+  "case": "ELE-05",
+  "title": "The line collapses",
+  "source": "electronique, case 5; 4.3",
+  "rows": ["S5.2"],
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
+  "given": [
+    { "name": "source", "value": 7.4, "unit": "V" },
+    { "name": "resistance of the line", "value": 0.5, "unit": "ohm" },
+    { "name": "power of the load", "value": 30, "unit": "W" }
+  ],
+  "answers": [
+    {
+      "name": "number under the root",
+      "unit": "V2",
+      "value": -5.24,
+      "tolerance": 5.24e-9,
+      "added": true,
+      "how": "E*E - 4*R*P = 54.76 - 60. It is below 0, so no voltage exists."
+    },
+    { "name": "word of the line", "verdict": "refused", "how": "No voltage solves the circuit: the line collapses." }
+  ],
+  "plantedErrors": [
+    { "error": "The last value of the loop is kept as the answer.", "name": "word of the line", "verdict": "good" }
+  ]
+}

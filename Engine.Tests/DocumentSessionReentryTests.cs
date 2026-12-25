@@ -1,5 +1,7 @@
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
+using Engine.Contracts.Handlers;
+using Engine.Contracts.Schema;
 using Engine.Core;
 using Engine.Core.Commands;
 using Engine.Core.Geometry;
@@ -69,6 +71,45 @@ public class DocumentSessionReentryTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => started);
         Assert.Equal(0, await session.Read((document, _) => document.Version));
+    }
+
+    // A query with one part runs whole in the section, so a call of the session from its handler is refused. A handler that ran
+    // after the section would read the bodies while a command changes them (TASK-0034).
+    [Fact]
+    public async Task A_Query_Handler_That_Calls_The_Session_Gets_An_Exception()
+    {
+        var kit = EngineHosting.CreateDefault(new InProcessMeshBackend());
+        var handler = new CallingQueryHandler();
+        kit.QueryRegistry.Register(handler);
+        var session = handler.Session = new DocumentSession(kit);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => session.Query<string>(new CallingQuery()));
+        Assert.Contains("serial section", error.Message, StringComparison.Ordinal);
+    }
+
+    private sealed record CallingQuery : Query
+    {
+        public override string Name => "TestCallingQuery";
+
+        public override int SchemaVersion => 1;
+    }
+
+    private sealed class CallingQueryHandler : IQueryHandler
+    {
+        public DocumentSession? Session { get; set; }
+
+        public string QueryName => "TestCallingQuery";
+
+        public int SchemaVersion => 1;
+
+        public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema>();
+
+        public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema>();
+
+        public async Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
+            => QueryHandlerResult.Success($"version {await Session!.Read((view, _) => view.Version, ct)}");
+
+        public Query Create(QueryInput input) => new CallingQuery();
     }
 
     // A sink that calls the session for each event, as a projection that asks a

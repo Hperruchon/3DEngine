@@ -1,0 +1,50 @@
+{
+  "case": "ELE-32",
+  "title": "Length of a path with a right angle",
+  "source": "electronique, case 32; 4.12",
+  "rows": ["S5.13"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "path", "value": "100 mm, a right angle, 50 mm. The lengths go to the corner" },
+    { "name": "radius of the bend", "value": 10, "unit": "mm" },
+    { "name": "slack at each end", "value": 10, "unit": "mm" },
+    { "name": "step of the length to cut", "value": 5, "unit": "mm" }
+  ],
+  "answers": [
+    {
+      "name": "distance from the corner to the start of the arc",
+      "unit": "mm",
+      "value": 10,
+      "tolerance": 1e-8,
+      "added": true,
+      "how": "10*sqrt((1 - 0)/(1 + 0)), the cosine of 90 degrees is 0"
+    },
+    {
+      "name": "length of the path",
+      "unit": "mm",
+      "value": 145.707963268,
+      "tolerance": 1.46e-7,
+      "sheet": "145.708",
+      "how": "(100 - 10) + 10*pi/2 + (50 - 10) = 90 + 15.70796327 + 40"
+    },
+    {
+      "name": "length to cut",
+      "unit": "mm",
+      "value": 170,
+      "tolerance": 1.7e-7,
+      "sheet": "170",
+      "how": "145.708 + 2*10 = 165.708, then up to the next 5 mm"
+    },
+    {
+      "name": "length to cut of a straight path of 130 mm",
+      "unit": "mm",
+      "value": 150,
+      "tolerance": 1.5e-7,
+      "added": true,
+      "how": "130 + 20 = 150. It is a multiple of 5, so nothing is added."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The two lengths are added, and the bend and the slack are forgotten.", "name": "length to cut", "unit": "mm", "value": 150 }
+  ]
+}

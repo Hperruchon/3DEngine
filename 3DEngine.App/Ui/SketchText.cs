@@ -36,26 +36,6 @@ internal static class SketchText
     // A short text for a row: three decimals at most.
     public static string Short(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
-    public static IEnumerable<(Guid Id, string Text)> Rows(SketchInfo sketch)
-    {
-        ArgumentNullException.ThrowIfNull(sketch);
-        var labels = Labels(sketch);
-        foreach (var point in sketch.Points)
-            yield return (point.Id, $"{labels[point.Id]}  ({Short(point.X)}, {Short(point.Y)})");
-        foreach (var line in sketch.Lines)
-            yield return (line.Id, $"{labels[line.Id]}  {labels[line.Start]}-{labels[line.End]}  {Short(Distance(sketch, [line.Id]) ?? 0)}");
-        foreach (var circle in sketch.Circles)
-            yield return (circle.Id, $"{labels[circle.Id]}  {labels[circle.Center]}  r {Short(circle.Radius)}");
-        foreach (var arc in sketch.Arcs)
-            yield return (arc.Id, $"{labels[arc.Id]}  {labels[arc.Center]} {labels[arc.Start]}-{labels[arc.End]}  r {Short(Radius(sketch, arc.Id) ?? 0)}");
-        foreach (var constraint in sketch.Constraints)
-        {
-            var items = string.Join(" ", constraint.Items.Select(item => labels.GetValueOrDefault(item, "?")));
-            var values = constraint.Values.Count == 0 ? string.Empty : " = " + string.Join(", ", constraint.Values.Select(Short));
-            yield return (constraint.Id, $"{labels[constraint.Id]}  {constraint.Kind} {items}{values}  r {(constraint.Residual is { } residual ? Short(residual) : "not finite")}");
-        }
-    }
-
     // Phase K2f (TASK-0125): the angle in degrees from the first line to the second, counter-
     // clockwise, as the kind angle reads it (ADR-0033 item 3, kind 14), or null.
     public static double? Angle(SketchInfo sketch, Guid first, Guid second)
