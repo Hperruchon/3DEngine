@@ -1,13 +1,11 @@
 using System.Security.Cryptography;
-using System.Text.Json;
 using Design.Mechanics;
-using Design.Tests.Governance;
 using Design.Values;
 
 namespace Design.Tests.Mechanics;
 
-// The small maths of the motion (row S2.1). No case file names this row alone: known numbers, a second formula with the functions of the
-// system, and the turned box of the case MOT-15 judge it.
+// The small maths of the motion (row S2.1). No case file names this row alone: known numbers and a second formula with the functions of the
+// system judge it, and InertiaTests turns the box of the case MOT-15.
 public class SmallMathsTests
 {
     private static readonly Vector3D X = new(1, 0, 0);
@@ -87,32 +85,6 @@ public class SmallMathsTests
             Assert.Throws<InvalidOperationException>(() => turn * wrong);
             Assert.Throws<InvalidOperationException>(() => new SymmetricMatrix(1, 2, 3, 0, 0, 0).TurnedBy(wrong));
         }
-    }
-
-    // The case gives the three numbers about the axes of the box, then the box turned 45 degrees about z. Row S2.2 calculates the first three.
-    [Fact]
-    public void A_Turned_Box_Has_The_Inertia_Of_Case_MOT_15()
-    {
-        var file = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Mechanics", "Cases", "MOT-15.json")).RootElement;
-        var answers = file.GetProperty("answers").EnumerateArray().ToDictionary(answer => answer.GetProperty("name").GetString()!);
-        double Answer(string name) => answers[name].GetProperty("value").GetDouble();
-        var box = new SymmetricMatrix(Answer("about the 100 mm axis"), Answer("about the 60 mm axis"), Answer("about the 40 mm axis"), 0, 0, 0);
-        var turned = box.TurnedBy(UnitQuaternion.About(Z, 45 * SineCosine.Degree));
-        var results = new Dictionary<string, double>
-        {
-            ["turned 45 degrees: xx"] = turned.XX,
-            ["turned 45 degrees: yy"] = turned.YY,
-            ["turned 45 degrees: zz"] = turned.ZZ,
-            ["turned 45 degrees: side term xy"] = turned.XY,
-        };
-        Assert.All(results, result => Assert.Equal(Answer(result.Key), result.Value, answers[result.Key].GetProperty("tolerance").GetDouble()));
-        Assert.Equal(0, turned.XZ, 1e-10);
-        Assert.Equal(0, turned.YZ, 1e-10);
-        Assert.All(file.GetProperty("plantedErrors").EnumerateArray(), error =>
-        {
-            var name = error.GetProperty("name").GetString()!;
-            Assert.NotEqual(error.GetProperty("value").GetDouble(), results[name], answers[name].GetProperty("tolerance").GetDouble());
-        });
     }
 
     [Fact]

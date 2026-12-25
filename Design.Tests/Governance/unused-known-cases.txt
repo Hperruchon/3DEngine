@@ -34,6 +34,7 @@ Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
+Design.Core.Queries.ShapeMoments : used by row S3.1
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, string, System.Threading.CancellationToken)
@@ -189,6 +190,7 @@ Design.Mechanics.Bars.Catch : used by row B5.6
 Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Bars.EndBend : used by row S4.1
 Design.Mechanics.Bars.SideArms : used by row B5.6
+Design.Mechanics.BodyMass : used by row S3.1
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6
