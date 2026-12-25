@@ -36,8 +36,9 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
     //           comes and goes in less than a step is 0 for the calculation, and the step cannot see it. A force that depends on the place changes too. It must
     //           never jump at a place: nobody knows the instant, and a false number settles. Its source spreads the jump over a width, and the shortest time
     //           is at most 1/3 of the time that a part takes to go through this width.
+    //           The friction and the stops of the joints jump too, but the step finds their instants.
     // margins   for each number, the distance to the limit that decides the word.
-    // read      sees each step in its order, and it writes the numbers that decide the word: a place at the end, the largest effort. Each run starts
+    // read      sees each part of each step in its order, and it writes the numbers that decide the word: a place at the end, the largest effort. Each run starts
     //           with a list of 0.
     // stop      the caller has the clock. A limit in seconds here would give another word on a slow machine.
     public static SettledMotion Of(
@@ -90,36 +91,46 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
     {
         status = ValueState.Standard;
         var (state, first) = (start, 0.0);
-        var (weight, springs, outside, dampers, gross, largest, error) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        foreach (var size in parts.SelectMany(part => Equal(part.Duration / part.Steps, part.Steps)))
+        var (gross, largest, error) = (0.0, 0.0, 0.0);
+        var works = new double[6];
+        foreach (var (time, size) in EachStep(start.Time, parts))
         {
             if (stop.IsCancellationRequested)
                 return MotionFault.Stopped;
-            if (motion.Next(state, size, out var fault) is not { } step)
+            // The time comes from the start of its part and does not add up: many small errors would put a step on the two sides of an instant of the ends.
+            if (motion.Next(state with { Time = time }, size, out var fault) is not { } partsOfStep)
                 return fault;
             if (ReferenceEquals(state, start))
                 first = motion.Kinetic(start);
-            read(step, numbers);
-            status = step.Status < status ? step.Status : status;
-            state = step.End;
+            foreach (var step in partsOfStep)
+            {
+                read(step, numbers);
+                status = step.Status < status ? step.Status : status;
+                state = step.End;
 
-            weight += step.Work.Weight;
-            springs += step.Work.Springs;
-            outside += step.Work.Outside;
-            dampers += step.Work.Dampers;
-            gross += step.Work.Gross;
-            foreach (var term in new[] { step.Kinetic, Math.Abs(weight), Math.Abs(springs), Math.Abs(outside), Math.Abs(dampers) })
-                largest = Math.Max(largest, term);
-            error = Math.Max(error, Math.Abs(step.Kinetic - first - (weight + springs + outside + dampers)));
+                gross += step.Work.Gross;
+                double[] more = [step.Work.Weight, step.Work.Springs, step.Work.Outside, step.Work.Dampers, step.Work.Friction, step.Work.Shocks];
+                for (var i = 0; i < works.Length; i++)
+                {
+                    works[i] += more[i];
+                    largest = Math.Max(largest, Math.Abs(works[i]));
+                }
+                largest = Math.Max(largest, step.Kinetic);
+                error = Math.Max(error, Math.Abs(step.Kinetic - first - works.Sum()));
+            }
         }
         if (!numbers.All(double.IsFinite))
             return MotionFault.TooLarge;
         return error <= EnergyError * largest + Rounding * gross ? null : MotionFault.Energy;
     }
 
-    private static IEnumerable<double> Equal(double size, long count)
+    private static IEnumerable<(double Time, double Size)> EachStep(double start, (double Duration, long Steps)[] parts)
     {
-        for (var i = 0L; i < count; i++)
-            yield return size;
+        foreach (var (duration, steps) in parts)
+        {
+            for (var i = 0L; i < steps; i++)
+                yield return (start + duration * i / steps, duration / steps);
+            start += duration;
+        }
     }
 }

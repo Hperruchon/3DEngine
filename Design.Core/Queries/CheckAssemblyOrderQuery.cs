@@ -31,4 +31,6 @@ public sealed record StuckPart(IReadOnlyList<Guid> BodyIds, IReadOnlyList<OrderB
 // Item 3: the answer. Complete is true when each part leaves in the order of Steps, and the order of assembly is the reverse
 // order, each part entering against its direction. Else Steps holds the parts that leave first, and Stuck each part that stays,
 // which no move of this family takes out.
-public sealed record AssemblyOrderInfo(bool Complete, IReadOnlyList<OrderStep> Steps, IReadOnlyList<StuckPart> Stuck);
+// ADR-0305 item 5: Outcome is pass (Complete is true), fail (Stuck names a part) or undecided. An undecided order gives the steps of the bodies, and Fault
+// says why nobody knows if they are possible: a step slides between two sides with no gap, or a screw has no straight way out.
+public sealed record AssemblyOrderInfo(string Outcome, bool Complete, IReadOnlyList<OrderStep> Steps, IReadOnlyList<StuckPart> Stuck, string? Fault);

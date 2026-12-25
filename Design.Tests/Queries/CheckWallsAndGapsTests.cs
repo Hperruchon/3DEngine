@@ -146,7 +146,7 @@ public sealed class CheckWallsAndGapsTests
     // Item 3: two pieces that meet give no wall. A mesh prism of length 10 along z whose end is the triangle (0, 0), (10, 0),
     // (0, 2) has an edge of about 11° at x = 10. The bottom and the sloped face are opposite and meet at that edge, and so do the
     // left face and the sloped face at y = 2; each triangle of those faces holds a point of the edge. So the only wall is
-    // between the two ends, 10.
+    // between the two ends, 10. ADR-0305 item 2: the material goes down to nothing at the sharp edge, so the answer is not complete.
     [NativeManifoldFact]
     public async Task Two_Pieces_That_Meet_At_A_Sharp_Edge_Give_No_Wall()
     {
@@ -164,7 +164,7 @@ public sealed class CheckWallsAndGapsTests
 
         var wall = Assert.Single((await Measures(session)).Walls);
 
-        Assert.Equal((mesh, (double?)10.0, true), (wall.BodyId, wall.Thickness, wall.Complete));
+        Assert.Equal((mesh, (double?)10.0, false), (wall.BodyId, wall.Thickness, wall.Complete));
     }
 
     // Item 2: a list with a body twice or a text that is no identifier is refused with E-CHECK-PAIR-INVALID, and a body that is

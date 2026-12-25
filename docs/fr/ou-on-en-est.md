@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.688.
+Mis à jour le 25 décembre 2026, à la version v0.691.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -35,10 +35,10 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le travail sur le téléphone | Corrigé : un travail pas enregistré reste, et l'écran de départ le propose. Un enregistrement qui échoue se voit, avec sa raison. Le téléphone n'écrase plus tout seul un fichier que le PC a changé. À essayer sur le vrai téléphone |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | Les parois d'une pièce creuse | Par l'agent, l'app donne la paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place. Une boîte dont une paroi fait 2,3 mm au lieu de 2 est trouvée. L'agent peut aussi creuser une boîte ou un cylindre : les parois gardent leur épaisseur quand la taille change, et le volume d'un cylindre est le vrai. Un contour dessiné arrive avec B4.2, et la fenêtre avec B4.4 |
-| La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app fournit la fiche du PLA, avec la source de chaque chiffre : une pour une pièce pleine, une pour un remplissage de 25 % ou plus. En dessous, elle dit qu'il manque une mesure. Aucun contrôle ne s'en sert encore |
+| La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app fournit la fiche du PLA, avec la source de chaque chiffre : une pour une pièce pleine, une pour un remplissage de 25 % ou plus. En dessous, elle dit qu'il manque une mesure. La question « Ça tient ? » s'en sert |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. L'app nomme aussi les pièces qui se touchent ou se frôlent sans fonction, et l'agent peut proposer « poser » pour les contacts. La fenêtre arrive plus tard |
 | Les calculs longs | Leur place est prête : un calcul avance avec un pourcentage, s'arrête quand tu veux, et garde sa réponse à côté du projet. Si tu changes une taille après, la réponse est marquée « périmée ». Aucun vrai calcul ne l'utilise encore |
-| Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau ou arrondit des arêtes droites et d'équerre. La coupe suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Un autre logiciel reçoit un vrai arrondi, et pas des petites faces plates. Les arrondis qui se rejoignent à un coin suivent (B3.3), et la fenêtre plus tard (B3.4) |
+| Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau ou arrondit des arêtes droites et d'équerre. La coupe suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Un autre logiciel reçoit un vrai arrondi, et pas des petites faces plates. Toutes les arêtes d'une boîte peuvent être arrondies en une fois, coins compris. La fenêtre suit plus tard (B3.4) |
 | Les nervures | Commencé : par l'agent, l'app met une rangée de nervures en relief sur une face plate. Leur nombre suit la taille de la face, et chaque nervure s'arrête avant une ouverture. Si une nervure ne peut pas être entière, l'app refuse et dit laquelle. Changer une rangée déjà faite arrive avec B6.3, et la fenêtre plus tard |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
@@ -88,9 +88,8 @@ pas de l'auteur.
 
 ## Les défauts connus
 
-Un essai garde maintenant chaque mauvaise réponse trouvée dans les contrôles. Il échoue quand le contrôle devient juste, donc aucune ne s'oublie.
-Le premier jalon les corrige ou les change en « pas vérifié ». Le calcul trop long de la boîte et les vis dans l'ordre de montage
-viennent plus tard.
+Un essai gardait chaque « bon » faux trouvé dans les contrôles des parois, des vis, du tournevis et de l'ordre de montage. Ils sont tous corrigés : la réponse
+est maintenant « refusé » ou « pas vérifié ». Le calcul trop long de la boîte vient plus tard.
 
 - Corrigé, aussi pour les pièces rondes : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
   traversent. Le contrôle des collisions répond maintenant la même chose.
@@ -102,15 +101,14 @@ viennent plus tard.
   faces plates du dessin. Quand ces petites faces ne suffisent pas pour décider, la réponse est « pas vérifié ». Un cas rare reste : un rond qui dépasse d'une face plate de moins d'un
   dixième de millimètre environ (rayon 100 mm). L'app ne voit pas ce dépassement et peut encore dire « bon ».
 - Quand tu coupes ou perces une face qui porte une pièce attachée, la pièce attachée peut bouger un peu, et l'app ne le dit pas encore. Un message sera ajouté.
-- Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
-- Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
-  même si la vis la traverse.
-- Le contrôle du tournevis accepte une vis dans une pièce fermée, où rien ne peut entrer.
-- L'ordre de montage laisse sortir un couvercle coincé entre deux parois. À l'inverse, il peut dire « bloqué » pour un bloc
-  simplement posé sur un autre, à cause d'un arrondi du calcul.
+- Corrigé : une pièce en forme de coin et deux blocs qui tiennent par une seule arête ne sont plus « bons ». C'est « pas vérifié ».
+- Corrigé : une vis qui prend moins d'un tour de filet est « refusée ». Une vis qui traverse une pièce à côté de son axe aussi.
+- Corrigé : une vis dans une pièce fermée, où le tournevis ne peut pas entrer, n'est plus « bonne ».
+- Corrigé : un couvercle coincé entre deux parois n'a plus un ordre de montage « bon ». Un bloc posé sur un autre n'est plus « bloqué » par un arrondi.
+- Une vis à tête conique dans un trou simple est encore dite « bonne », alors que sa tête dépasse.
 - Les contrôles refusent encore de bons objets : le cran et la fente de la première boîte sont vus comme des parois trop fines.
   La boîte est aussi trop longue à calculer pour l'ordre de montage.
-- L'ordre de montage ne connaît pas les vis.
+- L'ordre de montage met les vis à la fin. Si une vis est cachée par une autre pièce, il dit « pas vérifié ».
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.
 - La flèche qui déplace une face et la fenêtre « Export STEP... » n'ont jamais été essayées dans l'app ouverte. Leurs calculs ont
   des tests.

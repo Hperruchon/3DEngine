@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0250']
-amended-by: ['0299', '0401']
+amended-by: ['0299', '0401', '0305']
 affects:
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -47,8 +47,8 @@ for each choice below and records the other options.
    with a value that is not above zero gives `E-CHECK-LIMIT-INVALID`. The query checks each requirement before it reads the
    geometry. The status of the requirement does not change the check, and the query does not change the status: a query writes
    nothing (ADR-0250 item 1).
-3. **The wall (choice C2, option A).** The check of a wall has one item for each body of the answer:
-   - a body with no wall passes when the search is complete, and is undecided when it is not (ADR-0401 item 4);
+3. **The wall (choice C2, option A; amended by ADR-0305 items 1 and 2).** The check of a wall has one item for each body of the answer:
+   - a body with no wall is undecided (ADR-0305 item 1);
    - a wall below the limit fails, also when the search is not complete, because that wall exists;
    - a wall at the limit or above it passes when the search is complete (ADR-0250 item 4);
    - a wall at the limit or above it is undecided when the search is not complete, because a thinner wall can exist.
@@ -96,3 +96,4 @@ query, with the class of ADR-0157 item 7. No contract and no saved Document chan
 - 2026-12-25 · TASK-0660 · ADR-0299 amends item 4: two bodies in contact do not pass.
 - 2026-12-25 · TASK-0807 · ADR-0401 amends items 3 to 5: no wall with a stopped search, a check that measured nothing, a length on its limit, and an
   excluded body.
+- 2026-12-25 · TASK-0667 · ADR-0305 amends item 3: a body with no wall is undecided.

@@ -277,6 +277,66 @@ public sealed class StepExportTests : IDisposable
         Refused(brep, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.");
     }
 
+    // ADR-0304 item 10: the file joins such vertices only when the solid stays the same. A cut through the box, a slot, a pocket and a hole of 2^-60 mm, and
+    // a hollow of that size, would go away or become a wall of no thickness.
+    [Theory]
+    [InlineData(30, 1, 20)]
+    [InlineData(30, 8, 20)]
+    [InlineData(4, 8, 20)]
+    [InlineData(0, 0, 20)]
+    [InlineData(4, 0, 3)]
+    [InlineData(0, 1, 0)]
+    public void A_Slot_A_Hole_Or_A_Hollow_With_No_Size_Is_Refused(int depth, int middle, int height)
+    {
+        var tiny = new Rational(System.Numerics.BigInteger.One, System.Numerics.BigInteger.Pow(2, 60));
+        var tool = Box(tiny, depth == 0 ? tiny : depth, height == 0 ? tiny : height).Translate(new Vector3R(1, 1, middle));
+        var brep = Brep.Of(PlanarBoolean.Subtract(Box(10, 10, 10), tool)!);
+
+        Refused(brep, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.");
+    }
+
+    // Two steps in the top of a box: one of 2^-48 mm, which is two doubles, and one of 2^-60 mm, which is one double. The file joins both.
+    [Fact]
+    public void A_Step_With_No_Size_Goes_Away_In_The_File()
+    {
+        var brep = Brep.Of(Stepped(3, 5 - Tiny(48) - Tiny(60), Stepped(1, 5 - Tiny(48), Box(10, 10, 10))));
+        var (content, error) = StepExport.Write([(Guid.Empty, "box", brep)]);
+
+        Assert.Null(error);
+        var file = StepReader.Parse(content!);
+        Assert.Equal((16, 12, 18, 8), (brep.Vertices.Count, file.Count("VERTEX_POINT"), file.Count("EDGE_CURVE"), file.Count("ADVANCED_FACE")));
+    }
+
+    // A blind hole changes no count of handles. Two gaps at a corner and one needle hole change it in opposite directions.
+    [Fact]
+    public void A_Blind_Hole_With_No_Size_And_Two_Errors_That_Cancel_Are_Refused()
+    {
+        var (t, far) = (Tiny(60), 4 + Tiny(60));
+        var blind = PlanarBoolean.Subtract(Box(10, 10, 10), Box(t, t, 8).Translate(new Vector3R(1, 1, 2)))!;
+        var needle = PlanarBoolean.Subtract(Box(4, 4, 4), Box(t, t, 20).Translate(new Vector3R(1, 1, 0)))!;
+        var three = PlanarBoolean.Union(PlanarBoolean.Union(needle, Box(4, 4, 4).Translate(new Vector3R(far, far, far)))!, Box(4, 4, 4).Translate(new Vector3R(-far, -far, -far)))!;
+
+        Assert.Equal(3, Brep.Of(three).Shells.Count);
+        Assert.All(new[] { blind, three }, solid => Refused(Brep.Of(solid), "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length."));
+    }
+
+    // A hollow ring has the count of corners, edges and faces of nothing, so only its shell shows that it goes away.
+    [Fact]
+    public void A_Hollow_Ring_With_No_Size_Is_Refused()
+    {
+        var t = Tiny(48);
+        var ring = PlanarBoolean.Subtract(Box(t * 3, t * 3, t), Box(t, t, 1))!;
+        var brep = Brep.Of(PlanarBoolean.Subtract(Stepped(3, 5 - Tiny(60), Box(10, 10, 10)), ring.Translate(new Vector3R(1, 1, 4)))!);
+
+        Assert.Equal((2, 28, 42, 18, 2), (brep.Shells.Count, brep.Vertices.Count, brep.Edges.Count, brep.Faces.Count, brep.Holes));
+        Refused(brep, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.");
+    }
+
+    private static Rational Tiny(int power) => new(System.Numerics.BigInteger.One, System.Numerics.BigInteger.Pow(2, power));
+
+    // The body without its part above the height and beyond the x.
+    private static KernelSolid Stepped(int x, Rational height, KernelSolid body) => PlanarBoolean.Subtract(body, Box(20, 20, 20).Translate(new Vector3R(x + 10, 0, height + 10)))!;
+
     // Item 1: a real has a point and the shortest form that reads back to the same double; minus zero is zero.
     [Theory]
     [InlineData(0.0, "0.")]

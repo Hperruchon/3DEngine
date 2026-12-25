@@ -22,7 +22,7 @@ commandes et 14 questions. Le reste passe par l'agent.
 | Trou en un geste, fusion de deux pièces, partie commune | Agent |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre | Agent |
-| Arrondi sur des arêtes droites et d'équerre, une seule arête par coin | Agent |
+| Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
 | Rangée de nervures en relief sur une face plate | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné | Non |
@@ -50,7 +50,7 @@ commandes et 14 questions. Le reste passe par l'agent.
 | Paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place | Agent |
 | Pièces qui se touchent ou se frôlent sans fonction : la liste, et « poser » pour toutes en une fois | Agent |
 | Vis, et passage du tournevis | Agent |
-| Ordre de montage, sans les vis | Agent |
+| Ordre de montage. Les vis se mettent à la fin, sinon l'app dit « pas vérifié » | Agent |
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |

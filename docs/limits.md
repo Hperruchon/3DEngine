@@ -51,8 +51,8 @@ its reason. Two faces that meet on two separate parts, as on the two sides of a 
 feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
 union. The smallest size is 0.001 mm (ADR-0301).
 
-`RoundEdges` takes the same edges with one radius (ADR-0304). It refuses two edges with a common corner, and an edge that ends at an earlier round. Row
-B3.3 opens these corners. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
+`RoundEdges` takes the same edges with one radius (ADR-0304). Two edges of one step meet on a mitre, and three
+meet on an eighth of a ball. It refuses an edge that ends at an earlier round, so one corner has one radius. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. No command
 changes a row after it is made: undo the row, or make a new one. The ends of a rib are square, so a rib that ends at a sloped
@@ -72,11 +72,11 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
   The word is for the drawn place.
   Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
-- The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
+- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
+  countersunk head stands out of a hole with no countersink (R-0111).
+- The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).
-- The check of the order of assembly does not know the screws.
-- The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
 - The gap of a round part is the gap of its 64 flat faces. The word of its limit holds for the true part (ADR-0403), but the number can differ by
   0.0012 x the radius of a cylinder and 0.0024 x the radius of a ball, for each of the two parts. When this decides, the word is "undecided".
 - An STL model does not say which of its faces is round, so the word of its gap is for its triangles. A torus that a cut makes very small can have a gap
@@ -86,6 +86,11 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
   It also does not see a round that goes over a very narrow strip at its edge and comes above the next face.
 - The thin sharp edge of a cut round part has a larger error than the round part, so its word is "undecided" more often.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
+- The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
+  part slides with no gap (ADR-0305 item 5).
+- The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, a notch that goes
+  down to the other side, and a body with no opposite faces (ADR-0305 items 1 and 2).
+- The check of a screw says "undecided" for a tapped hole that is open on a side, and for two screws that cross or nearly touch (ADR-0305 item 3).
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are

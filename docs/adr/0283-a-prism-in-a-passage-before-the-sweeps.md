@@ -1,13 +1,13 @@
 ---
 id: 0283
 title: The order of assembly decides a convex prism in a passage of another body before the sweeps of the features
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-12-20
 supersedes: []
 superseded-by: []
 amends: ['0200']
-amended-by: []
+amended-by: ['0305']
 affects:
   - Design.Core/Queries/PrismPassage.cs
   - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -68,3 +68,4 @@ result of the order: it gives the same stops as the sweeps, with fewer tests.
 
 - 2026-12-20 · TASK-0630 · Created.
 - 2026-12-24 · TASK-0645 · The test of the round pin is gone (ADR-0290 item 3). Small tests hold the direction, the refusal and the five intersections.
+- 2026-12-25 · TASK-0667 · ADR-0305 amends the decision: a layer that only the rounding makes is no shared volume.

@@ -96,6 +96,7 @@ public sealed class CheckAssemblyOrderTests
 
     // Item 3: a block fits in a pocket of a plate and touches its floor and its four walls. The plate goes first: each direction
     // but down goes into the block, and down moves the floor away while the walls slide along the block. The block is the base.
+    // ADR-0305 item 5: the walls slide with no gap, so the answer is not decided.
     [NativeManifoldFact]
     public async Task A_Plate_Leaves_Its_Block_Down_And_The_Block_Is_The_Base()
     {
@@ -106,7 +107,8 @@ public sealed class CheckAssemblyOrderTests
 
         var order = await Order(session);
 
-        Assert.True(order.Complete);
+        Assert.Equal(("undecided", false), (order.Outcome, order.Complete));
+        Assert.Contains("no gap", order.Fault, StringComparison.Ordinal);
         Assert.Equal(new[] { new OrderStep([plate], "-z"), new OrderStep([block], null) }, order.Steps, new StepComparer());
         Assert.Empty(order.Stuck);
     }

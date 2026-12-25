@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0037', '0048', '0197', '0252', '0253', '0256', '0264']
-amended-by: ['0403']
+amended-by: ['0305', '0403']
 affects:
   - Design.Core/Queries/GapLimit.cs
   - Design.Core/BodyFaults.cs
@@ -61,7 +61,7 @@ fault.
    - A fault that the check sees stays "fail". No thread is a "fail" only when the check read each body.
 3. **An export of triangles refuses a body with a fault**, its own or the one of item 1, with `E-GEOM-BODY-FAULTED`. The file of the whole project is refused. The print export
    refuses this part, and it writes the other parts.
-4. **No wall and a search that stopped give "undecided".** A body with no wall passes only when the search is complete.
+4. **No wall gives "undecided".** ADR-0305 item 1 amends this item: a complete search with no wall is undecided too.
 5. **A length on a limit is good.** A wall or a gap of `CheckWallsAndGaps` that is at most 0.000001 mm below its limit passes, as in `CheckFits`.
 6. **A check that measured nothing is "undecided"**, for example the gap of one body.
 7. **An excluded body has no check of its walls and gaps**, unless the query names the body.
@@ -90,4 +90,5 @@ test fails the test.
 ## History
 
 - 2026-12-25 · TASK-0807 · Written.
+- 2026-12-25 · TASK-0667 · ADR-0305 amends item 4: a body with no wall is undecided, also when the search is complete.
 - 2026-12-25 · TASK-0811 · Amended by ADR-0403: the tolerance and the excluded body are now in `CheckInterference` and `CheckFits` too.

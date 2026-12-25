@@ -1945,3 +1945,70 @@ corrected: a thin wall far from the origin is now refused, and the texts say thr
 
 The app was not started by hand. This task did not read a run of main. New tests: 40. New diagnostic codes: 2. Open entries: none.
 Open findings: none.
+
+## v0.689 — A joint holds, slides and comes to its stop at the true instant (S2.5, TASK-1620)
+
+The app looks and works as before. No program uses this code yet: the query of S3.6 calls it.
+
+- A joint can have a dry friction, with one value at rest and one in motion, and two stops. A joint that holds has the speed 0 exactly.
+- The step finds the instant of a turn, of a start and of a stop itself, and cuts itself there. A shock takes the speed of the joint, and the module gives its
+  instant, its speed and its lost energy.
+- An effort that passes the hold value between the two ends of a step, and comes back, also starts the joint.
+- A friction or a stop that nobody knows gives no number. More than 8 cuts in a step, or an instant that the search does not find, gives a reason and no number.
+- The time of each step comes from the start of its part. It added up before, and it could miss the instant of an order by a small error.
+
+Section 3.8 of `docs/design/sheets/pieces-reliees.md` changed: how the step finds a start, what a cut cannot see, how the joints that hold are found, and why
+the solver of S7.1 is a judge here and not a part of the step.
+
+Proofs, on Windows only. MOT-04, 05, 17, 20, 21, 22 and 49 give their answers. A second calculation with another method agrees on 700 random machines, and the
+program of the reviewer on 2,200 carts and machines and 1,800 peaks of a push. Of 166
+planted faults, 130 make a test fail. The other 36 change only a rounding, the speed of a search, or a check that another check repeats.
+
+Another agent reviewed the row and calculated MOT-20 and MOT-21 again. It found 2 high and 2 low findings: a joint stayed when it had to start, because the
+rate of an effort left out the speeds; a peak between the two ends of a step was not seen; the time of the steps added up; and hits that come faster and faster
+give no number. The first three are corrected. A test of this correction then found that an effort that changes its sign in the step hid its peak, and this is
+corrected too. The second look found no critical and no high finding, and 1 medium one.
+
+One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
+hand. This task did not read a run of main. New tests: 44. New diagnostic codes: 0. Open entries: 8 of 15.
+Open findings: 0 critical, 0 high, 1 medium and 1 low. Medium: when the peak of an effort is within 1e-4 of the hold value, or when a speed almost comes to 0, the
+number can be the one of the other side. The query of S3.6 must calculate with the two limits of the friction. Low: joints that hit their stops again and
+again, in a shorter and shorter time, give no number.
+
+## v0.690 — The rounds of one step meet at a corner (B3.3, TASK-0668)
+
+The window shows no change. An agent and a script can round the twelve edges of a box in one step (ADR-0304 item 10).
+
+- Two edges of one `RoundEdges` with a common corner meet on a mitre. Three meet on an eighth of a ball with the radius of the step.
+- A box of 100 x 60 x 30 mm with twelve rounds of 3 mm has 178,568.28 mm³ true. `GetMassProperties` gives this value and its centre.
+- The STEP file holds 6 planes, 12 cylinders and 8 balls for this box. A mitre is one ellipse. When a later cut goes through one round, the rounds and
+  balls that touch it stay planes, so the shell stays closed.
+- The rounds and the balls follow a new size of the body, and a save with an open makes them again.
+- A turned body with two or three edges at a corner goes to a STEP file. The file joins the corners that are one point of a double, when the solid stays the
+  same. `ChamferEdges` had this fault since v0.672: the export refused such a body.
+- A hollow in the ball refuses the step with `E-EDGE-NO-ROOM`, also when each round alone has room.
+- Not covered: two radii at one corner, and an edge that ends at an earlier round. They are refused with their reason.
+
+Proofs, on Windows only. The cases of B3.3 give their answers, and the old projects open with the same design. Twenty-five planted faults of twenty-five make
+a test fail. A second calculation adds columns of matter in random boxes and gives the same volume and centre.
+The app was not started by hand, no other program read the STEP file, and this task did not read a run of main. Tests: 33 more. New diagnostic codes: none.
+Open entries: none new. Open findings: none.
+
+## v0.691 — The checks no longer say "good" for the known bad objects (B1.5, TASK-0667)
+
+Eight bad objects had the word "good", and one good object had the word "refused". Each one has its right word now (ADR-0305).
+
+- A body with no measured wall is "not verified". A sharp edge of 60 degrees or less, a solid that holds by an edge or a point only, or
+  a notch whose tip is at 0.01 mm or less from the other side, is never "good". This corrects the finding E291 of `docs/reviews/2026-12-25-b-codebase-review.md`.
+- A screw holds with one whole turn of thread in one closed part of a hole. A tapped hole that is open on a side, and two screws that cross, are "not verified". Material beside the axis blocks its head or its shank. A round bar on the axis is no hole, which
+  corrects the first half of R-0110.
+- A tool needs a straight way from outside to its place. With no such way, the answer is "not verified".
+- The order of assembly has a word: "pass", "undecided" or "fail". A part that slides with no gap, and a screw that cannot leave first, give "undecided".
+- The rounding of a number does not make an overlap in this check any more.
+
+Some good designs are "not verified" now: a wedge, a drawn slide with no gap, a tool that must come with a tilt, and a screw that a later part covers.
+Not covered: a countersunk head in a hole with no countersink is still "good" (R-0111), and the calculation of the screws, the tools and the order (B5).
+The gap of two round parts (E290) is the next task of lane S.
+
+Proofs, on Windows only. Seven judges compare the rules with a second method on random objects. 50 planted faults of the code each made a test fail.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 56 more. New diagnostic codes: none.

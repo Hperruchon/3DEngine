@@ -42,7 +42,8 @@ internal static class CutMass
     internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool, Func<Document, FeatureGraph, IReadOnlyList<Corner>?>? Corners = null,
         Func<Document, FeatureGraph, Tool?>? First = null);
 
-    // ADR-0304 item 6 (row B3.2, TASK-0666): the matter that one round takes away, outside its true circle: the volume and the centre.
+    // ADR-0304 items 6 and 10 (TASK-0666, TASK-0668): a part of the matter that a round step takes away, outside the true surfaces: the volume and the
+    // centre. The volume is negative for a part that two rounds share, which counts two times without it.
     internal sealed record Corner(double Volume, Vector3R Centre);
 
     // Item 20: a radius α + β s on the part [Low, High] of the line of a group.
@@ -215,7 +216,7 @@ internal static class CutMass
         return First(document, handle);
     }
 
-    // ADR-0304 item 6: a body of plane faces, or one with earlier rounds, less the matter outside the true circles. Two rounds never share matter. A
+    // ADR-0304 item 6: a body of plane faces, or one with earlier rounds, less the matter outside the true circles. A
     // tool of revolution after a round has no closed form here: it can go through the round face, whose facets are not its curve.
     private static Cut Rounded(Cut sharp, IReadOnlyList<Corner> rounds)
     {

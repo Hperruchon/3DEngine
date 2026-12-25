@@ -12,8 +12,8 @@ namespace Design.Core.Queries;
 
 // ADR-0264 (row K20, TASK-0580): the access of a tool to a screw, in the Document or in one pose (item 3). The cylinder of the tool starts at the top of the head (the seat
 // for a countersunk head) and goes away from the seat. A body blocks the tool when a convex piece of its solid comes into the
-// cylinder by more than the tolerance. The query clips each piece between the two ends of the cylinder and measures the distance
-// of the clipped piece from the axis, in doubles with + - * / and sqrt only. The query writes nothing to the log.
+// cylinder by more than the tolerance (AxisCylinder), or when the axis of the cylinder goes through its material (ADR-0305 item 4). A tool
+// with a free place needs a free way to it too (ToolWay). The query writes nothing to the log.
 public sealed class CheckToolAccessQueryHandler : IQueryHandler
 {
     public string QueryName => "CheckToolAccess";
@@ -93,13 +93,15 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
             direction = Placements.Direction(moved, ax, ay, az);
         }
 
-        var axis = new Axis(origin, direction, -top - check.Length + Touch, -top - Touch, (check.Diameter / 2) - Touch);
+        var axis = new AxisCylinder(origin, direction, -top - check.Length + Touch, -top - Touch, (check.Diameter / 2) - Touch);
 
         // ADR-0401 item 2: a body with no exact solid that can be where the tool is.
         var zone = new UnreadBodies.Zone(axis.Point(axis.From), axis.Point(axis.To), axis.Radius);
         var unread = new List<Guid>();
 
         var obstacles = new List<ToolObstacle>();
+        var line = new CheckScrewsQueryHandler.Line(Vector3R.FromDoubles(origin.X, origin.Y, origin.Z), Vector3R.FromDoubles(direction.X, direction.Y, direction.Z));
+        var pieces = new List<ToolWay.Piece>();
         foreach (var other in LogOrder.Bodies(document))
         {
             ct.ThrowIfCancellationRequested();
@@ -107,15 +109,28 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
             var (solid, _) = MeasureTarget.SolidOf(document, record);
             if (solid is null)
             {
-                if (UnreadBodies.CanBeIn(document, backend, record, zone))
+                // The box of a body beside the tool is a block on its way to the place.
+                if (UnreadBodies.Box(document, backend, record) is { } box && zone.IsApart(box))
+                    pieces.AddRange(ToolWay.Faces(box));
+                else
                     unread.Add(other.Handle.Id);
                 continue;
             }
 
             double? nearest = null;
-            foreach (var piece in solid.Polygons)
+            foreach (var polygon in solid.Polygons)
             {
-                if (Inside(axis, piece) is { } at && (nearest is null || at > nearest))
+                var piece = new ToolWay.Piece([.. polygon.Vertices.Select(vertex => vertex.ToDoubles())], polygon.Plane.Normal.ToDoubles());
+                pieces.Add(piece);
+                if (axis.Entered(piece.Points, piece.Normal) is var (at, _, _) && (nearest is null || at > nearest))
+                    nearest = at;
+            }
+
+            // ADR-0305 item 4: a cylinder full of material has no face in it.
+            foreach (var (from, to) in CheckScrewsQueryHandler.Material(solid, line))
+            {
+                var at = Math.Min(to, axis.To);
+                if (at > Math.Max(from, axis.From) && (nearest is null || at > nearest))
                     nearest = at;
             }
 
@@ -124,119 +139,18 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
         }
 
         obstacles.Sort((x, y) => x.Distance.CompareTo(y.Distance));
-        var outcome = obstacles.Count > 0 ? CheckScrewsQueryHandler.Fail : unread.Count > 0 ? CheckScrewsQueryHandler.Undecided : CheckScrewsQueryHandler.Pass;
-        return Success(new ToolAccessInfo(screw.Id, outcome, obstacles, UnreadBodies.Text(unread)));
+        if (obstacles.Count > 0 || unread.Count > 0)
+            return Success(new ToolAccessInfo(screw.Id, obstacles.Count > 0 ? CheckScrewsQueryHandler.Fail : CheckScrewsQueryHandler.Undecided, obstacles, UnreadBodies.Text(unread)));
+
+        // ADR-0305 item 4: the place of the tool is free. With no straight way to it, nobody knows if the tool can come.
+        var way = ToolWay.IsFree(axis, pieces, ct);
+        return Success(way
+            ? new ToolAccessInfo(screw.Id, CheckScrewsQueryHandler.Pass, [], null)
+            : new ToolAccessInfo(screw.Id, CheckScrewsQueryHandler.Undecided, [], NoWay));
     }
 
-    // The axis of the tool: a point, the direction with the length 1, the range of distances along it and the radius.
-    private readonly record struct Axis((double X, double Y, double Z) Origin, (double X, double Y, double Z) Direction, double From, double To, double Radius)
-    {
-        public double At((double X, double Y, double Z) p)
-            => ((p.X - Origin.X) * Direction.X) + ((p.Y - Origin.Y) * Direction.Y) + ((p.Z - Origin.Z) * Direction.Z);
-
-        public (double X, double Y, double Z) Point(double at) => (Origin.X + (at * Direction.X), Origin.Y + (at * Direction.Y), Origin.Z + (at * Direction.Z));
-    }
-
-    // Item 2: the largest distance along the axis (the nearest to the head) of a point of the piece in the cylinder, or null when
-    // no point of the piece is in it. The piece is clipped between the two ends; a point of the clipped piece is in the cylinder
-    // when its distance from the axis is below the radius.
-    private static double? Inside(Axis axis, KernelPolygon piece)
-    {
-        var points = piece.Vertices.Select(vertex => vertex.ToDoubles()).ToList();
-        points = Clip(points, p => axis.At(p) - axis.From);
-        points = Clip(points, p => axis.To - axis.At(p));
-        if (points.Count == 0)
-            return null;
-
-        // The point of the clipped piece nearest to the axis, at each place along it: the vertices, the edges and the crossing of
-        // the axis with the plane of the piece.
-        double? best = null;
-        void Take(double? distance, double at)
-        {
-            if (distance < axis.Radius && (best is null || at > best))
-                best = at;
-        }
-
-        for (var i = 0; i < points.Count; i++)
-        {
-            var (a, b) = (points[i], points[(i + 1) % points.Count]);
-            Take(Radial(axis, a), axis.At(a));
-            var (s, at) = Nearest(axis, a, b);
-            Take(s, at);
-        }
-
-        var (nx, ny, nz) = piece.Plane.Normal.ToDoubles();
-        var d = (nx * axis.Direction.X) + (ny * axis.Direction.Y) + (nz * axis.Direction.Z);
-        if (d != 0)
-        {
-            var p0 = points[0];
-            var t = ((nx * (p0.X - axis.Origin.X)) + (ny * (p0.Y - axis.Origin.Y)) + (nz * (p0.Z - axis.Origin.Z))) / d;
-            var c = (axis.Origin.X + (t * axis.Direction.X), axis.Origin.Y + (t * axis.Direction.Y), axis.Origin.Z + (t * axis.Direction.Z));
-            if (Contains(points, (nx, ny, nz), c))
-                Take(0, t);
-        }
-
-        return best;
-    }
-
-    // The distance of the point from the axis.
-    private static double Radial(Axis axis, (double X, double Y, double Z) p)
-    {
-        var t = axis.At(p);
-        var (x, y, z) = (p.X - axis.Origin.X - (t * axis.Direction.X), p.Y - axis.Origin.Y - (t * axis.Direction.Y), p.Z - axis.Origin.Z - (t * axis.Direction.Z));
-        return Math.Sqrt((x * x) + (y * y) + (z * z));
-    }
-
-    // The distance from the axis of the point of the edge a b nearest to it, and the place of that point along the axis.
-    private static (double Distance, double At) Nearest(Axis axis, (double X, double Y, double Z) a, (double X, double Y, double Z) b)
-    {
-        // The part of a and of b off the axis: the edge off the axis is a + s (b - a), with s from 0 to 1.
-        var (ta, tb) = (axis.At(a), axis.At(b));
-        var (ax, ay, az) = (a.X - axis.Origin.X - (ta * axis.Direction.X), a.Y - axis.Origin.Y - (ta * axis.Direction.Y), a.Z - axis.Origin.Z - (ta * axis.Direction.Z));
-        var (bx, by, bz) = (b.X - axis.Origin.X - (tb * axis.Direction.X), b.Y - axis.Origin.Y - (tb * axis.Direction.Y), b.Z - axis.Origin.Z - (tb * axis.Direction.Z));
-        var (ex, ey, ez) = (bx - ax, by - ay, bz - az);
-        var ee = (ex * ex) + (ey * ey) + (ez * ez);
-        var s = ee == 0 ? 0 : Math.Clamp(-((ax * ex) + (ay * ey) + (az * ez)) / ee, 0, 1);
-        var (x, y, z) = (ax + (s * ex), ay + (s * ey), az + (s * ez));
-        return (Math.Sqrt((x * x) + (y * y) + (z * z)), ta + (s * (tb - ta)));
-    }
-
-    // The convex polygon with the part where the side function is below 0 removed.
-    private static List<(double X, double Y, double Z)> Clip(List<(double X, double Y, double Z)> points, Func<(double X, double Y, double Z), double> side)
-    {
-        var kept = new List<(double X, double Y, double Z)>();
-        for (var i = 0; i < points.Count; i++)
-        {
-            var (a, b) = (points[i], points[(i + 1) % points.Count]);
-            var (sa, sb) = (side(a), side(b));
-            if (sa >= 0)
-                kept.Add(a);
-            if ((sa >= 0) != (sb >= 0))
-            {
-                var u = sa / (sa - sb);
-                kept.Add((a.X + (u * (b.X - a.X)), a.Y + (u * (b.Y - a.Y)), a.Z + (u * (b.Z - a.Z))));
-            }
-        }
-
-        return kept;
-    }
-
-    // True when the point p of the plane of the convex polygon is in it or on its border.
-    private static bool Contains(List<(double X, double Y, double Z)> points, (double X, double Y, double Z) normal, (double X, double Y, double Z) p)
-    {
-        var (positive, negative) = (false, false);
-        for (var i = 0; i < points.Count; i++)
-        {
-            var (a, b) = (points[i], points[(i + 1) % points.Count]);
-            var (ex, ey, ez) = (b.X - a.X, b.Y - a.Y, b.Z - a.Z);
-            var (wx, wy, wz) = (p.X - a.X, p.Y - a.Y, p.Z - a.Z);
-            var side = (((ey * wz) - (ez * wy)) * normal.X) + (((ez * wx) - (ex * wz)) * normal.Y) + (((ex * wy) - (ey * wx)) * normal.Z);
-            positive |= side > 0;
-            negative |= side < 0;
-        }
-
-        return !(positive && negative);
-    }
+    // ADR-0305 item 4: the text for a person when the place of the tool is free and no straight way to it is.
+    internal const string NoWay = "The place of the tool is free, but the check finds no straight way for the tool to come there.";
 
     private static Task<QueryHandlerResult> Success(ToolAccessInfo info) => Task.FromResult(QueryHandlerResult.Success(info));
 

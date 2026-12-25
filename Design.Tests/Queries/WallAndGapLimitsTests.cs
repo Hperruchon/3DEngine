@@ -160,7 +160,7 @@ public sealed class WallAndGapLimitsTests
     }
 
     // Item 3: a wall below the limit fails even when the search is not complete; a wall at or above the limit is undecided when the
-    // search is not complete. ADR-0401 item 4: a body with no wall passes only when the search is complete.
+    // search is not complete. ADR-0305 item 1: a body with no wall was not measured, so it is undecided.
     [Fact]
     public void An_Incomplete_Wall_Fails_Below_The_Limit_And_Is_Undecided_Above_It()
     {
@@ -170,7 +170,7 @@ public sealed class WallAndGapLimitsTests
         Assert.Equal(LimitCheck.Fail, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(1, false), 2));
         Assert.Equal(LimitCheck.Undecided, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(3, false), 2));
         Assert.Equal(LimitCheck.Pass, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(3, true), 2));
-        Assert.Equal(LimitCheck.Pass, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(null, true), 2));
+        Assert.Equal(LimitCheck.Undecided, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(null, true), 2));
         Assert.Equal(LimitCheck.Undecided, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(null, false), 2));
     }
 

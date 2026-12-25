@@ -5,7 +5,7 @@ status: Active
 phase: P0.504
 opened: 2026-12-25
 depends-on: [0807]
-governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0182, 0188, 0191, 0192, 0194, 0200, 0206, 0210, 0215, 0225, 0229, 0239, 0250, 0252, 0253, 0254, 0275, 0276, 0287, 0288, 0290, 0298, 0299, 0302, 0303, 0401, 0403]
+governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0182, 0188, 0191, 0192, 0194, 0200, 0206, 0210, 0215, 0225, 0229, 0239, 0250, 0252, 0253, 0254, 0275, 0276, 0287, 0288, 0290, 0298, 0299, 0302, 0303, 0305, 0401, 0403]
 writes:
   create:
     - tasks/TASK-0811-the-word-of-a-gap-beside-a-round-face.md
@@ -91,6 +91,8 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
   true hole removes. The inner edge now has its distance, and the thin wall is "undecided". Eight more tests. Planted faults: the two
   rules of the inner edge together, the rule of its corner, and the two rules of the thin wall are caught. The rule of the edge alone is not caught: in each
   case that we tried, a flat end touches the edge, and the rule of the corner gives the same distance.
+- 2026-12-25: merged origin/main at v0.691 with row B1.5. ADR-0401 now names its two amendments, `docs/limits.md` keeps the new lines of B1.5 and drops
+  the old line of E290, and the test floor is 3203 and 38.
 
 ## Outcome
 Status: Active

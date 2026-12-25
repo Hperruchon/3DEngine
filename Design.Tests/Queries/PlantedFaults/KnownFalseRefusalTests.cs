@@ -49,20 +49,6 @@ public sealed class KnownFalseRefusalTests
         await Stuck(objects);
     }
 
-    // A block of 5 x 5 x 0.8 rests on a block of 10 x 10 x 0.6 and nothing holds it. Its centre is at 0.3 + 0.4, so in doubles its lower
-    // face is 6E-17 under the face at 0.3. The pair check takes this as a contact, and the order as an overlap that blocks each move.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.5")]
-    public async Task A_Block_That_Rests_On_Another_Is_Stuck_By_The_Rounding()
-    {
-        using var objects = new PlantedObjects();
-        await objects.Made(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 0.6 });
-        await objects.Moved(await objects.Made(new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 0.8 }), 0, 0, 0.3 + 0.4);
-
-        Assert.Equal(PairClass.Touching, Assert.Single((await objects.Asked<InterferenceInfo>(new CheckInterferenceQuery())).Pairs).Class);
-        await Stuck(objects);
-    }
-
     // A round knuckle of 7 along z with its hole, and the pin of 3.000 and 30 long through it.
     private static async Task Knuckle(PlantedObjects objects, double length, double hole)
     {
