@@ -965,6 +965,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return WindowTexts.Say("face-arm.no-body");
         if (_sketchActions.CreateOnFace(hit.Id, hit.Point, hit.Normal) is not { } created)
             return _sketchActions.Message;
+        // The touch of a face starts a sketch with no sketch action, so a number pad that is open ends here.
+        _ui.EndPad(null);
         Face(created.Frame);
         return null;
     }

@@ -195,6 +195,22 @@ public sealed class ProjectPathTests : IDisposable
         Assert.StartsWith("STL files saved", outcome.Line);
     }
 
+    // Row B2.6: a phone gives a content address. A write of the first part that fails names each part with no file.
+    [Fact]
+    public async Task A_First_Part_That_Is_Not_Written_Is_Named()
+    {
+        using var session = Started(Settings(Path.Combine(Projects, "EntryHallShelf.3de")));
+        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
+        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
+        var parts = await session.Host.Session.ReadGeometry(Design.Core.Export.StlExport.Print);
+
+        projects.Export();
+        var outcome = projects.Take("content://downloads/document/1", null, DialogPurpose.ExportStl);
+
+        Assert.All(parts, part => Assert.Contains(part.File, outcome.Line));
+    }
+
     // ADR-0268 (phase K6c, TASK-0584): "Export STEP..." asks for the save dialog of a STEP file at the name of the project; the
     // export writes <name>.step with the bytes of StepExport, says how many bodies it wrote, and the file of the project keeps its
     // bytes. A body that the export refuses gives E-EXPORT-BODY-FAILED and writes no file.

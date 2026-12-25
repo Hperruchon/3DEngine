@@ -268,7 +268,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
             : new FileOutcome(WindowTexts.Say("file.saved", NameOf(origin)));
     }
 
-    // Item 4, and row B2.6: one STL file for each printed part (ADR-0197 items 3 and 4); the file of the project does not
+    // Item 4, and row B2.6: one STL file for each printed part; the file of the project does not
     // change. One part takes the name of the dialog. More parts go beside it, as "name-part.stl". The phone gives one content
     // address for each dialog, so each next part has its own dialog. ADR-0205 item 6: a content address takes the bytes
     // through SDL, as the export of a sheet (ADR-0170 item 3).
@@ -290,7 +290,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         if (parts.Count == 1)
             return WriteBytes(path, good[0].Content!) ?? new FileOutcome(WindowTexts.Say("file.exported-triangles", good[0].Triangles, NameOf(path)));
         if (IsContent(path))
-            return WriteBytes(path, good[0].Content!) ?? Next(path, good);
+            return WriteBytes(path, good[0].Content!) is { } lost ? Exported(_written, good, lost.Line) : Next(path, good);
 
         for (var i = 0; i < good.Count; i++)
         {

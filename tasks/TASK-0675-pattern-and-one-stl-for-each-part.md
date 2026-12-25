@@ -1,7 +1,7 @@
 ---
 id: 0675
 title: The plain pattern in the window, one STL for each part
-status: Active
+status: Done
 phase: B2.6
 opened: 2026-12-25
 depends-on: [0674]
@@ -12,6 +12,9 @@ writes:
   modify:
     - Client.App.Tests/JoinHoleTests.cs
     - Client.App.Tests/ProjectPathTests.cs
+    - Client.App.Tests/SpaceToolsTests.cs
+    - Client.App.Tests/ToolRingTests.cs
+    - Client.Core.Tests/SdlInputTests.cs
     - Client.App/BodyActions.cs
     - Client.App/PartArms.cs
     - Client.App/ProjectFiles.cs
@@ -61,7 +64,7 @@ Row B2.6 of `docs/design/order.md`. The card of « Join » of B2.5 also hid the 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.725
 
 ## Method
 
@@ -71,7 +74,12 @@ Self-review: the pictures in French of the two sizes were read. The first one sh
 
 Review by another agent: one high and two medium findings on the ribs and the export, and the pad that stayed at a sketch; all corrected. Open: the direction on a round face. No test ran the export dialogs of a phone.
 
+Second look: the high finding is closed. A sketch by a touch of a face now ends the pad. A failed write of the first part on a phone now names each part.
+
+Open: `Ribs` is slow on a plate with many round holes: 4 to 5 s for 9 holes and 16 s for 16 (Debug build, loaded PC). This fault is not of this row.
+
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-6-pattern`, from main at v0.723. The tool, the files, the card, their tests and the documents.
 - 2026-12-25: the findings of the review: the direction of the ribs, the lines of an export that stops, the pad at a sketch.
+- 2026-12-25: the quick check: the key G and the tool in three tests, one French space, one citation.

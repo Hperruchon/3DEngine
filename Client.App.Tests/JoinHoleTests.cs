@@ -182,15 +182,26 @@ public sealed class JoinHoleTests
         Assert.StartsWith("Ribs made", screen.Line.Text);
     }
 
-    [Fact]
-    public async Task A_Sketch_Closes_The_Pad_Of_The_Ribs()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_Sketch_Closes_The_Pad_Of_The_Ribs(bool byTap)
     {
         using var screen = await FitScreen.Open(1440, 900, false);
         await screen.Wait();
         screen.Select(screen.Lid);
         screen.Do(new HoleAction(screen.Lid, true));
         Assert.True(screen.Tap(45, -25, 14));
-        screen.Do(new NewSketchAction(Guid.NewGuid()));
+        if (byTap)
+        {
+            screen.Ui.FaceArm.Panel(new SketchOnFaceAction(), false);
+            Assert.True(screen.Tap(45, -25, 14));
+            Assert.True(screen.Line.Text is null, screen.Line.Text);
+        }
+        else
+        {
+            screen.Do(new NewSketchAction(Guid.NewGuid()));
+        }
 
         Assert.Null(screen.Ui.ItemRectangle(WindowUi.PadItem("Apply")));
     }
