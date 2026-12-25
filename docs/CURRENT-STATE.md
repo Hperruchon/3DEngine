@@ -494,9 +494,7 @@ A test of P0.501 made its body with a fault from the old error of `MakeIndepende
 The eight old projects open with the same design. This task did not read a run of main. New tests: 35. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
 Open entries: none new. Open findings: none.
 
-## v0.703 — The window has five spaces, one bar of tools and "Plus" (B2.7, TASK-0672)
-
-## v0.704 — The window has five spaces, one bar of tools and "Plus" (B2.7, TASK-0672)
+## v0.705 — The window has five spaces, one bar of tools and "Plus" (B2.7, TASK-0672)
 
 The new window shows for the first time (ADR-0308). The pieces are `SpaceBar.cs`, `SpaceTools.cs`, `TopBar.cs`, `PartsList.cs` and `ViewControls.cs`.
 

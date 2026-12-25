@@ -1,7 +1,7 @@
 ---
 id: 0672
 title: The window has five spaces, one bar of tools and "Plus"
-status: Active
+status: Done
 phase: B2.7
 opened: 2026-12-25
 depends-on: [0671]
@@ -207,3 +207,4 @@ fault, six medium and two low ones. All eight are corrected, and each one of the
 - 2026-12-25: opened on the branch `b2-7-spaces`, from main at v0.696.
 - 2026-12-25: the pieces of the spaces, the bars and the lists, with their tests and ADR-0308.
 - 2026-12-25: the documents, and the eight corrections of the review.
+- 2026-12-25: rebased on v0.703. The row ships at v0.705.
