@@ -15,7 +15,7 @@ affects:
   - Client.App/Window/WindowAction.cs
   - Client.App/BodyActions.cs
   - Client.Android/**
-enforced-by: Client.App.Tests/CutUiTests.cs
+enforced-by: Client.App.Tests/JoinHoleTests.cs
 ---
 
 # ADR-0073 — The person cuts a body in the panel, and the phone keeps its document through the background

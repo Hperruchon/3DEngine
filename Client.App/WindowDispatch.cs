@@ -1,6 +1,7 @@
 using Design.Contracts.Sketch;
 using Client.Core.Input;
 using Client.Core.Models;
+using Client.Core.Numeric;
 using Client.Core.Picking;
 using Client.Core.Sketching;
 using Client.App.Ui;
@@ -109,6 +110,11 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold". The frame shows its answer.
     public BendingChecks Bending { get; } = new();
 
+    // Row B2.5 (TASK-0674): the one tap of « Réunir » and of « Trou ».
+    internal JoinArm JoinArm { get; } = new();
+
+    internal PartArm HoleArm { get; } = new();
+
     // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check of the gaps.
     public FitChecks Fits { get; } = new();
 
@@ -148,6 +154,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         JointArm.End();
         FaceArm.End();
         Bending.End();
+        JoinArm.End();
+        HoleArm.End();
         _line.Text = null;
     }
 
@@ -223,6 +231,21 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return true;
         }
 
+        // Row B2.5 (TASK-0674): the tap of the other part of « Réunir », and the tap of the place of « Trou ». A refused tap ends the arm.
+        if (JoinArm.Body is { } first && JoinArm.Take(intent, out var joinTap))
+        {
+            JoinArm.End();
+            _line.Text = joinTap is null ? null : held ? AcceptHold.Text : JoinTap(first, joinTap.X, joinTap.Y);
+            return true;
+        }
+
+        if (HoleArm.Body is { } drilled && HoleArm.Take(intent, out var holeTap))
+        {
+            HoleArm.End();
+            _line.Text = holeTap is null ? null : held ? AcceptHold.Text : HoleTap(drilled, holeTap.X, holeTap.Y);
+            return true;
+        }
+
         // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
         if (Bending.Take(intent, out var bendingTap))
         {
@@ -249,8 +272,21 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         foreach (var action in actions)
         {
             // Row B1.6: a tool that takes the next tap ends the question "Fonction".
-            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction)
+            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction or JoinAction or HoleAction)
+            {
                 Fits.End();
+                JoinArm.End();
+                HoleArm.End();
+            }
+            // A sketch takes the next taps, so the arms of « Réunir » and « Trou » end at its start.
+            if (action is NewSketchAction or EditSketchAction or SketchOnSelectedFaceAction)
+            {
+                if (HoleArm.Body is not null)
+                    _line.Text = null;
+                JoinArm.End();
+                HoleArm.End();
+            }
+
             if (AcceptHold.Held(action, ProposalAccept))
             {
                 _line.Text = AcceptHold.Text;
@@ -260,6 +296,12 @@ internal sealed partial class WindowDispatch(WindowParts parts)
 
             switch (action)
             {
+                // Row B2.5: while « Réunir » waits, a choice of another part in a list gives the other part, as a tap does.
+                case SelectBodyAction { Body: { } second } when JoinArm.Body is { } joined && second != joined:
+                    // A join writes, so it waits for the accept of a proposal, as the tap does.
+                    _line.Text = ProposalAccept is null ? _actions.Join(joined, second, JoinArm.Mode) : AcceptHold.Text;
+                    JoinArm.End();
+                    break;
                 case SelectBodyAction select:
                     _actions.Select(select.Body);
                     break;
@@ -489,8 +531,28 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case MoveBodyAction move:
                     _ui.EndPad(_actions.Move(move.Body, move.Dx, move.Dy, move.Dz));
                     break;
-                case CutBodyAction cut:
-                    _line.Text = _actions.Cut(cut.Body, cut.Tool);
+                case JoinAction join:
+                    EndArms();
+                    _actions.Select(join.Body);
+                    JoinArm.Mode = JoinMode.Union;
+                    JoinArm.Arm(join.Body);
+                    break;
+                case JoinModeAction way:
+                    JoinArm.Mode = way.Mode;
+                    break;
+                case CloseJoinAction:
+                    JoinArm.End();
+                    _line.Text = null;
+                    break;
+                case HoleAction drill:
+                    EndArms();
+                    _actions.Select(drill.Body);
+                    HoleArm.Arm(drill.Body);
+                    _line.Text = WindowTexts.Say("hole.armed");
+                    break;
+                case DrillAction hole:
+                    _ui.EndPad(_scene.PlacementOf(hole.Body) != hole.At ? WindowTexts.Say("hole.moved")
+                        : _actions.Hole(hole.Body, hole.Face, hole.Point, hole.Diameter, hole.Depth));
                     break;
                 case SketchOnSelectedFaceAction:
                     _line.Text = SketchOnSelectedFace();
@@ -530,6 +592,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         JointArm.End();
                         FaceArm.End();
                         Fits.End();
+                        JoinArm.End();
+                        HoleArm.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }
@@ -665,6 +729,40 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return null;
 
         return Picker.Nearest(Picker.RayThrough(Camera, x, y, window.width, window.height), _scene.PickBodies);
+    }
+
+    private string? JoinTap(Guid first, double x, double y)
+        => Pick(x, y) is { } other && other.Id != first ? _actions.Join(first, other.Id, JoinArm.Mode) : WindowTexts.Say("join.not-other");
+
+    // Row B2.5: a hole starts on a plane face of the part in the hand, and the pad asks its diameter and its depth.
+    private string? HoleTap(Guid body, double x, double y)
+    {
+        if (Pick(x, y) is not { } hit || hit.Id != body)
+            return WindowTexts.Say("hole.not-part");
+        if (_actions.FaceAt(hit) is not { } face)
+            return WindowTexts.Say("hole.not-face");
+        // The face and the point are in the coordinates of the world at this placement. The apply compares it (DrillAction).
+        var (placement, point) = (_scene.PlacementOf(body), hit.Point);
+        _ui.OpenPad(new NumericPad(WindowTexts.Say("tool.hole"), _host.Session.LengthUnit, new(WindowTexts.Say("hole.diameter"), "5"), new(WindowTexts.Say("hole.depth"), "0")),
+            values => new DrillAction(body, face, point, values[0], values[1], placement), scope: WindowUi.PadScope.Body);
+        return null;
+    }
+
+    // Row B2.5: each arm ends with its part, and the card of « Réunir » shows while its arm waits.
+    public void ShowJoin(FunctionTool card)
+    {
+        if (HoleArm.Body is { } holed && Selection != holed)
+        {
+            HoleArm.End();
+            _line.Text = null;
+        }
+
+        if (JoinArm.Body is not { } body)
+            return;
+        if (Selection != body || _scene.LiveBodies.FirstOrDefault(live => live.Id == body) is not { } part)
+            JoinArm.End();
+        else
+            card.Show(body, JoinArm.Sheet(part.Label), []);
     }
 
     // ADR-0245 items 7 and 8 (phase P12, TASK-0558): a new size from the pad, with the text of its step. An applied edit starts

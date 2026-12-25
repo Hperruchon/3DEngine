@@ -49,7 +49,10 @@ internal sealed class FitScreen : IDisposable
 
         public IEnumerable<PickBody> PickBodies => parts.Select(part => new PickBody(part.Body.Id, part.Shape.Positions, part.Shape.Indices, true));
 
-        public BodyPlacement PlacementOf(Guid bodyId) => BodyPlacement.Identity;
+        // A test moves the parts here, as an agent does.
+        public BodyPlacement Placed { get; set; } = BodyPlacement.Identity;
+
+        public BodyPlacement PlacementOf(Guid bodyId) => Placed;
 
         public (double X, double Y, double Z)? Pivot(Guid bodyId) => null;
 
@@ -225,6 +228,8 @@ internal sealed class FitScreen : IDisposable
 
     public IReadOnlyList<LiveBody> Bodies => _parts.LiveBodies;
 
+    public void Move(BodyPlacement to) => _parts.Placed = to;
+
     public void Look(double yaw, double pitch)
     {
         (Camera.YawDegrees, Camera.PitchDegrees) = (yaw, pitch);
@@ -240,6 +245,7 @@ internal sealed class FitScreen : IDisposable
         Ui.Route(samples);
         Vector4? Part(Guid body) => _parts.BoxOf(body) is { } solid ? SessionScreen.ScreenBox(Camera, _width, _height, solid) : null;
         Fits.Show(Ui.Pieces, _host.Session, _changes.Count, _parts.LiveBodies, Selection, Camera, _width, _height, Part);
+        _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         Ui.Focus = _actions.Focus;
         _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);

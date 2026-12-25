@@ -77,7 +77,11 @@ internal sealed record CreateTorusAction(double Radius, double TubeRadius) : Win
 internal sealed record MoveBodyAction(Guid Body, double Dx, double Dy, double Dz) : WindowAction;
 
 // ADR-0073 item 1 (phase R14e3, TASK-0227): a cut of the body with the tool, the command Subtract.
-internal sealed record CutBodyAction(Guid Body, Guid Tool) : WindowAction;
+internal sealed record JoinAction(Guid Body) : WindowAction;
+internal sealed record JoinModeAction(JoinMode Mode) : WindowAction;
+internal sealed record CloseJoinAction : WindowAction;
+internal sealed record HoleAction(Guid Body) : WindowAction;
+internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
 
 // ADR-0049 item 8: the button Distance of a selected extrude, which asks the host for the pad with
 // the distance in effect, and the new distance of an apply of that pad.

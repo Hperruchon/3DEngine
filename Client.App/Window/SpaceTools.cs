@@ -35,7 +35,8 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("new-cone", Space.Draw, "cone", 0, "tool.new-cone"),
         new("new-sphere", Space.Draw, "sphere", 0, "tool.new-sphere"),
         new("new-torus", Space.Draw, "torus", 0, "tool.new-torus"),
-        new("cut-with", Space.Draw, "drill", 0, "tool.cut-with"),
+        new("hole", Space.Draw, "drill", 6, "tool.hole", 3, InputKey.T),
+        new("join", Space.Draw, "join", 0, "tool.join"),
         new("images", Space.Draw, "picture", 0, "tool.images"),
         new("import-stl", Space.Draw, "import", 0, "tool.import-stl"),
         new("rename", Space.Draw, "name", 0, "tool.rename"),
@@ -74,7 +75,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private int _left;
 
     // The commands of the placing and joint pieces have the words of the person too.
-    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove"];
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join"];
 
     // The key of a command: its name in small letters, with "-" between two words. The tools of the pieces have the texts of the person.
     public string KeyOf(string command)
@@ -88,12 +89,11 @@ internal sealed class SpaceTools(WindowTexts texts)
         if (Table.FirstOrDefault(entry => Named.Contains(entry.Command) && texts.Get(entry.Text) == command) is { } named)
             return named.Command;
         var key = string.Join('-', new string([.. command.ToLowerInvariant().Select(sign => char.IsAsciiLetterOrDigit(sign) ? sign : ' ')]).Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        return command.StartsWith("Cut with ", StringComparison.Ordinal) ? "cut-with" : key;
+        return key;
     }
 
     // The tools of each space, in the order of the table. A tool of a bar stays when it cannot act, and then it says what it waits for.
-    // Cutters has the names of the parts that can cut the part in the hand, in the order of their commands.
-    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, IReadOnlyList<string>? cutters = null, bool parts = false)
+    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, bool parts = false)
     {
         var known = commands.Select(command => (Key: KeyOf(command.Name), command.Run)).ToList();
         if (_waiting is { } waiting && known.FirstOrDefault(command => command.Key == waiting) is { Run: { } now })
@@ -110,11 +110,8 @@ internal sealed class SpaceTools(WindowTexts texts)
         foreach (var entry in Table)
         {
             var found = known.Where(command => command.Key == entry.Command).Select(command => command.Run).ToList();
-            foreach (var (run, i) in found.Select((run, i) => (run, i)))
-            {
-                var text = entry.Command == "cut-with" && i < cutters?.Count ? WindowTexts.Say("tool.cut-with", cutters[i]) : texts.Get(entry.Text);
-                tools.Add(new SpaceTool(entry.Space, entry.Command, text, entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command), "", entry.Ring, entry.Letter));
-            }
+            foreach (var run in found)
+                tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command), "", entry.Ring, entry.Letter));
 
             if (found.Count > 0 || entry.Slot == 0)
                 continue;

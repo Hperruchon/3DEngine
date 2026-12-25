@@ -60,7 +60,7 @@ public sealed class SpaceToolsTests
     {
         var texts = WindowTexts.Of(CultureInfo.CurrentUICulture);
         var tools = new SpaceTools(texts).Of([], [], sketching: false);
-        Assert.Equal(["circle", "extrude", "snap", "function", "joint", "fix-here", "strength", "export-stl", "sheet-page", "standard-views"], tools.Select(tool => tool.Key));
+        Assert.Equal(["circle", "extrude", "hole", "snap", "function", "joint", "fix-here", "strength", "export-stl", "sheet-page", "standard-views"], tools.Select(tool => tool.Key));
         Assert.All(tools, tool => Assert.True(tool.Run is null && tool.Slot > 0 && tool.Hint.Length > 10, $"{tool.Key} says nothing."));
         Assert.Equal(texts.Get("hint.extrude"), tools.Single(tool => tool.Key == "extrude").Hint);
 

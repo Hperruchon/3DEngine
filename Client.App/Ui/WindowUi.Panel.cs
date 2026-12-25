@@ -8,9 +8,6 @@ namespace Client.App.Ui;
 // WindowUi. Until TASK-0234 it was in WindowUi.cs; no line changed in the split.
 internal sealed unsafe partial class WindowUi
 {
-    // The rectangle of the open list of a cut in this frame, or null.
-    private Vector4? _cutList;
-
     // ADR-0093 item 2: the panel takes the height of its content, up to the room above the anchors, and scrolls past it.
     // It has no title bar and no border, and the person does not move or size it. ADR-0174 item 3 (TASK-0419): it has the
     // ground of a window, so its text does not draw over the part; until TASK-0419 it had no ground.

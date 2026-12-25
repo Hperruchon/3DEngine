@@ -186,6 +186,7 @@ public sealed unsafe class SdlInput
                 SDLK_N => InputKey.N,
                 SDLK_O => InputKey.O,
                 SDLK_P => InputKey.P,
+                SDLK_T => InputKey.T,
                 _ => key,
             };
         if (key is { } known)

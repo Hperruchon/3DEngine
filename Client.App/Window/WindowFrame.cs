@@ -183,7 +183,7 @@ internal sealed class WindowFrame(WindowTexts texts)
 
         var run = state.Commands.GroupBy(command => _tools.KeyOf(command.Name)).ToDictionary(group => group.Key, group => group.First().Run);
         var on = state.On.Select(_tools.KeyOf).ToHashSet();
-        var tools = _tools.Of(state.Commands, [.. on], state.Sketching, [.. state.Bodies.Where(body => body.Visible && body.Id != state.Selection).Select(body => body.Label)], state.Bodies.Count > 0);
+        var tools = _tools.Of(state.Commands, [.. on], state.Sketching, state.Bodies.Count > 0);
         var before = SpaceBar.Current;
         if (_key is { } key)
             Letter(key, tools, run, state);

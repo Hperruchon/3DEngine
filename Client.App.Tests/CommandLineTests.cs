@@ -180,57 +180,6 @@ public sealed class CommandLineTests
         Assert.NotNull(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.FrameLabel)));
     }
 
-    // Finding V153 of the codebase review of 2026-11-09 (TASK-0324): two bodies with no name and of one kind give two commands
-    // of a cut, each with the text of the row of its body, as the list of a cut in the rows.
-    [Fact]
-    public void Each_Command_Of_A_Cut_Names_Its_Body_As_Its_Row()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var first = new LiveBody(Guid.Parse("53000001-0000-0000-0000-000000000000"), "Box", null, true);
-        var second = new LiveBody(Guid.Parse("53000002-0000-0000-0000-000000000000"), "Box", null, true);
-
-        var cuts = ui.Commands([Extrude, first, second], Extrude.Id).Select(command => command.Name).Where(name => name.StartsWith(WindowUi.CutLabel, StringComparison.Ordinal)).ToList();
-
-        Assert.Equal([$"{WindowUi.CutLabel} {WindowUi.RowText(first)}", $"{WindowUi.CutLabel} {WindowUi.RowText(second)}"], cuts);
-        Assert.NotEqual(cuts[0], cuts[1]);
-    }
-
-    // Finding V153 (TASK-0324): each listed command has an identifier of its own, so a tap on the second of two equal names,
-    // for two bodies with one name, cuts with the second body.
-    [Fact]
-    public void A_Tap_On_The_Second_Of_Two_Equal_Names_Runs_It()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var first = new LiveBody(Guid.Parse("53000000-0000-0000-0000-000000000003"), "Box", "Plate", true);
-        var second = new LiveBody(Guid.Parse("53000000-0000-0000-0000-000000000004"), "Box", "Plate", true);
-        void Step(params InputSample[] samples)
-        {
-            ui.Route(samples);
-            ui.Frame(1f / 60f, Display, Vector2.One, [Extrude, first, second], Extrude.Id);
-        }
-
-        Step();
-        Step(Key(InputKey.K, KeyModifiers.Control));
-        Step();
-        Step();
-        Step();
-        Step(new TextSample("cut with", 0));
-        Step();
-        ui.TakeActions();
-
-        // The item of a name holds the rectangle of its last entry: the entry of the second body.
-        var listed = ui.ItemRectangle(WindowUi.CommandListItem($"{WindowUi.CutLabel} Plate")) ?? throw new InvalidOperationException("No cut in the list.");
-        var field = ui.ItemRectangle(WindowUi.CommandItem)!.Value;
-        Assert.True(listed.Y >= field.W + WindowUi.MinimumControlHeight - 0.5f, $"The entry at {listed} is not the second one.");
-        var centre = new Vector2((listed.X + listed.Z) / 2, (listed.Y + listed.W) / 2);
-        Step(Mouse(centre, PointerPhase.Move));
-        Step(Mouse(centre, PointerPhase.Down));
-        Step(Mouse(centre, PointerPhase.Up));
-        Step();
-
-        Assert.Equal([new CutBodyAction(Extrude.Id, second.Id)], ui.TakeActions().OfType<CutBodyAction>());
-    }
-
     // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): Control and K on a portrait display, or on the home
     // screen, leaves no request of the focus, so after a turn of the display or the close of the home screen the key H
     // reaches the scene.

@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 99 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
+L'app compte 99 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 50
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -24,11 +24,11 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 |---|---|
 | Boîte, cylindre, cône, sphère, tore | Fenêtre |
 | Esquisse avec lignes, arcs, cercles et contraintes, puis extrusion | Fenêtre |
-| Couper une pièce avec une autre | Fenêtre |
+| Réunir deux pièces, en couper une avec l’autre, ou garder leur partie commune | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |
 | Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
-| Trou en un geste, fusion de deux pièces, partie commune | Agent |
+| Trou : une touche sur une face plate, puis le diamètre et la profondeur | Fenêtre |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre | Agent |
 | Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |

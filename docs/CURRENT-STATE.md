@@ -824,3 +824,18 @@ codes: none. Open entries: none. Open findings: the list is in the review.
 - **Not verified.** The checks ran on Windows only. Nobody opened the app by hand or used the phone.
 
 New tests: 33. New diagnostic codes: `E-MOTION-NOT-FOUND`, `E-MOTION-INVALID`, `E-MOTION-ORDER-INVALID`, `E-MOTION-NO-HOLDER`. Open entries: none. Open findings: none.
+
+## v0.723 — « Join » and « Hole » are in the new window (B2.5, TASK-0674)
+
+What exists now:
+
+- The tool « Join » shows a card with three ways: « Join », « Cut » and « Keep common ». One touch on another part sends `Union`, `Subtract` or `Intersect`.
+  A choice of another part in a list does the same.
+- The tool « Hole » takes one touch on a plane face, then the diameter and the depth. A depth of 0 goes through. The key is T.
+- The older row « Cut with » left the window. The window now sends 50 of the 99 commands.
+
+What stays: the touch of « Hole » does not snap to a centre. On the phone, the card of « Join » can lie over parts.
+
+Proofs, on Windows only: touch and mouse tests that compare the sent command, and pictures of the two sizes. Nobody tried the two tools on a phone.
+Another agent reviewed the code two times: six findings, all corrected.
+New diagnostic codes: none. Open entries: none new. Open findings: none.
