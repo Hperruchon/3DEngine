@@ -1,0 +1,217 @@
+{
+  "about": "A hole with its shaft. The true radius counts, not the 64 facets. Diameters, with the function on the two round faces.",
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "FIT-11",
+      "rows": ["B1.3"],
+      "title": "Radius 15, a good gap",
+      "given": {
+        "hole": 30,
+        "shaft": 29.97,
+        "function": "turn-fine",
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+      },
+      "expected": {
+        "size": 30,
+        "range": [0.02, 0.074],
+        "totalGap": 0.03,
+        "verdict": "good"
+      },
+      "how": ["30 - 29.97 = 0.03", "size 30 is in 18 to 30: 0.020 to 0.074"],
+      "plantedError": {
+        "what": "The hole is measured on its 64 facets: 30 cos(pi/64) - 29.97",
+        "wouldGive": {
+          "totalGap": -0.006136,
+          "verdict": "refused",
+          "reason": "overlap"
+        }
+      }
+    },
+    {
+      "id": "FIT-12",
+      "rows": ["B1.3"],
+      "title": "Radius 15, too tight",
+      "given": {
+        "hole": 30,
+        "shaft": 29.99,
+        "function": "turn-fine",
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+      },
+      "expected": {
+        "size": 30,
+        "range": [0.02, 0.074],
+        "totalGap": 0.01,
+        "verdict": "refused",
+        "reason": "too tight",
+        "tooTightBy": 0.01
+      },
+      "how": ["30 - 29.99 = 0.01", "0.020 - 0.010 = 0.010"],
+      "plantedError": {
+        "what": "The shaft is measured on its 64 facets: 30 - 29.99 cos(pi/64)",
+        "wouldGive": {
+          "totalGap": 0.046124,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-13",
+      "rows": ["B1.3"],
+      "title": "Radius 15, too wide",
+      "given": {
+        "hole": 30,
+        "shaft": 29.92,
+        "function": "turn-fine",
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+      },
+      "expected": {
+        "size": 30,
+        "range": [0.02, 0.074],
+        "totalGap": 0.08,
+        "verdict": "refused",
+        "reason": "too wide",
+        "tooWideBy": 0.006
+      },
+      "how": ["30 - 29.92 = 0.08", "0.080 - 0.074 = 0.006"],
+      "plantedError": {
+        "what": "The value 0.01, which is only for the word touch, is the tolerance of the range",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-14",
+      "rows": ["B1.3"],
+      "title": "Radius 15, the shaft is in the material",
+      "given": {
+        "hole": 30,
+        "shaft": 30.01,
+        "function": "turn-fine",
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+      },
+      "expected": {
+        "size": 30,
+        "range": [0.02, 0.074],
+        "totalGap": -0.01,
+        "verdict": "refused",
+        "reason": "overlap",
+        "overlap": 0.01
+      },
+      "how": ["30 - 30.01 = -0.01", "30.01 is 0.01 larger than the hole"],
+      "plantedError": {
+        "what": "The shaft is measured on its 64 facets: 30 - 30.01 cos(pi/64)",
+        "wouldGive": {
+          "totalGap": 0.026148,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-15",
+      "rows": ["B1.3"],
+      "title": "A pin of 3 with no gap",
+      "given": {
+        "hole": 3,
+        "shaft": 3,
+        "body": "the block 7 x 7 x 13.795 of that test, with the pin through it on its axis",
+        "function": "turn-wide"
+      },
+      "expected": {
+        "size": 3,
+        "range": [0.06, 0.18],
+        "totalGap": 0,
+        "verdict": "refused",
+        "reason": "too tight",
+        "tooTightBy": 0.06
+      },
+      "how": ["3 - 3 = 0", "size 3 is in the row up to 3: 0.060 to 0.180", "0.060 - 0 = 0.060"],
+      "plantedError": {
+        "what": "A pair that touches is skipped, as before B1.2",
+        "wouldGive": {
+          "verdict": null
+        }
+      },
+      "agrees": "A_Pin_With_No_Gap_In_Its_Hole_Passes_The_Gap"
+    },
+    {
+      "id": "FIT-16",
+      "rows": ["B1.3"],
+      "title": "The bought pin of the hinge box",
+      "given": {
+        "hole": 3.113,
+        "shaft": 3,
+        "function": "turn-wide",
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+      },
+      "expected": {
+        "size": 3.113,
+        "range": [0.07, 0.22],
+        "totalGap": 0.113,
+        "verdict": "good"
+      },
+      "how": ["3.113 - 3 = 0.113", "the size is the hole, 3.113, so the row 3 to 6: 0.070 to 0.220"],
+      "plantedError": {
+        "what": "The gap of the radius, 0.0565, is taken as the total gap",
+        "wouldGive": {
+          "totalGap": 0.0565,
+          "verdict": "refused"
+        }
+      }
+    },
+    {
+      "id": "FIT-17",
+      "rows": ["B1.3"],
+      "title": "The size is the hole and not the shaft",
+      "given": {
+        "hole": 3.01,
+        "shaft": 2.945,
+        "function": "turn-wide",
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+      },
+      "expected": {
+        "size": 3.01,
+        "range": [0.07, 0.22],
+        "totalGap": 0.065,
+        "verdict": "refused",
+        "reason": "too tight",
+        "tooTightBy": 0.005
+      },
+      "how": ["3.01 - 2.945 = 0.065", "3.01 is in 3 to 6: 0.070 to 0.220", "0.070 - 0.065 = 0.005"],
+      "plantedError": {
+        "what": "The size is the shaft, 2.945, so the row up to 3",
+        "wouldGive": {
+          "range": [0.06, 0.18],
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-18",
+      "rows": ["B1.3"],
+      "title": "The shaft is beside the axis of the hole",
+      "given": {
+        "hole": 30,
+        "shaft": 29.97,
+        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end",
+        "shaftMoved": [0.005, 0, 0],
+        "function": "turn-fine"
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "axes not in line",
+        "axisDistance": 0.005
+      },
+      "how": ["the axes are parallel and 0.005 apart", "the diameters alone would give 0.03, as FIT-11. The nearest side has 0.015 - 0.005 = 0.010"],
+      "plantedError": {
+        "what": "Only the diameters are compared",
+        "wouldGive": {
+          "totalGap": 0.03,
+          "verdict": "good"
+        }
+      },
+      "reading": "The annex gives good to a flat lid that is moved to one side, and not-verified to axes that are not in line. The second sentence decides for a shaft: it gives fewer good answers."
+    }
+  ]
+}
