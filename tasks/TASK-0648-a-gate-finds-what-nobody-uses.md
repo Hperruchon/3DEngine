@@ -1,7 +1,7 @@
 ---
 id: 0648
 title: A gate finds the code and the documents that nobody uses
-status: Active
+status: Done
 phase: P0.284
 opened: 2026-12-25
 depends-on: [0640]
