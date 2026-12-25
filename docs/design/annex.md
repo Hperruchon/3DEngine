@@ -345,7 +345,7 @@ If he or the phone is absent: the needs of the rows decide what goes on. The col
 
 It starts after W0.
 
-**C0. Decision and empty module** `Design.Mechanics`: it references only `Design.Values`, and no package. Plain numbers in, plain numbers out. Same result on each device, with our own sine and cosine. Add it to the lists of the dependency gate and of the determinism gate. A force is one general record, `ForceRecord`. `registry.md` section 2 gives its fields. Weight, spring and motor are the first sources. The ground and the air use the same record later, with no change to the rest (Q67).
+**C0. Decision and empty module** `Design.Mechanics`: it references only `Design.Values`, and no package. Plain numbers in, plain numbers out. Same result on each device, with our own sine and cosine. Add it to the lists of the dependency gate and of the determinism gate. A force is one general record, `ForceRecord`. `registry.md` section 2 gives its fields. Load, push and spring are the first sources (ADR-0801). The ground and the air use the same record later, with no change to the rest (Q67).
 
 **Levels.** 1: one moving part with one motor, screw or spring. 1 bis: one bar. 2: linked parts. 3: ground. 4: shocks. 5: FEM. 6: whole machine. There is no contact before level 3.
 

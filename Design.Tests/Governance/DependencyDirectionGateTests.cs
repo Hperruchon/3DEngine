@@ -1209,8 +1209,8 @@ public class DependencyDirectionGateTests
     // ADR-0295 item 2 and ADR-0801 item 2: a calculation block gets numbers and gives numbers. It does not know the engine and no other
     // block. The row that adds a block adds its line here.
     [Theory]
-    [InlineData("Design.Mechanics", "Design.Values")]
-    public void A_Calculation_Block_References_Only_The_Projects_Of_Its_Line(string block, params string[] permitted)
+    [InlineData("Design.Mechanics", new[] { "Design.Values" })]
+    public void A_Calculation_Block_References_Only_The_Projects_Of_Its_Line(string block, string[] permitted)
     {
         var graph = Graph();
         Assert.True(graph.ContainsKey(block), $"{block}.csproj was not found.");

@@ -6,7 +6,8 @@ namespace Design.Mechanics;
 // the air all use it.
 //
 // Body        the number of the body that receives the force.
-// Against     the body that pushes. It receives the opposite force at the same place of the world. Null: the earth, the floor or the air.
+// Against     the body that pushes. It receives the opposite force and the opposite moment, at the same place of the world. Null: the earth,
+//             the floor or the air.
 // Point       where the force acts, in the frame of Body.
 // Force       in the world.
 // Moment      a turning effort of its own, in the world. The effect of Force with its arm is not in it.
@@ -14,9 +15,9 @@ namespace Design.Mechanics;
 // Damping     minus the change of Force for each m/s of the point relative to Against. Null: the step does not use it.
 // TurnDamping minus the change of Moment for each rad/s of Body relative to Against. Null: the step does not use it.
 // Source      the identifier of the load, spring, motor, joint or contact. A result names the cause with it.
-// Status      the weakest state of the numbers of this force. Unknown: the source cannot give the force, and no answer can be "good".
+// Status      the weakest state of the numbers of this force. Unknown: the source cannot give the force, and the answer is "not verified".
 //
-// The three matrices only keep the step stable. The force is always complete without them.
+// The three matrices only keep the step stable. Force and Moment are complete without them, so nobody adds a spring a second time.
 public readonly record struct ForceRecord(
     int Body,
     int? Against,

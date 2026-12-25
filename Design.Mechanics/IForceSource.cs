@@ -7,9 +7,11 @@ public interface IForceSource
     // How many numbers the source must remember between two steps. 0: none. The step keeps them, so it can save them and put them back.
     int StateSize { get; }
 
-    // Adds the forces of this instant to the list. It changes nothing else: the step can call it many times for one step.
+    // Adds the forces of one instant to the list. The time, the bodies and the state are those of this instant. It changes nothing else:
+    // the step can call it many times for one step.
     void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, ReadOnlySpan<double> state, List<ForceRecord> forces);
 
-    // Moves the memory over one accepted step. The time and the bodies are those of the middle of the step.
+    // Moves the memory over the given step. The time and the bodies are those of the middle of this step. For the state at the middle of a
+    // step, the caller moves a copy by half of the step. It moves the memory that it keeps one time for each accepted step.
     void Advance(double time, double step, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Span<double> state);
 }

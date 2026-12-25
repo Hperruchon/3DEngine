@@ -104,11 +104,13 @@ The module gives the factor and the motion columns of any point. The ground topi
 Middle rule, order 2. With q and v at the start, u at the end, and h the step:
 
 1. `qm = q + h/2 * w`. Pass 1 uses `w = v`. Pass 2 uses `w = (v + u) / 2`.
-2. b = needed effort at (qm, w) with zero acceleration, minus the outside efforts.
+2. b = needed effort at (qm, w) with zero acceleration, minus the complete outside efforts at (qm, w). The efforts of the springs and the dampers are in it.
 3. `A = M + J + h/2 * D + h^2/4 * K`, with dampers D and springs K.
-4. `r = (M + J - h/2 * D - h^2/4 * K) * v + h * (-b - K * (q - q0))`.
+4. `r = (M + J) * v + (h/2 * D + h^2/4 * K) * w1 - h * b`. w1 is the end speed u of the last pass, and v in pass 1. D and K come from the force records (ADR-0801 item 8) and from the springs of the joints.
 5. Solve `A * u = r + P(u)`. P holds the bounded pushes: motor, friction, stop.
 6. `q = q + h * (v + u) / 2`.
+
+S1.1 corrected the lines 2 and 4: a force record is complete, so the old line 4 counted a spring two times. Recalculated with one free number: `MOT-02` gives 9.999873 mm and `MOT-32` gives 16.8541 m/s in 256 steps.
 
 Reason: a free fall is exact, a spring keeps its energy, and a stiff spring does not explode. The error becomes 4 times smaller when h is halved.
 

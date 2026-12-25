@@ -1,7 +1,7 @@
 namespace Design.Mechanics;
 
-// The air or the water around the machine (ADR-0801 item 7). A source of the air reads it. Nothing calculates the air today
-// (docs/limits.md).
+// The air or the water around the machine (ADR-0801 item 7). A source of the air reads it. With no medium, the density, the viscosity and
+// the velocity are 0 at each point, so such a source gives no force.
 public interface IMedium
 {
     // The point is in the world, in m. The time is in s.

@@ -36,7 +36,7 @@ All of this works by hand. The assistant uses the same commands and never blocks
 
 Not in this tool: soft ground, sand, liquid, soft feet, belts, gears that work by contact, closed loops, glue. The answer is "pas vérifié" with the name of the missing thing.
 
-Air is not calculated. The general force record of C0 (body, point, direction, size at an instant, source) is its place. Do not add a second record. The line « Air » of the card comes from S3.11.
+Air is not calculated. The general force record (`ForceRecord`, ADR-0801) is its place. Do not add a second record. The line « Air » of the card comes from S3.11.
 
 ## 3. Definitions
 
