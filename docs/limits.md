@@ -27,14 +27,14 @@ adds it.
   gives a warning only.
 - No test opens a set of kept old projects. Until it exists, nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 69 commands and 13 of the 33 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 24 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 72 commands and 13 of the 34 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 27 commands have no place in the window:
 
 - bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
-  `RemoveScrew`;
+  `RemoveScrew`, `AddFit`, `SetFit`, `RemoveFit`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 

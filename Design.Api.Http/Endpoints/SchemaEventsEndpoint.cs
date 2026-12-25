@@ -100,6 +100,17 @@ internal static class SchemaEventsEndpoint
         ["verification"] = new FieldSchema("object", Required: false),
     };
 
+    // ADR-0298 item 1 (row B1.1, TASK-0659): the whole record of the function of a gap. The opposite faces and the typed limits can be null.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> FitFields = new Dictionary<string, FieldSchema>(Fields(
+        ("fitId", "guid"), ("function", "string"), ("faceA", "object"), ("faceB", "object")), StringComparer.Ordinal)
+    {
+        ["oppositeA"] = new FieldSchema("object", Required: false),
+        ["oppositeB"] = new FieldSchema("object", Required: false),
+        ["minimum"] = new FieldSchema("number", Required: false),
+        ["maximum"] = new FieldSchema("number", Required: false),
+        ["source"] = new FieldSchema("string", Required: false),
+    };
+
     // ADR-0051 item 9: a datum can have no name, so the name can be null.
     private static readonly IReadOnlyDictionary<string, FieldSchema> DatumCreatedFields = new Dictionary<string, FieldSchema>(Fields(("datumId", "guid")), StringComparer.Ordinal)
     {
@@ -152,6 +163,9 @@ internal static class SchemaEventsEndpoint
         new("contact.removed", Fields(("contactId", "guid"))), // ADR-0254 item 3, TASK-0570
         new("screw.created", Fields(("screwId", "guid"), ("size", "string"), ("length", "number"), ("head", "string"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"))), // ADR-0255 item 2, TASK-0571
         new("screw.removed", Fields(("screwId", "guid"))), // ADR-0255 item 2, TASK-0571
+        new("fit.created", FitFields), // ADR-0298 item 1, TASK-0659
+        new("fit.changed", FitFields), // ADR-0298 item 1, TASK-0659
+        new("fit.removed", Fields(("fitId", "guid"))), // ADR-0298 item 1, TASK-0659
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

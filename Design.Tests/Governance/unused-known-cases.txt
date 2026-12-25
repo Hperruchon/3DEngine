@@ -157,6 +157,14 @@ Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
 Design.Mechanics.Vector3D : used by row S3.6
 Design.Values.DecimalText : used by row B2.1
+Design.Values.FitRange : used by row B1.2
+Design.Values.FitTable.Below(int?, int?) : used by row B1.2
+Design.Values.FitTable.Grades : used by row B1.2
+Design.Values.FitTable.Hole(int?) : used by row B1.2
+Design.Values.FitTable.Limits(string, double) : used by row B1.2
+Design.Values.FitTable.OnLimit : used by row B1.2
+Design.Values.FitTable.Range(string, double) : used by row B1.2
+Design.Values.FitTable.WideDeviations : used by row B1.2
 Design.Values.LowHigh : used by row B1.2
 Design.Values.Units : used by row B2.1
 Design.Values.ValueState : used by row B1.2
