@@ -145,6 +145,18 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Electric.Circuit : used by row S5.6
+Design.Electric.CircuitChecks : used by row S5.6
+Design.Electric.CircuitGraph : used by row S5.6
+Design.Electric.CircuitIsland : used by row S5.6
+Design.Electric.CircuitSolution : used by row S5.6
+Design.Electric.CircuitSolver : used by row S5.6
+Design.Electric.CircuitState : used by row S5.6
+Design.Electric.Conductor : used by row S5.6
+Design.Electric.Load : used by row S5.6
+Design.Electric.LoadKind : used by row S5.6
+Design.Electric.Source : used by row S5.6
+Design.Electric.Wire : used by row S5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6
