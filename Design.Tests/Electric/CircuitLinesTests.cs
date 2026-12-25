@@ -224,6 +224,43 @@ public class CircuitLinesTests
         Assert.Equal(without, machine.Voltage(2, 0, 7).Together.Volts!.Value, 1e-9);
     }
 
+    // Each of these machines looks ordered, and one load sends its current the wrong way: a strong pack that lifts the shared minus, a motor that turns
+    // too fast, and a load with exchanged pins. The answer must still be the lowest one of all choices.
+    [Fact]
+    public void A_Current_That_Goes_Backwards_Has_No_Order()
+    {
+        void Same(int load, CircuitRange range)
+        {
+            var lowest = double.MaxValue;
+            for (var choice = 0; choice < 1 << range.Conductors.Count + range.Loads.Count; choice++)
+            {
+                bool Side(int bit) => (choice >> bit & 1) == 1;
+                Load[] loads = [.. range.Loads.Index().OrderBy(one => one.Index != load).Where(one => one.Index == load || !one.Item.CanBlock || Side(range.Conductors.Count + one.Index)).Select(one => one.Item.Most)];
+                var solution = CircuitSolver.Solve(new(range.Nets, [.. range.Conductors.Select((wire, i) => new Conductor(wire.A, wire.B, Side(i) ? wire.HighOhm : wire.LowOhm))],
+                    [.. range.Sources.Select(source => new Source(source.Plus, source.Minus, source.LowVolts, source.LowOhm))], loads));
+                lowest = Math.Min(lowest, solution.LoadVolts[0]!.Value);
+            }
+            Assert.Equal(lowest, new CircuitLines(range).Voltage(load, 0, 100).Together.Volts!.Value, 1e-9);
+        }
+        SourceRange Pack(int plus, double volts) => new(plus, 0, volts, volts, 0, 0, true);
+        CircuitRange packs = new(4, [Exact(3, 0, 1)], [Pack(1, 3), Pack(2, 12)], [new(new Load(1, 3, LoadKind.Ohm, 1), true), new(new Load(2, 3, LoadKind.Ohm, 1))]);
+        Same(1, packs);
+        Assert.Equal(6, new CircuitLines(packs).Voltage(1, 6.5, 20).Together.Volts!.Value, 1e-9);
+        ConductorRange[] wire = [new(1, 2, 0.1, 1)];
+        Same(0, new(3, wire, [Pack(1, 6)], [new(new Load(2, 0, LoadKind.Ohm, 4)), new(new Load(2, 0, LoadKind.Ohm, 2, 12))]));
+        Same(0, new(3, wire, [Pack(1, 6)], [new(new Load(0, 2, LoadKind.Ohm, 4)), new(new Load(2, 0, LoadKind.Ohm, 2))]));
+        Same(0, new(3, wire, [Pack(1, 6)], [new(new Load(0, 2, LoadKind.Ohm, 4))]));
+        // Beside a card of constant power of 12 W, with the 3 V motor still: V = 12 - V - 12 / V, so V is 3 + the root of 3.
+        CircuitRange card = packs with { Loads = [.. packs.Loads, new(new Load(2, 3, LoadKind.Watts, 12))] };
+        Assert.Equal(3 + Math.Sqrt(3), new CircuitLines(card).Voltage(1, 0, 20).Together.Volts!.Value, 1e-9);
+        // A motor with exchanged pins that turns: (6 + 5) / 2.1 A. Two packs in a line give their two voltages.
+        CurrentLine turned = new CircuitLines(new(3, [Exact(1, 2, 0.1)], [Pack(1, 6)], [new(new Load(0, 2, LoadKind.Ohm, 2, 5))])).Current(0, 4);
+        Assert.Equal(11 / 2.1, turned.Together!.Value, 1e-9);
+        Assert.Equal((Verdict.Refused, 5.5), (turned.Word, turned.Careful!.Value));
+        Assert.Equal(11, new CircuitLines(new(4, [Exact(2, 3, 0)], [Pack(1, 6), new(2, 1, 5, 5, 0, 0, true)], [new(new Load(3, 0, LoadKind.Ohm, 1))])).Current(0, 4).Careful!.Value, 1e-9);
+        Assert.Throws<ArgumentException>(() => new CircuitLines(new(2, [], [Pack(1, 6)], [new(new Load(1, 0, LoadKind.Ohm, 2, 9), new Load(1, 0, LoadKind.Ohm, 2), false)])));
+    }
+
     // The card sends 0.5 A through the shared minus wire, and the motor of the other pack sends 0.2 to 3 A the other way. The current can be 0.
     [Fact]
     public void Two_Currents_That_Go_Against_Each_Other_Prove_No_Current()
@@ -302,6 +339,7 @@ public class CircuitLinesTests
     [Theory]
     [InlineData(4, Verdict.Good)]
     [InlineData(6.4, Verdict.NotVerified)]
+    [InlineData(6.598, Verdict.Refused)]
     public void A_Large_Machine_With_A_Loop_Has_A_Word_When_It_Has_A_Margin(double needed, Verdict word)
     {
         List<ConductorRange> wires = [new(2, 0, 0, 0.02), new(3, 1, 0, 0.02), new(3, 1, 0.01, 0.05)];
@@ -317,6 +355,11 @@ public class CircuitLinesTests
             Assert.Equal(word, machine.Voltage(i, needed, 8.4).Word);
         Assert.Equal(Verdict.Good, machine.Current(0, 8).Word);
         Assert.Equal(Verdict.NotVerified, new CircuitLines(new(24, wires, [pack, pack], loads)).Voltage(0, 4, 8.4).Word);
+        // A load with its two pins on one side is outside of the careful limit.
+        foreach (var pins in new[] { (4, 6), (5, 7) })
+            Assert.Equal(Verdict.NotVerified, new CircuitLines(new(24, wires, [pack], [.. loads, new(new Load(pins.Item1, pins.Item2, LoadKind.Ohm, 12))])).Voltage(0, 4, 8.4).Word);
+        Assert.Equal(8.4, machine.Voltage(1, 4, 8.3).Highest.Volts);
+        Assert.NotEqual(Verdict.Good, machine.Voltage(1, 4, 8.3).Word);
         // The solved voltage with the worst sides is above the limit.
         Circuit worst = new(24, [.. wires.Select(wire => new Conductor(wire.A, wire.B, wire.HighOhm))], [new(0, 1, 6.6, 0.04)], [.. loads.Select(load => load.Most)]);
         Assert.True(CircuitSolver.Solve(worst).LoadVolts[1] > machine.Voltage(1, 4, 8.4).Together.Volts);

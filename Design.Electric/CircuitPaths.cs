@@ -4,9 +4,9 @@ namespace Design.Electric;
 
 // Which conductors and sources the current of each load uses. An element is a conductor, or a source after the last conductor.
 //
-// An island is "ordered" when its conductors and sources have no loop, each one is used in one direction only, and two of them have loads of
-// which one group holds the other one, or no load in common. The plus wire and the minus wire of a branch are then one branch of a tree, and
-// each load is between its branch and the root. In such a tree the effect of each number has one direction, whatever the other numbers are:
+// An island is "ordered" when three things are true. Its conductors and sources have no loop. Each one is used in one direction only. For two of
+// them, the loads of one hold the loads of the other, or they have no load in common. The plus wire and the minus wire of a branch are then
+// one branch of a tree, and each load is between its branch and the root. While no current goes backwards, each number has one direction:
 // - more resistance or less voltage on the way of a load lowers its voltage, and raises the voltage of each load beside this way;
 // - more current of a load lowers the voltage of each load that shares a part of its way, and changes no other one.
 internal sealed class CircuitPaths

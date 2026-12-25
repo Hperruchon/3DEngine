@@ -31,9 +31,12 @@ internal sealed class CircuitExtremes
     private readonly CircuitState[] states;
     private readonly Dictionary<(Motors, int, int), (CircuitState State, double[] Volts)> lowest = [];
     private readonly Dictionary<(Motors, int, int), double[]> highest = [];
+    private readonly Dictionary<int, bool> ordered = [];
 
     public CircuitExtremes(CircuitRange range)
     {
+        if (range.Loads.Any(load => load.Least with { Amount = 0 } != load.Most with { Amount = 0 }))
+            throw new ArgumentException("The two sides of a load differ in more than their amount.");
         this.range = range;
         Circuit all = new(range.Nets, [.. range.Conductors.Select(wire => new Conductor(wire.A, wire.B, wire.LowOhm))],
             [.. range.Sources.Select(source => new Source(source.Plus, source.Minus, source.HighVolts, source.LowOhm))], [.. range.Loads.Select(load => load.Most)]);
@@ -56,11 +59,12 @@ internal sealed class CircuitExtremes
     public double LeastAmps(int conductor, int motor)
     {
         var island = paths.IslandOfElement[conductor];
-        var battery = OnlyBattery(island, source => !paths.IsOrdered(island) || paths.OnOneWay(range.Conductors.Count + source, conductor));
+        var isOrdered = IsOrdered(island);
+        var battery = OnlyBattery(island, source => !isOrdered || paths.OnOneWay(range.Conductors.Count + source, conductor));
         double Amps(Circuit circuit) => CircuitSolver.Solve(circuit) is var solution && solution.Loads.All(state => state == CircuitState.Solved) ? solution.ConductorAmps[conductor] ?? 0 : 0;
         if (LowestOfPowers(island, Motors.One, motor).State != CircuitState.Solved)
             return 0;
-        if (paths.IsOrdered(island))
+        if (isOrdered)
             return Math.Abs(Amps(Build(island, Motors.One, motor, null,
                 element => paths.OnOneWay(element, conductor),
                 source => source == battery || !paths.OnOneWay(range.Conductors.Count + source, conductor),
@@ -80,7 +84,7 @@ internal sealed class CircuitExtremes
     // Not less than the voltage at the pins of a load that takes no current, in the two directions. In an ordered island, each other load lowers the
     // voltage, so no loss counts.
     public double? OpenVolts(int load)
-        => paths.IsOrdered(paths.IslandOfLoad[load])
+        => IsOrdered(paths.IslandOfLoad[load])
             ? Enumerable.Range(0, range.Sources.Count).Where(i => paths.Uses(load, range.Conductors.Count + i)).Sum(i => range.Sources[i].HighVolts)
             : Highest(load, Motors.Free, still: true).Volts is { } high && Lowest(load, Motors.Free, still: true).Volts is { } low ? Math.Max(high, -low) : null;
 
@@ -89,8 +93,10 @@ internal sealed class CircuitExtremes
         if (states[load] is CircuitState.NoSource or CircuitState.NoReturn)
             return new(states[load], null);
         var island = paths.IslandOfLoad[load];
-        // A lowest voltage, and each search in an island with no order, needs the largest current of the other loads.
-        if ((low || !paths.IsOrdered(island)) && LowestOfPowers(island, motors, motor).State is not CircuitState.Solved and var state)
+        // A lowest voltage, and each search in an island with no order, needs the largest current of the other loads. The order comes first: these
+        // currents follow from it.
+        var isOrdered = IsOrdered(island);
+        if ((low || !isOrdered) && LowestOfPowers(island, motors, motor).State is not CircuitState.Solved and var state)
             return new(low ? state : CircuitState.NotSettled, null);
         return Search(load, low, motors, motor, still, oneBatteryAgainst);
     }
@@ -98,7 +104,7 @@ internal sealed class CircuitExtremes
     private LoadVoltage Search(int load, bool low, Motors motors, int motor, bool still, bool oneBatteryAgainst)
     {
         var (island, wires) = (paths.IslandOfLoad[load], range.Conductors.Count);
-        var battery = oneBatteryAgainst ? OnlyBattery(island, source => !paths.IsOrdered(island) || paths.Uses(load, wires + source)) : null;
+        var battery = oneBatteryAgainst ? OnlyBattery(island, source => !IsOrdered(island) || paths.Uses(load, wires + source)) : null;
         var pins = range.Loads[load].Most;
         LoadVoltage Of(Circuit circuit)
         {
@@ -110,7 +116,7 @@ internal sealed class CircuitExtremes
                 .Concat(circuit.Loads.Where((_, i) => solution.Loads[i] is not (CircuitState.NoSource or CircuitState.NoReturn)).Select(one => (one.Plus, one.Minus))));
             return joined[pins.Plus] == joined[pins.Minus] && solution.Volts[pins.Plus] - solution.Volts[pins.Minus] is { } volts ? new(CircuitState.Solved, volts) : new(CircuitState.Collapse, null);
         }
-        if (paths.IsOrdered(island))
+        if (IsOrdered(island))
             return Of(Build(island, motors, motor, (load, still),
                 element => paths.Uses(load, element) == low,
                 source => (paths.Uses(load, wires + source) != low) != (source == battery),
@@ -179,6 +185,24 @@ internal sealed class CircuitExtremes
                     (volts[i], settled) = (number, false);
         }
         return volts;
+    }
+
+    // The order of CircuitPaths holds while no current goes backwards. With two sources, a strong one can lift the common minus above the plus of a
+    // small one. With one source, a voltage below 0 needs a card that falls, and the word of this card says it.
+    private bool IsOrdered(int island)
+    {
+        if (ordered.TryGetValue(island, out var known))
+            return known;
+        ordered[island] = paths.IsOrdered(island);
+        if (!ordered[island] || Enumerable.Range(range.Conductors.Count, range.Sources.Count).Count(i => paths.IslandOfElement[i] == island) < 2)
+            return ordered[island];
+        if (LoadsOf(island).Where(i => range.Loads[i].Most.Kind == LoadKind.Ohm).ToArray().All(i => Lowest(i, Motors.Free).Volts >= 0))
+            return true;
+        foreach (var key in lowest.Keys.Where(key => key.Item3 == island).ToArray())
+            lowest.Remove(key);
+        foreach (var key in highest.Keys.Where(key => key.Item3 == island).ToArray())
+            highest.Remove(key);
+        return ordered[island] = false;
     }
 
     private IEnumerable<int> Powers(int island, Motors motors, int motor)

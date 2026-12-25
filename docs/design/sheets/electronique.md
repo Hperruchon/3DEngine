@@ -174,14 +174,14 @@ A regulator output is solved first, then its input. Input below `Vout + dropVolt
 **4.5 Lowest voltage, highest voltage, highest current**
 
 *Voltage at a load (S5.3).* When one number changes alone, a voltage goes only up or only down. So its lowest and its highest value are at a choice of sides.
-1. An island is ordered when three things are true. Its wires and sources have no loop. Each one carries current in one direction only. For two of them, the loads of one hold the loads of the other, or they have no load in common.
+1. An island is ordered when three things are true. Its wires and sources have no loop. Each one carries current in one direction only. For two of them, the loads of one hold the loads of the other, or they have no load in common. With two sources, no resistance can have a voltage below 0.
 2. In an ordered island, the lowest voltage of a load has these sides. On its own way: high resistances, empty battery. Beside its way: low resistances, full battery. Each other load that can be on is on, with its largest current. The highest voltage has the opposite sides.
 3. In another island, try each choice of the sides, at most 1,024. Wires that the same loads use count as one.
-4. More choices, with one source and each load between its two sides: a careful limit. On the best way from the source to the load, each wire loses its high resistance times its careful sum. A line that passes this limit is "bon". A line that does not pass it is "pas vérifié".
+4. More choices, with one source and each load between its two sides: a careful limit. On the best way from the source to the load, each wire loses its high resistance times its careful sum. A line that passes this limit is "bon". A load that fails alone, with the low resistances and the empty battery, is "refusé". Between the two: "pas vérifié".
 5. Each other case with more choices: pas vérifié.
 6. Another load of constant power counts as a current. The largest one is its power over its own lowest voltage. The smallest one is its power over its own highest voltage. These voltages follow from each other: repeat until they stay, at most 60 times. The limit is proven, and with several strong loads it is more careful than the true lowest voltage.
 
-Reason: the first rule of this sheet looked at the sign of each change, one number at a time. It stopped too early when two numbers need each other. Two packs with one shared minus then got a false "bon" of 0.25 V. A program with each choice judged 20 million circuits of small machines with the new rule and found no false word.
+Reason: the first rule of this sheet looked at the sign of each change, one number at a time. It stopped too early when two numbers need each other. Two packs with one shared minus then got a false "bon" of 0.25 V. A program with each choice judged 20 million circuits of small machines with the new rule and found no false word. The program of the reviewer judged 209 million.
 
 *Current in a conductor.* Low = solver with battery full, low resistances, motors blocked. High = the sum of the loads whose current can go through it. Each one is at the full battery voltage with no loss, and a constant power is at its lowest voltage. With two loads in series or two joined sources, this sum misses a current, so there is no High. High below the limit: bon. Low above the limit: judged by section 4.6. Between: ça dépend. Two wires in parallel: each one must support the whole sum, because one contact can be loose.
 

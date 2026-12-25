@@ -84,3 +84,7 @@ high side, and motors can be blocked together or alone.
 - 2026-12-25: a program with each choice judged the words of small machines: 19,954,132 circuits, no false "good" and no false "refused". One word was
   wrong beside a load that is refused itself. A small form of this program is a test.
 - 2026-12-25: forty-two planted faults of forty-two make a test fail.
+- 2026-12-25: the second review judged 209 million circuits of its own and found 4 medium and 3 low findings. All are corrected. With two sources, a shared
+  minus can lift above the plus of a small pack, and the order of the island is then false. A test of this case also showed that the order was
+  decided too late.
+- 2026-12-25: fifty-four planted faults: fifty-three make a test fail. For the last one, a pin on the wrong side, another rule gives the same answer.

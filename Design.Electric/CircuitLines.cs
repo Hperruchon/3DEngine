@@ -47,7 +47,8 @@ public sealed class CircuitLines(CircuitRange range)
         {
             alone = motors.Select(motor => extremes.Lowest(load, Motors.One, motor)).MinBy(one => one.Volts ?? double.MinValue);
             // A voltage that falls with the best side of each number is a proof too.
-            low = Failed(low, motors.Any(motor => Word(extremes.HighestWithEmptyBattery(load, Motors.One, motor), needed, double.MaxValue) == Verdict.Refused));
+            low = Failed(low, motors.Any(motor => Word(extremes.HighestWithEmptyBattery(load, Motors.One, motor), needed, double.MaxValue) == Verdict.Refused)
+                || lowest.State == CircuitState.NotSettled && CarefulVoltages.HasTwoSides(range) && Word(WithNoOtherLoad(load), needed, double.MaxValue) == Verdict.Refused);
         }
 
         // A motor that stands still gets the highest voltage. Another motor can raise it through a common minus.
@@ -89,10 +90,18 @@ public sealed class CircuitLines(CircuitRange range)
 
     private double[]? Careful()
     {
-        if (!hasCareful)
+        if (!hasCareful && CarefulVoltages.HasTwoSides(range))
             careful = CarefulVoltages.Lowest(range, [.. range.Loads.Select((_, i) => (loops[i] ??= Alone(i)).Conductors)]);
         hasCareful = true;
         return careful;
+    }
+
+    // With two sides, each other load only lowers the voltage. So this one is the best, for the empty battery.
+    private LoadVoltage WithNoOtherLoad(int load)
+    {
+        var source = range.Sources[0];
+        var solution = CircuitSolver.Solve(full with { Sources = [full.Sources[0] with { Volts = source.IsBattery ? source.LowVolts : source.HighVolts }], Loads = [range.Loads[load].Least] });
+        return new(solution.Loads[0], solution.LoadVolts[0]);
     }
 
     private static Verdict Word(LoadVoltage one, double lowest, double highest) => CircuitChecks.Voltage(one.State, one.Volts, lowest, highest);
@@ -108,7 +117,8 @@ public sealed class CircuitLines(CircuitRange range)
         return (loads[0], conductors);
     }
 
-    // Not less than the largest current of a load. A resistance takes less than its own current at the voltage that is there without it.
+    // Not less than the largest current of a load. A resistance takes less than its own current at the voltage that is there without it. With exchanged
+    // pins, the voltage of a motor that turns adds to it.
     private double? MostAmps(int load)
     {
         var most = range.Loads[load].Most;
@@ -116,6 +126,6 @@ public sealed class CircuitLines(CircuitRange range)
             return most.Amount;
         if (most.Kind == LoadKind.Watts)
             return most.Amount / (extremes.Lowest(load, Motors.Free).Volts ?? Careful()?[load]);
-        return (extremes.OpenVolts(load) ?? (Careful() is null ? null : range.Sources[0].HighVolts)) is { } volts ? Math.Max(volts, most.BackVolts) / most.Amount : null;
+        return (extremes.OpenVolts(load) ?? (Careful() is null ? null : range.Sources[0].HighVolts)) is { } volts ? (volts + most.BackVolts) / most.Amount : null;
     }
 }
