@@ -65,6 +65,8 @@ step away. The window of B3.4 adds or takes out one edge with one tap. A repeat 
    on a body of `MakeIndependent`, which keeps its own copy of the face.
    `SetChamfer` and `SetRound` obey the same rule for one edge. When a joint, a screw, a fit or a requirement names the face of an edge that leaves the list, or the ball of
    a corner that opens, the change is refused with the same code. A record has no fault that says that its face is gone. A later step has one, so item 5 applies to it.
+   A name that is no face of the step before the change loses nothing, so it stops no change. When the body lost an edge of the step, the faces of the step are not
+   known. Then each name with an item that the new list does not make stops the change.
 5. **A later step that cannot follow (extends ADR-0245 items 3 and 5).** The three commands use the rebuild of `SetBoxSize`. When a later step fails, the command applies, the body
    keeps its last solid and gets its fault. So no removal hides a fault, and no word of a check comes from an old form. The codes are those of `SetExtrudeDistance`:
    `E-FEATURE-ID-IN-USE`, `E-FEATURE-NOT-FOUND` and `W-FEATURE-REBUILD-FAILED`, because the codes of the family `FEATURE-SIZE` name a box and a cylinder.

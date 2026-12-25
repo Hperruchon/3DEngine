@@ -122,3 +122,4 @@ Self-review: the diff was read before the merge. The first version had no test o
 - 2026-12-25 · Nineteen planted faults, one for each rule. Each one makes a test of `EditTests` fail. The first run showed four rules with no test, and they have one now.
 - 2026-12-25 · Rebased on v0.699. The ledger, the roadmap and the count of the tests are at v0.700.
 - 2026-12-25 · Review: one high, one medium and one low finding. The three are corrected, with five more tests and ten more planted faults.
+- 2026-12-25 · Second look: the three corrections and ADR-0609 are accepted. One low finding: a name of no face stopped a change. It is corrected, with two tests and three planted faults.

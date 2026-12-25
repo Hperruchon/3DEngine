@@ -33,14 +33,19 @@ internal static class EdgeCutChange
                 return Failure(code!, message!);
             if (EdgeCut.Calls(backend, edges, section) is { Run: null, Missing: var missing })
                 return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot make the change of the {kind}: {missing}.");
-            // ADR-0609 item 4: a record that names the face of an edge that leaves the list would point at nothing. A later step gets its fault.
-            var kept = edges.Select(edge => edge.Name.Item).Concat(BallCorner.Of(edges).Select(corner => corner.Item)).ToHashSet();
-            if (FaceReaders.Record(document, face => face.FeatureId == target && !(face.ItemId is { } item && kept.Contains(item))) is { } reader)
+            // ADR-0609 item 4: a record that names the face of an edge that leaves the list would point at nothing. A later step gets its fault. A name
+            // that is no face of the step now does not count. When an edge of the step is gone from the body, each item can be such a face.
+            var kept = Items(edges);
+            var now = EdgeCut.Edges(step.EdgeText!, section, before, curved: null).Edges is { } present ? Items(present) : null;
+            if (FaceReaders.Record(document, face => face.FeatureId == target && face.ItemId is { } item && !kept.Contains(item) && now?.Contains(item) != false) is { } reader)
                 return Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face of the {kind} '{target}' that the new list of edges takes out. Change it or remove it first.");
         }
 
         return Task.FromResult(PrimitiveSize.Apply(command, document, backend, target, kind, output, PrimitiveSize.Feature));
     }
+
+    // The items of the faces that the step makes: one for each edge and one for each ball at a corner.
+    private static HashSet<Guid> Items(IReadOnlyList<SquareEdge> edges) => [.. edges.Select(edge => edge.Name.Item), .. BallCorner.Of(edges).Select(corner => corner.Item)];
 
     private static Task<CommandHandlerResult> Failure(string code, string message)
         => Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(code, message)));

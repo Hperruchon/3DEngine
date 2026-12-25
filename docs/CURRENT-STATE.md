@@ -487,8 +487,8 @@ What stays: the window has no place for the three commands (B3.4), and its list 
 refused. A person cannot put a removed step back, except with an undo.
 
 Proofs, on Windows only. RND-31 to RND-35 and RND-57 to RND-60 give their answers. A second project without the step agrees with each removal, for the volume, the
-box, the centre and the flag of the true circles. Twenty-nine planted faults each made a test
+box, the centre and the flag of the true circles. Thirty-two planted faults each made a test
 fail. The review found that each change after a `MakeIndependent` gave a fault, and that an edge could leave under a joint with no word. The two are corrected.
 
-The eight old projects open with the same design. This task did not read a run of main. New tests: 32. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
+The eight old projects open with the same design. This task did not read a run of main. New tests: 34. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
 Open entries: none new. Open findings: none.

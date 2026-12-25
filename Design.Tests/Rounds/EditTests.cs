@@ -338,6 +338,38 @@ public sealed class EditTests
         await Applied(objects.Session, new SetRoundCommand { RoundId = round, Edges = string.Join('|', corner), Radius = 5 });
     }
 
+    // ADR-0609 item 4: a requirement can name a face that the step does not have. It loses nothing, so it stops no change.
+    [NativeManifoldFact]
+    public async Task A_Name_Of_No_Face_Stops_No_Change()
+    {
+        using var objects = new PlantedObjects();
+        var box = await Box(objects);
+        var (one, two) = ($"{Face(box, "+x")},{Face(box, "+y")}", $"{Face(box, "-x")},{Face(box, "-y")}");
+        var chamfer = await objects.Made(new ChamferEdgesCommand { BodyId = box, Edges = $"{one}|{two}", Size = 2 });
+        foreach (var name in new[] { $"face:{chamfer}:chamfer", $"face:{chamfer}:chamfer:{Guid.NewGuid()}" })
+            await objects.Made(new AddRequirementCommand { Text = "R", References = name, Status = "to-verify" }, "requirementId");
+
+        await Applied(objects.Session, new SetChamferCommand { ChamferId = chamfer, Edges = $"{one}|{two}", Size = 3 });
+        await Applied(objects.Session, new SetChamferCommand { ChamferId = chamfer, Edges = two, Size = 3 });
+        Assert.Equal(180000 - (4.5 * 30), await Volume(objects.Session, chamfer), 6);
+    }
+
+    // ADR-0609 item 4: an earlier change took an edge of the second chamfer away, so its faces are not known and the reader of one stops the change.
+    [NativeManifoldFact]
+    public async Task A_Reader_Of_A_Step_With_A_Lost_Edge_Stops_The_Change()
+    {
+        using var objects = new PlantedObjects();
+        var box = await Box(objects);
+        var (one, two, other) = ($"{Face(box, "+x")},{Face(box, "+y")}", $"{Face(box, "-x")},{Face(box, "-y")}", $"{Face(box, "-x")},{Face(box, "+y")}");
+        var first = await objects.Made(new ChamferEdgesCommand { BodyId = box, Edges = two, Size = 2 });
+        var second = await objects.Made(new ChamferEdgesCommand { BodyId = first, Edges = $"{one}|{other}", Size = 1 });
+        var requirement = await objects.Made(new AddRequirementCommand { Text = "R", References = Face(second, "chamfer", EdgeName.Read(one).Edges[0].Item), Status = "to-verify" }, "requirementId");
+        await Applied(objects.Session, new SetChamferCommand { ChamferId = first, Edges = $"{one}|{two}", Size = 2 });
+
+        var message = (await Refused(objects, new SetChamferCommand { ChamferId = second, Edges = other, Size = 1 }, DiagnosticCodes.FeatureNotRemovable)).Message;
+        Assert.StartsWith($"The requirement '{requirement}'", message, StringComparison.Ordinal);
+    }
+
     // ADR-0609 item 3: a hole that is out cuts nothing from the wall of a cylinder, so the check of a fit has no step that it cannot read.
     [NativeManifoldFact]
     public async Task A_Removed_Hole_Meets_No_Wall()
