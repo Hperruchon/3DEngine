@@ -73,6 +73,7 @@ row that left is never used again.
 - P0.280 — The calculations share one project of values, and a gate holds the names of the register. v0.648, TASK-0655, ADR-0295.
 - P0.274 — Each step of a saved project records the version of the app. v0.649, TASK-0656, ADR-0296.
 - P0.277 — The texts of the window have one file for each language, and the first screen is in French and in English. v0.650, TASK-1603, ADR-0800.
+- P0.275 — Each false answer of the present checks has a test that names it. v0.651, TASK-0801.
 
 ## Track 0 — Foundations
 
@@ -468,7 +469,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | P0.273 | W1. Old projects open at each test. Track 0. Done at v0.634 (TASK-0800), with generated files only: the folder of the owner has no name yet. | preparation |
-| P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. | preparation |
+| P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. Done at v0.651 (TASK-0801). | preparation |
 | P0.276 | W4. Double-click start. Track 0. Done at v0.633 (TASK-1600). | preparation |
 | P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
 | P0.277 | W5a. Texts out of the code: mechanism and one screen. Track 0. Done at v0.650 (TASK-1603). | preparation |
