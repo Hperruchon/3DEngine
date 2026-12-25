@@ -238,7 +238,7 @@ internal sealed class RoundGap
         if (!Clean || shaft.High > Shaft.Radius + FitTable.OnLimit || hole.Low < Hole.Radius - FitTable.OnLimit)
             return false;
 
-        // This function says nothing of the heights where its wall is not. There the piece of the hole must be far from the shaft.
+        // This function says nothing of the heights where its wall is not whole. There the piece of the hole must be far from the shaft.
         var (one, other) = (Math.Max(p.Low, q.Low), Math.Min(p.High, q.High));
         return _hole.Walls.Where(wall => wall.Face.Tag == Hole.Tag).Any(wall => wall.Without(Math.Min(one, other), Math.Max(one, other), LengthTolerance.Length)
             .All(open => Far(shaft, q.Span(Math.Clamp(open.Low, q.Low, q.High), Math.Clamp(open.High, q.Low, q.High)), least)));
@@ -302,6 +302,7 @@ internal sealed class RoundGap
     private sealed class Wall
     {
         private readonly List<(double Low, double High)> _heights = [];
+        private readonly Lazy<List<(double Low, double High)>> _whole;
 
         public Wall(RoundFace face, RoundFace axis)
         {
@@ -313,14 +314,20 @@ internal sealed class RoundGap
                 else
                     _heights.Add((low, high));
             }
+
+            _whole = new(() =>
+            {
+                var levels = face.Pieces.SelectMany(piece => piece).Select(point => axis.View.Seen(point).Height).Order().ToList();
+                return [.. levels.Zip(levels.Skip(1)).Where(pair => pair.Second - pair.First > 2 * FitTable.OnLimit && face.WholeAt(axis.View, (pair.First + pair.Second) / 2))];
+            });
         }
 
         public RoundFace Face { get; }
 
-        // The parts of some heights that are more than a length from each height of this wall.
+        // The parts of some heights that are more than a length from each height where this wall goes all the way round.
         public IEnumerable<(double Low, double High)> Without(double low, double high, double length)
         {
-            foreach (var run in _heights)
+            foreach (var run in _whole.Value)
             {
                 if (low > high)
                     yield break;

@@ -93,3 +93,5 @@ The cases were written before the code, and no case changed.
   whole pieces decide, with their true circles, and not their nearest drawn points.
 - 2026-12-25: the third look found two more: a square hole above the hole of the function, and a sharp edge beside a known contact of a collar. The
   function now speaks only at the heights of its wall, and a known contact must bound the whole piece beside a round face.
+- 2026-12-25: the last look accepted ADR-0303 with two limits: a flat post beside a wall that is on one side only, and a face in the plane of a known
+  contact. The code now refuses both, so they are no limits. An edge under a collar that goes from one land of a table to another is refused too.

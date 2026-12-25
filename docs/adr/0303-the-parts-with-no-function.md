@@ -58,12 +58,13 @@ two bodies hold together. They do not say that the contact is correct.
    1. Its point on each body is on the two faces of a known contact: a function, or two faces that touch over an area. The limit is 0.000004 mm, and
       the depth of an overlap of this function more. A slope that starts at the edge of a known contact is the same contact when its
       nearest place is on it. This is true for this piece of the slope only. Beside a round face, each corner of the two pieces must
-      also be on the known face or behind its plane, because the true surface goes farther than the nearest drawn place.
+      also be on the known face or behind its plane, because the true surface goes farther than the nearest drawn place. The middle of
+      the corners in this plane counts too.
    2. The two drawn pieces are more than 0.01 mm apart in their distance from the axis of a hole and its shaft. The distances are those of the two
       whole pieces, with the true circles. A round face on another axis gets the depth of its facets. The nearest drawn point decides nothing,
       because the true contact can be at another point of the pieces.
-   3. The piece of the shaft is in the true circle of the shaft, and the piece of the hole is out of the true circle of the hole, at the heights of
-      the wall of this hole. At another height, item 3.2 decides. The function of this hole and this shaft then gives the answer.
+   3. The piece of the shaft is in the true circle of the shaft, and the piece of the hole is out of the true circle of the hole, at the
+      heights where the wall of this hole goes all the way round. At another height, item 3.2 decides. The function of this hole and this shaft then gives the answer.
 
    The true surface of a round face that turns outward can touch where its facets do not. The search adds the depth of the facets. When it finds
    such a place, and the two bodies have a "good" line, they get one more line, "round face near the other body".
@@ -87,7 +88,8 @@ two bodies hold together. They do not say that the contact is correct.
 **Good:** a forgotten function is visible. A whole answer "good" now says that no two bodies touch with no function, and that two bodies
 that are near have one.
 
-**Bad:** a contact on an edge or on a round face can have no function `rest`, so the answer of such a project stays "not verified". Two bodies that
+**Bad:** some good designs stay "not verified". An opening in the side of a hole gives a contact when the gap of the function is at most 0.01 mm on
+each side. A face beside a known contact, under a round face, gives "round face near the other body". A contact on an edge or on a round face can have no function `rest`, so the answer of such a project stays "not verified". Two bodies that
 have a function and are near in another place, and do not touch there, have no line. `CheckInterference` keeps the exact search of the gap,
 which is slow for a plate with many holes.
 

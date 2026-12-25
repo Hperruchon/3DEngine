@@ -31,6 +31,8 @@ internal sealed class FlatGap
             return new Point(p.X / length, p.Y / length, p.Z / length);
         }
 
+        public static Point Middle(List<Point> points) => new(points.Average(point => point.X), points.Average(point => point.Y), points.Average(point => point.Z));
+
         public double Dot(Point b) => (X * b.X) + (Y * b.Y) + (Z * b.Z);
 
         public Point Cross(Point b) => new((Y * b.Z) - (Z * b.Y), (Z * b.X) - (X * b.Z), (X * b.Y) - (Y * b.X));

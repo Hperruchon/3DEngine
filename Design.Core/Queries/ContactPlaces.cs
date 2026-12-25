@@ -120,7 +120,7 @@ internal static class ContactPlaces
             }
         }
 
-        ends.Add(new FlatGap.Point(ends.Average(point => point.X), ends.Average(point => point.Y), ends.Average(point => point.Z)));
+        ends.Add(FlatGap.Point.Middle(ends));
         return [.. ends.Select(point => (DrawnPieces.FromPiece(point, p).At, DrawnPieces.FromPiece(point, q).At))];
     }
 

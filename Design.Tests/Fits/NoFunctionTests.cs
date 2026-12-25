@@ -411,7 +411,8 @@ public sealed class NoFunctionTests
     // pin does not say where the true collar is. "oblique": the drawn collar is nearest to a corner of a post that is out of the true circle, and
     // the middle of the edge is in it. "slope": the drawn collar is nearest to the edge of the table under it, and its true edge goes into
     // the slope that starts there. "table" and "wide" have no slope, and they are good. "blade": a sharp edge
-    // starts at the end of the table, and the true edge of the collar rests on it too.
+    // starts at the end of the table, and the true edge of the collar rests on it too. "ridge": an oblique sharp
+    // edge is in a pocket of the wide table, and its two ends are on the table.
     [NativeManifoldTheory]
     [InlineData("second pin")]
     [InlineData("oblique")]
@@ -419,6 +420,7 @@ public sealed class NoFunctionTests
     [InlineData("table")]
     [InlineData("wide")]
     [InlineData("blade")]
+    [InlineData("ridge")]
     public async Task The_True_Edge_Is_Not_At_The_Nearest_Drawn_Point(string what)
     {
         using var objects = new PlantedObjects();
@@ -446,7 +448,7 @@ public sealed class NoFunctionTests
         else
         {
             // The table ends in a wall that leans by 45 degrees, or it has no wall.
-            (double, double)[] outline = what == "slope" ? [(80, -10), (105, -10), (105, 15.07), (99.93, 10), (80, 10)] : what == "wide" ? [(80, -10), (104, -10), (104, 10), (80, 10)] : [(80, -10), (99.93, -10), (99.93, 10), (80, 10)];
+            (double, double)[] outline = what == "slope" ? [(80, -10), (105, -10), (105, 15.07), (99.93, 10), (80, 10)] : what is "wide" or "ridge" ? [(80, -10), (104, -10), (104, 10), (80, 10)] : [(80, -10), (99.93, -10), (99.93, 10), (80, 10)];
             var half = 1 / Math.Sqrt(2);
             var table = await objects.Made(new RotateCommand { BodyId = await objects.Profile(6, outline), Qw = half, Qx = half, Qy = 0, Qz = 0 });
             block = await objects.Joined(block, await objects.Moved(table, 0, 3, 0));
@@ -456,7 +458,15 @@ public sealed class NoFunctionTests
                 block = await objects.Joined(block, await objects.Moved(blade, 99.93, 0, 10));
             }
 
-            await Fit(objects, FitRecord.Rest, await Face(objects, pin, 'z', -1, 10), await Face(objects, block, 'z', 1, 10));
+            var top = await Face(objects, block, 'z', 1, 10);
+            if (what == "ridge")
+            {
+                var ridge = await objects.Made(new RotateCommand { BodyId = await objects.Profile(5, (0, 3), (2, 3), (0, 10)), Qw = half, Qx = half, Qy = 0, Qz = 0 });
+                ridge = await objects.Made(new RotateCommand { BodyId = await objects.Moved(ridge, 0, 2.5, 0), Qw = Math.Cos(0.0075), Qx = 0, Qy = 0, Qz = -Math.Sin(0.0075) });
+                await objects.Joined(await objects.Cut(block, await objects.Block(99.9, 103, -2, 2, 4, 11)), await objects.Moved(ridge, 99.965, 0, 0));
+            }
+
+            await Fit(objects, FitRecord.Rest, await Face(objects, pin, 'z', -1, 10), top);
         }
 
         var info = await Check(objects);
@@ -468,22 +478,30 @@ public sealed class NoFunctionTests
         Assert.True(info.Verdict == (what is "table" or "wide" ? "good" : "not-verified"), string.Join("; ", info.Lines));
     }
 
-    // The third look of the review: the pin has the round hole of its function, and it touches the four walls of a square hole above it. "ledge": the
-    // pin stands on a ledge at the end of its hole. A cone at the end of the hole is no other contact.
+    // The third look of the review: the pin has the round hole of its function, and it touches the four walls of a square hole above it. "side": the
+    // hole goes higher on one side, and a flat post is on the other side. "ledge": the pin stands on a ledge at the end of its hole. A cone at the end of the hole is no other contact.
     [NativeManifoldTheory]
     [InlineData(FitRecord.Center, 30, "square")]
     [InlineData(FitRecord.SlideFine, 29.99, "square")]
+    [InlineData(FitRecord.SlideFine, 29.99, "side")]
     [InlineData(FitRecord.SlideFine, 29.99, "ledge")]
     [InlineData(FitRecord.SlideFine, 29.99, "cone")]
     public async Task Only_The_Wall_Of_A_Function_Is_Its_Contact(string function, double size, string what)
     {
         using var objects = new PlantedObjects();
-        var tool = await objects.Bar(30, 0, 0, -10, 5);
+        var tool = await objects.Bar(30, 0, 0, -10, what == "side" ? 30 : 5);
         var wall = await Round(objects, tool);
-        var block = await objects.Cut(await objects.Block(-20, 20, -20, 20, -10, 5), tool);
+        var block = await objects.Block(-20, 20, -20, 20, -10, 5);
+        if (what == "side")
+            block = await objects.Joined(block, await objects.Block(-20, -5, -20, 20, 5, 30));
+        block = await objects.Cut(block, tool);
         if (what == "ledge")
         {
             await objects.Joined(block, await objects.Cut(await objects.Block(-20, 20, -20, 20, -14, -10), await objects.Block(-10, 10, -10, 10, -15, -9)));
+        }
+        else if (what == "side")
+        {
+            await objects.Joined(block, await objects.Block(15, 20, -5, 5, 20, 30), await objects.Block(17, 20, -5, 5, 5, 20));
         }
         else if (what == "square")
         {
