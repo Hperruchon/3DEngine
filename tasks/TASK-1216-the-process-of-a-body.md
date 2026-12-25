@@ -109,7 +109,7 @@ A person or an agent says how a body is made and which side is down. The app giv
 
 ## Progress
 
-- 2026-12-25: the task is open. The command, the rules of the steps, the family, the data sheets, the tests and the decision exist. Left: the review, the lists, the checks.
+- 2026-12-25: the command, the rules of the steps, the family, the data sheets, the tests, the decision and the ledger entry exist. Left: the review and the last checks.
 
 ## Outcome
 
