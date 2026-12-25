@@ -1,7 +1,7 @@
 ---
 id: 1628
 title: Does a machine stand, and the friction that it needs
-status: Active
+status: Done
 phase: S7.4
 opened: 2026-12-25
 depends-on: [1625]
@@ -22,7 +22,6 @@ writes:
     - docs/design/lane/done.json
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
-    - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
@@ -75,10 +74,10 @@ The word is "good" only when the machine stands for each possible division of it
   "good", no fault. In 20 000 machines with a twist on edges, the rule before the correction gives 18 false "good" words, and the new rule gives none.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.724
 
 ## Method
-Mechanical: the cases, the lists, the roadmap, the ledger.
+Mechanical: the cases, the lists, the ledger.
 Judgement:  each foot needs enough friction alone. A machine with one slippery foot is then "depends", also when the other feet can hold it.
 Weakest:    the parts are rigid. A frame that bends puts the load in another place, but always in a division that this row counts.
 Self-review: the diff was read before the review.

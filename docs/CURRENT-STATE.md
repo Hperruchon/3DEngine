@@ -839,3 +839,21 @@ What stays: the touch of « Hole » does not snap to a centre. On the phone, the
 Proofs, on Windows only: touch and mouse tests that compare the sent command, and pictures of the two sizes. Nobody tried the two tools on a phone.
 Another agent reviewed the code two times: six findings, all corrected.
 New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.724 — The calculation says if a machine stands, and the friction that it needs (S7.4, TASK-1628)
+
+What exists now:
+
+- `MachineStand.Stands` in `Design.Mechanics` gives a word for a machine that does not move: does it tip, does it slide, does each foot touch. With
+  it come the margin before it tips and the friction that it needs. The motors of the legs are compared with their limits.
+- The division of the load between more than three feet is not known. The word is "good" only if the machine stands for each possible division.
+- A foot that touches along a face or an edge can carry at its middle. A twist on it gives at most "depends".
+- An unknown friction, a foot in the air or two floors give no "good".
+
+What stays: the calculation of a motion with shocks. The app shows nothing yet: the code waits for a later row (`unused-known-cases.txt`).
+
+Proofs, on Windows only: seven cases of GND, and a judge that draws divisions of the load for random machines. It found no fault in the "good" words of
+40 000 machines on the last rule. Five planted faults are each seen. Another agent reviewed the code two times: eleven findings, all corrected.
+The last three corrections had no third look. Nobody opened the app.
+
+New tests: 23. New diagnostic codes: none. Open entries: none. Open findings: none.
