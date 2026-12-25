@@ -182,7 +182,7 @@ The friction acts on the speed at the end of the step, so its error is in propor
 
 Divide the gap by the largest possible speed: |v| + |w| x farthest radius, for both bodies. Move by this time and repeat. This never jumps over a thin wall. Then bisect to 1e-12 s. Stop the step there, apply the shock, and do the rest of the step. Limits: 200 events for each step, 4,096 gap tests for each pair (ADR-0195). Above a limit: "pas vérifié".
 
-For a corner or a ball and a plane with no edge, the step looks at the gap at the end of the piece, then it finds the instant between the two gaps: the point is then at most 10 nanometres from its plane. A point that turns can go in and come out in one step. When its gap decreases at the start of the piece and increases at its end, the step calculates the lowest gap from the two gaps and their two speeds. It ends the piece there if this gap can be below 0. A landing then has no bounce, and the friction and the contacts share its pushes. A run with a landing gives no number before the shocks of S7.9. Limit: a free body that turns fast can touch the floor by less than 0.1 mm with no landing (3 of 175 random bodies). A caller that needs this contact gives the lowest gap as one of its numbers. The shapes of S7.3 to S7.5 bring the walk along the gap (S7.2).
+For a corner or a ball and a plane with no edge, the step looks at the gap at the end of the piece, then it finds the instant between the two gaps: the point is then at most 10 nanometres from its plane. The correction of a rim that is almost flat can move it by some micrometres (3.8 were seen). A point that turns can go in and come out in one step. When its gap decreases at the start of the piece and increases at its end, the step calculates the lowest gap from the two gaps and their two speeds. It ends the piece there if this gap can be below 0. A landing then has no bounce, and the friction and the contacts share its pushes. A run with a landing gives no number before the shocks of S7.9. Limit: a free body that turns fast can touch the floor by less than 0.1 mm with no landing (3 of 175 random bodies). A caller that needs this contact gives the lowest gap as one of its numbers. The shapes of S7.3 to S7.5 bring the walk along the gap (S7.2).
 
 ### 6.5 Shock
 
@@ -203,8 +203,18 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
 **True round faces.** The engine gives the module the true spheres and cylinders of the finished body, not only the first step. The repository already has closed curved forms (`Design.Core/Queries/CurvedDistance.cs`). A wheel with an axle hole is round.
 - Ball on the floor: one point.
 - Rim on the floor: lowest point = centre + (width/2) a - r u, with u = n - (n.a) a made unit.
-- If the axis is parallel to n within 1e-6, u does not exist. Then use the 64 fixed points of the true circle.
-- When a rim lies flat: start with 3 far points, then add the point with the largest entry speed until none enters.
+- A rim is flat when its whole circle is within 1e-5 m of the plane (S7.3; the text before said "axis parallel within 1e-6"). Then use the 64 fixed points of the
+  true circle. When the axis is exactly parallel, u does not exist.
+- When a rim lies flat: start with 3 points around the last load, the one opposite included. Then add the point with the largest entry speed, until none enters by
+  more than the error of the pushes. If three near points share one load and the search finds no end, keep two points and go on.
+- A rim on its edge that falls flat makes a landing: its other side comes to the plane. If this side is not seen, its shock hides in an ordinary piece.
+- The 64 points put the tip of a round foot at most 0.017 degrees too low, never too high. A rim that wobbles fast near flat needs smaller steps, or there is no answer.
+- The step knows the size and the middle of the load of a flat end, but not how it goes around the rim. When the friction can depend on this, `GroundRun` gives no
+  number (`MotionFault.Twist`). This occurs when the end turns while it slides, when an end with a hole turns, and when a side force F and a twist T are near the
+  limit: F + T / arm > friction x load, where arm is the smallest distance from the middle of the load to a rim. Below this limit, each load holds the part.
+  All the contacts of one part on floors with one normal count together, with the smallest friction. When the part, or a part linked to it, also touches at another place,
+  each friction gives no number: nobody knows which contact carries. So a machine with two flat round feet on two legs has a number only when it stands with no side force.
+- Limit for a caller of one step (`GroundStep.Next`): a disc that wobbles almost flat can lose much energy in pieces with no landing. `GroundRun` then gives no number.
 
 **Almost round STL.** If the faces near the contact turn by less than 15 degrees from one to the next, do not say "tient". Ask the three buttons of section 4. Reason: 64 flat sides stand still up to 2.81 degrees.
 
@@ -289,7 +299,7 @@ A difference of more than 5 % opens a question in the register. The closed formu
 
 ## 9. Limits that the person reads
 
-Hard floor, flat pieces of floor, one friction for all directions, no brake on rolling, no soft foot, no air. A ball foot does not resist a turn on itself. The spin after an oblique bounce is not promised.
+Hard floor, flat pieces of floor, one friction for all directions, no brake on rolling, no soft foot, no air. A ball foot does not resist a turn on itself. The spin after an oblique bounce is not promised. A flat round end that turns while it slides gives no number (section 6.6). The load of a block is on its corners.
 
 ## 10. Stop rule
 

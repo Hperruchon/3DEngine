@@ -48,6 +48,9 @@ public enum MotionFault
     // A point hits the ground, and the calculation has no rule for its bounce before the row S7.9.
     Shock,
 
+    // A flat round end turns while it slides, or it is near that. Its friction then depends on how the load goes around its rim, and nobody knows this.
+    Twist,
+
     // Nobody knows a mass, a spring, a friction, a stop or an outside force.
     UnknownValue,
 

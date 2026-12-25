@@ -12,8 +12,10 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
 {
     ["GND-01"] = SlopeHolds,
     ["GND-09"] = StacksStand,
+    ["GND-10"] = CylinderTips,
     ["GND-19"] = ShockLaw,
     ["GND-34"] = RobotStands,
+    ["GND-42"] = CylinderStands,
 };
 
 var unknown = args.Where(name => !cases.ContainsKey(name)).ToArray();
@@ -89,6 +91,23 @@ static string? RobotStands()
             return $"with {perSecond} steps in 1 s, the trunk does not touch the floor at 0.198 s";
     return null;
 }
+
+// The case GND-10 (row S7.3): the slope where a cylinder on its flat end tips, in 64 directions that are not the directions of its spots.
+static string? CylinderTips()
+{
+    const double limit = 14.0362434679;
+    for (var i = 0; i < 64; i++)
+    {
+        var direction = i * 360 / 64.0 + i * 0.07;
+        var stands = GroundScenes.Tips(direction);
+        if (!(stands >= limit - 0.2 && stands <= limit + 0.01 && GroundScenes.Lean(limit + 0.01, direction, 0.2, 20) > GroundScenes.StillStands))
+            return FormattableString.Invariant($"in the direction {direction} it stands up to {stands} degrees");
+    }
+    return null;
+}
+
+// The case GND-42 (row S7.3): the same cylinder does not move in 10 s, on a flat floor and on each slope below its limit.
+static string? CylinderStands() => new[] { 0, 5, 10, 13.8 }.Select(slope => Above(GroundScenes.Lean(slope, 50, 10, 10000), 0.001, "mm")).FirstOrDefault(fault => fault is not null);
 
 static string? Above(double found, double largest, string unit) => found <= largest ? null : FormattableString.Invariant($"{found} {unit} is above {largest} {unit}");
 

@@ -44,7 +44,7 @@ public static class GroundRun
             // the held machines asks for three.
             if (fault is null && lastChanges.Length > 0 && margins.Select((margin, i) => SettledMotion.HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
                 return new(numbers, changes, first * times, motion.Status, null);
-            if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Shock || times == MostTimes)
+            if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Shock or MotionFault.Twist || times == MostTimes)
                 return new(null, changes, first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
             if (fault is null or MotionFault.Energy)
                 before = numbers;
@@ -71,6 +71,8 @@ public static class GroundRun
                 // A landing has no bounce and no second start, so what comes after it proves nothing.
                 if (piece.IsLanding)
                     return MotionFault.Shock;
+                if (piece.HasUnknownTwist)
+                    return MotionFault.Twist;
                 read(piece, numbers);
                 state = piece.End;
                 work += piece.Work.Weight + piece.Work.Pushes;
