@@ -249,6 +249,20 @@ public sealed class RoundGapLimitTests
         Assert.Equal(word, await PairWord(objects, 1));
     }
 
+    // The corner of the plate is 99.935 from the axis of a hole of 100. The drawing leaves a small sliver there, and the true hole removes all of it. The
+    // drawn gap is 0.1156 and the true one is 27.5. The second corner is at 100.8 and stays.
+    [NativeManifoldTheory]
+    [InlineData(98.9844, 13.7525, LimitCheck.Undecided)]
+    [InlineData(99.85, 13.8725, LimitCheck.Fail)]
+    public async Task A_Corner_That_The_True_Hole_Removes_Does_Not_Fail(double x, double y, string word)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Block(-120, x, -120, y, -5, 5), await Turned(objects, await objects.Bar(200, 0, 0, -6, 6), 0.08788));
+        await objects.Block(x + 0.1156, x + 4, y - 0.4525, y + 0.3475, -5, 5);
+
+        Assert.Equal(word, await PairWord(objects, 5));
+    }
+
     // Two flat cuts at small angles make a point on the round face. The point goes out by more than each of its two edges: the block across it is
     // 0.05 from the true point and 1.19 from the drawn one.
     [NativeManifoldFact]

@@ -82,8 +82,8 @@ function on such a body.
 - The thin sharp edge of a cut round part has a longer distance, so its word is "undecided" more often.
 - A torus that a cut makes very small can have a depth that is too small, because its size gives the depth.
 - A true round surface that comes out of a flat face by less than the depth, where the drawing is all inside, is not seen.
-- At an inner edge, the rule reads the face that touches the round face. When this face is a strip that is narrower than the distance of the rule, the
-  true surface can go over the next face too, and that part is not counted.
+- When the round face goes on over a next, lower face that its drawing does not come out of, the true surface can be above that face by less than the
+  depth. This part is not counted. The first face can be several millimetres wide.
 
 ## History
 

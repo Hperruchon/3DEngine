@@ -99,7 +99,7 @@ est maintenant « refusé » ou « pas vérifié ». Le calcul trop long de la b
   fichier que le PC a changé.
 - Corrigé : pour une grosse pièce ronde, le contrôle « jeu minimum » et celui des collisions comptent maintenant le vrai rond, et plus les 64 petites
   faces plates du dessin. Quand ces petites faces ne suffisent pas pour décider, la réponse est « pas vérifié ». Un cas rare reste : un rond qui dépasse d'une face plate de moins d'un
-  dixième de millimètre environ (rayon 100 mm). L'app ne voit pas ce dépassement et peut encore dire « bon ».
+  dixième de millimètre environ (0,12 mm pour un rayon de 100 mm). L'app ne voit pas ce dépassement et peut encore dire « bon ».
 - Quand tu coupes ou perces une face qui porte une pièce attachée, la pièce attachée peut bouger un peu, et l'app ne le dit pas encore. Un message sera ajouté.
 - Corrigé : une pièce en forme de coin et deux blocs qui tiennent par une seule arête ne sont plus « bons ». C'est « pas vérifié ».
 - Corrigé : une vis qui prend moins d'un tour de filet est « refusée ». Une vis qui traverse une pièce à côté de son axe aussi.

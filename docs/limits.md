@@ -83,7 +83,7 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
   smaller than its word says.
 - The check of a gap does not see a round surface that comes out of a flat face by less than the error of its drawing (ADR-0403). An example is a bar of
   radius 100 in a block with its face at 99.9. The drawing is all inside the block, so another block at 100 passes with a true gap of zero.
-  It also does not see a round that goes over a very narrow strip at its edge and comes above the next face.
+  The same is true where a round comes out of one flat face and goes on over the next, lower face, by less than this error.
 - The thin sharp edge of a cut round part has a larger error than the round part, so its word is "undecided" more often.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a

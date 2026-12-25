@@ -77,7 +77,7 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 - [x] A pair of flat faces keeps its word beside a large round face.
 - [x] One test gives the same pairs to the two checks and demands the same word.
 - [x] A second calculation of the true gap agrees with each word on random parts.
-- [ ] Another agent reviewed the change.
+- [x] Another agent reviewed the change.
 
 ## Progress
 
@@ -96,6 +96,8 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 - 2026-12-25: merged origin/main at v0.691 with row B1.5. ADR-0401 now names its two amendments, `docs/limits.md` keeps the new lines of B1.5 and drops
   the old line of E290, and the test floor is 3203 and 38.
 - 2026-12-25: a test with three cases for E292. The row B1.5 made the word "undecided".
+- 2026-12-25: a last review compared about 6,900 random cases. It accepts ADR-0403, with a more exact text for the round that goes on over a lower face.
+  It found a false "fail" at a corner that the true hole removes, and `CutRoundEdge.Thin` now counts this corner.
 
 ## Outcome
 Status: Active

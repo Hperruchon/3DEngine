@@ -35,12 +35,13 @@ internal static class CutRoundEdge
         return thin;
     }
 
-    // True when a piece is the other side of a thin wall behind a facet. A piece that touches the facet is a sharp edge, and Reaches has it.
+    // True when a piece is the other side of a thin wall behind a facet. A piece that touches the facet is a sharp edge, and Reaches has it, except
+    // when all of the piece is in the depth: the true hole then removes the whole corner.
     private static bool IsBehind(Piece facet, Piece piece, IReadOnlyDictionary<FaceTag, double> depths)
     {
         var most = depths[facet.Tag] + depths.GetValueOrDefault(piece.Tag);
         return piece.Box.Meets(facet.Box.Grown(most)) && piece.HasNormal && piece.Face.Normal.Dot(facet.Face.Normal) < 0 && !facet.IsBefore(piece)
-            && DrawnPieces.Between(facet.Face, piece.Face).Distance is > Touch and var wall && wall <= most;
+            && DrawnPieces.Between(facet.Face, piece.Face).Distance is var wall && (wall > Touch ? wall <= most : facet.IsBefore(piece, most));
     }
 
     // For each facet of the round faces, the longest distance. The depths are of the faces that move, and each other face stays.
@@ -166,8 +167,8 @@ internal static class CutRoundEdge
 
         public bool Meets(Piece other) => Box.Meets(other.Box) && DrawnPieces.Between(Face, other.Face).Distance <= Touch;
 
-        // True when each corner of the other piece is before the plane of this one, or in it.
-        public bool IsBefore(Piece other) => other.Face.Pieces[0].All(at => at.Less(Face.Pieces[0][0]).Dot(Face.Normal) >= -Touch);
+        // True when each corner of the other piece is before the plane of this one, or at most a depth behind it.
+        public bool IsBefore(Piece other, double depth = Touch) => other.Face.Pieces[0].All(at => at.Less(Face.Pieces[0][0]).Dot(Face.Normal) >= -depth);
 
         // True when each corner of the other piece is behind the plane of this one, or in it.
         public bool Holds(Piece other) => other.Face.Pieces[0].All(at => at.Less(Face.Pieces[0][0]).Dot(Face.Normal) <= Touch);
