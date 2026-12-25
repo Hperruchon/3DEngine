@@ -32,6 +32,7 @@ internal static class ShapeStepList
         Of<CutForLidCommand, SetLidCommand>(cut => new LidCutStep(cut), set => set.CutId),
         Of<CreateLidCommand>(lid => new LidStep(lid)),
         Of<AddInstanceCommand>(add => new InstanceStep(add)),
+        Of<MirrorBodyCommand, SetMirrorCommand>(mirror => mirror.Mode == MirrorBodyCommand.Joined ? new JoinedMirrorStep(mirror) : new MirrorCopyStep(mirror), set => set.MirrorId),
         Of<AddPatternCommand>(pattern => new PatternStep(pattern)),
         Of<MakeIndependentCommand>(make => new IndependentStep(make)),
     ];

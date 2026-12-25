@@ -1,13 +1,13 @@
 ---
 id: 0262
 title: An instance of a body has the shape of its source at its own placement, and follows each change of that shape
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0617']
 affects:
   - Design.Contracts/BodyRecord.cs
   - Design.Core/Commands/AddInstanceCommand.cs
@@ -98,3 +98,4 @@ The owner answered five questions on 2026-12-18 with "all a":
 - 2026-12-18 · TASK-0578 · Accepted.
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
+- 2026-12-25 · TASK-1227 · ADR-0617 amends items 1 and 3: an instance can hold a mirror, and its geometry key is then its own key.

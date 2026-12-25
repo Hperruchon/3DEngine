@@ -446,7 +446,7 @@ internal static class KernelProjection
                 Offset = Placements.Point(placement, map.Offset),
             };
 
-    internal static Placement? PlacedOf(FeatureGraph graph, Guid handle) => graph.Step(handle)?.Placed(graph);
+    internal static Placement? PlacedOf(FeatureGraph graph, Guid handle) => graph.Step(handle)?.Placed(graph, handle);
 
     // ADR-0180 item 10: the sketch in effect of an extrude, the exact frame of its datum and the distance in effect, as the
     // walk of the solid reads them; null when the kernel cannot build the extrude from them.

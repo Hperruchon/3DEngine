@@ -354,6 +354,9 @@ public sealed class KernelSolid
         return new([.. Polygons.Select(p => p.Mapped(x, y, z))]);
     }
 
+    // Row B6.6 (ADR-0617): the solid on the other side of the plane. Each face keeps its name and points out, and the volume stays positive.
+    public KernelSolid Mirror(PlaneR plane) => new([.. Polygons.Select(polygon => polygon.Mirrored(plane))]);
+
     // The exact volume, by the divergence theorem over a fan of each polygon. TASK-0452 (register entry R-0073): the terms
     // add in pairs, then the sums in pairs, until one sum stays. Each sum of rationals is exact, so each order gives the same
     // value. In the order of the polygons, each partial sum kept a large denominator, and the volume took more than half of

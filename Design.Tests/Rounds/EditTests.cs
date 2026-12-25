@@ -125,7 +125,7 @@ public sealed class EditTests
         Assert.Equal(120000, await Volume(objects.Session, round), 6);
     }
 
-    // The five steps that change one body in its place, each on the box.
+    // The six steps that change one body in its place, each on the box.
     private static readonly Dictionary<string, Func<Guid, Guid, Command>> Steps = new()
     {
         ["Hole"] = (box, body) => new HoleCommand { BodyId = body, FeatureId = box, Element = "+z", X = -10, Y = 0, Z = 15, Diameter = 10 },
@@ -136,6 +136,7 @@ public sealed class EditTests
             BodyId = body, FeatureId = box, Element = "-z", Shape = "rib", Width = 2, Height = 1, DirectionX = 1, DirectionY = 0, DirectionZ = 0, Pitch = 40, Margin = 6,
         },
         ["HollowBody"] = (box, body) => new HollowBodyCommand { BodyId = body, Thickness = 3, OpenFaces = "+z", Keep = "outside" },
+        ["MirrorBody"] = (box, body) => new MirrorBodyCommand { BodyId = body, Mode = "joined", FeatureId = box, Element = "+x" },
     };
 
     private static async Task<(PlantedObjects Objects, Guid[] Bodies)> Chain(string steps)
@@ -161,6 +162,9 @@ public sealed class EditTests
     [InlineData("RoundEdges", 0)]
     [InlineData("RepeatShape", 0)]
     [InlineData("HollowBody", 0)]
+    [InlineData("MirrorBody", 0)]
+    [InlineData("Hole RoundEdges MirrorBody", 0)]
+    [InlineData("Hole RoundEdges MirrorBody", 2)]
     [InlineData("Hole ChamferEdges RoundEdges", 0)]
     [InlineData("RoundEdges Hole ChamferEdges", 1)]
     [InlineData("ChamferEdges RoundEdges RepeatShape Hole", 2)]

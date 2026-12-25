@@ -66,8 +66,9 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 2: the edges in effect of a chamfer or a round, or null for each other step.
     public string? EdgeText => (this as EdgeStep)?.EdgeNames;
 
-    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row or of a cut for a lid, or null for each other step.
-    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words;
+    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row of a cut for a lid or of a mirror (ADR-0617 item 9), or null for each other step.
+    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words
+        ?? (Command is MirrorBodyCommand mirror ? MirrorCopyStep.Words(mirror) : null);
 
     // ADR-0616 item 4: the values in effect of a cut for a lid, or null for each other step.
     public CutForLidCommand? LidCut => (this as LidCutStep)?.Values;
@@ -78,6 +79,9 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 1: the command of the step after the edit, or null when that edit does not change this step.
     public Command? Edited(Command edit)
         => edit is not RemoveFeatureCommand ? Resized(edit) : Removable ? new RemovedFeature(Command, Operands[0]) : null;
+
+    // ADR-0617 item 7: the mirror with the plane of a SetMirror, or null for each other step.
+    public MirrorBodyCommand? Mirror(SetMirrorCommand set) => Edited(set) as MirrorBodyCommand;
 
     // ------ Its rebuild ------
 
@@ -94,6 +98,12 @@ internal abstract class ShapeStep(Command command)
 
     // ADR-0180 item 10: the first command of the body and the exact map of the moves after it, or null after another step.
     public abstract KernelProjection.Placement? Placed(FeatureGraph graph);
+
+    // ADR-0617 item 4: the same for one body of the step. The copies of a step can have a mirror.
+    public KernelProjection.Placement? Placed(FeatureGraph graph, Guid handle) => this is SharedShapeStep shared ? shared.PlacedCopy(graph, handle) : Placed(graph);
+
+    // ADR-0617 item 6: the solid and the curves that a step with one body joins to it, in the frame of the body, or null when the step cannot say it.
+    public (KernelSolid Solid, IReadOnlyDictionary<FaceTag, SideCurve> Curves)? Other(KernelWalk walk) => (this as JoinedMirrorStep)?.Joined(walk);
 
     // ADR-0181 item 5: the boolean of the step on its two solids in the owned kernel, or null for a step with no boolean.
     public abstract Func<KernelSolid, KernelSolid, KernelSolid?>? Combine { get; }

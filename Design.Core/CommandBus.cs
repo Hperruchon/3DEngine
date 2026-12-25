@@ -90,7 +90,7 @@ public sealed class CommandBus
         _backend = backend ?? NullGeometryBackend.Instance;
         _idempotency = deduplicate ? idempotency : null;
         _kinds = kinds;
-        Follow = new StepFollow(document, kinds);
+        Follow = new StepFollow(document, kinds, _backend);
 
         // One bus for each Document (finding E10). The sequence counter belongs to the bus, therefore a second bus on the same
         // Document would start the sequence at 1 again. The Document holds its bus (ADR-0281).

@@ -28,7 +28,8 @@ public sealed record FeatureInfo(Guid FeatureId, string Kind, IReadOnlyList<Guid
     public string? Edges { get; init; }
 
     // ADR-0606 item 12 (row B6.3, TASK-1219): the shape, the section and the mode in effect of a row, as SetRepeat takes them, or null. A choice
-    // that the row does not give is not there. ADR-0616 item 6: the words of a cut for a lid, as SetLid takes them.
+    // that the row does not give is not there. ADR-0616 item 6: the words of a cut for a lid, as SetLid takes them. A mirror gives its mode
+    // and its plane, as SetMirror takes it.
     public IReadOnlyDictionary<string, string>? Choices { get; init; }
 }
 

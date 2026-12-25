@@ -19,4 +19,5 @@ public sealed record GetBodyInfoQuery : Query
 // ADR-0262 item 1 (phase P20a, TASK-0578): Source is the source of an instance, or null.
 // ADR-0274 item 1 (phase P0.240, TASK-0607): Origin is the first body of the chain of consumers, or null, so a client that
 // reads GetBodies first shows an unnamed body and orders the bodies as the window does.
-public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print, Guid? Source = null, BodyOrigin? Origin = null);
+// ADR-0617 item 9 (row B6.6, TASK-1227): Mirrored is true when the shape is the mirror of the shape of its source.
+public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print, Guid? Source = null, BodyOrigin? Origin = null, bool Mirrored = false);

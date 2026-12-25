@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
@@ -12,7 +13,7 @@ namespace Design.Core.HistoryKinds;
 // a body, the instances and the joints that follow, and the two tables that the feature list reads. The command bus calls them at
 // fixed places and names no kind. This class writes nothing in the Document: it gives each change to the bus. The bus owns one
 // StepFollow, and a replay and a fork commit through a bus, so they make the same tables.
-internal sealed class StepFollow(Document document, RecordKinds kinds)
+internal sealed class StepFollow(Document document, RecordKinds kinds, IGeometryBackend backend)
 {
     // ADR-0193 item 9: for each applied step that changes the placement of a body, each such body and its new placement. A joint
     // places bodies that its command does not name, so the feature list reads the placements of a step here (PlacedBy), and
@@ -20,7 +21,7 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
     // 2026-11-28 (TASK-0488): the key is the place of the entry in the log, because a log can hold one command identifier two times
     // (E17); until TASK-0488 the key was the identifier, and the second entry of a PlaceBody that changed nothing read the
     // placements of the first.
-    private readonly Dictionary<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>> _placedBy = [];
+    private readonly Dictionary<int, IReadOnlyList<StepPlace>> _placedBy = [];
 
     // R-0103 (ADR-0286, TASK-0634): the sketches and the frames of the datums at the step of each MakeIndependent, with the place
     // of its entry in the log as the key, as for _placedBy.
@@ -28,7 +29,7 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
 
     // ADR-0193 item 9: the placements that the step at the place of the log gave, or null when the Document has no bus or the
     // step changed no placement.
-    public static IReadOnlyList<(Guid Body, BodyPlacement Placement)>? PlacedBy(Document document, int entry)
+    public static IReadOnlyList<StepPlace>? PlacedBy(Document document, int entry)
         => (document.Bus as CommandBus)?.Follow._placedBy.GetValueOrDefault(entry);
 
     // R-0103: the state that the step at the place of the log froze, or null when the Document has no bus or the step is no
@@ -87,7 +88,7 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
     // whole step. "apply" is the commit of the bus.
     public IReadOnlyList<RecordEdit> After(IReadOnlyList<RecordEdit> edits, Action<IReadOnlyList<RecordEdit>> apply)
     {
-        var instances = InstanceFollow.After(document).Select(Edit).ToList();
+        var instances = InstanceFollow.After(document, backend).Select(Edit).ToList();
         if (instances.Count > 0)
             apply(instances);
 
@@ -132,9 +133,11 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
     private RecordEdit Edit(IDesignRecord after) => new(kinds.Of(after.GetType()), after.Id,
         document.FindRecord(after.GetType(), after.Id) ?? throw new InvalidOperationException($"No live {after.GetType().Name} {after.Id} to follow."), after);
 
-    // The bodies whose placement the edits change, with the new placement of each one.
-    private static List<(Guid Body, BodyPlacement Placement)> Moved(IReadOnlyList<RecordEdit> edits)
+    // The bodies whose placement or mirror the edits change, with the new values of each one. ADR-0617 item 3: a new instance too, because its mirror
+    // comes from the project at the step and not from the command alone.
+    private static List<StepPlace> Moved(IReadOnlyList<RecordEdit> edits)
         => [.. edits
-            .Where(edit => edit is { Before: BodyRecord before, After: BodyRecord after } && before.Placement != after.Placement)
-            .Select(edit => (edit.Id, Placements.Of((BodyRecord)edit.After!)))];
+            .Where(edit => edit is { Before: BodyRecord before, After: BodyRecord after } && (before.Placement != after.Placement || before.Mirror != after.Mirror)
+                || edit is { Before: null, After: BodyRecord { Source: not null } })
+            .Select(edit => (BodyRecord)edit.After!).Select(body => new StepPlace(body.Handle.Id, Placements.Of(body), body.Mirror))];
 }

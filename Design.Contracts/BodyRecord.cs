@@ -1,3 +1,5 @@
+using Design.Contracts.Making;
+
 namespace Design.Contracts;
 
 // Per-body Document-side projection per ADR-0012 §3. The Document holds the
@@ -25,6 +27,10 @@ namespace Design.Contracts;
 // ADR-0262 item 1 (phase P20a, TASK-0578, the answer Q1 A): Source is the body whose shape an instance has, or null for a body
 // with a shape of its own. An instance has the kind InstanceKind, the geometry key of its source and its own placement; it
 // follows each change of the shape of its source through the chain of consumers of the source.
+//
+// ADR-0617 item 2 (row B6.6, TASK-1227): Mirror is the normal of the plane that mirrors the shape of the source for this instance, or null for an
+// instance with the shape of its source. The normal is in the frame of the shape of the source, and the plane goes through the origin of
+// that frame. The placement holds the rest, so a placement stays a turn and a move.
 public sealed record BodyRecord(
     BodyHandle Handle,
     string Kind,
@@ -35,7 +41,8 @@ public sealed record BodyRecord(
     BodyPlacement? Placement = null,
     string? Role = null,
     BodyOrigin? Origin = null,
-    Guid? Source = null) : IDesignRecord
+    Guid? Source = null,
+    BodyDirection? Mirror = null) : IDesignRecord
 {
     // ADR-0297 item 1. Explicit, so the JSON of a body does not change.
     Guid IDesignRecord.Id => Handle.Id;

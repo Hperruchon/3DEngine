@@ -181,7 +181,7 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
 
         if (step is MoveStep move)
             return move.After(graph, Placed(graph, step.Operands[0], rounds));
-        return step.Placed(graph) is { } placed && (placed.Creator is not ExtrudeCommand || step is ExtrudeStep) ? placed : null;
+        return step.Placed(graph, handle) is { } placed && (placed.Creator is not ExtrudeCommand || step is ExtrudeStep) ? placed : null;
     }
 
     // True when the step rounds an edge of an open face.
