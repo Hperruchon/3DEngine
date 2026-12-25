@@ -386,11 +386,11 @@ public class UnusedGateTests
     }
 
     // The numbers of the rows of the plan, and those that are Done (docs/design/lane/).
-    private static HashSet<string> Rows()
+    internal static HashSet<string> Rows()
         => new[] { "packages-b.js", "packages-s.js" }.SelectMany(file => Regex.Matches(RepositoryFiles.Read("docs", "design", "lane", file), "^\\s*\\[\"([A-Z]+\\d+\\.\\d+)\"", RegexOptions.Multiline))
             .Select(match => match.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
-    private static HashSet<string> DoneRows()
+    internal static HashSet<string> DoneRows()
         => JsonSerializer.Deserialize<string[]>(RepositoryFiles.Read("docs", "design", "lane", "done.json"))!.ToHashSet(StringComparer.Ordinal);
 
     // A test project, and a tool of eng/, whose user can be a gate or a test.

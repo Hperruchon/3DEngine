@@ -1,0 +1,152 @@
+{
+  "about": "Row B5.0. The good file of the hinge box for ten bits (docs/design/objects.md, section 5) and its first set of planted faults. Design.Tests/Objects/ObjectFile.cs makes it with the commands of the Document. A later row changes no size and no answer here. today.json holds what the program says now.",
+  "form": {
+    "frame": "mm. x 0 to 80 along the pin, y 0 front to 36 back, floor z 0. The base is z 0 to 15, and the closed lid is z 15 to 32.4. Pin axis: y 40, z 15.",
+    "steps": "As in box-1.json, and: hexagon: [across the flats, z0, z1], about x 0, y 0, with a corner toward the front. rod: [diameter, y, z, x0, x1], along x, and its axis goes toward x 0, so a positive turn of the joint opens the lid. slab: corners [y, z], with x: [x0, x1]. meet: what two bodies share. A step with at makes one body at each place [x, y].",
+    "faces": "As in box-1.json. A function with at has one line for each place: the places of its faces, and the bodies of its steps, go with the place."
+  },
+  "steps": [
+    { "name": "block", "block": [0, 80, 0, 36, 0, 15] },
+    { "name": "pockets", "hexagon": [6.49, 3, 20], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+    { "name": "left round", "rod": [7, 40, 15, 25, 33] },
+    { "name": "left arm", "slab": [[36, 6.0503], [42.4749, 12.5251], [40, 15], [36, 15]], "x": [25, 33] },
+    { "name": "right round", "rod": [7, 40, 15, 47, 55] },
+    { "name": "right arm", "slab": [[36, 6.0503], [42.4749, 12.5251], [40, 15], [36, 15]], "x": [47, 55] },
+    { "name": "base hole", "rod": [2.989, 40, 15, 20, 60] },
+    { "name": "base block", "from": "block", "less": ["pockets"] },
+    { "name": "base", "from": "base block", "plus": ["left arm", "left round", "right arm", "right round"], "less": ["base hole"] },
+    { "name": "shell outside", "block": [0, 80, 0, 36, 15, 32.4] },
+    { "name": "shell inside", "block": [2.4, 77.6, 2.4, 33.6, 10, 30] },
+    { "name": "lid round", "rod": [7, 40, 15, 33.1025, 46.8975] },
+    { "name": "lid arm", "slab": [[36, 23.9497], [36, 15], [40, 15], [42.4749, 17.4749]], "x": [33.1025, 46.8975] },
+    { "name": "lid hole", "rod": [3.113, 40, 15, 20, 60] },
+    { "name": "shell", "from": "shell outside", "less": ["shell inside"] },
+    { "name": "lid", "from": "shell", "plus": ["lid arm", "lid round"], "less": ["lid hole"] },
+    { "name": "pin", "rod": [3, 40, 15, 25, 55] },
+    { "name": "six sides", "hexagon": [6.35, 3, 28], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+    { "name": "cut corners", "bar": [7.18, 0, 0, 3, 28], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+    { "name": "bits", "meet": ["six sides", "cut corners"] }
+  ],
+  "parts": { "base": "Socle", "lid": "Couvercle", "pin": "Axe", "bits": "Embout" },
+  "material": { "sheet": "pla-basic", "filling": "full" },
+  "functions": [
+    { "name": "bit in its pocket", "function": "drop-in", "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+      "faces": [["bits", -3.175, 0, 9, -1, 0, 0], ["base", -3.245, 0, 9, 1, 0, 0], ["bits", 3.175, 0, 9, 1, 0, 0], ["base", 3.245, 0, 9, -1, 0, 0]] },
+    { "name": "bit on the floor of its pocket", "function": "rest", "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+      "faces": [["bits", 0, 0, 3, 0, 0, -1], ["base", 0, 0, 3, 0, 0, 1]] },
+    { "name": "bit below the roof", "function": "never-touch", "minimum": 0.5, "source": "He types it: docs/design/objects.md, section 5.2.", "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+      "faces": [["bits", 0, 0, 28, 0, 0, 1], ["lid", 0, 0, 30, 0, 0, -1]] },
+    { "name": "pin in the lid", "function": "turn-wide", "faces": [["pin", 40, 40, 16.5, 0, 0, 1], ["lid", 40, 40, 16.5565, 0, 0, -1]] },
+    { "name": "knuckle in its slot", "function": "turn-wide", "faces": [["lid", 33.1025, 40, 17.5, -1, 0, 0], ["base", 33, 40, 17.5, 1, 0, 0], ["lid", 46.8975, 40, 17.5, 1, 0, 0], ["base", 47, 40, 17.5, -1, 0, 0]] },
+    { "name": "pin in the base", "function": "press", "faces": [["pin", 29, 40, 16.5, 0, 0, 1], ["base", 29, 40, 16.4945, 0, 0, -1]] },
+    { "name": "rim", "function": "rest", "faces": [["lid", 1.2, 18, 15, 0, 0, -1], ["base", 1.2, 18, 15, 0, 0, 1]] }
+  ],
+  "joint": { "name": "hinge", "kind": "pivot", "parent": ["pin", 40, 40, 16.5, 0, 0, 1], "child": "lid", "lower": [1, 0], "upper": [-0.3420201433256687, 0.9396926207859084] },
+  "limits": { "wall": 1.2, "gap": 0.05 },
+  "answers": [
+    { "name": "base block: volume", "unit": "mm3", "value": 38822.7508, "tolerance": 0.001, "how": "80 x 36 x 15 - 10 x 12 x 6.49 x 6.49 x sqrt(3) / 2" },
+    { "name": "base: volume", "unit": "mm3", "value": 39638.1105, "tolerance": 0.6, "how": "+ 16 x (57.976825 - the area of the hole 2.989). The facets of a round change it by at most the tolerance" },
+    { "name": "shell: volume", "unit": "mm3", "value": 14918.4, "tolerance": 0.001, "how": "80 x 36 x 17.4 - 75.2 x 31.2 x 15" },
+    { "name": "lid: volume", "unit": "mm3", "value": 15613.195, "tolerance": 0.4, "how": "+ 13.795 x (57.976825 - the area of the hole 3.113)" },
+    { "name": "base: thinnest wall", "unit": "mm", "value": 2.0055, "tolerance": 0.01, "how": "(7 - 2.989) / 2, round the hole of a knuckle" },
+    { "name": "lid: thinnest wall", "unit": "mm", "value": 1.9435, "tolerance": 0.01, "how": "(7 - 3.113) / 2, round the hole of the knuckle" },
+    { "name": "bit in its pocket: total gap", "unit": "mm", "value": 0.14, "tolerance": 1e-9, "bought": [0.14, 0.198], "range": [0.08, 0.26], "verdict": "good", "how": "6.49 - 6.35, and 6.49 - 6.292 for the smallest bit" },
+    { "name": "bit on the floor of its pocket: gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "verdict": "good", "how": "both faces are at z 3" },
+    { "name": "bit below the roof: distance", "unit": "mm", "value": 2, "tolerance": 1e-9, "verdict": "good", "how": "30 - 28, for at least 0.5" },
+    { "name": "pin in the lid: total gap", "unit": "mm", "value": 0.113, "tolerance": 1e-9, "bought": [0.113, 0.127], "range": [0.07, 0.22], "verdict": "good", "how": "3.113 - 3, and 3.113 - 2.986 for the smallest pin" },
+    { "name": "knuckle in its slot: total gap", "unit": "mm", "value": 0.205, "tolerance": 1e-9, "range": [0.095, 0.315], "verdict": "good", "how": "14 - 13.795" },
+    { "name": "pin in the base: tightening", "unit": "mm", "value": 0.011, "tolerance": 1e-9, "bought": [-0.003, 0.011], "range": [-0.004, 0.012], "verdict": "not-verified", "how": "3 - 2.989, and 2.986 - 2.989 for the smallest pin. In the range, and the hold is not calculated" },
+    { "name": "rim: gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "verdict": "good", "how": "both faces are at z 15" },
+    { "name": "order", "verdict": "good", "how": "the base, the ten bits from above, the lid, then the pin along x" },
+    { "name": "hinge: free", "unit": "degrees", "value": [0, 110], "tolerance": 0, "verdict": "good", "how": "the typed limits. Nothing touches between them, except the rim at 0" },
+    { "name": "hinge: farthest corner of a bit from the axis", "unit": "mm", "value": 35.08715, "tolerance": 0.001, "how": "a front bit: y 11 - 7.18 / 2 = 7.41, z 28. sqrt(32.59 x 32.59 + 13 x 13)" },
+    { "name": "hinge: nearest pass at the front wall", "unit": "mm", "value": 2.51285, "tolerance": 0.001, "how": "37.6 - 35.08715, at 21.75 degrees" },
+    { "name": "hinge: balance of the lid", "unit": "degrees", "value": 62.215, "tolerance": 0.2, "how": "the centre of the mass, y 18.93857, z 26.0973, is above the axis. 62.34 with no knuckle" },
+    { "name": "hinge: touches the table with no limit", "unit": "degrees", "value": 160.103, "tolerance": 0.01, "how": "the edge y 36, z 32.4 of the closed lid goes to z 0" },
+    { "name": "open box: moment that holds it", "unit": "g mm", "value": 1427.25, "tolerance": 0.1, "how": "about the edge y 36, z 0: ten bits of 6.73 g with the arm 18, and the base at 25 % of its full mass with its true arm 17.566. The steel pin is not counted: it is 1.665 g at 4 mm outside the edge, and with it the moment is 1420.6" },
+    { "name": "open box: moment that tips it", "unit": "g mm", "value": 538.4, "tolerance": 0.5, "how": "the full lid at its worst angle with no limit, 152.2 degrees: 19.36036 g x (4 + 23.806). At the limit 110 it is 418.79" },
+    { "name": "empty open box: does not tip", "verdict": "good", "how": "both parts printed in the same way: (39.6381 x 1.24 x 17.566 - 6.66) / 538.4 = 1.59 times at the worst angle" },
+    { "name": "empty open box, parts printed in two ways: does not tip", "verdict": "depends", "how": "base at 25 % of its full mass and full lid: (215.8 - 6.66) / 538.4 = 0.39 times" },
+    { "name": "open box, turned over: the bits stay", "verdict": "refused", "how": "nothing holds the ten bits when the lid is open" },
+    { "name": "closed box in a bag: the lid stays shut", "verdict": "not-verified", "how": "nothing holds the lid but its weight, and nobody calculates the bag. This word stays at milestone 5" }
+  ],
+  "faults": [
+    {
+      "fault": "2-A", "title": "Pockets 6.35 across the flats", "verdict": "refused",
+      "steps": [{ "name": "pockets", "hexagon": [6.35, 3, 20], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] }],
+      "functions": [{ "name": "bit in its pocket", "function": "drop-in", "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+        "faces": [["bits", -3.175, 0, 9, -1, 0, 0], ["base", -3.175, 0, 9, 1, 0, 0], ["bits", 3.175, 0, 9, 1, 0, 0], ["base", 3.175, 0, 9, -1, 0, 0]] }],
+      "answers": [{ "name": "bit in its pocket: total gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "bought": [0, 0.058], "range": [0.08, 0.26], "verdict": "refused", "how": "6.35 - 6.35, and 6.35 - 6.292, for 0.08 to 0.26" }]
+    },
+    {
+      "fault": "2-B", "title": "Pockets 8 deep", "verdict": "refused",
+      "steps": [
+        { "name": "pockets", "hexagon": [6.49, 7, 20], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+        { "name": "six sides", "hexagon": [6.35, 7, 32], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+        { "name": "cut corners", "bar": [7.18, 0, 0, 7, 32], "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] }
+      ],
+      "functions": [
+        { "name": "bit on the floor of its pocket", "function": "rest", "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+          "faces": [["bits", 0, 0, 7, 0, 0, -1], ["base", 0, 0, 7, 0, 0, 1]] },
+        { "name": "bit below the roof", "function": "never-touch", "minimum": 0.5, "source": "He types it: docs/design/objects.md, section 5.2.", "at": [[12, 11], [26, 11], [40, 11], [54, 11], [68, 11], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+          "faces": [["bits", 0, 0, 32, 0, 0, 1], ["lid", 0, 0, 30, 0, 0, -1]] }
+      ],
+      "answers": [{ "name": "bit below the roof: distance", "unit": "mm", "value": -2, "tolerance": 1e-9, "verdict": "refused", "how": "30 - (7 + 25): the ten bits enter the roof" }]
+    },
+    {
+      "fault": "2-C", "title": "The front row at y 7", "verdict": "refused",
+      "steps": [
+        { "name": "pockets", "hexagon": [6.49, 3, 20], "at": [[12, 7], [26, 7], [40, 7], [54, 7], [68, 7], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+        { "name": "six sides", "hexagon": [6.35, 3, 28], "at": [[12, 7], [26, 7], [40, 7], [54, 7], [68, 7], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] },
+        { "name": "cut corners", "bar": [7.18, 0, 0, 3, 28], "at": [[12, 7], [26, 7], [40, 7], [54, 7], [68, 7], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]] }
+      ],
+      "functions": [
+        { "name": "bit in its pocket", "function": "drop-in", "at": [[12, 7], [26, 7], [40, 7], [54, 7], [68, 7], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+          "faces": [["bits", -3.175, 0, 9, -1, 0, 0], ["base", -3.245, 0, 9, 1, 0, 0], ["bits", 3.175, 0, 9, 1, 0, 0], ["base", 3.245, 0, 9, -1, 0, 0]] },
+        { "name": "bit on the floor of its pocket", "function": "rest", "at": [[12, 7], [26, 7], [40, 7], [54, 7], [68, 7], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+          "faces": [["bits", 0, 0, 3, 0, 0, -1], ["base", 0, 0, 3, 0, 0, 1]] },
+        { "name": "bit below the roof", "function": "never-touch", "minimum": 0.5, "source": "He types it: docs/design/objects.md, section 5.2.", "at": [[12, 7], [26, 7], [40, 7], [54, 7], [68, 7], [12, 25], [26, 25], [40, 25], [54, 25], [68, 25]],
+          "faces": [["bits", 0, 0, 28, 0, 0, 1], ["lid", 0, 0, 30, 0, 0, -1]] }
+      ],
+      "answers": [{ "name": "hinge: contact", "unit": "degrees", "value": 5.066, "tolerance": 0.031, "verdict": "refused", "how": "the front bits touch the front wall at 5.0955. The check stops at a gap of at most 0.01, at 5.0365 at the earliest. The sheet rounds this range to 5.04 to 5.10. Closed, 1.01 is free. Bits with sharp corners touch at 4.654: this is a wrong file" }]
+    },
+    {
+      "fault": "2-D", "title": "The pin axis at y 34", "verdict": "refused",
+      "steps": [
+        { "name": "left round", "rod": [7, 34, 15, 25, 33] },
+        { "name": "left arm", "slab": [[30, 6.0503], [36.4749, 12.5251], [34, 15], [30, 15]], "x": [25, 33] },
+        { "name": "right round", "rod": [7, 34, 15, 47, 55] },
+        { "name": "right arm", "slab": [[30, 6.0503], [36.4749, 12.5251], [34, 15], [30, 15]], "x": [47, 55] },
+        { "name": "base hole", "rod": [2.989, 34, 15, 20, 60] },
+        { "name": "lid round", "rod": [7, 34, 15, 33.1025, 46.8975] },
+        { "name": "lid arm", "slab": [[30, 23.9497], [30, 15], [34, 15], [36.4749, 17.4749]], "x": [33.1025, 46.8975] },
+        { "name": "lid hole", "rod": [3.113, 34, 15, 20, 60] },
+        { "name": "pin", "rod": [3, 34, 15, 25, 55] }
+      ],
+      "functions": [
+        { "name": "pin in the lid", "function": "turn-wide", "faces": [["pin", 40, 34, 16.5, 0, 0, 1], ["lid", 40, 34, 16.5565, 0, 0, -1]] },
+        { "name": "knuckle in its slot", "function": "turn-wide", "faces": [["lid", 33.1025, 32, 17, -1, 0, 0], ["base", 33, 32, 17, 1, 0, 0], ["lid", 46.8975, 32, 17, 1, 0, 0], ["base", 47, 32, 17, -1, 0, 0]] },
+        { "name": "pin in the base", "function": "press", "faces": [["pin", 29, 34, 16.5, 0, 0, 1], ["base", 29, 34, 16.4945, 0, 0, -1]] }
+      ],
+      "joint": { "name": "hinge", "kind": "pivot", "parent": ["pin", 40, 34, 16.5, 0, 0, 1], "child": "lid", "lower": [1, 0], "upper": [-0.3420201433256687, 0.9396926207859084] },
+      "answers": [{ "name": "hinge: contact", "unit": "degrees", "value": 0, "tolerance": 0.01, "verdict": "refused", "how": "the back edge of the lid is 2 behind the axis at z 15, so it enters the base at the first turn. Each round of the base also enters the back wall of the closed lid, so the start is not free" }]
+    },
+    {
+      "fault": "2-E", "title": "The hole of the lid knuckle is 3.00", "verdict": "refused",
+      "steps": [{ "name": "lid hole", "rod": [3, 40, 15, 20, 60] }],
+      "functions": [{ "name": "pin in the lid", "function": "turn-wide", "faces": [["pin", 40, 40, 16.5, 0, 0, 1], ["lid", 40, 40, 16.5, 0, 0, -1]] }],
+      "answers": [{ "name": "pin in the lid: total gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "bought": [0, 0.014], "range": [0.06, 0.18], "verdict": "refused", "how": "3 - 3, and 3 - 2.986. The row for a size up to 3" }]
+    },
+    {
+      "fault": "2-F", "title": "The two knuckles of the base are closed outside by 1 mm", "verdict": "refused",
+      "steps": [
+        { "name": "left round", "rod": [7, 40, 15, 24, 33] },
+        { "name": "left arm", "slab": [[36, 6.0503], [42.4749, 12.5251], [40, 15], [36, 15]], "x": [24, 33] },
+        { "name": "right round", "rod": [7, 40, 15, 47, 56] },
+        { "name": "right arm", "slab": [[36, 6.0503], [42.4749, 12.5251], [40, 15], [36, 15]], "x": [47, 56] },
+        { "name": "base hole", "rod": [2.989, 40, 15, 25, 55] }
+      ],
+      "answers": [{ "name": "order", "verdict": "refused", "how": "the base closes the pin at x 25 and at x 55, and its hole is round it. The pin is enclosed" }, { "name": "base: thinnest wall", "unit": "mm", "value": 1, "tolerance": 1e-6, "verdict": "refused", "how": "the closed end of a knuckle, for at least 1.2" }]
+    }
+  ]
+}

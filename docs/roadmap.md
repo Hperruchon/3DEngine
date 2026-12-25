@@ -123,6 +123,7 @@ row that left is never used again.
 - S2.6 — A motor follows its order, or the calculation says why it cannot. v0.698, TASK-1621.
 - B7.0 — The expected answers of "ready to make" are written, before their code. v0.699, TASK-1215.
 - S3.1 — A person can type the mass of a body, and one query gives its mass, its centre and its inertia. v0.700, TASK-1622, ADR-0805.
+- B5.0 — Box 1 and the hinge box exist as files that the program makes, with their answers and their first faults. v0.701, TASK-1213.
 
 ## Track 0 — Foundations
 
@@ -309,7 +310,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B5.0 | Answers, and the good files of box 1 and of the hinge box, with the first set of faults. All sizes, answers and faults from `objects.md`. The good files use the commands of today, `AddFit` and `SetBodyMaterial`. | 5 |
+| B5.0 | Answers, and the good files of box 1 and of the hinge box, with the first set of faults. All sizes, answers and faults from `objects.md`. The good files use the commands of today, `AddFit` and `SetBodyMaterial`. Done at v0.701 (TASK-1213). | 5 |
 | B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. | 5 |
 | B5.2 | 5b. The lid made from the box, and the slide. | 5 |
 | B5.3 | Window of 5b: choose the closing, open and close on the screen. | 5 |

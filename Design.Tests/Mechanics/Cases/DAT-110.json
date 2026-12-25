@@ -1,0 +1,32 @@
+{
+  "case": "DAT-110",
+  "title": "Opening of the lid of box 1",
+  "source": "faits-a-confirmer, DAT-110, for the two side arms of docs/design/objects.md, section 3",
+  "rows": ["B5.0", "B5.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "up to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" },
+    { "name": "hand", "value": 22.2, "unit": "N" }
+  ],
+  "answers": [
+    { "name": "friction 0.38: opening", "unit": "N", "value": 12.411118, "tolerance": 0.0621, "sheet": "12.41", "how": "two arms at their high side, and the friction of the weight" },
+    { "name": "friction 0.38: word", "verdict": "good", "how": "below 22.2 N" },
+    { "name": "friction 0.45: opening", "unit": "N", "value": 14.700372, "tolerance": 0.0735, "sheet": "14.70", "how": "same" },
+    { "name": "friction 0.45: word", "verdict": "good", "how": "below 22.2 N" },
+    { "name": "friction 0.65: opening", "unit": "N", "value": 26.25848, "tolerance": 0.131, "sheet": "26.26", "how": "same" },
+    { "name": "friction 0.12 to 0.65: word", "verdict": "depends", "how": "the low side is below 22.2 N, the high side is above" },
+    { "name": "friction 0.12 to 0.65: what decides", "property": "friction", "how": "with the friction 0.12 to 0.38 the word is good" },
+    { "name": "friction where the opening is 22.2 N", "unit": "1", "value": 0.59871776, "tolerance": 0.00299, "sheet": "0.599", "how": "the same law, solved for the friction" }
+  ],
+  "plantedErrors": [
+    { "error": "one arm in place of two", "name": "friction 0.38: opening", "value": 6.2404 },
+    { "error": "the word looks at the low side only", "name": "friction 0.12 to 0.65: word", "verdict": "good" }
+  ]
+}

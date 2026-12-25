@@ -1,0 +1,191 @@
+{
+  "about": "Row B5.0. The good file of box 1 (docs/design/objects.md, sections 3.2 and 4.1) and its first set of planted faults. Design.Tests/Objects/ObjectFile.cs makes it with the commands of the Document. A later row changes no size and no answer here. today.json holds what the program says now.",
+  "form": {
+    "frame": "mm. Back outer face x 0, front x 106.4, y 0 to 66.4, floor z 0. The lid opens to +x.",
+    "steps": "Each step makes the body of its name. block: [x0, x1, y0, y1, z0, z1]. bar: [diameter, x, y, z0, z1], along z. prism: corners [x, y], with z: [z0, z1]. from, plus, less: the body from, then the union with each of plus, then the cut of each of less.",
+    "faces": "[body, x, y, z, nx, ny, nz]: the face of the body at the point, with its normal outside the body.",
+    "faults": "The steps, the functions and the material of a fault take the place of the ones with the same name. A step with a new name is a new step."
+  },
+  "steps": [
+    { "name": "outside", "block": [0, 106.4, 0, 66.4, 0, 37.32] },
+    { "name": "free room", "block": [3.2, 103.2, 3.2, 63.2, 2.4, 40] },
+    { "name": "groove", "block": [1.6, 110, 1.6, 64.8, 32.4, 34.92] },
+    { "name": "opening", "block": [100, 110, 3.2, 63.2, 32.4, 40] },
+    { "name": "near bump", "prism": [[4.0, 1.1], [6.4, 1.1], [6.4, 1.6], [5.4, 2.6], [5.0, 2.6], [4.0, 1.6]], "z": [32.2, 34.92] },
+    { "name": "far bump", "prism": [[4.0, 65.3], [4.0, 64.8], [5.0, 63.8], [5.4, 63.8], [6.4, 64.8], [6.4, 65.3]], "z": [32.2, 34.92] },
+    { "name": "box with no bumps", "from": "outside", "less": ["free room", "groove", "opening"] },
+    { "name": "box", "from": "box with no bumps", "plus": ["near bump", "far bump"] },
+    { "name": "plate", "block": [1.6, 106.4, 1.765, 64.635, 32.4, 34.8] },
+    { "name": "near slit", "block": [0, 58.6, 7.365, 8.965, 30, 40] },
+    { "name": "near round", "bar": [5.6, 58.6, 10.165, 30, 40] },
+    { "name": "near notch", "block": [3.6, 6.8, 0, 3.165, 30, 40] },
+    { "name": "far slit", "block": [0, 58.6, 57.435, 59.035, 30, 40] },
+    { "name": "far round", "bar": [5.6, 58.6, 56.235, 30, 40] },
+    { "name": "far notch", "block": [3.6, 6.8, 63.235, 70, 30, 40] },
+    { "name": "finger notch", "block": [80, 90, 23.2, 43.2, 34, 40] },
+    { "name": "lid", "from": "plate", "less": ["near slit", "near round", "near notch", "far slit", "far round", "far notch", "finger notch"] }
+  ],
+  "parts": { "box": "Boîte", "lid": "Couvercle" },
+  "material": { "sheet": "pla-basic", "filling": "full" },
+  "functions": [
+    { "name": "sides", "function": "slide-wide", "faces": [["lid", 80, 1.765, 33.6, 0, -1, 0], ["box", 80, 1.6, 33.6, 0, 1, 0], ["lid", 80, 64.635, 33.6, 0, 1, 0], ["box", 80, 64.8, 33.6, 0, -1, 0]] },
+    { "name": "height", "function": "slide-wide", "faces": [["lid", 80, 2.4, 34.8, 0, 0, 1], ["box", 80, 2.4, 34.92, 0, 0, -1], ["lid", 80, 2.4, 32.4, 0, 0, -1], ["box", 80, 2.4, 32.4, 0, 0, 1]] },
+    { "name": "back end", "function": "rest", "faces": [["lid", 1.6, 33.2, 33.6, -1, 0, 0], ["box", 1.6, 33.2, 33.6, 1, 0, 0]] }
+  ],
+  "joint": { "name": "slide", "kind": "slider", "parent": ["box", 106.4, 33.2, 10, 1, 0, 0], "child": "lid", "lower": 0, "upper": 104.8 },
+  "limits": { "wall": 1.2, "gap": 0.07 },
+  "answers": [
+    { "name": "box: volume", "unit": "mm3", "value": 52119.696, "tolerance": 0.001, "how": "106.4 x 66.4 x 37.32 - 100 x 60 x 30 - 104.8 x 63.2 x 2.52 - 103.2 x 60 x 2.4 + 2 x 1.4 x 2.52" },
+    { "name": "box with no bumps: volume", "unit": "mm3", "value": 52112.64, "tolerance": 0.001, "how": "the same with no bumps" },
+    { "name": "lid: volume", "unit": "mm3", "value": 15089.51039, "tolerance": 0.2, "how": "2.4 x (104.8 x 62.87 - 2 x (112.92667 + 4.48)) - 10 x 20 x 0.8. The facets of a round change it by at most the tolerance" },
+    { "name": "plate: volume", "unit": "mm3", "value": 15813.0624, "tolerance": 0.001, "how": "104.8 x 62.87 x 2.4" },
+    { "name": "box: size", "unit": "mm", "value": [106.4, 66.4, 37.32], "tolerance": 1e-9, "how": "the outside" },
+    { "name": "lid: size", "unit": "mm", "value": [104.8, 62.87, 2.4], "tolerance": 1e-9, "how": "the plate" },
+    { "name": "lid: weight", "unit": "N", "value": 0.18355484, "tolerance": 0.0000024, "how": "volume x 1.24 g/cm3 x 9.81" },
+    { "name": "box: thinnest wall", "unit": "mm", "value": 1.6, "tolerance": 1e-6, "how": "behind the groove" },
+    { "name": "lid: thinnest wall", "unit": "mm", "value": 1.6, "tolerance": 1e-6, "how": "under the finger notch" },
+    { "name": "sides: total gap", "unit": "mm", "value": 0.33, "tolerance": 1e-9, "range": [0.14, 0.52], "verdict": "good", "how": "63.2 - 62.87" },
+    { "name": "height: total gap", "unit": "mm", "value": 0.12, "tolerance": 1e-9, "range": [0.06, 0.18], "sides": [0, 0.12], "verdict": "good", "how": "2.52 - 2.4. The lower faces touch at z 32.4, and this function covers them: a pair of faces has one function (ADR-0298, item 2)" },
+    { "name": "back end: gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "verdict": "good", "how": "both faces are at x 1.6" },
+    { "name": "both parts on a plate of 256 x 256", "verdict": "good", "how": "106.4 x 66.4 and 104.8 x 62.87" },
+    { "name": "slide: way out", "unit": "mm", "value": 104.8, "tolerance": 1e-9, "how": "106.4 - 1.6" },
+    { "name": "slide: overlap of a hook and its bump", "unit": "mm", "value": 0.835, "tolerance": 1e-9, "how": "2.6 - 1.765. The only overlap that is right in the travel" },
+    { "name": "slide: way before a hook touches", "unit": "mm", "value": 0.565, "tolerance": 1e-9, "how": "4.0 + (1.765 - 1.6) - 3.6. With the lid against that side it is 0.4" },
+    { "name": "order", "verdict": "good", "how": "first the box, then the lid, which moves along -x to its place" },
+    { "name": "catch, falls", "verdict": "good", "how": "STR-08 and DAT-107: 2.71 times the weight" },
+    { "name": "catch, opens", "verdict": "good", "how": "STR-04 and DAT-110: 12.41 N below 22.2 N" },
+    { "name": "catch, breaks", "verdict": "good", "how": "STR-04: 0.4527 % below 0.465 %" },
+    { "name": "sag of the lips", "verdict": "not-verified", "how": "the line of CheckMaking (row B7.2). The option of row B8.4 removes it, and box 1 does not use this option" }
+  ],
+  "faults": [
+    {
+      "fault": "1-A", "title": "Lid 63.20 wide", "verdict": "refused",
+      "steps": [{ "name": "plate", "block": [1.6, 106.4, 1.6, 64.8, 32.4, 34.8] }],
+      "functions": [{ "name": "sides", "function": "slide-wide", "faces": [["lid", 80, 1.6, 33.6, 0, -1, 0], ["box", 80, 1.6, 33.6, 0, 1, 0], ["lid", 80, 64.8, 33.6, 0, 1, 0], ["box", 80, 64.8, 33.6, 0, -1, 0]] }],
+      "answers": [{ "name": "sides: total gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "verdict": "refused", "how": "63.2 - 63.2, too tight by 0.14" }]
+    },
+    {
+      "fault": "1-B", "title": "Lid 62.40 wide", "verdict": "refused",
+      "steps": [{ "name": "plate", "block": [1.6, 106.4, 2, 64.4, 32.4, 34.8] }],
+      "functions": [{ "name": "sides", "function": "slide-wide", "faces": [["lid", 80, 2, 33.6, 0, -1, 0], ["box", 80, 1.6, 33.6, 0, 1, 0], ["lid", 80, 64.4, 33.6, 0, 1, 0], ["box", 80, 64.8, 33.6, 0, -1, 0]] }],
+      "answers": [{ "name": "sides: total gap", "unit": "mm", "value": 0.8, "tolerance": 1e-9, "verdict": "refused", "how": "63.2 - 62.4, too wide by 0.28" }]
+    },
+    {
+      "fault": "1-C", "title": "The front wall goes up to the top, and the lid is enclosed", "verdict": "refused",
+      "steps": [
+        { "name": "groove", "block": [1.6, 103.2, 1.6, 64.8, 32.4, 34.92] },
+        { "name": "opening", "block": [100, 103.2, 3.2, 63.2, 32.4, 40] },
+        { "name": "plate", "block": [1.6, 103.2, 1.765, 64.635, 32.4, 34.8] }
+      ],
+      "answers": [{ "name": "order", "verdict": "refused", "how": "each straight way is closed: the front wall, the back, the two sides, the floor of the groove, and the lips, which hide 1.435 mm of each side of the lid. The answer names the front wall" }]
+    },
+    {
+      "fault": "1-D", "title": "The groove is 2.8 deep and the lid is 65.27 wide", "verdict": "refused",
+      "steps": [
+        { "name": "groove", "block": [1.6, 110, 0.4, 66, 32.4, 34.92] },
+        { "name": "near bump", "prism": [[4.0, 0.2], [6.4, 0.2], [6.4, 0.4], [5.4, 1.4], [5.0, 1.4], [4.0, 0.4]], "z": [32.2, 34.92] },
+        { "name": "far bump", "prism": [[4.0, 66.2], [4.0, 66.0], [5.0, 65.0], [5.4, 65.0], [6.4, 66.0], [6.4, 66.2]], "z": [32.2, 34.92] },
+        { "name": "plate", "block": [1.6, 106.4, 0.565, 65.835, 32.4, 34.8] },
+        { "name": "near slit", "block": [0, 58.6, 6.165, 7.765, 30, 40] },
+        { "name": "near round", "bar": [5.6, 58.6, 8.965, 30, 40] },
+        { "name": "near notch", "block": [3.6, 6.8, -1, 1.965, 30, 40] },
+        { "name": "far slit", "block": [0, 58.6, 58.635, 60.235, 30, 40] },
+        { "name": "far round", "bar": [5.6, 58.6, 57.435, 30, 40] },
+        { "name": "far notch", "block": [3.6, 6.8, 64.435, 70, 30, 40] }
+      ],
+      "functions": [{ "name": "sides", "function": "slide-wide", "faces": [["lid", 80, 0.565, 33.6, 0, -1, 0], ["box", 80, 0.4, 33.6, 0, 1, 0], ["lid", 80, 65.835, 33.6, 0, 1, 0], ["box", 80, 66, 33.6, 0, -1, 0]] }],
+      "answers": [
+        { "name": "sides: total gap", "unit": "mm", "value": 0.33, "tolerance": 1e-9, "verdict": "good", "how": "65.6 - 65.27. Only the wall is wrong" },
+        { "name": "box: thinnest wall", "unit": "mm", "value": 0.4, "tolerance": 1e-6, "verdict": "refused", "how": "3.2 - 2.8, for at least 1.2" }
+      ]
+    },
+    {
+      "fault": "1-E", "title": "A rib under the lid", "verdict": "refused",
+      "steps": [
+        { "name": "rib", "block": [50.8, 52.0, 13.2, 53.2, 29.4, 32.6] },
+        { "name": "lid", "from": "plate", "plus": ["rib"], "less": ["near slit", "near round", "near notch", "far slit", "far round", "far notch", "finger notch"] }
+      ],
+      "answers": [{ "name": "slide: way before the lid stops", "unit": "mm", "value": 51.2, "tolerance": 0.011, "verdict": "refused", "how": "103.2 - 52.0, the rib against the front wall. The check stops at a gap of at most 0.01" }]
+    },
+    {
+      "fault": "1-F", "title": "The free width goes from 60 to 80, and the lid does not follow", "verdict": "refused",
+      "steps": [
+        { "name": "outside", "block": [0, 106.4, 0, 86.4, 0, 37.32] },
+        { "name": "free room", "block": [3.2, 103.2, 3.2, 83.2, 2.4, 40] },
+        { "name": "groove", "block": [1.6, 110, 1.6, 84.8, 32.4, 34.92] },
+        { "name": "opening", "block": [100, 110, 3.2, 83.2, 32.4, 40] },
+        { "name": "far bump", "prism": [[4.0, 85.3], [4.0, 84.8], [5.0, 83.8], [5.4, 83.8], [6.4, 84.8], [6.4, 85.3]], "z": [32.2, 34.92] }
+      ],
+      "functions": [{ "name": "sides", "function": "slide-wide", "faces": [["lid", 80, 1.765, 33.6, 0, -1, 0], ["box", 80, 1.6, 33.6, 0, 1, 0], ["lid", 80, 64.635, 33.6, 0, 1, 0], ["box", 80, 84.8, 33.6, 0, -1, 0]] }],
+      "answers": [{ "name": "sides: total gap", "unit": "mm", "value": 20.33, "tolerance": 1e-9, "verdict": "refused", "how": "83.2 - 62.87. Before the check runs again, the old answer is out of date (« périmé »), and is not a word" }]
+    },
+    {
+      "fault": "K-A", "title": "No arms and no bumps", "verdict": "refused",
+      "steps": [{ "name": "box", "from": "box with no bumps" }, { "name": "lid", "from": "plate", "less": ["finger notch"] }],
+      "answers": [{ "name": "catch, falls", "verdict": "refused", "how": "STR-15: the lid slides from 6.84 to 20.81 degrees" }]
+    },
+    {
+      "fault": "K-B", "title": "The slits are forgotten, and the bumps stay", "verdict": "refused",
+      "steps": [{ "name": "lid", "from": "plate", "less": ["near notch", "far notch", "finger notch"] }],
+      "answers": [{ "name": "slide: overlap with no way to bend", "unit": "mm", "value": 1.67, "tolerance": 1e-9, "verdict": "refused", "how": "2 x 1.0 - 0.33. The notches stay, so the closed lid touches nothing" }]
+    },
+    {
+      "fault": "K-C", "title": "Bumps 0.05 high", "verdict": "depends",
+      "steps": [
+        { "name": "near bump", "prism": [[4.0, 1.1], [6.4, 1.1], [6.4, 1.6], [6.35, 1.65], [4.05, 1.65], [4.0, 1.6]], "z": [32.2, 34.92] },
+        { "name": "far bump", "prism": [[4.0, 65.3], [4.0, 64.8], [4.05, 64.75], [6.35, 64.75], [6.4, 64.8], [6.4, 65.3]], "z": [32.2, 34.92] }
+      ],
+      "answers": [{ "name": "catch, falls", "verdict": "depends", "how": "STR-15: the low side never touches, the high side overlaps by 0.105. Never good, and not refused" }]
+    },
+    {
+      "fault": "K-D", "title": "Arms 36 long", "verdict": "depends",
+      "steps": [
+        { "name": "near slit", "block": [0, 39.6, 7.365, 8.965, 30, 40] },
+        { "name": "near round", "bar": [5.6, 39.6, 10.165, 30, 40] },
+        { "name": "far slit", "block": [0, 39.6, 57.435, 59.035, 30, 40] },
+        { "name": "far round", "bar": [5.6, 39.6, 56.235, 30, 40] }
+      ],
+      "answers": [
+        { "name": "catch, falls", "verdict": "good", "how": "STR-15: 1.396 N" },
+        { "name": "catch, opens", "verdict": "depends", "how": "STR-15: up to 44.33 N" },
+        { "name": "catch, breaks", "verdict": "depends", "how": "STR-15: up to 1.112 %" }
+      ]
+    },
+    {
+      "fault": "K-E", "title": "Arms 3.2 wide", "verdict": "depends",
+      "steps": [
+        { "name": "near slit", "block": [0, 58.6, 4.965, 6.565, 30, 40] },
+        { "name": "near round", "bar": [3.2, 58.6, 6.565, 30, 40] },
+        { "name": "far slit", "block": [0, 58.6, 59.835, 61.435, 30, 40] },
+        { "name": "far round", "bar": [3.2, 58.6, 59.835, 30, 40] }
+      ],
+      "answers": [{ "name": "catch, falls", "verdict": "depends", "how": "0.107 N, 0.58 times the weight. A program that says good here has the worst fault" }]
+    },
+    {
+      "fault": "K-F", "title": "Arms 10 long", "verdict": "not-verified",
+      "steps": [
+        { "name": "near slit", "block": [0, 13.6, 7.365, 8.965, 30, 40] },
+        { "name": "near round", "bar": [5.6, 13.6, 10.165, 30, 40] },
+        { "name": "far slit", "block": [0, 13.6, 57.435, 59.035, 30, 40] },
+        { "name": "far round", "bar": [5.6, 13.6, 56.235, 30, 40] }
+      ],
+      "answers": [{ "name": "catch, falls", "verdict": "not-verified", "how": "length / width 1.8, outside the checked range 6.25 to 17.2. A test of the range" }]
+    },
+    {
+      "fault": "K-CONTROL", "title": "The lid has the density of steel, 7.85", "verdict": "depends",
+      "density": 7850,
+      "answers": [{ "name": "lid: weight", "unit": "N", "value": 1.1620206, "tolerance": 0.000015, "how": "0.18355484 x 7.85 / 1.24" }, { "name": "catch, falls", "verdict": "depends", "how": "STR-10: weight 1.162 N, hold from 0.498 N. Shows that the density counts" }]
+    },
+    {
+      "fault": "no filling", "title": "The good box with no filling named", "verdict": "depends",
+      "material": { "sheet": "pla-basic", "filling": null },
+      "answers": [{ "name": "catch, falls", "verdict": "depends", "how": "STR-03 and DAT-106: 1.03 times the weight, below the margin 1.2. The app names the filling" }]
+    },
+    {
+      "fault": "1-CONTROL", "title": "The lid is against one side", "verdict": "good",
+      "steps": [{ "name": "lid", "from": "plate", "less": ["near slit", "near round", "near notch", "far slit", "far round", "far notch", "finger notch"], "move": [0, -0.165, 0] }],
+      "functions": [{ "name": "sides", "function": "slide-wide", "faces": [["lid", 80, 1.6, 33.6, 0, -1, 0], ["box", 80, 1.6, 33.6, 0, 1, 0], ["lid", 80, 64.47, 33.6, 0, 1, 0], ["box", 80, 64.8, 33.6, 0, -1, 0]] }],
+      "answers": [{ "name": "sides: total gap", "unit": "mm", "value": 0.33, "tolerance": 1e-9, "sides": [0, 0.33], "verdict": "good", "how": "the same total, 0 at one side and 0.33 at the other" }]
+    }
+  ]
+}

@@ -2201,3 +2201,25 @@ agrees on 40 random bodies. 39 planted faults each made a test fail. Another age
 corrected: a moved body with a fault had a sure mass, a supposed density gave no reason, and the material of an instance removed the mass of its source.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 32. New diagnostic codes: `E-MAKING-MASS-INVALID`.
 Open entries: none new. Open findings: none.
+
+## v0.701 — Box 1 and the hinge box exist as files, with their answers (B5.0, TASK-1213)
+
+`Design.Tests/Objects/Cases/` holds box 1, the hinge box and a thick bar. The tests make each one with the commands of today. The app does not change.
+
+- Two agents calculated each size and each answer apart, before the program saw a file. The program finds the same volumes, sizes, walls and gaps.
+- The first set of faults of `docs/design/objects.md` is there: 13 for box 1 and 6 for the hinge box, with two controls: one stays good, and one depends. Ten faults get
+  their word or a new line today. The other ones name the row that brings their word.
+- `today.json` holds each word of a good file that is not "good", with its row. When a row is done, a test fails until its words left that list.
+- Box 1 today: one touch "undecided" (its function judges it), the order stops at its work limit (B5.1), the travel stops at the bump (B5.5).
+- The hinge box today: the pin in the base "not verified" (B11.16), 31 pairs beside a round face and two edge contacts "not verified" (B5.8), three kinds
+  of touch "undecided", the order (B5.1), and the travel, which counts the closed rim as a contact (B5.11). No screw is in the two objects, so the
+  checks of a screw and of a tool have nothing to judge.
+- DAT-106 to DAT-110 give the catch with the sizes of the made part. A bar of 10 mm filled at 10 % gets "not verified" and no number.
+- Three numbers of `objects.md` and one count of `order.md` were wrong. They are corrected.
+
+What stays: no row names the lines that go to B5.8 here: round faces, edge contacts, tipping, balance, the bag, and the smallest size of a bought part. The travel of the two good files stops at a contact, so it proves nothing before B5.5 and B5.11.
+
+Proofs, on Windows only. Planted errors in the files each made a test fail. Another agent calculated two cases again and found four medium and four low findings.
+All are corrected. The app was not started by hand, and no phone ran it.
+This task did not read a run of main. New tests: 31. New diagnostic codes: none. Open entries: R-0114, a pressed pin can be refused because of the direction
+of its round step. Open findings: none.

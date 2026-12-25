@@ -281,6 +281,7 @@ The proof "radius 3 on 12 edges, 178,568.28 mm3" uses a **plain block** of 100 x
 | Lid lower face / floor of the groove | Poser | 0 | 0 |
 | Hook / bump | catch, from the step « Fermer sans vis » | overlap in the travel at most 1.125 | 0.835 |
 
+- A pair of faces has one function (ADR-0298, item 2). So the function of the height covers the lid lower face too: a second one is refused.
 - Joint: slide along +x. The lid is out after **104.8**.
 - Lid centred: 0.165 at each side, 0.12 up.
 - Thinnest wall: box 1.6, lid 1.6 (below the finger notch).
@@ -372,9 +373,9 @@ Side area of a knuckle with its arm: 57.977 mm2 before its hole.
 - Free from **0 to 110 degrees**. The joint has typed limits 0 and 110.
 - Nearest pass: corner of the front bit at **35.087** from the axis, inside of the lid wall at 37.6.
 - Balance of the lid: **62.22 degrees** with its knuckle (62.34 without). Below, it falls closed. Tolerance 0.2. This tolerance is larger than the effect of the knuckle: the volume of 5.1 proves that the knuckle counts.
-- With no joint limit, the lid touches the table at **160.11 degrees**.
+- With no joint limit, the lid touches the table at **160.10 degrees**.
 - Turned over, the open box loses its bits.
-- The open box does not tip with the ten bits: moment 1,432 g·mm at the least for 538 g·mm. (Base at 25 % of its full mass, ten steel bits of 6.73 g each, arm 18; full lid at its worst angle.) Empty, with both parts printed in the same way: 1.6 times at the worst angle, bon. Empty and printed in two different ways: ça dépend.
+- The open box does not tip with the ten bits: moment 1,421 g·mm at the least for 538 g·mm. (Steel pin counted; base at 25 % of its full mass, ten steel bits of 6.73 g each, arm 17.57; full lid at 152 degrees, its worst angle, which the limit of 110 degrees forbids.) Empty, with both parts printed in the same way: 1.6 times at the worst angle, bon. Empty and printed in two different ways: ça dépend.
 - "Pas vérifié" lines at milestone 5: hold of the pin, lid that stays shut in a bag. At milestone 11 the hold of the pin becomes "ça dépend du serrage obtenu": 0 to about 355 N for the two knuckles. This number is the formula of a pressed ring: pressure = 0.012 x E / (3 x (1.45 + 0.43)) with E 2910, on a length of 16, friction 0.38.
 
 ### 5.3 Planted faults, set 1
@@ -642,6 +643,6 @@ These numbers were read again in the sheets and copied. Only the lines of sectio
 - Wear after many openings, dust in the slits, and arms left bent: not counted. The card says it.
 - The wall at the rounded front corners is an estimate in the plane, not a run of the wall check.
 - The thread limits of M6 (5.794 to 5.974) come from the knowledge of an agent. Two public tables must confirm them before the pad hole of 6.054 is used.
-- The angles 5.1, 62.22 and 160.11 were found with an own program in the plane. The 110 degrees are free in steps of 0.5 degree.
+- The angles 5.1, 62.22 and 160.10 were found with an own program in the plane. The 110 degrees are free in steps of 0.5 degree.
 
 Planning scripts, not part of the repository, folder `work/objects/`: `a.js` and `law.js` (three old forms), `plate.js`, `half2.js` (one-sided lips), `plane.js`, `arm.js`, `short.js`, `slim.js` (softness of the arms), `box1.js` (numbers of section 3), `geo.js`, `last.js` (sections 4 to 8).

@@ -1,0 +1,113 @@
+{
+  "about": "What the program says today about the good files and about their faults (row B5.0). \"good\": each word that is not \"good\", with its reason and the row that removes it (null: no row does, on purpose). \"later\": each answer of the case files that the program cannot give today, with the row that brings it. \"faults\": \"lines\" are the lines that a fault adds to the lines of its good file, and \"gone\" are the lines of the good file that it takes away. A row that changes a word changes this file, and never the answers.",
+  "good": {
+    "box-1": [
+      { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
+      { "line": "order | E-CHECK-WORK-LIMIT", "why": "the check stops at its limit of 100,000 pairs of triangles: this move needs 88,380,576", "removedBy": "B5.1" },
+      { "line": "travel | contact at 0.9981 mm", "why": "the hooks touch the bumps, and no answer says yet that this overlap is right", "removedBy": "B5.5" }
+    ],
+    "hinge-box": [
+      { "line": "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "fit | bit on the floor of its pocket | not-verified | round face near the other body | 0 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "fit | knuckle in its slot | not-verified | round face near the other body | 0.205", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "fit | pin in the base | not-verified | hold not calculated | -0.011", "why": "the tightening is in its range, and nobody calculates how strongly the pin holds", "removedBy": "B11.16" },
+      { "line": "fit | no function | not-verified | contact with no function | 2 contacts", "why": "two edges of the arms touch the other part, and an edge can have no function \"rest\" (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "gap | base and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
+      { "line": "gap | base and pin | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
+      { "line": "gap | base and bits | undecided | 0 | 10 times", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
+      { "line": "order | E-CHECK-WORK-LIMIT", "why": "the check stops at its limit of 100,000 pairs of triangles: this move needs 130,812 at least", "removedBy": "B5.1" },
+      { "line": "travel | contact at 0 degrees", "why": "the rim of the lid lies on the base when the box is closed, and the check counts this touch as a contact", "removedBy": "B5.11" }
+    ]
+  },
+  "later": {
+    "box-1": {
+      "slide: way out": "B5.5",
+      "slide: overlap of a hook and its bump": "B5.5",
+      "slide: way before a hook touches": "B5.2",
+      "order": "B5.1",
+      "catch, falls": "B5.6",
+      "catch, opens": "B5.6",
+      "catch, breaks": "B5.6",
+      "sag of the lips": "B7.2",
+      "both parts on a plate of 256 x 256": "B7.4"
+    },
+    "hinge-box": {
+      "order": "B5.8",
+      "hinge: free": "B5.11",
+      "hinge: farthest corner of a bit from the axis": "B5.11",
+      "hinge: nearest pass at the front wall": "B5.11",
+      "hinge: balance of the lid": "B5.8",
+      "hinge: touches the table with no limit": "B5.8",
+      "open box: moment that holds it": "B5.8",
+      "open box: moment that tips it": "B5.8",
+      "empty open box: does not tip": "B5.8",
+      "empty open box, parts printed in two ways: does not tip": "B5.8",
+      "open box, turned over: the bits stay": "B5.8",
+      "closed box in a bag: the lid stays shut": "B5.8",
+      "bit in its pocket: total gap, sizes of the bought part": "B5.8",
+      "pin in the lid: total gap, sizes of the bought part": "B5.8",
+      "pin in the base: tightening, sizes of the bought part": "B5.8"
+    }
+  },
+  "faults": {
+    "box-1": {
+      "1-A": { "lines": [
+        "fit | sides | refused | too tight | 0"
+      ], "later": {} },
+      "1-B": { "lines": [
+        "fit | sides | refused | too wide | 0.8"
+      ], "later": {} },
+      "1-C": { "lines": [
+        "fit | no function | not-verified | contact with no function | 2 contacts"
+      ], "later": { "order": "B5.1" } },
+      "1-D": { "lines": [
+        "wall | box | fail | 0.4"
+      ], "later": {} },
+      "1-E": { "lines": [], "later": { "slide: way before the lid stops": "B5.2" } },
+      "1-F": { "lines": [
+        "fit | sides | refused | too wide | 20.33"
+      ], "later": {} },
+      "K-A": { "lines": [], "later": { "catch, falls": "B5.6" } },
+      "K-B": { "lines": [], "later": { "slide: overlap with no way to bend": "B5.5" } },
+      "K-C": { "lines": [], "later": { "catch, falls": "B5.6" } },
+      "K-D": { "lines": [], "later": { "catch, falls": "B5.6", "catch, opens": "B5.6", "catch, breaks": "B5.6" } },
+      "K-E": { "lines": [], "later": { "catch, falls": "B5.6" } },
+      "K-F": { "lines": [], "later": { "catch, falls": "B5.6" } },
+      "K-CONTROL": { "lines": [], "later": { "catch, falls": "B5.6" } },
+      "no filling": { "lines": [], "later": { "catch, falls": "B5.6" } },
+      "1-CONTROL": { "lines": [], "later": {} }
+    },
+    "hinge-box": {
+      "2-A": { "lines": [
+        "fit | bit in its pocket | refused | too tight | 0 | 10 times",
+        "fit | no function | not-verified | contact with no function | 52 contacts"
+      ], "gone": [
+        "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times",
+        "fit | no function | not-verified | contact with no function | 2 contacts"
+      ], "later": { "bit in its pocket: total gap, sizes of the bought part": "B5.8" } },
+      "2-B": { "lines": [
+        "fit | bit below the roof | refused | overlap | -2 | 10 times"
+      ], "gone": [
+        "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times"
+      ], "later": {} },
+      "2-C": { "lines": [], "later": { "hinge: contact": "B5.11" } },
+      "2-D": { "lines": [
+        "fit | knuckle in its slot | refused | overlap | 0.205",
+        "fit | rim | refused | overlap | 0"
+      ], "gone": [
+        "fit | knuckle in its slot | not-verified | round face near the other body | 0.205",
+        "fit | no function | not-verified | contact with no function | 2 contacts"
+      ], "later": { "hinge: contact": "B5.11" } },
+      "2-E": { "lines": [
+        "fit | pin in the lid | refused | too tight | 0"
+      ], "later": { "pin in the lid: total gap, sizes of the bought part": "B5.8" } },
+      "2-F": { "lines": [
+        "fit | no function | not-verified | contact with no function | 3 contacts",
+        "wall | base | fail | 1"
+      ], "gone": [
+        "fit | no function | not-verified | contact with no function | 2 contacts"
+      ], "later": { "order": "B5.8" } }
+    }
+  }
+}

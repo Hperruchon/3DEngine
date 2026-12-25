@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0113 |
+| R-0106 to R-0299 | B | R-0114 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
@@ -197,6 +197,17 @@ lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` 
 `command.applied` for each command, and that event counts. A new note on a sheet thus starts the check of the gaps and of the walls again. No word is
 wrong, but the counts show "…" for no reason. A new wall limit must still start the walls again (`A_New_Limit_Starts_The_Walls_Again`).
 Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
+
+### R-0114 · The direction of a round step changes the word of a pressed pin
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Queries/CheckFitsQueryHandler.cs`, `Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs`, `Design.Tests/Objects/Cases/hinge-box.json`, TASK-1213, row B5.8
+The good hinge box is made two times, with the round steps drawn along -x and along +x. The solids are the same. Along -x, `CheckFits` says that the
+pin in the base is "not verified, hold not calculated". Along +x, the same pair gets one more line: "refused, overlap", 0.83 mm3 at one end. The thinnest wall
+of the lid also becomes "undecided". So a good object can be refused, and no bad object becomes good. The cause is not known. The good file draws along -x.
+Exit: the two files give the same words, with a test that turns the round steps.
 
 ### R-0300 · A copy can lose its exact solid with no fault
 - class: debt
