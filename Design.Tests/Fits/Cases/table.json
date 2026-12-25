@@ -1,0 +1,198 @@
+{
+  "about": "The table of ranges of the fits, and its cases. Units: the cells in micrometres, sizes and gaps in mm. The rules are in conventions.json.",
+  "source": {
+    "standard": "IS 919 part 1:1993, which is ISO 286-1:1988, tables 1 and 2",
+    "copy": "https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf",
+    "pages": "16 (table 1), 17 and 18 (table 2) of the file",
+    "read": "2026-12-25, as pictures. 96 cells. Each cell was found, so each one has the state standard. No cell is unconfirmed. Zero is the deviation of H and of h.",
+    "readAgain": []
+  },
+  "cells": {
+    "state": "standard",
+    "search": "The first range whose upTo is not smaller than the size.",
+    "grades": [
+      {"above": 0, "upTo": 3, "IT6": 6, "IT7": 10, "IT8": 14, "IT11": 60, "f": -6, "g": -2, "h": 0, "p": 6},
+      {"above": 3, "upTo": 6, "IT6": 8, "IT7": 12, "IT8": 18, "IT11": 75, "f": -10, "g": -4, "h": 0, "p": 12},
+      {"above": 6, "upTo": 10, "IT6": 9, "IT7": 15, "IT8": 22, "IT11": 90, "f": -13, "g": -5, "h": 0, "p": 15},
+      {"above": 10, "upTo": 18, "IT6": 11, "IT7": 18, "IT8": 27, "IT11": 110, "f": -16, "g": -6, "h": 0, "p": 18},
+      {"above": 18, "upTo": 30, "IT6": 13, "IT7": 21, "IT8": 33, "IT11": 130, "f": -20, "g": -7, "h": 0, "p": 22},
+      {"above": 30, "upTo": 50, "IT6": 16, "IT7": 25, "IT8": 39, "IT11": 160, "f": -25, "g": -9, "h": 0, "p": 26},
+      {"above": 50, "upTo": 80, "IT6": 19, "IT7": 30, "IT8": 46, "IT11": 190, "f": -30, "g": -10, "h": 0, "p": 32},
+      {"above": 80, "upTo": 120, "IT6": 22, "IT7": 35, "IT8": 54, "IT11": 220, "f": -36, "g": -12, "h": 0, "p": 37},
+      {"above": 120, "upTo": 180, "IT6": 25, "IT7": 40, "IT8": 63, "IT11": 250, "f": -43, "g": -14, "h": 0, "p": 43},
+      {"above": 180, "upTo": 250, "IT6": 29, "IT7": 46, "IT8": 72, "IT11": 290, "f": -50, "g": -15, "h": 0, "p": 50}
+    ],
+    "gradesAbove250": [
+      {"above": 250, "upTo": 315, "IT11": 320},
+      {"above": 315, "upTo": 400, "IT11": 360},
+      {"above": 400, "upTo": 500, "IT11": 400}
+    ],
+    "c": [
+      {"above": 0, "upTo": 3, "c": -60},
+      {"above": 3, "upTo": 6, "c": -70},
+      {"above": 6, "upTo": 10, "c": -80},
+      {"above": 10, "upTo": 18, "c": -95},
+      {"above": 18, "upTo": 30, "c": -110},
+      {"above": 30, "upTo": 40, "c": -120},
+      {"above": 40, "upTo": 50, "c": -130},
+      {"above": 50, "upTo": 65, "c": -140},
+      {"above": 65, "upTo": 80, "c": -150},
+      {"above": 80, "upTo": 100, "c": -170},
+      {"above": 100, "upTo": 120, "c": -180},
+      {"above": 120, "upTo": 140, "c": -200},
+      {"above": 140, "upTo": 160, "c": -210},
+      {"above": 160, "upTo": 180, "c": -230},
+      {"above": 180, "upTo": 200, "c": -240},
+      {"above": 200, "upTo": 225, "c": -260},
+      {"above": 225, "upTo": 250, "c": -280},
+      {"above": 250, "upTo": 280, "c": -300},
+      {"above": 280, "upTo": 315, "c": -330},
+      {"above": 315, "upTo": 355, "c": -360},
+      {"above": 355, "upTo": 400, "c": -400},
+      {"above": 400, "upTo": 450, "c": -440},
+      {"above": 450, "upTo": 500, "c": -480}
+    ]
+  },
+  "gaps": {
+    "how": [
+      "hole H: lower limit 0, upper limit IT7, IT8 or IT11",
+      "shaft c, f, g, h: upper limit = the cell, lower limit = the cell - IT",
+      "shaft p: lower limit = the cell, upper limit = the cell + IT6",
+      "minimum gap = lower limit of the hole - upper limit of the shaft; maximum gap = upper limit of the hole - lower limit of the shaft",
+      "H7/g6: -g to IT7 + IT6 - g. H8/f7: -f to IT8 + IT7 - f. H7/h6: 0 to IT7 + IT6. H7/p6: -(p + IT6) to IT7 - p. H11/c11: -c to 2 IT11 - c"
+    ],
+    "upTo250": [
+      {"above": 0, "upTo": 3, "H7/g6": [0.002,0.018], "H8/f7": [0.006,0.03], "H7/h6": [0,0.016], "H7/p6": [-0.012,0.004]},
+      {"above": 3, "upTo": 6, "H7/g6": [0.004,0.024], "H8/f7": [0.01,0.04], "H7/h6": [0,0.02], "H7/p6": [-0.02,0]},
+      {"above": 6, "upTo": 10, "H7/g6": [0.005,0.029], "H8/f7": [0.013,0.05], "H7/h6": [0,0.024], "H7/p6": [-0.024,0]},
+      {"above": 10, "upTo": 18, "H7/g6": [0.006,0.035], "H8/f7": [0.016,0.061], "H7/h6": [0,0.029], "H7/p6": [-0.029,0]},
+      {"above": 18, "upTo": 30, "H7/g6": [0.007,0.041], "H8/f7": [0.02,0.074], "H7/h6": [0,0.034], "H7/p6": [-0.035,-0.001]},
+      {"above": 30, "upTo": 50, "H7/g6": [0.009,0.05], "H8/f7": [0.025,0.089], "H7/h6": [0,0.041], "H7/p6": [-0.042,-0.001]},
+      {"above": 50, "upTo": 80, "H7/g6": [0.01,0.059], "H8/f7": [0.03,0.106], "H7/h6": [0,0.049], "H7/p6": [-0.051,-0.002]},
+      {"above": 80, "upTo": 120, "H7/g6": [0.012,0.069], "H8/f7": [0.036,0.125], "H7/h6": [0,0.057], "H7/p6": [-0.059,-0.002]},
+      {"above": 120, "upTo": 180, "H7/g6": [0.014,0.079], "H8/f7": [0.043,0.146], "H7/h6": [0,0.065], "H7/p6": [-0.068,-0.003]},
+      {"above": 180, "upTo": 250, "H7/g6": [0.015,0.09], "H8/f7": [0.05,0.168], "H7/h6": [0,0.075], "H7/p6": [-0.079,-0.004]}
+    ],
+    "wide": [
+      {"above": 0, "upTo": 3, "H11/c11": [0.06,0.18]},
+      {"above": 3, "upTo": 6, "H11/c11": [0.07,0.22]},
+      {"above": 6, "upTo": 10, "H11/c11": [0.08,0.26]},
+      {"above": 10, "upTo": 18, "H11/c11": [0.095,0.315]},
+      {"above": 18, "upTo": 30, "H11/c11": [0.11,0.37]},
+      {"above": 30, "upTo": 40, "H11/c11": [0.12,0.44]},
+      {"above": 40, "upTo": 50, "H11/c11": [0.13,0.45]},
+      {"above": 50, "upTo": 65, "H11/c11": [0.14,0.52]},
+      {"above": 65, "upTo": 80, "H11/c11": [0.15,0.53]},
+      {"above": 80, "upTo": 100, "H11/c11": [0.17,0.61]},
+      {"above": 100, "upTo": 120, "H11/c11": [0.18,0.62]},
+      {"above": 120, "upTo": 140, "H11/c11": [0.2,0.7]},
+      {"above": 140, "upTo": 160, "H11/c11": [0.21,0.71]},
+      {"above": 160, "upTo": 180, "H11/c11": [0.23,0.73]},
+      {"above": 180, "upTo": 200, "H11/c11": [0.24,0.82]},
+      {"above": 200, "upTo": 225, "H11/c11": [0.26,0.84]},
+      {"above": 225, "upTo": 250, "H11/c11": [0.28,0.86]},
+      {"above": 250, "upTo": 280, "H11/c11": [0.3,0.94]},
+      {"above": 280, "upTo": 315, "H11/c11": [0.33,0.97]},
+      {"above": 315, "upTo": 355, "H11/c11": [0.36,1.08]},
+      {"above": 355, "upTo": 400, "H11/c11": [0.4,1.12]},
+      {"above": 400, "upTo": 450, "H11/c11": [0.44,1.24]},
+      {"above": 450, "upTo": 500, "H11/c11": [0.48,1.28]}
+    ],
+    "above250": "Only H11/c11 has a range, up to 500 mm. Each other function answers not-verified. Above 500 mm each function answers not-verified."
+  },
+  "tolerance": "exact: each number is a whole number of micrometres",
+  "cases": [
+    {
+      "id": "FIT-101",
+      "rows": ["B1.1"],
+      "title": "The range of ten sizes",
+      "expected": [
+      {"size": 3, "H7/g6": [0.002,0.018], "H8/f7": [0.006,0.03], "H7/h6": [0,0.016], "H7/p6": [-0.012,0.004], "H11/c11": [0.06,0.18]},
+      {"size": 6, "H7/g6": [0.004,0.024], "H8/f7": [0.01,0.04], "H7/h6": [0,0.02], "H7/p6": [-0.02,0], "H11/c11": [0.07,0.22]},
+      {"size": 8, "H7/g6": [0.005,0.029], "H8/f7": [0.013,0.05], "H7/h6": [0,0.024], "H7/p6": [-0.024,0], "H11/c11": [0.08,0.26]},
+      {"size": 10, "H7/g6": [0.005,0.029], "H8/f7": [0.013,0.05], "H7/h6": [0,0.024], "H7/p6": [-0.024,0], "H11/c11": [0.08,0.26]},
+      {"size": 12, "H7/g6": [0.006,0.035], "H8/f7": [0.016,0.061], "H7/h6": [0,0.029], "H7/p6": [-0.029,0], "H11/c11": [0.095,0.315]},
+      {"size": 16, "H7/g6": [0.006,0.035], "H8/f7": [0.016,0.061], "H7/h6": [0,0.029], "H7/p6": [-0.029,0], "H11/c11": [0.095,0.315]},
+      {"size": 25, "H7/g6": [0.007,0.041], "H8/f7": [0.02,0.074], "H7/h6": [0,0.034], "H7/p6": [-0.035,-0.001], "H11/c11": [0.11,0.37]},
+      {"size": 60, "H7/g6": [0.01,0.059], "H8/f7": [0.03,0.106], "H7/h6": [0,0.049], "H7/p6": [-0.051,-0.002], "H11/c11": [0.14,0.52]},
+      {"size": 63, "H7/g6": [0.01,0.059], "H8/f7": [0.03,0.106], "H7/h6": [0,0.049], "H7/p6": [-0.051,-0.002], "H11/c11": [0.14,0.52]},
+      {"size": 100, "H7/g6": [0.012,0.069], "H8/f7": [0.036,0.125], "H7/h6": [0,0.057], "H7/p6": [-0.059,-0.002], "H11/c11": [0.17,0.61]}
+      ],
+      "how": "The first range that holds the size, then the formulas of gaps. 63 mm, H11/c11: 0.140 to 2 x 0.190 + 0.140 = 0.520",
+      "plantedError": { "what": "p6 taken as a gap, with the wrong sign", "wouldGive": { "size": 25, "H7/p6": [0.001, 0.035] } }
+    },
+    {
+      "id": "FIT-102",
+      "rows": ["B1.1"],
+      "title": "The edges of the ranges",
+      "expected": [
+      {"size": 3, "H11/c11": [0.06,0.18]},
+      {"size": 3.001, "H11/c11": [0.07,0.22]},
+      {"size": 6, "H11/c11": [0.07,0.22]},
+      {"size": 6.001, "H11/c11": [0.08,0.26]},
+      {"size": 10, "H11/c11": [0.08,0.26]},
+      {"size": 10.001, "H11/c11": [0.095,0.315]},
+      {"size": 40, "H11/c11": [0.12,0.44]},
+      {"size": 40.001, "H11/c11": [0.13,0.45]},
+      {"size": 65, "H11/c11": [0.14,0.52]},
+      {"size": 65.001, "H11/c11": [0.15,0.53]},
+      {"size": 100, "H11/c11": [0.17,0.61]},
+      {"size": 100.001, "H11/c11": [0.18,0.62]},
+      {"size": 250, "H11/c11": [0.28,0.86], "H7/g6": [0.015,0.09]},
+      {"size": 250.001, "H11/c11": [0.3,0.94], "H7/g6": "not-verified"}
+      ],
+      "how": "A range includes its upper size, so 10 mm is in 6 to 10 and 10.001 mm is in 10 to 18",
+      "plantedError": { "what": "A range does not include its upper size", "wouldGive": { "size": 10, "H11/c11": [0.095, 0.315] } }
+    },
+    {
+      "id": "FIT-103",
+      "rows": ["B1.1"],
+      "title": "The wrong cell of a public table",
+      "given": { "above": 6, "upTo": 10, "c11": [-205, -80] },
+      "expected": { "c11": [-170, -80], "H11/c11": [0.08, 0.26], "named": "c11, 6 to 10" },
+      "how": "-80 - 90 = -170. With the wrong cell the largest gap is 0.090 + 0.205 = 0.295",
+      "plantedError": { "what": "The comparison with this file reads the smallest gap only", "wouldGive": { "H11/c11": [0.08, 0.295], "named": null } }
+    },
+    {
+      "id": "FIT-104",
+      "rows": ["B1.4"],
+      "title": "Near parts above 250 mm",
+      "given": { "size": 257, "distance": 0.9, "function": null },
+      "expected": { "nearDistance": 0.94, "verdict": "not-verified" },
+      "how": "250 to 280: 2 x 0.320 + 0.300 = 0.940, and 0.90 is nearer than this",
+      "plantedError": { "what": "The old constant 0.86 of the row that ends at 250", "wouldGive": { "nearDistance": 0.86, "verdict": null } }
+    },
+    {
+      "id": "FIT-105",
+      "rows": ["B1.1", "B1.2", "B1.4"],
+      "title": "Sizes above 250 and above 500 mm, and no size",
+      "expected": [
+        { "size": 300, "H11/c11": [0.33, 0.97], "H7/g6": "not-verified", "H8/f7": "not-verified", "H7/h6": "not-verified", "H7/p6": "not-verified" },
+        { "size": 500, "H11/c11": [0.48, 1.28], "nearDistance": 1.28 },
+        { "size": 501, "H11/c11": "not-verified", "nearDistance": 1.28 },
+        { "size": 0, "answer": "the size is refused" },
+        { "size": -1, "answer": "the size is refused" }
+      ],
+      "how": "300: 0.330 to 2 x 0.320 + 0.330 = 0.970. 500: 0.480 to 2 x 0.400 + 0.480 = 1.280",
+      "plantedError": { "what": "The row 180 to 250 is used at 300 mm", "wouldGive": { "size": 300, "H7/g6": [0.015, 0.09] } }
+    },
+    {
+      "id": "FIT-107",
+      "rows": ["B1.1"],
+      "title": "The bought pin of the hinge box, with the class of its hole",
+      "given": { "function": "turn-wide", "hole": 3.113, "holeLimits": [-0.0375, 0.0375], "shaft": 3, "h8": [-0.014, 0], "m6": [0.002, 0.008] },
+      "expected": {
+        "range": [0.07, 0.22],
+        "h8": { "gap": [0.0755, 0.1645], "verdict": "good" },
+        "m6": { "gap": [0.0675, 0.1485], "verdict": "depends" }
+      },
+      "how": [
+        "size of the fit = the hole, 3.113, so the row 3 to 6: 0.070 to 0.220",
+        "h8: 3.0755 - 3.000 = 0.0755; 3.1505 - 2.986 = 0.1645. m6: 3.0755 - 3.008 = 0.0675; 3.1505 - 3.002 = 0.1485",
+        "m6: the low end is below 0.070 and the high end is inside, so the word is depends"
+      ],
+      "tolerance": 0.000001,
+      "plantedError": { "what": "m6 read as minus: -8 to -2", "wouldGive": { "m6": { "gap": [0.0775, 0.1585], "verdict": "good" } } }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "about": "The rules of the expected answers of block B1. Only TASK-0658, or a task that corrects an answer, changes this folder.",
+  "source": "docs/design/annex.md, sections 4 and 5; docs/design/sheets/faits-a-confirmer.md, section 2; docs/design/registry.md, sections 6 and 11; docs/design/objects.md, sections 4 and 5. No code of the app was read for a number.",
+  "units": "mm, and micrometres for the cells of table.json",
+  "words": "The words of docs/design/registry.md, section 11.1: good, refused, depends, not-verified. null: the app gives no line and no message.",
+  "size": "The width of the slot, or the diameter of the hole. Never the size of the lid or of the shaft.",
+  "totalGap": "Flat: the width of the slot - the width of the lid. Round: the diameter of the hole - the diameter of the shaft. A negative number is an overlap.",
+  "sideGaps": "Flat faces only: the gap at the low y, then the gap at the high y.",
+  "tooTightBy": "minimum of the range - totalGap",
+  "tooWideBy": "totalGap - maximum of the range",
+  "overlap": "- totalGap, when it is below zero. The reason is then overlap, and not too tight.",
+  "limit": "A value past a limit by 0.000001 or less counts as on the limit, and a value on the limit is inside. The value 0.01 is only for the word touch and for the score of a stop.",
+  "tolerance": { "lids": 0.01, "other": 0.000001 },
+  "plantedError": "Each case names one error of a programmer. The word that it gives is wrong, or its number is wrong by more than the tolerance.",
+  "facets": "A circle has 64 chords, with each corner on the circle. The flats are cos(pi/64) = 0.998795456 of the radius from the axis.",
+  "box1": {
+    "source": "docs/design/objects.md, section 4.1, with no catch",
+    "box": "the block x 0..106.4, y 0..66.4, z 0..37.32, less these three blocks",
+    "freeRoom": { "x": [3.2, 103.2], "y": [3.2, 63.2], "z": [2.4, 32.4] },
+    "groove": { "x": [1.6, 106.4], "y": [1.6, 64.8], "z": [32.4, 34.92] },
+    "opening": { "x": [3.2, 106.4], "y": [3.2, 63.2], "z": [34.92, 37.32] },
+    "lid": "the block x 1.6..106.4, y 33.2 - w/2..33.2 + w/2, z 32.4..34.8, where w is the width of the lid. Then it moves by the vector \"moved\".",
+    "faces": "The function is between the two side faces of the lid and the two side faces of the groove, y = 1.6 and y = 64.8."
+  },
+  "readings": [
+    "The word is for the drawn place. The annex asks for the gap in the whole travel or in the whole turn too, and B1 does not calculate it. The annex still gives good to five lids, so a case can be good, and the answer must say that the travel is not counted.",
+    "Parallel: the gap between the two faces changes by at most 0.000001 over their common length. The sheet gives no number. A larger value gives more good answers.",
+    "In line: the two axes are at most 0.000001 apart at each end of their common length. The sheet gives no number. A shaft that is beside the axis answers not-verified, also when its axis is parallel, because the annex lists axes not in line.",
+    "A case whose word is not-verified asks for no gap. If the app shows one, it must be the number that the case gives.",
+    "The annex does not say if a function can take a face of an STL file. If the command refuses it, the pair has no function, and the word is the same: not-verified."
+  ]
+}
