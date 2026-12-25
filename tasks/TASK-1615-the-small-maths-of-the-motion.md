@@ -5,7 +5,7 @@ status: Active
 phase: S2.1
 opened: 2026-12-25
 depends-on: [1610, 1612, 1614]
-governed-by: [0275, 0289, 0291, 0292, 0801]
+governed-by: [0275, 0289, 0290, 0291, 0292, 0801]
 writes:
   create:
     - tasks/TASK-1615-the-small-maths-of-the-motion.md
@@ -19,6 +19,7 @@ writes:
     - docs/design/lane/done.json
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
@@ -53,10 +54,13 @@ The row S2.1 of `docs/design/order.md`. The row S2.2 waits for it. S1.1 made a v
 
 - [x] Known numbers and a second formula judge each operation, and the turned box of MOT-15 has its side term with its sign.
 - [x] The solver gives the exact answer of a known system, and the answers of systems of 1 to 30 joints.
-- [x] A direction with no mass and a number that is not finite give no answer.
+- [x] A matrix whose rounding can move the answer by more than 1e-4, and a number that is not finite, give no answer.
 - [x] One fixed hash holds the bits.
-- [ ] Each planted error makes a test fail.
+- [x] Each planted error makes a test fail.
 
 ## Progress
 
 - 2026-12-25: the operations, the solver and their tests exist. Left: the planted errors, the review, the lists, the checks.
+- 2026-12-25: the findings of the review are corrected. The solver now estimates the error of the whole answer, a turn that does not have the length 1
+  is refused, and the test reads MOT-15. Of 49 planted faults, 48 made a test fail. The other one changes no result. Left: the second look at this
+  correction, the lists, the checks.

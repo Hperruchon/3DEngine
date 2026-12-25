@@ -1,10 +1,13 @@
 using System.Security.Cryptography;
+using System.Text.Json;
 using Design.Mechanics;
+using Design.Tests.Governance;
+using Design.Values;
 
 namespace Design.Tests.Mechanics;
 
-// The small maths of the motion (row S2.1). No case file names this row: known numbers, a second formula with the functions of the system,
-// and the turned box of the case MOT-15 judge it.
+// The small maths of the motion (row S2.1). No case file names this row alone: known numbers, a second formula with the functions of the
+// system, and the turned box of the case MOT-15 judge it.
 public class SmallMathsTests
 {
     private static readonly Vector3D X = new(1, 0, 0);
@@ -73,18 +76,43 @@ public class SmallMathsTests
         }
     }
 
-    // The box of the case MOT-15 of 100 x 60 x 40 mm and 0.2976 kg, turned 45 degrees about z, in kg.mm2. The planted error of this case is the
-    // side term 79.36.
+    [Fact]
+    public void A_Turn_That_Does_Not_Have_The_Length_1_Is_Refused()
+    {
+        var turn = UnitQuaternion.About(Z, 1);
+        foreach (var wrong in new UnitQuaternion[] { default, new(0.7, 0, 0, 0.7), new(double.NaN, 0, 0, 1) })
+        {
+            Assert.Throws<InvalidOperationException>(() => wrong * X);
+            Assert.Throws<InvalidOperationException>(() => wrong * turn);
+            Assert.Throws<InvalidOperationException>(() => turn * wrong);
+            Assert.Throws<InvalidOperationException>(() => new SymmetricMatrix(1, 2, 3, 0, 0, 0).TurnedBy(wrong));
+        }
+    }
+
+    // The case gives the three numbers about the axes of the box, then the box turned 45 degrees about z. Row S2.2 calculates the first three.
     [Fact]
     public void A_Turned_Box_Has_The_Inertia_Of_Case_MOT_15()
     {
-        var turned = new SymmetricMatrix(128.96, 287.68, 337.28, 0, 0, 0).TurnedBy(UnitQuaternion.About(Z, Math.PI / 4));
-        Assert.Equal(208.32, turned.XX, 2.08e-10);
-        Assert.Equal(208.32, turned.YY, 2.08e-10);
-        Assert.Equal(337.28, turned.ZZ, 3.37e-10);
-        Assert.Equal(-79.36, turned.XY, 7.94e-11);
+        var file = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Mechanics", "Cases", "MOT-15.json")).RootElement;
+        var answers = file.GetProperty("answers").EnumerateArray().ToDictionary(answer => answer.GetProperty("name").GetString()!);
+        double Answer(string name) => answers[name].GetProperty("value").GetDouble();
+        var box = new SymmetricMatrix(Answer("about the 100 mm axis"), Answer("about the 60 mm axis"), Answer("about the 40 mm axis"), 0, 0, 0);
+        var turned = box.TurnedBy(UnitQuaternion.About(Z, 45 * SineCosine.Degree));
+        var results = new Dictionary<string, double>
+        {
+            ["turned 45 degrees: xx"] = turned.XX,
+            ["turned 45 degrees: yy"] = turned.YY,
+            ["turned 45 degrees: zz"] = turned.ZZ,
+            ["turned 45 degrees: side term xy"] = turned.XY,
+        };
+        Assert.All(results, result => Assert.Equal(Answer(result.Key), result.Value, answers[result.Key].GetProperty("tolerance").GetDouble()));
         Assert.Equal(0, turned.XZ, 1e-10);
         Assert.Equal(0, turned.YZ, 1e-10);
+        Assert.All(file.GetProperty("plantedErrors").EnumerateArray(), error =>
+        {
+            var name = error.GetProperty("name").GetString()!;
+            Assert.NotEqual(error.GetProperty("value").GetDouble(), results[name], answers[name].GetProperty("tolerance").GetDouble());
+        });
     }
 
     [Fact]
@@ -141,13 +169,14 @@ public class SmallMathsTests
         return matrix;
     }
 
-    // A direction with no mass, or with less than 1e-10 of the mass of its joint, gives no answer. A number that is not finite too.
+    // A direction with almost no mass gives no answer. A number that is not finite too.
     [Theory]
     [InlineData(1, 1, 1, false)]
-    [InlineData(1, 1, 1 + 5e-11, false)]
-    [InlineData(1, 1, 1 + 2e-10, true)]
-    [InlineData(1e6, 1e6, 1e6 * (1 + 5e-11), false)]
-    [InlineData(1e-9, 0, 1e-9, true)]
+    [InlineData(1, 1, 1 + 5e-12, false)]
+    [InlineData(1, 1, 1 + 2e-11, true)]
+    [InlineData(1e6, 1e6, 1e6 * (1 + 5e-12), false)]
+    // A turn of a small part beside the slide of a heavy one.
+    [InlineData(100, 0, 1e-13, true)]
     [InlineData(0, 0, 1, false)]
     [InlineData(1, 0, 0, false)]
     [InlineData(-1, 0, 1, false)]
@@ -158,12 +187,36 @@ public class SmallMathsTests
     public void A_Direction_With_No_Mass_Gives_No_Solver(double first, double side, double second, bool solves) =>
         Assert.Equal(solves, SymmetricSolver.Of(new[,] { { first, side }, { side, second } }) is not null);
 
+    // Three joints. In the first line, each number of D is above 1e-9 of its diagonal, but the rounding of the second one is as large as the third.
+    // In the next two, the third joint has no mass of its own, then the second one.
+    [Theory]
+    [InlineData(1, 1, 1, 1 + 1e-8, 1 + 1e-4, 2 + 1e-8, false)]
+    [InlineData(1, 0, 1, 1, 1, 2, false)]
+    [InlineData(1, 1, 0, 1, 0, 1, false)]
+    [InlineData(1, 1, 1, 1 + 1e-4, 1 + 1e-2, 2 + 1e-2, true)]
+    public void The_Error_Of_One_Joint_Counts_In_The_Next_Ones(double xx, double xy, double xz, double yy, double yz, double zz, bool solves)
+    {
+        // Each order of the joints gives the same answer.
+        var matrix = new[,] { { xx, xy, xz }, { xy, yy, yz }, { xz, yz, zz } };
+        foreach (var order in new int[][] { [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0] })
+        {
+            var turned = new double[3, 3];
+            for (var row = 0; row < 3; row++)
+                for (var column = 0; column < 3; column++)
+                    turned[row, column] = matrix[order[row], order[column]];
+            Assert.Equal(solves, SymmetricSolver.Of(turned) is not null);
+        }
+    }
+
     [Fact]
     public void A_Matrix_Of_A_Wrong_Form_Is_Refused()
     {
         Assert.Throws<ArgumentException>(() => SymmetricSolver.Of(new double[2, 3]));
         Assert.Throws<ArgumentException>(() => SymmetricSolver.Of(new double[,] { { 2, 1 }, { 0, 2 } }));
-        Assert.Throws<ArgumentException>(() => SymmetricSolver.Of(new double[,] { { 2 } })!.Solve([1, 2]));
+        Assert.Throws<ArgumentException>(() => SymmetricSolver.Of(new[,] { { 2, 0, 0 }, { 0, 2, 1 }, { 0, Math.BitIncrement(1), 2 } }));
+        var solver = SymmetricSolver.Of(new double[,] { { 2, 0 }, { 0, 2 } })!;
+        Assert.Throws<ArgumentException>(() => solver.Solve([1]));
+        Assert.Throws<ArgumentException>(() => solver.Solve([1, 2, 3]));
     }
 
     // The same bits on each system: the pipeline runs this test on three of them, and its macOS is arm64 (ADR-0801 item 1).

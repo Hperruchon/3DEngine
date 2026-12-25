@@ -20,7 +20,7 @@ public readonly record struct Vector3D(double X, double Y, double Z)
 
     public double Length() => Math.Sqrt(Dot(this));
 
-    // The same direction with the length 1. Outside these lengths the squares lose their digits, and a vector of length 0 has no direction.
+    // The same direction with the length 1. A vector of length 0 has none. The two limits stay far from the lengths whose squares lose digits.
     public Vector3D Unit()
     {
         var length = Length();
@@ -30,8 +30,8 @@ public readonly record struct Vector3D(double X, double Y, double Z)
     }
 }
 
-// A symmetric 3x3 matrix. The factor L D LT of the step needs a symmetric sum, so this type cannot hold another one. Each field is the number
-// of the matrix. The side terms of an inertia are minus the sums of mass times x times y.
+// A symmetric 3x3 matrix. The factor L D LT of the step needs a symmetric sum, so this type holds symmetric matrices only. Each field is the
+// number of the matrix: XY of an inertia is minus the sum of mass times x times y.
 public readonly record struct SymmetricMatrix(double XX, double YY, double ZZ, double XY, double XZ, double YZ)
 {
     public static SymmetricMatrix operator +(SymmetricMatrix left, SymmetricMatrix right) => new(
@@ -58,10 +58,11 @@ public readonly record struct SymmetricMatrix(double XX, double YY, double ZZ, d
     }
 }
 
-// A turn as four numbers with the length 1. A product of two turns keeps this length, less the rounding of its last digit.
+// A turn as four numbers with the length 1. Another length gives a false place, and the default value has the length 0, so each use refuses
+// them. The rounding of many products adds up: a turn that the step carries from one instant to the next needs its length corrected.
 public readonly record struct UnitQuaternion(double W, double X, double Y, double Z)
 {
-    // The turn about an axis of any length, in rad. It is to the left when the axis points at the eye.
+    // The turn about an axis of any length, in rad. It is counterclockwise for an eye that the axis points at.
     public static UnitQuaternion About(Vector3D axis, double radians)
     {
         var (sine, cosine) = SineCosine.Of(radians / 2);
@@ -70,19 +71,31 @@ public readonly record struct UnitQuaternion(double W, double X, double Y, doubl
     }
 
     // The two turns as one. The right one is the first: (left * right) * v is left * (right * v).
-    public static UnitQuaternion operator *(UnitQuaternion left, UnitQuaternion right) => new(
-        left.W * right.W - left.X * right.X - left.Y * right.Y - left.Z * right.Z,
-        left.W * right.X + left.X * right.W + left.Y * right.Z - left.Z * right.Y,
-        left.W * right.Y - left.X * right.Z + left.Y * right.W + left.Z * right.X,
-        left.W * right.Z + left.X * right.Y - left.Y * right.X + left.Z * right.W);
+    public static UnitQuaternion operator *(UnitQuaternion left, UnitQuaternion right)
+    {
+        left.RefuseAnotherLength();
+        right.RefuseAnotherLength();
+        return new(
+            left.W * right.W - left.X * right.X - left.Y * right.Y - left.Z * right.Z,
+            left.W * right.X + left.X * right.W + left.Y * right.Z - left.Z * right.Y,
+            left.W * right.Y - left.X * right.Z + left.Y * right.W + left.Z * right.X,
+            left.W * right.Z + left.X * right.Y - left.Y * right.X + left.Z * right.W);
+    }
 
     // The vector after the turn: v + 2 w (a x v) + 2 a x (a x v), with a = (X, Y, Z).
     public static Vector3D operator *(UnitQuaternion turn, Vector3D vector)
     {
+        turn.RefuseAnotherLength();
         var side = new Vector3D(turn.X, turn.Y, turn.Z);
         var twice = side.Cross(vector) * 2;
         return vector + twice * turn.W + side.Cross(twice);
     }
 
     public UnitQuaternion Inverse() => new(W, -X, -Y, -Z);
+
+    private void RefuseAnotherLength()
+    {
+        if (!(Math.Abs(W * W + X * X + Y * Y + Z * Z - 1) < 1e-9))
+            throw new InvalidOperationException("The turn does not have the length 1.");
+    }
 }
