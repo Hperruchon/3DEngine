@@ -1522,3 +1522,19 @@ found 3 critical, 3 high and 3 medium findings, and a second look found 1 critic
 and good forms that were refused. Each one is corrected with a test. There was no third look. The app was not started by hand. This task did not read a
 run of main. A plate with ten holes of `HoleCommand` needs 8 seconds in a debug build, and the interference check has the larger part. Tests: 51
 more. New diagnostic codes: 0.
+
+## v0.669 — The codebase review of 2026-12-25 is a record (P0.500, TASK-0806)
+
+A person sees no change. Four agents read the code of v0.667, and `docs/reviews/2026-12-25-codebase-review.md` holds what they found.
+
+- Of the 26 findings that were open, 24 are fixed or closed. V29 is open in one part, and V249 is open.
+- Three new high findings are in the engine. A step on a body with a fault removes the fault (E277). The wall check says "pass" when its search is not
+  complete (E278). The check of the screws and of the tool says "pass" through a body with a fault (E279).
+- Two new high findings are on the phone. A write that fails is silent, and the working files leave at the next start (V251). The phone writes its project
+  over a newer file (V252).
+- The next tasks of lane S are the two repairs: P0.501 for the engine and P0.502 for the phone.
+- The doubled rows of `docs/INDEX.md` and of the page of the owner are gone (T221). A gate for them does not exist yet. Two false sentences of
+  `docs/limits.md` are corrected (T227).
+
+New tests: 0. New diagnostic codes: 0. Open entries: 7 of 15. Open findings: 0 critical, 5 high, 12 medium and 14 low.
+The run of `main` at b096d4e7 (51746610290) is green in each job.

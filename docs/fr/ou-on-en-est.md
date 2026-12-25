@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.668.
+Mis à jour le 25 décembre 2026, à la version v0.669.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -18,12 +18,9 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les documents | Le ménage est fait : 698 anciens fichiers ont quitté le projet. Git les garde, et `docs/INDEX.md` dit comment les relire |
 | Les noms dans le code | Faits : chaque projet et chaque classe a un nom qui dit ce qu'il fait. Un contrôle refuse un ancien nom |
 | Les étapes qui font une forme | Rangées : chacune a une seule place dans le code. Un oubli dans une nouvelle étape, comme le chanfrein, est refusé tout de suite. Rien ne change à l'écran |
-| Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Aucun calcul de l'app ne l'utilise encore ; le premier sera celui des jeux (B1.2). Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Le contrôle des jeux entre faces plates est le premier à lire ses mots et ses limites. Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Les petits calculs de base sont prêts : tourner une pièce, et résoudre les équations de plusieurs articulations à la fois. Aucune machine ne bouge encore |
 | Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Il donne un avis pour chaque moteur et chaque fil, avec la batterie pleine ou vide et un ou plusieurs moteurs bloqués. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
-| Notre calcul des pièces minces | Commencé : de combien une tige plie, et si elle force trop, avec un minimum et un maximum. Rien ne se voit encore dans l'app. Le cran du couvercle vient ensuite |
-| Notre calcul de l'électricité | Sa place est prête. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Notre calcul des pièces minces | Deux morceaux sont prêts : une tige qui plie, et le cran du couvercle. Le calcul dit si le couvercle tombe, si tu l'ouvres à la main et si les bras tiennent. Rien ne se voit encore dans l'app : il faut d'abord dessiner le cran (B5.5) |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
@@ -34,7 +31,6 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La carte des réponses | Faite : elle s'ouvre près de la pièce, se déplace et se fixe à droite ou en bas. « Status » est la première réponse qui l'utilise ; les contrôles suivront |
 | Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
-| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates. Les dix couvercles d'essai ont la bonne réponse. Les axes et les trous ronds arrivent avec B1.3, et la fenêtre plus tard |
 | La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app ne fournit pas encore de fiche : celle du PLA arrive avec B5.4 |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. La fenêtre arrive plus tard |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
@@ -89,6 +85,11 @@ viennent plus tard.
 
 - Corrigé : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
   traversent. Le même saut reste dans le contrôle des collisions, jusqu'à B1.4.
+- **À corriger tout de suite, trouvé par la relecture du code du 25 décembre :**
+  - Sur le téléphone, un enregistrement raté ne se voit pas : l'écran dit « saved ». Le travail peut disparaître au démarrage suivant.
+  - Le téléphone peut remplacer un fichier plus récent, modifié entre-temps sur le PC.
+  - Le contrôle des parois dit « bon » quand il n'a pas fini de chercher.
+  - Une étape sur une pièce en défaut efface la marque du défaut. Les contrôles des vis et du tournevis sautent aussi une pièce en défaut.
 - Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
 - Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
   même si la vis la traverse.
