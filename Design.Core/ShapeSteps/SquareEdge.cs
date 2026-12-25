@@ -95,20 +95,14 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
                 return fault;
         }
 
-        // Two edges with no common corner: a little more than the two cuts must stay apart. Two rounds with a common corner are the row B3.3.
+        // Two edges with no common corner: a little more than the two cuts must stay apart.
+        var rooms = edges.Select(edge => edge.Prism(section.Around, Rational.Zero)).Select(room => (Room: room, Points: room.Polygons.SelectMany(piece => piece.Vertices).Distinct().ToArray())).ToArray();
         for (var i = 0; i < edges.Count; i++)
         {
             for (var j = i + 1; j < edges.Count; j++)
             {
-                if (edges[i].Meets(edges[j]))
-                {
-                    if (!section.Joins)
-                        return (DiagnosticCodes.EdgeCorner, $"The edges '{edges[i].Name}' and '{edges[j].Name}' have a common corner, and a round takes edges with no common corner only.");
-                }
-                else if (Overlap(edges[i].Prism(section.Around, Rational.Zero), edges[j].Prism(section.Around, Rational.Zero)))
-                {
+                if (!edges[i].Meets(edges[j]) && !Apart(rooms[i].Points, rooms[j].Points) && PlanarBoolean.Intersect(rooms[i].Room, rooms[j].Room) is not null)
                     return (DiagnosticCodes.EdgeNoRoom, Invariant($"The cuts of {section.Size} mm on the edges '{edges[i].Name}' and '{edges[j].Name}' need more than the body has between them."));
-                }
             }
         }
 
@@ -119,17 +113,18 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
                 return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {section.Size} mm on the edge '{edge.Name}', or too near it."));
         }
 
-        return null;
-
-        // Two prisms with a gap between them along an axis need no boolean, which takes most of the time of the law.
-        static bool Overlap(KernelSolid a, KernelSolid b)
+        foreach (var corner in section is RoundSection ? BallCorner.Of(edges) : [])
         {
-            List<Vector3R> Corners(KernelSolid solid) => [.. solid.Polygons.SelectMany(piece => piece.Vertices)];
-            var (p, q) = (Corners(a), Corners(b));
-            return new Func<Vector3R, Rational>[] { v => v.X, v => v.Y, v => v.Z }.All(axis => p.Max(axis) > q.Min(axis) && q.Max(axis) > p.Min(axis))
-                && PlanarBoolean.Intersect(a, b) is not null;
+            if (corner.OtherFace(solid, (RoundSection)section, curved))
+                return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of the ball of {section.Size} mm at the corner of the edges '{string.Join("', '", corner.Edges.Select(edge => edge.Name))}', or too near it."));
         }
+
+        return null;
     }
+
+    // True when an axis has a gap between the points of two solids. They need no boolean then, which takes most of the time.
+    public static bool Apart(IReadOnlyList<Vector3R> a, IReadOnlyList<Vector3R> b)
+        => new Func<Vector3R, Rational>[] { v => v.X, v => v.Y, v => v.Z }.Any(axis => a.Max(axis) < b.Min(axis) || b.Max(axis) < a.Min(axis));
 
     // Item 6: the solid that the cut takes away: its section beside the edge, with the margin outside the body. The face of the cut has the name
     // of the edge, with the feature and the element of the step.
@@ -224,33 +219,37 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         var beyond = section.Margin * Along.Dot(along);
         Rational X(Vector3R p) => (p - Start).Dot(In1) / squared1;
         Rational Y(Vector3R p) => (p - Start).Dot(In2) / squared2;
-        IReadOnlyList<PlaneR> flats = section.CountsCircles ? [.. solid.Polygons.Where(piece => curved(piece.Tag) is null).Select(piece => piece.Plane).Distinct()] : [];
+        var flats = section.CountsCircles ? Flats(solid, curved) : [];
         return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && section.Regions.Any(region => Comes(piece, region)));
 
         bool Comes(KernelPolygon piece, IReadOnlyList<(Rational A, Rational B, Rational C)> region)
         {
             IReadOnlyList<Vector3R>? part = piece.Vertices;
-            var more = section.CountsCircles && curved(piece.Tag) is { } bulge ? Past(piece, bulge) : Rational.Zero;
+            var more = section.CountsCircles && curved(piece.Tag) is { } bulge ? Past(piece, bulge, flats) : Rational.Zero;
             Func<Vector3R, Rational>[] ends = [p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along)];
             foreach (var side in region.Select(half => (Func<Vector3R, Rational>)(p => half.A + more + (half.B * X(p)) + (half.C * Y(p)))).Concat(ends))
                 part = part is null ? null : CurvedDistance.Clip(part, side)?.Vertices;
             return part is { Count: > 2 } && part.Any(p => section.Takes(X(p), Y(p), more));
         }
+    }
 
-        // How far the true circle can go past the facet. Where the facet ends on a flat face with a small angle, as at a shallow groove, the circle
-        // meets the face farther away: the bulge divided by the sine of the angle, and never more than one chord. The face can be any flat face of the
-        // body: one of the two faces, a face across an end, or a wall beside the cut.
-        Rational Past(KernelPolygon piece, Rational bulge)
+    // The planes of the flat faces of the body, for Past.
+    public static IReadOnlyList<PlaneR> Flats(KernelSolid solid, Func<FaceTag, Rational?> curved)
+        => [.. solid.Polygons.Where(piece => curved(piece.Tag) is null).Select(piece => piece.Plane).Distinct()];
+
+    // How far the true circle can go past the facet. Where the facet ends on a flat face with a small angle, as at a shallow groove, the circle
+    // meets the face farther away: the bulge divided by the sine of the angle, and never more than one chord. The face can be any flat face of the
+    // body: one of the two faces, a face across an end, or a wall beside the cut.
+    public static Rational Past(KernelPolygon piece, Rational bulge, IReadOnlyList<PlaneR> flats)
+    {
+        var past = bulge;
+        foreach (var face in flats.Where(face => piece.Vertices.Any(vertex => face.Side(vertex) == 0)))
         {
-            var past = bulge;
-            foreach (var face in flats.Where(face => piece.Vertices.Any(vertex => face.Side(vertex) == 0)))
-            {
-                var sine = Rational.FromDouble(Root(Unit(piece.Plane.Normal).Cross(Unit(face.Normal))));
-                past = new[] { past, bulge / (sine > LeastSine ? sine : LeastSine) }.Max();
-            }
-
-            return past;
+            var sine = Rational.FromDouble(Root(Unit(piece.Plane.Normal).Cross(Unit(face.Normal))));
+            past = new[] { past, bulge / (sine > LeastSine ? sine : LeastSine) }.Max();
         }
+
+        return past;
     }
 
     // A face across an end of the edge. It has the rounding of a turned body.

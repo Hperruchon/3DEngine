@@ -81,10 +81,10 @@ public static class StepExport
         var planned = new List<(Guid Body, string? Name, Brep Brep, IReadOnlyList<Solid> Solids)>();
         foreach (var (body, name, brep) in solids)
         {
-            var (plan, reason) = Plan(brep);
+            var (plan, reason, joined) = Plan(brep);
             if (plan is null)
                 return Refused(body, reason!);
-            planned.Add((body, name, brep, plan));
+            planned.Add((body, name, joined, plan));
         }
 
         var file = new Writer();
@@ -196,6 +196,9 @@ public static class StepExport
     // Item 2: one solid of the file: the index of its outer shell, and the indices of the voids inside it.
     private sealed record Solid(int Outer, IReadOnlyList<int> Voids);
 
+    // Sixteen steps of a double at the largest coordinate of the body.
+    private const double JoinTolerance = 16.0 / (1L << 52);
+
     // The directions of the ray of item 2, in their order. Each one has integer parts that no box of the engine shares, so
     // the first ray seldom meets an edge or a vertex; a ray that does goes to the next direction.
     internal static readonly Vector3R[] Rays =
@@ -207,46 +210,62 @@ public static class StepExport
     // coordinate is finite as a double, each shell has a volume, and each void is inside an outer shell. A shell with a
     // positive volume is an outer shell; a shell with a negative volume is a void, and it belongs to the smallest outer
     // shell that holds its first vertex, so a void inside a solid inside a void belongs to the inner solid.
-    private static (IReadOnlyList<Solid>? Solids, string? Reason) Plan(Brep brep)
+    private static (IReadOnlyList<Solid>? Solids, string? Reason, Brep Brep) Plan(Brep brep)
     {
         // Finding E145 of the codebase review of 2026-11-06 (TASK-0197): an edge of four faces gave the reason "not closed".
         if (!brep.Valid)
             return (null, brep.Edges.Any(edge => edge.Faces.Count > 2)
                 ? "an edge of its B-Rep has more than two faces."
-                : "its B-Rep in the owned kernel is not closed.");
+                : "its B-Rep in the owned kernel is not closed.", brep);
 
         // Finding E146 (TASK-0197): two vertices that differ by less than the precision of a double became one point of
         // the file, so a sliver of the kernel was a solid of zero thickness.
+        // ADR-0304 item 10: the cuts of a turned body leave such vertices, so the file joins them when the solid stays the same.
         var points = new HashSet<(double, double, double)>();
+        var (file, size) = (brep, 0.0);
         foreach (var vertex in brep.Vertices)
         {
             var (vx, vy, vz) = vertex.ToDoubles();
             if (!double.IsFinite(vx) || !double.IsFinite(vy) || !double.IsFinite(vz))
-                return (null, "a vertex has a coordinate that a double does not hold.");
-            if (!points.Add((vx, vy, vz)))
-                return (null, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.");
+                return (null, "a vertex has a coordinate that a double does not hold.", brep);
+            points.Add((vx, vy, vz));
+            size = Math.Max(size, Math.Max(Math.Abs(vx), Math.Max(Math.Abs(vy), Math.Abs(vz))));
+        }
+
+        if (points.Count < brep.Vertices.Count)
+        {
+            if (brep.Joined(size * JoinTolerance) is not { } joined)
+                return (null, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.", brep);
+            file = joined;
         }
 
         // Finding E143 (TASK-0197), Q1 A: a face that holds an edge of other faces inside it touches the solid along that
         // edge, and a reader of ISO 10303-42 refuses such a shell. Each edge has one coedge in each direction there, so
         // the test of Valid does not see it.
+        // ADR-0304 item 10: a body with balls has thousands of facets. Rounding keeps the order, so a midpoint whose rounded value is outside
+        // the rounded box of a face is outside that face, and it needs no exact test.
         var half = new Rational(1, 2);
+        var boxes = brep.Faces.Select(face => Box(face.Loops.SelectMany(loop => loop.Vertices).Select(v => brep.Vertices[v].ToDoubles()))).ToArray();
         foreach (var edge in brep.Edges)
         {
             var (a, b) = (brep.Vertices[edge.From], brep.Vertices[edge.To]);
+            var (mx, my, mz) = ((a + b) * half).ToDoubles();
             for (var f = 0; f < brep.Faces.Count; f++)
             {
+                var (low, high) = boxes[f];
+                if (mx < low.X || mx > high.X || my < low.Y || my > high.Y || mz < low.Z || mz > high.Z)
+                    continue;
                 var plane = brep.Faces[f].Plane;
                 if (edge.Faces.Contains(f) || !(plane.Normal.Dot(a) - plane.Offset).IsZero || !(plane.Normal.Dot(b) - plane.Offset).IsZero)
                     continue;
                 if (InFace(brep, brep.Faces[f], (a + b) * half) == true)
-                    return (null, "an edge of its B-Rep lies inside a face that does not hold it, so the solid is pinched along that edge.");
+                    return (null, "an edge of its B-Rep lies inside a face that does not hold it, so the solid is pinched along that edge.", brep);
             }
         }
 
         var volumes = brep.Shells.Select(shell => Volume(brep, shell)).ToList();
         if (volumes.Any(volume => volume.IsZero))
-            return (null, "a shell of its B-Rep has no volume.");
+            return (null, "a shell of its B-Rep has no volume.", brep);
         var outers = Enumerable.Range(0, brep.Shells.Count).Where(s => volumes[s].Sign > 0).ToList();
         var voids = outers.ToDictionary(s => s, _ => new List<int>());
         foreach (var hollow in Enumerable.Range(0, brep.Shells.Count).Where(s => volumes[s].Sign < 0))
@@ -258,7 +277,7 @@ public static class StepExport
                 switch (Inside(brep, brep.Shells[outer], point))
                 {
                     case null:
-                        return (null, "no ray of the test of a void passes clear of the edges of a shell.");
+                        return (null, "no ray of the test of a void passes clear of the edges of a shell.", brep);
                     case true when owner is null || volumes[outer] < volumes[owner.Value]:
                         owner = outer;
                         break;
@@ -266,11 +285,23 @@ public static class StepExport
             }
 
             if (owner is null)
-                return (null, "a void of its B-Rep is inside no outer shell.");
+                return (null, "a void of its B-Rep is inside no outer shell.", brep);
             voids[owner.Value].Add(hollow);
         }
 
-        return ([.. outers.Select(outer => new Solid(outer, voids[outer]))], null);
+        return ([.. outers.Select(outer => new Solid(outer, voids[outer]))], null, file);
+    }
+
+    private static ((double X, double Y, double Z) Low, (double X, double Y, double Z) High) Box(IEnumerable<(double X, double Y, double Z)> points)
+    {
+        var (low, high) = ((X: double.PositiveInfinity, Y: double.PositiveInfinity, Z: double.PositiveInfinity), (X: double.NegativeInfinity, Y: double.NegativeInfinity, Z: double.NegativeInfinity));
+        foreach (var p in points)
+        {
+            low = (Math.Min(low.X, p.X), Math.Min(low.Y, p.Y), Math.Min(low.Z, p.Z));
+            high = (Math.Max(high.X, p.X), Math.Max(high.Y, p.Y), Math.Max(high.Z, p.Z));
+        }
+
+        return (low, high);
     }
 
     // Item 2: true when the point is inside the closed shell, by the parity of the faces that a ray from the point crosses.
@@ -398,7 +429,7 @@ public static class StepExport
         }
 
         // ADR-0271 (phase K6f, TASK-0588): each band of StepRings is one face on a CYLINDRICAL_SURFACE between two arcs of a CIRCLE
-        // and two lines; the vertices inside its arcs are not written.
+        // and two lines; the vertices inside its arcs are not written. ADR-0304 item 10: a band can also be the ball of a corner, between three arcs.
         var bands = StepRings.Bands(brep, curves, turned);
         var bandOf = new Dictionary<int, int>();
         for (var b = 0; b < bands.Count; b++)
@@ -417,6 +448,8 @@ public static class StepExport
         var gone = rings.SelectMany(ring => ring.Boundaries).SelectMany(loop => loop.Vertices).ToHashSet();
         var movedTo = bands.SelectMany(band => band.Moved).ToDictionary(pair => pair.Key, pair => pair.Value);
         gone.UnionWith(bands.SelectMany(band => band.Runs).Where(run => run.Arc).SelectMany(run => run.Vertices.Skip(1).SkipLast(1)));
+        foreach (var ball in bands.Where(band => band.Curve.Kind == SideCurveKind.Sphere))
+            gone.UnionWith(ball.Faces.SelectMany(f => brep.Faces[f].Loops[0].Vertices).Except(ball.Runs.Select(run => run.Vertices[0])));
         var points = new Dictionary<int, int>();
         var vertices = new Dictionary<int, int>();
         for (var v = 0; v < brep.Vertices.Count; v++)
@@ -473,15 +506,26 @@ public static class StepExport
         }
 
         // ADR-0271 item 3: the arc of each side of a band, from its first vertex to its last in the turn of the facets, on a circle
-        // with its centre on the axis and its first direction to the first vertex. The other face uses it the other way.
-        var arcs = new Dictionary<int, (int Edge, IReadOnlyList<int> Vertices)>();
-        foreach (var band in bands)
+        // with its centre on the axis and its first direction to the first vertex. The other face uses it the other way. ADR-0304 item 10: two cylinders that meet in a mitre share
+        // one ellipse, and a ball has the arcs of its cylinders. The key is the first two vertices of the arc in the turn of the face that uses it.
+        var arcs = new Dictionary<(int, int), (int Edge, string Sense, int Count)>();
+        foreach (var band in bands.Where(band => band.Curve.Kind == SideCurveKind.Cylinder))
         {
             var axisLength = band.Curve.Axis.Dot(band.Curve.Axis);
             var axis = Unit(band.Curve.Axis);
             var radius = band.Curve.Radius.ToDouble();
-            foreach (var run in band.Runs.Where(run => run.Arc))
+            foreach (var run in band.Runs.Where(run => run.Arc && !arcs.ContainsKey((run.Vertices[0], run.Vertices[1]))))
             {
+                if (run.Mitre is { } mitre)
+                {
+                    var normal = file.Add($"DIRECTION('',{Triple(Unit(mitre.Normal))})");
+                    var along = file.Add($"DIRECTION('',{Triple(Unit(mitre.Long))})");
+                    var frameOfMitre = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(mitre.Centre.ToDoubles())})"))},{Ref(normal)},{Ref(along)})");
+                    var ellipse = file.Add($"ELLIPSE('',{Ref(frameOfMitre)},{Real(radius * Math.Sqrt(2))},{Real(radius)})");
+                    Keep(run, ellipse, (brep.Vertices[run.Vertices[0]] - mitre.Centre).Cross(brep.Vertices[run.Vertices[1]] - mitre.Centre).Dot(mitre.Normal).Sign > 0);
+                    continue;
+                }
+
                 var first = brep.Vertices[run.Vertices[0]];
                 var centre = StepRings.Centre(band.Curve, StepRings.Along(band.Curve, first, axisLength));
                 var axisDirection = file.Add($"DIRECTION('',{Triple(axis)})");
@@ -489,9 +533,15 @@ public static class StepExport
                 var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(centre.ToDoubles())})"))},{Ref(axisDirection)},{Ref(referenceDirection)})");
                 var circle = file.Add($"CIRCLE('',{Ref(frame)},{Real(radius)})");
                 var counter = (brep.Vertices[run.Vertices[1]] - centre).Cross(brep.Vertices[run.Vertices[0]] - centre).Dot(band.Curve.Axis).Sign < 0;
-                var edge = file.Add($"EDGE_CURVE('',{Ref(vertices[run.Vertices[0]])},{Ref(vertices[run.Vertices[^1]])},{Ref(circle)},{(counter ? ".T." : ".F.")})");
-                arcs[run.Vertices[^1]] = (edge, [.. run.Vertices.Reverse()]);
+                Keep(run, circle, counter);
             }
+        }
+
+        void Keep(StepRings.Run run, int curve, bool counter)
+        {
+            var edge = file.Add($"EDGE_CURVE('',{Ref(vertices[run.Vertices[0]])},{Ref(vertices[run.Vertices[^1]])},{Ref(curve)},{(counter ? ".T." : ".F.")})");
+            arcs[(run.Vertices[0], run.Vertices[1])] = (edge, ".T.", run.Vertices.Count);
+            arcs[(run.Vertices[^1], run.Vertices[^2])] = (edge, ".F.", run.Vertices.Count);
         }
 
         var faces = new Dictionary<int, int>();
@@ -532,10 +582,10 @@ public static class StepExport
                         loop = [.. loop.Skip(shift), .. loop.Take(shift)];
                     for (var i = 0; i < loop.Count; i++)
                     {
-                        if (arcs.TryGetValue(loop[i], out var arc) && arc.Vertices[1] == loop[(i + 1) % loop.Count])
+                        if (arcs.TryGetValue((loop[i], loop[(i + 1) % loop.Count]), out var arc))
                         {
-                            uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(arc.Edge)},.F.)"));
-                            i += arc.Vertices.Count - 2;
+                            uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(arc.Edge)},{arc.Sense})"));
+                            i += arc.Count - 2;
                             continue;
                         }
 
@@ -617,8 +667,10 @@ public static class StepExport
     // ADR-0271 item 3: the face of a band: a CYLINDRICAL_SURFACE on the axis of the curve, bounded by one loop in the turn of the
     // facets: each arc as it is, and each line as the facet beside it uses it. Its sense is true when the facets point away from
     // the axis.
-    private static int Partial(Writer file, Brep brep, StepRings.Band band, IReadOnlyDictionary<int, (int Edge, IReadOnlyList<int> Vertices)> arcs, IReadOnlyList<int> edges, IReadOnlyDictionary<(int From, int To), int> edgeOf)
+    private static int Partial(Writer file, Brep brep, StepRings.Band band, IReadOnlyDictionary<(int, int), (int Edge, string Sense, int Count)> arcs, IReadOnlyList<int> edges, IReadOnlyDictionary<(int From, int To), int> edgeOf)
     {
+        if (band.Curve.Kind == SideCurveKind.Sphere)
+            return Ball(file, brep, band, arcs);
         var axisLength = band.Curve.Axis.Dot(band.Curve.Axis);
         var first = brep.Vertices[band.Runs[0].Vertices[0]];
         var centre = StepRings.Centre(band.Curve, StepRings.Along(band.Curve, first, axisLength));
@@ -631,7 +683,8 @@ public static class StepExport
         {
             if (run.Arc)
             {
-                uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(arcs[run.Vertices[^1]].Edge)},.T.)"));
+                var (edge, sense, _) = arcs[(run.Vertices[0], run.Vertices[1])];
+                uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(edge)},{sense})"));
                 continue;
             }
 
@@ -643,6 +696,23 @@ public static class StepExport
         var facet = brep.Faces[band.Faces[0]];
         var corner = brep.Vertices[facet.Loops[0].Vertices[0]];
         var outward = facet.Plane.Normal.Dot(corner - StepRings.Centre(band.Curve, StepRings.Along(band.Curve, corner, axisLength))).Sign > 0;
+        return file.Add($"ADVANCED_FACE('',({Ref(bound)}),{Ref(surface)},{(outward ? ".T." : ".F.")})");
+    }
+
+    // ADR-0304 item 10: the face of the ball of a corner: a SPHERICAL_SURFACE between the arcs of its three cylinders. Its first direction goes to the
+    // middle of the face and its axis is at a right angle to it, so no pole and no seam of the surface is on the face.
+    private static int Ball(Writer file, Brep brep, StepRings.Band ball, IReadOnlyDictionary<(int, int), (int Edge, string Sense, int Count)> arcs)
+    {
+        var centre = ball.Curve.Base;
+        Vector3R[] corners = [.. ball.Runs.Select(run => brep.Vertices[run.Vertices[0]] - centre)];
+        var axis = file.Add($"DIRECTION('',{Triple(Unit(corners[0] - corners[1]))})");
+        var reference = file.Add($"DIRECTION('',{Triple(Unit(corners[0] + corners[1] + corners[2]))})");
+        var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(centre.ToDoubles())})"))},{Ref(axis)},{Ref(reference)})");
+        var surface = file.Add($"SPHERICAL_SURFACE('',{Ref(frame)},{Real(ball.Curve.Radius.ToDouble())})");
+        var uses = ball.Runs.Select(run => arcs[(run.Vertices[0], run.Vertices[1])]).Select(arc => file.Add($"ORIENTED_EDGE('',*,*,{Ref(arc.Edge)},{arc.Sense})")).ToList();
+        var bound = file.Add($"FACE_OUTER_BOUND('',{Ref(file.Add($"EDGE_LOOP('',({string.Join(',', uses.Select(Ref))}))"))},.T.)");
+        var facet = brep.Faces[ball.Faces[0]];
+        var outward = facet.Plane.Normal.Dot(brep.Vertices[facet.Loops[0].Vertices[0]] - centre).Sign > 0;
         return file.Add($"ADVANCED_FACE('',({Ref(bound)}),{Ref(surface)},{(outward ? ".T." : ".F.")})");
     }
 

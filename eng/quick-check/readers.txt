@@ -60,6 +60,7 @@ Design.Tests.Mechanics.FrictionAndStopsTests | Design.Tests/Mechanics/Cases/MOT-
 Design.Tests.Mechanics.MotionInTimeTests | Design.Tests/Mechanics/Cases/MOT-*.json Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Repeat.RepeatShapeTests | Design.Tests/Repeat/Cases
 Design.Tests.Mechanics.InertiaTests | Design.Tests/Mechanics/Cases/MOT-15.json Design.Tests/Mechanics/Cases/MOT-15b.json testdata/stl/bracket.stl
+Design.Tests.Rounds.CornerTests | Design.Tests/Rounds/Cases
 Design.Tests.Rounds.RoundTests | Design.Tests/Rounds/Cases
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects

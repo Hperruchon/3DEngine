@@ -334,6 +334,17 @@ public sealed class KernelSolid
         return new([.. Polygons.Select(p => p with { Tag = map(p.Tag) })]);
     }
 
+    // ADR-0304 item 10 (row B3.3, TASK-0668): the solid with one part of its border in place of another. Kept gives what stays of a polygon, or null
+    // when nothing stays, and the new facets have one name. The caller answers for a closed result: the new facets end on the border of what stays.
+    public KernelSolid Patched(Func<KernelPolygon, IReadOnlyList<Vector3R>?> kept, FaceTag tag, IEnumerable<IReadOnlyList<Vector3R>> facets)
+    {
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(facets);
+        return new([
+            .. Polygons.Select(p => kept(p) is { } vertices ? p with { Vertices = vertices } : null).OfType<KernelPolygon>(),
+            .. facets.Select(vertices => new KernelPolygon(vertices, PlaneOf(vertices) ?? throw new ArgumentException($"A facet of the face '{tag}' has no plane."), tag))]);
+    }
+
     // ADR-0112 item 5 (TASK-0335): the solid turned about the origin; x, y and z are the images of the axes, and each tag
     // stays. A map with a determinant of zero or less is not a turn, because it flattens the solid or turns it inside out.
     public KernelSolid Rotate(Vector3R x, Vector3R y, Vector3R z)

@@ -51,8 +51,8 @@ its reason. Two faces that meet on two separate parts, as on the two sides of a 
 feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
 union. The smallest size is 0.001 mm (ADR-0301).
 
-`RoundEdges` takes the same edges with one radius (ADR-0304). It refuses two edges with a common corner, and an edge that ends at an earlier round. Row
-B3.3 opens these corners. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
+`RoundEdges` takes the same edges with one radius (ADR-0304). Two edges of one step meet on a mitre, and three
+meet on an eighth of a ball. It refuses an edge that ends at an earlier round, so one corner has one radius. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. No command
 changes a row after it is made: undo the row, or make a new one. The ends of a rib are square, so a rib that ends at a sloped
