@@ -1,11 +1,11 @@
 ---
 id: 1216
 title: A body has a process and a direction down, and the data sheets of the processes and of five more materials come with the app
-status: Active
+status: Done
 phase: B7.1
 opened: 2026-12-25
 depends-on: [1207, 1215, 1622]
-governed-by: [0004, 0007, 0008, 0012, 0013, 0016, 0018, 0019, 0021, 0028, 0029, 0031, 0033, 0037, 0045, 0060, 0072, 0083, 0089, 0112, 0114, 0127, 0129, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0188, 0190, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0227, 0231, 0232, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0288, 0289, 0290, 0291, 0295, 0297, 0298, 0299, 0301, 0302, 0304, 0307, 0401, 0604, 0605, 0606, 0607, 0608, 0610, 0800, 0805]
+governed-by: [0004, 0007, 0008, 0012, 0013, 0016, 0018, 0019, 0021, 0028, 0029, 0031, 0033, 0037, 0045, 0060, 0072, 0083, 0089, 0112, 0114, 0127, 0129, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0188, 0190, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0227, 0231, 0232, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0288, 0289, 0290, 0291, 0295, 0297, 0298, 0299, 0301, 0302, 0304, 0307, 0401, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0800, 0805]
 writes:
   create:
     - Design.Contracts/Making/BodyDirection.cs
@@ -109,7 +109,7 @@ A person or an agent says how a body is made and which side is down. The app giv
 
 ## Progress
 
-- 2026-12-25: the command, the rules of the steps, the family, the data sheets, the tests, the decision and the ledger entry exist. The review found two low findings, and both are corrected. Left: the last checks.
+- 2026-12-25: the command, the rules of the steps, the family, the data sheets, the tests, the decision and the ledger entry exist. The review found two low findings, and both are corrected. The row is on main v0.708 as v0.709, and the last checks pass. The task is done.
 
 ## Outcome
 
