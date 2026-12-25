@@ -1,0 +1,21 @@
+using Design.Mechanics.Solid;
+
+namespace Client.App;
+
+// Row S8.2 (TASK-0814): the sentence that a person reads when the calculation of a whole part gives no number (docs/design/sheets/resistance.md, B4 and B9).
+internal static class SolidTexts
+{
+    public static string Of(SolidFault fault) => WindowTexts.Say(fault switch
+    {
+        SolidFault.NotHeld => "strength.solid-not-held",
+        SolidFault.CanStillMove => "strength.solid-can-move",
+        SolidFault.TouchesAtAnEdgeOnly => "strength.solid-edge-only",
+        SolidFault.OnOnePoint => "strength.solid-one-point",
+        SolidFault.NotRound => "strength.solid-axis",
+        SolidFault.LiftsOff => "strength.solid-lifts",
+        SolidFault.NotEnded => "strength.solid-not-ended",
+        SolidFault.BesideASupport => "strength.solid-support-edge",
+        SolidFault.NotAccurate => "strength.solid-too-thin",
+        _ => throw new ArgumentOutOfRangeException(nameof(fault)),
+    });
+}
