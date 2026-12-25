@@ -1240,3 +1240,20 @@ The old window still has 27 files and 10,524 lines. The desktop started and show
 A review by another agent found 0 high, 5 medium and 7 low findings. All are corrected, except one low finding that the task names.
 The test list holds 4491 (2836 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
 0 medium and 2 low.
+
+## v0.655 — The expected answers of the gaps exist before their code (B1.0, TASK-0658)
+
+A person sees no change in the app. `Design.Tests/Fits/Cases/` holds 35 cases for the rows B1.1 to B1.4. Each case has its formula, its
+tolerance and one planted error. No test reads them yet.
+
+- `table.json`: 96 cells of the public copy of the standard, read as pictures. The ranges that follow from them equal the 260 numbers of
+  `annex.md`, section 5, and of `faits-a-confirmer.md`, sections 2.2 and 2.4. No cell is unconfirmed. Six cases, FIT-101 to FIT-105 and FIT-107.
+- `lids.json`: the ten lids, FIT-1 to FIT-10. `round.json`: hole and shaft with the true radius, FIT-11 to FIT-18.
+- `not-verified.json`: STL, tilted and lost face, eight cases from FIT-21 to FIT-42. Each one has numbers that would pass.
+- `walls.json`: the V hollow of 50 degrees, the same with a groove across it, and the triangular hole of 60 degrees, FIT-51 to FIT-53. Each gives 0.3.
+
+Readings where the sheet is open: a shaft beside the axis of its hole answers "not verified", and so do two faces whose gap changes by more than
+0.000001 mm. The word "good" is for the drawn place, and not for the travel. The other sentences of section 4 of the annex have no case here,
+because the row does not name them: a contact with no function, "Serrer", the hold of a screw. Row B1.4 needs those answers.
+
+New tests: 0. New diagnostic codes: 0. This task did not read a run of main.

@@ -67,3 +67,4 @@ Two calculations for each number, because no other program judges a gap (rule 3 
 - 2026-12-25: the ten lids are written.
 - 2026-12-25: hole and shaft, STL, tilted and lost face are written.
 - 2026-12-25: the V hollow and the triangular hole are written.
+- 2026-12-25: the lists, the ledger entry and the choices are written. The second calculation is next.
