@@ -97,31 +97,13 @@ public class WriteSetJudgeTests
         Assert.True(Judge.IsGateFile(file));
     }
 
-    // Row P0.286 (ADR-0294): the judge of main reads the commit that renames the projects, and a judge of after the rename
-    // reads a commit of before. So each rule on a path holds for each name of the project.
+    // ADR-0294 item 6: a rule on the name of a project that is absent finds nothing and passes.
     [Fact]
-    public void The_Judge_Reads_Each_Name_Of_A_Project()
+    public void Each_Name_That_The_Judge_Reads_Is_A_Project()
     {
-        Func<string[], string?> git = arguments => arguments switch
-        {
-            ["ls-tree", "-z", "--name-only", _, "--", var path] => path + "\0",
-            ["show", _] => "class C { void M() => System.Environment." + Judge.RedirectingCalls[2] + "(\"A\", null); }",
-            _ => null,
-        };
-        Assert.All(ProjectNames.GateProjects, project =>
-        {
-            Assert.True(Judge.IsGateFile($"{project}/Governance/A.cs") && Judge.IsGateFile($"{project}/Diagnostics/A.cs") && Judge.IsGateFile($"{project}/Hosting/AGateTests.cs"), project);
-            Assert.True(Judge.IsGateProgramSource($"{project}/Governance/A.cs") && Judge.IsGateProgramSource($"{project}/Diagnostics/A.cs"), project);
-            Assert.True(Judge.IsGateFile($"{project}/{project}.csproj"), project);
-            Assert.Contains(new Judge(git).Check("abc1234", [$"{project}/A.cs"], null), problem => problem.Contains(Judge.RedirectingCalls[2], StringComparison.Ordinal));
-        });
-        Assert.All(ProjectNames.ContractsProjects, project =>
-            Assert.Contains(new Judge(git).Check("abc1234", [$"{project}/A.cs"], null), problem => problem.Contains("no file under docs/adr/", StringComparison.Ordinal)));
-
-        // The names that the repository has now are in the lists. A list with no present name reads nothing.
-        Assert.Contains(ProjectNames.GateProjects, project => Directory.Exists(RepositoryFiles.Path(project, "Governance")));
-        Assert.Contains(ProjectNames.ContractsProjects, project => File.Exists(RepositoryFiles.Path(project, $"{project}.csproj")));
-        Assert.Equal(3, ProjectNames.TestProjectFiles.Count(file => File.Exists(RepositoryFiles.Path(file.Split('/')))));
+        Assert.True(Directory.Exists(RepositoryFiles.Path(ProjectNames.GateProject, "Governance")));
+        Assert.True(File.Exists(RepositoryFiles.Path(ProjectNames.ContractsProject, $"{ProjectNames.ContractsProject}.csproj")));
+        Assert.All(ProjectNames.TestProjectFiles, file => Assert.True(File.Exists(RepositoryFiles.Path(file.Split('/'))), file));
     }
 
     // The second line of T48: the step "Test" fails when fewer tests ran than the

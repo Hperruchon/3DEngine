@@ -70,3 +70,36 @@ The owner decided this on 2026-10-06. macOS cannot be built on a Windows compute
 find `libmanifold` in its own folder. Each failure is also an `::error` line, which the pipeline shows
 as a public annotation. Register entries R-0035 and R-0018 give the history of the two defects that
 these checks prevent.
+
+## The new name of the package
+
+ADR-0294 gives the package the name `Design.Geometry.Manifold.Native`. The code uses the old package
+`Engine.Geometry.Manifold.Native` 3.5.2.2. The branch `native-package/3.5.2.3` holds the new one: run 51720785900 built it from the commit
+`42efd26c`. Its files of Windows and Linux have other machine code, because the compilers of the runners are newer (register entry
+R-0109). When the new files are accepted, a small task does these steps in Git Bash. PowerShell changes the bytes of a package with `>`.
+
+1. Run `CrossPlatformHashTests` with the new files on Linux and on Windows, and compare the two hashes with those of 3.5.2.2. Decide if
+   `CXXABI_1.3.15`, which the new `libmanifold.so` needs, is acceptable. If it is not, pin the runner of Linux and build a new version.
+2. See that the folder `~/.nuget/packages/design.geometry.manifold.native/3.5.2.3` is absent. Delete it if it exists: NuGet does not
+   read a package again when its cache holds the same version. Never pack a trial package under this number.
+3. Take the package before each build:
+
+   ```bash
+   git fetch origin native-package/3.5.2.3
+   git show FETCH_HEAD:Design.Geometry.Manifold.Native.3.5.2.3.nupkg > nuget/Design.Geometry.Manifold.Native.3.5.2.3.nupkg
+   git rm nuget/Engine.Geometry.Manifold.Native.3.5.2.2.nupkg
+   ```
+
+4. Change the name and the version in these files: `Design.Geometry.Manifold/Design.Geometry.Manifold.csproj`, `nuget.config`, the two
+   comments of `ManifoldGeometryBackend.cs`, `docs/INDEX.md`, and `NativePackageGateTests.cs`, `SupportedPlatformsGateTests.cs`,
+   `DependencyDirectionGateTests.cs` and `BackendSelectionTests.cs` of `Design.Tests`. A record that names an old version
+   keeps the old name.
+5. In `THIRD-PARTY-NOTICES.md`, change the name of the file and its checksum, and each checksum of section 2.2 that differs. Write the
+   run and the commit of the build in section 2.1. Say if the binaries have the same bytes as in 3.5.2.2.
+   `NativePackageGateTests` compares each checksum with the package.
+6. Remove `PermittedPackage` and its use from `ProjectNamesGateTests.cs`, with its test line. The gate then names each old name that
+   stays. Correct ADR-0294 item 7, and close R-0109.
+7. Build, then compare the checksum of each file of `Design.Tests/bin/Debug/net10.0/runtimes/` with section 2.2. A different checksum
+   means that the cache gave another package.
+8. When a binary has other bytes, `CrossPlatformHashTests` must give the same hash as before on each platform. To see the hash, set
+   `DETERMINISM_HASH_FILE` to the path of a file. A different hash is a different result of an old design: stop, and ask the owner.

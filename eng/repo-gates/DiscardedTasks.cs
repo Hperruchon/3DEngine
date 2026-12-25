@@ -22,10 +22,7 @@ internal static class DiscardedTasks
             .Append(Path.Combine(GateFolder(root), "Diagnostics", "DiagnosticsRegistryGateTests.cs"))
             .OrderBy(file => file, StringComparer.Ordinal);
 
-    private static string GateFolder(string root)
-        => WriteSetCheck.ProjectNames.GateProjects.Select(project => Path.Combine(root, project))
-            .LastOrDefault(folder => Directory.Exists(Path.Combine(folder, "Governance")))
-            ?? throw new DirectoryNotFoundException($"'{root}' holds no folder of the gates: {string.Join(" or ", WriteSetCheck.ProjectNames.GateProjects)}.");
+    private static string GateFolder(string root) => Path.Combine(root, WriteSetCheck.ProjectNames.GateProject);
 
     // The helpers of the gates, which the compilation needs to bind their calls. Finding T100 of
     // the codebase review of 2026-10-30 (b) (TASK-0123): the check did not read them, and a thread

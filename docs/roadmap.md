@@ -68,6 +68,7 @@ row that left is never used again.
 - S5.0 — The expected answers of parts, wires and box exist before their code. v0.642, TASK-1611.
 - P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
 - P0.285 — The old documents left the repository, and `docs/INDEX.md` says where git keeps them. v0.645, TASK-0653, ADR-0293.
+- P0.286 — Each project and each class has a name that says what it does. v0.646, TASK-0654, ADR-0294.
 
 ## Track 0 — Foundations
 
@@ -180,7 +181,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. Track 0. Done at v0.632 (TASK-1200). | preparation |
 | P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. Track 0. Done at v0.641 (TASK-0648). | preparation |
 | P0.285 | The old documents leave the repository. Track 0. Done at v0.645 (TASK-0653). | preparation |
-| P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
+| P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. Track 0. Done at v0.646 (TASK-0654). | preparation |
 | P0.280 | Project `Design.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. | preparation |
 | P0.274 | W2. Each step records the version of the app. | preparation |
 | P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. | preparation |

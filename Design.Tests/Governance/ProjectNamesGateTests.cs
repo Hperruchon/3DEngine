@@ -11,15 +11,14 @@ public class ProjectNamesGateTests
     private static readonly string[] PermittedFiles =
     [
         "Design.Tests/Governance/ProjectNamesGateTests.cs", // the patterns below
-        "eng/write-set-check/ProjectNames.cs",              // the two names, until the last merge of the row
         "docs/adr/0294-names-that-say-what-is-done.md",     // the decision
         "tasks/TASK-0654-names-that-say-what-is-done.md",   // the task
     ];
 
-    // The old projects of a person, the packages, and the script of the rename until the last merge of the row.
-    private static readonly string[] PermittedFolders = ["testdata/", "nuget/", "eng/rename/"];
+    // The old projects of a person, and the packages.
+    private static readonly string[] PermittedFolders = ["testdata/", "nuget/"];
 
-    // The package of Manifold keeps its old name until GitHub has built it with the new name. Remove this line and its use then.
+    // The package of Manifold keeps its old name until the new binaries are accepted (R-0109). Remove this line and its use then.
     private static readonly Regex PermittedPackage = new(@"(?<![A-Za-z0-9_])Engine\.Geometry\.Manifold\.Native(?![;A-Za-z0-9_]|\.[A-Za-z])", RegexOptions.Compiled);
 
     // The words of ADR-0294 item 8 say nothing about the purpose of a class.
@@ -88,6 +87,13 @@ public class ProjectNamesGateTests
     public void The_Gate_Finds_An_Old_Name_Only(string line, bool offence) => Assert.Equal(offence, OldNames("a.md", line).Any());
 
     [Theory]
+    [InlineData("| P0.280 | Project `Engine.Values` | P0.272, P0.286 |", true)]
+    [InlineData("  [\"S1.1\",\"`Engine.Core/`\",[\"P0.286\"]],", true)]
+    [InlineData("| P0.286 | `Engine.*` becomes `Design.*` |", false)]
+    [InlineData("P0.286 changes `Engine.*`", false)]
+    public void The_Plan_Gives_An_Old_Name_On_The_Row_Of_The_Rename_Only(string line, bool offence) => Assert.Equal(offence, OldNames("docs/design/order.md", line).Any());
+
+    [Theory]
     [InlineData("internal static class BodyHelper", true)]
     [InlineData("public sealed record struct PartUtils(int A);", true)]
     [InlineData("internal sealed class BodyTurn", false)]
@@ -99,7 +105,10 @@ public class ProjectNamesGateTests
         => source.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal))
             .SelectMany(line => EmptyWord.Matches(line)).Select(match => match.Groups[1].Value);
 
-    // The table of the names in the plan, and the lines of the plan on the row P0.286, give the old names.
+    // The table of the names in the plan, and the lines of the plan on the row P0.286, give the old names. The line of another row that
+    // only needs P0.286 does not: its task would make a file with the old name.
+    private static readonly Regex OtherRow = new(@"^(?:\| |\s*\["")(?!P0\.286\b)(?:P0\.|B|S)[0-9]+[0-9.]*\b", RegexOptions.Compiled);
+
     private static IEnumerable<string> OldNames(string file, string text)
     {
         var plan = file.StartsWith("docs/design/", StringComparison.Ordinal) || file == "docs/roadmap.md";
@@ -112,7 +121,7 @@ public class ProjectNamesGateTests
                 table = line.StartsWith("### 2.1 ", StringComparison.Ordinal);
             if (file == "docs/design/review-2026-12-24.md" && line.StartsWith('#'))
                 table = Regex.IsMatch(line, @"P0\.286|[Ss]ection 2\.1|trap 1");
-            if (!table && !(plan && line.Contains("P0.286", StringComparison.Ordinal)) && Old.Match(PermittedPackage.Replace(line, "")) is { Success: true } match)
+            if (!table && !(plan && line.Contains("P0.286", StringComparison.Ordinal) && !OtherRow.IsMatch(line)) && Old.Match(PermittedPackage.Replace(line, "")) is { Success: true } match)
                 yield return $"{file}:{number}: {match.Value}";
         }
     }

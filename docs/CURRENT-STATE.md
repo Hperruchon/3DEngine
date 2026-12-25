@@ -1079,3 +1079,25 @@ them. The other findings are corrected.
 
 The test list holds 13 fewer tests: they held only the archive of the decisions. Open entries: 3 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.646 — Each project and each class has a name that says what it does (P0.286, TASK-0654)
+
+The owner asked for it on 2026-12-24 (ADR-0294). The app looks and works as before, and the form of a saved file does not change.
+
+- The projects of the design side have a name that starts with `Design`, and the projects that a person sees start with `Client`. The table of
+  `docs/design/registry.md`, section 2.1, gives each name. The programs are `design`, `design-api-http` and `Client.Desktop`.
+- A script moved 1101 files and changed the names in the code, the pipeline and the documents, also in the old entries of this ledger.
+  The script left the repository. The commit `42efd26c` holds it in the folder `eng/rename/`.
+- `ProjectNamesGateTests` refuses an old name, and a type whose name ends with Helper, Manager, Utils, Common or Misc.
+- The settings have the group `Design`. A host still reads the old group `Engine`.
+- The package of the Android cimgui has its new name, 1.91.6.2, with the same binaries. The package of Manifold keeps its old
+  name: the new build comes from newer compilers, and its files of Windows and Linux have other machine code (R-0109).
+- The names in three rows of the plan, P0.274, P0.277 and P0.280, were still the old ones. They are corrected, and the gate finds this case now.
+
+The determinism hash is the same as before the rename, on Windows. The hashes of the platforms agree on GitHub. The desktop opened two old projects, one with an STL mesh and one with an
+image. The phone was not started by hand: the emulator of GitHub started the app. A folder with an old
+name and only `bin` and `obj` can stay on a PC, and a person can delete it.
+
+The test list holds 4390 (2745 in `Design.Tests`). Ten planted faults of ten made their gate fail after the old names left. A review by another agent of the script and of ADR-0294 found 1 high finding and 2 names that
+stayed. Each one is corrected. Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run
+51720785837 of `42efd26c` on main passed.
