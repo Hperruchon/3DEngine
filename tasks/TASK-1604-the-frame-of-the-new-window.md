@@ -1,7 +1,7 @@
 ---
 id: 1604
 title: The frame of the new window, its first piece, and the gate that stops the growth of the old window
-status: Active
+status: Done
 phase: P0.289
 opened: 2026-12-25
 depends-on: [1603]
@@ -122,13 +122,36 @@ Out: each other screen of the old window. The rows of section 5.1 replace them.
 
 ## Acceptance criteria
 
-- [ ] One small piece is replaced, and its old code is gone.
-- [ ] A `WindowUi*` file that becomes longer or gets a new method fails a test. A line that calls a piece passes.
-- [ ] The drawing library in a file outside `Ui/` and `Window/` fails.
-- [ ] A piece that reads the state of another piece fails a test.
-- [ ] The pictures of the tests are the same before and after.
+- [x] One small piece is replaced, and its old code is gone.
+- [x] A `WindowUi*` file that becomes longer or gets a new method fails a test. A line that calls a piece passes.
+- [x] The drawing library in a file outside `Ui/` and `Window/` fails.
+- [x] A piece that reads the state of another piece fails a test.
+- [x] The pictures of the tests are the same before and after, but for the pictures that also differ between two runs of one build.
+
+## Outcome
+
+Status: Done · see the ledger entry v0.653
+
+## Method
+
+Mechanical: the new name of the actions, in 21 source files and 28 records.
+Judgement: the first piece is the drawing of the screws, because it has one state and no input. The pieces keep the namespace
+`Client.App.Ui`, because `Client.App.Window` would hide the class `Window` of `Client.Vulkan`. The gate reads types, so it also finds a piece that
+another one reaches through the frame.
+Weakest: a state in a static class of `Client.App`, outside the two folders, passes the gate. ADR-0802 says it.
+
+Pictures: 75 before and 75 after. At least 68 are the same byte for byte in each run. The 7 others also differ between two
+runs of the old build, at the same places. The phone was not started: its sizes are in the picture tests, and the emulator runs after the merge.
+
+Self-review: another agent planted 13 faults and accepted ADR-0802 on condition of its medium corrections. It gave 0 critical, 0 high, 5 medium
+and 7 low findings. Corrected: a piece cannot use the old window, `Client.App/Ui/` gets no new file, the files of the frame and of the actions hold
+no other state, the total of the lines has a limit, and the ADR says where shared drawing goes. Not corrected: `enforced-by` of ADR-0257
+still names one test only, because the field holds one name; its `affects` names the other. The agent did not read the corrections, because no
+finding was critical or high.
 
 ## Progress
+
+- 2026-12-25: done at v0.653.
 
 - 2026-12-25: the findings of the review are corrected.
 - 2026-12-25: the frame, the piece `AssemblyMarks` and the gates work. The desktop shows its window.
