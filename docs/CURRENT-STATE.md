@@ -1639,4 +1639,5 @@ It found 3 low findings, which are corrected, and it accepts ADR-0401. Thirty-ni
 preview, and no test holds it.
 
 New tests: 29 more. New diagnostic codes: 1. Open entries: R-0300. E282 stays open in `CheckInterference`, and E283 in `CheckFits`: the open row B1.4
-changes these files. E281 and E284 stay open. These results are local, on Windows.
+changes these files. E281 and E284 stay open. These results are local, on Windows. One run of `Client.App.Tests` stopped after 504 tests, while three
+other copies built and tested on the same PC. The next run passed. Nobody looked for the cause.
