@@ -1659,4 +1659,6 @@ Proofs, on Windows only. Sixteen planted faults of sixteen made a test fail, and
 Six tests of these findings failed before their correction. Its second look found four low ones. Each finding is corrected, and nobody read the last correction again.
 The Android host builds, and nobody ran it on a phone or on the emulator. No test covers the two threads or the loop of the Android host. Step 18 of
 `docs/android-test-sheet.md` is the check on a phone. The pictures of the window come from the draw data of a test. This task did not read a run of main.
+Not explained: one quick check stopped, because the program of `Client.App.Tests` ended on a native fault (c0000005) after 1205 tests with no failure. The
+next quick check, two complete runs and 25 runs of the new tests passed, so the cause is not known.
 Tests: 24 more. New diagnostic codes: 0. Open entries: none new.
