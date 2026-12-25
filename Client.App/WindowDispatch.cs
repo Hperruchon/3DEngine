@@ -249,8 +249,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _document.Delete(gone.Path);
                     _ui.Pieces.KeptWork.Show(_document.Kept());
                     break;
-                case CloseNoticeAction:
-                    _document?.CloseNotice();
+                case CloseNoticeAction close:
+                    _document?.CloseNotice(close.Notice);
                     break;
                 case SaveAsAction when _projects is not null:
                     Report(_projects.SaveAs());

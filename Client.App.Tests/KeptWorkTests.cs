@@ -64,6 +64,18 @@ public sealed class KeptWorkTests
         Tap(ui, ui.ItemRectangles[KeptWork.Confirm + "a.3de"]);
         Assert.Equal([new DeleteKeptAction("a.3de")], ui.TakeActions());
 
+        // Five rows at a time, so each one is on the display.
+        kept.Show([.. Enumerable.Range(0, 12).Select(at => new KeptFile($"{at}.3de", null, default))]);
+        for (var page = 0; page < 4; page++)
+        {
+            Step(ui);
+            Step(ui);
+            Assert.Equal([.. Enumerable.Range(page % 3 * 5, page % 3 == 2 ? 2 : 5).Select(at => $"{KeptWork.Open}{at}.3de")],
+                Drawn(ui).Select(item => item.Key).Where(key => key.StartsWith(KeptWork.Open, StringComparison.Ordinal)));
+            Assert.All(Drawn(ui), item => Assert.True(item.Value.W <= Phone.Y - 16f, $"{item}"));
+            Tap(ui, ui.ItemRectangles[KeptWork.More]);
+        }
+
         kept.Show([]);
         Step(ui);
         Assert.Empty(Drawn(ui));

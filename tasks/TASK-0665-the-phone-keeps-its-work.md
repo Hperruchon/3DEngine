@@ -87,3 +87,5 @@ Open.
 ## Progress
 
 - 2026-12-25: opened on the branch `p0-502-phone`, from main at v0.671. The files of the phone, the two pieces of the window, and their tests.
+- 2026-12-25: the review of another agent found 1 critical, 1 high, 4 medium and 3 low findings. Each critical, high and medium one is corrected
+  with a test.

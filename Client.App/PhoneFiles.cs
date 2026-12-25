@@ -40,7 +40,13 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // The last failure of an automatic write that the person read, so the same failure does not come back at each pause.
     private (string Text, int Log) _told;
-    private FileNotice? _notice;
+
+    // The address of the last write that failed, or null.
+    private string? _failed;
+
+    // The notices that the person did not close yet, the oldest first. The thread of the session and the pause write them.
+    private readonly Lock _telling = new();
+    private FileNotice[] _notices = [];
 
     // ADR-0205 item 11: one write to a content address at a time. "Save" on the thread of the session and the write at the pause
     // of the activity on the thread of Android can come at the same time.
@@ -94,16 +100,28 @@ internal sealed class PhoneFiles : IDocumentFiles
         if (content is null)
             return new ErrorDetail(DiagnosticCodes.IoLoadFailed, $"The file {name} could not be read: {error}");
 
-        Directory.CreateDirectory(_folder);
+        // The copy gets its name after its last byte and its record, so an end of the program here leaves no part of a file on the start screen.
         var working = WorkingPath();
-        await File.WriteAllBytesAsync(working, content, ct).ConfigureAwait(false);
+        try
+        {
+            Directory.CreateDirectory(_folder);
+            await File.WriteAllBytesAsync(working + Partial, content, ct).ConfigureAwait(false);
+            if (Record(working, new SharedCopy(path, name, Hash(content), Hash(content))) is { } full)
+                throw new IOException(full);
+            File.Move(working + Partial, working);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Delete(working);
+            return new ErrorDetail(DiagnosticCodes.IoLoadFailed, $"The file {name} could not be read: {ex.Message}");
+        }
+
         if (await _check(working, ct).ConfigureAwait(false) is { } refused)
         {
             Delete(working);
             return refused;
         }
 
-        Record(working, new SharedCopy(path, name, Hash(content), Hash(content)));
         Volatile.Write(ref _open, new OpenRequest(working, path));
         Volatile.Write(ref _requested, true);
         Home = false;
@@ -114,7 +132,7 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // P0.502: the work with no complete write, the newest first, for the start screen. The document of the session now is not in it.
     public IReadOnlyList<KeptFile> Kept()
-        => [.. WorkingFiles().Where(path => path != Volatile.Read(ref _held) && path != Volatile.Read(ref _open)?.Path && !Finished(path))
+        => [.. Files(DocumentFile.Extension).Where(path => path != Volatile.Read(ref _held) && path != Volatile.Read(ref _open)?.Path && !Finished(path))
             .Select(path => new KeptFile(path, RecordOf(path)?.Name, File.GetLastWriteTime(path))).OrderByDescending(file => file.Written)];
 
     // P0.502: the next session goes on with a kept file. A file that does not open stays.
@@ -130,9 +148,13 @@ internal sealed class PhoneFiles : IDocumentFiles
         return null;
     }
 
-    public FileNotice? Notice => Volatile.Read(ref _notice);
+    public FileNotice? Notice => Volatile.Read(ref _notices) is [var first, ..] ? first : null;
 
-    public void CloseNotice() => Volatile.Write(ref _notice, null);
+    public void CloseNotice(FileNotice notice)
+    {
+        lock (_telling)
+            Volatile.Write(ref _notices, [.. _notices.Where(one => one != notice)]);
+    }
 
     // ADR-0102 (Q4 A, TASK-0316) and ADR-0205 item 4: the phone keeps no recent projects.
     public void Remember(string path)
@@ -179,14 +201,16 @@ internal sealed class PhoneFiles : IDocumentFiles
         LocalSessionHost host;
         try
         {
+            if (open is { Kept: false, Origin: { } origin })
+                ReadAgain(open.Path, origin);
             host = make(open?.Path);
         }
-        catch (IOException ex) when (open is not null)
+        catch (Exception ex) when (open is not null && ex is IOException or UnauthorizedAccessException)
         {
             var name = RecordOf(open.Path)?.Name ?? WindowTexts.Say("kept.no-name");
             Console.Error.WriteLine($"3DEngine: the project {name} did not open: {ex.Message}");
             var next = Begin(null, make);
-            Tell(WindowTexts.Say("notice.not-open"), WindowTexts.Say("notice.open-failed", name, ex.Message), WindowTexts.Say("notice.kept"));
+            Tell(WindowTexts.Say("notice.not-open"), WindowTexts.Say("notice.open-failed", name, ex.Message), open.Kept ? WindowTexts.Say("notice.kept") : null);
             return next;
         }
 
@@ -217,14 +241,27 @@ internal sealed class PhoneFiles : IDocumentFiles
         return host;
     }
 
+    // The document before can write its last changes to the same file after the open read it. So the new session takes the bytes of now, and a
+    // file that nobody can read any more does not open.
+    private void ReadAgain(string working, string origin)
+    {
+        if (ReadAt(origin, MaximumBytes, out var reason) is not { } now)
+            throw new IOException(reason);
+        if (RecordOf(working) is not { } shared || Hash(now) == shared.Known)
+            return;
+        File.WriteAllBytes(working, now);
+        _ = Record(working, shared with { Known = Hash(now), Complete = Hash(now) });
+    }
+
     // The end of the document of the session. Its working file goes only when its origin holds it completely, which the bytes prove after
     // the last commit.
     public void End(LocalSessionHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
         host.Dispose();
-        if (Notice is { SaveAs: true } notice)
-            Volatile.Write(ref _notice, notice with { SaveAs = false });
+        // "Save as..." would save the next document.
+        lock (_telling)
+            Volatile.Write(ref _notices, [.. _notices.Select(notice => notice with { SaveAs = false })]);
         Volatile.Write(ref _held, null);
         Tidy();
     }
@@ -248,9 +285,8 @@ internal sealed class PhoneFiles : IDocumentFiles
             return new ErrorDetail(DiagnosticCodes.IoSaveFailed, WindowTexts.Say("file.no-phone-files"));
         if (session.FilePath is not { } held || !Inside(held, _folder) || Inside(held, UnsavedFolder!))
         {
-            Directory.CreateDirectory(_folder);
             if (!Moved(session, warnings, out var reason))
-                return Refuse(session, reason, asked: true);
+                return Refuse(session, reason, asked: true, path);
             Volatile.Write(ref _held, session.FilePath);
         }
 
@@ -281,6 +317,7 @@ internal sealed class PhoneFiles : IDocumentFiles
         try
         {
             File.Delete(path);
+            File.Delete(path + Partial);
             File.Delete(RecordPath(path));
             // ADR-0605 item 4: the results of a part that was never saved are beside its working file.
             if (Directory.Exists(path + "-results"))
@@ -296,15 +333,22 @@ internal sealed class PhoneFiles : IDocumentFiles
     // Each other one stays.
     public void Tidy()
     {
-        foreach (var path in WorkingFiles())
+        // The copy of an open that did not come to its end. No open is in progress at the start of the program.
+        if (_held is null && _open is null)
+        {
+            foreach (var path in Files(DocumentFile.Extension + Partial))
+                Delete(path[..^Partial.Length]);
+        }
+
+        foreach (var path in Files(DocumentFile.Extension))
         {
             if (path != Volatile.Read(ref _held) && path != Volatile.Read(ref _open)?.Path && Finished(path))
                 Delete(path);
         }
     }
 
-    private List<string> WorkingFiles()
-        => _folder is null || !Directory.Exists(_folder) ? [] : [.. Directory.EnumerateFiles(_folder, "*" + DocumentFile.Extension, new EnumerationOptions { RecurseSubdirectories = true })];
+    private List<string> Files(string end)
+        => _folder is null || !Directory.Exists(_folder) ? [] : [.. Directory.EnumerateFiles(_folder, "*" + end, new EnumerationOptions { RecurseSubdirectories = true })];
 
     // True when the origin holds the working file completely, or when the file has its first line only, so no work.
     private static bool Finished(string path)
@@ -329,7 +373,7 @@ internal sealed class PhoneFiles : IDocumentFiles
         lock (_writing)
         {
             if (_read is null || session.FilePath is not { } held)
-                return Refuse(session, WindowTexts.Say("file.no-working-file"), asked);
+                return Refuse(session, WindowTexts.Say("file.no-working-file"), asked, address);
             (byte[] Bytes, int Log)? read;
             try
             {
@@ -337,7 +381,7 @@ internal sealed class PhoneFiles : IDocumentFiles
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return Refuse(session, WindowTexts.Say("file.working-unreadable", ex.Message), asked);
+                return Refuse(session, WindowTexts.Say("file.working-unreadable", ex.Message), asked, address);
             }
 
             if (read is not { } now)
@@ -349,25 +393,27 @@ internal sealed class PhoneFiles : IDocumentFiles
             if (there is null || !there.AsSpan().SequenceEqual(now.Bytes))
             {
                 if (!asked && there is null)
-                    return Refuse(session, WindowTexts.Say("file.not-compared", name, error), asked);
+                    return Refuse(session, WindowTexts.Say("file.not-compared", name, error), asked, address);
                 if (!asked && Hash(there!) != shared!.Known && !(shared.Cut && now.Bytes.AsSpan().StartsWith(there)))
-                    return Refuse(session, WindowTexts.Say("file.changed-elsewhere", name), asked);
+                    return Refuse(session, WindowTexts.Say("file.changed-elsewhere", name), asked, address);
 
                 // The write empties the file first, because a content address permits no replacement. The working file is the complete
                 // copy, and its record says before the write that the file is not complete, so an end of the program here loses nothing.
-                if (shared is not null)
+                // A write to another address does the same, because the two addresses can be one file.
+                Volatile.Write(ref _written, -1);
+                if (_shared is { } before)
                 {
-                    Volatile.Write(ref _written, -1);
-                    Volatile.Write(ref _shared, shared = shared with { Complete = null, Cut = true });
-                    if (Record(held, shared) is { } full)
-                        return Refuse(session, WindowTexts.Say("file.write-failed", name, full), asked);
+                    before = before with { Complete = null, Cut = before.Cut || shared is not null };
+                    Volatile.Write(ref _shared, before);
+                    if (Record(held, before) is { } full)
+                        return Refuse(session, WindowTexts.Say("file.write-failed", name, full), asked, address);
                 }
 
                 if (!WriteAt(address, now.Bytes, out var failure))
-                    return Refuse(session, WindowTexts.Say("file.write-failed", name, failure), asked);
+                    return Refuse(session, WindowTexts.Say("file.write-failed", name, failure), asked, address);
                 there = ReadAt(address, limit, out _);
                 if (there is null || !there.AsSpan().SequenceEqual(now.Bytes))
-                    return Refuse(session, WindowTexts.Say("file.not-complete", name), asked);
+                    return Refuse(session, WindowTexts.Say("file.not-complete", name), asked, address);
                 written = true;
             }
 
@@ -376,8 +422,12 @@ internal sealed class PhoneFiles : IDocumentFiles
             Volatile.Write(ref _shared, shared);
             Volatile.Write(ref _written, now.Log);
             _told = default;
-            if (Notice is { SaveAs: true })
-                CloseNotice();
+            if (!asked && _failed != address)
+                return null;
+            // The failure is over. A failure at another address stays until the person closes it or saves.
+            _failed = null;
+            lock (_telling)
+                Volatile.Write(ref _notices, [.. _notices.Where(notice => !notice.SaveAs)]);
             return null;
         }
     }
@@ -395,9 +445,18 @@ internal sealed class PhoneFiles : IDocumentFiles
     // Moves the journal of a new part to a working file, or gives the reason of the engine.
     private bool Moved(DocumentSession session, ICollection<Diagnostic> warnings, out string reason)
     {
-        var error = session.SaveAs(WorkingPath(), warnings).GetAwaiter().GetResult();
-        reason = error?.Message ?? string.Empty;
-        return error is null;
+        try
+        {
+            Directory.CreateDirectory(_folder!);
+            var error = session.SaveAs(WorkingPath(), warnings).GetAwaiter().GetResult();
+            reason = error?.Message ?? string.Empty;
+            return error is null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            reason = ex.Message;
+            return false;
+        }
     }
 
     // The bytes of the journal and the count of the log, read in the serial section of the session, so no commit writes at the same time.
@@ -406,8 +465,9 @@ internal sealed class PhoneFiles : IDocumentFiles
         => session.Read<(byte[], int)?>((document, _) => document.Log.Count == known || session.FilePath is not { } held ? null : (ReadShared(held), document.Log.Count)).GetAwaiter().GetResult();
 
     // V251: the person reads each failure. The same failure of the same document at the next pause does not come again.
-    private ErrorDetail Refuse(DocumentSession session, string reason, bool asked)
+    private ErrorDetail Refuse(DocumentSession session, string reason, bool asked, string address)
     {
+        _failed = address;
         var told = (reason, session.Read((document, _) => document.Log.Count).GetAwaiter().GetResult());
         if (asked || told != _told)
             Tell(WindowTexts.Say("notice.not-saved"), reason, WindowTexts.Say("notice.kept"), saveAs: true);
@@ -417,7 +477,15 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // more is the last sentence, which says where the work is, or null.
     private void Tell(string title, string text, string? more, bool saveAs = false)
-        => Volatile.Write(ref _notice, new FileNotice(title, more is null ? text : text + "\n\n" + more, saveAs));
+    {
+        var notice = new FileNotice(title, more is null ? text : text + "\n\n" + more, saveAs);
+        // One notice for the save of the document: the last one. Each other notice waits for the person.
+        lock (_telling)
+            Volatile.Write(ref _notices, [.. _notices.Where(one => one != notice && !(saveAs && one.SaveAs)), notice]);
+    }
+
+    // The end of the name of a copy that is not complete.
+    private const string Partial = ".new";
 
     private static string RecordPath(string path) => path + ".json";
 

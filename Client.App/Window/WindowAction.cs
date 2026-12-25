@@ -254,7 +254,7 @@ internal sealed record OpenKeptAction(string Path) : WindowAction;
 
 internal sealed record DeleteKeptAction(string Path) : WindowAction;
 
-internal sealed record CloseNoticeAction : WindowAction;
+internal sealed record CloseNoticeAction(FileNotice Notice) : WindowAction;
 
 // The line of the document file in the panel: the name of the file, or null for an
 // unsaved document, and the result of the last save or open. Finding V99 of the codebase review of 2026-11-06 (c)

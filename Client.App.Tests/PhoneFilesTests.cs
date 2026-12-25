@@ -274,7 +274,7 @@ public sealed class PhoneFilesTests : IDisposable
             Assert.StartsWith(reason, files.Notice!.Text, StringComparison.Ordinal);
             Assert.Contains(kept, files.Notice.Text, StringComparison.Ordinal);
             Assert.True(files.Notice.SaveAs);
-            files.CloseNotice();
+            files.CloseNotice(files.Notice);
         }
 
         // The same failure at the next pause does not come back over the window.
@@ -428,6 +428,129 @@ public sealed class PhoneFilesTests : IDisposable
         files.End(host);
 
         Assert.Single(files.Kept());
+    }
+
+    // The review of TASK-0665: the write at the pause fails, the person picks the same file again, and the write before the change of document
+    // works. The new session has the content of now, not the bytes that the open read before that write.
+    [Fact]
+    public async Task The_Same_File_Opened_Again_Has_The_Last_Work()
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        var host = await Opened(files);
+        Change(host);
+        Change(host);
+        _writeFails = "The provider is busy.";
+        Assert.NotNull(files.AutoSave(host.Session, out _));
+        Assert.Null(await files.Open(Origin, CancellationToken.None));
+        _writeFails = null;
+        Assert.Null(files.AutoSave(host.Session, out _));
+        files.End(host);
+        Assert.True(files.TakeRequestedNew());
+
+        using var again = Begin(files, files.TakeOpen());
+
+        Assert.Equal(3, Bodies(again));
+        Assert.True(Saved(files, again));
+    }
+
+    // The same review: a file that nobody can read any more does not open with its old bytes.
+    [Fact]
+    public async Task A_File_That_Is_Gone_Before_The_New_Session_Does_Not_Open()
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        Assert.Null(await files.Open(Origin, CancellationToken.None));
+        _store.Clear();
+
+        using var host = Begin(files, files.TakeOpen());
+
+        Assert.Equal(0, Bodies(host));
+        Assert.Contains("no such file", files.Notice!.Text, StringComparison.Ordinal);
+        Assert.Empty(files.Kept());
+    }
+
+    // The same review: "Save as..." to another address that fails keeps the work, also when the first file held it. The two addresses can be one
+    // file. The first file then makes the document saved again when it holds each byte.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_Save_As_That_Fails_Keeps_The_Work(bool ends)
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        var host = await Opened(files);
+        (_writeFails, _stops) = ("The disk is full.", 40);
+        Assert.NotNull(files.SaveTo(host.Session, Origin + "2", []));
+        Assert.Equal(Origin, files.Origin);
+        Assert.False(Saved(files, host));
+        if (ends)
+        {
+            Assert.Single(Killed(host).Kept());
+            return;
+        }
+
+        (_writeFails, _stops) = (null, null);
+        Assert.Null(files.AutoSave(host.Session, out var written));
+        Assert.False(written);
+        Assert.True(Saved(files, host));
+        // The person did not read the failure of the other file yet.
+        Assert.NotNull(files.Notice);
+        host.Dispose();
+    }
+
+    // The same review: Android ends the program in the middle of a write, so no code comes after it.
+    [Fact]
+    public async Task An_End_In_The_Middle_Of_A_Write_Is_In_The_Record_Before_It()
+    {
+        _store[Origin] = Project(4);
+        var ends = new PhoneFiles(Private, (address, _) => (_store.GetValueOrDefault(address), null), (address, _) =>
+        {
+            _store[address] = [];
+            throw new OperationCanceledException();
+        }, (_, _) => Task.FromResult<ErrorDetail?>(null));
+        var host = await Opened(ends);
+        _store[Origin] = Project(9);
+        Assert.Throws<OperationCanceledException>(() => ends.Save(host.Session));
+
+        Assert.Single(Killed(host).Kept());
+    }
+
+    // The same review: a second notice waits behind the first one.
+    [Fact]
+    public async Task A_Second_Notice_Does_Not_Replace_The_First_One()
+    {
+        _store[Origin] = Project(4);
+        _store[Origin + "2"] = [.. Project(4), .. "{\"version\":2,\"comm"u8];
+        var files = Files();
+        var host = await Opened(files);
+        Change(host);
+        _writeFails = "The disk is full.";
+        Assert.NotNull(files.AutoSave(host.Session, out _));
+        files.End(host);
+        using var next = await Opened(files, Origin + "2");
+
+        var first = files.Notice!;
+        Assert.Contains("The disk is full.", first.Text, StringComparison.Ordinal);
+        files.CloseNotice(first);
+        Assert.NotEqual(first.Title, files.Notice!.Title);
+        // A second touch on the first notice closes nothing.
+        files.CloseNotice(first);
+        files.CloseNotice(files.Notice!);
+        Assert.Null(files.Notice);
+    }
+
+    // The same review: a private folder that cannot take the copy gives a refusal, and the session goes on.
+    [Fact]
+    public async Task An_Open_With_No_Room_Is_Refused()
+    {
+        _store[Origin] = Project(4);
+        await File.WriteAllTextAsync(Private, "A file at the place of the folder.");
+        var files = Files();
+
+        Assert.Equal(DiagnosticCodes.IoLoadFailed, (await files.Open(Origin, CancellationToken.None))?.Code);
+
+        Assert.False(files.TakeRequestedNew());
     }
 
     // P0.502 (V252, point 4): with no change on the phone the pause writes nothing, so a newer file of the PC stays.

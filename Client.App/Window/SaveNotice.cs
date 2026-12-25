@@ -35,12 +35,12 @@ internal sealed class SaveNotice(WindowTexts texts)
             ImGui.Spacing();
             if (notice.SaveAs && Pressed(texts.Get("unsaved.save-as"), SaveAsButton, least, items))
             {
-                actions.Add(new CloseNoticeAction());
+                actions.Add(new CloseNoticeAction(notice));
                 actions.Add(new SaveAsAction());
             }
 
             if (Pressed(texts.Get("notice.close"), CloseButton, least, items))
-                actions.Add(new CloseNoticeAction());
+                actions.Add(new CloseNoticeAction(notice));
             var (at, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
             box = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
         }

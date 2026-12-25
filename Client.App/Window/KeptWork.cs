@@ -9,16 +9,20 @@ namespace Client.App.Ui;
 internal sealed class KeptWork(WindowTexts texts)
 {
     // The keys of the drawn items, each before the path of its file.
-    public const string Open = "KeptWork open ", DeleteButton = "KeptWork delete ", Confirm = "KeptWork confirm ", Keep = "KeptWork keep ";
+    public const string Open = "KeptWork open ", DeleteButton = "KeptWork delete ", Confirm = "KeptWork confirm ", Keep = "KeptWork keep ", More = "KeptWork more";
+
+    // A finger does not scroll the window, so the rows come in groups that fit on a phone.
+    private const int Shown = 5;
 
     private IReadOnlyList<KeptFile> _files = [];
 
     // The file whose row asks before the delete, or null.
     private string? _asking;
+    private int _first;
 
     public bool Any => _files.Count > 0;
 
-    public void Show(IReadOnlyList<KeptFile> files) => (_files, _asking) = (files, null);
+    public void Show(IReadOnlyList<KeptFile> files) => (_files, _asking, _first) = (files, null, 0);
 
     // Draws the rows in the window that is open now. least is the least height of a control, and items gets the rectangle of each one.
     public void Draw(float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
@@ -27,13 +31,19 @@ internal sealed class KeptWork(WindowTexts texts)
             return;
         ImGui.Spacing();
         ImGui.TextDisabled(texts.Get("kept.title"));
-        foreach (var file in _files)
+        foreach (var file in _files.Skip(_first).Take(Shown))
         {
             if (file.Path == _asking)
                 Question(file.Path, least, actions, items);
             else
                 Row(file, least, actions, items);
         }
+
+        if (_files.Count <= Shown)
+            return;
+        if (ImGui.Button($"{texts.Get("kept.more")}##{More}", new Vector2(-1f, least)))
+            _first = _first + Shown < _files.Count ? _first + Shown : 0;
+        Item(More, items);
     }
 
     // The name and the time of the last change, one under the other, and the cross of the delete at the right.

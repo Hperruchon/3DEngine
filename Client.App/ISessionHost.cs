@@ -96,7 +96,7 @@ internal interface IDocumentFiles
     // P0.502: the last failure or warning on a file, until the person closes it.
     FileNotice? Notice => null;
 
-    void CloseNotice()
+    void CloseNotice(FileNotice notice)
     {
     }
 }

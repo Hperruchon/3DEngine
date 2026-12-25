@@ -61,7 +61,8 @@ append, and a write that fails in the middle of a commit can damage the file. Th
    the window and its message, and its working file is deleted. An accepted file starts a new session that holds the working file
    as its journal, as on the desktop. The content address is the origin of the working file. A new part journals in the folder
    `unsaved` inside the private folder. One change of document waits for the next session: an open refuses while a new part is
-   pending, and a new part refuses while an open is pending.
+   pending, and a new part refuses while an open is pending. The new session reads the origin again before it starts, because the document
+   before it can write its last changes to the same file after the open. When nobody can read the origin then, it does not open.
 2. **Save (Q1 A).** A document with an origin has "Save" after "Open project..." in the file menu and in the command line. "Save"
    reads the bytes of the working file in the serial section of the session and writes them to the origin, with no dialog. A
    failed write gives `E-IO-SAVE-FAILED` with the name of the file, and the origin stays. "Save as..." on the phone writes to the
@@ -77,12 +78,14 @@ append, and a write that fails in the middle of a commit can damage the file. Th
      read them, it does not write. When an earlier write of the program stopped, the origin can hold the beginning of the working file,
      and this is not a change of another program.
    - When it cannot write, a notice in the window gives the reason, in French or in English. The document stays "not saved", and the
-     notice offers "Save as...". The same failure with no new change does not give a second notice.
+     notice offers "Save as...". The same failure with no new change does not give a second notice. Another notice waits behind the
+     first one, so the person reads each one.
 4. **The working files stay (Q3 A for the list of recent projects).** The program keeps no list of recent projects, because SDL keeps no
    lasting permission for a file. A working file goes only when its origin holds it completely, or when it has no step. Each other one stays,
    also for a part that was never saved. The start screen offers these files with their name and their time ("Work that is not saved"). A person can
    delete one, after a question. A small file `<working file>.json` beside the working file gives the origin, its last known bytes and the
-   last complete write, each as a SHA-256. The program changes this file before a write starts. So a stop in the middle of a write leaves a
+   last complete write, each as a SHA-256. The program changes this file before each write starts, also before a write to another address, because two addresses
+   can be one file. So a stop in the middle of a write leaves a
    working file that the next start offers.
 5. **The last save wins (Q4 A).** "Save" writes the origin with no check of a change on another device, as a text editor on the
    phone does. This rule is for the order of a person only. An automatic write obeys item 3.

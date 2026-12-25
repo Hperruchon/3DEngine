@@ -15,16 +15,17 @@ public sealed class SaveNoticeTests
         if (home)
             ui.ShowHome([]);
         var notice = ui.Pieces.SaveNotice;
-        notice.Show(new FileNotice("Not saved", "The save failed.", SaveAs: true));
+        var failed = new FileNotice("Not saved", "The save failed.", SaveAs: true);
+        notice.Show(failed);
         KeptWorkTests.Step(ui);
         KeptWorkTests.Step(ui);
 
         var save = ui.ItemRectangles[SaveNotice.SaveAsButton];
         Assert.True(ui.OverPanel(save.X + 1, save.Y + 1));
         KeptWorkTests.Tap(ui, save);
-        Assert.Equal([new CloseNoticeAction(), new SaveAsAction()], ui.TakeActions());
+        Assert.Equal([new CloseNoticeAction(failed), new SaveAsAction()], ui.TakeActions());
         KeptWorkTests.Tap(ui, ui.ItemRectangles[SaveNotice.CloseButton]);
-        Assert.Equal([new CloseNoticeAction()], ui.TakeActions());
+        Assert.Equal([new CloseNoticeAction(failed)], ui.TakeActions());
 
         notice.Show(new FileNotice("Not saved", "Another part.", SaveAs: false));
         KeptWorkTests.Step(ui);
