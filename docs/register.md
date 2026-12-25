@@ -55,7 +55,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0106 to R-0299 | B | R-0109 |
 | R-0300 to R-0499 | S | none |
 | R-0500 to R-0699 | B2 | R-0500 |
-| R-0700 to R-0899 | S2 | none |
+| R-0700 to R-0899 | S2 | R-0701 |
 
 ## Default lifetimes
 

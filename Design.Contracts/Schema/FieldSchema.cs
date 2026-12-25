@@ -57,6 +57,62 @@ public static class UnitKinds
     // ADR-0287 item 1 (TASK-0635, R-0053): a volume, in the cube of the length unit of the document, as the volume of GetMassProperties.
     public const string Volume = "volume";
 
+    // ADR-0604 item 7 (row B2.1, TASK-1205): the kinds that the calculations need. Each one has one fixed unit, which its comment gives.
+    // g
+    public const string Mass = "mass";
+
+    // N
+    public const string Force = "force";
+
+    // A number with no unit, for example a factor.
+    public const string Ratio = "ratio";
+
+    // MPa
+    public const string Pressure = "pressure";
+
+    // kg/m3
+    public const string Density = "density";
+
+    // kg.m2
+    public const string Inertia = "inertia";
+
+    // s
+    public const string Time = "time";
+
+    // N.m
+    public const string Torque = "torque";
+
+    // mm/s
+    public const string Speed = "speed";
+
+    // Turns a minute, 1/min
+    public const string TurnSpeed = "turn-speed";
+
+    // m/s2
+    public const string Acceleration = "acceleration";
+
+    // Degrees Celsius, C
+    public const string Temperature = "temperature";
+
+    // V
+    public const string Voltage = "voltage";
+
+    // A
+    public const string Current = "current";
+
+    // ohm
+    public const string Resistance = "resistance";
+
+    // Ah
+    public const string Charge = "charge";
+
+    // W
+    public const string Power = "power";
+
     public static IReadOnlyList<string> All { get; } =
-        [Length, Pixel, Scale, Cosine, Sine, Sign, ConstraintValue, Direction, Count, Quaternion, RequirementValue, Volume];
+    [
+        Length, Pixel, Scale, Cosine, Sine, Sign, ConstraintValue, Direction, Count, Quaternion, RequirementValue, Volume,
+        Mass, Force, Ratio, Pressure, Density, Inertia, Time, Torque, Speed, TurnSpeed, Acceleration, Temperature, Voltage, Current, Resistance,
+        Charge, Power,
+    ];
 }

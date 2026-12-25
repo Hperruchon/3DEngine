@@ -600,7 +600,7 @@ public sealed class ProjectPathTests : IDisposable
             var projects = new ProjectFiles(new HostedSession(other.Host), other.Document, new Dialogs());
             var held = projects.OpenPath(file);
             if (OperatingSystem.IsWindows())
-                Assert.Equal("EntryHallShelf.3de is open in another program or in another window of 3DEngine. Close it there, then open it again.",
+                Assert.Equal("EntryHallShelf.3de is open in another place, or it is read-only. Close it there or change its rights, then try again.",
                     held.Refusal?.Text);
         }
 

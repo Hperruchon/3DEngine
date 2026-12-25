@@ -37,20 +37,20 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
         Proposal = null;
         if (live.FirstOrDefault(candidate => candidate.Id == image) is not { } record)
         {
-            Message = "The image is not live.";
+            Message = WindowTexts.Say("image.not-live");
             return;
         }
 
         if (store is null)
         {
-            Message = "The desktop has no store of assets.";
+            Message = WindowTexts.Say("image.no-store");
             return;
         }
 
         var (content, error) = store.Read(record.Asset).GetAwaiter().GetResult();
         if (content is null)
         {
-            Message = $"{error?.Code}: {error?.Message}";
+            Message = ReasonTexts.Line(error);
             return;
         }
 
@@ -60,11 +60,16 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
             Proposal = Client.Core.Vision.ContourProposal.Propose(picture.Width, picture.Height, picture.Rgba, out var reason) is { } pixels
                 ? (image, pixels)
                 : null;
-            Message = reason;
+            Message = reason switch
+            {
+                Client.Core.Vision.ContourProposal.NoRegion => WindowTexts.Say("image.no-contour"),
+                Client.Core.Vision.ContourProposal.NotSimple => WindowTexts.Say("image.contour-crosses"),
+                _ => reason,
+            };
         }
         catch (InvalidDataException ex)
         {
-            Message = ex.Message;
+            Message = WindowTexts.Say("image.unreadable", ex.Message);
         }
     }
 
@@ -79,21 +84,20 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
     {
         if (Proposal is not { } proposal || live.FirstOrDefault(candidate => candidate.Id == proposal.Image) is not { } image)
         {
-            (Proposal, Message) = (null, "No proposal to accept.");
+            (Proposal, Message) = (null, WindowTexts.Say("image.no-proposal"));
             return null;
         }
 
         // Finding V73 of the codebase review of 2026-11-01 (TASK-0162): an accept that stops after its first
         // command says which items exist and how many steps of undo remove them (ADR-0047 item 4).
         string Stopped(string refused, int points, int lines)
-            => $"{refused} The accept stopped: the sketch exists with {points} of {proposal.Pixels.Count} points and {lines} of "
-                + $"{proposal.Pixels.Count} lines, and {1 + points + lines} steps of undo remove them.";
+            => WindowTexts.Say("image.accept-stopped", refused, points, proposal.Pixels.Count, lines, 1 + points + lines);
 
         Proposal = null;
         var created = session.Apply(new CreateSketchCommand { DatumId = image.DatumId }).GetAwaiter().GetResult();
         if (!created.Outputs.TryGet<Guid>("sketchId", out var sketch))
         {
-            Message = Rejected(created) ?? "The sketch gave no identifier.";
+            Message = Rejected(created) ?? WindowTexts.Say("image.no-id");
             return null;
         }
 
@@ -104,7 +108,7 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
             var point = session.Apply(new AddSketchPointCommand { SketchId = sketch, X = u, Y = v }).GetAwaiter().GetResult();
             if (!point.Outputs.TryGet<Guid>("pointId", out var id))
             {
-                Message = Stopped(Rejected(point) ?? "A point gave no identifier.", points.Count, 0);
+                Message = Stopped(Rejected(point) ?? WindowTexts.Say("image.no-point-id"), points.Count, 0);
                 return (sketch, image.DatumId);
             }
 
@@ -122,12 +126,12 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
             }
         }
 
-        Message = $"Accepted: a sketch of {points.Count} points and {points.Count} lines";
+        Message = WindowTexts.Say("image.accepted", points.Count);
         return (sketch, image.DatumId);
     }
 
     private static string? Rejected(CommandResult result)
-        => result.Status == CommandStatus.Applied ? null : $"{result.Error?.Code}: {result.Error?.Message}";
+        => result.Status == CommandStatus.Applied ? null : ReasonTexts.Line(result.Error);
 
     // ADR-0047 item 3: the sides of the proposal in pixels of the window, for the overlay.
     public IReadOnlyList<SketchOverlay.Stroke> ProposalLines(IReadOnlyCollection<ImageRecord> live, Camera camera, double width, double height)
@@ -155,11 +159,11 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
     private string PlaceFile(string path, Guid datum)
     {
         if (store is null)
-            return "The desktop has no store of assets.";
+            return WindowTexts.Say("image.no-store");
         if (path.Length == 0 || !File.Exists(path))
-            return $"No file '{path}' exists.";
+            return WindowTexts.Say("image.no-file", path);
         if (new FileInfo(path).Length > AssetStore.MaximumBytes)
-            return $"The file is larger than {AssetStore.MaximumBytes} bytes, the limit of an asset (ADR-0044 item 3).";
+            return WindowTexts.Say("image.too-large", AssetStore.MaximumBytes);
 
         byte[] bytes;
         PngPicture picture;
@@ -170,18 +174,18 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            return ex.Message;
+            return WindowTexts.Say("image.unreadable", ex.Message);
         }
 
         var (name, _, error) = store.Put(new MemoryStream(bytes)).GetAwaiter().GetResult();
         if (name is null)
-            return $"{error?.Code}: {error?.Message}";
+            return ReasonTexts.Line(error);
 
         var result = session.Apply(new PlaceImageCommand { Asset = name, DatumId = datum, Width = picture.Width, Height = picture.Height })
             .GetAwaiter().GetResult();
         return result.Status == CommandStatus.Applied
-            ? $"Placed {Path.GetFileName(path)}, {picture.Width} by {picture.Height} pixels, on {Datums.Find(datum)?.Name}"
-            : $"{result.Error?.Code}: {result.Error?.Message}";
+            ? WindowTexts.Say("image.placed", Path.GetFileName(path), picture.Width, picture.Height, Datums.Find(datum)?.Name)
+            : ReasonTexts.Line(result.Error);
     }
 
     public void StartCalibration(Guid image)
@@ -231,7 +235,7 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
     {
         if (Calibrating is not { } id || _points.Count != 2)
         {
-            Message = "A calibration needs two taps on the image.";
+            Message = WindowTexts.Say("image.two-taps");
             return;
         }
 
@@ -244,13 +248,13 @@ internal sealed class ImageActions(DocumentSession session, AssetStore? store)
         if (result.Status != CommandStatus.Applied)
         {
             _points.Clear();
-            Message = $"{result.Error?.Code}: {result.Error?.Message} Tap two points of the image again.";
+            Message = WindowTexts.Say("image.again", ReasonTexts.Line(result.Error));
             return;
         }
 
         Cancel();
         Message = result.Outputs.TryGet<double>("scale", out var scale)
-            ? $"Calibrated: {scale.ToString("G6", System.Globalization.CultureInfo.InvariantCulture)} mm for each pixel"
-            : "Calibrated";
+            ? WindowTexts.Say("image.calibrated-scale", WindowTexts.Number(scale.ToString("G6", System.Globalization.CultureInfo.InvariantCulture)))
+            : WindowTexts.Say("image.calibrated");
     }
 }

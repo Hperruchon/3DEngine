@@ -255,6 +255,9 @@ public class ProtectionTests
         LoadRange turning = new(new Load(1, 0, LoadKind.Ohm, 1, 5));
         Assert.Equal(12, Of([supply], [wire], turning).Highest!.Value, 1e-9);
         Assert.Equal(173, Of([battery, battery], [wire], turning).Highest!.Value, 1e-9);
+        // Two wires side by side share the least 6 A of the supply, so 3 A are certain at most in one of them.
+        ConductorRange same = new(1, 2, 0.1, 0.1);
+        Assert.InRange(Of([supply], [same, same]).Lowest, 0, 3);
         // Below its limit, the supply is as a battery.
         Between(40, 120, Of([supply with { LowLimitAmps = 121, HighLimitAmps = 130 }], [wire]));
         // Two wires of 0.2 ohm to the load can touch anywhere: at their end 8.4 / 0.5, and at their start 8.4 / 0.1.
@@ -271,6 +274,8 @@ public class ProtectionTests
         // A motor that turns has 7.5 V and 0.1 ohm. When the pins of the battery touch, it sends 7.5 / 0.12 A back through its wire.
         var generator = new CircuitLines(new(3, [new(1, 2, 0.02, 0.02)], [battery with { LowOhm = 0.16 }], [new(new Load(2, 0, LoadKind.Ohm, 0.1, 7.5))])).ShortCircuit(0, 1, 0);
         Assert.True(generator.Highest >= 7.5 / 0.12);
+        // With 12 V and 0.5 ohm it sends 24 A back, more than the 8.4 V of the battery through 0.5 ohm.
+        Assert.True(new CircuitLines(new(3, [new(1, 2, 0, 0)], [battery], [new(new Load(2, 0, LoadKind.Ohm, 0.5, 12))])).ShortCircuit(0, 1, 0).Highest >= 24);
         // The wire is outside of the fault, and it keeps its usual current.
         Assert.Equal(new(0, 2, 0), new CircuitLines(new(4, [new(1, 2, 0.1, 0.1), new(1, 3, 0.1, 0.1)], [battery], [new(new Load(2, 0, LoadKind.Amps, 2))])).ShortCircuit(0, 3, 0));
     }

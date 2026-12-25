@@ -6,9 +6,6 @@ public readonly record struct CurrentPart(double Seconds, double Amps);
 // One current for a cycle that repeats (docs/design/sheets/electronique.md, sections 4.8 and 4.10).
 public static class CurrentCycle
 {
-    // Each part is looked at in so many places, because the core can be the hottest inside a part.
-    private const int Places = 16;
-
     // The battery empties with this mean.
     public static double Mean(IReadOnlyCollection<CurrentPart> cycle) => cycle.Sum(part => part.Seconds * part.Amps) / cycle.Sum(part => part.Seconds);
 
@@ -30,7 +27,8 @@ public static class CurrentCycle
             return (ofCore + left.A * x + left.B * y, ofInsulation + left.C * x + left.D * y);
         }
 
-        // The state that comes back after a cycle: x = M x + c, with c as the end of a cycle that starts cold.
+        // The state that comes back after a cycle: x = M x + c, with c as the end of a cycle that starts cold. The core is hottest at the end of a
+        // part. Inside a part it can only turn down while the insulation cools, and it was hotter when the insulation was at its hottest.
         var (cold, all) = ((Core: 0.0, Insulation: 0.0), new Matrix(1, 0, 0, 1));
         foreach (var part in cycle)
         {
@@ -43,12 +41,8 @@ public static class CurrentCycle
         var hottest = state.Core;
         foreach (var part in cycle)
         {
-            var left = rate.Left(part.Seconds / Places);
-            for (var place = 0; place < Places; place++)
-            {
-                state = After(state, part.Amps, left);
-                hottest = Math.Max(hottest, state.Core);
-            }
+            state = After(state, part.Amps, rate.Left(part.Seconds));
+            hottest = Math.Max(hottest, state.Core);
         }
         return Math.Sqrt(hottest / (inside + outside));
     }

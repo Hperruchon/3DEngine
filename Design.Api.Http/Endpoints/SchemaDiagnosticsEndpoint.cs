@@ -152,6 +152,17 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.FitIdInUse, "Error", "FIT"), // ADR-0298 item 2, TASK-0659
         new(DiagnosticCodes.FitNotFound, "Error", "FIT"), // ADR-0298 item 2, TASK-0659
         new(DiagnosticCodes.FitInvalid, "Error", "FIT"), // ADR-0298 item 2, TASK-0659
+        new(DiagnosticCodes.DataIdInUse, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.DataNotFound, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.DataInUse, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.DataValueInvalid, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.DataSheetInvalid, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.DataSheetTooLarge, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.MakingBodyNotFound, "Error", "MAKING"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
+        new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
+        new(DiagnosticCodes.RunBusy, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
+        new(DiagnosticCodes.RunFailed, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.GroupMemberHeld, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
         new(DiagnosticCodes.JointFollowConflict, "Error", "JOINT"), // ADR-0236 item 2, TASK-0549
         new(DiagnosticCodes.JointLaterParent, "Error", "JOINT"), // ADR-0237 item 5, TASK-0550
@@ -159,6 +170,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.HoleFaceNotFound,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HoleFaceCurved,        "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HolePointOffFace,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
+        new(DiagnosticCodes.EdgeInvalid,           "Error",   "EDGE"), // ADR-0301 item 5, TASK-0662
+        new(DiagnosticCodes.EdgeCorner,            "Error",   "EDGE"), // ADR-0301 item 5, TASK-0662
+        new(DiagnosticCodes.EdgeNoRoom,            "Error",   "EDGE"), // ADR-0301 item 5, TASK-0662
         new(DiagnosticCodes.SheetNotFound,         "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetInvalid,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetIdInUse,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389

@@ -287,7 +287,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case AddToSheetAction add when _sheetActions is { } addToSheet:
                     _sheets.Apply();
                     if (_scene.SheetBox is not { } bounds)
-                        _line.Text = "A view of a sheet needs a body that is not a mesh.";
+                        _line.Text = WindowTexts.Say("sheet.needs-body");
                     else if (_sheets.Live.FirstOrDefault() is { } first)
                         _sheetQueue.Send(() => addToSheet.Add(first, add.Views, bounds));
                     else
@@ -699,7 +699,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         if (window.width == 0 || window.height == 0)
             return null;
         if (Picker.Nearest(Picker.RayThrough(Camera, x, y, window.width, window.height), _scene.PickBodies) is not { } hit)
-            return "No body is under the tap, so no sketch started.";
+            return WindowTexts.Say("face-arm.no-body");
         if (_sketchActions.CreateOnFace(hit.Id, hit.Point, hit.Normal) is not { } created)
             return _sketchActions.Message;
         Face(created.Frame);
@@ -837,7 +837,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         if (_document is null)
             return default;
         if (_document.RequestNew(null) is { } refused)
-            _ui.ShowMessage((refused.Code, refused.Message));
+            _ui.ShowMessage((refused.Code, WindowTexts.Say("file.wait")));
         else
             _document.Home = false;
         return default;

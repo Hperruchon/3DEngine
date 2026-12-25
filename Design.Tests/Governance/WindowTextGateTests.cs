@@ -26,8 +26,9 @@ namespace Design.Tests.Governance;
 // in a variable, the variable of a query, a list that Array.ForEach gives to a function, and a text that a method writes into an
 // argument.
 //
-// Language files. Each key that the code gives to WindowTexts.Get is in each file, and the code uses each key of the files. The key
-// is a constant, a choice between constants, or an item of a loop on an array. A dictionary or a filter of keys fails: use a switch.
+// Language files. Each key that the code gives to WindowTexts.Get is in each file, and the code uses each key of the files.
+// WindowTexts.Say takes a key too, and each value that it puts in the sentence is a drawn text.
+// The key is a constant, a choice between constants, or an item of a loop on an array. A dictionary or a filter of keys fails: use a switch.
 public class WindowTextGateTests
 {
     private const string ListPath = "Design.Tests/Governance/window-text-known-places.txt";
@@ -159,6 +160,9 @@ public class WindowTextGateTests
     [InlineData("void F() { ImGui.Button(\"##Hidden\"); ImGui.PushID(\"Hidden\"); ImGui.Button($\"{1:0.0}##Hidden\"); ImGui.Button(\"X\"); }", null)]
     [InlineData("void F() { var id = \"Hidden\"; ImGui.Button(\"##\" + id); }", null)]
     [InlineData("void F() { ImGui.Button(new WindowTexts().Get(\"a.b\")); }", null)]
+    [InlineData("void F(string name) { ImGui.Button(WindowTexts.Say(\"a.b\", name)); }", null)]
+    [InlineData("void F() { ImGui.Button(WindowTexts.Say(\"a.b\", \"Save\")); }", "Save")]
+    [InlineData("void F(dynamic session) { var result = session.Apply(new Unknown.AddCommand { Kind = \"Hidden\" }); ImGui.Button(result.Error.Message); }", null)]
     public void The_Gate_Finds_A_Literal_Text(string body, string? expected)
     {
         var (places, _) = Planted("Client.App/Ui/Planted.cs", body).DrawnTexts();
@@ -207,6 +211,7 @@ public class WindowTextGateTests
     [InlineData("Get(\"a.b\")", "{\"a.b\":\"x\",\"a.c\":\"x\"}", "{\"a.b\":\"x\",\"a.c\":\"x\"}", "no code uses a.c")]
     [InlineData("Get(\"a.b\") + Get(\"a.a\")", "{\"a.b\":\"x\",\"a.a\":\"x\"}", "{\"a.a\":\"x\",\"a.b\":\"x\"}", "fr.json: a.a is not in alphabetical order")]
     [InlineData("Get(\"a.b\")", "{\"a.b\":\"x\",\"a.b\":\"x\"}", "{\"a.b\":\"x\"}", "fr.json: a.b is not in alphabetical order")]
+    [InlineData("Get(\"a.b\") + WindowTexts.Say(\"a.c\", 1)", "{\"a.b\":\"x\"}", "{\"a.b\":\"y\"}", "en.json has no text for a.c")]
     [InlineData("Get(\"ab\")", "{\"ab\":\"x\"}", "{\"ab\":\"x\"}", "ab is not a key")]
     [InlineData("Get(1.ToString())", "{}", "{}", "gives a key that the gate cannot read")]
     [InlineData("Get(texts.GetHashCode() > 0 ? \"a.b\" : 1.ToString())", "{\"a.b\":\"x\"}", "{\"a.b\":\"x\"}", "gives a key that the gate cannot read")]
@@ -222,7 +227,7 @@ public class WindowTextGateTests
     }
 
     private static Walk Planted(string file, string body)
-        => new(ConstantStrings.Models([(file, $"class Planted {{ {body} }}"), ("Client.App/Texts/WindowTexts.cs", "class WindowTexts { public string Get(string key) => key; }")]));
+        => new(ConstantStrings.Models([(file, $"class Planted {{ {body} }}"), ("Client.App/Texts/WindowTexts.cs", "class WindowTexts { public string Get(string key) => key; public static string Say(string key, params object?[] values) => key; }")]));
 
     internal static IEnumerable<(string Path, string Text)> Sources(IEnumerable<string> projects)
         => projects.SelectMany(project => Directory.EnumerateFiles(RepositoryFiles.Path(project), "*.*", SearchOption.AllDirectories))
@@ -545,6 +550,9 @@ public class WindowTextGateTests
                     value = value is IConversionOperation conversion ? conversion.Operand : ((IParenthesizedOperation)value).Operand;
                 if (value is null)
                     return false;
+                // The result of a command holds a text of the design side. The values of the command are not in it (TASK-1204).
+                if (value.Syntax is ObjectCreationExpressionSyntax { Type: { } made } && made.ToString().EndsWith("Command", StringComparison.Ordinal))
+                    return false;
                 if (value.Type is { TypeKind: TypeKind.Enum } kind)
                 {
                     found.Add((kind.Name, value.Syntax.SyntaxTree.FilePath));
@@ -590,6 +598,9 @@ public class WindowTextGateTests
                 switch (value)
                 {
                     case IInvocationOperation invocation when IsText(invocation.TargetMethod):
+                        // The values that WindowTexts.Say puts in the sentence (TASK-1204).
+                        foreach (var argument in invocation.Arguments.Skip(1))
+                            Collect(argument.Value, null);
                         return false;
                     case IInvocationOperation invocation when InSource(invocation.TargetMethod):
                         Follow(CodeFlow.Key(invocation.TargetMethod) + "#return", part);
@@ -745,7 +756,7 @@ public class WindowTextGateTests
             return value.Type is { TypeKind: TypeKind.Enum };
         }
 
-        private static bool IsText(IMethodSymbol method) => method is { Name: "Get", ContainingType.Name: "WindowTexts" };
+        private static bool IsText(IMethodSymbol method) => method is { Name: "Get" or "Say", ContainingType.Name: "WindowTexts" };
 
         private static bool InSource(ISymbol? symbol) => symbol is { Locations: [{ IsInSource: true }, ..] };
 

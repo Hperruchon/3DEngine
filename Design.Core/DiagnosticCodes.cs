@@ -312,9 +312,31 @@ public static class DiagnosticCodes
     public const string FitNotFound = "E-FIT-NOT-FOUND";
     public const string FitInvalid = "E-FIT-INVALID";
 
+    // ADR-0604 items 3 to 6 (row B2.1, TASK-1205): the data sheets of the project, and the making of a body.
+    public const string DataIdInUse = "E-DATA-ID-IN-USE";
+    public const string DataNotFound = "E-DATA-NOT-FOUND";
+    public const string DataInUse = "E-DATA-IN-USE";
+    public const string DataValueInvalid = "E-DATA-VALUE-INVALID";
+    public const string DataSheetInvalid = "E-DATA-SHEET-INVALID";
+    public const string DataSheetTooLarge = "E-DATA-SHEET-TOO-LARGE";
+    public const string MakingBodyNotFound = "E-MAKING-BODY-NOT-FOUND";
+
+    // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
+    // and a calculation that ended with a fault.
+    public const string RunNotFound = "E-RUN-NOT-FOUND";
+    public const string RunQuery = "E-RUN-QUERY";
+    public const string RunBusy = "E-RUN-BUSY";
+    public const string RunFailed = "E-RUN-FAILED";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";
     public const string HoleFaceCurved = "E-HOLE-FACE-CURVED";
     public const string HolePointOffFace = "E-HOLE-POINT-OFF-FACE";
+
+    // ADR-0301 item 5 (row B3.1, TASK-0662): an edge that a step cannot cut: it is not an outside edge of two flat faces, its corner is not
+    // square, or a face beside it is too narrow.
+    public const string EdgeInvalid = "E-EDGE-INVALID";
+    public const string EdgeCorner = "E-EDGE-CORNER";
+    public const string EdgeNoRoom = "E-EDGE-NO-ROOM";
 }

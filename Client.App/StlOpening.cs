@@ -26,12 +26,12 @@ internal static class StlOpening
     // E-ASSET-TOO-LARGE for a file of more than MaximumBytes, or null. Finding E190 of the codebase review of 2026-11-08
     // (TASK-0295): the file becomes an asset, and E-ASSET-TOO-LARGE means more than 16 MiB in one asset; until TASK-0295
     // the client gave E-STL-TOO-LARGE, whose meaning is more triangles than the limit.
-    public static ErrorDetail? TooLarge(long size)
-        => size > MaximumBytes ? OverLimit($"The file has {size} bytes") : null;
+    public static ErrorDetail? TooLarge(string name, long size)
+        => size > MaximumBytes ? new(DiagnosticCodes.AssetTooLarge, WindowTexts.Say("file.asset-too-large", name, size, MaximumBytes)) : null;
 
     // E-ASSET-TOO-LARGE for a read that stopped at MaximumBytes, when SDL did not know the size before the read.
-    public static ErrorDetail OverLimit(string fileHas)
-        => new(DiagnosticCodes.AssetTooLarge, $"{fileHas}, and the program reads an STL file of at most {MaximumBytes} bytes (16 MiB), the limit of an asset (ADR-0083 item 6, ADR-0044 item 3).");
+    public static ErrorDetail OverLimit(string name)
+        => new(DiagnosticCodes.AssetTooLarge, WindowTexts.Say("file.asset-over-limit", name, MaximumBytes));
 
     public static async Task<(StlImport? Import, ErrorDetail? Error)> Prepare(string path, byte[] content, AssetStore store, CancellationToken ct = default)
     {

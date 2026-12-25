@@ -1,13 +1,13 @@
 ---
 id: 0297
 title: One description for each kind of record
-status: Accepted
+status: Amended
 topic: Contracts, history
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0012', '0021', '0028', '0033', '0045', '0051', '0071', '0153', '0235', '0281']
-amended-by: []
+amended-by: ['0604']
 affects:
   - Design.Contracts/IDesignRecord.cs
   - Design.Contracts/IDocumentView.cs
@@ -47,7 +47,8 @@ twenty kinds (`docs/design/registry.md`, section 4).
    place of the 25 lists. The named parameters of `CommandHandlerResult.Success` stay as a short form for the eleven kinds, so the
    handlers do not change. A new kind gets no parameter: its handler uses `changes`.
 4. **The description.** `Design.Core/HistoryKinds/` has one class for each kind. It gives the word of the events, their fields, what a
-   command may do (remove, change), what a change must keep, and when two records are the same for a preview. The history holds
+   command may do (remove, change), what a change must keep, and when two records are the same for a preview. It also gives the field
+   that names the record in the events, and if the record is the one value of a thing (ADR-0604). The history holds
    for each change the record before it and after it, so an Undo exchanges the two.
 5. **The list.** `RecordKinds.All` has one line for each description. The order of the lines is the order of the events in a step, so
    a new kind goes to the end. A test fails when a record type has no line, and when one of the first eleven lines moves.
@@ -82,3 +83,4 @@ sketches need it now.
 ## History
 
 - 2026-12-25 · TASK-0657 · Written, and accepted by another agent after corrections.
+- 2026-12-25 · TASK-1205 · Amended by ADR-0604: item 4 gets `IdField` and `OneForEachThing`.

@@ -200,7 +200,13 @@ This line speaks of the supply only. The line "mouvement" is separate, and is "p
 **4.7 Fuse. Six tests**
 1. The normal current (root mean square of the motion, or the sum of the rated currents) is at most 75 % of the rating: bon. Above 110 %: refusé. Between: ça dépend. Reason: 75 % is the usual advice of makers; the table read here permits 110 % for 100 hours. A peak also counts (S5.4). Each part of the cycle is shorter than the shortest time of the fuse: bon. One part is longer than the longest time: refusé. Between: ça dépend.
 2. The wire supports `1.35 * rating` for a long time (section 4.8). Reason: at 135 % the fuse can need 600 s.
-3. Make a short circuit at the end of each wire, and at each place of its cable (S5.4). Smallest current: at the end, battery empty, high resistances, and the other loads on when they take voltage from the fault. The high resistance of a wire is the one of a hot wire. Largest: at the start, battery full, low resistances, plus the other loads that use this wire. A motor that turns sends current back and counts too. A supply gives at most its limit. Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. Above 5 s, the wire loses heat, so the word for a long time decides.
+3. Make a short circuit at the end of each wire, and at each place of its cable (S5.4). The code calculates two currents for each wire and one for the source (S5.4).
+   - Smallest current of a wire: battery empty, high resistances, and each choice of the other loads. The high resistance of a wire is the one of a hot wire. The place of the fault that gives it can be in the middle of the cable, when a card or a second path takes a part of the current.
+   - Largest current of a wire: battery full, low resistances, plus the other loads that use this wire. A motor that turns sends current back, and this current adds to the limit of a supply too.
+   - Smallest current of the source: for a fuse at the source, which also has the current of each other load.
+   - A supply gives at most its limit. With no limit in its sheet, no current is certain. With two sources in the same fault, no smallest current is certain.
+
+   Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. Above 5 s, the wire loses heat, so the word for a long time decides.
 4. Between these two currents, look at each interval of the fuse table. Below the first row, the fuse never opens. The wire is slower to burn than the longest time of the row below, for each current: bon. The wire burns before the longest time of the row above, for each current: refusé. Between: ça dépend, "lis la courbe du fusible". Reason: a fuse curve is between its two rows. A straight line between them is above the curve, so it is no proof. Above the last row, nobody knows how early the fuse opens, so there is no "refusé".
 5. The voltage limit of the fuse is at least the full voltage.
 6. The breaking current of the fuse is at least the largest short circuit current.
@@ -212,7 +218,7 @@ With no fuse (section 1.2 permits it), the wire must support the highest current
 A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it each time. If all blocked motors together open the fuse, give an information line with the time, not a verdict.
 
 **4.8 Heat of a wire, low and high**
-- `P = I*I*R` for each metre, I = the constant current that gives the highest temperature of the cycle (S5.4). A thin wire follows a long part of the cycle, so the root mean square of the whole cycle is too low. Example: AWG 28 with 6 A for 60 s, then 1 A for 540 s. The time constant counts the heat of the copper only.
+- `P = I*I*R` for each metre, I = the constant current that gives the highest temperature of the cycle (S5.4). A thin wire follows a long part of the cycle, so the root mean square of the whole cycle is too low. Example: AWG 28 with 6 A for 60 s, then 1 A for 540 s. The wire is two masses: the copper, and the insulation around it (S5.4). The copper alone cools too quickly between two peaks, so a calculation with the copper only can give a temperature that is too low. The low value uses the mean heat of the cycle.
 - `rise = P * (1/(pi*D*h) + inside)`, D = outside diameter in metres. d = diameter of the **stranded** conductor, from the sheet of the wire. Never calculate d from the area of the copper: strands have air between them.
 - Weakest cooling: `h = 0.0182/D + 4.0`. Strongest: `h = 0.0416/D + 23.4` W/m2K. Reason: two published correlations and radiation stay between them for D from 1 to 15 mm, air from 0 to 70 °C and a rise from 3 to 100 K.
 - `inside` for the high value: `(D/d - 1)/(2*pi*0.16)`, which is always above the true drop in the insulation. For the low value: 0.

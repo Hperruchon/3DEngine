@@ -73,7 +73,7 @@ names. Do not read all of them.
 | [0057](0057-planar-subtract-in-the-owned-kernel.md) | The exact planar subtract of the owned kernel, with the provenance of each face | Amended | Kernel, geometry, determinism | — | 0058, 0181 |
 | [0058](0058-the-engine-reads-the-owned-kernel.md) | The engine reads the owned kernel for the faces of a body | Amended | Kernel, geometry, queries | 0057 | 0059, 0112, 0181, 0288, 0295 |
 | [0059](0059-references-by-the-identity-of-a-face.md) | The references by the identity of a face, and a datum on a face that a cut removed | Amended | Kernel, feature graph, sketch | 0051, 0053, 0055, 0058 | 0112 |
-| [0060](0060-unit-kind-in-the-command-schema.md) | The unit kind of each number parameter in the command schema | Amended | Contracts, clients | 0013 | 0071, 0112, 0226, 0287 |
+| [0060](0060-unit-kind-in-the-command-schema.md) | The unit kind of each number parameter in the command schema | Amended | Contracts, clients | 0013 | 0071, 0112, 0226, 0287, 0604 |
 | [0061](0061-android-platform.md) | Android is a platform of the program, with the person on the phone and no surface | Amended | Platform, clients, rendering | 0017, 0027, 0030 | 0208 |
 | [0070](0070-step-export-of-the-owned-kernel.md) | The STEP export of the planar faces of the owned kernel | Accepted | Kernel, persistence, clients | — | — |
 | [0071](0071-container-model.md) | The container model, a part or an assembly of references at a fixed version | Amended | Contracts, persistence | 0012, 0015, 0030, 0031, 0060 | 0297 |
@@ -210,7 +210,7 @@ names. Do not read all of them.
 | [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Amended | Rendering, clients, assembly | — | 0212, 0261 |
 | [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Amended | Drawing, queries, agent | 0159 | 0258 |
 | [0204](0204-the-command-line-on-a-document-file-and-one-backend-choice.md) | The command line on a document file, an unknown command name through the bus, and one choice of the backend | Accepted | Command line, hosts | — | — |
-| [0205](0205-project-files-on-the-phone.md) | Project files on the phone through a private working file | Accepted | Persistence, phone | 0102 | — |
+| [0205](0205-project-files-on-the-phone.md) | Project files on the phone through a private working file | Amended | Persistence, phone | 0102 | 0605 |
 | [0206](0206-the-pair-check-of-bodies-with-holes.md) | The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run | Accepted | Kernel, queries, assembly | 0182, 0188, 0195, 0196, 0200 | — |
 | [0207](0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md) | The geometry and the physics of a motion, and the two hexapod robots as validation cases | Amended | Assembly, simulation | 0126, 0157 | 0288, 0600 |
 | [0208](0208-the-four-supported-platforms-of-a-replay.md) | The four supported platforms of a replay and the proof of each one | Amended | Determinism, charter | 0061 | 0288 |
@@ -292,7 +292,7 @@ names. Do not read all of them.
 | [0284](0284-mesh-buffers-in-device-memory.md) | The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames | Accepted | Rendering, clients | — | — |
 | [0285](0285-a-gate-follows-each-value-to-a-code.md) | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string | Accepted | Diagnostics, governance | — | — |
 | [0286](0286-a-frozen-body-reads-the-sketch-at-its-step.md) | The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step | Accepted | Assembly | 0265 | — |
-| [0287](0287-units-of-outputs-and-results.md) | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume | Accepted | Contracts, clients | 0060 | — |
+| [0287](0287-units-of-outputs-and-results.md) | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume | Amended | Contracts, clients | 0060 | 0604 |
 | [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289, 0295 |
 | [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Amended | Process, run | 0288 | 0291 |
 | [0291](0291-four-lanes-two-for-each-list.md) | Four lanes work at the same time, two for each list of rows | Accepted | Process, run | 0289 | — |
@@ -303,12 +303,16 @@ names. Do not read all of them.
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
 | [0400](0400-the-calculation-of-electricity-and-the-form-of-its-drawing.md) | The calculation of electricity has one module, and the wiring has no schematic | Accepted | Calculation, electricity | 0118 | — |
-| [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Accepted | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | — |
+| [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
 | [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Accepted | Geometry, assembly, calculation | 0250, 0252 | — |
+| [0302](0302-the-thinnest-and-the-thickest-flat-wall.md) | The thinnest and the thickest flat wall of a body | Accepted | Geometry, agent | — | — |
+| [0301](0301-the-flat-chamfer-of-an-edge.md) | The flat chamfer of an edge, and the name of an edge in a command | Accepted | Geometry, commands | — | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
+| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Accepted | Contracts, calculation | 0060, 0287, 0297 | — |
+| [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |

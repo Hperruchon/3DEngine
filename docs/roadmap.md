@@ -87,6 +87,14 @@ row that left is never used again.
 - S1.3 — A lid catch and a clip have their laws, and we have our own sine. v0.662, TASK-1614.
 - B1.2 — The app says if the gap of a function is good between flat faces, and what is a wall. v0.663, TASK-0660, ADR-0299.
 - S5.3 — Each load and each wire of a circuit gets a word that holds inside the sides of its numbers. v0.664, TASK-0804.
+- P0.278 — The messages, the reasons, the steps, the files and the start errors are in French and in English. v0.665, TASK-1204, ADR-0800.
+- B2.1 — A project keeps its data sheets, and each body its material and its filling. v0.666, TASK-1205, ADR-0604.
+- S2.1 — The motion of linked parts has its small maths, and a solver that refuses a weak system. v0.667, TASK-1615.
+- B1.3 — The app says if the gap of a hole and its shaft is good, with the true radius. v0.668, TASK-0661, ADR-0299.
+- B2.2 — A result is kept beside the project, and a long calculation can be followed and stopped. v0.669, TASK-1206, ADR-0605.
+- P0.500 — The codebase review of 2026-12-25 is a record. v0.670, TASK-0806.
+- B4.3 — An agent can read the thinnest and the thickest flat wall of a part. v0.671, TASK-0663, ADR-0302.
+- B3.1 — A command makes a flat chamfer on the square edges of a body, and refuses each other edge with its reason. v0.672, TASK-0662, ADR-0301.
 
 ## Track 0 — Foundations
 
@@ -128,6 +136,7 @@ This track removes each condition that blocks other work.
 | P0.295 | The rebuild of a hole reads the new size of the box or of the cylinder. Before, the triangles kept the hole at its old height after `SetBoxSize` or `SetCylinderSize`, with no message, and a later edit of another part gave the body its first size again. Track 0. Done at v0.631 (TASK-0647). | 1 |
 | P0.293 | The slow tests of whole objects, of parallel load and of wide comparisons leave (the owner, 2026-12-24). A test of less than one second holds each rule that lost its last guard. Track 0. Done at v0.635 (TASK-0645). | 1 |
 | P0.296 | Five rules make the run fast (the owner, 2026-12-25; ADR-0291 item 6): what opens the way first, no answers far in advance, checks by the risk, small rows together, and no task or check that is not strictly necessary. The tool of the lanes holds the second one. Track 0. Done at v0.636 (TASK-0652). | 1 |
+| P0.500 | The codebase review of 2026-12-25 examines `b096d4e7` at v0.667. It gives the state of the 26 findings that were open, and 29 new ones: 5 high, 12 medium and 12 low. Track 0. Done at v0.670 (TASK-0806). | 1 |
 
 ## Track P — The platform
 
@@ -212,7 +221,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). Done at v0.654 (TASK-0658). | 1 |
 | B1.1 | M1a. Record of the function and its commands. Done at v0.658 (TASK-0659). | 1 |
 | B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). Done at v0.663 (TASK-0660). | 1 |
-| B1.3 | M1c. Hole and shaft, true radius. | 1 |
+| B1.3 | M1c. Hole and shaft, true radius. Done at v0.668 (TASK-0661). | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. | 1 |
 | B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. | 1 |
 | B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. | 1 |
@@ -223,8 +232,8 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. Done at v0.637 (TASK-0649). | 2 |
-| B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. | 2 |
-| B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. | 2 |
+| B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. Done at v0.666 (TASK-1205). | 2 |
+| B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. Done at v0.669 (TASK-1206). | 2 |
 | B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
 | B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. | 2 |
 | B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
@@ -247,7 +256,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B3.0 | Answers of milestone 3. Done at v0.638 (TASK-0650). | 3 |
-| B3.1 | Chamfer of one edge. | 3 |
+| B3.1 | Chamfer of one edge. Done at v0.672 (TASK-0662). | 3 |
 | B3.2 | Round of one edge. | 3 |
 | B3.3 | Corners with one radius, two edges and three edges. | 3 |
 | B3.4 | Window, change and remove, end of milestone 3. | 3 |
@@ -259,7 +268,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B4.0 | Answers of milestone 4. Done at v0.639 (TASK-0651). | 4 |
 | B4.1 | Hollow a box and a cylinder. | 4 |
 | B4.2 | Hollow a drawn contour, with its rounds. | 4 |
-| B4.3 | Thinnest and thickest wall. Another agent than B4.1. | 4 |
+| B4.3 | Thinnest and thickest wall. Another agent than B4.1. Done at v0.671 (TASK-0663). | 4 |
 | B4.4 | Window, change and remove, end of milestone 4. | 4 |
 
 ### B5 — Close without screws, then BOXES STOP 1 (first lane)
@@ -487,7 +496,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
 | P0.277 | W5a. Texts out of the code: mechanism and one screen. Track 0. Done at v0.650 (TASK-1603). | preparation |
 | P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. Track 0. Done at v0.653 (TASK-1604). | preparation |
-| P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. | preparation |
+| P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. Done at v0.665 (TASK-1204). | preparation |
 | P0.279 | W5c. English, one time, on the new window. | preparation |
 
 ### S1 — The module and the bars (second lane)
@@ -503,7 +512,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. | 13 |
+| S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. Done at v0.667 (TASK-1615). | 13 |
 | S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. | 13 |
 | S2.3 | Tree, needed effort, joint forces. | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. | 13 |

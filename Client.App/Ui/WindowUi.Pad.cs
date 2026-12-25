@@ -94,7 +94,7 @@ internal sealed unsafe partial class WindowUi
         var (left, top, width) = PadPlace(displaySize, _padCompact);
         var bottom = displaySize.Y - 16f - (_padLow ? 0f : AnchorRow) - _inset.W;
         var rows = PadLines(portrait);
-        var height = Math.Max(Math.Min(PadNeed(pad, rows.Length, _padCompact), bottom - top), LeastControlHeight);
+        var height = Math.Max(Math.Min(PadNeed(pad, rows.Length, width, _padCompact), bottom - top), LeastControlHeight);
         ImGui.SetNextWindowPos(new Vector2(left, top), ImGuiCond.Always);
         ImGui.SetNextWindowSize(new Vector2(width, height), ImGuiCond.Always);
         if (ImGui.Begin(PadName, PadFlags))
@@ -131,7 +131,7 @@ internal sealed unsafe partial class WindowUi
             var value = preview.IsValue ? $"= {preview.Value.ToString("G15", CultureInfo.InvariantCulture)} {pad.Unit}" : preview.Error!;
             ImGui.TextUnformatted(_padCompact ? $"{pad.Title}   {value}" : value);
             if (pad.Message is { } message)
-                ImGui.TextUnformatted(message);
+                ImGui.TextWrapped(message.Replace("%", "%%"));
             ImGui.Separator();
 
             // The keys of each line fill the width, with a narrow inner margin. A text wider than its key is smaller, to
@@ -233,14 +233,14 @@ internal sealed unsafe partial class WindowUi
     // ADR-0172 item 2: the height of the pad with a number of lines of keys: the padding, the title, a row of each field,
     // the line of the value, the line of a message, the separator, and the lines of keys, each with the gap of an item. A
     // compact pad has one line of fields and no line of its own for the title.
-    private float PadNeed(NumericPad pad, int lines, bool compact = false)
+    private float PadNeed(NumericPad pad, int lines, float width, bool compact = false)
     {
         var style = ImGui.GetStyle();
         var gap = style.ItemSpacing.Y;
         var text = ImGui.GetTextLineHeight() + gap;
         var fields = compact ? LeastControlHeight + gap : text + (pad.Fields.Count * (LeastControlHeight + gap));
         return (2f * style.WindowPadding.Y) + fields + text
-            + (pad.Message is null ? 0f : text) + (compact || SheetValue() is null ? 0f : LeastControlHeight + gap)
+            + (pad.Message is null ? 0f : ImGui.CalcTextSize(pad.Message, false, width - (2f * style.WindowPadding.X)).Y + gap) + (compact || SheetValue() is null ? 0f : LeastControlHeight + gap)
             + 1f + gap + (lines * (LeastControlHeight + gap)) - gap;
     }
 
@@ -277,9 +277,9 @@ internal sealed unsafe partial class WindowUi
             return;
         var above = displaySize.Y - 16f - AnchorRow - _inset.W;
         // Finding V212 (TASK-0426): each state from the top where the pad opens in that state.
-        _padCompact = PadPlace(displaySize, compact: false).Top + PadNeed(pad, PadRows.Length) > above;
+        _padCompact = PadPlace(displaySize, compact: false).Top + PadNeed(pad, PadRows.Length, PadPlace(displaySize, compact: false).Width) > above;
         if (_padCompact)
-            _padLow = PadPlace(displaySize, compact: true).Top + PadNeed(pad, PadLines(Portrait(displaySize)).Length, true) > above;
+            _padLow = PadPlace(displaySize, compact: true).Top + PadNeed(pad, PadLines(Portrait(displaySize)).Length, PadPlace(displaySize, compact: true).Width, true) > above;
     }
 
     // A button of the pad: an edit, an apply, a cancel, or the text of its label.

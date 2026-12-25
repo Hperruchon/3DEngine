@@ -108,6 +108,12 @@ public sealed class DocumentFileTests : IDisposable
         ["AddFit"] = new AddFitCommand { Function = "press", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}", Minimum = -0.1 - 0.2, Maximum = 0.1 + 0.2, Source = "a \"sheet\" é 𝄞" },
         ["SetFit"] = new SetFitCommand { FitId = Guid.NewGuid(), Function = "slide-wide", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:-x", Minimum = 0.14, Maximum = 0.52, Source = "s" },
         ["RemoveFit"] = new RemoveFitCommand { FitId = Guid.NewGuid() },
+        // ADR-0604 items 3 and 6 (TASK-1205).
+        ["AddDataSheet"] = new AddDataSheetCommand { Sheet = "{\n  \"name\": \"é \\u0001 𝄞\"\r\n}" },
+        ["SetDataValue"] = new SetDataValueCommand { SheetId = Guid.NewGuid(), Key = "density", Value = "1.10", Low = "1.00", High = "1.20", Text = "t", Unit = "g/cm3", Condition = "full", State = "typed", Source = "s", Date = "2026-12-25" },
+        ["RemoveDataValue"] = new RemoveDataValueCommand { SheetId = Guid.NewGuid(), Key = "density", Condition = "full" },
+        ["RemoveDataSheet"] = new RemoveDataSheetCommand { SheetId = Guid.NewGuid() },
+        ["SetBodyMaterial"] = new SetBodyMaterialCommand { BodyId = Guid.NewGuid(), MaterialId = Guid.NewGuid(), Filling = "15" },
         // ADR-0197 (phase P14, TASK-0494).
         ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand
@@ -122,6 +128,8 @@ public sealed class DocumentFileTests : IDisposable
         ["Intersect"] = new IntersectCommand { FirstBodyId = Guid.NewGuid(), SecondBodyId = Guid.NewGuid() },
         // ADR-0198 item 1 (TASK-0496): the optional item and depth with a value.
         ["Hole"] = new HoleCommand { BodyId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), X = 1.5, Y = -2.25, Z = 3, Diameter = 6.5, Depth = 4.75 },
+        // ADR-0301 item 1 (TASK-0662).
+        ["ChamferEdges"] = new ChamferEdgesCommand { BodyId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+y,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}|face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+z", Size = 0.1 + 0.2 },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },
         ["SetBodyVisibility"] = new SetBodyVisibilityCommand { BodyId = Guid.NewGuid(), Visible = false },
         ["Undo"] = new UndoCommand { ExpectedDocumentVersion = 4 },

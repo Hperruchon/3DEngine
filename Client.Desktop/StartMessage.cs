@@ -31,5 +31,5 @@ internal static class StartMessage
     // The sentence for a file that lost its last command at the open, or null. The other warnings of an open ask nothing of the
     // person, so they stay on the standard error only.
     public static string? OfOpen(IReadOnlyList<Diagnostic> warnings)
-        => warnings.FirstOrDefault(warning => warning.Code == DiagnosticCodes.IoTruncated) is { } cut ? $"The last change of this project is lost. {cut.Message}" : null;
+        => warnings.FirstOrDefault(warning => warning.Code == DiagnosticCodes.IoTruncated) is { } cut ? WindowTexts.Say("start.last-change", ReasonTexts.Of(cut.Code, cut.Message)) : null;
 }

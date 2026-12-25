@@ -112,12 +112,14 @@ public class SchemaEndpointGateTests : IClassFixture<WebApplicationFactory<Progr
         Assert.True(problems.Length == 0, "ADR-0287 item 2:\n  " + string.Join("\n  ", problems));
     }
 
-    // ADR-0060 item 2, amended by ADR-0112 item 2 (TASK-0335), by ADR-0226 item 3 (TASK-0538) and by ADR-0287 item 1 (TASK-0635). A new unit needs a change of
+    // ADR-0060 item 2, amended by ADR-0112 item 2 (TASK-0335), by ADR-0226 item 3 (TASK-0538), by ADR-0287 item 1 (TASK-0635) and by ADR-0604 item 7 (TASK-1205). A new unit needs a change of
     // the record, not only of the code.
     [Fact]
     public void The_Unit_Vocabulary_Is_The_List_Of_ADR_0060()
         => Assert.Equal(
-            ["length", "pixel", "scale", "cosine", "sine", "sign", "constraint-value", "direction", "count", "quaternion", "requirement-value", "volume"],
+            ["length", "pixel", "scale", "cosine", "sine", "sign", "constraint-value", "direction", "count", "quaternion", "requirement-value", "volume",
+                "mass", "force", "ratio", "pressure", "density", "inertia", "time", "torque", "speed", "turn-speed", "acceleration", "temperature", "voltage",
+                "current", "resistance", "charge", "power"],
             UnitKinds.All);
 
     // The acceptance criteria of TASK-0186: the wire gives the unit of a field, the map

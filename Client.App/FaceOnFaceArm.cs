@@ -12,11 +12,11 @@ namespace Client.App;
 // and keeps its place along it. The key Escape and each refused tap end the arm, and each end sends nothing.
 internal sealed class FaceOnFaceArm
 {
-    public const string ArmedMessage = "Tap a face of this body.";
-    public const string ParentMessage = "Tap a face of the other body. This body moves onto it.";
-    public const string NotChildMessage = "Face on face stopped: tap a face of the selected body.";
-    public const string NotParentMessage = "Face on face stopped: tap a face of one other body.";
-    public const string UnnamedFaceMessage = "Face on face stopped: this part of the body has no face name.";
+    public static string ArmedMessage => WindowTexts.Say("face-on-face.armed");
+    public static string ParentMessage => WindowTexts.Say("face-on-face.parent");
+    public static string NotChildMessage => WindowTexts.Say("face-on-face.not-child");
+    public static string NotParentMessage => WindowTexts.Say("face-on-face.not-parent");
+    public static string UnnamedFaceMessage => WindowTexts.Say("face-on-face.unnamed");
 
     // The selected body when the arm started, or null when no arm is active.
     public Guid? Child { get; private set; }

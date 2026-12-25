@@ -1453,3 +1453,145 @@ The cases ELE-06, 07, 09, 11 to 16, 45, 47 and 49 pass. A search with each choic
 "refused". Two reviews by another agent, with its own solver, found 2 critical, 2 high, 7 medium and 6 low findings. All are corrected. The critical ones
 were two false "good" of the first form. Of 54 planted faults, 53 made a test fail, and the task names the other one.
 New tests: 30. New diagnostic codes: 0. These results are local, on Windows. The phone was not used.
+
+## v0.665 — The messages, the reasons, the steps and the start errors are in French and in English (P0.278, TASK-1204)
+
+A person reads each message outside the screens of milestone 2 in the language of the system (ADR-0800, item 9).
+
+- `WindowTexts.Say` gives a text with its values. `ReasonTexts` gives a sentence for each diagnostic code that the window can show, and `StepTexts`
+  gives the name of each step. A code or a command with no sentence makes a test fail.
+- The French sentence of a code does not repeat the details of the English message. The code stays in front of it.
+- A long message wraps in the rows of a selected body and in the pad. One state is left: on a phone, a proposal waits and a body is selected (B2.13).
+- A project that cannot be made or read at the start now gives its true reason. The refusal of a sheet starts with its code and not with the name of the command.
+- The buttons, the titles and the labels of the present screens stay in English. The task has their list, each with its row.
+
+The list of the old places of `WindowTextGateTests` is shorter, and no file of the old window grew. The pictures at 1440 x 900 and 384 x 823 are
+from the tests; the app was not started by hand, and no phone ran it. A review by another agent found 5 high, 6 medium and 6 low findings, and its second look
+found 3 medium and 3 low ones. All are corrected, except the state above and the refusal of a travel, which shows its code only, as before. This task did not
+read a run of main. New tests: 16. Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.666 — A project keeps its data sheets, and each body its material and its filling (B2.1, TASK-1205)
+
+The window shows no change. An agent and a script can give a body its material and its filling (ADR-0604).
+
+- `AddDataSheet` copies the text of a sheet into the project, with its hash. The text never changes, so a newer sheet changes no old project.
+- `SetDataValue` and `RemoveDataValue` give and remove a typed value beside the text. Each value has its low side, its high side, its unit, its state
+  and its source, and it comes back as typed. A value that is not known is absent, and never 0.
+- `SetBodyMaterial` gives the material and the filling: `full`, or a percent as typed. A union keeps a field only when the two bodies agree.
+  `GetMaking` gives each body and the values in effect, and `GetDataSheets` gives each sheet.
+- The schema has 17 more kinds of unit. Only the family `material` has keys. No sheet comes with the app: the first one and `GetLibrary` come
+  with B5.4.
+
+Proofs, on Windows only. Each case of B2.0 for this row gives its answer, and Node.js gives the same hash. The old projects open with the same
+design. Fourteen planted faults of fourteen made a test fail: two needed a stronger test first. The review of another agent found 4 medium and 5
+low findings and one suspicion, with no critical or high one. It accepts ADR-0604 on four conditions, which are met. The app was not
+started by hand. This task did not read a run of main. Tests: 62 more. New diagnostic codes: 7 (`E-DATA-*` and `E-MAKING-BODY-NOT-FOUND`).
+Open entries: none. Open findings: none.
+
+## v0.667 — The motion of linked parts has its small maths, and a solver that refuses a weak system (S2.1, TASK-1615)
+
+The app looks and works as before. No program uses this code yet: `CheckMotion` (S3.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Vectors.cs` gives the operations that S2.2 to S2.4 need: sums, products, length and direction of a vector, a turn about an axis, two
+  turns as one, the opposite turn, and an inertia turned into the world. A turn that does not have the length 1 is refused.
+- `Design.Mechanics/SymmetricSolver.cs` solves the equations of the joints with the factor L D LT. It estimates the error of the whole answer from the
+  matrix. Above 1e-4 it gives no solver, and the caller answers "not verified". The estimate does not change with the order or the units of the joints.
+- In 11,600 usual chains (parts of 1 g to 10 kg, 2 to 30 joints), no system was refused. A load of 100 kg on many links of 1 mg can be refused.
+
+No case file names S2.1 alone. The turned box of MOT-15 judges the turn of an inertia, with its two planted errors. The review by another agent calculated
+the turned box and the two bars of MOT-16 again, and its numbers agree. It found 1 high, 2 medium and 5 low findings: the first limit looked at each joint
+alone, and it let a machine pass with an error of 1.2 %. Its second look found 4 low ones. All are corrected. Of 54 planted faults, 53 made a test fail,
+and the task names the other one.
+
+The probe did not change. One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié
+(S3.12). These results are local, on Windows. This task did not read a run of main. New tests: 34. Open entries: 6 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.668 — The app says if the gap of a hole and its shaft is good, with the true radius (B1.3, TASK-0661)
+
+The window shows no change. An agent and a script can ask if the gap of a hole and its shaft is good (ADR-0299, item 8).
+
+- The radius comes from the step that made the face. The facets only prove that the face is on this curve. The error of 0.018 mm at a radius of 15 mm
+  is not in the answer.
+- "Not verified", with the reason: a shaft beside its axis, a face with no known radius (cone, ball, STL), and a hole that is open on one side.
+- The facets of a hole can hide a part that is inside its true circle. When a step can put a part there, the answer is "not verified".
+- Two bodies whose facets overlap, while their true circles do not, no longer count as an overlap in the wall of a hole.
+
+Proofs, on Windows only. Each case of the row gives its answer. Twenty-five planted faults of twenty-five made a test fail. The review of another agent
+found 3 critical, 3 high and 3 medium findings, and a second look found 1 critical and 2 high ones. They are ways to a false good word by a hidden part,
+and good forms that were refused. Each one is corrected with a test. There was no third look. The app was not started by hand. This task did not read a
+run of main. A plate with ten holes of `HoleCommand` needs 8 seconds in a debug build, and the interference check has the larger part. Tests: 51
+more. New diagnostic codes: 0.
+
+## v0.669 — A result is kept beside the project, and a long calculation can be followed and stopped (B2.2, TASK-1206)
+
+The window shows no change. No real calculation uses this yet: the first one comes with S3.5 or B5.6 (ADR-0605).
+
+- `CalculationRunner` runs one long calculation at a time, with a percent, a partial answer and a stop. 16 more can wait. A partial answer is
+  always "not verified".
+- `ResultStore` keeps each result in the folder `<project file name>-results`. A cut in the middle of a write leaves the old file. A save to a
+  new name takes the results. If a file is not possible, the result stays in the session, and the run says why.
+- The key of a result holds only what the calculation reads. A new name of a part keeps the result, a new size makes it out of date, and an Undo
+  makes it valid again, also after an open.
+- `POST /runs`, `GET /runs/{id}` and `DELETE /runs/{id}` give this to an agent, on 127.0.0.1 only. On the desktop a run reads the fork of the
+  agent, and no file keeps its result.
+- On the phone, the results of a project are in another private folder, which the start of the app does not empty (it amends ADR-0205 item 4).
+
+Proofs, on Windows only. Twenty-seven planted faults of twenty-seven made a test fail. The review of another agent found 1 high, 4 medium and 12 low findings, with no
+critical one. It accepts ADR-0605 on five conditions, and a second look says that they are met. The Android host builds, and nobody ran it on a
+phone. The app was not started by hand. This task did not read a run of main. Tests: 33 more. New diagnostic codes: 4 (`E-RUN-*`). Open entries: none.
+Open findings, all low: a look at an ended run copies the inputs again, the last 32 results stay in memory, a save writes each result again while
+commands wait, and an ended run does not say that a later save wrote its file. ADR-0605 states them.
+
+## v0.670 — The codebase review of 2026-12-25 is a record (P0.500, TASK-0806)
+
+A person sees no change. Four agents read the code of v0.667, and `docs/reviews/2026-12-25-codebase-review.md` holds what they found.
+
+- Of the 26 findings that were open, 24 are fixed or closed. V29 is open in one part, and V249 is open.
+- Three new high findings are in the engine. A step on a body with a fault removes the fault (E277). The wall check says "pass" when its search is not
+  complete (E278). The check of the screws and of the tool says "pass" through a body with a fault (E279).
+- Two new high findings are on the phone. A write that fails is silent, and the working files leave at the next start (V251). The phone writes its project
+  over a newer file (V252).
+- The next tasks of lane S are the two repairs: P0.501 for the engine and P0.502 for the phone.
+- The doubled rows of `docs/INDEX.md` and of the page of the owner are gone (T221). A gate for them does not exist yet. Two false sentences of
+  `docs/limits.md` are corrected (T227).
+
+New tests: 0. New diagnostic codes: 0. Open entries: 7 of 15. Open findings: 0 critical, 5 high, 12 medium and 14 low.
+The run of `main` at b096d4e7 (51746610290) is green in each job.
+
+## v0.671 — An agent can read the thinnest and the thickest flat wall of a part (B4.3, TASK-0663)
+
+The window shows no change. An agent and a script can find a box that has one wall of 2.3 mm between walls of 2 mm (ADR-0302).
+
+- `GetWallRange` takes one body and gives its thinnest and its thickest flat wall, each with a point on each face and the names of the two faces.
+- A flat wall is two flat parallel faces with only material between them. A circle as wide as the wall is thick must fit on it, so the rim and the bottom of
+  an open box are no wall. The query asks the rule of a wall of `CheckWallsAndGaps`.
+- When a limit of the work stops the search, `complete` is false, and an absent wall is not known.
+- Not seen: the thin place at a round, a wall narrower than its thickness, and faces that are not parallel. An STL body is refused.
+
+Proofs, on Windows only. HOL-W01 to HOL-W05 and HOL-W12 give their answers, and each case refuses the answer of its planted error. Eleven of twelve planted
+faults made a test fail. The twelfth changes how the search knows that a place is on a face, and no body of the tests shows a difference. The first
+review of another agent found 2 high, 3 medium and 3 low findings, and its second look found 1 high, 1 medium and 2 low ones. Each high and medium one is corrected
+with a test. The agent accepted ADR-0302 on the condition of the last corrections, and nobody else read them. Two low findings stay: the reading of the faces is outside
+the limit of the work (about 5 seconds for a plate with 9 round holes), and one hard pair of faces can use the whole limit. The app was not
+started by hand. This task did not read a run of main. Tests: 30 more. New diagnostic codes: 0.
+
+## v0.672 — A command makes a flat chamfer on the edges of a body (B3.1, TASK-0662)
+
+The window shows no change. An agent and a script can cut the edges of a body (ADR-0301).
+
+- `ChamferEdges` takes a body, one or more edges and a size. 1 mm on an edge of 100 mm removes 50 mm³. A new size of the body, undo, redo, and a
+  save with an open make the same cut again.
+- An edge has the names of its two faces. `EdgeName` reads it, and the rounds of B3.2 and B3.3 use it too. The face of a cut keeps its name when the
+  list or the size changes.
+- A cut needs a straight outside edge between two flat square faces, a square corner at each end, and room around it. Each other edge is refused with
+  its reason: `E-EDGE-INVALID`, `E-EDGE-CORNER` or `E-EDGE-NO-ROOM`. Two or three edges of one corner go in one step.
+- Not covered: an edge that a slot cuts in two, an edge along two features with their faces on one plane, and a second step at the corner of a first one.
+
+Proofs, on Windows only. The 16 cases of B3.0 for a chamfer give their answers, in the owned kernel and in the triangles of the backend. The old projects open
+with the same design, and the hash of the probe is the same. A picture of a box with three cuts at one corner was looked at. Each planted fault
+made a test fail; four needed a stronger test first. The review by another agent found that a cut could touch a hollow (critical), one
+medium and seven low findings. Its second look found that the first correction let a cut take the foot of a near wall (critical). Both are corrected with
+their tests. The third look made 2,726 cuts on random bodies and found no wrong one. The agent accepts ADR-0301.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 26 more. New diagnostic codes: 3.
+A false line of `docs/limits.md` about the old projects is corrected. Open entries: none. Open findings: none.

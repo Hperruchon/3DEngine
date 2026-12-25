@@ -496,7 +496,7 @@ internal sealed class BodyActions(DocumentSession session)
         var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
         if (outcome.FailedIndex is null)
             return null;
-        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : $"The change of the {target.Field} applied nothing.";
+        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : WindowTexts.Say("body.resize-nothing", target.Field);
     }
 
     // ADR-0266 item 3: true when the body is the feature, or a chain of Translate and Rotate of it, from GetFeatures.
@@ -543,7 +543,7 @@ internal sealed class BodyActions(DocumentSession session)
         var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
         if (outcome.FailedIndex is null)
             return null;
-        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : $"The removal of the body '{body}' applied nothing.";
+        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : WindowTexts.Say("body.remove-nothing", body);
     }
 
     // ADR-0246 item 9: the removal of one unresolved dependant by the command of its kind. A datum and a sketch have none.
@@ -559,7 +559,7 @@ internal sealed class BodyActions(DocumentSession session)
             _ => null,
         };
         return command is null
-            ? $"No command removes the {entry.Kind} '{entry.Id}'."
+            ? WindowTexts.Say("body.no-remove", entry.Kind, entry.Id)
             : Rejection(session.Apply(command).GetAwaiter().GetResult());
     }
 
@@ -598,7 +598,7 @@ internal sealed class BodyActions(DocumentSession session)
     private static string? Rejection(CommandResult result)
     {
         Report(result);
-        return result.Status == CommandStatus.Applied ? null : $"{result.Error?.Code}: {result.Error?.Message}";
+        return result.Status == CommandStatus.Applied ? null : ReasonTexts.Line(result.Error);
     }
 
     // A selected body that left the session, for example one that an agent consumed, is no

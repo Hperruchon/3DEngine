@@ -7,8 +7,8 @@ namespace Client.App;
 // presentation (ADR-0007): nothing enters the Document.
 internal sealed class SizeNote(OverlapCheck check)
 {
-    public const string SetText = "Size set";
-    public const string NoNewText = "no new overlap";
+    public static string SetText => WindowTexts.Say("size.set");
+    public static string NoNewText => WindowTexts.Say("size.none");
 
     // The most pairs that the note names; the count names the others.
     public const int Named = 2;
@@ -55,19 +55,20 @@ internal sealed class SizeNote(OverlapCheck check)
     {
         ArgumentNullException.ThrowIfNull(name);
         if (after is null)
-            return $"{SetText} · {Ui.WindowUi.NotCheckedText}";
+            return $"{SetText} · {WindowTexts.Say("size.not-checked")}";
         var old = (before ?? []).ToHashSet();
         var added = after.Where(pair => !old.Contains(pair)).ToList();
         var gone = old.Count(pair => !after.Contains(pair));
         var parts = new List<string> { SetText };
         if (added.Count > 0)
         {
-            var named = string.Join(", ", added.Take(Named).Select(pair => $"{name(pair.A)} and {name(pair.B)}"));
-            var more = added.Count > Named ? $", {added.Count - Named} more" : string.Empty;
-            parts.Add($"{(added.Count == 1 ? "1 new overlap" : $"{added.Count} new overlaps")}: {named}{more}");
+            var named = string.Join(", ", added.Take(Named).Select(pair => WindowTexts.Say("size.pair", name(pair.A), name(pair.B))));
+            if (added.Count > Named)
+                named = WindowTexts.Say("size.more", named, added.Count - Named);
+            parts.Add(added.Count == 1 ? WindowTexts.Say("size.new-one", named) : WindowTexts.Say("size.new-many", added.Count, named));
         }
         if (gone > 0)
-            parts.Add(gone == 1 ? "1 overlap gone" : $"{gone} overlaps gone");
+            parts.Add(gone == 1 ? WindowTexts.Say("size.gone-one") : WindowTexts.Say("size.gone-many", gone));
         if (added.Count == 0 && gone == 0)
             parts.Add(NoNewText);
         return string.Join(" · ", parts);

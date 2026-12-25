@@ -25,30 +25,45 @@ adds it.
 - A file of v0.105 with an edit after an extrude can give another solid than the window gave then (ADR-0037).
 - A file whose log names another geometry library does not open (`E-IO-BACKEND-MISMATCH`). Another version of the same library
   gives a warning only.
-- No test opens a set of kept old projects. Until it exists, nobody can say that this list is complete.
+- `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 72 commands and 13 of the 35 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 27 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 78 commands and 13 of the 38 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 33 commands have no place in the window:
 
-- bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `AddFit`, `SetFit`, `RemoveFit`;
+- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
+The preview of a proposal does not show a change of a material, of a filling or of a data sheet (ADR-0604). For example, a union of two
+materials loses the material, and only `GetMaking` shows it.
+
+A person who copies only the project file does not copy the results of its calculations, which are in the folder beside it (ADR-0605).
+
 The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
+
+`ChamferEdges` takes a straight outside edge between two flat square faces, with a square corner at each end, and refuses each other edge with
+its reason. Two faces that meet on two separate parts, as on the two sides of a slot, are refused too. An edge that goes on along a second
+feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
+union. The smallest size is 0.001 mm (ADR-0301).
 
 **Promise 9, nothing in silence.**
 
-- `CheckFits` gives a word for a gap between flat faces only. Round faces and an STL body are "not verified" (ADR-0299). The word is for the drawn place.
+- `CheckFits` gives a word for flat faces and for a hole with its shaft. A cone, a ball, a part of a turn and an STL body are "not verified" (ADR-0299).
+  A hole in which a step can hide a part behind its facets is "not verified" too.
+  The word is for the drawn place.
   When two bodies have a function and also touch in another place, the word does not say it before the row B1.4.
 - The gap rule of `CheckInterference` does not judge two bodies that touch or overlap, and it can still pass (ADR-0253 item 2).
 - The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
 - The check of a screw and the check of its tool skip an imported mesh, and they do not say so.
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
+- `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
+  are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
 - "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
   the gaps, the screws and the assembly.
 
@@ -139,7 +154,7 @@ A result of a simulation can vary a little between two devices, and it says so (
 
 ## Opened since 2026-12-22
 
-These limits of the old charter are open. The plan holds the work. No code of the app starts before the whole plan is finished.
+These limits of the old charter are open. The plan holds the work, and the owner gave the go on 2026-12-24.
 
 | Opened | What | Reason |
 |---|---|---|

@@ -27,9 +27,9 @@ internal static class SheetExports
     // The filter of the save dialog of a format.
     public static (string Name, string Pattern) Filter(SheetFormat format) => format switch
     {
-        SheetFormat.Pdf => ("PDF file", "pdf"),
-        SheetFormat.Svg => ("SVG file", "svg"),
-        SheetFormat.Dxf => ("DXF file", "dxf"),
+        SheetFormat.Pdf => (WindowTexts.Say("sheet.filter-pdf"), "pdf"),
+        SheetFormat.Svg => (WindowTexts.Say("sheet.filter-svg"), "svg"),
+        SheetFormat.Dxf => (WindowTexts.Say("sheet.filter-dxf"), "dxf"),
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "A format of a sheet is PDF, SVG or DXF."),
     };
 
@@ -70,7 +70,7 @@ internal static class SheetExports
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(save);
-        var (content, skipped, error, name) = session.Read((document, _) =>
+        var (content, skipped, error, name, bodies) = session.Read((document, _) =>
         {
             var file = format switch
             {
@@ -78,20 +78,20 @@ internal static class SheetExports
                 SheetFormat.Svg => SvgExport.Write(document, sheet),
                 _ => DxfExport.Write(document, sheet),
             };
-            return (file.Content, file.Skipped, file.Error, document.Sheets.FirstOrDefault(live => live.Id == sheet)?.Name);
+            return (file.Content, file.Skipped, file.Error, document.Sheets.FirstOrDefault(live => live.Id == sheet)?.Name, document.Bodies.ToDictionary(body => body.Handle.Id, body => body.Name));
         }).GetAwaiter().GetResult();
         if (error is not null)
-            return $"{error.Code}: {error.Message}";
+            return ReasonTexts.Line(error);
 
         var target = path.StartsWith("content://", StringComparison.OrdinalIgnoreCase)
             ? path
             : ProjectFiles.WithExtension(path, "." + Filter(format).Pattern);
         if (save(target, content!) is { } failure)
-            return $"{DiagnosticCodes.ExportWriteFailed}: {failure}";
+            return ReasonTexts.Line(DiagnosticCodes.ExportWriteFailed, failure);
         var text = FileName(target) is { } file
-            ? $"Exported {name} as {Label(format)} to {file}, {content!.Length} bytes."
-            : $"Exported {name} as {Label(format)}, {content!.Length} bytes.";
-        return skipped.Count == 0 ? text : $"{text} {string.Join(" ", skipped.Select(body => $"The body {body.Body} gives no lines: {body.Reason}"))}";
+            ? WindowTexts.Say("sheet.exported", name, Label(format), file, content!.Length)
+            : WindowTexts.Say("sheet.exported-unnamed", name, Label(format), content!.Length);
+        return skipped.Count == 0 ? text : $"{text} {string.Join(" ", skipped.Select(body => WindowTexts.Say("lines.no-lines", bodies.GetValueOrDefault(body.Body) ?? WindowTexts.Say("body.unnamed-first"), body.Reason)))}";
     }
 
     // Finding V209 of the codebase review of 2026-11-18 (b) (TASK-0416): the name of the file for the text of an export. A content

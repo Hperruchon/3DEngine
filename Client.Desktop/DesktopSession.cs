@@ -54,10 +54,10 @@ internal sealed class DesktopSession : IDisposable
         ArgumentNullException.ThrowIfNull(configuration);
         var directSetting = configuration[DesktopSurface.AgentDirectSetting] ?? "false";
         if (!bool.TryParse(directSetting, out var agentDirect))
-            return (null, DesktopSurface.ExitSettingInvalid, $"The setting '{DesktopSurface.AgentDirectSetting}' must be true or false, and '{directSetting}' is not.");
+            return (null, DesktopSurface.ExitSettingInvalid, WindowTexts.Say("start.switch", DesktopSurface.AgentDirectSetting, directSetting));
         // ADR-0204 item 6 (TASK-0507, finding E39): the one choice of the backend of each host.
         if (BackendChoice.Native.Choose(out var reason) is not { } create)
-            return (null, DesktopSurface.ExitBackendUnavailable, $"{DiagnosticCodes.GeomBackendInit}: {reason}");
+            return (null, DesktopSurface.ExitBackendUnavailable, ReasonTexts.Line(DiagnosticCodes.GeomBackendInit, reason));
 
         var assets = new AssetStore(DesignSurface.FolderSetting(configuration, "AssetFolder") ?? AssetStore.Default);
         var unsavedFolder = configuration[DesktopSurface.UnsavedFolderSetting] is { Length: > 0 } unsaved ? unsaved : DocumentFile.DefaultUnsavedFolder;
@@ -85,11 +85,11 @@ internal sealed class DesktopSession : IDisposable
         catch (IOException ex)
         {
             // ADR-0030 item 1: a DocumentFileException gives its code in its message.
-            return (null, DesktopSurface.ExitFileNotOpened, $"The document file did not open: {ex.Message}");
+            return (null, DesktopSurface.ExitFileNotOpened, WindowTexts.Say("start.file", (ex as DocumentFileException)?.Code ?? DiagnosticCodes.IoLoadFailed, ex.Message, options.Path is { } asked ? ProjectFiles.FailureText(asked, ex.Message) : ex.Message));
         }
         catch (Exception ex)
         {
-            return (null, DesktopSurface.ExitStartFailed, $"The surface did not start: {ex.Message}");
+            return (null, DesktopSurface.ExitStartFailed, WindowTexts.Say("start.surface", ex.Message));
         }
 
         // ADR-0187 item 1 (phase R25, TASK-0462): the desktop draws the preview of a proposal, so each fork reads the shapes after

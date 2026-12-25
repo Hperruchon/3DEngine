@@ -11,8 +11,18 @@ internal abstract class RecordKind
     // The type of the record.
     public abstract Type Record { get; }
 
-    // The first word of each event of the kind, for example "sketch" of sketch.created. The payload names the record with <Name>Id.
+    // The first word of each event of the kind, for example "sketch" of sketch.created.
     public abstract string Name { get; }
+
+    // The field of the payload that names the record.
+    public virtual string IdField => Name + "Id";
+
+    // ADR-0604 item 6: true when a record is the one value of a thing and has the identifier of this thing, for example the making of a body.
+    // A command can then give the value again after a removal, and its first value gives the event <Name>.changed.
+    public virtual bool OneForEachThing => false;
+
+    // The event of a record that was not live.
+    public string CreatedEvent => Name + (OneForEachThing ? ".changed" : ".created");
 
     // The decisions that give the rules of the changes, for the message of a refusal.
     public abstract string Decisions { get; }

@@ -6,9 +6,13 @@
 # slow-tests.txt and not in the folder Pipeline, whose tests run at each change of a script.
 
 Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
+Design.Tests.Data.DataSheetTests | Design.Tests/Data/Cases
+Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
+Design.Tests.Fits.RoundFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.WallCaseTests | Design.Tests/Fits/Cases
+Design.Tests.Hollow.WallRangeTests | Design.Tests/Hollow/Cases
 Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
 Design.Tests.Governance.NativeCrashPatternTests | eng/android
 Design.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
@@ -42,6 +46,8 @@ Design.Tests.Electric.ProtectionTests | Design.Tests/Electric/Cases
 Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json
+Design.Tests.Mechanics.SmallMathsTests | Design.Tests/Mechanics/Cases/MOT-15.json
+Design.Tests.Rounds.ChamferTests | Design.Tests/Rounds/Cases
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl

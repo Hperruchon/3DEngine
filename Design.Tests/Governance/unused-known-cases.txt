@@ -195,9 +195,9 @@ Design.Mechanics.IForceSource : used by row S3.6
 Design.Mechanics.IMedium : used by row S3.6
 Design.Mechanics.MediumAtPoint : used by row S3.6
 Design.Mechanics.SymmetricMatrix : used by row S3.6
+Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
 Design.Mechanics.Vector3D : used by row S3.6
-Design.Values.DecimalText : used by row B2.1
 Design.Values.SineCosine : used by row B5.6
 Design.Values.LowHigh.Above(double?, double?) : used by row S4.1
 Design.Values.LowHigh.Below(double?, double?) : used by row S4.1
@@ -213,4 +213,5 @@ Design.Values.LowHigh.SquareRoot() : used by row B5.6
 Design.Values.LowHigh.Times(Design.Values.LowHigh) : used by row S4.1
 Design.Values.LowHigh.TimesAbove(double, double) : used by row S4.1
 Design.Values.LowHigh.TimesBelow(double, double) : used by row S4.1
-Design.Values.Units : used by row B2.1
+Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.5
+Design.Core.Analysis.KeptResult : used by row S3.5

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 
 namespace Design.Core;
 
@@ -19,7 +20,14 @@ public static class GeometryKeys
         Namespace.TryWriteBytes(name[..16], bigEndian: true, out _);
         command.TryWriteBytes(name[16..32], bigEndian: true, out _);
         body.TryWriteBytes(name[32..], bigEndian: true, out _);
+        return Hash(name);
+    }
 
+    // ADR-0301 item 3 (row B3.1, TASK-0662): the identifier of a text, in the same form.
+    public static Guid Named(string text) => Hash([.. Namespace.ToByteArray(bigEndian: true), .. Encoding.UTF8.GetBytes(text)]);
+
+    private static Guid Hash(ReadOnlySpan<byte> name)
+    {
         Span<byte> hash = stackalloc byte[20];
         SHA1.HashData(name, hash);
 
