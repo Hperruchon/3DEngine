@@ -16,7 +16,7 @@ namespace Engine.Tests.Assembly;
 
 // Row P0.209 (TASK-0514, ADR-0207 item 2): a [Fact] that runs only when the setting ENGINE_ROBOT_FILES names a folder of the
 // robot files of the owner. The files stay outside the repository, so the test skips in continuous integration and on each
-// computer without the folder. A skip is not evidence: the numbers of a run go into docs/proposals/.
+// computer without the folder. A skip is not evidence: the numbers of a run go into the ledger entry of its task (ADR-0207 item 2).
 public sealed class RobotFilesFactAttribute : FactAttribute
 {
     public const string Setting = Scenarios.ScenarioHarness.RobotFilesSetting;

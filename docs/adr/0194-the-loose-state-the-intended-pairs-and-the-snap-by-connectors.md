@@ -24,7 +24,7 @@ affects:
   - Engine.Tests/Commands/JointStateTests.cs
   - Engine.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Engine.Tests/Commands/JointStateTests.cs
-notes: Phase P11b, TASK-0489. The owner answered "Yes, all A" for Q1 to Q7 of docs/proposals/2026-11-28-the-joints-of-p11.md on 2026-11-28; Q5 A and Q6 A decide this ADR.
+notes: Phase P11b, TASK-0489. The owner answered "Yes, all A" for Q1 to Q7 of e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md on 2026-11-28; Q5 A and Q6 A decide this ADR.
 ---
 
 # ADR-0194 — A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time

@@ -110,8 +110,7 @@ public class CodebaseReviewGateTests
     // Finding T78 of the second codebase review of 2026-10-28 (TASK-0098): no codebase review
     // repeated the measures of the rules review, which docs/templates.md, section 6, rule 5
     // asks for. The owner chose A on 2026-10-28: a review after TASK-0098 (ledger v0.104 and
-    // later) gives three rows with the method of docs/reviews/2026-09-25-rules-review.md,
-    // section 1.
+    // later) gives three rows with the method of docs/templates.md, section 6, item 5.
     private static readonly string[] RuleMeasures =
     [
         "Lines in the rule files",
@@ -295,23 +294,12 @@ public class CodebaseReviewGateTests
     }
 
     // The self-review of the decision of 2026-12-04 (Q1 A, TASK-0509): a task reviews its own diff before its merge, and
-    // its block "Method" says so in a line "Self-review:". The rule binds each task that the ledger entry of TASK-0509 or
-    // a later entry names. A task number does not mark the start: TASK-0510 merged before TASK-0509, under the old rule,
-    // because parallel sessions take numbers in another order than they merge. Finding T214 of the codebase review of
-    // 2026-12-18 (b) (TASK-0594): the rule reads each task that such an entry names, whatever its status. Until TASK-0594 it
-    // read only a Done task, so a merged task left Active escaped it. A task that an entry names has its block "Method".
-    private const string SelfReviewStart = "TASK-0509";
-
-    // The tasks that the ledger entry of SelfReviewStart and each later entry name, or null when no entry names it.
-    internal static HashSet<string>? TasksBoundBySelfReview(string ledger)
-    {
-        var headings = LedgerEntry.Matches(ledger).Select(entry => entry.Groups["rest"].Value).ToList();
-        var start = headings.FindIndex(heading => heading.Contains(SelfReviewStart, StringComparison.Ordinal));
-        return start < 0
-            ? null
-            : headings.Skip(start).SelectMany(heading => Regex.Matches(heading, @"TASK-\d{4}").Select(task => task.Value))
-                .ToHashSet(StringComparer.Ordinal);
-    }
+    // its block "Method" says so in a line "Self-review:". Finding T214 of the codebase review of 2026-12-18 (b) (TASK-0594):
+    // the rule reads each task that a ledger heading names, whatever its status. Until ADR-0293 the ledger held entries that
+    // are older than the rule, and the rule started at the entry of TASK-0509. Those entries left.
+    internal static HashSet<string> TasksBoundBySelfReview(string ledger)
+        => LedgerEntry.Matches(ledger).SelectMany(entry => Regex.Matches(entry.Groups["rest"].Value, @"TASK-\d{4}").Select(task => task.Value))
+            .ToHashSet(StringComparer.Ordinal);
 
     // \S does not match \r, so a line "Self-review:" with a Windows line end has no text.
     private static readonly Regex SelfReviewLine = new(@"^Self-review:[ \t]*\S", RegexOptions.Compiled | RegexOptions.Multiline);
@@ -323,13 +311,13 @@ public class CodebaseReviewGateTests
         => MethodBlock.Match(text) is { Success: true } method && SelfReviewLine.IsMatch(method.Groups["block"].Value);
 
     [Fact]
-    public void Each_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review()
+    public void Each_Task_That_A_Ledger_Heading_Names_States_Its_Self_Review()
     {
         var bound = TasksBoundBySelfReview(RepositoryFiles.Read("docs", "CURRENT-STATE.md"));
-        Assert.True(bound is not null, $"No ledger heading names {SelfReviewStart}, so the start of the rule of the self-review is lost.");
+        Assert.True(bound.Count > 0, "No ledger heading names a task, so the rule of the self-review reads nothing.");
 
         var problems = RepositoryFiles.Tasks()
-            .Where(task => bound!.Contains(task.Id))
+            .Where(task => bound.Contains(task.Id))
             .Where(task => !HasSelfReview(File.ReadAllText(task.File)))
             .Select(task => $"{task.Id}: the block \"Method\" has no line \"Self-review:\"")
             .ToArray();
@@ -352,15 +340,13 @@ public class CodebaseReviewGateTests
     public void A_Self_Review_Line_Starts_A_Line_Of_The_Block_Method_And_Has_Text(string text, bool accepted)
         => Assert.Equal(accepted, HasSelfReview(text));
 
-    // A task of an earlier entry is free of the rule, also when its number is higher (TASK-0510 merged first), and a task
-    // of a later entry is bound, also when its number is lower (TASK-0493).
+    // A task number marks no start: a parallel session can merge a lower number later.
     [Fact]
-    public void The_Rule_Of_The_Self_Review_Binds_The_Tasks_Of_The_Ledger_Entry_Of_TASK_0509_And_Of_Each_Later_Entry()
+    public void The_Rule_Of_The_Self_Review_Binds_The_Task_Of_Each_Ledger_Heading()
     {
-        var ledger = "# Ledger\n\n## v0.490 — R35 (R35, TASK-0505)\n\n## v0.491 — P0.207 (P0.207, TASK-0510)\n\n"
-            + "## v0.492 — The rule (P0.208, TASK-0509)\n\n## v0.493 — K24 (K24, TASK-0493)\n";
-        Assert.Equal(["TASK-0493", "TASK-0509"], TasksBoundBySelfReview(ledger)!.Order(StringComparer.Ordinal));
-        Assert.Null(TasksBoundBySelfReview("# Ledger\n\n## v0.490 — R35 (R35, TASK-0505)\n"));
+        var ledger = "# Ledger\n\n## v0.492 — The rule (P0.208, TASK-0509)\n\nIt names TASK-0001.\n\n## v0.493 — K24 (K24, TASK-0493)\n";
+        Assert.Equal(["TASK-0493", "TASK-0509"], TasksBoundBySelfReview(ledger).Order(StringComparer.Ordinal));
+        Assert.Empty(TasksBoundBySelfReview("# Ledger\n"));
     }
 
     // The cases of the method of the decision of 2026-10-27. The ledger starts at the

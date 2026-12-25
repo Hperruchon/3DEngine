@@ -32,7 +32,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 On 2026-11-10 the owner asked if the window is close to the render "mix" of the designer brief. The proposal
-`docs/proposals/2026-11-10-gaps-to-the-render.md` found that the layout is as in the render and the look is not (gap G1,
+`e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md` found that the layout is as in the render and the look is not (gap G1,
 part of G9, and the look of G10). The owner accepted each recommended answer. Q2 A: the ground of the render, almost
 black, in place of the cool grey `#3f4955` of ADR-0078. This record is slice S1 (R18a, TASK-0332).
 

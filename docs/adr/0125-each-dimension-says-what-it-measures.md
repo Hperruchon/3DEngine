@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The UX test of 2026-11-10 (`docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`) found two problems in the
+The UX test of 2026-11-10 (`e4ded768:docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`) found two problems in the
 dimension overlay of ADR-0056:
 
 - **Problem 3.** A value does not say what it measures. The dimensions of the whole were orange, near the colour of the

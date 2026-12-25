@@ -7,7 +7,7 @@ namespace Engine.Tests.Assembly;
 // Row K10a (TASK-0429): the bookcase Bibliotheque120 of the owner, the first case of K10 (register entry R-0070, the
 // choice of the owner of 2026-11-20). The owner made the bookcase in the window; its document file stays on the computer
 // of the owner and is not in the repository. This builder sends the commands of its 19 bodies through a DocumentSession,
-// with the names, the sizes and the places of the file. docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the
+// with the names, the sizes and the places of the file. e4ded768:docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the
 // table of the bodies, and BookcaseCaseTests checks each box against it.
 //
 // The file holds 240 commands: 48 CreateBox, 54 Translate, 48 RenameBody and 90 Undo. After the undos, 60 commands stay in

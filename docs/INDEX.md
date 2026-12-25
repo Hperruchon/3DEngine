@@ -6,9 +6,7 @@ One page that says where things live. Each row gives a path and one line of purp
 [CLAUDE.md](../CLAUDE.md). `Engine.Tests/Governance/DocumentPathGateTests.cs` fails when a path on
 this page does not exist. `Engine.Tests/Governance/UnusedGateTests.cs` fails when a document has no row here.
 
-The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md](../CLAUDE.md). An
-older one-page map is archived at [archive/engine-runtime-boundaries.md](archive/engine-runtime-boundaries.md);
-it is not correct and it must not be used.
+The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md](../CLAUDE.md).
 
 ## Engine spine (the projects you change)
 
@@ -40,6 +38,18 @@ it is not correct and it must not be used.
 | `3DEngine.App/` | The application of a host that draws: the scene, the user interface and the actions on the session of a document (ADR-0072, TASK-0222). It references `Engine.Contracts`, `Engine.Core` and the render side only, and no surface, so that a program for Android can reference it. `3DEngine.App/Ui/` holds the user interface: the only files that name the library Dear ImGui (ADR-0027, `UiLibraryGateTests`). Track R changes it. |
 | `3DEngine.Android/` | The Android program (ADR-0061, ADR-0072, TASK-0226): an activity of SDL, and a session of its own with no surface that `3DEngine.App` draws. Its runtime identifiers are `android-arm64` and `android-x64`. The solution does not hold it, because the runners of the pipeline have no workload of .NET for Android; build it with `dotnet build 3DEngine.Android`. Track R changes it. |
 
+## The old documents
+
+The commit `e4ded768` (v0.641) is the last one that holds the old documents. They left on 2026-12-25 (ADR-0293): the old tasks, the
+old codebase reviews, the proposals, the archive, two withdrawn decisions, the map of the commit ids of 2026-11-26, the ledger before
+v0.598, the closed entries of the register and the old rows of the roadmap. If a text names one of these files and the file is not
+there, that commit has it. A citation that starts with `e4ded768:` is the name that git takes.
+
+- One file: `git show e4ded768:<path>`.
+- A task by its number: `git ls-tree --name-only e4ded768 tasks/ | grep TASK-0508`.
+- The list of the reviews: `git ls-tree --name-only e4ded768 docs/reviews/`.
+- A word in each old file: `git grep <word> e4ded768 -- tasks docs`.
+
 ## Docs and process
 
 | Path | Purpose |
@@ -70,23 +80,20 @@ it is not correct and it must not be used.
 | `docs/images/window.png` | The picture of `README.md`, from `3DEngine.ImageTests/MixImageTests.cs`. |
 | `3DEngine.Core/Documentation/Architecture.md` and `3DEngine/Documentation/Architecture.md` | What belongs in the render kernel and in the desktop host, and what does not. |
 | `3DEngine/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
-| `.ignore` | The folders that a search with ripgrep does not read: the reviews, the tasks, the archive and the history map. A search that names one of these folders reads it (TASK-0637). |
+| `.ignore` | The folders that a search with ripgrep does not read: the review and the tasks. A search that names one of these folders reads it (TASK-0637). |
 | `docs/templates.md` | The forms for an ADR, a task, a commit and a codebase review; the code conventions; the gate table; the rule for rules. |
 | `docs/register.md` | Known problems, questions, accepted compromises and temporary mechanisms. Each entry has a date and a time limit. |
 | `docs/glossary.md` | The approved terms. Each term has one line and a pointer to its source. |
 | `docs/diagnostics.md` | The diagnostic code registry. A code is never removed and never changes meaning. |
 | `docs/roadmap.md` | The tracks and the phases. The menu, not the ledger. Read it to find the next task. |
 | `docs/CURRENT-STATE.md` | What is built today. The authority for "does X exist". |
-| `docs/history-map-2026-11-26.txt` | The map from each old commit id to its new id after the rewrite of the history of 2026-11-26 (TASK-0472). The records before that date cite the old ids. |
 | `docs/android-test-sheet.md` | The test of the owner on the reference phone: build, install, the steps and a table of results (ADR-0061, ADR-0073, TASK-0227). The row R14e closes after it. |
 | `docs/demo-stl-test-sheet.md` | The run of the owner for the demonstration "Open the same STL on desktop and Android": setup, six steps, ten criteria and an observation sheet for the S23 (ADR-0083, TASK-0266). The rows P9c to P9e close after it. |
 | `docs/guides/r45-the-shelf-with-the-agent.md` | The run of the owner for R45: the four examples of the review of the owner on the PC in the window, with a real agent, the words to type, the conditions to pass and a table of results (ADR-0247, TASK-0560). The row R45 closed at v0.547 (TASK-0563). |
 | `docs/guides/agent-loop.md` | The guide for an agent on the HTTP surface: the loop read, measure, propose and check, with the bookcase of K10a as its example, the refusals and the limits (ADR-0157 item 13, TASK-0439). `Engine.Tests/Guides/AgentGuideExamplesTests.cs` sends each example of the guide to a host. |
 | `docs/adr/` | Architectural decisions, the *why*. Start at [adr/README.md](adr/README.md); read only the ones that `governed-by` names. |
-| `docs/reviews/` | Dated reviews of the code and of the rules, one file for each review. A review is a record and not the authority. A task, a register entry or an ADR closes a finding; an edit to the review does not. |
-| `docs/proposals/` | Analyses that precede a decision. Not a rule. |
-| `docs/archive/` | Records that are not rules and must not be used as rules. Each file has a header that says so. |
-| `tasks/` | Sized work units. Read only the task that you advance. |
+| `docs/reviews/` | The last review of the code. A review is a record and not the authority. A task, a register entry or an ADR closes a finding; an edit to the review does not. |
+| `tasks/` | Sized work units: the tasks since the last review, and the older ones that an open row names. Read only the task that you advance. |
 | `.github/workflows/ci.yml` | Five jobs: the gate (build, test and two smoke tests on three operating systems), the comparison of the determinism hashes, the build of the APK, the Android emulator, and the write-set gate. It runs on `main` and on a branch whose name starts with "ci/" (ADR-0290). |
 | `.github/PULL_REQUEST_TEMPLATE.md` and `.github/CODEOWNERS` | The pull request form, and the owner of each surface. |
 | `eng/write-set-cutoff.txt` | The commit after which the write-set gate applies. |

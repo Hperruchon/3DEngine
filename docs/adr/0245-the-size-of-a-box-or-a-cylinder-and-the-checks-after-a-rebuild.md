@@ -48,7 +48,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-Row P12 is the parametric loop of capability 3 of `docs/proposals/2026-11-12-assembly-with-ai.md`. Its acceptance: "A change of
+Row P12 is the parametric loop of capability 3 of `e4ded768:docs/proposals/2026-11-12-assembly-with-ai.md`. Its acceptance: "A change of
 the diameter of the collar of the knob rebuilds the part and runs the checks again, with no STL and no manual history". K10
 found the edits that are missing: the size of a box and the size of a cylinder. Until this record, no command changed a box or
 a cylinder after its create. The regeneration of ADR-0055 rebuilds a chain only after an edit of a sketch or of the distance of

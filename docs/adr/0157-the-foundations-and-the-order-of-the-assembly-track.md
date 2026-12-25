@@ -9,7 +9,7 @@ superseded-by: []
 amends: ['0126']
 amended-by: ['0162', '0191', '0193', '0207', '0209', '0237', '0239', '0288']
 affects:
-  - docs/proposals/2026-11-15-assembly-and-agent-design.md
+  - docs/adr/0157-the-foundations-and-the-order-of-the-assembly-track.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Governance only. Each phase opens its own ADR when it changes the Document or the contract.
 ---
@@ -25,7 +25,7 @@ as the reference case, and gave an order: K10, P11 and P13, R23, K11, K12, P14, 
 
 On 2026-11-15 the owner asked for a design file on the design of assemblies and the work with an agent, for four families of
 assemblies: a modular furniture, a fixed mount with screws, a moving mechanism and a multi-level assembly.
-`docs/proposals/2026-11-15-assembly-and-agent-design.md` is that file. `docs/proposals/2026-11-15-plasticity-features.md`
+`e4ded768:docs/proposals/2026-11-15-assembly-and-agent-design.md` is that file. `e4ded768:docs/proposals/2026-11-15-plasticity-features.md`
 compares the product page of Plasticity with the engine. Five facts of the two files shape this record:
 
 - Each of the sixteen needs of the design file occurs in three families or more. So the work is a small set of shared

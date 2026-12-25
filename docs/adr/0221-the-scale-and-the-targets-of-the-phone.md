@@ -26,7 +26,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The review of the phone of 2026-12-06 (`docs/proposals/2026-12-06-owner-review-phone.md`, B3) found that the controls of the
+The review of the phone of 2026-12-06 (`e4ded768:docs/proposals/2026-12-06-owner-review-phone.md`, B3) found that the controls of the
 phone are too small for a finger. Row R35 measured the cause (ADR-0113 item 7, R-0059): on Android, SDL gives the size of
 the window in pixels. The S23 Ultra gives 1440 by 3088 at a scale of the display of 3.75, so a control of 44 units is 44
 pixels, about 2.2 mm at about 500 pixels for each inch. The emulator of the pipeline gives 1080 by 2253 at a scale of 2.625.

@@ -32,7 +32,7 @@ To review one body, the person hides each other body. Each hide is the command `
 into the log and into Undo. "Show all" afterwards also shows the bodies that the person hid on purpose. Onshape and
 Shapr3D give an Isolate that is a state of the view only, and it ends with one action.
 
-The proposal `docs/proposals/2026-11-08-document-and-body-selection.md` gives the analysis. ADR-0100 is its option A, the
+The proposal `e4ded768:docs/proposals/2026-11-08-document-and-body-selection.md` gives the analysis. ADR-0100 is its option A, the
 path line. This record is its option B, the focus. On 2026-11-08 the owner accepted each recommended answer:
 
 - Q4 A: while a focus lasts, the other bodies are not drawn. A dimmed drawing, as in Onshape, needs a pass with

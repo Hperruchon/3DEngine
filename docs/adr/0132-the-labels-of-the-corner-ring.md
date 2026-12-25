@@ -20,7 +20,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The comparison at the other sizes of the brief (R18j, `docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H4)
+The comparison at the other sizes of the brief (R18j, `e4ded768:docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H4)
 found that on the corner ring of a portrait display the labels of the two last segments, "Focus" and "Dimensions", lie on
 each other. The corner ring of ADR-0081 has its segments from the left of the quarter up to its top. Near the top the
 segments are side by side, so their middles are about 61 pixels apart across at 390 by 844, and "Dimensions" is 117

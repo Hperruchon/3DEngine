@@ -61,7 +61,7 @@ public class MixImageTests
     public Task The_Bracket_With_Its_Sketch_Active_Draws_At_1440_By_900() => Draw("mix-sketch.png", null, sketchActive: true);
 
     // Phase R18j (TASK-0359): the picture of the fourth test at each size of the brief that is not 1440 by 900: a small laptop,
-    // a tablet on its side and upright, and a phone, for the comparison of docs/proposals/2026-11-14-the-render-at-other-sizes.md.
+    // a tablet on its side and upright, and a phone, for the comparison of e4ded768:docs/proposals/2026-11-14-the-render-at-other-sizes.md.
     [VulkanImageFact]
     public Task The_Bracket_With_A_Pending_Chip_Draws_At_1280_By_720() => Sized(1280, 720);
 

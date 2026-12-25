@@ -9,7 +9,7 @@ superseded-by: []
 amends: ['0118', '0157']
 amended-by: []
 affects:
-  - docs/proposals/2026-11-18-2d-view-workflow.md
+  - docs/adr/0162-the-workflow-of-the-2d-views.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Governance only. Each slice R30a to R30i opens its own ADR, and the ADR of R30g, R30h or R30i states the exact shape of its contract change.
 ---
@@ -26,8 +26,8 @@ compared the sheet of a plate with a hole and the flat views of the window, and 
 for the 2d drawing so the app should be able to show a view similar to the sheet if not the sheet". The flat views of the
 window show no hidden lines, draw the outline of the sketch, and have no link to the views of a sheet.
 
-A side session wrote the design file `docs/proposals/2026-11-18-2d-view-workflow.md` (TASK-0402) with a visual prototype,
-decisions D1 to D18, the order Q19, and the answer sheet `docs/proposals/2026-11-18-answer-sheet.md`. The owner answered on
+A side session wrote the design file `e4ded768:docs/proposals/2026-11-18-2d-view-workflow.md` (TASK-0402) with a visual prototype,
+decisions D1 to D18, the order Q19, and the answer sheet `e4ded768:docs/proposals/2026-11-18-answer-sheet.md`. The owner answered on
 2026-11-18, in the chat of that session: "1a 2a 3a 4a 5a/b 6a 7a 8a 9a 10a 11a 12a", then "13a 14a 15a 16a 17a 18a 19a",
 and "Main session" for the place of this record. Q16 A replaces Q12 A.
 

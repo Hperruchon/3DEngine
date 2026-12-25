@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-Slice S9 of the study of the gaps to the render (`docs/proposals/2026-11-10-gaps-to-the-render.md`, gap G11) is roadmap row
+Slice S9 of the study of the gaps to the render (`e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md`, gap G11) is roadmap row
 R18i. The render shows a proposal of an agent with the old value crossed out and the new value in amber, in the rows and on
 the edge; a pending node "C3 to 75 ?" on the history arc; a glow on the edge of the screen; and after Accept the line
 "Applied · Bracket rebuilt · Undo". The window had the arc of the proposal with Reject and Accept, the lines of its commands,

@@ -35,7 +35,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 The comparison of the window with the render at the other sizes of the brief (R18j,
-`docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H3) found that a portrait display shows the panel of the
+`e4ded768:docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H3) found that a portrait display shows the panel of the
 document over the part while a body is selected, with the chips drawn over it. The render at 768 by 1024 gives the rows of
 the selected body under the part. ADR-0099 item 7 kept the panel on a portrait display.
 

@@ -26,7 +26,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0157 item 12 asks for the end-to-end scenario of the bookcase: the agent places the panels of a module by connectors, uses one
 module several times, checks the gaps and the screws, and proposes a change of a width. Section 13 of
-`docs/proposals/2026-11-15-assembly-and-agent-design.md` gives the criteria C1 to C11. Each part exists now: the connectors
+`e4ded768:docs/proposals/2026-11-15-assembly-and-agent-design.md` gives the criteria C1 to C11. Each part exists now: the connectors
 (ADR-0194), the holes and screws (ADR-0198, ADR-0256), the requirements (ADR-0226, ADR-0253), the patterns (ADR-0263) and the
 preview and accept of a proposal (ADR-0185, ADR-0188). No code of the engine changes.
 

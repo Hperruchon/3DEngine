@@ -526,7 +526,7 @@ Milestone 10 waits for boxes stop 2 (row B8.2). It waits for no print (Q78). Mil
 - docs/adr/0198 (Hole needs a plane face): optional direction for a free or an imported face.
 - docs/diagnostics.md: the nine new codes of the sheet, in the same change as the code that raises them.
 - docs/roadmap.md: rows for the 17 packages; in docs/fr/ou-on-en-est.md the sentence « Le dessin avec des cotes et la forme libre iront ensemble, sur la même pièce » stays true.
-- docs/proposals/2026-12-04-architecture-council.md:97 to 103 (finding C3): Manifold 3.5.2 already turns contraction off in its own CMakeLists.txt, lines 194 and 231 to 237; close the finding after a check of the real build log.
+- e4ded768:docs/proposals/2026-12-04-architecture-council.md:97 to 103 (finding C3): Manifold 3.5.2 already turns contraction off in its own CMakeLists.txt, lines 194 and 231 to 237; close the finding after a check of the real build log.
 
 # CHOICES
 - Softness of an edge (Pli): recommended six steps, Rond, 1, 2, 3, 4, Vif, with the measured radius shown. Other option: a free slider.

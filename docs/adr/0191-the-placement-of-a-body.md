@@ -43,7 +43,7 @@ affects:
   - 3DEngine.App/ProposalPreview.cs
   - Engine.Tests/Commands/PlaceBodyTests.cs
 enforced-by: Engine.Tests/Commands/PlaceBodyTests.cs
-notes: Phase P11.0, TASK-0474. The owner answered Q1 A on 2026-11-25 and Q1 to Q7 "All A" on 2026-11-27 (docs/proposals/2026-11-27-the-model-of-placements-of-p11-0.md).
+notes: Phase P11.0, TASK-0474. The owner answered Q1 A on 2026-11-25 and Q1 to Q7 "All A" on 2026-11-27 (e4ded768:docs/proposals/2026-11-27-the-model-of-placements-of-p11-0.md).
 ---
 
 # ADR-0191 — A body has a placement, a turn and an offset, and the command PlaceBody sets it, so a move changes no shape
@@ -55,12 +55,12 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 Until P11.0 a move made a new body. `Rotate` (ADR-0112) and `Translate` copy the solid of a body, move the copy, and consume
 the source, so the part has a new identity after each move. The owned kernel reads the nine numbers of each turn exactly, so
 the exact numbers of a coordinate grow by one product for each turn. The measure of K10a (R-0070,
-`docs/proposals/2026-11-21-the-bookcase-case-of-k10.md`) gave a numerator of 2576 digits after 150 turns of one module, and a
+`e4ded768:docs/proposals/2026-11-21-the-bookcase-case-of-k10.md`) gave a numerator of 2576 digits after 150 turns of one module, and a
 first read of its exact solid of about 2 s.
 
 ADR-0157 item 2 left the model of a move to the ADR of P11.0, after that measure, and ADR-0126 item 3 said that a joint moves a
 body with `Rotate`. On 2026-11-25 the owner answered Q1 A: a model of placements. The proposal
-`docs/proposals/2026-11-27-the-model-of-placements-of-p11-0.md` gave the facts and the questions Q1 to Q7, and the owner
+`e4ded768:docs/proposals/2026-11-27-the-model-of-placements-of-p11-0.md` gave the facts and the questions Q1 to Q7, and the owner
 answered "All A" on 2026-11-27.
 
 ## Decision

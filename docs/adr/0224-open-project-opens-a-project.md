@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0106 (P0.137, the order of the owner of 2026-11-09) gave the dialog of "Open project..." the first filter "Project or
 STL", and sent an STL file from that dialog to the import. The review of the owner on the PC
-(`docs/proposals/2026-12-04-owner-review-pc.md`, item 7) found the open of a project confusing, "because the visible workflow
+(`e4ded768:docs/proposals/2026-12-04-owner-review-pc.md`, item 7) found the open of a project confusing, "because the visible workflow
 appeared to expect an STL". It asks to separate "Open project" from the import of geometry, to show the supported formats in
 the file chooser, and to explain a failure with no knowledge of the internal commands.
 

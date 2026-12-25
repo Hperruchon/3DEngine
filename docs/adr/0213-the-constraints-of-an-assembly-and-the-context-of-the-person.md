@@ -9,10 +9,7 @@ superseded-by: []
 amends: ['0214']
 amended-by: []
 affects:
-  - docs/proposals/2026-12-04-owner-review-pc.md
-  - docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md
-  - docs/proposals/2026-12-05-the-constraints-of-an-assembly.md
-  - docs/proposals/2026-12-05-research-constraint-issues.md
+  - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Phase P0.217, TASK-0523. The owner answered "All A" to Q1 to Q7 of the first proposal, kept the joint at the current place (research question Q9 A, then "Yes, confirm J1"), and answered "All A" to C1 to C6 of the constraint proposal, all on 2026-12-05. Governance only. Each row opens its own ADR when it changes the Document, the contract or the surface, and that ADR amends the earlier ADRs that item 12 names. On 2026-12-06 the owner answered "All A" to G1 to G12 of the review of the roadmap; item 14 records them and amends ADR-0214 items 1 and 5.
 ---
@@ -24,19 +21,19 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 On 2026-12-04 the owner gave a review of the sessions on the PC with the shelf and the lamp bracket
-(`docs/proposals/2026-12-04-owner-review-pc.md`). The review asks for eight capabilities. Its main request is the loop
+(`e4ded768:docs/proposals/2026-12-04-owner-review-pc.md`). The review asks for eight capabilities. Its main request is the loop
 "understand the target, propose a change, preview it, validate it, accept it, and keep an editable assembly".
 
 On 2026-12-05 the owner asked to compare the fixed joint of the engine with the usual use of a constraint in a computer-aided design (CAD) tool, and
 to let the agent know which piece the person selected. A planning session wrote
-`docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md` with the questions Q1 to Q7, and the owner answered
+`e4ded768:docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md` with the questions Q1 to Q7, and the owner answered
 "All A". A record of that answer was made on the branch `owner-review-2026-12-04` and not merged.
 
 The owner then doubted the joint of that record: "a cool virtual tool but not so practical in reality". The feature is a
 "constraint" (French: "contrainte"), and a person often defines a constraint before the physical means exist ("I need to be
-able to rotate if I want a wheel turning"). A research session wrote `docs/proposals/2026-12-05-research-constraint-issues.md`
+able to rotate if I want a wheel turning"). A research session wrote `e4ded768:docs/proposals/2026-12-05-research-constraint-issues.md`
 on the known problems of assembly constraints and the solutions that people proposed. The planning session wrote
-`docs/proposals/2026-12-05-the-constraints-of-an-assembly.md` with the questions C1 to C6. Goldfish reviewers with no
+`e4ded768:docs/proposals/2026-12-05-the-constraints-of-an-assembly.md` with the questions C1 to C6. Goldfish reviewers with no
 earlier context checked each proposal.
 
 The planning session found these facts in the repository:
@@ -173,7 +170,7 @@ another and one that is set with rule on it?"
     Row R38 builds them after P11c2. Its task gives the form of each mark.
 
 14. **The review of the roadmap (G1 A to G12 A, 2026-12-06).** Five agents with no earlier context reviewed the pending
-    roadmap (`docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md`), and the owner answered "All A" to G1 to G12.
+    roadmap (`e4ded768:docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md`), and the owner answered "All A" to G1 to G12.
     The roadmap records each row. The decisions:
     - G1: row K32 comes before P11c1. A joint names its bodies through the chain of consumers, as a datum does (ADR-0157
       item 1), and each rebuild reads its connector frames again, as a step of the regeneration of P8d2.
@@ -204,7 +201,7 @@ another and one that is set with rule on it?"
       changes the probe ends with the hash of the phone; row P0.219 adds an objective for the work with an agent; the map
       of the review names its rows; the section "Order" lists what waits for the owner.
 15. **The review of the phone (Q1 A to Q6 A, 2026-12-06).** On the order of the owner the planning session ran the review
-    of the phone on the S23 Ultra (`docs/proposals/2026-12-06-owner-review-phone.md`), and the owner answered
+    of the phone on the S23 Ultra (`e4ded768:docs/proposals/2026-12-06-owner-review-phone.md`), and the owner answered
     "All A for Q1-Q6". The decisions:
     - Q1: row R46 makes the phone keep its document through the background, the picker and Back, before R34 and R41.
     - Q2: row R47 takes the scale of the user interface from the scale of the display, and each touch target on a phone
@@ -254,7 +251,7 @@ another and one that is set with rule on it?"
 - **No print check (Q6 B), or all of item 6 of the review (Q6 C).** An estimate that depends on the printer is not a result
   of the geometry.
 - **All the rows of the review before R37 (Q7 B, C1 B).** It moves the robot back by many rows.
-- **The options B and C of G1 to G12.** `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` gives each one.
+- **The options B and C of G1 to G12.** `e4ded768:docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` gives each one.
 
 ## Consequences
 

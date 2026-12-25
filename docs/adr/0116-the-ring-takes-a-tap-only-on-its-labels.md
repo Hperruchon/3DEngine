@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 On 2026-11-10 the owner asked for a test of the window on a real project of many pieces. The proposal
-`docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md` gives the test on a copy of `Bibliotheque120.3de` (19 bodies)
+`e4ded768:docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md` gives the test on a copy of `Bibliotheque120.3de` (19 bodies)
 at 1280 by 720. Problem 1: with "Fond" selected, a click on the module to its right, under the band of the ring, opened the
 pad of Move of "Fond", and no click selected the module. The owner took improvement A of the proposal on 2026-11-10 ("All
 three").

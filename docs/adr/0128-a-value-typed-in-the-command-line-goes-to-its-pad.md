@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0098 Q1 recommended A: the command line runs the commands of the state, and a number typed in it finds no command. On
 2026-11-08 the owner chose B: "a value too". ADR-0108 item 4 gave the field the text of the render, "Type a command or a
-value", and said that the typed value is slice S8 (`docs/proposals/2026-11-10-gaps-to-the-render.md`, gap G10). The
+value", and said that the typed value is slice S8 (`e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md`, gap G10). The
 roadmap row R18h says: "A value typed in the command line goes to the pad of its command, through the evaluator".
 
 ADR-0032 item 1 makes the pad and its evaluator the only path of a number of the model: the evaluator reads an expression,

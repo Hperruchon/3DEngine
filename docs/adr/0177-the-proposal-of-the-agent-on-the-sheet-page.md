@@ -28,7 +28,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0162 item 8 records the answer D8 A of the owner of 2026-11-18: on the sheet page, a proposed view is an amber box at its
 place, and a proposed dimension an amber value; the arc of ADR-0092 keeps Accept and Reject; no preview enters the log. Section
-4.2 of `docs/proposals/2026-11-18-2d-view-workflow.md` gives the proposal of an agent: CreateSheet, the AddSheetView commands
+4.2 of `e4ded768:docs/proposals/2026-11-18-2d-view-workflow.md` gives the proposal of an agent: CreateSheet, the AddSheetView commands
 with their scale and places, and the PlaceSheetDimension commands. The design file says that the size of a box comes from the
 query of the lines of a frame (ADR-0166 item 1). ADR-0162 left open which commands show, which sheet the page shows, and what
 the arc does on the page. This record gives those choices, without questions to the owner.

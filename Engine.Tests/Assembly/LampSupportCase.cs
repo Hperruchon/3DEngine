@@ -7,7 +7,7 @@ namespace Engine.Tests.Assembly;
 // Row K10b (TASK-0466): the tilting support of a lamp, the second case of K10 (ADR-0126, register entry R-0070). On 2026-11-25
 // the owner chose stand-in sizes for the crossbar, its two fixing points and the volumes of the lamp, the housing and the cable,
 // until the owner measures the real ones. The bracket, the arm and the knob are first sizes of the session.
-// docs/proposals/2026-11-25-the-lamp-support-case-of-k10.md gives the table. ScenarioFixtures holds the criteria of the case.
+// e4ded768:docs/proposals/2026-11-25-the-lamp-support-case-of-k10.md gives the table. ScenarioFixtures holds the criteria of the case.
 //
 // The axes: z is up, and the lower face of the crossbar is at z = 0. The crossbar runs along y. The pivot of the arm is on an
 // axis along y through the point (15, y, -20), so the lamp tilts down in the plane x-z; at 0 degrees the arm points along +x.

@@ -16,7 +16,7 @@ using Vortice.Vulkan;
 namespace ThreeDEngine.ImageTests;
 
 // Row R45 (TASK-0560, the answers of the owner of 2026-12-16): the four acceptance examples of the review of the owner on the PC
-// (docs/proposals/2026-12-04-owner-review-pc.md, items 1 to 4) in the window. Each test runs the window of the desktop host: the
+// (e4ded768:docs/proposals/2026-12-04-owner-review-pc.md, items 1 to 4) in the window. Each test runs the window of the desktop host: the
 // dispatch of the actions and the taps of WindowDispatch on the HostedSession of a real DesktopSurface, so a scripted agent that
 // talks HTTP to the same surface sees the same Document. The owner runs the same examples with a real agent, from the run sheet
 // docs/guides/r45-the-shelf-with-the-agent.md, and closes the row.
@@ -29,7 +29,7 @@ public sealed class ShelfLoopWindowTests
     private const uint Width = 1280;
     private const uint Height = 720;
 
-    // The name, the size and the centre of each panel, in mm, from BookcaseCase (docs/proposals/2026-11-21-the-bookcase-case-of-k10.md).
+    // The name, the size and the centre of each panel, in mm, from BookcaseCase (e4ded768:docs/proposals/2026-11-21-the-bookcase-case-of-k10.md).
     private static readonly (string Name, double SizeX, double SizeY, double SizeZ, double X, double Y, double Z)[] Panels =
     [
         ("Cote gauche", 18, 400, 800, -291, 0, 1000),

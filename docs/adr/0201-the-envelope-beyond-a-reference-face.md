@@ -26,7 +26,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 Row K13: "a query gives the extent below a reference face over the travel, and names the bodies that the roles exclude". The
-case of the lamp support (`docs/proposals/2026-11-12-assembly-with-ai.md`) asks that the mount stays within 60 mm under the
+case of the lamp support (`e4ded768:docs/proposals/2026-11-12-assembly-with-ai.md`) asks that the mount stays within 60 mm under the
 crossbar, with the housing and the cable excluded. P14 gave the roles (ADR-0197): `print`, `context` and `excluded`, and
 `excluded` is a body that the envelope does not take. K12 gave the travel of a pivot and of a slider (ADR-0195, ADR-0196).
 The query reads the Document and changes nothing, so it needs no change of `Engine.Contracts`, and the standing order of
