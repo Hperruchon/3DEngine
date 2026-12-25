@@ -48,6 +48,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - S7.2 — A machine moves on the ground: contact, friction and a free base in one step. v0.707, TASK-1623.
 - B6.3 — An agent changes a row of ribs, and the row leaves or follows a new size. v0.708, TASK-1219.
 - B7.1 — A body has a process and a direction down, and the data sheets of six processes and of five more materials come with the app. v0.709, TASK-1216, ADR-0610.
+- S8.1 — The movement of a held solid comes from bricks with 27 nodes and our own direct solver. v0.710, TASK-0813.
 
 ## Track 0 — Foundations
 
@@ -489,7 +490,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S8.0 | Answers: cases 23 to 39 and 41, and the clamp (3.25 and 16.56 MPa in the middle of the back). Done at v0.706 (TASK-0812). | 12, second half |
-| S8.1 | Brick with 27 nodes, direct solver. | 12, second half |
+| S8.1 | Brick with 27 nodes, direct solver. Done at v0.710 (TASK-0813). | 12, second half |
 | S8.2 | Supports, loads, refusals. | 12, second half |
 | S8.3 | Three grids and the error. | 12, second half |
 | S8.4 | Cut bricks, drawing pulled along one axis. | 12, second half |
