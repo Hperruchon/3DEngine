@@ -761,3 +761,20 @@ pad and a bar with a pad under its end agree with the balance or the beam formul
 the last check of the sums, a second net behind the check of S8.1. Another agent reviewed the code two times. It found four high faults: an axis that pulled, a
 rounded edge that passed as an axis, separate points that passed as a face, and a plate that nobody could hold on its rim. All are corrected.
 New tests: 20. New diagnostic codes: none. Open entries: none. Open findings: one low, in the task file.
+
+## v0.719 — A project keeps a motor, a spring and a transmission, and a joint can wait (S3.2) (S3.2, TASK-1626)
+
+- **What exists.** `MotorRecord`, `SpringRecord` and `TransmissionRecord` in `Design.Contracts/Mechanics`, with an add, a set and a remove command for each,
+  and the queries `GetMotors`, `GetSprings` and `GetTransmissions`. Their word is `depends` or `not-verified`, never `good`. The new code is `E-MOTOR-INVALID`.
+- **The joint that waits.** `AddJoint` and `SetJointState` take the state `waiting`. Such a joint places nothing and closes no loop. `CheckTravel`,
+  `CheckPoses` and `CheckEnvelope` name it in `waitingJoints`. They name in `transmissions` each transmission that they do not follow. A travel with no contact
+  then has no `free`.
+- **The sheets.** `sts3215-12v` has its numbers from the document of the maker, and two agents read them. `sts3215-7v4` names no exact model, so
+  its word stays `not-verified` (DAT-104).
+- **The review.** Two high findings and one medium finding, each corrected with a test: a planar joint that came back silenced a later pivot, a travel said
+  "free" with a transmission that it did not follow, and a slider took the transmission of another joint for its motor.
+- **Not here.** S3.6 calculates with these records. S5.5 adds the component of a motor. S5.7 brings the other servos. A spring between two points waits.
+- **Not verified.** The checks ran on Windows only. Nobody opened the app by hand or used the phone. No test has a joint that waits in a group.
+- **Known limit.** A pose that gives each linked joint a value is checked as it is given, also when the values do not agree with the ratio.
+
+New tests: 14. New diagnostic codes: `E-MOTOR-INVALID`. Open entries: none. Open findings: none.

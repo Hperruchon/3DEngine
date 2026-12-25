@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0060', '0287', '0297']
-amended-by: ['0610', '0805']
+amended-by: ['0610', '0805', '0807']
 affects:
   - Design.Contracts/Data/**
   - Design.Contracts/Making/**
@@ -71,11 +71,13 @@ gets corrections. The answer for an old project must not change when the app get
    condition. With no condition, it replaces each value of its key in the text, and a typed value with a condition stays. Each of the nine states is
    permitted, because a person can type a value from a standard. One sheet has at most 100 typed values. `RemoveDataValue` names the key and the condition, and the value of the text is
    in effect again. `RemoveDataSheet` is refused while a body uses the sheet. `GetDataSheets` gives each record and its values in effect.
+   A sheet that a motor, a spring or a transmission uses is refused also (ADR-0807 item 4).
 4. **What a sheet can hold.** `DataSheetText` refuses each member that it does not know, more than 64 KiB, and a text that is not JSON. A
    refusal of a value names its line and its key. `DataKeys` is the closed list of the keys of a family with their dimension. The
    families `material` and `surface-pair` have keys now. Another family, and the members `tables` and `shape`, are refused until the row that
    needs them. A value needs a source. Only the state `unknown` has no number. A density, a stiffness or a strength of 0 is refused, because 0
    is the usual sign of a missing number. An open of a project reads the text again, so a later row can only make these rules wider.
+   The families `component`, `spring` and `transmission` have keys since ADR-0807.
 5. **The making of a body.** `MakingRecord` holds the origin of the body, its material and its filling. The filling is `full`, or a percent
    from 0 to 100 as typed. `100` is not `full`: a slicer at 100 percent can leave gaps. No field has a default.
 6. **What a step does to it.** `SetBodyMaterial` gives the two fields again, and an absent field is not known. A hole, a cut, a size and a
@@ -138,3 +140,4 @@ material or of a sheet, as for a function of a gap. An instance whose source is 
 - 2026-12-25 · TASK-1207 · Item 9 has the library in place of its wait. Items 10 to 12 are new, and item 4 has a second family. Another agent
   accepted them on three conditions, which are met: the limit of a filling that is not known, a sheet with no value for a filling, and the study with no mean.
 - 2026-12-25 · TASK-1216 · Amended by ADR-0610: the family `process`, its list `errors`, and the fields `ProcessId` and `Down`.
+- 2026-12-25 · TASK-1626 · Amended by ADR-0807: the families `component`, `spring` and `transmission`, and a sheet that they use cannot leave.

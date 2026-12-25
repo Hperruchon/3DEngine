@@ -172,6 +172,13 @@ refused, or an answer does not have its shape, the test fails.
   and the worst parts, in mm. `permittedGap` gives the drawn gaps that the errors permit. `sizes` gives the errors of each part, its `permittedError`, and `decides` for the size
   that decides. Read `missing` first: it names the body and the value that the project does not have, such as `process`, `material` or `down`. Ask the person for it.
   A line with `surfaceBodyId` is for a face that hangs in a print. `bodyIds` selects bodies. `processId` compares another process and changes nothing (ADR-0613).
+- **Say what moves a joint.** Add the sheet with `AddDataSheet`: `GetLibrary` gives `sts3215-12v`, `sts3215-7v4`, `other-spring` and `other-transmission`.
+  `AddMotor` takes `jointId`, `sheetId` and `reverse`. `AddSpring` takes `jointId`, `sheetId` and `freePlace`, the value of the joint with no effort, in
+  degrees or in mm. `AddTransmission` takes `sheetId`, `driverJointId` and `drivenJointId`, with `lead` in mm for each turn for a slider, or `ratioTop` and
+  `ratioBottom` for a pivot. `GetMotors`, `GetSprings` and `GetTransmissions` give a `word`, never `good`, and `reasons` (ADR-0807).
+- **Keep a joint that closes a loop, such as a connecting rod.** Send `AddJoint` with `state` "waiting". It places nothing. `CheckTravel`, `CheckPoses` and
+  `CheckEnvelope` ignore it and name it in `waitingJoints`. They do not follow a transmission to another joint, and they name it in `transmissions`. An absent
+  `free` is not a free travel. Say this to the person (ADR-0807). To check linked joints, give the value of each one in `CheckPoses`.
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of

@@ -163,6 +163,14 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.DataSheetTooLarge, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
         new(DiagnosticCodes.MakingBodyNotFound, "Error", "MAKING"), // ADR-0604 item 8, TASK-1205
         new(DiagnosticCodes.MakingMassInvalid, "Error", "MAKING"), // ADR-0805 item 1, TASK-1622
+        new(DiagnosticCodes.MotorJointKind, "Error", "MOTOR"), // ADR-0807 item 1, TASK-1626
+        new(DiagnosticCodes.MotorJointTaken, "Error", "MOTOR"), // ADR-0807 item 1, TASK-1626
+        new(DiagnosticCodes.MotorNotFound, "Error", "MOTOR"), // ADR-0807 item 1, TASK-1626
+        new(DiagnosticCodes.MotorInvalid, "Error", "MOTOR"), // ADR-0807 item 1, TASK-1626
+        new(DiagnosticCodes.SpringNotFound, "Error", "SPRING"), // ADR-0807 item 2, TASK-1626
+        new(DiagnosticCodes.SpringInvalid, "Error", "SPRING"), // ADR-0807 item 2, TASK-1626
+        new(DiagnosticCodes.TransmissionNotFound, "Error", "TRANSMISSION"), // ADR-0807 item 3, TASK-1626
+        new(DiagnosticCodes.TransmissionInvalid, "Error", "TRANSMISSION"), // ADR-0807 item 3, TASK-1626
         new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206

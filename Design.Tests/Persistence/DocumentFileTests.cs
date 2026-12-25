@@ -115,6 +115,15 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveDataSheet"] = new RemoveDataSheetCommand { SheetId = Guid.NewGuid() },
         ["SetBodyMaterial"] = new SetBodyMaterialCommand { BodyId = Guid.NewGuid(), MaterialId = Guid.NewGuid(), Filling = "15" },
         // ADR-0805 item 1 (TASK-1622).
+        ["AddMotor"] = new AddMotorCommand { JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true },
+        ["SetMotor"] = new SetMotorCommand { MotorId = Guid.NewGuid(), JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true },
+        ["RemoveMotor"] = new RemoveMotorCommand { MotorId = Guid.NewGuid() },
+        ["AddSpring"] = new AddSpringCommand { SheetId = Guid.NewGuid(), JointId = Guid.NewGuid(), FreePlace = "-400.50" },
+        ["SetSpring"] = new SetSpringCommand { SpringId = Guid.NewGuid(), SheetId = Guid.NewGuid(), JointId = Guid.NewGuid(), FreePlace = "1e-3" },
+        ["RemoveSpring"] = new RemoveSpringCommand { SpringId = Guid.NewGuid() },
+        ["AddTransmission"] = new AddTransmissionCommand { SheetId = Guid.NewGuid(), DriverJointId = Guid.NewGuid(), DrivenJointId = Guid.NewGuid(), RatioTop = "-1.0", RatioBottom = "345" },
+        ["SetTransmission"] = new SetTransmissionCommand { TransmissionId = Guid.NewGuid(), SheetId = Guid.NewGuid(), DriverJointId = Guid.NewGuid(), DrivenJointId = Guid.NewGuid(), Lead = "8.00" },
+        ["RemoveTransmission"] = new RemoveTransmissionCommand { TransmissionId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).

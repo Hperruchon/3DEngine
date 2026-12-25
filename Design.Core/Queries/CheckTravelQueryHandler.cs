@@ -51,6 +51,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             ["tolerance"] = new("number", Unit: UnitKinds.Length),
             ["lower"] = new("object"),
             ["upper"] = new("object"),
+            ["waitingJoints"] = new("array"),
+            ["transmissions"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -89,6 +91,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         // ADR-0196 item 1 (phase K12b, TASK-0491): a slider with limits has a travel too.
         if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider) || joint.Limits is not { } limits)
             return Refused(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' is not a pivot or a slider with limits, and a travel moves a joint from its lower to its upper limit (ADR-0195 item 1, ADR-0196 item 1).");
+        if (joint.State == JointRecord.Waiting)
+            return Refused(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' waits, so it moves nothing (ADR-0807 item 6).");
         var parent = document.Bodies.FirstOrDefault(body => body.Handle.Id == joint.ParentBodyId);
         var child = document.Bodies.FirstOrDefault(body => body.Handle.Id == joint.ChildBodyId);
         if (parent is null || child is null)
@@ -127,8 +131,17 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var joints = document.Joints.ToList();
         var order = JointTree.LogOrder(document);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
-        return token => Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, joints, order, live, token);
+        var waiting = JointTree.WaitingAt(document, turning, asOnePiece: true);
+        var transmissions = JointTree.TransmissionsLeftOut(document, new HashSet<Guid> { joint.Id });
+        return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, joints, order, live, token), waiting, transmissions);
     }
+
+    // ADR-0807 item 6 (row S3.2, TASK-1626): the bodies behind a waiting joint or a transmission did not move, so a travel with no contact is not verified. A
+    // contact that the travel found stays a contact.
+    private static QueryHandlerResult WithLeftOut(QueryHandlerResult result, IReadOnlyList<Guid> waiting, IReadOnlyList<Guid> transmissions)
+        => waiting.Count + transmissions.Count > 0 && result.Result is TravelInfo info
+            ? Success(info with { Free = info.Free == true ? null : info.Free, WaitingJoints = waiting.Count > 0 ? waiting : null, Transmissions = transmissions.Count > 0 ? transmissions : null })
+            : result;
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
     private static QueryHandlerResult Rest(

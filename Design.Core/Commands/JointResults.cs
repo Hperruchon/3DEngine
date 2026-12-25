@@ -192,6 +192,32 @@ internal static class JointResults
                 ? $"The turn ({value.Cos}, {value.Sin}) is outside the limits of the pivot, counterclockwise from ({limits!.Lower.Cos}, {limits.Lower.Sin}) to ({limits.Upper.Cos}, {limits.Upper.Sin}) (ADR-0193 item 5)."
                 : $"The distance {value.Distance} is outside the limits of the slider, from {limits!.Lower.Distance} to {limits.Upper.Distance} (ADR-0193 item 5).");
 
+    public static CommandHandlerResult UnknownState(string state)
+        => Invalid($"The state '{state}' is not a state of a joint: {string.Join(", ", JointRecord.States)} (ADR-0194 item 1, ADR-0807 item 5).");
+
+    // ADR-0193 item 6 and ADR-0237 item 1: a body takes one parent joint and then planar ones, and the joints close no loop. AddJoint and a
+    // joint that stops waiting (ADR-0807 item 5) read this. A waiting joint is in no tree, so it passes both.
+    public static CommandHandlerResult? TreeFault(IReadOnlyCollection<JointRecord> joints, string kind, Guid parent, Guid child)
+    {
+        if (JointTree.ParentOf(joints, child) is { } held && kind != JointRecord.Planar)
+            return Failure(DiagnosticCodes.JointParentInUse, $"The body '{child}' is the child of the joint '{held.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The state \"waiting\" keeps the joint (ADR-0807 item 5).");
+        return JointTree.IsAncestor(joints, child, parent)
+            ? Failure(DiagnosticCodes.JointLoop, $"The body '{child}' is above the body '{parent}' in the tree of the joints, so the joint closes a loop (ADR-0193 item 6). The state \"waiting\" keeps the joint (ADR-0807 item 5).")
+            : null;
+    }
+
+    // ADR-0237 item 1 and ADR-0807 item 5 (row S3.2, TASK-1626): a joint that comes back keeps its place in the log. A parent joint of the
+    // child that is later in the log must be planar, or the bodies would obey the joint that comes back and not that one.
+    public static CommandHandlerResult? LaterParentFault(Document document, JointRecord joint)
+    {
+        var order = JointTree.LogOrder(document);
+        var place = order.GetValueOrDefault(joint.Id, JointTree.Last);
+        return document.Joints.FirstOrDefault(other => other.ChildBodyId == joint.ChildBodyId && other.State != JointRecord.Waiting && other.Kind != JointRecord.Planar
+                && order.GetValueOrDefault(other.Id, JointTree.Last).CompareTo(place) > 0) is { } later
+            ? Failure(DiagnosticCodes.JointParentInUse, $"The body '{joint.ChildBodyId}' is the child of the later joint '{later.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The joint stays waiting (ADR-0807 item 5).")
+            : null;
+    }
+
     // Items 3 and 6: the new records of the child of the joint and of each body under it, when the parent and the child are
     // live. The joints are the joints of the Document with the change of the command.
     // ADR-0237 item 2 (phase P11d2, TASK-0550): the child takes its place from each of its parent joints (ParentPass), so a change

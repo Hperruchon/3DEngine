@@ -162,10 +162,27 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         });
         Assert.Equal(CommandStatus.Applied, slider.Status);
         Assert.True(slider.Outputs.TryGet<Guid>("jointId", out var joint));
+
+        // A motor, a spring and a transmission on this slider, a change of each, and their removal with the joint below (ADR-0807, TASK-1626).
+        async Task<Guid> Added(Command command, string output)
+        {
+            var result = await host.Session.Apply(command);
+            Assert.True(result.Outputs.TryGet<Guid>(output, out var id), result.Diagnostics.FirstOrDefault()?.Message);
+            return id;
+        }
+
+        Task<Guid> Copied(string family) => Added(new AddDataSheetCommand { Sheet = $$"""{"format":1,"family":"{{family}}","kind":"servo","key":"m","version":1,"name":"M","values":[]}""" }, "sheetId");
+        var (motorSheet, springSheet, transmissionSheet) = (await Copied("component"), await Copied("spring"), await Copied("transmission"));
+        var motor = await Added(new AddMotorCommand { JointId = joint, SheetId = motorSheet }, "motorId");
+        var spring = await Added(new AddSpringCommand { JointId = joint, SheetId = springSheet, FreePlace = "3" }, "springId");
+        var transmission = await Added(new AddTransmissionCommand { DriverJointId = joint, DrivenJointId = joint, SheetId = transmissionSheet, Lead = "8" }, "transmissionId");
         foreach (var step in new Command[]
         {
             new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
             new SetJointValueCommand { JointId = joint, Distance = 3 },
+            new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = motorSheet, Reverse = true },
+            new SetSpringCommand { SpringId = spring, JointId = joint, SheetId = springSheet, FreePlace = "4" },
+            new SetTransmissionCommand { TransmissionId = transmission, DriverJointId = joint, DrivenJointId = joint, SheetId = transmissionSheet, Lead = "-8" },
             new PlaceBodyCommand { BodyId = parent, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 5, Dy = 0, Dz = 0 },
             new RemoveJointCommand { JointId = joint },
             new UndoCommand(), new RedoCommand(),
@@ -173,10 +190,10 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
         Assert.Equal(
-            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "data-sheet.changed", "data-sheet.created", "data-sheet.removed",
-                "datum.changed", "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed", "making.removed",
-                "requirement.changed", "requirement.created", "requirement.removed",
-                "sketch.changed", "sketch.created", "sketch.removed"],
+            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
+                "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
+                "making.removed", "motor.changed", "motor.created", "motor.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
+                "sketch.removed", "spring.changed", "spring.created", "spring.removed", "transmission.changed", "transmission.created", "transmission.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));

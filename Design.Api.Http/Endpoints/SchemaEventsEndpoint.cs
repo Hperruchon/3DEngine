@@ -117,6 +117,22 @@ internal static class SchemaEventsEndpoint
     private static readonly IReadOnlyDictionary<string, FieldSchema> DataSheetFields = Fields(
         ("sheetId", "guid"), ("family", "string"), ("key", "string"), ("version", "integer"), ("name", "string"), ("hash", "string"), ("changes", "array"));
 
+    // ADR-0807 items 1 to 3 (row S3.2, TASK-1626): the records of a motor, a spring and a transmission. A driven pivot has a ratio, and a driven slider
+    // has a lead.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> MotorFields = Fields(
+        ("motorId", "guid"), ("jointId", "guid"), ("sheetId", "guid"), ("reverse", "boolean"));
+
+    private static readonly IReadOnlyDictionary<string, FieldSchema> SpringFields = Fields(
+        ("springId", "guid"), ("sheetId", "guid"), ("jointId", "guid"), ("freePlace", "string"));
+
+    private static readonly IReadOnlyDictionary<string, FieldSchema> TransmissionFields = new Dictionary<string, FieldSchema>(Fields(
+        ("transmissionId", "guid"), ("sheetId", "guid"), ("driverJointId", "guid"), ("drivenJointId", "guid")), StringComparer.Ordinal)
+    {
+        ["ratioTop"] = new FieldSchema("string", Required: false),
+        ["ratioBottom"] = new FieldSchema("string", Required: false),
+        ["lead"] = new FieldSchema("string", Required: false),
+    };
+
     // ADR-0051 item 9: a datum can have no name, so the name can be null.
     private static readonly IReadOnlyDictionary<string, FieldSchema> DatumCreatedFields = new Dictionary<string, FieldSchema>(Fields(("datumId", "guid")), StringComparer.Ordinal)
     {
@@ -185,6 +201,15 @@ internal static class SchemaEventsEndpoint
             ["down"] = new FieldSchema("object", Required: false),
         }), // ADR-0604 item 6, TASK-1205; ADR-0805 items 1 and 2, TASK-1622; ADR-0610 item 1, TASK-1216
         new("making.removed", Fields(("bodyId", "guid"))), // ADR-0604 item 6, TASK-1205
+        new("motor.created", MotorFields), // ADR-0807 item 1, TASK-1626
+        new("motor.changed", MotorFields), // ADR-0807 item 1, TASK-1626
+        new("motor.removed", Fields(("motorId", "guid"))), // ADR-0807 item 1, TASK-1626
+        new("spring.created", SpringFields), // ADR-0807 item 2, TASK-1626
+        new("spring.changed", SpringFields), // ADR-0807 item 2, TASK-1626
+        new("spring.removed", Fields(("springId", "guid"))), // ADR-0807 item 2, TASK-1626
+        new("transmission.created", TransmissionFields), // ADR-0807 item 3, TASK-1626
+        new("transmission.changed", TransmissionFields), // ADR-0807 item 3, TASK-1626
+        new("transmission.removed", Fields(("transmissionId", "guid"))), // ADR-0807 item 3, TASK-1626
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

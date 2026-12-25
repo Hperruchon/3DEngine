@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0182', '0193']
-amended-by: ['0227', '0239']
+amended-by: ['0227', '0239', '0807']
 affects:
   - Design.Contracts/Joints/JointRecord.cs
   - Design.Core/CommandBus.cs
@@ -46,6 +46,7 @@ P13 put them in the Document" (ADR-0182 item 2). The state is a new field of `Jo
    the same records. `AddJoint` makes a tight joint. A tight joint gives the placement of its child (ADR-0193 item 3). A loose
    joint keeps its record, its connectors, its value, its limits and its intended pair, and gives no placement. `joint.created`
    and `joint.changed` carry the member `state`.
+   The state `waiting` keeps a joint that places nothing and is no parent joint (ADR-0807 item 5).
 2. **The command `SetJointState`** takes `jointId` and `state`. The state `loose` moves nothing. The state `tight` places the
    child and each body under it at the value of the joint, in the same step, as `SetJointValue` does. A state that the joint has
    already changes nothing, so it is refused with `E-JOINT-INVALID`, as a text that is not a state is. A loose joint still counts
@@ -101,3 +102,4 @@ contacts of the joints with no parameter, and a body snaps to another by two fac
 - 2026-12-14 · TASK-0552 · ADR-0239 amends item 3: a joint, tight or loose, no longer declares its two bodies as an intended
   pair of `CheckInterference`. Their overlap is a fault, and their contact is not (row P11e).
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-25 · TASK-1626 · Amended by ADR-0807: the state `waiting` beside `tight` and `loose`.

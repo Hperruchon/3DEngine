@@ -60,4 +60,7 @@ public sealed record AddJointCommand : Command
     public double? UpperDistance { get; init; }
     public bool AsPlaced { get; init; }
     public string? Alignment { get; init; }
+
+    // ADR-0807 item 5 (row S3.2, TASK-1626): the state of the new joint, "tight" when the command gives none.
+    public string? State { get; init; }
 }

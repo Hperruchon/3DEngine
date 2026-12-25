@@ -54,7 +54,7 @@ internal static class TurnHandle
     {
         ArgumentNullException.ThrowIfNull(joints);
         ArgumentNullException.ThrowIfNull(live);
-        return joints.FirstOrDefault(joint => joint.ChildBodyId == body) is { State: JointRecord.Tight } held && live.Any(other => other.Id == held.ParentBodyId)
+        return joints.FirstOrDefault(joint => joint.ChildBodyId == body && joint.State != JointRecord.Waiting) is { State: JointRecord.Tight } held && live.Any(other => other.Id == held.ParentBodyId)
             ? held
             : null;
     }
@@ -223,6 +223,9 @@ internal static class TurnHandle
         // A first contact.
         Contact,
 
+        // A joint that waits is not in the check (ADR-0807 item 6).
+        NotVerified,
+
         // The engine refused the travel, for example with E-CHECK-WORK-LIMIT.
         Refused,
     }
@@ -327,6 +330,8 @@ internal static class TurnHandle
     {
         { Error: { } error } => (null, Travel.Refused, error.Code),
         { Result: { Free: true } free } => (free, Travel.Free, null),
+        // ADR-0807 item 6: the check left a waiting joint or a transmission out, so no contact is no proof.
+        { Result: { Free: null } open } => (open, Travel.NotVerified, null),
         { Result: { } contact } => (contact, Travel.Contact, null),
         _ => (null, pending ? Travel.Reading : Travel.None, null),
     };
@@ -340,6 +345,7 @@ internal static class TurnHandle
         {
             Travel.Reading => WindowTexts.Say("travel.reading"),
             Travel.Free => WindowTexts.Say("travel.free"),
+            Travel.NotVerified => WindowTexts.Say("travel.not-verified"),
             Travel.Contact when travel is { Contact: { } contact } => WindowTexts.Say("travel.contact", Name(travel.MovingBodyId), Name(travel.FixedBodyId), WindowTexts.Number(Text(contact))),
             Travel.Refused => WindowTexts.Say("travel.refused", refusal),
             _ => null,

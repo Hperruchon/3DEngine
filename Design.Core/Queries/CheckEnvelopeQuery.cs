@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Design.Contracts;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
@@ -33,4 +34,14 @@ public sealed record EnvelopeInfo(
     DatumAxis Normal,
     Guid? JointId,
     int Taken,
-    IReadOnlyList<Guid> Excluded);
+    IReadOnlyList<Guid> Excluded)
+{
+    // ADR-0807 item 6 (row S3.2, TASK-1626): the waiting joints between a body that moves and a body that does not. The bodies behind them stay
+    // where they are, so the extent does not hold their motion.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? WaitingJoints { get; init; }
+
+    // ADR-0807 item 6: the transmissions that would move another joint too. The envelope moves its own joint only.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? Transmissions { get; init; }
+}

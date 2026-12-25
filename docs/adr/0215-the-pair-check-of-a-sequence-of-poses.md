@@ -7,7 +7,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0214']
-amended-by: ['0239']
+amended-by: ['0239', '0807']
 affects:
   - Design.Core/Queries/CheckPosesQuery.cs
   - Design.Core/Queries/CheckPosesQueryHandler.cs
@@ -68,6 +68,8 @@ Document. No query used such a record before this ADR.
    A pair whose boxes are apart by more than the margin on one axis is clear with no other test, because its gap is at least
    that distance. The margin is 1 mm by default. Each other pair gets the check of `CheckInterference`, with the same class,
    gap and fault.
+   A pose with no contact is `not-verified` when a joint of a moving body waits, and `waitingJoints` names it (ADR-0807 item 6).
+   A transmission to a joint that the pose gives no value does the same, in `transmissions`.
 4. **The limits.** One query holds at most 20 poses, a cycle of a gait. Each pair of a pose, and the test of the shells of
    each body, has the limit of one check (150,000 tests, ADR-0206 item 3), and not a share of one limit. A pair above its
    limit has no answer: it goes into `limited`, the state of the pose is `limit`, and the pose goes on with the next pair. A
@@ -115,3 +117,4 @@ the Document outside the lock.
   SIXpack.
 - 2026-12-14 · TASK-0552 · ADR-0239 amends item 3: the query checks the two bodies of a joint as each other pair, and does not
   check a pair of `intendedPairs` only (row P11e).
+- 2026-12-25 · TASK-1626 · Amended by ADR-0807: a pose with a joint that waits is `not-verified`.

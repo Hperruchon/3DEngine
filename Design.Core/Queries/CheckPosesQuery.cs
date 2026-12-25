@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Design.Contracts;
 
 namespace Design.Core.Queries;
@@ -30,7 +31,7 @@ public sealed record CheckPosesQuery : Query
 
 // ADR-0215 item 5: the answer for one pose. State is "checked", or "limit" when the tests of a pair or of a body passed the limit
 // of one check: Limited holds each such pair, and a body whose shells passed it is the pair of the body with itself; such a pair
-// has no answer. Faults holds each pair that overlaps and is not intended. Near holds each other pair that the pose checked with a gap of at most the margin. Closest
+// has no answer. State is "not-verified" when a waiting joint or a transmission decides (ADR-0807 item 6). Faults holds each pair that overlaps and is not intended. Near holds each other pair that the pose checked with a gap of at most the margin. Closest
 // is the pair of the smallest gap that the pose checked and that is not a fault, or null. Clear is the count of the pairs whose
 // boxes are apart by more than the margin, Intended the count of the intended pairs, which the pose does not check, and Checked
 // the count of the pairs that it checked. Work is the count of the tests of the pose (item 4). Each answer is of the
@@ -45,7 +46,17 @@ public sealed record PoseCheck(
     int Intended,
     int Checked,
     long Work,
-    IReadOnlyList<PairIds> Limited);
+    IReadOnlyList<PairIds> Limited)
+{
+    // ADR-0807 item 6 (row S3.2, TASK-1626): the waiting joints of a body that the pose moves. The pose leaves them out, so it does not know
+    // if the bodies behind them can be there, and its state is "not-verified" in place of "checked".
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? WaitingJoints { get; init; }
+
+    // ADR-0807 item 6: the transmissions from a joint of the pose to a joint that the pose gives no value. The state is "not-verified" then too.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? Transmissions { get; init; }
+}
 
 // ADR-0215 item 5: a pair of bodies with no answer, A before B in the order of the bodies of the check.
 public sealed record PairIds(Guid BodyIdA, Guid BodyIdB);

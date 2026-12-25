@@ -64,9 +64,11 @@ internal static class DataValues
         if (rule.Range == DataKeys.Range.Grade && typed.Any(number => number.Shortest.Contains('.', StringComparison.Ordinal) || DecimalText.Read("6")!.IsAbove(number) || number.IsAbove(DecimalText.Read("14")!)))
             return "a grade is a whole number from 6 to 14";
         var read = Units.Read(Number(value.Low), Number(value.Value), Number(value.High), state, value.Unit, rule.Unit!);
+        if (rule.Range is DataKeys.Range.Part or DataKeys.Range.PartBack && (read.High ?? read.Value ?? read.Low) > 1)
+            return "the number must be 1 or less: no transmission gives more work than it takes";
         return (read.Low ?? read.Value ?? read.High) switch
         {
-            <= 0 when rule.Range == DataKeys.Range.AboveZero => "the number must be above 0. A value that is not known is absent, and never 0",
+            <= 0 when rule.Range is DataKeys.Range.AboveZero or DataKeys.Range.Part => "the number must be above 0. A value that is not known is absent, and never 0",
             < 0 when rule.Range == DataKeys.Range.ZeroOrMore => "the number must be 0 or more",
             _ => null,
         };

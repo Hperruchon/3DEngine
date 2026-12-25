@@ -336,6 +336,16 @@ public static class DiagnosticCodes
     // ADR-0610 item 2 (row B7.1, TASK-1216): a direction down with no length, or with a part of its three numbers.
     public const string MakingDownInvalid = "E-MAKING-DOWN-INVALID";
 
+    // ADR-0807 items 1 to 3 (row S3.2, TASK-1626): the commands of a motor, a spring and a transmission.
+    public const string MotorJointKind = "E-MOTOR-JOINT-KIND";
+    public const string MotorJointTaken = "E-MOTOR-JOINT-TAKEN";
+    public const string MotorNotFound = "E-MOTOR-NOT-FOUND";
+    public const string MotorInvalid = "E-MOTOR-INVALID";
+    public const string SpringNotFound = "E-SPRING-NOT-FOUND";
+    public const string SpringInvalid = "E-SPRING-INVALID";
+    public const string TransmissionNotFound = "E-TRANSMISSION-NOT-FOUND";
+    public const string TransmissionInvalid = "E-TRANSMISSION-INVALID";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

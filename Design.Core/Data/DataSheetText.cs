@@ -14,10 +14,13 @@ internal static class DataSheetText
 {
     public const int MaxBytes = 64 * 1024;
 
-    // The content of a sheet that is right.
-    internal sealed record Content(string Family, string Key, int Version, string Name, string Hash, IReadOnlyList<DataValue> Values, IReadOnlyList<SizeError> Errors);
+    // The content of a sheet that is right. Reference is the exact model that the maker names, or null.
+    internal sealed record Content(string Family, string Key, int Version, string Name, string? Reference, string Hash, IReadOnlyList<DataValue> Values, IReadOnlyList<SizeError> Errors);
 
     private static readonly string[] SheetTexts = ["family", "kind", "key", "name", "maker", "reference", "standard", "edition"];
+
+    // ADR-0807 item 1 (row S3.2, TASK-1626): the kinds of a component that are open. A board or a battery comes with the row that reads it.
+    private static readonly string[] MotorKinds = ["motor", "servo", "stepper"];
 
     private static readonly string[] SheetMembers = [.. SheetTexts, "format", "version", "values", "sources"];
 
@@ -82,8 +85,10 @@ internal static class DataSheetText
             throw new FaultException("The member 'version' must be a whole number of 1 or more.");
         if (string.IsNullOrWhiteSpace(texts["name"]))
             throw new FaultException("The sheet has no name.");
+        if (family == DataSheetRecord.Component && !MotorKinds.Contains(texts["kind"]))
+            throw new FaultException($"The kind '{texts["kind"]}' of a component is not in the list: {string.Join(", ", MotorKinds)}.");
         Sources(root);
-        return new Content(family, key, version, texts["name"]!, string.Empty, Values(root, family, lines("values")), Errors(root, lines("errors")));
+        return new Content(family, key, version, texts["name"]!, texts["reference"], string.Empty, Values(root, family, lines("values")), Errors(root, lines("errors")));
     }
 
     private static List<SizeError> Errors(JsonElement root, IReadOnlyList<int> lines)

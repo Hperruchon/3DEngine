@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Design.Contracts;
 using Design.Contracts.Joints;
 
@@ -25,9 +26,12 @@ public sealed record CheckTravelQuery : Query
 // Gap its gap in millimetres. Samples is the count of the samples, Radius the largest distance in millimetres of a point that
 // turns from the axis, and Tolerance the tolerance of the travel. Lower and Upper are the limits of the joint as directions of a
 // length of one.
+// ADR-0807 item 6 (row S3.2, TASK-1626): WaitingJoints are the waiting joints between a body that moves and a body that does not. The travel
+// leaves them out, so each body behind them stays where it is. Transmissions are the ones that would move another
+// joint too, which the travel does not do. With one of the two, Free is null when no contact is found: the travel is not verified.
 public sealed record TravelInfo(
     Guid JointId,
-    bool Free,
+    bool? Free,
     JointValue? Contact,
     Guid? MovingBodyId,
     Guid? FixedBodyId,
@@ -36,4 +40,11 @@ public sealed record TravelInfo(
     double Radius,
     double Tolerance,
     JointValue Lower,
-    JointValue Upper);
+    JointValue Upper)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? WaitingJoints { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? Transmissions { get; init; }
+}
