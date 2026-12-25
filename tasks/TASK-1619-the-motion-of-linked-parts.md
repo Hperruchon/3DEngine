@@ -18,6 +18,7 @@ writes:
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Mechanics/ForceSourceTests.cs
     - Design.Tests/Mechanics/LinkedPartsTests.cs
+    - Design.Tests/Mechanics/MotionCase.cs
     - Design.Tests/Mechanics/MassPointJudge.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -77,3 +78,4 @@ force that names a missing part.
 - 2026-12-25: the task is open. The two pages of the owner lost three old lines that a merge had left.
 - 2026-12-25: the step, the springs, the sources, the halving, the cases and the judge exist. Left: the planted errors, the review, the lists, the checks.
 - 2026-12-25: a first count of the planted errors gave new tests and three corrections: the caller gives the shortest time of an outside force, a run that stops gives no number to compare, and a wrong start is refused with its reason. A planted error that had stayed in the step file is out. No other agent has read this row yet. Left: the planted errors again, the review, the ledger, the checks.
+- 2026-12-25: A reviewer read the whole row at 385f6bca and found 1 critical, 2 high, 1 medium and 3 low faults. Each one is corrected with a test: the limit of the turn in a step, the instants of the sudden changes, the time in a small zone, the word of MOT-30, the exact limit of the steps, the unknown input and a sentence of the sheet. MotionCase.cs is now in the write set, because it skipped the words of a case in silence.

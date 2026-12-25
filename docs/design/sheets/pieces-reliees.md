@@ -191,9 +191,10 @@ An order has a duration or a speed, never both. The order ends when the real par
 
 ### 3.12 Choice of the step and self checks
 
-- First step: at most 1/8 of the shortest part of an order, or of the shortest time in which an outside force changes. A push that vibrates faster than the step is 0 for the calculation.
-- No number comes from a step above 1/16 of the fastest spring period, or above 2 m / c for a damper c. Each step reads the two in its own matrix: `trace(A^-1 * h^2/4 * K)` is at most 0.0371 and `trace(A^-1 * h/2 * D)` at most 0.5. A faster damper turns its speed around at each step.
-- A change of an order always falls on the limit of a step.
+- First step: at most 1/8 of the shortest part of an order, or of the shortest time in which an outside force changes. A force that depends on the place changes too: count the time that a part takes to go through its smallest zone. The caller gives this time, and the step cannot find it. A push that comes and goes in less than a step is 0 for the calculation.
+- No number comes from a step above 1/16 of the fastest spring period, or above 2 m / c for a damper c. A damper on the same joint makes the first limit weaker, at worst 1/11 of the period. Each step reads the two in its own matrix: `trace(A^-1 * h^2/4 * K)` is at most 0.0371 and `trace(A^-1 * h/2 * D)` at most 0.5. A faster damper turns its speed around at each step.
+- No number comes from a step in which a part turns more than 1/16 of a turn. A part with its mass on one side, at 64 turns per second, feels its weight always on the same side in each run, and its false speed settles (S2.4).
+- A change of an order or of an outside force always falls on the limit of a step. The caller gives each such instant. Each part between two instants has its own equal steps.
 - Calculate with h, h/2, h/4. Do at least 3 runs.
 - Accept when the last change is below 1/10 of the margin that decides the word, and is at least 1.5 times smaller than the change before. A change below 1/1000 of the margin is also accepted. The change before must be below the whole margin: after a large change, a small one can be an accident (S2.4).
 - Limit: 2^15 steps for each second and 60 s of work. Then pas vérifié. The caller counts the 60 s and stops the calculation: a clock in the module gives another word on a slow machine.

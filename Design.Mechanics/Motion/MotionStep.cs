@@ -24,7 +24,7 @@ public enum MotionFault
     // The numbers still change at the smallest step.
     NotSettled,
 
-    // A spring, a damper or the change of an outside force is too fast for the step.
+    // A spring, a damper, a turn or the change of an outside force is too fast for the step.
     TooFast,
 
     // A joint moves almost no mass.
@@ -51,9 +51,14 @@ public enum MotionFault
 public sealed class MotionStep
 {
     // A step is at most 1/16 of the period of the fastest spring (section 3.12): w h is at most 2 pi / 16. In the matrix of the step, this spring has the
-    // part x / (1 + x), with x = (w h)^2 / 4. A damper has x = h c / (2 m). Above 1, the rule turns its speed around at each step.
+    // part x / (1 + x), with x = (w h)^2 / 4. A damper has x = h c / (2 m). Above 1, the rule turns its speed around at each step. A damper on the same
+    // joint makes the part of the spring smaller, so the step is then at most 1/11 of the period.
     private const double LargestSpringPart = 0.0371;
     private const double LargestDamperPart = 0.5;
+
+    // A part turns at most 1/16 of a turn in a step. A part that makes whole turns in each step feels its weight always on the same side, also with half of
+    // the step, and its false speed would settle.
+    private const double LargestTurn = Math.PI / 8;
 
     // The two calculations of the efforts agree to this part of the largest one (section 3.12, check 3).
     private const double EffortError = 1e-9;
@@ -136,14 +141,16 @@ public sealed class MotionStep
                     (matrix[row, row], right[row]) = (1, 0);
             }
             if (!right.All(double.IsFinite))
-                return Without(MotionFault.TooLarge, out fault);
+                return Without(outside.Any(record => record.Status == ValueState.Unknown) ? MotionFault.UnknownValue : MotionFault.TooLarge, out fault);
             if (SymmetricSolver.Of(matrix) is not { } solver)
-                return Without(MotionFault.AlmostNoMass, out fault);
+                return Without(Weakest(needed) == ValueState.Unknown ? MotionFault.UnknownValue : MotionFault.AlmostNoMass, out fault);
             end = solver.Solve(right);
             if (pass == 1)
                 continue;
 
             if (Trace(solver, springPart) > LargestSpringPart || Trace(solver, damperPart) > LargestDamperPart)
+                return Without(MotionFault.TooFast, out fault);
+            if (bodies.Any(body => body.TurnRate.Length() * step > LargestTurn))
                 return Without(MotionFault.TooFast, out fault);
             double[] places = [.. values.Select((value, joint) => value + step * ((speeds[joint] + end[joint]) / 2))];
             if (!places.Concat(end).All(number => Math.Abs(number) < LargestValue))
@@ -164,7 +171,7 @@ public sealed class MotionStep
                     return Without(MotionFault.Efforts, out fault);
             }
 
-            var status = forces.Where((_, joint) => linked.Moves[joint]).Select(force => force.Drive.Status).Append(springState).Min();
+            var status = Weakest(forces);
             if (status == ValueState.Unknown)
                 return Without(MotionFault.UnknownValue, out fault);
 
@@ -176,6 +183,9 @@ public sealed class MotionStep
             return new(start, after, forces, work, Kinetic(after), status);
         }
     }
+
+    private ValueState Weakest(JointForce[] forces) =>
+        forces.Where((_, joint) => linked.Moves[joint]).Select(force => force.Drive.Status).Append(springState).Min();
 
     private static StepResult? Without(MotionFault reason, out MotionFault? fault)
     {

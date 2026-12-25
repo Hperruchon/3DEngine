@@ -80,7 +80,7 @@ public class MotionInTimeTests
     }
 
     private static SettledMotion Settle(MotionStep motion, MotionState start, double duration, double margin) => SettledMotion.Of(
-        motion, start, duration, duration, [.. start.Values.Select(_ => margin)], (step, numbers) => step.End.Values.CopyTo(numbers, 0));
+        motion, start, [duration], duration, [.. start.Values.Select(_ => margin)], (step, numbers) => step.End.Values.CopyTo(numbers, 0));
 
     [Fact]
     public void A_Free_Fall_Of_Case_MOT_01_Is_Exact()
@@ -176,18 +176,24 @@ public class MotionInTimeTests
     [Fact]
     public void A_Light_Cart_Of_Case_MOT_30_Needs_Small_Steps()
     {
-        SettledMotion Cart(double mass) => SettledMotion.Of(
-            new(Row(Down, (JointKind.Slider, new(default, AlongX), Point(mass, default)), (JointKind.Pivot, At(0), Point(1, new(0, -1, 0)))), [], []),
-            Start([0, 60 * SineCosine.Degree]), 2, 2, [SineCosine.Degree], (step, numbers) => numbers[0] = step.End.Values[1]);
+        SettledMotion Cart(double mass, int faster = 1) => SettledMotion.Of(
+            new(Row(Down * faster * faster, (JointKind.Slider, new(default, AlongX), Point(mass, default)), (JointKind.Pivot, At(0), Point(1, new(0, -1, 0)))), [], []),
+            Start([0, 60 * SineCosine.Degree]), [2.0 / faster], 2, [SineCosine.Degree], (step, numbers) => numbers[0] = step.End.Values[1]);
         var (heavy, middle, light) = (Cart(1), Cart(0.1), Cart(0.01));
+
+        // The lightest cart does not settle with 65,536 steps, the limit in 2 s. This takes too long for a test. So the weight is 1,024 times larger: the
+        // same motion takes 1/32 of the time, and its limit is 2,048 steps, and each of them is too long. The cart of 1 kg has the same bits as before.
+        var (fast, lightest) = (Cart(1, faster: 32), Cart(0.001, faster: 32));
+        Assert.Equal((heavy.Steps, heavy.Numbers![0]), (fast.Steps, fast.Numbers![0]));
+        Assert.Equal((2048, MotionFault.TooFast), (lightest.Steps, lightest.Fault));
         MotionCase.Judge("MOT-30.json", new()
         {
             ["cart of 1 kg: steps in 2 s"] = heavy.Steps,
             ["cart of 0.1 kg: steps in 2 s"] = middle.Steps,
             ["cart of 0.01 kg: steps in 2 s"] = light.Steps,
-            ["cart of 1 kg: angle"] = heavy.Numbers![0],
+            ["cart of 1 kg: angle"] = heavy.Numbers[0],
             ["cart of 0.01 kg: angle"] = light.Numbers![0],
-        });
+        }, words: new() { ["cart of 0.001 kg: word"] = lightest.Numbers is null ? "not-verified" : "good" });
     }
 
     [Fact]
@@ -205,7 +211,7 @@ public class MotionInTimeTests
     public void A_Body_Falls_In_The_Air_As_In_Case_MOT_32()
     {
         var motion = new MotionStep(Sliding(0.2976, Gravity), [], [new ForceSourceTests.DiscInTheWind(1, 2 * 0.00385875 / 1.225)], new ForceSourceTests.Wind(0));
-        SettledMotion Fall(double duration) => SettledMotion.Of(motion, Start([0]), duration, duration, [1e-3, 1e-3], (step, numbers) => (numbers[0], numbers[1]) = (step.End.Speeds[0], step.End.Values[0]));
+        SettledMotion Fall(double duration) => SettledMotion.Of(motion, Start([0]), [duration], duration, [1e-3, 1e-3], (step, numbers) => (numbers[0], numbers[1]) = (step.End.Speeds[0], step.End.Values[0]));
         var fall = Fall(2);
         MotionCase.Judge("MOT-32.json", new()
         {
@@ -260,7 +266,7 @@ public class MotionInTimeTests
             ["disc at 5 m/s with the wind"] = Force(5),
         });
         var rate = 1.225 / 2 * ForceSourceTests.DiscSize / Mass * 10;
-        var settled = SettledMotion.Of(motion, Start([0]), 3, 3, [1e-4, 1e-4], (step, numbers) => (numbers[0], numbers[1]) = (step.End.Values[0], step.End.Speeds[0]));
+        var settled = SettledMotion.Of(motion, Start([0]), [3], 3, [1e-4, 1e-4], (step, numbers) => (numbers[0], numbers[1]) = (step.End.Values[0], step.End.Speeds[0]));
         Assert.Equal(10 * 3 - 10 / rate * Math.Log(1 + rate * 3), settled.Numbers![0], 1e-5);
         Assert.Equal(10 - 10 / (1 + rate * 3), settled.Numbers[1], 1e-5);
         Assert.Equal(ValueState.Typed, settled.Status);
@@ -397,7 +403,7 @@ public class MotionInTimeTests
     [InlineData(0, new[] { 5.0, 6 })]
     public void A_Number_Settles_When_Its_Change_Is_Small_And_Decreases(int expected, double[] numbers)
     {
-        SettledMotion With(double duration, params Func<int, double>[] numbersOf) => SettledMotion.Of(new(Sliding(1), [], []), Start([0]), duration, duration, [.. numbersOf.Select(_ => 1.0)], (step, results) =>
+        SettledMotion With(double duration, params Func<int, double>[] numbersOf) => SettledMotion.Of(new(Sliding(1), [], []), Start([0]), [duration], duration, [.. numbersOf.Select(_ => 1.0)], (step, results) =>
         {
             var run = 0;
             while (8 << run < duration / (step.End.Time - step.Start.Time) - 0.5)
@@ -411,9 +417,10 @@ public class MotionInTimeTests
         Assert.Equal(expected == 0 ? null : [Of((int)Math.Log2(settled.Steps / 8))], settled.Numbers);
         Assert.Equal(Math.Abs(Of((int)Math.Log2(settled.Steps / 8)) - Of((int)Math.Log2(settled.Steps / 16))), Assert.Single(settled.Changes));
 
-        // One number that settles does not help another one, and a very short motion has its 3 runs too.
+        // One number that settles does not help another one. The third run of 1/1024 s is at the limit, and a shorter motion has no number.
         Assert.Equal((settled.Steps, settled.Fault), (With(1.0 / 128, _ => 3, Of).Steps, With(1.0 / 128, _ => 3, Of).Fault));
-        Assert.Equal((32, expected == 32), (With(1e-6, Of).Steps, With(1e-6, Of).Fault is null));
+        Assert.Equal((32, expected == 32), (With(1.0 / 1024, Of).Steps, With(1.0 / 1024, Of).Fault is null));
+        Assert.Equal((0, MotionFault.TooFast), (With(1.0 / 1025, Of).Steps, With(1.0 / 1025, Of).Fault));
     }
 
     // A push of 10 N that goes back and forth 64 times in 1 s moves the mass. The middles of 8, 16 or 32 steps all fall on an instant when it is 0, so the
@@ -423,10 +430,66 @@ public class MotionInTimeTests
     {
         const double Rate = 64 * 2 * Math.PI;
         var motion = new MotionStep(Sliding(1), [], [new DragAndPush(1, default, 0, new(10, 0, 0), Rate)]);
-        SettledMotion With(double shortest) => SettledMotion.Of(motion, Start([0]), 1, shortest, [1e-3], (step, numbers) => numbers[0] = step.End.Values[0]);
+        SettledMotion With(double shortest) => SettledMotion.Of(motion, Start([0]), [1], shortest, [1e-3], (step, numbers) => numbers[0] = step.End.Values[0]);
         Assert.Equal(10 / Rate, With(1.0 / 64).Numbers![0], 1e-4);
         Assert.Equal(0, With(1).Numbers![0], 1e-9);
         Assert.Equal((null, MotionFault.TooFast), (With(1e-5).Numbers, With(1e-300).Fault));
+    }
+
+    // A push of 10 N on 1 kg starts at 0.505 s, inside a step of each run. The numbers settle on a false place if nobody gives this instant.
+    [Fact]
+    public void A_Push_That_Starts_In_A_Step_Needs_Its_Instant()
+    {
+        const double Begin = 0.505;
+        var motion = new MotionStep(Sliding(1), [], [new Given(new(1, null, default, new(10, 0, 0), default, null, null, null, "push", ValueState.Typed), (time, _) => time > Begin)]);
+        SettledMotion With(params double[] ends) => SettledMotion.Of(motion, Start([0]), ends, 1, [1e-3, 1e-3], (step, numbers) => (numbers[0], numbers[1]) = (step.End.Values[0], step.End.Speeds[0]));
+        var right = With(Begin, 1);
+        Assert.Equal(5 * (1 - Begin) * (1 - Begin), right.Numbers![0], 1e-12);
+        Assert.Equal(10 * (1 - Begin), right.Numbers[1], 1e-12);
+        Assert.Equal(5, With(1).Numbers![1], 1e-12);
+
+        // Each part has its steps: 11 in the first one, 24 in the second one and 8 in the shortest one. The third run has 4 times more.
+        Assert.Equal((11 + 24 + 8) * 4, SettledMotion.Of(new(Sliding(1), [], []), Start([0]), [0.13, 0.43, 0.53], 1, [1], (_, _) => { }).Steps);
+        Assert.Equal(MotionFault.TooFast, SettledMotion.Of(new(Sliding(1), [], []), Start([0]), [1.0 / 1000, 2.01 / 1000], 1, [1], (_, _) => { }).Fault);
+    }
+
+    // A jet of 20 N pushes back a body of 1 kg, between 0.495 m and 0.505 m. The body has 1 m/s and goes through in some 0.01 s. The caller must count this
+    // time in the shortest part: with 1 s the steps jump over the jet.
+    [Fact]
+    public void A_Force_At_One_Place_Needs_Its_Shortest_Time()
+    {
+        var jet = new Given(new(1, null, default, new(-20, 0, 0), default, null, null, null, "jet", ValueState.Typed), (_, place) => place.X is > 0.495 and < 0.505);
+        SettledMotion With(double shortest) => SettledMotion.Of(new(Sliding(1), [], [jet]), Start([0], [1]), [1], shortest, [0.01], (step, numbers) => numbers[0] = step.End.Speeds[0]);
+        Assert.Equal(Math.Sqrt(1 - 2 * 20 * 0.01), With(0.01).Numbers![0], 1e-3);
+        Assert.Equal(1, With(1).Numbers![0]);
+    }
+
+    // A turning part makes whole turns in the steps of the first runs, so its weight seems constant. No false speed comes out: the energy gives the right one.
+    [Fact]
+    public void A_Fast_Turn_Does_Not_Settle_On_A_False_Speed()
+    {
+        SettledMotion Turn(double angle, double turns, double duration, double margin) => SettledMotion.Of(new(Pendulum(1), [], []), Start([angle], [turns * 2 * Math.PI]), [duration], duration,
+            [margin, margin], (step, numbers) => (numbers[0], numbers[1]) = (step.End.Speeds[0], step.End.Values[0]));
+        double Right(double angle, double turns, double at) => Math.Sqrt(4 * Math.PI * Math.PI * turns * turns + 2 * Gravity * (Math.Cos(at) - Math.Cos(angle)));
+        var fast = Turn(1, 64, 0.25, 0.1);
+        Assert.Equal(Right(1, 64, fast.Numbers![1]), fast.Numbers[0], 1e-3);
+        Assert.InRange(fast.Steps, 64 * 16, 8192);
+        var random = new Random(24);
+        for (var i = 0; i < 10; i++)
+        {
+            var (angle, turns, duration) = (6 * random.NextDouble(), 5 + 100 * random.NextDouble(), 0.05 + 0.1 * random.NextDouble());
+            if (Turn(angle, turns, duration, 0.05) is { Numbers: [var speed, var end] })
+                Assert.Equal(Right(angle, turns, end), speed, 0.05);
+        }
+
+        // Two discs on one axis, where the limit is 392.7 rad/s. The turn of a part counts, and not the speed of its joint.
+        var disc = new LinkedPart(new(1, default, new(0.01, 0.01, 0.01, 0, 0, 0)), ValueState.Typed);
+        var discs = new MotionStep(Row(default, (JointKind.Pivot, At(0), disc), (JointKind.Pivot, At(0), disc)), [], []);
+        foreach (var (inner, outer, expected) in new (double, double, MotionFault?)[] { (390, -780, null), (400, -400, MotionFault.TooFast), (200, 200, MotionFault.TooFast), (200, 190, null) })
+        {
+            discs.Next(Start([0, 0], [inner, outer]), 1e-3, out var fault);
+            Assert.Equal(expected, fault);
+        }
     }
 
     [Fact]
@@ -435,7 +498,7 @@ public class MotionInTimeTests
         void Without(MotionFault fault, MotionStep motion, MotionState start, double duration = 0.01, CancellationToken stop = default)
         {
             // More steps do not help the first two, so there is one run.
-            var settled = SettledMotion.Of(motion, start, duration, duration, [1], (step, numbers) => numbers[0] = step.End.Values[^1], stop);
+            var settled = SettledMotion.Of(motion, start, [duration], duration, [1], (step, numbers) => numbers[0] = step.End.Values[^1], stop);
             Assert.Equal((null, fault, ValueState.Unknown), (settled.Numbers, settled.Fault, settled.Status));
             Assert.Equal(fault is MotionFault.Stopped or MotionFault.UnknownValue, settled.Steps == 8);
         }
@@ -452,6 +515,8 @@ public class MotionInTimeTests
         Without(MotionFault.UnknownValue, new(Row(default, (JointKind.Slider, new(default, AlongX), Point(1, default, ValueState.Unknown))), [], []), Start([0]));
         Without(MotionFault.UnknownValue, new(Sliding(1), [Spring(1) with { Status = ValueState.Unknown }], []), Start([0]));
         Without(MotionFault.UnknownValue, Pushed(Push(0, ValueState.Unknown)), Start([0]));
+        Without(MotionFault.UnknownValue, Pushed(Push(double.NaN, ValueState.Unknown)), Start([0]));
+        Without(MotionFault.UnknownValue, new(Row(default, (JointKind.Slider, new(default, AlongX), Point(0, default, ValueState.Unknown))), [], []), Start([0]));
         foreach (var size in new[] { 1e12, 1e200, double.NaN, double.PositiveInfinity })
             Without(MotionFault.TooLarge, Pushed(Push(size, ValueState.Typed)), Start([0]));
         Without(MotionFault.TooLarge, Pushed(Push(0, ValueState.Typed) with { Damping = new(double.NaN, 0, 0, 0, 0, 0) }), Start([0]));
@@ -466,12 +531,16 @@ public class MotionInTimeTests
         Without(MotionFault.Energy, new(cart, [], []), Start([0, 0.1]), 0.05);
     }
 
-    // Gives one record at each instant.
-    private sealed class Given(ForceRecord record) : IForceSource
+    // Gives one record at each instant, or only when the instant and the place of the body are right.
+    private sealed class Given(ForceRecord record, Func<double, Vector3D, bool>? when = null) : IForceSource
     {
         public int StateSize => 0;
 
-        public void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, ReadOnlySpan<double> state, List<ForceRecord> forces) => forces.Add(record);
+        public void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, ReadOnlySpan<double> state, List<ForceRecord> forces)
+        {
+            if (when is null || when(time, bodies[record.Body].Position))
+                forces.Add(record);
+        }
 
         public void Advance(double time, double step, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Span<double> state)
         {
@@ -497,6 +566,18 @@ public class MotionInTimeTests
         Assert.Equal(3 * Gravity / 700, hanging.Numbers![0], 1e-15);
         var scale = Row(Down, (JointKind.Pivot, At(0), new(new BodyMass(0.7, new(0.3, 0, 0), default) + new BodyMass(0.3, new(-0.7, 0, 0), default), ValueState.Typed)));
         Assert.Equal(0, Settle(new(scale, [], []), Start([0]), 1, 1e-3).Numbers![0], 1e-12);
+
+        // Three pushes that hold each other, on a line that leans, and two masses on a hub that turns about their centre.
+        var random = new Random(4);
+        for (var i = 0; i < 20; i++)
+        {
+            var (push, first, second) = (LinkedPartsTests.VectorOf(random, 1e4), random.NextDouble() + 0.1, random.NextDouble() + 0.1);
+            var (arm, lean) = (LinkedPartsTests.VectorOf(random, 0.5), new JointFrame(LinkedPartsTests.VectorOf(random, 0.4), UnitQuaternion.About(LinkedPartsTests.VectorOf(random, 1).Unit(), 1)));
+            IForceSource[] pushes = [.. new[] { 1, -0.3, -0.7 }.Select(part => new Given(new(1, null, default, push * part, default, null, null, null, "push", ValueState.Typed)))];
+            Assert.Equal(0, Settle(new(Row(default, (JointKind.Slider, lean, Point(1 + first, default))), [], pushes), Start([0]), 1, 1e-3).Numbers![0], 1e-9);
+            var hub = Row(LinkedPartsTests.VectorOf(random, 10), (JointKind.Pivot, lean, new(new BodyMass(0.1, default, new(0.01, 0.01, 0.01, 0, 0, 0)), ValueState.Typed)));
+            Assert.Equal(1, Settle(new(hub, [], []), Start([1]), 1, 1e-3).Numbers![0], 1e-9);
+        }
     }
 
     // A step of a motion that the closed form gives: the four works, the energy, and the effort of the spring and the damper as a force.
@@ -581,6 +662,11 @@ public class MotionInTimeTests
         Assert.Equal(64, With(Spring(Stiffness(15))).Steps);
         Assert.Equal(32, With(Spring(Stiffness(17))).Steps);
         Assert.Equal(64, With(Spring(Stiffness(17)), Spring(1e-9 * Stiffness(17), joint: 1)).Steps);
+
+        // The second run alone meets an instant with no force. The runs of 32, 64 and 128 steps are the 3 that agree. A number that is no number is refused.
+        var broken = new MotionStep(Sliding(1), [], [new Given(new(1, null, default, new(double.NaN, 0, 0), default, null, null, null, "push", ValueState.Typed), (time, _) => time == 1.0 / 32)]);
+        Assert.Equal((128, null), (Settle(broken, Start([0]), 1, 1).Steps, Settle(broken, Start([0]), 1, 1).Fault));
+        Assert.Equal(MotionFault.TooLarge, SettledMotion.Of(new(Sliding(1), [], []), Start([0]), [1.0 / 1024], 1, [1], (_, numbers) => numbers[0] = double.NaN).Fault);
     }
 
     [Fact]
@@ -600,8 +686,10 @@ public class MotionInTimeTests
             Assert.Throws<ArgumentException>(() => Settle(motion, Start([0, 0], memory: 1), time, 1));
         }
         Assert.Throws<ArgumentException>(() => Settle(motion, Start([0, 0], memory: 1), double.PositiveInfinity, 1));
-        foreach (var shortest in new[] { 0, 1.5, double.NaN })
-            Assert.Throws<ArgumentException>(() => SettledMotion.Of(motion, Start([0, 0], memory: 1), 1, shortest, [1], (_, _) => { }));
+        foreach (var shortest in new[] { 0, double.NaN })
+            Assert.Throws<ArgumentException>(() => SettledMotion.Of(motion, Start([0, 0], memory: 1), [1], shortest, [1], (_, _) => { }));
+        foreach (var ends in new double[][] { [], [1, 1], [2, 1] })
+            Assert.Throws<ArgumentException>(() => SettledMotion.Of(motion, Start([0, 0], memory: 1), ends, 1, [1], (_, _) => { }));
     }
 
     // The same bits on each system: the pipeline runs this test on three of them, and its macOS is arm64 (ADR-0801 item 1).

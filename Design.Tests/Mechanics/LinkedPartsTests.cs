@@ -120,7 +120,7 @@ public class LinkedPartsTests
                     peaks[joint] = Math.Max(peaks[joint], Math.Abs(motor.NeededEffort(forces[joint].Effort, motions[joint])));
             }
         MotionCase.Judge("MOT-25.json", new() { ["rotor 0.022: peak at the hip"] = peaks[0], ["rotor 0.022: peak at the knee"] = peaks[1] },
-            "shortest time, rotor 0.022", "shortest time, rotor 0.024", "shortest time, rotor 0.026",
+            "2.4 s: word", "shortest time, rotor 0.022", "shortest time, rotor 0.024", "shortest time, rotor 0.026",
             "2.4 s, rotor 0.024: the knee is 0.1 degree late at", "2.4 s, rotor 0.024: largest lag of the knee");
     }
     internal static double Number(Random random, double size) => (random.NextDouble() * 2 - 1) * size;
