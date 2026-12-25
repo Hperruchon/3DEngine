@@ -267,7 +267,7 @@ names. Do not read all of them.
 | [0259](0259-getjoints-names-each-unresolved-joint.md) | GetJoints names each joint whose parent or child is not a live body as unresolved, and keeps the state of its record | Accepted | Queries, assembly | 0193 | — |
 | [0260](0260-the-word-goes-avoids-the-proposal.md) | The word "goes" on a body that a proposal removes moves up past each text and control of the proposal that it meets | Accepted | Agent, window | 0218 | — |
 | [0261](0261-a-ring-that-turns.md) | A ring of a body with no room for each tool turns, so a swipe along it shows the tools that the small ring leaves out | Amended | Clients, rendering | 0119, 0122, 0202 | 0309 |
-| [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Accepted | Contracts, assembly | — | — |
+| [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Amended | Contracts, assembly | — | 0617 |
 | [0263](0263-a-pattern-of-a-body.md) | A linear, a grid and a radial pattern of a body give instances of the body in one step | Accepted | Assembly | — | — |
 | [0264](0264-the-access-of-a-tool.md) | A query checks that a cylinder of a tool on the axis of a screw is free of each body | Amended | Assembly | — | 0401, 0305 |
 | [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Amended | Assembly | — | 0286, 0609 |
@@ -371,3 +371,4 @@ A withdrawn or superseded record leaves the repository (ADR-0293). Its number is
 Removed numbers: 0003, 0011.
 | [0614](0614-fewer-documents-and-lighter-rules.md) | The plan has fewer documents, and only a few changes need another agent or a planted fault | Accepted | Process, run | 0288, 0290 | — |
 | [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Accepted | Contracts, geometry, assembly | 0239 | — |
+| [0617](0617-the-mirror-of-a-body.md) | The mirror of a body is a new part that follows its source, or the second half of one body | Accepted | Contracts, geometry | 0262 | — |

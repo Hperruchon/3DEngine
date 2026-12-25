@@ -12,6 +12,7 @@ affects:
   - Design.Core/Analysis/**
   - Design.Core/DocumentSession.cs
   - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Mechanics/MotionInputs.cs
   - Design.Core/Persistence/CalculationResult.cs
   - Design.Core/Persistence/ResultStore.cs
   - Design.Api.Http/AgentFork.cs
@@ -95,3 +96,4 @@ measure the two. A "Save as..." writes each result again while the commands wait
 
 - 2026-12-25 · TASK-1206 · Written.
 - 2026-12-25 · TASK-0665 · Item 6: the start does not empty the folder of the working files any more (ADR-0205 item 4).
+- 2026-12-26 · TASK-1631 · No decision changes. The affects field names the key of the motion.

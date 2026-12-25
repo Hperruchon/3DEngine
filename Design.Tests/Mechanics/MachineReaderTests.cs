@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Data;
 using Design.Contracts.Geometry;
+using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core;
@@ -23,11 +24,17 @@ public sealed class MachineReaderTests
     private const double Degree = Math.PI / 180;
 
     // A project made by commands, with the backend that its bodies need.
-    private sealed class Project
+    internal sealed class Project
     {
         private readonly IGeometryBackend backend = new InProcessMeshBackend();
 
-        public Project() => Session = new(DesignHosting.CreateDefault(backend));
+        public Project(IQueryHandler? calculation = null)
+        {
+            var kit = DesignHosting.CreateDefault(backend);
+            if (calculation is not null)
+                kit.QueryRegistry.Register(calculation);
+            Session = new(kit);
+        }
 
         public DocumentSession Session { get; }
 
@@ -63,7 +70,7 @@ public sealed class MachineReaderTests
             => Do(new AddMotionCommand { MotionName = "Walk", Orders = orders.Replace('\'', '"'), HeldBodyIds = string.Join(',', held), WeightX = 0, WeightY = 0, WeightZ = -1 }, "motionId");
 
         public async Task<Machine> Read(Guid motion) => (await Session.Read((view, _) =>
-            MachineReader.Begin(SectionView.Live(view), backend, view.Records<MotionRecord>().Single(item => item.Id == motion), CancellationToken.None)))(CancellationToken.None);
+            MachineReader.Begin(SectionView.Live(view), backend, view.Records<MotionRecord>().Single(item => item.Id == motion), CancellationToken.None))).Machine(CancellationToken.None);
 
         public async Task<Machine> Hold(params Guid[] held) => await Read(await Motion(held));
 
@@ -285,7 +292,7 @@ public sealed class MachineReaderTests
         await arm.Project.Do(new SetBodyMassCommand { BodyId = bare, MassLow = "9", MassHigh = "11", State = "measured", Source = "S" });
         machine = await arm.Project.Hold(arm.Ground);
         Assert.Equal((MachineWords.MassNotSure, "depends"), (Only(machine).Kind, Only(machine).Word));
-        Assert.Equal([MachineReader.NoTypicalMass], machine.Findings[0].Reasons);
+        Assert.Equal([MachineReading.NoTypicalMass], machine.Findings[0].Reasons);
         Assert.Null(machine.Linked(part => part.Value));
         Assert.NotNull(machine.Linked(part => part.High));
 

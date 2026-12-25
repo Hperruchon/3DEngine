@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 102 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
+L'app compte 104 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -30,6 +30,7 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
 | Trou : une touche sur une face plate, puis le diamètre et la profondeur | Fenêtre |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
+| Pièce en miroir, liée à la première, ou moitié de pièce complétée par son miroir | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre | Agent |
 | Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
 | Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi | Agent |
@@ -57,6 +58,7 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |
 | Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Agent |
+| Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 
 ## Vérifier

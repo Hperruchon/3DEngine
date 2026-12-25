@@ -170,6 +170,9 @@ internal static class ReasonTexts
         Codes.LidInvalid => "reason.lid-invalid",
         Codes.LidNoRoom => "reason.lid-no-room",
         Codes.LidNotFound => "reason.lid-not-found",
+        Codes.MirrorPlane => "reason.mirror-plane",
+        Codes.MirrorEmpty => "reason.mirror-empty",
+        Codes.MirrorApart => "reason.mirror-apart",
         _ => null,
     };
 }

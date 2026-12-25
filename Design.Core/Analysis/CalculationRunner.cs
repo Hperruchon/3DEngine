@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Core.Persistence;
+using Design.Values;
 
 namespace Design.Core.Analysis;
 
@@ -31,7 +32,11 @@ public sealed record CalculationRun(
 }
 
 // The last kept result of a question, and if the design changed after it.
-public sealed record KeptResult(CalculationResult Result, bool Stale);
+public sealed record KeptResult(CalculationResult Result, bool Stale)
+{
+    // The word to show. A result that is out of date proves nothing about the design of now, so its old word does not come back.
+    public Verdict Verdict => Stale ? Verdict.NotVerified : Result.Answer.Verdict;
+}
 
 // ADR-0605 items 1 and 7 (row B2.2, TASK-1206): the one runner of the long calculations of a session. The window calls it directly, also
 // on the phone, and the surface gives it to an agent as POST, GET and DELETE /runs.

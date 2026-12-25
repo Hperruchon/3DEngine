@@ -913,19 +913,46 @@ New tests: 12. New diagnostic codes: three. Open entries: none. Open findings: n
 
 New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none.
 
-## v0.729 — A solid part has the error of its movement, from three grids (S8.3, TASK-0816)
+## v0.729 — CheckMaking gives the surfaces in the air of each printed part (B7.10, TASK-1228)
 
-`Design.Mechanics/Solid/GridStudy.cs` answers one question on three grids. It gives the movement of the finest one and its error, or one reason and no number.
-`Grid.Halved` cuts each brick in two. Three new reasons have a text in both languages: the grids are not one part, the grids do not
-settle, and the part lifts from a piece of its support.
+Each printed part of `CheckMaking` has `inAir`: the area in mm2 that hangs in the air, and the reference of each face with its part of the area.
 
-- **Decision (ADR-0404):** the error is about three times the last step. The rule of the sheet was too small for about one random plane part in thirteen.
-- **Case SOL-36:** box 1 moves 0.2148 mm with an error of 0.0223 mm. Two grids run in the pipeline, and all of them in `eng/long-cases` (30 s, 13 GB of memory).
-- **Judge:** two finer grids. 5 of 2402 and 1 of 3091 plane answers had an error that was too small, the worst one by a factor of 2.9. On 200 random solid
-  parts, 126 had an answer and none was wrong.
+- **Information only:** it changes no word. A test compares the words with a surface in the air and with none.
+- **Absent, not 0:** the direction down, the layers or the shape is not known.
+- **The marks in the view do not exist.** The references are those of `GetFaces`, so row B7.7 can mark the faces.
+- **Two large tori:** `CheckMaking` did not finish with two tori on one centre. The gap search is not the cause. The cause is the exact overlap test of `CheckFits`. One pair took 11 minutes. The limit of this test (ADR-0206) is not changed, because a new value can change a word. `docs/limits.md` says it.
 
-- **Review:** two high findings and one low finding, all corrected. The error was too small for a part that partly lifts from its support, and a support that ended near a
-  line was read at the wrong place. Both give a reason now. Only 27 of 1105 random laid parts have an error now.
+Proof: the three areas of M7-16, a part at 45 degrees with different turns, and three planted faults.
+Not verified: no part was printed, and nobody started the app. New tests: 4, and one of them is a part of an old test that took one second. New diagnostic codes: none. Open entries: none. Open findings: none.
 
-No program uses it yet: row S8.10 does. Not verified: no outside program checked the error, and it ran on Windows only. New tests: 30. New diagnostic codes:
-none. Open entries: none. Open findings: none in this row.
+## v0.730 — A kept result of a motion knows when it is out of date (S3.5, TASK-1631)
+
+- **What exists.** `MachineReading` holds all that the calculation of a motion reads. `MotionInputs` makes the key of ADR-0605 from it, and the name of the kept file.
+- **Out of date.** The proof changes a lead, a mass, a material, a size, a joint value, a stop, a loose joint, a motor sheet, a spring, an order, the method
+  and a part that comes near. A new name keeps the result, and an undo gives it back.
+- **Nothing forgotten.** A test changes each member of `MachineReading` and wants another key. A later input that the key does not have makes it fail.
+- **The word.** `KeptResult.Verdict` never gives the old word of a result that is out of date.
+- **The safe side.** A body that somebody adds, also far away, makes the result out of date, because the answer names it.
+- **Not here.** S3.6 calculates the motion, gives the word and emits `W-MOTION-RESULT-NOT-SAVED`. No command or query uses the key now.
+- **Not verified.** No other agent read the change. The checks ran on Windows only.
+
+New tests: 6. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.731 — A body has its mirror, as a second part that follows it or as the other half of one body (B6.6, TASK-1227)
+
+`MirrorBody` and `SetMirror` give the mirror of a body about a plane of the project, a datum or a flat face (ADR-0617).
+
+- `new` makes a part that follows the shape of its source. It takes the role, the material, the filling, the process and the mirrored direction down.
+  `notTaken` names the joints, the fits, the screws and the typed mass that it does not take.
+- `joined` completes a half that touches the plane with a face. The result is one body, and its faces keep their names.
+- `E-MIRROR-PLANE`, `E-MIRROR-EMPTY` and `E-MIRROR-APART` refuse a wrong mirror with its reason.
+
+A record of a body has one more optional field, `Mirror`. Each kept old project opens with the same design.
+
+What stays: the window has no mirror. The joined mirror of a sphere takes about 56 s, as a union of two spheres does. When the first form of a source is gone, a
+mirror of its mirror cannot take another plane. A view draws the circle of a hole for one copy only (R-0116, an older fault).
+
+Proofs, on Windows only. Two tests compare the result with a second way. Five planted faults each make a test fail. Another agent calculated the four cases by
+hand, agreed, and accepts ADR-0617. Its three medium and two low findings are corrected. No agent read the correction. Nobody opened the STEP, STL or 3MF file of a copy.
+
+New tests: 25. New diagnostic codes: three. Open entries: R-0116. Open findings: none.

@@ -393,7 +393,7 @@ public static class StepExport
     // The volume of a shell times six, by the divergence theorem: each face gives a point of its plane dot the sum of the
     // cross products of its loops. A hole turns the other way, so its part is negative. An outer shell has a positive
     // volume, because each face turns counter-clockwise seen from outside; a void has a negative one.
-    private static Rational Volume(Brep brep, IReadOnlyList<int> shell)
+    internal static Rational Volume(Brep brep, IReadOnlyList<int> shell)
     {
         var sum = Rational.Zero;
         foreach (var f in shell)

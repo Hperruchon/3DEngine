@@ -112,10 +112,11 @@ public sealed class AddPatternCommandHandler : ICommandHandler, ICommandEncoder
         var bodies = copies.Select(copy => new BodyRecord(
             new BodyHandle(copy.Handle),
             BodyRecord.InstanceKind,
-            Geometry: source.GeometryKey,
+            Geometry: named.Mirror is null ? source.GeometryKey : named.GeometryKey,
             Fault: source.Fault,
             Placement: Placements.Stored(copy.Placement),
-            Source: source.Handle.Id)).ToList();
+            Source: source.Handle.Id,
+            Mirror: named.Mirror)).ToList();
         var outputs = new Outputs(new Dictionary<string, object?>
         {
             ["bodyIds"] = copies.Select(copy => copy.Handle).ToList(),

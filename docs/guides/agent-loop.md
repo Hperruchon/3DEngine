@@ -81,6 +81,10 @@ refused, or an answer does not have its shape, the test fails.
   end of the groove (`groove-x`) and the end of the lid (`-x`), at the distance 0. A joint with `asPlaced` does not follow a longer box. A new size of the space, or
   `SetLid` with each value of the cut, makes the box and the lid again. The upper limit of the joint does not change with them: send `SetJointLimits`. Then `CheckTravel`
   says where the lid stops (ADR-0616).
+- **Make a mirrored part with `MirrorBody`.** It takes `bodyId`, `mode` and one plane: `plane` (`xy`, `xz` or `yz` of the project), `datumId`, or a flat face of the body
+  (`featureId`, `element`, `itemId`). `new` gives a second part that follows its source, as an instance does. The output `notTaken` names what it does not have: `joints`,
+  `fits`, `screws` or `mass`. `joined` completes a half and gives one body, and the half must touch the plane with a face. `SetMirror` takes `mirrorId` and another
+  plane. `RemoveBody` takes a new part out, and `RemoveFeature` takes a joined mirror out (ADR-0617).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
@@ -198,6 +202,7 @@ refused, or an answer does not have its shape, the test fails.
 - **Read if a part can be printed.** The list `parts` of `CheckMaking` has one line for each made part. `plate` says if it goes on the printer, with its sides on the plate
   and its height in mm. "turn the part on the plate" says that it enters only at an angle. `wall` compares the thinnest wall with a requirement, or with the value `minWall`.
   Type the plate of the printer with `SetDataValue` (`plateX`, `plateY`, `plateZ`, `cornerX`, `cornerY`). A corner of 0 says that no corner is closed (ADR-0615).
+  `inAir` gives the area in mm2 that hangs in the air, and its faces. It is information and changes no word. It is absent when the layers or the direction down is not known.
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of

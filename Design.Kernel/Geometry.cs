@@ -49,6 +49,12 @@ public readonly record struct PlaneR(Vector3R Normal, Rational Offset)
         return ((across * a.Offset) + (c.Normal.Cross(a.Normal) * b.Offset) + (a.Normal.Cross(b.Normal) * c.Offset)) * (Rational.One / a.Normal.Dot(across));
     }
 
+    // Row B6.6 (ADR-0617): the point on the other side of the plane, at the same distance. The normal can have each length.
+    public Vector3R Mirror(Vector3R point) => point - (Normal * (2 * (Normal.Dot(point) - Offset) / Normal.Dot(Normal)));
+
+    // The mirrored direction: a direction has no place, so the offset does not count.
+    public Vector3R MirrorDirection(Vector3R direction) => direction - (Normal * (2 * Normal.Dot(direction) / Normal.Dot(Normal)));
+
     // The sign of n · p - d: +1 in front of the plane, -1 behind it, 0 on it.
     public int Side(Vector3R p) => Rational.SignOfDotMinus(Normal.X, p.X, Normal.Y, p.Y, Normal.Z, p.Z, Offset);
 }

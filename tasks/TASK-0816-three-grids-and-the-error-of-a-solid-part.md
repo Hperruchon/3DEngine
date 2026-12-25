@@ -72,6 +72,7 @@ Out: the error of a stress and the rule of 20 % (S8.6), the choice of the first 
 - 2026-12-25: documents written. The review of ADR-0404 and of the code starts.
 - 2026-12-26: the review found two high faults: a part that partly lifts from its support, and a support that ends near a line. Each gives a reason now.
 - 2026-12-26: the second look closed the three findings, and ADR-0404 is accepted. Its two low findings are corrected: a gap that the grid cannot see, and a comment.
+- 2026-12-26: `main` taken in at v0.731. The ledger, the two pages in French and the test floor had a conflict, and the work of both sides is kept.
 
 ## Outcome
 
