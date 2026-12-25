@@ -1,0 +1,36 @@
+{
+  "case": "M7-20",
+  "title": "A missing value, and the lip of box 1",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-20",
+  "rows": ["B7.2","B7.3"],
+  "checked": "one agent; the second calculation is not done yet",
+  "note": "B7.2 proves the lines with no process and no material. B7.3 proves box 1. The typed drop of 0.12 is new: it is the last value that is not refused (section 7.5).",
+  "given": [
+    { "name": "box 1", "value": "on its floor, IT11, layers of 0.16, first layer 0.20" },
+    { "name": "range of the gap in height", "value": "0.060 to 0.180", "unit": "mm" },
+    { "name": "rule of the drop", "value": "take the drop off the two ends of the gap" }
+  ],
+  "answers": [
+    { "name": "no process: answer", "property": "not chosen" },
+    { "name": "no material: answer", "verdict": "not-verified", "how": "the answer names the material" },
+    { "name": "no material: value that is missing", "property": "material" },
+    { "name": "box 1: gap in height, low", "unit": "mm", "value": 0.06, "tolerance": 0.000001, "sheet": "0.06", "how": "M7-8, layers of 0.16 with IT11" },
+    { "name": "box 1: gap in height, high", "unit": "mm", "value": 0.18, "tolerance": 0.000001, "sheet": "0.18", "how": "M7-8, layers of 0.16 with IT11" },
+    { "name": "box 1: line of the gap in height", "verdict": "good", "how": "the limits are inside" },
+    { "name": "box 1: line of the lip, no typed drop", "verdict": "not-verified", "how": "the drop is not known" },
+    { "name": "box 1: drop that is permitted before the lid rubs", "unit": "mm", "value": 0.06, "tolerance": 0.000001, "sheet": "0.06", "how": "the low end of the gap goes to 0" },
+    { "name": "box 1: the whole, no typed drop", "verdict": "not-verified", "how": "the worst line gives the word" },
+    { "name": "box 1: line of the lip, typed drop 0", "verdict": "good", "how": "the gap becomes 0.06 to 0.18" },
+    { "name": "box 1: line of the lip, typed drop 0.05", "verdict": "depends", "how": "the gap becomes 0.01 to 0.13" },
+    { "name": "box 1: line of the lip, typed drop 0.07", "verdict": "depends", "how": "the gap becomes -0.01 to 0.11" },
+    { "name": "box 1: line of the lip, typed drop 0.12", "verdict": "depends", "how": "the gap becomes -0.06 to 0.06" },
+    { "name": "box 1: line of the lip, typed drop 0.13", "verdict": "refused", "how": "the gap becomes -0.07 to 0.05" }
+  ],
+  "plantedErrors": [
+    { "error": "the line of the lip is left out", "name": "box 1: the whole, no typed drop", "value": "good" },
+    { "error": "a missing drop counts as zero", "name": "box 1: line of the lip, no typed drop", "value": "good" },
+    { "error": "the drop leaves the low end only", "name": "box 1: line of the lip, typed drop 0.13", "value": "depends" },
+    { "error": "no process gives a word of the making", "name": "no process: answer", "value": "good" },
+    { "error": "a lid that does not rub is good", "name": "box 1: line of the lip, typed drop 0.05", "value": "good" }
+  ]
+}

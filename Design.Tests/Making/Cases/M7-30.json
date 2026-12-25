@@ -1,0 +1,34 @@
+{
+  "case": "M7-30",
+  "title": "The pin of the hinge box: the hold is not calculated yet",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-30",
+  "rows": ["B7.2"],
+  "checked": "one agent; the second calculation is not done yet",
+  "sources": [
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "given": [
+    { "name": "bought pin, low", "value": 2.986, "unit": "mm" },
+    { "name": "bought pin, high", "value": 3, "unit": "mm" },
+    { "name": "printed hole", "value": 2.989, "unit": "mm" },
+    { "name": "function", "value": "press" },
+    { "name": "range, tightening", "value": "-0.004 to 0.012", "unit": "mm" },
+    { "name": "IT9 to 3 mm", "value": 0.025, "unit": "mm", "source": "FIT-106" },
+    { "name": "IT11 to 3 mm", "value": 0.06, "unit": "mm", "source": "FIT-106" }
+  ],
+  "answers": [
+    { "name": "drawn tightening, low", "unit": "mm", "value": -0.003, "tolerance": 0.000001, "sheet": "-0.003", "how": "pin less hole" },
+    { "name": "drawn tightening, high", "unit": "mm", "value": 0.011, "tolerance": 0.000001, "sheet": "0.011", "how": "pin less hole" },
+    { "name": "tightening with IT9, low", "unit": "mm", "value": -0.0155, "tolerance": 0.000001, "sheet": "-0.0155", "how": "the hole adds half of its width at each end; the pin has no class" },
+    { "name": "tightening with IT9, high", "unit": "mm", "value": 0.0235, "tolerance": 0.000001, "sheet": "0.0235", "how": "the hole adds half of its width at each end; the pin has no class" },
+    { "name": "tightening with IT11, low", "unit": "mm", "value": -0.033, "tolerance": 0.000001, "sheet": "-0.033", "how": "the same" },
+    { "name": "tightening with IT11, high", "unit": "mm", "value": 0.041, "tolerance": 0.000001, "sheet": "0.041", "how": "the same" },
+    { "name": "answer of the drawing", "verdict": "not-verified", "how": "the hold is not calculated before milestone 11" },
+    { "name": "answer of the making", "verdict": "not-verified", "how": "the app writes the interval and does not compare it" }
+  ],
+  "plantedErrors": [
+    { "error": "the row \"Refusé\" of section 7.4 for this function: the good hinge box is refused", "name": "answer of the making", "value": "refused" },
+    { "error": "the drawn tightening is in the range, so the answer is good", "name": "answer of the drawing", "value": "good" },
+    { "error": "a class also for the bought pin", "name": "tightening with IT11, high", "value": 0.071, "unit": "mm" }
+  ]
+}

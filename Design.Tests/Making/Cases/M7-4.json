@@ -1,0 +1,27 @@
+{
+  "case": "M7-4",
+  "title": "Sides drawn too near: also a very good printer fails",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-4",
+  "rows": ["B7.2"],
+  "checked": "one agent; the second calculation is not done yet",
+  "sources": [
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "given": [
+    { "name": "drawn gap", "value": 0.05, "unit": "mm" },
+    { "name": "best class", "value": "IT9" },
+    { "name": "worst class", "value": "IT14" },
+    { "name": "IT9 above 50 to 80 mm", "value": 0.074, "unit": "mm", "source": "FIT-106" },
+    { "name": "range, low", "value": 0.14, "unit": "mm" },
+    { "name": "range, high", "value": 0.52, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "best gap, low", "unit": "mm", "value": -0.024, "tolerance": 0.000001, "sheet": "-0.024", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "best gap, high", "unit": "mm", "value": 0.124, "tolerance": 0.000001, "sheet": "0.124", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "answer", "verdict": "refused", "how": "the best class leaves the range" }
+  ],
+  "plantedErrors": [
+    { "error": "a part of the interval in the range is sufficient for \"depends\"", "name": "answer", "value": "depends" },
+    { "error": "a gap below zero becomes zero", "name": "best gap, low", "value": 0, "unit": "mm" }
+  ]
+}

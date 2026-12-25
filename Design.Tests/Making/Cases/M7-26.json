@@ -1,0 +1,16 @@
+{
+  "case": "M7-26",
+  "title": "STEP file of a part with a round hole",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-26",
+  "rows": ["B7.6"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "given": [
+    { "name": "part", "value": "one body with one round hole" }
+  ],
+  "answers": [
+    { "name": "surface of the hole", "property": "a cylinder" }
+  ],
+  "plantedErrors": [
+    { "error": "the list form of the export, with empty curves", "name": "surface of the hole", "value": "flat faces" }
+  ]
+}

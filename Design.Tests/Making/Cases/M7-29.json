@@ -1,0 +1,46 @@
+{
+  "case": "M7-29",
+  "title": "Option: the lip slanted at 45 degrees",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-29",
+  "rows": ["B8.4"],
+  "checked": "one agent; the second calculation is not done yet",
+  "note": "The corners of the rib are rounded to 0.001 in the sheet. From them the gap in height is 0.3303 and the normal gap 0.2264; the drawn gap is 0.33 and 0.2262. The tolerance of 0.0005 takes the two. The word of the layers of 0.16 is \"depends\" and not \"refused\", as in the sheet: the app can change the layer. The bend of the arms was found again with a simple balance of the lid about the back end of its ribs, with no friction.",
+  "given": [
+    { "name": "lower face of the lip, in y and z", "value": "(1.6, 35.05) to (3.2, 36.75): 1.7 up for 1.6 across", "unit": "mm" },
+    { "name": "outer face of the rib of the lid, in y and z", "value": "(1.765, 34.895) to (2.805, 36.0)", "unit": "mm" },
+    { "name": "range of \"slide-wide\" at the width of the lid", "value": "0.140 to 0.520", "unit": "mm" },
+    { "name": "IT11 above 50 to 80 mm", "value": 0.19, "unit": "mm", "source": "FIT-106" },
+    { "name": "stair of a printed slope", "value": "half a layer for each of the two slopes" },
+    { "name": "floor of the groove", "value": "on a layer" },
+    { "name": "lowest overlap, stiffness and friction of the catch", "value": "docs/design/objects.md, section 3.3, with the drawn sizes and the errors of IT14" }
+  ],
+  "answers": [
+    { "name": "surface in the air under the slanted lips", "unit": "mm2", "value": 0, "tolerance": 0.000001, "sheet": "0", "how": "2 x 1.6² is less than 1.6² + 1.7²" },
+    { "name": "gap along the normal, each side, lid in the middle", "unit": "mm", "value": 0.226385, "tolerance": 0.0005, "sheet": "0.2262", "how": "(0.165 x 1.7 + 0.155 x 1.6) / √(1.6² + 1.7²)" },
+    { "name": "gap in height, lid in the middle", "unit": "mm", "value": 0.330312, "tolerance": 0.0005, "sheet": "0.33", "how": "sum of the two gaps / (2 x 0.685365)" },
+    { "name": "lid moved 0.10: near side", "unit": "mm", "value": 0.153565, "tolerance": 0.0005, "sheet": "0.1534", "how": "less 0.10 x 1.7 / √(1.6² + 1.7²)" },
+    { "name": "lid moved 0.10: far side", "unit": "mm", "value": 0.299205, "tolerance": 0.0005, "sheet": "0.2990", "how": "more the same" },
+    { "name": "gap in height, lid moved 0.10", "unit": "mm", "value": 0.330312, "tolerance": 0.0005, "sheet": "0.33", "how": "the sum does not change" },
+    { "name": "layers of 0.08, IT11, low", "unit": "mm", "value": 0.1490625, "tolerance": 0.0005, "sheet": "0.149", "how": "0.33 ± (0.095 x 1.7 / 1.6 + 0.08)" },
+    { "name": "layers of 0.08, IT11, high", "unit": "mm", "value": 0.5109375, "tolerance": 0.0005, "sheet": "0.511", "how": "0.33 ± (0.095 x 1.7 / 1.6 + 0.08)" },
+    { "name": "layers of 0.08: answer", "verdict": "good", "how": "inside" },
+    { "name": "layers of 0.16, IT11, low", "unit": "mm", "value": 0.0690625, "tolerance": 0.0005, "sheet": "0.069", "how": "0.33 ± (0.095 x 1.7 / 1.6 + 0.16)" },
+    { "name": "layers of 0.16, IT11, high", "unit": "mm", "value": 0.5909375, "tolerance": 0.0005, "sheet": "0.591", "how": "0.33 ± (0.095 x 1.7 / 1.6 + 0.16)" },
+    { "name": "layers of 0.16: answer", "verdict": "depends", "how": "the interval leaves the range, and the app names the layer of 0.08 that gives \"good\"" },
+    { "name": "weight of the lid with its two ribs", "unit": "N", "value": 0.185881, "tolerance": 0.0001, "sheet": "0.1859", "how": "the lid of box 1 and two ribs of 95.63 mm3" },
+    { "name": "bend of each arm, printed full", "unit": "mm", "value": 0.0159, "tolerance": 0.0015, "sheet": "0.016", "how": "the lid rests on its ribs and on the ends of its arms; the slope turns the load of an end into a push on the side" },
+    { "name": "bend of each arm, filling not known", "unit": "mm", "value": 0.0421, "tolerance": 0.003, "sheet": "0.041", "how": "the same, with E 893" },
+    { "name": "lowest hold, printed full", "unit": "N", "value": 0.4821, "tolerance": 0.0048, "sheet": "0.482", "how": "one arm, with the bend off the overlap of 0.495" },
+    { "name": "lowest hold, filling not known", "unit": "N", "value": 0.1725, "tolerance": 0.0017, "sheet": "0.173", "how": "the same, with E 893" },
+    { "name": "catch, printed full: answer", "verdict": "good", "how": "the hold is 2.59 times the weight" },
+    { "name": "catch, filling not known: answer", "verdict": "depends", "how": "the hold is 0.93 times the weight, and the filling decides" },
+    { "name": "line of the drop of the lip", "property": "absent" }
+  ],
+  "plantedErrors": [
+    { "error": "a rise of 1.5 for 1.6 across", "name": "surface in the air under the slanted lips", "value": 335.36, "unit": "mm2" },
+    { "error": "the gap of the near side only", "name": "gap in height, lid moved 0.10", "value": 0.2240625, "unit": "mm" },
+    { "error": "the push on the arms is forgotten", "name": "lowest hold, printed full", "value": 0.498, "unit": "N" },
+    { "error": "the stair of the layers is forgotten", "name": "layers of 0.16, IT11, low", "value": 0.2290625, "unit": "mm" },
+    { "error": "the stair of the layers is forgotten", "name": "layers of 0.16: answer", "value": "good" }
+  ]
+}

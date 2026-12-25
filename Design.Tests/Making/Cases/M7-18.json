@@ -1,0 +1,20 @@
+{
+  "case": "M7-18",
+  "title": "When a file is out of date",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-18",
+  "rows": ["B7.6"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "given": [
+    { "name": "start", "value": "the files of the part are up to date" }
+  ],
+  "answers": [
+    { "name": "a new name for the part", "property": "up to date" },
+    { "name": "a new size", "property": "stale" },
+    { "name": "undo of the new size", "property": "up to date" }
+  ],
+  "plantedErrors": [
+    { "error": "the version of the document decides", "name": "a new name for the part", "value": "stale" },
+    { "error": "the geometry key is not compared", "name": "a new size", "value": "up to date" },
+    { "error": "a file that was stale stays stale", "name": "undo of the new size", "value": "stale" }
+  ]
+}

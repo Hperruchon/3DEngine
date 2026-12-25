@@ -1,0 +1,23 @@
+{
+  "case": "M7-9",
+  "title": "A height at the exact middle of a layer gives two values",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-9",
+  "rows": ["B7.3"],
+  "checked": "one agent; the second calculation is not done yet",
+  "given": [
+    { "name": "first layer", "value": 0.2, "unit": "mm" },
+    { "name": "layer", "value": 0.2, "unit": "mm" },
+    { "name": "height 1", "value": 20.1, "unit": "mm" },
+    { "name": "height 2", "value": 2.1, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "height 1, low value", "unit": "mm", "value": 20, "tolerance": 0.000001, "sheet": "20.0", "how": "(20.1 - 0.2) / 0.2 = 99.5" },
+    { "name": "height 1, high value", "unit": "mm", "value": 20.2, "tolerance": 0.000001, "sheet": "20.2", "how": "99.5 goes up" },
+    { "name": "height 2, low value", "unit": "mm", "value": 2, "tolerance": 0.000001, "sheet": "2.0", "how": "(2.1 - 0.2) / 0.2 = 9.5" },
+    { "name": "height 2, high value", "unit": "mm", "value": 2.2, "tolerance": 0.000001, "sheet": "2.2", "how": "9.5 goes up" }
+  ],
+  "plantedErrors": [
+    { "error": "always round up", "name": "height 1, low value", "value": 20.2, "unit": "mm" },
+    { "error": "always round down", "name": "height 2, high value", "value": 2, "unit": "mm" }
+  ]
+}

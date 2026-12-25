@@ -121,6 +121,7 @@ row that left is never used again.
 - B2.4 — The walls stand in the one list of the checks, with a limit that has a measure and a source. v0.696, TASK-0671, ADR-0307.
 - P0.505 — More rows can start while the window is made: a new row B3.5, fewer needs, and answers for four blocks. v0.697, TASK-1212, ADR-0291.
 - S2.6 — A motor follows its order, or the calculation says why it cannot. v0.698, TASK-1621.
+- B7.0 — The expected answers of "ready to make" are written, before their code. v0.698, TASK-1215.
 
 ## Track 0 — Foundations
 
@@ -340,7 +341,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B7.0 | Answers, with DAT-112 and DAT-116. Case M7-23 and the catch cases use `objects.md` 3.4. | 7 |
+| B7.0 | Answers, with DAT-112 and DAT-116. Case M7-23 and the catch cases use `objects.md` 3.4. Done at v0.698 (TASK-1215). | 7 |
 | B7.1 | `SetBodyProcess`, the fields ProcessId and Down of `MakingRecord`, sheets of the processes and of the other materials, with PETG Basic and PETG HF. | 7 |
 | B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Design.Making` starts here. | 7 |
 | B7.3 | Layers, start face, catch, line of the lip of box 1. | 7 |

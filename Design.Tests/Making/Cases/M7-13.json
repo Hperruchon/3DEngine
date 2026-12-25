@@ -1,0 +1,34 @@
+{
+  "case": "M7-13",
+  "title": "Five measures of each are not sufficient",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-13",
+  "rows": ["B7.9"],
+  "checked": "one agent; the second calculation is not done yet",
+  "given": [
+    { "name": "tongues, drawn 10", "value": "10.04, 10.06, 10.05, 10.07, 10.03", "unit": "mm" },
+    { "name": "slots, drawn 10", "value": "9.94, 9.96, 9.95, 9.93, 9.97", "unit": "mm" },
+    { "name": "k for 5 measures, 95 percent of the parts, 95 percent confidence", "value": 5.094 },
+    { "name": "error of the calliper, c", "value": 0.03, "unit": "mm", "source": "a choice, he can type his own" },
+    { "name": "range, low", "value": 0.14, "unit": "mm" },
+    { "name": "range, high", "value": 0.52, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "s of the tongues", "unit": "mm", "value": 0.015811388, "tolerance": 0.00001, "sheet": "0.01581", "how": "deviation with n - 1" },
+    { "name": "outside, low", "unit": "mm", "value": -0.060543212, "tolerance": 0.0001, "sheet": "-0.0605", "how": "mean difference ± (k x s + 0.03)" },
+    { "name": "outside, high", "unit": "mm", "value": 0.160543212, "tolerance": 0.0001, "sheet": "0.1605", "how": "mean difference ± (k x s + 0.03)" },
+    { "name": "inside, low", "unit": "mm", "value": -0.160543212, "tolerance": 0.0001, "sheet": "-0.1605", "how": "mean difference ± (k x s + 0.03)" },
+    { "name": "inside, high", "unit": "mm", "value": 0.060543212, "tolerance": 0.0001, "sheet": "0.0605", "how": "mean difference ± (k x s + 0.03)" },
+    { "name": "drawn 0.33 becomes, low", "unit": "mm", "value": 0.008913576, "tolerance": 0.0001, "sheet": "0.0089", "how": "drawn + insideLow - outsideHigh, drawn + insideHigh - outsideLow" },
+    { "name": "drawn 0.33 becomes, high", "unit": "mm", "value": 0.451086424, "tolerance": 0.0001, "sheet": "0.4511", "how": "drawn + insideLow - outsideHigh, drawn + insideHigh - outsideLow" },
+    { "name": "drawn 0.33: answer", "verdict": "depends", "how": "the mean gap 0.23 is in the range, the interval is not" },
+    { "name": "permitted drawn gap, low", "unit": "mm", "value": 0.461086424, "tolerance": 0.0001, "sheet": "0.4611", "how": "range less the errors" },
+    { "name": "permitted drawn gap, high", "unit": "mm", "value": 0.398913576, "tolerance": 0.0001, "sheet": "0.3989", "how": "range less the errors" },
+    { "name": "what the app says", "property": "the low limit is above the high limit, so no drawn gap works: the app asks for more measures" }
+  ],
+  "plantedErrors": [
+    { "error": "deviation with n in place of n - 1", "name": "s of the tongues", "value": 0.014142136, "unit": "mm" },
+    { "error": "two deviations in place of k", "name": "outside, high", "value": 0.111622777, "unit": "mm" },
+    { "error": "the error of the calliper is forgotten", "name": "outside, high", "value": 0.130543212, "unit": "mm" },
+    { "error": "inside and outside change places", "name": "drawn 0.33 becomes, low", "value": 0.208913576, "unit": "mm" }
+  ]
+}

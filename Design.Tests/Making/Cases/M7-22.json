@@ -1,0 +1,49 @@
+{
+  "case": "M7-22",
+  "title": "A bought bit in a printed pocket",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-22",
+  "rows": ["B7.5"],
+  "checked": "one agent; the second calculation is not done yet",
+  "sources": [
+    { "standard": "ISO 1173, edition 1975", "state": "the sizes of the bit were read for the sheet, in this edition. This row did not read them again", "presentEdition": "ISO 1173:2001. The catalogue of the Estonian standards body gives it as the edition in force, after the edition of 1988 (https://www.evs.ee/en/iso-1173-2001, read on 2026-12-25)", "notRead": "The text of the edition 2001 is not free, so its sizes were not read. The mark \"edition 1975\" stays", "secondPage": "Wikipedia, page \"Screwdriver bit\", read on 2026-12-25: 6.29 to 6.35 across flats and 7.11 to 7.18 across corners, for the forms C 6.3 and E 6.3 of the edition 2001. Its footnote names another year. It is a lead and no proof", "socket": "The socket, 6.390 to 6.448 across flats and at least 7.22 across corners, is in the edition 1975 only. No other source was found" },
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "note": "Section 7.8 of the sheet has two rules for this function. Its table and objects.md 6.2 and 10.4 refuse IT11. One sentence below the table wants the whole interval out of the range before \"refused\", and then IT11 is \"depends\". The case keeps \"refused\": three places agree, and registry.md 11.2 gives the same word.",
+  "given": [
+    { "name": "pocket across flats", "value": 6.419, "unit": "mm" },
+    { "name": "bit across flats, low", "value": 6.292, "unit": "mm", "source": "ISO 1173, edition 1975" },
+    { "name": "bit across flats, high", "value": 6.35, "unit": "mm", "source": "ISO 1173, edition 1975" },
+    { "name": "range, low", "value": 0.04, "unit": "mm" },
+    { "name": "range, high", "value": 0.156, "unit": "mm" },
+    { "name": "IT7, IT9, IT10, IT11, IT14 above 6 to 10 mm", "value": "0.015, 0.036, 0.058, 0.090, 0.360", "unit": "mm", "source": "FIT-106" },
+    { "name": "fault: pocket", "value": 6.74, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "drawn gap, low", "unit": "mm", "value": 0.069, "tolerance": 0.000001, "sheet": "0.069", "how": "6.419 less the bit" },
+    { "name": "drawn gap, high", "unit": "mm", "value": 0.127, "tolerance": 0.000001, "sheet": "0.127", "how": "6.419 less the bit" },
+    { "name": "pocket with IT10, low", "unit": "mm", "value": 0.04, "tolerance": 0.000001, "sheet": "0.040", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT10, high", "unit": "mm", "value": 0.156, "tolerance": 0.000001, "sheet": "0.156", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT10: answer", "verdict": "good", "how": "the two limits are inside" },
+    { "name": "pocket with IT11, low", "unit": "mm", "value": 0.024, "tolerance": 0.000001, "sheet": "0.024", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT11, high", "unit": "mm", "value": 0.172, "tolerance": 0.000001, "sheet": "0.172", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT11: answer", "verdict": "refused", "how": "one class only, and its interval leaves the range at the two ends" },
+    { "name": "pocket with IT9, low", "unit": "mm", "value": 0.051, "tolerance": 0.000001, "sheet": "0.051", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT9, high", "unit": "mm", "value": 0.145, "tolerance": 0.000001, "sheet": "0.145", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT14, low", "unit": "mm", "value": -0.111, "tolerance": 0.000001, "sheet": "-0.111", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT14, high", "unit": "mm", "value": 0.307, "tolerance": 0.000001, "sheet": "0.307", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with the printing sheet: answer", "verdict": "depends", "how": "IT9 is inside, IT14 is not" },
+    { "name": "permitted error of the pocket", "unit": "mm", "value": 0.029, "tolerance": 0.000001, "sheet": "0.029", "how": "all the margin goes to the pocket, because the bit is bought" },
+    { "name": "pocket with IT7, low", "unit": "mm", "value": 0.0615, "tolerance": 0.000001, "sheet": "0.0615", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT7, high", "unit": "mm", "value": 0.1345, "tolerance": 0.000001, "sheet": "0.1345", "how": "drawn gap, wider by half of the width of the pocket at each end; the bit has no class" },
+    { "name": "pocket with IT7: answer", "verdict": "good", "how": "inside" },
+    { "name": "pocket 6.74: drawn gap, low", "unit": "mm", "value": 0.39, "tolerance": 0.000001, "sheet": "0.39", "how": "6.740 less the bit" },
+    { "name": "pocket 6.74: drawn gap, high", "unit": "mm", "value": 0.448, "tolerance": 0.000001, "sheet": "0.45", "how": "6.740 less the bit" },
+    { "name": "pocket 6.74: answer", "verdict": "refused", "how": "the whole interval is above 0.156" }
+  ],
+  "plantedErrors": [
+    { "error": "a class also for the bought bit", "name": "pocket with IT10, low", "value": 0.011, "unit": "mm" },
+    { "error": "half of the margin for the bit", "name": "permitted error of the pocket", "value": 0.0145, "unit": "mm" },
+    { "error": "one size for the bit in place of two", "name": "drawn gap, high", "value": 0.069, "unit": "mm" },
+    { "error": "IT11 is good because its middle is inside", "name": "pocket with IT11: answer", "value": "good" }
+  ]
+}

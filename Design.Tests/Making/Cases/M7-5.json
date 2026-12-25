@@ -1,0 +1,50 @@
+{
+  "case": "M7-5",
+  "title": "A shaft in a hole, two functions, two makings: the two sizes use the band of the hole",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-5",
+  "rows": ["B7.2"],
+  "checked": "one agent; the second calculation is not done yet",
+  "sources": [
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "note": "The sheet plants \"the two sizes use two different bands\". Its own pairs are all in one band, so this error changes no number there. The pair 10.10 and 9.93 is new: it makes the error fail.",
+  "given": [
+    { "name": "hole", "value": 10, "unit": "mm" },
+    { "name": "shaft of \"slide-fine\" (H7/g6)", "value": 9.983, "unit": "mm" },
+    { "name": "shaft of \"slide-wide\" (H11/c11)", "value": 9.83, "unit": "mm" },
+    { "name": "machining: hole IT7, shaft IT6, above 6 to 10 mm", "value": "0.015 and 0.009", "unit": "mm", "source": "FIT-106" },
+    { "name": "printing: IT9 and IT14, above 6 to 10 mm", "value": "0.036 and 0.360", "unit": "mm", "source": "FIT-106" },
+    { "name": "range of \"slide-fine\"", "value": "0.005 to 0.029", "unit": "mm" },
+    { "name": "range of \"slide-wide\", above 6 to 10 mm", "value": "0.080 to 0.260", "unit": "mm" },
+    { "name": "pair on the two sides of a band, hole", "value": 10.1, "unit": "mm" },
+    { "name": "pair on the two sides of a band, shaft", "value": 9.93, "unit": "mm" },
+    { "name": "IT9 and IT14 above 10 to 18 mm", "value": "0.043 and 0.430", "unit": "mm", "source": "FIT-106" },
+    { "name": "range of \"slide-wide\", above 10 to 18 mm", "value": "0.095 to 0.315", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "fine, machined, low", "unit": "mm", "value": 0.005, "tolerance": 0.000001, "sheet": "0.005", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "fine, machined, high", "unit": "mm", "value": 0.029, "tolerance": 0.000001, "sheet": "0.029", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "fine, machined: answer", "verdict": "good", "how": "the two limits are inside" },
+    { "name": "fine, printed best, low", "unit": "mm", "value": -0.019, "tolerance": 0.000001, "sheet": "-0.019", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "fine, printed best, high", "unit": "mm", "value": 0.053, "tolerance": 0.000001, "sheet": "0.053", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "fine, printed: answer", "verdict": "refused", "how": "the best class leaves the range" },
+    { "name": "wide, machined, low", "unit": "mm", "value": 0.158, "tolerance": 0.000001, "sheet": "0.158", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "wide, machined, high", "unit": "mm", "value": 0.182, "tolerance": 0.000001, "sheet": "0.182", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "wide, machined: answer", "verdict": "good", "how": "inside" },
+    { "name": "wide, printed best, low", "unit": "mm", "value": 0.134, "tolerance": 0.000001, "sheet": "0.134", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "wide, printed best, high", "unit": "mm", "value": 0.206, "tolerance": 0.000001, "sheet": "0.206", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "wide, printed worst, low", "unit": "mm", "value": -0.19, "tolerance": 0.000001, "sheet": "-0.190", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "wide, printed worst, high", "unit": "mm", "value": 0.53, "tolerance": 0.000001, "sheet": "0.530", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "wide, printed: answer", "verdict": "depends", "how": "the best class is inside, the worst class is not" },
+    { "name": "two sides of a band, printed best, low", "unit": "mm", "value": 0.127, "tolerance": 0.000001, "how": "the hole 10.10 is in the band above 10 to 18, so the shaft 9.93 also takes 0.043" },
+    { "name": "two sides of a band, printed best, high", "unit": "mm", "value": 0.213, "tolerance": 0.000001, "how": "the hole 10.10 is in the band above 10 to 18, so the shaft 9.93 also takes 0.043" },
+    { "name": "two sides of a band, printed worst, low", "unit": "mm", "value": -0.26, "tolerance": 0.000001, "how": "the same band with 0.430" },
+    { "name": "two sides of a band, printed worst, high", "unit": "mm", "value": 0.6, "tolerance": 0.000001, "how": "the same band with 0.430" },
+    { "name": "two sides of a band, printed: answer", "verdict": "depends", "how": "the best class is inside, the worst class is not" }
+  ],
+  "plantedErrors": [
+    { "error": "the two sizes use two different bands", "name": "two sides of a band, printed best, low", "value": 0.1305, "unit": "mm" },
+    { "error": "the band of the shaft for the two sizes", "name": "two sides of a band, printed best, low", "value": 0.134, "unit": "mm" },
+    { "error": "10 is in the band above 10", "name": "fine, printed best, low", "value": -0.026, "unit": "mm" }
+  ]
+}

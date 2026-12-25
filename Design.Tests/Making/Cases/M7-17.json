@@ -1,0 +1,27 @@
+{
+  "case": "M7-17",
+  "title": "Names of the files",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-17",
+  "rows": ["B7.6"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "The sheet gives no letter-by-letter answer for \"Couvercle n°2\" and \"../x\". The two names here come from its rule: each other sign becomes \"-\".",
+  "given": [
+    { "name": "rule", "value": "a table changes the Latin-1 letters and œ to simple letters; a space stays; each other sign becomes \"-\"; a reserved name of Windows gets \"piece-\" in front; two equal names: the second gets \"-2\"; at most 100 signs" }
+  ],
+  "answers": [
+    { "name": "Boîte", "property": "Boite" },
+    { "name": "Œuf à coque", "property": "Oeuf a coque" },
+    { "name": "Couvercle n°2", "property": "Couvercle n-2" },
+    { "name": "con", "property": "piece-con" },
+    { "name": "../x", "property": "---x" },
+    { "name": "../x: folder of the file", "property": "the folder that he chose" },
+    { "name": "two parts named Pied", "property": "Pied and Pied-2" }
+  ],
+  "plantedErrors": [
+    { "error": "the letter with an accent becomes \"-\"", "name": "Boîte", "value": "Bo-te" },
+    { "error": "œ is not in Latin-1 and becomes \"-\"", "name": "Œuf à coque", "value": "-uf a coque" },
+    { "error": "the reserved name is compared with capitals only", "name": "con", "value": "con" },
+    { "error": "the sign / stays", "name": "../x: folder of the file", "value": "the folder above" },
+    { "error": "the second file replaces the first", "name": "two parts named Pied", "value": "Pied" }
+  ]
+}

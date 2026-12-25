@@ -1,0 +1,26 @@
+{
+  "case": "M7-25",
+  "title": "The lid on one face or on the other",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-25",
+  "rows": ["B7.3"],
+  "checked": "one agent; the second calculation is not done yet",
+  "given": [
+    { "name": "layers", "value": 0.16, "unit": "mm" },
+    { "name": "first layer", "value": 0.2, "unit": "mm" },
+    { "name": "lid", "value": 2.4, "unit": "mm" },
+    { "name": "groove above the plate", "value": "32.40 to 34.92", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "lid on its lower face: thickness", "unit": "mm", "value": 2.44, "tolerance": 0.000001, "sheet": "2.44", "how": "0.20 + 14 x 0.16" },
+    { "name": "lid on its lower face: gap", "unit": "mm", "value": 0.12, "tolerance": 0.000001, "sheet": "0.12", "how": "34.92 - 32.36 - 2.44" },
+    { "name": "lid on its lower face: face that the answer names", "property": "lower face of the lid" },
+    { "name": "lid on its top face: thickness", "unit": "mm", "value": 2.44, "tolerance": 0.000001, "sheet": "2.44", "how": "0.20 + 14 x 0.16" },
+    { "name": "lid on its top face: gap", "unit": "mm", "value": 0.12, "tolerance": 0.000001, "sheet": "0.12", "how": "34.92 - 32.36 - 2.44" },
+    { "name": "lid on its top face: face that the answer names", "property": "top face of the lid" }
+  ],
+  "plantedErrors": [
+    { "error": "the lid keeps its drawn thickness", "name": "lid on its lower face: thickness", "value": 2.4, "unit": "mm" },
+    { "error": "the lid keeps its drawn thickness", "name": "lid on its lower face: gap", "value": 0.16, "unit": "mm" },
+    { "error": "the answer names no face", "name": "lid on its top face: face that the answer names", "value": "" }
+  ]
+}

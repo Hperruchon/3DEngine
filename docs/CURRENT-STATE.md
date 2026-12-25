@@ -2157,3 +2157,22 @@ corrected, and each has a test.
 
 One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
 hand. This task did not read a run of main. New tests: 74. New diagnostic codes: 0. Open entries: none new. Open findings: none.
+
+## v0.698 — The answers of "ready to make" exist before their code (B7.0, TASK-1215)
+
+`Design.Tests/Making/Cases/` holds 33 cases: M7-1 to M7-30, DAT-112, DAT-116 and FIT-106. They have 405 answers, each with its formula, and 104 planted
+errors. No code reads them yet. The rows of B7, and B8.4, read them and must not change them.
+
+- The 117 widths IT6 to IT14 were read in ISO 286-1:1988, and the general tolerances in ISO 2768-1:1989. Both were read in the free Indian copies of the standards.
+- The present edition of ISO 1173 is 2001. Its text is not free, so the sizes of the bit and of its socket keep the mark "edition 1975".
+
+The second calculation is not done yet.
+
+The sheet had one false "good", and this row corrected it: at layers of 0.16, a groove of 2.44 is at the middle of a layer, and its answer is "depends".
+The planted error "two different bands" of M7-5 changed no number, so the case has one more pair that shows it.
+
+What stays: section 7.8 of the sheet gives two words for a pocket of IT11, and the case keeps "refused". IT14 has no width at 1 mm or less. The data sheets of
+the makers in DAT-112 were not read again. The exact texts of M7-17 and M7-27 come from the rules of the sheet.
+
+Proofs: a script compared each number with the sheet, and each planted error misses its answer. No test was added. This task did not read a run of main.
+New diagnostic codes: none. Open findings: none.

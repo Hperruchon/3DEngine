@@ -1,0 +1,20 @@
+{
+  "case": "M7-19",
+  "title": "A refused part and an open mesh",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-19",
+  "rows": ["B7.6"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "given": [
+    { "name": "parts", "value": "one open mesh and four good parts; and one part with the answer \"refused\"" }
+  ],
+  "answers": [
+    { "name": "file of the refused part", "property": "made, with _refuse in its name" },
+    { "name": "files of the five parts", "unit": "1", "value": 4, "tolerance": 0.1, "how": "the open mesh gives no file" },
+    { "name": "reasons", "unit": "1", "value": 1, "tolerance": 0.1, "how": "one for the open mesh" }
+  ],
+  "plantedErrors": [
+    { "error": "the refused part has no mark", "name": "file of the refused part", "value": "made, with its usual name" },
+    { "error": "the open mesh stops all files", "name": "files of the five parts", "value": 0, "unit": "1" },
+    { "error": "the open mesh is written", "name": "files of the five parts", "value": 5, "unit": "1" }
+  ]
+}

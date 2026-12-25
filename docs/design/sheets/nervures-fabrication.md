@@ -344,7 +344,7 @@ Each answer names the face. One tap changes it. This serves the calculation and 
 | 0.24 | 0.28 | 0.22 to 0.34 | no |
 | 0.28 | 0.08 | 0.02 to 0.14 | no |
 
-At 0.20, with a first layer of 0.20, each printed gap is 0 or 0.20. No drawn groove can work. The app says this. It proposes 0.16 or a wider range. At 0.16, each groove height from 2.44 to 2.59 gives 0.12.
+At 0.20, with a first layer of 0.20, each printed gap is 0 or 0.20. No drawn groove can work. The app says this. It proposes 0.16 or a wider range. At 0.16, each groove height above 2.44 and below 2.60 gives 0.12. At 2.44 and at 2.60 the top of the groove is at the middle of a layer: two gaps are possible, and the answer is "ça dépend".
 
 Both faces of the lid give 2.44 and a gap of 0.12 at layers of 0.16. The answer still names the face.
 
@@ -574,7 +574,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 - M7-25. Lid on its lower face and lid on its top face, layers 0.16: 2.44 thick and gap 0.12 in both. The answer names the face. Planted error: a lid of 2.40 with a gap of 0.16.
 - M7-26. STEP file of one part with a round hole: it holds a true cylinder. Planted error: the list form with empty curves.
 - M7-27. First part, at B7.1: a part has a process. Then a hole, a union and a size change: the process is still there. Second part, at B7.6 and only if B6.6 is Done: its mirrored copy has its own STL file and no 'à faire 2 fois'.
-- M7-28. Layers of 0.20 with a first layer of 0.20, lid 2.40: each groove height from 2.40 to 2.80 gives a gap of 0 or a multiple of 0.20. The app says that no height works. At 0.16, each height from 2.44 to 2.59 gives 0.12.
+- M7-28. Layers of 0.20 with a first layer of 0.20, lid 2.40: each groove height from 2.40 to 2.80 gives a gap of 0 or a multiple of 0.20. The app says that no height works. At 0.16, each height above 2.44 and below 2.60 gives 0.12. At 2.44 the answer is "ça dépend": -0.04 or 0.12.
 - M7-29. Option « lèvre en biais à 45° » (row B8.4) on the sizes of box 1: surface in the air 0 mm2, gap along the normal 0.2262 on each side, 0.33 in height. Lid moved 0.10 to one side: 0.1534 and 0.2990, still 0.33 in height. IT11, first layer 0.20, floor of the groove on a layer: layers of 0.08 give 0.149 to 0.511, bon; layers of 0.16 give 0.069 to 0.591, ça dépend. Hold 0.482 N printed full, 0.173 N filling not known. The line of the lip is absent. Planted errors: a rise of 1.5 for 1.6 (hangs: 335.36 mm2 seen from above); the gap of one side only; the push on the arms forgotten (0.498 N); the stair of the layers forgotten (0.229 to 0.431, a false "bon" at 0.16).
 - M7-30. Pin of the hinge box, function `press`: bought pin 2.986 to 3.000, printed hole 2.989, range -0.004 to 0.012. Drawn tightening -0.003 to 0.011. The answer is pas vérifié, and the app writes -0.0155 to 0.0235 with IT9 and -0.033 to 0.041 with IT11. Planted error: the row "Refusé" of 7.4 is used for this function, and the good hinge box is refused.
 
