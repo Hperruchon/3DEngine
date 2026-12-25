@@ -101,3 +101,4 @@ Self-review: another agent reviewed the change and accepts ADR-0616. It calculat
 - 2026-12-25: opened on the branch `b5-2-lid`. The three commands, the halving and their tests are written. A second calculation in the tests gives the same box and lid
   for 180 random boxes. Five planted faults on the calculation each make a test fail.
 - 2026-12-25: the findings of the review are corrected, with three tests.
+- 2026-12-26: the three numbers of the direction declare their unit.

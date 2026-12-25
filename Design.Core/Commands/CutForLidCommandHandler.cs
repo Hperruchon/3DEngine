@@ -30,7 +30,7 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             ["gapFunction"] = new("string", Required: true),
         };
         foreach (var axis in (string[])["directionX", "directionY", "directionZ"])
-            fields[axis] = new("number", Required: true);
+            fields[axis] = new("number", Required: true, Unit: UnitKinds.Direction);
         foreach (var size in (string[])["wallSide", "grooveDepth", "grooveHeight", "lidThickness", "lipThickness"])
             fields[size] = new("number", Required: true, Unit: UnitKinds.Length);
         foreach (var extra in (string[])["lidLengthExtra", "lidWidthExtra"])
