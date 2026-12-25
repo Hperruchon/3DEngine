@@ -435,7 +435,7 @@ Total length 123. Volumes, mm3: straight handle 140,138.22; handle with its wais
 | 3-E. Store pockets 23 deep | refusé | six bits enter 1.0 into the plug |
 | 3-F. Handle and cap in one file | refusé | 1 file for 2 parts |
 
-Controls for the wall over the store: waist 30.0 gives 1.2514, bon. Waist 29.8 gives 1.1514, refusé. These two numbers come from the mesh of `forme-libre` C18. With a true circle, as in 3-B, they are 1.2530 and 1.1530.
+Controls for the wall over the store: waist 30.0 gives 1.2514, bon. Waist 29.8 gives 1.1514, refusé. These two numbers come from the mesh of `forme-libre` C18. With a true circle, as in 3-B, they are 1.2530 and 1.1530. They are for the six pockets only. With the recess, the waist 30.0 leaves 1.0997 between the recess and the skin, so the whole handle is refusé (B9.0).
 
 ---
 

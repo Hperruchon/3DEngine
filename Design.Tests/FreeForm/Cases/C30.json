@@ -3,13 +3,13 @@
   "title": "The wall rule on thin forms",
   "source": "docs/design/sheets/forme-libre.md, case C30",
   "rows": ["B9.5"],
-  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "note": "The 64 facets are on the half circle. With 64 facets on the full circle the wall is 1.2265. The word does not change.",
   "given": [
     { "name": "smallest wall that the person asks", "value": "1.2 mm" },
-    { "name": "cut wedge", "value": "two faces that open from an end face of 1 mm" },
-    { "name": "sharp wedge", "value": "two faces that meet at one edge" },
-    { "name": "plate", "value": "1.25 mm thick, with a round end: a half circle of 64 equal facets" },
+    { "name": "cut wedge", "value": "two faces that open from an end face of 1 mm, 20 long and 20 deep" },
+    { "name": "sharp wedge", "value": "two faces that meet at one edge, 20 long and 20 deep" },
+    { "name": "plate", "value": "1.25 mm thick, 20 x 20, with a round end: a half circle of 64 equal facets" },
     { "name": "box", "value": "10 x 10 x 10 with a chamfer of 1 on one edge" }
   ],
   "answers": [

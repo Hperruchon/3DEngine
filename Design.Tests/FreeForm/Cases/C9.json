@@ -3,7 +3,7 @@
   "title": "Push of 2, the wall is sufficient",
   "source": "docs/design/sheets/forme-libre.md, case C9",
   "rows": ["B9.5"],
-  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "note": "The 0.100 of the old rule comes from the sheet. This row did not run the old rule.",
   "given": [
     { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },

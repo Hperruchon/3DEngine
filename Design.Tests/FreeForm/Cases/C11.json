@@ -3,7 +3,7 @@
   "title": "Two pushes near the limit of 1.2",
   "source": "docs/design/sheets/forme-libre.md, case C11",
   "rows": ["B9.5"],
-  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
     { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },

@@ -3,12 +3,12 @@
   "title": "A blind hole gets shorter",
   "source": "docs/design/sheets/forme-libre.md, case C33",
   "rows": ["B9.4","B9.10"],
-  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "note": "The 9.1185 of the sheet is on the ideal surface. The mesh gives 9.1192, and the tolerance holds the two.",
   "given": [
     { "name": "body", "value": "solid block 106.4 x 66.4 x 37.32, with no void" },
-    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
-    { "name": "hole", "value": "diameter 8, depth 10, from the middle of the +y side: axis x = 0, z = 18.66, end at y = 23.2" },
+    { "name": "frame", "value": "x and y from the middle of the block, z from its lower face" },
+    { "name": "hole", "value": "diameter 8, with the facets that the app gives to a hole (their effect is below 0.0001 mm), depth 10, from the middle of the +y side: axis x = 0, z = 18.66, end at y = 23.2" },
     { "name": "pull", "value": "middle point of the +y side by -2 mm along y" }
   ],
   "answers": [

@@ -3,13 +3,14 @@
   "title": "Handle with a waist in its middle",
   "source": "docs/design/sheets/forme-libre.md, case C17",
   "rows": ["B9.5","B9.10"],
-  "checked": "waits for the second agent (rule 3 of \"Fast\")",
-  "note": "The old text gave \"at least 6.09\". This is the wall at x = 90, and the pockets of objects.md start at 89. The word does not change.",
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "note": "The old text gave \"at least 6.09\". This is the wall at x = 90, and the pockets of objects.md start at 89. The word does not change. With the recess and the nose pocket the smallest wall is still 2.506.",
   "given": [
     { "name": "start grid", "value": "diameter 40, length 120, 16 points around, 7 rings, ends of 4 x 4 cells, the two rims with crease 255, control radius 20 / 0.9745952" },
     { "name": "waist", "value": "the ring of points at x = 60 has 12.5/20 of its control radius" },
     { "name": "smallest wall that the person asks", "value": "1.2 mm" },
-    { "name": "store pockets", "value": "6 hexagons of 6.49 across flats, x 89 to 115, at 10 from the axis, one corner outside; the first one on the first direction of the 16" }
+    { "name": "store pockets", "value": "6 hexagons of 6.49 across flats, x 89 to 115, at 10 from the axis, one corner outside; the first one on the first direction of the 16" },
+    { "name": "other cuts", "value": "none: the recess of 34 and the nose pocket of objects.md 6.1 are absent" }
   ],
   "answers": [
     { "name": "radius of the waist", "unit": "mm", "value": 15, "tolerance": 0.001, "sheet": "15", "how": "1/6 x 20 + 2/3 x 12.5 + 1/6 x 20" },

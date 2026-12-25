@@ -4,15 +4,15 @@
   "source": "docs/design/sheets/forme-libre.md, case C35",
   "rows": ["B9.3"],
   "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
-  "note": "The mesh of rule R1 (level 5) has chords, and its nearest place gives 3.07. The radius that the app shows is measured on level 6 or on a later one, so that it is 2.97 as in the sheet. The three values give Pli 3.",
+  "note": "The mesh of rule R1 (level 5) has chords, and its nearest place gives 3.07. So the radius is measured on level 6, for the choice of the Pli only: 2.9715. Level 7 gives 2.9622. Each value gives Pli 3.",
   "given": [
     { "name": "body", "value": "block 106.4 x 66.4 x 37.32, with rounds of 3 mm on its 4 upright edges. It is not box 1" },
-    { "name": "measured radius", "value": "distance from the old edge to the skin / (1 / sin(45 degrees) - 1), at half height" }
+    { "name": "measured radius", "value": "distance from the old edge to the skin / (1 / sin(45 degrees) - 1), at half height, on the limit of level 6. It is not the level of the mesh" }
   ],
   "answers": [
     { "name": "the command FreeBase", "property": "refused", "how": "the block has rounds on its outside edges" },
     { "name": "Pli of the button", "unit": "Pli", "value": 3, "tolerance": 0, "sheet": "3", "how": "the measured radius nearest to 3: 5.91 for 2, 2.95 for 3, 1.48 for 4" },
-    { "name": "measured radius of this Pli", "unit": "mm", "value": 2.97, "tolerance": 0.02, "sheet": "2.97", "how": "limit of level 6 gives 2.9715, and the smooth curve gives 2.9542" },
+    { "name": "measured radius of this Pli", "unit": "mm", "value": 2.97, "tolerance": 0.02, "sheet": "2.97", "how": "limit of level 6: 2.9715" },
     { "name": "two equal cells of length 1 at 90 degrees, Pli 0: radius", "unit": "", "value": 0.569036, "tolerance": 0.0001, "sheet": "0.569", "how": "the vertex on the diagonal gives the distance" },
     { "name": "two equal cells of length 1 at 90 degrees, Pli 1: radius", "unit": "", "value": 0.284518, "tolerance": 0.0001, "sheet": "0.285", "how": "the vertex on the diagonal gives the distance" },
     { "name": "two equal cells of length 1 at 90 degrees, Pli 2: radius", "unit": "", "value": 0.142259, "tolerance": 0.0001, "sheet": "0.142", "how": "the vertex on the diagonal gives the distance" },

@@ -3,24 +3,28 @@
   "title": "Handle with a waist over the pockets",
   "source": "docs/design/sheets/forme-libre.md, case C18",
   "rows": ["B9.5"],
-  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "note": "The wall is the smallest of the six pockets when the first pocket is on the first of the 16 directions. The sheet has 1.2514 and 1.1514; the difference is inside the tolerance. With a true circle the walls are 1.2530 and 1.1530.",
   "given": [
     { "name": "start grid", "value": "diameter 40, length 120, 16 points around, 7 rings, ends of 4 x 4 cells, the two rims with crease 255, control radius 20 / 0.9745952" },
     { "name": "waist", "value": "the ring of points at x = 100 has the control radius 20 - 1.5 x (20 - radius of the waist), times 1 / 0.9745952" },
     { "name": "smallest wall that the person asks", "value": "1.2 mm" },
-    { "name": "store pockets", "value": "as C17" }
+    { "name": "store pockets", "value": "as C17" },
+    { "name": "other cuts", "value": "none: the recess of 34 and the nose pocket of objects.md 6.1 are absent" }
   ],
   "answers": [
     { "name": "distance from the axis to the outside corner of a pocket", "unit": "mm", "value": 13.747003, "tolerance": 0.00001, "sheet": "13.7470", "how": "10 + 6.49 / sqrt(3)" },
     { "name": "waist 30.0: wall", "unit": "mm", "value": 1.2517, "tolerance": 0.001, "sheet": "1.2514", "how": "shortest distance between the corner lines and the triangles" },
     { "name": "waist 30.0: answer", "verdict": "good", "how": "1.2517 for at least 1.2" },
     { "name": "waist 29.8: wall", "unit": "mm", "value": 1.1517, "tolerance": 0.001, "sheet": "1.1514", "how": "shortest distance between the corner lines and the triangles" },
-    { "name": "waist 29.8: answer", "verdict": "refused", "how": "1.1517 for at least 1.2" }
+    { "name": "waist 29.8: answer", "verdict": "refused", "how": "1.1517 for at least 1.2" },
+    { "name": "waist 30.0 with the recess (diameter 34, x 115 to 120): wall between the recess and the skin", "unit": "mm", "value": 1.0997, "tolerance": 0.001, "how": "shortest distance between the edge of the recess at x = 115 and the triangles of the skin" },
+    { "name": "waist 30.0 with the recess (diameter 34, x 115 to 120): answer", "verdict": "refused", "how": "1.0997 for at least 1.2" }
   ],
   "plantedErrors": [
     { "error": "the pocket is measured on its flats", "name": "waist 30.0: wall", "value": 1.7537, "unit": "mm" },
     { "error": "the pocket is measured on its flats", "name": "waist 29.8: wall", "value": 1.6537, "unit": "mm" },
-    { "error": "the pocket is measured on its flats", "name": "waist 29.8: answer", "value": "good" }
+    { "error": "the pocket is measured on its flats", "name": "waist 29.8: answer", "value": "good" },
+    { "error": "the check looks only over the pockets", "name": "waist 30.0 with the recess (diameter 34, x 115 to 120): answer", "value": "good" }
   ]
 }

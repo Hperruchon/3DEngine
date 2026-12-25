@@ -53,6 +53,7 @@ Each case of the row has one file with its inputs, its answers, its formulas and
 ## Progress
 
 - 2026-12-25: opened, with the 30 cases of the first agent and the corrections of C12 and C17 in the sheet.
+- 2026-12-25: the second agent agrees on 59 numbers and 19 words. Its findings are corrected: the recess of C18 (high), the level of the radius of C35, and missing inputs.
 
 ## Outcome
 
@@ -63,4 +64,4 @@ Status: Active
 Mechanical: a script wrote each file, compared each answer with the sheet, compared each number with the output of the program, and refused a planted error that agrees with its answer.
 Judgement:  the part is the mesh, so an answer of the mesh wins over a number of the ideal surface.
 Weakest:    the levels, the areas and the volumes come from one new program and from the older programs of the sheet; no code of the app reads them yet.
-Self-review: the diff was read again. A typed number of C3 with no calculation was found and replaced by its calculated value.
+Self-review: the diff was read again. A typed number of C3 with no calculation was found and replaced by its calculated value. Another agent calculated 12 cases apart and read the diff; its findings are corrected.
