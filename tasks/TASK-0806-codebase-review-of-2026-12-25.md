@@ -1,7 +1,7 @@
 ---
 id: 0806
 title: The codebase review of 2026-12-25 is a record
-status: Active
+status: Done
 phase: P0.500
 opened: 2026-12-25
 depends-on: []
