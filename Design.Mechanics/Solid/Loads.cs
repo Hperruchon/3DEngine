@@ -69,8 +69,8 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
     // A held face is an even bed of springs, 10000 times as stiff as a layer of its smallest brick. Thus a slanted face works like a flat one (section B4).
     private const double SupportOverBrick = 10000;
 
-    // The sheet says 20. A bar that peels from a table lets one row of points go at each step: it needs 25 steps with 80 bricks (TASK-0814).
-    private const int MostSearches = 50;
+    // The sheet says 20. A bar that peels from a table lets about one row of points go at each step: one of 200 x 10 x 2 mm needs 162 steps (TASK-0814).
+    private const int MostSearches = 200;
 
     // The weak spring of the search, as a part of the bed (choice).
     private const double WeakOverBed = 1e-8;
@@ -84,6 +84,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
 
     // A place that is a thousand times longer than wide is a line (choice).
     private const double NarrowestSquared = 1e-6;
+    private const double SameWay = 0.7;
 
     // One direction that a point of a support stops, with the stiffness of its bed.
     private readonly record struct Stop(int Support, int Number, Spring Spring, bool PushesOnly);
@@ -180,14 +181,12 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             (forces[3 * node], forces[3 * node + 1], forces[3 * node + 2]) = (forces[3 * node] + part * force.X, forces[3 * node + 1] + part * force.Y, forces[3 * node + 2] + part * force.Z);
     }
 
-    // The reason why nobody reads a stress in a full brick that touches a support, or null. The stress has no limit at the edge of a held face, and at the edge
+    // The reason why nobody reads a stress in a full brick that touches a brick of a support, or null. The stress has no limit at the edge of a held face, and at the edge
     // of a pad when the material goes on past it. A smaller brick makes this zone smaller: a study of more than one grid keeps the zone of its largest bricks.
     public SolidFault? StressFault(int brick)
     {
-        var nodes = Grid.NodesOf(brick);
-        var (least, most) = (Grid.PlaceMm(nodes[0]), Grid.PlaceMm(nodes[^1]));
-        return Supports.SelectMany(support => support.Points).Any(point => point.PlaceMm is var (x, y, z)
-            && x >= least.X && x <= most.X && y >= least.Y && y <= most.Y && z >= least.Z && z <= most.Z) ? SolidFault.BesideASupport : null;
+        var around = Grid.NodesOf(brick).SelectMany(Grid.FullBricksAround).ToHashSet();
+        return Supports.SelectMany(support => support.Points).Any(point => around.Contains(point.Brick)) ? SolidFault.BesideASupport : null;
     }
 
     // Each direction that each point of each support stops. The bed of a support has one stiffness for each mm2.
@@ -213,16 +212,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             return true;
         foreach (var brick in points.GroupBy(point => point.Brick))
         {
-            // The two sides of a thin part are two faces.
-            var faces = new List<List<SurfacePoint>>();
-            foreach (var point in brick)
-            {
-                var face = faces.Find(face => face.TrueForAll(other => other.Outward.Dot(point.Outward) > -1e-9));
-                if (face is null)
-                    faces.Add(face = []);
-                face.Add(point);
-            }
-            if (!faces.TrueForAll(IsFilled))
+            // The points that look the same way, within about 45 degrees, are one face. A round face has one group for each of its directions.
+            var all = brick.ToList();
+            if (!brick.Select(point => point.Outward).Distinct().All(outward => IsFilled(all.FindAll(other => other.Outward.Dot(outward) > SameWay))))
                 return true;
         }
         return HeldSolid.Rank(SpreadOf(points), NarrowestSquared) < 2;

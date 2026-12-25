@@ -58,7 +58,7 @@ public sealed class SolidQuestionTests
 
         Assert.Null(FaultOf(Question(end)));
         foreach (var point in grid.Surface((_, _) => true))
-            Assert.Equal(grid.PlaceMm(grid.Node(0, 0, 0)).X == point.PlaceMm.X || point.Brick % 8 == 0, Question(end).StressFault(point.Brick) == SolidFault.BesideASupport);
+            Assert.Equal(point.Brick % 8 < 2, Question(end).StressFault(point.Brick) == SolidFault.BesideASupport);
         Assert.Equal(SolidFault.BesideASupport, Question(end, SupportKind.Laid).StressFault(held[0].Brick));
         Assert.Null(Question(end).StressFault(end[0].Brick));
 
@@ -94,6 +94,25 @@ public sealed class SolidQuestionTests
         var plate = new Grid([0, 20], [0, 0.01, 20], [0, 5]);
         var strip = plate.Surface((place, outward) => outward.Z == 1 && place.Y < 0.01);
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(new(plate, 2000, 0.3, [new(SupportKind.Fixed, Face(plate, new(0, 0, -1)))], [new SpreadLoad(strip, new(0, 0, -1), None, new(10, 0, 5))])));
+    }
+
+    [Fact]
+    public void A_thin_plate_can_be_held_on_its_rim()
+    {
+        var plate = new Grid(BrickPart.Lines(20, 2), BrickPart.Lines(20, 2), [0, 2]);
+        var (rim, top) = (plate.Surface((_, outward) => outward.Z == 0), Face(plate, new(0, 0, 1)));
+        Assert.Null(FaultOf(new(plate, 2000, 0.3, [new(SupportKind.Fixed, rim)], [new PressureLoad(top, [.. top.Select(_ => 0.1)])])));
+    }
+
+    // The points of this pad are inside its brick face, thus none is on the edge of the pad.
+    [Fact]
+    public void The_bricks_beside_a_pad_have_no_stress()
+    {
+        var bar = new Grid(BrickPart.Lines(40, 4), [0, 10], [0, 10]);
+        double[] places = [10 / 6.0, 5, 50 / 6.0];
+        SurfacePoint[] pad = [.. places.SelectMany(x => places.Select(y => new SurfacePoint(1, new(10 + x, y, 0), new(0, 0, -1), 100 / 9.0)))];
+        var question = new SolidQuestion(bar, 2000, 0.3, [new(SupportKind.Laid, pad)], []);
+        Assert.Equal([true, true, true, false], Enumerable.Range(0, 4).Select(brick => question.StressFault(brick) == SolidFault.BesideASupport));
     }
 
     // With no side contraction, the bricks hold the exact answer. The springs of the held end move by 1/10000 of the smallest side of a brick, for a strain of 1.
