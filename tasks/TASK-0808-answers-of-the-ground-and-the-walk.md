@@ -1,7 +1,7 @@
 ---
 id: 0808
 title: The expected answers of the ground, the shocks and the walk exist before their code
-status: Active
+status: Done
 phase: S7.0
 opened: 2026-12-25
 depends-on: [1612]
@@ -69,3 +69,12 @@ Out: K49, which left the sheet. K50, which compares with real throws and needs a
 - 2026-12-25: opened, with the files of the first agent, ADR-0402 and the program.
 - 2026-12-25: the second agent agrees on 208 of 209 numbers and on 43 of 45 words. The last number had two digits too few in its file. The two words are those of
   `GND-31`, and the file keeps the ones of the sheet.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.679
+
+## Method
+Mechanical: a script compared the two sets of numbers. A test reads each file, and each planted error must miss its answer.
+Judgement:  the inputs that the sheet does not give (a block, a start angle, the motors of the last machine) are choices of the files, and each file says so.
+Weakest:    five limits come from the sheet, and no calculation proves them yet: the throws of the cubes, the thin wall, and the slices of a run.
+Self-review: a third agent read the decision, the new rule of the bounce and the program. The ledger gives its findings.
