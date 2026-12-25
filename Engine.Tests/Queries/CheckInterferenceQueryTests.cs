@@ -311,39 +311,25 @@ public sealed class CheckInterferenceQueryTests(ITestOutputHelper output)
         Assert.Equal((apart.PointA.X, apart.PointA.Y), (apart.PointB.X, apart.PointB.Y));
     }
 
-    // TASK-0438 (finding E233; Q5 A of the second codebase review of 2026-11-21): ADR-0182 item 8. A sphere has 3968
-    // triangles, so two spheres needed 3968² = 15,745,024 products of pieces, above the limit of 100,000, and the check was
-    // refused; before TASK-0438 it took 101 s on the computer of the owner. ADR-0206 (phase K24, TASK-0493): the tiles of the
-    // check join, and the gap walks a tree of boxes, so the two spheres apart need less than 2,000 tests and are apart by 30 mm.
-    // The work is a count of the tests as they run: a sphere and a plate overlap with a work w, and a limit of w - 1 stops the
-    // check in its intersection.
-    [Trait(OneSystem.Trait, OneSystem.Linux)]
+    // TASK-0438 (finding E233; Q5 A of the second codebase review of 2026-11-21; ADR-0182 item 8) and ADR-0206 item 3 (phase K24,
+    // TASK-0493): the splits of the exact intersection count in the work of the check. Two boxes that share a volume need no test
+    // of a gap, so their work is the work of the intersection. 100 splits are one test, so two boxes need a few tests only. The
+    // check gives its answer with that limit. One test less stops it, and the message gives the limit.
     [NativeManifoldFact]
-    public async Task Two_Spheres_Apart_Need_Few_Tests_And_A_Check_Stops_At_Its_Limit()
+    public async Task The_Exact_Intersection_Counts_In_The_Work_And_One_Test_Less_Stops_The_Check()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = new DocumentSession(EngineHosting.CreateDefault(backend));
-        var sphere = Output(await Applied(session, new CreateSphereCommand { Radius = 10 }));
-        var far = Output(await Applied(session, new CreateSphereCommand { Radius = 10 }));
-        far = Output(await Applied(session, new TranslateCommand { BodyId = far, Dx = 50, Dy = 0, Dz = 0 }));
-        var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 2 }));
-        var pieces = await session.Read((document, _) => KernelProjection.OfRecord(SectionView.Live(document), document.Bodies.Single(body => body.Handle.Id == sphere)).Solid!.Polygons.Count);
-        Assert.Equal(3968, pieces);
+        var query = new CheckInterferenceQuery { BodyIds = Ids(await Box(session, 10), await Box(session, 10, 5, 5, 5)) };
 
-        var spheres = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(sphere, far) });
-        var apart = Assert.Single(spheres.Result!.Pairs);
-        Assert.Equal(PairClass.Apart, apart.Class);
-        Assert.Equal(30, apart.Gap, 9);
-        Assert.InRange(spheres.Result.Work, 1, 2_000);
+        var free = (await session.Query<InterferenceInfo>(query)).Result!;
+        Assert.Equal(PairClass.Overlapping, Assert.Single(free.Pairs).Class);
+        Assert.InRange(free.Work, 1, 10);
 
-        var checkedPlate = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(sphere, plate) });
-        var overlap = Assert.Single(checkedPlate.Result!.Pairs);
-        Assert.Equal((PairClass.Overlapping, true), (overlap.Class, overlap.MeshOnly));
-        var work = checkedPlate.Result.Work;
-        Assert.Null((await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(sphere, plate), WorkLimit = work })).Error);
-        var refused = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(sphere, plate), WorkLimit = work - 1 });
+        Assert.Null((await session.Query<InterferenceInfo>(query with { WorkLimit = free.Work })).Error);
+        var refused = await session.Query<InterferenceInfo>(query with { WorkLimit = free.Work - 1 });
         Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
-        Assert.Contains($"limit of {work - 1} tests", refused.Error!.Message, StringComparison.Ordinal);
+        Assert.Contains($"limit of {free.Work - 1} tests", refused.Error!.Message, StringComparison.Ordinal);
     }
 
     // TASK-0438 (finding E233; Q5 A): a cancel acts inside a pair. The nearest pair reads the token for each piece of its
@@ -445,7 +431,7 @@ public sealed class CheckInterferenceQueryTests(ITestOutputHelper output)
 
         var refused = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(first, box) });
         Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
-        Assert.Contains("40006 pieces", refused.Error!.Message, StringComparison.Ordinal);
+        Assert.Contains("40006 pieces of its bodies, above the limit of 40000 ", refused.Error!.Message, StringComparison.Ordinal);
     }
 
     // TASK-0438 (finding E233; ADR-0182 item 8): the test of the shells of a mesh counts in the work. Forty cubes of 12

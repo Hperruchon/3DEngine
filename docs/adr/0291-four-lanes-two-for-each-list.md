@@ -38,8 +38,15 @@ two lanes, one session does the rows of the boxes one after the other, although 
    shared groups of files, and two lanes of one list can still need one file with no letter.
 5. The lanes B2 and S2 start in the evening of 2026-12-24. The first date was 2026-12-27, when his weekly quantity of use starts
    again. The owner changed it: « je veux surtout accelerer la depense de token ce soir, en travaillant sur plus de chose ».
+6. **Fast, and no work two times.** On 2026-12-25 the owner asked how to be fast, do much and make nothing two times, and he
+   accepted five rules (`docs/design/order.md`, section 2, "Fast"): the rows that open the way go first; the answers are written for
+   the first three blocks with work only, and the tool holds it; two agents calculate only the answers on gaps, contacts and lids;
+   small rows that change the same files go together; and no task or check runs that is not strictly necessary. Another agent still reviews each change before its merge.
 
 ## Alternatives considered
+
+- **Two calculations of each answer** (the rule until 2026-12-25). In the plan, a second agent found 24 wrong numbers of 1456. MuJoCo,
+  CalculiX or a known formula finds most errors of this kind later, so the second calculation stays where no other judge exists.
 
 - **Three lanes.** In the play of the 338 rows, two lanes need 190 steps, three need 132 (two of them for the boxes)
   and four need 108.
@@ -54,8 +61,9 @@ two lanes, one session does the rows of the boxes one after the other, although 
 
 **Bad:** four sessions use the quantity of use of the owner about two times faster. More branches are open at the same time, so more
 merges meet a list that another lane changed. A review of the code starts after 9 counted rows (before: 12), because three other
-lanes merge rows while it runs. The play counts one step for each row, and a real row can be longer or shorter.
+lanes merge rows while it runs. A wrong answer with one calculation can stay until its judge runs. The play counts one step for each row, and a real row can be longer or shorter.
 
 ## History
 
 - 2026-12-24 · TASK-0646 · Accepted, from the words of the owner of 2026-12-24.
+- 2026-12-25 · TASK-0652 · Item 6: five rules to be fast, from the words of the owner of 2026-12-25.

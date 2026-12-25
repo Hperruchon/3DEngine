@@ -184,7 +184,7 @@ public sealed class JointTests : IDisposable
 
     // Item 2: a connector names one face or one datum of its body. Finding T206 of the second codebase review of 2026-11-28
     // (TASK-0488): these refusals need no native backend, so they run on each computer; until TASK-0488 they were in the test of
-    // the sphere below.
+    // a curved face.
     [Fact]
     public async Task A_Connector_Is_One_Face_Or_One_Datum_Of_Its_Body()
     {
@@ -201,22 +201,17 @@ public sealed class JointTests : IDisposable
         Assert.Empty(await Joints(session));
     }
 
-    // Item 2: a face is a plane or the side of a cylinder, so the face of a sphere gives no frame. A sphere needs the backend
-    // Manifold.
+    // Item 2: a face is a plane or the side of a cylinder, so the side of a cone gives no frame. A cone needs the backend Manifold.
     [NativeManifoldFact]
-    public async Task A_Curved_Face_That_Is_Not_The_Side_Of_A_Cylinder_Is_No_Connector()
+    public async Task The_Side_Of_A_Cone_Is_No_Connector()
     {
         using var backend = new ManifoldGeometryBackend();
         var (session, _) = NewSession(backend);
-        var parent = (await Scene(session)).Parent;
-        var sphere = Output(await Applied(session, new CreateSphereCommand { Radius = 5 }), "bodyId");
-        var curved = (await session.Query<ConnectorsInfo>(new GetConnectorsQuery { BodyId = sphere })).Result!.Faces.Single().Reference;
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, new AddJointCommand
-        {
-            Kind = JointRecord.Fixed, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+x",
-            ChildBodyId = sphere, ChildFeatureId = curved.FeatureId, ChildElement = curved.Element, ChildItemId = curved.ItemId,
-        }));
-        Assert.Empty(await Joints(session));
+        var parent = await Box(session, 40, 30, 10);
+        var cone = Output(await Applied(session, new CreateConeCommand { Radius = 3, Height = 4 }), "bodyId");
+
+        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, Joint(JointRecord.Fixed, parent, "+x", cone, "side")));
+        await Joined(session, Joint(JointRecord.Fixed, parent, "+x", cone, "-z"));
     }
 
     // Items 1 and 4: the kind and the value of a joint. A fixed joint takes no value, a pivot takes a cosine and a sine that are

@@ -114,7 +114,7 @@ the texts that this task corrects. The repository has no XAML. The calls of refl
 
 ## Outcome
 
-See the ledger entry v0.638.
+See the ledger entry v0.641.
 
 ## Method
 
@@ -129,3 +129,4 @@ class passed when one member had a common name) and its two medium findings are 
 
 - 2026-12-25: opened on the branch `p0284-unused-gate`.
 - 2026-12-25: one review by another agent, and its findings are corrected. Main taken at v0.634.
+- 2026-12-25: main at v0.640 is in the branch. Done at v0.641.

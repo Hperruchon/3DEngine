@@ -5,9 +5,9 @@ using Engine.Tests.Assembly;
 namespace Engine.Tests.Scenarios;
 
 // ADR-0244 item 4 (phase P28, TASK-0557): the fixtures of the harness. Each one is a builder and its criteria as data. The
-// tables of the bookcase and of the lamp came from BookcaseCaseTests and LampSupportCaseTests; they stay apart from the builders,
-// so a wrong size or place in a builder fails a criterion. The special tests of each case stay in their own files: the 150 turns
-// of a module, the intersections of the pairs that the bound refused, and the walk and the URDF file of the SIXpack.
+// tables of the bookcase and of the lamp came from the first tests of each case; they stay apart from the builders,
+// so a wrong size or place in a builder fails a criterion. The special tests of the SIXpack stay in their own files: the walk and
+// the URDF file.
 internal static class ScenarioFixtures
 {
     // Row K10a: the bookcase of the owner, with the five panels of the open case (the shelf of the review of the owner on the PC).

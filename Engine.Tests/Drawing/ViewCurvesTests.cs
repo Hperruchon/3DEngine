@@ -107,23 +107,50 @@ public sealed class ViewCurvesTests
         Assert.Equal(new ViewCircle((0, 0), 20), line.Circle);
     }
 
-    // Item 2: the outline of a sphere is one whole circle with the centre and the radius of the design.
-    [Fact]
-    public void The_Outline_Of_A_Sphere_Is_One_Whole_Circle()
+    // ADR-0164 item 1 (findings E211 and E212 of the codebase review of 2026-11-17): a frame of any length gives the curves of the
+    // design, because no square of a double leaves the range. The mesh is a prism of four sides with the curve of a cylinder of
+    // radius 10. From the top it is one circle of 10 times the length. In the pictorial view of the length 3, with a direction
+    // toward the eye of 3 times the length, each end is an ellipse with the half axes 30 and 20.
+    [Theory]
+    [InlineData(1e-200)]
+    [InlineData(1e200)]
+    public void A_Frame_Of_Any_Length_Gives_The_Curves_Of_The_Design(double length)
     {
-        var feature = Guid.NewGuid();
-        var (positions, triangles) = CreateSphereCommandHandler.Mesh(10);
-        var vertices = Enumerable.Range(0, positions.Length / 3).Select(i => Vector3R.FromDoubles(positions[3 * i], positions[(3 * i) + 1], positions[(3 * i) + 2])).ToArray();
-        var sphere = KernelSolid.Mesh(feature, "surface", vertices, triangles).Translate(new Vector3R(5, 0, 0));
-        var curves = new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "surface")] = new(SideCurveKind.Sphere, new Vector3R(5, 0, 0), new Vector3R(0, 0, 0), 10) };
+        var (tag, size) = (new FaceTag(Guid.NewGuid(), "side"), Rational.FromDouble(length));
+        var prism = KernelSolid.Cylinder(tag.Feature, [(10, 0), (0, 10), (-10, 0), (0, -10)], 20);
+        var curves = new Dictionary<FaceTag, SideCurve> { [tag] = new(SideCurveKind.Cylinder, new Vector3R(0, 0, -10), new Vector3R(0, 0, 20), 10) };
+        IReadOnlyList<ViewLine> Of(Vector3R right, Vector3R up, Vector3R eye) => ViewEdges.Of([(Guid.NewGuid(), Brep.Of(prism))], new ViewFrame(right, up, eye), curves);
 
-        foreach (var view in new[] { StandardView.Front, StandardView.Top })
+        var top = Of(new Vector3R(1, 0, 0) * size, new Vector3R(0, 1, 0) * size, new Vector3R(0, 0, 1));
+        var slant = Of(new(2, 2, -1), new(-1, 2, 2), new Vector3R(2, -1, 2) * size);
+
+        Assert.Equal(new ViewCircle((0, 0), 10 * size), Assert.Single(top).Circle);
+        var ellipses = slant.Where(line => line.Ellipse is not null).Select(line => line.Ellipse!).ToArray();
+        Assert.NotEmpty(ellipses);
+        Assert.All(ellipses, ellipse =>
         {
-            var line = Assert.Single(Lines(view, curves, sphere));
-            Assert.Equal(new ViewCircle((5, 0), 10), line.Circle);
-            Assert.True(line.Visible);
-            Assert.Equal(line.From, line.To);
-        }
+            Assert.Equal(30, Math.Sqrt((ellipse.Major.X * ellipse.Major.X) + (ellipse.Major.Y * ellipse.Major.Y)), 9);
+            Assert.Equal(20, Math.Sqrt((ellipse.Minor.X * ellipse.Minor.X) + (ellipse.Minor.Y * ellipse.Minor.Y)), 9);
+        });
+    }
+
+    // Item 2: the outline of a sphere is one whole circle with the centre and the radius of the design, at the scale of the view.
+    // The count of the facets has no effect, so the mesh is an octahedron of radius 10 about (5, 0, 0). Its outline from the front
+    // is a square with its corners on the circle. The frame has the length 2.
+    [Fact]
+    public void The_Outline_Of_A_Sphere_Is_The_Circle_Of_The_Design()
+    {
+        var tag = new FaceTag(Guid.NewGuid(), "surface");
+        Vector3R[] corners = [new(15, 0, 0), new(-5, 0, 0), new(5, 10, 0), new(5, -10, 0), new(5, 0, 10), new(5, 0, -10)];
+        var sphere = KernelSolid.Mesh(tag.Feature, tag.Element, corners, [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5]);
+        var curves = new Dictionary<FaceTag, SideCurve> { [tag] = new(SideCurveKind.Sphere, new Vector3R(5, 0, 0), new Vector3R(0, 0, 0), 10) };
+        var frame = new ViewFrame(new(2, 0, 0), new(0, 0, 2), new(0, -1, 0));
+
+        var line = Assert.Single(ViewEdges.Of([(Guid.NewGuid(), Brep.Of(sphere))], frame, curves));
+
+        Assert.Equal(new ViewCircle((10, 0), 20), line.Circle);
+        Assert.True(line.Visible);
+        Assert.Equal(line.From, line.To);
     }
 
     // Item 1: the engine gives the curves of the design through an extrude of a circle, a cylinder, a translate and a

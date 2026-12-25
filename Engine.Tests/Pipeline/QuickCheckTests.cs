@@ -138,16 +138,15 @@ public sealed class QuickCheckTests
     [Fact]
     public void A_Slow_Test_Runs_When_The_Change_Touches_What_It_Proves()
     {
-        const string cut = "Engine.Tests.Drawing.SectionCutTests";
-        const string filter = "Engine.Tests.Kernel.SideFilterTests.The_Filter_Gives_The_Exact_Side_Of_Each_Vertex_Of_A_Sphere";
-        Assert.Contains(cut, Slow(Plan("Engine.Core/Drawing/SectionCut.cs"), "Engine.Tests", "with"));
-        Assert.Contains(filter, Slow(Plan("Engine.Core/Drawing/SectionCut.cs"), "Engine.Tests", "without"));
-        Assert.Contains(filter, Slow(Plan("Engine.Kernel/Rational.cs"), "Engine.Tests", "with"));
-        Assert.Contains(cut, Slow(Plan("Engine.Kernel/Rational.cs"), "Engine.Tests", "with"));
-        Assert.Contains(filter, Slow(Plan("Engine.Tests/Kernel/SideFilterTests.cs"), "Engine.Tests", "with"));
-        Assert.Contains(cut, Slow(Plan("Engine.Tests/Kernel/SideFilterTests.cs"), "Engine.Tests", "without"));
-        // "Engine.Api.Http" is not a path of "Engine.Api.Http.Server".
-        Assert.DoesNotContain("Engine.Tests.Http.AgentForkTests", Slow(Plan("Engine.Api.Http.Server/Program.cs"), "Engine.Tests", "with"));
+        const string hash = "Engine.Tests.ReplayDeterminism.CrossPlatformHashTests.A_Native_Replay_With_Geometry_And_Solved_Sketches_Gives_One_Hash";
+        const string lanes = "Engine.Tests.Pipeline.LaneToolTests";
+        Assert.Contains(hash, Slow(Plan("Engine.Kernel/Rational.cs"), "Engine.Tests", "with"));
+        Assert.Contains(lanes, Slow(Plan("Engine.Kernel/Rational.cs"), "Engine.Tests", "without"));
+        Assert.Contains(hash, Slow(Plan("Engine.Api.Http/EngineSurface.cs"), "Engine.Tests", "without"));
+        Assert.Contains(hash, Slow(Plan("Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs"), "Engine.Tests", "with"));
+        Assert.Contains(hash, Slow(Plan("Engine.Tests/Kernel/SideFilterTests.cs"), "Engine.Tests", "without"));
+        // "eng/lane" is not a path of "eng/lane-other".
+        Assert.DoesNotContain(lanes, Slow(Plan("eng/lane-other/a.js"), "Engine.Tests", "with"));
     }
 
     // A script runs the tests of the scripts, and a tool of the list runs its own tests.
@@ -164,15 +163,15 @@ public sealed class QuickCheckTests
     // Each test and each path of a list exists, so a new name of a test or of a folder does not take it out in silence. A test of
     // a list also runs when its own source file changes.
     [Theory]
-    [InlineData("slow-tests.txt")]
-    [InlineData("readers.txt")]
-    public void A_List_Names_Tests_And_Paths_That_Exist(string list)
+    [InlineData("slow-tests.txt", 7)]
+    [InlineData("readers.txt", 20)]
+    public void A_List_Names_Tests_And_Paths_That_Exist(string list, int least)
     {
         var problems = new List<string>();
         var sources = TestSources().ToLookup(file => Path.GetFileNameWithoutExtension(file)!);
         var lines = RepositoryFiles.Read("eng", "quick-check", list).Split('\n')
             .Select(line => Regex.Replace(line, "#.*$", "").Trim()).Where(line => line.Length > 0).ToList();
-        Assert.True(lines.Count > 10, "the list is almost empty");
+        Assert.True(lines.Count >= least, "the list is almost empty");
         var own = lines.Where(line => line[0] != '@').Select(line => line.Split('|')[0].Trim())
             .ToDictionary(name => name, name => sources[name.Split('.').Last(part => Regex.IsMatch(part, "^[A-Z][A-Za-z0-9]*Tests$"))].Select(RepositoryFiles.Relative).FirstOrDefault() ?? "none");
         var (code, text) = Node("-e", $"const p=require('./eng/quick-check/plan.js'),own={JsonSerializer.Serialize(own)};for(const t of p.readList('.','{list}'))if(!p.near({{...t,paths:[]}},[own[t.name]]))console.log(t.name)");
