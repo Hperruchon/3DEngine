@@ -35,10 +35,16 @@ public sealed record PushAnswer(double[] Pushes, double Error, int Rounds)
 public static class ContactSolver
 {
     private const double Aim = 1e-9;
-    private const int MostRounds = 3000;
 
-    // How strongly the loop holds the answer near the limits of the pushes.
-    private const double Weight = 0.1;
+    // Above this friction, the error no longer shows a small fault along the normal. The largest one that somebody read for a robot foot is 0.97.
+    private const double MostFriction = 5;
+    private const int MostRounds = 1500;
+
+    // 2^-52, the step between 1 and the next double.
+    private const double Rounding = 2.220446049250313e-16;
+
+    // How strongly the loop holds the answer near the limits of the pushes. The second weight is for the few machines that the first one leaves open.
+    private static readonly double[] Weights = [0.1, 0.01];
 
     // Start: the pushes of the last step, or null. A machine that stands keeps them.
     public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, double[]? start = null)
@@ -46,6 +52,8 @@ public static class ContactSolver
         var rows = pushes.Sum(push => push.Rows);
         if (answers.GetLength(0) != rows || answers.GetLength(1) != rows || speeds.Length != rows || start is not null && start.Length != rows)
             throw new ArgumentException("The matrix, the speeds and the pushes do not have the same rows.");
+        if (pushes.Any(push => !(push.Limit >= 0 && (push.Kind != PushKind.Contact || push.Limit <= MostFriction))))
+            throw new ArgumentException("The limit of a push is a number of 0 or more, and a friction is at most 5.");
         return rows == 0 ? new([], 0, 0) : new Scaled(answers, speeds, pushes).Solve(start);
     }
 
@@ -90,44 +98,53 @@ public static class ContactSolver
                 for (var row = 0; row < size; row++)
                     best[row] = start[row] / scale[row];
             var error = Finish(best);
-            // Y: the pushes inside their limits. Z: the speeds. Null: a row that nothing can move, or a number that is not finite.
+            var rounds = 0;
+            foreach (var weight in Weights)
+                if (error > Aim)
+                    (best, error, rounds) = Loop(weight, best, error, rounds);
+            for (var row = 0; row < size; row++)
+                best[row] *= scale[row];
+            return new(best, error, rounds);
+        }
+
+        // Many small rounds find which pushes are at a limit. The Newton steps then finish. The best pushes come out.
+        private (double[] Best, double Error, int Rounds) Loop(double weight, double[] best, double error, int rounds)
+        {
+            // Null: a row that nothing can move, or a number that is not finite.
+            if (SymmetricSolver.Of(Weighted(weight)) is not { } solver)
+                return (best, error, rounds);
+            // Y: the pushes inside their limits. Z: the speeds.
             var (y, z, right) = (new double[size], new double[size], new double[size]);
-            var solver = SymmetricSolver.Of(Weighted());
-            var round = 0;
             var next = 10;
-            while (error > Aim && round < MostRounds && solver is not null)
+            for (var round = 1; round <= MostRounds && error > Aim; round++, rounds++)
             {
-                round++;
                 for (var row = 0; row < size; row++)
-                    right[row] = Weight * y[row] + z[row] - b[row];
+                    right[row] = weight * y[row] + z[row] - b[row];
                 foreach (var (push, first) in blocks)
                     if (push.Kind == PushKind.Contact)
                         right[first] -= push.Limit * Length(z[first + 1], z[first + 2]);
                 var x = solver.Solve(right);
                 for (var row = 0; row < size; row++)
-                    y[row] = x[row] - z[row] / Weight;
+                    y[row] = x[row] - z[row] / weight;
                 Project(y);
                 for (var row = 0; row < size; row++)
-                    z[row] -= Weight * (x[row] - y[row]);
-                if (round == next)
-                {
-                    next = round < 160 ? 2 * round : round + 200;
-                    var tried = (double[])y.Clone();
-                    var found = Finish(tried);
-                    if (found < error)
-                        (best, error) = (tried, found);
-                }
+                    z[row] -= weight * (x[row] - y[row]);
+                if (round != next)
+                    continue;
+                next = round < 160 ? 2 * round : round + 200;
+                var tried = (double[])y.Clone();
+                var found = Finish(tried);
+                if (found < error)
+                    (best, error) = (tried, found);
             }
-            for (var row = 0; row < size; row++)
-                best[row] *= scale[row];
-            return new(best, error, round);
+            return (best, error, rounds);
         }
 
-        private double[,] Weighted()
+        private double[,] Weighted(double weight)
         {
             var sum = (double[,])w.Clone();
             for (var row = 0; row < size; row++)
-                sum[row, row] += Weight;
+                sum[row, row] += weight;
             return sum;
         }
 
@@ -168,7 +185,11 @@ public static class ContactSolver
             for (var row = 0; row < size; row++)
             {
                 q[row] = p[row] - q[row];
-                error = Math.Max(error, Math.Abs(q[row]) / scale[row]);
+                // The rounding of a speed that comes from large pushes against each other counts too.
+                var rounding = 0.0;
+                for (var column = 0; column < size; column++)
+                    rounding += Math.Abs(w[row, column] * p[column]) * Rounding;
+                error = Math.Max(error, (Math.Abs(q[row]) + rounding) / scale[row]);
                 square += q[row] * q[row];
             }
             return (q, double.IsFinite(square) ? error : double.PositiveInfinity, square);
@@ -206,12 +227,14 @@ public static class ContactSolver
                 else
                 {
                     var (friction, normal, side) = (push.Limit, q[first], Length(q[first + 1], q[first + 2]));
-                    if (side <= friction * normal)
+                    if (normal >= 0 && side <= friction * normal)
                         continue;
-                    var pushed = friction * side <= -normal ? 0 : (normal + friction * side) / (1 + friction * friction);
+                    // The floor never pulls, also with no friction and no side.
+                    var isApart = friction * side <= -normal;
+                    var pushed = isApart ? 0 : (normal + friction * side) / (1 + friction * friction);
                     q[first] = pushed;
-                    q[first + 1] *= friction * pushed / side;
-                    q[first + 2] *= friction * pushed / side;
+                    q[first + 1] = isApart ? 0 : q[first + 1] * (friction * pushed / side);
+                    q[first + 2] = isApart ? 0 : q[first + 2] * (friction * pushed / side);
                 }
             }
         }
@@ -242,7 +265,7 @@ public static class ContactSolver
                     for (var column = 0; column < size; column++)
                         inside[first, column] -= push.Limit * (u[first + 1] * w[first + 1, column] + u[first + 2] * w[first + 2, column]) / slip;
                 var (friction, normal, side) = (push.Limit, q[first], Length(q[first + 1], q[first + 2]));
-                if (side <= friction * normal)
+                if (normal >= 0 && side <= friction * normal)
                 {
                     for (var row = first; row < first + 3; row++)
                         for (var column = 0; column < size; column++)

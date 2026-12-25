@@ -14,6 +14,8 @@ internal static class ContactLaw
     // Null, or the first fault.
     public static string? Fault(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, double[] found)
     {
+        if (!found.All(double.IsFinite))
+            return "a push is not a number";
         var after = SpeedsAfter(answers, speeds, found);
         var row = 0;
         foreach (var push in pushes)

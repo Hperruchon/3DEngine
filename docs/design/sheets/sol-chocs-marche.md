@@ -143,16 +143,16 @@ Three kinds of rows in one solve:
 1. s = friction x |z tangent|, on the normal row of each cone. It is 0 for the other rows.
 2. Solve (W + rho I) x' = -(b + s) + rho y + z, with the factor of the first round.
 3. y' = projection of (x' - z / rho). z = z - rho (x' - y').
-4. Keep rho. The rule that changed it left 38 of 300,000 shocks unsolved, and a fixed rho leaves 18 (S7.1).
+4. After 1,500 iterations with no answer, start again with rho = 0.01. Do not change rho inside the loop. Of 300,000 shocks, a rule that changed it left 38 with no answer, a fixed rho 18, and this one 7. Each of 24,001 machines with six legs has an answer (S7.1).
 
-**Projection.** Cone: inside, no change; if friction x |t| <= -n, the result is 0; else n' = (n + friction x |t|) / (1 + friction²), and |t'| = friction x n'. One-sided: max(0, value). Bounded: clamp.
+**Projection.** Cone: inside (n >= 0 and |t| <= friction x n), no change; if friction x |t| <= -n, the result is 0, also with no friction; else n' = (n + friction x |t|) / (1 + friction²), and |t'| = friction x n'. One-sided: max(0, value). Bounded: clamp.
 
 **Newton finish.** Without it, a robot that stands on several legs needs about 200 iterations for each solve. F(p) = p - projection(q). q = p - u, with friction x |u tangent| subtracted on the normal row. The derivative is I - P'(q) (I - W - friction x e_n x (direction of u tangent) x W tangent). Add 1e-10 to the diagonal. Halve the change at most 8 times until |F|² falls.
 - Try it first from the impulses of the last step, at most 12 changes.
 - Then try it after 10, 20, 40, 80, 160 iterations of the loop, then each 200.
 - Keep the best result.
 
-**Error.** r = largest value of |p - projection(p - (u + friction x |u tangent| on the normal)/w)| x w, where w is the mean diagonal term of this contact or row. It is a speed. Aim for 1e-9 m/s. Accept 1e-7 m/s: this is 0.001 mm in 10 s. After 3,000 iterations above this limit, halve the step at most 3 times. Then stop with `W-MOTION-NOT-SOLVED`. Never continue in silence.
+**Error.** r = largest value of |p - projection(p - (u + friction x |u tangent| on the normal)/w)| x w, where w is the mean diagonal term of this contact or row. It is a speed. Aim for 1e-9 m/s. Accept 1e-7 m/s: this is 0.001 mm in 10 s. The rounding of W p counts in the error. A friction above 5 is refused, because the error is then too small. After 3,000 iterations above this limit, halve the step at most 3 times. Then stop with `W-MOTION-NOT-SOLVED`. Never continue in silence.
 
 Results of a prototype in Node.js on this PC:
 

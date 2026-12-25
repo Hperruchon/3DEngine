@@ -65,3 +65,6 @@ Out: the step in time (S7.2), the shapes (S7.3), the bounce of a shock and its t
 
 - 2026-12-25: opened, with the solver and its tests. The solver leaves the same four shocks with no solution as the program of the agent who wrote the cases.
 - 2026-12-25: a measure on 300,000 shocks took one rule of the sheet out. The solver is shorter, and 18 shocks have no solution in place of 38.
+- 2026-12-25: the review found 1 critical, 2 high, 1 medium and some low findings. With no friction the floor could pull, a part that rises straight up had no answer, and a
+  limit that is not a number was accepted. All are corrected. A second weight of the loop solves each of the 24,001 machines with legs of the reviewer, and it
+  leaves 7 of 300,000 shocks.

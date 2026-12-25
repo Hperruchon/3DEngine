@@ -81,7 +81,7 @@ public class ContactSolverTests
         Assert.Equal(Answer("GND-19", "row of random numbers after 500 shocks").GetProperty("property").GetString(), $"x = {shocks.State}");
         Assert.True(open <= Answer("GND-19", "first 500 shocks: shocks with no solution").GetProperty("atMost").GetDouble());
         // The same bits on each system of the pipeline.
-        Assert.Equal("B973A82CFD297317", Convert.ToHexString(SHA256.HashData(found.SelectMany(BitConverter.GetBytes).ToArray()))[..16]);
+        Assert.Equal("873DF6E8CA0ABC52", Convert.ToHexString(SHA256.HashData(found.SelectMany(BitConverter.GetBytes).ToArray()))[..16]);
     }
 
     // One row that gives 2 m/s for each N.s. Without a push it has the speed b.
@@ -116,14 +116,48 @@ public class ContactSolverTests
         Assert.Equal(answer.Pushes, again.Pushes, (one, two) => Math.Abs(one - two) < 1e-7);
     }
 
-    // Two walls come together on a part at 0.1 m/s each. No push can stop them.
-    [Fact]
-    public void A_Machine_With_No_Right_Push_Says_So()
+    // A ball under a ceiling, and a block of 1.5 kg that goes up from the floor. The floor and the ceiling never pull, also with no friction and no
+    // speed to the side.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.3)]
+    public void A_Contact_Never_Pulls(double friction)
     {
-        var answer = ContactSolver.Solve(new double[,] { { 1, -1 }, { -1, 1 } }, [-0.1, -0.1], [new(PushKind.OneSided), new(PushKind.OneSided)]);
-        Assert.False(answer.IsSolved);
-        Assert.InRange(answer.Error, 0.09, 1);
+        var ball = ContactSolver.Solve(new double[,] { { 10, 0, 0 }, { 0, 35, 0 }, { 0, 0, 35 } }, [0.00981, 0, 0], [new(PushKind.Contact, friction)]);
+        Assert.Equal([0, 0, 0], ball.Pushes);
+        Assert.True(ball.IsSolved);
+
+        var block = new TouchingBodies();
+        block.Bodies.Add(TouchingBodies.Block(1.5, new(0.2, 0.12, 0.06), new(1, 0, 0, 0), new(0, 0, 0.5)));
+        foreach (var (x, y) in new[] { (-0.1, -0.06), (0.1, -0.06), (-0.1, 0.06), (0.1, 0.06) })
+            block.Places.Add(new(0, -1, new(0, 0, 1), new(x, y, -0.03), default, friction));
+        var (answers, speeds, pushes) = block.Rows();
+        var answer = ContactSolver.Solve(answers, speeds, pushes);
+        Assert.True(answer.IsSolved);
+        Assert.All(answer.Pushes, push => Assert.Equal(0, push));
     }
+
+    // Two walls come together on a part. No push can stop them, and the error is their speed: also a very small one is an error. A start with very large
+    // pushes against each other hides the speed in its rounding.
+    [Theory]
+    [InlineData(0.1, 0)]
+    [InlineData(1e-6, 0)]
+    [InlineData(0.1, 1e16)]
+    public void A_Machine_With_No_Right_Push_Says_So(double speed, double start)
+    {
+        var answer = ContactSolver.Solve(new double[,] { { 1, -1 }, { -1, 1 } }, [-speed, -speed], [new(PushKind.OneSided), new(PushKind.OneSided)], [start, start]);
+        Assert.False(answer.IsSolved);
+        Assert.True(answer.Error > 0.9 * speed);
+    }
+
+    [Theory]
+    [InlineData(PushKind.Contact, -0.3)]
+    [InlineData(PushKind.Contact, double.NaN)]
+    [InlineData(PushKind.Contact, 6)]
+    [InlineData(PushKind.Bounded, -3)]
+    [InlineData(PushKind.Bounded, double.NaN)]
+    public void A_Limit_That_Is_No_Limit_Is_Refused(PushKind kind, double limit)
+        => Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }, [1, 0, 0], kind == PushKind.Contact ? [new(kind, limit)] : [new(kind, limit), new(kind, 1), new(kind, 1)]));
 
     [Fact]
     public void A_Row_That_Nothing_Can_Move_Has_No_Answer()
