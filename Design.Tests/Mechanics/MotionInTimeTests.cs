@@ -12,35 +12,35 @@ public class MotionInTimeTests
 {
     private const double Gravity = 9.81;
     private static readonly Vector3D Down = new(0, -Gravity, 0);
-    private static readonly UnitQuaternion NoTurn = new(1, 0, 0, 0);
-    private static readonly UnitQuaternion AlongX = UnitQuaternion.About(new(0, 1, 0), Math.PI / 2);
-    private static readonly LinkedPart Base = new(default, ValueState.Typed);
+    internal static readonly UnitQuaternion NoTurn = new(1, 0, 0, 0);
+    internal static readonly UnitQuaternion AlongX = UnitQuaternion.About(new(0, 1, 0), Math.PI / 2);
+    internal static readonly LinkedPart Base = new(default, ValueState.Typed);
 
-    private static JointFrame At(double x, double y = 0, double z = 0) => new(new(x, y, z), NoTurn);
+    internal static JointFrame At(double x, double y = 0, double z = 0) => new(new(x, y, z), NoTurn);
 
-    private static LinkedPart Point(double mass, Vector3D place, ValueState state = ValueState.Typed) => new(new(mass, place, default), state);
+    internal static LinkedPart Point(double mass, Vector3D place, ValueState state = ValueState.Typed) => new(new(mass, place, default), state);
 
     // Parts in a row from the held one.
-    private static LinkedParts Row(Vector3D gravity, params (JointKind Kind, JointFrame InParent, LinkedPart Part)[] links) => new(
+    internal static LinkedParts Row(Vector3D gravity, params (JointKind Kind, JointFrame InParent, LinkedPart Part)[] links) => new(
         [Base, .. links.Select(link => link.Part)],
         [.. links.Select((link, i) => new LinkedJoint($"joint {i}", link.Kind, i, i + 1, link.InParent, new(default, link.InParent.Turn)))], 0, At(0), gravity);
 
     // A mass that slides along x.
-    private static LinkedParts Sliding(double mass, double gravity = 0) => Row(new(gravity, 0, 0), (JointKind.Slider, new(default, AlongX), Point(mass, default)));
+    internal static LinkedParts Sliding(double mass, double gravity = 0) => Row(new(gravity, 0, 0), (JointKind.Slider, new(default, AlongX), Point(mass, default)));
 
     // Points of 1 kg that hang at 1 m from each other. The angles are 0 when they hang down.
     private static LinkedParts Pendulum(int count, double gravity = Gravity) => Row(new(0, -gravity, 0),
         [.. Enumerable.Range(0, count).Select(i => (JointKind.Pivot, At(0, i == 0 ? 0 : -1), Point(1, new(0, -1, 0))))]);
 
-    private static JointSpring Spring(double stiffness, double damping = 0, int joint = 0) => new(joint, stiffness, 0, damping, ValueState.Typed);
+    internal static JointSpring Spring(double stiffness, double damping = 0, int joint = 0) => new(joint, stiffness, 0, damping, ValueState.Typed);
 
-    private static MotionState Start(double[] values, double[]? speeds = null, int memory = 0) => new(0, values, speeds ?? new double[values.Length], new double[memory]);
+    internal static MotionState Start(double[] values, double[]? speeds = null, int memory = 0) => new(0, values, speeds ?? new double[values.Length], new double[memory]);
 
     private static StepResult Step(MotionStep motion, MotionState state, double step)
     {
-        var result = motion.Next(state, step, out var fault);
+        var parts = motion.Next(state, step, out var fault);
         Assert.Null(fault);
-        return result!;
+        return Assert.Single(parts!);
     }
 
     private static MotionState Run(MotionStep motion, MotionState state, double duration, int steps)
@@ -302,7 +302,7 @@ public class MotionInTimeTests
     }
 
     // Some joints of each kind, in each direction, on any held part, with springs, dampers, a drag and a push that changes.
-    private static (LinkedParts Linked, MassPointJudge Judge, LinkedJoint[] Joints, LinkedPart[] Parts) Machine(Random random, int size, Vector3D gravity, int held)
+    internal static (LinkedParts Linked, MassPointJudge Judge, LinkedJoint[] Joints, LinkedPart[] Parts) Machine(Random random, int size, Vector3D gravity, int held)
     {
         var parts = Enumerable.Range(0, size).Select(_ => LinkedPartsTests.PartOf(random, 2)).ToArray();
         var joints = Enumerable.Range(1, size - 1).Select(part =>
@@ -318,7 +318,7 @@ public class MotionInTimeTests
         return (new(masses, links, held, place.Frame, gravity), new([.. parts.Select(part => part.Points)], [.. joints.Select(joint => joint.Points)], held, place.Matrix, gravity), links, masses);
     }
 
-    private static double[] Numbers(Random random, LinkedJoint[] joints, double turn, double slide) =>
+    internal static double[] Numbers(Random random, LinkedJoint[] joints, double turn, double slide) =>
         [.. joints.Select(joint => joint.Kind == JointKind.Fixed ? 0 : LinkedPartsTests.Number(random, joint.Kind == JointKind.Pivot ? turn : slide))];
 
     [Fact]
@@ -729,6 +729,6 @@ public class MotionInTimeTests
         var settled = Settle(motion, Start([0.3, 0.05, -0.4, 0, 1], memory: 1), 0.1, 0.01);
         numbers.AddRange([.. settled.Numbers!, .. settled.Changes, settled.Steps]);
         var hash = Convert.ToHexString(SHA256.HashData(numbers.SelectMany(BitConverter.GetBytes).ToArray()));
-        Assert.True(hash == "8A3B3F5A116185D726377C764BF55117E59C4F8AE05E2B0AA6DF09E4B72A58FA", $"The results changed: {hash}");
+        Assert.True(hash == "7B9773586832CE6220EE93E8ADC6084E2329DA12D251CCCF91A0F15CDE51E83C", $"The results changed: {hash}");
     }
 }

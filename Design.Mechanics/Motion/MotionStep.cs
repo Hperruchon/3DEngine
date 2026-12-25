@@ -10,13 +10,16 @@ public readonly record struct JointSpring(int Joint, double Stiffness, double Re
 // step needs nothing else. So a program can save it, put it back and get the same bits. Nobody changes its lists.
 public sealed record MotionState(double Time, double[] Values, double[] Speeds, double[] Memory);
 
-// The work of one step, in J: what the weight, the springs of the joints, the outside forces and the dampers of the joints give to the motion. A damper
-// takes energy, so its work is negative. Gross is never less than the sum of the parts with no sign: the rounding is in proportion to it.
-public readonly record struct StepWork(double Weight, double Springs, double Outside, double Dampers, double Gross);
+// The work of one part of a step, in J: what the weight, the springs of the joints, the outside forces, the dampers, the friction and the shocks on the
+// stops give to the motion. The last three take energy, so their work is negative. Gross is never less than the sum of the parts with no sign, without
+// the shocks: the rounding is in proportion to it.
+public readonly record struct StepWork(double Weight, double Springs, double Outside, double Dampers, double Friction, double Shocks, double Gross);
 
-// One step. Forces are those of its middle. Kinetic is the energy of the motion at its end, in J. Status is the weakest state of the numbers that the
-// joints feel. A fixed joint moves nothing, so its force keeps its own state.
-public sealed record StepResult(MotionState Start, MotionState End, JointForce[] Forces, StepWork Work, double Kinetic, ValueState Status);
+// One part of a step: the whole step, or what is between two cuts. Forces are those of its middle. Pushes are what the friction and the stop of each
+// joint give there, and they are in the effort of Forces. Shocks are at the end of the part, and End is after them. Kinetic is the energy of the motion
+// at its end, in J. Status is the weakest state of the numbers that the joints feel. A fixed joint moves nothing, so its force keeps its own state.
+public sealed record StepResult(
+    MotionState Start, MotionState End, JointForce[] Forces, double[] Pushes, JointShock[] Shocks, StepWork Work, double Kinetic, ValueState Status);
 
 // Why a motion has no number. The word is then "not verified" (docs/design/sheets/pieces-reliees.md, section 4).
 public enum MotionFault
@@ -30,7 +33,10 @@ public enum MotionFault
     // A joint moves almost no mass.
     AlmostNoMass,
 
-    // Nobody knows a mass, a spring or an outside force.
+    // The friction and the stops: a step has too many cuts, the instant of a cut does not settle, or no state of the joints fits.
+    Limits,
+
+    // Nobody knows a mass, a spring, a friction, a stop or an outside force.
     UnknownValue,
 
     // A number is too large, or it is not a number.
@@ -48,6 +54,9 @@ public enum MotionFault
 
 // From the efforts to the motion, one step at a time (docs/design/sheets/pieces-reliees.md, sections 3.6 and 3.7). The rule takes each effort at the
 // middle of the step. So its error becomes 4 times smaller with half of the step, and a spring keeps its energy.
+//
+// The effort of a friction or of a stop jumps (section 3.8). So the step is cut at each instant when a joint with one of them turns back, comes to a stop,
+// or starts from rest: between two cuts, each joint keeps one state. A step that does not see such an instant gives a false number that settles.
 public sealed class MotionStep
 {
     // A step is at most 1/16 of the period of the fastest spring (section 3.12): w h is at most 2 pi / 16. In the matrix of the step, this spring has the
@@ -63,6 +72,19 @@ public sealed class MotionStep
     // The two calculations of the efforts agree to this part of the largest one (section 3.12, check 3).
     private const double EffortError = 1e-9;
 
+    // The cuts of one step, the trials to find the instant of one cut, and the largest speed that is left there, as a part of the largest speed. The speeds
+    // are compared with the root of the mass that each joint feels.
+    private const int MostCuts = 8;
+    private const int MostTrials = 6;
+    private const double CutError = 1e-13;
+
+    // A joint at rest holds an effort that is above its friction by no more than this part of the largest effort: the rounding does not start a motion.
+    private const double HoldError = 1e-11;
+
+    // The efforts just after a cut and just before the next one are read at this part of the time between them. An order can jump at the end of a step, and
+    // the step must not feel what comes after it.
+    private const double Inside = 1e-6;
+
     // In rad or in m. Our own sine refuses an angle a little above it.
     private const double LargestValue = 1e6;
 
@@ -70,31 +92,266 @@ public sealed class MotionStep
     private readonly JointSpring[] springs;
     private readonly IForceSource[] sources;
     private readonly IMedium medium;
-    private readonly ValueState springState;
+    private readonly JointLimits limits;
+    private readonly ValueState ownState;
 
-    // With no medium, the machine is in the vacuum.
-    public MotionStep(LinkedParts linked, IReadOnlyList<JointSpring> springs, IReadOnlyList<IForceSource> sources, IMedium? medium = null)
+    // With no medium, the machine is in the vacuum. A joint has at most one friction and one range.
+    public MotionStep(
+        LinkedParts linked, IReadOnlyList<JointSpring> springs, IReadOnlyList<IForceSource> sources, IMedium? medium = null,
+        IReadOnlyList<JointFriction>? frictions = null, IReadOnlyList<JointRange>? ranges = null)
     {
         (this.linked, this.springs, this.sources, this.medium) = (linked, [.. springs], [.. sources], medium ?? new Vacuum());
         if (springs.Any(spring => spring.Joint < 0 || spring.Joint >= linked.Moves.Count || !linked.Moves[spring.Joint]))
             throw new ArgumentException("A spring is on a joint that is not in the list, or on a fixed joint.", nameof(springs));
         if (!springs.All(spring => spring.Stiffness >= 0 && spring.Damping >= 0 && double.IsFinite(spring.Stiffness + spring.Damping + spring.Rest)))
             throw new ArgumentException("The stiffness and the damping of a spring are 0 or more, and its rest is a number.", nameof(springs));
-        springState = springs.Select(spring => spring.Status).DefaultIfEmpty(ValueState.Standard).Min();
+        limits = new(linked.Moves, frictions ?? [], ranges ?? []);
+        ownState = springs.Select(spring => spring.Status).Append(limits.Status).Min();
     }
 
     // The energy of the motion at an instant, in J.
     public double Kinetic(MotionState state) => linked.Energy(linked.Bodies(Motions(state.Values, state.Speeds, 0))).Kinetic;
 
-    // The next instant, or null with the reason.
-    public StepResult? Next(MotionState start, double step, out MotionFault? fault)
+    // The next instant, or null with the reason. The step comes in some parts when it has cuts.
+    public IReadOnlyList<StepResult>? Next(MotionState start, double step, out MotionFault? fault)
     {
-        var (time, values, speeds, memory) = start;
         var count = linked.Moves.Count;
-        if (values.Length != count || speeds.Length != count || memory.Length != sources.Sum(source => source.StateSize))
+        if (start.Values.Length != count || start.Speeds.Length != count || start.Memory.Length != sources.Sum(source => source.StateSize))
             throw new ArgumentException("The state does not have one value and one speed for each joint, and the memory of each source.", nameof(start));
         if (!(step > 0))
             throw new ArgumentException("A step takes more than 0 s.", nameof(step));
+        if (!limits.Permits(start.Values, start.Speeds))
+            throw new ArgumentException("A joint starts outside its stops, or it goes into a stop.", nameof(start));
+
+        var parts = new List<StepResult>();
+        var (state, left, started) = (start, step, (int?)null);
+        for (var cuts = 0; cuts <= MostCuts; cuts++)
+        {
+            if (Grip(state, left, started, out fault) is not { } grip || Until(state, left, step, grip, out var broken, out fault) is not { } part)
+                return null;
+            started = broken is { Kind: RuleKind.Holds } ? broken.Joint : null;
+            // The joint starts at once.
+            if (part.Size == 0)
+                continue;
+            if (Closed(part, broken, part.Size < left ? state.Time + part.Size : start.Time + step, out fault) is not { } result)
+                return null;
+            parts.Add(result);
+            if (part.Size.Equals(left))
+                return parts;
+            (state, left) = (result.End, left - part.Size);
+        }
+        return Without(MotionFault.Limits, out fault);
+    }
+
+    // The state of each joint until the next cut. Held: it stays. Direction: the sign of its motion, or 0 for a joint with no friction and no stop. Pushes:
+    // the effort of its friction. For a held joint, it is what holds it now, with its rounding in Slack.
+    private sealed record JointGrip(bool[] Held, double[] Direction, double[] Pushes, double[] Accelerations, double[] Slack);
+
+    // A part before its shocks. Size is its duration. Largest is the largest speed and the largest effort times the time of the whole step, with the root
+    // of the mass that each joint feels: it gives one unit to an angle and to a length.
+    private sealed record Part(MotionState Start, MotionState End, double Size, double Whole, JointForce[] Forces, double[] Pushes, StepWork Work, double[] Roots, double Largest);
+
+    // What a joint keeps between two cuts: its direction, its place between its stops, and its rest.
+    private enum RuleKind
+    {
+        Direction,
+        Stops,
+        Holds,
+    }
+
+    private sealed record Rule(int Joint, RuleKind Kind);
+
+    // A joint that moves keeps the sign of its speed. For a joint at rest, the efforts just after this instant say if it starts. When the step was cut
+    // because a joint starts, its effort is on the limit, so its rounding is smaller.
+    private JointGrip? Grip(MotionState state, double left, int? started, out MotionFault? fault)
+    {
+        fault = null;
+        var count = state.Values.Length;
+        double[] direction = [.. state.Speeds.Select(Sign)];
+        var ranges = Enumerable.Repeat(PushRange.Of(0), count).ToArray();
+        foreach (var joint in limits.Joints)
+            ranges[joint] = limits.Pushes(joint, state.Values[joint], state.Speeds[joint]);
+        if (limits.Joints.All(joint => state.Speeds[joint] != 0))
+            return new([.. linked.Moves.Select(moves => !moves)], direction, [.. ranges.Select(range => range.Low)], new double[count], new double[count]);
+
+        if (At(state, Inside * left, out var matrix, out var efforts, out var slack, out var weakest) is false)
+            return Without<JointGrip>(MotionFault.TooLarge, out fault);
+        for (var joint = 0; joint < count; joint++)
+            if (!linked.Moves[joint])
+                ranges[joint] = PushRange.Held;
+        double[] permitted = [.. slack.Select((number, joint) => joint == started ? number / 2 : number)];
+        if (BoundedPushes.Of(matrix, efforts, ranges, permitted, out fault) is not { } answer)
+            return Without<JointGrip>(weakest == ValueState.Unknown ? MotionFault.UnknownValue : fault!.Value, out fault);
+        foreach (var joint in limits.Joints.Where(joint => state.Speeds[joint] == 0))
+            direction[joint] = Sign(answer.Moves[joint]);
+        return new(answer.Held, direction, answer.Pushes, answer.Moves, slack);
+    }
+
+    // It has no exception for a number that is not a number: the step gives its reason.
+    private static double Sign(double number) => number > 0 ? 1 : number < 0 ? -1 : 0;
+
+    // The matrix and the efforts at one instant, without the frictions and the stops. The slack is the rounding of each effort.
+    private bool At(MotionState state, double later, out double[,] matrix, out double[] efforts, out double[] slack, out ValueState weakest)
+    {
+        var motions = Motions(state.Values, state.Speeds, later);
+        var bodies = linked.Bodies(motions);
+        var outside = new List<ForceRecord>();
+        Evaluate(state.Time + later, bodies, state.Memory, outside);
+        var acting = Acting(motions, bodies, outside, 0);
+        matrix = acting.Matrix;
+        double[] roots = [.. Enumerable.Range(0, motions.Length).Select(joint => Math.Sqrt(acting.Matrix[joint, joint]))];
+        var largest = roots.Zip(acting.Sizes, (root, size) => root > 0 ? size / root : 0).Append(linked.WeightSize).Max();
+        efforts = [.. Enumerable.Range(0, motions.Length).Select(joint => acting.Springs[joint] + acting.Dampers[joint] - acting.Needed[joint].Effort)];
+        slack = [.. roots.Select(root => HoldError * root * largest)];
+        weakest = Weakest(acting.Needed);
+        return efforts.All(double.IsFinite) || weakest == ValueState.Unknown;
+    }
+
+    // The part from a state to the first instant at which a joint breaks its rule, or to the end of the step. Its size is 0 when a joint starts at once.
+    private Part? Until(MotionState state, double left, double whole, JointGrip grip, out Rule? cut, out MotionFault? fault)
+    {
+        cut = null;
+        var part = PartOf(state, left, whole, grip, out fault);
+        for (var cuts = 0; part is not null; cuts++)
+        {
+            if (Broken(part, grip) is not { } rule)
+                return part;
+            if (cuts == MostCuts)
+                return Without<Part>(MotionFault.Limits, out fault);
+            cut = rule;
+
+            // The secant method, between a size that keeps the rule and one that breaks it. A place has a curve: near the turn of a joint, a straight line
+            // does not find the instant of its stop.
+            var (low, high, last, lastRoom, lastSpeed) = (0.0, part.Size, 0.0, RoomAtStart(state, rule, grip), Math.Abs(state.Speeds[rule.Joint]));
+            var (size, room) = (part.Size, Room(part, rule, grip, out _));
+            for (var trial = 0; ; trial++)
+            {
+                if (trial == MostTrials)
+                    return Without<Part>(MotionFault.Limits, out fault);
+                var speed = Math.Abs(part.End.Speeds[rule.Joint]);
+                var next = rule.Kind == RuleKind.Stops
+                    ? size + Back(room, speed, (speed - lastSpeed) / (size - last), trial == 0 ? 1 : (lastRoom - room) / ((size - last) * (speed + lastSpeed) / 2))
+                    : size - room * ((size - last) / (room - lastRoom));
+                if (rule.Kind == RuleKind.Holds && next <= CutError * left)
+                    return part with { Size = 0 };
+                if (!(next > low && next < high))
+                    next = (low + high) / 2;
+                part = PartOf(state, next, whole, grip, out fault);
+                if (part is null)
+                    return null;
+                (last, lastRoom, lastSpeed, size) = (size, room, speed, next);
+                room = Room(part, rule, grip, out var error);
+                if (Math.Abs(room) <= error)
+                    break;
+                (low, high) = room > 0 ? (size, high) : (low, size);
+            }
+        }
+        return null;
+    }
+
+    // The time from a place to the stop: room = factor x (speed x time + rate x time^2 / 2). The factor corrects the two for the curve that they do not know.
+    private static double Back(double room, double speed, double rate, double factor)
+    {
+        room /= factor;
+        return 2 * room / (speed + Math.Sqrt(Math.Max(0, speed * speed + 2 * rate * room)));
+    }
+
+    private Rule? Broken(Part part, JointGrip grip)
+    {
+        foreach (var kind in Enum.GetValues<RuleKind>())
+            foreach (var joint in limits.Joints)
+                if (grip.Held[joint] == (kind == RuleKind.Holds) && !(Room(part, new(joint, kind), grip, out var error) >= -error))
+                    return new(joint, kind);
+        return null;
+    }
+
+    // How far a joint is from breaking its rule at the end of a part. Error is what the end of a cut can leave. A joint that starts from rest has the
+    // speed 0 at the two ends of a turn, so its mean acceleration says when it turns.
+    private double Room(Part part, Rule rule, JointGrip grip, out double error)
+    {
+        var joint = rule.Joint;
+        var speed = CutError * part.Largest / part.Roots[joint];
+        switch (rule.Kind)
+        {
+            case RuleKind.Direction:
+                var time = part.Start.Speeds[joint] == 0 ? part.Size : 1;
+                error = speed / time;
+                return grip.Direction[joint] * part.End.Speeds[joint] / time;
+            case RuleKind.Stops:
+                error = PlaceError(part, joint);
+                return limits.Room(joint, part.End.Values[joint]);
+            default:
+                At(part.End, -Inside * part.Size, out var matrix, out var efforts, out var slack, out _);
+                error = CutError / HoldError * slack[joint];
+                double[] free = [.. efforts.Select((effort, row) => grip.Held[row] ? 0 : effort + grip.Pushes[row])];
+                var moves = SymmetricSolver.Of(BoundedPushes.Without(matrix, grip.Held))?.Solve(free);
+                if (moves is null)
+                    return double.NaN;
+                var push = -efforts[joint];
+                for (var column = 0; column < moves.Length; column++)
+                    push += matrix[joint, column] * moves[column];
+                return RoomToHold(part.End.Values[joint], joint, push, slack[joint]);
+        }
+    }
+
+    private double RoomAtStart(MotionState state, Rule rule, JointGrip grip) => rule.Kind switch
+    {
+        RuleKind.Direction => Math.Abs(state.Speeds[rule.Joint] == 0 ? grip.Accelerations[rule.Joint] : state.Speeds[rule.Joint]),
+        RuleKind.Stops => limits.Room(rule.Joint, state.Values[rule.Joint]),
+        _ => RoomToHold(state.Values[rule.Joint], rule.Joint, grip.Pushes[rule.Joint], grip.Slack[rule.Joint]),
+    };
+
+    private double RoomToHold(double value, int joint, double push, double slack)
+    {
+        var range = limits.Pushes(joint, value, 0);
+        return Math.Min(push - range.Low, range.High - push) + slack;
+    }
+
+    private static double PlaceError(Part part, int joint) =>
+        CutError * part.Largest / part.Roots[joint] * part.Whole + 4e-16 * (Math.Abs(part.Start.Values[joint]) + Math.Abs(part.End.Values[joint]));
+
+    // The end of a part. A joint that turns has the speed 0 exactly, a joint that comes to its stop is on it exactly, and the shocks change the speeds.
+    private StepResult? Closed(Part part, Rule? cut, double time, out MotionFault? fault)
+    {
+        fault = null;
+        var (_, places, speeds, _) = part.End;
+        bool IsNothing(int joint, double speed) => Math.Abs(speed) * part.Roots[joint] <= CutError * part.Largest;
+        foreach (var joint in limits.Joints)
+        {
+            if ((part.Start.Speeds[joint] != 0 || cut == new Rule(joint, RuleKind.Direction)) && IsNothing(joint, speeds[joint]))
+                speeds[joint] = 0;
+            if (Math.Abs(limits.Room(joint, places[joint])) <= PlaceError(part, joint))
+                places[joint] = limits.Stop(joint, places[joint]);
+        }
+
+        JointShock[] shocks = [];
+        var end = part.End with { Time = time };
+        if (!limits.Permits(places, speeds))
+        {
+            // M u = M v + p: the speeds change with no motion, and a stop only pushes.
+            var matrix = linked.MassMatrix(linked.Bodies(Motions(places, speeds, 0)));
+            double[] momentum = [.. speeds.Select((_, row) => speeds.Select((speed, column) => matrix[row, column] * speed).Sum())];
+            var ranges = linked.Moves.Select(moves => moves ? PushRange.Of(0) : PushRange.Held).ToArray();
+            foreach (var joint in limits.Joints)
+                ranges[joint] = limits.Shock(joint, places[joint]);
+            double[] slack = [.. part.Roots.Select(root => HoldError * root * part.Largest)];
+            if (BoundedPushes.Of(matrix, momentum, ranges, slack, out fault) is not { } answer)
+                return null;
+            var after = answer.Moves;
+            foreach (var joint in limits.Joints.Where(joint => IsNothing(joint, after[joint])))
+                after[joint] = 0;
+            shocks = [.. limits.Joints.Where(joint => Math.Abs(answer.Pushes[joint]) > slack[joint])
+                .Select(joint => new JointShock(joint, time, speeds[joint], answer.Pushes[joint], -answer.Pushes[joint] * (speeds[joint] + after[joint]) / 2))];
+            end = end with { Speeds = after };
+        }
+        return new(part.Start, end, part.Forces, part.Pushes, shocks, part.Work with { Shocks = -shocks.Sum(shock => shock.Lost) }, Kinetic(end), Weakest(part.Forces));
+    }
+
+    // A part with one state of each joint, or null with the reason.
+    private Part? PartOf(MotionState start, double step, double whole, JointGrip grip, out MotionFault? fault)
+    {
+        var (time, values, speeds, memory) = start;
+        var count = values.Length;
 
         // The first pass takes the middle of the step from the speeds at its start, and the second one from the end that the first one found.
         fault = null;
@@ -105,28 +362,12 @@ public sealed class MotionStep
             double[] middle = [.. speeds.Zip(guess, (first, last) => (first + last) / 2)];
             var motions = Motions(values, middle, step / 2);
             if (!motions.All(motion => Math.Abs(motion.Value) < LargestValue))
-                return Without(MotionFault.TooLarge, out fault);
+                return Without<Part>(MotionFault.TooLarge, out fault);
             var bodies = linked.Bodies(motions);
             var outside = Outside(start, step, middle, bodies);
-            var needed = linked.Forces(motions, outside);
+            var (needed, springEfforts, damperEfforts, outsideEfforts, sizes, matrix, springPart, damperPart) = Acting(motions, bodies, outside, step);
 
-            // How the efforts of the springs, of the dampers and of the outside forces resist a change of the speed at the end.
-            var (springPart, damperPart) = (new double[count, count], new double[count, count]);
-            var (springEfforts, damperEfforts, outsideEfforts, sizes) = (new double[count], new double[count], new double[count], new double[count]);
-            foreach (var (joint, stiffness, rest, damping, _) in springs)
-            {
-                var (push, brake) = (stiffness * (rest - motions[joint].Value), -damping * middle[joint]);
-                springEfforts[joint] += push;
-                damperEfforts[joint] += brake;
-                sizes[joint] += Math.Abs(push) + Math.Abs(brake);
-                springPart[joint, joint] += step * step / 4 * stiffness;
-                damperPart[joint, joint] += step / 2 * damping;
-            }
-            foreach (var record in outside)
-                Add(record, bodies, step, outsideEfforts, sizes, springPart, damperPart);
-
-            // A u = r of section 3.7. A fixed joint keeps the speed 0.
-            var matrix = linked.MassMatrix(bodies);
+            // A u = r of section 3.7, for the change of the speeds: a small acceleration then keeps its digits. A held joint and a fixed one have the speed 0.
             var right = new double[count];
             for (var row = 0; row < count; row++)
             {
@@ -134,61 +375,97 @@ public sealed class MotionStep
                 for (var column = 0; column < count; column++)
                 {
                     var resistance = damperPart[row, column] + springPart[row, column];
-                    right[row] += matrix[row, column] * speeds[column] + resistance * guess[column];
+                    right[row] += resistance * (guess[column] - speeds[column]);
                     matrix[row, column] += resistance;
                 }
-                if (!linked.Moves[row])
-                    (matrix[row, row], right[row]) = (1, 0);
             }
             if (!right.All(double.IsFinite))
-                return Without(outside.Any(record => record.Status == ValueState.Unknown) ? MotionFault.UnknownValue : MotionFault.TooLarge, out fault);
-            if (SymmetricSolver.Of(matrix) is not { } solver)
-                return Without(Weakest(needed) == ValueState.Unknown ? MotionFault.UnknownValue : MotionFault.AlmostNoMass, out fault);
-            end = solver.Solve(right);
+                return Without<Part>(outside.Any(record => record.Status == ValueState.Unknown) ? MotionFault.UnknownValue : MotionFault.TooLarge, out fault);
+            if (SymmetricSolver.Of(BoundedPushes.Without(matrix, grip.Held)) is not { } solver)
+                return Without<Part>(Weakest(needed) == ValueState.Unknown ? MotionFault.UnknownValue : MotionFault.AlmostNoMass, out fault);
+            var change = solver.Solve([.. right.Select((number, row) => grip.Held[row] ? -speeds[row] : number + step * grip.Pushes[row])]);
+            end = [.. speeds.Zip(change, (speed, more) => speed + more)];
             if (pass == 1)
                 continue;
 
             if (Trace(solver, springPart) > LargestSpringPart || Trace(solver, damperPart) > LargestDamperPart)
-                return Without(MotionFault.TooFast, out fault);
+                return Without<Part>(MotionFault.TooFast, out fault);
             if (bodies.Any(body => body.TurnRate.Length() * step > LargestTurn))
-                return Without(MotionFault.TooFast, out fault);
+                return Without<Part>(MotionFault.TooFast, out fault);
             double[] places = [.. values.Select((value, joint) => value + step * ((speeds[joint] + end[joint]) / 2))];
             if (!places.Concat(end).All(number => Math.Abs(number) < LargestValue))
-                return Without(MotionFault.TooLarge, out fault);
+                return Without<Part>(MotionFault.TooLarge, out fault);
 
-            // The efforts again, from the motion that came out. The roots of the diagonal give one unit to an angle and to a length.
-            var forces = linked.Forces([.. motions.Select((motion, joint) => motion with { Acceleration = (end[joint] - speeds[joint]) / step })], outside);
-            double Root(int joint) => Math.Sqrt(matrix[joint, joint]);
-            var size = linked.WeightSize * step;
-            for (var joint = 0; joint < count; joint++)
-                size = Math.Max(size, Root(joint) * Math.Max(Math.Abs(speeds[joint]), Math.Abs(end[joint])) + step * sizes[joint] / Root(joint));
+            // What holds a joint at rest.
+            double[] pushes = [.. grip.Pushes];
             for (var row = 0; row < count; row++)
             {
-                var rest = step * (forces[row].Effort - springEfforts[row] - damperEfforts[row]);
+                if (!grip.Held[row])
+                    continue;
+                var push = -right[row];
                 for (var column = 0; column < count; column++)
-                    rest += (damperPart[row, column] + springPart[row, column]) * (end[column] - guess[column]);
-                if (!(Math.Abs(rest) <= EffortError * Root(row) * size))
-                    return Without(MotionFault.Efforts, out fault);
+                    push += matrix[row, column] * change[column];
+                pushes[row] = push / step;
             }
 
-            var status = Weakest(forces);
-            if (status == ValueState.Unknown)
-                return Without(MotionFault.UnknownValue, out fault);
+            // The efforts again, from the motion that came out. The roots of the diagonal give one unit to an angle and to a length. A part of a step is
+            // compared with the numbers of the whole step.
+            var forces = linked.Forces([.. motions.Select((motion, joint) => motion with { Acceleration = change[joint] / step })], outside);
+            double[] roots = [.. Enumerable.Range(0, count).Select(joint => linked.Moves[joint] ? Math.Sqrt(matrix[joint, joint]) : 1)];
+            var size = linked.WeightSize * whole;
+            for (var joint = 0; joint < count; joint++)
+                size = Math.Max(size, roots[joint] * Math.Max(Math.Abs(speeds[joint]), Math.Abs(end[joint])) + whole * sizes[joint] / roots[joint]);
+            for (var row = 0; row < count; row++)
+            {
+                var rest = step * (forces[row].Effort - springEfforts[row] - damperEfforts[row] - pushes[row]);
+                for (var column = 0; column < count; column++)
+                    rest += (damperPart[row, column] + springPart[row, column]) * (end[column] - guess[column]);
+                if (!(Math.Abs(rest) <= EffortError * roots[row] * size))
+                    return Without<Part>(MotionFault.Efforts, out fault);
+            }
+
+            if (Weakest(forces) == ValueState.Unknown)
+                return Without<Part>(MotionFault.UnknownValue, out fault);
 
             double Work(double[] efforts) => step * efforts.Zip(middle, (effort, speed) => effort * speed).Sum();
             var (kinetic, weightPower) = linked.Energy(bodies);
-            var weight = step * weightPower;
-            var work = new StepWork(weight, Work(springEfforts), Work(outsideEfforts), Work(damperEfforts),
-                step * linked.WeightSize * Math.Sqrt(2 * kinetic) + step * sizes.Zip(middle, (effort, speed) => effort * Math.Abs(speed)).Sum());
-            var after = new MotionState(time + step, places, end, Remembered(memory, time + step / 2, step, bodies));
-            return new(start, after, forces, work, Kinetic(after), status);
+            var friction = Work(pushes);
+            var work = new StepWork(step * weightPower, Work(springEfforts), Work(outsideEfforts), Work(damperEfforts), friction, 0,
+                step * linked.WeightSize * Math.Sqrt(2 * kinetic) + step * sizes.Zip(middle, (effort, speed) => effort * Math.Abs(speed)).Sum() + Math.Abs(friction));
+            return new(start, new(time + step, places, end, Remembered(memory, time + step / 2, step, bodies)), step, whole, forces, pushes, work, roots, size);
         }
     }
 
-    private ValueState Weakest(JointForce[] forces) =>
-        forces.Where((_, joint) => linked.Moves[joint]).Select(force => force.Drive.Status).Append(springState).Min();
+    // What acts on the joints at one instant, and the mass that they feel. Sizes are the sum of the efforts of each joint with no sign. SpringPart and
+    // DamperPart are how the efforts of the springs, of the dampers and of the outside forces resist a change of the speed at the end of a step.
+    private sealed record Efforts(
+        JointForce[] Needed, double[] Springs, double[] Dampers, double[] Outside, double[] Sizes, double[,] Matrix, double[,] SpringPart, double[,] DamperPart);
 
-    private static StepResult? Without(MotionFault reason, out MotionFault? fault)
+    private Efforts Acting(JointMotion[] motions, BodyMotion[] bodies, List<ForceRecord> outside, double step)
+    {
+        var count = motions.Length;
+        var all = new Efforts(linked.Forces(motions, outside), new double[count], new double[count], new double[count], new double[count],
+            linked.MassMatrix(bodies), new double[count, count], new double[count, count]);
+        foreach (var (joint, stiffness, rest, damping, _) in springs)
+        {
+            var (push, brake) = (stiffness * (rest - motions[joint].Value), -damping * motions[joint].Speed);
+            all.Springs[joint] += push;
+            all.Dampers[joint] += brake;
+            all.Sizes[joint] += Math.Abs(push) + Math.Abs(brake);
+            all.SpringPart[joint, joint] += step * step / 4 * stiffness;
+            all.DamperPart[joint, joint] += step / 2 * damping;
+        }
+        foreach (var record in outside)
+            Add(record, bodies, step, all.Outside, all.Sizes, all.SpringPart, all.DamperPart);
+        return all;
+    }
+
+    private ValueState Weakest(JointForce[] forces) =>
+        forces.Where((_, joint) => linked.Moves[joint]).Select(force => force.Drive.Status).Append(ownState).Min();
+
+    private static List<StepResult>? Without(MotionFault reason, out MotionFault? fault) => Without<List<StepResult>>(reason, out fault);
+
+    private static T? Without<T>(MotionFault reason, out MotionFault? fault) where T : class
     {
         fault = reason;
         return null;
@@ -203,13 +480,19 @@ public sealed class MotionStep
             double[] quarter = [.. start.Speeds.Zip(middle, (first, last) => (first + last) / 2)];
             memory = Remembered(memory, start.Time + step / 4, step / 2, linked.Bodies(Motions(start.Values, quarter, step / 4)));
         }
-        var (forces, place) = (new List<ForceRecord>(), 0);
+        var forces = new List<ForceRecord>();
+        Evaluate(start.Time + step / 2, bodies, memory, forces);
+        return forces;
+    }
+
+    private void Evaluate(double time, BodyMotion[] bodies, double[] memory, List<ForceRecord> forces)
+    {
+        var place = 0;
         foreach (var source in sources)
         {
-            source.Evaluate(start.Time + step / 2, bodies, medium, memory.AsSpan(place, source.StateSize), forces);
+            source.Evaluate(time, bodies, medium, memory.AsSpan(place, source.StateSize), forces);
             place += source.StateSize;
         }
-        return forces;
     }
 
     // What the sources remember after a step. The time and the bodies are those of its middle.

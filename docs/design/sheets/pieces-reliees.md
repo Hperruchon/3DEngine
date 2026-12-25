@@ -117,11 +117,12 @@ Reason: a free fall is exact, a spring keeps its energy, and a stiff spring does
 ### 3.8 Friction, motor and stop
 
 - **Friction in motion:** a constant effort against the speed. When the speed changes sign, cut the step at that instant.
-- **Friction at rest:** the joint stays at exactly 0 while the effort is below the hold value. Then it uses the slide value.
+- **Friction at rest:** the joint stays at exactly 0 while the effort is not above the hold value. Then it uses the slide value. The efforts just after a cut say if a joint starts, so an order that jumps there counts at once. The step is also cut when the effort on a joint at rest passes its hold value. That instant has an error of about 1e-6 of the part, because the effort is read just before the end of the part (S2.5).
 - **Motor on a line:** effort at most `stall - (stall / no-load speed) * speed` when it pushes in its direction of motion, and at most the stall value when it brakes. A sheet with points gives a falling broken line.
-- **Stop:** cut the step at contact. The joint speed becomes 0, and the other joints change through M. Record instant, speed and lost energy. Then the stop can only push. No rebound. Text: « Le choc sur la butée n'est pas calculé ».
-- **Cuts:** at most 8 in a step. Find the instant by the secant method, at most 6 trials, until the speed at the cut is below 1e-13 of the largest speed. If it does not settle, halve the step.
-- **Solving P(u):** start from the last state of each joint, solve directly, and check. If it does not fit, do sweeps joint by joint in log order, at most 2,000, then one direct solve. No fit: pas vérifié.
+- **Stop:** cut the step at contact. The joint speed becomes 0, and the other joints change through M. Record instant, speed and lost energy. Then the stop can only push. No rebound. During the shock, the friction gives nothing: it has a limit, and the shock takes no time (S2.5). Text: « Le choc sur la butée n'est pas calculé ».
+- **Cuts:** at most 8 in a step. Find the instant by the secant method, at most 6 trials, until the speed at the cut is below 1e-13 of the largest speed. The instant of a stop comes from the curve of the place: a straight line does not find a stop that is just below the highest place (S2.5). If it does not settle, halve the step.
+- **What a cut cannot see:** a joint that turns back, or passes its stop, and comes back inside one step. The smaller steps see it. What stays is as small as the last step (S2.5).
+- **Solving P(u):** suppose for each joint that it stays or that it moves, solve directly, and check. Then change the first joint of the list that does not fit, and solve again, at most 2,000 times. Each answer is a direct solve, so a joint that stays has the speed 0 exactly. No fit: pas vérifié (S2.5). The solver of the contacts (`ContactSolver`, S7.1) has another aim: its speeds are near 0 and not 0, and it has one friction value. The tests use it as a judge.
 - **Comparisons** use a tolerance relative to the largest effort of the step. In my trial an absolute tolerance failed when the step became very small.
 
 ### 3.9 Gear, belt, screw
