@@ -38,6 +38,7 @@ Client.App.Tests.SheetAddTests | Client.App
 Client.Core.Tests.ShaderSourceTests | Client.Vulkan/Shaders
 Design.Tests.Electric.CircuitLinesTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.CircuitSolverTests | Design.Tests/Electric/Cases
+Design.Tests.Electric.ProtectionTests | Design.Tests/Electric/Cases
 Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json

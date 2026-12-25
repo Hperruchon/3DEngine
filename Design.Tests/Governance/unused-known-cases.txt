@@ -144,6 +144,8 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Electric.Battery : used by row S5.6
+Design.Electric.BatteryMinutes : used by row S5.6
 Design.Electric.CarefulVoltages : used by row S5.6
 Design.Electric.Circuit : used by row S5.6
 Design.Electric.CircuitChecks : used by row S5.6
@@ -159,6 +161,11 @@ Design.Electric.CircuitState : used by row S5.6
 Design.Electric.Conductor : used by row S5.6
 Design.Electric.ConductorRange : used by row S5.6
 Design.Electric.CurrentLine : used by row S5.6
+Design.Electric.CurrentPart : used by row S5.6
+Design.Electric.FuseCheck : used by row S5.6
+Design.Electric.FuseInAir : used by row S5.6
+Design.Electric.FuseModel : used by row S5.6
+Design.Electric.FuseRow : used by row S5.6
 Design.Electric.Load : used by row S5.6
 Design.Electric.LoadKind : used by row S5.6
 Design.Electric.LoadRange : used by row S5.6
@@ -166,10 +173,15 @@ Design.Electric.LoadVoltage : used by row S5.6
 Design.Electric.MissingNumber : used by row S5.6
 Design.Electric.MotorRow : used by row S5.6
 Design.Electric.Motors : used by row S5.6
+Design.Electric.ShortCircuitAmps : used by row S5.6
+Design.Electric.Signals : used by row S5.6
 Design.Electric.Source : used by row S5.6
 Design.Electric.SourceRange : used by row S5.6
 Design.Electric.VoltageLine : used by row S5.6
 Design.Electric.Wire : used by row S5.6
+Design.Electric.WireHeat : used by row S5.6
+Design.Electric.WireKind : used by row S5.6
+Design.Electric.WireTemperature : used by row S5.6
 Design.Mechanics.Bars.Bar : used by row S4.1
 Design.Mechanics.Bars.BarSection : used by row S4.1
 Design.Mechanics.Bars.Catch : used by row B5.6

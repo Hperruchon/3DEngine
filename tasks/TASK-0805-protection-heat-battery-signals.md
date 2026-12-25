@@ -1,0 +1,76 @@
+---
+id: 0805
+title: A fuse, a wire, a battery and a signal get a word that rests on their sheet
+status: Active
+phase: S5.4
+opened: 2026-12-25
+depends-on: [0804]
+governed-by: [0275, 0289, 0290, 0291, 0292, 0400]
+writes:
+  create:
+    - tasks/TASK-0805-protection-heat-battery-signals.md
+    - Design.Electric/Battery.cs
+    - Design.Electric/Fuse.cs
+    - Design.Electric/Signals.cs
+    - Design.Electric/WireHeat.cs
+    - Design.Tests/Electric/ProtectionTests.cs
+  modify:
+    - Design.Electric/CircuitExtremes.cs
+    - Design.Electric/CircuitLines.cs
+    - Design.Electric/CircuitPaths.cs
+    - Design.Electric/Wire.cs
+    - Design.Tests/Electric/ElectricCase.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/design/lane/done.json
+    - docs/design/sheets/electronique.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/roadmap.md
+    - eng/quick-check/readers.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Electric/Cases/**
+---
+
+# TASK-0805 — A fuse, a wire, a battery and a signal get a word that rests on their sheet
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+The row S5.4 of `docs/design/order.md`. The solver and the words of S5.2 and S5.3 give the voltages and the currents. A wire can still burn, and
+a signal can still be wrong.
+
+## Goal
+
+`Design.Electric` says if a fuse protects its wire, how hot a wire gets, how long a battery holds and if a signal is read.
+
+## Scope (in)
+
+- The six tests of a fuse, a source that needs one, and its distance from the source.
+- The two currents of a short circuit, and the time that a wire supports it.
+- The low and the high temperature of a wire in still air, alone or in a bundle.
+- The time of a battery, and the two means of a current.
+- The levels of a signal, the currents of the pins, the addresses of a bus.
+
+## Scope (out)
+
+- The heat of a closed box: S5.12.
+- The saved data and the query that call these functions: S5.5 and S5.6.
+- The picture of a connector in `ELE-18`: S5.16.
+- The published law of the heat in `ELE-22` to `ELE-24`. It judges the range from outside, and the app does not hold it.
+
+## Acceptance criteria
+
+- [x] The cases `ELE-18` to `ELE-28`, `ELE-48`, `DAT-114`, `DAT-115` and `DAT-119` pass, and no planted answer of these files passes.
+- [x] The checks of `ELE-24` stay inside the range, so the heat keeps its words.
+
+## Progress
+
+- 2026-12-25: the fifteen cases pass, and thirty-nine planted faults of thirty-nine make a test fail.
+- 2026-12-25: a program compared the two currents of a short circuit with 26 million circuits, and none was outside. Its first runs found four gaps in
+  this calculation: a fault between two plus wires, a constant power while its voltage falls, a card beside the wire, and a motor that sends
+  its current back.

@@ -200,10 +200,12 @@ This line speaks of the supply only. The line "mouvement" is separate, and is "p
 **4.7 Fuse. Six tests**
 1. The normal current (root mean square of the motion, or the sum of the rated currents) is at most 75 % of the rating: bon. Above 110 %: refusé. Between: ça dépend. Reason: 75 % is the usual advice of makers; the table read here permits 110 % for 100 hours.
 2. The wire supports `1.35 * rating` for a long time (section 4.8). Reason: at 135 % the fuse can need 600 s.
-3. Make a short circuit at each end of each wire. Smallest current: battery empty, high resistances. Largest: battery full, low resistances. Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. For longer times, the wire must support the current for a long time.
-4. Between these two currents, test both ends and 16 points in each interval of the fuse table. Longest fuse time = the row below: if the wire is slower to burn everywhere, bon. Straight line between the two rows: if the wire burns first, refusé. Between: ça dépend, "lis la courbe du fusible". Reason for the straight line: a fuse curve bends below it.
+3. Make a short circuit at each end of each wire. Smallest current: battery empty, high resistances, and the other loads on when they take voltage from the fault. Largest: battery full, low resistances, plus the other loads of this wire. It is never more than a short circuit from the end of the wire to the other pin of the battery (S5.4). Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. For longer times, the wire must support the current for a long time.
+4. Between these two currents, test each interval of the fuse table at its upper end, and 18 points of it for the straight line. Below the first row, the fuse never opens. Longest fuse time = the row below: if the wire is slower to burn everywhere, bon. Above 5 s, a wire that supports the current for a long time is also slower. Straight line between the two rows: if the wire burns first, refusé. Between: ça dépend, "lis la courbe du fusible". Reason for the straight line: a fuse curve bends below it.
 5. The voltage limit of the fuse is at least the full voltage.
 6. The breaking current of the fuse is at least the largest short circuit current.
+
+Warm air: test 1 uses the current that the sheet permits at this air temperature. Between two rows of the sheet, "bon" uses the warmer row and "refusé" the colder one. Above the last row: pas vérifié. A fuse with no maker name can be each model of the list: the word holds for each one, or it is "ça dépend du fusible".
 
 With no fuse (section 1.2 permits it), the wire must support the highest current of the source for a long time.
 
@@ -219,7 +221,7 @@ A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it 
 - **A supply always has two wires.** With no path yet, count at least 2 wires together, or all wires of the cable.
 - **Air:** the air of the room, or the high value of section 4.9 if the wire is in a closed box.
 - Limit: the lower of the insulation and of the plastic that it touches (PLA: 54 for bon, 57 for refusé, `registry.md` 12.1). High value below: bon. Low value above: refusé. Between: ça dépend.
-- A wire inside foam is not covered: pas vérifié.
+- A wire inside foam is not covered: pas vérifié. The same for a bundle outside 1 to 15 mm and for air outside 0 to 70 °C.
 
 **4.9 Closed box.** The person taps the bodies that make the box. Area = sum of the outside faces (`GetFaces` gives each area). `rise = W/(U*area)`.
 - High: `U = 1/(1/5 + t/0.13 + 1/8)`, t = **thickest** wall in metres, area without the face on the table. Reason: a thick wall lets less heat out.
