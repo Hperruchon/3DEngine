@@ -170,6 +170,7 @@ public sealed class BodyWithAFaultTests : IDisposable
     [InlineData(4.25f, -5, 5, true, true)]
     [InlineData(4, -5, 5, false, true)]
     [InlineData(-5, -5, 15, true, false)]
+    [InlineData(-5, -5, 25, true, false)]
     [InlineData(-5, 2, 15, true, true)]
     [InlineData(-5, -5, 35, true, true)]
     public async Task A_Mesh_Leaves_A_Screw_Undecided_Only_Where_It_Can_Be_In_Its_Way(float x, float y, float z, bool screwPasses, bool toolPasses)
@@ -186,6 +187,23 @@ public sealed class BodyWithAFaultTests : IDisposable
         Assert.Equal((screwPasses, toolPasses), (check.Fault is null, tool.Fault is null));
         Assert.True(screwPasses || check.Fault!.Contains(cube.ToString(), StringComparison.Ordinal));
         Assert.True(toolPasses || tool.Fault!.Contains(cube.ToString(), StringComparison.Ordinal));
+    }
+
+    // Item 2: a pose that moves an STL model to the axis of the screw. The model is at 90 beside the axis, and a slider carries it.
+    [NativeManifoldFact]
+    public async Task A_Pose_That_Brings_A_Mesh_To_The_Tool_Is_Undecided()
+    {
+        var (_, screw) = await _objects.Screwed(8);
+        var (parent, child) = (await _objects.Block(60, 70, 0, 10, 0, 10), await _objects.Block(170, 180, 0, 10, 0, 10));
+        var joint = await _objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Slider, ParentBodyId = parent, ParentFeatureId = await First(parent), ParentElement = "+x", ChildBodyId = child, ChildFeatureId = await First(child), ChildElement = "-x", Distance = 100,
+        }, "jointId");
+        var cube = await _objects.MeshCube(90, -5, 15, 10);
+        await _objects.Made(new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = child, ParentFeatureId = await First(child), ParentElement = "+x", ChildBodyId = cube, AsPlaced = true }, "jointId");
+        async Task<string> Outcome(string pose) => (await _objects.Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25, Pose = pose })).Outcome;
+
+        Assert.Equal([CheckScrewsQueryHandler.Pass, CheckScrewsQueryHandler.Undecided], [await Outcome($"{joint}:100"), await Outcome($"{joint}:5")]);
     }
 
     // Item 2: a fault that the check sees stays "fail". With no tapped hole, the thread can be in the body that the check cannot read.
