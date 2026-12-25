@@ -57,13 +57,14 @@ internal static class MakingFollow
 
             // ADR-0610 item 5 (row B7.1, TASK-1216): the direction down in the frame of the result. A move makes the shape again in the frame of the
             // project, so the place of the body turns the direction before the move does. Each other step has the frame of its first body.
+            // A body that already has this frame keeps its numbers as typed: the calculation of the frame can change the last digits.
             MakingRecord? In(int place, MakingRecord? making)
             {
-                if (making?.Down is not { } down || step is null || (step.Move is null && place == 0))
+                var (frame, placement) = (Placements.Of(consumed[0]), Placements.Of(consumed[place]));
+                if (making?.Down is not { } down || step is null || (step.Move is null && placement == frame))
                     return making;
-                var placement = Placements.Of(consumed[place]);
                 if (step.Move is null)
-                    placement = Placements.Relative(Placements.Of(consumed[0]), placement);
+                    placement = Placements.Relative(frame, placement);
                 var (x, y, z) = Placements.Direction(placement, down.X, down.Y, down.Z);
                 if (step.Move is { } move)
                     (x, y, z) = move.Direction(x, y, z);

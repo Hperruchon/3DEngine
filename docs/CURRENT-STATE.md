@@ -598,6 +598,8 @@ What stays: no check reads the errors yet (B7.2). A copy with a mirror has no di
 choices, and only a measure replaces them. No PETG has a side contraction, because its maker gives none. The window has no place for the command.
 
 Proofs, on Windows only. The first part of M7-27 stays after a hole, a union, a change of a size, a save and a replay. A second calculation with quaternions
-agrees with the direction after moves and turns. 39 planted faults each made a test fail. REVIEW
-The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 42. New diagnostic codes: `E-MAKING-DOWN-INVALID`.
+agrees with the direction after moves and turns. 41 planted faults each made a test fail. Another agent accepts ADR-0610, calculated M7-27 and DAT-112 again
+and read the numbers of the sheets again. The grades of a print come from the abstract of a study, C24 from a book, and ISO 2768-1 from its Indian copy. It found
+two low findings, and both are corrected: two parts in one place could lose their direction, and one limit of PETG Basic was rounded too high.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 39. New diagnostic codes: `E-MAKING-DOWN-INVALID`.
 Open entries: none new. Open findings: none.

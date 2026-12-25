@@ -261,7 +261,7 @@ public sealed class BodyProcessTests
     [InlineData(1, 0.2, 0.5, 0.9)]
     [InlineData(0.3, 0.7, 0.6, 0.1)]
     [InlineData(0.9, 0.1, 0.1, 0.3)]
-    [InlineData(0.6, 0.9, 0.7, 0.2)]
+    [InlineData(-1, 0.8, 0.6, -0.1)]
     public async Task A_Cut_In_A_Turned_Part_Keeps_The_Typed_Numbers(double w, double x, double y, double z)
     {
         using var backend = new ManifoldGeometryBackend();
@@ -272,6 +272,23 @@ public sealed class BodyProcessTests
         var tool = await Applied(session, new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 60 });
         var cut = await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = tool });
         Assert.Equal(new BodyDirection(0.1, 0.7, 0.3), (await Of(session, cut)).Down);
+    }
+
+    // Item 5: two parts with the same place and the same typed direction keep it. The frame of a part in itself is not exact for this turn.
+    [NativeManifoldFact]
+    public async Task A_Union_Of_Two_Parts_In_One_Place_Keeps_The_Typed_Numbers()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var (first, second) = (await Box(session), await Box(session, 25));
+        foreach (var body in new[] { first, second })
+        {
+            await Applied(session, new PlaceBodyCommand { BodyId = body, Qw = 0.2, Qx = -0.3, Qy = -0.8, Qz = 0.5, Dx = 0, Dy = 0, Dz = 0 });
+            await Applied(session, Down(body, 0, 0, -1));
+        }
+
+        var joined = await Applied(session, new UnionCommand { FirstBodyId = first, SecondBodyId = second });
+        Assert.Equal(new BodyDirection(0, 0, -1), (await Of(session, joined)).Down);
     }
 
     // Item 5: the first part has a turn of 90 degrees about Z, so its own +X is +Y of the project. The result has the frame of the first part.

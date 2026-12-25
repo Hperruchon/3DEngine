@@ -104,19 +104,19 @@ A person or an agent says how a body is made and which side is down. The app giv
 - [x] Undo, redo, save, open and replay keep the two values as typed.
 - [x] Each old project keeps its bytes and its design.
 - [x] A second calculation with quaternions agrees with the direction after moves and turns.
-- [ ] Each number of a data sheet is read by two agents in its source.
-- [ ] Each planted error that changes an answer makes a test fail.
+- [x] Each number of a data sheet is read by two agents in its source.
+- [x] Each planted error that changes an answer makes a test fail.
 
 ## Progress
 
-- 2026-12-25: the command, the rules of the steps, the family, the data sheets, the tests, the decision and the ledger entry exist. Left: the review and the last checks.
+- 2026-12-25: the command, the rules of the steps, the family, the data sheets, the tests, the decision and the ledger entry exist. The review found two low findings, and both are corrected. Left: the last checks.
 
 ## Outcome
 
-Left: the review, the ledger, the checks on the last content.
+`SetBodyProcess`, the family `process` and eleven data sheets exist. ADR-0610 is accepted by another agent. The ledger entry of B7.1 gives the proofs and what stays.
 
 ## Method
 Mechanical: the command, its code and texts, the counts, the lists.
 Judgement:  the direction is fixed to the matter of the part, and a union never chooses. A sheet has no number that its maker does not give, except a choice that says so.
 Weakest:    the grades of the shop and of a desktop print are our choices. Only a measure of the printer or of the shop replaces them.
-Self-review: not yet.
+Self-review: the diff was read again. A test for the end of a chain changed nothing, so it left. The planted faults showed three missing tests, and they were added.

@@ -14,7 +14,7 @@
     {"key":"strengthInPlane","low":"50","value":"51","high":"52","unit":"MPa","condition":"full","state":"sheet","source":"PETG Basic V3.0, sheet of the maker. Its bars are full, and it does not say what its ± means. Tension test: 51 ± 1.","date":"2026-12-25"},
     {"key":"strengthAcross","low":"29","value":"35","high":"41","unit":"MPa","condition":"full","state":"sheet","source":"PETG Basic V3.0, sheet of the maker. Its bars are full, and it does not say what its ± means. Tension test: 35 ± 6.","date":"2026-12-25"},
     {"key":"strainMany","low":"0.738","unit":"%","condition":"full","state":"chosen","source":"Our choice: 0.42 x the smallest strength in the plane, 50 MPa, / the largest stiffness, 2845 MPa, rounded down. The factor 0.42 is the one of the PLA study.","date":"2026-12-25"},
-    {"key":"strainBreak","high":"4.107","unit":"%","condition":"full","state":"chosen","source":"Our choice: the largest strength of the bending test, 78 MPa, / its smallest stiffness in the plane, 1900 MPa, rounded up.","date":"2026-12-25"},
+    {"key":"strainBreak","high":"4.106","unit":"%","condition":"full","state":"chosen","source":"Our choice: the largest strength of the bending test, 78 MPa, / its smallest stiffness in the plane, 1900 MPa, rounded up.","date":"2026-12-25"},
     {"key":"softening","low":"68","high":"71","unit":"C","condition":"full","state":"sheet","source":"PETG Basic V3.0, sheet of the maker. Its bars are full, and it does not say what its ± means. Heat deflection temperature: 68 at 1.8 MPa, 71 at 0.45 MPa.","date":"2026-12-25"}
   ],
   "sources": [
