@@ -980,3 +980,23 @@ The test `MotionInputsTests.A_Changed_Input_Makes_The_Kept_Result_Out_Of_Date_An
 text of an order to "31", also a "30" inside the random identifier of the joint. The program then refused the order, and it was right. The test now changes only the angle.
 
 The fault was in the test only, and no program changed. It ran on Windows only. New tests: 0. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.734 — A landing between two steps is never missed with no word (S7.6, TASK-1630)
+
+What exists now:
+
+- `GroundStep` looks along the way of each step with a limit of the acceleration of each gap. It finds a corner that goes in and comes out in one step.
+- `GroundRun` compares the lowest gap of each point in each part of the motion between its runs. If one does not settle, there is no number.
+- More than 4,096 tests in one step give no number, and more than 4,000,000 lowest gaps give none.
+- A run with a halved step is not compared: the next run can be the same. A free body above about 400 to 800 rad/s thus gets no number.
+
+What stays: the shocks (S7.9), part on part (S7.8), and the frictions between two runs (S7.12). A machine that passes nearer to the floor than the
+error of the calculation gets no answer. A floor that shakes once in each step stands still for the calculation.
+
+Proofs, on Windows only: GND-13, and a judge that compares random machines with steps 32 times smaller. In 4,500 machines, 1,807 land and none
+of them got a number. After the corrections: 3,000 machines with several parts at 300 to 3,000 rad/s, and 27,200 with a formula, up to 40 s. None
+that lands got a number. No test has the motion of 40 s: it takes 4 s. Each planted fault is seen. Another agent reviewed the code three times: three high faults of false numbers, all corrected. Two passes of a
+point, two equal runs, and a motion of 40 s now give no false number.
+Nobody opened the app.
+
+New tests: 14. New diagnostic codes: none. Open entries: none. Open findings: none.

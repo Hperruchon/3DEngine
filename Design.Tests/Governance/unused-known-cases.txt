@@ -164,8 +164,9 @@ Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.Ground.ContactSolver : used by row S7.12
 Design.Mechanics.Ground.ContactState : used by row S7.12
-Design.Mechanics.Ground.FrictionRun : used by row S7.6
-Design.Mechanics.Ground.FrictionRuns : used by row S7.6
+Design.Mechanics.Ground.FrictionRun : used by row S7.12
+Design.Mechanics.Ground.FrictionRuns : used by row S7.12
+Design.Mechanics.Ground.GapWalk : used by row S7.12
 Design.Mechanics.Ground.GroundGroup : used by row S7.12
 Design.Mechanics.Ground.GroundJoint : used by row S7.12
 Design.Mechanics.Ground.GroundMotor : used by row S7.12
@@ -213,6 +214,7 @@ Design.Mechanics.Motion.MotionFault : used by row S3.6
 Design.Mechanics.Motion.MotionState : used by row S3.6
 Design.Mechanics.Motion.MotionStep : used by row S3.6
 Design.Mechanics.Motion.MotorAtJoint : used by row S3.6
+Design.Mechanics.Motion.PathLimit : used by row S7.12
 Design.Mechanics.Motion.PushPiece : used by row S3.6
 Design.Mechanics.Motion.PushRange : used by row S3.6
 Design.Mechanics.Motion.SettledMotion : used by row S3.6

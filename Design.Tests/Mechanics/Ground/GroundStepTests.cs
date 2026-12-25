@@ -375,9 +375,9 @@ public class GroundStepTests
     [InlineData(100, -9.81, 1200)]
     public void A_Wrong_Energy_Asks_For_Smaller_Steps(double speed, double gravity, long steps)
     {
-        var body = new GroundStep([new(Alone(new(0.1, default, new(1e-5, 2e-5, 2.8e-5, 0, 0, 0)), default, NoTurn, new Vector3D(0, 0, gravity)), true)], [], []);
-        var start = body.Start([[]], [[0, 0, speed, 380, 380, 38]]);
-        const double Turning = (1e-5 * 380 * 380 + 2e-5 * 380 * 380 + 2.8e-5 * 38 * 38) / 2;
+        var body = new GroundStep([new(Alone(new(0.1, default, new(1.92e-5, 2.04e-6, 1.75e-5, 0, 0, 0)), default, NoTurn, new Vector3D(0, 0, gravity)), true)], [], []);
+        var start = body.Start([[]], [[0, 0, speed, 156, 297, 10]]);
+        const double Turning = (1.92e-5 * 156 * 156 + 2.04e-6 * 297 * 297 + 1.75e-5 * 10 * 10) / 2;
         double Error(int steps)
         {
             var (error, work) = (0.0, 0.0);
@@ -389,7 +389,7 @@ public class GroundStepTests
             });
             return error;
         }
-        Assert.InRange(Error(1200), 0.011, 0.03);
+        Assert.InRange(Error(1200), 0.0102, 0.03);
         Assert.InRange(Error(2400), 0, 0.009);
         var run = GroundRun.Of(body, start, 0.3, 0.3, [1], (_, _) => { });
         Assert.Equal((null, steps), (run.Fault, run.Steps));
@@ -504,6 +504,19 @@ public class GroundStepTests
         Assert.Equal(0, (end.Contacts[0].Force - new Vector3D(0, 0, 0.5)).Length(), 1e-6);
     }
 
+    // The block comes to the floor between two steps, with the speed of a free fall.
+    [Fact]
+    public void A_Fall_Of_1_M_Ends_At_Its_Instant()
+    {
+        var motion = new GroundStep([new(Alone(Solid(0.1, BlockSize), new(0, 0, 1.01), NoTurn), true)], [.. Corners(0, BlockSize, Floor, 0.3)], []);
+        var start = motion.Start([[]]);
+        Holds("GND-13", "height after 451 full steps", 1000 * (Place(Run(motion, start, 0.451, 451)).Z - 0.01));
+        GroundPiece? landing = null;
+        Run(motion, start, 0.452, 452, piece => (landing ??= piece.IsLanding ? piece : null) is null);
+        Holds("GND-13", "instant of the contact", landing!.Start.Time);
+        Holds("GND-13", "speed at the contact", -landing.Start.Groups[0].Speeds[2]);
+    }
+
     // A small ball on a wheel goes through the floor and out again in less than one step. The step must see it at each start angle.
     [Theory]
     [InlineData(1e-4)]
@@ -526,6 +539,11 @@ public class GroundStepTests
         // It passes 0.01 mm over the floor.
         var over = Wheel(-0.102 - 1e-5);
         Assert.Null(GroundRun.Of(over, over.Start([[1]], [[300]]), 0.022, 0.022, [3], (_, _) => { }).Fault);
+
+        // It passes 1 nanometre over the floor. No step sees a landing, but the error of the way is larger than this, so there is no number.
+        var near = Wheel(-0.102 - 1e-9);
+        var run = GroundRun.Of(near, near.Start([[1.01]], [[300]]), 0.022, 0.022, [3], (_, _) => { });
+        Assert.Equal((MotionFault.NotSettled, null), (run.Fault, run.Numbers));
 
         // The same when the face moves and a free ball with no weight stands: a face on the wheel, then a floor that comes up and goes down.
         var still = new GroundGroup(Alone(Solid(0.1, new(0.02, 0.02, 0.02)), new(0.1, 0, 0), NoTurn, new Vector3D(0, 0, 0)), true);
@@ -579,5 +597,16 @@ public class GroundStepTests
         double[] numbers = [.. end.Groups[0].Values, .. end.Groups[0].Speeds, .. end.Efforts, .. end.Contacts.SelectMany(contact => new[] { contact.Force.X, contact.Force.Y, contact.Force.Z })];
         var bits = SHA256.HashData([.. numbers.SelectMany(number => BitConverter.GetBytes(number))]);
         Assert.Equal("42FF8A198C5DBE48", Convert.ToHexString(bits)[..16]);
+    }
+
+    // A wheel with a rim of 400 m turns 0.2 micrometres over the floor. Its gap does not change, but the limit of its acceleration is large: the walk needs too many tests.
+    [Fact]
+    public void A_Walk_With_Too_Many_Tests_Gives_No_State()
+    {
+        var wheel = new GroundStep([new(Alone(Solid(1, new(1, 1, 1)), new(0, 0, 400 + 2e-7), NoTurn, default(Vector3D)), true)],
+            [new("rim", new(0, 0), default, 400, Floor, 0.3, ValueState.Measured, new(0, 1, 0))], []);
+        Assert.Null(wheel.Next(wheel.Start([[]], [[0, 0, 0, 0, 10, 0]]), 0.038, out var fault));
+        Assert.Equal(MotionFault.Limits, fault);
+        Assert.NotNull(wheel.Next(wheel.Start([[]], [[0, 0, 0, 0, 10, 0]]), 0.0038, out _));
     }
 }

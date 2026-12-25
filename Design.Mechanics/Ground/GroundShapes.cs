@@ -107,6 +107,31 @@ internal sealed class GroundShapes(GroundPoint[] points)
         return normal - axis * normal.Dot(axis);
     }
 
+    // The largest acceleration that the gap of a point can have in a step that starts here, in m/s2 (GapWalk). Its gap is normal x (place - point of the plane).
+    // The place, this point and the normal each have a limit. For a rim it is the limit of each of its places, so it holds for the lowest one. IsOnEdge: the
+    // place is the one opposite to the place that touched. It moves on the rim, and its acceleration is below 20 x radius x that of the turn.
+    public double GapLimit(int point, bool isOnEdge, double start, double time, BodyMotion[][] bodies, PathLimit[][] limits)
+    {
+        var (shape, (floor, _)) = (points[point], Plane(points[point].Plane, start, bodies));
+        var part = limits[shape.Of.Group][shape.Of.Part];
+        part = part.At(shape.Centre.Length() + (isOnEdge ? 20 : shape.Axis is null ? 0 : 1) * shape.Radius);
+        var plane = shape.Plane.On is { } on ? limits[on.Group][on.Part] : shape.Plane.Motion is { } motion ? LimitOf(motion, start, time) : default;
+        plane = plane.At(shape.Plane.Point.Length());
+        var speed = part.Speed + plane.Speed;
+        var distance = (Centre(point, bodies) - floor).Length() + shape.Radius + speed * time;
+        return part.Acceleration + plane.Acceleration + plane.TurnAcceleration * distance + 2 * plane.Turn * speed;
+    }
+
+    // A floor gives its motion at each time, and no limit. It changes little by little, so two times the largest change between three instants is enough.
+    private static PathLimit LimitOf(Func<double, BodyMotion> floor, double start, double time)
+    {
+        var (first, middle, last) = (floor(start), floor(start + time / 2), floor(start + time));
+        double Most(Func<BodyMotion, Vector3D> of) => 2 * Math.Max(of(middle).Length(), Math.Max(of(first).Length(), of(last).Length()));
+        double Change(Func<BodyMotion, Vector3D> of) => 4 * Math.Max((of(middle) - of(first)).Length(), (of(last) - of(middle)).Length()) / time;
+        var turn = Most(body => body.TurnRate);
+        return new(Most(body => body.Velocity), Change(body => body.Velocity), turn, Change(body => body.TurnRate) + turn * turn);
+    }
+
     private static (Vector3D Point, Vector3D Normal) Plane(GroundPlane plane, double time, BodyMotion[][] bodies) =>
         (plane.On is { } on ? bodies[on.Group][on.Part] : plane.Motion?.Invoke(time)) is { } frame
             ? (frame.Position + frame.Turn * plane.Point, frame.Turn * plane.Normal) : (plane.Point, plane.Normal);
