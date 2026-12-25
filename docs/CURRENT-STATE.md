@@ -1876,3 +1876,31 @@ Another agent read this record. It calculated E290 again and found two worse cas
 corrected.
 New tests: 0. New diagnostic codes: 0. Open findings at v0.682: 0 critical, 1 high, 15 medium and 16 low.
 The run of `main` at fd40f981 (51787027102) is green.
+
+## v0.686 — Linked parts move in time, and a motion that does not settle gives its reason and no number (S2.4, TASK-1619)
+
+The app looks and works as before. No program uses this code yet: `CheckMotion` (S3.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Motion/MotionStep.cs` calculates one step from the efforts to the motion: the weight, the springs and the dampers of the joints, and any
+  source of force (ADR-0801). A source can have a memory. It gives the forces, the works and the weakest state of the numbers that they come from.
+- `Design.Mechanics/Motion/SettledMotion.cs` makes the step two times smaller until the wanted numbers do not change. At the limit of 32,768 steps in a second,
+  it gives a reason and no number.
+- A step is refused when a spring, a damper or a turn is too fast for it, when a force has no known value, when a number is too large, or when a part has almost
+  no mass. A motion is refused when its energy, its efforts or its last change is not correct.
+- The caller gives three things that the calculation cannot find: the instants of the sudden changes, the shortest time of a change that comes little by little,
+  and the width of a zone that changes the force. A wrong one can give a false number.
+
+The sheet `pieces-reliees` changes in 3.12: the limit of a turn (1/16 of a turn in a step), the limit of a damper, the instants, a force that never jumps at a
+place, and the largest work of the weight in the check of the energy.
+
+Proofs, on Windows only. MOT-01, 02, 03, 06, 07, 18, 19, 29, 30, 31, the fall of MOT-32, MOT-33 and AIR-09 have each answer. A judge in the tests moves the same parts
+as separate points, with another method, and it agrees on random trees. The energy and the momentum stay when no force from outside works.
+An agent read the whole row. It found 1 critical, 2 high, 1 medium and 3 low findings. The critical one was a false speed that settles, for a fast turn.
+Its second look found 1 high and 2 low findings. The high one was a false number that settles, when a force jumps at a place. Each one is corrected, except one low finding.
+A new test of arms in balance then found a false refusal by the energy check. The same agent read this correction with 1,800 random machines, and it found no false number.
+Of 149 faults planted in the code, 147 made a test fail. One of the two others makes the tests run with no end. The other takes the check of the efforts out: no known input of the right code needs this check, and it finds other planted faults.
+
+One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
+hand. This task did not read a run of main. New tests: 37. New diagnostic codes: 0. Open entries: 8 of 15.
+Open findings: 0 critical, 0 high, 0 medium and 1 low: when a force has no known value and is also too large or too stiff, the reason names the size and not the unknown value.
+No number comes out in the two cases.

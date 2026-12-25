@@ -43,16 +43,19 @@ public sealed class LinkedParts
     // The joints from the held part to the tips, with the part on each side: Near is on the side of the held part.
     private readonly List<(int Joint, int Near, int Far)> order = [];
 
+    // For each part, the joints between it and the held part: these joints carry it.
+    private readonly int[][] carriers;
+
     // The held part is any part of the list, and place is its place in the world. Gravity is the acceleration of a free fall, in m/s2.
     public LinkedParts(IReadOnlyList<LinkedPart> parts, IReadOnlyList<LinkedJoint> joints, int held, JointFrame place, Vector3D gravity)
     {
         (this.parts, this.joints, this.held, this.place, this.gravity) = ([.. parts], [.. joints], held, place, gravity);
-        bool Exists(int part) => part >= 0 && part < parts.Count;
         if (!Exists(held) || joints.Any(joint => !Exists(joint.Parent) || !Exists(joint.Child)))
             throw new ArgumentException("A joint or the holder names a part that is not in the list.");
         if (!parts.All(part => HasMass(part.Mass)))
             throw new ArgumentException("A mass or an inertia is negative or is not a number.", nameof(parts));
 
+        carriers = [.. parts.Select(_ => Array.Empty<int>())];
         var reached = new HashSet<int> { held };
         var next = new Queue<int>(reached);
         while (next.TryDequeue(out var near))
@@ -65,6 +68,7 @@ public sealed class LinkedParts
                 if (!reached.Add(far))
                     continue;
                 order.Add((joint, near, far));
+                carriers[far] = [.. carriers[near], joint];
                 next.Enqueue(far);
             }
         }
@@ -72,7 +76,17 @@ public sealed class LinkedParts
             throw new ArgumentException("No joint links a part to the held part.", nameof(joints));
         if (order.Count != joints.Count)
             throw new ArgumentException("The joints make a loop.", nameof(joints));
+        Moves = [.. joints.Select(joint => joint.Kind != JointKind.Fixed)];
+        WeightSize = gravity.Length() * Math.Sqrt(parts.Sum(part => part.Mass.Mass));
     }
+
+    // For each joint, if it moves: a pivot or a slider.
+    public IReadOnlyList<bool> Moves { get; }
+
+    // The weight never gives a joint a larger effort than this size, times the root of the mass that the joint feels.
+    public double WeightSize { get; }
+
+    private bool Exists(int part) => part >= 0 && part < parts.Length;
 
     // A mass and an inertia of 0 or more. Two points in one part have no inertia about their line, and a turn can round this 0 to a little less.
     private static bool HasMass(BodyMass body)
@@ -84,6 +98,73 @@ public sealed class LinkedParts
 
     // Where each part is and how it moves, one motion for each joint. The held part does not move.
     public BodyMotion[] Bodies(ReadOnlySpan<JointMotion> motions) => [.. Move(motions).Select(part => part.Motion)];
+
+    // How a point of a part moves, and how this part turns, when one joint alone moves with the speed 1: one column for each joint. The point is in the
+    // world. A joint that does not carry the part gives 0, and a fixed joint too.
+    public (Vector3D Velocity, Vector3D TurnRate)[] Columns(ReadOnlySpan<BodyMotion> bodies, int part, Vector3D point)
+    {
+        var columns = new (Vector3D, Vector3D)[joints.Length];
+        foreach (var joint in carriers[part])
+            columns[joint] = Column(bodies, joint, point);
+        return columns;
+    }
+
+    private (Vector3D Velocity, Vector3D TurnRate) Column(ReadOnlySpan<BodyMotion> bodies, int index, Vector3D point)
+    {
+        var joint = joints[index];
+        var parent = bodies[joint.Parent];
+        var axis = parent.Turn * (joint.InParent.Turn * Axis);
+
+        // The joint carries its parent when the held part is on the side of the child. The parent then moves, the other way.
+        if (carriers[joint.Parent].Contains(index))
+            axis = -axis;
+        return joint.Kind switch
+        {
+            JointKind.Pivot => (axis.Cross(point - parent.Position - parent.Turn * joint.InParent.Position), axis),
+            JointKind.Slider => (axis, default),
+            _ => default,
+        };
+    }
+
+    // The mass that the joints feel (3.6): the effort of a joint for the acceleration 1 of another one. Each joint moves the parts that it carries as one
+    // body. A fixed joint moves nothing, so its row and its column are 0.
+    public double[,] MassMatrix(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var carried = new BodyMass[parts.Length];
+        for (var part = 0; part < parts.Length; part++)
+            carried[part] = parts[part].Mass.MovedBy(bodies[part].Turn, bodies[part].Position);
+
+        var matrix = new double[joints.Length, joints.Length];
+        for (var i = order.Count - 1; i >= 0; i--)
+        {
+            var (index, near, far) = order[i];
+            var (mass, centre, inertia) = carried[far];
+            var own = Column(bodies, index, centre);
+            var (push, turn) = (own.Velocity * mass, inertia * own.TurnRate);
+            foreach (var other in carriers[far])
+            {
+                var column = Column(bodies, other, centre);
+                matrix[index, other] = matrix[other, index] = column.Velocity.Dot(push) + column.TurnRate.Dot(turn);
+            }
+            carried[near] += carried[far];
+        }
+        return matrix;
+    }
+
+    // The energy of the motion, in J, and what the weight gives to it at this instant, in W.
+    public (double Kinetic, double WeightPower) Energy(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var (kinetic, momentum) = (0.0, default(Vector3D));
+        for (var part = 0; part < parts.Length; part++)
+        {
+            var (_, turn, velocity, turnRate) = bodies[part];
+            var (mass, centre, inertia) = parts[part].Mass;
+            var speed = velocity + turnRate.Cross(turn * centre);
+            kinetic += (speed.Dot(speed) * mass + turnRate.Dot(inertia.TurnedBy(turn) * turnRate)) / 2;
+            momentum += speed * mass;
+        }
+        return (kinetic, gravity.Dot(momentum));
+    }
 
     // The force in each joint, when the parts move with the given motions (3.5). It goes from the tips to the held part. The weight is in it, so the
     // outside forces do not hold the weight. They hold no motor, spring or friction of a joint either: Effort is what these must give.
@@ -106,6 +187,8 @@ public sealed class LinkedParts
         }
         foreach (var record in outside)
         {
+            if (!Exists(record.Body) || record.Against is { } other && !Exists(other))
+                throw new ArgumentException($"The force {record.Source} names a part that is not in the list.", nameof(outside));
             var arm = moving[record.Body].Motion.Turn * record.Point;
             Take(record.Body, arm, record.Force, record.Moment, record.Status);
             if (record.Against is { } against)
