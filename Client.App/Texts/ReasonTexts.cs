@@ -136,6 +136,9 @@ internal static class ReasonTexts
         Codes.HoleFaceNotFound => "reason.hole-face",
         Codes.HoleFaceCurved => "reason.hole-curved",
         Codes.HolePointOffFace => "reason.hole-point",
+        Codes.EdgeInvalid => "reason.edge-invalid",
+        Codes.EdgeCorner => "reason.edge-corner",
+        Codes.EdgeNoRoom => "reason.edge-no-room",
         _ => null,
     };
 }

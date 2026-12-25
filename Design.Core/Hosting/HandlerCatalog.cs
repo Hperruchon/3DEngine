@@ -39,6 +39,7 @@ public static class HandlerCatalog
         new UnionCommandHandler(),
         new IntersectCommandHandler(),
         new HoleCommandHandler(), // ADR-0198, phase K23, TASK-0496
+        new ChamferEdgesCommandHandler(), // ADR-0301, row B3.1, TASK-0662
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494
@@ -148,6 +149,7 @@ public static class HandlerCatalog
         new CheckAssemblyOrderQueryHandler(), // ADR-0200, TASK-0499
         new CheckWallsAndGapsQueryHandler(), // ADR-0250, TASK-0565
         new CheckFitsQueryHandler(), // ADR-0299, TASK-0660
+        new GetWallRangeQueryHandler(), // ADR-0302, TASK-0663
         new GetBodiesQueryHandler(),
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
     ];

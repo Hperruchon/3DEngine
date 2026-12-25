@@ -93,6 +93,8 @@ row that left is never used again.
 - B1.3 — The app says if the gap of a hole and its shaft is good, with the true radius. v0.668, TASK-0661, ADR-0299.
 - B2.2 — A result is kept beside the project, and a long calculation can be followed and stopped. v0.669, TASK-1206, ADR-0605.
 - P0.500 — The codebase review of 2026-12-25 is a record. v0.670, TASK-0806.
+- B4.3 — An agent can read the thinnest and the thickest flat wall of a part. v0.671, TASK-0663, ADR-0302.
+- B3.1 — A command makes a flat chamfer on the square edges of a body, and refuses each other edge with its reason. v0.672, TASK-0662, ADR-0301.
 
 ## Track 0 — Foundations
 
@@ -254,7 +256,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B3.0 | Answers of milestone 3. Done at v0.638 (TASK-0650). | 3 |
-| B3.1 | Chamfer of one edge. | 3 |
+| B3.1 | Chamfer of one edge. Done at v0.672 (TASK-0662). | 3 |
 | B3.2 | Round of one edge. | 3 |
 | B3.3 | Corners with one radius, two edges and three edges. | 3 |
 | B3.4 | Window, change and remove, end of milestone 3. | 3 |
@@ -266,7 +268,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B4.0 | Answers of milestone 4. Done at v0.639 (TASK-0651). | 4 |
 | B4.1 | Hollow a box and a cylinder. | 4 |
 | B4.2 | Hollow a drawn contour, with its rounds. | 4 |
-| B4.3 | Thinnest and thickest wall. Another agent than B4.1. | 4 |
+| B4.3 | Thinnest and thickest wall. Another agent than B4.1. Done at v0.671 (TASK-0663). | 4 |
 | B4.4 | Window, change and remove, end of milestone 4. | 4 |
 
 ### B5 — Close without screws, then BOXES STOP 1 (first lane)

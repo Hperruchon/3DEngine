@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 77 commands and 13 of the 37 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 32 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 78 commands and 13 of the 38 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 33 commands have no place in the window:
 
-- bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
@@ -46,6 +46,11 @@ A person who copies only the project file does not copy the results of its calcu
 
 The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
 
+`ChamferEdges` takes a straight outside edge between two flat square faces, with a square corner at each end, and refuses each other edge with
+its reason. Two faces that meet on two separate parts, as on the two sides of a slot, are refused too. An edge that goes on along a second
+feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
+union. The smallest size is 0.001 mm (ADR-0301).
+
 **Promise 9, nothing in silence.**
 
 - `CheckFits` gives a word for flat faces and for a hole with its shaft. A cone, a ball, a part of a turn and an STL body are "not verified" (ADR-0299).
@@ -58,6 +63,8 @@ The phone has no agent and no command line. Nobody has tried the zoom with two f
   in the way (ADR-0401).
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
+- `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
+  are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
 - "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
   the gaps, the screws and the assembly.
 

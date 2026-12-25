@@ -1558,3 +1558,40 @@ A person sees no change. Four agents read the code of v0.667, and `docs/reviews/
 
 New tests: 0. New diagnostic codes: 0. Open entries: 7 of 15. Open findings: 0 critical, 5 high, 12 medium and 14 low.
 The run of `main` at b096d4e7 (51746610290) is green in each job.
+
+## v0.671 — An agent can read the thinnest and the thickest flat wall of a part (B4.3, TASK-0663)
+
+The window shows no change. An agent and a script can find a box that has one wall of 2.3 mm between walls of 2 mm (ADR-0302).
+
+- `GetWallRange` takes one body and gives its thinnest and its thickest flat wall, each with a point on each face and the names of the two faces.
+- A flat wall is two flat parallel faces with only material between them. A circle as wide as the wall is thick must fit on it, so the rim and the bottom of
+  an open box are no wall. The query asks the rule of a wall of `CheckWallsAndGaps`.
+- When a limit of the work stops the search, `complete` is false, and an absent wall is not known.
+- Not seen: the thin place at a round, a wall narrower than its thickness, and faces that are not parallel. An STL body is refused.
+
+Proofs, on Windows only. HOL-W01 to HOL-W05 and HOL-W12 give their answers, and each case refuses the answer of its planted error. Eleven of twelve planted
+faults made a test fail. The twelfth changes how the search knows that a place is on a face, and no body of the tests shows a difference. The first
+review of another agent found 2 high, 3 medium and 3 low findings, and its second look found 1 high, 1 medium and 2 low ones. Each high and medium one is corrected
+with a test. The agent accepted ADR-0302 on the condition of the last corrections, and nobody else read them. Two low findings stay: the reading of the faces is outside
+the limit of the work (about 5 seconds for a plate with 9 round holes), and one hard pair of faces can use the whole limit. The app was not
+started by hand. This task did not read a run of main. Tests: 30 more. New diagnostic codes: 0.
+
+## v0.672 — A command makes a flat chamfer on the edges of a body (B3.1, TASK-0662)
+
+The window shows no change. An agent and a script can cut the edges of a body (ADR-0301).
+
+- `ChamferEdges` takes a body, one or more edges and a size. 1 mm on an edge of 100 mm removes 50 mm³. A new size of the body, undo, redo, and a
+  save with an open make the same cut again.
+- An edge has the names of its two faces. `EdgeName` reads it, and the rounds of B3.2 and B3.3 use it too. The face of a cut keeps its name when the
+  list or the size changes.
+- A cut needs a straight outside edge between two flat square faces, a square corner at each end, and room around it. Each other edge is refused with
+  its reason: `E-EDGE-INVALID`, `E-EDGE-CORNER` or `E-EDGE-NO-ROOM`. Two or three edges of one corner go in one step.
+- Not covered: an edge that a slot cuts in two, an edge along two features with their faces on one plane, and a second step at the corner of a first one.
+
+Proofs, on Windows only. The 16 cases of B3.0 for a chamfer give their answers, in the owned kernel and in the triangles of the backend. The old projects open
+with the same design, and the hash of the probe is the same. A picture of a box with three cuts at one corner was looked at. Each planted fault
+made a test fail; four needed a stronger test first. The review by another agent found that a cut could touch a hollow (critical), one
+medium and seven low findings. Its second look found that the first correction let a cut take the foot of a near wall (critical). Both are corrected with
+their tests. The third look made 2,726 cuts on random bodies and found no wrong one. The agent accepts ADR-0301.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 26 more. New diagnostic codes: 3.
+A false line of `docs/limits.md` about the old projects is corrected. Open entries: none. Open findings: none.

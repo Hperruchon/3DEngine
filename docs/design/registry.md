@@ -310,7 +310,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddRequirement` [REPO] | gains measure?, source? | B2.4 |
 | `SetConeSize`, `SetSphereSize` | the fields of `SetCylinderSize` [REPO] with the sizes of `CreateCone` and of `CreateSphere` | B2.16 |
 | `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; viewId | B7.13 |
-| `ChamferEdges` [RESERVED] | bodyId, edges, size | B3.1 |
+| `ChamferEdges` | bodyId, edges, size | B3.1 |
 | `RoundEdges` [RESERVED] | bodyId, edges, radius | B3.2 |
 | `SetChamfer` [RESERVED] | chamferId, edges, size | B3.4 |
 | `SetRound` [RESERVED] | roundId, edges, radius | B3.4 |
@@ -426,7 +426,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `ProposeSketchCut`, `ProposeSketchExtend`, `ProposeSketchOffset` | the steps, and the constraints that go | B17.12, B17.13 |
 | `GetSavedViews` | the saved views, with their light | B7.13 |
 | `GetLooks` | colour and texture of each body, and where they come from | B18.1 |
-| `GetWallRange` [RESERVED] | thinnest and thickest flat wall of a body, with places | B4.3 |
+| `GetWallRange` | bodyId: the thinnest and the thickest flat wall of a body, with places and faces, and `complete` | B4.3 |
 | `GetDataSheets`, `GetLibrary` | sheets of the project; sheets of the app, by family | B2.1; `GetLibrary` with B5.4 |
 | `GetMaking` | the making record of each body, with its values in effect | B2.1 |
 | `GetStrengthChecks`, `CheckCatch` | saved questions; resistance A8 | B5.6 |

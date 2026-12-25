@@ -333,4 +333,10 @@ public static class DiagnosticCodes
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";
     public const string HoleFaceCurved = "E-HOLE-FACE-CURVED";
     public const string HolePointOffFace = "E-HOLE-POINT-OFF-FACE";
+
+    // ADR-0301 item 5 (row B3.1, TASK-0662): an edge that a step cannot cut: it is not an outside edge of two flat faces, its corner is not
+    // square, or a face beside it is too narrow.
+    public const string EdgeInvalid = "E-EDGE-INVALID";
+    public const string EdgeCorner = "E-EDGE-CORNER";
+    public const string EdgeNoRoom = "E-EDGE-NO-ROOM";
 }

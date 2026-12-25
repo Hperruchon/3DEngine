@@ -14,6 +14,7 @@ affects:
   - Design.Core/Queries/FlatGap.cs
   - Design.Core/Queries/RoundGap.cs
   - Design.Core/Queries/HiddenParts.cs
+  - Design.Core/Queries/FlatWalls.cs
   - Design.Core/Queries/NearestPlaces.cs
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -114,3 +115,4 @@ the pin has room. A part that a step puts inside the true circle of a hole stops
 
 - 2026-12-25 · TASK-0660 · Written.
 - 2026-12-25 · TASK-0661 · Item 8 is new: the gap of a hole and its shaft. Its point 7 changes the test of item 6.2.
+- 2026-12-25 · TASK-0663 · `GetWallRange` asks the rule of item 2 too (ADR-0302). No change of a decision.

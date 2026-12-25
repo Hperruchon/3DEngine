@@ -307,15 +307,11 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
             // A pair of parts with its nearest points.
             var (nP, nQ) = (tree.Pieces[item.P].Normal, tree.Pieces[item.Q].Normal);
             var pair = item.Nearest!.Value;
-            var d = pair.B - pair.A;
-            if (nP.Dot(d).Sign < 0 && nQ.Dot(d).Sign > 0)
-            {
-                var through = Through(tree, pair.A, pair.B, work);
-                if (work.Over)
-                    return null;
-                if (!through)
-                    return new Wall(pair, complete);
-            }
+            var wall = IsWall(tree, nP, nQ, pair.A, pair.B, work);
+            if (work.Over)
+                return null;
+            if (wall)
+                return new Wall(pair, complete);
 
             if (item.Depth == depth)
             {
@@ -405,6 +401,11 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
 
         return false;
     }
+
+    // Item 3, conditions 1 to 3, for a segment from a point a of a face to a point b of an opposite face. GetWallRange asks this rule too
+    // (ADR-0302). The caller looks at Over of the count: a test that stopped proves nothing.
+    internal static bool IsWall(NearestPoints.Tree tree, Vector3R nP, Vector3R nQ, Vector3R a, Vector3R b, NearestPoints.WorkCount work)
+        => nP.Dot(b - a).Sign < 0 && nQ.Dot(b - a).Sign > 0 && !Through(tree, a, b, work);
 
     // Condition 3: true when the segment goes through a piece of the solid strictly inside it. The caller looks at Over of the count.
     private static bool Through(NearestPoints.Tree tree, Vector3R a, Vector3R b, NearestPoints.WorkCount work)

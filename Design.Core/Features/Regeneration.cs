@@ -241,8 +241,10 @@ internal static class Regeneration
 
         // The kernel solid of the body in the state after the edit, in the frame of the body. The graph holds the new size of a box or of a
         // cylinder (P0.295).
-        public (Kernel.KernelSolid? Solid, string? Reason) Kernel(Guid body)
-            => KernelProjection.Local(document.DocumentId, graph, body, StateAfter, after);
+        public (Kernel.KernelSolid? Solid, string? Reason) Kernel(Guid body) => KernelProjection.Solid(After, body);
+
+        // The state after the edit, as a walk of the owned kernel reads it.
+        public KernelWalk After => new(document.DocumentId, graph, StateAfter, after);
 
         // The sketch and the distance of an extrude after the edit.
         public ExtrudeInput Input(ExtrudeCommand extrude) => edit.Targets(extrude) ? edit.After(extrude) : edit.Other(extrude);

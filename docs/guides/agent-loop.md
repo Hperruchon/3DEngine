@@ -46,6 +46,11 @@ refused, or an answer does not have its shape, the test fails.
   instance, and `bodyIds` names the copies (ADR-0263).
 - **Change one copy alone with `MakeIndependent`.** `MakeIndependent` takes the `bodyId` of an instance and gives a new body
   with the shape of the source now. A later edit of the source does not change it, and each command takes it (ADR-0265).
+- **Cut an edge flat with `ChamferEdges`.** `ChamferEdges` takes `bodyId`, the `size` of the cut on each of the two faces, and `edges`: the names of
+  the two faces of `GetFaces` with a comma between them, and `|` between two edges, as
+  `face:<featureId>:+y,face:<featureId>:+z|face:<featureId>:+x,face:<featureId>:+z`. Put the edges that meet at a corner in one step: a corner that
+  an earlier step cut is refused. An edge that goes on along another feature is refused too. A straight outside edge between two square flat faces is accepted, and each other edge gives an `E-EDGE-*` code
+  (ADR-0301).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of
@@ -118,6 +123,9 @@ refused, or an answer does not have its shape, the test fails.
   faces gives its `opposite` faces: show the two widths to the person before you send `SetFit` with four faces. The word is for the drawn
   place, and `notCounted` names what it leaves out. A hole and its shaft take two
   faces, and the gap uses their true diameters (ADR-0299).
+- **Read the walls of a hollow part.** `GetWallRange` takes a `bodyId` and gives the `thinnest` and the `thickest` flat wall, each with its `thickness`,
+  a point on each face and the names of the two faces. When `complete` is false, an absent wall is not known. It does not see the thin place at
+  a round: ask `CheckWallsAndGaps` too (ADR-0302).
 - **Give a body its material and its filling.** `AddDataSheet` copies a data sheet into the project: `sheet` is its JSON text, with `format` 1,
   `family` `material`, `key`, `version`, `name` and `values`. A value has `key`, `unit`, `state`, `source`, and `value`, `low` or `high` as decimal
   texts. `SetBodyMaterial` takes the `materialId` and the `filling`, which is `full` or a percent such as `15`. It gives the two fields again: an absent

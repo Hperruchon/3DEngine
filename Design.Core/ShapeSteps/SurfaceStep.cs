@@ -12,6 +12,8 @@ namespace Design.Core.ShapeSteps;
 // ADR-0089 item 5: a closed mesh of a handler with the one face 'surface', which is curved: a sphere or a torus.
 internal abstract class SurfaceStep(Command command) : FirstStep(command)
 {
+    public const string Element = "surface";
+
     public sealed override ExtrudeCommand? Profile => null;
 
     public sealed override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key) => Kept(handle);
@@ -25,7 +27,7 @@ internal abstract class SurfaceStep(Command command) : FirstStep(command)
         var vertices = new Vector3R[positions.Length / 3];
         for (var i = 0; i < vertices.Length; i++)
             vertices[i] = Vector3R.FromDoubles(positions[3 * i], positions[(3 * i) + 1], positions[(3 * i) + 2]);
-        return (KernelSolid.Mesh(Command.CommandId, "surface", vertices, triangles), null);
+        return (KernelSolid.Mesh(Command.CommandId, Element, vertices, triangles), null);
     }
 
     public sealed override KernelProjection.Placement? Placed(FeatureGraph graph) => KernelProjection.Placement.At(Command);
