@@ -148,6 +148,8 @@ internal static class ReasonTexts
         Codes.RepeatTooMany => "reason.repeat-too-many",
         Codes.RepeatNotWhole => "reason.repeat-not-whole",
         Codes.RepeatCut => "reason.repeat-cut",
+        Codes.HollowInvalid => "reason.hollow-invalid",
+        Codes.HollowForm => "reason.hollow-form",
         _ => null,
     };
 }

@@ -28,6 +28,7 @@ internal static class ShapeStepList
         Of<ChamferEdgesCommand>(chamfer => new ChamferStep(chamfer)),
         Of<RoundEdgesCommand>(round => new RoundStep(round)),
         Of<RepeatShapeCommand>(repeat => new RepeatStep(repeat)),
+        Of<HollowBodyCommand>(hollow => new HollowStep(hollow)),
         Of<AddInstanceCommand>(add => new InstanceStep(add)),
         Of<AddPatternCommand>(pattern => new PatternStep(pattern)),
         Of<MakeIndependentCommand>(make => new IndependentStep(make)),

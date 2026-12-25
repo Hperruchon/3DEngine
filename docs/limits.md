@@ -1,4 +1,8 @@
-# Limits
+#`HollowBody` makes a whole box or a whole cylinder hollow (ADR-0607). A body with a hole, a round, a chamfer or a second body is refused, and so is a drawn
+contour until row B4.2. One face at least is open, and the side of a cylinder is never open. All walls have one thickness. The smallest wall and the smallest space are
+0.001 mm. No command changes the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
+
+ Limits
 
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
@@ -27,10 +31,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 80 commands and 14 of the 40 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 35 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 81 commands and 14 of the 40 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,

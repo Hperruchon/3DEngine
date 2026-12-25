@@ -39,7 +39,8 @@ internal static class CutMass
 
     // The tool that a step takes away from its first body. Has reads no solid of the first body and is true when the step can take one; Tool
     // gives it, or null. Corners, for a step that rounds edges, gives the matter that each round takes away, or null.
-    internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool, Func<Document, FeatureGraph, IReadOnlyList<Corner>?>? Corners = null);
+    internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool, Func<Document, FeatureGraph, IReadOnlyList<Corner>?>? Corners = null,
+        Func<Document, FeatureGraph, Tool?>? First = null);
 
     // ADR-0304 item 6 (row B3.2, TASK-0666): the matter that one round takes away, outside its true circle: the volume and the centre.
     internal sealed record Corner(double Volume, Vector3R Centre);
@@ -205,6 +206,9 @@ internal static class CutMass
             return move.Known && Walk(document, graph, step.Operands[0]) is { } moved ? Mapped(moved, move.Point, move.Direction) : null;
         if (step.Removal?.Corners is { } corners)
             return Walk(document, graph, step.Operands[0]) is { Groups.Count: 0 } sharp && corners(document, graph) is { } rounds ? Rounded(sharp, rounds) : null;
+        // ADR-0607 item 8: a hollow around its body starts from the cylinder of its outside, which is no body, and removes the body from it.
+        if (step.Removal?.First is { } outside && outside(document, graph) is { } whole)
+            return step.Removal.Tool(document, graph) is { } space ? Remove(Bar(whole), space, () => null) : null;
         // ADR-0198 item 7: a Hole removes its tool from its body, as a Subtract of a cylinder does.
         if (step.Removal?.Tool(document, graph) is { } tool)
             return Walk(document, graph, step.Operands[0]) is { Rounded: false } before ? Remove(before, tool, () => KernelProjection.Of(document, step.Operands[0]).Solid) : null;
@@ -239,6 +243,15 @@ internal static class CutMass
         var line = new Group(first.Base, first.Axis, [], null, 0, first.Base, [], []);
         var radius = new Linear(Rational.Zero, Rational.One, first.Radius, first.Kind == Kind.Cone ? -first.Radius : Rational.Zero);
         return new Cut(design.Volume, Vector3R.FromDoubles(design.Centre.X, design.Centre.Y, design.Centre.Z), [line], radius, first.Side);
+    }
+
+    // A whole cylinder as the first body of a chain.
+    private static Cut Bar(Tool bar)
+    {
+        var radius = bar.Radius.ToDouble();
+        var volume = Math.PI * radius * radius * Math.Sqrt(bar.Axis.Dot(bar.Axis).ToDouble());
+        return new Cut(volume, bar.Base + (bar.Axis * (Rational.One / Rational.FromDouble(2))), [new Group(bar.Base, bar.Axis, [], null, 0, bar.Base, [], [])],
+            new Linear(Rational.Zero, Rational.One, bar.Radius, Rational.Zero), bar.Side);
     }
 
     // The curve of a tool body, or null when it is not one curved command with only Translate and Rotate steps after it.
