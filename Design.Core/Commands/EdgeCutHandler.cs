@@ -35,15 +35,16 @@ internal static class EdgeCutHandler
         if (edges is null)
             return Failure(code!, message!);
 
-        if (backend.TryGet<IExtrudeOps>() is not { } extrude || backend.TryGet<IBooleanOps>() is not { } boolean)
-            return Failure(DiagnosticCodes.GeomCapMissing, $"Active backend does not implement IExtrudeOps and IBooleanOps; cannot make a {noun}.");
+        var (calls, missing) = EdgeCut.Calls(backend, edges, section);
+        if (calls is null)
+            return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot make a {noun}: {missing}.");
 
         // The law leaves a part of each face, so the result has a volume.
-        var result = KernelProjection.Boolean(document.DocumentId, command, local, EdgeCut.Tool(command.CommandId, edges, section))!;
+        var result = EdgeCut.Solid(document.DocumentId, command, local, edges, section)!;
         var handle = new BodyHandle(command.CommandId);
         try
         {
-            EdgeCut.Run(extrude, boolean, operand.GeometryKey, handle.Id, edges, section);
+            calls(operand.GeometryKey, handle.Id);
         }
         catch (Exception ex)
         {

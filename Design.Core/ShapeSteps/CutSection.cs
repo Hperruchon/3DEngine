@@ -31,9 +31,6 @@ internal abstract class CutSection(double size, string element)
     // A little more than the size: the room that the law asks for.
     public Rational Wide { get; } = Rational.FromDouble(size) * Room;
 
-    // True when two cuts of one step can meet at a common corner.
-    public abstract bool Joins { get; }
-
     // True when the room of the cut counts the true circle of a hole and not its facets. An open applies each step again, so the law of a step that
     // files hold never becomes stricter.
     public abstract bool CountsCircles { get; }
@@ -57,8 +54,6 @@ internal abstract class CutSection(double size, string element)
 internal sealed class FlatSection(double size) : CutSection(size, "chamfer")
 {
     private readonly Rational _size = Rational.FromDouble(size);
-
-    public override bool Joins => true;
 
     // The files since v0.672 hold chamfers beside a hole that the test of the circle refuses.
     public override bool CountsCircles => false;
@@ -96,8 +91,9 @@ internal sealed class RoundSection : CutSection
         _arc = [.. half.Take(8).Select(p => (p.Y, p.X)), (half[8].X, half[8].X), .. half.Take(8).Reverse()];
     }
 
-    // The corner between two rounds is a row of its own (B3.3).
-    public override bool Joins => false;
+    public Rational Radius => _radius;
+
+    public IReadOnlyList<(Rational X, Rational Y)> Arc => _arc;
 
     public override bool CountsCircles => true;
 
@@ -117,5 +113,12 @@ internal sealed class RoundSection : CutSection
     {
         var inner = _radius - Margin - more;
         return inner.Sign <= 0 || ((_radius - x) * (_radius - x)) + ((_radius - y) * (_radius - y)) > inner * inner;
+    }
+
+    // The same test for the ball of a corner, with the distances from its three faces.
+    public bool Takes(Rational x, Rational y, Rational z, Rational more)
+    {
+        var inner = _radius - Margin - more;
+        return inner.Sign <= 0 || ((_radius - x) * (_radius - x)) + ((_radius - y) * (_radius - y)) + ((_radius - z) * (_radius - z)) > inner * inner;
     }
 }

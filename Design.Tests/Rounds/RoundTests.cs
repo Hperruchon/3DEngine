@@ -234,13 +234,12 @@ public sealed class RoundTests
     }
 
     // RND-41, 52 and 54: a corner with an earlier round takes no second round and no chamfer, and the arc at the end of a round is no edge for a
-    // cut. Two edges of one step with a common corner are the row B3.3. The other end of the box is free.
+    // cut. Edges of one step can have a common corner (CornerTests). The other end of the box is free.
     [NativeManifoldFact]
     public async Task A_Corner_With_A_Round_Is_Refused()
     {
         using var objects = new PlantedObjects();
         var box = await Box(objects);
-        await Refused(objects, box, $"{Edge(box, "+x", "+y")}|{Edge(box, "+y", "+z")}", 3, DiagnosticCodes.EdgeCorner);
         var body = await Rounded(objects, box, Edge(box, "+x", "+y"), 3);
 
         await Refused(objects, body, Edge(box, "+y", "+z"), 2, (string)Case("RND-41")["expected"]!["code"]!);

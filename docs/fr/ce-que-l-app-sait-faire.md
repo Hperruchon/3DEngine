@@ -22,7 +22,7 @@ commandes et 14 questions. Le reste passe par l'agent.
 | Trou en un geste, fusion de deux pièces, partie commune | Agent |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre | Agent |
-| Arrondi sur des arêtes droites et d'équerre, une seule arête par coin | Agent |
+| Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
 | Rangée de nervures en relief sur une face plate | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné | Non |

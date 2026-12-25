@@ -112,6 +112,7 @@ row that left is never used again.
 - B6.2 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole. v0.687, TASK-1209, ADR-0606.
 - B4.1 — A command makes a box or a cylinder hollow, and the walls keep their thickness. v0.688, TASK-1210, ADR-0607.
 - S2.5 — A joint holds, slides and comes to its stop at the true instant. v0.689, TASK-1620.
+- B3.3 — The rounds of one step meet at a corner: two on a mitre, three on an eighth of a ball. v0.690, TASK-0668, ADR-0304.
 
 ## Track 0 — Foundations
 
@@ -278,7 +279,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B3.0 | Answers of milestone 3. Done at v0.638 (TASK-0650). | 3 |
 | B3.1 | Chamfer of one edge. Done at v0.672 (TASK-0662). | 3 |
 | B3.2 | Round of one edge. Done at v0.683 (TASK-0666). | 3 |
-| B3.3 | Corners with one radius, two edges and three edges. | 3 |
+| B3.3 | Corners with one radius, two edges and three edges. Done at v0.690 (TASK-0668). | 3 |
 | B3.4 | Window, change and remove, end of milestone 3. | 3 |
 
 ### B4 — Hollow a part (first lane)

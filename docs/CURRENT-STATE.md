@@ -1974,3 +1974,22 @@ hand. This task did not read a run of main. New tests: 44. New diagnostic codes:
 Open findings: 0 critical, 0 high, 1 medium and 1 low. Medium: when the peak of an effort is within 1e-4 of the hold value, or when a speed almost comes to 0, the
 number can be the one of the other side. The query of S3.6 must calculate with the two limits of the friction. Low: joints that hit their stops again and
 again, in a shorter and shorter time, give no number.
+
+## v0.690 — The rounds of one step meet at a corner (B3.3, TASK-0668)
+
+The window shows no change. An agent and a script can round the twelve edges of a box in one step (ADR-0304 item 10).
+
+- Two edges of one `RoundEdges` with a common corner meet on a mitre. Three meet on an eighth of a ball with the radius of the step.
+- A box of 100 x 60 x 30 mm with twelve rounds of 3 mm has 178,568.28 mm³ true. `GetMassProperties` gives this value and its centre.
+- The STEP file holds 6 planes, 12 cylinders and 8 balls for this box. A mitre is one ellipse. When a later cut goes through one round, the rounds and
+  balls that touch it stay planes, so the shell stays closed.
+- The rounds and the balls follow a new size of the body, and a save with an open makes them again.
+- A turned body with two or three edges at a corner goes to a STEP file. The file joins the corners that are one point of a double, when the solid stays the
+  same. `ChamferEdges` had this fault since v0.672: the export refused such a body.
+- A hollow in the ball refuses the step with `E-EDGE-NO-ROOM`, also when each round alone has room.
+- Not covered: two radii at one corner, and an edge that ends at an earlier round. They are refused with their reason.
+
+Proofs, on Windows only. The cases of B3.3 give their answers, and the old projects open with the same design. Twenty-five planted faults of twenty-five make
+a test fail. A second calculation adds columns of matter in random boxes and gives the same volume and centre.
+The app was not started by hand, no other program read the STEP file, and this task did not read a run of main. Tests: 33 more. New diagnostic codes: none.
+Open entries: none new. Open findings: none.

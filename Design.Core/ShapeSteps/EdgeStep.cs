@@ -29,7 +29,9 @@ internal abstract class EdgeStep(Command command, Guid body, string edges, Func<
 
     public sealed override bool Turns(Guid operand) => false;
 
-    public sealed override Func<KernelSolid, KernelSolid, KernelSolid?>? Combine => PlanarBoolean.Subtract;
+    // The tools of the second solid can meet at a corner, so the step makes its cut from the edges of the body.
+    public sealed override Func<KernelSolid, KernelSolid, KernelSolid?>? Combine
+        => (solid, _) => sectionOf() is var section && EdgeCut.Edges(edges, section, solid, curved: null).Edges is { } cuts ? EdgeCut.Cut(Command.CommandId, solid, cuts, section) : null;
 
     public sealed override KernelProjection.Placement? Placed(FeatureGraph graph) => null;
 
@@ -41,16 +43,15 @@ internal abstract class EdgeStep(Command command, Guid body, string edges, Func<
             return (handle, false, failure);
         if (!changed)
             return (handle, false, null);
-        if (run.Backend.TryGet<IExtrudeOps>() is not { } extrude || run.Backend.TryGet<IBooleanOps>() is not { } boolean)
-            return (handle, false, "the active backend does not implement IExtrudeOps and IBooleanOps");
         var (solid, reason) = run.Kernel(body);
         if (solid is null)
             return (handle, false, $"the {Command.Name} '{handle}': {reason}");
         var section = sectionOf();
         var (cuts, _, message) = EdgeCut.Edges(edges, section, solid, EdgeCut.Curved(run.After, body));
-        return cuts is null
-            ? (handle, false, $"the {Command.Name} '{handle}': {message}")
-            : Regeneration.Solids.Call(handle, key, () => EdgeCut.Run(extrude, boolean, source, key, cuts, section));
+        if (cuts is null)
+            return (handle, false, $"the {Command.Name} '{handle}': {message}");
+        var (calls, missing) = EdgeCut.Calls(run.Backend, cuts, section);
+        return calls is null ? (handle, false, missing) : Regeneration.Solids.Call(handle, key, () => calls(source, key));
     }
 
     public sealed override (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
@@ -62,7 +63,7 @@ internal abstract class EdgeStep(Command command, Guid body, string edges, Func<
         var (cuts, _, message) = EdgeCut.Edges(edges, section, solid, curved: null);
         if (cuts is null)
             return (null, $"The {Command.Name} '{Command.CommandId}': {message}");
-        var result = KernelProjection.Boolean(walk.Document, Command, solid, EdgeCut.Tool(Command.CommandId, cuts, section));
+        var result = EdgeCut.Solid(walk.Document, Command, solid, cuts, section);
         return result is null ? (null, $"The {Command.Name} '{Command.CommandId}' leaves no solid in the owned kernel.") : (result, null);
     }
 }
