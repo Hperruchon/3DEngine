@@ -469,7 +469,7 @@ A person sees no change. Three agents read the change from v0.682 to v0.702. `do
 The app was not started by hand, and no phone ran it. The run of `main` at c22b41cf (51834437138) is green.
 New tests: 0. New diagnostic codes: 0. Open findings at v0.702: 0 critical, 0 high, 15 medium and 17 low.
 
-## v0.703 — A chamfer and a round change, and a step leaves the body (B3.5, TASK-1214)
+## v0.704 — A chamfer and a round change, and a step leaves the body (B3.5, TASK-1214)
 
 An agent changes the edges and the size of a chamfer or of a round, and takes a step out of a body. The later steps follow (ADR-0609).
 
@@ -489,6 +489,7 @@ refused. A person cannot put a removed step back, except with an undo.
 Proofs, on Windows only. RND-31 to RND-35 and RND-57 to RND-60 give their answers. A second project without the step agrees with each removal, for the volume, the
 box, the centre and the flag of the true circles. Thirty-two planted faults each made a test
 fail. The review found that each change after a `MakeIndependent` gave a fault, and that an edge could leave under a joint with no word. The two are corrected.
+A test of P0.501 made its body with a fault from the old error of `MakeIndependent`. Its backend now loses the triangles of an operand.
 
-The eight old projects open with the same design. This task did not read a run of main. New tests: 34. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
+The eight old projects open with the same design. This task did not read a run of main. New tests: 35. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
 Open entries: none new. Open findings: none.

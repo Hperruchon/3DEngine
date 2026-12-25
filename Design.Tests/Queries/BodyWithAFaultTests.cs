@@ -111,16 +111,21 @@ public sealed class BodyWithAFaultTests : IDisposable
         Assert.Equal(DiagnosticCodes.GeomOperandFaulted, (await Body(own)).Fault?.Code);
     }
 
-    // Item 1, the second old project of the review: the union of a part with an independent copy never builds again, so it has a fault, and
-    // the owned kernel still builds it. A joint, a function, a hole and a chamfer on the moved union apply. An edit that changes no outline gives
+    // Item 1, the second old project of the review: the union of a part with an independent copy. ADR-0609, item 7: it builds again with no
+    // fault. When the backend loses the triangles of an operand, the union has a fault, and the owned kernel still builds it. A joint, a function, a hole and a chamfer on the moved union apply. An edit that changes no outline gives
     // it no fault of its own, which would refuse the hole. The checks read its exact solid.
     [NativeManifoldFact]
     public async Task Each_Command_Takes_A_Moved_Body_That_The_Owned_Kernel_Builds()
     {
         var part = await Sketched();
         var box = await _objects.Block(105, 125, 0, 10, 0, 10);
+        var inside = await _objects.Block(114, 116, 4, 6, 4, 6);
         var copy = await _objects.Made(new AddInstanceCommand { SourceId = box, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 0 });
-        var union = await _objects.Joined(part.Body, await _objects.Made(new MakeIndependentCommand { BodyId = copy }));
+        var union = await _objects.Joined(part.Body, await _objects.Made(new MakeIndependentCommand { BodyId = copy }), inside);
+        await Mend(part);
+        Assert.Null((await Body(union)).Fault);
+        _objects.Lose(inside);
+        await Break(part);
         await Mend(part);
         Assert.Equal(DiagnosticCodes.SketchRebuildFailed, (await Body(union)).Fault?.Code);
         var other = await _objects.Block(200, 210, 0, 10, 0, 10);

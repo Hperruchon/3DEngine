@@ -27,6 +27,9 @@ internal sealed class PlantedObjects : IDisposable
 
     public void Dispose() => _backend.Dispose();
 
+    // The backend loses the triangles of a body, so a later step that reads them fails in the backend. The owned kernel keeps its solid.
+    public void Lose(Guid body) => _backend.Release(new BodyHandle(body));
+
     public async Task<Guid> Made(Command command, string output = "bodyId")
     {
         var result = await Session.Apply(command with { CommandId = Guid.NewGuid() });

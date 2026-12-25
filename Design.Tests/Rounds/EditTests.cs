@@ -370,6 +370,23 @@ public sealed class EditTests
         Assert.StartsWith($"The requirement '{requirement}'", message, StringComparison.Ordinal);
     }
 
+    // ADR-0805 item 2: a mass that a person typed before the change is not the mass of the new shape.
+    [NativeManifoldFact]
+    public async Task A_Typed_Mass_Is_Only_Supposed_After_An_Edit()
+    {
+        foreach (var remove in new[] { false, true })
+        {
+            using var objects = new PlantedObjects();
+            var box = await Box(objects);
+            var (one, two) = ($"{Face(box, "+x")},{Face(box, "+y")}", $"{Face(box, "-x")},{Face(box, "-y")}");
+            var chamfer = await objects.Made(new ChamferEdgesCommand { BodyId = box, Edges = $"{one}|{two}", Size = 2 });
+            await Applied(objects.Session, new SetBodyMassCommand { BodyId = chamfer, Mass = "200", MassLow = "200", MassHigh = "200", State = "measured", Source = "scale" });
+            Assert.Equal("measured", (await objects.Asked<InertiaInfo>(new GetInertiaQuery { BodyId = chamfer })).State);
+            await Applied(objects.Session, remove ? new RemoveFeatureCommand { FeatureId = chamfer } : new SetChamferCommand { ChamferId = chamfer, Edges = one, Size = 2 });
+            Assert.Equal("supposed", (await objects.Asked<InertiaInfo>(new GetInertiaQuery { BodyId = chamfer })).State);
+        }
+    }
+
     // ADR-0609 item 3: a hole that is out cuts nothing from the wall of a cylinder, so the check of a fit has no step that it cannot read.
     [NativeManifoldFact]
     public async Task A_Removed_Hole_Meets_No_Wall()
