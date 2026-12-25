@@ -38,9 +38,9 @@ internal static class CutMass
     internal sealed record Tool(Vector3R Base, Vector3R Axis, Rational Radius, Kind Kind, Guid Feature, FaceTag Side);
 
     // The tool that a step takes away from its first body. Has reads no solid of the first body and is true when the step can take one; Tool
-    // gives it, or null. Corners, for a step that rounds edges, gives the matter that each round takes away, or null.
+    // gives it, or null. Whole, for a hollow with rounds or arcs, gives the true volume and centre of the body after the step, or null. Corners, for a step that rounds edges, gives the matter that each round takes away, or null.
     internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool, Func<Document, FeatureGraph, IReadOnlyList<Corner>?>? Corners = null,
-        Func<Document, FeatureGraph, Tool?>? First = null);
+        Func<Document, FeatureGraph, Tool?>? First = null, Func<Document, FeatureGraph, (double Volume, Vector3R Centre)?>? Whole = null);
 
     // ADR-0304 items 6 and 10 (TASK-0666, TASK-0668): a part of the matter that a round step takes away, outside the true surfaces: the volume and the
     // centre. The volume is negative for a part that two rounds share, which counts two times without it.
@@ -179,7 +179,7 @@ internal static class CutMass
             return null;
         var step = graph.Step(handle)!;
         BodyPlacement? given = step.Chain == ChainPart.Moves ? BodyPlacement.Identity
-            : step.Removal is { Corners: not null } || step.Removal?.Tool(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
+            : step.Removal is { Corners: not null } || step.Removal?.Tool(document, graph) is not null || step.Removal?.Whole?.Invoke(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
             : null;
         var now = graph.Placement(handle);
         if (given is not { } from || from == now)
@@ -207,6 +207,9 @@ internal static class CutMass
             return move.Known && Walk(document, graph, step.Operands[0]) is { } moved ? Mapped(moved, move.Point, move.Direction) : null;
         if (step.Removal?.Corners is { } corners)
             return Walk(document, graph, step.Operands[0]) is { Groups.Count: 0 } sharp && corners(document, graph) is { } rounds ? Rounded(sharp, rounds) : null;
+        // ADR-0608 item 6: a hollow with rounds or arcs has its own closed form. A tool of revolution after it has none here, as after a round.
+        if (step.Removal?.Whole?.Invoke(document, graph) is var (volume, centre))
+            return new Cut(volume, centre, [], Rounded: true);
         // ADR-0607 item 8: a hollow around its body starts from the cylinder of its outside, which is no body, and removes the body from it.
         if (step.Removal?.First is { } outside && outside(document, graph) is { } whole)
             return step.Removal.Tool(document, graph) is { } space ? Remove(Bar(whole), space, () => null) : null;

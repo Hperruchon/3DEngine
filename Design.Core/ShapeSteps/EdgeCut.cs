@@ -15,7 +15,7 @@ internal static class EdgeCut
     private static readonly Guid ResultKey = new("e2645bd8-7c1a-4f09-a3e7-58d90b1c6f72");
 
     // The part of the radius between a circle and the middle of a chord of 1/64 turn, 1 - cos(π / 64), rounded up.
-    private static readonly Rational Bulge = new(1205, 1_000_000);
+    internal static readonly Rational Bulge = new(1205, 1_000_000);
 
     // ADR-0301 item 5: null for a flat face. For a face that is curved in the design, the largest distance of its facets from its true cylinder, or 0
     // for another surface, which each file and each volume reads as facets. A torus gives no curve (ADR-0143 item 1), so the name of its face says it.

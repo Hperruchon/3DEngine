@@ -68,8 +68,11 @@ internal abstract class MoveStep(Command command, Guid body) : LaterStep(command
                 .ToDictionary(entry => entry.Key, entry => entry.Value with { Base = move.Point(entry.Value.Base), Axis = move.Direction(entry.Value.Axis) })
             : [];
 
-    public sealed override KernelProjection.Placement? Placed(FeatureGraph graph)
-        => Move is { Known: true } move && KernelProjection.Compose(KernelProjection.PlacedOf(graph, body), KernelProjection.AtStep(graph, body, this)) is { } map
+    public sealed override KernelProjection.Placement? Placed(FeatureGraph graph) => After(graph, KernelProjection.PlacedOf(graph, body));
+
+    // The map of the body with this move after it.
+    internal KernelProjection.Placement? After(FeatureGraph graph, KernelProjection.Placement? before)
+        => Move is { Known: true } move && KernelProjection.Compose(before, KernelProjection.AtStep(graph, body, this)) is { } map
             ? map with { X = move.Direction(map.X), Y = move.Direction(map.Y), Z = move.Direction(map.Z), Offset = move.Point(map.Offset) }
             : null;
 }
