@@ -69,7 +69,8 @@ public sealed class LowHigh
         return Result(low, Value / other.Value, high, other);
     }
 
-    // A result that is too large for a double is a missing number, so it can prove nothing.
+    // A result that is too large for a double is a missing number, so it can prove nothing. Its low side can stay at the largest
+    // double, which is below the exact result.
     private LowHigh Result(double? low, double? value, double? high, LowHigh other)
         => new(Known(low), Known(value), Known(high), State < other.State ? State : other.State);
 

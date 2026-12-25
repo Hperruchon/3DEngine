@@ -65,7 +65,7 @@ public class RegistryNamesGateTests
         W-SKETCH-REBUILD-FAILED W-SKETCH-REFERENCE-FAILED
         """;
 
-    private static readonly Regex Handler = new(@"^\s*new\s+(?:\w+\.)*(?<name>\w+?)(?:Command|Query)Handler\(", RegexOptions.Compiled);
+    private static readonly Regex Handler = new(@"\bnew\s+(?:\w+\.)*(?<name>\w+?)(?:Command|Query)Handler\([^()]*\)\s*(?:,|\z)", RegexOptions.Compiled);
 
     private static readonly Regex Code = new("=\\s*\"(?<name>[^\"]*)\"", RegexOptions.Compiled);
 
@@ -93,6 +93,8 @@ public class RegistryNamesGateTests
     [InlineData("new PlantedCommandHandler(),", "| `PlantedMore`, Planted | B1.1 |", true)]
     [InlineData("new PlantedCommandHandler(),", "## 17. Old name, new name\n| `Planted` | `AddFit` |", true)]
     [InlineData("new PlantedCommandHandler(),", "## 17. Old name, new name\n| a | b |\n## 18. Next\n`Planted`", false)]
+    [InlineData("new UndoCommandHandler(), new PlantedCommandHandler(),", "", true)]
+    [InlineData("new PlantedQueryHandler(),", "Dropped queries: `GetCatalogue`, `Planted`.", true)]
     public void A_Planted_Command_Or_Query_That_Is_Not_In_The_Register_Fails(string line, string register, bool fails)
         => Assert.Equal(fails, Absent(Handlers($"[\n    {line}\n];"), FirstHandlers, register).Count > 0);
 
@@ -104,26 +106,32 @@ public class RegistryNamesGateTests
         => Assert.Equal(fails, Absent(Codes($"public const string Planted =\n    \"{code}\";"), FirstCodes, register).Count > 0);
 
     // A line that makes a thing with another form of name is not read in silence.
-    [Fact]
-    public void A_Handler_With_Another_Form_Of_Name_Stops_The_Gate()
-        => Assert.NotNull(Record.Exception(() => Handlers("[\n    new Planted(),\n];")));
+    [Theory]
+    [InlineData("new Planted(),")]
+    [InlineData("PlantedCommandHandler.Create(),")]
+    [InlineData("new UndoCommandHandler(), .. MorePlanted(),")]
+    public void A_Handler_With_Another_Form_Stops_The_Gate(string line)
+        => Assert.NotNull(Record.Exception(() => Handlers($"[\n    {line}\n];")));
 
     private static List<string> Absent(IEnumerable<string> names, string first, string register)
     {
-        // Section 17 holds the names that the plan dropped.
-        var text = Regex.Replace(register, @"^## 17\. .*?(?=^## |\z)", string.Empty, RegexOptions.Multiline | RegexOptions.Singleline);
+        // Section 17 and each line that starts with "Dropped" hold the names that the plan dropped.
+        var text = Regex.Replace(Regex.Replace(register, @"^(?:- )?Dropped\b.*$", string.Empty, RegexOptions.Multiline), @"^## 17\. .*?(?=^## |\z)", string.Empty, RegexOptions.Multiline | RegexOptions.Singleline);
         var known = first.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
         return names.Where(name => !known.Contains(name) && !text.Contains($"`{name}`", StringComparison.Ordinal)).ToList();
     }
 
+    // The names in each list "=> [ ... ];". Each other text in a list stops the gate, so no form of a handler passes in silence.
     private static List<string> Handlers(string source)
     {
+        var lists = Regex.Matches(string.Join('\n', Lines(source)), @"^\s*\[(?<items>.*?)^\s*\];", RegexOptions.Multiline | RegexOptions.Singleline);
+        Assert.NotEmpty(lists);
         var names = new List<string>();
-        foreach (var line in Lines(source).Where(line => Regex.IsMatch(line, @"\bnew\b")))
+        foreach (var items in lists.Select(list => list.Groups["items"].Value))
         {
-            var match = Handler.Match(line);
-            Assert.True(match.Success, $"RegistryNamesGateTests cannot read the name of the handler: {line.Trim()}");
-            names.Add(match.Groups["name"].Value);
+            names.AddRange(Handler.Matches(items).Select(match => match.Groups["name"].Value));
+            var rest = Handler.Replace(items, string.Empty).Trim();
+            Assert.True(rest.Length == 0, $"RegistryNamesGateTests cannot read the name of the handler: {rest}");
         }
         return names;
     }

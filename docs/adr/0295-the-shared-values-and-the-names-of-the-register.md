@@ -44,7 +44,7 @@ the maker, and then a "good" stands on a number that nobody guaranteed.
 5. **The words.** `Verdict` has the four words of the register. `NotVerified` is its first value, so a verdict that nobody set never
    says "good". The worst line gives the word of the whole. A list with no line gives `NotVerified`.
 6. **The names.** A command, a query or a diagnostic code that did not exist at the commit `d617d28f` must be in
-   `docs/design/registry.md`, in backticks, outside section 17 (the dropped names). A row that needs another name adds it to the
+   `docs/design/registry.md`, in backticks, outside section 17 and the lines that start with "Dropped". A row that needs another name adds it to the
    register in the same commit.
 
 ## Alternatives considered

@@ -1,7 +1,7 @@
 ---
 id: 0655
 title: The calculations share one project of values, and a gate holds the names of the register
-status: Active
+status: Done
 phase: P0.280
 opened: 2026-12-25
 depends-on: [0654]
@@ -36,6 +36,7 @@ writes:
     - docs/adr/0288-the-charter-in-ten-promises-and-our-own-simulation.md
     - docs/adr/README.md
     - docs/design/lane/done.json
+    - docs/design/registry.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
@@ -82,3 +83,19 @@ The calculation blocks have one project for a value with its two sides, the unit
 
 - 2026-12-25: the project, its tests, the gate, ADR-0295 and the documents exist. Six planted faults made their test fail: `Math.Sin`, a reference to
   a project, a command and a code that are not in the register, a side with no step, and a rounding to the wrong side.
+- 2026-12-25: the review of another agent. The gate of the names reads each item of a list and leaves out the dropped names.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commit 3d711147 and the commit that closes this task · v0.648
+
+## Method
+Mechanical: the lists of projects, the solution file, the table of units.
+Judgement:  a side moves by one step also when a product is exact, because an exact test of a product needs more code. The table of units is one
+text, because the gate of the diagnostic codes refuses the text of the watt alone. The square root, the mark "stale" and the comparison with a
+limit wait for their first use.
+Weakest:    the range becomes wider at each product. A long calculation can give "it depends" very near a limit. The cases of S1.2 show it.
+Self-review: a fresh agent reviewed the diff, calculated the sides again with exact fractions and accepted ADR-0295. The gate of the names now
+reads two handlers on one line, stops at another form, and leaves out the dropped names. The French page, the register and a comment are corrected.
+The words "the calculation blocks" stay in `CLAUDE.md` and in ADR-0058, although no block exists yet: `docs/design/registry.md`, section 15.1, gives this
+text, so that no later row changes it again. The list of `eng/android/check-apk.sh` changes at the first use (`registry.md`, section 2, item 8).

@@ -34,7 +34,7 @@ Marks: [REPO] exists today, read on disk. [NEW] does not exist, checked by a sea
 
 ## 2. Projects and folders
 
-Today `Design.Core` references exactly `Design.Contracts` and `Design.Kernel` (`DependencyDirectionGateTests.cs:1214-1220`) [REPO].
+Since P0.280, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel` and `Design.Values` (`DependencyDirectionGateTests.cs`) [REPO].
 
 | Project | State | Package that makes it | References | Holds |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ Today `Design.Core` references exactly `Design.Contracts` and `Design.Kernel` (`
 5. `Design.Tests/Hosting/DocumentWriteGateTests.cs:43-44`.
 6. `eng/android/check-platforms.js:20-27`.
 7. `docs/INDEX.md`. `THIRD-PARTY-NOTICES.md` only if a text of another party enters.
+8. `eng/android/check-apk.sh`, the list of the assemblies of the APK: in the first row whose code in `Design.Core` uses a type of the project. For `Design.Values` it is B1.2, or an earlier row that uses it. P0.280 did not add it: before the first use, the compiler can leave out the reference.
 Proof each time: put `Math.Sin` in the new project and see the gate fail. Without the new name in the list, the gate passes and proves nothing.
 
 ### 2.1 Names that say what is done [HIS, 2026-12-24]
@@ -1099,7 +1100,6 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 ## 18. What this register does not prove
 
 - The fields marked [RESERVED] come from two lines of the annex. Milestones 2 to 5 and 8 have no detailed sheet in `sheets/`. The names are fixed; the sizes of the lid family are not listed here.
-- `Design.Values` and the change of the reference list were not compiled. No code was written.
 - The numbers of the catch come from two programs of two agents that use one law. Row S1.0 gives the law itself to a second author before S1.3.
 - The rule "an arm up to 2.4 mm thick counts as filled" is a choice with a reason and no measure. A fault in B5.0 tests it.
 - The sizes 0.60 and 1.3 for wood come from `five/matieres.txt`. They were not read again in their source.
