@@ -249,7 +249,7 @@ If GitHub does not make the packages, stop. The trial used the old binaries in a
 - `THIRD-PARTY-NOTICES.md`, section 2.1, the paragraph after the table: write the run and the commit of the two new builds. The
   script changes the table only.
 - Compare the checksum of each binary with section 2.2. A new build can give other bytes. The test of the determinism hash must pass.
-- Read each file that `rename.js --same HEAD` names. In the trial it named 27 changed files, and each change is in the list `EDITS`.
+- Read each file that `rename.js --same HEAD` names. Each such change must have a reason in the script.
 
 ### Merge 3 — the old names leave
 
@@ -291,4 +291,5 @@ No choice changes the form of a saved file.
 - 2026-12-25: `main` at v0.645 is in the branch.
 - 2026-12-25: the count of the tests is correct.
 - 2026-12-25: the trial found four forms of an old name that the script did not know; `planted-faults.js` plants 17 faults, and each gate fails.
-- 2026-12-25: the last trial passes: build, 4377 tests, quick check, `--check` and 20 planted faults on the renamed tree.
+- 2026-12-25: the last trial passes: build, 4377 tests, quick check and `--check`. The 20 planted faults ran on the trial before it, which differs only in texts.
+- 2026-12-25: two statements of this file are corrected.
