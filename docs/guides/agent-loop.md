@@ -176,6 +176,15 @@ refused, or an answer does not have its shape, the test fails.
   `AddMotor` takes `jointId`, `sheetId` and `reverse`. `AddSpring` takes `jointId`, `sheetId` and `freePlace`, the value of the joint with no effort, in
   degrees or in mm. `AddTransmission` takes `sheetId`, `driverJointId` and `drivenJointId`, with `lead` in mm for each turn for a slider, or `ratioTop` and
   `ratioBottom` for a pivot. `GetMotors`, `GetSprings` and `GetTransmissions` give a `word`, never `good`, and `reasons` (ADR-0807).
+- **Write a motion.** `AddMotion` takes `name`, `orders`, `heldBodyIds` (with commas), and the direction of the weight in `weightX`, `weightY` and
+  `weightZ`: 0, 0, -1 pulls down. `acceptedDelay` in s, `allowedGap` in mm and `allowedTurn` in degrees are optional: ask the person, and do not guess them.
+  `orders` is one JSON text, and each number in it is a text. An angle keeps its full turns: 370 is not 10. The forms are:
+  `{"do":"start","axis":"joint:<id>","at":"40","unit":"mm"}`, before each other order;
+  `{"do":"moveTo","axis":"joint:<id>","to":"90","unit":"deg","in":"0.5"}`, where `"speed":"60","speedUnit":"deg/s"` can replace `in`;
+  `{"do":"moveBy","axis":"joint:<id>","by":"10","unit":"mm"}`, from the last wanted place, and with no duration in the shortest time;
+  `{"do":"turnAt","axis":"joint:<id>","speed":"60","speedUnit":"1/min"}`, until `{"do":"stop","axis":"joint:<id>"}`, with `"then":"release"` to free the motor;
+  `{"do":"wait","for":"1"}`; `{"do":"together","lines":[[...],[...]]}`; `{"do":"repeat","times":"3","orders":[...]}`.
+  `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone. The app does not calculate a motion yet: say it (ADR-0808).
 - **Keep a joint that closes a loop, such as a connecting rod.** Send `AddJoint` with `state` "waiting". It places nothing. `CheckTravel`, `CheckPoses` and
   `CheckEnvelope` ignore it and name it in `waitingJoints`. They do not follow a transmission to another joint, and they name it in `transmissions`. An absent
   `free` is not a free travel. Say this to the person (ADR-0807). To check linked joints, give the value of each one in `CheckPoses`.

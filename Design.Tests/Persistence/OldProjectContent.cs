@@ -89,6 +89,7 @@ internal static class OldProjectContent
             Motors = document.Records<MotorRecord>().OrderBy(motor => motor.Id).ToList(),
             Springs = document.Records<SpringRecord>().OrderBy(spring => spring.Id).ToList(),
             Transmissions = document.Records<TransmissionRecord>().OrderBy(transmission => transmission.Id).ToList(),
+            Motions = document.Records<MotionRecord>().OrderBy(motion => motion.Id).ToList(),
             Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();

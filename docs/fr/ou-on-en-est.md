@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.721.
+Mis à jour le 25 décembre 2026, à la version v0.722.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -45,6 +45,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les nervures | Commencé : par l'agent, l'app met une rangée de nervures en relief sur une face plate. Leur nombre suit la taille de la face, et chaque nervure s'arrête avant une ouverture. Si une nervure ne peut pas être entière, l'app refuse et dit laquelle. L'agent peut changer une rangée déjà faite ou l'enlever : la suite se refait. La fenêtre arrive plus tard (B6.4) |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 | Moteur, ressort et transmission | Un projet les garde sur une liaison, avec leur fiche. Le calcul du mouvement les lira plus tard. Une bielle reste « en attente ». |
+| Mouvements | Un projet garde la liste des ordres d'un mouvement, les pièces tenues et le sens du poids. L'app ne calcule pas encore le mouvement. |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

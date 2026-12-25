@@ -53,7 +53,7 @@ public class MotorTests
     private static readonly MotorRow Small = new(12, 6, 0, 0.12, 600, null);
     private const double SmallRotor = 1e-5;
 
-    private static LinkedParts Wheel(double inertia) => Row(default, (JointKind.Pivot, At(0), new(new(1, default, new(0, 0, inertia, 0, 0, 0)), ValueState.Typed)));
+    internal static LinkedParts Wheel(double inertia) => Row(default, (JointKind.Pivot, At(0), new(new(1, default, new(0, 0, inertia, 0, 0, 0)), ValueState.Typed)));
 
     [Fact]
     public void A_Motor_Alone_Speeds_Up_As_In_Case_MOT_08()

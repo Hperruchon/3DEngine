@@ -809,3 +809,18 @@ New tests: 33. New diagnostic codes: none. Open entries: none. Open findings: tw
 
 Not verified: nobody started the app or the phone, and most states are read and not run. This task did not read a run of main. New tests: 0. New diagnostic
 codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.722 — A project keeps its motions and their orders (S3.3, TASK-1627)
+
+- **What exists.** `MotionRecord` in `Design.Contracts/Mechanics`, with `AddMotion`, `SetMotion`, `RemoveMotion` and the query `GetMotions`. `OrderText` reads
+  the orders: one JSON text with eight codes. Each number is a decimal text and comes back as it was typed.
+- **The exception.** An angle that is an input of a calculation is a decimal text in degrees with its full turns (ADR-0808, rule 2 of `CLAUDE.md`). It
+  places no body.
+- **What is missing.** `GetMotions` names each joint and each held body that is gone, and each joint that lost one of its bodies. It gives no word.
+- **Corrected: E305 of the last review.** A joint that waits no longer hides a crossing of two meshes in `CheckInterference`, `CheckPoses` and
+  `CheckWallsAndGaps`. It also refuses no intended contact now. Only a project of v0.719 or later can hold such a joint.
+- **The review.** One medium and two low findings, each corrected. `Missing` was empty for a joint that lost its driven body.
+- **Not here.** S3.4 gives the numbers and S3.6 the word. The floor is S7.5. V261 (low) stays open until the window shows a motor.
+- **Not verified.** The checks ran on Windows only. Nobody opened the app by hand or used the phone.
+
+New tests: 33. New diagnostic codes: `E-MOTION-NOT-FOUND`, `E-MOTION-INVALID`, `E-MOTION-ORDER-INVALID`, `E-MOTION-NO-HOLDER`. Open entries: none. Open findings: none.

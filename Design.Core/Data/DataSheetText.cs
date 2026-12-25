@@ -209,7 +209,7 @@ internal static class DataSheetText
 
     // The canonical text: the members in the order of their names, no space, no empty text, and the shortest text of each number. This class
     // writes it itself, because the escapes of a library can change with its version, and then the hash of an old sheet changes.
-    private static void Canonical(JsonElement item, string? member, StringBuilder text)
+    internal static void Canonical(JsonElement item, string? member, StringBuilder text)
     {
         switch (item.ValueKind)
         {

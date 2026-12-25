@@ -27,14 +27,14 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 96 commands and 17 of the 45 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 49 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 99 commands and 17 of the 46 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 52 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
-  `RemoveTransmission`;
+  `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
@@ -107,7 +107,6 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 - The thin sharp edge of a cut round part has a larger error than the round part, so its word is "undecided" more often.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298). A hollow that keeps the inside moves it by three times the
   thickness of the wall in one example (E299).
-- A joint that waits still counts as a joint for two meshes that cross. `CheckInterference` then gives no fault for this pair (E305).
 - `SetJointValue` does not move the joint that a transmission drives, and no message says so (E306).
 - The order of assembly supposes that no part bends. So it says that a lid with a catch, or a pin that is pressed in, is stuck (rows B5.5 and B5.8).
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a

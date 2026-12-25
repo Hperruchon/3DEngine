@@ -67,6 +67,28 @@ public sealed class MeshCrossingsTests
         Assert.Equal((PairClass.Overlapping, CheckBasis.Guaranteed, false, true), (measured.Class, measured.Basis, measured.Intended, measured.Fault));
     }
 
+    // ADR-0807 item 5 (TASK-1627, finding E305): a joint that waits places nothing, so two meshes that cross are a fault. The cube of 10 and the turned
+    // cube of 12 have the same centre.
+    [NativeManifoldFact]
+    public async Task A_Joint_That_Waits_Does_Not_Hide_A_Crossing_Of_Two_Meshes()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var (session, assets) = Session(backend);
+        var (cube, block) = (await Mesh(session, assets, Cube(0, 0, 0, 10)), await Mesh(session, assets, Block(-5, 3, 3, [8, 4, -8], [4, 8, 8], [8, -8, 4])));
+        await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, State = JointRecord.Waiting, ParentBodyId = cube, ParentMesh = "frame",
+            ParentX1 = 5, ParentY1 = 5, ParentZ1 = 0, ParentX2 = 0, ParentY2 = 0, ParentZ2 = -1, ParentX3 = 6, ParentY3 = 5, ParentZ3 = 0,
+            ChildBodyId = block, AsPlaced = true,
+        });
+
+        var pair = await Pair(session, cube, block);
+        Assert.Equal((PairClass.Overlapping, CheckBasis.Crossings, true), (pair.Class, pair.Basis, pair.Fault));
+
+        // The joint declares no contact, so the person can declare one.
+        await Applied(session, new AddIntendedContactCommand { BodyIdA = cube, BodyIdB = block });
+    }
+
     // ADR-0210 item 2: a bar of 2 by 2 by 20 goes through the cube of 10 from z = -5 to z = 15. Each long edge of the bar goes
     // through the faces z = 0 and z = 10 of the cube strictly inside them, and no edge of the cube meets a face of the bar. So
     // the evidence comes from the edges of one side only, in each order of the two bodies.

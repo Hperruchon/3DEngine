@@ -171,6 +171,10 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.SpringInvalid, "Error", "SPRING"), // ADR-0807 item 2, TASK-1626
         new(DiagnosticCodes.TransmissionNotFound, "Error", "TRANSMISSION"), // ADR-0807 item 3, TASK-1626
         new(DiagnosticCodes.TransmissionInvalid, "Error", "TRANSMISSION"), // ADR-0807 item 3, TASK-1626
+        new(DiagnosticCodes.MotionNotFound, "Error", "MOTION"), // ADR-0808 item 1, TASK-1627
+        new(DiagnosticCodes.MotionInvalid, "Error", "MOTION"), // ADR-0808 item 1, TASK-1627
+        new(DiagnosticCodes.MotionOrderInvalid, "Error", "MOTION"), // ADR-0808 item 2, TASK-1627
+        new(DiagnosticCodes.MotionNoHolder, "Error", "MOTION"), // ADR-0808 item 3, TASK-1627
         new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206

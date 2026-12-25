@@ -133,6 +133,15 @@ internal static class SchemaEventsEndpoint
         ["lead"] = new FieldSchema("string", Required: false),
     };
 
+    // ADR-0808 item 1 (row S3.3, TASK-1627): the record of a motion.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> MotionFields = new Dictionary<string, FieldSchema>(Fields(
+        ("motionId", "guid"), ("name", "string"), ("orders", "string"), ("heldBodyIds", "array"), ("weightX", "number"), ("weightY", "number"), ("weightZ", "number")), StringComparer.Ordinal)
+    {
+        ["acceptedDelay"] = new FieldSchema("number", Required: false),
+        ["allowedGap"] = new FieldSchema("number", Required: false),
+        ["allowedTurn"] = new FieldSchema("string", Required: false),
+    };
+
     // ADR-0051 item 9: a datum can have no name, so the name can be null.
     private static readonly IReadOnlyDictionary<string, FieldSchema> DatumCreatedFields = new Dictionary<string, FieldSchema>(Fields(("datumId", "guid")), StringComparer.Ordinal)
     {
@@ -210,6 +219,9 @@ internal static class SchemaEventsEndpoint
         new("transmission.created", TransmissionFields), // ADR-0807 item 3, TASK-1626
         new("transmission.changed", TransmissionFields), // ADR-0807 item 3, TASK-1626
         new("transmission.removed", Fields(("transmissionId", "guid"))), // ADR-0807 item 3, TASK-1626
+        new("motion.created", MotionFields), // ADR-0808 item 1, TASK-1627
+        new("motion.changed", MotionFields), // ADR-0808 item 1, TASK-1627
+        new("motion.removed", Fields(("motionId", "guid"))), // ADR-0808 item 1, TASK-1627
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

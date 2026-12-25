@@ -118,6 +118,8 @@ only those operations and comparisons is safe.
    architectures. `MathF` is worse, not better.
 2. Do not store a rotation as an angle. A command records a matrix or a quaternion. If the interface
    uses degrees, the client computes the sine and the cosine, and the command records those numbers.
+   Exception: an angle that is an input of a calculation, such as an order of a motion, is a decimal text in degrees
+   with its full turns. It never places a body (ADR-0808).
 3. Do not call `Math.FusedMultiplyAdd`. A documented defect gives an incorrect result on hardware
    without FMA3 support.
 4. Do not call `MultiplyAddEstimate`, `MinNative`, `MaxNative`, `ShuffleNative` or

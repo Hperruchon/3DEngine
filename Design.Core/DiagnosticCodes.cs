@@ -346,6 +346,12 @@ public static class DiagnosticCodes
     public const string TransmissionNotFound = "E-TRANSMISSION-NOT-FOUND";
     public const string TransmissionInvalid = "E-TRANSMISSION-INVALID";
 
+    // ADR-0808 items 1 to 3 (row S3.3, TASK-1627): the commands of a motion.
+    public const string MotionNotFound = "E-MOTION-NOT-FOUND";
+    public const string MotionInvalid = "E-MOTION-INVALID";
+    public const string MotionOrderInvalid = "E-MOTION-ORDER-INVALID";
+    public const string MotionNoHolder = "E-MOTION-NO-HOLDER";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";
