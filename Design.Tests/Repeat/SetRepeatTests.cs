@@ -394,6 +394,26 @@ public sealed class SetRepeatTests
         Assert.StartsWith($"The joint '{joint}'", (await Refused(objects, Change(row) with { Mode = "count", Pitch = null, Count = 1, Margin = 1 }, DiagnosticCodes.FeatureNotRemovable)).Message, StringComparison.Ordinal);
     }
 
+    // Item 11: a roof comes down on the ribs. The owned kernel can still join them, and the tops are then hidden. The row has a fault, so no hidden top is "gone already".
+    [NativeManifoldFact]
+    public async Task A_Reader_Of_A_Rib_Under_A_Roof_Still_Stops_The_Change()
+    {
+        using var objects = new PlantedObjects();
+        var plate = await Plate(objects, 40, 20, 4);
+        var roof = await Plate(objects, 44, 20, 2);
+        var body = await objects.Joined(plate, await objects.Moved(await Plate(objects, 4, 20, 16), -22, 0, 6), await objects.Moved(roof, -2, 0, 11));
+        var row = await objects.Made(Row(body, plate) with { Height = 5, Mode = "count", Pitch = null, Count = 5 });
+        var joint = await objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = row, ParentFeatureId = row, ParentElement = "r4/0/top", ChildBodyId = await objects.Moved(await Plate(objects, 10, 10, 10), 0, 0, 200), AsPlaced = true,
+        }, "jointId");
+        var set = Change(row) with { Mode = "count", Pitch = null, Count = 3, Height = 1 };
+        Assert.StartsWith($"The joint '{joint}'", (await Refused(objects, set, DiagnosticCodes.FeatureNotRemovable)).Message, StringComparison.Ordinal);
+
+        await Applied(objects.Session, new SetBoxSizeCommand { BoxId = roof, SizeX = 44, SizeY = 20, SizeZ = 12 });
+        Assert.StartsWith($"The joint '{joint}'", (await Refused(objects, set with { CommandId = Guid.NewGuid() }, DiagnosticCodes.FeatureNotRemovable)).Message, StringComparison.Ordinal);
+    }
+
     // The face of the body: ribs that have no space between them cover it.
     [NativeManifoldFact]
     public async Task A_Covered_Face_With_A_Reader_Stops_The_Change()

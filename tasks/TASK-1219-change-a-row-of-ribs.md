@@ -42,6 +42,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - docs/register.md
     - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
@@ -94,6 +95,8 @@ Self-review: the diff was read before the review. The rule for a face with a rea
 
 - 2026-12-25 · The command, the query, the texts and 14 tests.
 - 2026-12-25 · Twenty-four planted faults, one for each rule. Each one makes a test of `SetRepeatTests` fail.
+- 2026-12-25 · The review accepted items 11 and 12 with two medium findings. A rib under a roof hid its face from the check of the readers: corrected, with
+  a test and a planted fault. A joint on a face of a later step loses this face with no word: R-0115, because four older commands do the same.
 
 ## Outcome
 

@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0114 |
+| R-0106 to R-0299 | B | R-0115 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0702 |
@@ -229,6 +229,18 @@ A copy that a person made from another copy reads that copy. When that other cop
 and the copy has no fault, so the window says "correct". The checks refuse or say "undecided", so no answer is false. A review saw 12 such bodies in
 700 random projects on 2026-12-25. The finding E281 of the review of 2026-12-25 is in the same place.
 Exit: the copy reads the live end of the chain of its source, or it has a fault that says why.
+
+### R-0115 · A joint on a face of a later step can lose this face with no word
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Commands/FaceReaders.cs`, `Design.Core/Commands/SetRepeatCommandHandler.cs`, TASK-1219, ADR-0606 item 11, ADR-0609
+A change of a step refuses to take out a face that a joint, a screw, a fit or a requirement names. It compares the faces of this step only. A later step
+runs again, and it can then lose a face too. An example is a plate with two rows of ribs and a joint on the last rib of the second row. A change of the first
+row can take this rib away. The command is applied, the joint has no face, and no message says it. `SetBoxSize`, `SetChamfer`, `SetRound`
+and `RemoveFeature` have the same fault.
+Exit: each command that starts a rebuild names the joint, the screw, the fit or the requirement that lost its face, with a test for a later step.
 
 ## Accepted compromises
 

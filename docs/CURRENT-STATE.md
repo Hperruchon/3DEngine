@@ -571,11 +571,13 @@ An agent changes a row of ribs after its command, and removes it. The row and th
 - After a new size with no room, or after the loss of its face, a row keeps its last solid and has a fault. Each check of this body is refused until a change repairs it.
 - `GetFeatures` gives the numbers of a row in `values`, and its shape, its section and its mode in the new field `choices`.
 
-What stays: the window has no card for a row (B6.4). A row does not move to another face. The change of a row makes it two times: 0.28 s for 60 ribs, against 0.18 s
+What stays: the window has no card for a row (B6.4). A row does not move to another face. A joint on a face of a later step can lose this face with no word
+(R-0115), as after `SetBoxSize`. The change of a row makes it two times: 0.28 s for 60 ribs, against 0.18 s
 for its first command.
 
 Proofs, on Windows only. REP-2 after a new size and REP-21 with its removals give their answers. A project that has the last row from its first command gives the same polygons,
-after random changes, removals and undos. A count by hand gives the same volume. Twenty-four planted faults each made a test fail.
+after random changes, removals and undos. A count by hand gives the same volume. Twenty-five planted faults each made a test fail. The review made
+960 random edits with no wrong solid. It found that a joint on a rib under a roof could lose its face with no word. This is corrected.
 
-The eight old projects open with the same design. This task did not read a run of main. New tests: 14. New diagnostic codes: `E-REPEAT-NOT-FOUND`, `E-REPEAT-ID-IN-USE`.
-Open entries: none new. Open findings: none.
+The eight old projects open with the same design. This task did not read a run of main. New tests: 15. New diagnostic codes: `E-REPEAT-NOT-FOUND`, `E-REPEAT-ID-IN-USE`.
+Open entries: R-0115, a joint on a face of a later step can lose this face with no word. Open findings: none.

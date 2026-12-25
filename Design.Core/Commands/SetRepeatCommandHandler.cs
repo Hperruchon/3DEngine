@@ -135,11 +135,13 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
     }
 
     // ADR-0606 item 11: a record that names the face of a rib that leaves, or a face of the body that the new ribs cover, would point at nothing. A
-    // name that is no face of the step now does not count. When the present row has no solid, each face of the body or of the row can be such a face.
+    // name that is no face of the step now does not count. When the present row breaks a law of item 8, each face of the body or of the row can be such a face.
     private static Func<DatumReference, bool> Gone(Document document, KernelWalk walk, Guid target, KernelSolid before, KernelSolid after)
     {
         var made = KernelProjection.Tags(after);
-        var now = new Lazy<IReadOnlySet<FaceTag>?>(() => KernelProjection.Solid(walk, target).Solid is { } solid ? KernelProjection.Tags(solid) : null);
+        var now = new Lazy<IReadOnlySet<FaceTag>?>(() => FeatureList.Of(document).Step(target)?.Command is RepeatShapeCommand old && RaisedRibs.Made(old, before, walk).Result is { } solid
+            ? KernelProjection.Tags(solid)
+            : null);
         var body = new Lazy<IReadOnlySet<FaceTag>>(() => KernelProjection.Tags(before));
         return face =>
         {

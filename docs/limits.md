@@ -62,7 +62,8 @@ union. The smallest size is 0.001 mm (ADR-0301).
 meet on an eighth of a ball. It refuses an edge that ends at an earlier round, so one corner has one radius. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. `SetRepeat`
-changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). The ends of a rib are square, so a rib that ends at a sloped
+changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). A joint on a face of a later step can lose
+this face with no word (R-0115). The ends of a rib are square, so a rib that ends at a sloped
 or round wall needs a margin there. The wall behind the ribs must be thicker than 0.1 mm, or than 1/8 of their height when this is less. A face with an edge
 sharper than a right angle needs a margin there. Two faces that differ by the rounding only, as on two blocks that make one wall, and a wall that leans by less than 0.01 mm can
 refuse a good row, with a reason that is not the true one. A margin or a clearance helps. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. A body
