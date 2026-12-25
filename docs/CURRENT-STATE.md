@@ -731,3 +731,12 @@ A slider and a free pull do not stop at a contact. A pair with an STL part is "p
 Proofs, on Windows only: the tests of the pieces, and pictures of the two sizes. By the rule of the owner of 2026-12-25, a window row has no reviewer and no planted fault.
 Nobody tried the ring on a phone, and the app was not started by hand. This task did not read a run of main.
 New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.717 — The hash of the ground starts from the same bits on each system (P0.509, TASK-0815)
+
+The runs 51843911420, 51846691803 and 51847673357 of `main` were red on macOS: the hash of `GroundStepTests` (S7.2) was another one there. The fault was in the
+test. Its scene finds the pose of the robot with `Math.Acos` and `Math.Atan2`, and their last bit can differ between systems. The test now rounds the pose to 1e-9 rad.
+
+Proof, on Windows: one last bit in one result of `Math.Acos` gives exactly the hash of macOS, C6DEC57F358AB45E. Thus the calculation of the ground gave the same
+bits there, and it did not change. The next complete run of `main` must show macOS green: this task did not wait for it.
+New diagnostic codes: none. Open entries: none. Open findings: none.
