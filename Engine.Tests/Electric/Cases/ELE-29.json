@@ -3,7 +3,7 @@
   "title": "A plug and its wires in a hole",
   "source": "electronique, case 29; 4.12 \"in a hole\"; 4.8 bundle",
   "rows": ["S5.12", "S5.14"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "housing of the plug, across its axis", "value": "9.8 x 5.7 mm" },
     { "name": "three wires", "value": 1.7, "unit": "mm each" },

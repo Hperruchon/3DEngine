@@ -3,7 +3,7 @@
   "title": "Two wires, plus and minus",
   "source": "electronique, case 2; 4.2 wire",
   "rows": ["S5.2", "S5.8"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "wire", "value": "AWG 22" },
     { "name": "resistance of the wire at 20 C", "value": 0.05315, "unit": "ohm/m" },

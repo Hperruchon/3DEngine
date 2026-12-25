@@ -3,7 +3,7 @@
   "title": "The name of the fuse decides",
   "source": "faits-a-confirmer, case DAT-114; 3.1 rows 33 and 35; 3.2 F",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "fuse", "value": 5, "unit": "A" },
     { "name": "current for a long time", "value": 6.75, "unit": "A" },

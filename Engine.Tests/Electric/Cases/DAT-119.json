@@ -3,7 +3,7 @@
   "title": "The resistance of a wire",
   "source": "faits-a-confirmer, case DAT-119; 3.1 row 29",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "wire", "value": "0.5 m of AWG 22 each way" },
     { "name": "resistance in the source", "value": 16.2, "unit": "ohm for 1000 ft" },

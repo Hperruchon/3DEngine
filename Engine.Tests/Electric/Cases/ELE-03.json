@@ -3,7 +3,7 @@
   "title": "Twelve blocked motors behind one pair of wires",
   "source": "electronique, case 3; 4.2 blocked motor; 4.5 current in a conductor",
   "rows": ["S5.2"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "source", "value": 5, "unit": "V" },
     { "name": "resistance of the source", "value": 0, "unit": "ohm" },

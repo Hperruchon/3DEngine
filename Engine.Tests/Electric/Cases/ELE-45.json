@@ -3,7 +3,7 @@
   "title": "A value is missing",
   "source": "electronique, case 45; 4.5 \"a number is missing\"; case 41 for the motion",
   "rows": ["S5.3", "S5.6"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "part 1", "value": "case ELE-01 with no resistance in the sheet of the battery: 3.7 V, 2 A" },
     { "name": "part 1, voltage that the load needs", "value": "two variants: 3.5 V and 3.8 V" },

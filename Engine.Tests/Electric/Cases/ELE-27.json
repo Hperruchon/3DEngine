@@ -3,7 +3,7 @@
   "title": "Pins, addresses and a bus",
   "source": "electronique, case 27; 4.1 items 7 and 8; 4.11; faits-a-confirmer 3.1 rows 39 and 40",
   "rows": ["S5.4", "S5.10"],
-  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
   "given": [
     {
       "name": "part 1",

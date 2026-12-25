@@ -3,7 +3,7 @@
   "title": "Constants of a motor from one row of its sheet",
   "source": "electronique, case 6; 4.13",
   "rows": ["S5.3"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "voltage of the row", "value": 7.4, "unit": "V" },
     { "name": "blocked current", "value": 2.5, "unit": "A" },

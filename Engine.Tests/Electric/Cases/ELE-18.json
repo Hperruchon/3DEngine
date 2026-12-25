@@ -3,7 +3,7 @@
   "title": "Reversed plug",
   "source": "electronique, case 18; faits-a-confirmer 3.1 row 5; texts of section 6",
   "rows": ["S5.4", "S5.6", "S5.16"],
-  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "source", "value": 6, "unit": "V" },
     { "name": "variant A, connector", "value": "pin 1 plus, pin 2 signal, pin 3 minus, on the source and on the component" },

@@ -3,7 +3,7 @@
   "title": "The largest current in a plug",
   "source": "electronique, case 47; 4.5 current in a conductor; 4.6",
   "rows": ["S5.3"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "Machine B", "value": "the wires of ELE-12, and the chain of ELE-13" },
     { "name": "full battery", "value": 7.25, "unit": "V" },

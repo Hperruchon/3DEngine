@@ -3,7 +3,7 @@
   "title": "The sign rule finds the lowest and the highest voltage",
   "source": "electronique, case 16; 4.5",
   "rows": ["S5.3"],
-  "checked": "two calculations by two agents",
+  "checked": "one agent, two methods and two programs: the sign rule, and a search of all choices. The sheet gives no number, so there is one set",
   "given": [
     {
       "name": "networks",
@@ -577,6 +577,6 @@
   ],
   "readings": [
     "The sheet says that the wrong rule is beaten by up to 0.09 V with one source and 0.63 V with two. These two numbers belong to the random networks of the sheet, which are not in the repository. So they are no answer here.",
-    "A current that is 0 in theory comes out as 1e-17 A with one sign or the other. Then the rule changes its choice at each turn, and in about 2 % of the networks it does not settle. When the product of the two currents is below 1e-12, the rule must keep its former choice. With this, the rule found the exact lowest and the exact highest voltage in each of 19,200 random networks, in at most 4 turns."
+    "A current that is 0 in theory comes out as 1e-17 A with one sign or the other. Then the rule changes its choice at each turn, and in up to 5 % of the networks of one kind it does not settle. When the product of the two currents is below 1e-12, the rule must keep its former choice. With this, the rule found the exact lowest and the exact highest voltage in each of 19,200 random networks, in at most 4 turns."
   ]
 }

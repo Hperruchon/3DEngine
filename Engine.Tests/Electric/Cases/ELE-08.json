@@ -3,7 +3,7 @@
   "title": "No return wire",
   "source": "electronique, case 8; 4.1 item 3",
   "rows": ["S5.2", "S5.6"],
-  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "checked": "the rule of the sheet, applied one time. There is no number",
   "given": [
     { "name": "battery", "value": "pins plus and minus, 7.4 V" },
     { "name": "motor", "value": "pins plus and minus" },

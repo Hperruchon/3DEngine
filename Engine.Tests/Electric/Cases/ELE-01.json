@@ -3,7 +3,7 @@
   "title": "Battery sag",
   "source": "electronique, case 1; 4.2 battery",
   "rows": ["S5.2"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "open voltage of the battery", "value": 3.7, "unit": "V" },
     { "name": "resistance of the battery", "value": 0.1, "unit": "ohm" },

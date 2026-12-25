@@ -3,7 +3,7 @@
   "title": "Two sources with a common minus",
   "source": "electronique, case 49; 4.5 sign rule; 4.1 item 4",
   "rows": ["S5.3"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "pack 1", "value": 5, "unit": "V" },
     { "name": "card on pack 1", "value": 0.5, "unit": "A" },

@@ -3,7 +3,7 @@
   "title": "Two sources on one plus net",
   "source": "electronique, case 17; 4.1 item 4",
   "rows": ["S5.2", "S5.6"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "source 1", "value": "5.1 V, 0.1 ohm" },
     { "name": "source 2, first variant", "value": "5.0 V, 0.1 ohm" },

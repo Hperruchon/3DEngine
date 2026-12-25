@@ -3,7 +3,7 @@
   "title": "Mean for the battery, root mean square for the heat",
   "source": "electronique, case 28; 4.8; 4.10",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "current", "value": "6 A for 1 s, then 1 A for 9 s, again and again" },
     { "name": "capacity of the pack", "value": 2.2, "unit": "Ah" },

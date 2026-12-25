@@ -3,7 +3,7 @@
   "title": "A wire of the rule for boats",
   "source": "electronique, case 24; 4.8; faits-a-confirmer 3.1 row 31",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     {
       "name": "formula",

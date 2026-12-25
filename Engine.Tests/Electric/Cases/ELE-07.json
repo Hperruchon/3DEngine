@@ -3,7 +3,7 @@
   "title": "A motor that turns, behind its driver",
   "source": "electronique, case 7; 4.13 supply current",
   "rows": ["S5.3"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "source", "value": 7.4, "unit": "V" },
     { "name": "resistance of the line", "value": 0.3, "unit": "ohm" },

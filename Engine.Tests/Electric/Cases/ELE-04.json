@@ -3,7 +3,7 @@
   "title": "Constant power behind a resistance",
   "source": "electronique, case 4; 4.3",
   "rows": ["S5.2"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "source", "value": 7.4, "unit": "V" },
     { "name": "resistance of the line", "value": 0.5, "unit": "ohm" },

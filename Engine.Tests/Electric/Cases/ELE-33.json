@@ -3,7 +3,7 @@
   "title": "Length of a path with a turn of 60 degrees",
   "source": "electronique, case 33; 4.12",
   "rows": ["S5.13"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "path", "value": "80 mm, a turn of 60 degrees, 60 mm. The lengths go to the corner. A turn of 0 degrees is a straight path" },
     { "name": "radius of the bend", "value": 15, "unit": "mm" },

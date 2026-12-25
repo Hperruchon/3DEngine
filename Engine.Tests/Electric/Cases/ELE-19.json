@@ -3,7 +3,7 @@
   "title": "Short circuit near the pack",
   "source": "electronique, case 19; 4.7 tests 3 and 4",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "full pack", "value": 8.4, "unit": "V" },
     { "name": "low resistance of the pack", "value": 0.14, "unit": "ohm" },

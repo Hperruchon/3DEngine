@@ -3,7 +3,7 @@
   "title": "One wire of AWG 28 in still air",
   "source": "electronique, case 23; 4.8",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     {
       "name": "formula",

@@ -3,7 +3,7 @@
   "title": "The line collapses",
   "source": "electronique, case 5; 4.3",
   "rows": ["S5.2"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
   "given": [
     { "name": "source", "value": 7.4, "unit": "V" },
     { "name": "resistance of the line", "value": 0.5, "unit": "ohm" },

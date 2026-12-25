@@ -3,7 +3,7 @@
   "title": "Heat of a closed box",
   "source": "electronique, case 31; 4.9; objects.md 10.3 \"Boîtier fermé\"",
   "rows": ["S5.12"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "outside of the box", "value": "100 x 60 x 30 mm. This is not box 1" },
     { "name": "wall", "value": "2 mm. Variant 31b: one wall has 5 mm" },
@@ -158,6 +158,7 @@
     }
   ],
   "readings": [
+    "\"Bon up to 1.32 W\" is rounded down. The exact value is 1.3291 W.",
     "\"Refusé from 4.89 W\" is rounded. The exact value is 4.8906 W. So 4.89 W is still \"depends\", and 4.90 W is refused.",
     "The high temperature of 4.9 is the air for the wires in the box. The case gives 45 C as a number, and it does not give the heat that makes it."
   ]

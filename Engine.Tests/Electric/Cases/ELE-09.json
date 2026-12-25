@@ -3,7 +3,7 @@
   "title": "The battery is full",
   "source": "electronique, case 9; 4.1; texts of section 6",
   "rows": ["S5.3", "S5.10"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "voltage on the name of the lithium pack", "value": 7.4, "unit": "V" },
     { "name": "voltage of the full pack", "value": 8.4, "unit": "V" },

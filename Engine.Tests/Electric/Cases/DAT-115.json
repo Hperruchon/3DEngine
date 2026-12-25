@@ -3,7 +3,7 @@
   "title": "A fuse in warm air",
   "source": "faits-a-confirmer, case DAT-115; 3.1 row 34; electronique 4.7 test 1",
   "rows": ["S5.4"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
   "given": [
     { "name": "fuse", "value": "ATOF 5 A" },
     { "name": "current for hours", "value": 4.5, "unit": "A" },

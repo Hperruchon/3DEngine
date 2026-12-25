@@ -3,7 +3,7 @@
   "title": "The motor current moves the minus of a signal",
   "source": "electronique, case 26; 4.11",
   "rows": ["S5.4", "S6.2"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "current in the shared minus wire", "value": 3, "unit": "A" },
     { "name": "variant A", "value": "0.5 m of AWG 22, and a contact of 0.010 ohm" },

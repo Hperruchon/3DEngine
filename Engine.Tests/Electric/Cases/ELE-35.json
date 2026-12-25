@@ -3,7 +3,7 @@
   "title": "The wiring picture",
   "source": "electronique, case 35; 7; 4.1 item 7",
   "rows": ["S5.16"],
-  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
   "given": [
     {
       "name": "components",

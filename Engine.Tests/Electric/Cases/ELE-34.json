@@ -3,7 +3,7 @@
   "title": "Clearance between a wire and a wall",
   "source": "electronique, case 34; 4.12 clearance",
   "rows": ["S5.14"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "diameter of the wire", "value": 1.7, "unit": "mm" },
     { "name": "distance from the line of the wire to the wall", "value": 1.5, "unit": "mm" },

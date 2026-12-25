@@ -3,7 +3,7 @@
   "title": "A regulator behind the main point of Machine B",
   "source": "electronique, case 15; 4.2 regulator; 4.6",
   "rows": ["S5.3"],
-  "checked": "one calculation, with its formula beside each answer",
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
   "given": [
     { "name": "open voltage of the battery", "value": 6, "unit": "V" },
     { "name": "resistance of the battery", "value": 0.125, "unit": "ohm" },
