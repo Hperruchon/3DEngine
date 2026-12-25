@@ -39,7 +39,8 @@ public class BarTests
         Assert.Equal(answers.Keys.Order(), results.Keys.Order());
         Assert.All(results, result => Assert.True(Passes(answers[result.Key], result.Value), $"{result.Key}: {result.Value}"));
 
-        // A planted error is the result of a program with this error. It must not pass.
+        // The number of a program with the planted error is outside the tolerance, so this test sees such a program. The task planted each
+        // error in the code too.
         foreach (var planted in file.GetProperty("plantedErrors").EnumerateArray())
         {
             object wrong = planted.TryGetProperty("value", out var value) ? value.GetDouble() : planted.GetProperty("property").GetString()!;
@@ -57,7 +58,7 @@ public class BarTests
         "STR-17" => new()
         {
             ["aluminium: end moves"] = Aluminium.BendingMm.Value!,
-            ["aluminium: stress"] = Aluminium.HeldEndStressMPa.Value!,
+            ["aluminium: stress"] = Aluminium.StressMPa.Value!,
             ["steel: longer by"] = Steel.Value!,
         },
         "STR-18" => new(new[] { 0.1, 0.4, 1, 2 }.SelectMany(load => new KeyValuePair<string, object>[]
@@ -83,10 +84,10 @@ public class BarTests
     private static double StretchToBend(double tip)
     {
         var bend = Bar.Bend(Of(1e-4), Of(100), Of(1000), Of(0), Sections(tip));
-        return bend.BendingMm.Value!.Value / (bend.HeldEndStressMPa.Value!.Value / 1000 * 100 * 100);
+        return bend.BendingMm.Value!.Value / (bend.StressMPa.Value!.Value / 1000 * 100 * 100);
     }
 
-    private static EndBend Aluminium => Bar.Bend(One, Of(100), Of(70000), NotKnown, [.. Enumerable.Repeat(BarSection.Rectangle(Of(10), Of(2)), 5)]);
+    private static EndBend Aluminium => Bar.Bend(One, Of(100), Of(70000), NotKnown, [.. Enumerable.Repeat(BarSection.Rectangle(Of(10), Of(2)), 2)]);
 
     private static LowHigh Steel => Bar.Lengthening(Of(1000), Of(1000), Of(210000), Of(100));
 
@@ -143,43 +144,77 @@ public class BarTests
     public void A_Range_Holds_Each_Bar_Inside_It()
     {
         double[][] ranges = [[0.05, 0.1], [29.5, 30.5], [893, 2910], [0.3, 0.4], [9.8, 10.2], [1.9, 2.1]];
-        EndBend Bend(Func<int, LowHigh> input) => Bar.Bend(input(0), input(1), input(2), input(3), [.. Enumerable.Repeat(BarSection.Rectangle(input(4), input(5)), 5)]);
+        EndBend Bend(Func<int, LowHigh> input) => Bar.Bend(input(0), input(1), input(2), input(3), [.. Enumerable.Repeat(BarSection.Rectangle(input(4), input(5)), 2)]);
         var whole = Bend(i => Range(ranges[i][0], ranges[i][1]));
         for (var corner = 0; corner < 64; corner++)
         {
             var one = Bend(i => Of(ranges[i][corner >> i & 1]));
-            Assert.True(Inside(one.BendingMm, whole.BendingMm) && Inside(one.ShearMm, whole.ShearMm) && Inside(one.HeldEndStressMPa, whole.HeldEndStressMPa), $"corner {corner}");
+            Assert.True(Inside(one.BendingMm, whole.BendingMm) && Inside(one.ShearMm, whole.ShearMm) && Inside(one.StressMPa, whole.StressMPa), $"corner {corner}");
         }
         Assert.Equal(ValueState.Published, whole.BendingMm.State);
 
         static bool Inside(LowHigh one, LowHigh whole) => whole.Low <= one.Low && one.High <= whole.High;
     }
 
+    // Two bars in one, with the shoulder just after a section. The simple formula of each part gives the exact sum.
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void A_Shoulder_Between_Two_Sections_Is_Between_The_Sides(double free, double held)
+    {
+        const double Place = 0.62499;
+        var bend = Bar.Bend(Of(0.001), Of(20), Of(12), Of(0), [.. Enumerable.Range(0, 41).Select(i => BarSection.Rectangle(One, Of(i / 40.0 < Place ? free : held)))]);
+        // The width is 1, so 12 / E is 1 and the second moment is the cube of the thickness over 12.
+        var bending = 0.001 * 8000 / 3 * (Math.Pow(Place, 3) / Math.Pow(free, 3) + (1 - Math.Pow(Place, 3)) / Math.Pow(held, 3));
+        var stress = 0.001 * 20 * 6 * Math.Max(Place / (free * free), 1 / (held * held));
+        Assert.InRange(bending, bend.BendingMm.Low!.Value, bend.BendingMm.High!.Value);
+        Assert.InRange(stress, bend.StressMPa.Low!.Value, bend.StressMPa.High!.Value);
+    }
+
     [Fact]
-    public void An_Input_That_Is_Not_Known_And_A_Bar_Outside_The_Range_Never_Give_Good()
+    public void A_Weak_Input_And_A_Bar_Outside_The_Range_Never_Give_Good()
     {
         LowHigh[] inputs = [Of(0.001), Of(10), Of(12), Of(0.35), One, One];
-        EndBend Bend(LowHigh[] input) => Bar.Bend(input[0], input[1], input[2], input[3], [.. Enumerable.Repeat(BarSection.Rectangle(input[4], input[5]), 5)]);
-        Assert.Equal(Verdict.Good, Word(Bend(inputs)));
-        for (var i = 0; i < inputs.Length; i++)
-            Assert.Equal(Verdict.NotVerified, Word(Bend([.. inputs[..i], NotKnown, .. inputs[(i + 1)..]])));
+        EndBend Bend(LowHigh[] input) => Bar.Bend(input[0], input[1], input[2], input[3], [.. Enumerable.Repeat(BarSection.Rectangle(input[4], input[5]), 2)]);
+        // The first word is that of the sum of the two moves, which is what the person sees. The second one is that of the stress.
+        static (Verdict, Verdict) Words(EndBend bend) => (Bar.Word(bend.BendingMm.Plus(bend.ShearMm), Of(1e6)), Bar.Word(bend.StressMPa, Of(1e6)));
+        var (good, notVerified) = ((Verdict.Good, Verdict.Good), (Verdict.NotVerified, Verdict.NotVerified));
 
-        // The length 2.99 times the thickness, the load 0.401, a force that can push the other way, and one thin section of five.
-        Assert.Equal(Verdict.NotVerified, Word(WithLoad(0.1, 2.99)));
-        Assert.Equal(Verdict.Good, Word(WithLoad(0.4)));
-        Assert.Equal(Verdict.NotVerified, Word(WithLoad(0.401)));
-        Assert.Equal(Verdict.NotVerified, Word(Bend([Range(-0.001, 0.001), .. inputs[1..]])));
+        Assert.Equal(good, Words(Bend(inputs)));
+        for (var i = 0; i < inputs.Length; i++)
+        {
+            (Verdict, Verdict) With(LowHigh weak) => Words(Bend([.. inputs[..i], weak, .. inputs[(i + 1)..]]));
+            var number = inputs[i].Value;
+            // The side contraction has no part in the stress.
+            Assert.Equal((Verdict.NotVerified, i == 3 ? Verdict.Good : Verdict.NotVerified), With(NotKnown));
+            Assert.Equal((Verdict.NotVerified, i == 3 ? Verdict.Good : Verdict.NotVerified), With(new(number, number, number, ValueState.Unconfirmed)));
+            Assert.Equal((Verdict.Depends, i == 3 ? Verdict.Good : Verdict.Depends), With(new(number, number, number, ValueState.Supposed)));
+        }
+
+        // The length 2.99 times the thickness, the load 0.401, a force that can push the other way, one thin section, and a side
+        // contraction that no solid material has.
+        Assert.Equal(notVerified, Words(WithLoad(0.1, 2.99)));
+        Assert.Equal(good, Words(WithLoad(0.4)));
+        Assert.Equal(notVerified, Words(WithLoad(0.401)));
+        Assert.Equal(notVerified, Words(Bend([Range(-0.001, 0.001), .. inputs[1..]])));
         var sections = Sections();
         sections[7] = BarSection.Rectangle(One, Of(0.5));
-        Assert.Equal(Verdict.NotVerified, Word(Bar.Bend(Of(0.001), Of(10), Of(2), Of(0.35), sections)));
+        Assert.Equal(notVerified, Words(Bar.Bend(Of(0.001), Of(10), Of(2), Of(0.35), sections)));
+        Assert.Equal((Verdict.NotVerified, Verdict.Good), Words(WithLoad(0.1, 10, 0.51)));
+        Assert.Throws<ArgumentException>(() => Bar.Bend(One, One, One, One, Sections()[..1]));
+        Assert.Equal(Verdict.NotVerified, Bar.Word(Bar.Lengthening(Of(-1000), Of(1000), Of(210000), Of(100)), Of(1e6)));
+    }
 
-        // A thin body behind the held end, and a small inner corner.
-        Assert.Equal(Verdict.NotVerified, Bar.Word(Bar.HeldLength(Of(10), One, Of(1.99)), Of(1e6)));
-        Assert.Equal(Verdict.Depends, Bar.Word(Bar.CornerFactor(Of(0.49), One), Of(1e6)));
-        Assert.Throws<ArgumentException>(() => Bar.Bend(One, One, One, One, Sections()[..7]));
-
-        // The word of the sum, which is what the person sees.
-        static Verdict Word(EndBend bend) => Bar.Word(bend.BendingMm.Plus(bend.ShearMm), Of(1e6));
+    [Theory]
+    [InlineData(2.0, ValueState.Sheet, 1.0, ValueState.Sheet, Verdict.Good, Verdict.Good)]
+    [InlineData(1.99, ValueState.Sheet, 0.49, ValueState.Sheet, Verdict.NotVerified, Verdict.Depends)]
+    [InlineData(2.0, ValueState.Supposed, 1.01, ValueState.Sheet, Verdict.Depends, Verdict.Depends)]
+    [InlineData(2.0, ValueState.Unconfirmed, 0.5, ValueState.Supposed, Verdict.NotVerified, Verdict.Depends)]
+    [InlineData(2.0, ValueState.Unknown, 0.5, ValueState.Unconfirmed, Verdict.NotVerified, Verdict.NotVerified)]
+    public void The_Held_End_Needs_A_Thick_Body_And_A_Round_Corner_That_Are_Known(double body, ValueState bodyState, double radius, ValueState radiusState, Verdict length, Verdict corner)
+    {
+        Assert.Equal(length, Bar.Word(Bar.HeldLength(Of(10), One, new(body, body, body, bodyState)), Of(1e6)));
+        Assert.Equal(corner, Bar.Word(Bar.CornerFactor(new(radius, radius, radius, radiusState), One), Of(1e6)));
     }
 
     [Theory]
@@ -211,12 +246,12 @@ public class BarTests
             [.. Enumerable.Range(0, 41).Select(i => BarSection.Rectangle(Range(9.8, 10.2), Range(1.4 + 0.0125 * i, 1.6 + 0.0125 * i)))]);
         LowHigh[] results =
         [
-            tapered.BendingMm, tapered.ShearMm, tapered.HeldEndStressMPa, tapered.HeldEndStressMPa.Times(Bar.CornerFactor(Of(1.1), Range(1.9, 2.1))),
-            Aluminium.BendingMm, Aluminium.HeldEndStressMPa, Steel, WithLoad(0.4, 3, 0.35).ShearMm, TrueBend(0.4).Bend, TrueBend(2).Bend,
+            tapered.BendingMm, tapered.ShearMm, tapered.StressMPa, tapered.StressMPa.Times(Bar.CornerFactor(Of(1.1), Range(1.9, 2.1))),
+            Aluminium.BendingMm, Aluminium.StressMPa, Steel, WithLoad(0.4, 3, 0.35).ShearMm, TrueBend(0.4).Bend, TrueBend(2).Bend,
         ];
         Assert.DoesNotContain(results, result => result.Low is null || result.High is null);
         var bits = results.SelectMany(result => new[] { result.Low, result.Value ?? 0, result.High }).SelectMany(number => BitConverter.GetBytes(number!.Value)).ToArray();
         var hash = Convert.ToHexString(SHA256.HashData(bits));
-        Assert.True(hash == "E54FE71FF8D454C6A03984678357FB118C3F0ED3F7E60954FC40BC56D89B2F8F", $"The results changed: {hash}");
+        Assert.True(hash == "934CA022A5B888979CA3FDE28DEBF44889FB050D19D9FE591DB839BBCB7BE477", $"The results changed: {hash}");
     }
 }

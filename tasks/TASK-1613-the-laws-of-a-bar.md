@@ -5,7 +5,7 @@ status: Active
 phase: S1.2
 opened: 2026-12-25
 depends-on: [0655, 1610, 1612]
-governed-by: [0004, 0289, 0290, 0291, 0292, 0295, 0801]
+governed-by: [0275, 0289, 0290, 0291, 0292, 0295, 0801]
 writes:
   create:
     - tasks/TASK-1613-the-laws-of-a-bar.md
@@ -18,6 +18,7 @@ writes:
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/lane/done.json
+    - docs/design/sheets/resistance.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
@@ -59,3 +60,4 @@ The row S1.2 of `docs/design/order.md`. The rows S1.3, S4.1 and S8.1 wait for it
 ## Progress
 
 - 2026-12-25: the laws, the square root and their tests exist.
+- 2026-12-25: the findings of the review are corrected. The sheet A5 and A6 gives the range of the corner factor and the shear area.
