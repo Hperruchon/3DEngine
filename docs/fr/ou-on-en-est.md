@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.662.
+Mis à jour le 25 décembre 2026, à la version v0.663.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -19,6 +19,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les noms dans le code | Faits : chaque projet et chaque classe a un nom qui dit ce qu'il fait. Un contrôle refuse un ancien nom |
 | Les étapes qui font une forme | Rangées : chacune a une seule place dans le code. Un oubli dans une nouvelle étape, comme le chanfrein, est refusé tout de suite. Rien ne change à l'écran |
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Aucun calcul de l'app ne l'utilise encore ; le premier sera celui des jeux (B1.2). Un contrôle refuse une commande dont le nom n'est pas dans le plan |
+| Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Le contrôle des jeux entre faces plates est le premier à lire ses mots et ses limites. Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Il ne calcule encore rien |
 | Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Notre calcul des pièces minces | Commencé : de combien une tige plie, et si elle force trop, avec un minimum et un maximum. Rien ne se voit encore dans l'app. Le cran du couvercle vient ensuite |
@@ -33,7 +34,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La carte des réponses | Faite : elle s'ouvre près de la pièce, se déplace et se fixe à droite ou en bas. « Status » est la première réponse qui l'utilise ; les contrôles suivront |
 | Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
-| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Un projet peut maintenant garder la fonction d'un jeu, par l'agent. L'app ne dit pas encore si le jeu est bon : c'est la tâche suivante (B1.2) |
+| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates. Les dix couvercles d'essai ont la bonne réponse. Les axes et les trous ronds arrivent avec B1.3, et la fenêtre plus tard |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
@@ -84,8 +85,8 @@ Un essai garde maintenant chaque mauvaise réponse trouvée dans les contrôles.
 Le premier jalon les corrige ou les change en « pas vérifié ». Le calcul trop long de la boîte et les vis dans l'ordre de montage
 viennent plus tard.
 
-- Le contrôle du jeu saute deux pièces qui se touchent, et répond quand même « bon ». Un couvercle posé dans sa rainure passe
-  toujours, même trop serré ou trop large.
+- Corrigé : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
+  traversent. Le même saut reste dans le contrôle des collisions, jusqu'à B1.4.
 - Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
 - Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
   même si la vis la traverse.

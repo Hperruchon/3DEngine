@@ -115,6 +115,25 @@ public sealed class WallCaseTests
         Assert.Equal(0.3036, Math.Round((await Wall(objects)).Thickness!.Value, 4));
     }
 
+    // The hollow leaves 0.3 at z 0 and leans by 0.01. The low end is upright and is cut at an angle in plan, so it holds both ends of the wall,
+    // and above 54 degrees each side of the hollow opens from it by more than 60 degrees. The wall there is 0.55.
+    [NativeManifoldTheory]
+    [InlineData(30)]
+    [InlineData(60)]
+    [InlineData(-60)]
+    public async Task A_Leaning_Hollow_Is_Found_Behind_An_Upright_End_At_An_Angle(double degrees)
+    {
+        using var objects = new PlantedObjects();
+        var (turn, lean) = (degrees * Math.PI / 360, 0.005);
+        var end = await objects.Made(new RotateCommand { BodyId = await objects.Block(-150, 150, -10, 20, -150, 0), Qw = Math.Cos(turn), Qx = 0, Qy = Math.Sin(turn), Qz = 0 });
+        var block = await objects.Cut(await objects.Block(-20, 20, 0, 5, 0, 120), await objects.Moved(end, 0, 0, 25));
+        var hollow = await objects.Moved(await objects.Profile(140, (0, 0), (2.191646, 4.7), (-2.191646, 4.7)), 0, 0, -10);
+        hollow = await objects.Made(new RotateCommand { BodyId = hollow, Qw = Math.Sqrt(1 - (lean * lean)), Qx = -lean, Qy = 0, Qz = 0 });
+        await objects.Cut(block, await objects.Moved(hollow, 0, 0.3, 0));
+
+        Assert.Equal(0.55, Math.Round((await Wall(objects)).Thickness!.Value, 2));
+    }
+
     // The thin walls of objects.md stay: a groove that leaves 0.4, and the inner corner behind a round edge, r - (r - w) root 2, which is
     // 1.586 for r 3 and w 2, and 1.269 for r 2.4 and w 1.6. The facets take at most 0.0012 r.
     [NativeManifoldTheory]

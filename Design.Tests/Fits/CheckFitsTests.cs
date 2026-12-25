@@ -310,6 +310,22 @@ public sealed class CheckFitsTests
         Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
     }
 
+    // The bar is pressed between two walls that it enters by 0.005. A third wall, beside the first one, enters it by 0.002 at the same height. No
+    // function names this wall, so "rest" is not good.
+    [NativeManifoldFact]
+    public async Task An_Overlap_Beside_The_Faces_Of_A_Function_Is_Another_One()
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Joined(await objects.Block(0, 60, 0, 20, 0, 5), await objects.Block(0, 30, 0, 5, 4, 10), await objects.Block(0, 60, 15, 20, 4, 10), await objects.Block(40, 60, 0, 4.997, 4, 10));
+        var bar = await objects.Block(1, 59, 4.995, 15.005, 5, 9);
+        await Fit(objects, FitRecord.Press, await Face(objects, bar, 'y', -1, 4.995), await Face(objects, block, 'y', 1, 5, 0.001), await Face(objects, bar, 'y', 1, 15.005), await Face(objects, block, 'y', -1, 15));
+        await Fit(objects, FitRecord.Rest, await Face(objects, bar, 'z', -1, 5), await Face(objects, block, 'z', 1, 5));
+
+        var line = (await Check(objects)).Lines[1];
+
+        Assert.Equal(("refused", "overlap"), (line.Verdict, line.Reason));
+    }
+
     // A round pin whose facet is at 0.505 has its true surface nearer than the minimum of 0.5. A cut can leave one facet, which looks flat.
     [NativeManifoldTheory]
     [InlineData(10, false)]

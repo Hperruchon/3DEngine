@@ -169,9 +169,8 @@ internal static class NearestPlaces
                     continue;
                 if (Holds(piece, to))
                 {
-                    if (Wide(Across(nP, b - a, piece.Normal), Across(nQ, b - a, piece.Normal)))
-                        continue;
-                    return Place.Covered;
+                    open |= !Wide(Across(nP, b - a, piece.Normal), Across(nQ, b - a, piece.Normal));
+                    continue;
                 }
 
                 if (others.Any(other => other.Normal.Dot(piece.Normal).Sign < 0 && !Exact.LengthTolerance.IsContactGap(NearestPoints.Between(other, piece).Squared)))

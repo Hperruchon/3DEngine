@@ -141,12 +141,15 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     }
 
     // The layer between two faces of a function that are in each other. This overlap is the fault of this function, and not of the others.
+    // The layer is over the area that the two faces have in common.
     private sealed record Layer(FlatGap View, FlatGap.Face A, FlatGap.Face B)
     {
+        private readonly IReadOnlyList<IReadOnlyList<(double S, double T)>> _common = View.Common(A, B);
+
         public bool Holds(FlatGap.Face face) => face.Pieces.All(piece => piece.All(point =>
         {
             var (at, height) = View.Seen(point);
-            return height <= View.Height(A, at) + FitTable.OnLimit && height >= View.Height(B, at) - FitTable.OnLimit;
+            return height <= View.Height(A, at) + FitTable.OnLimit && height >= View.Height(B, at) - FitTable.OnLimit && FlatGap.Within(_common, at);
         }));
     }
 

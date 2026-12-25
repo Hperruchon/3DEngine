@@ -171,15 +171,6 @@ Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
 Design.Mechanics.Vector3D : used by row S3.6
 Design.Values.DecimalText : used by row B2.1
-Design.Values.FitRange : used by row B1.2
-Design.Values.FitTable.Below(int?, int?) : used by row B1.2
-Design.Values.FitTable.Grades : used by row B1.2
-Design.Values.FitTable.Hole(int?) : used by row B1.2
-Design.Values.FitTable.Limits(string, double) : used by row B1.2
-Design.Values.FitTable.OnLimit : used by row B1.2
-Design.Values.FitTable.Range(string, double) : used by row B1.2
-Design.Values.FitTable.WideDeviations : used by row B1.2
-Design.Values.LowHigh : used by row B1.2
 Design.Values.SineCosine : used by row B5.6
 Design.Values.LowHigh.Above(double?, double?) : used by row S4.1
 Design.Values.LowHigh.Below(double?, double?) : used by row S4.1
@@ -189,9 +180,9 @@ Design.Values.LowHigh.OverAbove(double, double) : used by row S4.1
 Design.Values.LowHigh.OverBelow(double, double) : used by row S4.1
 Design.Values.LowHigh.Plus(Design.Values.LowHigh) : used by row S4.1
 Design.Values.LowHigh.Rest(double?, double?) : used by row S4.1
-Design.Values.LowHigh.RootAbove(double) : used by row S1.3
-Design.Values.LowHigh.RootBelow(double) : used by row S1.3
-Design.Values.LowHigh.SquareRoot() : used by row S1.3
+Design.Values.LowHigh.RootAbove(double) : used by row B5.6
+Design.Values.LowHigh.RootBelow(double) : used by row B5.6
+Design.Values.LowHigh.SquareRoot() : used by row B5.6
 Design.Values.LowHigh.Times(Design.Values.LowHigh) : used by row S4.1
 Design.Values.LowHigh.TimesAbove(double, double) : used by row S4.1
 Design.Values.LowHigh.TimesBelow(double, double) : used by row S4.1

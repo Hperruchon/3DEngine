@@ -48,8 +48,8 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
    One face does not count in case 2: a face whose plane holds the two ends, when the two faces open from it by at most 60 degrees. A
    hollow that leans is thinnest at the end of the body, and the end face is such a face. Two points at most 1e-9 mm apart are one point,
    because the corners of a turned body have the rounding of a double.
-   When v is reached at one point, a face can refuse the place and make no nearer pair that the search tests. An example is the oblique end of a
-   body behind which a hollow leans. The test is then made again inside each edge at this point, at 1/1024 of its length. No face may be
+   When v is reached at one point, a face can refuse the place and make no nearer pair that the search tests. Two examples are the oblique end of a
+   body behind which a hollow leans, and an end that holds the two ends of the wall and opens by more than 60 degrees. The test is then made again inside each edge at this point, at 1/1024 of its length. No face may be
    nearer than the edge itself, and the wall has the length of v. If this test also fails, the answer of the body is not complete, so no limit passes.
    `CheckPrintMeasures` is now `CheckWallsAndGaps`, because it also serves wood and metal. No saved project holds the name of a query.
 3. **The query `CheckFits`.** It gives one line for each function and the word of the whole, which is the word of the worst line. A list with no
@@ -64,8 +64,8 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
    its range and `lock-turn` are "not verified". `center` needs the middle of the part and of the slot at most 0.000001 mm apart. The line names
    what the word does not count, for example "the travel".
 6. **What must also be true for "good".** Three tests of the two bodies:
-   1. They overlap in no place out of the layer between two faces of a function that are in each other. That layer is the fault of that
-      function only.
+   1. They overlap in no place out of the layer between two faces of a function that are in each other, over their common area. That layer is
+      the fault of that function only.
    2. No round face that turns outward can be nearer than what decides: the largest side gap, or the minimum of `never-touch`. Its facets
       are inside its true surface, so the test adds 0.0025 of the radius, and 0.035 for a ball. The design says which face is round, because a cut
       can leave one flat facet.

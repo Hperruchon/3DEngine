@@ -1,7 +1,7 @@
 ---
 id: 0660
 title: The app says if the gap of a function is good between flat faces, and what is a wall
-status: Active
+status: Done
 phase: B1.2
 opened: 2026-12-25
 depends-on: [0658, 0659]
@@ -99,12 +99,30 @@ One query gives the gap and the word of each function between flat faces, and th
 
 ## Acceptance criteria
 
-- [ ] The ten lids agree to 0.01 mm, and each case of this row gives its word.
-- [ ] Each planted error of the cases fails a test.
-- [ ] The good lid, the good box and a pin of 3 mm have a complete answer.
+- [x] The ten lids agree to 0.01 mm, and each case of this row gives its word.
+- [x] Each planted error of the cases fails a test.
+- [x] The good lid, the good box and a pin of 3 mm have a complete answer.
+
+## Outcome
+
+`CheckFits` gives a line for each function, and "good" needs each test of ADR-0299 item 6. The check of the walls finds the walls of the cases, and the
+good box, the good lid and the pin have a complete answer. The author of the project sees four choices in `docs/fr/choix-faits-sans-toi.md`.
+
+## Method
+
+The cases were written before the code, and no case changed. Fourteen planted faults of fourteen made a test fail, and each case refuses the answer of its
+planted error.
+
+Weakest: the rule of a wall below 120 degrees. It tests the nearest place and one place inside each edge there. The proof is by cases, and not for each shape.
+
+Self-review: another agent read the diff and calculated four lids from the geometry; the numbers agree. It found 2 critical, 2 high, 2 medium and 1 low
+findings. A second look at the correction found one more critical finding, a wall lost behind an upright end at an angle, and one low one. Each one is
+corrected with a test. It accepts ADR-0299 on the condition of its last correction, which is made: its tests pass at 30, 60 and -60 degrees, and the good lid, box
+and pin stay complete. No third look, as it said.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-2-check`, from main at v0.658. The new name, the rule of a wall, and the contacts in the limit of the gap.
 - 2026-12-25: `CheckFits`, ADR-0299 and the cases of this row.
 - 2026-12-25: the review found two ways to a false good word and a lost wall. They are corrected, each with a test.
+- 2026-12-25: the second look is corrected. The ledger, the roadmap and the pages of the owner. Done at v0.663.

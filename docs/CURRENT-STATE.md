@@ -1413,3 +1413,22 @@ Forty planted faults of forty made a test fail. Four of them passed at first, an
 holds 4531 (2886 in `Design.Tests`). Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. The file
 `docs/INDEX.md` had two rows for `Design.Mechanics`: one is left. These results are local, on Windows. The pipeline compares the two fixed hashes on
 the three systems after the merge.
+
+## v0.663 — The app says if the gap of a function is good between flat faces, and what is a wall (B1.2, TASK-0660)
+
+The window shows no change. An agent and a script can ask if each gap is good (ADR-0299).
+
+- `CheckFits` gives one line for each function: "good", "refused" or "not verified", with the reason, the size, the range and the gap of each side.
+  Two taps on a slide give the opposite faces with their widths, and no word. Two bodies with no function have a line "not verified".
+- "Good" also needs that the two bodies do not overlap in another place, that no other place is nearer, and that no round pin is near.
+- Not verified for now: round faces (B1.3), an STL body, `lock-turn` (B7.5), a `press` in its range, and a face that is lost or on two bodies.
+- `CheckWallsAndGaps` is the new name of `CheckPrintMeasures`. Its gap limit no longer passes two bodies in contact. A wall needs 120
+  degrees between the normals, or the nearest place of the two faces. The good box, the good lid and a pin of 3 mm have a complete answer.
+
+Proofs, on Windows only. The ten lids and the four more agree with their cases to 0.000001 mm. Fourteen planted faults of fourteen made a test fail,
+and each case of the row also refuses the answer of its planted error. The review of another agent found 2 critical, 2 high, 2 medium and 1
+low findings: a round pin with its facets, a nearer place with its own function, a hidden overlap, and a wall lost behind an oblique end. All are
+corrected, each with a test. A second look at
+the correction found one more critical finding, a wall lost behind an upright end at an angle, and one low one. Both are corrected, each with a
+test, and it accepts ADR-0299 with this correction. The app was not started by hand. This task did not read a run of main. Tests: 56 more.
+New diagnostic codes: 0.

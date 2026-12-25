@@ -56,6 +56,15 @@ internal sealed class FlatGap
     // The place of a point in the view, and its height.
     public ((double S, double T) At, double Height) Seen(Point point) => ((point.Dot(_u), point.Dot(_v)), point.Dot(_n));
 
+    // True when a place of the view is in one of the areas, or at most 0.000001 mm out of it.
+    public static bool Within(IReadOnlyList<IReadOnlyList<(double S, double T)>> areas, (double S, double T) at)
+        => areas.Any(area => Enumerable.Range(0, area.Count).All(i =>
+        {
+            var (a, b) = (area[i], area[(i + 1) % area.Count]);
+            var (ds, dt) = (b.S - a.S, b.T - a.T);
+            return (ds * (at.T - a.T)) - (dt * (at.S - a.S)) >= -FitTable.OnLimit * Math.Sqrt((ds * ds) + (dt * dt));
+        }));
+
     // The height of the plane of a face over the point (s, t) of the view.
     public double Height(Face face, (double S, double T) at)
     {
