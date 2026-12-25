@@ -5,7 +5,7 @@ status: Active
 phase: B3.3
 opened: 2026-12-25
 depends-on: [0666]
-governed-by: [0004, 0012, 0016, 0018, 0021, 0028, 0031, 0033, 0037, 0048, 0057, 0060, 0070, 0076, 0083, 0089, 0112, 0143, 0180, 0181, 0191, 0198, 0206, 0239, 0240, 0242, 0245, 0247, 0259, 0262, 0263, 0265, 0269, 0270, 0271, 0272, 0275, 0279, 0286, 0288, 0289, 0290, 0291, 0301, 0304, 0602]
+governed-by: [0004, 0012, 0016, 0018, 0021, 0028, 0031, 0033, 0037, 0048, 0057, 0058, 0060, 0070, 0076, 0083, 0089, 0112, 0143, 0180, 0181, 0191, 0198, 0206, 0239, 0240, 0242, 0245, 0247, 0259, 0262, 0263, 0265, 0269, 0270, 0271, 0272, 0275, 0279, 0286, 0288, 0289, 0290, 0291, 0301, 0304, 0602]
 writes:
   create:
     - tasks/TASK-0668-the-corners-of-a-round.md
@@ -23,7 +23,9 @@ writes:
     - Design.Core/ShapeSteps/EdgeStep.cs
     - Design.Core/ShapeSteps/RoundStep.cs
     - Design.Core/ShapeSteps/SquareEdge.cs
+    - Design.Kernel/Brep.cs
     - Design.Kernel/KernelSolid.cs
+    - Design.Tests/Export/StepExportTests.cs
     - Design.Tests/Rounds/CornerTests.cs
     - Design.Tests/Rounds/RoundTests.cs
     - docs/CURRENT-STATE.md
@@ -72,6 +74,7 @@ square corner, with one radius.
 
 - [x] A box of 100 x 60 x 30 mm with 12 rounds of 3 mm has 178,568.28 mm³ true, and the volume of its facets is in the interval of RND-24.
 - [x] The STEP file of this box holds 6 planes, 12 cylinders and 8 balls, and its shell is closed.
+- [x] A turned body with two or three rounds or chamfers at a corner goes to a STEP file with a closed shell.
 - [x] The rounds and the balls follow a new size of the box, and they come back from a file.
 - [x] A hollow in the ball refuses the step.
 - [x] No check gives a word "good" from the face of a ball.
@@ -80,13 +83,16 @@ square corner, with one radius.
 ## Method
 
 The cases were written before the code, and no case changed. The true volume has a second judge, which adds columns of matter in random boxes. The ball that the
-kernel puts in place is compared with the ball of a boolean, digit for digit. Fifteen planted faults of fifteen make a test fail. One passed first, and it got its test.
+kernel puts in place is compared with the ball of a boolean, digit for digit. Twenty-four planted faults of twenty-four make a test fail. Four passed first, and each one
+got its test. Ninety turned rectangles with random angles, places and sizes went to a file with a closed shell. This run is not in the tests.
 
 Weakest: the STEP file on a turned body, where the rounding of a double decides if a curve is a true one.
 
-Self-review: another agent reads the diff before the close.
+Self-review: another agent read the diff and found one high finding: a turned body with two or three edges at a corner gave no STEP file. The file now joins the
+corners that are one point of a double. The same agent reads this correction before the close.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b3-3-corners`, from main at v0.683. The mitre, the ball, the true volume and the STEP file.
 - 2026-12-25: a test found an open shell in the STEP file of a turned body with a ball. The fast way for the ball is now for exact directions only.
+- 2026-12-25: the finding of the review is corrected. `ChamferEdges` had the same fault since v0.672.

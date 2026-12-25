@@ -173,6 +173,27 @@ public sealed class CornerTests
         Closed(await Written(objects.Session), 1.5);
     }
 
+    // The planes of a turned sketch have a rounding, so the cuts at a corner leave vertices that are one point of a double. The file joins them.
+    [NativeManifoldTheory]
+    [InlineData(30, 2, false, 2, 1, 0)]
+    [InlineData(60, 3, false, 3, 0, 1)]
+    [InlineData(120, 2, true, 0, 0, 0)]
+    public async Task A_Corner_At_A_General_Angle_Goes_To_The_File(double degrees, int edges, bool chamfer, int cylinders, int ellipses, int balls)
+    {
+        using var objects = new PlantedObjects();
+        var (c, s) = (Math.Cos(degrees * Math.PI / 180), Math.Sin(degrees * Math.PI / 180));
+        var (body, sides) = await Extruded(objects, [(0, 0), (12 * c, 12 * s), ((12 * c) - (9 * s), (12 * s) + (9 * c)), (-9 * s, 9 * c)], 7, -1);
+        string[] all = [$"{Face(body, "side", sides[0])},{Face(body, "end")}", $"{Face(body, "side", sides[1])},{Face(body, "end")}", $"{Face(body, "side", sides[0])},{Face(body, "side", sides[1])}"];
+        var chosen = string.Join('|', all.Take(edges));
+        await (chamfer ? objects.Made(new ChamferEdgesCommand { BodyId = body, Edges = chosen, Size = 2 }) : Rounded(objects, body, chosen, 2));
+
+        var file = await Written(objects.Session);
+        Closed(file, 2);
+        var points = file.Of("VERTEX_POINT").Select(file.Vertex).ToList();
+        Assert.All(points.SelectMany((p, i) => points.Skip(i + 1).Select(q => Length(Less(p, q)))), length => Assert.True(length > 1e-9));
+        Assert.Equal((cylinders, ellipses, balls), (file.Count("CYLINDRICAL_SURFACE"), file.Count("ELLIPSE"), file.Count("SPHERICAL_SURFACE")));
+    }
+
     // The file has one curve for the two faces of a side. A slot cuts one of two mitred rounds in two parts, which stay planes, so the other round
     // stays planes too: with an ellipse on one side only, the shell is open.
     [NativeManifoldFact]

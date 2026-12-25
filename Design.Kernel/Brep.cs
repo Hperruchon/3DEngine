@@ -276,6 +276,107 @@ public sealed class Brep
         return new Brep([.. used.Select(i => vertices[i])], finalEdges, [.. regions.Select(item => item.Face)], finalShells, valid);
     }
 
+    // ADR-0304 item 10 (TASK-0668): the B-Rep with one vertex for all vertices that are nearer to each other than the distance, for a file of doubles. The
+    // cuts of a turned body leave such vertices, because their planes have a rounding. An edge or a face with no size left goes away. It gives
+    // null when the result is not the same solid: an edge has not one coedge in each direction, the solid gets one hole
+    // less or touches itself, a shell goes away, or two faces fold on each other, as the two sides of a plate with no thickness.
+    public Brep? Joined(double distance)
+    {
+        var points = Vertices.Select(vertex => vertex.ToDoubles()).ToArray();
+        var to = Enumerable.Range(0, points.Length).ToArray();
+        int Root(int v) => to[v] == v ? v : Root(to[v]);
+        var byX = Enumerable.Range(0, points.Length).OrderBy(v => points[v].X).ToArray();
+        for (var i = 0; i < byX.Length; i++)
+        {
+            for (var j = i + 1; j < byX.Length && points[byX[j]].X - points[byX[i]].X <= distance; j++)
+            {
+                var (p, q, a, b) = (points[byX[i]], points[byX[j]], Root(byX[i]), Root(byX[j]));
+                if (Math.Abs(p.Y - q.Y) <= distance && Math.Abs(p.Z - q.Z) <= distance)
+                    to[Math.Max(a, b)] = Math.Min(a, b);
+            }
+        }
+
+        if (Enumerable.Range(0, points.Length).All(v => to[v] == v))
+            return this;
+        var faces = new List<BrepFace>();
+        var faceTo = new Dictionary<int, int>();
+        for (var f = 0; f < Faces.Count; f++)
+        {
+            var loops = Faces[f].Loops.Select(loop => new BrepLoop(Without([.. loop.Vertices.Select(Root)]), loop.Outer)).ToList();
+            if (loops.First(loop => loop.Outer).Vertices.Count == 0)
+                continue;
+
+            faceTo[f] = faces.Count;
+            faces.Add(Faces[f] with { Loops = [.. loops.Where(loop => loop.Vertices.Count > 0)] });
+        }
+
+        var used = faces.SelectMany(face => face.Loops.SelectMany(loop => loop.Vertices)).Distinct().Order().ToList();
+        var renumber = used.Select((old, i) => (old, i)).ToDictionary(pair => pair.old, pair => pair.i);
+        faces = [.. faces.Select(face => face with { Loops = [.. face.Loops.Select(loop => loop with { Vertices = [.. loop.Vertices.Select(v => renumber[v])] })] })];
+        var edges = new List<(int From, int To)>();
+        var coedges = new Dictionary<(int, int), int>();
+        for (var f = 0; f < faces.Count; f++)
+        {
+            foreach (var loop in faces[f].Loops)
+            {
+                for (var i = 0; i < loop.Vertices.Count; i++)
+                {
+                    var (a, b) = (loop.Vertices[i], loop.Vertices[(i + 1) % loop.Vertices.Count]);
+                    if (!coedges.TryAdd((a, b), f))
+                        return null;
+                    if (!coedges.ContainsKey((b, a)))
+                        edges.Add((Math.Min(a, b), Math.Max(a, b)));
+                }
+            }
+        }
+
+        var normals = faces.Select(face => Unit(face.Plane.Normal)).ToArray();
+        foreach (var (a, b) in edges)
+        {
+            if (!coedges.TryGetValue((a, b), out var one) || !coedges.TryGetValue((b, a), out var other))
+                return null;
+            var (n, m) = (normals[one], normals[other]);
+            if (Math.Abs(n.X + m.X) + Math.Abs(n.Y + m.Y) + Math.Abs(n.Z + m.Z) < 1e-6)
+                return null;
+        }
+
+        var shells = Shells.Select(shell => (IReadOnlyList<int>)[.. shell.Where(faceTo.ContainsKey).Select(f => faceTo[f])]).ToList();
+        if (shells.Any(shell => shell.Count == 0) || Turns(Vertices.Count, Edges.Count, Faces) != Turns(used.Count, edges.Count, faces))
+            return null;
+        return new Brep([.. used.Select(v => Vertices[v])], [.. edges.Select(edge => new BrepEdge(edge.From, edge.To, [coedges[edge], coedges[(edge.To, edge.From)]]))], faces, shells, true);
+
+        static int Turns(int vertices, int edges, IReadOnlyList<BrepFace> faces) => vertices - edges + faces.Sum(face => 2 - face.Loops.Count);
+
+        static (double X, double Y, double Z) Unit(Vector3R normal)
+        {
+            var (x, y, z) = normal.ToDoubles();
+            var length = Math.Sqrt((x * x) + (y * y) + (z * z));
+            return (x / length, y / length, z / length);
+        }
+
+        // The loop with no edge of no length, and with no way that goes to a vertex and comes back at once.
+        static List<int> Without(List<int> loop)
+        {
+            for (var i = 0; i < loop.Count;)
+            {
+                var (before, after) = ((i + loop.Count - 1) % loop.Count, (i + 1) % loop.Count);
+                if (loop.Count < 3)
+                    return [];
+                if (loop[i] == loop[after] || loop[before] == loop[after])
+                {
+                    loop.RemoveAt(i);
+                    i = 0;
+                }
+                else
+                {
+                    i++;
+                }
+            }
+
+            return loop;
+        }
+    }
+
     // The outer loop of the list that contains the midpoint of an edge of the hole, by an exact count of the crossings of a ray in the
     // plane, or the first outer loop when the list has one.
     // Finding E138 of the codebase review of 2026-11-05 (b) (TASK-0192): the first outer loop that held the hole was its

@@ -81,10 +81,10 @@ public static class StepExport
         var planned = new List<(Guid Body, string? Name, Brep Brep, IReadOnlyList<Solid> Solids)>();
         foreach (var (body, name, brep) in solids)
         {
-            var (plan, reason) = Plan(brep);
+            var (plan, reason, joined) = Plan(brep);
             if (plan is null)
                 return Refused(body, reason!);
-            planned.Add((body, name, brep, plan));
+            planned.Add((body, name, joined, plan));
         }
 
         var file = new Writer();
@@ -196,6 +196,9 @@ public static class StepExport
     // Item 2: one solid of the file: the index of its outer shell, and the indices of the voids inside it.
     private sealed record Solid(int Outer, IReadOnlyList<int> Voids);
 
+    // Sixteen steps of a double at the largest coordinate of the body.
+    private const double JoinTolerance = 16.0 / (1L << 52);
+
     // The directions of the ray of item 2, in their order. Each one has integer parts that no box of the engine shares, so
     // the first ray seldom meets an edge or a vertex; a ray that does goes to the next direction.
     internal static readonly Vector3R[] Rays =
@@ -207,24 +210,33 @@ public static class StepExport
     // coordinate is finite as a double, each shell has a volume, and each void is inside an outer shell. A shell with a
     // positive volume is an outer shell; a shell with a negative volume is a void, and it belongs to the smallest outer
     // shell that holds its first vertex, so a void inside a solid inside a void belongs to the inner solid.
-    private static (IReadOnlyList<Solid>? Solids, string? Reason) Plan(Brep brep)
+    private static (IReadOnlyList<Solid>? Solids, string? Reason, Brep Brep) Plan(Brep brep)
     {
         // Finding E145 of the codebase review of 2026-11-06 (TASK-0197): an edge of four faces gave the reason "not closed".
         if (!brep.Valid)
             return (null, brep.Edges.Any(edge => edge.Faces.Count > 2)
                 ? "an edge of its B-Rep has more than two faces."
-                : "its B-Rep in the owned kernel is not closed.");
+                : "its B-Rep in the owned kernel is not closed.", brep);
 
         // Finding E146 (TASK-0197): two vertices that differ by less than the precision of a double became one point of
         // the file, so a sliver of the kernel was a solid of zero thickness.
+        // ADR-0304 item 10: the cuts of a turned body leave such vertices, so the file joins them when the solid stays the same.
         var points = new HashSet<(double, double, double)>();
+        var (file, size) = (brep, 0.0);
         foreach (var vertex in brep.Vertices)
         {
             var (vx, vy, vz) = vertex.ToDoubles();
             if (!double.IsFinite(vx) || !double.IsFinite(vy) || !double.IsFinite(vz))
-                return (null, "a vertex has a coordinate that a double does not hold.");
-            if (!points.Add((vx, vy, vz)))
-                return (null, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.");
+                return (null, "a vertex has a coordinate that a double does not hold.", brep);
+            points.Add((vx, vy, vz));
+            size = Math.Max(size, Math.Max(Math.Abs(vx), Math.Max(Math.Abs(vy), Math.Abs(vz))));
+        }
+
+        if (points.Count < brep.Vertices.Count)
+        {
+            if (brep.Joined(size * JoinTolerance) is not { } joined)
+                return (null, "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length.", brep);
+            file = joined;
         }
 
         // Finding E143 (TASK-0197), Q1 A: a face that holds an edge of other faces inside it touches the solid along that
@@ -247,13 +259,13 @@ public static class StepExport
                 if (edge.Faces.Contains(f) || !(plane.Normal.Dot(a) - plane.Offset).IsZero || !(plane.Normal.Dot(b) - plane.Offset).IsZero)
                     continue;
                 if (InFace(brep, brep.Faces[f], (a + b) * half) == true)
-                    return (null, "an edge of its B-Rep lies inside a face that does not hold it, so the solid is pinched along that edge.");
+                    return (null, "an edge of its B-Rep lies inside a face that does not hold it, so the solid is pinched along that edge.", brep);
             }
         }
 
         var volumes = brep.Shells.Select(shell => Volume(brep, shell)).ToList();
         if (volumes.Any(volume => volume.IsZero))
-            return (null, "a shell of its B-Rep has no volume.");
+            return (null, "a shell of its B-Rep has no volume.", brep);
         var outers = Enumerable.Range(0, brep.Shells.Count).Where(s => volumes[s].Sign > 0).ToList();
         var voids = outers.ToDictionary(s => s, _ => new List<int>());
         foreach (var hollow in Enumerable.Range(0, brep.Shells.Count).Where(s => volumes[s].Sign < 0))
@@ -265,7 +277,7 @@ public static class StepExport
                 switch (Inside(brep, brep.Shells[outer], point))
                 {
                     case null:
-                        return (null, "no ray of the test of a void passes clear of the edges of a shell.");
+                        return (null, "no ray of the test of a void passes clear of the edges of a shell.", brep);
                     case true when owner is null || volumes[outer] < volumes[owner.Value]:
                         owner = outer;
                         break;
@@ -273,11 +285,11 @@ public static class StepExport
             }
 
             if (owner is null)
-                return (null, "a void of its B-Rep is inside no outer shell.");
+                return (null, "a void of its B-Rep is inside no outer shell.", brep);
             voids[owner.Value].Add(hollow);
         }
 
-        return ([.. outers.Select(outer => new Solid(outer, voids[outer]))], null);
+        return ([.. outers.Select(outer => new Solid(outer, voids[outer]))], null, file);
     }
 
     private static ((double X, double Y, double Z) Low, (double X, double Y, double Z) High) Box(IEnumerable<(double X, double Y, double Z)> points)

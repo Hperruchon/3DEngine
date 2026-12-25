@@ -10,6 +10,7 @@ amends: []
 amended-by: []
 affects:
   - Design.Core/Commands/EdgeCutHandler.cs
+  - Design.Kernel/Brep.cs
   - Design.Core/Commands/RoundEdgesCommand.cs
   - Design.Core/Commands/RoundEdgesCommandHandler.cs
   - Design.Core/ShapeSteps/BallCorner.cs
@@ -83,6 +84,10 @@ code (`Design.Tests/Rounds/Cases/`).
       from the corner, and the ball takes `r³ (1 - π / 6)`. The centre moves in the same way.
     - **The STEP file.** The mitre is one `ELLIPSE`, and the ball is one `SPHERICAL_SURFACE` between three circles. The file has one curve for the two faces of a
       side. So when one of the two faces stays planes, the other one stays planes too.
+    - **A turned body in the file.** The rounding of its planes leaves corners at a corner of rounds that are one point of a double. The file joins the corners that
+      are nearer than sixteen steps of a double at the largest coordinate, and the edges and faces with no size go away. It does so only when two corners are
+      one double. The solid of the engine does not change. The file stays refused when a hole or a shell would go away, when the solid would touch
+      itself, or when a wall would have no thickness. This is also true for `ChamferEdges`.
 
 ## Alternatives considered
 
@@ -105,4 +110,4 @@ hole has no true volume.
 ## History
 
 - 2026-12-25 · TASK-0666 · Written.
-- 2026-12-25 · TASK-0668 · Item 10: two edges on a mitre and three edges on a ball. Item 9 keeps the refusal of an earlier round only.
+- 2026-12-25 · TASK-0668 · Item 10: two edges on a mitre and three edges on a ball, and the file of a turned body. Item 9 keeps the refusal of an earlier round only.
