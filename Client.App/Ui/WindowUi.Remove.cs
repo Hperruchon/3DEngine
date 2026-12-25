@@ -15,7 +15,6 @@ internal sealed unsafe partial class WindowUi
     public const string CancelRemoveLabel = "Cancel";
     public const string RemoveCardItem = "Remove:card";
     public const string BecomeUnresolvedText = "These become unresolved:";
-    public const string UnresolvedTitle = "Unresolved";
 
     // Item 8: the most lines of dependants on the card; more give "and n more".
     public const int RemoveCardLines = 8;
@@ -23,10 +22,6 @@ internal sealed unsafe partial class WindowUi
     internal static string RemoveCardLineItem(int index) => $"Remove:card {index}";
 
     internal static string RemoveCardButtonItem(string label) => $"Remove:card:{label}";
-
-    internal static string UnresolvedRowItem(int index) => $"Unresolved {index}";
-
-    internal static string UnresolvedRemoveItem(int index) => $"Unresolved:remove {index}";
 
     private (Guid Body, IReadOnlyList<string> Lines, bool Joints)? _removeCard;
     private IReadOnlyList<UnresolvedRow> _unresolved = [];
@@ -64,7 +59,7 @@ internal sealed unsafe partial class WindowUi
         var width = Math.Min(lines.Select(line => ImGui.CalcTextSize(line).X).Append(ImGui.CalcTextSize(title).X).Append(ImGui.CalcTextSize(BecomeUnresolvedText).X).Append(buttons).Max(), room);
         if (Portrait(displaySize))
         {
-            var top = _items.TryGetValue(PathItem, out var path) ? path.W + 4f : 16f + _inset.Y + TopBarHeight;
+            var top = PanelTop;
             ImGui.SetNextWindowPos(new Vector2(16f + _inset.X, top), ImGuiCond.Always);
         }
         else
@@ -116,36 +111,4 @@ internal sealed unsafe partial class WindowUi
         _removeCard = null;
     }
 
-    // Item 9: the unresolved dependants under the rows of the bodies, each in the colour of a failed state, with "Remove" when a
-    // command removes it. A datum and a sketch have no button: they keep their last place.
-    private void UnresolvedRows()
-    {
-        if (_unresolved.Count == 0)
-            return;
-        ImGui.Spacing();
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetStyle().Colors[(int)ImGuiCol.TextDisabled]);
-        ImGui.TextUnformatted(UnresolvedTitle);
-        ImGui.PopStyleColor();
-        Item(UnresolvedTitle);
-        // The text of a row is cut with "..." so that the button stays on its line, at the right of the column.
-        var button = ButtonWidth(RemoveBodyLabel);
-        for (var i = 0; i < _unresolved.Count; i++)
-        {
-            var row = _unresolved[i];
-            var right = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
-            var room = row.Removable ? ImGui.GetContentRegionAvail().X - button - ImGui.GetStyle().ItemSpacing.X : ImGui.GetContentRegionAvail().X;
-            if (row.Removable)
-                ImGui.AlignTextToFramePadding();
-            ImGui.PushStyleColor(ImGuiCol.Text, FailedColour);
-            ImGui.TextUnformatted(Fit(row.Text, Math.Max(room, 48f)));
-            ImGui.PopStyleColor();
-            Item(UnresolvedRowItem(i));
-            if (!row.Removable)
-                continue;
-            ImGui.SameLine(right - button);
-            if (ImGui.Button($"{RemoveBodyLabel}##unresolved{i}"))
-                _actions.Add(new RemoveDependantAction(row.Entry));
-            Item(UnresolvedRemoveItem(i));
-        }
-    }
 }

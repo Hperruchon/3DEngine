@@ -49,9 +49,9 @@ public class RingImageTests
                 data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies, body, ringCentre: centre, ringBody: size);
             // ADR-0101 item 3 (TASK-0315): a box has Move, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
             // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn", where the ring has room for it.
-            // ADR-0228 item 4 (phase P11c1, TASK-0540): and "Joint".
-            Assert.Equal([WindowUi.MoveLabel, WindowUi.TurnLabel, WindowUi.JointLabel, WindowUi.HideLabel, WindowUi.RemoveBodyLabel, WindowUi.FocusLabel, WindowUi.RenameLabel], ui.RingLabels);
-            ring = WindowUi.Layout(new Vector2(Width, Height), centre, 7, size);
+            // Row B2.7: the bars leave less room, so "Joint" is in « Assembler » only at this size.
+            Assert.Equal([WindowUi.MoveLabel, WindowUi.TurnLabel, WindowUi.HideLabel, WindowUi.RemoveBodyLabel, WindowUi.FocusLabel, WindowUi.RenameLabel], ui.RingLabels);
+            ring = ui.RingLayoutOfFrame ?? throw new InvalidOperationException("No ring.");
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>
                 renderer.Record(commandBuffer, framebuffer, frameExtent, scene, camera,

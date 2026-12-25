@@ -74,7 +74,7 @@ public sealed class ProposalPortraitTests
                     .Select(item => (Item: item, Box: ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No {item}.")))
                     .Concat(ui.ProposalWords.Select(word => (Item: "word", Box: word)))
                     .Append((Item: "sheet", Box: Sheet(ui)))
-                    .Append((Item: "rows", Box: ui.RowsArea ?? throw new InvalidOperationException("No rows.")));
+                    .Concat(ui.RowsArea is { } rows ? [(Item: "rows", Box: rows)] : []);
                 faults.AddRange(covers.Where(cover => Meets(chip, cover.Box)).Select(cover => $"chip at {x}/{y} {chip} lies on {cover.Item} {cover.Box}"));
             }
         }
@@ -90,7 +90,7 @@ public sealed class ProposalPortraitTests
     [Theory]
     [InlineData(360, 640, false)]
     [InlineData(390, 560, false)]
-    [InlineData(390, 844, true)]
+    [InlineData(390, 844, false)] // The two bars take the room: the rows come back after the answer.
     [InlineData(768, 1024, true)]
     public void The_Rows_Stay_Under_The_Sheet(int width, int height, bool shown)
     {
@@ -107,7 +107,8 @@ public sealed class ProposalPortraitTests
     // TASK-0510 (ADR-0131 item 1): at 360 by 640 the rows have no room above the ring, so they do not show.
     [Theory]
     [InlineData(360, 640, false)]
-    [InlineData(390, 844, true)]
+    [InlineData(390, 844, false)]
+    [InlineData(768, 1024, true)]
     public void In_The_First_Frame_Of_A_Proposal_The_Rows_Are_Under_The_Sheet(int width, int height, bool shown)
     {
         var display = new Vector2(width, height);

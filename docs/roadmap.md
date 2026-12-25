@@ -43,6 +43,8 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - S2.7 — An outside judge confirms the motion of the linked parts, and five motions hold their hash. v0.702, TASK-1624.
 - P0.506 — The third codebase review of 2026-12-25 is a record, and the records before v0.682 left. v0.703, TASK-1218.
 - B3.5 — An agent changes a chamfer or a round, and takes a step out of a body. v0.704, TASK-1214, ADR-0609.
+- B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.703, TASK-0672, ADR-0308.
+- B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.705, TASK-0672, ADR-0308.
 
 ## Track 0 — Foundations
 
@@ -136,7 +138,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. Marks for the walls and the gaps only. Done at v0.696 (TASK-0671). | 2 |
-| B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
+| B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. Done at v0.705 (TASK-0672). | 2 |
 | B2.8 | Ring, gestures and keys. A long press opens the ring and no longer hides a part. | 2 |
 | B2.5 | Réunir (union, cut, common part) and Trou in the window. | 2 |
 | B2.6 | Plain pattern in the window, one STL for each part. | 2 |

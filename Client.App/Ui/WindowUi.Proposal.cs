@@ -410,7 +410,7 @@ internal sealed unsafe partial class WindowUi
         var room = ((right - left) / 2f) - (ProposalButton / 2f) - 8f - word;
         var inner = Math.Clamp((room / MathF.Cos(ProposalTo)) - (RingBand / 2f), ProposalInnerMinimum, 160f);
         var top = 16f + _inset.Y;
-        foreach (var item in new[] { TitleItem, PathItem, ProposalWaitingItem })
+        foreach (var item in new[] { TitleItem, ProposalWaitingItem })
         {
             if (_items.TryGetValue(item, out var box))
                 top = Math.Max(top, box.W);
@@ -987,7 +987,7 @@ internal sealed unsafe partial class WindowUi
     private void AgentWaiting(Vector2 displaySize, string text, string item, uint colour)
     {
         var size = ImGui.CalcTextSize(text);
-        var title = _items.TryGetValue(TitleItem, out var bar) ? bar : new Vector4(16f + _inset.X, 16f + _inset.Y, 16f + _inset.X, 16f + _inset.Y + TopBarHeight);
+        var title = _items.TryGetValue(TitleItem, out var bar) ? bar : new Vector4(16f + _inset.X, 16f + _inset.Y, 16f + _inset.X, 16f + _inset.Y);
         var landscape = displaySize.X >= displaySize.Y;
         var right = displaySize.X - 16f - _inset.Z - (landscape ? CommandLineWidth(displaySize) + 12f : 0f);
         // ADR-0108 item 6 (phase R18a, TASK-0332): on a landscape display the dot and the word end 12 pixels left of the
@@ -1004,8 +1004,7 @@ internal sealed unsafe partial class WindowUi
             // and the panel of the next frame starts under the word. Until TASK-0336 the path line covered the word.
             // Finding V235 (TASK-0461, Q8 A of the owner of 2026-11-24): on a landscape display too narrow for the word beside a
             // cut title, the panel of the next frame also starts under the word. Until TASK-0461 the rows lay on it.
-            var under = _portrait && _items.TryGetValue(PathItem, out var path) ? path.W : title.W;
-            at = new Vector2(title.X + dot, under + 4f);
+            at = new Vector2(title.X + dot, title.W + 4f);
             _waitingLine = size.Y + 4f;
         }
 
@@ -1057,11 +1056,11 @@ internal sealed unsafe partial class WindowUi
             _proposalUndo = false;
         var right = displaySize.X - 16f - _inset.Z;
         ImGui.PushFont(_monoFont);
-        var undo = _proposalUndo ? StatusSeparator + ProposalUndoLabel : string.Empty;
+        var undo = _proposalUndo ? " · " + ProposalUndoLabel : string.Empty;
         var text = Fit(outcome, displaySize.X - 32f - _inset.X - _inset.Z - ImGui.CalcTextSize(undo).X);
         var size = ImGui.CalcTextSize(text + undo);
         ImGui.PopFont();
-        var statusTop = _items.TryGetValue(StatusLabel, out var status) ? status.Y : displaySize.Y - 16f - _inset.W - AnchorSize;
+        var statusTop = displaySize.Y - 16f - _inset.W;
         ImGui.SetNextWindowPos(new Vector2(right - size.X, statusTop - 6f), ImGuiCond.Always, new Vector2(0f, 1f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         if (ImGui.Begin("##ProposalOutcome", FixedFlags))
@@ -1077,7 +1076,7 @@ internal sealed unsafe partial class WindowUi
             {
                 ImGui.SameLine(0f, 0f);
                 ImGui.SetCursorPosY(top);
-                ImGui.TextUnformatted(StatusSeparator);
+                ImGui.TextUnformatted(" · ");
                 ImGui.SameLine(0f, 0f);
                 ImGui.SetCursorPosY(0f);
                 var at = ImGui.GetCursorScreenPos();
@@ -1101,7 +1100,7 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0217 item 2 (phase P26, TASK-0526): the six reasons in a list under the circle of Reject, each as high as a target of
     // ADR-0027 item 6, so a reject costs two taps. The list goes above the circle when the room under it is too small, and else
-    // to the bottom of the display. A tap on a reason gives the reject with its value and the text of the command line.
+    // beside it. A tap on a reason gives the reject with its value and the text of the command line.
     private void ReasonList(Vector2 displaySize, ProposalCard card, Vector2 reject)
     {
         const float padding = 8f;
@@ -1111,7 +1110,8 @@ internal sealed unsafe partial class WindowUi
         var (top, bottom) = (16f + _inset.Y, displaySize.Y - 16f - _inset.W);
         var (below, above) = (reject.Y + half + 8f, reject.Y - half - 8f - size.Y);
         var y = below + size.Y <= bottom ? below : above >= top ? above : Math.Max(top, bottom - size.Y);
-        var x = Math.Clamp(reject.X - half, 16f + _inset.X, Math.Max(16f + _inset.X, displaySize.X - 16f - _inset.Z - size.X));
+        var beside = y < reject.Y + half && y + size.Y > reject.Y - half; // Row B2.7: never over Reject, whose second tap closes the list.
+        var x = Math.Clamp(beside ? reject.X + half + 8f : reject.X - half, 16f + _inset.X, Math.Max(16f + _inset.X, displaySize.X - 16f - _inset.Z - size.X));
         // The list has its size in its first frame, so a tap in the frame after the tap on Reject reaches its reason.
         ImGui.SetNextWindowPos(new Vector2(x, y), ImGuiCond.Always);
         ImGui.SetNextWindowSize(size, ImGuiCond.Always);

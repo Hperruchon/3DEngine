@@ -517,19 +517,19 @@ internal sealed unsafe partial class WindowUi
             {
                 _constrainOpen = false;
                 labels.AddRange(SketchRingTools.Where(tool => tool.Kind is not null).Select(tool => tool.Label));
-                // ADR-0120 item 2 (phase R18f, TASK-0347): "Next point" while the tool Line is active, and "Extrude" before
-                // Finish, as the window gave them until TASK-0347.
+                // ADR-0120 item 2 (phase R18f, TASK-0347): "Next point" while the tool Line is active, and "Extrude" before Finish.
                 if (_sketchTool == SketchToolKind.Line)
                     labels.Add(NextPointLabel);
                 if (_fitting.Count > 0)
                     labels.Add(ConstrainLabel);
                 labels.Add(ExtrudeLabel);
                 labels.Add(FinishLabel);
+                labels.RemoveAll(label => Theme.Small(displaySize) && label != ConstrainLabel); // Row B2.7: the bar of a phone holds them.
             }
         }
         else if (_partRing)
         {
-            labels.AddRange(PartRingLabels(bodies));
+            labels.AddRange(SectionRingLabels());
         }
         // ADR-0212 item 5 (phase R36, TASK-0520): after the sixth tap of "Joint", the ring of the child shows the three kinds only.
         else if (body is not null && ChoosesJoint(body))
@@ -675,7 +675,7 @@ internal sealed unsafe partial class WindowUi
 
         _ringFull = _ringTurnable ? full! : [];
         var ring = sketchRing
-            ? SketchLayout(displaySize, at, labels.Count, size, _sketchWindow?.Z ?? 0f, Portrait(displaySize) ? 0f : 16f + _inset.Y + LeastControlHeight + 8f, TargetSize)
+            ? SketchLayout(displaySize - new Vector2(_inset.Z, _inset.W), at, labels.Count, size, _sketchWindow?.Z ?? 0f, Portrait(displaySize) ? 0f : 16f + _inset.Y + LeastControlHeight + 8f, TargetSize)
             : Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
         // ADR-0113 item 5 (phase R32b, TASK-0469): the landscape ring of the part moves away from the windows of the top left.
         if (!_sketchActive && _partRing && !Portrait(displaySize))
@@ -735,14 +735,14 @@ internal sealed unsafe partial class WindowUi
         // one tap on "Made from" over a segment gave the tool of the ring, or two actions.
         var io = ImGui.GetIO();
         // ADR-0174 item 4 (TASK-0419): a release that closed the open file menu is the tap of the menu only.
-        if (ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !_menuTookRelease && !OverWindowAtRelease() && ChipAt(io.MousePos) is null && !OverRows(io.MousePos.X, io.MousePos.Y)
+        if (ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease() && ChipAt(io.MousePos) is null && !OverRows(io.MousePos.X, io.MousePos.Y)
             && !OverLastProposal(io.MousePos) && !OverLastProposal(io.MouseClickedPos[0])
             && RingTapAt(io.MousePos) is { } released && RingTapAt(io.MouseClickedPos[0]) == released)
         {
             if (_sketchActive)
                 UseSketchTool(released);
             else if (_partRing)
-                UsePart(released);
+                UseSection(released);
             else if (body is not null)
                 Use(released, body);
         }

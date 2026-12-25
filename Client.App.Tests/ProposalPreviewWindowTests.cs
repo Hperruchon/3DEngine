@@ -356,8 +356,7 @@ public sealed class ProposalPreviewWindowTests
 
         var panel = ui.PreviewRectangle ?? throw new InvalidOperationException($"No panel at {display}.");
         Assert.True(panel.X >= 0f && panel.Y >= 0f && panel.Z <= display.X && panel.W <= display.Y, $"The panel {panel} is outside the display {display}.");
-        var status = ui.ItemRectangle(WindowUi.StatusLabel) ?? throw new InvalidOperationException("No status line.");
-        Assert.True(panel.W <= status.Y, $"The panel {panel} is not above the status line {status}.");
+        Assert.True(panel.W <= display.Y - SpaceBar.WideTools, $"The panel {panel} is not above the bar of the tools.");
         Assert.DoesNotContain(ui.ProposalCovers, cover => Meets(cover, panel));
         Assert.Equal(PreviewMode.Both, ui.PreviewMode);
         Assert.Equal(WindowUi.PreviewTitleText, ui.PreviewTexts[WindowUi.PreviewTitleItem]);

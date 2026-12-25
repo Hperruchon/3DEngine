@@ -20,34 +20,28 @@ public sealed class AssemblyMarksTests
     [Fact]
     public async Task The_Window_Draws_The_Lines_Of_The_Screws()
     {
+        LiveBody[] bodies = [new(Guid.NewGuid(), "Box", "Plate", true)];
         var screws = await ScrewMarksTests.Screws(ScrewRecord.ButtonHead);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var lines = ScrewMarks.Layout(ScrewMarksTests.Seen(), 1280, 720, screws);
         for (var i = 0; i < 3; i++)
         {
             ui.Pieces.AssemblyMarks.ShowScrews(lines);
-            ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, [], null, null);
+            ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, bodies, null, null);
         }
 
         Assert.True(ui.ConstraintMarksOn);
         Assert.Equal(lines.Count, ui.Pieces.AssemblyMarks.ScrewLinesDrawn);
 
-        // Item 2: the switch "Constraints" hides the lines.
+        // Item 2: the control of the joints hides the lines.
         void Step(params InputSample[] frame)
         {
             ui.Route(frame);
             ui.Pieces.AssemblyMarks.ShowScrews(lines);
-            ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, [], null, null);
+            ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, bodies, null, null);
         }
 
-        ui.OpenViews();
-        Step();
-        Step();
-        var cell = ui.ItemRectangle(WindowUi.ConstraintsItem) ?? throw new InvalidOperationException("No switch Constraints.");
-        var at = new Vector2((cell.X + cell.Z) / 2f, (cell.Y + cell.W) / 2f);
-        Step(new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 50_000_000));
-        Step();
+        BarHand.View(ui, "Joints", Step);
         Assert.False(ui.ConstraintMarksOn);
         Assert.Equal(0, ui.Pieces.AssemblyMarks.ScrewLinesDrawn);
     }

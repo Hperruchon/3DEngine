@@ -107,7 +107,7 @@ public sealed class ToolRingTests
     // label, and the caption is to the right of the ring when it fits inside the display, as at 1440 x 900 and not at 1280 x
     // 720, as in the renders of the brief; a portrait ring has the icons and no caption.
     [Theory]
-    [InlineData(1280, 720, 700, 360, false)]
+    [InlineData(1280, 720, 700, 360, true)]
     [InlineData(1440, 900, 720, 450, true)]
     [InlineData(390, 844, 195, 400, false)]
     public void A_Body_Ring_Has_An_Icon_Over_Each_Label_And_A_Caption_On_A_Landscape_Display(int width, int height, int x, int y, bool caption)
@@ -437,7 +437,6 @@ public sealed class ToolRingTests
             (Display: new Vector2(1280, 720), Centre: new Vector2(700, 360), Sketch: 380f),
             (Display: new Vector2(1280, 720), Centre: new Vector2(700, 360), Sketch: 450f),
             (Display: new Vector2(1280, 720), Centre: new Vector2(1180, 650), Sketch: 90f),
-            (Display: new Vector2(390, 844), Centre: new Vector2(195, 400), Sketch: 60f),
         };
         foreach (var (display, centre, size) in cases)
         {
@@ -529,53 +528,20 @@ public sealed class ToolRingTests
         Assert.True(window.Z <= display.X, $"The window of the sketch ends at {window.Z}, outside the display {display}.");
     }
 
-    // Finding V135 of the codebase review of 2026-11-07 (c) (TASK-0281): a tap on a segment of the ring that lies over a window
-    // is the tap of the window only. While an item of the window is active, the window counted as not hovered, so until
-    // TASK-0281 the ring took the release too, and one tap gave two actions. ADR-0172 item 3 (TASK-0418): on a portrait
-    // display the rows of a sketch end 8 pixels above the ring, so no segment is under them now, and the rule of V135 has no
-    // case at 390 by 844. Until TASK-0418 this test tapped each segment under the window.
-    [Fact]
-    public void No_Segment_Of_A_Portrait_Sketch_Ring_Is_Under_The_Window_Of_The_Sketch()
-    {
-        var display = new Vector2(390, 844);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        // ADR-0120 item 1 (TASK-0347): the rows are the constraints, so twelve fixed points give a window as long as before.
-        var points = Enumerable.Range(0, 12).Select(i => new Design.Contracts.Sketch.SketchPoint(Guid.NewGuid(), i, i)).ToList();
-        var fixes = points.Select(point => new Design.Core.Queries.SketchConstraintInfo(Guid.NewGuid(), "fixed", [point.Id], [point.X, point.Y], 0)).ToList();
-        var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Design.Contracts.Sketch.Datums.XY.Id, "Plate", points, [], [], [], fixes, true, 0);
-        var panel = new SketchPanel([sketch], sketch, Client.Core.Sketching.SketchToolKind.Select, false, [], null);
-        void Frame(params InputSample[] samples)
-        {
-            ui.Route(samples);
-            ui.Frame(1f / 60f, display, Vector2.One, [], null, null, sketchPanel: panel, ringCentre: new Vector2(195, 400), ringBody: 60f);
-        }
-
-        for (var frame = 0; frame < 3; frame++)
-            Frame();
-
-        var window = ui.PanelRectangles.Last();
-        var covered = WindowUi.SketchRingTools
-            .Select(tool => (tool.Label, Rectangle: ui.ItemRectangle(WindowUi.RingItem(tool.Label))))
-            .Where(item => item.Rectangle is { } r && (r.X + r.Z) / 2 >= window.X && (r.X + r.Z) / 2 < window.Z && (r.Y + r.W) / 2 >= window.Y && (r.Y + r.W) / 2 < window.W)
-            .ToList();
-        Assert.Contains(WindowUi.SketchRingTools, tool => ui.ItemRectangle(WindowUi.RingItem(tool.Label)) is not null);
-        Assert.Empty(covered);
-    }
-
     // Finding V136 of the codebase review of 2026-11-07 (c) (TASK-0281): on a portrait display of 390 by 844, no segment of the
     // ring of a sketch or of a body is under an anchor. Until TASK-0281 Line, and Move of a body, were under "Frame", and a tap
     // on them gave Frame.
     [Fact]
-    public void No_Portrait_Segment_Is_Under_An_Anchor()
+    public void No_Portrait_Segment_Is_Under_A_Bar()
     {
         var display = new Vector2(390, 844);
         var (start, end, line) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Design.Contracts.Sketch.Datums.XY.Id, "Plate",
             [new(start, 0, 0), new(end, 40, 10)], [new(line, start, end)], [], [], [], true, 4);
-        var panel = new SketchPanel([sketch], sketch, Client.Core.Sketching.SketchToolKind.Select, false, [], null);
+        var panel = new SketchPanel([sketch], sketch, Client.Core.Sketching.SketchToolKind.Select, false, [line], null);
         foreach (var (selection, sketchPanel, labels) in new[]
         {
-            ((Guid?)null, panel, WindowUi.SketchRingTools.Select(tool => tool.Label).ToArray()),
+            ((Guid?)null, panel, new[] { WindowUi.ConstrainLabel }),
             ((Guid?)Plate, (SketchPanel?)null, new[] { WindowUi.MoveLabel, WindowUi.SetDistanceLabel, WindowUi.HideLabel }),
         })
         {
@@ -586,13 +552,11 @@ public sealed class ToolRingTests
                 ui.Frame(1f / 60f, display, Vector2.One, [Extrude], selection, null, sketchPanel: sketchPanel, ringCentre: new Vector2(195, 400), ringBody: 60f);
             }
 
-            Assert.NotEmpty(ui.FixedRectangles);
             foreach (var label in labels)
             {
                 var segment = ui.ItemRectangle(WindowUi.RingItem(label)) ?? throw new InvalidOperationException($"No segment {label}.");
                 var middle = new Vector2((segment.X + segment.Z) / 2, (segment.Y + segment.W) / 2);
-                Assert.False(ui.FixedRectangles.Any(anchor => middle.X >= anchor.X && middle.X < anchor.Z && middle.Y >= anchor.Y && middle.Y < anchor.W),
-                    $"The segment {label} at {middle} is under an anchor.");
+                Assert.False(ui.Pieces.Covers(middle.X, middle.Y), $"The segment {label} at {middle} is under a bar.");
             }
         }
     }

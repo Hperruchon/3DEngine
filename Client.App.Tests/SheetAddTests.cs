@@ -265,46 +265,11 @@ public sealed class SheetAddTests
 
     private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
-    // Item 2: the net has "Add to sheet" and "Standard views" under its cells, inside the display. "Add to sheet" gives nothing in
-    // the 3D view and the front view in the front view; "Standard views" gives the front, the top and the side view.
-    [Theory]
-    [InlineData(1280, 720)]
-    [InlineData(640, 360)]
-    [InlineData(390, 844)]
-    public void The_Net_Has_Add_To_Sheet_And_Standard_Views(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Frame(ui, display);
-        Frame(ui, display);
-        ui.TakeActions();
-
-        foreach (var (view, label, expected) in new (FlatView?, string, AddToSheetAction?)[]
-        {
-            (null, WindowUi.AddToSheetLabel, null),
-            (FlatView.Front, WindowUi.AddToSheetLabel, new AddToSheetAction([FlatView.Front])),
-            (null, WindowUi.StandardViewsLabel, new AddToSheetAction(SheetPlacement.Standard)),
-        })
-        {
-            ui.ShowView(view);
-            Tap(ui, display, Item(ui, WindowUi.ViewsLabel));
-            var bottom = Item(ui, WindowUi.ViewItem(FlatView.Bottom));
-            var button = Item(ui, WindowUi.SheetItem(label));
-            Assert.True(button.X >= 0 && button.Z <= width && button.Y >= 0 && button.W <= height, $"{width}x{height}: {label} {button} is out of the display.");
-            Assert.True(button.Y > bottom.W, $"{label} {button} is not under the cells {bottom}.");
-            Assert.True(button.W - button.Y >= WindowUi.MinimumControlHeight - 0.5f, $"{label} {button} is lower than 44 pixels.");
-            Tap(ui, display, button);
-            Assert.Equal(expected is null ? [] : [expected], ui.TakeActions().OfType<AddToSheetAction>());
-            if (ui.ViewsOpen)
-                Tap(ui, display, Item(ui, WindowUi.ViewsLabel));
-        }
-    }
-
-    // Item 2: the message of an add wraps inside the panel; until TASK-0407 a long message went past its right edge.
+    // Item 2: the message of an add wraps inside the display of a phone; until TASK-0407 a long message went past the right edge.
     [Fact]
-    public void A_Long_Message_Wraps_Inside_The_Panel()
+    public void A_Long_Message_Wraps_Inside_The_Display()
     {
-        var display = new Vector2(1280, 720);
+        var display = new Vector2(384, 823);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", "Added."));
@@ -314,8 +279,7 @@ public sealed class SheetAddTests
             ui.Frame(1f / 60f, display, Vector2.One, [Body], null, line);
 
         var message = Item(ui, WindowUi.DocumentMessageLabel);
-        var panel = ui.PanelRectangles.Single(rectangle => rectangle.X <= message.X && rectangle.Z >= message.X && rectangle.Y <= message.Y && rectangle.W >= message.W);
-        Assert.True(message.Z <= panel.Z, $"The message {message} goes past the panel {panel}.");
+        Assert.True(message.X >= 0f && message.Z <= display.X, $"The message {message} goes past the display.");
         Assert.True(message.W - message.Y > 1.5f * (one.W - one.Y), $"The message {message} is one line, as {one}.");
     }
 

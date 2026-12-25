@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: ['0083', '0093', '0098']
-amended-by: ['0129', '0138', '0222', '0229']
+amended-by: ['0129', '0138', '0222', '0229', '0308']
 affects:
   - Client.App/StepTexts.cs
   - Client.App/SessionScreen.cs
@@ -128,3 +128,4 @@ change in the window.
   the overlaps, from a check that the host runs after each change of the bodies (phase R49).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the name of the step of Undo, the number of the log and the text of the agent leave the row of the anchors.

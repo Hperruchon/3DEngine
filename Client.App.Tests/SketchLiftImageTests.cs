@@ -83,7 +83,6 @@ public class SketchLiftImageTests
             // ring is on the right of the sketch with an icon on each tool.
             var rows = ui.SketchWindowRectangle ?? throw new InvalidOperationException("No rows of the sketch.");
             Assert.Equal(16f, rows.X);
-            Assert.Null(ui.ItemRectangle(WindowUi.NewLabel));
             foreach (var (label, _) in WindowUi.SketchRingTools)
             {
                 var segment = ui.ItemRectangle(WindowUi.RingItem(label)) ?? throw new InvalidOperationException($"No segment {label}.");

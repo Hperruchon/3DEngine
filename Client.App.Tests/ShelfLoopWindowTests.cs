@@ -463,7 +463,7 @@ public sealed class ShelfLoopWindowTests
         Assert.Equal("Applied · Fond removed", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
         Assert.False((await window.Named()).ContainsKey("Fond"));
         var rows = await Unresolved(window, 2);
-        Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], rows.Select(row => row.Text));
+        Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], rows.Select(row => DependantTexts.Of(row.Entry)));
         Assert.All(rows, row => Assert.True(row.Removable));
     }
 }

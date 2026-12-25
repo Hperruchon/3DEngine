@@ -7,7 +7,7 @@ date: 2026-11-19
 supersedes: []
 superseded-by: []
 amends: ['0056', '0076', '0081', '0093', '0100', '0102', '0172']
-amended-by: ['0175', '0184', '0232']
+amended-by: ['0175', '0184', '0232', '0308']
 affects:
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.Fixed.cs
@@ -17,7 +17,7 @@ affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App.Tests/PartRingTests.cs
-enforced-by: Client.App.Tests/PartRingTests.cs
+enforced-by: Client.App.Tests/SpaceBarTests.cs
 ---
 
 # ADR-0174 — The tools of the part on the ring, a file menu, and a structure view in the place of the panel
@@ -106,3 +106,4 @@ not show.
   a live body, and while a section lasts it holds the tools of the section.
 - 2026-12-11 · TASK-0544 · Amended by ADR-0232 item 2: the body rows of the structure view follow the tree of the joints, with an
   indent for each level and the words of each constraint.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the ring of the part leaves, and `SpaceTools.cs` gives a home to each of its commands. The structure view is `PartsList.cs`.

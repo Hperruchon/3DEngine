@@ -21,34 +21,24 @@ public class FaceArmTests
         ui.Frame(1f / 60f, Display, System.Numerics.Vector2.One, []);
     }
 
-    private static void Press(WindowUi ui, string label)
-    {
-        var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
-        var (x, y) = ((rectangle.X + rectangle.Z) / 2.0, (rectangle.Y + rectangle.W) / 2.0);
-        foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
-            Step(ui, new PointerSample(DeviceKind.Mouse, 1, 0, x, y, 1, PointerButtons.Left, KeyModifiers.None, phase, 0));
-        Step(ui);
-        Step(ui);
-    }
+    private static void Run(WindowUi ui, string name) => ui.Commands([], null).Single(command => command.Name == name).Run();
 
     // V84: a press of Face arms the arm of the panel and gives its message, and a press of "Sketch XY" ends it. ADR-0174 item 2
     // (TASK-0419): "Sketch" of the ring of the part opens Face and XY.
     [Fact]
-    public void A_Press_Of_The_Buttons_Of_The_Panel_Drives_The_Arm()
+    public void The_Tools_Of_The_Sketch_Drive_The_Arm()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         Step(ui);
         Step(ui);
         Step(ui);
 
-        Press(ui, WindowUi.RingTextItem(WindowUi.PartSketchLabel));
-        Press(ui, WindowUi.RingTextItem(WindowUi.SketchOnFaceLabel));
+        Run(ui, WindowUi.SketchOnFaceLabel);
         Assert.Contains(ui.TakeActions(), action => action is SketchOnFaceAction);
         Assert.True(ui.FaceArm.Armed);
         Assert.Equal(FaceArm.ArmedMessage, ui.ArmMessage);
 
-        Press(ui, WindowUi.RingTextItem(WindowUi.PartSketchLabel));
-        Press(ui, WindowUi.RingTextItem(WindowUi.NewSketchButtons[0].Label));
+        Run(ui, WindowUi.NewSketchButtons[0].Label);
         Assert.Contains(ui.TakeActions(), action => action is NewSketchAction);
         Assert.False(ui.FaceArm.Armed);
         Assert.Null(ui.ArmMessage);

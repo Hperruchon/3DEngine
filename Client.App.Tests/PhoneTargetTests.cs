@@ -40,7 +40,6 @@ public sealed class PhoneTargetTests
             Assert.Equal(48f, phone.LeastControlHeight);
             Assert.Equal(48f, phone.TargetSize);
             Assert.Equal(WindowUi.RowDensity.ForTouch, phone.Density);
-            Assert.Equal(48f, phone.StructureRowHeight);
         }
 
         using var desktop = new WindowUi(string.Empty, Document.Millimetre);
@@ -109,8 +108,9 @@ public sealed class PhoneTargetTests
             });
         }
 
-        // Each state shows targets of its kind: the home screen its entries, the pad its keys, and each other state its ring.
-        Assert.All(counts, count => Assert.True(count.Value >= 3, $"{width}x{height} {count.Key}: {count.Value} targets."));
+        // Each state shows targets of its kind: the home screen its entries, the pad its keys, and a body its ring. Row B2.7 (TASK-0672): with
+        // nothing selected no ring shows, and the controls are in the bars.
+        Assert.All(counts.Where(count => count.Key != ResponsiveLayoutTests.State.Nothing), count => Assert.True(count.Value >= 3, $"{width}x{height} {count.Key}: {count.Value} targets."));
         Assert.True(small.Count == 0, string.Join(Environment.NewLine, small));
     }
 

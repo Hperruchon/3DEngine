@@ -14,7 +14,6 @@ namespace Client.App.Ui;
 // a tap on the free paper places a new view. The page holds the keys and the pointer while it shows.
 internal sealed unsafe partial class WindowUi
 {
-    public const string SheetLabel = "Sheet";
     public const string PageCloseLabel = "3D";
     public const string KeepAlignedLabel = "Keep aligned";
     public const string GoToLabel = "Go to";
@@ -168,35 +167,6 @@ internal sealed unsafe partial class WindowUi
         (_pageOpen, _pageView, _pagePlace, _pageDrag, _pageDragLost, _exportOpen, _pageSection) = (false, null, null, null, false, false, null);
         _pageSent.Clear();
         (_pageSentSeen, _pageShown) = (false, null);
-    }
-
-    // ADR-0168 item 1: the button "Sheet" beside "Views" while a live sheet exists; a tap opens or closes the page.
-    // ADR-0177 item 3 (TASK-0422): also while the waiting proposal has sheet items, with an amber outline.
-    private void SheetButton()
-    {
-        if (_sheet is null && _sheetProposal is null)
-            return;
-        ImGui.SameLine(0f, 8f);
-        var open = _pageOpen;
-        if (open)
-            ImGui.PushStyleColor(ImGuiCol.Button, ImGui.ColorConvertU32ToFloat4(Theme.Accent) with { W = 0.3f });
-        if (ImGui.Button(SheetLabel, new Vector2(0f, AnchorSize)))
-        {
-            if (open)
-                ClosePage();
-            else
-                (_pageOpen, _viewsOpen) = (true, false);
-        }
-
-        if (open)
-            ImGui.PopStyleColor();
-        Item(SheetLabel);
-        if (_items.TryGetValue(SheetLabel, out var button))
-        {
-            var outline = _sheetProposal is not null ? DimensionColour : ImGui.GetColorU32(open ? ImGuiCol.ButtonActive : ImGuiCol.Border);
-            ImGui.GetWindowDrawList().AddRect(new Vector2(button.X + 1f, button.Y + 1f), new Vector2(button.Z - 1f, button.W - 1f), outline, ImGui.GetStyle().FrameRounding, ImDrawFlags.None,
-                _sheetProposal is not null ? Theme.InUseWidth : Theme.OutlineWidth);
-        }
     }
 
     // ADR-0168 items 1 and 6: the keys of the page: Escape ends the place of a tap, then the selection, then the page. The page

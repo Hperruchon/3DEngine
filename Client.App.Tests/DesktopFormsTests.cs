@@ -148,7 +148,7 @@ public sealed class DesktopFormsTests
     // reason in its tooltip. Until TASK-0360 the panel gave a line "Fault". Show all is in the panel with no selection.
     // ADR-0174 item 3 (TASK-0419): "Show all" is in the open structure view while a body is hidden.
     [Fact]
-    public void The_Fault_Takes_One_Line_And_Show_All_Stays_In_The_Panel()
+    public void The_Fault_Takes_One_Line()
     {
         var small = new Vector2(768, 1024);
         var fault = new BodyFault("W-SKETCH-REBUILD-FAILED", "The body '0fe4ab0b-8d7a-5381-a0e5-152a7ab115b6' keeps its last solid: the point 'a0000000-0000-0000-0000-000000000000' is the end of 1 line, and a closed profile has 2 lines at each point.");
@@ -163,17 +163,6 @@ public sealed class DesktopFormsTests
         var line = ui.ItemRectangle(WindowUi.RowsTitleItem)!.Value;
         Assert.True(line.W - line.Y < 2 * ui.ControlHeight, $"The name and the fault take {line.W - line.Y} pixels.");
         Assert.Contains(ui.RowTitle(bodies[0]).State, part => part.Red && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
-
-        ui.OpenStructure();
-        LiveBody[] hidden = [bodies[0], bodies[1] with { Visible = false }];
-        for (var frame = 0; frame < 3; frame++)
-        {
-            ui.Route([]);
-            ui.Frame(1f / 60f, small, Vector2.One, hidden, null);
-        }
-
-        var showAll = ui.ItemRectangle(WindowUi.ShowAllLabel)!.Value;
-        Assert.True(showAll.W <= ui.PanelRectangles.First().W, $"Show all ends at {showAll.W}, below the panel at {ui.PanelRectangles.First().W}.");
     }
 
     // V48: twenty changes of one body in one frame give one mesh.

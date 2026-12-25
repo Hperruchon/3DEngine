@@ -79,6 +79,7 @@ internal static class PhoneHost
             // the test come after the earlier session gave up the window, because its SDL_Quit removes each hint of SDL and it
             // reads the flags until its end.
             BlockOnPause();
+            KeepBack();
             _measurePending = measure;
             _pickerPending = picker;
             // Finding V112 (TASK-0250): the session destroys its window at its end, so a later session of this process, after a
@@ -289,6 +290,17 @@ internal static class PhoneHost
         fixed (byte* on = "1"u8)
         {
             _ = SDL_SetHint(name, on);
+        }
+    }
+
+    // Row B2.7 (TASK-0672): Back comes to the window as a key. With the default of SDL, Back puts the app in the background.
+    private static unsafe void KeepBack()
+    {
+        fixed (byte* name = SDL_HINT_ANDROID_TRAP_BACK_BUTTON)
+        fixed (byte* on = "1"u8)
+        {
+            var set = SDL_SetHint(name, on);
+            Console.Error.WriteLine($"3DEngine: Back {(set ? "comes to the window" : "closes the app; the hint was refused")}.");
         }
     }
 

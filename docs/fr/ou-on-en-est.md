@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.704.
+Mis à jour le 25 décembre 2026, à la version v0.705.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -30,7 +30,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir. Depuis le 25, aucune tâche et aucun contrôle qui n'est pas strictement nécessaire |
 | Les programmes qui vérifient nos calculs | Vérifiés sur le PC : MuJoCo et CalculiX sont prêts, KiCad est téléchargé et s'installe plus tard |
 | Les textes en français | Commencé : la question « Cette pièce n’a pas de fichier » est en français ou en anglais, selon la langue du PC. Les messages, les raisons d'un refus, les étapes et les erreurs au démarrage aussi. Les boutons et les titres arrivent avec la nouvelle fenêtre |
-| Le cadre de la nouvelle fenêtre | Fait : la nouvelle fenêtre se construira morceau par morceau, et l'ancienne ne peut plus que raccourcir. Rien ne change encore à l'écran |
+| La nouvelle fenêtre | Elle se voit. Cinq espaces : Dessiner, Assembler, Animer, Vérifier, Fabriquer. Chaque espace a sa barre d'outils, et « Plus » montre les autres outils, avec une recherche. Le bouton Retour d'Android ferme une chose à la fois. Quand tu touches une pièce, l'ancien anneau et les anciennes lignes en anglais s'affichent encore : ils partent dans les prochaines tâches |
 | La carte des réponses | Faite : elle s'ouvre près de la pièce, se déplace et se fixe à droite ou en bas. « Status » est la première réponse qui l'utilise ; les contrôles suivront |
 | Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
 | Le travail sur le téléphone | Corrigé : un travail pas enregistré reste, et l'écran de départ le propose. Un enregistrement qui échoue se voit, avec sa raison. Le téléphone n'écrase plus tout seul un fichier que le PC a changé. À essayer sur le vrai téléphone |

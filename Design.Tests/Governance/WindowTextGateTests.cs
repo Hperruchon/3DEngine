@@ -162,6 +162,8 @@ public class WindowTextGateTests
     [InlineData("void F() { ImGui.Button(new WindowTexts().Get(\"a.b\")); }", null)]
     [InlineData("void F(string name) { ImGui.Button(WindowTexts.Say(\"a.b\", name)); }", null)]
     [InlineData("void F() { ImGui.Button(WindowTexts.Say(\"a.b\", \"Save\")); }", "Save")]
+    [InlineData("static string Other() => WindowTexts.Say(\"a.b\", \"Other\"); void F(Unknown.Entry entry) { ImGui.Button(WindowTexts.Say(\"a.b\", entry.Name)); }", null)]
+    [InlineData("void F(Unknown.Entry entry) { ImGui.Button(WindowTexts.Say(\"a.b\", entry.Name, \"Save\")); }", "Save")]
     [InlineData("void F(dynamic session) { var result = session.Apply(new Unknown.AddCommand { Kind = \"Hidden\" }); ImGui.Button(result.Error.Message); }", null)]
     [InlineData("static class StlOpening { public static string FileName(string path) => path; } void F() { ImGui.Button(StlOpening.FileName(\"hidden\")); }", null)]
     [InlineData("static class Other { public static string FileName(string path) => path; } void F() { ImGui.Button(Other.FileName(\"Save\")); }", "Save")]
@@ -620,6 +622,11 @@ public class WindowTextGateTests
                                 Collect(argument.Value, part);
                         }
 
+                        return false;
+                    // The same call, when the scan does not know the type of a value: only the values are followed (TASK-0672).
+                    case IInvalidOperation { Syntax: InvocationExpressionSyntax said } text when Candidates(text.SemanticModel!, said) is { Count: > 0 } sayings && sayings.All(IsText):
+                        foreach (var argument in said.ArgumentList.Arguments.Skip(1))
+                            Collect(text.SemanticModel!.GetOperation(argument.Expression), null);
                         return false;
                     case IInvalidOperation invalid when Candidates(invalid.SemanticModel!, invalid.Syntax) is { Count: > 0 } candidates:
                         foreach (var candidate in candidates)

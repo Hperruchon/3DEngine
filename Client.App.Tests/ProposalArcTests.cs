@@ -76,7 +76,9 @@ public sealed class ProposalArcTests
         // ADR-0101 item 3 (TASK-0315): an extrude has Move, Distance, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
         // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn". ADR-0228 item 4 (TASK-0540): and "Joint".
         // ADR-0233 item 1 (TASK-0545): and "Fix here"; this ring has no room for "Face on face", which leaves first.
-        var ring = WindowUi.Layout(Display, Low, 9);
+        // Row B2.7 (TASK-0672): the ring stays between the bars of the window.
+        var bars = ui.Pieces.Reserve(default, Display, home: false, waits: false);
+        var ring = WindowUi.Layout(Display, Low, 9, 0f, bars, Display.Y - 16f - bars.W);
         Assert.Contains(WindowUi.FixHereLabel, ui.RingLabels);
         Assert.DoesNotContain(WindowUi.FaceOnFaceLabel, ui.RingLabels);
         Assert.Equal(ring, ui.ProposalRing);
@@ -139,9 +141,9 @@ public sealed class ProposalArcTests
         Frames(ui, [Card()]);
 
         var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
-        var panel = ui.PanelRectangles.Where(rectangle => rectangle.X < Display.X / 2f).Max(rectangle => rectangle.Z);
+        var panel = ui.Pieces.Reserve(default, Display, home: false, waits: false).X;
         Assert.Equal((panel + 16f + Display.X - 16f) / 2f, ring.Centre.X, 0.01f);
-        Assert.Equal(WindowUi.Layout(Display, Display / 2f, 3).Inner, ring.Inner);
+        Assert.Equal(WindowUi.Layout(Display, Display / 2f, 3, 0f, ui.Pieces.Reserve(default, Display, home: false, waits: false), ui.Pieces.SpaceBar.Current == Space.Draw ? Display.Y - 16f - SpaceBar.WideTools : 0f).Inner, ring.Inner);
         var accept = Middle(Item(ui, WindowUi.ProposalAcceptItem));
         Assert.True(Math.Abs(Degrees(accept, ring.Centre) - 305) < 0.5);
     }
@@ -356,19 +358,19 @@ public sealed class ProposalArcTests
     // Item 7: the top bar says "AGENT IS WAITING" in amber while a proposal waits, and the status line gives the outcome of the
     // last accept or reject above the line of the status.
     [Fact]
-    public void The_Top_Bar_Waits_And_The_Status_Line_Gives_The_Outcome()
+    public void The_Top_Bar_Waits_And_A_Line_Gives_The_Outcome()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, [], Bracket);
         Assert.Null(ui.ItemRectangle(WindowUi.ProposalWaitingItem));
-
-        Frames(ui, [Card()], Bracket);
-        var waiting = Item(ui, WindowUi.ProposalWaitingItem);
-        var title = Item(ui, WindowUi.TitleItem);
-        Assert.Equal(WindowUi.AgentWaitingText, ui.ProposalTexts[WindowUi.ProposalWaitingItem]);
-        Assert.True(waiting.X > title.Z && waiting.Y < title.W, $"The word {waiting} is not in the top bar {title}.");
-        // ADR-0108 item 6 (phase R18a, TASK-0332): the word ends 12 pixels left of the command line, in the middle of its height.
         var command = Item(ui, WindowUi.CommandItem);
+
+        // Row B2.7: the command line waits for its keys while a proposal waits, and the word keeps its place.
+        Frames(ui, [Card()], Bracket);
+        Assert.Null(ui.ItemRectangle(WindowUi.CommandItem));
+        var waiting = Item(ui, WindowUi.ProposalWaitingItem);
+        Assert.Equal(WindowUi.AgentWaitingText, ui.ProposalTexts[WindowUi.ProposalWaitingItem]);
+        // ADR-0108 item 6 (phase R18a, TASK-0332): the word ends 12 pixels left of the command line, in the middle of its height.
         Assert.True(Math.Abs(command.X - 12f - waiting.Z) < 1f, $"The word {waiting} does not end 12 pixels left of the command line {command}.");
         Assert.True(Math.Abs(((waiting.Y + waiting.W) / 2f) - ((command.Y + command.W) / 2f)) < 1f, $"The word {waiting} is not in the middle of the height of the command line {command}.");
 
@@ -385,9 +387,8 @@ public sealed class ProposalArcTests
         ui.ShowProposalOutcome(outcome.Text);
         Frames(ui, [], Bracket);
         var line = Item(ui, WindowUi.ProposalOutcomeItem);
-        var status = Item(ui, WindowUi.StatusLabel);
         Assert.Equal(outcome.Text, ui.ProposalTexts[WindowUi.ProposalOutcomeItem]);
-        Assert.True(line.W <= status.Y && Math.Abs(line.Z - status.Z) < 1f, $"The outcome {line} is not above the status line {status}.");
+        Assert.True(line.W <= Display.Y - SpaceBar.WideTools && line.Y > Display.Y / 2f, $"The outcome {line} is not above the bar of the tools.");
     }
 
     // Item 7: the tools of the ring stay, but dim, while a proposal waits: the label of each segment has a third of its alpha.
@@ -559,7 +560,7 @@ public sealed class ProposalArcTests
     [Fact]
     public void The_Path_Line_And_The_Focus_Are_Free_During_An_Accept()
     {
-        foreach (var action in new WindowAction[] { new PathAction(PathLevel.Document), new FocusAction(), new EndFocusAction() })
+        foreach (var action in new WindowAction[] { new SelectBodyAction(Guid.NewGuid()), new FocusAction(), new EndFocusAction() })
             Assert.False(AcceptHold.Holds(action), $"{action.GetType().Name} is held.");
     }
 

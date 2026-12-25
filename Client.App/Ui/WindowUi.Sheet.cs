@@ -9,7 +9,6 @@ namespace Client.App.Ui;
 // the pad of the paper and the scale of a new sheet, which also changes the scale of each view of a sheet.
 internal sealed unsafe partial class WindowUi
 {
-    public const string AddToSheetLabel = "Add to sheet";
     public const string StandardViewsLabel = "Standard views";
     public const string AddViewToSheetLabel = "Add view to sheet";
     public const string ScaleSheetLabel = "Scale the sheet views";
@@ -110,31 +109,6 @@ internal sealed unsafe partial class WindowUi
         _sheetPad = new SheetPad([], null, scale, sheet, view);
     }
 
-    // ADR-0167 item 2: the row under the net: "Add to sheet", which adds the flat view of the camera and is dim in the 3D view,
-    // and "Standard views". Each is two cells wide; a tap closes the net, as a tap on a view does.
-    private void SheetRow(Vector2 cell)
-    {
-        var wide = new Vector2((2f * cell.X) + ViewGap, cell.Y);
-        foreach (var (column, label) in new[] { (0, AddToSheetLabel), (2, StandardViewsLabel) })
-        {
-            ImGui.SetCursorPos(new Vector2(column * (cell.X + ViewGap), 3 * (cell.Y + ViewGap)));
-            var dim = label == AddToSheetLabel && _view is null;
-            if (dim)
-                ImGui.BeginDisabled();
-            if (ImGui.Button($"{label}##View", wide))
-            {
-                _actions.Add(new AddToSheetAction(label == AddToSheetLabel && _view is { } flat ? [flat] : SheetPlacement.Standard));
-                _viewsOpen = false;
-            }
-
-            if (dim)
-                ImGui.EndDisabled();
-            Item(SheetItem(label));
-            if (_items.TryGetValue(SheetItem(label), out var box))
-                ImGui.GetWindowDrawList().AddRect(new Vector2(box.X + 1f, box.Y + 1f), new Vector2(box.Z - 1f, box.W - 1f), ImGui.GetColorU32(ImGuiCol.Border), ImGui.GetStyle().FrameRounding, ImDrawFlags.None, Theme.OutlineWidth);
-        }
-    }
-
     // ADR-0167 item 5: Add or Apply gives the action of the pad and closes it.
     private void SheetPadGo(SheetPad pad)
     {
@@ -169,7 +143,6 @@ internal sealed unsafe partial class WindowUi
     }
 
     // The item of a button of the row of the sheet in the net.
-    public static string SheetItem(string label) => $"View:{label}";
 
     // ADR-0167 item 5: the window of the pad of a sheet: the paper and its orientation for a new sheet, the scales of ISO 5455
     // and a free ratio, then Add (or Apply for the scale of each view) and Cancel.

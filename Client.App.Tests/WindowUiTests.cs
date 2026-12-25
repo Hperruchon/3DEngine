@@ -20,13 +20,11 @@ public class WindowUiTests
     // of the selected body on a portrait display.
     private static readonly Vector2 Display = new(720, 1280);
 
-    // ADR-0174 item 3 (TASK-0419): the filter of the structure view shows from eight bodies, so the list has six cones after
-    // the box and the solid.
     private static readonly LiveBody[] Bodies =
     [
         new(Guid.Parse("11111111-0000-0000-0000-000000000000"), "Box", null, true),
         new(Guid.Parse("22222222-0000-0000-0000-000000000000"), "Solid", null, true),
-        .. Enumerable.Range(1, WindowUi.FilterFrom - 2).Select(i => new LiveBody(Guid.Parse($"cccccccc-0000-0000-0000-{i:D12}"), "Cone", null, true)),
+        .. Enumerable.Range(1, 6).Select(i => new LiveBody(Guid.Parse($"cccccccc-0000-0000-0000-{i:D12}"), "Cone", null, true)),
     ];
 
     private static IReadOnlyList<InputSample> Step(WindowUi ui, params InputSample[] frame) => StepWith(ui, null, frame);
@@ -42,15 +40,13 @@ public class WindowUiTests
         return intents;
     }
 
-    // The bodies with the first one hidden, so the structure view gives "Show all" (ADR-0174 item 3).
+    // The bodies with the first one hidden, so the window gives "Show all" (ADR-0174 item 3).
     private static LiveBody[] FirstHidden => [Bodies[0] with { Visible = false }, .. Bodies[1..]];
 
-    // Two frames, so that the panel has its layout and its rectangles. ADR-0174 item 3 (TASK-0419): with the structure view
-    // open, and a third frame for its height.
+    // Three frames, so that the window has its layout and its rectangles.
     private static WindowUi Opened()
     {
         var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        ui.OpenStructure();
         Step(ui);
         Step(ui);
         Step(ui);
@@ -75,65 +71,14 @@ public class WindowUiTests
         StepWith(ui, selection);
     }
 
-    private static void Type(WindowUi ui, string text, string field = WindowUi.FilterLabel, Guid? selection = null)
-    {
-        Tap(ui, DeviceKind.Mouse, Centre(ui, field), selection);
-        StepWith(ui, selection, new TextSample(text, 0));
-        StepWith(ui, selection);
-    }
-
-    // ADR-0027 item 6.
-    [Fact]
-    public void Each_Control_Is_At_Least_44_Pixels_High()
-    {
-        using var ui = Opened();
-
-        Assert.True(ui.ControlHeight >= WindowUi.MinimumControlHeight, $"A control is {ui.ControlHeight} pixels high.");
-        foreach (var label in new[] { WindowUi.FilterLabel, WindowUi.ClearLabel })
-        {
-            var rectangle = ui.ItemRectangle(label)!.Value;
-            Assert.True(rectangle.W - rectangle.Y >= WindowUi.MinimumControlHeight, $"{label} is {rectangle.W - rectangle.Y} pixels high.");
-        }
-    }
-
-    [Fact]
-    public void Typed_Text_Reaches_The_Filter_And_Filters_The_Bodies()
-    {
-        using var ui = Opened();
-        Assert.Equal(Bodies.Length, ui.ShownBodies.Count);
-
-        Type(ui, "solid");
-
-        Assert.Equal("solid", ui.Filter);
-        Assert.StartsWith("Solid", Assert.Single(ui.ShownBodies), StringComparison.Ordinal);
-    }
-
-    // Promise 8 of docs/CHARTER.md: a finger and a mouse give the same action.
     [Theory]
     [InlineData(DeviceKind.Mouse)]
     [InlineData(DeviceKind.Touch)]
-    [InlineData(DeviceKind.Pen)]
-    public void A_Tap_And_A_Click_On_Clear_Give_The_Same_Action(DeviceKind kind)
+    public void A_Drag_Over_A_Bar_Does_Not_Move_The_Camera_And_A_Drag_Outside_Does(DeviceKind kind)
     {
         using var ui = Opened();
-        Type(ui, "box");
-        Assert.Equal("box", ui.Filter);
-
-        Tap(ui, kind, Centre(ui, WindowUi.ClearLabel));
-
-        Assert.Equal(string.Empty, ui.Filter);
-        Assert.Equal(Bodies.Length, ui.ShownBodies.Count);
-    }
-
-    [Theory]
-    [InlineData(DeviceKind.Mouse)]
-    [InlineData(DeviceKind.Touch)]
-    public void A_Drag_Over_The_Panel_Does_Not_Move_The_Camera_And_A_Drag_Outside_Does(DeviceKind kind)
-    {
-        using var ui = Opened();
-        var panel = ui.PanelRectangles.Single();
-        (double X, double Y) inside = ((panel.X + panel.Z) / 2, (panel.Y + panel.W) / 2);
-        (double X, double Y) outside = (panel.Z + 300, (panel.Y + panel.W) / 2);
+        var inside = Centre(ui, SpaceBar.SpaceItem(Space.Draw));
+        (double X, double Y) outside = (360, 500);
 
         Assert.Empty(Drag(ui, kind, inside).OfType<OrbitIntent>());
         Assert.NotEmpty(Drag(ui, kind, outside).OfType<OrbitIntent>());
@@ -148,21 +93,6 @@ public class WindowUiTests
             intents.AddRange(machine.Step(Step(ui, Pointer(kind, (from.X + 20 * step, from.Y), PointerPhase.Move))));
         intents.AddRange(machine.Step(Step(ui, Pointer(kind, (from.X + 100, from.Y), PointerPhase.Up))));
         return intents;
-    }
-
-    // The key plus of a typed "+" reaches the text field and not the camera.
-    [Fact]
-    public void A_Key_Typed_Into_The_Filter_Does_Not_Zoom()
-    {
-        using var ui = Opened();
-        Type(ui, "a");
-
-        var machine = new IntentMachine();
-        var intents = machine.Step(Step(ui, new KeySample(InputKey.Plus, true, KeyModifiers.None, 0), new TextSample("+", 0)));
-        Step(ui);
-
-        Assert.DoesNotContain(intents, intent => intent is ZoomIntent);
-        Assert.Equal("a+", ui.Filter);
     }
 
     [Fact]
@@ -222,22 +152,9 @@ public class WindowUiTests
         Assert.DoesNotContain(withNone.RowTitle(sound[0]).State, part => part.Red || part.Text.StartsWith("failed", StringComparison.Ordinal));
     }
 
-    // A tap of a finger and a click of the mouse on a row select its body.
-    [Theory]
-    [InlineData(DeviceKind.Mouse)]
-    [InlineData(DeviceKind.Touch)]
-    public void A_Tap_On_A_Row_Selects_Its_Body(DeviceKind kind)
-    {
-        using var ui = Opened();
-
-        Tap(ui, kind, Centre(ui, WindowUi.RowText(Bodies[1])));
-
-        Assert.Equal(new SelectBodyAction(Bodies[1].Id), Assert.Single(ui.TakeActions()));
-    }
-
     // The controls of the selected body give a rename, a hide and a show all, and the panel
     // changes nothing itself. ADR-0131 item 1 (phase R18k, TASK-0360): a tap on the first row of the rows opens the name
-    // field, Hide is a segment of the ring, and Show all is in the panel with no selection. Until TASK-0360 the panel gave
+    // field, Hide is a segment of the ring, and Show all is a tool. Until TASK-0360 the panel gave
     // the name field, Rename and Hide on a portrait display.
     [Fact]
     public void The_Controls_Of_The_Selected_Body_Give_A_Rename_A_Hide_And_A_Show_All()
@@ -249,12 +166,7 @@ public class WindowUiTests
 
         Rename(ui, "Plate", selected);
         Tap(ui, DeviceKind.Mouse, Centre(ui, WindowUi.RingItem(WindowUi.HideLabel)), selected);
-        // ADR-0174 item 3 (TASK-0419): "Show all" shows while a body is hidden.
-        for (var i = 0; i < 3; i++)
-            StepOf(ui, FirstHidden, null);
-        var showAll = Centre(ui, WindowUi.ShowAllLabel);
-        StepOf(ui, FirstHidden, null, Pointer(DeviceKind.Mouse, showAll, PointerPhase.Down));
-        StepOf(ui, FirstHidden, null, Pointer(DeviceKind.Mouse, showAll, PointerPhase.Up));
+        ui.Commands(FirstHidden, null).Single(command => command.Name == WindowUi.ShowAllLabel).Run();
 
         Assert.Equal(
             [new RenameBodyAction(selected, "Plate"), new SetVisibleAction(selected, false), new ShowAllAction()],
@@ -275,24 +187,12 @@ public class WindowUiTests
         StepWith(ui, selection);
     }
 
-    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): the row of a body and
-    // Show all are in the panel with no selection; with a selected body the first row of the rows, the list of a cut and the
+    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows, the list of a cut and the
     // segment Hide of the ring are at least 44 pixels high.
     [Fact]
-    public void Each_Row_And_Each_Control_Of_The_Selection_Is_At_Least_44_Pixels_High()
+    public void Each_Control_Of_The_Selection_Is_At_Least_44_Pixels_High()
     {
         using var ui = Opened();
-        // ADR-0175 item 1 (TASK-0420): a body row is 44 pixels high in the density "For touch"; RowDensityTests holds the rows
-        // of 30 pixels of the density "Compact".
-        ui.Density = WindowUi.RowDensity.ForTouch;
-        StepOf(ui, FirstHidden, null);
-        StepOf(ui, FirstHidden, null);
-        foreach (var label in new[] { WindowUi.RowText(FirstHidden[0]), WindowUi.ShowAllLabel })
-        {
-            var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
-            Assert.True(rectangle.W - rectangle.Y >= WindowUi.MinimumControlHeight, $"{label} is {rectangle.W - rectangle.Y} pixels high.");
-        }
-
         var selected = Bodies[0].Id;
         StepWith(ui, selected);
         StepWith(ui, selected);
@@ -320,11 +220,16 @@ public class WindowUiTests
     public void A_Click_On_The_Scene_Ends_The_Text_Field_And_The_Next_Key_Goes_To_The_Scene()
     {
         using var ui = Opened();
-        Type(ui, "a");
+        var body = Bodies[0].Id;
+        StepWith(ui, body);
+        StepWith(ui, body);
+        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), body);
+        StepWith(ui, body, new TextSample("a", 0));
+        Assert.NotNull(ui.ItemRectangle(WindowUi.RenameItem));
 
-        Tap(ui, DeviceKind.Mouse, (1200, 600));
+        Tap(ui, DeviceKind.Mouse, (360, 300), body);
         var key = new KeySample(InputKey.H, true, KeyModifiers.None, 0);
-        var intents = Step(ui, key);
+        var intents = StepWith(ui, body, key);
 
         Assert.Contains(key, intents);
     }

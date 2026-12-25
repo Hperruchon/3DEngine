@@ -128,26 +128,17 @@ public sealed class GroupRowTests
         using var scene = await Built();
         var (joints, groups) = await Records(scene.Host.Session);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.OpenStructure();
+        ui.Pieces.PartsList.Restore(true);
         ui.ShowConstraints(ConstraintTree.Of(joints, scene.Live, groups), null);
         for (var i = 0; i < 3; i++)
             ui.Frame(1f / 60f, Display, Vector2.One, scene.Live, null, null);
-        Assert.Equal([scene.Bookcase, scene.Side, scene.Shelves, scene.Lower, scene.Block, scene.Upper], ui.StructureRows.Select(row => row.Body));
-        Assert.Equal([0, 1, 1, 2, 3, 2], ui.StructureRows.Select(row => row.Depth));
-        var lefts = ui.StructureLefts;
-        Assert.True(lefts[1] - lefts[0] > 8f && Math.Abs((lefts[3] - lefts[1]) - (lefts[1] - lefts[0])) < 0.5f, $"The names start at {string.Join(", ", lefts)}.");
+        Assert.Equal([scene.Bookcase, scene.Side, scene.Shelves, scene.Lower, scene.Block, scene.Upper], ui.Pieces.PartsList.Shown.Select(row => row.Id));
+        Assert.Equal([0, 1, 1, 2, 3, 2], ui.Pieces.PartsList.Shown.Select(row => row.Depth));
 
-        var row = ui.ItemRectangle(WindowUi.GroupRowText("Bookcase")) ?? throw new InvalidOperationException("No row of the group Bookcase.");
-        var at = ((row.X + row.Z) / 2, (row.Y + row.W) / 2);
-        foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
-        {
-            ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0UL, at.Item1, at.Item2, 1, PointerButtons.Left, KeyModifiers.None, phase, 0)]);
-            ui.Frame(1f / 60f, Display, Vector2.One, scene.Live, null, null);
-        }
-
-        Assert.Empty(ui.TakeActions());
-        var side = ui.ItemRectangle(WindowUi.RowText(scene.Live[0]))!.Value;
-        at = ((side.X + side.Z) / 2, (side.Y + side.W) / 2);
+        // The line of a group selects nothing, because a group is no body.
+        Assert.Null(ui.ItemRectangle(PartsList.LineItem(scene.Bookcase)));
+        var side = ui.ItemRectangle(PartsList.LineItem(scene.Side))!.Value;
+        var at = ((side.X + side.Z) / 2, (side.Y + side.W) / 2);
         foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
         {
             ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0UL, at.Item1, at.Item2, 1, PointerButtons.Left, KeyModifiers.None, phase, 0)]);

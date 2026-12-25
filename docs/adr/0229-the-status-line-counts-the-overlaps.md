@@ -7,7 +7,7 @@ date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0093', '0100', '0108', '0124', '0127', '0188']
-amended-by: ['0240', '0245', '0306']
+amended-by: ['0240', '0245', '0306', '0308']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Client.App/OverlapCheck.cs
@@ -96,3 +96,4 @@ check ends.
   in the overlaps after the state.
 - 2026-12-25 · TASK-0669 · ADR-0306 amends items 1 and 2: the words "all correct" go away. With no failed feature and no overlap,
   the state has no text.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the count of the overlaps is in the top bar, and only when there is one.

@@ -284,8 +284,8 @@ internal sealed unsafe partial class WindowUi
     {
         // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): a field that does not show takes no request of the
         // focus, so Control and K on a portrait display does not give the field the keys later. Until TASK-0324 the request
-        // stayed, and the field took the keys after a turn of the display.
-        if (Portrait(displaySize))
+        // stayed, and the field took the keys after a turn of the display. Row B2.7: also on a phone on its side, and while a proposal waits and nobody types, for the arc.
+        if (Portrait(displaySize) || Theme.Low(displaySize) || (_proposals.Count > 0 && !ReasonsOpen && !_focusCommand && !ImGui.GetIO().WantTextInput))
         {
             _focusCommand = false;
             return;
@@ -298,10 +298,7 @@ internal sealed unsafe partial class WindowUi
         if (ImGui.Begin("##Command", FixedFlags))
         {
             if (_focusCommand)
-            {
                 ImGui.SetKeyboardFocusHere();
-                _focusCommand = false;
-            }
 
             // ADR-0108 item 4 (phase R18a, TASK-0332): a round outlined field, with room for the search mark at its left.
             ImGui.SetNextItemWidth(width);
@@ -315,6 +312,7 @@ internal sealed unsafe partial class WindowUi
             var enter = ImGui.InputTextWithHint("##CommandText", shown, ref _command, ReasonsOpen ? (uint)((4 * MostRejectText) + 1) : 128u, ImGuiInputTextFlags.EnterReturnsTrue);
             ImGui.PopStyleVar(3);
             var active = ImGui.IsItemActive();
+            _focusCommand &= !active;
             var left = ImGui.IsItemDeactivated();
             Item(CommandItem);
             CommandMarks(_command.Length == 0, shown);

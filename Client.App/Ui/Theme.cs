@@ -11,6 +11,9 @@ namespace Client.App.Ui;
 // control had a filled blue ground.
 internal static class Theme
 {
+    // One line of a menu of the bars.
+    internal readonly record struct MenuLine(string Item, string Icon, string Name, bool On, bool Waits = false);
+
     // The colours of the panels that the theme changes from the dark style of Dear ImGui, as the tokens give them.
     internal static readonly (ImGuiCol Slot, uint Rgba)[] Chrome =
     [
@@ -109,4 +112,250 @@ internal static class Theme
 
     internal static Vector4 Vector(uint rgba)
         => new(((rgba >> 24) & 0xFF) / 255f, ((rgba >> 16) & 0xFF) / 255f, ((rgba >> 8) & 0xFF) / 255f, (rgba & 0xFF) / 255f);
+
+    // Row B2.7 (TASK-0672): the colours of the bars and of their menus, as the accepted mock-up of docs/design/mock-up gives them.
+    internal const uint Bar = 0xF2311D0F;           // #0f1d31
+    internal const uint BarRaised = 0xFF452B18;     // #182b45, a control under the pointer
+    internal const uint BarLine = 0xFF60412A;       // #2a4160
+    internal const uint BarText = 0xFFFBF2EA;       // #eaf2fb
+    internal const uint BarQuiet = 0xFFD4BDA9;      // #a9bdd4
+    internal const uint BarRed = 0xFF8A8FFF;        // #ff8f8a, a thing that does not hold
+    internal const uint OnAccent = 0xFF2A2204;      // #04222a, a text on the accent
+    internal const uint Shade = 0x66000000;
+
+    // The sizes of the text of the bars, and their fonts, which WindowFrame loads after the fonts of the old window.
+    internal const float BarSize = 18f;
+    internal const float LabelSize = 14f;
+    internal const int BarFontIndex = 4;
+
+    internal static ImFontPtr BarFont => ImGui.GetIO().Fonts.Fonts[BarFontIndex];
+
+    internal static ImFontPtr LabelFont => ImGui.GetIO().Fonts.Fonts[BarFontIndex + 1];
+
+    // The least side of a target of a finger, and of a pointer.
+    internal const float Finger = 48f;
+    internal const float Pointer = 38f;
+    internal const float ScrollBar = 8f;
+
+    // A phone, or a window as small: the spaces are at the bottom, and a menu is a sheet.
+    internal static bool Small(Vector2 display) => display.X <= 860f || display.Y < 480f;
+
+    // A phone on its side: the spaces and the tools share one line.
+    internal static bool Low(Vector2 display) => display.Y < 480f;
+
+    internal const ImGuiWindowFlags BarFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings
+        | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoCollapse;
+
+    // A window of the bars at a place. ImGui.End closes it.
+    internal static Vector4 BeginBar(string id, Vector2 at, Vector2 size, float rounding, uint fill = Bar, float padding = 0f, bool front = false)
+    {
+        ImGui.SetNextWindowPos(at, ImGuiCond.Always);
+        ImGui.SetNextWindowSize(size, ImGuiCond.Always);
+        if (front)
+            ImGui.SetNextWindowFocus();
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(padding, padding));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, rounding);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.One);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, fill);
+        ImGui.Begin(id, front || fill == Shade ? BarFlags : BarFlags | ImGuiWindowFlags.NoFocusOnAppearing);
+        ImGui.PopStyleColor();
+        ImGui.PopStyleVar(4);
+        return new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+    }
+
+    // The dark ground under an open menu takes each press beside the menu. True when a press closes the menu.
+    internal static bool Beside(string id, Vector2 display, bool fresh)
+    {
+        BeginBar(id, Vector2.Zero, display, 0f, Shade, front: fresh);
+        ImGui.SetCursorScreenPos(Vector2.Zero);
+        var pressed = ImGui.InvisibleButton("beside", display);
+        ImGui.End();
+        return pressed && !fresh;
+    }
+
+    internal static bool Within(Vector4 box, double x, double y) => x >= box.X && x < box.Z && y >= box.Y && y < box.W;
+
+    // A control of a bar: a press on its box. The ground shows the pointer over it.
+    internal static bool Press(string item, Vector2 at, Vector2 size, IDictionary<string, Vector4> items, float rounding = 9f)
+    {
+        ImGui.SetCursorScreenPos(at);
+        var pressed = ImGui.InvisibleButton(item, size);
+        items[item] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+        if (ImGui.IsItemHovered())
+            ImGui.GetWindowDrawList().AddRectFilled(at, at + size, BarRaised, rounding);
+        return pressed;
+    }
+
+    // A round control with an icon. Its name shows under the pointer; a phone gives the name in its menu.
+    internal static bool Round(string item, string icon, string name, Vector2 at, float side, bool on, IDictionary<string, Vector4> items, bool waits = false)
+    {
+        var pressed = Press(item, at, new Vector2(side, side), items, side / 2f);
+        if (ImGui.IsItemHovered() && ImGui.GetIO().MouseSource == ImGuiMouseSource.Mouse)
+        {
+            ImGui.PushFont(BarFont);
+            ImGui.SetTooltip(name.Replace("%", "%%"));
+            ImGui.PopFont();
+        }
+
+        Icon(ImGui.GetWindowDrawList(), icon, at + new Vector2(side / 2f, side / 2f), 22f, on ? Accent : waits ? BarQuiet : BarText);
+        return pressed;
+    }
+
+    // A line of a menu: an icon, a name, and a mark for a thing that is on.
+    internal static bool Line(string item, string icon, string name, Vector2 at, Vector2 size, uint colour, bool on, IDictionary<string, Vector4> items)
+    {
+        var pressed = Press(item, at, size, items);
+        var list = ImGui.GetWindowDrawList();
+        var middle = at.Y + (size.Y / 2f);
+        Icon(list, icon, new Vector2(at.X + 22f, middle), 20f, on ? Accent : colour);
+        ImGui.PushFont(BarFont);
+        list.AddText(new Vector2(at.X + 44f, middle - (ImGui.GetTextLineHeight() / 2f)), colour, Fit(name, size.X - 52f - (on ? 28f : 0f)));
+        ImGui.PopFont();
+        if (on)
+            Icon(list, "check", new Vector2(at.X + size.X - 20f, middle), 18f, Accent);
+        return pressed;
+    }
+
+    // A menu of the bars over the scene: the index of the chosen line, -2 after a press beside it, or -1.
+    internal static int Menu(string id, Vector2 at, float width, float room, float least, IReadOnlyList<MenuLine> lines, Vector2 display, bool fresh, IDictionary<string, Vector4> items)
+    {
+        if (Beside(id + "##Shade", display, fresh))
+            return -2;
+        var height = MathF.Min(room, (lines.Count * least) + 12f);
+        BeginBar(id, at, new Vector2(width, height), 12f, Bar | 0xFF000000, front: fresh);
+        ImGui.SetCursorScreenPos(at + new Vector2(6f, 6f));
+        ImGui.PushStyleVar(ImGuiStyleVar.ScrollbarSize, ScrollBar);
+        ImGui.BeginChild("lines", new Vector2(width - 12f, height - 12f));
+        var moved = Scroll();
+        var (top, chosen) = (ImGui.GetWindowPos() - new Vector2(0f, ImGui.GetScrollY()), -1);
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (Line(lines[i].Item, lines[i].Icon, lines[i].Name, top + new Vector2(0f, i * least), new Vector2(width - 12f, least), lines[i].Waits ? BarQuiet : BarText, lines[i].On, items) && !moved && !fresh)
+                chosen = i;
+        }
+
+        ImGui.EndChild();
+        ImGui.PopStyleVar();
+        ImGui.End();
+        return chosen;
+    }
+
+    // One part of a bar on the ground of the scene: round at the left, at the right, or at no side.
+    internal static void Ground(Vector2 at, Vector2 size, bool left, bool right)
+    {
+        var corners = (left ? ImDrawFlags.RoundCornersLeft : 0) | (right ? ImDrawFlags.RoundCornersRight : 0);
+        ImGui.GetWindowDrawList().AddRectFilled(at, at + size, Bar, 12f, corners == 0 ? ImDrawFlags.RoundCornersNone : corners);
+    }
+
+    // A finger moves the lines of a list as it moves a page. True while it moved them: the release then opens no line.
+    internal static bool Scroll()
+    {
+        var io = ImGui.GetIO();
+        var moved = io.MouseDragMaxDistanceSqr[0] > 64f;
+        if (moved && ImGui.IsMouseDown(ImGuiMouseButton.Left) && ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem))
+            ImGui.SetScrollY(ImGui.GetScrollY() - io.MouseDelta.Y);
+        return moved;
+    }
+
+    // The text in the present font, cut with three dots when it is wider than the room.
+    internal static string Fit(string text, float room)
+    {
+        if (ImGui.CalcTextSize(text).X <= room)
+            return text;
+        for (var length = text.Length - 1; length > 0; length--)
+        {
+            var cut = text[..length].TrimEnd() + "…";
+            if (ImGui.CalcTextSize(cut).X <= room)
+                return cut;
+        }
+
+        return string.Empty;
+    }
+
+    // The icons of the mock-up on a grid of 24: lines of points, and "o" for a circle with its centre and its radius.
+    private static readonly Dictionary<string, string> Icons = new()
+    {
+        ["back"] = "15,5 8,12 15,19",
+        ["parts"] = "12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5 12,3|4,7.5 12,12 20,7.5|12,12 12,21",
+        ["frame"] = "4,9 4,4 9,4|15,4 20,4 20,9|20,15 20,20 15,20|9,20 4,20 4,15",
+        ["undo"] = "9,6 4,11 9,16|4,11 14,11 17.5,12.5 19,16 17.5,19.5 14,21 11,21",
+        ["redo"] = "15,6 20,11 15,16|20,11 10,11 6.5,12.5 5,16 6.5,19.5 10,21 13,21",
+        ["settings"] = "4,7 13,7|17,7 20,7|4,17 7,17|11,17 20,17|o15,7,2|o9,17,2",
+        ["more"] = "o12,5,1|o12,12,1|o12,19,1",
+        ["views"] = "3,12 7,7.5 12,6 17,7.5 21,12 17,16.5 12,18 7,16.5 3,12|o12,12,3",
+        ["sizes"] = "4,7 4,17|20,7 20,17|4,12 20,12|7,9 4,12 7,15|17,9 20,12 17,15",
+        ["joints"] = "o6,18,3|o18,6,3|8,16 16,8",
+        ["alone"] = "8,8 16,8 16,16 8,16 8,8|3,6 3,3 6,3|18,3 21,3 21,6|21,18 21,21 18,21|6,21 3,21 3,18",
+        ["draw"] = "4,20 5,15 16,4 20,8 9,19 4,20|14,6 18,10",
+        ["assemble"] = "4,4 13,4 13,9 9,9 9,13 4,13 4,4|20,20 11,20 11,15 15,15 15,11 20,11 20,20",
+        ["animate"] = "7,4 20,12 7,20 7,4",
+        ["check"] = "4,12 9,17 20,6",
+        ["make"] = "4,20 4,10 9,13 9,10 14,13 14,4 20,4 20,20 4,20",
+        ["circle"] = "o12,12,8|o12,12,0.6",
+        ["extrude"] = "5,17 12,20 19,17 12,14 5,17|12,11 12,3|9,6 12,3 15,6",
+        ["pull"] = "4,19 8,17 12,10 16,17 20,19|12,8 12,3|9.5,5.5 12,3 14.5,5.5",
+        ["line"] = "5,19 19,5|o5,19,1.6|o19,5,1.6",
+        ["arc"] = "4,18 5,12 9,7 15,5 20,6|o4,18,1.6|o20,6,1.6",
+        ["point"] = "o12,12,2.5|12,3 12,7|12,17 12,21|3,12 7,12|17,12 21,12",
+        ["choose"] = "6,3 18,12 12.5,13.5 10,19 6,3",
+        ["plane"] = "7,6 21,6 17,18 3,18 7,6",
+        ["shape"] = "12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5 12,3|4,7.5 12,12 20,7.5|12,12 12,21",
+        ["cylinder"] = "5,6 8,4 12,3.4 16,4 19,6 16,8 12,8.6 8,8 5,6|5,6 5,18 8,20 12,20.6 16,20 19,18 19,6",
+        ["cone"] = "12,3 4,18 8,20.3 12,21 16,20.3 20,18 12,3|4,18 8,16.5 12,16 16,16.5 20,18",
+        ["sphere"] = "o12,12,9|3,12 7,14.5 12,15.3 17,14.5 21,12",
+        ["torus"] = "2.5,12 5,8 12,6 19,8 21.5,12 19,16 12,18 5,16 2.5,12|8,12 12,10.6 16,12 12,13.4 8,12",
+        ["drill"] = "4,8 12,4 20,8 20,16 12,20 4,16 4,8|8.5,11 12,9.5 15.5,11 12,12.5 8.5,11",
+        ["picture"] = "3,5 21,5 21,19 3,19 3,5|3,16 9,10 14,15 17,12 21,16|o16,8.5,1.4",
+        ["place"] = "12,3 12,21|3,12 21,12|9.5,5.5 12,3 14.5,5.5|9.5,18.5 12,21 14.5,18.5|5.5,9.5 3,12 5.5,14.5|18.5,9.5 21,12 18.5,14.5",
+        ["function"] = "3,5 9,5 9,19 3,19|21,8 13,8 13,16 21,16|9,12 13,12",
+        ["pivot"] = "o12,12,3|5,7 8,4.8 12,4 16,4.8 19,7|19,3 19,7 15,7",
+        ["fix"] = "7,11 17,11 17,20 7,20 7,11|9,11 9,7 10.5,4.6 12,4 13.5,4.6 15,7 15,11",
+        ["turn"] = "19,12 17.5,16.5 12,19 6.5,16.5 5,12 6.5,7.5 12,5 17,7.5|17.5,3 17.5,8 12.5,8",
+        ["hide"] = "3,12 7,7.5 12,6 17,7.5 21,12 17,16.5 12,18 7,16.5 3,12|4,20 20,4",
+        ["remove"] = "4,7 20,7|9,7 9,4 15,4 15,7|6,7 7,20 17,20 18,7|10,11 10,16|14,11 14,16",
+        ["name"] = "4,6 20,6|12,6 12,19|4,6 4,9|20,6 20,9|9,19 15,19",
+        ["strength"] = "3,8 21,8|3,8 6,13 12,15 18,13 21,8|12,3 12,6|3,20 21,20",
+        ["export"] = "12,15 12,3|8,7 12,3 16,7|4,14 4,20 20,20 20,14",
+        ["import"] = "12,3 12,15|8,11 12,15 16,11|4,14 4,20 20,20 20,14",
+        ["sheet"] = "4,4 20,4 20,20 4,20 4,4|8,8 16,8 16,13 8,13 8,8|8,16.5 16,16.5",
+        ["open"] = "3,19 3,5 9,5 11,8 20,8 20,11|3,19 7,11 22,11 18,19 3,19",
+        ["save"] = "4,4 17,4 20,7 20,20 4,20 4,4|8,4 8,9 15,9 15,4|8,20 8,14 16,14 16,20",
+        ["cut"] = "4,4 20,4 20,20 4,20 4,4|12,2 12,22|4,10 8,6|4,16 10,10|7,19 11,15",
+        ["lines"] = "4,18 4,9 12,5 20,9 20,18 4,18|4,9 12,12 20,9",
+        ["plus"] = "12,5 12,19|5,12 19,12",
+        ["close"] = "6,6 18,18|18,6 6,18",
+        ["search"] = "o10.5,10.5,6.5|15.5,15.5 21,21",
+        ["finish"] = "4,12 9,17 20,6",
+        ["rows"] = "4,6 20,6|4,12 20,12|4,18 20,18",
+    };
+
+    internal static void Icon(ImDrawListPtr list, string name, Vector2 centre, float size, uint colour)
+    {
+        var scale = size / 24f;
+        var width = MathF.Max(1.5f, size / 13f);
+        foreach (var part in Icons[name].Split('|'))
+        {
+            if (part[0] == 'o')
+            {
+                var circle = Numbers(part[1..]);
+                var (at, radius) = (centre + (new Vector2(circle[0] - 12f, circle[1] - 12f) * scale), circle[2] * scale);
+                if (circle[2] <= 1.4f)
+                    list.AddCircleFilled(at, MathF.Max(radius, 1.6f), colour);
+                else
+                    list.AddCircle(at, radius, colour, 0, width);
+                continue;
+            }
+
+            foreach (var point in part.Split(' '))
+            {
+                var at = Numbers(point);
+                list.PathLineTo(centre + (new Vector2(at[0] - 12f, at[1] - 12f) * scale));
+            }
+
+            list.PathStroke(colour, ImDrawFlags.None, width);
+        }
+    }
+
+    private static float[] Numbers(string text) => [.. text.Split(',').Select(number => float.Parse(number, System.Globalization.CultureInfo.InvariantCulture))];
 }

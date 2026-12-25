@@ -20,7 +20,7 @@ public sealed class BodyRowsTests
     private static readonly LiveBody Box = new(Guid.Parse("62000000-0000-0000-0000-000000000003"), "Box", null, true);
 
     // The top of the panel, under the top bar of ADR-0093 item 1: 16, the height of the top bar, and 8.
-    private const float PanelTop = 16f + 32f + 8f;
+    private const float PanelTop = 16f + TopBar.WideRoom;
 
     private static readonly IReadOnlyList<EdgeValues.Value> Values =
     [
@@ -103,8 +103,6 @@ public sealed class BodyRowsTests
         Frame(ui, null, Display);
         Frame(ui, null, Display);
         Assert.Null(ui.ItemRectangle(WindowUi.RowsTitleItem));
-        // ADR-0174 item 3 (TASK-0419): the panel is the structure view, whose first row shows.
-        Assert.NotNull(ui.ItemRectangle(WindowUi.DocumentRowItem));
 
         var portrait = new Vector2(390, 844);
         Frame(ui, Extrude, portrait);
@@ -331,7 +329,7 @@ public sealed class BodyRowsTests
         Step(null);
         Step(null);
 
-        Assert.Equal(2, ui.PanelRectangles.Count);
+        Assert.Single(ui.PanelRectangles);
     }
 
     // ADR-0099 item 2: a tap on the first row opens the name field with the name selected; a typed name and Enter give one

@@ -1,6 +1,7 @@
 using Design.Contracts.Images;
 using Client.Core.Models;
 using Client.Core.Sketching;
+using System.Numerics;
 
 namespace Client.App.Ui;
 
@@ -11,14 +12,8 @@ internal abstract record WindowAction;
 
 internal sealed record SelectBodyAction(Guid Body) : WindowAction;
 
-// ADR-0100 item 2 (phase R17a, TASK-0314): the levels of the path line, from the document to the selected edge.
-internal enum PathLevel { Document, Body, Face, Edge }
-
-// ADR-0100 item 2: a tap on a segment of the path line, which selects that level.
-internal sealed record PathAction(PathLevel Level) : WindowAction;
-
 // ADR-0101 items 3 and 5 (phase R17b, TASK-0315): "Focus" on the ring or in the command line starts a focus on the selected
-// body or ends it; the close mark of the path line ends it. Neither one gives a command.
+// body or ends it; a press with no selected body ends it. Neither one gives a command.
 internal sealed record FocusAction : WindowAction;
 
 internal sealed record EndFocusAction : WindowAction;
@@ -273,7 +268,7 @@ internal sealed record ConfirmRemoveAction(Guid Body, bool WithJoints) : WindowA
 internal sealed record RemoveDependantAction(Design.Core.Features.DependantEntry Dependant) : WindowAction;
 
 // ADR-0246 item 9: one row of an unresolved dependant: the entry, its text, and true when a command removes it.
-internal sealed record UnresolvedRow(Design.Core.Features.DependantEntry Entry, string Text, bool Removable);
+internal sealed record UnresolvedRow(Design.Core.Features.DependantEntry Entry, bool Removable);
 
 // Row P0.502 (TASK-0665): the start screen opens or deletes work that is not saved, and the person closes the notice on a file.
 internal sealed record OpenKeptAction(string Path) : WindowAction;
@@ -322,3 +317,45 @@ internal sealed record RejectContourAction : WindowAction;
 // ADR-0046 items 3 and 4: what the window of the images shows. Calibrating is the image of the
 // calibration, or null, and Points the number of its taps.
 internal sealed record ImagePanel(IReadOnlyCollection<ImageRecord> Live, Guid? Calibrating, int Points, string? Message, int ProposalPoints = 0);
+
+// Row B2.7 (TASK-0672, screens.md 2.1): the five spaces, in the order of the window.
+internal enum Space
+{
+    Draw,
+    Assemble,
+    Animate,
+    Check,
+    Make,
+}
+
+// Row B2.7 (screens.md 2.2): a tool of a space. Slot is its place in the bar, or 0 for a tool that only "Plus" shows. A tool with no
+// Run waits for a thing, and Hint says what it waits for.
+internal sealed record SpaceTool(Space Space, string Key, string Name, string Icon, int Slot, Action? Run, bool On = false, string Hint = "");
+
+// Row B2.7: a line of the list of the parts. Body is null for a group, which a press does not select.
+internal sealed record PartLine(Guid Id, Guid? Body, string Name, int Depth, string? State, bool Failed, bool Hidden, bool Selected);
+
+// Row B2.7: the lists that are open: "Pièces" in the spaces that do not open it, "Pièces" in « Fabriquer », and the checks in « Vérifier ».
+internal readonly record struct OpenLists(bool Parts, bool Make, bool Checks);
+
+// Row B2.7: the lists that the person left open, which the device keeps.
+internal sealed record KeepListsAction(OpenLists Lists) : WindowAction;
+
+// Row B2.7: what the bars of a frame show. Commands holds each command that can act now, with its name of the command line, and On the
+// names of the ones that are on. Idle is true when no part, no card and no page is open. Refused and NotVerified count the lines of the checks.
+internal sealed record BarsState(
+    Vector2 Display,
+    Vector4 Safe,
+    bool Page,
+    bool Idle,
+    bool Sketching,
+    DocumentLine? Document,
+    SessionStatus Status,
+    IReadOnlyList<LiveBody> Bodies,
+    IReadOnlyList<(LiveBody? Body, Guid Id, string? Group, int Depth, string? Tag)> Rows,
+    Guid? Selection,
+    IReadOnlyList<(string Name, Action Run)> Commands,
+    IReadOnlyList<string> On,
+    IReadOnlyList<UnresolvedRow> Unresolved,
+    int Refused = 0,
+    int NotVerified = 0);

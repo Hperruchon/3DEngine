@@ -56,12 +56,7 @@ public class DimensionOverlayTests
     // net of the views turns the dimensions on and off with a selected body. Until TASK-0559 the segment of the ring did.
     private static void ToggleDimensions(WindowUi ui, DeviceKind kind)
     {
-        ui.OpenViews();
-        Step(ui);
-        Step(ui);
-        Tap(ui, kind, WindowUi.DimensionsLabel);
-        Tap(ui, kind, WindowUi.ViewsLabel);
-        Step(ui);
+        BarHand.View(ui, WindowUi.DimensionsLabel, samples => StepWith(ui, null, samples), kind);
     }
 
     private static void Tap(WindowUi ui, DeviceKind kind, string label, Guid? selection = null)
@@ -84,25 +79,13 @@ public class DimensionOverlayTests
     public void The_Toggles_Are_Off_At_The_Start_And_Take_A_Tap_And_A_Click(DeviceKind kind)
     {
         using var ui = Opened(NoBody);
-        // A new window of Dear ImGui takes no tap in its first frame.
-        ui.OpenViews();
-        StepWith(ui, NoBody);
-        StepWith(ui, NoBody);
         Assert.False(ui.ShowDimensions);
         Assert.False(ui.HiddenToo);
 
-        Tap(ui, kind, WindowUi.HiddenTooLabel, NoBody);
-        Assert.False(ui.HiddenToo);
-        Tap(ui, kind, WindowUi.DimensionsLabel, NoBody);
+        ToggleDimensions(ui, kind);
         Assert.True(ui.ShowDimensions);
-        Tap(ui, kind, WindowUi.HiddenTooLabel, NoBody);
-        Assert.True(ui.HiddenToo);
-        Tap(ui, kind, WindowUi.HiddenTooLabel, NoBody);
-        Assert.False(ui.HiddenToo);
-        Tap(ui, kind, WindowUi.DimensionsLabel, NoBody);
+        ToggleDimensions(ui, kind);
         Assert.False(ui.ShowDimensions);
-        Assert.True(ui.ViewsOpen);
-        Tap(ui, kind, WindowUi.ViewsLabel, NoBody);
 
         Step(ui);
         Step(ui);
@@ -110,6 +93,8 @@ public class DimensionOverlayTests
         Assert.DoesNotContain(WindowUi.DimensionsLabel, ui.RingLabels);
         ToggleDimensions(ui, kind);
         Assert.True(ui.ShowDimensions);
+        Step(ui);
+        Step(ui);
         Tap(ui, kind, WindowUi.HiddenTooItem);
         Assert.True(ui.HiddenToo);
         ToggleDimensions(ui, kind);
@@ -121,22 +106,9 @@ public class DimensionOverlayTests
     // the net of the views, on the row of "Lines". ADR-0131 item 3 (phase R18k,
     // TASK-0360): with a selected body, the row "Hidden too" is at least 44 pixels high and inside the rows and the display.
     [Fact]
-    public void Each_Toggle_Is_At_Least_44_Pixels_High_And_Inside_The_Panel()
+    public void The_Row_Hidden_Too_Is_At_Least_44_Pixels_High_And_Inside_The_Rows()
     {
-        using var ui = Opened(NoBody);
-        // A new window of Dear ImGui takes no tap in its first frame.
-        ui.OpenViews();
-        StepWith(ui, NoBody);
-        StepWith(ui, NoBody);
-        var lines = ui.ItemRectangle(WindowUi.LinesItem) ?? throw new InvalidOperationException("The net has no Lines.");
-        foreach (var label in new[] { WindowUi.DimensionsLabel, WindowUi.HiddenTooLabel })
-        {
-            var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
-            Assert.True(rectangle.W - rectangle.Y >= WindowUi.MinimumControlHeight, $"{label} is {rectangle.W - rectangle.Y} pixels high.");
-            Assert.True(rectangle.X >= 0 && rectangle.Z <= Portrait.X && rectangle.Y == lines.Y && rectangle.W == lines.W, $"{label} at {rectangle} is not on the row of Lines {lines} in the display.");
-        }
-
-        Tap(ui, DeviceKind.Mouse, WindowUi.ViewsLabel, NoBody);
+        using var ui = Opened();
         ui.ShowDimensionsOn();
         Step(ui);
         Step(ui);
@@ -156,6 +128,7 @@ public class DimensionOverlayTests
         Assert.Null(ui.ItemRectangle(WindowUi.SizeLabel));
 
         ToggleDimensions(ui, DeviceKind.Mouse);
+        Step(ui);
 
         Assert.NotNull(ui.ItemRectangle(WindowUi.SizeLabel));
     }

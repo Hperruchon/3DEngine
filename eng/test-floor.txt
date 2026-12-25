@@ -5,8 +5,8 @@
 # This file is a gate file.
 # On Linux the step "Test" leaves out the gates that the job of the write set runs (ADR-0290).
 Design.Tests 3509 linux=3615
-Client.Core.Tests 405
+Client.Core.Tests 406
 # The verification spike of the vision library (ADR-0042, TASK-0145).
 Client.OpenCv.Tests 3
 # The image test runs on Ubuntu only (ADR-0025 item 4, R-0040).
-Client.App.Tests 1304 linux=1392
+Client.App.Tests 1244 linux=1330

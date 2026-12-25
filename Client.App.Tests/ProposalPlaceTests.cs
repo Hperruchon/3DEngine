@@ -112,12 +112,12 @@ public sealed class ProposalPlaceTests
     // than the last.
     [Theory]
     [InlineData(1024, 768)]
-    [InlineData(1280, 720)]
+    [InlineData(1366, 768)]
     [InlineData(1440, 900)]
     public void A_Block_That_Moves_Left_Stays_Inside_The_Inner_Circle(int width, int height)
     {
         var display = new Vector2(width, height);
-        var centre = new Vector2(width * 0.55f, height * 0.55f);
+        var centre = new Vector2(width * 0.5f, height * 0.52f);
         var faults = new List<string>();
         var moved = 0;
         for (var dx = -240; dx <= 240; dx += 30)

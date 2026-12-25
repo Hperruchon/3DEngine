@@ -9,6 +9,13 @@ commandes et 17 questions. Le reste passe par l'agent.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
 - **Non** : cela n'existe pas.
 
+## La fenêtre
+
+En haut sur le PC, en bas sur le téléphone, cinq espaces : **Dessiner**, **Assembler**, **Animer**, **Vérifier** et **Fabriquer**.
+Chaque espace a sa barre d'outils. « Plus » montre ses autres outils, et son champ de recherche cherche dans les cinq espaces.
+Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il attend quand tu le touches. Animer est encore vide.
+« Vérifier » ouvre la liste des contrôles, et « Fabriquer » la liste des pièces. Si tu fermes une liste, l'appareil s'en souvient.
+
 ## Dessiner
 
 | Fonction | Où |
@@ -81,7 +88,7 @@ accord. On peut aussi lancer l'app pour que l'agent change le projet directement
 
 ## Sur le téléphone
 
-Le téléphone utilise la même fenêtre que le PC, en hauteur.
+Le téléphone utilise la même fenêtre que le PC, en hauteur. Le bouton Retour ferme une chose à la fois, puis revient à Dessiner.
 
 - **Essayé sur le Galaxy S23 Ultra :** créer une boîte et un cylindre, couper, annuler, ouvrir un STL, ouvrir et enregistrer un
   projet, retrouver sa pièce après une pause.

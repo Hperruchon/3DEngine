@@ -95,7 +95,6 @@ public sealed class ProjectPathTests : IDisposable
         var host = new HostedSession(session.Host);
         Assert.Null(host.FileName);
         using (var ui = new WindowUi(string.Empty, Document.Millimetre))
-            Assert.Equal(["3DEngine", "unsaved", "mm"], ui.TitleParts(SessionScreen.LineOf(session.Document, host.FileName, null, Projects)));
         await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
         var dialogs = new Dialogs();
         var projects = new ProjectFiles(host, session.Document, dialogs);
@@ -378,78 +377,6 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal([paths[5], paths[8], paths[7]], recent.Paths(3));
         Assert.Equal(7, File.ReadAllLines(recent.File).Length);
         Assert.Equal(Path.Combine(_folder, RecentProjects.FileName), RecentProjects.Beside(Path.Combine(_folder, "unsaved")));
-    }
-
-    // ADR-0102 item 7: the top bar shows the folder after the name at 1440 x 900, and no folder at 640 x 360, where the
-    // room left of the command line is less than 48 pixels.
-    [Fact]
-    public void The_Top_Bar_Shows_The_Folder_Of_The_Project()
-    {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        var folder = Path.Combine("C:", "Users", "owner", "Documents", "3DProjects", "EntryHallShelf");
-        var line = new DocumentLine("EntryHallShelf.3de", null, Files: true, Folder: folder);
-        foreach (var display in new[] { new Vector2(1440, 900), new Vector2(640, 360) })
-        {
-            for (var frame = 0; frame < 2; frame++)
-            {
-                ui.Route([]);
-                ui.Frame(1f / 60f, display, Vector2.One, [], null, line);
-            }
-
-            var shown = ui.ItemRectangle(WindowUi.TitleFolderItem);
-            if (display.X == 1440)
-            {
-                var title = ui.ItemRectangle(WindowUi.TitleItem)!.Value;
-                var command = ui.ItemRectangle(WindowUi.CommandItem)!.Value;
-                Assert.True(shown is { } at && at.Z <= command.X - 12f + 0.5f && title.Z <= command.X - 12f + 0.5f, $"The folder at {shown} is over the command line at {command.X}.");
-            }
-            else
-            {
-                Assert.Null(shown);
-            }
-        }
-    }
-
-    // Finding V154 of the codebase review of 2026-11-09 (TASK-0324): at 1440 x 900 the folded window "Images" starts under the
-    // top bar, so the folder of the top bar does not run under it. ADR-0172 item 4 (TASK-0418): the open images start under
-    // the top bar, in the place of the panel.
-    [Fact]
-    public void The_Folder_Of_The_Top_Bar_Is_Not_Under_The_Window_Of_The_Images()
-    {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        var folder = Path.Combine("C:", "Users", "owner", "Documents", "3DProjects", "EntryHallShelf");
-        var line = new DocumentLine("EntryHallShelf.3de", null, Files: true, Folder: folder);
-        ui.OpenImages();
-        for (var frame = 0; frame < 2; frame++)
-        {
-            ui.Route([]);
-            ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, line, imagePanel: new ImagePanel([], null, 0, null));
-        }
-
-        var shown = ui.ItemRectangle(WindowUi.TitleFolderItem) ?? throw new InvalidOperationException("No folder in the top bar.");
-        var images = ui.ImagesRectangle ?? throw new InvalidOperationException("The images did not open.");
-        var apart = shown.Z <= images.X || shown.X >= images.Z || shown.W <= images.Y || shown.Y >= images.W;
-        Assert.True(apart, $"The folder at {shown} is under the window of the images at {images}.");
-    }
-
-    // Finding V156 of the codebase review of 2026-11-09 (TASK-0324): a portrait display has no command line, so the top bar
-    // keeps its width: at 600 x 900 the folder shows after the name, inside the display.
-    [Fact]
-    public void A_Portrait_Display_Gives_The_Top_Bar_The_Room_Of_The_Command_Line()
-    {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        var display = new Vector2(600, 900);
-        var folder = Path.Combine("C:", "Users", "owner", "Documents", "3DProjects", "EntryHallShelf");
-        var line = new DocumentLine("EntryHallShelf.3de", null, Files: true, Folder: folder);
-        for (var frame = 0; frame < 2; frame++)
-        {
-            ui.Route([]);
-            ui.Frame(1f / 60f, display, Vector2.One, [], null, line);
-        }
-
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandItem));
-        var shown = ui.ItemRectangle(WindowUi.TitleFolderItem);
-        Assert.True(shown is { } at && at.Z <= display.X - 16f - 12f + 0.5f, $"The folder at {shown} does not show inside {display}.");
     }
 
     // ADR-0102 item 1: the home screen of a host with no files (the phone) shows "Import STL..." and no project.

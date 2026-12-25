@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0032', '0084']
-amended-by: ['0099', '0101', '0108', '0113', '0119', '0120', '0127', '0128']
+amended-by: ['0099', '0101', '0108', '0113', '0119', '0120', '0127', '0128', '0308']
 affects:
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.cs
@@ -97,3 +97,4 @@ The owner chose the slice; the recommendations answer Q1 to Q3.
   leave the row of the anchors of a landscape display; the key F frames.
 - 2026-11-14 · TASK-0357 · ADR-0128 item 1 amends item 3 and takes Q1 B, the choice of the owner of 2026-11-08: a text that
   the evaluator reads as a number lists the values of the frame first, and each opens its pad with the typed text.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the command line does not show on a low display, nor while a proposal waits and nobody types.

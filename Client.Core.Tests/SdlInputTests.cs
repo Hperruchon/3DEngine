@@ -266,6 +266,15 @@ public unsafe class SdlInputTests
             sample => Assert.Equal((InputKey.K, KeyModifiers.Control), (((KeySample)sample).Key, ((KeySample)sample).Modifiers)));
     }
 
+    // Row B2.7 (TASK-0672): Back of a phone does what Escape does.
+    [Fact]
+    public void Back_Of_A_Phone_Gives_Escape()
+    {
+        var input = new SdlInput();
+        input.Translate(Key(SDL_EventType.SDL_EVENT_KEY_DOWN, SDL_Scancode.SDL_SCANCODE_AC_BACK), 800, 600);
+        Assert.Equal(InputKey.Escape, Assert.IsType<KeySample>(Assert.Single(input.TakeFrame())).Key);
+    }
+
     // ADR-0127 item 4 (TASK-0354): F follows the letter of the layout too, so F frames on each keyboard; the place of F with
     // the letter g gives no sample.
     [Fact]

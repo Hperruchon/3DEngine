@@ -173,7 +173,8 @@ public sealed class RejectReasonTests
         TapItem(ui, [card], WindowUi.ProposalReasonItem("Wrong piece"));
         Assert.Equal([new RejectProposalAction(card.Id, "wrong-target", "box")], ui.TakeActions());
         Frame(ui, [card]);
-        Assert.Equal(WindowUi.CommandHint, ui.CommandHintShown);
+        Assert.False(ui.ReasonsOpen);
+        Assert.Null(ui.ItemRectangle(WindowUi.CommandItem));
     }
 
     // Item 3: the text of a reject has no control character and no space at an end, and at most 280 characters with no half of

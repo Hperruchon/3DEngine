@@ -1,0 +1,141 @@
+namespace Client.App.Ui;
+
+// Row B2.7 (TASK-0672, screens.md 2.2 and annex 6, part B): the place of each command of the window. A command has one home: a space, or
+// one of the fixed controls. A tool that does not exist is not here, so no bar draws it.
+internal sealed class SpaceTools(WindowTexts texts)
+{
+    // The command of the window: its key, its space, its icon, its place in the bar (0: "Plus" only) and its text.
+    private sealed record Entry(string Command, Space Space, string Icon, int Slot, string Text);
+
+    // "Cercle" and "Extruder" keep the places 2 and 3 of the mock-up, and so on: a tool that comes later takes its own place.
+    private static readonly Entry[] Table =
+    [
+        new("circle", Space.Draw, "circle", 2, "tool.circle"),
+        new("extrude", Space.Draw, "extrude", 3, "tool.extrude"),
+        new("line", Space.Draw, "line", 0, "tool.line"),
+        new("finish", Space.Draw, "finish", 0, "tool.finish"),
+        new("arc", Space.Draw, "arc", 0, "tool.arc"),
+        new("select", Space.Draw, "choose", 0, "tool.select"),
+        new("next-point", Space.Draw, "point", 0, "tool.next-point"),
+        new("set-distance", Space.Draw, "pull", 0, "tool.set-distance"),
+        new("set-size", Space.Draw, "sizes", 0, "tool.set-size"),
+        new("sketch-face", Space.Draw, "plane", 0, "tool.sketch-face"),
+        new("sketch-xy", Space.Draw, "plane", 0, "tool.sketch-xy"),
+        new("sketch-xz", Space.Draw, "plane", 0, "tool.sketch-xz"),
+        new("sketch-yz", Space.Draw, "plane", 0, "tool.sketch-yz"),
+        new("edit-sketch", Space.Draw, "draw", 0, "tool.edit-sketch"),
+        new("new-box", Space.Draw, "shape", 0, "tool.new-box"),
+        new("new-cylinder", Space.Draw, "cylinder", 0, "tool.new-cylinder"),
+        new("new-cone", Space.Draw, "cone", 0, "tool.new-cone"),
+        new("new-sphere", Space.Draw, "sphere", 0, "tool.new-sphere"),
+        new("new-torus", Space.Draw, "torus", 0, "tool.new-torus"),
+        new("cut-with", Space.Draw, "drill", 0, "tool.cut-with"),
+        new("images", Space.Draw, "picture", 0, "tool.images"),
+        new("import-stl", Space.Draw, "import", 0, "tool.import-stl"),
+        new("rename", Space.Draw, "name", 0, "tool.rename"),
+        new("remove", Space.Draw, "remove", 0, "tool.remove"),
+        new("snap", Space.Assemble, "place", 1, "tool.snap"),
+        new("function", Space.Assemble, "function", 2, "fit.open"),
+        new("joint", Space.Assemble, "pivot", 3, "tool.joint"),
+        new("fix-here", Space.Assemble, "fix", 5, "tool.fix-here"),
+        new("fixed", Space.Assemble, "fix", 0, "tool.fixed"),
+        new("pivot", Space.Assemble, "pivot", 0, "tool.pivot"),
+        new("slider", Space.Assemble, "pull", 0, "tool.slider"),
+        new("face-on-face", Space.Assemble, "place", 0, "tool.face-on-face"),
+        new("move", Space.Assemble, "place", 0, "tool.move"),
+        new("turn", Space.Assemble, "turn", 0, "tool.turn"),
+        new("hide", Space.Assemble, "hide", 0, "tool.hide"),
+        new("show", Space.Assemble, "views", 0, "tool.show"),
+        new("show-all", Space.Assemble, "views", 0, "tool.show-all"),
+        new("status", Space.Assemble, "joints", 0, "tool.status"),
+        new("strength", Space.Check, "strength", 3, "strength.open"),
+        new("export-stl", Space.Make, "export", 1, "tool.export-stl"),
+        new("sheet-page", Space.Make, "sheet", 2, "tool.sheet-page"),
+        new("standard-views", Space.Make, "views", 3, "tool.standard-views"),
+        new("export-step", Space.Make, "export", 0, "tool.export-step"),
+        new("add-view-to-sheet", Space.Make, "sheet", 0, "tool.add-view-to-sheet"),
+        new("scale-the-sheet-views", Space.Make, "sizes", 0, "tool.scale-the-sheet-views"),
+        new("export-pdf", Space.Make, "export", 0, "tool.export-pdf"),
+        new("export-svg", Space.Make, "export", 0, "tool.export-svg"),
+        new("export-dxf", Space.Make, "export", 0, "tool.export-dxf"),
+    ];
+
+    // The frames in which a tool that opened a sketch waits for it.
+    private const int Patience = 120;
+
+    private string? _waiting;
+    private int _left;
+
+    // The key of a command: its name in small letters, with "-" between two words. The tools of the pieces have the texts of the person.
+    public string KeyOf(string command)
+    {
+        if (command == texts.Get("fit.open"))
+            return "function";
+        if (command == texts.Get("strength.open"))
+            return "strength";
+        if (command == texts.Get("status.open"))
+            return "status";
+        var key = string.Join('-', new string([.. command.ToLowerInvariant().Select(sign => char.IsAsciiLetterOrDigit(sign) ? sign : ' ')]).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return command.StartsWith("Cut with ", StringComparison.Ordinal) ? "cut-with" : key;
+    }
+
+    // The tools of each space, in the order of the table. A tool of a bar stays when it cannot act, and then it says what it waits for.
+    // Cutters has the names of the parts that can cut the part in the hand, in the order of their commands.
+    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, IReadOnlyList<string>? cutters = null, bool parts = false)
+    {
+        var known = commands.Select(command => (Key: KeyOf(command.Name), command.Run)).ToList();
+        if (_waiting is { } waiting && known.FirstOrDefault(command => command.Key == waiting) is { Run: { } now })
+        {
+            _waiting = null;
+            now();
+        }
+        else if (_waiting is not null && --_left <= 0)
+        {
+            _waiting = null;
+        }
+
+        var tools = new List<SpaceTool>();
+        foreach (var entry in Table)
+        {
+            var found = known.Where(command => command.Key == entry.Command).Select(command => command.Run).ToList();
+            foreach (var (run, i) in found.Select((run, i) => (run, i)))
+            {
+                var text = entry.Command == "cut-with" && i < cutters?.Count ? WindowTexts.Say("tool.cut-with", cutters[i]) : texts.Get(entry.Text);
+                tools.Add(new SpaceTool(entry.Space, entry.Command, text, entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command)));
+            }
+
+            if (found.Count > 0 || entry.Slot == 0)
+                continue;
+            // A circle with no sketch opens one: on the face in the hand, or on the ground.
+            var open = entry.Command == "circle" ? known.FirstOrDefault(command => command.Key == "circle-here").Run ?? known.FirstOrDefault(command => command.Key == "sketch-xy").Run : null;
+            tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching, parts)));
+        }
+
+        return tools;
+    }
+
+    private void Start(Action run)
+    {
+        _waiting = null;
+        run();
+    }
+
+    private void OpenThen(Action open, string tool)
+    {
+        (_waiting, _left) = (tool, Patience);
+        open();
+    }
+
+    private string Hint(string tool, bool sketching, bool parts) => tool switch
+    {
+        "extrude" => texts.Get("hint.extrude"),
+        "circle" => texts.Get("hint.wait"),
+        "export-stl" or "sheet-page" or "standard-views" when !parts => texts.Get("hint.make"),
+        _ when sketching => texts.Get("hint.finish"),
+        "sheet-page" => texts.Get("hint.sheet"),
+        "export-stl" or "standard-views" => texts.Get("hint.wait"),
+        "snap" => texts.Get("hint.snap"),
+        "fix-here" or "joint" => texts.Get("hint.free-part"),
+        _ => texts.Get("hint.part"),
+    };
+}

@@ -34,6 +34,8 @@ Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
+Client.App.ISessionHost.Listeners : used by row B2.13
+Client.App.StepTexts.Undo : used by row B2.18
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, string, System.Threading.CancellationToken)
@@ -78,33 +80,23 @@ Client.App.Ui.WindowUi.Density
 Client.App.Ui.WindowUi.DimensionLines
 Client.App.Ui.WindowUi.DimensionPlates
 Client.App.Ui.WindowUi.ExportOpen
-Client.App.Ui.WindowUi.FileMenuOpen
-Client.App.Ui.WindowUi.Filter
 Client.App.Ui.WindowUi.FixedRectangles
 Client.App.Ui.WindowUi.FontCount
 Client.App.Ui.WindowUi.HasGlyph(char)
-Client.App.Ui.WindowUi.HiddenListOpen
 Client.App.Ui.WindowUi.HiddenTools
 Client.App.Ui.WindowUi.HistoryArcCovers
 Client.App.Ui.WindowUi.HistoryNode
 Client.App.Ui.WindowUi.ImagesRectangle
 Client.App.Ui.WindowUi.ItemRectangles
 Client.App.Ui.WindowUi.Joint
-Client.App.Ui.WindowUi.ListFontSize
-Client.App.Ui.WindowUi.ListTextWidth(string)
 Client.App.Ui.WindowUi.LookColours()
-Client.App.Ui.WindowUi.OpenFileMenu()
 Client.App.Ui.WindowUi.OpenImages()
-Client.App.Ui.WindowUi.OpenPage()
-Client.App.Ui.WindowUi.OpenStructure(bool)
-Client.App.Ui.WindowUi.OpenViews()
 Client.App.Ui.WindowUi.PadKeyNeed(string)
 Client.App.Ui.WindowUi.PageDragging
 Client.App.Ui.WindowUi.PagePlace
 Client.App.Ui.WindowUi.PageSection
 Client.App.Ui.WindowUi.PageView
 Client.App.Ui.WindowUi.PanelRectangles
-Client.App.Ui.WindowUi.PartLevelOfFrame
 Client.App.Ui.WindowUi.PendingValue
 Client.App.Ui.WindowUi.PreviewTexts
 Client.App.Ui.WindowUi.ProposalCovers
@@ -124,19 +116,12 @@ Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)
 Client.App.Ui.WindowUi.RowsArea
 Client.App.Ui.WindowUi.SheetPadShown
 Client.App.Ui.WindowUi.ShowSheet(Design.Contracts.Drawing.SheetRecord)
-Client.App.Ui.WindowUi.ShownBodies
 Client.App.Ui.WindowUi.SketchStatus(Design.Core.Queries.SketchInfo)
 Client.App.Ui.WindowUi.SketchWindowRectangle
-Client.App.Ui.WindowUi.StructureOpen
-Client.App.Ui.WindowUi.StructureRowFontSize
-Client.App.Ui.WindowUi.StructureTextEnd
 Client.App.Ui.WindowUi.StyleColour(ImGuiCol)
 Client.App.Ui.WindowUi.StyleSizes()
 Client.App.Ui.WindowUi.TextSize(string)
 Client.App.Ui.WindowUi.TextWidths(string)
-Client.App.Ui.WindowUi.TitleParts(Client.App.Ui.DocumentLine)
-Client.App.Ui.WindowUi.ViewCellNeed(string)
-Client.App.Ui.WindowUi.ViewsOpen
 Client.App.Ui.Theme.GroundAt(int, int, int, int)
 Client.Vulkan.FileDialogState.Waiting
 Client.Vulkan.GraphicsDevice.ValidationMessageCount

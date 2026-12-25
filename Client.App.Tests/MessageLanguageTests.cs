@@ -33,7 +33,7 @@ public sealed class MessageLanguageTests
 
     private static UiDrawData Frames(WindowUi ui, string scene, int width, int height)
     {
-        ui.ShowStatus(new SessionStatus(7, false, StepTexts.StepName("SetSketchConstraintValue"), true));
+        ui.ShowStatus(new SessionStatus(7, true));
         if (scene == File)
             ui.ShowMessage((DiagnosticCodes.IoLoadFailed, Text(scene)), project: true);
         IReadOnlyList<HistoryStep> history = scene == Selected ? [new HistoryStep(Guid.NewGuid(), "Subtract", HistorySteps.KindText("Subtract"), "correct", null, HistoryTap.None)] : [];
@@ -77,20 +77,6 @@ public sealed class MessageLanguageTests
     });
 
     private static Vector4 Place(WindowUi ui, string label) => ui.ItemRectangle(WindowUi.PadItem(label)) ?? throw new InvalidOperationException($"The pad has no {label}.");
-
-    // The step beside the button of the undo shows on the PC. Each one fits there in each language.
-    [Theory]
-    [InlineData("fr")]
-    [InlineData("en")]
-    public void No_Step_Is_Cut(string language) => TestLanguage.In(language, () =>
-    {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre, false);
-        foreach (var name in Design.Core.Hosting.HandlerCatalog.CommandHandlers().Select(handler => handler.CommandName))
-        {
-            var width = ui.TextWidths($"{WindowUi.UndoStepWord} {StepTexts.StepName(name)}").Sans;
-            Assert.True(width <= 1440f * WindowUi.UndoStepShare, $"{language}: the step of {name} has a width of {width}.");
-        }
-    });
 
     [VulkanImageFact]
     public void The_Messages_Show_In_Each_Language()
