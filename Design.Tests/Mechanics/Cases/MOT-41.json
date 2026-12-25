@@ -1,0 +1,23 @@
+{
+  "case": "MOT-41",
+  "title": "Several axes with loss",
+  "source": "pieces-reliees, case 41",
+  "rows": ["S2.6"],
+  "checked": "one agent calculated it, with two methods that agree: the sweeps and the list of all states",
+  "given": [
+    { "name": "random cases", "value": "4,500 with eta back of 0 or more; 4,500 holding screws inside the condition of 3.9" }
+  ],
+  "answers": [
+    { "name": "eta back of 0 or more: cases with one answer", "unit": "1", "value": 4500, "tolerance": 0, "sheet": "4500", "how": "list of all states" },
+    { "name": "holding screws, inside the condition: cases with one answer", "unit": "1", "value": 4500, "tolerance": 0, "sheet": "4500", "how": "same" },
+    { "name": "largest relative difference of the sweeps", "unit": "1", "value": 0, "tolerance": 0.000001, "sheet": "0", "how": "against the list; the trial gave 9e-12" },
+    { "name": "outside the condition: word", "verdict": "not-verified", "how": "no answer or several are possible" }
+  ],
+  "plantedErrors": [
+    { "error": "the condition is not tested", "name": "outside the condition: word", "verdict": "good" },
+    { "error": "one case jams", "name": "holding screws, inside the condition: cases with one answer", "value": 4499, "unit": "1" }
+  ],
+  "readings": [
+    "The random cases are in no file: the programmer draws them from a fixed seed. My trial needed at most 204 sweeps (the sheet: 109)."
+  ]
+}

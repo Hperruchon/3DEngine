@@ -1,0 +1,20 @@
+{
+  "case": "STR-19",
+  "title": "Short bar",
+  "source": "resistance, case 19",
+  "rows": ["S1.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "nu", "value": 0.35 },
+    { "name": "section", "value": "square" }
+  ],
+  "answers": [
+    { "name": "L/h 3: the shear adds", "unit": "%", "value": 9, "tolerance": 0.01, "sheet": "9.00", "how": "0.6 * (1 + 0.35) / 3^2" },
+    { "name": "L/h 5: the shear adds", "unit": "%", "value": 3.24, "tolerance": 0.01, "sheet": "3.24", "how": "0.6 * (1 + 0.35) / 5^2" },
+    { "name": "L/h 10: the shear adds", "unit": "%", "value": 0.81, "tolerance": 0.01, "sheet": "0.81", "how": "0.6 * (1 + 0.35) / 10^2" }
+  ],
+  "plantedErrors": [
+    { "error": "nu forgotten", "name": "L/h 5: the shear adds", "value": 2.4, "unit": "%" },
+    { "error": "shear factor 5/6 forgotten", "name": "L/h 5: the shear adds", "value": 2.7, "unit": "%" }
+  ]
+}

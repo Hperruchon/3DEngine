@@ -1,0 +1,37 @@
+{
+  "case": "MOT-06",
+  "title": "Pendulum",
+  "source": "pieces-reliees, case 6",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "length", "value": 1, "unit": "m" },
+    { "name": "mass", "value": 1, "unit": "kg" },
+    { "name": "step", "value": "1/1024", "unit": "s" }
+  ],
+  "answers": [
+    { "name": "period, small swing", "unit": "s", "value": 2.00606668071, "tolerance": 0.00000201, "sheet": "2.0060667", "how": "2 pi sqrt(1/9.81)" },
+    {
+      "name": "period from 5 degrees",
+      "unit": "s",
+      "value": 2.00702191447,
+      "tolerance": 0.00000201,
+      "sheet": "2.0070219",
+      "how": "small period / mean(1, cos(2.5 degrees)), arithmetic-geometric mean"
+    },
+    {
+      "name": "period from 90 degrees",
+      "unit": "s",
+      "value": 2.36784194758,
+      "tolerance": 0.00000237,
+      "sheet": "2.3678419",
+      "how": "small period / mean(1, cos(45 degrees))"
+    },
+    { "name": "released level: speed at the bottom", "unit": "m/s", "value": 4.42944691807, "tolerance": 0.00000443, "sheet": "4.4294469", "how": "sqrt(2 * 9.81 * 1)" },
+    { "name": "released level: effort in the rod at the bottom", "unit": "N", "value": 29.43, "tolerance": 0.0000294, "sheet": "29.43", "how": "m g + m v^2 / L = 3 * 9.81" }
+  ],
+  "plantedErrors": [
+    { "error": "gravity 9.8", "name": "period, small swing", "value": 2.00708992315, "unit": "s" },
+    { "error": "degree read as radian", "name": "period from 5 degrees", "value": 2.23438278324, "unit": "s" }
+  ]
+}

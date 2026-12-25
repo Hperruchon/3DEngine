@@ -1,0 +1,23 @@
+{
+  "case": "MOT-05",
+  "title": "Block with friction",
+  "source": "pieces-reliees, case 5",
+  "rows": ["S2.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "mass", "value": 1, "unit": "kg" },
+    { "name": "friction, hold", "value": 0.3, "unit": "1" },
+    { "name": "friction, slide", "value": 0.2, "unit": "1" }
+  ],
+  "answers": [
+    { "name": "push 2.9 N: speed after 1 s", "unit": "m/s", "value": 0, "tolerance": 0, "sheet": "0", "how": "2.9 is below 0.3 * 9.81 = 2.943" },
+    { "name": "push 3.0 N: speed after 1 s", "unit": "m/s", "value": 1.038, "tolerance": 1.04e-9, "sheet": "1.038", "how": "(3 - 0.2 * 9.81) / 1" },
+    { "name": "thrown at 1 m/s: distance", "unit": "mm", "value": 254.841997961, "tolerance": 2.55e-7, "sheet": "254.842", "how": "1 / (2 * 0.2 * 9.81)" },
+    { "name": "thrown at 1 m/s: time", "unit": "s", "value": 0.509683995923, "tolerance": 5.1e-10, "sheet": "0.5097", "how": "1 / (0.2 * 9.81)" },
+    { "name": "thrown at 1 m/s: energy lost", "unit": "J", "value": 0.5, "tolerance": 5e-10, "sheet": "0.5", "how": "1 * 1^2 / 2" }
+  ],
+  "plantedErrors": [
+    { "error": "the slide value is used at rest", "name": "push 2.9 N: speed after 1 s", "value": 0.938, "unit": "m/s" },
+    { "error": "sign of the friction", "name": "push 3.0 N: speed after 1 s", "value": 4.962, "unit": "m/s" }
+  ]
+}

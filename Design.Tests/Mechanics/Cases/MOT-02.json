@@ -1,0 +1,32 @@
+{
+  "case": "MOT-02",
+  "title": "Spring",
+  "source": "pieces-reliees, case 2",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "spring", "value": 100, "unit": "N/m" },
+    { "name": "mass", "value": 1, "unit": "kg" },
+    { "name": "start", "value": 10, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "period", "unit": "s", "value": 0.628318530718, "tolerance": 6.28e-10, "sheet": "0.6283185", "how": "2 pi / sqrt(100/1)" },
+    { "name": "energy after one period, 64 steps", "unit": "J", "value": 0.005, "tolerance": 5e-15, "sheet": "0.005", "how": "100 * 0.01^2 / 2; the middle rule keeps it" },
+    {
+      "name": "place after one period, 64 steps",
+      "unit": "mm",
+      "value": 9.99987302699,
+      "tolerance": 1e-8,
+      "sheet": "9.999873",
+      "how": "one step turns by 2 atan(w h / 2) = 2 atan(pi/64); 10 cos(128 atan(pi/64))"
+    },
+    { "name": "place after one period, 128 steps", "unit": "mm", "value": 9.99999204696, "tolerance": 1e-8, "sheet": "9.999992", "how": "10 cos(256 atan(pi/128))" }
+  ],
+  "plantedErrors": [
+    { "error": "the effort is taken at the start of the step", "name": "energy after one period, 64 steps", "value": 0.00923808360442, "unit": "J" },
+    { "error": "step not halved", "name": "place after one period, 128 steps", "value": 9.99987302699, "unit": "mm" }
+  ],
+  "readings": [
+    "The error of the place at the top of the swing becomes 16 times smaller, not 4: the speed there is 0. The error of the speed becomes 3.996 times smaller. Test the ratio 3.6 to 4.4 on the speed."
+  ]
+}

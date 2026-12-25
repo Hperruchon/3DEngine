@@ -1,0 +1,35 @@
+{
+  "case": "MOT-17",
+  "title": "Arm held by friction",
+  "source": "pieces-reliees, case 17",
+  "rows": ["S2.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "case 16, level, at rest" },
+    { "name": "friction", "value": "1 % above, then 1 % below the needed effort" }
+  ],
+  "answers": [
+    {
+      "name": "1 % above: largest speed in 10 s",
+      "unit": "rad/s",
+      "value": 0,
+      "tolerance": 0,
+      "sheet": "0",
+      "how": "0.198162 is above 0.1962 and 0.0495405 is above 0.04905"
+    },
+    {
+      "name": "1 % below: first acceleration of the hip",
+      "unit": "rad/s2",
+      "value": -0.73575,
+      "tolerance": 7.36e-7,
+      "added": true,
+      "how": "(0.99 - 1) * 0.1962 / 0.00266667; the elbow still holds, it needs 0.0484369"
+    },
+    { "name": "1 % below: first acceleration of the elbow", "unit": "rad/s2", "value": 0, "tolerance": 0, "added": true, "how": "0.0484369 is below 0.0485595" }
+  ],
+  "plantedErrors": [
+    { "error": "a joint at rest creeps", "name": "1 % above: largest speed in 10 s", "value": 0.000001, "unit": "rad/s" },
+    { "error": "both joints slide", "name": "1 % below: first acceleration of the elbow", "value": 1.6817142857, "unit": "rad/s2" }
+  ],
+  "readings": ["\"1 % below\" is read at both joints. The sheet asks only that it moves."]
+}

@@ -1,0 +1,36 @@
+{
+  "case": "STR-03",
+  "title": "Catch of box 1, low side",
+  "source": "resistance, case 3",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" }
+  ],
+  "answers": [
+    { "name": "softness factor", "unit": "1", "value": 0.617719971093, "tolerance": 0.00309, "sheet": "0.6177", "how": "1 / (1 + 5.6 / 55.37)^5" },
+    { "name": "low stiffness", "unit": "N/mm", "value": 0.299258952404, "tolerance": 0.0015, "sheet": "0.2992", "how": "0.6177 * 893.24 * 2.275 * 5.45^3 / (4 * 55.37^3)" },
+    { "name": "low overlap", "unit": "mm", "value": 0.495, "tolerance": 0.00248, "sheet": "0.495", "how": "1 - 0.125 - 0.26 - 0.12" },
+    { "name": "force on one arm", "unit": "N", "value": 0.14813318144, "tolerance": 0.000741, "sheet": "0.1481", "how": "0.29926 * 0.495" },
+    { "name": "hold of one arm", "unit": "N", "value": 0.188533140015, "tolerance": 0.000943, "sheet": "0.1885", "how": "0.14813 * 1.12 / 0.88" },
+    { "name": "hold / weight", "unit": "1", "value": 1.02712159406, "tolerance": 0.00514, "sheet": "1.03", "how": "/ 0.18355" },
+    { "name": "word", "verdict": "depends", "sentence": "Dis comment tu imprimes", "how": "1.027 is between 1 and 1.2" },
+    { "name": "stiffness where the word becomes good", "unit": "MPa", "value": 1043.58432945, "tolerance": 5.22, "sheet": "1044", "how": "893.24 * 1.2 / 1.02712" }
+  ],
+  "plantedErrors": [
+    { "error": "the mean of the study is the low side (1245 MPa)", "name": "hold of one arm", "value": 0.26286446857, "unit": "N" },
+    { "error": "the mean minus one deviation (1162 MPa)", "name": "hold of one arm", "value": 0.245179197197, "unit": "N" },
+    { "error": "the margin of 1.2 is forgotten", "name": "word", "verdict": "good" }
+  ],
+  "readings": [
+    "893 in place of 893.24 gives 0.18848 N, inside the tolerance.",
+    "The other planted errors of objects.md 3.7 are in STR-ARM-ERRORS."
+  ]
+}

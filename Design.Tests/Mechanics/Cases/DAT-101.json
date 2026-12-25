@@ -1,0 +1,24 @@
+{
+  "case": "DAT-101",
+  "title": "Servo at another voltage",
+  "source": "faits-a-confirmer, DAT-101",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "row 7.4 V", "value": "2.5 A blocked, 0.15 A free, 1.9123 N.m, 312.5 deg/s" },
+    { "name": "row of the maker, 6 V", "value": "1.6181 N.m, 252.1 deg/s" }
+  ],
+  "answers": [
+    { "name": "resistance", "unit": "ohm", "value": 2.96, "tolerance": 0.00296, "sheet": "2.960", "how": "7.4 / 2.5" },
+    { "name": "effort for each ampere", "unit": "N.m/A", "value": 0.813744680851, "tolerance": 0.000814, "sheet": "0.81374", "how": "1.9123 / (2.5 - 0.15)" },
+    { "name": "voltage for each speed", "unit": "V.s/rad", "value": 1.27535821534, "tolerance": 0.00128, "sheet": "1.27536", "how": "(7.4 - 0.15 * 2.96) / (312.5 degrees)" },
+    { "name": "6 V: blocked current", "unit": "A", "value": 2.02702702703, "tolerance": 0.00203, "sheet": "2.0270", "how": "6 / 2.96" },
+    { "name": "6 V: blocked effort", "unit": "N.m", "value": 1.52742075906, "tolerance": 0.00153, "sheet": "1.5274", "how": "0.81374 (2.0270 - 0.15)" },
+    { "name": "6 V: free speed", "unit": "deg/s", "value": 249.604657849, "tolerance": 0.25, "sheet": "249.60", "how": "(6 - 0.15 * 2.96) / 1.27536" },
+    { "name": "line against the 6 V row", "property": "below it in effort and in speed", "how": "1.5274 for 1.6181; 249.60 for 252.1" }
+  ],
+  "plantedErrors": [
+    { "error": "free current forgotten", "name": "effort for each ampere", "value": 0.76492, "unit": "N.m/A" },
+    { "error": "free current forgotten", "name": "6 V: free speed", "value": 253.378378378, "unit": "deg/s" }
+  ]
+}

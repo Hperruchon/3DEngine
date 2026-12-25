@@ -1,0 +1,26 @@
+{
+  "case": "STR-12",
+  "title": "Published clip",
+  "source": "resistance, case 12",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and a published guide gives it",
+  "given": [
+    { "name": "length", "value": 19, "unit": "mm" },
+    { "name": "width", "value": 9.5, "unit": "mm" },
+    { "name": "thickness", "value": "3.28 at the root, half at the tip", "unit": "mm" },
+    { "name": "strain", "value": 2, "unit": "%" },
+    { "name": "stiffness", "value": 1815, "unit": "MPa" },
+    { "name": "friction", "value": 0.6 },
+    { "name": "angle", "value": 30, "unit": "degree" }
+  ],
+  "answers": [
+    { "name": "force across", "unit": "N", "value": 32.54416, "tolerance": 0.163, "sheet": "32.544", "how": "9.5 * 3.28^2 * 1815 * 0.02 / (6 * 19)" },
+    { "name": "factor", "unit": "1", "value": 1.80135950693, "tolerance": 0.00901, "sheet": "1.8014", "how": "(0.6 + tan 30) / (1 - 0.6 tan 30)" },
+    { "name": "push", "unit": "N", "value": 58.623732011, "tolerance": 0.293, "sheet": "58.624", "how": "32.544 * 1.8014" }
+  ],
+  "plantedErrors": [
+    { "error": "friction forgotten", "name": "push", "value": 18.7893795366, "unit": "N" },
+    { "error": "degree read as radian", "name": "factor", "value": -1.19865641174, "unit": "1" }
+  ],
+  "readings": ["The guide rounds the push to 58.5."]
+}

@@ -1,0 +1,90 @@
+{
+  "case": "STR-ARM-ERRORS",
+  "title": "Side arms: shakes, stops and planted errors",
+  "source": "objects.md 3.4 and 3.7",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" }
+  ],
+  "answers": [
+    { "name": "hold, filling not known", "unit": "N", "value": 0.188533140015, "tolerance": 0.000943, "sheet": "0.1885", "how": "STR-03" },
+    { "name": "hold, full", "unit": "N", "value": 0.49811720303, "tolerance": 0.00249, "sheet": "0.4981", "how": "STR-08" },
+    {
+      "name": "full: acceleration that grows slowly",
+      "unit": "m/s2",
+      "value": 12.3746949468,
+      "tolerance": 0.0619,
+      "sheet": "12.37",
+      "how": "(0.49812 / 1.2 - 0.18355) / 0.018711"
+    },
+    { "name": "full: acceleration that starts at once", "unit": "m/s2", "value": 6.18734747339, "tolerance": 0.0309, "sheet": "6.19", "how": "half of it" },
+    { "name": "filling not known: acceleration", "property": "none", "how": "the hold with its margin is below the weight" },
+    {
+      "name": "work of one arm, filling not known",
+      "unit": "mJ",
+      "value": 0.0466619521536,
+      "tolerance": 0.000233,
+      "sheet": "0.0467",
+      "how": "0.29926 * 0.495^2 / 2 * 1.12 / 0.88"
+    },
+    { "name": "work of one arm, full", "unit": "mJ", "value": 0.12328400775, "tolerance": 0.000616, "sheet": "0.1233", "how": "same with 0.79066" },
+    {
+      "name": "highest work of both arms",
+      "unit": "mJ",
+      "value": 11.9016162214,
+      "tolerance": 0.0595,
+      "sheet": "11.90",
+      "how": "K x^2 * 2.2258 + 2 * 0.38 K x * 2.4 + 0.38 * 0.18355 * 4.8; K 2.6278, x 1.055"
+    },
+    {
+      "name": "sudden stop, lying flat, stays below, filling not known",
+      "unit": "m/s",
+      "value": 0.033931558622,
+      "tolerance": 0.00017,
+      "sheet": "0.0339",
+      "how": "sqrt(2 (W / 1.2) / m) / 1.9"
+    },
+    { "name": "sudden stop, lying flat, stays below, full", "unit": "m/s", "value": 0.0551538367296, "tolerance": 0.000276, "sheet": "0.0552", "how": "same" },
+    {
+      "name": "sudden stop, opening down, stays below, full",
+      "unit": "m/s",
+      "value": 0.0187528317245,
+      "tolerance": 0.0000938,
+      "sheet": "0.0188",
+      "how": "W / 1.2 - 0.18355 * 0.495 in place of W / 1.2"
+    },
+    { "name": "sudden stop, opens above", "unit": "m/s", "value": 1.12789728705, "tolerance": 0.00564, "sheet": "1.128", "how": "sqrt(2 * 11.90e-3 / 0.018711)" },
+    { "name": "repeated shake: word", "verdict": "not-verified", "sentence": "Pas vérifié : secousse répétée", "how": "the lid can find its own beat on the catch" }
+  ],
+  "plantedErrors": [
+    { "error": "perfect clamp (filling not known)", "name": "hold, filling not known", "value": 0.305208102113, "unit": "N" },
+    { "error": "perfect clamp (full)", "name": "hold, full", "value": 0.806380279642, "unit": "N" },
+    { "error": "play forgotten (filling not known)", "name": "hold, filling not known", "value": 0.287560647901, "unit": "N" },
+    { "error": "play forgotten (full)", "name": "hold, full", "value": 0.759754521793, "unit": "N" },
+    { "error": "printed corners forgotten (filling not known)", "name": "hold, filling not known", "value": 0.234238143655, "unit": "N" },
+    { "error": "printed corners forgotten (full)", "name": "hold, full", "value": 0.618872888613, "unit": "N" },
+    { "error": "length doubled (filling not known)", "name": "hold, filling not known", "value": 0.0300880074624, "unit": "N" },
+    { "error": "length doubled (full)", "name": "hold, full", "value": 0.0794945340684, "unit": "N" },
+    { "error": "width and height exchanged (filling not known)", "name": "hold, filling not known", "value": 0.0418039777751, "unit": "N" },
+    { "error": "width and height exchanged (full)", "name": "hold, full", "value": 0.110448913561, "unit": "N" },
+    { "error": "mean of the study", "name": "hold, filling not known", "value": 0.26286446857, "unit": "N" },
+    { "error": "mean minus one deviation", "name": "hold, filling not known", "value": 0.245179197197, "unit": "N" },
+    { "error": "printed corners forgotten and two arms", "name": "sudden stop, lying flat, stays below, filling not known", "value": 0.059619554128, "unit": "m/s" },
+    { "error": "printed corners forgotten and two arms", "name": "sudden stop, lying flat, stays below, full", "value": 0.0969082260824, "unit": "m/s" },
+    { "error": "the sudden start is forgotten", "name": "full: acceleration that starts at once", "value": 12.3746949468, "unit": "m/s2" },
+    { "error": "margin forgotten in the shake", "name": "full: acceleration that grows slowly", "value": 16.8116339361, "unit": "m/s2" },
+    { "error": "margin forgotten in the shake", "name": "filling not known: acceleration", "property": "0.266 m/s2" }
+  ],
+  "readings": [
+    "Width and height exchanged: only the drawn sizes change place. The errors 0.15 and 0.125 stay with the names.",
+    "Length doubled: 110 + 0.37, and the softness factor uses it too."
+  ]
+}

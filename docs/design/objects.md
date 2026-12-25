@@ -237,7 +237,7 @@ Each fault file says "Rempli à fond", as the good file. One more file is the go
 | K-F. Arms 10 long | **pas vérifié**, outside the checked range. Use it as a test of the range, not as a fault of the score | L/t 1.8 |
 | K-CONTROL. Lid of PLA with the typed density of steel (7.85), same shape and same stiffness | **ça dépend**: weight 1.162 N, hold from 0.188 N, or 0.498 N full | proves that the density is used |
 
-**No fault of set 1 may ask for « le bras casse ».** A short arm in a lid has a soft root. Calculated: an arm 10 x 3.2 with a bump of 1.5 stretches by at least 1.07 % only, far below the break limit of 3.127 %. A "refusé" would have no proof. The breaking fault belongs to the clip on a thick wall (package B5.10): clip 10 x 2.4 x 10, undercut **2.0**. It stretches by at least 3.9 %: refusé. With the undercut 1.5 (last lines of `resistance` case 15), the moment at the wall gives at least 2.8 to 3.1 %. That is not a proof of break. This clip stays refusé for another reason: at least 26.7 N to open.
+**No fault of set 1 may ask for « le bras casse ».** A short arm in a lid has a soft root. Calculated: an arm 10 x 3.2 with a bump of 1.5 stretches by at least 1.07 % only, far below the break limit of 3.127 %. A "refusé" would have no proof. The breaking fault belongs to the clip on a thick wall (package B5.10): clip 10 x 2.4 x 10, undercut **2.0**. It stretches by at least 3.7 %: refusé. With the undercut 1.5 (last lines of `resistance` case 15), the moment at the wall gives at least 2.6 %. That is not a proof of break. This clip stays refusé for another reason: at least 25.0 N to open.
 
 ---
 

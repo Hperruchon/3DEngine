@@ -1,0 +1,19 @@
+{
+  "case": "STR-17",
+  "title": "Two simple bars",
+  "source": "resistance, case 17",
+  "rows": ["S1.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "aluminium", "value": "100 x 10 x 2 mm, 70,000 MPa, 1 N at the end" },
+    { "name": "steel", "value": "1000 x 10 x 10 mm, 210,000 MPa, pulled by 1000 N" }
+  ],
+  "answers": [
+    { "name": "aluminium: end moves", "unit": "mm", "value": 0.714285714286, "tolerance": 7.14e-7, "sheet": "0.7143", "how": "1 * 100^3 / (3 * 70000 * 10 * 2^3 / 12)" },
+    { "name": "aluminium: stress", "unit": "MPa", "value": 15, "tolerance": 0.000015, "sheet": "15", "how": "6 * 100 / (10 * 2^2)" },
+    { "name": "steel: longer by", "unit": "mm", "value": 0.047619047619, "tolerance": 4.76e-8, "sheet": "0.0476", "how": "1000 * 1000 / (210000 * 100)" }
+  ],
+  "plantedErrors": [
+    { "error": "width and thickness exchanged", "name": "aluminium: end moves", "value": 0.0285714285714, "unit": "mm" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "case": "DAT-111",
+  "title": "Typed filling",
+  "source": "faits-a-confirmer, DAT-111",
+  "rows": ["B5.4"],
+  "checked": "a rule, and STR-03",
+  "given": [
+    { "name": "filling", "value": "15 % and 25 %" }
+  ],
+  "answers": [
+    {
+      "name": "15 %, strength: word",
+      "verdict": "not-verified",
+      "sentence": "Je n’ai pas de mesure pour une pièce remplie à moins de 25 %.",
+      "how": "no measure below 25 %"
+    },
+    { "name": "15 %, catch: word", "verdict": "not-verified", "how": "same" },
+    { "name": "25 %: low stiffness", "unit": "MPa", "value": 893.24063, "tolerance": 0.893, "sheet": "893", "how": "DAT-105" },
+    { "name": "25 %: hold of the catch", "unit": "N", "value": 0.188533140015, "tolerance": 0.000943, "added": true, "how": "STR-03" },
+    { "name": "25 %, catch: word", "verdict": "depends", "added": true, "how": "STR-03" }
+  ],
+  "plantedErrors": [
+    { "error": "893 is used for 15 %", "name": "15 %, catch: word", "verdict": "depends" }
+  ]
+}

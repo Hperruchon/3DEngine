@@ -1,0 +1,34 @@
+{
+  "case": "MOT-42",
+  "title": "The driver does not ring",
+  "source": "pieces-reliees, case 42",
+  "rows": ["S2.6"],
+  "checked": "one agent calculated it, with one program; a formula gives the three lags too",
+  "given": [
+    { "name": "arm", "value": "200 mm, 99.2 g, 0.5 kg at its end" },
+    { "name": "servo", "value": "STS3215, 7.4 V: 1.9123 N.m, 312.5 degrees for each second" },
+    { "name": "rotor", "value": 0.024, "unit": "kg.m2" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "motion", "value": "level to upright" }
+  ],
+  "answers": [
+    { "name": "1 s, 1,024 steps: jumps of effort above 0.6 N.m", "unit": "1", "atMost": 19, "how": "the sheet says fewer than 20; the trial gave 5" },
+    {
+      "name": "1.5 s, 32 steps: lag",
+      "unit": "degree",
+      "value": 0.02197265625,
+      "tolerance": 0.00001,
+      "sheet": "0.0220",
+      "how": "a h^2 / 18, a = 180 degree/s2, h = 1.5/32 s; a third of the time falls at 1/3 or 2/3 of a step"
+    },
+    { "name": "1.5 s, 64 steps: lag", "unit": "degree", "value": 0.0054931640625, "tolerance": 0.00001, "sheet": "0.0055", "how": "4 times smaller" },
+    { "name": "1.5 s, 128 steps: lag", "unit": "degree", "value": 0.00137329101563, "tolerance": 0.00001, "sheet": "0.0014", "how": "4 times smaller" }
+  ],
+  "plantedErrors": [
+    { "error": "aim at 2 e / h - v", "name": "1 s, 1,024 steps: jumps of effort above 0.6 N.m", "value": 367, "unit": "1" },
+    { "error": "the error does not fall", "name": "1.5 s, 64 steps: lag", "value": 0.02197265625, "unit": "degree" }
+  ],
+  "readings": [
+    "The three lags exist only when a third of the time falls inside a step. With a step limit at each third the lag is 0, and the test must then use the error 0."
+  ]
+}

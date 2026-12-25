@@ -1,0 +1,19 @@
+{
+  "case": "MOT-38",
+  "title": "Stepper",
+  "source": "pieces-reliees, case 38",
+  "rows": ["S2.6"],
+  "checked": "a rule, no number",
+  "given": [
+    { "name": "effort", "value": "1 % above the curve at its speed" }
+  ],
+  "answers": [
+    { "name": "with a curve: word", "verdict": "refused", "how": "it loses its place" },
+    { "name": "no curve: word", "verdict": "not-verified", "how": "a needed value is missing" }
+  ],
+  "plantedErrors": [
+    { "error": "it is only late", "name": "with a curve: word", "verdict": "depends" },
+    { "error": "the hold effort stands for the curve", "name": "no curve: word", "verdict": "good" }
+  ],
+  "readings": ["The sheet gives no curve. The programmer takes a curve of 2 points in the test."]
+}

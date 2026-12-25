@@ -1,0 +1,20 @@
+{
+  "case": "MOT-03",
+  "title": "Spring with a damper",
+  "source": "pieces-reliees, case 3",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "spring", "value": 100, "unit": "N/m" },
+    { "name": "mass", "value": 1, "unit": "kg" },
+    { "name": "damper", "value": 2, "unit": "N.s/m" },
+    { "name": "steps", "value": 256, "unit": "for each period" }
+  ],
+  "answers": [
+    { "name": "ratio after one period", "unit": "1", "value": 0.531802082944, "tolerance": 0.0000532, "sheet": "0.5318021", "how": "exp(-c T / (2 m)) = exp(-0.6314838)" },
+    { "name": "period", "unit": "s", "value": 0.6314838834, "tolerance": 0.0000631, "sheet": "0.6314838", "how": "2 pi / sqrt(100 - 1)" }
+  ],
+  "plantedErrors": [
+    { "error": "c / m in place of c / (2 m)", "name": "ratio after one period", "value": 0.282813455424, "unit": "1" }
+  ]
+}

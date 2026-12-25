@@ -1,0 +1,20 @@
+{
+  "case": "MOT-01",
+  "title": "Free fall",
+  "source": "pieces-reliees, case 1",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "time", "value": 1, "unit": "s" }
+  ],
+  "answers": [
+    { "name": "place after 1 s", "unit": "m", "value": -4.905, "tolerance": 4.9e-12, "sheet": "-4.905", "how": "-9.81 * 1^2 / 2" },
+    { "name": "speed after 1 s", "unit": "m/s", "value": -9.81, "tolerance": 9.81e-12, "sheet": "-9.81", "how": "-9.81 * 1" }
+  ],
+  "plantedErrors": [
+    { "error": "gravity 9.8", "name": "place after 1 s", "value": -4.9, "unit": "m" }
+  ],
+  "readings": [
+    "The middle rule is exact for a constant acceleration, so a halved step gives no smaller error. Do not test the ratio 3.6 to 4.4 here."
+  ]
+}

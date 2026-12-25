@@ -1,0 +1,28 @@
+{
+  "case": "MOT-08",
+  "title": "Motor alone",
+  "source": "pieces-reliees, case 8",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "voltage", "value": 12, "unit": "V" },
+    { "name": "resistance", "value": 2, "unit": "ohm" },
+    { "name": "constant", "value": 0.02, "unit": "N.m/A" },
+    { "name": "rotor", "value": 0.00001, "unit": "kg.m2" }
+  ],
+  "answers": [
+    { "name": "stall effort", "unit": "N.m", "value": 0.12, "tolerance": 1.2e-10, "sheet": "0.12", "how": "12 / 2 * 0.02" },
+    { "name": "speed with no load", "unit": "rad/s", "value": 600, "tolerance": 6e-7, "sheet": "600", "how": "12 / 0.02" },
+    {
+      "name": "speed after 0.05 s",
+      "unit": "rad/s",
+      "value": 379.272335297,
+      "tolerance": 0.00379,
+      "sheet": "379.27234",
+      "how": "600 (1 - exp(-t / 0.05)); 0.05 = 1e-5 * 600 / 0.12"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "the effort does not fall with the speed", "name": "speed after 0.05 s", "value": 600, "unit": "rad/s" }
+  ]
+}

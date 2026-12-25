@@ -1,0 +1,32 @@
+{
+  "case": "STR-16",
+  "title": "Arms too thin",
+  "source": "resistance, case 16",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" },
+    { "name": "width of the arm", "value": 3.2, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "full: hold", "unit": "N", "value": 0.10672014509, "tolerance": 0.000534, "sheet": "0.1067", "how": "as case 3, width 3.05, factor from 3.2" },
+    { "name": "full: hold / weight", "unit": "1", "value": 0.581407414819, "tolerance": 0.00291, "sheet": "0.58", "how": "/ 0.18355" },
+    { "name": "filling not known: hold", "unit": "N", "value": 0.0403926705086, "tolerance": 0.000202, "sheet": "0.0404", "how": "same with 893.24" },
+    { "name": "filling not known: hold / weight", "unit": "1", "value": 0.220057779328, "tolerance": 0.0011, "sheet": "0.22", "how": "/ 0.18355" },
+    { "name": "word", "verdict": "depends", "how": "the low hold is below the weight, the high hold 2.44 N is above it" }
+  ],
+  "plantedErrors": [
+    { "error": "the drawn width 5.6 is used", "name": "full: hold", "value": 0.49811720303, "unit": "N" },
+    { "error": "the thin arm is not seen", "name": "word", "verdict": "good" }
+  ],
+  "readings": [
+    "The range L/t of the law (6.25 to 17.2) reads the drawn sizes: 55 / 3.2 = 17.19 is inside. With the made sizes it is outside."
+  ]
+}

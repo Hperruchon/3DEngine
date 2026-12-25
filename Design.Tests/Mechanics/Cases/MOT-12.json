@@ -1,0 +1,28 @@
+{
+  "case": "MOT-12",
+  "title": "Trap: a weight that turns a screw",
+  "source": "pieces-reliees, case 12",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "screw", "value": "case 11, lead 8 mm" },
+    { "name": "load", "value": 50, "unit": "N" },
+    { "name": "rotor", "value": 0.000001, "unit": "kg.m2" }
+  ],
+  "answers": [
+    {
+      "name": "acceleration down",
+      "unit": "m/s2",
+      "value": 7.61425723786,
+      "tolerance": 0.00000761,
+      "sheet": "7.6142572",
+      "how": "50 eb / (m eb + J (2 pi / l)^2); eb = 0.4196864, m = 50 / 9.81, J (2 pi / l)^2 = 0.6168503 kg"
+    },
+    { "name": "fall after 1 s", "unit": "m", "value": 3.80712861893, "tolerance": 0.00000381, "sheet": "3.8071286", "how": "a / 2" }
+  ],
+  "plantedErrors": [
+    { "error": "friction calculated from the load of the last pass (the forbidden shortcut)", "name": "fall after 1 s", "value": 2.78691357618, "unit": "m" },
+    { "error": "loss reversed", "name": "fall after 1 s", "value": 4.57380732988, "unit": "m" }
+  ],
+  "readings": ["The shortcut gives 2.787 with two passes, 1.836 with one and 3.666 with five. The sheet gives 2.79."]
+}

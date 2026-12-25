@@ -1,0 +1,22 @@
+{
+  "case": "DAT-103",
+  "title": "Servo with no end",
+  "source": "faits-a-confirmer, DAT-103",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "rated effort, 7.4 V", "value": 0.4903325, "unit": "N.m" },
+    { "name": "rated effort, 6 V", "value": 0.392266, "unit": "N.m" }
+  ],
+  "answers": [
+    { "name": "7.4 V: low limit", "unit": "N.m", "value": 0.44129925, "tolerance": 0.000441, "sheet": "0.441", "how": "0.9 * 5 kg.cm" },
+    { "name": "7.4 V: high limit", "unit": "N.m", "value": 0.53936575, "tolerance": 0.000539, "sheet": "0.539", "how": "1.1 * 5 kg.cm" },
+    { "name": "6 V: high limit", "unit": "N.m", "value": 0.4314926, "tolerance": 0.000431, "sheet": "0.431", "how": "1.1 * 4 kg.cm" },
+    { "name": "0.43 N.m at 7.4 V: word", "verdict": "good", "how": "below 0.441" },
+    { "name": "0.45 N.m at 7.4 V: word", "verdict": "depends", "how": "between the two" },
+    { "name": "0.45 N.m at 6 V: word", "verdict": "refused", "how": "above 0.431" }
+  ],
+  "plantedErrors": [
+    { "error": "the 7.4 V row is used at 6 V", "name": "0.45 N.m at 6 V: word", "verdict": "depends" }
+  ]
+}

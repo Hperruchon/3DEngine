@@ -1,0 +1,29 @@
+{
+  "case": "STR-05",
+  "title": "Catch with no friction",
+  "source": "resistance, case 5",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" }
+  ],
+  "answers": [
+    { "name": "full: hold", "unit": "N", "value": 0.391377802381, "tolerance": 0.00196, "sheet": "0.3914", "how": "0.79066 * 0.495" },
+    { "name": "full: hold / weight", "unit": "1", "value": 2.13221183412, "tolerance": 0.0107, "sheet": "2.13", "how": "/ 0.18355" },
+    { "name": "full: word", "verdict": "good", "how": "2.13 is above 1.2" },
+    { "name": "filling not known: hold", "unit": "N", "value": 0.14813318144, "tolerance": 0.000741, "sheet": "0.1481", "how": "0.29926 * 0.495" },
+    { "name": "filling not known: hold / weight", "unit": "1", "value": 0.807024109621, "tolerance": 0.00404, "sheet": "0.81", "how": "/ 0.18355" },
+    { "name": "filling not known: word", "verdict": "depends", "added": true, "how": "the low hold is below the weight, the high hold is above it" }
+  ],
+  "plantedErrors": [
+    { "error": "friction 0.12 kept", "name": "full: hold", "value": 0.49811720303, "unit": "N" },
+    { "error": "perfect clamp", "name": "filling not known: hold", "value": 0.239806365946, "unit": "N" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "case": "MOT-37",
+  "title": "False bon: rests",
+  "source": "pieces-reliees, case 37",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "list", "value": "1 N.m for 1 s, then 0.2 N.m for 9 s" },
+    { "name": "rated", "value": 0.4903, "unit": "N.m" }
+  ],
+  "answers": [
+    { "name": "mean", "unit": "N.m", "value": 0.368781778292, "tolerance": 3.69e-7, "sheet": "0.3688", "how": "sqrt((1^2 * 1 + 0.2^2 * 9) / 10)" },
+    { "name": "word", "verdict": "depends", "how": "the highest effort 1 N.m is above 0.539 and below 1.306" },
+    { "name": "1 N.m for 2 s is typed: word for the effort", "verdict": "good", "how": "1^2 * 1 + 0.2^2 * 9 = 1.36 is at most 1^2 * 2 = 2" }
+  ],
+  "plantedErrors": [
+    { "error": "the mean is compared with the rated effort", "name": "word", "verdict": "good" },
+    { "error": "the typed value is not read", "name": "1 N.m for 2 s is typed: word for the effort", "verdict": "depends" }
+  ],
+  "readings": ["The typed effort has no spread."]
+}

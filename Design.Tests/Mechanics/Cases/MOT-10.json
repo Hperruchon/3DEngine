@@ -1,0 +1,28 @@
+{
+  "case": "MOT-10",
+  "title": "Hoist with loss",
+  "source": "pieces-reliees, case 10",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "hoist", "value": "case 9" },
+    { "name": "efficiency, both ways", "value": 0.7, "unit": "1" }
+  ],
+  "answers": [
+    { "name": "rises above", "unit": "N.m", "value": 0.0467142857143, "tolerance": 4.67e-11, "sheet": "0.0467143", "how": "0.0327 / 0.7" },
+    { "name": "falls below", "unit": "N.m", "value": 0.02289, "tolerance": 2.29e-11, "sheet": "0.02289", "how": "0.0327 * 0.7" },
+    {
+      "name": "height after 1 s with 0.1 N.m",
+      "unit": "m",
+      "value": 1.34819277108,
+      "tolerance": 1.35e-9,
+      "sheet": "1.3481928",
+      "how": "a = (0.1 * 0.7 * 1500 - 49.05) / (5 + 0.7 * 22.5) = 2.6963855; a / 2"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "loss reversed", "name": "height after 1 s with 0.1 N.m", "value": 2.22432692308, "unit": "m" },
+    { "error": "loss reversed", "name": "rises above", "value": 0.02289, "unit": "N.m" }
+  ],
+  "readings": ["Both efficiencies are 0.7, so an exchange of the two does not show here. Cases 11 and 12 show it."]
+}

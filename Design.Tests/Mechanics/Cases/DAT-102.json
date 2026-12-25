@@ -1,0 +1,23 @@
+{
+  "case": "DAT-102",
+  "title": "Servo, time rule",
+  "source": "faits-a-confirmer, DAT-102",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "servo", "value": "STS3215, 7.4 V" },
+    { "name": "time", "value": 3, "unit": "s" }
+  ],
+  "answers": [
+    { "name": "low limit", "unit": "N.m", "value": 1.30624578, "tolerance": 0.00131, "sheet": "1.306", "how": "0.9 (2 - 0.15) * 0.784532" },
+    { "name": "high limit", "unit": "N.m", "value": 1.65597042553, "tolerance": 0.00166, "sheet": "1.656", "how": "1.1 (2 - 0.15) * 0.81374" },
+    { "name": "1.25 N.m: word of the time rule", "verdict": "good", "how": "below 1.306" },
+    { "name": "1.45 N.m: word of the time rule", "verdict": "depends", "how": "between the two" },
+    { "name": "1.52 N.m: word of the time rule", "verdict": "depends", "how": "between the two" },
+    { "name": "1.70 N.m: word of the time rule", "verdict": "refused", "how": "above 1.656" },
+    { "name": "1.52 N.m for 1 s: time rule", "property": "does not act", "how": "1 s is below 2 s" }
+  ],
+  "plantedErrors": [
+    { "error": "the 80 % rule alone, no spread (1.530)", "name": "1.52 N.m: word of the time rule", "verdict": "good" }
+  ]
+}

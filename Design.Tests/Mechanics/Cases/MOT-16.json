@@ -1,0 +1,30 @@
+{
+  "case": "MOT-16",
+  "title": "Two bars, needed effort",
+  "source": "pieces-reliees, case 16",
+  "rows": ["S2.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "each bar", "value": "100 mm, 0.1 kg" },
+    { "name": "angles", "value": "0.3 ; -0.7", "unit": "rad" },
+    { "name": "speeds", "value": "2 ; -3", "unit": "rad/s" },
+    { "name": "accelerations", "value": "4 ; 5", "unit": "rad/s2" }
+  ],
+  "answers": [
+    {
+      "name": "hip",
+      "unit": "N.m",
+      "value": 0.198094287151,
+      "tolerance": 1e-8,
+      "sheet": "0.19809429",
+      "how": "M a + C + G, angles from level, second angle relative to the first bar"
+    },
+    { "name": "elbow", "unit": "N.m", "value": 0.0484192907559, "tolerance": 1e-8, "sheet": "0.04841929", "how": "same" },
+    { "name": "level at rest: hip", "unit": "N.m", "value": 0.1962, "tolerance": 1e-8, "sheet": "0.1962", "how": "0.1 * 9.81 * (0.05 + 0.15)" },
+    { "name": "level at rest: elbow", "unit": "N.m", "value": 0.04905, "tolerance": 1e-8, "sheet": "0.04905", "how": "0.1 * 9.81 * 0.05" }
+  ],
+  "plantedErrors": [
+    { "error": "weight turned", "name": "hip", "value": -0.173417325111, "unit": "N.m" },
+    { "error": "turning effect about the centre forgotten", "name": "elbow", "value": 0.047669290756, "unit": "N.m" }
+  ]
+}

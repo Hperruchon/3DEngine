@@ -1,0 +1,57 @@
+{
+  "case": "STR-ARM-SIZES",
+  "title": "Side arms with the made sizes",
+  "source": "objects.md 3.4",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "IT9", "value": "width 0.015, thickness and bump 0.0125, length 0.037, play 0.256 to 0.404", "unit": "mm" },
+    { "name": "IT11", "value": "0.0375, 0.03, 0.095, play 0.14 to 0.52", "unit": "mm" },
+    { "name": "IT11, layers 0.16", "value": "lid 2.44 thick, 0.186647 N" },
+    { "name": "IT14", "value": "0.15, 0.125, 0.37, play -0.41 to 1.07", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "IT9: hold, filling not known", "unit": "N", "value": 0.290686904913, "tolerance": 0.00145, "sheet": "0.291", "how": "law of 3.3 with the made sizes" },
+    { "name": "IT9: hold, full", "unit": "N", "value": 0.768014302534, "tolerance": 0.00384, "sheet": "0.768", "how": "same" },
+    { "name": "IT9: opening", "unit": "N", "value": 9.10921422165, "tolerance": 0.0455, "sheet": "9.11", "how": "same" },
+    { "name": "IT9: stretch", "unit": "%", "value": 0.39212745219, "tolerance": 0.00196, "sheet": "0.392", "how": "same" },
+    { "name": "IT9, filling not known: word", "verdict": "good", "how": "1.584 times the weight" },
+    { "name": "IT9, full: word", "verdict": "good", "how": "4.184 times the weight; the line of the catch alone" },
+    { "name": "IT11: hold, filling not known", "unit": "N", "value": 0.252065697051, "tolerance": 0.00126, "sheet": "0.252", "how": "law of 3.3 with the made sizes" },
+    { "name": "IT11: hold, full", "unit": "N", "value": 0.665974480588, "tolerance": 0.00333, "sheet": "0.666", "how": "same" },
+    { "name": "IT11: opening", "unit": "N", "value": 10.1029857529, "tolerance": 0.0505, "sheet": "10.10", "how": "same" },
+    { "name": "IT11: stretch", "unit": "%", "value": 0.401507472617, "tolerance": 0.00201, "sheet": "0.402", "how": "same" },
+    { "name": "IT11, filling not known: word", "verdict": "good", "how": "1.373 times the weight" },
+    { "name": "IT11, full: word", "verdict": "good", "how": "3.628 times the weight; the line of the catch alone" },
+    {
+      "name": "IT11, layers 0.16: hold, filling not known",
+      "unit": "N",
+      "value": 0.256319970419,
+      "tolerance": 0.00128,
+      "sheet": "0.256",
+      "how": "law of 3.3 with the made sizes"
+    },
+    { "name": "IT11, layers 0.16: hold, full", "unit": "N", "value": 0.67721455621, "tolerance": 0.00339, "sheet": "0.677", "how": "same" },
+    { "name": "IT11, layers 0.16: opening", "unit": "N", "value": 10.2693169039, "tolerance": 0.0513, "sheet": "10.27", "how": "same" },
+    { "name": "IT11, layers 0.16: stretch", "unit": "%", "value": 0.401507472617, "tolerance": 0.00201, "sheet": "0.402", "how": "same" },
+    { "name": "IT11, layers 0.16, filling not known: word", "verdict": "good", "how": "1.373 times the weight" },
+    { "name": "IT11, layers 0.16, full: word", "verdict": "good", "how": "3.628 times the weight; the line of the catch alone" },
+    { "name": "IT14: hold, filling not known", "unit": "N", "value": 0.0837925066732, "tolerance": 0.000419, "sheet": "0.084", "how": "law of 3.3 with the made sizes" },
+    { "name": "IT14: hold, full", "unit": "N", "value": 0.221385423569, "tolerance": 0.00111, "sheet": "0.221", "how": "same" },
+    { "name": "IT14: opening", "unit": "N", "value": 13.2299764469, "tolerance": 0.0661, "sheet": "13.23", "how": "same" },
+    { "name": "IT14: stretch", "unit": "%", "value": 0.452692696145, "tolerance": 0.00226, "sheet": "0.453", "how": "same" },
+    { "name": "IT14, filling not known: word", "verdict": "depends", "how": "0.456 times the weight" },
+    { "name": "IT14, full: word", "verdict": "good", "how": "1.206 times the weight; the line of the catch alone" }
+  ],
+  "plantedErrors": [
+    { "error": "the made sizes are not read", "name": "IT9: hold, filling not known", "value": 0.188533140015, "unit": "N" },
+    { "error": "the negative play makes the bend larger", "name": "IT14: opening", "value": 15.6280620021, "unit": "N" },
+    { "error": "the word is not calculated again", "name": "IT14, filling not known: word", "verdict": "good" }
+  ],
+  "readings": [
+    "IT14, full: 1.206 is only 0.5 % above 1.2. The test compares the word, not a rounded number.",
+    "With IT14 the line of the gap is \"depends\", and it wins on the page."
+  ]
+}

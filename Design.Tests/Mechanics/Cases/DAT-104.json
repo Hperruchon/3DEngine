@@ -1,0 +1,18 @@
+{
+  "case": "DAT-104",
+  "title": "Version of the servo",
+  "source": "faits-a-confirmer, DAT-104",
+  "rows": ["S3.2"],
+  "checked": "a value of a data sheet, no calculation",
+  "given": [
+    { "name": "sheet", "value": "STS3215" }
+  ],
+  "answers": [
+    { "name": "no version named: word", "verdict": "not-verified", "how": "the versions do not have the same effort" },
+    { "name": "C046 at 7.4 V: blocked effort", "unit": "N.m", "value": 1.41, "tolerance": 0.00141, "sheet": "1.41", "how": "row of the version C046" }
+  ],
+  "plantedErrors": [
+    { "error": "the common version is taken", "name": "C046 at 7.4 V: blocked effort", "value": 1.9123, "unit": "N.m" },
+    { "error": "the version is not asked", "name": "no version named: word", "verdict": "good" }
+  ]
+}

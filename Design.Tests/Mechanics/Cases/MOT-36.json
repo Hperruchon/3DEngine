@@ -1,0 +1,23 @@
+{
+  "case": "MOT-36",
+  "title": "False bon: holding",
+  "source": "pieces-reliees, case 36",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "case 23, slowly from upright to level" },
+    { "name": "servo", "value": "limits of case 35" }
+  ],
+  "answers": [
+    { "name": "effort, level", "unit": "N.m", "value": 1.0783152, "tolerance": 1.08e-9, "sheet": "1.0783", "how": "case 23" },
+    { "name": "part of the rated effort", "unit": "1", "value": 2.19915098428, "tolerance": 0.0000022, "sheet": "2.20", "how": "1.0783152 / 0.4903325" },
+    { "name": "no duration: word", "verdict": "depends", "sentence": "combien de temps", "how": "between 0.539 and 1.306" },
+    { "name": "with no end: word", "verdict": "refused", "how": "above 0.539" },
+    { "name": "« relâche » at the end", "property": "the arm falls, and the app says so", "how": "after « relâche » the motor holds nothing" }
+  ],
+  "plantedErrors": [
+    { "error": "a mean over the list is the limit", "name": "no duration: word", "verdict": "good" },
+    { "error": "the last place is not judged", "name": "with no end: word", "verdict": "good" }
+  ],
+  "readings": ["The sheet gives no word for the arm that falls after « relâche »."]
+}

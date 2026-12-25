@@ -1,0 +1,25 @@
+{
+  "case": "MOT-33",
+  "title": "Place for the air: propeller",
+  "source": "pieces-reliees, case 33",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "diameter", "value": 9, "unit": "inch" },
+    { "name": "CT", "value": 0.1192 },
+    { "name": "CP", "value": 0.0484 },
+    { "name": "speed", "value": 6026, "unit": "turns a minute" },
+    { "name": "density", "value": 1.225, "unit": "kg/m3" }
+  ],
+  "answers": [
+    { "name": "thrust", "unit": "N", "value": 4.02228650831, "tolerance": 0.00000402, "sheet": "4.02229", "how": "CT rho n^2 D^4, n in turns a second" },
+    { "name": "torque", "unit": "N.m", "value": 0.0594207961207, "tolerance": 5.94e-8, "sheet": "0.0594208", "how": "CP rho n^2 D^5 / (2 pi)" },
+    { "name": "to hold 0.3 kg: speed", "unit": "turns a minute", "value": 5154.51440031, "tolerance": 0.00515, "sheet": "5154.5", "how": "60 sqrt(0.3 g / (CT rho D^4))" },
+    { "name": "to hold 0.3 kg: torque", "unit": "N.m", "value": 0.043476615259, "tolerance": 4.35e-8, "sheet": "0.0434766", "how": "same formula" },
+    { "name": "to hold 0.3 kg: power", "unit": "W", "value": 23.4677850271, "tolerance": 0.0000235, "sheet": "23.468", "how": "torque * 2 pi n" }
+  ],
+  "plantedErrors": [
+    { "error": "turns a minute for turns a second", "name": "thrust", "value": 14480.2314299, "unit": "N" },
+    { "error": "the 2 pi of the torque forgotten", "name": "torque", "value": 0.373351873127, "unit": "N.m" }
+  ]
+}

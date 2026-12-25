@@ -1,0 +1,29 @@
+{
+  "case": "MOT-09",
+  "title": "Hoist",
+  "source": "pieces-reliees, case 9",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "mass", "value": 5, "unit": "kg" },
+    { "name": "drum radius", "value": 20, "unit": "mm" },
+    { "name": "ratio", "value": 30, "unit": "1" },
+    { "name": "motor", "value": "case 8" }
+  ],
+  "answers": [
+    { "name": "effort to hold", "unit": "N.m", "value": 0.0327, "tolerance": 3.27e-11, "sheet": "0.0327", "how": "5 * 9.81 * 0.02 / 30" },
+    { "name": "current", "unit": "A", "value": 1.635, "tolerance": 1.64e-9, "sheet": "1.635", "how": "0.0327 / 0.02" },
+    { "name": "steady speed up", "unit": "m/s", "value": 0.291, "tolerance": 2.91e-10, "sheet": "0.291", "how": "600 (1 - 0.0327/0.12) / 30 * 0.02" },
+    {
+      "name": "acceleration at stall effort",
+      "unit": "m/s2",
+      "value": 4.76181818182,
+      "tolerance": 4.76e-9,
+      "sheet": "4.761818",
+      "how": "(0.12 * 1500 - 49.05) / (5 + 1e-5 * 1500^2); 1500 = 30 / 0.02"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "ratio not squared", "name": "acceleration at stall effort", "value": 22.7739130435, "unit": "m/s2" }
+  ]
+}

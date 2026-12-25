@@ -1,0 +1,34 @@
+{
+  "case": "STR-09",
+  "title": "Larger side play",
+  "source": "resistance, case 9",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" }
+  ],
+  "answers": [
+    {
+      "name": "full: play where the word changes",
+      "unit": "mm",
+      "value": 1.07222521773,
+      "tolerance": 0.005,
+      "sheet": "1.072",
+      "how": "2 (0.755 - 1.2 * 0.18355 * 0.88 / 1.12 / 0.79066); 0.755 = 1 - 0.125 - 0.12"
+    },
+    { "name": "full: play where hold = weight", "unit": "mm", "value": 1.14518768144, "tolerance": 0.005, "sheet": "1.145", "how": "same with 1.0" },
+    { "name": "not known: play where the word changes", "unit": "mm", "value": 0.353369658601, "tolerance": 0.005, "sheet": "0.353", "how": "same with 0.29926" },
+    { "name": "not known: play where hold = weight", "unit": "mm", "value": 0.546141382167, "tolerance": 0.005, "sheet": "0.546", "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "the full play counts, not its half", "name": "full: play where the word changes", "value": 0.536112608866, "unit": "mm" },
+    { "error": "margin forgotten", "name": "full: play where the word changes", "value": 1.14518768144, "unit": "mm" }
+  ]
+}

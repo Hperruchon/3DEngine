@@ -1,0 +1,24 @@
+{
+  "case": "AIR-09",
+  "title": "Disc in the wind",
+  "source": "autres, case A9",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "diameter", "value": 0.1, "unit": "m" },
+    { "name": "C", "value": 1.17 },
+    { "name": "wind", "value": 10, "unit": "m/s" },
+    { "name": "density", "value": 1.225, "unit": "kg/m3" }
+  ],
+  "answers": [
+    { "name": "disc still", "unit": "N", "value": 0.562835958845, "tolerance": 0.0001, "sheet": "0.5628", "how": "rho / 2 C A u |u|, u = wind - disc = 10" },
+    { "name": "disc at the speed of the wind", "unit": "N", "value": 0, "tolerance": 0.0001, "sheet": "0", "how": "u = 0" },
+    { "name": "disc at 5 m/s against the wind", "unit": "N", "value": 1.2663809074, "tolerance": 0.0001, "sheet": "1.2664", "how": "u = 15" },
+    { "name": "disc at 5 m/s with the wind", "unit": "N", "value": 0.140708989711, "tolerance": 0.0001, "sheet": "0.1407", "how": "u = 5" }
+  ],
+  "plantedErrors": [
+    { "error": "wrong sign: u = disc - wind", "name": "disc still", "value": -0.562835958845, "unit": "N" },
+    { "error": "wrong sign: u = wind + disc", "name": "disc at the speed of the wind", "value": 2.25134383538, "unit": "N" }
+  ],
+  "readings": ["The sheet does not write the density 1.225 in this case."]
+}

@@ -1,0 +1,48 @@
+{
+  "case": "MOT-23",
+  "title": "Arm lifted by a servo",
+  "source": "pieces-reliees, case 23",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "200 mm, 99.2 g, 0.5 kg at its end" },
+    { "name": "servo", "value": "STS3215, 7.4 V: 1.9123 N.m, 312.5 degrees for each second" },
+    { "name": "rotor", "value": 0.024, "unit": "kg.m2" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "motion", "value": "level to upright" }
+  ],
+  "answers": [
+    { "name": "level effort", "unit": "N.m", "value": 1.0783152, "tolerance": 1.08e-9, "sheet": "1.0783152", "how": "9.81 (0.0992 * 0.1 + 0.5 * 0.2)" },
+    {
+      "name": "inertia about the joint",
+      "unit": "kg.m2",
+      "value": 0.0213259733333,
+      "tolerance": 2.13e-11,
+      "sheet": "0.0213260",
+      "how": "0.0992 (0.2^2 / 3 + 0.02^2 / 12) + 0.5 * 0.2^2"
+    },
+    {
+      "name": "1.5 s: largest share of the motor",
+      "unit": "%",
+      "value": 87.2992,
+      "tolerance": 0.1,
+      "sheet": "87.30",
+      "how": "((I + J) a + G cos q + friction) / (stall (1 - v / v0)), largest at 0.5 s"
+    },
+    { "name": "1 s: largest share of the motor", "unit": "%", "value": 125.8185, "tolerance": 0.1, "sheet": "125.82", "how": "same, largest at 1/3 s" },
+    {
+      "name": "1 s: largest lag",
+      "unit": "degree",
+      "value": 2.0459,
+      "tolerance": 0.01,
+      "sheet": "2.046",
+      "how": "from the limit of the motor: (I + J) a = motor line - G cos q - friction"
+    },
+    { "name": "1 s: lag at the planned end", "unit": "degree", "value": 0, "tolerance": 0.01, "sheet": "0", "how": "it is on its wanted place again at 0.611 s" }
+  ],
+  "plantedErrors": [
+    { "error": "gravity 9.8", "name": "level effort", "value": 1.077216, "unit": "N.m" },
+    { "error": "rotor and friction forgotten", "name": "1.5 s: largest share of the motor", "value": 78.0893, "unit": "%" }
+  ],
+  "readings": ["Gravity 9.8 changes the share by 0.075 point only, inside the tolerance. The level effort shows it."]
+}

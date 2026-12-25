@@ -1,0 +1,32 @@
+{
+  "case": "MOT-32",
+  "title": "Loads that grow with the speed",
+  "source": "pieces-reliees, case 32",
+  "rows": ["S2.4", "S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "body", "value": 0.2976, "unit": "kg" },
+    { "name": "drag", "value": 0.00385875, "unit": "N.s2/m2" },
+    { "name": "motor", "value": "0.12 N.m, 1,200 rad/s" },
+    { "name": "inertia", "value": 0.00002, "unit": "kg.m2" },
+    { "name": "load", "value": "1.4921860e-7 w^2", "unit": "N.m" }
+  ],
+  "answers": [
+    { "name": "fall: speed after 2 s", "unit": "m/s", "value": 16.8540652301, "tolerance": 0.000169, "sheet": "16.8540652", "how": "vt tanh(g t / vt)" },
+    { "name": "fall: distance after 2 s", "unit": "m", "value": 18.1520218446, "tolerance": 0.000182, "sheet": "18.1520218", "how": "vt^2 / g ln cosh(g t / vt)" },
+    { "name": "fall: limit speed", "unit": "m/s", "value": 27.5060131247, "tolerance": 0.0000275, "sheet": "27.5060", "how": "sqrt(m g / 0.00385875)" },
+    {
+      "name": "motor: speed after 0.05 s",
+      "unit": "rad/s",
+      "value": 257.03508279,
+      "tolerance": 0.00257,
+      "sheet": "257.0350825",
+      "how": "2e-5 w' = 0.12 (1 - w / 1200) - K w^2; fourth order rule"
+    },
+    { "name": "motor: steady speed", "unit": "rad/s", "value": 622.2440317, "tolerance": 0.000622, "sheet": "622.2440", "how": "0.12 (1 - w / 1200) = K w^2" }
+  ],
+  "plantedErrors": [
+    { "error": "drag forgotten", "name": "fall: speed after 2 s", "value": 19.62, "unit": "m/s" },
+    { "error": "load forgotten", "name": "motor: speed after 0.05 s", "value": 265.439060314, "unit": "rad/s" }
+  ]
+}

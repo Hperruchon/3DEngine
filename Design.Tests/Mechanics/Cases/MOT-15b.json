@@ -1,0 +1,41 @@
+{
+  "case": "MOT-15b",
+  "title": "Inertia of an open or closed mesh",
+  "source": "pieces-reliees, case 15b",
+  "rows": ["S2.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. Both added the triangles with whole numbers, with no rounding",
+  "given": [
+    { "name": "file", "value": "testdata/stl/bracket.stl" },
+    { "name": "triangles", "value": 540 },
+    { "name": "unit", "value": "mm" },
+    { "name": "density", "value": 1 }
+  ],
+  "answers": [
+    { "name": "volume", "unit": "mm3", "value": 15614.1685412, "tolerance": 0.0000156, "sheet": "15614.168541", "how": "sum of a . (b x c) / 6" },
+    { "name": "centre x", "unit": "mm", "value": 30.0000000247, "tolerance": 3e-8, "sheet": "30.000000", "how": "sum of w (a + b + c) / 24 / V, w = a . (b x c)" },
+    { "name": "centre y", "unit": "mm", "value": 12.7486804349, "tolerance": 3e-8, "sheet": "12.748680", "how": "same" },
+    { "name": "centre z", "unit": "mm", "value": 7.994555506, "tolerance": 3e-8, "sheet": "7.994556", "how": "same" },
+    {
+      "name": "xx about the centre",
+      "unit": "mm5",
+      "value": 3691869.36972,
+      "tolerance": 0.00719,
+      "sheet": "3691869.3697",
+      "how": "Q = sum of w (a a + b b + c c + s s) / 120, s = a + b + c; Qc = Q - V c c; I = trace x 1 - Qc"
+    },
+    { "name": "yy about the centre", "unit": "mm5", "value": 5907609.11252, "tolerance": 0.00719, "sheet": "5907609.1125", "how": "same" },
+    { "name": "zz about the centre", "unit": "mm5", "value": 7185621.49018, "tolerance": 0.00719, "sheet": "7185621.4902", "how": "same" },
+    { "name": "xy about the centre", "unit": "mm5", "value": -0.00434218126335, "tolerance": 0.00719, "sheet": "-0.004342", "how": "same" },
+    { "name": "xz about the centre", "unit": "mm5", "value": 0.00231345723047, "tolerance": 0.00719, "sheet": "0.002313", "how": "same" },
+    { "name": "yz about the centre", "unit": "mm5", "value": 1006076.48871, "tolerance": 0.00719, "sheet": "1006076.4887", "how": "same" },
+    { "name": "the same triangles without the first one", "property": "no mass, with the reason", "how": "an edge has no partner" }
+  ],
+  "plantedErrors": [
+    { "error": "sign of the side term", "name": "yz about the centre", "value": -1006076.48871, "unit": "mm5" },
+    { "error": "the open mesh is accepted", "name": "the same triangles without the first one", "property": "a mass" }
+  ],
+  "readings": [
+    "The tolerance of each inertia is 1e-9 of the largest one, 0.0072 mm5. So xy and xz are 0 for the test.",
+    "The first triangle lies in a plane through the origin. The open mesh gives the same volume, so only the refusal shows the hole."
+  ]
+}

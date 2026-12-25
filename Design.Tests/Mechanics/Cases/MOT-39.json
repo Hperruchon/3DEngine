@@ -1,0 +1,41 @@
+{
+  "case": "MOT-39",
+  "title": "Spread of the motor",
+  "source": "pieces-reliees, case 39",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "200 mm, 99.2 g, 0.5 kg at its end" },
+    { "name": "servo", "value": "STS3215, 7.4 V: 1.9123 N.m, 312.5 degrees for each second" },
+    { "name": "rotor", "value": 0.024, "unit": "kg.m2" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "motion", "value": "level to upright" }
+  ],
+  "answers": [
+    {
+      "name": "motor -10 %: lag",
+      "unit": "degree",
+      "value": 11.1113,
+      "tolerance": 0.02,
+      "sheet": "11.11",
+      "how": "case 23 with this value alone changed: stall effort and no-load speed"
+    },
+    { "name": "motor +10 %: lag", "unit": "degree", "value": 0.06076, "tolerance": 0.02, "sheet": "0.06", "how": "case 23 with this value alone changed" },
+    { "name": "friction 0: lag", "unit": "degree", "value": 1.09313, "tolerance": 0.02, "sheet": "1.09", "how": "case 23 with this value alone changed" },
+    { "name": "friction 0.1: lag", "unit": "degree", "value": 3.479, "tolerance": 0.02, "sheet": "3.48", "how": "case 23 with this value alone changed" },
+    { "name": "rotor 0.022: lag", "unit": "degree", "value": 1.84196, "tolerance": 0.02, "sheet": "1.84", "how": "case 23 with this value alone changed" },
+    { "name": "rotor 0.026: lag", "unit": "degree", "value": 2.26, "tolerance": 0.02, "sheet": "2.26", "how": "case 23 with this value alone changed" },
+    { "name": "all bad: lag", "unit": "degree", "value": 15.9854, "tolerance": 0.02, "sheet": "15.99", "how": "motor -10 %, friction 0.1, rotor 0.026" },
+    { "name": "all good: lag", "unit": "degree", "value": 0.00148, "tolerance": 0.02, "sheet": "0.0015", "how": "motor +10 %, friction 0, rotor 0.022" },
+    { "name": "all bad, 1.5 s: lag", "unit": "degree", "value": 0.26829, "tolerance": 0.02, "sheet": "0.27", "how": "same in 1.5 s" },
+    { "name": "word", "verdict": "depends", "how": "order 4: the lag needs his choice" },
+    { "name": "value that decides", "property": "the strength of the motor", "how": "largest change of the lag" }
+  ],
+  "plantedErrors": [
+    { "error": "only the stall effort changes", "name": "motor -10 %: lag", "value": 7.39394, "unit": "degree" },
+    { "error": "only the middle run", "name": "word", "verdict": "good" }
+  ],
+  "readings": [
+    "No run fails by the list of section 4: at the planned end each run is no more at its limit or is on time. The word comes from order 4."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "case": "MOT-19",
+  "title": "Double pendulum, large swing",
+  "source": "pieces-reliees, case 19",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "pendulum", "value": "case 18" },
+    { "name": "start", "value": "2 rad from the vertical, straight elbow" },
+    { "name": "time", "value": 2, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "first angle",
+      "unit": "rad",
+      "value": -1.57953464166,
+      "tolerance": 0.00001,
+      "sheet": "-1.5795346",
+      "how": "fourth order rule, 4,000 and 8,000 steps agree to 1e-10"
+    },
+    { "name": "second angle", "unit": "rad", "value": -0.3304948046, "tolerance": 0.00001, "sheet": "-0.3304948", "how": "same; relative to the first rod" }
+  ],
+  "plantedErrors": [
+    { "error": "gravity 9.8", "name": "first angle", "value": -1.58273849161, "unit": "rad" },
+    { "error": "gravity 9.8", "name": "second angle", "value": -0.32689024786, "unit": "rad" }
+  ]
+}

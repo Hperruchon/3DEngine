@@ -1,0 +1,23 @@
+{
+  "case": "DAT-105",
+  "title": "Low side of a study",
+  "source": "faits-a-confirmer, DAT-105",
+  "rows": ["B5.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "stiffness", "value": "mean 1245.41, deviation 83.79, 5 bars", "unit": "MPa" },
+    { "name": "strength", "value": "mean 26.24, deviation 0.77, 5 bars", "unit": "MPa" },
+    { "name": "factor", "value": 4.203, "unit": "95 % of the parts, 95 % confidence" }
+  ],
+  "answers": [
+    { "name": "low stiffness", "unit": "MPa", "value": 893.24063, "tolerance": 0.893, "sheet": "893.2", "how": "1245.41 - 4.203 * 83.79" },
+    { "name": "low strength", "unit": "MPa", "value": 23.00369, "tolerance": 0.023, "sheet": "23.00", "how": "26.24 - 4.203 * 0.77" },
+    { "name": "the mean typed as the low side", "property": "refused by the test of the library", "how": "it is not mean - k deviation" },
+    { "name": "the mean minus one deviation typed as the low side", "property": "refused by the test of the library", "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "the mean", "name": "low stiffness", "value": 1245.41, "unit": "MPa" },
+    { "error": "one deviation", "name": "low stiffness", "value": 1161.62, "unit": "MPa" },
+    { "error": "the test of the library does not calculate it again", "name": "the mean typed as the low side", "property": "accepted" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "case": "MOT-46",
+  "title": "Margin of zero",
+  "source": "pieces-reliees, case 46",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "case 23 in 1.5 s" },
+    { "name": "blocked effort of the motor", "value": 1.669422876, "unit": "N.m" }
+  ],
+  "answers": [
+    {
+      "name": "largest share of the motor",
+      "unit": "%",
+      "value": 100,
+      "tolerance": 0.0001,
+      "added": true,
+      "how": "case 23 with this stall effort; no-load speed not changed"
+    },
+    { "name": "word", "verdict": "depends", "sentence": "juste à la limite", "how": "the margin is below 10 times the error" },
+    { "name": "the calculation", "property": "ends", "how": "2^15 steps for each second at most" }
+  ],
+  "plantedErrors": [
+    { "error": "equal counts as enough", "name": "word", "verdict": "good" },
+    { "error": "it halves until the margin is clear", "name": "the calculation", "property": "does not end" }
+  ],
+  "readings": ["The sheet gives no machine. The stall effort is mine."]
+}

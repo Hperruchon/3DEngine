@@ -1,0 +1,42 @@
+{
+  "case": "MOT-14",
+  "title": "Carriage on a screw",
+  "source": "pieces-reliees, case 14",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "mass", "value": 2, "unit": "kg" },
+    { "name": "screw", "value": 8, "unit": "mm for each turn" },
+    { "name": "motor, blocked", "value": 0.4, "unit": "N.m" },
+    { "name": "motor, no load", "value": 750, "unit": "turns a minute" },
+    { "name": "efficiency", "value": 50, "unit": "%" },
+    { "name": "friction", "value": 12, "unit": "N" },
+    { "name": "order", "value": "from 40 to 140 mm in 0.5 s" }
+  ],
+  "answers": [
+    {
+      "name": "steady speed",
+      "unit": "mm/s",
+      "value": 92.3605627316,
+      "tolerance": 0.0000924,
+      "sheet": "92.3606",
+      "how": "force at the nut 0.4 * 2 pi / 0.008 * 0.5 = 157.0796 N; 100 (1 - 12 / 157.0796)"
+    },
+    {
+      "name": "place at 0.5 s",
+      "unit": "mm",
+      "value": 83.8092463552,
+      "tolerance": 0.05,
+      "sheet": "83.81",
+      "how": "it follows a = 1.8 m/s2 until the motor is at its limit at 0.05004 s, then the motor gives its line"
+    },
+    { "name": "missing at 0.5 s", "unit": "mm", "value": 56.1907536448, "tolerance": 0.05, "sheet": "56.19", "how": "140 - 83.81" },
+    { "name": "arrival", "unit": "s", "value": 1.13404041615, "tolerance": 0.005, "sheet": "1.13", "how": "it brakes at 1.8 m/s2 over the last 2.37 mm" },
+    { "name": "word", "verdict": "refused", "how": "at 0.5 s the motor is at its limit and the part is not there" }
+  ],
+  "plantedErrors": [
+    { "error": "full power from the start, no driver", "name": "place at 0.5 s", "value": 86.062684245, "unit": "mm" },
+    { "error": "late but it arrives", "name": "word", "verdict": "good" }
+  ],
+  "readings": ["No rotor and no gravity: the sheet names none. The 50 % is the efficiency when the motor drives."]
+}

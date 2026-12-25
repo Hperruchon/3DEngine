@@ -1,0 +1,33 @@
+{
+  "case": "STR-01",
+  "title": "Weight of the lid",
+  "source": "resistance, case 1",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "lid", "value": "104.8 x 62.87 x 2.4", "unit": "mm" },
+    { "name": "density", "value": 1.24, "unit": "g/cm3" },
+    { "name": "slits, notches, finger notch", "value": "objects.md 3.2" }
+  ],
+  "answers": [
+    { "name": "volume, no catch", "unit": "mm3", "value": 15813.0624, "tolerance": 15.8, "sheet": "15813.06", "how": "104.8 * 62.87 * 2.4" },
+    { "name": "mass, no catch", "unit": "g", "value": 19.608197376, "tolerance": 0.0196, "sheet": "19.608", "how": "* 0.00124" },
+    { "name": "weight, no catch", "unit": "N", "value": 0.192356416259, "tolerance": 0.000192, "sheet": "0.1924", "how": "* 0.00981" },
+    {
+      "name": "volume with catch",
+      "unit": "mm3",
+      "value": 15089.510387,
+      "tolerance": 15.1,
+      "sheet": "15089.51",
+      "how": "15813.0624 - 2 * 2.4 * 112.92667 (slits) - 2 * 3.2 * 1.4 * 2.4 (notches) - 10 * 20 * 0.8"
+    },
+    { "name": "mass with catch", "unit": "g", "value": 18.7109928799, "tolerance": 0.0187, "sheet": "18.711", "how": "* 0.00124" },
+    { "name": "weight with catch", "unit": "N", "value": 0.183554840152, "tolerance": 0.000184, "sheet": "0.1836", "how": "* 0.00981" },
+    { "name": "density 1240 typed as g/cm3", "property": "refused by the check of the unit", "how": "the lid would weigh 19.6 kg" }
+  ],
+  "plantedErrors": [
+    { "error": "density in kg/m3 read as g/cm3", "name": "mass, no catch", "value": 19608.197376, "unit": "g" },
+    { "error": "the slits are forgotten", "name": "volume with catch", "value": 15631.5584, "unit": "mm3" },
+    { "error": "no check of the unit", "name": "density 1240 typed as g/cm3", "property": "accepted" }
+  ]
+}

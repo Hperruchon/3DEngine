@@ -1,0 +1,21 @@
+{
+  "case": "MOT-43",
+  "title": "The held body is not the root",
+  "source": "pieces-reliees, case 43",
+  "rows": ["S2.3"],
+  "checked": "one agent calculated it, with its formula beside each answer",
+  "given": [
+    { "name": "arm", "value": "case 16, the last bar is held at -0.4 rad" },
+    { "name": "elbow", "value": "case 16: angle -0.7, speed -3, acceleration 5" }
+  ],
+  "answers": [
+    { "name": "elbow", "unit": "N.m", "value": 0.048525921458277645, "tolerance": 1e-12, "added": true, "how": "0.1 * 9.81 * 0.05 cos(0.3) + 5 * 0.1 * 0.1^2 / 3" },
+    { "name": "hip", "unit": "N.m", "value": 0, "tolerance": 1e-12, "added": true, "how": "nothing hangs on it: the base has no mass" },
+    { "name": "difference from the arm built from that bar", "unit": "N.m", "value": 0, "tolerance": 1e-12, "sheet": "0", "how": "same bodies, same motion" }
+  ],
+  "plantedErrors": [
+    { "error": "wrong parent", "name": "elbow", "value": 0.0484192907559, "unit": "N.m" },
+    { "error": "turning effect about the centre forgotten", "name": "elbow", "value": 0.0481092547916, "unit": "N.m" }
+  ],
+  "readings": ["The sheet does not give the place of the held bar or the mass of the base. I take the place of case 16 and 0 kg."]
+}

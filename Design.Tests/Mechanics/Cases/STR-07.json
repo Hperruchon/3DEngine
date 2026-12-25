@@ -1,0 +1,44 @@
+{
+  "case": "STR-07",
+  "title": "Pull of the contents",
+  "source": "resistance, case 7",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "lid", "value": 19.604, "unit": "g" },
+    { "name": "friction of the contents", "value": 0.38 },
+    { "name": "friction of the lid", "value": 0.12 }
+  ],
+  "answers": [
+    {
+      "name": "0.1 kg: pull",
+      "unit": "N",
+      "value": 0.301331842478,
+      "tolerance": 0.00151,
+      "sheet": "0.301",
+      "how": "largest over the tilt t of g (m sin t + mc min(0.38 cos t, sin t)) - 0.12 (m + mc) g cos t"
+    },
+    { "name": "0.1 kg: tilt", "unit": "degree", "value": 39.659, "tolerance": 0.198, "sheet": "39.66", "how": "atan(0.019604 / (0.038 - 0.12 * 0.119604))" },
+    {
+      "name": "0.5 kg: pull",
+      "unit": "N",
+      "value": 1.2388704722,
+      "tolerance": 0.00619,
+      "sheet": "1.239",
+      "how": "largest over the tilt t of g (m sin t + mc min(0.38 cos t, sin t)) - 0.12 (m + mc) g cos t"
+    },
+    { "name": "0.5 kg: tilt", "unit": "degree", "value": 20.8068, "tolerance": 0.104, "sheet": "20.81", "how": "atan(0.38)" },
+    {
+      "name": "1 kg: pull",
+      "unit": "N",
+      "value": 2.43099990147,
+      "tolerance": 0.0122,
+      "sheet": "2.431",
+      "how": "largest over the tilt t of g (m sin t + mc min(0.38 cos t, sin t)) - 0.12 (m + mc) g cos t"
+    },
+    { "name": "1 kg: tilt", "unit": "degree", "value": 20.8068, "tolerance": 0.104, "sheet": "20.81", "how": "atan(0.38)" }
+  ],
+  "plantedErrors": [
+    { "error": "the friction is not limited by the slope", "name": "1 kg: pull", "value": 2.53482809623, "unit": "N" }
+  ]
+}

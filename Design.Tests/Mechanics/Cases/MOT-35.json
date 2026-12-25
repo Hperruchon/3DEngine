@@ -1,0 +1,30 @@
+{
+  "case": "MOT-35",
+  "title": "False bon: protection of the servo",
+  "source": "pieces-reliees, case 35",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "servo", "value": "STS3215, 7.4 V" },
+    { "name": "its limits", "value": "with no end 0.441 to 0.539 N.m, for 2 s 1.306 to 1.656 N.m" },
+    { "name": "level arm", "value": 150, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "1.2 kg: effort", "unit": "N.m", "value": 1.7658, "tolerance": 1.77e-9, "sheet": "1.7658", "how": "1.2 * 9.81 * 0.15" },
+    { "name": "1.2 kg: word", "verdict": "refused", "how": "above 1.656: it lets go after 2 s" },
+    { "name": "0.5 kg: effort", "unit": "N.m", "value": 0.73575, "tolerance": 7.36e-10, "sheet": "0.7358", "how": "0.5 * 9.81 * 0.15" },
+    { "name": "0.5 kg, no duration: word", "verdict": "depends", "how": "between 0.539 and 1.306" },
+    { "name": "0.5 kg, with no end: word", "verdict": "refused", "how": "above 0.539" },
+    { "name": "0.2 kg: effort", "unit": "N.m", "value": 0.2943, "tolerance": 2.94e-10, "sheet": "0.2943", "how": "0.2 * 9.81 * 0.15" },
+    { "name": "0.2 kg, with no end: word", "verdict": "good", "how": "0.2943 is at most 0.441" },
+    { "name": "6 V: low limit for 2 s", "unit": "N.m", "value": 1.165032, "tolerance": 0.00117, "sheet": "1.165", "how": "0.9 * 0.8 * 1.6181" },
+    { "name": "6 V: high limit for 2 s", "unit": "N.m", "value": 1.423928, "tolerance": 0.00142, "sheet": "1.424", "how": "1.1 * 0.8 * 1.6181" },
+    { "name": "6 V: low limit with no end", "unit": "N.m", "value": 0.3530394, "tolerance": 0.000353, "sheet": "0.353", "how": "0.9 * 4 kg.cm" },
+    { "name": "6 V: high limit with no end", "unit": "N.m", "value": 0.4314926, "tolerance": 0.000431, "sheet": "0.431", "how": "1.1 * 4 kg.cm" }
+  ],
+  "plantedErrors": [
+    { "error": "the blocked effort 1.9123 is the only limit", "name": "1.2 kg: word", "verdict": "good" },
+    { "error": "the rated effort is not read", "name": "0.5 kg, with no end: word", "verdict": "good" }
+  ],
+  "readings": ["The word is the one of the effort. The two time limits come from DAT-102 and DAT-103."]
+}
