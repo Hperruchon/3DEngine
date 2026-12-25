@@ -1,7 +1,7 @@
 ---
 id: 1629
 title: A project gives the numbers of its machine
-status: Active
+status: Done
 phase: S3.4
 opened: 2026-12-25
 depends-on: [1626, 1627]
@@ -78,7 +78,7 @@ One motion of a project gives its machine in numbers, and each thing that the nu
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.728
 
 ## Method
 
