@@ -714,3 +714,20 @@ The owner decided lighter rules on 2026-12-25 (ADR-0614).
 - `close.js` does not write the roadmap.
 
 The task file lists what moved from the roadmap. The app does not change.
+
+## v0.716 — A long press opens the ring, and the keys follow the tools (B2.8, TASK-0673)
+
+The older rings and the arc of the steps left the window (ADR-0309). A long press or a right click opens the ring of the tools.
+
+- Each tool has one direction in the ring, and one key on the keyboard. The bar shows the key.
+- A pull that makes a new collision warns and goes on. "Arrêter au contact" stops the pull of a pivot at the first new contact.
+- "C'est voulu" keeps a pair. The pair then says "pas vérifié" and never "bon".
+- Two taps show one part alone. A hidden part leaves a sign, and each line of the parts has an eye.
+- The cards of a joint, a place and a removal are new pieces, and their texts are in the two languages.
+
+What stays: the command field shows English hints until row B2.9. The rows of values of a body stay until B2.12. The steps of a body come back with B2.18.
+A slider and a free pull do not stop at a contact. A pair with an STL part is "pas vérifié". On the phone, a number on the card of a check can break after its comma.
+
+Proofs, on Windows only: the tests of the pieces, and pictures of the two sizes. By the rule of the owner of 2026-12-25, a window row has no reviewer and no planted fault.
+Nobody tried the ring on a phone, and the app was not started by hand. This task did not read a run of main.
+New diagnostic codes: none. Open entries: none new. Open findings: none.
