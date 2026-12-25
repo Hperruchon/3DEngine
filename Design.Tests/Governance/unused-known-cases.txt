@@ -197,6 +197,14 @@ Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6
 Design.Mechanics.IMedium : used by row S3.6
 Design.Mechanics.MediumAtPoint : used by row S3.6
+Design.Mechanics.Motion.JointForce : used by row S3.6
+Design.Mechanics.Motion.JointFrame : used by row S3.6
+Design.Mechanics.Motion.JointKind : used by row S3.6
+Design.Mechanics.Motion.JointMotion : used by row S3.6
+Design.Mechanics.Motion.LinkedJoint : used by row S3.6
+Design.Mechanics.Motion.LinkedPart : used by row S3.6
+Design.Mechanics.Motion.LinkedParts : used by row S3.6
+Design.Mechanics.Motion.MotorAtJoint : used by row S3.6
 Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
