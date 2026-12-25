@@ -103,6 +103,7 @@
   ],
   "readings": [
     "The sheet gives no thickness, no support and no reading. 10 mm, the three held faces and the von Mises stress at the integration points give its numbers. Only the first peak differs: 1.398 and not 1.394.",
+    "The plan says \"refused\" for the stress at a held edge and under a force on one point. It means that the app gives no number there. This file writes \"not-verified\", because \"refused\" says that the part breaks.",
     "The peak in the energy test is not a result for a person. It is there to show that it grows.",
     "Another reading, at the corner itself, gives other numbers that grow in the same way."
   ]

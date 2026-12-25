@@ -49,7 +49,7 @@
       "value": 2.0018,
       "tolerance": 0.004,
       "kind": "own-calculation",
-      "how": "finite elements in the axes of the bar, small bricks at the held end. It is 0.7 % below the formula, because the held face stops the sides"
+      "how": "finite elements in the axes of the bar, small bricks at the held end. It is 0.7 % below the formula, because the held face stops the sides. The tolerance of 0.2 % is for this grid only: 1.9970 on a grid of 5 mm, as in the sheet, belongs to the first answer"
     },
     {
       "name": "largest difference between two turns in the plane, over the straight bar",
@@ -76,7 +76,7 @@
   ],
   "readings": [
     "The sheet does not give the angles of its turn in three directions. This file gives a turn with exact fractions.",
-    "The sheet uses bricks of 12, 8 and 6 mm for this turn, and and only the smallest one is inside 1.5 %. The limit of 1.5 % is for bricks of 5 mm.",
+    "The sheet uses bricks of 12, 8 and 6 mm for this turn, and only the smallest one is inside 1.5 %. The limit of 1.5 % is for bricks of 5 mm.",
     "The bar turns in the plane where it bends.",
     "No second calculation of a turned bar in a grid that cuts it exists. The formula and the straight bar are calculated two times.",
     "The held face is the true end of the bar, not a face of the grid. The row S8.4 or S8.5 says how it holds a face that crosses a brick."

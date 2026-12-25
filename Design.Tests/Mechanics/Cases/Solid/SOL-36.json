@@ -3,7 +3,7 @@
   "title": "Box 1 held under its floor, pushed at the edge of a long side",
   "source": "resistance, case 36; B6; objects 3.2",
   "rows": ["S8.3", "S8.13", "S8.1"],
-  "checked": "two agents calculated the numbers of the three grids. Two agents calculated the number with no grid error, each one with its own program, and they did not see each other. CalculiX, an outside program, judges it in S8.13: no outside program did it yet.",
+  "checked": "two agents calculated the numbers of the six grids, each one with its own program. Two agents calculated the number with no grid error, each one with its own program, and they did not see each other. CalculiX, an outside program, judges it in S8.13: no outside program did it yet.",
   "given": [
     {
       "name": "box 1",
@@ -18,6 +18,10 @@
     {
       "name": "grid of size s",
       "value": "cut each direction at each coordinate of the box, of the load and of the point. Between two cuts, use equal bricks: their number is the length over s, rounded up, with a rounding error of 1e-9 permitted. 27 nodes for each brick, full integration"
+    },
+    {
+      "name": "three grids for the error bar",
+      "value": "first grid: the grid of size 40 of the rule above. Second grid: cut each brick of the first one in two equal parts in each direction. Third grid: cut each brick of the second one in the same way"
     }
   ],
   "answers": [
@@ -58,19 +62,43 @@
       "how": "two agents, each one with its own program: 0.2194 and 0.2194. They refine the corners and increase the order, up to 0.2193 on one grid"
     },
     {
+      "name": "movement, first grid of the error bar",
+      "unit": "mm",
+      "value": 0.19047,
+      "tolerance": 0.0011,
+      "kind": "own-calculation",
+      "how": "finite elements"
+    },
+    {
+      "name": "movement, second grid of the error bar",
+      "unit": "mm",
+      "value": 0.20852,
+      "tolerance": 0.0011,
+      "kind": "own-calculation",
+      "how": "finite elements"
+    },
+    {
+      "name": "movement, third grid of the error bar",
+      "unit": "mm",
+      "value": 0.2148,
+      "tolerance": 0.0011,
+      "kind": "own-calculation",
+      "how": "finite elements"
+    },
+    {
       "name": "upper end of the error bar that the app gives",
       "unit": "mm",
       "atLeast": 0.2194,
       "kind": "rule",
       "sheet": "1.3 % and 2.1 %",
-      "how": "the error bar must contain the movement with no grid error. B6 gives 0.2167 + 1.25 x (0.2167 - 0.21486) / (2.1287 - 1) = 0.2187 for these three grids: this is not sufficient, see the notes"
+      "how": "the error bar must contain the movement with no grid error. with the three grids for the error bar, B6 gives 0.2148 + 1.25 x (0.2148 - 0.20852) / (2.1287 - 1) = 0.2217. The ratio of the differences is 2.87, and B6 lowers it to 2.1287"
     }
   ],
   "plantedErrors": [
     {
-      "error": "B6 with no cap on the order, on the grids 20, 10 and 5 of the sheet: r = 2.79, order 1.48. The bar ends at 0.2149 + 0.0028. With the point as a cut in grid 20, it ends at 0.2181.",
+      "error": "B6 with no cap on the order, on the grids 20, 10 and 5 of the sheet: r = 2.79, order 1.48. With the point as a cut in grid 20, as in this file, the bar ends at 0.2181.",
       "name": "upper end of the error bar that the app gives",
-      "value": 0.2176,
+      "value": 0.2181,
       "unit": "mm"
     },
     {
@@ -86,7 +114,7 @@
     "The box has sharp inside corners. The movement has an answer, the stress there has none: see case 33.",
     "The bumps of box 1 are left out, because the sheet calculated the box without them.",
     "THE SHEET IS TOO LOW HERE. Its limit of 0.2182 comes from the grids 10, 5 and 2.5. These grids do not halve each brick: the walls of 1.6, 2.4 and 3.2 mm keep one brick, or go from one to two. So the ratio of the differences says nothing about the order, and the error bar of B6 does not contain the answer.",
-    "Row S8.3: compare only grids where each brick is cut in two in each direction. Own calculation: grid 40, then each brick in 2, then in 4, gives 0.19047, 0.20852 and 0.21480. The cap of B6 is then right: the bar ends at 0.2217 and contains 0.2194.",
+    "So this file adds three grids where each brick is really cut in two, for the error bar only. Row S8.3 compares only such grids. The sheet does not have them.",
     "The error of grid 5 is 2.1 % and not 1.5 %.",
     "Own first estimate, from the same three grids: 0.2184. It had the same fault. CalculiX must judge the 0.2194 in S8.13."
   ]

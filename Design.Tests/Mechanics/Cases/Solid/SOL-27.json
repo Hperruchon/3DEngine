@@ -68,6 +68,7 @@
     "The law of 1.7 stays above all these numbers, so the difference changes no word.",
     "The sheet does not say \"largest size\". The held lid has 1.41 in pull on the lower edge and 1.54 in push on the upper edge. Only the second one agrees with the sheet.",
     "Each peak is divided by the movement u of its own calculation. The strain is the principal value of the strain tensor.",
+    "With no peak, the factor is 1. This is inside 5 % of the free lid, so only the held lid finds that fault.",
     "It is a test of the program only. It is not the support of a real lid."
   ]
 }

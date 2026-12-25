@@ -34,7 +34,7 @@
       "name": "calculated, along",
       "unit": "mm",
       "value": 4.973,
-      "tolerance": 0.02,
+      "tolerance": 0.149,
       "kind": "own-calculation",
       "sheet": "4.9519",
       "how": "finite elements: 4.9678 and 4.9730. The held face stops the sides, so the bar is stiffer than the formula"
@@ -43,7 +43,7 @@
       "name": "calculated, across",
       "unit": "mm",
       "value": 6.047,
-      "tolerance": 0.024,
+      "tolerance": 0.181,
       "kind": "own-calculation",
       "sheet": "6.0215",
       "how": "finite elements: 6.0403 and 6.0469"
@@ -67,6 +67,7 @@
     "The sheet does not give nu23 and G23. B5 chooses nu23 = nu13 and G23 = G31.",
     "The sheet does not say which side is the height. 4 mm gives its two numbers.",
     "The sheet does not say where material 2 is. This file puts it along y in the two cases.",
-    "The two calculated numbers of the sheet are 0.4 % below those of this file, inside 3 %: a coarser grid."
+    "The two calculated numbers of the sheet are 0.4 % below those of this file, inside its 3 %: a coarser grid.",
+    "The ratio has 1 % only, because the error of the grid is almost the same in the two directions."
   ]
 }

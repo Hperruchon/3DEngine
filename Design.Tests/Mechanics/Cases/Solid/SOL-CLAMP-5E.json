@@ -73,6 +73,7 @@
   ],
   "readings": [
     "Plane finite elements give 16.563 at this place. Two agents found it.",
+    "The sheet gives no tolerance. The 3 % is a choice of this file.",
     "The word of the part is \"refused\", although the corner is \"not-verified\": one place above the limit is sufficient."
   ]
 }

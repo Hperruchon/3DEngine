@@ -43,21 +43,22 @@
     {
       "name": "softness of the law, on the safe side",
       "unit": "1",
-      "atLeast": 1.5367,
-      "atMost": 1.63,
-      "kind": "own-calculation",
+      "value": 1.6189,
+      "tolerance": 0.002,
+      "kind": "formula",
       "sheet": "1.62",
-      "how": "the law of objects 3.3 with the length L + e gives 1.619. It must stay above the two calculated numbers"
+      "how": "the law of objects 3.3 with the longest length, (1 + 5.6 / 55.37)^5. It stays above the two calculated numbers"
     }
   ],
   "plantedErrors": [
+    { "error": "The law takes the reduced width of the arm, 5.45, which is the unsafe side.", "name": "softness of the law, on the safe side", "value": 1.599, "unit": "1" },
     { "error": "The arm is held stiffly at its root: the clamp formula alone.", "name": "softness, round end", "value": 1, "unit": "1" },
     { "error": "Plane strain in place of plane stress: a wide plate, not a thin one.", "name": "softness, round end", "value": 1.26, "unit": "1" },
     { "error": "The law takes the clamp formula alone.", "name": "softness of the law, on the safe side", "value": 1, "unit": "1" }
   ],
   "readings": [
     "The sheet does not give the supports of the plane calculation. This file holds the middle of the lid. With the end x 106.4 held in place of it, the numbers are 1.459 and 1.559, inside 5 %.",
-    "Objects 3.3 uses L = 55, from the load to the root of the law. The slit is longer.",
+    "L = 55 is the arm of objects 3.3, from x 3.6 to x 58.6. This file puts the load on the end face x 1.6, 57 from x 58.6: the sheet does not give the place of the load, and this place gives its numbers.",
     "The plane calculation does not see the thickness. The rows S8.13 and S8.14 calculate the arm as a solid and must find the same softness inside 5 %."
   ]
 }

@@ -67,6 +67,8 @@
   ],
   "readings": [
     "The formula is the one of a long bar, and the back is short: 35 high for 20 thick. Plane finite elements give 3.197 at this place, 1.6 % below the formula. Two agents found it.",
+    "A solid gives 3.182 at this place, in the middle of the width, 2.1 % below the formula. It gives 3.219 at the side, y 0. One agent calculated it.",
+    "The sheet gives no tolerance. The 3 % is a choice of this file.",
     "The holes for the screw and the nut are left out. They are in the arms, not in the back.",
     "No typed limit exists for the good clamp, so this file gives no word for the whole part."
   ]

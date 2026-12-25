@@ -38,8 +38,9 @@ public sealed class SolidCaseTests
             var isNumber = answer.TryGetProperty("value", out var value) || answer.TryGetProperty("atMost", out _) || answer.TryGetProperty("atLeast", out _);
             if (isNumber && string.IsNullOrWhiteSpace(units[name]))
                 yield return $"the answer '{name}' has no unit";
-            if (value.ValueKind != JsonValueKind.Undefined && !(answer.TryGetProperty("tolerance", out var tolerance) && tolerance.GetDouble() >= 0))
-                yield return $"the answer '{name}' has no tolerance";
+            if (value.ValueKind != JsonValueKind.Undefined
+                && !(value.ValueKind == JsonValueKind.Number && answer.TryGetProperty("tolerance", out var tolerance) && tolerance.GetDouble() >= 0))
+                yield return $"the answer '{name}' has a value that is no number, or no tolerance";
         }
 
         foreach (var error in root.GetProperty("plantedErrors").EnumerateArray())
