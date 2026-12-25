@@ -1,7 +1,7 @@
 ---
 id: 0665
 title: The phone keeps each work that is not saved, and says when a save fails
-status: Active
+status: Done
 phase: P0.502
 opened: 2026-12-25
 depends-on: [0806]
@@ -102,5 +102,5 @@ at the correction found 4 low ones. Each one is corrected with a test, except th
 - 2026-12-25: opened on the branch `p0-502-phone`, from main at v0.671. The files of the phone, the two pieces of the window, and their tests.
 - 2026-12-25: the review of another agent found 1 critical, 1 high, 4 medium and 3 low findings. Each critical, high and medium one is corrected
   with a test.
-- 2026-12-25: the second look found 4 low findings, and they are corrected. The ledger, the roadmap and the pages of the owner. Done at v0.674.
+- 2026-12-25: the second look found 4 low findings, and they are corrected. The ledger, the roadmap and the pages of the owner. Done at v0.675.
 - 2026-12-25: one quick check stopped on a native fault of the test program (c0000005). It did not come back in three complete runs. The ledger states it.

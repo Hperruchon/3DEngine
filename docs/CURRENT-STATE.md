@@ -1642,7 +1642,7 @@ New tests: 29 more. New diagnostic codes: 1. Open entries: R-0300. E282 stays op
 changes these files. E281 and E284 stay open. These results are local, on Windows. One run of `Client.App.Tests` stopped after 504 tests, while three
 other copies built and tested on the same PC. The next run passed. Nobody looked for the cause.
 
-## v0.674 — The phone keeps each work that is not saved, and it says when a save fails (P0.502, TASK-0665)
+## v0.675 — The phone keeps each work that is not saved, and it says when a save fails (P0.502, TASK-0665)
 
 The findings V251, V252 and V253 of the codebase review of 2026-12-25 are corrected (ADR-0205). The files of the desktop do not change.
 
