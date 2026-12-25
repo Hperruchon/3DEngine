@@ -84,6 +84,8 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
   and a limit that no text named. `CutRoundEdge` and the texts correct them, with eight more tests.
 - 2026-12-25: merged origin/main at v0.688. The lists of the choices and the test floor had a conflict. The task keeps the lines of both sides, and the
   floor is the sum.
+- 2026-12-25: the quick check found that the second part of the two checks kept the Document (ADR-0276 item 4). `GapLimit.Curves` now reads all
+  bodies in the first part.
 
 ## Outcome
 Status: Active

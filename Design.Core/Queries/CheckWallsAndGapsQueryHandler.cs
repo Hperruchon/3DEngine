@@ -91,13 +91,13 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         var joined = CheckInterferenceQueryHandler.Joined(document, ids);
 
         // ADR-0403 item 1: the round faces of the design for the limit of the gap.
-        var curves = gapLimit is null ? [] : parts.Select(part => GapLimit.Curves(document, part)).ToList();
+        var curves = gapLimit is null ? [] : GapLimit.Curves(document, parts);
         return token => Rest(ids, parts, intended, joined, wallLimit, gapLimit, curves, token);
     }
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
     private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit,
-        List<IReadOnlyDictionary<FaceTag, SideCurve>?> curves, CancellationToken ct)
+        Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>?> curves, CancellationToken ct)
     {
         var bodies = new List<CheckInterferenceQueryHandler.Body>(parts.Count);
         foreach (var part in parts)
@@ -124,7 +124,7 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         LimitItem? worst = null;
         var contacts = 0;
         var contactItems = new List<LimitItem>();
-        var sides = curves.Select((faces, index) => new GapLimit.Side(bodies[index], faces)).ToList();
+        var sides = gapLimit is null ? [] : bodies.Select(body => new GapLimit.Side(body, curves[body.Id])).ToList();
         if (bodies.Count >= 2)
         {
             foreach (var body in bodies)

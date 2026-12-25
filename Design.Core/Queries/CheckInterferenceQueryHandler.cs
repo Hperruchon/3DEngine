@@ -98,7 +98,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
 
         // ADR-0403 items 1 and 4: the round faces of the design for the gap rule. An excluded body has no check of the gap, unless the query names it.
         var curves = gapRule is null ? []
-            : parts.Where(part => check.BodyIds is not null || part.Record.RoleOrPrint != BodyRecord.Excluded).ToDictionary(part => part.Id, part => GapLimit.Curves(document, part));
+            : GapLimit.Curves(document, check.BodyIds is not null ? parts : parts.Where(part => part.Record.RoleOrPrint != BodyRecord.Excluded));
 
         var workLimit = check.WorkLimit;
         return token => Rest(parts, intended, joined, gapRule, curves, workLimit, token);

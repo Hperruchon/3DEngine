@@ -27,9 +27,10 @@ internal static class GapLimit
         public DrawnPieces Drawn => _drawn ??= new DrawnPieces(body);
     }
 
-    // The curves of a body for its side, or null for a file of triangles. It reads the Document, so a query calls it in its first part.
-    public static IReadOnlyDictionary<FaceTag, SideCurve>? Curves(Document document, CheckInterferenceQueryHandler.Part part)
-        => part.Mesh is null ? KernelProjection.Curves(document, part.Id) : null;
+    // The curves of each body for its side, or null for a file of triangles. It reads the Document, so a query calls it in its first part. The
+    // loop is here and not in the query: a lambda there would keep the Document for the second part (ADR-0276 item 4).
+    public static Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>?> Curves(Document document, IEnumerable<CheckInterferenceQueryHandler.Part> parts)
+        => parts.ToDictionary(part => part.Id, part => part.Mesh is null ? KernelProjection.Curves(document, part.Id) : null);
 
     public static LimitItem Item(PairCheck pair, Side a, Side b, double limit, CancellationToken ct)
         => new(pair.BodyIdA, pair.BodyIdB, pair.Gap, Word(pair, a, b, limit - FitTable.OnLimit, ct), pair.MeshOnly);
