@@ -97,6 +97,7 @@ row that left is never used again.
 - B3.1 — A command makes a flat chamfer on the square edges of a body, and refuses each other edge with its reason. v0.672, TASK-0662, ADR-0301.
 - B5.4 — The app has the data sheet of the PLA with the source of each number, and a body uses only the values of its filling. v0.673, TASK-1207, ADR-0604.
 - P0.501 — A step, a check and an export have one rule for a body with a fault. v0.674, TASK-0807, ADR-0401.
+- P0.502 — The phone keeps each work that is not saved, and it says when a save fails. v0.674, TASK-0665, ADR-0205.
 
 ## Track 0 — Foundations
 
@@ -140,6 +141,7 @@ This track removes each condition that blocks other work.
 | P0.296 | Five rules make the run fast (the owner, 2026-12-25; ADR-0291 item 6): what opens the way first, no answers far in advance, checks by the risk, small rows together, and no task or check that is not strictly necessary. The tool of the lanes holds the second one. Track 0. Done at v0.636 (TASK-0652). | 1 |
 | P0.500 | The codebase review of 2026-12-25 examines `b096d4e7` at v0.667. It gives the state of the 26 findings that were open, and 29 new ones: 5 high, 12 medium and 12 low. Track 0. Done at v0.670 (TASK-0806). | 1 |
 | P0.501 | One rule for a body with a fault, and a check that did not look does not pass. The findings E277 to E280, and E282, E283 and E286 in the check of the walls. Track 0. Done at v0.674 (TASK-0807). | 1 |
+| P0.502 | The phone keeps each working file that its origin does not hold completely, and the start screen offers it. "Saved" comes only after a complete write, a failure shows its reason, and an automatic write never replaces a change of another program (findings V251, V252 and V253 of the codebase review of 2026-12-25; ADR-0205). Track 0. Done at v0.674 (TASK-0665). | 1 |
 
 ## Track P — The platform
 

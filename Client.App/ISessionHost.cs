@@ -25,6 +25,13 @@ internal interface ISessionHost
     int Listeners => 0;
 }
 
+// Row P0.502 (TASK-0665): work with no complete write that the host keeps: its file, the name of its project, or null for a part that was
+// never saved, and the time of its last change.
+internal sealed record KeptFile(string Path, string? Name, DateTime Written);
+
+// P0.502: what the person must read on a file, in the language of the window. SaveAs is true while "Save as..." can save this work.
+internal sealed record FileNotice(string Title, string Text, bool SaveAs);
+
 // ADR-0072 item 3: the files of a host that draws, for the actions Save, Open and Export of the panel. The desktop
 // gives its document folder (ADR-0030 item 2); the phone gives the picker of Android in a later slice of R14e.
 internal interface IDocumentFiles
@@ -72,4 +79,24 @@ internal interface IDocumentFiles
 
     // ADR-0205 item 2: "Save" writes the document to its origin; null when the write is complete.
     ErrorDetail? Save(DocumentSession session) => null;
+
+    // P0.502 (V251): true when the file of the person holds each change. The file of the desktop is the journal, so its name is enough.
+    // log is the count of the entries of the log, or null before the first read.
+    bool Saved(string? fileName, int? log) => fileName is not null;
+
+    // P0.502: the work with no complete write, for the start screen, and what the person does with it. The desktop has none here.
+    IReadOnlyList<KeptFile> Kept() => [];
+
+    Task<ErrorDetail?> OpenKept(string path, CancellationToken ct) => Open(path, ct);
+
+    void Delete(string path)
+    {
+    }
+
+    // P0.502: the last failure or warning on a file, until the person closes it.
+    FileNotice? Notice => null;
+
+    void CloseNotice()
+    {
+    }
 }

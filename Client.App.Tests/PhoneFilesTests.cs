@@ -21,8 +21,13 @@ public sealed class PhoneFilesTests : IDisposable
     // The content addresses of the store and their bytes.
     private readonly Dictionary<string, byte[]> _store = new(StringComparer.Ordinal);
 
-    // The text of the failure of the next write, or null for a write that succeeds.
+    // The text of the failure of the next write, or null for a write that succeeds. The write empties the file first, as SDL does, and
+    // _stops is the count of the bytes that a failed write leaves; null for a refusal that changes nothing.
     private string? _writeFails;
+    private int? _stops;
+
+    // The count of the writes to the addresses.
+    private int _writes;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
@@ -35,10 +40,10 @@ public sealed class PhoneFilesTests : IDisposable
             : (null, "no such file"),
         (address, content) =>
         {
-            if (_writeFails is { } failure)
-                return failure;
-            _store[address] = content;
-            return null;
+            _writes++;
+            if (_writeFails is null || _stops is not null)
+                _store[address] = _writeFails is null ? content : content[..Math.Min(_stops!.Value, content.Length)];
+            return _writeFails;
         },
         async (path, ct) =>
         {
@@ -81,6 +86,33 @@ public sealed class PhoneFilesTests : IDisposable
         var steps = File.ReadAllLines(path).Skip(1).ToArray();
         Assert.Equal(2, steps.Length);
         Assert.All(steps, step => Assert.Matches(@"\},""app"":""v\d+\.\d+\+([0-9a-f]{8}(\.modified)?|unknown)"",""command"":", step));
+    }
+
+    // The host of the next document, as PhoneHost makes it.
+    private static LocalSessionHost Begin(PhoneFiles files, PhoneFiles.OpenRequest? open = null)
+        => files.Begin(open, path => new LocalSessionHost(new ManifoldGeometryBackend(), open: path, unsaved: files.UnsavedFolder, name: () => files.OriginName));
+
+    // The project at the address, opened as a person does.
+    private static async Task<LocalSessionHost> Opened(PhoneFiles files, string address = Origin)
+    {
+        Assert.Null(await files.Open(address, CancellationToken.None));
+        Assert.True(files.TakeRequestedNew());
+        return Begin(files, files.TakeOpen());
+    }
+
+    private static void Change(LocalSessionHost host) => Assert.Null(new BodyActions(host.Session).CreateBox(2, 2, 2));
+
+    // The word of the top bar: "saved" or "not saved".
+    private static bool Saved(PhoneFiles files, LocalSessionHost host)
+        => files.Saved(host.FileName, host.Session.Read((document, _) => document.Log.Count).GetAwaiter().GetResult());
+
+    // Android ends the program with no notice: the files stay as they are, and a new program reads them.
+    private PhoneFiles Killed(LocalSessionHost host)
+    {
+        host.Dispose();
+        var files = Files();
+        files.Tidy();
+        return files;
     }
 
     private static int Bodies(LocalSessionHost host) => host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
@@ -135,9 +167,9 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.StartsWith(Private + Path.DirectorySeparatorChar, open.Path, StringComparison.Ordinal);
         Assert.Equal(_store[Origin], Held(open.Path));
 
-        files.Start(open.Origin);
-        using var host = new LocalSessionHost(new ManifoldGeometryBackend(), open: open.Path, unsaved: files.UnsavedFolder, name: () => files.OriginName);
+        using var host = Begin(files, open);
         Assert.Equal(1, Bodies(host));
+        Assert.True(Saved(files, host));
         Assert.Equal("shelf.3de", host.FileName);
         Assert.Equal(open.Path, host.Session.FilePath);
     }
@@ -166,7 +198,7 @@ public sealed class PhoneFilesTests : IDisposable
     public void Save_As_And_Save_Write_The_Working_File_To_The_Content_Address()
     {
         var files = Files();
-        using var host = new LocalSessionHost(new ManifoldGeometryBackend(), unsaved: files.UnsavedFolder, name: () => files.OriginName);
+        using var host = Begin(files);
         var actions = new BodyActions(host.Session);
         Assert.Null(actions.CreateBox(3, 1, 1));
         Assert.StartsWith(files.UnsavedFolder! + Path.DirectorySeparatorChar, host.Session.FilePath, StringComparison.Ordinal);
@@ -190,24 +222,12 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Equal(Held(host.Session.FilePath), _store[Origin]);
     }
 
-    // ADR-0605 item 6 (row B2.2, TASK-1206): the results of a document stay on the phone after a new start of the program, which empties the
-    // private folder. Another document has none, and a save to another address leaves the results of the first one.
+    // ADR-0605 item 6 (row B2.2, TASK-1206): the results of a document stay on the phone after a new start of the program. Another document has none, and a save to another address leaves the results of the first one.
     [Fact]
     public async Task The_Results_Of_A_Document_Are_There_After_A_New_Start()
     {
         _store[Origin] = Project(10);
         var result = new CalculationResult("Q", 1, null, "key", DateTime.UtcNow, new CalculationAnswer([]));
-
-        async Task<LocalSessionHost> Opened(PhoneFiles files, string address)
-        {
-            files.Clear();
-            Assert.Null(await files.Open(address, CancellationToken.None));
-            var open = files.TakeOpen()!;
-            files.Start(open.Origin);
-            var host = new LocalSessionHost(new ManifoldGeometryBackend(), open: open.Path);
-            files.KeepResults(host.Session);
-            return host;
-        }
 
         var first = Files();
         using (var host = await Opened(first, Origin))
@@ -227,21 +247,289 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Null(third.Session.Results.Read("a"));
     }
 
-    // ADR-0205 item 2: a write that fails gives E-IO-SAVE-FAILED with the name of the file and keeps the origin.
-    [Fact]
-    public void A_Failed_Write_Gives_The_Save_Code_And_Keeps_The_Origin()
+    // ADR-0205 item 2 and P0.502 (V251, point 1): a write that fails gives E-IO-SAVE-FAILED with the name of the file and keeps the origin.
+    // The person reads the reason in each language, and the top bar says "not saved" until a write is complete.
+    [Theory]
+    [InlineData("en", "The save to shelf.3de failed: The disk is full.", "Your work stays on this phone.")]
+    [InlineData("fr", "shelf.3de n’a pas pu être écrit : The disk is full.", "Ton travail reste sur ce téléphone.")]
+    public void A_Write_That_Fails_Shows_Its_Reason_And_Is_Not_Saved(string language, string reason, string kept) => TestLanguage.In(language, () =>
     {
         var files = Files();
-        using var host = new LocalSessionHost(new ManifoldGeometryBackend(), unsaved: files.UnsavedFolder);
-        Assert.Null(new BodyActions(host.Session).CreateBox(3, 1, 1));
+        using var host = Begin(files);
+        Change(host);
+        Assert.False(Saved(files, host));
         Assert.Null(files.SaveTo(host.Session, Origin, []));
+        Assert.True(Saved(files, host));
+        Assert.Null(files.Notice);
 
-        _writeFails = "The provider refused the write.";
-        var error = files.Save(host.Session);
+        Change(host);
+        Assert.False(Saved(files, host));
+        _writeFails = "The disk is full.";
+        foreach (var asked in new[] { false, true })
+        {
+            var error = asked ? files.Save(host.Session) : files.AutoSave(host.Session, out _);
+            Assert.Equal(DiagnosticCodes.IoSaveFailed, error?.Code);
+            Assert.Equal(Origin, files.Origin);
+            Assert.False(Saved(files, host));
+            Assert.StartsWith(reason, files.Notice!.Text, StringComparison.Ordinal);
+            Assert.Contains(kept, files.Notice.Text, StringComparison.Ordinal);
+            Assert.True(files.Notice.SaveAs);
+            files.CloseNotice();
+        }
 
-        Assert.Equal(DiagnosticCodes.IoSaveFailed, error?.Code);
-        Assert.Contains("shelf.3de", error!.Message, StringComparison.Ordinal);
-        Assert.Equal(Origin, files.Origin);
+        // The same failure at the next pause does not come back over the window.
+        Assert.NotNull(files.AutoSave(host.Session, out _));
+        Assert.Null(files.Notice);
+
+        _writeFails = null;
+        Assert.Null(files.Save(host.Session));
+        Assert.True(Saved(files, host));
+    });
+
+    // P0.502 (point 1): a provider can say that a write is complete when it is not. The phone reads the file again.
+    [Fact]
+    public void A_Write_That_Leaves_Another_Content_Is_Not_Saved()
+    {
+        var files = new PhoneFiles(Private, (address, _) => (_store.GetValueOrDefault(address), null), (address, content) =>
+        {
+            _store[address] = [.. content, 0];
+            return null;
+        }, (_, _) => Task.FromResult<ErrorDetail?>(null));
+        using var host = Begin(files);
+        Change(host);
+
+        Assert.Contains("not written completely", files.SaveTo(host.Session, Origin, [])!.Message, StringComparison.Ordinal);
+        Assert.False(Saved(files, host));
+        Assert.Null(files.Origin);
+    }
+
+    // P0.502 (V251, point 2): the write empties the shared file. When it stops in the middle, and also when Android ends the program there, the
+    // working file has each change, the next start offers it, and the next write repairs the file.
+    [Fact]
+    public async Task A_Write_That_Stops_In_The_Middle_Loses_Nothing()
+    {
+        _store[Origin] = Project(4);
+        var host = await Opened(Files());
+        Change(host);
+        var files = Killed(host);
+        var first = Assert.Single(files.Kept());
+        Assert.Equal("shelf.3de", first.Name);
+
+        Assert.Null(await files.OpenKept(first.Path, CancellationToken.None));
+        host = Begin(files, files.TakeOpen());
+        (_writeFails, _stops) = ("The provider stopped.", 40);
+        Assert.NotNull(files.AutoSave(host.Session, out _));
+        Assert.Equal(40, _store[Origin].Length);
+
+        files = Killed(host);
+        var kept = Assert.Single(files.Kept());
+        Assert.Null(await files.OpenKept(kept.Path, CancellationToken.None));
+        using var again = Begin(files, files.TakeOpen());
+        Assert.Equal(2, Bodies(again));
+        Assert.False(Saved(files, again));
+
+        (_writeFails, _stops) = (null, null);
+        Assert.Null(files.AutoSave(again.Session, out var written));
+        Assert.True(written);
+        Assert.Equal(Held(again.Session.FilePath!), _store[Origin]);
+    }
+
+    // P0.502 (point 2): "Save" with no change does not empty the file, and a stop in the middle of a "Save" over another content is remembered.
+    [Fact]
+    public async Task A_Save_With_No_Change_Does_Not_Empty_The_File()
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        var host = await Opened(files);
+        Assert.Null(files.Save(host.Session));
+        Assert.Equal(0, _writes);
+
+        _store[Origin] = Project(9);
+        (_writeFails, _stops) = ("The provider stopped.", 0);
+        Assert.NotNull(files.Save(host.Session));
+        Assert.False(Saved(files, host));
+        Assert.Single(Killed(host).Kept());
+    }
+
+    // P0.502 (V251, point 3): a part that was never saved stays after an end of the program, and after "Continue without saving". The start
+    // offers it with its time, and it goes on where it was.
+    [Fact]
+    public async Task A_Part_That_Was_Never_Saved_Is_Offered_At_The_Start()
+    {
+        var files = Files();
+        var host = Begin(files);
+        Change(host);
+        Assert.Empty(files.Kept());
+        files.End(host);
+        Assert.Single(files.Kept());
+        var second = Begin(files);
+        Change(second);
+        Change(second);
+        Assert.Single(files.Kept());
+
+        files = Killed(second);
+        var kept = files.Kept();
+        Assert.Equal(2, kept.Count);
+        Assert.All(kept, file => Assert.Null(file.Name));
+        Assert.All(kept, file => Assert.Equal(DateTime.Now, file.Written, TimeSpan.FromMinutes(1)));
+
+        var larger = kept.MaxBy(file => new FileInfo(file.Path).Length)!;
+        Assert.Null(await files.OpenKept(larger.Path, CancellationToken.None));
+        Assert.True(files.TakeRequestedNew());
+        Assert.False(files.Home);
+        using var again = Begin(files, files.TakeOpen());
+        Assert.Equal(2, Bodies(again));
+        Assert.Null(again.FileName);
+        Assert.NotEqual(larger, Assert.Single(files.Kept()));
+
+        // A save then makes it a project, and its old place is empty.
+        Assert.Null(files.SaveTo(again.Session, Origin, []));
+        Assert.Single(files.Kept());
+        Assert.True(Saved(files, again));
+    }
+
+    // P0.502 (point 3): a change of document after a write that failed keeps the work. After a complete write, nothing stays.
+    [Fact]
+    public async Task The_Working_File_Goes_Only_After_A_Complete_Write()
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        var host = await Opened(files);
+        Change(host);
+        Assert.Null(files.AutoSave(host.Session, out var written));
+        Assert.True(written);
+        files.End(host);
+        Assert.Empty(files.Kept());
+        Assert.Empty(Directory.EnumerateFiles(Private));
+
+        host = await Opened(files);
+        Change(host);
+        _writeFails = "The provider refused.";
+        Assert.NotNull(files.AutoSave(host.Session, out _));
+        files.End(host);
+        using var next = Begin(files);
+
+        Assert.Equal("shelf.3de", Assert.Single(files.Kept()).Name);
+        // The notice stays for the person, and "Save as..." would save the new part, so it is not there.
+        Assert.False(files.Notice!.SaveAs);
+        Assert.Contains("shelf.3de", files.Notice.Text, StringComparison.Ordinal);
+    }
+
+    // P0.502 (point 3): a change after the last write, with no other write, also keeps the working file.
+    [Fact]
+    public async Task A_Change_After_The_Last_Write_Keeps_The_Working_File()
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        var host = await Opened(files);
+        Assert.Null(files.AutoSave(host.Session, out _));
+        Change(host);
+
+        files.End(host);
+
+        Assert.Single(files.Kept());
+    }
+
+    // P0.502 (V252, point 4): with no change on the phone the pause writes nothing, so a newer file of the PC stays.
+    [Fact]
+    public async Task The_Pause_Writes_Nothing_When_The_Phone_Changed_Nothing()
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        using var host = await Opened(files);
+        var newer = _store[Origin] = Project(9);
+
+        Assert.Null(files.AutoSave(host.Session, out var written));
+
+        Assert.False(written);
+        Assert.Same(newer, _store[Origin]);
+        Assert.Null(files.Notice);
+    }
+
+    // P0.502 (V252, point 4): with a change on the phone and a change of another program, the phone writes nothing over it, says so and keeps
+    // its own work. "Save" of the person still wins (ADR-0205 item 5).
+    [Theory]
+    [InlineData("en", "shelf.3de changed in another place")]
+    [InlineData("fr", "shelf.3de a changé ailleurs")]
+    public async Task The_Pause_Does_Not_Write_Over_A_Change_Of_Another_Program(string language, string text)
+    {
+        _store[Origin] = Project(4);
+        var files = Files();
+        var host = await Opened(files);
+        Change(host);
+        var newer = _store[Origin] = Project(9);
+
+        TestLanguage.In(language, () => Assert.NotNull(files.AutoSave(host.Session, out _)));
+
+        Assert.Same(newer, _store[Origin]);
+        Assert.False(Saved(files, host));
+        Assert.StartsWith(text, files.Notice!.Text, StringComparison.Ordinal);
+        Assert.Null(files.Save(host.Session));
+        Assert.True(Saved(files, host));
+        Assert.Null(files.Notice);
+        host.Dispose();
+    }
+
+    // P0.502 (point 4): an old content that a person put back is a change of another program too, also when it is the beginning of the
+    // project. A file that the phone cannot read is not written.
+    [Fact]
+    public async Task The_Pause_Writes_Only_Over_The_Bytes_That_It_Knows()
+    {
+        var old = _store[Origin] = Project(4);
+        var files = Files();
+        using var host = await Opened(files);
+        Change(host);
+        Assert.Null(files.AutoSave(host.Session, out _));
+        Change(host);
+        _store[Origin] = old;
+        Assert.NotNull(files.AutoSave(host.Session, out _));
+        Assert.Same(old, _store[Origin]);
+
+        _store.Remove(Origin);
+        Assert.Contains("no such file", files.AutoSave(host.Session, out _)!.Message, StringComparison.Ordinal);
+        Assert.Empty(_store);
+    }
+
+    // P0.502 (V253, point 5): a file with a damaged end opens with a notice, and the pause leaves the original as it is until the person
+    // changes the project.
+    [Theory]
+    [InlineData("en", "The last change of this project is lost, ", "The original file stays as it is")]
+    [InlineData("fr", "La dernière modification de ce projet est perdue, ", "Le fichier d’origine reste comme il est")]
+    public async Task A_Damaged_File_Says_So_And_Keeps_Its_Bytes(string language, string lost, string original)
+    {
+        var damaged = _store[Origin] = [.. Project(4), .. "{\"version\":2,\"comm"u8];
+        var files = Files();
+        Assert.Null(await files.Open(Origin, CancellationToken.None));
+        LocalSessionHost? host = null;
+        TestLanguage.In(language, () => host = Begin(files, files.TakeOpen()));
+        using var open = host!;
+
+        Assert.StartsWith(lost, files.Notice!.Text, StringComparison.Ordinal);
+        Assert.Contains(original, files.Notice.Text, StringComparison.Ordinal);
+        Assert.Null(files.AutoSave(open.Session, out _));
+        Assert.Same(damaged, _store[Origin]);
+
+        Change(open);
+        Assert.Null(files.AutoSave(open.Session, out _));
+        Assert.Equal(Held(open.Session.FilePath!), _store[Origin]);
+    }
+
+    // P0.502 (V253): an open that fails after its check says so, and the kept file stays.
+    [Fact]
+    public async Task A_Kept_File_That_Does_Not_Open_Stays_And_Says_So()
+    {
+        var files = Files();
+        Directory.CreateDirectory(Private);
+        var path = Path.Combine(Private, "broken.3de");
+        await File.WriteAllTextAsync(path, "This is\nnot a project.");
+        Assert.NotNull(await files.OpenKept(path, CancellationToken.None));
+        Assert.Null(files.TakeOpen());
+
+        using var host = Begin(files, new PhoneFiles.OpenRequest(path, null, Kept: true));
+
+        Assert.Equal(0, Bodies(host));
+        Assert.NotNull(files.Notice);
+        Assert.Equal(path, Assert.Single(files.Kept()).Path);
     }
 
     // ADR-0205 item 1: one change of document at a time; an open waits for no new part, and a new part waits for no open.
@@ -258,39 +546,43 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.NotNull(files.RequestNew(null));
     }
 
-    // ADR-0205 item 4: the program starts with an empty private folder; a dropped working file goes, and a path outside the
-    // folder stays.
+    // ADR-0205 item 4: a delete takes the file, its record and its results, and only inside the private folder, and never the document of
+    // the session. A file with its first line only holds no work, so it goes at the start.
     [Fact]
-    public void Clear_Empties_The_Private_Folder_And_Drop_Deletes_Only_Inside_It()
+    public void A_Delete_Takes_Only_A_Kept_File_And_An_Empty_One_Goes_At_The_Start()
     {
         var files = Files();
-        Directory.CreateDirectory(files.UnsavedFolder!);
+        using var host = Begin(files);
+        Change(host);
+        var results = Directory.CreateDirectory(Path.Combine(Private, "left.3de-results"));
         var inside = Path.Combine(Private, "left.3de");
         var outside = Path.Combine(_folder, "kept.3de");
-        File.WriteAllText(inside, "left");
-        File.WriteAllText(outside, "kept");
+        foreach (var path in new[] { inside, inside + ".json", outside })
+            File.WriteAllText(path, "one\ntwo\n");
 
-        files.Drop(outside);
-        files.Drop(inside);
-        Assert.True(File.Exists(outside));
+        files.Delete(outside);
+        files.Delete(host.Session.FilePath!);
+        files.Tidy();
+        Assert.All([outside, inside, host.Session.FilePath!], path => Assert.True(File.Exists(path)));
+        files.Delete(inside);
+        Assert.False(File.Exists(inside) || File.Exists(inside + ".json") || Directory.Exists(results.FullName));
+
+        File.WriteAllText(inside, "{\"header\":1}\n");
+        files.Tidy();
         Assert.False(File.Exists(inside));
-
-        File.WriteAllText(Path.Combine(files.UnsavedFolder!, "journal.3de"), "left");
-        files.Clear();
-        Assert.False(Directory.Exists(Private));
-        Assert.True(File.Exists(outside));
     }
 
     // ADR-0205 item 2: the line of a document with an origin gives "Save" and no folder; a new part gives neither.
     [Fact]
-    public void The_Line_Gives_Save_Only_To_A_Document_With_An_Origin()
+    public async Task The_Line_Gives_Save_Only_To_A_Document_With_An_Origin()
     {
         var files = Files();
+        _store[Origin] = Project(4);
         var unsaved = SessionScreen.LineOf(files, null, null, Private);
         Assert.True(unsaved.Files);
         Assert.False(unsaved.Save);
 
-        files.Start(Origin);
+        using var host = await Opened(files);
         var saved = SessionScreen.LineOf(files, files.OriginName, null, Private);
 
         Assert.True(saved.Save);

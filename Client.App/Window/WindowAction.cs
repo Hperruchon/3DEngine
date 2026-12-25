@@ -249,6 +249,13 @@ internal sealed record RemoveDependantAction(Design.Core.Features.DependantEntry
 // ADR-0246 item 9: one row of an unresolved dependant: the entry, its text, and true when a command removes it.
 internal sealed record UnresolvedRow(Design.Core.Features.DependantEntry Entry, string Text, bool Removable);
 
+// Row P0.502 (TASK-0665): the start screen opens or deletes work that is not saved, and the person closes the notice on a file.
+internal sealed record OpenKeptAction(string Path) : WindowAction;
+
+internal sealed record DeleteKeptAction(string Path) : WindowAction;
+
+internal sealed record CloseNoticeAction : WindowAction;
+
 // The line of the document file in the panel: the name of the file, or null for an
 // unsaved document, and the result of the last save or open. Finding V99 of the codebase review of 2026-11-06 (c)
 // (TASK-0232): a host with no files, as the phone, has a line too, with the message only, so that a rejection shows.

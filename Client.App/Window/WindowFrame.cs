@@ -10,4 +10,9 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     // ADR-0601 (row B2.3, TASK-1202).
     public AnswerCard AnswerCard { get; } = new(texts);
+
+    // Row P0.502 (TASK-0665).
+    public KeptWork KeptWork { get; } = new(texts);
+
+    public SaveNotice SaveNotice { get; } = new(texts);
 }

@@ -76,4 +76,6 @@ Le téléphone utilise la même fenêtre que le PC, en hauteur.
 - **Essayé sur le Galaxy S23 Ultra :** créer une boîte et un cylindre, couper, annuler, ouvrir un STL, ouvrir et enregistrer un
   projet, retrouver sa pièce après une pause.
 - **Pas encore essayé :** le zoom à deux doigts, l'export STL et STEP, les plans.
+- **Ton travail reste, mais personne ne l'a encore essayé sur un vrai téléphone :** l'écran de départ propose chaque travail pas enregistré.
+  Si un enregistrement échoue, l'app dit pourquoi. Elle n'écrit pas toute seule sur un fichier que le PC a changé.
 - **Absent :** l'agent, et la ligne où l'on tape une commande.

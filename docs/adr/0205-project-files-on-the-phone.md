@@ -15,6 +15,8 @@ affects:
   - Client.App/ProjectFiles.cs
   - Client.App/SessionScreen.cs
   - Client.App/Window/WindowAction.cs
+  - Client.App/Window/KeptWork.cs
+  - Client.App/Window/SaveNotice.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Part.cs
@@ -23,6 +25,8 @@ affects:
   - Client.App/StlOpening.cs
   - Client.App/WindowDispatch.cs
   - Client.App.Tests/PhoneFilesTests.cs
+  - Client.App.Tests/KeptWorkTests.cs
+  - Client.App.Tests/SaveNoticeTests.cs
   - Client.App.Tests/DesktopDocumentTests.cs
 enforced-by: Client.App.Tests/PhoneFilesTests.cs
 notes: Phase R34, TASK-0508. The owner answered Q1 A, Q2 A, Q3 A and Q4 A on 2026-12-04 ("a a a a"). No change of Design.Contracts, of Design.Core, of a command or of an event kind.
@@ -63,14 +67,25 @@ append, and a write that fails in the middle of a commit can damage the file. Th
    failed write gives `E-IO-SAVE-FAILED` with the name of the file, and the origin stays. "Save as..." on the phone writes to the
    content address of the save dialog of Android, which is the origin from then on; a new part first moves its journal from the
    folder `unsaved` to a working file (ADR-0015 item 9). The top bar shows the name of the origin and no folder. "Save" with no
-   origin is "Save as...".
-3. **The background and the end (Q2 A).** The phone writes the working file to its origin each time the program goes into the
-   background, at the end of the program and before a change of document. A write that fails writes a line to the log, and the
-   working file stays until the next start of the program.
-4. **No recent projects (Q3 A).** The phone keeps no list of recent projects, because SDL keeps no lasting permission for a file.
-   The private folder holds no file that a list names, so the program deletes it at each start.
+   origin is "Save as...". A write empties the shared file first, because a content address permits no replacement of a file. So the
+   program reads the file again after the write and compares each byte. Only an equal content makes the document "saved". When the
+   file already holds each byte, "Save" writes nothing.
+3. **The background and the end (Q2 A).** The program writes the working file to its origin at the background, at the end of the program
+   and before a change of document. This automatic write obeys three rules:
+   - It does nothing when no change came after the last complete write, or after the open.
+   - It first compares the origin with the last bytes that the program knows. If another program changed them, or if the program cannot
+     read them, it does not write. When an earlier write of the program stopped, the origin can hold the beginning of the working file,
+     and this is not a change of another program.
+   - When it cannot write, a notice in the window gives the reason, in French or in English. The document stays "not saved", and the
+     notice offers "Save as...". The same failure with no new change does not give a second notice.
+4. **The working files stay (Q3 A for the list of recent projects).** The program keeps no list of recent projects, because SDL keeps no
+   lasting permission for a file. A working file goes only when its origin holds it completely, or when it has no step. Each other one stays,
+   also for a part that was never saved. The start screen offers these files with their name and their time ("Work that is not saved"). A person can
+   delete one, after a question. A small file `<working file>.json` beside the working file gives the origin, its last known bytes and the
+   last complete write, each as a SHA-256. The program changes this file before a write starts. So a stop in the middle of a write leaves a
+   working file that the next start offers.
 5. **The last save wins (Q4 A).** "Save" writes the origin with no check of a change on another device, as a text editor on the
-   phone does.
+   phone does. This rule is for the order of a person only. An automatic write obeys item 3.
 6. **A content address keeps its name.** "Export STL..." writes a content address through SDL, as the export of a sheet does
    (ADR-0170 item 3). A content address gets no extension, because the dialog of Android made the document with its name.
 7. **The desktop does not change.** `IDocumentFiles` gets `Origin`, `SaveTo` and `Save` with the desktop behaviour as the default:
@@ -82,13 +97,14 @@ append, and a write that fails in the middle of a commit can damage the file. Th
    address (`StlOpening.ContentName`), and the name of the address is the last segment only when the provider gives no name. The
    origin reads its name one time, at the start of its session, because the top bar reads the name at each frame.
 10. **A kept document keeps its working file.** A session that takes the document of an earlier session of the process (ADR-0219
-    item 2) takes its files too, and the private folder is not deleted then. The folder goes only when a session makes new
-    files (item 4).
+    item 2) takes its files too.
 11. **A write at the pause of the activity.** SDL holds the thread of the session while the activity is paused, so the
     session sees the background only when the person returns. Android can end a paused program before that return. So the
     pause of the activity writes the document to its origin, on the thread of the activity, before SDL pauses (the run of
     2026-12-21). A lock in the phone host holds the write at the pause and each change of the document, so the pause
     never writes a document that a session disposes. A lock in `PhoneFiles` makes each write to a content address serial. The writes of item 3 stay.
+12. **A damaged end.** The open of a file with a damaged end cuts it, in the working file only. A notice says that the last change is lost.
+    The origin keeps its bytes until the person changes the document or orders a save.
 
 This record amends ADR-0102 item 9.
 
@@ -96,12 +112,14 @@ This record amends ADR-0102 item 9.
 
 **Good:** a person opens, changes and saves a project on the phone from a folder of the phone or from a service such as Drive. A
 commit is safe in the working file at once, as on the desktop, and the background writes the origin, so a program that Android
-ends loses no work that the person sees as saved.
+ends loses no work. "Saved" means that the program read each byte again in the file.
 
 **Bad:** the phone writes the whole file at each save and at each background, which is slow for a large project on a service in
-the network. A program that Android ends before its background write loses the changes since the last write, because the next
-start deletes the private folder (item 4). A change on another device between the open and the save is lost (item 5). The
-person opens a project through the picker each time.
+the network, and it now reads the file two times for each write. A change on another device between the open and "Save" of the person is
+lost (item 5). A change that comes between the comparison and the write is lost too, because a content address has no lock. A service that
+gives its old bytes after a good write leaves the document "not saved". After a new start of the program, Android can refuse the write to the
+origin of a kept file, and the person then uses "Save as...". Kept files take room until the person saves or deletes them. The person opens a
+project through the picker each time.
 
 **Next:** R-0056 closed at v0.621, after the run of step 17 on the S23 Ultra on 2026-12-21. A list of recent projects needs a lasting permission of a
 file, which is Java code in `MainActivity`: a later row, if the owner asks for it.
@@ -111,3 +129,4 @@ file, which is Java code in `MainActivity`: a later row, if the owner asks for i
 - 2026-12-04 · TASK-0508 · The record, with the answers of the owner of 2026-12-04.
 - 2026-12-21 · TASK-0508 · The affects field names `MainActivity.cs`, `StlOpening.cs` and `WindowDispatch.cs` (ADR-0238). Items 9 and 10, from the merge onto `main` after ADR-0219 and the run of the phone of 2026-12-21. Item 11, from the same run.
 - 2026-12-25 · TASK-1206 · ADR-0605 item 6 amends item 4: the results of the calculations are in another private folder, which the start keeps.
+- 2026-12-25 · TASK-0665 · Findings V251, V252 and V253 of the codebase review of 2026-12-25. Items 2 to 5 and 10 change, and item 12 is new. Before, a failure was only in the log, the pause wrote each time with no comparison, and the start deleted the working files.

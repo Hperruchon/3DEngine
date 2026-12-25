@@ -824,8 +824,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
         if (_message is { } message)
             MessageWindow(displaySize, message);
-        // ADR-0102 item 5 (Q3 A, TASK-0316): the question before a change of project, over the other windows.
-        if (_question)
+        if (Pieces.SaveNotice.Draw(displaySize, _inset, LeastControlHeight, _actions, _items) is { } notice) _panels.Add(notice); // P0.502
+        if (_question) // ADR-0102 item 5 (Q3 A, TASK-0316): the question before a change of project, over the other windows
             QuestionWindow(displaySize);
         if (_pad is { } pad)
             PadWindow(pad, displaySize);

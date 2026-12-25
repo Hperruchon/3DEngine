@@ -102,9 +102,9 @@ internal sealed unsafe partial class WindowUi
                 _actions.Add(new NewPartAction());
             Item(NewPartLabel);
 
-            // ADR-0102 item 6 (Q2 A): the recent projects of this desktop, in each folder, with the name of the file and its
-            // folder in the quiet colour.
-            if (_homeProjects)
+            Pieces.KeptWork.Draw(LeastControlHeight, _actions, _items);
+            // ADR-0102 item 6 (Q2 A): the recent projects of this desktop, each with its folder in the quiet colour.
+            if (_homeProjects && !(recent.Count == 0 && Pieces.KeptWork.Any))
             {
                 ImGui.Spacing();
                 ImGui.TextDisabled(recent.Count == 0 ? "No recent project" : "Recent projects");
