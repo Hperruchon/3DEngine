@@ -32,9 +32,10 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
     //
     // ends      the instants when an order or an outside force changes at once, in s from the start, and at last the end of the motion. Each one is the limit
     //           of a step: a push that starts inside a step gives a false number, and the number settles.
-    // shortest  the shortest time in which an order or an outside force changes little by little, in s, or the duration when they are constant. A force that
-    //           depends on the place changes too: count the time that a part takes to go through the smallest zone of the force. A push that comes and goes
-    //           in less than a step is 0 for the calculation, and the step cannot see it.
+    // shortest  the shortest time in which an order or an outside force changes little by little, in s, or the duration when they are constant. A push that
+    //           comes and goes in less than a step is 0 for the calculation, and the step cannot see it. A force that depends on the place changes too. It must
+    //           never jump at a place: nobody knows the instant, and a false number settles. Its source spreads the jump over a width, and the shortest time
+    //           is at most 1/3 of the time that a part takes to go through this width.
     // margins   for each number, the distance to the limit that decides the word.
     // read      sees each step in its order, and it writes the numbers that decide the word: a place at the end, the largest effort. Each run starts
     //           with a list of 0.

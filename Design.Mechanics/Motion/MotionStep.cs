@@ -11,7 +11,7 @@ public readonly record struct JointSpring(int Joint, double Stiffness, double Re
 public sealed record MotionState(double Time, double[] Values, double[] Speeds, double[] Memory);
 
 // The work of one step, in J: what the weight, the springs of the joints, the outside forces and the dampers of the joints give to the motion. A damper
-// takes energy, so its work is negative. Gross is the sum of the parts with no sign: the rounding is in proportion to it.
+// takes energy, so its work is negative. Gross is never less than the sum of the parts with no sign: the rounding is in proportion to it.
 public readonly record struct StepWork(double Weight, double Springs, double Outside, double Dampers, double Gross);
 
 // One step. Forces are those of its middle. Kinetic is the energy of the motion at its end, in J. Status is the weakest state of the numbers that the
@@ -176,9 +176,10 @@ public sealed class MotionStep
                 return Without(MotionFault.UnknownValue, out fault);
 
             double Work(double[] efforts) => step * efforts.Zip(middle, (effort, speed) => effort * speed).Sum();
-            var weight = step * linked.Energy(bodies).WeightPower;
+            var (kinetic, weightPower) = linked.Energy(bodies);
+            var weight = step * weightPower;
             var work = new StepWork(weight, Work(springEfforts), Work(outsideEfforts), Work(damperEfforts),
-                Math.Abs(weight) + step * sizes.Zip(middle, (effort, speed) => effort * Math.Abs(speed)).Sum());
+                step * linked.WeightSize * Math.Sqrt(2 * kinetic) + step * sizes.Zip(middle, (effort, speed) => effort * Math.Abs(speed)).Sum());
             var after = new MotionState(time + step, places, end, Remembered(memory, time + step / 2, step, bodies));
             return new(start, after, forces, work, Kinetic(after), status);
         }
