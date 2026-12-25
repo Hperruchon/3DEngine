@@ -28,6 +28,9 @@ public static class StlExport
         if (backend.TryGet<ITessellationOps>() is not { } ops)
             return (null, new ErrorDetail(DiagnosticCodes.GeomCapMissing, "The backend does not implement ITessellationOps, so it gives no triangles for an STL file."));
 
+        if (LogOrder.Bodies(document).Select(BodyFault).FirstOrDefault(error => error is not null) is { } faulted)
+            return (null, faulted);
+
         List<(Guid Body, Tessellation Mesh)> meshes;
         try
         {
@@ -59,6 +62,8 @@ public static class StlExport
             return (null, 0, new ErrorDetail(DiagnosticCodes.GeomBodyNotFound, $"No live body with id '{bodyId}' exists in the Document."));
         if (record.RoleOrPrint != BodyRecord.Print)
             return (null, 0, new ErrorDetail(DiagnosticCodes.ExportNotPrint, $"The body '{bodyId}' has the role {record.RoleOrPrint}, and the print export writes a body with the role print only (ADR-0197 item 3)."));
+        if (BodyFault(record) is { } faulted)
+            return (null, 0, faulted);
         if (backend.TryGet<ITessellationOps>() is not { } ops)
             return (null, 0, new ErrorDetail(DiagnosticCodes.GeomCapMissing, "The backend does not implement ITessellationOps, so it gives no triangles for an STL file."));
 
@@ -99,6 +104,12 @@ public static class StlExport
             return new PrintPart(body.Handle.Id, file, content, triangles, error);
         })];
     }
+
+    // ADR-0401 item 3 (P0.501, TASK-0807): a body with a fault keeps the triangles of an earlier state, so no file takes them.
+    private static ErrorDetail? BodyFault(BodyRecord body)
+        => body.Fault is { } fault
+            ? new ErrorDetail(DiagnosticCodes.GeomBodyFaulted, $"The body '{body.Handle.Id}' has the fault {fault.Code}, so its triangles come from an earlier state and no file takes them.")
+            : null;
 
     // ADR-0197 item 5: the name of a body as the name of a file, or null. The name has only letters and digits of ASCII, spaces,
     // dashes, underscores and dots, starts with a letter or a digit, and does not end with a dot or a space, so the file has the

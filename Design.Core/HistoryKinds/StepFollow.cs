@@ -52,6 +52,13 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
         return [.. edits.Select(edit => edit is { Before: null, After: BodyRecord { Origin: null } body } ? edit with { After = body with { Origin = origin } } : edit)];
     }
 
+    // ADR-0401 item 1 (P0.501, TASK-0807): a body that a step makes from the bodies that it consumes keeps the fault of the first of them
+    // that has one, because its solid comes from the solid of an earlier state too. The next rebuild of the new body removes the fault.
+    public static IReadOnlyList<RecordEdit> WithFaults(IReadOnlyList<RecordEdit> edits)
+        => edits.Select(edit => edit.Action == RecordAction.Removed ? (edit.Before as BodyRecord)?.Fault : null).FirstOrDefault(fault => fault is not null) is { } kept
+            ? [.. edits.Select(edit => edit is { Before: null, After: BodyRecord { Fault: null } body } ? edit with { After = body with { Fault = kept } } : edit)]
+            : edits;
+
     // ADR-0604 item 6 (row B2.1, TASK-1205): what the step does to the making of its bodies.
     public IReadOnlyList<RecordEdit> WithMakings(Command command, IReadOnlyList<RecordEdit> edits)
         => MakingFollow.With(document, kinds, command, edits);

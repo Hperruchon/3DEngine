@@ -1,13 +1,13 @@
 ---
 id: 0264
 title: A query checks that a cylinder of a tool on the axis of a screw is free of each body
-status: Accepted
+status: Amended
 topic: Assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0401']
 affects:
   - Design.Core/Queries/CheckToolAccessQuery.cs
   - Design.Core/Queries/CheckToolAccessQueryHandler.cs
@@ -34,7 +34,7 @@ the session works the list alone and takes the recommended option of each design
 1. **The query.** `CheckToolAccess` takes a screw, the diameter of the tool and its length, in mm. The cylinder of the tool is on
    the axis of the screw. It starts at the top of the head and goes away from the seat; the top of a countersunk head is the
    seat. The outcome is `pass` when no body is in the cylinder and `fail` when a body is in it. A screw with no place
-   now gives `undecided` and a fault, as `CheckScrews` does. A screw that is not in the Document gives `E-SCREW-NOT-FOUND`. A
+   now gives `undecided` and a fault, as `CheckScrews` does. So does a body that the check cannot read (ADR-0401 item 2). A screw that is not in the Document gives `E-SCREW-NOT-FOUND`. A
    diameter or a length that is not above 0 or not finite gives `E-GEOM-INVALID-PARAM`.
 2. **The obstacles.** A body is in the cylinder when a convex piece of its solid comes into it by more than 1e-6 mm. The query
    clips each piece between the two ends of the cylinder and takes the point of the clipped piece nearest to the axis: a vertex,
@@ -68,3 +68,4 @@ the session works the list alone and takes the recommended option of each design
 ## History
 
 - 2026-12-18 · TASK-0580 · Accepted.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends item 1: a body that the check cannot read gives `undecided`.

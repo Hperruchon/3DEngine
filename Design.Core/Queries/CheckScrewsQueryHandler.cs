@@ -60,10 +60,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.ScrewNotFound, $"No screw with id '{id}' exists in the document.")));
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new ScrewChecksInfo([.. screws.Select(screw => Check(document, screw, ct))])));
+        return Task.FromResult(QueryHandlerResult.Success(new ScrewChecksInfo([.. screws.Select(screw => Check(document, backend, screw, ct))])));
     }
 
-    private static ScrewCheck Check(Document document, ScrewRecord screw, CancellationToken ct)
+    private static ScrewCheck Check(Document document, IGeometryBackend backend, ScrewRecord screw, CancellationToken ct)
     {
         var size = ScrewTable.SizeOf(screw.Size)!;
         var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
@@ -82,14 +82,23 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var n = place.Frame.Normal;
         var line = new Line(Vector3R.FromDoubles(o.X, o.Y, o.Z), Vector3R.FromDoubles(n.X, n.Y, n.Z));
 
+        // ADR-0401 item 2: a body with no exact solid that can be where the screw is.
+        var zone = new UnreadBodies.Zone(At(o, n, headFrom), At(o, n, Math.Max(headTo, end)), Math.Max(head.Diameter, size.Diameter) / 2);
+        var unread = new List<Guid>();
+
         var crossings = new List<ScrewCrossing>();
         var (headBlocked, tipBlocked) = (false, false);
-        foreach (var other in document.Bodies)
+        foreach (var other in LogOrder.Bodies(document))
         {
             ct.ThrowIfCancellationRequested();
             var (solid, _) = MeasureTarget.SolidOf(document, other);
             if (solid is null)
+            {
+                if (UnreadBodies.CanBeIn(backend, other, zone))
+                    unread.Add(other.Handle.Id);
                 continue;
+            }
+
             var holes = Holes(document, other.Handle.Id, solid, line, o, n);
             foreach (var (from, to, diameter) in holes)
             {
@@ -117,9 +126,16 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         crossings.Sort((x, y) => x.From.CompareTo(y.From));
         var engagement = crossings.Where(crossing => crossing.Class == ScrewTable.Tapped).Sum(crossing => crossing.To - crossing.From);
         var seated = place.HoleDiameter < head.Diameter && !headBlocked;
-        var pass = seated && !tipBlocked && engagement > 0 && crossings.All(crossing => crossing.Class != ScrewTable.Overlap);
-        return new ScrewCheck(screw.Id, pass ? Pass : Fail, crossings, engagement, seated, tipBlocked, null);
+
+        // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
+        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (engagement <= 0 && unread.Count == 0) ? Fail
+            : unread.Count > 0 ? Undecided
+            : Pass;
+        return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, UnreadBodies.Text(unread));
     }
+
+    private static (double X, double Y, double Z) At(Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, double t)
+        => (o.X + (t * n.X), o.Y + (t * n.Y), o.Z + (t * n.Z));
 
     private readonly record struct Line(Vector3R Origin, Vector3R Direction)
     {

@@ -1,0 +1,206 @@
+using Design.Contracts;
+using Design.Contracts.Fits;
+using Design.Contracts.Joints;
+using Design.Contracts.Sketch;
+using Design.Core;
+using Design.Core.Commands;
+using Design.Core.Export;
+using Design.Core.Hosting;
+using Design.Core.Queries;
+using Design.Tests.Fits;
+using Design.Tests.Geometry;
+using Design.Tests.Queries.PlantedFaults;
+
+namespace Design.Tests.Queries;
+
+// ADR-0401 (P0.501, TASK-0807): one rule for a body with a fault. A step keeps the fault, a check never says "pass" about such a body,
+// and an export of triangles refuses it. Findings E277 to E280 of the codebase review of 2026-12-25.
+public sealed class BodyWithAFaultTests : IDisposable
+{
+    private readonly PlantedObjects _objects = new();
+
+    public void Dispose() => _objects.Dispose();
+
+    // A block of 10 x 10 x 10 made from a sketch, and the corner that breaks it.
+    private sealed record Part(Guid Sketch, Guid Corner, Guid Body);
+
+    private async Task<Part> Sketched()
+    {
+        var sketch = await _objects.Made(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
+        var points = new List<Guid>();
+        foreach (var (x, y) in new[] { (100.0, 0.0), (110.0, 0.0), (110.0, 10.0), (100.0, 10.0) })
+            points.Add(await _objects.Made(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId"));
+        for (var i = 0; i < 4; i++)
+            await _objects.Made(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % 4] }, "lineId");
+        return new Part(sketch, points[2], await _objects.Made(new ExtrudeCommand { SketchId = sketch, Distance = 10 }));
+    }
+
+    // The corner goes over the opposite side, so the outline crosses itself and the body keeps its last solid.
+    private Task Break(Part part) => Corner(part, 95, 5);
+
+    private Task Mend(Part part) => Corner(part, 112, 10);
+
+    private async Task Corner(Part part, double x, double y)
+        => Assert.Equal(CommandStatus.Applied, (await _objects.Session.Apply(new MoveSketchPointCommand { SketchId = part.Sketch, PointId = part.Corner, X = x, Y = y })).Status);
+
+    private Task<BodyRecord> Body(Guid id) => _objects.Session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == id));
+
+    // Item 1: each step that makes a body from bodies. The faulted body is the first or the second operand. The repair of the sketch
+    // builds the last body again, and it has no fault.
+    [NativeManifoldTheory]
+    [InlineData("Translate")]
+    [InlineData("Rotate")]
+    [InlineData("Subtract", true)]
+    [InlineData("Subtract", false)]
+    [InlineData("Union", true)]
+    [InlineData("Union", false)]
+    [InlineData("Intersect", true)]
+    [InlineData("Intersect", false)]
+    public async Task A_Step_Keeps_The_Fault_Of_Its_Body_Until_The_Repair(string step, bool first = true)
+    {
+        var part = await Sketched();
+        var other = step is "Translate" or "Rotate" ? default : await _objects.Block(105, 125, -5, 15, -5, 5);
+        await Break(part);
+        var (a, b) = first ? (part.Body, other) : (other, part.Body);
+
+        var made = await _objects.Made(step switch
+        {
+            "Translate" => new TranslateCommand { BodyId = part.Body, Dx = 1, Dy = 0, Dz = 0 },
+            "Rotate" => new RotateCommand { BodyId = part.Body, Qw = 1, Qx = 0, Qy = 0, Qz = 1 },
+            "Subtract" => new SubtractCommand { MinuendBodyId = a, SubtrahendBodyId = b },
+            "Union" => new UnionCommand { FirstBodyId = a, SecondBodyId = b },
+            _ => new IntersectCommand { FirstBodyId = a, SecondBodyId = b },
+        });
+
+        Assert.Equal(DiagnosticCodes.SketchRebuildFailed, (await Body(made)).Fault?.Code);
+        await Mend(part);
+        Assert.Null((await Body(made)).Fault);
+    }
+
+    // Item 1: a hole on such a body was refused before too, because the owned kernel does not build the body. So no old project holds it.
+    [NativeManifoldFact]
+    public async Task A_Hole_In_A_Moved_Body_With_A_Fault_Is_Refused()
+    {
+        var part = await Sketched();
+        await Break(part);
+        var moved = await _objects.Moved(part.Body, 0, 0, 1);
+
+        var result = await _objects.Session.Apply(new HoleCommand { BodyId = moved, FeatureId = part.Body, Element = "end", X = 105, Y = 5, Z = 11, Diameter = 2 });
+        var (solid, _) = await _objects.Session.Read((document, _) => Design.Core.Features.KernelProjection.Local(SectionView.Live(document), moved));
+
+        Assert.Equal(DiagnosticCodes.GeomBodyFaulted, result.Error?.Code);
+        Assert.Null(solid);
+    }
+
+    // Item 2: each query whose name starts with "Check", with its answer about a Document that holds a body with a fault: the code of the
+    // refusal, or the outcome. A new check has no line here, so this test fails until its author gives it one.
+    [NativeManifoldFact]
+    public async Task No_Check_Passes_Over_A_Body_With_A_Fault()
+    {
+        var part = await Sketched();
+        var (plate, screw) = await _objects.Screwed(16);
+        await _objects.Tapped(-15, -5);
+        var (parent, child) = (await _objects.Block(200, 210, 0, 10, 0, 10), await _objects.Block(220, 230, 0, 10, 0, 10));
+        var joint = await _objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Slider, ParentBodyId = parent, ParentFeatureId = await First(parent), ParentElement = "+x", ChildBodyId = child, ChildFeatureId = await First(child), ChildElement = "-x",
+            Distance = 5, LowerDistance = 5, UpperDistance = 8,
+        }, "jointId");
+        var wall = await _objects.Limit(1);
+        await CheckFitsTests.Fit(_objects, FitRecord.SlideWide, await CheckFitsTests.Face(_objects, part.Body, 'x', 1, 110), await CheckFitsTests.Face(_objects, parent, 'x', -1, 200));
+
+        async Task<string> Asked<T>(Query query, Func<T, string> outcome) where T : class
+        {
+            var result = await _objects.Session.Query<T>(query);
+            return result.Error?.Code ?? outcome(result.Result!);
+        }
+
+        const string Answer = "an answer";
+        var checks = new Dictionary<string, (Func<Task<string>> Ask, string Expected)>
+        {
+            ["CheckAssemblyOrder"] = (() => Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckEnvelope"] = (async () => { var face = await First(plate); return await Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = face, Element = "+x" }, _ => Answer); }, DiagnosticCodes.GeomBodyFaulted),
+            ["CheckFits"] = (() => Asked<FitsCheckInfo>(new CheckFitsQuery(), info => info.Lines[0].Reason ?? Answer), FitReason.BodyFault),
+            ["CheckInterference"] = (() => Asked<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckPoses"] = (() => Asked<PosesInfo>(new CheckPosesQuery { Poses = $"{joint}:6", BodyIds = $"{child},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckScrews"] = (() => Asked<ScrewChecksInfo>(new CheckScrewsQuery(), info => info.Screws[0].Outcome + info.Screws[0].Fault), CheckScrewsQueryHandler.Undecided),
+            ["CheckToolAccess"] = (() => Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 }, info => info.Outcome + info.Fault), CheckScrewsQueryHandler.Undecided),
+            ["CheckTravel"] = (() => Asked<TravelInfo>(new CheckTravelQuery { JointId = joint }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckWallsAndGaps"] = (() => Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{part.Body}", WallRequirementId = wall }, info => info.Limits[0].Outcome), DiagnosticCodes.GeomBodyFaulted),
+        };
+        Assert.Equal(HandlerCatalog.QueryHandlers().Select(handler => handler.QueryName).Where(name => name.StartsWith("Check", StringComparison.Ordinal)).Order(), checks.Keys.Order());
+
+        foreach (var (name, (ask, expected)) in checks)
+            Assert.False((await ask()).StartsWith(expected, StringComparison.Ordinal), $"{name} says \"{expected}\" before the fault, so the test proves nothing.");
+        await Break(part);
+        foreach (var (name, (ask, expected)) in checks)
+            Assert.StartsWith(expected, $"{await ask()}", StringComparison.Ordinal);
+        Assert.Contains(part.Body.ToString(), await checks["CheckScrews"].Ask(), StringComparison.Ordinal);
+        Assert.Contains(part.Body.ToString(), await checks["CheckToolAccess"].Ask(), StringComparison.Ordinal);
+    }
+
+    // The feature that names the faces of a box that a Translate moved: the box itself.
+    private async Task<Guid> First(Guid body) => (await Body(body)).Origin?.Id ?? body;
+
+    // Item 3: each export of triangles refuses the body, also after a move. The STEP file refused it before.
+    [NativeManifoldTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task No_Export_Writes_The_Solid_Of_An_Earlier_State(bool moved)
+    {
+        var part = await Sketched();
+        var good = await _objects.Block(0, 10, 0, 10, 0, 10);
+        await Break(part);
+        var body = moved ? await _objects.Moved(part.Body, 1, 0, 0) : part.Body;
+
+        var all = await _objects.Session.ReadGeometry(StlExport.Write);
+        var parts = await _objects.Session.ReadGeometry(StlExport.Print);
+        var step = await _objects.Session.Read((document, _) => StepExport.Write(document));
+
+        Assert.Equal((DiagnosticCodes.GeomBodyFaulted, true), (all.Error?.Code, all.Content is null));
+        Assert.Equal((DiagnosticCodes.GeomBodyFaulted, true), (parts.Single(item => item.BodyId == body).Error?.Code, parts.Single(item => item.BodyId == body).Content is null));
+        Assert.NotNull(parts.Single(item => item.BodyId == good).Content);
+        Assert.NotNull(step.Error);
+    }
+
+    // Item 2: an STL model has no exact solid. It leaves the screw and the tool undecided when it can be where they are, and it changes
+    // nothing when its box is beside them. The head has a radius of 4.25, the tool of 2, and the tool goes from z = 10 to z = 35.
+    [NativeManifoldTheory]
+    [InlineData(-5, -5, -15, false, true)]
+    [InlineData(4.25f, -5, 5, true, true)]
+    [InlineData(4, -5, 5, false, true)]
+    [InlineData(-5, -5, 15, true, false)]
+    [InlineData(-5, 2, 15, true, true)]
+    [InlineData(-5, -5, 35, true, true)]
+    public async Task A_Mesh_Leaves_A_Screw_Undecided_Only_Where_It_Can_Be_In_Its_Way(float x, float y, float z, bool screwPasses, bool toolPasses)
+    {
+        var (_, screw) = await _objects.Screwed(25);
+        await _objects.Tapped(-25, -15);
+        var cube = await _objects.MeshCube(x, y, z, 10);
+
+        var check = Assert.Single((await _objects.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws);
+        var tool = await _objects.Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 });
+
+        Assert.Equal(screwPasses ? CheckScrewsQueryHandler.Pass : CheckScrewsQueryHandler.Undecided, check.Outcome);
+        Assert.Equal(toolPasses ? CheckScrewsQueryHandler.Pass : CheckScrewsQueryHandler.Undecided, tool.Outcome);
+        Assert.Equal((screwPasses, toolPasses), (check.Fault is null, tool.Fault is null));
+        Assert.True(screwPasses || check.Fault!.Contains(cube.ToString(), StringComparison.Ordinal));
+        Assert.True(toolPasses || tool.Fault!.Contains(cube.ToString(), StringComparison.Ordinal));
+    }
+
+    // Item 2: a fault that the check sees stays "fail". With no tapped hole, the thread can be in the body that the check cannot read.
+    [NativeManifoldFact]
+    public async Task A_Fault_That_The_Check_Sees_Stays_A_Fail()
+    {
+        var part = await Sketched();
+        await _objects.Screwed(25);
+        async Task<string> Outcome() => Assert.Single((await _objects.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws).Outcome;
+        Assert.Equal(CheckScrewsQueryHandler.Fail, await Outcome());
+
+        await Break(part);
+        Assert.Equal(CheckScrewsQueryHandler.Undecided, await Outcome());
+
+        await _objects.Block(-5, 5, -5, 5, -15, -5);
+        Assert.Equal(CheckScrewsQueryHandler.Fail, await Outcome());
+    }
+}
