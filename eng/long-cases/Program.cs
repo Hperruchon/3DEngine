@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using Design.Mechanics.Solid;
 using Design.Tests.Mechanics.Ground;
+using Design.Tests.Mechanics.Solids;
 
 // ADR-0402 item 9 (row S7.0, TASK-0808): runs the long cases of our own calculation on the PC, before the merge of their row and at each
 // stop. One line for each case gives "pass" or "FAIL" with the reason, the time, the largest memory of the program and the commit. The exit
@@ -16,6 +18,7 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-19"] = ShockLaw,
     ["GND-34"] = RobotStands,
     ["GND-42"] = CylinderStands,
+    ["SOL-36"] = BoxMoves,
 };
 
 var unknown = args.Where(name => !cases.ContainsKey(name)).ToArray();
@@ -108,6 +111,33 @@ static string? CylinderTips()
 
 // The case GND-42 (row S7.3): the same cylinder does not move in 10 s, on a flat floor and on each slope below its limit.
 static string? CylinderStands() => new[] { 0, 5, 10, 13.8 }.Select(slope => Above(GroundScenes.Lean(slope, 50, 10, 10000), 0.001, "mm")).FirstOrDefault(fault => fault is not null);
+
+// The case SOL-36 (row S8.3): each grid of box 1 against the movement of the case, and the error of three grids that are cut in two. The error must hold the movement
+// with no grid error, and it must not be more than a fifth of it.
+static string? BoxMoves()
+{
+    using var resource = typeof(BoxGrids).Assembly.GetManifestResourceStream("SOL-36.json")!;
+    var text = new StreamReader(resource).ReadToEnd();
+    var questions = BoxGrids.Three(40);
+    (string Name, SolidQuestion Question)[] grids = [("grid 10", BoxGrids.Question(BoxGrids.Grid(10))), ("grid 5", BoxGrids.Question(BoxGrids.Grid(5))),
+        ("grid 2.5", BoxGrids.Question(BoxGrids.Grid(2.5))), ("first grid of the error bar", questions[0]), ("second grid of the error bar", questions[1])];
+    foreach (var (name, question) in grids)
+        if (question.Answer(Environment.ProcessorCount, out var fault) is not { } answer)
+            return $"{name}: {fault}";
+        else if (Off(name, BoxGrids.Reading(question.Grid, answer)) is { } off)
+            return off;
+
+    if (GridStudy.Of(questions, Environment.ProcessorCount, out var reason) is not { } study)
+        return $"the study: {reason}";
+    var finest = BoxGrids.Reading(questions[2].Grid, study.Finest);
+    var (truth, tolerance) = BoxGrids.Case(text, "movement with no grid error");
+    var atLeast = BoxGrids.Case(text, "upper end of the error bar that the app gives").Value;
+    return Off("third grid of the error bar", finest) ?? (finest + study.ErrorMm >= Math.Max(atLeast, truth + tolerance) && study.ErrorMm <= 0.2 * truth ? null
+        : FormattableString.Invariant($"the error of {finest} mm is {study.ErrorMm} mm"));
+
+    string? Off(string name, double found) => BoxGrids.Case(text, "movement, " + name) is var (value, off) && Math.Abs(found - value) <= off ? null
+        : FormattableString.Invariant($"{name}: {found} mm and not {value} mm");
+}
 
 static string? Above(double found, double largest, string unit) => found <= largest ? null : FormattableString.Invariant($"{found} {unit} is above {largest} {unit}");
 

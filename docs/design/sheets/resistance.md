@@ -193,6 +193,7 @@ B5. LAYERS OF A PRINT
 B6. ERROR AND THE WORD "BON"
 - Three nested grids, spacing divided by 2. Ratio r = (f2 - f1) / (f3 - f2). Error = 1.25 |f3 - f2| / (r - 1). No logarithm and no power is calculated: the gate forbids them in `Design.Mechanics`. The order p = log2(r) is only a word of this sheet: where the sheet gives a limit on p, the code compares r with 2^p as a typed number (p 0.5 is r 1.4142; p 1.09 is r 2.1287).
 - With a sharp inner corner, use the smaller of p and 1.09 (2 x 0.5445). Reason: on box 1 the coarse set gave p 1.47 and an error of 1.3 %, but the real one was 1.5 %. With 1.09 it says 2.1 %.
+- Changed by ADR-0404 (S8.3): the steps are the largest ones of the whole part and of the work of the loads, and the error of a movement is 3.02 times the last step. The cap of 1.09 is too fast for the edge of a held face.
 - Steps that change sign or grow, or p < 0.5: no number, "pas vérifié".
 - Highest stress: read it from the brick with more material at each point. A stress that still grows by more than 20 % at the last step is a sharp corner (theory 1.371 for each halving).
 - Sharp corner in a wall of at least 4.8 mm, printed PLA: use the stress 1.2 mm inside the material (published law, length 2.4 mm, error about 20 %). Thinner wall: "ça dépend", "Arrondis ce coin". If the mean stress of the whole section already exceeds the limit: "refusé".

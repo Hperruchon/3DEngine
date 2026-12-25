@@ -67,6 +67,15 @@ public sealed class Grid
         return new(lines[0][i + 1] - lines[0][i], lines[1][j + 1] - lines[1][j], lines[2][k + 1] - lines[2][k]);
     }
 
+    // The same part with each brick cut in two equal parts in each direction.
+    public Grid Halved()
+    {
+        var halved = lines.Select(along => (double[])[.. along.Zip(along.Skip(1)).SelectMany(pair => new[] { pair.First, Middle(pair.First, pair.Second) }), along[^1]]).ToArray();
+        return new(halved[0], halved[1], halved[2], (i, j, k) => full[Brick(i / 2, j / 2, k / 2)]);
+    }
+
+    internal bool IsHalfOf(Grid coarse) => coarse.Halved() is var halved && lines.Zip(halved.lines).All(pair => pair.First.SequenceEqual(pair.Second)) && full.SequenceEqual(halved.full);
+
     // The 27 nodes of a brick, along x first, then y, then z. Their numbers go up.
     internal int[] NodesOf(int brick)
     {
@@ -171,6 +180,8 @@ public sealed class Grid
     private double Coordinate(int direction, int node)
     {
         var from = lines[direction][node / 2];
-        return node % 2 == 0 ? from : from + (lines[direction][node / 2 + 1] - from) / 2;
+        return node % 2 == 0 ? from : Middle(from, lines[direction][node / 2 + 1]);
     }
+
+    private static double Middle(double from, double to) => from + (to - from) / 2;
 }
