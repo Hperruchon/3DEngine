@@ -1,8 +1,8 @@
 namespace Design.Mechanics.Solid;
 
 // How a place holds a part (docs/design/sheets/resistance.md, section B4). Fixed: it stops the three directions, also for a part that is glued to the
-// ground. Laid: it pushes only, along the direction out of the material, and it lets the part slide. Axis: a round pin in a round hole with no play. It
-// stops the part across the axis, and the part can turn and slide on it.
+// ground. Laid: it pushes only, against the direction out of the material, and it lets the part slide. Axis: a round pin in a round hole with no play. It
+// pushes only too, and the part can turn and slide on it.
 public enum SupportKind
 {
     Fixed,
@@ -68,7 +68,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
 {
     // A held face is an even bed of springs, 10000 times as stiff as a layer of its smallest brick. Thus a slanted face works like a flat one (section B4).
     private const double SupportOverBrick = 10000;
-    private const int MostSearches = 20;
+
+    // The sheet says 20. A bar that peels from a table lets one row of points go at each step: it needs 25 steps with 80 bricks (TASK-0814).
+    private const int MostSearches = 50;
 
     // The weak spring of the search, as a part of the bed (choice).
     private const double WeakOverBed = 1e-8;
@@ -80,9 +82,8 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
     // A force below this part of the loads is the rounding: a point that only touches does not come and go (choice).
     private const double SmallestForce = 1e-9;
 
-    // A place that is a thousand times longer than wide is a line, and one smaller than a millionth of a mm is a point (choice).
+    // A place that is a thousand times longer than wide is a line (choice).
     private const double NarrowestSquared = 1e-6;
-    private const double SmallestPlaceMm = 1e-6;
 
     // One direction that a point of a support stops, with the stiffness of its bed.
     private readonly record struct Stop(int Support, int Number, Spring Spring, bool PushesOnly);
@@ -124,7 +125,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
     }
 
     // Finds which of the points that only push do push. Each point pushes at the start. Then a point that pulls lets the part go, and a point where the part
-    // goes into the support pushes again. When no point changes, the answer is exact. 400 random questions needed at most 15 steps (TASK-0814).
+    // goes into the support pushes again. When no point changes, the answer is exact.
     private SolidMovement? Search(Stop[] stops, double[] loads, double smallestN, double lengthMm, int threads, out SolidFault? fault)
     {
         var pushes = Array.ConvertAll(stops, _ => true);
@@ -153,11 +154,14 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             // Only the weak springs stop the part. It goes farther than its own size, or it rests where a small push moves it away.
             var farthest = next.Max(Math.Abs);
             if (isSame && (farthest > lengthMm || next.Zip(place).Max(pair => Math.Abs(pair.First - pair.Second)) <= SmallestStep * farthest))
-                break;
+            {
+                fault = SolidFault.LiftsOff;
+                return null;
+            }
             place = next;
             pushes = Pushes(place);
         }
-        fault = SolidFault.LiftsOff;
+        fault = SolidFault.NotEnded;
         return null;
 
         Spring[] Springs(double partOfBed) => [.. stops.Zip(pushes, (stop, push) => push ? stop.Spring : stop.Spring with { StiffnessNPerMm = partOfBed * stop.Spring.StiffnessNPerMm })];
@@ -176,14 +180,14 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             (forces[3 * node], forces[3 * node + 1], forces[3 * node + 2]) = (forces[3 * node] + part * force.X, forces[3 * node + 1] + part * force.Y, forces[3 * node + 2] + part * force.Z);
     }
 
-    // True for a full brick that touches a face that is held in the three directions. The stress at the edge of this face has no limit, thus nobody reads a
-    // stress there. A smaller brick makes this zone smaller: a study of more than one grid keeps the zone of its largest bricks.
-    public bool HasNoStress(int brick)
+    // The reason why nobody reads a stress in a full brick that touches a support, or null. The stress has no limit at the edge of a held face, and at the edge
+    // of a pad when the material goes on past it. A smaller brick makes this zone smaller: a study of more than one grid keeps the zone of its largest bricks.
+    public SolidFault? StressFault(int brick)
     {
         var nodes = Grid.NodesOf(brick);
         var (least, most) = (Grid.PlaceMm(nodes[0]), Grid.PlaceMm(nodes[^1]));
-        return Supports.Where(support => support.Kind == SupportKind.Fixed).SelectMany(support => support.Points).Any(point => point.PlaceMm is var (x, y, z)
-            && x >= least.X && x <= most.X && y >= least.Y && y <= most.Y && z >= least.Z && z <= most.Z);
+        return Supports.SelectMany(support => support.Points).Any(point => point.PlaceMm is var (x, y, z)
+            && x >= least.X && x <= most.X && y >= least.Y && y <= most.Y && z >= least.Z && z <= most.Z) ? SolidFault.BesideASupport : null;
     }
 
     // Each direction that each point of each support stops. The bed of a support has one stiffness for each mm2.
@@ -191,7 +195,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
     {
         var bed = SupportOverBrick * StiffnessMPa / support.Points.Select(point => Grid.SizeMm(point.Brick)).Select(size => Math.Min(size.X, Math.Min(size.Y, size.Z))).DefaultIfEmpty(1).Min();
         return support.Points.SelectMany((point, at) => (support.Kind == SupportKind.Fixed ? [new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)] : new[] { point.Outward })
-            .Select(direction => new Stop(number, at, new(point, direction, bed * point.AreaMm2), support.Kind == SupportKind.Laid)));
+            .Select(direction => new Stop(number, at, new(point, direction, bed * point.AreaMm2), support.Kind != SupportKind.Fixed)));
     })];
 
     private double[] NodeLoads()
@@ -207,8 +211,32 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
     {
         if (points.Count == 0)
             return true;
-        var middle = MiddleOf(points);
-        return !(points.Max(point => (point.PlaceMm - middle).Length()) > SmallestPlaceMm) || HeldSolid.Rank(SpreadOf(points), NarrowestSquared) < 2;
+        foreach (var brick in points.GroupBy(point => point.Brick))
+        {
+            // The two sides of a thin part are two faces.
+            var faces = new List<List<SurfacePoint>>();
+            foreach (var point in brick)
+            {
+                var face = faces.Find(face => face.TrueForAll(other => other.Outward.Dot(point.Outward) > -1e-9));
+                if (face is null)
+                    faces.Add(face = []);
+                face.Add(point);
+            }
+            if (!faces.TrueForAll(IsFilled))
+                return true;
+        }
+        return HeldSolid.Rank(SpreadOf(points), NarrowestSquared) < 2;
+    }
+
+    // True when the points stand for a face and not for some points or lines of it: their area is the one of a filled face with their spread. The number is 1 for
+    // each rectangle, 1.15 for each triangle and 0.95 for a circle. It is 0 for a line, 3 for two edges of a square and 27 for three of its corners.
+    private static bool IsFilled(List<SurfacePoint> face)
+    {
+        var (spread, area) = (SpreadOf(face), face.Sum(point => point.AreaMm2));
+        var pairs = 0.0;
+        foreach (var (row, column) in new[] { (0, 1), (0, 2), (1, 2) })
+            pairs += spread[row, row] * spread[column, column] - spread[row, column] * spread[row, column];
+        return 12 * Math.Sqrt(Math.Max(0, pairs)) / (area * area) is > 0.5 and < 2;
     }
 
     // A round hole or a round pin alone stops two moves and two turns. A flat face, a square hole, a cone or a ball gives another count.

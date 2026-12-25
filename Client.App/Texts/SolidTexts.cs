@@ -13,7 +13,8 @@ internal static class SolidTexts
         SolidFault.OnOnePoint => "strength.solid-one-point",
         SolidFault.NotRound => "strength.solid-axis",
         SolidFault.LiftsOff => "strength.solid-lifts",
-        SolidFault.BesideAHeldFace => "strength.solid-held-edge",
+        SolidFault.NotEnded => "strength.solid-not-ended",
+        SolidFault.BesideASupport => "strength.solid-support-edge",
         SolidFault.NotAccurate => "strength.solid-too-thin",
         _ => throw new ArgumentOutOfRangeException(nameof(fault)),
     });

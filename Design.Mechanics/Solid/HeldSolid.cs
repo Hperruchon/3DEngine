@@ -18,11 +18,14 @@ public enum SolidFault
     // The support "axis" is not on a round face.
     NotRound,
 
-    // The supports that only push do not find a place where the part stays: it lifts or it falls over, or the search did not end.
+    // The supports that only push do not find a place where the part stays: it lifts, it falls over or it slides.
     LiftsOff,
 
-    // The stress beside a face that is held in the three directions goes up with no limit when the bricks get smaller.
-    BesideAHeldFace,
+    // The search of the places that push did not end.
+    NotEnded,
+
+    // The stress at the edge of a support goes up with no limit when the bricks get smaller.
+    BesideASupport,
 
     // The part is held, but the rounding of the numbers is too large beside the answer. A very thin part does this.
     NotAccurate,

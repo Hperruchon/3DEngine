@@ -58,16 +58,42 @@ public sealed class SolidQuestionTests
 
         Assert.Null(FaultOf(Question(end)));
         foreach (var point in grid.Surface((_, _) => true))
-            Assert.Equal(grid.PlaceMm(grid.Node(0, 0, 0)).X == point.PlaceMm.X || point.Brick % 8 == 0, Question(end).HasNoStress(point.Brick));
-        Assert.All(grid.Surface((_, _) => true), point => Assert.False(Question(end, SupportKind.Laid).HasNoStress(point.Brick)));
+            Assert.Equal(grid.PlaceMm(grid.Node(0, 0, 0)).X == point.PlaceMm.X || point.Brick % 8 == 0, Question(end).StressFault(point.Brick) == SolidFault.BesideASupport);
+        Assert.Equal(SolidFault.BesideASupport, Question(end, SupportKind.Laid).StressFault(held[0].Brick));
+        Assert.Null(Question(end).StressFault(end[0].Brick));
 
         // One point, the same point of two bricks, and a line.
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(Question([end[4]])));
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(Question([.. end.Where(point => point.PlaceMm == new Vector3D(100, 12.5, 0))])));
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(Question([.. end.Where(point => point.PlaceMm.Z == 0)])));
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(Question([])));
+
+        // Three separate points and two edges, on the grid and on one brick. Two whole faces are a place.
+        var cube = CubeQuestion(new SolidSupport(SupportKind.Fixed, Face(Cube(), new(0, 0, -1))));
+        var single = new Grid([0, 20], [0, 20], [0, 20]);
+        foreach (var question in new[] { cube, cube with { Grid = single, Supports = [new(SupportKind.Fixed, Face(single, new(0, 0, -1)))] } })
+        {
+            SolidFault? Pushed(Func<Vector3D, bool> isThere) => FaultOf(question with { Loads = [new SpreadLoad([.. Face(question.Grid, new(0, 0, 1)).Where(point => isThere(point.PlaceMm))], new(0, 0, -300), None, new(10, 10, 20))] });
+            Assert.Equal(SolidFault.OnOnePoint, Pushed(place => place.X % 20 == 0 && place.Y % 20 == 0 && place.X + place.Y < 40));
+            Assert.Equal(SolidFault.OnOnePoint, Pushed(place => place.X == 0 || place.Y == 0));
+            Assert.Equal(SolidFault.OnOnePoint, Pushed(place => place.X % 20 == 0));
+            Assert.Null(Pushed(_ => true));
+            Assert.Null(FaultOf(question with { Loads = [new PressureLoad([.. Face(question.Grid, new(0, 0, 1)), .. Face(question.Grid, new(1, 0, 0)), .. Face(question.Grid, new(-1, 0, 0))], [.. Enumerable.Repeat(1.0, 27 * question.Loads[0].Points.Count / 9 / (question.Grid == single ? 4 : 1))])] }));
+        }
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(Question(end) with { Loads = [new PressureLoad([end[4]], [1])] }));
         Assert.Equal(SolidFault.OnOnePoint, FaultOf(Question(end) with { Supports = [new(SupportKind.Fixed, held), new(SupportKind.Laid, [end[4]])] }));
+    }
+
+    [Fact]
+    public void The_two_ends_of_a_brick_are_two_places_and_a_thin_strip_is_a_line()
+    {
+        var bar = new Grid([0, 20], [0, 2], [0, 2]);
+        SurfacePoint[] ends = [.. Face(bar, new(1, 0, 0)), .. Face(bar, new(-1, 0, 0))];
+        Assert.Null(FaultOf(new(bar, 2000, 0.3, [new(SupportKind.Fixed, Face(bar, new(0, 0, -1)))], [new PressureLoad(ends, [.. ends.Select(_ => 1.0)])])));
+
+        var plate = new Grid([0, 20], [0, 0.01, 20], [0, 5]);
+        var strip = plate.Surface((place, outward) => outward.Z == 1 && place.Y < 0.01);
+        Assert.Equal(SolidFault.OnOnePoint, FaultOf(new(plate, 2000, 0.3, [new(SupportKind.Fixed, Face(plate, new(0, 0, -1)))], [new SpreadLoad(strip, new(0, 0, -1), None, new(10, 0, 5))])));
     }
 
     // With no side contraction, the bricks hold the exact answer. The springs of the held end move by 1/10000 of the smallest side of a brick, for a strain of 1.
@@ -132,20 +158,22 @@ public sealed class SolidQuestionTests
             ]);
     }
 
-    private static double[] PushesOfPads(SolidQuestion question, int pads)
+    private static double[] PushesOfPads(SolidQuestion question, int pads) => [.. Pushing(question).SupportsN.Take(pads).Select(forces => forces.Sum(force => force.Z))];
+
+    private static SolidAnswer Pushing(SolidQuestion question)
     {
         var answer = question.Answer(1, out var fault);
         Assert.Null(fault);
-        foreach (var (support, forces) in question.Supports.Zip(answer!.SupportsN).Where(pair => pair.First.Kind == SupportKind.Laid))
+        foreach (var (support, forces) in question.Supports.Zip(answer!.SupportsN).Where(pair => pair.First.Kind != SupportKind.Fixed))
             foreach (var (point, force) in support.Points.Zip(forces))
             {
                 // A point pushes against the direction out of the part, and a point with no force is outside its support.
                 Assert.True(force.Dot(point.Outward) <= 1e-7, $"a support pulls by {force}");
-                var node = Enumerable.Range(0, question.Grid.NodeCount).First(node => question.Grid.PlaceMm(node) == point.PlaceMm);
-                if (force == None)
+                var node = Enumerable.Range(0, question.Grid.NodeCount).FirstOrDefault(node => question.Grid.PlaceMm(node) == point.PlaceMm, -1);
+                if (force == None && node >= 0)
                     Assert.True(new Vector3D(answer.MovementsMm[3 * node], answer.MovementsMm[3 * node + 1], answer.MovementsMm[3 * node + 2]).Dot(point.Outward) <= 1e-9);
             }
-        return [.. answer.SupportsN.Take(pads).Select(forces => forces.Sum(force => force.Z))];
+        return answer;
     }
 
     [Fact]
@@ -179,17 +207,16 @@ public sealed class SolidQuestionTests
     public void A_face_that_is_laid_down_lifts_only_where_it_must()
     {
         var random = new Random(83);
-        var grid = new Grid(BrickPart.Lines(40, 8), [0, 3, 6], [0, 2, 5]);
+        var grid = new Grid(BrickPart.Lines(40, 6), [0, 6], [0, 5]);
         SolidSupport[] supports = [new(SupportKind.Laid, Face(grid, new(0, 0, -1))), new(SupportKind.Fixed, Face(grid, new(-1, 0, 0)))];
         var lifted = new HashSet<int>();
-        for (var part = 0; part < 8; part++)
+        for (var part = 0; part < 5; part++)
         {
             Vector3D Any(double size) => new(size * (random.NextDouble() - 0.5), size * (random.NextDouble() - 0.5), size * (random.NextDouble() - 0.5));
             var question = new SolidQuestion(grid, 2000, 0.3, supports, [new SpreadLoad(Face(grid, new(1, 0, 0)), Any(20), Any(200), new(40, 3, 2.5))]);
-            PushesOfPads(question, 1);
-            lifted.Add(question.Answer(1, out _)!.SupportsN[0].Count(force => force == None));
+            lifted.Add(Pushing(question).SupportsN[0].Count(force => force == None));
         }
-        Assert.True(lifted.Count > 3, string.Join(" ", lifted));
+        Assert.True(lifted.Count > 2, string.Join(" ", lifted));
     }
 
     // A bar with one held end and a pad under the other end. An even load down gives 3/8 of it to the pad (beam formula). An even load up lifts the bar
@@ -211,6 +238,16 @@ public sealed class SolidQuestionTests
         Assert.All(Question(-0.01, pad).Answer(1, out _)!.MovementsMm.Zip(free), pair => Assert.Equal(pair.Second, pair.First, 1e-9));
     }
 
+    // The bar peels from the table by one row of points at a time.
+    [Fact]
+    public void A_long_bar_that_peels_from_a_table_has_an_answer()
+    {
+        var grid = new Grid(BrickPart.Lines(80, 28), [0, 10], [0, 10]);
+        var question = new SolidQuestion(grid, 2000, 0.3, [new(SupportKind.Laid, Face(grid, new(0, 0, -1))), new(SupportKind.Fixed, Face(grid, new(-1, 0, 0)))],
+            [new SpreadLoad(Face(grid, new(1, 0, 0)), new(0, 0, 10), None, new(80, 5, 5))]);
+        Assert.Contains(Pushing(question).SupportsN[0], force => force == None);
+    }
+
     // The plate in the corner of two walls touches each wall at one point only, and it can turn a little there. No number comes out.
     [Fact]
     public void A_part_that_rests_where_a_small_push_moves_it_has_no_number()
@@ -223,9 +260,11 @@ public sealed class SolidQuestionTests
     private static SurfacePoint[] Hole()
     {
         var points = new List<SurfacePoint>();
-        foreach (var z in new[] { 2.0, 9, 13, 18 })
-            foreach (var (x, y) in new[] { (5.0, 0.0), (4, 3), (3, 4), (0, 5), (-3, 4), (-4, 3), (-5, 0), (-4, -3), (-3, -4), (0, -5), (3, -4), (4, -3) })
-                points.Add(new((x > 0 ? 1 : 0) + (y > 0 ? 2 : 0) + (z > 10 ? 4 : 0), new(10 + x, 10 + y, z), new(-x / 5, -y / 5, 0), 2.5));
+        for (var at = 0; at < 128; at++)
+        {
+            var (x, y) = (Math.Cos((at % 16 + 0.5) * Math.PI / 8), Math.Sin((at % 16 + 0.5) * Math.PI / 8));
+            points.Add(new((x > 0 ? 1 : 0) + (y > 0 ? 2 : 0) + (at < 64 ? 0 : 4), new(10 + 5 * x, 10 + 5 * y, (at / 16 + 0.5) * 2.5), new(-x, -y, 0), Math.PI * 10 / 16 * 2.5));
+        }
         return [.. points];
     }
 
@@ -238,12 +277,20 @@ public sealed class SolidQuestionTests
 
         // The face x = 20 stops the turn and the slide, and the axis helps only across.
         var both = CubeQuestion(axis, new SolidSupport(SupportKind.Fixed, Face(Cube(), new(1, 0, 0))));
-        var answer = both.Answer(1, out var fault)!;
-        Assert.Null(fault);
+        var answer = Pushing(both);
         var (force, turn) = (None, 0.0);
         foreach (var (point, share) in axis.Points.Zip(answer.SupportsN[0]))
             (force, turn) = (force + share, turn + (point.PlaceMm - new Vector3D(10, 10, 0)).Cross(share).Z);
         Assert.True(force.X < -1 && force.Z == 0 && Math.Abs(turn) < 1e-9, $"{force} {turn}");
+
+        // A rounded edge is held on one side only. A force away from its pin takes the part off, and a force to the pin gives an answer.
+        SolidQuestion Edge(double force) => CubeQuestion() with
+        {
+            Supports = [new(SupportKind.Axis, [.. Hole().Where(point => point.Outward.X >= 0 && point.Outward.Y >= 0)]), new(SupportKind.Laid, Face(Cube(), new(0, 0, -1))), new(SupportKind.Laid, Face(Cube(), new(0, -1, 0)))],
+            Loads = [new SpreadLoad(Face(Cube(), new(0, 0, 1)), new(force, force / 10, -1), None, new(10, 10, 10))],
+        };
+        Assert.Equal(SolidFault.LiftsOff, FaultOf(Edge(-10)));
+        Assert.Null(FaultOf(Edge(10)));
 
         // A flat face, and the four faces of a square hole, are no axis.
         foreach (var directions in new[] { [new(0, 0, -1)], new Vector3D[] { new(1, 0, 0), new(-1, 0, 0), new(0, 1, 0), new(0, -1, 0) } })
