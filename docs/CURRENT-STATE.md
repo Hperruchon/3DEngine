@@ -937,3 +937,22 @@ Not verified: no part was printed, and nobody started the app. New tests: 4, and
 - **Not verified.** No other agent read the change. The checks ran on Windows only.
 
 New tests: 6. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.731 — A body has its mirror, as a second part that follows it or as the other half of one body (B6.6, TASK-1227)
+
+`MirrorBody` and `SetMirror` give the mirror of a body about a plane of the project, a datum or a flat face (ADR-0617).
+
+- `new` makes a part that follows the shape of its source. It takes the role, the material, the filling, the process and the mirrored direction down.
+  `notTaken` names the joints, the fits, the screws and the typed mass that it does not take.
+- `joined` completes a half that touches the plane with a face. The result is one body, and its faces keep their names.
+- `E-MIRROR-PLANE`, `E-MIRROR-EMPTY` and `E-MIRROR-APART` refuse a wrong mirror with its reason.
+
+A record of a body has one more optional field, `Mirror`. Each kept old project opens with the same design.
+
+What stays: the window has no mirror. The joined mirror of a sphere takes about 56 s, as a union of two spheres does. When the first form of a source is gone, a
+mirror of its mirror cannot take another plane. A view draws the circle of a hole for one copy only (R-0116, an older fault).
+
+Proofs, on Windows only. Two tests compare the result with a second way. Five planted faults each make a test fail. Another agent calculated the four cases by
+hand, agreed, and accepts ADR-0617. Its three medium and two low findings are corrected. No agent read the correction. Nobody opened the STEP, STL or 3MF file of a copy.
+
+New tests: 25. New diagnostic codes: three. Open entries: R-0116. Open findings: none.

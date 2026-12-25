@@ -160,15 +160,16 @@ public class ShapeStepTests
     [Fact]
     public void Each_Step_Has_Its_Line()
     {
-        // A RemovedStep has no command in the log, so it has no line (ADR-0609 item 3).
-        var made = ShapeStepList.All.Select(line => line.Make((Design.Contracts.Command)Activator.CreateInstance(line.Command)!)).ToList();
-        Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract && type != typeof(RemovedStep)).Select(type => type.Name).Order(), made.Select(step => step.GetType().Name).Order());
-        Assert.All(made.Zip(ShapeStepList.All), pair => Assert.IsType(pair.Second.Command, pair.First.Command));
+        // A RemovedStep has no command in the log, so it has no line (ADR-0609 item 3). The line of MirrorBody makes a second class for its second mode.
+        List<(ShapeStep First, ShapeStepList.Line Second)> pairs = [.. ShapeStepList.All.Select(line => (line.Make((Design.Contracts.Command)Activator.CreateInstance(line.Command)!), line)),
+            .. ShapeStepList.All.Where(line => line.Command == typeof(Design.Core.Commands.MirrorBodyCommand)).Select(line => (line.Make(new Design.Core.Commands.MirrorBodyCommand { BodyId = Guid.Empty, Mode = Design.Core.Commands.MirrorBodyCommand.Joined }), line))];
+        Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract && type != typeof(RemovedStep)).Select(type => type.Name).Order(), pairs.Select(pair => pair.First.GetType().Name).Order());
+        Assert.All(pairs, pair => Assert.IsType(pair.Second.Command, pair.First.Command));
 
-        // A step whose size a command changes names this command in its line, and its class answers with the new size and the names of the sizes.
-        Assert.All(made.Zip(ShapeStepList.All), pair =>
+        // A step whose size a command changes names this command in its line, and its class answers with the new size and the names of the sizes or of the choices.
+        Assert.All(pairs, pair =>
         {
-            Assert.Equal(pair.Second.SizeCommand is not null, pair.First.Sizes is not null);
+            Assert.Equal(pair.Second.SizeCommand is not null, (pair.First.Sizes ?? (object?)pair.First.Choices) is not null);
             Assert.Equal(pair.First.Chain == ChainPart.Moves, pair.First.Move is not null);
         });
 

@@ -33,6 +33,15 @@ internal static class MakingResults
             || KernelProjection.End(FeatureGraph.Of(document), source).End is not { } end
             || document.Bodies.FirstOrDefault(other => other.Handle.Id == end) is not { Source: null } giver)
             return (null, null);
-        return document.FindRecord(typeof(MakingRecord), OriginOf(giver)) is MakingRecord shared ? (shared, end) : (null, null);
+        return document.FindRecord(typeof(MakingRecord), OriginOf(giver)) is MakingRecord shared ? (Mirrored(shared, body), end) : (null, null);
     }
+
+    // ADR-0617 item 8: a mirrored copy takes the material, the filling and the process of its source, and the direction down through the mirror. A typed mass
+    // is a measure of the source, so the copy has the mass of its shape.
+    private static MakingRecord Mirrored(MakingRecord making, BodyRecord body) => body.Mirror is not { } mirror ? making : making with
+    {
+        Mass = null,
+        MassGeometry = null,
+        Down = making.Down is { } down ? Mirrors.Direction(down, mirror) : null,
+    };
 }

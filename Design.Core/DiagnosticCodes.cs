@@ -394,4 +394,9 @@ public static class DiagnosticCodes
     public const string LidInvalid = "E-LID-INVALID";
     public const string LidNoRoom = "E-LID-NO-ROOM";
     public const string LidNotFound = "E-LID-NOT-FOUND";
+
+    // Row B6.6, TASK-1227: a plane that gives no mirror, a mirror that adds nothing, and two halves that are not one piece.
+    public const string MirrorPlane = "E-MIRROR-PLANE";
+    public const string MirrorEmpty = "E-MIRROR-EMPTY";
+    public const string MirrorApart = "E-MIRROR-APART";
 }

@@ -34,20 +34,20 @@ public sealed class FeatureList
     // PlaceBody, and each step of a joint that moves the body. Finding E251 (TASK-0488): each entry holds the place of its step in
     // the list, and _donePlaced and _undonePlaced keep the placements of each step beside it, so an Undo and a Redo move the same
     // placements and a repeated command identifier names no other step.
-    private readonly Dictionary<Guid, List<(int Order, BodyPlacement Placement)>> _placements = [];
-    private readonly List<IReadOnlyList<(Guid Body, BodyPlacement Placement)>?> _donePlaced = [];
-    private readonly List<IReadOnlyList<(Guid Body, BodyPlacement Placement)>?> _undonePlaced = [];
+    private readonly Dictionary<Guid, List<(int Order, StepPlace Place)>> _placements = [];
+    private readonly List<IReadOnlyList<StepPlace>?> _donePlaced = [];
+    private readonly List<IReadOnlyList<StepPlace>?> _undonePlaced = [];
 
     // ADR-0193 item 9: the placements that the bus of the Document recorded for the entry at a place of the log, or null for a
     // log with no Document.
-    private readonly Func<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>?>? _placedBy;
+    private readonly Func<int, IReadOnlyList<StepPlace>?>? _placedBy;
 
     // R-0103 (ADR-0286, TASK-0634): the state that the bus froze for the entry at a place of the log, and the state of each
     // MakeIndependent step by its identifier. A log with no Document has none.
     private readonly Func<int, FrozenState?>? _frozenBy;
     private readonly Dictionary<Guid, FrozenState> _frozen = [];
 
-    private FeatureList(Func<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>?>? placedBy = null, Func<int, FrozenState?>? frozenBy = null)
+    private FeatureList(Func<int, IReadOnlyList<StepPlace>?>? placedBy = null, Func<int, FrozenState?>? frozenBy = null)
         => (_placedBy, _frozenBy) = (placedBy, frozenBy);
 
     // The list of the Document, advanced to the end of its log. The log of a Document only grows (ADR-0020).
@@ -152,8 +152,8 @@ public sealed class FeatureList
     {
         while (true)
         {
-            if (Placement(handle, place) is { } placed)
-                return placed;
+            if (Place(handle, place) is { } placed)
+                return placed.Placement;
             if (Step(handle) is not { } step)
                 return Design.Contracts.BodyPlacement.Identity;
             var (body, start) = step.Start(this, handle);
@@ -164,14 +164,15 @@ public sealed class FeatureList
         }
     }
 
-    private BodyPlacement? Placement(Guid body, int place)
+    // ADR-0617 item 3: the last placement and mirror that a step before the place gave the body, or null when no step gave it one.
+    internal StepPlace? Place(Guid body, int place)
     {
         if (!_placements.TryGetValue(body, out var stack))
             return null;
         for (var i = stack.Count - 1; i >= 0; i--)
         {
             if (stack[i].Order < place)
-                return stack[i].Placement;
+                return stack[i].Place;
         }
 
         return null;
@@ -180,7 +181,7 @@ public sealed class FeatureList
     // ADR-0227 item 3 (phase K32, TASK-0539): the follow of the joints reads faces after the log holds the entry, so the list can
     // have walked the entry before the follow gave its placements. A list that walked the last entry takes the placements of the
     // follow for it; a list that did not walk it reads them from the bus later.
-    internal static void Followed(Document document, IReadOnlyList<(Guid Body, BodyPlacement Placement)> placed)
+    internal static void Followed(Document document, IReadOnlyList<StepPlace> placed)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(placed);
@@ -192,12 +193,12 @@ public sealed class FeatureList
                 return;
             var order = list._done.Count - 1;
             list._donePlaced[^1] = [.. (list._donePlaced[^1] ?? []).Where(item => placed.All(follow => follow.Body != item.Body)), .. placed];
-            foreach (var (body, placement) in placed)
+            foreach (var next in placed)
             {
-                if (!list._placements.TryGetValue(body, out var stack))
-                    list._placements[body] = stack = [];
+                if (!list._placements.TryGetValue(next.Body, out var stack))
+                    list._placements[next.Body] = stack = [];
                 stack.RemoveAll(item => item.Order == order);
-                stack.Add((order, placement));
+                stack.Add((order, next));
             }
         }
     }
@@ -243,7 +244,7 @@ public sealed class FeatureList
                     default:
                         // ADR-0193 item 9: the placements that the bus recorded for the entry, else the placement of a PlaceBody of
                         // a log with no Document.
-                        Add(command, _placedBy?.Invoke(_applied) ?? (command is PlaceBodyCommand place ? [(place.BodyId, place.Placement)] : null));
+                        Add(command, _placedBy?.Invoke(_applied) ?? (command is PlaceBodyCommand place ? [Kept(place)] : null));
                         _undone.Clear();
                         _undonePlaced.Clear();
                         if (ShapeStepList.Of(command)?.Freezes == true && _frozenBy?.Invoke(_applied) is { } frozen)
@@ -254,7 +255,7 @@ public sealed class FeatureList
         }
     }
 
-    private void Add(Command command, IReadOnlyList<(Guid Body, BodyPlacement Placement)>? placed)
+    private void Add(Command command, IReadOnlyList<StepPlace>? placed)
     {
         var order = _done.Count;
         _donePlaced.Add(placed);
@@ -281,11 +282,11 @@ public sealed class FeatureList
             stack.Add(command);
         }
 
-        foreach (var (body, placement) in placed ?? [])
+        foreach (var item in placed ?? [])
         {
-            if (!_placements.TryGetValue(body, out var placements))
-                _placements[body] = placements = [];
-            placements.Add((order, placement));
+            if (!_placements.TryGetValue(item.Body, out var placements))
+                _placements[item.Body] = placements = [];
+            placements.Add((order, item));
         }
     }
 
@@ -322,7 +323,11 @@ public sealed class FeatureList
             _distances[set.ExtrudeId].RemoveAt(_distances[set.ExtrudeId].Count - 1);
         if (ShapeStepList.EditTarget(command) is { } target)
             _edits[target].RemoveAt(_edits[target].Count - 1);
-        foreach (var (body, _) in placed ?? [])
-            _placements[body].RemoveAt(_placements[body].Count - 1);
+        foreach (var item in placed ?? [])
+            _placements[item.Body].RemoveAt(_placements[item.Body].Count - 1);
     }
+
+    // ADR-0617 item 4: a PlaceBody keeps the mirror of its body. With no entry before it, the log says no mirror and the entry tells so.
+    private StepPlace Kept(PlaceBodyCommand place)
+        => Place(place.BodyId, int.MaxValue) is { } before ? before with { Placement = place.Placement } : new StepPlace(place.BodyId, place.Placement, FromLog: true);
 }

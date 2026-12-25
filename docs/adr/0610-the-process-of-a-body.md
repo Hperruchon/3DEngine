@@ -98,7 +98,7 @@ be. A print also needs its direction down, because the layers and the lower face
 **Bad:** two parts that point to the same side can have a small difference in the numbers, and their union then asks for the direction again. A person changes an
 error only with a new version of the sheet.
 
-**Next:** B7.2 reads the errors for a gap. B7.6 gives the direction to a copy with a mirror. B15.1 brings the other processes.
+**Next:** B7.2 reads the errors for a gap. ADR-0617 gives the mirrored direction to a mirrored copy. B15.1 brings the other processes.
 
 ## History
 

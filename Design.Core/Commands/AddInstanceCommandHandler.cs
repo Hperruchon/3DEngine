@@ -92,10 +92,11 @@ public sealed class AddInstanceCommandHandler : ICommandHandler, ICommandEncoder
         var instance = new BodyRecord(
             new BodyHandle(add.CommandId),
             BodyRecord.InstanceKind,
-            Geometry: source.GeometryKey,
+            Geometry: named.Mirror is null ? source.GeometryKey : named.GeometryKey,
             Fault: source.Fault,
             Placement: Placements.Stored(add.Placement),
-            Source: source.Handle.Id);
+            Source: source.Handle.Id,
+            Mirror: named.Mirror);
         var outputs = new Outputs(new Dictionary<string, object?>
         {
             ["bodyId"] = add.CommandId,

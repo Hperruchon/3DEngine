@@ -63,4 +63,7 @@ public sealed class FeatureGraph
     // placement of their first body at their step; each other creator gives the identity. The place is the order of a step,
     // or int.MaxValue for the state after the last step.
     public BodyPlacement Placement(Guid handle, int place = int.MaxValue) => _list.BodyPlacement(handle, Math.Min(place, _limit));
+
+    // ADR-0617 item 3: the last placement and mirror that a step gave the body in this state, or null.
+    internal StepPlace? Place(Guid handle) => _list.Place(handle, _limit);
 }

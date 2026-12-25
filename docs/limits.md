@@ -27,11 +27,11 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 102 commands and 17 of the 46 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 51 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 104 commands and 17 of the 46 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 53 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
-- copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
+- copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`;
@@ -73,6 +73,10 @@ union. The smallest size is 0.001 mm (ADR-0301).
 
 `RoundEdges` takes the same edges with one radius (ADR-0304). Two edges of one step meet on a mitre, and three
 meet on an eighth of a ball. It refuses an edge that ends at an earlier round, so one corner has one radius. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
+
+`MirrorBody` gives a mirrored part that follows its source, or joins a body to its mirrored half (ADR-0617). An STL body is refused. The joined form takes a plane of the
+project or a flat face of the body, and no other datum. A mirrored copy has no joint, no fit, no screw and no typed mass of its source, and the answer names them. A datum
+cannot be put on a mirrored face of a joined body.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. `SetRepeat`
 changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). A joint on a face of a later step can lose

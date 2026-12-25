@@ -39,6 +39,15 @@ internal sealed class HiddenParts(KernelWalk walk)
             return seen[key] = Visit(graph, same, tag, frozen, seen, meets);
         // A step that takes a tool away makes the wall of a hole. A round (ADR-0304 item 7) and the
         // outside of a hollow around its body (ADR-0607 item 8) turn outward, so their own solid says it.
+        // ADR-0617 item 6: a face of the mirrored half has the sense of its face in the body, and the body can hide a part behind it.
+        if (step.Command.CommandId == tag.Feature && step.Other(walk) is { } half)
+        {
+            var made = Made(handle, tag, frozen);
+            if (made.Hole)
+                meets.Add(frozen ? Unread(tag) : new Meet(tag, half.Solid, half.Curves.GetValueOrDefault(tag), KernelProjection.Solid(walk, step.Operands[0]).Solid, KernelProjection.CurvesOf(walk, step.Operands[0])));
+            return seen[key] = made;
+        }
+
         if (step.Command.CommandId == tag.Feature)
             return seen[key] = step.Operands.Count == 0 || step.Removal is { Corners: not null } or { First: not null } ? Made(handle, tag, frozen) : (false, true);
 
@@ -51,12 +60,16 @@ internal sealed class HiddenParts(KernelWalk walk)
             var (tool, hole) = Visit(graph, operand, tag, frozen, seen, meets);
             var turns = step.Turns(operand);
             if (step.Chain == ChainPart.Cuts && (step.Combine == Join || turns ? hole : tool))
-                meets.Add(frozen || step.Operands.Count != 2 ? new Meet(tag, null, null, null, new Dictionary<FaceTag, SideCurve>()) : Read(step, operand, tag));
+                meets.Add(!frozen && step.Operands.Count == 2 ? Read(step, operand, tag)
+                    : !frozen && step.Other(walk) is { } other ? new Meet(tag, KernelProjection.Solid(walk, operand).Solid, KernelProjection.CurvesOf(walk, operand).GetValueOrDefault(tag), other.Solid, other.Curves)
+                    : Unread(tag));
             result = turns ? (result.Tool || hole, result.Hole || tool) : (result.Tool || tool, result.Hole || hole);
         }
 
         return seen[key] = result;
     }
+
+    private static Meet Unread(FaceTag tag) => new(tag, null, null, null, new Dictionary<FaceTag, SideCurve>());
 
     // The sense of a face in the body that makes it. The arc of a sketch can be the wall of a hole at once. With no known sense, it is both.
     private (bool Tool, bool Hole) Made(Guid handle, FaceTag tag, bool frozen)

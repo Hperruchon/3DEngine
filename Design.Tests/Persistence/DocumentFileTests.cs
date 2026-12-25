@@ -195,6 +195,9 @@ public sealed class DocumentFileTests : IDisposable
             RepeatId = Guid.NewGuid(), Shape = "rib", Section = "rectangle", Width = 0.1 + 0.2, Height = 1.0 / 3, DirectionX = 0.5, DirectionY = -1, DirectionZ = 0.25,
             Mode = "fixed", Pitch = 2.2, Count = 7, Margin = 3.2, MarginLow = 1.1, MarginHigh = 0.7, Clearance = 1.3,
         },
+        // ADR-0617 item 1 (TASK-1227).
+        ["MirrorBody"] = new MirrorBodyCommand { BodyId = Guid.NewGuid(), Mode = "joined", Plane = "yz", DatumId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid() },
+        ["SetMirror"] = new SetMirrorCommand { MirrorId = Guid.NewGuid(), Plane = "xz", DatumId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid() },
         ["RemoveFeature"] = new RemoveFeatureCommand { FeatureId = Guid.NewGuid() },
         ["RemoveBody"] = new RemoveBodyCommand { BodyId = Guid.NewGuid() },
         ["CreateDatum"] = new CreateDatumCommand { FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), DatumName = "Wall" },

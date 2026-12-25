@@ -50,7 +50,9 @@ internal sealed class IndependentStep(MakeIndependentCommand make) : LaterStep(m
 
     public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle) => KernelProjection.CurvesOf(Before(walk), make.BodyId);
 
-    public override KernelProjection.Placement? Placed(FeatureGraph graph) => KernelProjection.PlacedOf(graph.Before(graph.Order(make.CommandId)), make.BodyId);
+    // ADR-0617 item 4: a mirror is no move, and the hollow step reads this map as a move. So the shape of a mirrored copy has no map.
+    public override KernelProjection.Placement? Placed(FeatureGraph graph)
+        => graph.Before(graph.Order(make.CommandId)) is var before && before.Place(make.BodyId)?.Mirror is null ? KernelProjection.PlacedOf(before, make.BodyId) : null;
 
     // Item 2: the state before the step. R-0103 (ADR-0286, TASK-0634): the sketches and the frames of the datums at the step, which the bus
     // froze; a log with no Document has no frozen state and reads them as they are now. An origin plane does not move.

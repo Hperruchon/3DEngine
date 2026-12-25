@@ -43,6 +43,8 @@ public static class HandlerCatalog
         new RoundEdgesCommandHandler(), // ADR-0304, row B3.2, TASK-0666
         new RepeatShapeCommandHandler(), // ADR-0606, row B6.2, TASK-1209
         new SetRepeatCommandHandler(), // ADR-0606 item 11, row B6.3, TASK-1219
+        new MirrorBodyCommandHandler(), // row B6.6, TASK-1227
+        new SetMirrorCommandHandler(), // row B6.6, TASK-1227
         new HollowBodyCommandHandler(), // ADR-0607, row B4.1, TASK-1210
         new CutForLidCommandHandler(), // ADR-0616, row B5.2, TASK-1225
         new CreateLidCommandHandler(), // ADR-0616 item 4, row B5.2, TASK-1225
