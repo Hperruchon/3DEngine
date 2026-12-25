@@ -26,6 +26,7 @@ writes:
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+    - Design.Core/Commands/RemoveFeatureCommandHandler.cs
     - Design.Core/DiagnosticCodes.cs
     - Design.Core/Features/Regeneration.cs
     - Design.Core/Hosting/HandlerCatalog.cs
@@ -92,9 +93,11 @@ Status: Active.
 Mechanical: the texts, the codes, the lists and the counts.
 Judgement:  the body that is accepted, the joint that names a face on both sides, and what counts as an overlap in a half.
 Weakest:    1-E in the object file starts its travel at 10 mm, after the bumps, because the overlap of the catch waits for B5.5.
-Self-review: the review of another agent is not done yet.
+Self-review: another agent reviewed the change and accepts ADR-0616. It calculated the volumes, 220 random sliders and 150 random pivots in its own way. It found no
+            critical or high fault. Three findings are corrected: a thin layer that was taken as the stop, two false limits, and a hollow that could leave behind a move.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b5-2-lid`. The three commands, the halving and their tests are written. A second calculation in the tests gives the same box and lid
   for 180 random boxes. Five planted faults on the calculation each make a test fail.
+- 2026-12-25: the findings of the review are corrected, with three tests.

@@ -58,9 +58,17 @@ public sealed class RemoveFeatureCommandHandler : ICommandHandler, ICommandEncod
     // and a reference of a sketch name a face of a first step only (DatumResolver), and a first step does not leave.
     private static string? Reader(Document document, FeatureList list, Guid id)
     {
-        if (list.Steps.FirstOrDefault(command => list.Step(command.CommandId)?.Names.Contains(id) == true) is { } step)
+        // A named body that only moved since the feature reads the feature too (ADR-0616 item 3: the hollow of a lid).
+        if (list.Steps.FirstOrDefault(command => list.Step(command.CommandId)?.Names.Any(name => Unmoved(name) == id) == true) is { } step)
             return $"The {step.Name} '{step.CommandId}'";
         return FaceReaders.Record(document, face => face.FeatureId == id);
+
+        Guid Unmoved(Guid name)
+        {
+            while (name != id && list.Step(name) is { Move: not null } move)
+                name = move.Operands[0];
+            return name;
+        }
     }
 
     private static Task<CommandHandlerResult> Refused(string message)

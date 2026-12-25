@@ -133,6 +133,41 @@ public sealed class LidTests
         Assert.Equal((joined, cut), (travel.MovingBodyId, travel.FixedBodyId));
     }
 
+    // ADR-0616 item 7: a layer of 0.005 mm that starts less than one sample before the stop is a contact that goes along, and not the stop.
+    [NativeManifoldTheory]
+    [InlineData(10.5, 11.9)]
+    [InlineData(10.2, 10.8)]
+    public async Task A_Thin_Layer_Just_Before_The_Stop_Is_Not_The_Stop(double layer, double stop)
+    {
+        using var objects = new PlantedObjects();
+        var plate = await objects.Block(0, 60, -10, 10, 0, 4);
+        var foot = await objects.Made(new CreateBoxCommand { SizeX = 10, SizeY = 40, SizeZ = 40 });
+        var ground = await objects.Joined(await objects.Moved(foot, -5, 0, 0), await objects.Block(-10, 250, -20, 20, -30, -20),
+            await objects.Block(60 + layer, 62.5 + layer, -5, 5, -20, 0.005), await objects.Block(60 + stop, 80 + stop, 5, 7, -20, 2));
+        var joint = await objects.Made(new AddJointCommand
+        {
+            Kind = "slider", ParentBodyId = ground, ParentFeatureId = foot, ParentElement = "+x", ChildBodyId = plate, AsPlaced = true, LowerDistance = 0, UpperDistance = 40,
+        }, "jointId");
+
+        var travel = await objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = joint });
+
+        Assert.False(travel.Free);
+        Assert.InRange(travel.Contact!.Distance, stop, stop + 0.05);
+    }
+
+    // The cut reads the hollow, also when the box moved between the two, so the hollow does not leave.
+    [NativeManifoldFact]
+    public async Task The_Hollow_Of_A_Lid_Does_Not_Leave()
+    {
+        using var objects = new PlantedObjects();
+        var (_, hollow) = await Hollowed(objects);
+        await objects.Made(Cut(await objects.Moved(hollow, 5, 0, 0)));
+
+        var result = await objects.Session.Apply(new RemoveFeatureCommand { CommandId = Guid.NewGuid(), FeatureId = hollow });
+
+        Assert.Equal(DiagnosticCodes.FeatureNotRemovable, result.Error?.Code);
+    }
+
     // Each value of SetLid moves its own part of the shape: 1.2 mm more of lid, of groove and of lip make the outside 2.4 mm higher, and the space stays.
     [NativeManifoldFact]
     public async Task A_New_Value_Changes_The_Box_And_The_Lid_In_One_Command()

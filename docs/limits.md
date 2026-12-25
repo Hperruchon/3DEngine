@@ -93,7 +93,7 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
 the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and the catch for the row B5.5. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. An overlap that starts and ends between two samples, at most 1 mm
-apart, is not found. When the two bodies share a thin layer along the way, the place can be up to 0.01 mm late.
+apart, is not found. When the two bodies share a thin layer along the way, the place can be up to 1 mm late or 0.05 mm early.
 
 **Promise 9, nothing in silence.**
 

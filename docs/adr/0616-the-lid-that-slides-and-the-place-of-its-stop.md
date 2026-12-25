@@ -10,6 +10,7 @@ amends: ['0239']
 amended-by: []
 affects:
   - Design.Core/Commands/CutForLidCommand.cs
+  - Design.Core/Commands/RemoveFeatureCommandHandler.cs
   - Design.Core/Commands/CutForLidCommandHandler.cs
   - Design.Core/Commands/CreateLidCommand.cs
   - Design.Core/Commands/CreateLidCommandHandler.cs
@@ -58,8 +59,8 @@ commands for a lid. `CheckTravel` gave the first sample with an overlap, so the 
 6. **`SetLid`.** It gives each value of the cut again. A refused value changes nothing. `E-FEATURE-NOT-REMOVABLE` refuses a new value that takes out a face that a
    joint, a fit or a requirement names. `GetFeatures` gives the values in effect.
 7. **The place of the stop.** This amends ADR-0239 item 2. When a sample has an overlap, the travel halves the step before it, down to 0.0001 mm. It gives the end of the last
-   half that has the overlap, so the place is never too early. In a half, each overlap of the pair counts, because a stop starts with no thickness. When the clear sample
-   already shares a thin layer, only an overlap thicker than the global length value counts. The words `free` and `contact` never come from the halving, and `samples` does not
+   half that has the overlap. In a half, each overlap of the pair counts, because a stop starts with no thickness. When the clear sample already shares a thin layer, only an
+   overlap thicker than the global length value counts. A thin overlap whose mean thickness does not grow in the next 0.05 mm is a layer too, and the search goes on after it. The words `free` and `contact` never come from the halving, and `samples` does not
    count it. The place of the first contact of the sweep is the last sample, so an overlap just before it is found.
 
 ## Alternatives rejected
@@ -79,7 +80,8 @@ Good:
 Bad:
 
 - An overlap that starts and ends between two samples, at most 1 mm apart, is still not found.
-- With a thin layer along the way, the place can be up to 0.01 mm late.
+- With a thin layer along the way, the place can be wrong: up to 0.05 mm early when the stop comes just after the start of the layer, and late with a large layer. The kernel
+  gives the mean thickness of the whole overlap, so a layer of 20 mm by 22 mm and a stop of 2 mm by 2 mm gave 0.58 mm. The place is never later than the sample that found it.
 - The upper limit of the joint must be changed by hand after a longer box.
 
 ## History

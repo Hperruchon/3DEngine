@@ -16,7 +16,7 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
 
     public override IReadOnlyList<Guid> Operands => [cut.BodyId];
 
-    // The cut needs the hollow, so no RemoveFeature takes it out.
+    // The cut needs the hollow under its body, so no RemoveFeature takes it out, also behind moves.
     public override IReadOnlyList<Guid> Names => [cut.BodyId];
 
     // Item 6: the values in effect, with the names of the parameters of SetLid.

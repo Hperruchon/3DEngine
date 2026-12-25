@@ -30,6 +30,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
     // ADR-0616 item 7: the length in millimetres at which the halving of a joint overlap stops, so the place is right to 0.001 mm.
     private const double Fine = 0.0001;
 
+    // ADR-0616 item 7: the length in millimetres after the start of an overlap at which the travel looks if the overlap grows.
+    private const double Ahead = 0.05;
+
     // Item 5: the most samples of one travel. A travel that needs more is refused, so it cannot hold the session.
     internal const int SampleLimit = 4096;
 
@@ -267,11 +270,11 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var (rc, rs) = ((uc * lc) + (us * ls), (us * lc) - (uc * ls));
         var belowHalf = rs.Sign > 0 || (rs.Sign == 0 && rc.Sign > 0);
 
-        // ADR-0616 item 7: the middle of the turn between two values, or null when no point goes more than Fine between them.
-        (double C, double S)? Middle((double C, double S) from, (double C, double S) to)
+        // ADR-0616 item 7: the middle of the turn between two values, or null when no point goes more than the length between them.
+        (double C, double S)? Middle((double C, double S) from, (double C, double S) to, double length)
         {
             var turn = Divide(to, from);
-            return !Beyond(turn) && Chord(turn) * bound <= Fine ? null : Unit(Multiply(from, Half(turn)));
+            return !Beyond(turn) && Chord(turn) * bound <= length ? null : Unit(Multiply(from, Half(turn)));
         }
 
         var value = lower;
@@ -427,19 +430,20 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             : new TravelInfo(joint.Id, true, null, null, null, null, samples, 0, tolerance, limits.Lower, limits.Upper));
     }
 
-    // ADR-0616 item 7: the middle of two distances, or null when they are not more than Fine apart.
-    private static double? Middle(double from, double to) => to - from <= Fine ? null : from + ((to - from) / 2);
+    // ADR-0616 item 7: the middle of two distances, or null when they are not more than the length apart.
+    private static double? Middle(double from, double to, double length) => to - from <= length ? null : from + ((to - from) / 2);
 
     // ADR-0616 item 7 (row B5.2, TASK-1225): the first place of an overlap of a joint pair between the last clear sample and the sample that found it,
     // by halving. The answer is the end of the last half that has the overlap. A stop starts with an overlap of no thickness, so a half counts each
     // overlap of a pair, and not only a thick one. A pair with a thin overlap at the clear sample is a contact that goes along, so it still needs a
     // thick one. When that thin overlap was not at the sample before, it can be the start of the stop, so the search starts one sample earlier.
+    // A thin overlap that does not grow with the way is a contact too, and the search goes on from there.
     // Null when the work of one test passes its limit.
     private static (T Place, Guid Moving, Guid Still)? FirstOverlap<T>(
         List<T> clear,
         T found,
         (Guid Moving, Guid Still) pair,
-        Func<T, T, T?> middle,
+        Func<T, T, double, T?> middle,
         Func<T, Dictionary<Guid, BodyPlacement>> at,
         List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> jointPairs,
         long limit,
@@ -462,6 +466,19 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             return thin;
         }
 
+        double? Thickness(T place)
+        {
+            foreach (var (moving, still, done, shared) in Overlaps(jointPairs, at(place), new NearestPoints.WorkCount(limit), ct))
+            {
+                if (!done)
+                    return null;
+                if ((moving, still) == pair && shared is not null)
+                    return 2 * shared.Volume().ToDouble() / LengthTolerance.Area(shared);
+            }
+
+            return 0;
+        }
+
         var low = clear[^1];
         if (Thin(low) is not { } layers)
             return null;
@@ -473,23 +490,52 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
                 (low, layers) = (clear[^2], earlier);
         }
 
-        // Each half is one half of the one before, so the count stops only a length that the doubles cannot hold.
-        for (var i = 0; i < 100 && middle(low, found) is { } half; i++)
+        var (thick, thickPair) = (found, pair);
+        while (true)
         {
-            switch (JointOverlap(jointPairs, at(half), new NearestPoints.WorkCount(limit), ct, layers))
+            // Each half is one half of the one before, so the count stops only a length that the doubles cannot hold.
+            for (var i = 0; i < 100 && middle(low, found, Fine) is { } half; i++)
+            {
+                switch (JointOverlap(jointPairs, at(half), new NearestPoints.WorkCount(limit), ct, layers))
+                {
+                    case null:
+                        return null;
+                    case ({ } moving, { } still):
+                        (found, pair) = (half, (moving, still));
+                        break;
+                    default:
+                        low = half;
+                        break;
+                }
+            }
+
+            // A pair that is a contact needs a thick overlap, so its place is a stop. The overlap of another pair must be thick just after, or grow.
+            if (layers.Contains(pair))
+                return (found, pair.Moving, pair.Still);
+            var next = thick;
+            for (var i = 0; i < 100 && middle(found, next, Ahead) is { } nearer; i++)
+                next = nearer;
+            switch (JointOverlap(jointPairs, at(next), new NearestPoints.WorkCount(limit), ct))
             {
                 case null:
                     return null;
-                case ({ } moving, { } still):
-                    (found, pair) = (half, (moving, still));
-                    break;
-                default:
-                    low = half;
-                    break;
+                case ({ }, { }):
+                    return (found, pair.Moving, pair.Still);
             }
-        }
 
-        return (found, pair.Moving, pair.Still);
+            // The mean thickness of a stop is proportional to the way after its start, at each angle, and the one of a layer stays.
+            if (middle(found, next, Fine) is not { } between || Thickness(next) is not { } far || Thickness(between) is not { } near)
+                return null;
+            if (far >= 1.5 * near && far > 0)
+                return (found, pair.Moving, pair.Still);
+
+            // Each turn adds one pair at least, so the loop ends.
+            if (Thin(next) is not { } more)
+                return null;
+            layers.Add(pair);
+            layers.UnionWith(more);
+            (low, found, pair) = (next, thick, thickPair);
+        }
     }
 
     // ADR-0239 item 2 (phase P11e, TASK-0552): the first joint pair whose overlap at the placements is thicker than the global length
