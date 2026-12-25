@@ -1,7 +1,7 @@
 ---
 id: 0810
 title: The second codebase review of 2026-12-25 is a record
-status: Active
+status: Done
 phase: P0.503
 opened: 2026-12-25
 depends-on: []
@@ -48,8 +48,8 @@ followed v0.667 when this task started, and five more are open in the other lane
 
 ## Acceptance criteria
 
-- [ ] Each finding that was open has a line with its evidence.
-- [ ] Each new finding has a place, an example, an evidence and a correction.
+- [x] Each finding that was open has a line with its evidence.
+- [x] Each new finding has a place, an example, an evidence and a correction.
 
 ## Progress
 
@@ -58,5 +58,12 @@ followed v0.667 when this task started, and five more are open in the other lane
 - 2026-12-25: another agent read the record. Its 2 medium and 3 low findings are corrected.
 - 2026-12-25: `main` at v0.684 is in the branch. The page of the owner had a conflict. Its old row left, and two sentences that a merge had dropped are back.
 
+## Outcome
+Status: Done · the commit that closes this task · v0.685
+
 ## Method
 Mechanical: the measures, with the methods of the last review.
+Judgement:  E290 is high, because the word "pass" is false for two parts that touch. E294 is medium, because no program calls these functions yet.
+Weakest:    the readers ran no phone, and nobody ran `eng/long-cases`.
+Self-review: an agent that did not write this record read it. It counted the findings, calculated E290 with its own program, and found 2 medium and 3 low
+faults in the pages. All are corrected. No second look: no finding was critical or high.

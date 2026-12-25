@@ -1856,3 +1856,23 @@ The review by another agent took four looks. The first three found five ways to 
 382 gaps beside a bar and has no finding. It did not try a wall that is a concave arc.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 78 more. New diagnostic codes: 1,
 `E-CHECK-FORCE-INVALID`. Open entries: R-0701 has a new line, about the corner of the arm of the lid. Open findings: none.
+
+## v0.685 — The second codebase review of 2026-12-25 is a record (P0.503, TASK-0810)
+
+A person sees no change. Four agents read the code of v0.682, and `docs/reviews/2026-12-25-b-codebase-review.md` holds what they found.
+
+- Of the 31 findings that were open, 9 are fixed. All five high ones are in them.
+- One new finding is high (E290). The gap limit of `CheckWallsAndGaps` and of `CheckInterference` says "pass" for round parts that touch, because it measures the 64 flat
+  faces of a round part. `CheckFits` is correct there. The next task of lane S is its repair, P0.504, after B1.5 closes, because the two change the same files.
+- Six new findings are medium. B3.2 already corrected one of them at v0.683 (E297: a chamfer refused half of the edges of a turned box).
+- A chamfer, a round or a hole in the face of a joint moves the attached part, and no message says so (E298). The correction is a warning. To keep the part at its
+  place changes old designs, so the owner decides it at the next stop.
+- Two merges had doubled rows in the pages of the owner again (T221). This task removes them: one row in "où on en est", and three old rows beside their new
+  ones in the list of the choices. No gate refuses them yet.
+- `docs/limits.md` names E290 and E298 until their repairs.
+- The review of 2026-12-20 stays in the repository. Its removal (`docs/design/order.md`, section 5.1) waits for the next cleaning.
+
+Another agent read this record. It calculated E290 again and found two worse cases, a sphere and two cylinders. It found 2 medium and 3 low faults in the pages, and all are
+corrected.
+New tests: 0. New diagnostic codes: 0. Open findings at v0.682: 0 critical, 1 high, 15 medium and 16 low.
+The run of `main` at fd40f981 (51787027102) is green.
