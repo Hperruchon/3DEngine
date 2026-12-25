@@ -4,8 +4,8 @@ title: The order check ends for box 1 and for the hinge box
 status: Active
 phase: B5.1
 opened: 2026-12-25
-depends-on: [1213, 667, 630]
-governed-by: [0196, 0200, 0206, 0283, 0289, 0292, 0305, 0611]
+depends-on: [1213]
+governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0050, 0060, 0196, 0200, 0206, 0225, 0275, 0283, 0288, 0289, 0290, 0291, 0305, 0611]
 writes:
   create:
     - tasks/TASK-1217-the-order-check-ends-for-the-first-boxes.md
@@ -13,6 +13,7 @@ writes:
     - Design.Tests/Queries/OrderSweepTests.cs
   modify:
     - tasks/TASK-1217-the-order-check-ends-for-the-first-boxes.md
+    - Design.Core/Exact/LengthTolerance.cs
     - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
     - Design.Core/Queries/ExactSweep.cs
     - Design.Core/Queries/PrismPassage.cs
@@ -87,9 +88,12 @@ The old way stayed in a program apart, and the two ways judged the same random b
 Mechanical: the words of the two ways on about 9,650 random pairs in six directions, the counts, the times, the lines of today.
 Judgement:  the three limits. The distance 1e-12 mm under which a place after the entry is a rounding.
 Weakest:    2-F gives the same lines as the good hinge box, because its good pin is refused too until B5.8. Two smaller tests separate the two pins.
-Self-review: the work of the reviewer is in "Progress".
+Self-review: another agent accepts ADR-0611. It compared 48,480 stops of random tilted bodies with its own exact way, and found no difference. It calculated the stop
+of the catch, 1-C and 2-F again, and they agree. It found one medium and one low finding, and both are corrected.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b5-1-order`. The search, its limits and its tests are written. Each planted fault that changes an answer makes a test fail.
 - 2026-12-25: rebased on v0.710. The lists and the ledger entry are written.
+- 2026-12-25: the findings of the review are corrected. An area above the range of a double made each overlap a rounding, also before this task. Two sentences of
+  ADR-0611 were too strong.

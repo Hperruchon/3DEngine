@@ -63,11 +63,12 @@ no intersection is made. The answer is the same as before.
 ## Consequences
 
 **Good:** the sharp box 1, the box with rounds and the hinge box with 13 bodies get an answer. The search was about 24 times faster than the first way on small
-random bodies, with the same words.
+random bodies, with the same words. On bodies moved by 1e-16 to 1e-10 mm, a layer of rounding can stop a move that was free before (3 of 9,000 stops). The reverse
+did not occur.
 
 **Bad:** the check of the hinge box takes four to seven seconds on a loaded PC. The query now says "fail" for the good box 1, because a stiff catch stops its lid,
 until row B5.5. It says "fail" for the good hinge box, because its pin is pressed in, until row B5.8. Before, the query said nothing for them.
-A distance of a stop can differ from the first way by less than 2e-12 mm, always to the smaller side.
+A distance of a stop can differ from the first way by about 2e-11 mm, to either side.
 
 ## History
 

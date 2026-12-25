@@ -668,6 +668,7 @@ corner, cannot be made today (`E-EDGE-CORNER`), so the rounded boxes here have o
 
 Proofs, on Windows only. The old way and the new way judged about 9,650 random pairs in six directions: no false "free". In two cases the new way stops at
 0 where the old one said "free", at the limit of the rounding. Twelve planted faults each made a test fail. Two others change only the speed, and no word.
-The review of another agent is open.
-The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 24. New diagnostic codes: none.
+Another agent accepts ADR-0611. It compared 48,480 stops with its own exact way and found no difference. It found one medium and one low finding, and both are corrected:
+an overlap of bodies above 1e77 mm was "a rounding", also before this task, and two sentences of the ADR were too strong.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 26. New diagnostic codes: none.
 Open entries: none new. R-0114 stays for B5.8. Open findings: none.

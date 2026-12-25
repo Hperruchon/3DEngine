@@ -3,6 +3,7 @@ using Design.Contracts;
 using Design.Contracts.Handlers;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Exact;
 using Design.Core.Queries;
 using Design.Kernel;
 using Design.Tests.Geometry;
@@ -398,5 +399,17 @@ public sealed class OrderSweepTests
 
         Assert.True(info.Complete);
         Assert.Equal("+z", info.Steps[0].Direction);
+    }
+
+    // An area above the range of a double says nothing: the overlap of two such bodies is a true one, and no rounding.
+    [Theory]
+    [InlineData(1e76)]
+    [InlineData(1e78)]
+    public void An_Overlap_With_An_Area_Above_The_Range_Of_A_Double_Is_No_Rounding(double size)
+    {
+        var overlap = Block(0, size, 0, size, 0, size);
+
+        Assert.False(LengthTolerance.IsRounding(overlap));
+        Assert.False(LengthTolerance.IsContactOverlap(overlap));
     }
 }
