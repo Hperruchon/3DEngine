@@ -17,6 +17,7 @@ Design.Tests.Fits.RoundFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.WallCaseTests | Design.Tests/Fits/Cases
 Design.Tests.Hollow.WallRangeTests | Design.Tests/Hollow/Cases
 Design.Tests.Hollow.HollowBodyTests | Design.Tests/Hollow/Cases
+Design.Tests.Hollow.HollowContourTests | Design.Tests/Hollow/Cases
 Design.Tests.Repeat.RepeatLayoutTests | Design.Tests/Repeat/Cases
 Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
 Design.Tests.Governance.NativeCrashPatternTests | eng/android

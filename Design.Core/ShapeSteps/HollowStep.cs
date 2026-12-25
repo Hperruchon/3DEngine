@@ -1,5 +1,4 @@
 using Design.Contracts;
-using Design.Contracts.Geometry;
 using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Features;
@@ -9,7 +8,7 @@ using Design.Kernel;
 
 namespace Design.Core.ShapeSteps;
 
-// ADR-0607 (row B4.1, TASK-1210): a box or a cylinder with a space and walls. The two solids come from the first command of the body with its size in
+// ADR-0607 (row B4.1, TASK-1210) and ADR-0608 (row B4.2, TASK-1211): a box, a cylinder or an extrude with a space and walls. The two solids come from the first command of the body with its size in
 // effect, so the walls keep their thickness when the size changes.
 internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
 {
@@ -42,33 +41,33 @@ internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
             return (handle, false, failure);
         if (!changed)
             return (handle, false, null);
-        if (run.Backend.TryGet<ISolidMeshOps>() is not { } mesh || run.Backend.TryGet<IBooleanOps>() is not { } boolean)
-            return (handle, false, "the active backend does not implement ISolidMeshOps and IBooleanOps");
-        var (shape, _, message) = HollowShape.Of(hollow, KernelProjection.PlacedOf(run.After.Graph, hollow.BodyId));
-        return shape is null
-            ? (handle, false, $"the HollowBody '{handle}': {message}")
-            : Regeneration.Solids.Call(handle, key, () => shape.Run(mesh, boolean, key));
+        var (shape, _, message) = HollowShape.Of(hollow, run.After);
+        if (shape is null)
+            return (handle, false, $"the HollowBody '{handle}': {message}");
+        var (calls, missing) = shape.Calls(run.Backend);
+        return calls is null ? (handle, false, missing) : Regeneration.Solids.Call(handle, key, () => calls(key));
     }
 
     public override (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
     {
-        var (shape, _, message) = Shape(walk.Graph);
+        var (shape, _, message) = HollowShape.Of(hollow, walk);
         if (shape is null)
             return (null, $"The HollowBody '{hollow.CommandId}': {message}");
-        var result = KernelProjection.Boolean(walk.Document, hollow, shape.Outer, shape.Cutter);
+        var result = shape.Solid(walk.Document, hollow);
         return result is null ? (null, $"The HollowBody '{hollow.CommandId}' leaves no solid in the owned kernel.") : (result, null);
     }
 
     public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle)
-        => Shape(walk.Graph).Shape?.Round is { } round ? new() { [round.OuterTag] = round.Outer, [round.InnerTag] = round.Inner } : [];
+        => HollowShape.Of(hollow, walk).Shape?.Curves() ?? [];
 
     public override KernelProjection.Placement? Placed(FeatureGraph graph) => null;
 
-    // Item 8: the space of a cylinder is a cylinder on the same axis. The faces of a box are flat, and the solid of the kernel is exact.
+    // ADR-0608 item 6: a contour and a body with rounds have a closed form of the whole hollow. Item 8: the space of a cylinder is a cylinder on the same axis. The faces of a box are flat, and the solid of the kernel is exact.
     public override CutMass.Removal? Removal => new(
-        document => Shape(FeatureGraph.Of(document)).Shape?.Round is not null,
-        (_, graph) => Shape(graph).Shape?.Round is { } round ? Tool(graph, round.InnerTag, round.Inner) : null,
-        First: KeepsInside ? (_, graph) => Shape(graph).Shape?.Round is { } round ? Tool(graph, round.OuterTag, round.Outer) : null : null);
+        document => Shape(document) is { } shape && (shape.Bar is not null || shape.Whole() is not null),
+        (document, graph) => Shape(document)?.Bar is { } bar ? Tool(graph, bar.InnerTag, bar.Inner) : null,
+        First: KeepsInside ? (document, graph) => Shape(document)?.Bar is { } bar ? Tool(graph, bar.OuterTag, bar.Outer) : null : null,
+        Whole: (document, graph) => Shape(document)?.Whole() is var (volume, centre) ? (volume, Placements.Point(graph.Placement(hollow.BodyId, graph.Order(hollow.CommandId)), centre)) : null);
 
     // A curve of the shape in the Document, with the placement of the body at the step.
     private CutMass.Tool Tool(FeatureGraph graph, FaceTag side, SideCurve curve)
@@ -77,5 +76,5 @@ internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
         return new CutMass.Tool(Placements.Point(placement, curve.Base), Placements.Direction(placement, curve.Axis), curve.Radius, CutMass.Kind.Cylinder, side.Feature, side);
     }
 
-    private (HollowShape? Shape, string? Code, string? Message) Shape(FeatureGraph graph) => HollowShape.Of(hollow, KernelProjection.PlacedOf(graph, hollow.BodyId));
+    private HollowShape? Shape(Document document) => HollowShape.Of(hollow, KernelWalk.Of(document)).Shape;
 }

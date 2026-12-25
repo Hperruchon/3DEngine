@@ -258,6 +258,7 @@
   "reason.hole-point": "{0}",
   "reason.hollow-form": "{0}",
   "reason.hollow-invalid": "{0}",
+  "reason.hollow-sharp-corner": "{0}",
   "reason.id-in-use": "{0}",
   "reason.image-calibration": "{0}",
   "reason.image-not-found": "{0}",

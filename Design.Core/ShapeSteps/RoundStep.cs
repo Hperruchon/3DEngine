@@ -18,33 +18,40 @@ internal sealed class RoundStep(RoundEdgesCommand round) : EdgeStep(round, round
         var curves = KernelProjection.CurvesOf(walk, round.BodyId);
         if (KernelProjection.Solid(walk, round.BodyId).Solid is { } body)
         {
-            var edges = Edges(body);
-            foreach (var edge in edges)
-                curves.TryAdd(new FaceTag(round.CommandId, RoundSection.Name, edge.Name.Item), edge.Cylinder(round.Radius));
-            foreach (var corner in BallCorner.Of(edges))
-                curves.TryAdd(new FaceTag(round.CommandId, RoundSection.Name, corner.Item), corner.Ball(round.Radius));
+            foreach (var (tag, curve) in Faces(round.CommandId, Edges(body), round.Radius))
+                curves.TryAdd(tag, curve);
         }
 
         return curves;
     }
 
+    // The names of the faces of the rounds of one step, with their true curves. A hollow has the same rounds with another radius on each side.
+    internal static IEnumerable<(FaceTag Tag, SideCurve Curve)> Faces(Guid step, IReadOnlyList<SquareEdge> edges, double radius)
+        => edges.Select(edge => (new FaceTag(step, RoundSection.Name, edge.Name.Item), edge.Cylinder(radius)))
+            .Concat(BallCorner.Of(edges).Select(corner => (new FaceTag(step, RoundSection.Name, corner.Item), corner.Ball(radius))));
+
     public override CutMass.Removal? Removal => new(_ => true, (_, _) => null, Corners);
 
     private IReadOnlyList<SquareEdge> Edges(KernelSolid body) => EdgeCut.Edges(round.Edges, new RoundSection(round.Radius), body, curved: null).Edges ?? [];
 
-    // Item 6: the matter that the true surfaces take away, in the Document with the placement of the body at the step. The section at an edge is the
-    // square of the radius less a quarter of the circle, r² (1 - π / 4), and its centre is r (10 - 3 π) / (12 - 3 π) from each face.
-    // Item 10: at a corner of two edges, the two sections share r³ (5/3 - π / 2), so this part goes back one time. At a corner of three edges, the
-    // sections end at the radius from the corner, and the ball takes the cube of the radius less an eighth of the ball, r³ (1 - π / 6).
+    // Item 6: the matter that the true surfaces take away, in the Document with the placement of the body at the step.
     private IReadOnlyList<CutMass.Corner>? Corners(Document document, FeatureGraph graph)
     {
         if (KernelProjection.Local(document, round.BodyId).Solid is not { } body)
             return null;
         var placement = graph.Placement(round.BodyId, graph.Order(round.CommandId));
-        var (edges, r) = (Edges(body), round.Radius);
+        return [.. Matter(Edges(body), round.Radius).Select(corner => corner with { Centre = Placements.Point(placement, corner.Centre) })];
+    }
+
+    // Item 6: the same matter in the frame of the edges. The section at an edge is the
+    // square of the radius less a quarter of the circle, r² (1 - π / 4), and its centre is r (10 - 3 π) / (12 - 3 π) from each face.
+    // Item 10: at a corner of two edges, the two sections share r³ (5/3 - π / 2), so this part goes back one time. At a corner of three edges, the
+    // sections end at the radius from the corner, and the ball takes the cube of the radius less an eighth of the ball, r³ (1 - π / 6).
+    internal static IReadOnlyList<CutMass.Corner> Matter(IReadOnlyList<SquareEdge> edges, double r)
+    {
         var ends = edges.SelectMany(edge => new[] { (Point: edge.Start, Edge: edge), (Point: edge.End, Edge: edge) }).GroupBy(end => end.Point).ToDictionary(group => group.Key, group => group.Select(end => end.Edge).ToList());
         var corners = new List<CutMass.Corner>();
-        void Add(double volume, Vector3R centre) => corners.Add(new CutMass.Corner(volume, Placements.Point(placement, centre)));
+        void Add(double volume, Vector3R centre) => corners.Add(new CutMass.Corner(volume, centre));
 
         foreach (var edge in edges)
         {

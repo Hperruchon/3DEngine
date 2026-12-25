@@ -60,19 +60,20 @@ public sealed class HollowBodyCommandHandler : ICommandHandler, ICommandEncoder
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{operand.Handle.Id}' has the fault {broken.Code}, so its solid comes from an earlier state and it cannot become hollow.");
 
         var walk = KernelWalk.Of(document);
-        var (shape, code, message) = HollowShape.Of(hollow, KernelProjection.PlacedOf(walk.Graph, hollow.BodyId));
+        var (shape, code, message) = HollowShape.Of(hollow, walk);
         if (shape is null)
             return Failure(code!, message!);
-        if (KernelProjection.Boolean(document.DocumentId, hollow, shape.Outer, shape.Cutter) is not { } result)
+        if (shape.Solid(document.DocumentId, hollow) is not { } result)
             return Failure(DiagnosticCodes.HollowInvalid, $"The hollow leaves nothing of the body '{operand.Handle.Id}'.");
 
-        if (backend.TryGet<ISolidMeshOps>() is not { } mesh || backend.TryGet<IBooleanOps>() is not { } boolean)
-            return Failure(DiagnosticCodes.GeomCapMissing, "Active backend does not implement ISolidMeshOps and IBooleanOps; cannot make a body hollow.");
+        var (calls, missing) = shape.Calls(backend);
+        if (calls is null)
+            return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot make a body hollow: {missing}.");
 
         var handle = new BodyHandle(hollow.CommandId);
         try
         {
-            shape.Run(mesh, boolean, handle.Id);
+            calls(handle.Id);
         }
         catch (Exception ex)
         {
@@ -84,7 +85,7 @@ public sealed class HollowBodyCommandHandler : ICommandHandler, ICommandEncoder
         var (datums, warnings) = Sketch.FaceGone.After(document, operand, handle.Id, result);
         return Task.FromResult(CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { ["bodyId"] = handle.Id }),
-            diagnostics: warnings,
+            diagnostics: shape.SharpCorner(hollow.Thickness) is { } sharp ? [.. warnings, sharp] : warnings,
             createdBodies: [new BodyRecord(handle, "Solid", operand.Name, operand.Visible, Placement: operand.Placement, Role: operand.Role)],
             consumedBodies: [new BodyHandle(hollow.BodyId)],
             changedDatums: datums));

@@ -60,10 +60,11 @@ refused, or an answer does not have its shape, the test fails.
   opening. The answer gives the count of the `copies`, the real `pitch` and the real `space`. The warning `W-REPEAT-CUT` names the ribs that are not whole on the
   face, and `E-REPEAT-NOT-WHOLE` names the ribs that cannot be whole. Its message gives the reason: another part of the body, a wall that only an edge of the rib
   touches, a thin wall behind the face, or a sharp edge of the face. A margin or a clearance corrects the second and the last one (ADR-0606).
-- **Make a box or a cylinder hollow with `HollowBody`.** `HollowBody` takes `bodyId`, the `thickness` of the walls, and `openFaces`, the names of the faces
+- **Make a box, a cylinder or a drawn contour hollow with `HollowBody`.** `HollowBody` takes `bodyId`, the `thickness` of the walls, and `openFaces`, the names of the faces
   with no wall, with `|` between two names, for example `+z` or `+x|+z`. `keep` is `outside` when the outside sizes stay, and `inside` when the body becomes the
-  space. A new size of the box or of the cylinder keeps the thickness. A body with a hole, a round or a chamfer is refused, so make it hollow first
-  (ADR-0607).
+  space. A new size keeps the thickness. The ends of an extrude are `+z` and `-z`. The inside radius of a round is the outside radius less the
+  wall, and `W-HOLLOW-SHARP-CORNER` says when it is a sharp corner. Round the edges of the open side after the hollow. A body with a hole or a chamfer is
+  refused, so make it hollow first (ADR-0607, ADR-0608).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of

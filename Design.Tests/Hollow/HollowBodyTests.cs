@@ -442,7 +442,7 @@ public sealed class HollowBodyTests
             };
             var said = $"{box.SizeX} x {box.SizeY} x {box.SizeZ}, {hollow.Thickness}, {hollow.OpenFaces}, {hollow.Keep}";
             var expected = Cells([box.SizeX, box.SizeY, box.SizeZ], hollow.Thickness, open, hollow.Keep == "inside");
-            var (shape, code, _) = HollowShape.Of(hollow, KernelProjection.Placement.At(box));
+            var (shape, code, _) = HollowShape.Of(hollow, new KernelWalk(Guid.NewGuid(), FeatureGraph.Of(new List<LogEntry> { new(box, new BackendIdentity("None", "1")) }), _ => throw new InvalidOperationException("no extrude"), _ => null));
             Assert.True(expected is null == shape is null, said);
             if (shape is null)
             {
@@ -451,7 +451,7 @@ public sealed class HollowBodyTests
                 continue;
             }
 
-            Assert.True(PlanarBoolean.Subtract(shape.Outer, shape.Cutter)!.Volume() == Rational.FromDouble(expected!.Value), said);
+            Assert.True(PlanarBoolean.Subtract(shape.Outer.Solid!, shape.Cutter.Solid!)!.Volume() == Rational.FromDouble(expected!.Value), said);
             made++;
         }
 
