@@ -1,0 +1,32 @@
+{
+  "case": "MOT-21",
+  "title": "Leg with friction, free",
+  "source": "pieces-reliees, case 21",
+  "rows": ["S2.5"],
+  "checked": "two agents calculated it apart, and their numbers agree to 1e-6. Both differ from the sheet",
+  "given": [
+    { "name": "leg", "value": "case 25, no rotor" },
+    { "name": "friction", "value": 0.01, "unit": "N.m" },
+    { "name": "start", "value": "1 ; -0.5", "unit": "rad" },
+    { "name": "time", "value": 1, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "hip",
+      "unit": "rad",
+      "value": -0.327607,
+      "tolerance": 0.00005,
+      "sheet": "-0.31242",
+      "differs": true,
+      "how": "M a = -G - C - friction, cut at each change of sign; servo of 55 g as a point"
+    },
+    { "name": "knee", "unit": "rad", "value": 0.068026, "tolerance": 0.00005, "sheet": "0.08960", "differs": true, "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "friction forgotten", "name": "hip", "value": -0.29319129, "unit": "rad" },
+    { "error": "friction forgotten", "name": "knee", "value": 0.43222783, "unit": "rad" }
+  ],
+  "readings": [
+    "The sheet says \"a point\" in case 25, but its two numbers here come only with a box of 45.2 x 24.7 mm centred on the knee (+1.216e-5 kg.m2). The answer follows the text of the sheet."
+  ]
+}

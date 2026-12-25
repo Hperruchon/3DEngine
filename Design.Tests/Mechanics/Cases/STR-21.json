@@ -1,0 +1,29 @@
+{
+  "case": "STR-21",
+  "title": "Plate on four edges",
+  "source": "resistance, case 21",
+  "rows": ["S4.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "load", "value": "spread" },
+    { "name": "rule", "value": "w = a q b^4 / D" }
+  ],
+  "answers": [
+    {
+      "name": "square: a",
+      "unit": "1",
+      "value": 0.00406235266063,
+      "tolerance": 0.00000406,
+      "sheet": "0.004062",
+      "how": "16 / pi^6 * sum of sin sin / (m n (m^2 b^2 / a^2 + n^2)^2), m and n odd"
+    },
+    { "name": "2 to 1: a", "unit": "1", "value": 0.0101286630549, "tolerance": 0.0000101, "sheet": "0.010129", "how": "same" },
+    { "name": "104.8 x 62.87: a", "unit": "1", "value": 0.00866866166503, "tolerance": 0.00000867, "sheet": "0.008669", "how": "same" },
+    { "name": "bar, spread load: resting / held at both ends", "unit": "1", "value": 5, "tolerance": 5e-9, "sheet": "5", "how": "(5 / 384) / (1 / 384)" },
+    { "name": "bar, load in the middle: resting / held at both ends", "unit": "1", "value": 4, "tolerance": 4e-9, "sheet": "4", "how": "(1 / 48) / (1 / 192)" }
+  ],
+  "plantedErrors": [
+    { "error": "only the first term of the series", "name": "square: a", "value": 0.00416064589318, "unit": "1" },
+    { "error": "the plate is a bar over the short side", "name": "104.8 x 62.87: a", "value": 0.0130208333333, "unit": "1" }
+  ]
+}

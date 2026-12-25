@@ -1,0 +1,38 @@
+{
+  "case": "MOT-50",
+  "title": "Words of the leg",
+  "source": "pieces-reliees, case 50",
+  "rows": ["S2.6", "S4.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "two bars", "value": "100 x 20 x 20 mm, 49.6 g each" },
+    { "name": "servo at the knee", "value": "55 g, a point; STS3215, 7.4 V" },
+    { "name": "orders", "value": "five/ordres.txt, 3 steps of 0.8 s" },
+    { "name": "hip", "value": "-5 to 35 degrees, from the vertical" },
+    { "name": "knee", "value": "30 to 70 degrees, against the hip" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "limits with no end", "value": "0.441 to 0.539", "unit": "N.m" }
+  ],
+  "answers": [
+    { "name": "shortest time, best values", "unit": "s", "value": 3.484585, "tolerance": 0.02, "sheet": "3.48", "how": "motor +10 %, friction 0, rotor 0.022" },
+    { "name": "2.4 s: word", "verdict": "refused", "how": "below 3.48: each run fails" },
+    { "name": "shortest time, bad values", "unit": "s", "value": 4.412256, "tolerance": 0.02, "sheet": "4.41", "how": "motor -10 %, friction 0.1, rotor 0.026" },
+    { "name": "4.5 s, bad values: highest effort", "unit": "N.m", "value": 0.6990964, "tolerance": 0.0000699, "added": true, "how": "as case 25" },
+    { "name": "4.5 s: word", "verdict": "depends", "how": "it follows, but 0.699 is above 0.539" },
+    { "name": "5.7 s, bad values: highest effort", "unit": "N.m", "value": 0.4795901, "tolerance": 0.000048, "sheet": "0.4796", "how": "as case 25" },
+    { "name": "5.7 s: word", "verdict": "depends", "how": "0.4796 is between 0.441 and 0.539" },
+    {
+      "name": "4.5 s: largest rotor with which the knee follows",
+      "unit": "kg.m2",
+      "value": 0.0279192,
+      "tolerance": 0.0000279,
+      "sheet": "0.0279",
+      "how": "motor -10 %, friction 0.1, share = 100 %"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "the word reads the rated effort 0.4903 only", "name": "5.7 s: word", "verdict": "good" },
+    { "error": "the word reads the strength only", "name": "4.5 s: word", "verdict": "good" }
+  ],
+  "readings": ["With the middle values the effort in 5.7 s is 0.4017 N.m, below 0.441. The run with all bad values decides."]
+}

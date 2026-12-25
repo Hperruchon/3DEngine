@@ -1,0 +1,25 @@
+{
+  "case": "MOT-04",
+  "title": "Spring with dry friction",
+  "source": "pieces-reliees, case 4",
+  "rows": ["S2.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "spring", "value": 100, "unit": "N/m" },
+    { "name": "mass", "value": 1, "unit": "kg" },
+    { "name": "dry friction", "value": 2, "unit": "N" },
+    { "name": "start", "value": 100, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "first turn", "unit": "mm", "value": -60, "tolerance": 6e-8, "sheet": "-60", "how": "each half swing loses 2 F / k = 40 mm: -(100 - 40)" },
+    { "name": "second turn, where it stays", "unit": "mm", "value": 20, "tolerance": 2e-8, "sheet": "20", "how": "60 - 40" },
+    { "name": "speed after the second turn", "unit": "m/s", "value": 0, "tolerance": 0, "added": true, "how": "the spring gives 2 N, the friction holds 2 N" }
+  ],
+  "plantedErrors": [
+    { "error": "sign of the friction", "name": "first turn", "value": -140, "unit": "mm" },
+    { "error": "friction forgotten", "name": "second turn, where it stays", "value": 100, "unit": "mm" }
+  ],
+  "readings": [
+    "At 20 mm the spring gives exactly the friction. The comparison must be relative to the largest effort (3.8), or the block can move by a rounding error."
+  ]
+}

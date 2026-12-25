@@ -1,0 +1,19 @@
+{
+  "case": "STR-02",
+  "title": "Lid with no catch",
+  "source": "resistance, case 2",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "friction", "value": "0.12 to 0.38" }
+  ],
+  "answers": [
+    { "name": "first slide, friction 0.12", "unit": "degree", "value": 6.84277341263, "tolerance": 0.01, "sheet": "6.84", "how": "atan(0.12)" },
+    { "name": "first slide, friction 0.38", "unit": "degree", "value": 20.8067910127, "tolerance": 0.01, "sheet": "20.81", "how": "atan(0.38)" },
+    { "name": "word", "verdict": "refused", "how": "it slides when the box is upside down" }
+  ],
+  "plantedErrors": [
+    { "error": "degree read as radian", "name": "first slide, friction 0.12", "value": 0.119428926, "unit": "degree" },
+    { "error": "friction 0.38 counts as a catch", "name": "word", "verdict": "good" }
+  ]
+}

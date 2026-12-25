@@ -1,0 +1,57 @@
+{
+  "case": "AIR-13",
+  "title": "High estimate of the force of the air",
+  "source": "autres, case A13",
+  "rows": ["S3.11"],
+  "checked": "two agents calculated it apart, and their numbers agree. The comparison with known shapes: one agent",
+  "given": [
+    { "name": "leg", "value": "150 x 30 x 20 mm, 0.2 kg" },
+    { "name": "density", "value": 1.225, "unit": "kg/m3" },
+    { "name": "viscosity", "value": 0.0000181, "unit": "Pa.s" },
+    { "name": "acceleration of the wind", "value": 0, "unit": "m/s2" }
+  ],
+  "answers": [
+    { "name": "surface", "unit": "m2", "value": 0.0162, "tolerance": 0.0000162, "sheet": "0.0162", "how": "2 (0.15 * 0.03 + 0.15 * 0.02 + 0.03 * 0.02)" },
+    { "name": "length", "unit": "m", "value": 0.154272486205, "tolerance": 0.000154, "sheet": "0.154272", "how": "diagonal of the box" },
+    {
+      "name": "1 m/s",
+      "unit": "N",
+      "value": 0.0194336997347,
+      "tolerance": 0.0000194,
+      "sheet": "0.01943",
+      "how": "rho u^2 / 2 (2.1 S/2 + Cf S) + 3 pi mu u L + rho (S/2)^1.5 g; Cf = 1.328 / sqrt(Re) + 0.01"
+    },
+    { "name": "1 m/s: part of the weight", "unit": "%", "value": 0.990504573636, "tolerance": 0.000991, "sheet": "0.99", "how": "/ 1.962 N" },
+    { "name": "10 m/s", "unit": "N", "value": 1.06488673662, "tolerance": 0.00106, "sheet": "1.0649", "how": "same" },
+    { "name": "10 m/s: part of the weight", "unit": "%", "value": 54.2755727127, "tolerance": 0.0543, "sheet": "54.3", "how": "/ 1.962 N" },
+    { "name": "10 m/s: next step", "property": "run again with the air", "how": "it can change the answer" },
+    { "name": "density 1.3137, 1 m/s", "unit": "N", "value": 0.0208342022946, "tolerance": 0.0000208, "sheet": "0.0208", "how": "same" },
+    { "name": "density 1.3137, 10 m/s", "unit": "N", "value": 1.14182395369, "tolerance": 0.00114, "sheet": "1.142", "how": "same" },
+    {
+      "name": "smallest ratio to a ball, Re 0.01 to 1e6",
+      "unit": "1",
+      "value": 1.7505238,
+      "tolerance": 0.00175,
+      "sheet": "1.751",
+      "how": "S = pi d^2, L = d sqrt 3, no last term; at Re 0.01"
+    },
+    { "name": "ratio to a square plate across the air", "unit": "1", "value": 1.640625, "tolerance": 0.00164, "sheet": "1.64", "how": "2.1 / 1.28" },
+    {
+      "name": "smallest ratio to a thin plate along the air, Re 1,000 to 5e5",
+      "unit": "1",
+      "value": 26.39935,
+      "tolerance": 0.0264,
+      "added": true,
+      "how": "the sheet says 15 or more"
+    },
+    { "name": "smallest ratio to a cylinder of 100 d", "unit": "1", "value": 1.9158811, "tolerance": 0.00192, "sheet": "1.91", "how": "at Re 10" }
+  ],
+  "plantedErrors": [
+    { "error": "seen area x 2.1 only", "name": "smallest ratio to a thin plate along the air, Re 1,000 to 5e5", "value": 7.90662650602, "unit": "1" },
+    { "error": "seen area x 2.1 only", "name": "smallest ratio to a ball, Re 0.01 to 1e6", "value": 0.0017498887, "unit": "1" },
+    { "error": "the square is forgotten", "name": "10 m/s", "value": 0.114610045369, "unit": "N" }
+  ],
+  "readings": [
+    "The sheet does not write C 1.28 of the plate, the length of the cylinder and the range of Re of the thin plate. Below Re 289 the ratio to the thin plate is under 15 (9.8 at Re 100). A longer cylinder goes down to 1.863."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "case": "STR-15",
+  "title": "Planted faults of the catch",
+  "source": "resistance, case 15",
+  "rows": ["S1.3", "B5.10"],
+  "checked": "two agents calculated it apart, and their numbers agree. The two clips: rule A5, and the review found the same numbers",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" },
+    { "name": "clips of B5.10", "value": "10 x 2.4 x 10, undercut 2.0 and 1.5", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "K-A, no catch: first slide", "unit": "degree", "value": 6.84277341263, "tolerance": 0.01, "sheet": "6.84", "how": "case 2" },
+    { "name": "K-A: word", "verdict": "refused", "how": "it slides" },
+    { "name": "K-B, slits forgotten: overlap that cannot give way", "unit": "mm", "value": 1.67, "tolerance": 0.00835, "sheet": "1.67", "how": "2 * 1.0 - 0.33" },
+    { "name": "K-B: word", "verdict": "refused", "how": "nothing bends" },
+    { "name": "K-C, bump 0.05: high overlap", "unit": "mm", "value": 0.105, "tolerance": 0.000525, "sheet": "0.105", "how": "0.05 + 0.125 - 0.07" },
+    { "name": "K-C: highest opening", "unit": "N", "value": 1.29803856264, "tolerance": 0.00649, "sheet": "1.3", "how": "2 * 2.6278 * 0.105 * 2.2258 + 0.0698" },
+    { "name": "K-C: word", "verdict": "depends", "how": "the low side never touches, the high side holds 1.23 N" },
+    { "name": "K-D, arms 36 long: hold, filling not known", "unit": "N", "value": 0.528303907035, "tolerance": 0.00264, "sheet": "0.528", "how": "as case 3, length 36.31" },
+    { "name": "K-D: hold, full", "unit": "N", "value": 1.39581436188, "tolerance": 0.00698, "sheet": "1.396", "how": "same with 2360 MPa" },
+    { "name": "K-D: highest opening", "unit": "N", "value": 44.3303439517, "tolerance": 0.222, "sheet": "44.33", "how": "as case 4, length 35.69" },
+    { "name": "K-D: highest stretch", "unit": "%", "value": 1.11172915909, "tolerance": 0.00556, "sheet": "1.112", "how": "as case 4, length 35.69" },
+    { "name": "K-D, falls: word", "verdict": "good", "how": "0.528 N is 2.88 times the weight" },
+    { "name": "K-D, opens: word", "verdict": "depends", "how": "the high side is above 22.2 N, the low side is below" },
+    { "name": "K-D, breaks: word", "verdict": "depends", "how": "between 0.465 and 3.127 %" },
+    { "name": "K-E, arms 3.2 wide, full: word", "verdict": "depends", "how": "case 16" },
+    {
+      "name": "clip, undercut 2.0: lowest stretch",
+      "unit": "%",
+      "value": 3.71256623039,
+      "tolerance": 0.0186,
+      "sheet": "at least 3.9",
+      "differs": true,
+      "how": "0.9 * 1.5 h u L / (L + 0.5 * 2.4)^3 = 0.9 * 1.5 * 2.275 * 1.75 * 10.18 / 11.38^3; h = 2.4 - 0.125, u = 2.0 - 0.25, L = 10 + 0.18; moment at the wall face; soft side of A5: length L + 0.5 h and force x 0.9"
+    },
+    { "name": "clip, undercut 2.0: word", "verdict": "refused", "how": "above the break limit 3.127 %" },
+    {
+      "name": "clip, undercut 1.5: lowest stretch",
+      "unit": "%",
+      "value": 2.65183302171,
+      "tolerance": 0.0133,
+      "sheet": "2.8 to 3.1",
+      "differs": true,
+      "how": "same with u = 1.5 - 0.25"
+    },
+    { "name": "clip, undercut 1.5, breaks: word", "verdict": "depends", "how": "2.65 is below 3.127: no proof" },
+    {
+      "name": "clip, undercut 1.5: lowest opening",
+      "unit": "N",
+      "value": 25.0856263468,
+      "tolerance": 0.125,
+      "sheet": "at least 26.7",
+      "differs": true,
+      "how": "0.9 * 893.24 * 9.82 * 2.275^3 / (4 * 11.38^3) * 1.25 * 1.12 / 0.88; b = 10 - 0.18; soft side of A5"
+    },
+    { "name": "clip, undercut 1.5: word", "verdict": "refused", "how": "above 22.2 N" }
+  ],
+  "plantedErrors": [
+    { "error": "the bump that never touches is a catch", "name": "K-C: word", "verdict": "good" },
+    { "error": "the low side never touches, so it is refused", "name": "K-C: word", "verdict": "refused" },
+    { "error": "the slits are not seen", "name": "K-B: word", "verdict": "good" },
+    { "error": "error of the length 0.37 forgotten", "name": "K-D: highest stretch", "value": 1.09126366218, "unit": "%" },
+    { "error": "the shear is counted two times", "name": "clip, undercut 2.0: lowest stretch", "value": 3.6021, "unit": "%" },
+    { "error": "the mean stretch proves a break", "name": "clip, undercut 1.5, breaks: word", "verdict": "refused" }
+  ],
+  "readings": [
+    "The low side of the clip follows rule A5, as in STR-14: length L + 0.5 h and force x 0.9. The sheet gave 3.9 %, 2.8 to 3.1 % and 26.7 N, and this rule gives less. The three words do not change.",
+    "The 0.5 h already holds the shear: our plane calculation of this clip gives an extra length of 0.433 h with the shear in it. So no other term is added for the shear. The plane calculation gives a stretch of 4.37 % and 3.12 %, and the rule stays below both.",
+    "K-D keeps the weight of the good lid."
+  ]
+}

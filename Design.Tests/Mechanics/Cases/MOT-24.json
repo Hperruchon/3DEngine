@@ -1,0 +1,30 @@
+{
+  "case": "MOT-24",
+  "title": "Arm that falls with no current",
+  "source": "pieces-reliees, case 24",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "200 mm, 99.2 g, 0.5 kg at its end" },
+    { "name": "rotor", "value": 0.024, "unit": "kg.m2" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "motion", "value": "level to straight down" }
+  ],
+  "answers": [
+    { "name": "no loss, no rotor: time", "unit": "s", "value": 0.260740677574, "tolerance": 0.00000261, "sheet": "0.260741", "how": "integral of dq / w" },
+    { "name": "no loss, no rotor: speed", "unit": "rad/s", "value": 10.0561890791, "tolerance": 0.000101, "sheet": "10.0561891", "how": "sqrt(2 * 1.0783152 / 0.0213260)" },
+    { "name": "rotor and friction: time", "unit": "s", "value": 0.390282155963, "tolerance": 0.0000039, "sheet": "0.390282", "how": "integral of dq / w" },
+    {
+      "name": "rotor and friction: speed",
+      "unit": "rad/s",
+      "value": 6.64190482453,
+      "tolerance": 0.0000664,
+      "sheet": "6.6419048",
+      "how": "sqrt(2 (1.0783152 - 0.05 pi / 2) / 0.0453260)"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "friction forgotten", "name": "rotor and friction: speed", "value": 6.8978586705, "unit": "rad/s" },
+    { "error": "friction forgotten", "name": "rotor and friction: time", "value": 0.38012630869, "unit": "s" }
+  ]
+}

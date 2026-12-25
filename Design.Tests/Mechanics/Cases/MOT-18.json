@@ -1,0 +1,19 @@
+{
+  "case": "MOT-18",
+  "title": "Double pendulum, small swing",
+  "source": "pieces-reliees, case 18",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "each rod", "value": "1 m, no mass, 1 kg at its end" }
+  ],
+  "answers": [
+    { "name": "slow swing", "unit": "rad/s", "value": 2.39719939786, "tolerance": 0.0000024, "sheet": "2.3971994", "how": "sqrt(9.81 (2 - sqrt 2))" },
+    { "name": "fast swing", "unit": "rad/s", "value": 5.78735129804, "tolerance": 0.00000579, "sheet": "5.7873513", "how": "sqrt(9.81 (2 + sqrt 2))" }
+  ],
+  "plantedErrors": [
+    { "error": "uniform rods", "name": "slow swing", "value": 2.6801, "unit": "rad/s" },
+    { "error": "uniform rods", "name": "fast swing", "value": 7.1887, "unit": "rad/s" }
+  ],
+  "readings": ["The sheet does not say where the mass is. Only a point at the end of each rod gives its numbers."]
+}

@@ -1,0 +1,23 @@
+{
+  "case": "MOT-07",
+  "title": "Rod held at its end",
+  "source": "pieces-reliees, case 7",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "length", "value": 1, "unit": "m" }
+  ],
+  "answers": [
+    {
+      "name": "period, small swing",
+      "unit": "s",
+      "value": 1.63794658591,
+      "tolerance": 0.00000164,
+      "sheet": "1.6379466",
+      "how": "2 pi sqrt((m/3) / (m g / 2)) = 2 pi sqrt(2 / (3 * 9.81))"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "turning effect forgotten, mass at the centre", "name": "period, small swing", "value": 1.41850335344, "unit": "s" }
+  ]
+}

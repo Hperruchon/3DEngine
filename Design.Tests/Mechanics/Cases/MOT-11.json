@@ -1,0 +1,72 @@
+{
+  "case": "MOT-11",
+  "title": "Screw and nut",
+  "source": "pieces-reliees, case 11",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "mean diameter", "value": 7, "unit": "mm" },
+    { "name": "friction", "value": 0.2, "unit": "1" },
+    { "name": "load", "value": 50, "unit": "N" }
+  ],
+  "answers": [
+    {
+      "name": "lead 2 mm: efficiency",
+      "unit": "1",
+      "value": 0.306900785804,
+      "tolerance": 3.07e-7,
+      "sheet": "0.3069008",
+      "how": "[l / 2 pi] / [d/2 (l + pi mu d) / (pi d - mu l)]"
+    },
+    {
+      "name": "lead 2 mm: efficiency back",
+      "unit": "1",
+      "value": -1.17769362754,
+      "tolerance": 0.00000118,
+      "sheet": "-1.1776936",
+      "how": "[d/2 (l - pi mu d) / (pi d + mu l)] / [l / 2 pi]"
+    },
+    { "name": "lead 2 mm: effort to raise", "unit": "N.m", "value": 0.0518587603727, "tolerance": 5.19e-8, "sheet": "0.0518588", "how": "50 * 0.002 / (2 pi) / 0.3069008" },
+    {
+      "name": "lead 2 mm: effort to lower",
+      "unit": "N.m",
+      "value": 0.0187435762271,
+      "tolerance": 1.87e-8,
+      "sheet": "0.0187436",
+      "how": "50 * 0.002 / (2 pi) * 1.1776936, in the direction down"
+    },
+    {
+      "name": "lead 2 mm: friction where it begins to hold",
+      "unit": "1",
+      "value": 0.0909456817668,
+      "tolerance": 9.09e-8,
+      "sheet": "0.0909457",
+      "how": "l / (pi d); 0.2 is above it"
+    },
+    { "name": "lead 2 mm: holds alone", "property": "yes", "how": "efficiency back below 0" },
+    { "name": "lead 8 mm: efficiency", "unit": "1", "value": 0.598307000854, "tolerance": 5.98e-7, "sheet": "0.5983070", "how": "same formulas" },
+    { "name": "lead 8 mm: efficiency back", "unit": "1", "value": 0.419686356188, "tolerance": 4.2e-7, "sheet": "0.4196864", "how": "same" },
+    { "name": "lead 8 mm: effort to raise", "unit": "N.m", "value": 0.106403530539, "tolerance": 1.06e-7, "sheet": "0.1064035", "how": "50 * 0.008 / (2 pi) / 0.5983070" },
+    {
+      "name": "lead 8 mm: effort to hold back",
+      "unit": "N.m",
+      "value": 0.0267180632542,
+      "tolerance": 2.67e-8,
+      "sheet": "0.0267181",
+      "how": "50 * 0.008 / (2 pi) * 0.4196864"
+    },
+    {
+      "name": "lead 8 mm: friction where it begins to hold",
+      "unit": "1",
+      "value": 0.363782727067,
+      "tolerance": 3.64e-7,
+      "sheet": "0.3637827",
+      "how": "l / (pi d); 0.2 is below it"
+    },
+    { "name": "lead 8 mm: holds alone", "property": "no", "how": "efficiency back above 0" }
+  ],
+  "plantedErrors": [
+    { "error": "loss reversed", "name": "lead 8 mm: effort to raise", "value": 0.0380894066689, "unit": "N.m" },
+    { "error": "sign of the friction", "name": "lead 2 mm: holds alone", "property": "no" }
+  ]
+}

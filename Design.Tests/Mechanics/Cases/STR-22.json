@@ -1,0 +1,19 @@
+{
+  "case": "STR-22",
+  "title": "Column",
+  "source": "resistance, case 22",
+  "rows": ["S4.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. The part of level 5 is not calculated (S8.12)",
+  "given": [
+    { "name": "column", "value": "10 x 4 x 120", "unit": "mm" },
+    { "name": "stiffness", "value": 2060, "unit": "MPa" }
+  ],
+  "answers": [
+    { "name": "hinged at both ends", "unit": "N", "value": 75.3014261713, "tolerance": 0.0753, "sheet": "75.30", "how": "pi^2 * 2060 * (10 * 4^3 / 12) / 120^2" },
+    { "name": "held and free", "unit": "N", "value": 18.8253565428, "tolerance": 0.0188, "sheet": "18.83", "how": "pi^2 * 2060 * 53.333 / 240^2" }
+  ],
+  "plantedErrors": [
+    { "error": "strong direction", "name": "hinged at both ends", "value": 470.63391357, "unit": "N" },
+    { "error": "length not doubled", "name": "held and free", "value": 75.3014261713, "unit": "N" }
+  ]
+}

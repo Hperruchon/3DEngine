@@ -1,0 +1,19 @@
+{
+  "case": "STR-11",
+  "title": "Face that locks",
+  "source": "resistance, case 11",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "friction", "value": "0.12 and 0.38" }
+  ],
+  "answers": [
+    { "name": "friction 0.12: angle", "unit": "degree", "value": 83.1572265874, "tolerance": 0.01, "sheet": "83.16", "how": "atan(1 / 0.12)" },
+    { "name": "friction 0.38: angle", "unit": "degree", "value": 69.1932089873, "tolerance": 0.01, "sheet": "69.19", "how": "atan(1 / 0.38)" },
+    { "name": "face at 90 degrees", "property": "Ne s'ouvre pas en tirant", "how": "1 - mu tan a is zero or less" }
+  ],
+  "plantedErrors": [
+    { "error": "the slide angle is taken", "name": "friction 0.12: angle", "value": 6.84277341263, "unit": "degree" },
+    { "error": "the lock is not tested", "name": "face at 90 degrees", "property": "a negative force" }
+  ]
+}

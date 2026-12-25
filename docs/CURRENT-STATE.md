@@ -1101,3 +1101,29 @@ name and only `bin` and `obj` can stay on a PC, and a person can delete it.
 The test list holds 4390 (2745 in `Design.Tests`). Ten planted faults of ten made their gate fail after the old names left. A review by another agent of the script and of ADR-0294 found 1 high finding and 2 names that
 stayed. Each one is corrected. Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run
 51720785837 of `42efd26c` on main passed.
+
+## v0.647 — The expected answers of the bars, the catch and the own motion exist before their code (S1.0, TASK-1610)
+
+`Design.Tests/Mechanics/Cases/` holds 85 files for the rows S1.2 to S4.4, B5.4 and B5.10: 51 `MOT-`, 25 `STR-`, 3 `AIR-` and 6 `DAT-`. They hold
+351 numbers, 76 words, 19 properties and 182 planted errors, each answer with its formula or its rule. Their programmer must not change
+them. No program of the app changes, and no test reads these files yet.
+
+- Two agents calculated most numbers apart, and they agree. The task file gives the way of each group. A case that a known formula or MuJoCo
+  can check needs one calculation (the owner, 2026-12-25).
+- Seven answers differ from the sheets. `MOT-21` (two) and one peak of `MOT-25`: the numbers of the sheet need a servo with a size, and
+  its text says a point. `STR-20`: the factor of the stretch for a round of radius h. `STR-15` (three): the low side of the breaking
+  clip has the force x 0.9 of rule A5, so 3.71 %, 2.65 % and 25.09 N. No word changes.
+- That factor was 1.1, and it was not on the safe side: two agents calculated 1.126 to 1.146 from L/h 10 to 40. It is now 1.3 for each radius of
+  at least 0.5 h. Rule A5 and cases 15 and 20 of `docs/design/sheets/resistance.md`, and section 3.8 of
+  `docs/design/objects.md`, have the new text.
+- Two calculations of a held end give an extra length of 0.41 to 0.43 h, and the sheet 0.35 to 0.38 h. The softness of the root of the side arm
+  is 1.30 to 1.51, and the sheet expects 1.46 to 1.53. The laws 0.5 h and 1.62 stay above both. Row S8.13 judges them with CalculiX.
+- A review by another agent found no wrong number behind a word "good": 2 high, 2 medium and 4 low findings. Seven are
+  corrected, and one waits for row S3.5 (below).
+- A script proves that each planted error is outside the tolerance of its answer or gives another word.
+
+Not complete in the sheets: the content of the hash (`MOT-34`), the curve of the stepper (`MOT-38`) and the machine of `MOT-44`. Six other cases
+use a value that this task chose, and their files say so. The planted error "old result shown as new" waits for row S3.5.
+
+New tests: 0. The test list holds 4390 (2745 in `Design.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+0 high, 0 medium and 2 low. Run 51720785837 of `42efd26c` on main passed.

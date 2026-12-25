@@ -1,0 +1,27 @@
+{
+  "case": "MOT-20",
+  "title": "Solver of bounded pushes",
+  "source": "pieces-reliees, case 20",
+  "rows": ["S2.5"],
+  "checked": "one agent calculated it, with two methods that agree: the sweeps and the list of all states",
+  "given": [
+    { "name": "random trees", "value": 3000 }
+  ],
+  "answers": [
+    {
+      "name": "trees with one answer that the solver finds",
+      "unit": "1",
+      "value": 3000,
+      "tolerance": 0,
+      "sheet": "3000",
+      "how": "each answer is compared with the list of all states"
+    },
+    { "name": "largest relative difference", "unit": "1", "value": 0, "tolerance": 0.000001, "added": true, "how": "the sweeps against the list; the trial gave 8e-12" }
+  ],
+  "plantedErrors": [
+    { "error": "the solver stops too early in one tree", "name": "trees with one answer that the solver finds", "value": 2999, "unit": "1" }
+  ],
+  "readings": [
+    "The random trees are in no file: the programmer draws them from a fixed seed. The trial needed at most 1,927 sweeps, for a limit of 2,000."
+  ]
+}

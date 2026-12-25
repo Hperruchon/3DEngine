@@ -1,0 +1,23 @@
+{
+  "case": "MOT-29",
+  "title": "Trap: stiff spring",
+  "source": "pieces-reliees, case 29",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "spring", "value": 1000000, "unit": "N/m" },
+    { "name": "mass", "value": 1, "unit": "kg" },
+    { "name": "time", "value": 0.066, "unit": "s" }
+  ],
+  "answers": [
+    { "name": "place, part of the start", "unit": "1", "value": -0.999647455966, "tolerance": 0.0001, "sheet": "-0.9996475", "how": "cos(1000 * 0.066)" }
+  ],
+  "plantedErrors": [
+    { "error": "66 steps, not halved", "name": "place, part of the start", "value": -0.0595371274306, "unit": "1" },
+    { "error": "1,056 steps, not halved", "name": "place, part of the start", "value": -0.99998708423, "unit": "1" }
+  ],
+  "readings": [
+    "The word not-verified with no number is right too. Each other number is wrong.",
+    "One step gives -0.99817 by chance. So one number near the true one proves nothing."
+  ]
+}

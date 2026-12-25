@@ -1,0 +1,25 @@
+{
+  "case": "MOT-30",
+  "title": "Trap: pendulum on a light cart",
+  "source": "pieces-reliees, case 30",
+  "rows": ["S2.4"],
+  "checked": "the angles: two agents, and their numbers agree. The step counts: one agent",
+  "given": [
+    { "name": "pendulum", "value": "1 kg at 1 m, from 60 degrees" },
+    { "name": "time", "value": 2, "unit": "s" },
+    { "name": "settled", "value": "last change below 0.1 degree" }
+  ],
+  "answers": [
+    { "name": "cart of 1 kg: steps in 2 s", "unit": "1", "value": 256, "tolerance": 0, "sheet": "256", "how": "first count whose change is below the limit" },
+    { "name": "cart of 0.1 kg: steps in 2 s", "unit": "1", "value": 512, "tolerance": 0, "sheet": "512", "how": "same" },
+    { "name": "cart of 0.01 kg: steps in 2 s", "unit": "1", "value": 8192, "tolerance": 0, "sheet": "8192", "how": "same" },
+    { "name": "cart of 1 kg: angle", "unit": "rad", "value": 0.861116961, "tolerance": 0.002, "added": true, "how": "fourth order rule, 200,000 steps" },
+    { "name": "cart of 0.01 kg: angle", "unit": "rad", "value": -1.03237746, "tolerance": 0.002, "added": true, "how": "same" },
+    { "name": "cart of 0.001 kg: word", "verdict": "not-verified", "how": "the last change at 32,768 steps is 1.5 degrees" }
+  ],
+  "plantedErrors": [
+    { "error": "fixed step with no halving", "name": "cart of 0.01 kg: steps in 2 s", "value": 256, "unit": "1" },
+    { "error": "a number that did not settle is shown", "name": "cart of 0.001 kg: word", "verdict": "good" }
+  ],
+  "readings": ["The sheet gives no pendulum, start, time or limit. These values are mine; they give the three counts of the sheet."]
+}

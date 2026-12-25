@@ -1,0 +1,20 @@
+{
+  "case": "MOT-13",
+  "title": "Belt 1 to 3",
+  "source": "pieces-reliees, case 13",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "rotor", "value": 0.00001, "unit": "kg.m2" },
+    { "name": "driven inertia", "value": 0.0002, "unit": "kg.m2" },
+    { "name": "motor effort", "value": 0.02, "unit": "N.m" }
+  ],
+  "answers": [
+    { "name": "inertia seen by the motor", "unit": "kg.m2", "value": 0.0000322222222222, "tolerance": 3.22e-14, "sheet": "0.000032222", "how": "1e-5 + 2e-4 / 3^2" },
+    { "name": "acceleration of the motor", "unit": "rad/s2", "value": 620.689655172, "tolerance": 6.21e-7, "sheet": "620.690", "how": "0.02 / 3.2222e-5" },
+    { "name": "acceleration of the driven part", "unit": "rad/s2", "value": 206.896551724, "tolerance": 2.07e-7, "sheet": "206.897", "how": "620.690 / 3" }
+  ],
+  "plantedErrors": [
+    { "error": "ratio not squared", "name": "acceleration of the motor", "value": 260.869565217, "unit": "rad/s2" }
+  ]
+}

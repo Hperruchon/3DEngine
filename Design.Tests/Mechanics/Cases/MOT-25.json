@@ -1,0 +1,57 @@
+{
+  "case": "MOT-25",
+  "title": "Leg in the air",
+  "source": "pieces-reliees, case 25",
+  "rows": ["S2.3", "S2.6", "S4.3", "S4.4"],
+  "checked": "two agents calculated it apart, and their numbers agree. The lag: one agent, two programs that agree",
+  "given": [
+    { "name": "two bars", "value": "100 x 20 x 20 mm, 49.6 g each" },
+    { "name": "servo at the knee", "value": "55 g, a point; STS3215, 7.4 V" },
+    { "name": "orders", "value": "five/ordres.txt, 3 steps of 0.8 s" },
+    { "name": "hip", "value": "-5 to 35 degrees, from the vertical" },
+    { "name": "knee", "value": "30 to 70 degrees, against the hip" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" }
+  ],
+  "answers": [
+    {
+      "name": "rotor 0.022: peak at the hip",
+      "unit": "N.m",
+      "value": 0.505068857,
+      "tolerance": 0.0000505,
+      "sheet": "0.5053",
+      "differs": true,
+      "how": "largest of (M + J) a + C + G + friction over the three steps. The acceleration jumps at each corner of the motion: both sides of each corner are calculated"
+    },
+    { "name": "rotor 0.022: peak at the knee", "unit": "N.m", "value": 1.8006915, "tolerance": 0.00018, "sheet": "1.8007", "how": "same" },
+    {
+      "name": "shortest time, rotor 0.022",
+      "unit": "s",
+      "value": 3.808053,
+      "tolerance": 0.02,
+      "sheet": "3.808",
+      "how": "halving of an interval on the share of the motor = 100 %"
+    },
+    { "name": "shortest time, rotor 0.024", "unit": "s", "value": 3.900167, "tolerance": 0.02, "sheet": "3.900", "how": "same" },
+    { "name": "shortest time, rotor 0.026", "unit": "s", "value": 3.989248, "tolerance": 0.02, "sheet": "3.989", "how": "same" },
+    {
+      "name": "2.4 s, rotor 0.024: the knee is 0.1 degree late at",
+      "unit": "s",
+      "value": 0.0200496,
+      "tolerance": 0.001,
+      "sheet": "0.020",
+      "how": "from the limit of the motor, as case 23"
+    },
+    { "name": "2.4 s, rotor 0.024: largest lag of the knee", "unit": "degree", "value": 20.739, "tolerance": 0.4, "sheet": "20.8", "how": "same" },
+    { "name": "2.4 s: word", "verdict": "refused", "how": "each run fails: the knee needs 3.48 s with the best values" }
+  ],
+  "plantedErrors": [
+    { "error": "knee that bends in the direction of the hip", "name": "rotor 0.022: peak at the hip", "value": 0.547544937, "unit": "N.m" },
+    { "error": "knee that bends in the direction of the hip", "name": "rotor 0.022: peak at the knee", "value": 1.81308365, "unit": "N.m" },
+    { "error": "the next line waits", "name": "2.4 s, rotor 0.024: largest lag of the knee", "value": 7.63273085252, "unit": "degree" },
+    { "error": "rotor forgotten", "name": "2.4 s: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The peak 0.5053 of the sheet comes only with the servo as a box (0.505308), see case 21. The largest lag is for a wanted motion that does not wait for the late knee.",
+    "A late knee makes the next line wait (3.11). The word does not change."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "case": "MOT-31",
+  "title": "Turning spring",
+  "source": "pieces-reliees, case 31",
+  "rows": ["S2.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "spring", "value": 0.5, "unit": "N.m/rad" },
+    { "name": "load, level", "value": 0.1962, "unit": "N.m" }
+  ],
+  "answers": [
+    { "name": "rest, below level", "unit": "degree", "value": 20.9908483245, "tolerance": 0.000021, "sheet": "20.9908483", "how": "0.5 q = 0.1962 cos q" }
+  ],
+  "plantedErrors": [
+    { "error": "the load does not turn with the arm", "name": "rest, below level", "value": 22.4828638809, "unit": "degree" }
+  ]
+}

@@ -69,6 +69,7 @@ row that left is never used again.
 - P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
 - P0.285 — The old documents left the repository, and `docs/INDEX.md` says where git keeps them. v0.645, TASK-0653, ADR-0293.
 - P0.286 — Each project and each class has a name that says what it does. v0.646, TASK-0654, ADR-0294.
+- S1.0 — The expected answers of the bars, the catch and the own motion exist before their code. v0.647, TASK-1610.
 
 ## Track 0 — Foundations
 
@@ -476,7 +477,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. | 12 and 13, base |
+| S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. Done at v0.647 (TASK-1610). | 12 and 13, base |
 | S1.1 | Decision and empty module `Design.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). | 12 and 13, base |
 | S1.2 | Bar laws, with the low and high values and the words of `Design.Values`. | 12 and 13, base |
 | S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. | 12 and 13, base |

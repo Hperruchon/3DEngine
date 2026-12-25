@@ -1,0 +1,22 @@
+{
+  "case": "MOT-22",
+  "title": "Arm that falls on a stop",
+  "source": "pieces-reliees, case 22",
+  "rows": ["S2.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "mass", "value": 0.5, "unit": "kg" },
+    { "name": "radius", "value": 200, "unit": "mm" },
+    { "name": "fall", "value": "from level, 90 degrees" }
+  ],
+  "answers": [
+    { "name": "speed at the stop", "unit": "rad/s", "value": 9.90454441153, "tolerance": 0.000099, "sheet": "9.9045444", "how": "sqrt(2 * 9.81 / 0.2)" },
+    { "name": "energy lost", "unit": "J", "value": 0.981, "tolerance": 0.00000981, "sheet": "0.981", "how": "0.5 * 9.81 * 0.2" },
+    { "name": "speed after the stop", "unit": "rad/s", "value": 0, "tolerance": 0, "sheet": "0", "how": "no rebound" }
+  ],
+  "plantedErrors": [
+    { "error": "gravity 9.8", "name": "speed at the stop", "value": 9.89949493661, "unit": "rad/s" },
+    { "error": "the stop gives the speed back", "name": "speed after the stop", "value": -9.9045444, "unit": "rad/s" }
+  ],
+  "readings": ["A stop that pulls does not show here: the weight already holds the arm on the stop."]
+}

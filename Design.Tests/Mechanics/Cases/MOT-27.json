@@ -1,0 +1,19 @@
+{
+  "case": "MOT-27",
+  "title": "Leg, level, at rest",
+  "source": "pieces-reliees, case 27",
+  "rows": ["S2.3", "S4.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "two bars", "value": "100 x 20 x 20 mm, 49.6 g each" },
+    { "name": "servo at the knee", "value": "55 g, a point; STS3215, 7.4 V" }
+  ],
+  "answers": [
+    { "name": "hip", "unit": "N.m", "value": 0.1512702, "tolerance": 1.51e-10, "sheet": "0.1512702", "how": "9.81 (0.0496 * 0.05 + 0.055 * 0.1 + 0.0496 * 0.15)" },
+    { "name": "knee", "unit": "N.m", "value": 0.0243288, "tolerance": 2.43e-11, "sheet": "0.0243288", "how": "9.81 * 0.0496 * 0.05" },
+    { "name": "weight", "unit": "N", "value": 1.512702, "tolerance": 1.51e-9, "sheet": "1.512702", "how": "9.81 (2 * 0.0496 + 0.055)" }
+  ],
+  "plantedErrors": [
+    { "error": "servo forgotten", "name": "hip", "value": 0.0973152, "unit": "N.m" }
+  ]
+}

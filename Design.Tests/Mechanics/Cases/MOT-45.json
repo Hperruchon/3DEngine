@@ -1,0 +1,46 @@
+{
+  "case": "MOT-45",
+  "title": "Contact on the way",
+  "source": "pieces-reliees, case 45",
+  "rows": ["S3.6"],
+  "checked": "one agent calculated the place and the instant, with the formula beside them",
+  "given": [
+    { "name": "carriage", "value": "case 14, but in 2 s" },
+    { "name": "rotor", "value": 0.000001, "unit": "kg.m2" },
+    { "name": "effort of the motor with no end", "value": 0.2, "unit": "N.m" },
+    { "name": "spread of the motor", "value": 10, "unit": "%" },
+    { "name": "block", "value": "at half of the travel" }
+  ],
+  "answers": [
+    {
+      "name": "highest effort of the motor",
+      "unit": "N.m",
+      "value": 0.0312190641622,
+      "tolerance": 3.12e-8,
+      "added": true,
+      "how": "(12 + 2 * 0.1125) * 0.008 / (2 pi * 0.5) + 1e-6 * 0.1125 * 2 pi / 0.008; a = 4.5 * 0.1 / 2^2"
+    },
+    {
+      "name": "effort that the weakest motor gives at the top speed",
+      "unit": "N.m",
+      "value": 0.06,
+      "tolerance": 6e-8,
+      "added": true,
+      "how": "0.36 (1 - 562.5 / 675); top speed 75 mm/s = 562.5 turns a minute"
+    },
+    { "name": "motor: word", "verdict": "good", "how": "0.0312 is below 0.0600 and below 0.9 * 0.2 = 0.18" },
+    { "name": "contact: word", "verdict": "refused", "how": "the two parts overlap" },
+    { "name": "place", "unit": "mm", "value": 90, "tolerance": 1, "added": true, "how": "40 + 100 / 2; the checked places are at most 1 mm apart" },
+    { "name": "instant", "unit": "s", "value": 1, "tolerance": 0.01, "added": true, "how": "half of the time, by symmetry of the three thirds" },
+    { "name": "colour of the card", "verdict": "refused", "how": "the worst line" },
+    { "name": "check not finished, contact: word", "verdict": "not-verified", "how": "only a part of the places is checked" }
+  ],
+  "plantedErrors": [
+    { "error": "the contact is not on the card", "name": "colour of the card", "verdict": "good" },
+    { "error": "a check that is not finished counts as free", "name": "check not finished, contact: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The sheet does not give the time. In the 0.5 s of case 14 the motor line is refused, so the case needs a longer time. I take 2 s.",
+    "The sheet gives no rotor and no effort with no end for this motor. The case gives both as measured, or the word of the motor is not good."
+  ]
+}

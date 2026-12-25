@@ -1,0 +1,53 @@
+{
+  "case": "STR-ARM-LIMITS",
+  "title": "Side arms: where the word changes, and the range of the law",
+  "source": "objects.md 3.3, 3.4 and 3.8",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree. The softness in the notes: one agent, two elements that agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" }
+  ],
+  "answers": [
+    { "name": "stiffness where hold = weight", "unit": "MPa", "value": 869.653607872, "tolerance": 4.35, "sheet": "870", "how": "893.24 / 1.02712" },
+    { "name": "stiffness where hold = 1.2 x weight", "unit": "MPa", "value": 1043.58432945, "tolerance": 5.22, "sheet": "1044", "how": "* 1.2" },
+    {
+      "name": "friction where the opening reaches 5 lbf",
+      "unit": "1",
+      "value": 0.599312216874,
+      "tolerance": 0.003,
+      "sheet": "0.599",
+      "how": "law of case 4; 5 lbf = 22.241 N"
+    },
+    { "name": "friction where the stretch reaches 0.465 %", "unit": "1", "value": 0.490731137719, "tolerance": 0.00245, "sheet": "0.491", "how": "same" },
+    { "name": "peak factor where the stretch reaches 0.465 %", "unit": "1", "value": 1.33534294931, "tolerance": 0.00668, "sheet": "1.335", "how": "1.3 * 0.465 / 0.45269" },
+    { "name": "friction 0.50, breaks: word", "verdict": "depends", "how": "0.4664 is above 0.465 %" },
+    { "name": "K-F, arms 10 long: word", "verdict": "not-verified", "sentence": "Cette forme sort du calcul simple", "how": "10 / 5.6 = 1.79 is outside 6.25 to 17.2" },
+    {
+      "name": "softness factor of the law",
+      "unit": "1",
+      "value": 1.61885651557,
+      "tolerance": 0.00809,
+      "sheet": "1.62",
+      "how": "(1 + 5.6 / 55.37)^5 = 1 / 0.6177; it must be at least 1.5137, the highest calculated value"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "the range is not tested", "name": "K-F, arms 10 long: word", "verdict": "good" },
+    { "error": "the friction is not read", "name": "friction 0.50, breaks: word", "verdict": "good" },
+    { "error": "the margin is forgotten", "name": "stiffness where hold = 1.2 x weight", "value": 869.653607872, "unit": "MPa" },
+    { "error": "perfect clamp", "name": "softness factor of the law", "value": 1, "unit": "1" },
+    { "error": "the calculated value takes the place of the law", "name": "softness factor of the law", "value": 1.46, "unit": "1" }
+  ],
+  "notes": [
+    "For row S8.13 (case 41 of resistance). Calculated softness of the real root, plane elements, limit of 4 grids: 1.301 with the force where the bump touches the hook (x 3.6), and 1.436 with the force at the free end (x 1.6).",
+    "With the pull of the opening, friction 0.38, at x 3.6: 1.5137. This is the highest calculated value with the round end, and the law stays above it.",
+    "objects.md 11 expects 1.46 to 1.53, tolerance 5 %. At x 3.6 the value 1.301 is outside. So case 41 must name the place of the force."
+  ]
+}

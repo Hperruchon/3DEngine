@@ -1,0 +1,22 @@
+{
+  "case": "MOT-47",
+  "title": "Wheel",
+  "source": "pieces-reliees, case 47",
+  "rows": ["S3.3"],
+  "checked": "one agent calculated it, with its formula beside each answer",
+  "given": [
+    { "name": "order", "value": "tourne à 60 tr/min" }
+  ],
+  "answers": [
+    { "name": "speed at the end of the order", "unit": "rad/s", "value": 6.28318530718, "tolerance": 6.28e-9, "added": true, "how": "60 * 2 pi / 60" },
+    { "name": "speed during the next line", "unit": "rad/s", "value": 6.28318530718, "tolerance": 6.28e-9, "added": true, "how": "the motion continues until « arrête »" },
+    { "name": "speed after « arrête »", "unit": "rad/s", "value": 0, "tolerance": 0, "sheet": "0", "how": "it brakes and holds" },
+    { "name": "370 degrees in 1 s: top speed", "unit": "degree/s", "value": 555, "tolerance": 5.55e-7, "added": true, "how": "1.5 * 370 / 1" },
+    { "name": "10 degrees in 1 s: top speed", "unit": "degree/s", "value": 15, "tolerance": 1.5e-8, "added": true, "how": "1.5 * 10 / 1" }
+  ],
+  "plantedErrors": [
+    { "error": "370 degrees is 10 degrees", "name": "370 degrees in 1 s: top speed", "value": 15, "unit": "degree/s" },
+    { "error": "the wheel stops at the end of the line", "name": "speed during the next line", "value": 0, "unit": "rad/s" }
+  ],
+  "readings": ["The sheet gives no wheel, no motor and no time. The 1 s is mine, for a motor that is strong enough."]
+}

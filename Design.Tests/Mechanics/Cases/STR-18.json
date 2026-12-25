@@ -1,0 +1,81 @@
+{
+  "case": "STR-18",
+  "title": "Large bending",
+  "source": "resistance, case 18",
+  "rows": ["S1.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "load", "value": "P L^2 / (E I) = 0.1, 0.4, 1, 2" }
+  ],
+  "answers": [
+    {
+      "name": "load 0.1: bend / L",
+      "unit": "1",
+      "value": 0.033295318748,
+      "tolerance": 0.0000166,
+      "sheet": "0.03330",
+      "how": "theta'' = -load * cos(theta), held at s = 0, no moment at s = 1; bend = integral of sin(theta)"
+    },
+    {
+      "name": "load 0.4: bend / L",
+      "unit": "1",
+      "value": 0.130975240045,
+      "tolerance": 0.0000655,
+      "sheet": "0.13098",
+      "how": "theta'' = -load * cos(theta), held at s = 0, no moment at s = 1; bend = integral of sin(theta)"
+    },
+    {
+      "name": "load 1: bend / L",
+      "unit": "1",
+      "value": 0.301720769156,
+      "tolerance": 0.000151,
+      "sheet": "0.30172",
+      "how": "theta'' = -load * cos(theta), held at s = 0, no moment at s = 1; bend = integral of sin(theta)"
+    },
+    {
+      "name": "load 2: bend / L",
+      "unit": "1",
+      "value": 0.493457472952,
+      "tolerance": 0.000247,
+      "sheet": "0.49346",
+      "how": "theta'' = -load * cos(theta), held at s = 0, no moment at s = 1; bend = integral of sin(theta)"
+    },
+    {
+      "name": "load 0.1: the simple formula is too large by",
+      "unit": "%",
+      "value": 0.114173964176,
+      "tolerance": 0.05,
+      "sheet": "0.11",
+      "how": "load / 3 against the line above"
+    },
+    {
+      "name": "load 0.4: the simple formula is too large by",
+      "unit": "%",
+      "value": 1.8004115036,
+      "tolerance": 0.05,
+      "sheet": "1.80",
+      "how": "load / 3 against the line above"
+    },
+    {
+      "name": "load 1: the simple formula is too large by",
+      "unit": "%",
+      "value": 10.4774239659,
+      "tolerance": 0.05,
+      "sheet": "10.48",
+      "how": "load / 3 against the line above"
+    },
+    {
+      "name": "load 2: the simple formula is too large by",
+      "unit": "%",
+      "value": 35.1011390463,
+      "tolerance": 0.05,
+      "sheet": "35.10",
+      "how": "load / 3 against the line above"
+    },
+    { "name": "load above 0.4", "property": "the simple formula is refused", "how": "the error is above 1.8 %" }
+  ],
+  "plantedErrors": [
+    { "error": "the simple formula is used", "name": "load 1: bend / L", "value": 0.333333333333, "unit": "1" },
+    { "error": "the limit is not tested", "name": "load above 0.4", "property": "the simple formula is used" }
+  ]
+}

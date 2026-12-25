@@ -1,0 +1,38 @@
+{
+  "case": "MOT-40",
+  "title": "Holding screw lowered by its motor",
+  "source": "pieces-reliees, case 40",
+  "rows": ["S2.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "screw", "value": "case 11, lead 2 mm" },
+    { "name": "load", "value": 5, "unit": "kg" },
+    { "name": "rotors", "value": "1e-6 and 5e-7", "unit": "kg.m2" }
+  ],
+  "answers": [
+    { "name": "rotor 1e-6: seen as", "unit": "kg", "value": 9.86960440109, "tolerance": 0.00000987, "sheet": "9.8696", "how": "1e-6 (2 pi / 0.002)^2" },
+    { "name": "limit", "unit": "kg", "value": 5.8884681377, "tolerance": 0.00000589, "sheet": "5.8885", "how": "n |eta back| M = 1 * 1.1776936 * 5" },
+    { "name": "rotor 5e-7: seen as", "unit": "kg", "value": 4.93480220054, "tolerance": 0.00000493, "sheet": "4.9348", "how": "half of it" },
+    {
+      "name": "constant descent: effort",
+      "unit": "N.m",
+      "value": -0.0183874482788,
+      "tolerance": 1.84e-8,
+      "sheet": "-0.0183874",
+      "how": "-1.1776936 * 49.05 * 0.002 / (2 pi)"
+    },
+    {
+      "name": "with -0.03 N.m: acceleration",
+      "unit": "m/s2",
+      "value": -9.16369216305,
+      "tolerance": 0.00000916,
+      "sheet": "-9.16369",
+      "how": "(-0.03 * 2 pi / 0.002 + 1.1776936 * 49.05) / (9.8696 - 5.8885)"
+    },
+    { "name": "rotor 5e-7: word", "verdict": "not-verified", "how": "4.9348 is below 5.8885: the screw can jam" }
+  ],
+  "plantedErrors": [
+    { "error": "the condition is not tested", "name": "rotor 5e-7: word", "verdict": "good" },
+    { "error": "ratio not squared", "name": "rotor 1e-6: seen as", "value": 0.00314159265359, "unit": "kg" }
+  ]
+}

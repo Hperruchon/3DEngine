@@ -1,0 +1,21 @@
+{
+  "case": "MOT-44",
+  "title": "Joints that are not simple",
+  "source": "pieces-reliees, case 44",
+  "rows": ["S3.4"],
+  "checked": "a rule, no number",
+  "given": [
+    { "name": "machine", "value": "the arm of case 23 with one part more" }
+  ],
+  "answers": [
+    { "name": "cover on a planar joint: word", "verdict": "depends", "how": "held and listed: at most this word" },
+    { "name": "loose joint on the moving arm: word", "verdict": "not-verified", "how": "a part of the machine is not calculated" },
+    { "name": "load on the arm with no joint: word", "verdict": "not-verified", "how": "with its name" },
+    { "name": "free box far away", "property": "listed, no effect on the word", "how": "it cannot change the answer" }
+  ],
+  "plantedErrors": [
+    { "error": "the loose joint is ignored", "name": "loose joint on the moving arm: word", "verdict": "good" },
+    { "error": "the load is ignored", "name": "load on the arm with no joint: word", "verdict": "good" }
+  ],
+  "readings": ["The sheet gives no machine. The programmer builds it from case 23."]
+}

@@ -1,0 +1,28 @@
+{
+  "case": "STR-10",
+  "title": "Lid of steel",
+  "source": "resistance, case 10",
+  "rows": ["S1.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "errors", "value": "width 0.15, thickness and bump 0.125, length 0.37", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not known) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" },
+    { "name": "density", "value": 7.85, "unit": "g/cm3" }
+  ],
+  "answers": [
+    { "name": "weight", "unit": "N", "value": 1.16202056064, "tolerance": 0.00581, "sheet": "1.162", "how": "15089.51 * 0.00785 * 0.00981" },
+    { "name": "low hold, 893.24 MPa", "unit": "N", "value": 0.188533140015, "tolerance": 0.000943, "sheet": "0.188", "how": "case 3" },
+    { "name": "low hold, 2360 MPa", "unit": "N", "value": 0.49811720303, "tolerance": 0.00249, "sheet": "0.498", "how": "case 8" },
+    { "name": "word", "verdict": "depends", "how": "the low hold is below the weight, the high hold 12.34 N is above it" }
+  ],
+  "plantedErrors": [
+    { "error": "the density is not used", "name": "weight", "value": 0.183554840152, "unit": "N" },
+    { "error": "the density is not used", "name": "word", "verdict": "good" }
+  ]
+}

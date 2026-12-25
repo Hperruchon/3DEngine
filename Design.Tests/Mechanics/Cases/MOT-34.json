@@ -1,0 +1,17 @@
+{
+  "case": "MOT-34",
+  "title": "Same bits on each system",
+  "source": "pieces-reliees, case 34",
+  "rows": ["S2.7"],
+  "checked": "a rule, no number",
+  "given": [
+    { "name": "cases", "value": "6, 12, 19, 21, 25" }
+  ],
+  "answers": [
+    { "name": "hash on Windows, Linux and macOS", "property": "equal", "how": "only + - * / and sqrt, and own sine and cosine" }
+  ],
+  "plantedErrors": [
+    { "error": "the sine of the system is used", "name": "hash on Windows, Linux and macOS", "property": "different" }
+  ],
+  "readings": ["The sheet does not say what goes into the hash. Row S2.7 must write it. Android: in the probe of S3.12."]
+}

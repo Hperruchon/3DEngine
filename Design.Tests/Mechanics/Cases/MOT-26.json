@@ -1,0 +1,31 @@
+{
+  "case": "MOT-26",
+  "title": "Trap: rotor forgotten",
+  "source": "pieces-reliees, case 26",
+  "rows": ["S2.6", "S4.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "two bars", "value": "100 x 20 x 20 mm, 49.6 g each" },
+    { "name": "servo at the knee", "value": "55 g, a point; STS3215, 7.4 V" },
+    { "name": "orders", "value": "five/ordres.txt, 3 steps of 0.8 s" },
+    { "name": "hip", "value": "-5 to 35 degrees, from the vertical" },
+    { "name": "knee", "value": "30 to 70 degrees, against the hip" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "rotor", "value": "none given" },
+    { "name": "time", "value": 2.4, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "share of the knee",
+      "unit": "%",
+      "value": 95.19,
+      "tolerance": 0.1,
+      "added": true,
+      "how": "case 25 with J = 0, both sides of each corner of the motion are calculated; the sheet says 94 to 95"
+    },
+    { "name": "word", "verdict": "not-verified", "how": "a needed value is missing (section 4, order 1)" }
+  ],
+  "plantedErrors": [
+    { "error": "the missing rotor counts as 0", "name": "word", "verdict": "good" }
+  ]
+}

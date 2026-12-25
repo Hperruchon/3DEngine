@@ -1,0 +1,30 @@
+{
+  "case": "MOT-28",
+  "title": "Leg, energy",
+  "source": "pieces-reliees, case 28",
+  "rows": ["S2.6", "S4.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "two bars", "value": "100 x 20 x 20 mm, 49.6 g each" },
+    { "name": "servo at the knee", "value": "55 g, a point; STS3215, 7.4 V" },
+    { "name": "orders", "value": "five/ordres.txt, 3 steps of 0.8 s" },
+    { "name": "hip", "value": "-5 to 35 degrees, from the vertical" },
+    { "name": "knee", "value": "30 to 70 degrees, against the hip" },
+    { "name": "friction", "value": 0.05, "unit": "N.m" },
+    { "name": "time", "value": "3 steps, 1.8 times slower" }
+  ],
+  "answers": [
+    { "name": "work lost in friction", "unit": "J", "value": 0.418879020479, "tolerance": 4.19e-7, "sheet": "0.4188790", "how": "0.05 * 3 * (80 + 80) degrees in radians" },
+    {
+      "name": "work of the motors, 1,536 steps for each cycle",
+      "unit": "J",
+      "value": 0.418879020479,
+      "tolerance": 0.000001,
+      "sheet": "0.4188790",
+      "how": "the leg ends as it starts, so the work is the loss"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "sign of the friction", "name": "work of the motors, 1,536 steps for each cycle", "value": -0.418879020479, "unit": "J" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "case": "AIR-01",
+  "title": "Density of the air",
+  "source": "autres, case A1",
+  "rows": ["S3.11"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "gas constant of the air", "value": 287.05, "unit": "J/(kg.K)" }
+  ],
+  "answers": [
+    { "name": "101,325 Pa, 15 C", "unit": "kg/m3", "value": 1.22501226599, "tolerance": 0.0001, "sheet": "1.2250", "how": "p / (287.05 (15 + 273.15))" },
+    { "name": "101,325 Pa, 20 C", "unit": "kg/m3", "value": 1.20411831637, "tolerance": 0.0001, "sheet": "1.2041", "how": "same" },
+    { "name": "89,875 Pa, 35 C", "unit": "kg/m3", "value": 1.01605959202, "tolerance": 0.0001, "sheet": "1.0161", "how": "same" },
+    { "name": "103,000 Pa, 0 C", "unit": "kg/m3", "value": 1.3136463657, "tolerance": 0.0001, "sheet": "1.3137", "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "degree C in place of K", "name": "101,325 Pa, 20 C", "value": 17.6493642223, "unit": "kg/m3" }
+  ],
+  "readings": ["The sheet does not write 101,325 Pa and 15 C for its first two values."]
+}

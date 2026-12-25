@@ -1,0 +1,26 @@
+{
+  "case": "MOT-49",
+  "title": "Check at a cut step",
+  "source": "pieces-reliees, case 49",
+  "rows": ["S2.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "cases", "value": "4 and 22" }
+  ],
+  "answers": [
+    { "name": "case 22: effort times time of the stop", "unit": "N.m.s", "value": 0.198090888231, "tolerance": 0.00000198, "added": true, "how": "0.5 * 0.2^2 * 9.9045444" },
+    {
+      "name": "case 4: rest of the check in the cut step",
+      "unit": "part of the largest value of a full step",
+      "value": 0,
+      "tolerance": 1e-9,
+      "sheet": "0",
+      "how": "effort times time = change of the motion"
+    },
+    { "name": "case 22: rest of the check in the cut step", "unit": "part of the largest value of a full step", "value": 0, "tolerance": 1e-9, "sheet": "0", "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "the cut is 1 % of a step too late", "name": "case 4: rest of the check in the cut step", "value": 0.004, "unit": "part of the largest value of a full step" }
+  ],
+  "readings": ["A cut that is 1 % of a step too late shows in case 4 only. In case 22 the speed changes by 2e-9 of its value."]
+}
