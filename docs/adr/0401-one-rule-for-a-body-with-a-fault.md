@@ -10,6 +10,7 @@ amends: ['0037', '0048', '0197', '0252', '0253', '0256', '0264']
 amended-by: []
 affects:
   - Design.Core/BodyFaults.cs
+  - Client.App/BodyActions.cs
   - Design.Core/DiagnosticCodes.cs
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Core/HistoryKinds/StepFollow.cs
@@ -74,10 +75,12 @@ fault.
 
 ## Consequences
 
-**Good:** the window, the checks and the exports say the same thing about a body with a fault. A new check with no line in the test fails the test.
+**Good:** a check judges the design, and the window and the exports judge the triangles. Each one says when it cannot. A new check with no line in the
+test fails the test.
 
 **Bad:**
-- One body with a fault makes each screw of the project "undecided" until the person repairs it.
+- One body with a fault and no exact solid makes each screw of the project "undecided" until the person repairs it.
+- A body from `MakeIndependent` never has a rebuild. If its source had a fault then, it keeps the new fault for good.
 - An old project with a step on such a body shows a fault that it did not show before. Its steps and its shape do not change.
 - The union of a part with an independent copy never builds again (a known fault). So each body made from it keeps the new fault, and no STL file takes
   it.

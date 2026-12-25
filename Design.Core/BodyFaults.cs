@@ -11,8 +11,11 @@ public static class BodyFaults
     public static BodyFault? OwnFault(this BodyRecord body)
     {
         ArgumentNullException.ThrowIfNull(body);
-        return body.Fault is { } fault && fault.Code != DiagnosticCodes.GeomOperandFaulted ? fault : null;
+        return Own(body.Fault);
     }
+
+    // The same for a client, which knows the fault of a body and not its record.
+    public static BodyFault? Own(BodyFault? fault) => fault?.Code == DiagnosticCodes.GeomOperandFaulted ? null : fault;
 
     // The fault that a step gives to the body that it makes from this one, or null.
     public static BodyFault? Kept(BodyRecord body)

@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.673.
+Mis à jour le 25 décembre 2026, à la version v0.674.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -90,15 +90,14 @@ viennent plus tard.
 
 - Corrigé : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
   traversent. Le même saut reste dans le contrôle des collisions, jusqu'à B1.4.
+- Corrigé : une pièce en défaut garde sa marque après chaque étape. Les contrôles des vis et du tournevis disent « pas vérifié » quand ils ne peuvent
+  pas lire une pièce, et ils la nomment. Le contrôle des parois aussi, quand il n'a pas fini de chercher. L'impression refuse une pièce en défaut.
 - **À corriger tout de suite, trouvé par la relecture du code du 25 décembre :**
   - Sur le téléphone, un enregistrement raté ne se voit pas : l'écran dit « saved ». Le travail peut disparaître au démarrage suivant.
   - Le téléphone peut remplacer un fichier plus récent, modifié entre-temps sur le PC.
-  - Le contrôle des parois dit « bon » quand il n'a pas fini de chercher.
-  - Une étape sur une pièce en défaut efface la marque du défaut. Les contrôles des vis et du tournevis sautent aussi une pièce en défaut.
 - Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
 - Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
   même si la vis la traverse.
-- Le contrôle des vis et celui du tournevis sautent un modèle STL importé sans le dire.
 - Le contrôle du tournevis accepte une vis dans une pièce fermée, où rien ne peut entrer.
 - L'ordre de montage laisse sortir un couvercle coincé entre deux parois. À l'inverse, il peut dire « bloqué » pour un bloc
   simplement posé sur un autre, à cause d'un arrondi du calcul.

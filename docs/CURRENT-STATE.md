@@ -1615,3 +1615,28 @@ This task also removed five double rows of `docs/INDEX.md` and an old row of `do
 Proofs, on Windows only. DAT-105 and the part of DAT-111 for this row give their answers. Twenty-four planted faults of twenty-four made a test fail. The review of another agent compared each number with its line in
 the plan. It found 5 medium and 7 low findings, with no critical or high one, and it accepts the items of ADR-0604 on three conditions, which are met. The app
 was not started by hand. This task did not read a run of main. Tests: 35 more, and 8 of them are in a gate. New diagnostic codes: 0. Open entries: none. Open findings: none.
+
+## v0.674 — A step, a check and an export have one rule for a body with a fault (P0.501, TASK-0807)
+
+A body with a fault is a body whose last rebuild failed. It keeps its last solid. ADR-0401 gives it one rule, and it corrects three high findings of
+the review of 2026-12-25.
+
+- A body that a step makes from a body with a fault has a fault too, until a rebuild repairs it (E277). Until v0.673 a `Translate` removed the fault, and the
+  window said "correct". An old project opens with the same shape. It can now show a fault that it hid before.
+- The check of a screw and the check of its tool give "undecided" for a body that they cannot read, and they name it (E279). An STL model counts only
+  when its box can be in the way.
+- The check of the walls gives "undecided" when its search stopped with no wall (E278).
+- No STL file takes a body whose triangles are old (E280). The print export still writes the other parts.
+- In `CheckWallsAndGaps`, a length 0.000001 mm below its limit is good (E282), an excluded body is left out (E283), and a check that measured nothing
+  is "undecided" (E286). The pair check has the last rule too.
+
+The new fault has its own code, `W-GEOM-OPERAND-FAULTED`: the triangles of the body are older than the design. No command refuses a body for it. The first
+form of this correction gave the new body the fault itself. The review of another agent then found two old projects that did not open (critical), because a
+joint, a function, a hole and `MakeIndependent` refuse a body with that fault. It also found 1 medium and 4 low findings. All are corrected.
+
+The second look opened 2,056 project files that the version v0.672 wrote. Each one opens, with the same steps, shapes and joints. Only the new fault differs.
+It found 3 low findings, which are corrected, and it accepts ADR-0401. Thirty-nine planted faults: a test sees 38. The last one hides the shape of a
+preview, and no test holds it.
+
+New tests: 29 more. New diagnostic codes: 1. Open entries: R-0300. E282 stays open in `CheckInterference`, and E283 in `CheckFits`: the open row B1.4
+changes these files. E281 and E284 stay open. These results are local, on Windows.

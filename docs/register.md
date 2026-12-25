@@ -53,7 +53,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0109 |
-| R-0300 to R-0499 | S | none |
+| R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
 
@@ -372,6 +372,17 @@ the phone comes from the monotonic clock. Part 6 stays: `Scene` and `Entity` of 
 second thread could change while the render loop reads it; only the render loop writes them today.
 Accepted 2026-11-10 · TASK-0331 · the owner answered Q4 A of the codebase reviews of 2026-11-09: part 6 of V7 stays, because
 only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and parts 1 to 5 of V7 are fixed.
+
+### R-0300 · A copy can lose its exact solid with no fault
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Commands/InstanceFollow.cs`, `Design.Core/Commands/AddInstanceCommandHandler.cs`, TASK-0807
+A copy that a person made from another copy reads that copy. When that other copy becomes independent or leaves, the owned kernel says "the source is gone",
+and the copy has no fault, so the window says "correct". The checks refuse or say "undecided", so no answer is false. A review saw 12 such bodies in
+700 random projects on 2026-12-25. The finding E281 of the review of 2026-12-25 is in the same place.
+Exit: the copy reads the live end of the chain of its source, or it has a fault that says why.
 
 ---
 
