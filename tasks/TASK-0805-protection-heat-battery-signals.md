@@ -87,7 +87,11 @@ a signal can still be wrong.
 - 2026-12-25: a reader of the codebase review found four faults in this module: exchanged sides gave a false "good", a motor that turns the other way
   needed a negative voltage, a motor row could not be printed, and a source of -48 V was "good". They are corrected here.
 - 2026-12-25: the second review found 2 high, 4 medium and 1 low finding in the correction. Peaks that follow each other add, and the low temperature uses the
-  mean heat. The heat of a cycle follows the copper and its insulation as two masses. `LowestOfSource` gives the lowest current of a fuse at
-  the source, so a card no longer makes each fuse "depends". Left to do: examples for five planted faults of 83 that no test sees (a hottest
-  place inside a part, a cable with the narrow limit or in a ring, a supply with no order, turning motors in the limit of the voltages), a
-  shorter test of the cycles, the comparison of the currents with each choice, the sheet, the ledger and the merge.
+  mean heat. The heat of a cycle follows the copper and its insulation as two masses.
+- 2026-12-25: `main` at v0.672 is in the branch. The third review found 3 high, 2 medium and 2 low findings. All are corrected:
+  - The rule for the peaks of a fuse forgot the heat at each short pause. The new rule never forgets it, and it needs no model of the fuse. 888,695
+    good cycles of random fuses stayed below the heat that melts them.
+  - The lowest current of a fuse at the source was too high with a cable or with a motor that turns. It left the code, because the wire that starts at
+    the source has the same current.
+  - A wire between two motors in series had "0 A at most". It has no known limit now. 9,268,019 more circuits gave no current outside of the limits.
+  - Warm air counts for the peaks, and the worst insulation is looked at in nine places.

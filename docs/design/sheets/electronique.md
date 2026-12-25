@@ -198,12 +198,17 @@ Reason: the first rule of this sheet looked at the sign of each change, one numb
 This line speaks of the supply only. The line "mouvement" is separate, and is "pas vérifié" until E7 runs.
 
 **4.7 Fuse. Six tests**
-1. The normal current (root mean square of the motion, or the sum of the rated currents) is at most 75 % of the rating: bon. Above 110 %: refusé. Between: ça dépend. Reason: 75 % is the usual advice of makers; the table read here permits 110 % for 100 hours. A peak also counts (S5.4). Each part of the cycle is shorter than the shortest time of the fuse: bon. One part is longer than the longest time: refusé. Between: ça dépend.
+1. The normal current (root mean square of the motion, or the sum of the rated currents) is at most 75 % of the rating: bon. Above 110 %: refusé. Between: ça dépend. Reason: 75 % is the usual advice of makers; the table read here permits 110 % for 100 hours. A peak also counts (S5.4):
+   - The heat of the fuse follows the square of the current, and a past current counts less than a present one. Take one current of the cycle as the level. Three parts add: the level, two times the mean of what is above it, and each peak above it as a constant current for its whole time. Each part is divided by the heat that the table permits for this time. Below 1 for one level: bon.
+   - A peak is longer than the longest time of a row that it always reaches: refusé. Between: ça dépend.
+   - A pause between two peaks removes no heat from this sum. Fault: forty peaks of 0.14 s with 1 ms between them are bon.
+   - Warm air takes the same part from each current of the table.
 2. The wire supports `1.35 * rating` for a long time (section 4.8). Reason: at 135 % the fuse can need 600 s.
-3. Make a short circuit at the end of each wire, and at each place of its cable (S5.4). The code calculates two currents for each wire and one for the source (S5.4).
+3. Make a short circuit at the end of each wire, and at each place of its cable (S5.4). The code calculates two currents for each wire.
    - Smallest current of a wire: battery empty, high resistances, and each choice of the other loads. The high resistance of a wire is the one of a hot wire. The place of the fault that gives it can be in the middle of the cable, when a card or a second path takes a part of the current.
    - Largest current of a wire: battery full, low resistances, plus the other loads that use this wire. A motor that turns sends current back, and this current adds to the limit of a supply too.
-   - Smallest current of the source: for a fuse at the source, which also has the current of each other load.
+   - A fuse at the source has the current of the wire that starts there, so this wire is the one to calculate.
+   - A wire between two loads in series has no known largest current.
    - A supply gives at most its limit. With no limit in its sheet, no current is certain. With two sources in the same fault, no smallest current is certain.
 
    Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. Above 5 s, the wire loses heat, so the word for a long time decides.

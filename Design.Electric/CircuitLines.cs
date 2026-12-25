@@ -11,10 +11,9 @@ public readonly record struct VoltageLine(Verdict Word, LoadVoltage Together, Lo
 // two loads are in series or two sources are joined.
 public readonly record struct CurrentLine(Verdict Word, double? Careful, double? Together);
 
-// The current of one conductor when a fault joins two nets. Lowest is 0 when no current is certain. Highest is null when nothing limits it. The
-// source gives at least LowestOfSource, for a fuse at the source: each other load adds to its current. A fuse there opens for this current or
-// earlier, and the conductor never has more current than this fuse.
-public readonly record struct ShortCircuitAmps(double Lowest, double? Highest, double LowestOfSource);
+// The current of one conductor when a fault joins two nets. Lowest is 0 when no current is certain. Highest is null when no limit is known. A fuse at
+// the source has the current of the conductor that starts there.
+public readonly record struct ShortCircuitAmps(double Lowest, double? Highest);
 
 // The words of the loads and of the conductors of one circuit (docs/design/sheets/electronique.md, sections 4.5 and 4.6). "Good": the line
 // passes with all motors blocked and the worst side of each number. "Refused": one blocked motor alone fails, also with the best side of each
@@ -111,12 +110,15 @@ public sealed class CircuitLines(CircuitRange range)
         double Back(Load load) => load.Kind == LoadKind.Ohm ? load.BackVolts / load.Amount : 0;
         double? Limited(double? amps, SourceRange source) => amps is null && double.IsInfinity(source.HighLimitAmps) ? null : Math.Min(amps ?? double.PositiveInfinity, source.HighLimitAmps);
         var turning = range.Loads.Sum(load => Back(load.Most));
+        // Loads hold the conductor on its two sides, for example a wire between two motors in series.
+        if (sources.Length == 0)
+            return new(0, null);
         if (sources is not [var only])
         {
             double? all = turning;
             foreach (var one in sources.Select(i => range.Sources[i]))
                 all += Limited(one.LowOhm > 0 ? one.HighVolts / one.LowOhm : null, one);
-            return new(0, all, 0);
+            return new(0, all);
         }
         var source = range.Sources[only];
         double? SourceAmps(Circuit circuit) => Limited(CircuitSolver.Solve(circuit).SourceAmps[only], source);
@@ -128,9 +130,16 @@ public sealed class CircuitLines(CircuitRange range)
         var top = source.HighVolts + range.Loads.Sum(load => load.Most.BackVolts);
         double? Most(Load load) => load.Kind switch { LoadKind.Ohm => top / load.Amount, LoadKind.Amps => load.Amount, _ => null };
         var sum = isInFault ? SourceAmps(fault) : 0;
-        foreach (var load in full.Loads)
-            if (CircuitGraph.InALoopWithASource(fault with { Loads = [load] }).Conductors[conductor])
-                sum += Most(load);
+        var isOn = CircuitGraph.InALoopWithASource(fault with { Loads = full.Loads }).Loads;
+        for (var i = 0; i < isOn.Length; i++)
+        {
+            var (loads, conductors) = CircuitGraph.InALoopWithASource(fault with { Loads = [full.Loads[i]] });
+            // Two loads in series have a current only together, so the current of each one alone does not count it.
+            if (isOn[i] && !loads[0])
+                sum = null;
+            if (conductors[conductor])
+                sum += Most(full.Loads[i]);
+        }
         // Second: what is behind the conductor takes at most the current of a short circuit from its far end to the other side of the source.
         var sides = CircuitGraph.Groups(range.Nets, range.Conductors.Select(wire => (wire.A, wire.B)));
         var isOneSide = sides[a] == sides[b];
@@ -140,13 +149,8 @@ public sealed class CircuitLines(CircuitRange range)
             ? SourceAmps(Fault([new(far, sides[far] == sides[source.Plus] ? source.Minus : source.Plus, 0), .. isOneSide ? [touch] : Array.Empty<Conductor>()])) : null;
         bool IsNear(int net) => near[net] == near[source.Plus] || near[net] == near[source.Minus];
         var behind = IsNear(first) == IsNear(second) ? Behind(first) is { } x && Behind(second) is { } y ? Math.Max(x, y) : null : Behind(IsNear(first) ? second : first);
-        // A supply lowers its voltage at a limit. When its sheet gives none, no current is certain.
-        var certain = source.IsBattery || !double.IsInfinity(source.LowLimitAmps) ? source.LowLimitAmps : 0;
-        Circuit weakest = new(range.Nets, [.. range.Conductors.Select(wire => new Conductor(wire.A, wire.B, wire.HighOhm)), touch],
-            [.. range.Sources.Select(one => new Source(one.Plus, one.Minus, one.LowVolts, one.HighOhm))], []);
-        var ofSource = isInFault ? Math.Min(certain, CircuitSolver.Solve(weakest).SourceAmps[only] ?? certain) : 0;
         if (behind is not { } narrow)
-            return new(0, Limited(sum, source) + turning, ofSource);
+            return new(0, Limited(sum, source) + turning);
 
         // A resistance beside the conductor can send its current back into the fault, when the fault pulls the plus side below a minus that is lifted.
         var cut = full with { Conductors = [.. full.Conductors.Where((_, i) => i != conductor)] };
@@ -166,7 +170,9 @@ public sealed class CircuitLines(CircuitRange range)
         var hasOrder = extremesOfFault.HasOrder(conductor);
         var limit = hasOrder && along.Length == 0 ? narrow : wide;
         var lowest = isInFault && (hasOrder || along.Length == 0) ? extremesOfFault.LeastAmpsOfFault(conductor, 0) : 0;
-        // What the loads beside the conductor can take of the limit of a supply is not certain for the fault.
+        // A supply lowers its voltage at a limit. When its sheet gives none, no current is certain. What the loads beside the conductor can take of the
+        // limit is not certain for the fault.
+        var certain = source.IsBattery || !double.IsInfinity(source.LowLimitAmps) ? source.LowLimitAmps : 0;
         if (!double.IsInfinity(certain))
         {
             double? rest = certain;
@@ -174,7 +180,7 @@ public sealed class CircuitLines(CircuitRange range)
                 rest -= Most(range.Loads[i].Most);
             lowest = hasOrder && rest is { } amps ? Math.Min(lowest, Math.Max(0, amps)) : 0;
         }
-        return new(lowest, Limited(sum is { } total ? Math.Min(total, limit) : limit, source) + (double.IsInfinity(source.HighLimitAmps) ? 0 : turning), ofSource);
+        return new(lowest, Limited(sum is { } total ? Math.Min(total, limit) : limit, source) + (double.IsInfinity(source.HighLimitAmps) ? 0 : turning));
     }
 
     private double[]? Careful()

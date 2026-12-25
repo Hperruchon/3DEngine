@@ -11,12 +11,11 @@ public readonly record struct FuseInAir(double Celsius, double Amps);
 // A fuse of one model. Rows go from the smallest percent to the largest one, and InAir from the coldest air to the hottest one.
 public sealed record FuseModel(double Amps, double MostVolts, double BreakingAmps, IReadOnlyList<FuseRow> Rows, IReadOnlyList<FuseInAir> InAir)
 {
+    // The largest current of the table that each fuse of this model supports for this time. The first row never opens it.
+    public double SafeAmps(double seconds) => Rows.LastOrDefault(row => row.ShortestSeconds >= seconds, Rows[0]).Percent / 100 * Amps;
+
     // The time of the last row that the current reaches. Infinite: the fuse never opens.
     public double LongestSeconds(double amps) => LastRow(amps)?.LongestSeconds ?? double.PositiveInfinity;
-
-    // Not more than the time of any fuse of this model: the shortest time of the first row above the current. 0 above the last row.
-    public double ShortestSeconds(double amps)
-        => LastRow(amps) is null ? double.PositiveInfinity : Rows.FirstOrDefault(row => CircuitChecks.AtMost(amps / Amps * 100, row.Percent)).ShortestSeconds;
 
     private FuseRow? LastRow(double amps) => Rows.Where(row => CircuitChecks.AtMost(row.Percent, amps / Amps * 100)).Select(row => (FuseRow?)row).LastOrDefault();
 }
@@ -56,35 +55,60 @@ public static class FuseCheck
         : inAClosedBox && CircuitChecks.AtMost(millimetres, NearSourceInABox) ? Verdict.Depends : Verdict.Refused;
 
     // Test 1: the normal current, as root mean square.
-    public static Verdict NormalCurrent(IReadOnlyList<FuseModel> models, double amps, double air) => EachModel(models, fuse =>
-    {
-        // Between two rows of the air, the true limit is between their two numbers.
-        FuseInAir[] rows = [new(SheetCelsius, fuse.Amps), .. fuse.InAir];
-        if (rows.FirstOrDefault(row => air <= row.Celsius) is not { Amps: > 0 } warmer)
-            return Verdict.NotVerified;
-        var colder = rows.LastOrDefault(row => row.Celsius <= air, rows[0]);
-        return CircuitChecks.AtMost(amps, GoodPart * warmer.Amps) ? Verdict.Good
-            : !CircuitChecks.AtMost(amps, RefusedPart * colder.Amps) ? Verdict.Refused : Verdict.Depends;
-    });
+    public static Verdict NormalCurrent(IReadOnlyList<FuseModel> models, double amps, double air) => EachModel(models, fuse
+        => InAir(fuse, air) is not { } limit ? Verdict.NotVerified
+            : CircuitChecks.AtMost(amps, GoodPart * limit.Low) ? Verdict.Good
+            : !CircuitChecks.AtMost(amps, RefusedPart * limit.High) ? Verdict.Refused : Verdict.Depends);
 
-    // A peak of the normal current can open the fuse. Each part takes a share of the time that the fuse supports its current, and the shares of parts
-    // that follow each other add. "Good": they stay below 1 with the shortest times. "Refused": they pass 1 with the longest times. Between two
-    // peaks the fuse cools, and test 1 looks at the mean of the cycle.
-    public static Verdict Peaks(IReadOnlyList<FuseModel> models, IReadOnlyList<CurrentPart> cycle) => EachModel(models, fuse =>
+    // The largest long current in this air. Between two rows of the sheet, the true one is between their two numbers. Null above the last row.
+    private static (double Low, double High)? InAir(FuseModel fuse, double air)
     {
-        double Most(Func<double, double> seconds)
+        FuseInAir[] rows = [new(SheetCelsius, fuse.Amps), .. fuse.InAir];
+        return rows.FirstOrDefault(row => air <= row.Celsius) is { Amps: > 0 } warmer ? (warmer.Amps, rows.LastOrDefault(row => row.Celsius <= air, rows[0]).Amps) : null;
+    }
+
+    // A peak of the normal current can open the fuse. "Good": the fuse stays colder than its wire that melts, also when the cycle repeats for ever.
+    // "Refused": one row of the table says that the fuse opens during a peak. Warm air takes the same part from each current of the table.
+    public static Verdict Peaks(IReadOnlyList<FuseModel> models, IReadOnlyList<CurrentPart> cycle, double air)
+    {
+        CurrentPart[] parts = [.. cycle.Where(part => part.Seconds > 0)];
+        return EachModel(models, fuse => InAir(fuse, air) is not { } limit ? Verdict.NotVerified
+            : parts.Any(part => StaysCold(fuse with { Amps = limit.Low }, parts, part.Amps)) ? Verdict.Good
+            : fuse.Rows.Any(row => Peaks(parts, amps => CircuitChecks.AtMost(row.Percent, amps / fuse.Amps * 100)).Any(peak => peak.Seconds > row.LongestSeconds)) ? Verdict.Refused
+            : Verdict.Depends);
+    }
+
+    // The heat of a fuse follows the square of its current, and a past current counts less than a present one. So its temperature, as a part of the one
+    // that melts it, is at most the sum of three parts. First: the level, a current that never stops. Second: what is above the level, as a mean
+    // of the cycle. It counts two times, because a peak can also be cut by the start of the cycle. Third: each peak above the level, as a constant
+    // current for its whole time. No pause removes heat from this sum.
+    private static bool StaysCold(FuseModel fuse, CurrentPart[] cycle, double level)
+    {
+        double Above(double amps) => Math.Max(0, amps * amps - level * level);
+        double Part(double heat, double seconds) => heat / (fuse.SafeAmps(seconds) * fuse.SafeAmps(seconds));
+        var mean = cycle.Sum(part => part.Seconds * Above(part.Amps)) / cycle.Sum(part => part.Seconds);
+        return Part(level * level + 2 * mean, double.PositiveInfinity) + Peaks(cycle, amps => amps > level).Sum(peak => Part(Above(peak.MostAmps), peak.Seconds)) < 1;
+    }
+
+    // The peaks of a cycle that repeats: the parts that follow each other and are in the peak. A peak can go from the end of the cycle to its start.
+    private static IEnumerable<(double Seconds, double MostAmps)> Peaks(CurrentPart[] cycle, Func<double, bool> isInPeak)
+    {
+        var pause = Array.FindIndex(cycle, part => !isInPeak(part.Amps));
+        if (pause < 0)
+            return [(double.PositiveInfinity, cycle.Max(part => part.Amps))];
+        List<(double Seconds, double MostAmps)> peaks = [];
+        var isOn = false;
+        foreach (var part in cycle[pause..].Concat(cycle[..pause]))
         {
-            // Two turns: a peak can go from the end of the cycle to its start. A cycle with no pause opens the fuse.
-            var (most, now) = (0.0, 0.0);
-            foreach (var part in cycle.Concat(cycle))
-            {
-                now = double.IsInfinity(seconds(part.Amps)) ? 0 : now + part.Seconds / seconds(part.Amps);
-                most = Math.Max(most, now);
-            }
-            return cycle.Any(part => double.IsInfinity(seconds(part.Amps))) ? most : double.PositiveInfinity;
+            var wasOn = isOn;
+            isOn = isInPeak(part.Amps);
+            if (isOn && wasOn)
+                peaks[^1] = (peaks[^1].Seconds + part.Seconds, Math.Max(peaks[^1].MostAmps, part.Amps));
+            else if (isOn)
+                peaks.Add((part.Seconds, part.Amps));
         }
-        return Most(fuse.ShortestSeconds) < 1 ? Verdict.Good : Most(fuse.LongestSeconds) > 1 ? Verdict.Refused : Verdict.Depends;
-    });
+        return peaks;
+    }
 
     // Tests 3 and 4: a short circuit gives a current from the lowest to the highest one, and the fuse must open before the wire is damaged. "Good": it does
     // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time.

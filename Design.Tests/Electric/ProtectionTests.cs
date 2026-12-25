@@ -149,19 +149,43 @@ public class ProtectionTests
             Assert.Equal(WireHeat.Temperature(Awg28, Constant(CurrentCycle.RootMeanSquare(cycle)), 1, 25, 25)!.Value.Low, word.Low);
             Assert.True(word.High >= WireHeat.Temperature(Awg28, Constant(Judge(cycle) * 0.998), 1, 25, 25)!.Value.High);
         }
+        // Two peaks, one after a long pause. An insulation that takes 1.5 J for each degree and mm2 gives the highest temperature, and not one of the two ends.
+        CurrentPart[] middle = [new(1.7, 7.4), new(184.5, 0), new(53.2, 3.7), new(12.8, 0)];
+        var worst = CurrentCycle.HeatAmps(middle, 2.1465, 13.8396, 3.45 * 0.081, 1.5 * Math.PI / 4 * (1.2 * 1.2 - 0.38 * 0.38));
+        Assert.True(WireHeat.Temperature(Awg28, middle, 1, 25, 25)!.Value.High >= WireHeat.Temperature(Awg28, Constant(worst * 0.9995), 1, 25, 25)!.Value.High);
         // 60 s are about two times the 32 s of this wire, so it nearly has the heat of 6 A.
         Assert.Equal(5.6, CurrentCycle.HeatAmps(slow, 2.1465, 13.8396, 0.28, 2), 0.05);
         Assert.Equal(CurrentCycle.RootMeanSquare(fast), CurrentCycle.HeatAmps(fast, 2.1465, 13.8396, 0.28, 2), 0.02);
-        // 6 A on a fuse of 3 A is 200 %: it can open after 0.15 s, and it is open after 5 s.
-        FuseModel[] fuse = [Atof(3)];
-        Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.Refused], [FuseCheck.Peaks(fuse, [new(0.1, 6), new(9, 1)]), FuseCheck.Peaks(fuse, servo), FuseCheck.Peaks(fuse, slow)]);
-        // At 210 % the fuse can be as fast as at 350 %: 0.08 s. Above 600 %, nothing is certain.
-        Assert.Equal([Verdict.Depends, Verdict.Depends], [FuseCheck.Peaks(fuse, [new(0.1, 6.3), new(9, 1)]), FuseCheck.Peaks(fuse, [new(0.05, 19), new(9, 1)])]);
-        // 60 s of 6 A in steps of 0.1 s is still 60 s, also when the peak goes over the end of the cycle. A cycle with no pause has no end.
-        CurrentPart[] steps = [.. Enumerable.Repeat(new CurrentPart(0.1, 6), 30), new(100, 1), .. Enumerable.Repeat(new CurrentPart(0.1, 6), 30)];
-        Assert.Equal([Verdict.Refused, Verdict.Refused, Verdict.Depends], [FuseCheck.Peaks(fuse, steps), FuseCheck.Peaks(fuse, [new(0.01, 6)]), FuseCheck.Peaks(fuse, [new(0.08, 6), new(0.08, 6), new(9, 1)])]);
-        // 110 % for 1 hour uses a part of the 100 hours.
-        Assert.Equal(Verdict.Good, FuseCheck.Peaks([Atof(3)], [new(0.1, 3.3), new(9, 1)]));
+    }
+
+    // A fuse of 3 A. 6 A are 200 %: it can open after 0.15 s, and it is open after 5 s.
+    [Fact]
+    public void A_Peak_Can_Open_The_Fuse()
+    {
+        FuseModel fuse = Atof(3, 600, new FuseInAir(60, 2.4));
+        Verdict Of(params CurrentPart[] cycle) => FuseCheck.Peaks([fuse], cycle, 25);
+        CurrentPart rest = new(9, 1), peak = new(0.14, 5.5);
+        // 0.14 s are below 0.15 s, so 6 A have the whole heat, 36. The peak has 5.5 * 5.5 - 1 = 29.25 more than the rest: 0.8125. The level and two times the
+        // mean take (1 + 2 * 29.25 * 0.14 / 9.14) / 3.3 / 3.3 = 0.174 more.
+        Assert.Equal(Verdict.Good, Of(peak, rest));
+        // The same peak in steps, over the end of the cycle.
+        Assert.Equal(Verdict.Good, Of(new(0.07, 5.5), rest, new(0.07, 5.5)));
+        // More heat: with 1.2 A all of the time, a longer peak, or two peaks.
+        Assert.Equal([Verdict.Depends, Verdict.Depends, Verdict.Depends], [Of(peak, new(9, 1.2)), Of(new(0.16, 5.5), rest), Of(peak, new(0.2, 1), peak, rest)]);
+        // A short pause and a small current take no heat away: 0.28 s of 6 A with something in the middle, and forty peaks with 1 ms between them.
+        foreach (var middle in new CurrentPart[] { new(0.001, 1), new(0.1, 3.2), new(0, 0) })
+            Assert.Equal(Verdict.Depends, Of(new(0.14, 6), middle, new(0.14, 6), new(20, 0)));
+        Assert.Equal(Verdict.Depends, Of([.. Enumerable.Repeat(new CurrentPart[] { new(0.14, 6), new(0.001, 0) }, 40).SelectMany(one => one), new(60, 0.5)]));
+        // The largest current of a peak counts, not its last one.
+        Assert.Equal(Verdict.Depends, Of(new(0.1, 7), new(0.04, 2), rest));
+        // A current below 110 % never opens it. Above 600 %, nothing is certain.
+        Assert.Equal([Verdict.Good, Verdict.Depends], [Of(new(1000, 3.2), new(1, 0)), Of(new(0.05, 19), rest)]);
+        // 60 s of 6 A in steps of 0.1 s are 60 s, also over the end of the cycle and with some steps of 7 A. A cycle with no pause has no end.
+        CurrentPart[] steps = [.. Enumerable.Repeat(new CurrentPart(0.1, 6), 30), new(100, 1), .. Enumerable.Repeat(new CurrentPart(0.1, 7), 30)];
+        Assert.Equal([Verdict.Refused, Verdict.Refused, Verdict.Refused, Verdict.Depends], [Of(steps), Of(new CurrentPart(0.01, 6)), Of(new(3, 6), new(0, 0), new(3, 6), rest), Of(new(5, 6), rest)]);
+        // In air of 60 °C the fuse has 2.4 / 3 of each current, and at 40 °C nobody knows more. Above the last row of the sheet, nobody knows a number.
+        Assert.Equal(Verdict.Depends, FuseCheck.Peaks([fuse], [peak, rest], 40));
+        Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.NotVerified], [FuseCheck.Peaks([fuse], [new(0.14, 4.3), new(9, 0.8)], 60), FuseCheck.Peaks([fuse], [peak, rest], 60), FuseCheck.Peaks([fuse], [rest], 61)]);
     }
 
     [Fact]
@@ -246,9 +270,9 @@ public class ProtectionTests
         Between(5, 7, Of([supply], [wire], new LoadRange(new Load(1, 0, LoadKind.Ohm, 12))));
         Between(0, 7, Of([supply], [wire], new LoadRange(new Load(1, 0, LoadKind.Watts, 5))));
         Between(0, 14, Of([supply, supply], [wire]));
-        // The fuse at the supply sees the current of each load, so its lowest current is certain: 6 A. A sheet with no limit gives no current.
-        Assert.Equal(6, Of([supply], [wire], new LoadRange(new Load(1, 0, LoadKind.Watts, 5))).LowestOfSource, 1e-9);
-        Assert.Equal(new(0, null, 0), Of([new(1, 0, 12, 12, 0, 0, false)], [new(1, 2, 0, 0.3)]));
+        // A fuse at the supply has the current of each load, so its conductor from the pin is certain of 6 A. A sheet with no limit gives no current.
+        Assert.Equal(6, new CircuitLines(new(4, [new(1, 3, 0, 0), new(3, 2, 0.1, 0.3)], [supply], [new(new Load(3, 0, LoadKind.Watts, 5))])).ShortCircuit(0, 2, 0).Lowest, 1e-9);
+        Assert.Equal(new(0, null), Of([new(1, 0, 12, 12, 0, 0, false)], [new(1, 2, 0, 0.3)]));
         // With a cable, the fault can be at the pins of the supply. Its limit then gives both currents.
         Between(6, 7, new CircuitLines(new(3, [wire], [supply], [])).ShortCircuit(0, 2, 0, 0));
         // A motor that turns beside a limited supply or beside two sources adds its own current: 5 V and 1 ohm.
@@ -269,15 +293,26 @@ public class ProtectionTests
         CircuitLines carded = new(new(4, cable, [battery], [new(new Load(2, 0, LoadKind.Watts, 0.5))]));
         Assert.True(carded.ShortCircuit(1, 2, 3).Lowest > 9);
         Assert.Equal(0, carded.ShortCircuit(1, 2, 3, 0, 1).Lowest);
-        // The fuse at the battery has the current of the fault and of the card: at least 6 V / 0.6 ohm.
-        Assert.Equal(10, carded.ShortCircuit(1, 2, 3, 0, 1).LowestOfSource, 1e-9);
+        // The fault can be where the two wires start. The loads at their ends then send their current back through the minus wire, and it adds.
+        SourceRange strong = new(1, 0, 6, 8.4, 0.02, 0.02, true);
+        Load[] back = [new(3, 2, LoadKind.Ohm, 1.8), new(3, 2, LoadKind.Ohm, 2.9), new(3, 0, LoadKind.Ohm, 1.3)];
+        var most = CircuitSolver.Solve(new(6, [new(0, 2, 0.2), new(1, 3, 0.2), new(2, 5, 0), new(5, 4, 0.06), new(1, 5, 0)], [new(1, 0, 8.4, 0.02)], back)).ConductorAmps[2]!.Value;
+        Assert.True(Math.Abs(most) > 8.4 / 0.22);
+        Assert.True(new CircuitLines(new(5, [new(0, 2, 0.2, 0.2), new(1, 3, 0.2, 0.2), new(2, 4, 0.06, 0.06)], [strong], [.. back.Select(load => new LoadRange(load))])).ShortCircuit(2, 3, 4, 1, 2).Highest >= Math.Abs(most));
+        // A wire between two motors in series: 8.4 V through 0.1 and 4 ohm, beside a fault with 0.1 ohm. The current of each motor alone is not there.
+        var series = new CircuitLines(new(5, [new(1, 2, 0.1, 0.1), new(3, 4, 0, 0)], [battery], [new(new Load(1, 3, LoadKind.Ohm, 2)), new(new Load(4, 0, LoadKind.Ohm, 2))])).ShortCircuit(1, 2, 0);
+        Assert.Null(series.Highest);
+        // The same two motors, with a wire that a motor alone uses too.
+        ConductorRange[] three = [new(1, 2, 0.1, 0.1), new(3, 0, 0.1, 0.1)];
+        LoadRange[] stacked = [new(new Load(1, 4, LoadKind.Ohm, 2)), new(new Load(4, 3, LoadKind.Ohm, 2))];
+        Assert.True(new CircuitLines(new(5, three, [battery], stacked)).ShortCircuit(1, 2, 0).Highest is null or >= 8.4 / 4.2);
         // A motor that turns has 7.5 V and 0.1 ohm. When the pins of the battery touch, it sends 7.5 / 0.12 A back through its wire.
         var generator = new CircuitLines(new(3, [new(1, 2, 0.02, 0.02)], [battery with { LowOhm = 0.16 }], [new(new Load(2, 0, LoadKind.Ohm, 0.1, 7.5))])).ShortCircuit(0, 1, 0);
         Assert.True(generator.Highest >= 7.5 / 0.12);
         // With 12 V and 0.5 ohm it sends 24 A back, more than the 8.4 V of the battery through 0.5 ohm.
         Assert.True(new CircuitLines(new(3, [new(1, 2, 0, 0)], [battery], [new(new Load(2, 0, LoadKind.Ohm, 0.5, 12))])).ShortCircuit(0, 1, 0).Highest >= 24);
         // The wire is outside of the fault, and it keeps its usual current.
-        Assert.Equal(new(0, 2, 0), new CircuitLines(new(4, [new(1, 2, 0.1, 0.1), new(1, 3, 0.1, 0.1)], [battery], [new(new Load(2, 0, LoadKind.Amps, 2))])).ShortCircuit(0, 3, 0));
+        Assert.Equal(new(0, 2), new CircuitLines(new(4, [new(1, 2, 0.1, 0.1), new(1, 3, 0.1, 0.1)], [battery], [new(new Load(2, 0, LoadKind.Amps, 2))])).ShortCircuit(0, 3, 0));
     }
 
     // The words that a short circuit from one current to another one gives to the wire and the fuse. The wire of these cases supports no long

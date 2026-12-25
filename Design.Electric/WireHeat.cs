@@ -29,6 +29,7 @@ public static class WireHeat
     private const double HeatOfCopper = 3.45;
     private const double LowHeatOfInsulation = 1.2;
     private const double HighHeatOfInsulation = 2.0;
+    private const int Places = 8;
 
     // The highest temperature of a wire whose current repeats a cycle. A constant current is a cycle of one part. Null: this law does not cover the
     // wire. Together is the number of wires that touch: a supply has two at least. The air has two sides in a closed box.
@@ -36,10 +37,11 @@ public static class WireHeat
     {
         if (DegreesPerWatt(wire, together) is not { } degrees || lowAir < 0 || highAir > 70)
             return null;
-        // The highest temperature is not below the one of the mean heat. A light insulation follows a peak, and a heavy one keeps the heat of the peak before.
+        // The highest temperature is not below the one of the mean heat. A light insulation follows a peak, and a heavy one keeps the heat of the peak
+        // before. The worst one can be between the two.
         var insulation = Math.PI / 4 * (wire.OuterDiameterMm * wire.OuterDiameterMm - wire.CoreDiameterMm * wire.CoreDiameterMm);
         double Most(double heatOfInsulation) => CurrentCycle.HeatAmps(cycle, degrees.Inside, degrees.High - degrees.Inside, HeatOfCopper * wire.CoreMm2, heatOfInsulation * insulation);
-        var (mean, most) = (CurrentCycle.RootMeanSquare(cycle), Math.Max(Most(LowHeatOfInsulation), Most(HighHeatOfInsulation)));
+        var (mean, most) = (CurrentCycle.RootMeanSquare(cycle), Enumerable.Range(0, Places + 1).Max(i => Most(LowHeatOfInsulation + i * (HighHeatOfInsulation - LowHeatOfInsulation) / Places)));
         return new(Hot(mean * mean * wire.OhmPerMetre20 * degrees.Low, lowAir), Hot(most * most * wire.OhmPerMetre20 * degrees.High, highAir));
     }
 
