@@ -145,13 +145,14 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Electric.CarefulVoltages : used by row S5.6
 Design.Electric.Circuit : used by row S5.6
-Design.Electric.CircuitChange : used by row S5.6
 Design.Electric.CircuitChecks : used by row S5.6
 Design.Electric.CircuitExtremes : used by row S5.6
 Design.Electric.CircuitGraph : used by row S5.6
 Design.Electric.CircuitIsland : used by row S5.6
 Design.Electric.CircuitLines : used by row S5.6
+Design.Electric.CircuitPaths : used by row S5.6
 Design.Electric.CircuitRange : used by row S5.6
 Design.Electric.CircuitSolution : used by row S5.6
 Design.Electric.CircuitSolver : used by row S5.6
@@ -165,6 +166,7 @@ Design.Electric.LoadRange : used by row S5.6
 Design.Electric.LoadVoltage : used by row S5.6
 Design.Electric.MissingNumber : used by row S5.6
 Design.Electric.MotorRow : used by row S5.6
+Design.Electric.Motors : used by row S5.6
 Design.Electric.Source : used by row S5.6
 Design.Electric.SourceRange : used by row S5.6
 Design.Electric.VoltageLine : used by row S5.6

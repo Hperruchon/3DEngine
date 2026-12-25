@@ -1,114 +1,250 @@
 namespace Design.Electric;
 
-// The lowest and the highest voltage of a load over each choice of the numbers inside their sides (docs/design/sheets/electronique.md,
-// section 4.5). Without a load of constant power, this voltage goes only up or only down when one number changes alone. The direction follows
-// from the change that 1 A more at this load gives everywhere: it is the product of two currents for a resistance, and the sign of one for a
-// source or another load.
-//
-// A constant power takes less current when its voltage goes up, so another load can fall at both ends of a number. For the other loads, it
-// is then a current from 0 to its power over its own lowest voltage. These lowest voltages follow from each other, and the search repeats until
-// they stay. No circuit inside the sides can then go below them: with its powers raised slowly from 0, it cannot cross such a limit.
-internal sealed class CircuitExtremes(CircuitRange range)
+// Which motors take a current. Each other load always takes one.
+internal enum Motors
 {
-    public const int AllMotors = -2;
-    public const int NoMotor = -1;
+    // Each motor can be blocked or still.
+    Free,
 
-    private const int MostTurns = 6;
+    // One motor is blocked and the others are still. With no number of a motor, each one is still.
+    One,
+}
+
+// The lowest and the highest voltage of a load, and the lowest current of a conductor, over each choice of the numbers inside their sides
+// (docs/design/sheets/electronique.md, section 4.5).
+//
+// When one number changes alone, a voltage goes only up or only down. So its lowest and its highest value are at a choice of sides. In an
+// ordered island (CircuitPaths) the side of each number is known, and one circuit gives the answer. In another island, two numbers can need each
+// other: this class tries each choice, and gives "not settled" when they are too many.
+//
+// A load of constant power takes less current when its voltage goes up, so it has no such direction. For the other loads, it is a current between
+// its power over its highest voltage and its power over its lowest one. The lowest voltages of these loads follow from each other, and the search
+// repeats until they stay. No circuit inside the sides goes below them: when its powers go up slowly from 0, it cannot cross such a limit.
+internal sealed class CircuitExtremes
+{
+    private const int MostChoices = 1024;
     private const int MostSweeps = 60;
     private const double SettledPart = 1e-11;
 
-    // A current that is 0 in theory comes out near 1e-17 A with one sign or the other. The choice then stays as it was.
-    private const double NoDirection = 1e-12;
+    private readonly CircuitRange range;
+    private readonly CircuitPaths paths;
+    private readonly CircuitState[] states;
+    private readonly Dictionary<(Motors, int, int), (CircuitState State, double[] Volts)> lowest = [];
+    private readonly Dictionary<(Motors, int, int), double[]> highest = [];
 
-    private readonly Dictionary<int, (CircuitState State, double[] Volts)> powers = [];
-
-    // The search goes to the lowest or to the highest voltage of the load. The batteries go the way of "emptyBattery": empty for the lowest
-    // voltage, full for the highest one. Motors is AllMotors: each one can be blocked or still. NoMotor: each one is still. A number: this one is
-    // blocked and the others are still. "Still": the checked load takes no current.
-    public LoadVoltage Voltage(int load, bool lowest, bool emptyBattery, int motors, bool still = false)
+    public CircuitExtremes(CircuitRange range)
     {
-        if (!powers.TryGetValue(motors, out var known))
-            powers.Add(motors, known = LowestOfPowers(motors));
-        // With a limit that does not exist, the lowest voltage has no number for the same reason, and the highest one proves nothing.
-        return known.State == CircuitState.Solved ? Search(load, lowest, emptyBattery, motors, still, known.Volts)
-            : new(lowest == emptyBattery ? known.State : CircuitState.NotSettled, null);
+        this.range = range;
+        Circuit all = new(range.Nets, [.. range.Conductors.Select(wire => new Conductor(wire.A, wire.B, wire.LowOhm))],
+            [.. range.Sources.Select(source => new Source(source.Plus, source.Minus, source.HighVolts, source.LowOhm))], [.. range.Loads.Select(load => load.Most)]);
+        paths = new(all, CircuitGraph.InALoopWithASource(all).Loads);
+        states = [.. CircuitSolver.Solve(all).Loads];
     }
 
-    // The lowest voltage of each load of constant power. The first turn gives each other one no current, and the voltages then only go down.
-    private (CircuitState, double[]) LowestOfPowers(int motors)
+    // The worst side of each number: empty batteries for the lowest voltage, full ones for the highest one. "Still": the load takes no current.
+    public LoadVoltage Lowest(int load, Motors motors, int motor = -1, bool still = false) => Voltage(load, true, motors, motor, still, false);
+
+    public LoadVoltage Highest(int load, Motors motors, int motor = -1, bool still = false) => Voltage(load, false, motors, motor, still, false);
+
+    // The best side of each number that nobody knows, for a proof that the load fails. The one battery of the load is not such a number: it is full,
+    // then empty. So the proof can use the end of it that is bad for the load.
+    public LoadVoltage HighestWithEmptyBattery(int load, Motors motors, int motor = -1) => Voltage(load, false, motors, motor, false, true);
+
+    public LoadVoltage LowestWithFullBattery(int load, Motors motors, int motor, bool still) => Voltage(load, true, motors, motor, still, true);
+
+    // A current that goes through the conductor for certain when its battery is full. 0: there is no proof of a current.
+    public double LeastAmps(int conductor, int motor)
     {
+        var island = paths.IslandOfElement[conductor];
+        var battery = OnlyBattery(island, source => !paths.IsOrdered(island) || paths.OnOneWay(range.Conductors.Count + source, conductor));
+        double Amps(Circuit circuit) => CircuitSolver.Solve(circuit) is var solution && solution.Loads.All(state => state == CircuitState.Solved) ? solution.ConductorAmps[conductor] ?? 0 : 0;
+        if (LowestOfPowers(island, Motors.One, motor).State != CircuitState.Solved)
+            return 0;
+        if (paths.IsOrdered(island))
+            return Math.Abs(Amps(Build(island, Motors.One, motor, null,
+                element => paths.OnOneWay(element, conductor),
+                source => source == battery || !paths.OnOneWay(range.Conductors.Count + source, conductor),
+                load => !paths.Uses(load, conductor))));
+        var (least, most) = (double.MaxValue, double.MinValue);
+        var complete = Each(island, Motors.One, motor, null, (circuit, full) =>
+        {
+            if (battery is { } one && !full(one))
+                return;
+            var amps = Amps(circuit);
+            (least, most) = (Math.Min(least, amps), Math.Max(most, amps));
+        });
+        // A current that can go the two ways can also be 0.
+        return complete && (least > 0 || most < 0) ? Math.Min(Math.Abs(least), Math.Abs(most)) : 0;
+    }
+
+    // Not less than the voltage at the pins of a load that takes no current, in the two directions. In an ordered island, each other load lowers the
+    // voltage, so no loss counts.
+    public double? OpenVolts(int load)
+        => paths.IsOrdered(paths.IslandOfLoad[load])
+            ? Enumerable.Range(0, range.Sources.Count).Where(i => paths.Uses(load, range.Conductors.Count + i)).Sum(i => range.Sources[i].HighVolts)
+            : Highest(load, Motors.Free, still: true).Volts is { } high && Lowest(load, Motors.Free, still: true).Volts is { } low ? Math.Max(high, -low) : null;
+
+    private LoadVoltage Voltage(int load, bool low, Motors motors, int motor, bool still, bool oneBatteryAgainst)
+    {
+        if (states[load] is CircuitState.NoSource or CircuitState.NoReturn)
+            return new(states[load], null);
+        var island = paths.IslandOfLoad[load];
+        // A lowest voltage, and each search in an island with no order, needs the largest current of the other loads.
+        if ((low || !paths.IsOrdered(island)) && LowestOfPowers(island, motors, motor).State is not CircuitState.Solved and var state)
+            return new(low ? state : CircuitState.NotSettled, null);
+        return Search(load, low, motors, motor, still, oneBatteryAgainst);
+    }
+
+    private LoadVoltage Search(int load, bool low, Motors motors, int motor, bool still, bool oneBatteryAgainst)
+    {
+        var (island, wires) = (paths.IslandOfLoad[load], range.Conductors.Count);
+        var battery = oneBatteryAgainst ? OnlyBattery(island, source => !paths.IsOrdered(island) || paths.Uses(load, wires + source)) : null;
+        var pins = range.Loads[load].Most;
+        LoadVoltage Of(Circuit circuit)
+        {
+            var solution = CircuitSolver.Solve(circuit, !still);
+            if (!still)
+                return new(solution.Loads[0], solution.LoadVolts[0]);
+            // The load is not in the circuit, so it is no way back for another one. Its pins have a voltage when the rest holds them together.
+            var joined = CircuitGraph.Groups(circuit.Nets, circuit.Conductors.Select(wire => (wire.A, wire.B)).Concat(circuit.Sources.Select(source => (source.Plus, source.Minus)))
+                .Concat(circuit.Loads.Where((_, i) => solution.Loads[i] is not (CircuitState.NoSource or CircuitState.NoReturn)).Select(one => (one.Plus, one.Minus))));
+            return joined[pins.Plus] == joined[pins.Minus] && solution.Volts[pins.Plus] - solution.Volts[pins.Minus] is { } volts ? new(CircuitState.Solved, volts) : new(CircuitState.Collapse, null);
+        }
+        if (paths.IsOrdered(island))
+            return Of(Build(island, motors, motor, (load, still),
+                element => paths.Uses(load, element) == low,
+                source => (paths.Uses(load, wires + source) != low) != (source == battery),
+                other => low));
+
+        // One answer for each end of the battery, then the end that is bad for the load.
+        var ends = new LoadVoltage?[2];
+        if (!Each(island, motors, motor, (load, still), (circuit, full) =>
+        {
+            ref var end = ref ends[battery is { } one && full(one) ? 1 : 0];
+            var now = Of(circuit);
+            // For the lowest voltage, a choice with no voltage is the lowest one. For the highest voltage, it says nothing beside a choice with one.
+            if (end is not { } best || (low ? best.Volts is not null && !(now.Volts >= best.Volts) : now.Volts is not null && !(now.Volts <= best.Volts)))
+                end = now;
+        }))
+            return new(CircuitState.NotSettled, null);
+        if (battery is null)
+            return ends[0]!.Value;
+        return low ? ends[1] ?? ends[0]!.Value : ends[0] ?? ends[1]!.Value;
+    }
+
+    // The lowest voltage of each load of constant power of one island. The first turn gives each other one no current, and the voltages then
+    // only go down.
+    private (CircuitState State, double[] Volts) LowestOfPowers(int island, Motors motors, int motor)
+    {
+        if (lowest.TryGetValue((motors, motor, island), out var known))
+            return known;
         var volts = Enumerable.Repeat(double.PositiveInfinity, range.Loads.Count).ToArray();
-        var loads = Enumerable.Range(0, volts.Length).Where(i => range.Loads[i].Most is { Kind: LoadKind.Watts, Amount: > 0 } && Takes(i, motors)).ToArray();
-        for (var sweep = 0; sweep < MostSweeps; sweep++)
+        var state = CircuitState.NotSettled;
+        // The searches below read the voltages that are known until now.
+        lowest[(motors, motor, island)] = (CircuitState.Solved, volts);
+        highest[(motors, motor, island)] = [.. volts];
+        for (var sweep = 0; sweep < MostSweeps && state == CircuitState.NotSettled; sweep++)
         {
-            var settled = true;
-            foreach (var i in loads)
+            state = CircuitState.Solved;
+            foreach (var i in Powers(island, motors, motor))
             {
-                var (state, lower) = Search(i, true, true, motors, false, volts);
-                if (state is CircuitState.Collapse or CircuitState.NotSettled)
-                    return (state, volts);
-                // A load with no source or no way back takes no current from the others.
-                if (lower is not { } number)
-                    continue;
-                settled &= volts[i] - number <= SettledPart * number;
-                volts[i] = number;
+                var one = Search(i, true, motors, motor, false, false);
+                if (one.Volts is not { } number)
+                {
+                    state = one.State;
+                    sweep = MostSweeps;
+                    break;
+                }
+                if (volts[i] - number > SettledPart * number)
+                    state = CircuitState.NotSettled;
+                volts[i] = Math.Min(volts[i], number);
             }
-            if (settled)
-                return (CircuitState.Solved, volts);
         }
-        return (CircuitState.NotSettled, volts);
+        highest.Remove((motors, motor, island));
+        return lowest[(motors, motor, island)] = (state, volts);
     }
 
-    private bool Takes(int load, int motors) => !range.Loads[load].CanBlock || motors == AllMotors || motors == load;
-
-    private LoadVoltage Search(int load, bool lowest, bool emptyBattery, int motors, bool still, double[] powerVolts)
+    // Not less than the highest voltage of each load of constant power. Each turn starts from a limit that holds, so each turn gives one that holds.
+    private double[] HighestOfPowers(int island, Motors motors, int motor)
     {
-        // True: the high side of a resistance or of a source, and the largest current of a load.
-        var ohm = Enumerable.Repeat(lowest, range.Conductors.Count).ToArray();
-        var sourceOhm = Enumerable.Repeat(lowest, range.Sources.Count).ToArray();
-        var volts = Enumerable.Repeat(!lowest, range.Sources.Count).ToArray();
-        var draws = Enumerable.Repeat(lowest, range.Loads.Count).ToArray();
-        var others = Enumerable.Range(0, range.Loads.Count).Where(i => i != load && Takes(i, motors)).ToArray();
-        var (least, most) = (range.Loads[load].Least, range.Loads[load].Most);
-        var own = still ? new Load(most.Plus, most.Minus, LoadKind.Amps, 0) : lowest ? most : least;
-        for (var turn = 0; turn < MostTurns; turn++)
+        if (highest.TryGetValue((motors, motor, island), out var volts))
+            return volts;
+        highest[(motors, motor, island)] = volts = [.. Enumerable.Repeat(double.PositiveInfinity, range.Loads.Count)];
+        var settled = false;
+        for (var sweep = 0; sweep < MostSweeps && !settled; sweep++)
         {
-            // The checked load is the first one. A load with no current is not in the circuit, so it brings no way back to another one.
-            Circuit circuit = new(range.Nets,
-                [.. range.Conductors.Select((wire, i) => new Conductor(wire.A, wire.B, ohm[i] ? wire.HighOhm : wire.LowOhm))],
-                [.. range.Sources.Select((source, i) => new Source(source.Plus, source.Minus, volts[i] ? source.HighVolts : source.LowVolts, sourceOhm[i] ? source.HighOhm : source.LowOhm))],
-                [own, .. others.Where(i => draws[i] || motors == i).Select(i => Other(i, draws[i]))]);
-            var (solution, change) = CircuitSolver.Solve(circuit, 0);
-            if (change is null)
-                return new(solution.Loads[0], null);
-
-            var moved = false;
-            // "Falls" is above 0 when the high side makes the voltage fall.
-            void Choose(bool[] side, int i, double? falls, bool down)
-            {
-                if (falls is not { } known || Math.Abs(known) < NoDirection || side[i] == (known > 0 == down))
-                    return;
-                side[i] = !side[i];
-                moved = true;
-            }
-            for (var i = 0; i < ohm.Length; i++)
-                Choose(ohm, i, solution.ConductorAmps[i] * change.ConductorAmps[i], lowest);
-            for (var i = 0; i < volts.Length; i++)
-            {
-                Choose(sourceOhm, i, solution.SourceAmps[i] * change.SourceAmps[i], lowest);
-                Choose(volts, i, -change.SourceAmps[i], range.Sources[i].IsBattery ? emptyBattery : lowest);
-            }
-            foreach (var i in others)
-                Choose(draws, i, change.Volts[range.Loads[i].Most.Minus] - change.Volts[range.Loads[i].Most.Plus], lowest);
-            if (!moved)
-                return new(CircuitState.Solved, solution.LoadVolts[0]);
+            settled = true;
+            foreach (var i in Powers(island, motors, motor))
+                if (Search(i, false, motors, motor, false, false).Volts is { } number && volts[i] - number > SettledPart * number)
+                    (volts[i], settled) = (number, false);
         }
-        return new(CircuitState.NotSettled, null);
+        return volts;
+    }
 
-        Load Other(int i, bool draws)
+    private IEnumerable<int> Powers(int island, Motors motors, int motor)
+        => LoadsOf(island).Where(i => range.Loads[i].Most is { Kind: LoadKind.Watts, Amount: > 0 } && Takes(i, motors, motor));
+
+    private IEnumerable<int> LoadsOf(int island)
+        => Enumerable.Range(0, range.Loads.Count).Where(i => paths.IslandOfLoad[i] == island && states[i] is not (CircuitState.NoSource or CircuitState.NoReturn));
+
+    private bool Takes(int load, Motors motors, int motor) => !range.Loads[load].CanBlock || motors == Motors.Free || load == motor;
+
+    // The battery of a question, when it has one source only and this source is a battery with two ends.
+    private int? OnlyBattery(int island, Func<int, bool> counts)
+        => Enumerable.Range(0, range.Sources.Count).Where(i => paths.IslandOfElement[range.Conductors.Count + i] == island && counts(i)).Take(2).ToArray() is [var one]
+            && range.Sources[one] is { IsBattery: true } battery && battery.LowVolts < battery.HighVolts ? one : null;
+
+    // A circuit with one side of each number. The checked load is the first one. A load with no current is not in the circuit.
+    private Circuit Build(int island, Motors motors, int motor, (int Load, bool Still)? asked, Func<int, bool> highOhm, Func<int, bool> highVolts, Func<int, bool> most)
+    {
+        List<Load> loads = [];
+        if (asked is { Still: false } question)
+            loads.Add(most(question.Load) ? range.Loads[question.Load].Most : range.Loads[question.Load].Least);
+        foreach (var i in LoadsOf(island).Where(i => i != asked?.Load && Takes(i, motors, motor)))
         {
-            var one = draws ? range.Loads[i].Most : range.Loads[i].Least;
-            return one.Kind == LoadKind.Watts ? one with { Kind = LoadKind.Amps, Amount = draws ? one.Amount / powerVolts[i] : 0 } : one;
+            var isMost = most(i);
+            // A motor that can stand still takes no current on its low side.
+            if (!isMost && motors == Motors.Free && range.Loads[i].CanBlock)
+                continue;
+            var one = isMost ? range.Loads[i].Most : range.Loads[i].Least;
+            loads.Add(one.Kind != LoadKind.Watts ? one : one with
+            {
+                Kind = LoadKind.Amps,
+                Amount = one.Amount / (isMost ? LowestOfPowers(island, motors, motor).Volts[i] : HighestOfPowers(island, motors, motor)[i]),
+            });
         }
+        return new(range.Nets,
+            [.. range.Conductors.Select((wire, i) => new Conductor(wire.A, wire.B, highOhm(i) ? wire.HighOhm : wire.LowOhm))],
+            [.. range.Sources.Select((source, i) => new Source(source.Plus, source.Minus, highVolts(i) ? source.HighVolts : source.LowVolts, highOhm(range.Conductors.Count + i) ? source.HighOhm : source.LowOhm))],
+            loads);
+    }
+
+    // Gives a circuit for each choice of the sides in one island, and says which sources have their high voltage. False: the choices are too many.
+    private bool Each(int island, Motors motors, int motor, (int Load, bool Still)? asked, Action<Circuit, Func<int, bool>> give)
+    {
+        var wires = range.Conductors.Count;
+        var ohms = Enumerable.Range(0, wires + range.Sources.Count).Where(i => paths.IslandOfElement[i] == island && paths.Key(i) is not null
+            && (i < wires ? range.Conductors[i].LowOhm < range.Conductors[i].HighOhm : range.Sources[i - wires].LowOhm < range.Sources[i - wires].HighOhm)).GroupBy(paths.Key).ToArray();
+        var volts = Enumerable.Range(0, range.Sources.Count).Where(i => paths.IslandOfElement[wires + i] == island && range.Sources[i].LowVolts < range.Sources[i].HighVolts).ToArray();
+        var loads = LoadsOf(island).Where(i => Takes(i, motors, motor) && !(i == asked?.Load && asked.Value.Still)
+            && (range.Loads[i].Least != range.Loads[i].Most || i != asked?.Load && (motors == Motors.Free && range.Loads[i].CanBlock || range.Loads[i].Most.Kind == LoadKind.Watts))).ToArray();
+        var count = ohms.Length + volts.Length + loads.Length;
+        if (count >= 31 || 1 << count > MostChoices)
+            return false;
+        var bits = new Dictionary<(char, int), int>();
+        foreach (var (bit, group) in ohms.Index())
+            foreach (var element in group)
+                bits.Add(('o', element), bit);
+        foreach (var (bit, source) in volts.Index())
+            bits.Add(('v', source), ohms.Length + bit);
+        foreach (var (bit, load) in loads.Index())
+            bits.Add(('l', load), ohms.Length + volts.Length + bit);
+        for (var choice = 0; choice < 1 << count; choice++)
+        {
+            var now = choice;
+            bool Side(char kind, int i) => bits.TryGetValue((kind, i), out var bit) && (now >> bit & 1) == 1;
+            give(Build(island, motors, motor, asked, i => Side('o', i), i => Side('v', i), i => Side('l', i)), i => Side('v', i));
+        }
+        return true;
     }
 }

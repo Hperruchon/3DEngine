@@ -7,7 +7,8 @@ namespace Design.Electric;
 public readonly record struct VoltageLine(Verdict Word, LoadVoltage Together, LoadVoltage? Alone, LoadVoltage Highest);
 
 // Careful: the sum of the loads whose current can go through the conductor, each one with no loss before it. Together: the solved current with
-// each motor blocked, the full battery and the low resistances. Null: a voltage falls, so the current is not known.
+// each motor blocked, the full battery and the low resistances. Null: a voltage falls, so the current is not known. Careful is also null when
+// two loads are in series or two sources are joined.
 public readonly record struct CurrentLine(Verdict Word, double? Careful, double? Together);
 
 // The words of the loads and of the conductors of one circuit (docs/design/sheets/electronique.md, sections 4.5 and 4.6). "Good": the line
@@ -17,8 +18,9 @@ public sealed class CircuitLines(CircuitRange range)
 {
     private readonly CircuitExtremes extremes = new(range);
     private readonly double?[] mostAmps = new double?[range.Loads.Count];
-    private readonly Dictionary<(int Load, int Motor), double> leastAmps = [];
-    private readonly bool[][] loops = new bool[range.Loads.Count][];
+    private readonly (bool Loop, bool[] Conductors)?[] loops = new (bool, bool[])?[range.Loads.Count];
+    private (bool[] Loads, bool[] Conductors)? inLoop;
+    private bool[]? idle;
 
     // The full battery and the low resistances give the largest currents.
     private readonly Circuit full = new(range.Nets,
@@ -26,78 +28,94 @@ public sealed class CircuitLines(CircuitRange range)
         [.. range.Sources.Select(source => new Source(source.Plus, source.Minus, source.HighVolts, source.LowOhm))],
         [.. range.Loads.Select(load => load.Most)]);
     private CircuitSolution? together;
+    private double[]? careful;
+    private bool hasCareful;
 
     // Needed and accepted are the lowest and the highest voltage that the load permits.
     public VoltageLine Voltage(int load, double needed, double accepted)
     {
-        // The motors to look at one by one: the checked load when it is a motor, or each motor.
+        // The motors to look at one by one: the checked load when it is a motor, or each motor. -1: no motor is blocked.
         var isMotor = range.Loads[load].CanBlock;
-        int[] motors = isMotor ? [load] : [.. Motors().DefaultIfEmpty(CircuitExtremes.NoMotor)];
-        var worst = extremes.Voltage(load, true, true, CircuitExtremes.AllMotors);
-        var low = Word(worst, motors.Select(motor => extremes.Voltage(load, false, true, motor)), needed, double.MaxValue);
-        LoadVoltage? alone = low == Verdict.Good ? null : motors.Select(motor => extremes.Voltage(load, true, true, motor)).MinBy(one => one.Volts ?? double.MinValue);
+        int[] motors = isMotor ? [load] : [.. MotorsOfTheMachine(), -1];
+        var lowest = extremes.Lowest(load, Motors.Free);
+        // When the choices are too many, a careful limit can still show that the line passes. It cannot show that it fails.
+        if (lowest.State == CircuitState.NotSettled && Careful() is { } limits && CircuitChecks.AtMost(needed, limits[load]))
+            lowest = new(CircuitState.Solved, limits[load]);
+        var low = Word(lowest, needed, double.MaxValue);
+        LoadVoltage? alone = null;
+        if (low != Verdict.Good)
+        {
+            alone = motors.Select(motor => extremes.Lowest(load, Motors.One, motor)).MinBy(one => one.Volts ?? double.MinValue);
+            // A voltage that falls with the best side of each number is a proof too.
+            low = Failed(low, motors.Any(motor => Word(extremes.HighestWithEmptyBattery(load, Motors.One, motor), needed, double.MaxValue) == Verdict.Refused));
+        }
 
         // A motor that stands still gets the highest voltage. Another motor can raise it through a common minus.
-        var highest = extremes.Voltage(load, false, false, CircuitExtremes.AllMotors, isMotor);
-        var high = Word(highest, Motors().Where(motor => motor != load).Append(CircuitExtremes.NoMotor).Select(motor => extremes.Voltage(load, true, false, motor, isMotor)), double.MinValue, accepted);
-        return new(Verdicts.Worst([low, high]), worst, alone, highest);
+        var highest = extremes.Highest(load, Motors.Free, still: isMotor);
+        // Each load is between the two sides of the only source, so none gets more than its open voltage.
+        if (highest.State == CircuitState.NotSettled && Careful() is not null)
+            highest = new(CircuitState.Solved, range.Sources[0].HighVolts);
+        var high = Word(highest, double.MinValue, accepted);
+        if (high != Verdict.Good)
+            high = Failed(high, MotorsOfTheMachine().Where(motor => motor != load).Append(-1)
+                .Any(motor => extremes.LowestWithFullBattery(load, Motors.One, motor, isMotor).Volts is { } volts && !CircuitChecks.AtMost(volts, accepted)));
+        return new(Verdicts.Worst([low, high]), lowest, alone, highest);
     }
 
     public CurrentLine Current(int conductor, double limit)
     {
         double? careful = 0;
-        List<int> through = [];
+        together ??= CircuitSolver.Solve(full);
+        inLoop ??= CircuitGraph.InALoopWithASource(full);
+        idle ??= CircuitGraph.InALoopWithASource(full with { Loads = [] }).Conductors;
         for (var i = 0; i < range.Loads.Count; i++)
         {
-            if (!(loops[i] ??= CircuitGraph.InALoopWithASource(full with { Loads = [range.Loads[i].Most] }).Conductors)[conductor])
-                continue;
-            through.Add(i);
-            careful += mostAmps[i] ??= MostAmps(i);
+            var (alone, conductors) = loops[i] ??= Alone(i);
+            // A load in series with another one has a loop only when the two are on, and the sum of each one alone does not see its current.
+            if (!alone && inLoop.Value.Loads[i])
+                careful = null;
+            if (conductors[conductor])
+                careful += mostAmps[i] ??= MostAmps(i);
         }
-        together ??= CircuitSolver.Solve(full);
+        // Two joined sources send a current through this conductor with no load.
+        if (idle[conductor])
+            careful = null;
         double? solved = together.ConductorAmps[conductor] is { } amps ? Math.Abs(amps) : null;
         if (careful is { } most && CircuitChecks.AtMost(most, limit))
             return new(Verdict.Good, careful, solved);
-
-        // Without the conductor, a load that has no loop left sent its whole current through it.
-        var cut = full with { Conductors = [.. full.Conductors.Where((_, i) => i != conductor)] };
-        var whole = through.Where(i => !CircuitGraph.InALoopWithASource(cut with { Loads = [range.Loads[i].Most] }).Loads[0]).ToArray();
-        var refused = Motors().Append(CircuitExtremes.NoMotor)
-            .Any(motor => !CircuitChecks.AtMost(whole.Where(i => i == motor || !range.Loads[i].CanBlock).Sum(i => LeastAmps(i, motor)), limit));
+        var refused = MotorsOfTheMachine().Append(-1).Any(motor => !CircuitChecks.AtMost(extremes.LeastAmps(conductor, motor), limit));
         return new(refused ? Verdict.Refused : careful is null ? Verdict.NotVerified : Verdict.Depends, careful, solved);
     }
 
-    private static Verdict Word(LoadVoltage worst, IEnumerable<LoadVoltage> best, double lowest, double highest)
+    private double[]? Careful()
     {
-        Verdict Of(LoadVoltage one) => CircuitChecks.Voltage(one.State, one.Volts, lowest, highest);
-        var word = Of(worst);
-        return word == Verdict.Good ? word : best.Any(one => Of(one) == Verdict.Refused) ? Verdict.Refused : word == Verdict.Refused ? Verdict.Depends : word;
+        if (!hasCareful)
+            careful = CarefulVoltages.Lowest(range, [.. range.Loads.Select((_, i) => (loops[i] ??= Alone(i)).Conductors)]);
+        hasCareful = true;
+        return careful;
     }
 
-    private IEnumerable<int> Motors() => Enumerable.Range(0, range.Loads.Count).Where(i => range.Loads[i].CanBlock);
+    private static Verdict Word(LoadVoltage one, double lowest, double highest) => CircuitChecks.Voltage(one.State, one.Volts, lowest, highest);
+
+    private static Verdict Failed(Verdict word, bool isProven) => isProven ? Verdict.Refused : word == Verdict.Refused ? Verdict.Depends : word;
+
+    private IEnumerable<int> MotorsOfTheMachine() => Enumerable.Range(0, range.Loads.Count).Where(i => range.Loads[i].CanBlock);
+
+    // If a load has a loop with a source when it is the only load, and the conductors of this loop.
+    private (bool Loop, bool[] Conductors) Alone(int load)
+    {
+        var (loads, conductors) = CircuitGraph.InALoopWithASource(full with { Loads = [range.Loads[load].Most] });
+        return (loads[0], conductors);
+    }
 
     // Not less than the largest current of a load. A resistance takes less than its own current at the voltage that is there without it.
     private double? MostAmps(int load)
     {
         var most = range.Loads[load].Most;
-        return most.Kind switch
-        {
-            LoadKind.Amps => most.Amount,
-            LoadKind.Watts => most.Amount / extremes.Voltage(load, true, true, CircuitExtremes.AllMotors).Volts,
-            _ => extremes.Voltage(load, false, false, CircuitExtremes.AllMotors, true).Volts / most.Amount,
-        };
-    }
-
-    // The current that the load takes also with the best side of each number that nobody knows. 0 when it has no voltage.
-    private double LeastAmps(int load, int motor)
-    {
-        if (leastAmps.TryGetValue((load, motor), out var amps))
-            return amps;
-        var least = range.Loads[load].Least;
-        var isOhm = least.Kind == LoadKind.Ohm;
-        amps = least.Kind == LoadKind.Amps ? least.Amount
-            : extremes.Voltage(load, isOhm, !isOhm, motor).Volts is not { } volts ? 0
-            : isOhm ? Math.Max(0, (volts - least.BackVolts) / least.Amount) : least.Amount / volts;
-        return leastAmps[(load, motor)] = amps;
+        if (most.Kind == LoadKind.Amps)
+            return most.Amount;
+        if (most.Kind == LoadKind.Watts)
+            return most.Amount / (extremes.Lowest(load, Motors.Free).Volts ?? Careful()?[load]);
+        return (extremes.OpenVolts(load) ?? (Careful() is null ? null : range.Sources[0].HighVolts)) is { } volts ? Math.Max(volts, most.BackVolts) / most.Amount : null;
     }
 }

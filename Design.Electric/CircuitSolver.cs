@@ -5,11 +5,10 @@ namespace Design.Electric;
 // real circuit has.
 public static class CircuitSolver
 {
-    public static CircuitSolution Solve(Circuit circuit) => Solve(circuit, null).Solution;
+    public static CircuitSolution Solve(Circuit circuit) => Solve(circuit, false);
 
-    // The solution, and how it changes when 1 A more goes from the plus net to the minus net of one load. The change is null when this load is
-    // not solved.
-    internal static (CircuitSolution Solution, CircuitChange? Change) Solve(Circuit circuit, int? load)
+    // OnlyFirst: a question about the first load. Each other load then keeps its current, also when its own voltage falls to 0 or below.
+    internal static CircuitSolution Solve(Circuit circuit, bool onlyFirst)
     {
         Check(circuit);
         var inLoop = CircuitGraph.InALoopWithASource(circuit).Loads;
@@ -25,13 +24,9 @@ public static class CircuitSolver
             .Concat(circuit.Loads.Where((_, i) => inLoop[i]).Select(load => (load.Plus, load.Minus))));
         var (volts, wireAmps, sourceAmps) = (new double?[circuit.Nets], new double?[circuit.Conductors.Count], new double?[circuit.Sources.Count]);
         var sources = new CircuitState[circuit.Sources.Count];
-        CircuitChange? change = null;
         foreach (var island in circuit.Sources.Select(source => islands[source.Plus]).Distinct())
         {
-            var part = new CircuitIsland(circuit, island, islands, inLoop);
-            var state = part.Solve(volts, wireAmps, sourceAmps);
-            if (state == CircuitState.Solved && load is { } one && inLoop[one] && islands[circuit.Loads[one].Plus] == island)
-                change = part.Change(circuit.Loads[one]);
+            var state = new CircuitIsland(circuit, island, islands, inLoop).Solve(volts, wireAmps, sourceAmps, onlyFirst);
             for (var i = 0; i < states.Length; i++)
                 if (inLoop[i] && islands[circuit.Loads[i].Plus] == island)
                     states[i] = state;
@@ -39,8 +34,7 @@ public static class CircuitSolver
                 if (islands[circuit.Sources[i].Plus] == island)
                     sources[i] = state;
         }
-        double?[] loadVolts = [.. circuit.Loads.Select((one, i) => states[i] == CircuitState.Solved ? volts[one.Plus] - volts[one.Minus] : null)];
-        return (new(volts, states, loadVolts, sources, wireAmps, sourceAmps), change);
+        return new(volts, states, [.. circuit.Loads.Select((load, i) => states[i] == CircuitState.Solved ? volts[load.Plus] - volts[load.Minus] : null)], sources, wireAmps, sourceAmps);
     }
 
     // A number that is not possible is an error of the caller, not a fault of the circuit.
@@ -54,6 +48,3 @@ public static class CircuitSolver
             throw new ArgumentException("An element names a net that does not exist, or its number is negative, not finite, or a load of 0 ohm.");
     }
 }
-
-// How the voltage of each net and the current of each element change. Null: a loop of 0 ohm shares the current.
-internal sealed record CircuitChange(double[] Volts, double?[] ConductorAmps, double?[] SourceAmps);

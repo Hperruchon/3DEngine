@@ -9,8 +9,10 @@ governed-by: [0275, 0289, 0290, 0291, 0292, 0400]
 writes:
   create:
     - tasks/TASK-0804-the-words-of-a-circuit.md
+    - Design.Electric/CarefulVoltages.cs
     - Design.Electric/CircuitExtremes.cs
     - Design.Electric/CircuitLines.cs
+    - Design.Electric/CircuitPaths.cs
     - Design.Electric/CircuitRange.cs
     - Design.Electric/MissingNumber.cs
     - Design.Electric/MotorRow.cs
@@ -77,3 +79,8 @@ high side, and motors can be blocked together or alone.
 - 2026-12-25: with no constant power, the answer equals the best of all choices: 14,052 loads, 10,195,884 circuits, at most 1.6E-14 V of difference. With
   constant power: 2,808,052 circuits, no choice past the answer. The program of this search is not in the repository.
 - 2026-12-25: twenty-one planted faults of twenty-one make a test fail.
+- 2026-12-25: the review of another agent found 2 critical, 2 high, 3 medium and 3 low findings. The rule of the signs stopped too early, and it took the
+  current of each load as positive. A new method replaces it: the side of each number follows from the shape of the circuit, or each choice is tried.
+- 2026-12-25: a program with each choice judged the words of small machines: 19,954,132 circuits, no false "good" and no false "refused". One word was
+  wrong beside a load that is refused itself. A small form of this program is a test.
+- 2026-12-25: forty-two planted faults of forty-two make a test fail.
