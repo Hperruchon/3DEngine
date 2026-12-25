@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The calculation of electricity: voltages, currents, the heat of a wire, a fuse and a battery (ADR-0400, row S5.1). Numbers in,
+       numbers out. Managed code only: it references the shared values, and no package. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Design.Values\Design.Values.csproj" />
+  </ItemGroup>
+
+  <!-- Phase R14f2 (TASK-0229): the APK of the phone holds this assembly, so the analyzer of platform compatibility (CA1416)
+       refuses an API that Android does not have. -->
+  <ItemGroup>
+    <SupportedPlatform Include="android" />
+  </ItemGroup>
+</Project>

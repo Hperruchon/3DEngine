@@ -22,6 +22,7 @@ const projects = [
   'Client.Vulkan',
   'Design.Contracts',
   'Design.Core',
+  'Design.Electric',
   'Design.Geometry.Manifold',
   'Design.Kernel',
   'Design.Mechanics',

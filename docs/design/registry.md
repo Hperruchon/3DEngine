@@ -34,7 +34,7 @@ Marks: [REPO] exists today, read on disk. [NEW] does not exist, checked by a sea
 
 ## 2. Projects and folders
 
-Since S1.1, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel`, `Design.Values` and `Design.Mechanics` (`DependencyDirectionGateTests.cs`) [REPO].
+Since S5.1, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel`, `Design.Values`, `Design.Mechanics` and `Design.Electric` (`DependencyDirectionGateTests.cs`) [REPO].
 
 | Project | State | Package that makes it | References | Holds |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Since S1.1, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel`
 | `Design.Mechanics` | [REPO] | S1.1 | `Design.Values` | `Motion/`, `Ground/`, `Bars/`, `Solid/`, `Air/`, `IForceSource`, `ForceRecord`, `BodyMotion`, `IMedium` |
 | `Design.AssemblyPlanning` | [NEW] | B11.9 | `Design.Kernel`, `Design.Values` | order of assembly, `IPairMotion` |
 | `Design.Making` | [NEW] | B7.2 | `Design.Values` | the print rules first; from B15.1 the rules of flat, wood, milling and bend |
-| `Design.Electric` | [NEW] | S5.1 | `Design.Values` | solver of circuits |
+| `Design.Electric` | [REPO] | S5.1 | `Design.Values` | solver of circuits |
 | `Design.Boards` | [NEW] | S9.1 | `Design.Values` | board rules, KiCad, maker files |
 
 - No block references another block. `Design.Core` passes plain numbers between them.
@@ -611,7 +611,7 @@ The project keeps the unit that the person typed. The screen can show another un
 
 - `Design.Mechanics/Motion`, `Ground` and `Air`: m, kg, s, N, N.m.
 - `Design.Mechanics/Bars` and `Solid`: mm, N, MPa. A parameter there ends with its unit (`lengthMm`, `stiffnessMPa`).
-- `Design.Making`: mm. `Design.Electric`: V, A, ohm, s. `Design.Boards`: whole half-nanometres.
+- `Design.Making`: mm. `Design.Electric`: V, A, ohm, W, s, m, °C, N.m, rad/s. `Design.Boards`: whole half-nanometres.
 - One converter: `Design.Values/Units.cs`. No other file holds a factor.
 - g = 9.81 m/s2, one constant in `Design.Mechanics`. All sheets use this value.
 

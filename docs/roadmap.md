@@ -77,6 +77,7 @@ row that left is never used again.
 - S1.1 — Our own calculation has its module, and each force has one form. v0.652, TASK-1612, ADR-0801.
 - P0.289 — The new window has a frame and its first piece, and a gate stops the growth of the old window. v0.653, TASK-1604, ADR-0802.
 - B1.0 — The expected answers of the gaps, and the table of ranges read in the standard. v0.654, TASK-0658.
+- S5.1 — The calculation of electricity has its module, and the wiring has no schematic. v0.655, TASK-0802, ADR-0400.
 
 ## Track 0 — Foundations
 
@@ -532,7 +533,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. Done at v0.642 (TASK-1611). | step 7, electronics |
-| S5.1 | Decision and empty module `Design.Electric`. | step 7, electronics |
+| S5.1 | Decision and empty module `Design.Electric`. Done at v0.655 (TASK-0802). | step 7, electronics |
 | S5.2 | Solver. | step 7, electronics |
 | S5.3 | Models, sign rule, missing number. | step 7, electronics |
 | S5.4 | Fuse, short circuit, heat of a wire, battery. | step 7, electronics |
