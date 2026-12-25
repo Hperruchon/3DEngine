@@ -289,9 +289,9 @@ internal sealed unsafe partial class WindowUi
     // part of less than 100 pixels on a side gives the whole picture.
     internal (double X0, double Y0, double X1, double Y1) FreePart()
     {
-        var (width, height) = (_frameDisplay.X, _frameDisplay.Y);
-        if (FreePixels(_panels.Concat(_fixed)) is not { } free)
-            return (-1.0, -1.0, 1.0, 1.0);
+        var (width, height) = (Math.Max(_frameDisplay.X, 1f), Math.Max(_frameDisplay.Y, 1f));
+        // ADR-0601: with no such part, the whole picture less the room of a docked answer card.
+        var free = FreePixels(_panels.Concat(_fixed)) ?? Pieces.AnswerCard.Room(new(0f, 0f, width, height));
         return ((2.0 * free.X / width) - 1.0, 1.0 - (2.0 * free.W / height), (2.0 * free.Z / width) - 1.0, 1.0 - (2.0 * free.Y / height));
     }
 
@@ -320,8 +320,8 @@ internal sealed unsafe partial class WindowUi
                 bottom = Math.Min(bottom, box.Y - 8f);
         }
 
-        if (portrait && _rowsUnder && _rowsArea is { } under)
-            bottom = Math.Min(bottom, under.Y - 8f);
+        bottom = portrait && _rowsUnder && _rowsArea is { } under ? Math.Min(bottom, under.Y - 8f) : bottom;
+        (left, top, right, bottom) = Pieces.AnswerCard.Room(new(left, top, right, bottom)) is var room ? (room.X, room.Y, room.Z, room.W) : default;
         if (right - left < 100f || bottom - top < 100f)
             return null;
         return new Vector4(left, top, right, bottom);

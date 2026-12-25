@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.659.
+Mis à jour le 25 décembre 2026, à la version v0.660.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -27,6 +27,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les programmes qui vérifient nos calculs | Vérifiés sur le PC : MuJoCo et CalculiX sont prêts, KiCad est téléchargé et s'installe plus tard |
 | Les textes en français | Commencé : la question « Cette pièce n’a pas de fichier » est en français ou en anglais, selon la langue du PC. Le reste arrive avec la nouvelle fenêtre |
 | Le cadre de la nouvelle fenêtre | Fait : la nouvelle fenêtre se construira morceau par morceau, et l'ancienne ne peut plus que raccourcir. Rien ne change encore à l'écran |
+| La carte des réponses | Faite : elle s'ouvre près de la pièce, se déplace et se fixe à droite ou en bas. « Status » est la première réponse qui l'utilise ; les contrôles suivront |
 | Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Un projet peut maintenant garder la fonction d'un jeu, par l'agent. L'app ne dit pas encore si le jeu est bon : c'est la tâche suivante (B1.2) |

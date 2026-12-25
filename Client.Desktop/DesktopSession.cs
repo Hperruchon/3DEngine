@@ -22,12 +22,13 @@ namespace Client.Desktop;
 // stops when the native library does not load (TASK-0036).
 internal sealed class DesktopSession : IDisposable
 {
-    private DesktopSession(DesignHost host, DesktopDocument document, AssetStore assets, bool agentDirect)
+    private DesktopSession(DesignHost host, DesktopDocument document, AssetStore assets, bool agentDirect, DeviceSettings device)
     {
         Host = host;
         Document = document;
         Assets = assets;
         AgentDirect = agentDirect;
+        Device = device;
     }
 
     // The session of the document.
@@ -38,6 +39,9 @@ internal sealed class DesktopSession : IDisposable
 
     // ADR-0046 item 2: the store of the assets, so the window and an agent read the same bytes.
     public AssetStore Assets { get; }
+
+    // ADR-0601 item 4 (row B2.3, TASK-1202): the settings of this device, beside the recent projects.
+    public DeviceSettings Device { get; }
 
     // ADR-0223 item 4 (phase P17b, TASK-0533): true for a run with the setting "Desktop:AgentDirect": the commands of an agent
     // change the Document directly, and the window says so. Else the host sends them to the fork of the agent (ADR-0223 item 1).
@@ -99,7 +103,7 @@ internal sealed class DesktopSession : IDisposable
         // ADR-0102 item 6: a project that a session holds, from the window, an agent or the setting "file", is a recent project.
         if (host.FileName is not null && host.Session.FilePath is { } held)
             document.Remember(held);
-        return (new DesktopSession(host, document, assets, agentDirect), 0, null);
+        return (new DesktopSession(host, document, assets, agentDirect, new DeviceSettings(Path.Combine(Path.GetDirectoryName(recent.File)!, DeviceSettings.FileName))), 0, null);
     }
 
     // The session closes first and waits for a command that still runs, then the backend is freed (DesignHost.Dispose).

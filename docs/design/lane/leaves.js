@@ -1,7 +1,6 @@
 // Each file of the old window: what replaces it, and the row that deletes it. check.js reads this list.
 module.exports=[
   ["WindowUi.cs","WindowFrame","B2.15"],
-  ["WindowUi.Card.cs","AnswerCard","B2.3"],
   ["WindowUi.Command.cs","CommandField","B2.9"],
   ["WindowUi.Constraints.cs","AssemblyMarks","B2.18"],
   ["WindowUi.Density.cs","nothing: 30 on the PC, 48 on the phone","B2.15"],

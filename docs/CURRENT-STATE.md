@@ -1353,3 +1353,22 @@ The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Nineteen planted fau
 program: no wrong "solved" in 60,000 random circuits, and at most 1.0e-13 V of difference in the usual ones. Its two reviews found 1 high, 4 medium
 and 6 low findings, all corrected. The high one: a load with no way back had a number. New tests: 15. New diagnostic codes: 0. Open entries: 4 of 15.
 These results are local, on Windows. The phone was not used.
+
+## v0.660 — An answer shows in a card near its part, and a person moves the card and docks it (B2.3, TASK-1202)
+
+"Status" of a body that a joint holds is the first answer of the card (ADR-0601). The later rows put their answers in it.
+
+- `Client.App/Window/AnswerCard.cs` draws the card near the part, at the right or at the bottom. A person drags its bar, folds it or closes it.
+- The card does not open over its part. With no free place it docks for this answer.
+- `Client.App/DeviceSettings.cs` keeps the place and the folded state in `settings.json` on the device. A project never holds them.
+- The texts of "Status" are in French and in English. `WindowUi.Card.cs` is gone.
+- `WindowTextGateTests` no longer takes the key of a dictionary for a text of the window.
+
+Not done: the keyboard way to the three places (B2.9). Until B2.8 the old ring takes the room near the part, so on a phone the card docks.
+The desktop started and showed its start page. No person opened the card there: the tests open it through the ring. The phone was not started.
+
+Seven planted faults of seven made their test fail. A review by another agent found 0 high, 5 medium and 6 low findings, and accepted ADR-0601
+on conditions. All are corrected, except the folded card that covers a tool of the old ring on a phone on its side: ADR-0601 names it.
+The test list holds 4512 (2838 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
+0 medium and 2 low.
+These results are local, on Windows.
