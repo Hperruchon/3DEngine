@@ -1,0 +1,25 @@
+{
+  "case": "M7-27",
+  "title": "The process of a part stays",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-27",
+  "rows": ["B7.1","B7.6"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "The union of two parts with different processes is a rule of section 7.3 with no case in the sheet. It is new here.",
+  "given": [
+    { "name": "part", "value": "a body with a process" },
+    { "name": "second part of the case", "value": "B7.6, and only if B6.6 is Done" }
+  ],
+  "answers": [
+    { "name": "process after a hole", "property": "still there" },
+    { "name": "process after a union with a part of the same process", "property": "still there" },
+    { "name": "process after a size change", "property": "still there" },
+    { "name": "process after a union with a part of another process", "property": "empty, and the app says it" },
+    { "name": "mirrored copy: file", "property": "its own STL file" },
+    { "name": "mirrored copy: text \"à faire 2 fois\"", "property": "absent" }
+  ],
+  "plantedErrors": [
+    { "error": "the field is on the body and the cut loses it", "name": "process after a hole", "value": "empty" },
+    { "error": "the first part gives its process to the union", "name": "process after a union with a part of another process", "value": "the process of the first part" },
+    { "error": "the mirrored copy counts as an instance", "name": "mirrored copy: file", "value": "the file of its source" }
+  ]
+}

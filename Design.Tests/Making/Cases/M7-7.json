@@ -1,0 +1,30 @@
+{
+  "case": "M7-7",
+  "title": "Two parts, two processes: the lid decides",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-7",
+  "rows": ["B7.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "sources": [
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "given": [
+    { "name": "drawn gap", "value": 0.33, "unit": "mm" },
+    { "name": "groove, machined", "value": "IT7: 0.030", "unit": "mm", "source": "FIT-106" },
+    { "name": "lid, printed, best", "value": "IT9: 0.074", "unit": "mm", "source": "FIT-106" },
+    { "name": "lid, printed, worst", "value": "IT14: 0.740", "unit": "mm", "source": "FIT-106" },
+    { "name": "range, low", "value": 0.14, "unit": "mm" },
+    { "name": "range, high", "value": 0.52, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "best gap, low", "unit": "mm", "value": 0.278, "tolerance": 0.000001, "sheet": "0.278", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "best gap, high", "unit": "mm", "value": 0.382, "tolerance": 0.000001, "sheet": "0.382", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "worst gap, low", "unit": "mm", "value": -0.055, "tolerance": 0.000001, "sheet": "-0.055", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "worst gap, high", "unit": "mm", "value": 0.715, "tolerance": 0.000001, "sheet": "0.715", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "answer", "verdict": "depends", "how": "the best class is inside, the worst class is not" },
+    { "name": "part that decides", "property": "lid" }
+  ],
+  "plantedErrors": [
+    { "error": "one process for the two parts", "name": "best gap, low", "value": 0.256, "unit": "mm" },
+    { "error": "the first part decides", "name": "part that decides", "value": "groove" }
+  ]
+}

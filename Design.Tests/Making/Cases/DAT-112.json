@@ -1,0 +1,38 @@
+{
+  "case": "DAT-112",
+  "title": "PETG, printed full: two products and one unknown",
+  "source": "docs/design/sheets/faits-a-confirmer.md, case DAT-112 and section 3.2",
+  "rows": ["B7.1"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "The values of the two products come from the sheet. This row did not read the data sheets of the maker again.",
+  "given": [
+    { "name": "Basic: tested strength and stiffness", "value": "50 and 1700 to 2845", "unit": "MPa" },
+    { "name": "Basic: breaking strength and stiffness", "value": "78 and 1900", "unit": "MPa" },
+    { "name": "HF: tested strength and stiffness", "value": "30 and 1410 to 2170; limit with 2000", "unit": "MPa" },
+    { "name": "HF: breaking strength and stiffness", "value": "67 and 1930", "unit": "MPa" },
+    { "name": "product not known", "value": "strength 30, stiffness 1410 to 2845", "unit": "MPa" },
+    { "name": "part of the strength that does no damage", "value": 0.42 },
+    { "name": "strain 1", "value": 0.68, "unit": "%" },
+    { "name": "strain 2", "value": 3.6, "unit": "%" }
+  ],
+  "answers": [
+    { "name": "not known: stiffness, low", "unit": "MPa", "value": 1410, "tolerance": 0.000001, "sheet": "1410", "how": "the lower of the two products" },
+    { "name": "not known: stiffness, high", "unit": "MPa", "value": 2845, "tolerance": 0.000001, "sheet": "2845", "how": "the higher of the two products" },
+    { "name": "not known: strain limit", "unit": "%", "value": 0.442882, "tolerance": 0.0005, "sheet": "0.443", "how": "0.42 x 30 / 2845" },
+    { "name": "HF: strain limit", "unit": "%", "value": 0.63, "tolerance": 0.0005, "sheet": "0.630", "how": "0.42 x 30 / 2000" },
+    { "name": "Basic: strain limit", "unit": "%", "value": 0.738137, "tolerance": 0.0005, "sheet": "0.738", "how": "0.42 x 50 / 2845" },
+    { "name": "HF: breaking strain", "unit": "%", "value": 3.4715, "tolerance": 0.005, "sheet": "3.47", "how": "67 / 1930" },
+    { "name": "Basic: breaking strain", "unit": "%", "value": 4.10526, "tolerance": 0.005, "sheet": "4.11", "how": "78 / 1900" },
+    { "name": "strain 0.68 %, Basic", "verdict": "good", "how": "below 0.738" },
+    { "name": "strain 0.68 %, HF", "verdict": "depends", "how": "above 0.630 and below the break" },
+    { "name": "strain 0.68 %, not known", "verdict": "depends", "how": "above 0.443, and the product decides" },
+    { "name": "strain 3.6 %, HF", "verdict": "refused", "how": "above the break" },
+    { "name": "strain 3.6 %, Basic", "verdict": "depends", "how": "below the break" },
+    { "name": "not printed full: answer", "verdict": "not-verified", "how": "no value for a part that is not full" }
+  ],
+  "plantedErrors": [
+    { "error": "one row \"PETG\" with the values of Basic", "name": "strain 0.68 %, not known", "value": "good" },
+    { "error": "one row \"PETG\" with the values of Basic", "name": "not known: strain limit", "value": 0.738137083, "unit": "%" },
+    { "error": "the limit with no damage is used as the break", "name": "strain 3.6 %, Basic", "value": "refused" }
+  ]
+}

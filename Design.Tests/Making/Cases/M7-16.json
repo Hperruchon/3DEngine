@@ -1,0 +1,30 @@
+{
+  "case": "M7-16",
+  "title": "Surfaces in the air",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-16",
+  "rows": ["B7.2","B7.10"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "B7.2 proves the six directions. The direction (0, 0, 1) is not in the sheet: this row added it, because no other one shows that the side of the normal is forgotten. B7.10 proves the three areas.",
+  "given": [
+    { "name": "direction of the plate", "value": "(0, 0, -1)" },
+    { "name": "rule", "value": "n . b < 0 and 2 (n . b)² > n . n, and the face is not on the plate; b goes away from the plate" }
+  ],
+  "answers": [
+    { "name": "normal (0, 0, -1): surface in the air", "property": "yes" },
+    { "name": "normal (1, 0, -1): surface in the air", "property": "no" },
+    { "name": "normal (1, 0, -1.01): surface in the air", "property": "yes" },
+    { "name": "normal (3, 0, -4): surface in the air", "property": "yes" },
+    { "name": "normal (1, 0, 0): surface in the air", "property": "no" },
+    { "name": "normal (0, 0, 1): surface in the air", "property": "no" },
+    { "name": "block 20 x 20 with a ledge of 5 on two opposite sides", "unit": "mm2", "value": 200, "tolerance": 0.000001, "sheet": "200", "how": "2 x 5 x 20" },
+    { "name": "box 1 on its floor, with the two bumps", "unit": "mm2", "value": 428.56, "tolerance": 0.000001, "sheet": "428.56", "how": "groove 104.8 x 63.2 less opening 103.2 x 60, less two bumps of 1.4" },
+    { "name": "box 1 on its floor, without the bumps", "unit": "mm2", "value": 431.36, "tolerance": 0.000001, "sheet": "431.36", "how": "groove 104.8 x 63.2 less opening 103.2 x 60" }
+  ],
+  "plantedErrors": [
+    { "error": "45 degrees counts as hanging", "name": "normal (1, 0, -1): surface in the air", "value": "yes" },
+    { "error": "the side of the normal is forgotten: a face that looks up also counts", "name": "normal (0, 0, 1): surface in the air", "value": "yes" },
+    { "error": "the face on the plate counts", "name": "block 20 x 20 with a ledge of 5 on two opposite sides", "value": 600, "unit": "mm2" },
+    { "error": "the bumps are forgotten", "name": "box 1 on its floor, with the two bumps", "value": 431.36, "unit": "mm2" },
+    { "error": "the lip of the back is forgotten", "name": "box 1 on its floor, without the bumps", "value": 335.36, "unit": "mm2" }
+  ]
+}

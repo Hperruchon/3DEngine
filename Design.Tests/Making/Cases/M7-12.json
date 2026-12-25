@@ -1,0 +1,18 @@
+{
+  "case": "M7-12",
+  "title": "Height on the limit",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-12",
+  "rows": ["B7.4"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "given": [
+    { "name": "height of the machine", "value": 250, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "250: answer", "verdict": "good", "how": "a length on a limit is inside (0.000001 mm)" },
+    { "name": "250.001: answer", "verdict": "refused", "how": "above the limit" }
+  ],
+  "plantedErrors": [
+    { "error": "strictly below the limit only", "name": "250: answer", "value": "refused" },
+    { "error": "the height is rounded to 0.01", "name": "250.001: answer", "value": "good" }
+  ]
+}

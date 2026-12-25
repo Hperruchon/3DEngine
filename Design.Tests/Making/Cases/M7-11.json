@@ -1,0 +1,36 @@
+{
+  "case": "M7-11",
+  "title": "Parts that enter only when they are turned",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-11",
+  "rows": ["B7.4"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "The random plates have sides of 150 to 350 and the random parts sides of 5 to 450, with no closed corner. The search tries 9001 angles from 0 to 90 degrees. 3 of the 20000 rectangles are nearer than 0.03 mm to the limit, and the search cannot judge them. The closed corner is not in this rule.",
+  "given": [
+    { "name": "plate", "value": "256 x 256", "unit": "mm" },
+    { "name": "rule", "value": "p >= q, plate a >= b, p > a, q <= b: it enters if b is at least the side that the plate needs" }
+  ],
+  "answers": [
+    { "name": "257 x 100: side that the plate needs", "unit": "mm", "value": 248.593245401, "tolerance": 0.001, "sheet": "248.593", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "257 x 100: answer", "verdict": "depends", "how": "it enters only when it is turned" },
+    { "name": "257 x 107: side that the plate needs", "unit": "mm", "value": 258.731073007, "tolerance": 0.001, "sheet": "258.731", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "257 x 107: answer", "verdict": "refused", "how": "more than the side of 256" },
+    { "name": "257 x 120: side that the plate needs", "unit": "mm", "value": 274.675802352, "tolerance": 0.001, "sheet": "274.676", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "257 x 120: answer", "verdict": "refused", "how": "more than the side of 256" },
+    { "name": "300 x 20: side that the plate needs", "unit": "mm", "value": 190.270100855, "tolerance": 0.001, "sheet": "190.270", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "300 x 20: answer", "verdict": "depends", "how": "it enters only when it is turned" },
+    { "name": "342 x 20: side that the plate needs", "unit": "mm", "value": 255.945305886, "tolerance": 0.001, "sheet": "255.945", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "342 x 20: answer", "verdict": "depends", "how": "it enters only when it is turned" },
+    { "name": "345 x 20: side that the plate needs", "unit": "mm", "value": 260.166738223, "tolerance": 0.001, "sheet": "260.167", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "345 x 20: answer", "verdict": "refused", "how": "more than the side of 256" },
+    { "name": "440 x 40: side that the plate needs", "unit": "mm", "value": 400.349715985, "tolerance": 0.001, "sheet": "400.35", "how": "(2 p q a + (p² - q²) √(p² + q² - a²)) / (p² + q²)" },
+    { "name": "440 x 40: answer", "verdict": "refused", "how": "more than the side of 256" },
+    { "name": "widest part of 257 that enters", "unit": "mm", "value": 105.038671968, "tolerance": 0.001, "sheet": "105.039", "how": "the width where the plate needs 256" },
+    { "name": "20000 random rectangles", "property": "the rule agrees with a search by small turns" }
+  ],
+  "plantedErrors": [
+    { "error": "only the long side is compared with the plate", "name": "257 x 100: answer", "value": "refused" },
+    { "error": "only the diagonal of the plate is compared", "name": "257 x 120: answer", "value": "depends" },
+    { "error": "p and q change places in the difference", "name": "257 x 107: side that the plate needs", "value": 104.6199296, "unit": "mm" },
+    { "error": "a turned part gives \"good\" with no word on the turn", "name": "342 x 20: answer", "value": "good" }
+  ]
+}

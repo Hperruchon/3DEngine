@@ -1,0 +1,29 @@
+{
+  "case": "M7-1",
+  "title": "Sides of box 1, made with IT11: the limits of the range are inside",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-1",
+  "rows": ["B7.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "sources": [
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "given": [
+    { "name": "width of the groove", "value": 63.2, "unit": "mm" },
+    { "name": "width of the lid", "value": 62.87, "unit": "mm" },
+    { "name": "class of the two sizes, best and worst", "value": "IT11" },
+    { "name": "IT11 above 50 to 80 mm", "value": 0.19, "unit": "mm", "source": "FIT-106" },
+    { "name": "range of \"slide-wide\" at 63.20, low", "value": 0.14, "unit": "mm" },
+    { "name": "range of \"slide-wide\" at 63.20, high", "value": 0.52, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "drawn gap", "unit": "mm", "value": 0.33, "tolerance": 0.000001, "sheet": "0.33", "how": "63.20 - 62.87" },
+    { "name": "made gap, low", "unit": "mm", "value": 0.14, "tolerance": 0.000001, "sheet": "0.140", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "made gap, high", "unit": "mm", "value": 0.52, "tolerance": 0.000001, "sheet": "0.520", "how": "drawn gap - (half width + half width) to drawn gap + (half width + half width)" },
+    { "name": "answer", "verdict": "good", "how": "a limit is inside the range" }
+  ],
+  "plantedErrors": [
+    { "error": "the limits of the range do not count as inside", "name": "answer", "value": "refused" },
+    { "error": "only one size has an error", "name": "made gap, low", "value": 0.235, "unit": "mm" },
+    { "error": "the whole width in place of the half", "name": "made gap, low", "value": -0.05, "unit": "mm" }
+  ]
+}

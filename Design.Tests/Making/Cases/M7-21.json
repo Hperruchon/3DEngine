@@ -1,0 +1,22 @@
+{
+  "case": "M7-21",
+  "title": "A box on one of its faces",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-21",
+  "rows": ["B7.4","B7.6"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "The volume has a sign: triangles that look to the inside give a negative volume.",
+  "given": [
+    { "name": "box", "value": "10 x 20 x 30", "unit": "mm" },
+    { "name": "face on the plate", "value": "the face of 10 x 30" }
+  ],
+  "answers": [
+    { "name": "height", "unit": "mm", "value": 20, "tolerance": 0.000001, "sheet": "20", "how": "the third side" },
+    { "name": "lowest point", "unit": "mm", "value": 0, "tolerance": 0.000001, "sheet": "0", "how": "the part is on the plate" },
+    { "name": "volume", "unit": "mm3", "value": 6000, "tolerance": 0.000001, "sheet": "6000", "how": "10 x 20 x 30" }
+  ],
+  "plantedErrors": [
+    { "error": "the part keeps its place in the drawing", "name": "height", "value": 30, "unit": "mm" },
+    { "error": "the part turns about its centre", "name": "lowest point", "value": -10, "unit": "mm" },
+    { "error": "a mirror in place of a turn", "name": "volume", "value": -6000, "unit": "mm3" }
+  ]
+}

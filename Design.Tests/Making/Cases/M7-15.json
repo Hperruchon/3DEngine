@@ -1,0 +1,31 @@
+{
+  "case": "M7-15",
+  "title": "The factor k of the measuring piece",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-15 and section 7.10",
+  "rows": ["B7.9"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "sources": [
+    { "standard": "NIST/SEMATECH e-Handbook of Statistical Methods, section 7.2.6.3 (public domain)", "read": "2026-12-25, for the example of 43 values" }
+  ],
+  "note": "The k of the code is a table of nine numbers. The code does not calculate a root of chi².",
+  "given": [
+    { "name": "formula", "value": "k = z √((n - 1)(1 + 1/n) / chi²), the two-sided approximation of the public handbook of NIST, section 7.2.6.3" }
+  ],
+  "answers": [
+    { "name": "k for 43 values, 90 percent, 99 percent", "unit": "1", "value": 2.217316, "tolerance": 0.0005, "sheet": "2.217", "how": "z √((n - 1)(1 + 1/n) / chi²), z for the middle 90 percent, chi² with n - 1 at the low 1 percent" },
+    { "name": "k for 5 values, 95 percent, 95 percent", "unit": "1", "value": 5.093526, "tolerance": 0.0006, "sheet": "5.094", "how": "the same formula" },
+    { "name": "k for 6 values, 95 percent, 95 percent", "unit": "1", "value": 4.422964, "tolerance": 0.0006, "sheet": "4.423", "how": "the same formula" },
+    { "name": "k for 7 values, 95 percent, 95 percent", "unit": "1", "value": 4.013377, "tolerance": 0.0006, "sheet": "4.013", "how": "the same formula" },
+    { "name": "k for 8 values, 95 percent, 95 percent", "unit": "1", "value": 3.736017, "tolerance": 0.0006, "sheet": "3.736", "how": "the same formula" },
+    { "name": "k for 9 values, 95 percent, 95 percent", "unit": "1", "value": 3.53493, "tolerance": 0.0006, "sheet": "3.535", "how": "the same formula" },
+    { "name": "k for 10 values, 95 percent, 95 percent", "unit": "1", "value": 3.381913, "tolerance": 0.0006, "sheet": "3.382", "how": "the same formula" },
+    { "name": "k for 12 values, 95 percent, 95 percent", "unit": "1", "value": 3.163289, "tolerance": 0.0006, "sheet": "3.163", "how": "the same formula" },
+    { "name": "k for 15 values, 95 percent, 95 percent", "unit": "1", "value": 2.954765, "tolerance": 0.0006, "sheet": "2.955", "how": "the same formula" },
+    { "name": "k for 20 values, 95 percent, 95 percent", "unit": "1", "value": 2.752285, "tolerance": 0.0006, "sheet": "2.752", "how": "the same formula" }
+  ],
+  "plantedErrors": [
+    { "error": "1 + 1/n is forgotten", "name": "k for 43 values, 90 percent, 99 percent", "value": 2.191974311, "unit": "1" },
+    { "error": "the factor of one side only", "name": "k for 43 values, 90 percent, 99 percent", "value": 1.8752, "unit": "1" },
+    { "error": "the chi² of the high end", "name": "k for 5 values, 95 percent, 95 percent", "value": 1.394079604, "unit": "1" }
+  ]
+}

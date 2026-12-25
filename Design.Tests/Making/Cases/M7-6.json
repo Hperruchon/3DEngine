@@ -1,0 +1,28 @@
+{
+  "case": "M7-6",
+  "title": "Sides of box 1 with the usual machining of ISO 2768",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-6",
+  "rows": ["B7.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "sources": [
+    { "standard": "ISO 2768-1:1989, table 1", "copy": "IS 2102 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.2102.1.1993.pdf, page 6 of the file (printed page 2)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "given": [
+    { "name": "drawn gap", "value": 0.33, "unit": "mm" },
+    { "name": "fine, above 30 to 120 mm", "value": "±0.15", "unit": "mm", "source": "ISO 2768-1:1989" },
+    { "name": "medium, above 30 to 120 mm", "value": "±0.3", "unit": "mm", "source": "ISO 2768-1:1989" },
+    { "name": "range, low", "value": 0.14, "unit": "mm" },
+    { "name": "range, high", "value": 0.52, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "worst gap, medium, low", "unit": "mm", "value": -0.27, "tolerance": 0.000001, "sheet": "-0.27", "how": "0.33 ± (0.3 + 0.3)" },
+    { "name": "worst gap, medium, high", "unit": "mm", "value": 0.93, "tolerance": 0.000001, "sheet": "0.93", "how": "0.33 ± (0.3 + 0.3)" },
+    { "name": "best gap, fine, low", "unit": "mm", "value": 0.03, "tolerance": 0.000001, "sheet": "0.03", "how": "0.33 ± (0.15 + 0.15)" },
+    { "name": "best gap, fine, high", "unit": "mm", "value": 0.63, "tolerance": 0.000001, "sheet": "0.63", "how": "0.33 ± (0.15 + 0.15)" },
+    { "name": "answer", "verdict": "refused", "how": "the best class leaves the range" }
+  ],
+  "plantedErrors": [
+    { "error": "the value of the table is read as a whole width", "name": "best gap, fine, low", "value": 0.18, "unit": "mm" },
+    { "error": "a part of the interval in the range is sufficient for \"depends\"", "name": "answer", "value": "depends" }
+  ]
+}

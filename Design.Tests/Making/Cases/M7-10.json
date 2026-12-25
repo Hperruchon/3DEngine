@@ -1,0 +1,27 @@
+{
+  "case": "M7-10",
+  "title": "Parts straight on a plate with a closed corner",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-10",
+  "rows": ["B7.4"],
+  "checked": "one agent: a simple known formula (rule 3 of \"Fast\")",
+  "note": "The two halves of the rail are 220 x 40 and 230 x 40. The rail of 440 is in M7-11. 256 x 238 is clear of the corner when its side of 256 lies along the side X.",
+  "given": [
+    { "name": "plate", "value": "256 x 256", "unit": "mm" },
+    { "name": "closed corner", "value": "18 x 28", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "106.4 x 66.4: answer", "verdict": "good", "how": "straight in one of the two directions, clear of the corner" },
+    { "name": "146.4 x 66.4: answer", "verdict": "good", "how": "straight in one of the two directions, clear of the corner" },
+    { "name": "256 x 238: answer", "verdict": "good", "how": "straight in one of the two directions, clear of the corner" },
+    { "name": "220 x 40: answer", "verdict": "good", "how": "straight in one of the two directions, clear of the corner" },
+    { "name": "230 x 40: answer", "verdict": "good", "how": "straight in one of the two directions, clear of the corner" },
+    { "name": "256 x 239: answer", "verdict": "depends", "how": "straight on the plate, only the corner stops it" },
+    { "name": "256 x 256: answer", "verdict": "depends", "how": "straight on the plate, only the corner stops it" },
+    { "name": "256 x 239: what decides", "property": "closed corner" }
+  ],
+  "plantedErrors": [
+    { "error": "the closed corner is forgotten", "name": "256 x 256: answer", "value": "good" },
+    { "error": "the closed corner refuses the part", "name": "256 x 239: answer", "value": "refused" },
+    { "error": "the part never turns by a quarter", "name": "256 x 238: answer", "value": "depends" }
+  ]
+}

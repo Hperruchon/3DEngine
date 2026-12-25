@@ -1,0 +1,52 @@
+{
+  "case": "M7-8",
+  "title": "Layers and the gap in height of box 1: only 0.16 is in the range",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-8",
+  "rows": ["B7.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "sources": [
+    { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
+  ],
+  "given": [
+    { "name": "first layer", "value": 0.2, "unit": "mm" },
+    { "name": "floor of the groove above the plate", "value": 32.4, "unit": "mm" },
+    { "name": "top of the groove above the plate", "value": 34.92, "unit": "mm" },
+    { "name": "lid, on its lower face", "value": 2.4, "unit": "mm" },
+    { "name": "IT11, to 3 mm", "value": 0.06, "unit": "mm", "source": "FIT-106" },
+    { "name": "range of \"slide-wide\" to 3 mm", "value": "0.060 to 0.180", "unit": "mm" },
+    { "name": "height that a printer makes", "value": "P(z) = F + h x floor((z - F) / h + 1/2); at the exact middle of a layer, the two values" }
+  ],
+  "answers": [
+    { "name": "layers of 0.08: gap 1", "unit": "mm", "value": 0.04, "tolerance": 0.000001, "sheet": "0.04", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.08: gap 2", "unit": "mm", "value": 0.12, "tolerance": 0.000001, "sheet": "0.12", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.08: gap 3", "unit": "mm", "value": 0.2, "tolerance": 0.000001, "sheet": "0.20", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.08, with IT11, low", "unit": "mm", "value": -0.02, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.08, with IT11, high", "unit": "mm", "value": 0.26, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.08: answer", "verdict": "depends", "how": "two heights are at the middle of a layer: one of the values passes, the others do not" },
+    { "name": "layers of 0.12: gap", "unit": "mm", "value": 0.16, "tolerance": 0.000001, "sheet": "0.16", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.12, with IT11, low", "unit": "mm", "value": 0.1, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.12, with IT11, high", "unit": "mm", "value": 0.22, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.12: answer", "verdict": "refused", "how": "the interval with IT11 against 0.06 to 0.18" },
+    { "name": "layers of 0.16: gap", "unit": "mm", "value": 0.12, "tolerance": 0.000001, "sheet": "0.12", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.16, with IT11, low", "unit": "mm", "value": 0.06, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.16, with IT11, high", "unit": "mm", "value": 0.18, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.16: answer", "verdict": "good", "how": "the interval with IT11 against 0.06 to 0.18" },
+    { "name": "layers of 0.20: gap", "unit": "mm", "value": 0.2, "tolerance": 0.000001, "sheet": "0.20", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.20, with IT11, low", "unit": "mm", "value": 0.14, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.20, with IT11, high", "unit": "mm", "value": 0.26, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.20: answer", "verdict": "refused", "how": "the interval with IT11 against 0.06 to 0.18" },
+    { "name": "layers of 0.24: gap", "unit": "mm", "value": 0.28, "tolerance": 0.000001, "sheet": "0.28", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.24, with IT11, low", "unit": "mm", "value": 0.22, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.24, with IT11, high", "unit": "mm", "value": 0.34, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.24: answer", "verdict": "refused", "how": "the interval with IT11 against 0.06 to 0.18" },
+    { "name": "layers of 0.28: gap", "unit": "mm", "value": 0.08, "tolerance": 0.000001, "sheet": "0.08", "how": "P(34.92) - P(32.40) - P(2.40)" },
+    { "name": "layers of 0.28, with IT11, low", "unit": "mm", "value": 0.02, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.28, with IT11, high", "unit": "mm", "value": 0.14, "tolerance": 0.000001, "how": "printed gap ± (0.030 + 0.030)" },
+    { "name": "layers of 0.28: answer", "verdict": "refused", "how": "the interval with IT11 against 0.06 to 0.18" }
+  ],
+  "plantedErrors": [
+    { "error": "the middle of a layer is calculated with binary numbers: one value in place of three", "name": "layers of 0.08: gap 2", "value": 0.2, "unit": "mm" },
+    { "error": "the drawn gap, with no layers", "name": "layers of 0.20: gap", "value": 0.12, "unit": "mm" },
+    { "error": "the best of the three values gives the word", "name": "layers of 0.08: answer", "value": "good" }
+  ]
+}

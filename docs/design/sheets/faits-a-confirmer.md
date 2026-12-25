@@ -139,7 +139,7 @@ Stop rule: two sessions on one judge with no first result. Then use the fallback
 - **Each cell has the standard and at least one other table. No cell has one source only.** State: `standard`.
 - Weakest cells (standard + FreeCAD): H11 and c11 for 120 to 140, 160 to 180 and 200 to 225 mm.
 - **Compared with `annex.md`: 114 numbers, 0 differences.** The old sentence of its section 5 ("All other cells come from the knowledge of an agent") is no longer true.
-- The sizes of the screwdriver bit are not among these numbers. They were read in the edition of 1975 of ISO 1173, table read as a picture: bit 6.292 to 6.350 across flats, corners 7.11 to 7.18; socket 6.390 to 6.448, corners at least 7.22. State `standard`, edition 1975. The present edition was not found. B7.0 looks for it before the code of the handle (B7.5).
+- The sizes of the screwdriver bit are not among these numbers. They were read in the edition of 1975 of ISO 1173, table read as a picture: bit 6.292 to 6.350 across flats, corners 7.11 to 7.18; socket 6.390 to 6.448, corners at least 7.22. State `standard`, edition 1975. The present edition is ISO 1173:2001. B7.0 found it in a catalogue on 2026-12-25. Its text is not free, so the sizes keep the mark "edition 1975".
 - Compared with the sheets: 25 numbers, 0 differences.
 - The widths IT6 to IT14 up to 500 mm (117 values) equal the standard. State `standard`.
 - **One wrong public cell**: Wikipedia gives c11 for 6 to 10 mm as -80/-205. The correct value is -80/-170. Read the standard first.

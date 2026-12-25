@@ -1,0 +1,32 @@
+{
+  "case": "M7-14",
+  "title": "Ten measures of each: some drawn gaps work",
+  "source": "docs/design/sheets/nervures-fabrication.md, case M7-14",
+  "rows": ["B7.9"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "tongues, drawn 10", "value": "10.04, 10.06, 10.05, 10.07, 10.03, two times", "unit": "mm" },
+    { "name": "slots, drawn 10", "value": "9.94, 9.96, 9.95, 9.93, 9.97, two times", "unit": "mm" },
+    { "name": "k for 10 measures, 95 percent of the parts, 95 percent confidence", "value": 3.382 },
+    { "name": "error of the calliper, c", "value": 0.03, "unit": "mm", "source": "a choice, he can type his own" },
+    { "name": "range, low", "value": 0.14, "unit": "mm" },
+    { "name": "range, high", "value": 0.52, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "s of the tongues", "unit": "mm", "value": 0.01490712, "tolerance": 0.00001, "sheet": "0.01491", "how": "deviation with n - 1" },
+    { "name": "outside, low", "unit": "mm", "value": -0.030415879, "tolerance": 0.0001, "sheet": "-0.0304", "how": "mean difference ± (k x s + 0.03)" },
+    { "name": "outside, high", "unit": "mm", "value": 0.130415879, "tolerance": 0.0001, "sheet": "0.1304", "how": "mean difference ± (k x s + 0.03)" },
+    { "name": "drawn 0.33 becomes, low", "unit": "mm", "value": 0.069168241, "tolerance": 0.0001, "sheet": "0.0692", "how": "drawn + insideLow - outsideHigh, drawn + insideHigh - outsideLow" },
+    { "name": "drawn 0.33 becomes, high", "unit": "mm", "value": 0.390831759, "tolerance": 0.0001, "sheet": "0.3908", "how": "drawn + insideLow - outsideHigh, drawn + insideHigh - outsideLow" },
+    { "name": "drawn 0.33: answer", "verdict": "depends", "how": "the mean gap 0.23 is in the range, the interval is not" },
+    { "name": "permitted drawn gap, low", "unit": "mm", "value": 0.400831759, "tolerance": 0.0001, "sheet": "0.4008", "how": "range less the errors" },
+    { "name": "permitted drawn gap, high", "unit": "mm", "value": 0.459168241, "tolerance": 0.0001, "sheet": "0.4592", "how": "range less the errors" },
+    { "name": "drawn 0.43 becomes, low", "unit": "mm", "value": 0.169168241, "tolerance": 0.0001, "sheet": "0.1692", "how": "drawn + insideLow - outsideHigh, drawn + insideHigh - outsideLow" },
+    { "name": "drawn 0.43 becomes, high", "unit": "mm", "value": 0.490831759, "tolerance": 0.0001, "sheet": "0.4908", "how": "drawn + insideLow - outsideHigh, drawn + insideHigh - outsideLow" },
+    { "name": "drawn 0.43: answer", "verdict": "good", "how": "the interval is inside the range" }
+  ],
+  "plantedErrors": [
+    { "error": "k of five measures", "name": "outside, high", "value": 0.155936869, "unit": "mm" },
+    { "error": "the mean gap alone gives the word", "name": "drawn 0.33: answer", "value": "good" }
+  ]
+}
