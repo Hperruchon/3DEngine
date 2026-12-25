@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0030', '0083']
-amended-by: ['0100', '0106', '0174', '0205']
+amended-by: ['0100', '0106', '0174', '0205', '0800']
 affects:
   - Client.App/ProjectFiles.cs
   - Client.App/ISessionHost.cs
@@ -115,3 +115,5 @@ the dialogs of the system need a person: the tests give their results as samples
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-04 · TASK-0508 · ADR-0205 amends item 9: the phone has project files through a private working file.
+- 2026-12-25 · TASK-1603 · ADR-0800 item 8 amends item 5: the question has its texts in the language files, and new words for "Discard"
+  and "Cancel". The answers do the same as before.

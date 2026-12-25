@@ -44,6 +44,9 @@ namespace Client.Desktop;
 // runs the measure of PhoneMeasure in the first part document, as the extra "measure" of the phone does, and writes its lines to
 // the standard error. Give it as --Desktop:Measure=true.
 //
+// ADR-0800 item 4 (TASK-1603): the setting "Desktop:Language" (fr or en) chooses the language of the window for one run. By default
+// the window has the language of the system. Give it as --Desktop:Language=en.
+//
 // The document file (ADR-0030, TASK-0092): DesktopSession gives the rules.
 internal sealed class DesktopSurface : IDisposable
 {
@@ -77,6 +80,8 @@ internal sealed class DesktopSurface : IDisposable
 
     // V15 (TASK-0632): the measure of the frames.
     public const string MeasureSetting = "Desktop:Measure";
+
+    public const string LanguageSetting = "Desktop:Language";
 
     private readonly WebApplication _app;
 
@@ -138,6 +143,13 @@ internal sealed class DesktopSurface : IDisposable
         var measureSetting = builder.Configuration[MeasureSetting] ?? "false";
         if (!bool.TryParse(measureSetting, out var measure))
             return (null, ExitSettingInvalid, $"The setting '{MeasureSetting}' must be true or false, and '{measureSetting}' is not.");
+
+        if (builder.Configuration[LanguageSetting] is { } language)
+        {
+            if (!WindowTexts.Has(language))
+                return (null, ExitSettingInvalid, $"The setting '{LanguageSetting}' must be fr or en, and '{language}' is not.");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        }
 
         var (session, code, message) = DesktopSession.Open(builder.Configuration, file);
         if (session is null)

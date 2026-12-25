@@ -488,7 +488,7 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Contains(WindowUi.ExportStepLabel, names);
         Assert.Contains(WindowUi.ImportStlLabel, names);
 
-        var discard = ui.ItemRectangle($"{WindowUi.QuestionItem}:{WindowUi.DiscardLabel}") ?? throw new InvalidOperationException("No question.");
+        var discard = ui.ItemRectangle(WindowUi.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
         var (x, y) = ((discard.X + discard.Z) / 2, (discard.Y + discard.W) / 2);
         foreach (var phase in new[] { Core.Input.PointerPhase.Down, Core.Input.PointerPhase.Up })
         {

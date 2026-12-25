@@ -22,8 +22,9 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0102 item 5 (Q3 A, TASK-0316): the question before a change of project while the document has no file.
     public const string QuestionItem = "Question";
-    public const string DiscardLabel = "Discard";
-    public const string CancelLabel = "Cancel";
+
+    // The item of an answer. Its name does not depend on the language.
+    internal static string AnswerItem(ChangeAnswer answer) => $"{QuestionItem}:{answer}";
 
     // ADR-0102 item 6 (TASK-0316): the item of a recent row is its path.
     public static string RecentItem(string path) => $"Recent:{path}";
@@ -156,21 +157,21 @@ internal sealed unsafe partial class WindowUi
     }
 
     // ADR-0102 item 5 (Q3 A, TASK-0316): before a change of project while the document has no file and holds a command,
-    // the window asks: "Save as..." saves it first, "Discard" leaves its journal in the folder of unsaved documents (ADR-0030
-    // item 6) and changes, and "Cancel" changes nothing.
+    // the window asks: the first answer saves it, the second one leaves its journal in the folder of unsaved documents
+    // (ADR-0030 item 6) and changes, and the last one changes nothing. ADR-0800: its texts are in the language files.
     private void QuestionWindow(Vector2 displaySize)
     {
         var width = Math.Min(480f, displaySize.X - 32f - _inset.X - _inset.Z);
         ImGui.SetNextWindowPos(new Vector2(displaySize.X / 2f, displaySize.Y / 2f), ImGuiCond.Always, new Vector2(0.5f, 0.5f));
         ImGui.SetNextWindowSize(new Vector2(width, 0f), ImGuiCond.Always);
-        if (ImGui.Begin("The part has no file###Question", ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings))
+        if (ImGui.Begin($"{_texts.Get("unsaved.title")}###Question", ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings))
         {
             ImGui.PushTextWrapPos(0f);
-            ImGui.TextUnformatted("This part has no file. Save it as a project before the change?");
+            ImGui.TextUnformatted(_texts.Get("unsaved.text"));
             ImGui.PopTextWrapPos();
             Item(QuestionItem);
             var full = new Vector2(-1f, LeastControlHeight);
-            foreach (var (label, answer) in new[] { (SaveAsLabel, ChangeAnswer.SaveAs), (DiscardLabel, ChangeAnswer.Discard), (CancelLabel, ChangeAnswer.Cancel) })
+            foreach (var (label, answer) in new[] { (_texts.Get("unsaved.save-as"), ChangeAnswer.SaveAs), (_texts.Get("unsaved.continue"), ChangeAnswer.Discard), (_texts.Get("unsaved.back"), ChangeAnswer.Cancel) })
             {
                 if (ImGui.Button($"{label}##Question", full))
                 {
@@ -178,7 +179,7 @@ internal sealed unsafe partial class WindowUi
                     _actions.Add(new AnswerAction(answer));
                 }
 
-                Item($"{QuestionItem}:{label}");
+                Item(AnswerItem(answer));
             }
 
             AddPanelRectangle();

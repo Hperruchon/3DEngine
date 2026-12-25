@@ -131,6 +131,16 @@ newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux ca
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
 
+### R-0700 · A person cannot choose the language in the window
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Client.App/Texts/WindowTexts.cs`, `docs/design/annex.md` (section 3, W5), `docs/design/screens.md` (the page « Réglages »), ADR-0800, TASK-1603
+The plan asks for a small choice that the device keeps. No row of `docs/design/order.md` names the page « Réglages » with its part « Langue ».
+TASK-1603 did not add the choice to the present start page, because B2.10 replaces this page. The window has the language of the system.
+Exit: a row of milestone 2 makes the choice, and the device keeps it.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

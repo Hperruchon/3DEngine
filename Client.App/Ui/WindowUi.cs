@@ -199,6 +199,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
     private readonly IntPtr _context;
     private readonly string _address;
 
+    // ADR-0800: the texts of the language of the person.
+    private readonly WindowTexts _texts;
+
     // ADR-0015 item 7 and ADR-0032 item 7: the length unit of the document, which the pad shows beside
     // each field. The host gives the unit of its session, which the header of the file gave (P8e,
     // TASK-0119). Until TASK-0119 the pad showed the constant mm.
@@ -282,6 +285,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             throw new InvalidOperationException("The vertex of Dear ImGui does not have the layout of UiVertex.");
 
         _address = address;
+        _texts = WindowTexts.Of(System.Globalization.CultureInfo.CurrentUICulture);
         _unit = lengthUnit;
         Phone = phone;
         _density = phone ? RowDensity.ForTouch : DeviceDensity;
@@ -302,13 +306,22 @@ internal sealed unsafe partial class WindowUi : IDisposable
         ImFontConfigPtr font = ImGuiNative.ImFontConfig_ImFontConfig();
         font.FontDataOwnedByAtlas = false;
         font.RasterizerDensity = fontDensity > 0f && float.IsFinite(fontDensity) ? fontDensity : 1f;
-        io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, FontSize, font);
-        _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, FontSize, font);
-        // ADR-0117 item 1 (phase R18d, TASK-0342): Instrument Sans again at the size of the name of a body, for its first row.
-        _titleFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, TitleSize, font);
-        // Phase R31b (TASK-0420): Instrument Sans again at the size of the text of a list, for the compact rows of the structure
-        // view.
-        _listFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, ListSize, font);
+        fixed (ushort* characters = Characters)
+        {
+            font.GlyphRanges = (nint)characters;
+            io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, FontSize, font);
+            _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, FontSize, font);
+            // ADR-0117 item 1 (phase R18d, TASK-0342): Instrument Sans again at the size of the name of a body, for its first row.
+            _titleFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, TitleSize, font);
+            // Phase R31b (TASK-0420): Instrument Sans again at the size of the text of a list, for the compact rows of the
+            // structure view.
+            _listFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, ListSize, font);
+
+            // The atlas is built here, while the ranges are pinned: NewFrame refuses a font atlas that is not built, and the
+            // native library stops the process on a failed check (TASK-0084).
+            _atlas = BuildAtlas(io);
+        }
+
         font.Destroy();
 
         var style = ImGui.GetStyle();
@@ -322,10 +335,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
         // ADR-0078 item 1 (TASK-0246): the colours of the theme of the redesign; the sizes above stay.
         Theme.Apply(style);
-
-        // The atlas is built here: NewFrame refuses a font atlas that is not built, and the
-        // native library stops the process on a failed check (TASK-0084).
-        _atlas = BuildAtlas(io);
     }
 
     // ADR-0078 (TASK-0246): a colour of the style of this panel, and its sizes, for a test that may not name the library.
@@ -903,6 +912,10 @@ internal sealed unsafe partial class WindowUi : IDisposable
         System.Runtime.InteropServices.Marshal.Copy(bytes, 0, pointer, bytes.Length);
         return (pointer, bytes.Length);
     }
+
+    // ADR-0800 item 6: the characters of the atlas, as pairs of a first and a last character: Latin-1, then œ and Œ, the curved
+    // quotes and the three dots. Dear ImGui takes Latin-1 only when a font gives no range. A zero ends the list.
+    private static readonly ushort[] Characters = [0x0020, 0x00FF, 0x0152, 0x0153, 0x2018, 0x201D, 0x2026, 0x2026, 0];
 
     // The two fonts of ADR-0091, and the font of a value.
     private readonly (nint Pointer, int Length)[] _fontData;

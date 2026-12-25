@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0027', '0078']
-amended-by: ['0117', '0175']
+amended-by: ['0117', '0175', '0800']
 affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Values.cs
@@ -67,3 +67,4 @@ instance of a variable font.
   the name of a body.
 - 2026-11-20 · TASK-0420 · ADR-0175 item 4 amends item 2: the atlas holds Instrument Sans a fourth time, at 20 pixels,
   for the text of a compact row of a list.
+- 2026-12-25 · TASK-1603 · ADR-0800 item 6 amends item 2: each font of the atlas also has œ, Œ, the curved quotes and the three dots.

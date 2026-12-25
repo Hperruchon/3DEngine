@@ -98,8 +98,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         return default;
     }
 
-    // Item 5: "Save as..." opens the save dialog and keeps the change until the save; "Discard" leaves the journal in the folder
-    // of unsaved documents (ADR-0030 item 6) and changes; "Cancel" drops the change.
+    // Item 5: SaveAs opens the save dialog and keeps the change until the save; Discard leaves the journal in the folder of unsaved
+    // documents (ADR-0030 item 6) and changes; Cancel drops the change.
     public FileOutcome Answer(ChangeAnswer answer)
     {
         Asking = false;
