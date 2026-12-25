@@ -328,6 +328,11 @@ public sealed class RepeatShapeTests
         Assert.Equal(DiagnosticCodes.RepeatNotWhole, whole.Fault(plate, PlanarBoolean.Union(PlanarBoolean.Union(plate, far)!, whole.Kernel))?.Code);
         Assert.Contains(": ribs 0 to 3.", whole.Fault(PlanarBoolean.Union(plate, far)!, PlanarBoolean.Union(covered, whole.Kernel))?.Message, StringComparison.Ordinal);
 
+        // A small block that goes only into the first 0.2 mm of a rib along the row, from below its top.
+        var small = PlanarBoolean.Union(plate, KernelSolid.Box(Guid.NewGuid(), new Rational(2, 5), 2, new Rational(4, 5)).Translate(new(new Rational(-34, 5), 0, 5)))!;
+        var beside = RaisedRibs.Of(command, plate).Ribs!;
+        Assert.Contains(": rib 0.", beside.Fault(small, PlanarBoolean.Union(small, beside.Kernel))?.Message, StringComparison.Ordinal);
+
         // Check 3 names the ribs when each top is whole: a bar through the middle of the ribs, and a bar that touches the tops with one edge.
         var through = KernelSolid.Box(Guid.NewGuid(), 40, 2, new Rational(1, 5)).Translate(new(0, 0, 5 + (height / 2)));
         var (six, eight) = (new Rational(3, 5), new Rational(4, 5));
@@ -378,6 +383,18 @@ public sealed class RepeatShapeTests
         var floor = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = tray })).Faces.Single(face => face.Reference.Element == "side" && Math.Abs(face.Point.Y - 2) < Near).Reference;
         var (_, _, added) = await Ribbed(objects, Row(tray, tray, "side") with { ItemId = floor.ItemId, DirectionX = 0, DirectionZ = 1 });
         Assert.Equal(4 * 32 * 0.96, added, Near);
+    }
+
+    // Item 8, check 4: a very low rib with its whole end on a straight wall is good.
+    [Theory]
+    [InlineData(0.001)]
+    [InlineData(0.0019)]
+    public void A_Low_Rib_Ends_On_A_Wall(double height)
+    {
+        var plate = KernelSolid.Box(Guid.NewGuid(), 20, 20, 10);
+        var body = PlanarBoolean.Union(plate, KernelSolid.Box(Guid.NewGuid(), 20, 5, 10).Translate(new(0, 7, 5)))!;
+        var ribs = RaisedRibs.Of(Row(Guid.NewGuid(), plate.Polygons[0].Tag.Feature, "+z") with { CommandId = Guid.NewGuid(), Height = height, Clearance = 0 }, body).Ribs!;
+        Assert.Null(ribs.Fault(body, PlanarBoolean.Union(body, ribs.Kernel)));
     }
 
     // Item 3: two rows that meet at an edge of a turned box have the same corners there.

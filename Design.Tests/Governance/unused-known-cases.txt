@@ -51,7 +51,6 @@ Design.Geometry.Manifold.Native.ManifoldNative.manifold_meshgl64_merge_length(ni
 Design.Kernel.Brep.Holes
 Design.Kernel.Bsp.ExactSignsOnThisThread
 Design.Kernel.PlanarBoolean.BooleansOnThisThread
-Design.Kernel.PlaneR.Through(Design.Kernel.Vector3R, Design.Kernel.Vector3R, Design.Kernel.Vector3R)
 Design.Kernel.Predicates
 Client.Core.Gizmo.TranslateGizmo.Axis(Client.Core.Input.GizmoHandle)
 Client.Core.Gizmo.TranslateGizmo.Plane(Client.Core.Input.GizmoHandle)

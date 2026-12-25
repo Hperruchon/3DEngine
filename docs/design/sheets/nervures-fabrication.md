@@ -221,7 +221,7 @@ Use the card of milestone 2 (row B2.3). The place of "Répéter" is in screens.m
 ## 6.8 Limits, speed, stop rule
 
 - Limits of part 1: flat faces, 1000 copies, no imported STL face, no rounded rib ends.
-- Speed target [A]: 60 ribs in less than 1 s on the PC and less than 10 s on the phone. These are the limits of `annex.md` for "no sign" and "in the background". Measured on the PC in B6.2: 60 ribs take 0.1 s, and 0.2 s on a turned body (ADR-0606). The phone is not measured.
+- Speed target [A]: 60 ribs in less than 1 s on the PC and less than 10 s on the phone. These are the limits of `annex.md` for "no sign" and "in the background". Measured on the PC in B6.2: 60 ribs take 0.1 s, 0.2 s on a turned body, and 5 s on a plate with ten round holes, which misses the target (ADR-0606). The phone is not measured.
 - If it is too slow: build the result directly. Cut the face in strips and add sides and tops. Keep the two checks.
 - Stop rule: two failures, then a fresh agent one time, then park. Fallback: raised rectangular ribs on one flat face, spacing mode, stop at openings.
 

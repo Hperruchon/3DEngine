@@ -109,7 +109,7 @@ row that left is never used again.
 - S4.1 — A person touches a thin part and types a force, and the app says if the part holds. v0.684, TASK-1617, ADR-0803.
 - P0.503 — The second codebase review of 2026-12-25 is a record. v0.685, TASK-0810.
 - S2.4 — Linked parts move in time, and a motion that does not settle gives its reason and no number. v0.686, TASK-1619.
-- B6.2 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole. v0.679, TASK-1209, ADR-0606.
+- B6.2 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole. v0.687, TASK-1209, ADR-0606.
 
 ## Track 0 — Foundations
 
@@ -314,7 +314,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B6.0 | Answers. Done at v0.640 (TASK-1201). | 6 |
 | B6.1 | Function of the row. Done at v0.677 (TASK-1208). | 6 |
-| B6.2 | `RepeatShape`, raised rib, speed. Done at v0.679 (TASK-1209). | 6 |
+| B6.2 | `RepeatShape`, raised rib, speed. Done at v0.687 (TASK-1209). | 6 |
 | B6.3 | Change, remove, rebuild, undo. | 6 |
 | B6.4 | Card of the repeat. | 6 |
 | B6.5 | Groove, hole, grid, copies left out. | 6 |

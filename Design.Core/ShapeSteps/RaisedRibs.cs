@@ -53,6 +53,9 @@ internal sealed class RaisedRibs
         public Vector3R Local(Vector3R point) => Place(point) is var (x, y) ? new(x, y, (point - Origin).Dot(N) / N.Dot(N)) : default;
     }
 
+    // One face of the body in the numbers of the frame.
+    private sealed record Place(PlaneR Plane, (double Low, double High) X, (double Low, double High) Y, (double Low, double High) Z, Lazy<IReadOnlyList<Vector3R>> Corners);
+
     // Item 3: the planes that a side or a top of a rib can take: those of the body, then the upright plane through each edge of the face.
     private sealed class Stops
     {
@@ -84,6 +87,7 @@ internal sealed class RaisedRibs
     private readonly RepeatShapeCommand _repeat;
     private readonly Frame _frame;
     private readonly IReadOnlyList<Rib> _ribs;
+    private (KernelSolid? Body, List<Place> Faces) _places = (null, []);
 
     private RaisedRibs(RepeatShapeCommand repeat, Frame frame, RepeatLayout row, IReadOnlyList<RepeatCopy> copies, IReadOnlyList<Rib> ribs, Rational fullLength)
     {
@@ -227,6 +231,8 @@ internal sealed class RaisedRibs
             $"Behind the face, the body is thinner than {Hidden} mm, or an edge of the face is sharper than a right angle and needs a margin{Where(thin)}"));
     }
 
+    private double Skipped => Math.Min(LeastSize, _repeat.Height / 3);
+
     private double Hidden => Math.Min(_repeat.Height / HiddenPart, MostHidden);
 
     private string Where(IReadOnlyList<Rib> ribs)
@@ -261,11 +267,12 @@ internal sealed class RaisedRibs
         => [.. Parts(body, low, high, -NearLimit).Where(met => met.Parts.Count > 0).Select(met => met.Rib)];
 
     // Item 8, check 4: the ribs that touch the body beside a common surface. A part of a wall that touches a rib must lie on a side of it, or beside a
-    // part that does. The first 0.001 mm above the face is left out, because each wall that leans away from the rib starts at its foot.
+    // part that does. The first 0.001 mm above the face is left out, or a third of the height when this is less, because each wall that leans away
+    // from the rib starts at its foot.
     private IReadOnlyList<Rib> Pinched(KernelSolid body)
-        => [.. Parts(body, LeastSize, _repeat.Height + NearLimit, NearLimit).Where(met =>
+        => [.. Parts(body, Skipped, _repeat.Height + NearLimit, NearLimit).Where(met =>
         {
-            var common = met.Parts.Where(part => met.Rib.Sides.Any(side => IsOn(part.Plane, side)) && Extent(part.Corners, corner => corner.Z) > Least
+            var common = met.Parts.Where(part => met.Rib.Sides.Any(side => IsOn(part.Plane, side)) && Extent(part.Corners, corner => corner.Z) > Rational.FromDouble(Skipped)
                 && (Extent(part.Corners, corner => corner.X) > Least || Extent(part.Corners, corner => corner.Y) > Least)).ToList();
             return met.Parts.Except(common).Any(part => part.Corners.Append(part.Corners.Aggregate((a, b) => a + b) * (Rational.One / part.Corners.Count))
                 .Any(corner => !common.Any(side => InBox(side.Corners, corner - Step, corner + Step) is not null)));
@@ -274,22 +281,43 @@ internal sealed class RaisedRibs
         }).Select(met => met.Rib)];
 
     // For each rib, the parts of the faces of the body that are in its box between two heights, in the numbers of the frame. The sides of the box are
-    // moved out by a length. The doubles only leave out the faces that are far from the box.
+    // moved out by a length. The doubles only leave out the faces that are far from the box, and the exact corners of a face are calculated once.
     private IEnumerable<(Rib Rib, List<(PlaneR Plane, IReadOnlyList<Vector3R> Corners)> Parts)> Parts(KernelSolid body, double low, double high, double grown)
     {
-        var (origin, n) = (_frame.Origin.ToDoubles(), _frame.N.ToDoubles());
-        double Height(Vector3R point) => point.ToDoubles() is var (x, y, z) ? ((x - origin.X) * n.X) + ((y - origin.Y) * n.Y) + ((z - origin.Z) * n.Z) : 0;
-        var faces = body.Polygons.Where(polygon => polygon.Vertices.Select(Height).ToList() is var heights && heights.Max() >= low - NearLimit && heights.Min() <= high + NearLimit)
-            .Select(polygon => (polygon.Plane, Corners: (IReadOnlyList<Vector3R>)[.. polygon.Vertices.Select(_frame.Local)]))
-            .Select(face => (face.Plane, face.Corners, Low: face.Corners.Min(corner => corner.X), High: face.Corners.Max(corner => corner.X))).ToList();
         var moved = Rational.FromDouble(grown);
+        var faces = Places(body);
         foreach (var rib in _ribs)
         {
             var from = new Vector3R(rib.Corners[0].X - moved, rib.Corners[0].Y - moved, Rational.FromDouble(low));
             var to = new Vector3R(rib.Corners[2].X + moved, rib.Corners[2].Y + moved, Rational.FromDouble(high));
-            yield return (rib, [.. faces.Where(face => face.High >= from.X && face.Low <= to.X).Select(face => (face.Plane, Corners: InBox(face.Corners, from, to)))
-                .Where(part => part.Corners is not null).Select(part => (part.Plane, part.Corners!))]);
+            var (first, last) = (from.ToDoubles(), to.ToDoubles());
+            yield return (rib, [.. faces.Where(face => IsBeside(face.X, first.X, last.X) && IsBeside(face.Y, first.Y, last.Y) && IsBeside(face.Z, first.Z, last.Z))
+                .Select(face => (face.Plane, Corners: InBox(face.Corners.Value, from, to))).Where(part => part.Corners is not null).Select(part => (part.Plane, part.Corners!))]);
         }
+
+        static bool IsBeside((double Low, double High) face, double from, double to) => face.High >= from - NearLimit && face.Low <= to + NearLimit;
+    }
+
+    // The faces of the body in the numbers of the frame: the range of each axis in doubles, and the exact corners when a rib needs them. The checks and
+    // the backend read the same body one after the other.
+    private List<Place> Places(KernelSolid body)
+    {
+        if (ReferenceEquals(_places.Body, body))
+            return _places.Faces;
+        var (origin, u, v, n) = (_frame.Origin.ToDoubles(), _frame.U.ToDoubles(), _frame.V.ToDoubles(), _frame.N.ToDoubles());
+        var faces = body.Polygons.Select(polygon =>
+        {
+            var points = polygon.Vertices.Select(vertex => vertex.ToDoubles()).ToList();
+            (double, double) Range((double X, double Y, double Z) axis)
+            {
+                var along = points.ConvertAll(point => ((point.X - origin.X) * axis.X) + ((point.Y - origin.Y) * axis.Y) + ((point.Z - origin.Z) * axis.Z));
+                return (along.Min(), along.Max());
+            }
+
+            return new Place(polygon.Plane, Range(u), Range(v), Range(n), new(() => [.. polygon.Vertices.Select(_frame.Local)]));
+        }).ToList();
+        _places = (body, faces);
+        return faces;
     }
 
     // The part of a convex polygon in the box from one corner to the other, or null.

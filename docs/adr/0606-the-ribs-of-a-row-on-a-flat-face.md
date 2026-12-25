@@ -68,7 +68,8 @@ written before the code (`Design.Tests/Repeat/Cases/`).
       such a solid. The message asks for a margin or a clearance.
 
    The numbers of the points 1 and 2 are fractions with no rounding, and they are equal exactly. The points 3 and 4 count a length of 0.000001 mm as zero, so
-   a rib can end on a wall. Point 4 does not read the first 0.001 mm above the face, because a wall that leans away from a rib starts at its foot.
+   a rib can end on a wall. Point 4 does not read the first 0.001 mm above the face, or
+   a third of the height when this is less, because a wall that leans away from a rib starts at its foot.
 9. **The warning.** `W-REPEAT-CUT` names four groups of ribs apart: cut by an opening, left out by an opening, made shorter by a sloped edge, left out by a
    sloped edge.
 10. **The rebuild.** A new size makes the row, the checks and the warning again. When a check fails, the body keeps its last solid and gets the fault of
@@ -88,7 +89,10 @@ written before the code (`Design.Tests/Repeat/Cases/`).
   touches the bridge.
 - **The speed.** The time of the whole command on a PC with Windows, the median of five runs of a Release build: 22 ribs in 57 ms, and 60 ribs in 70 ms. On a turned
   body: 79 ms and 200 ms. One run with 200 ribs takes 0.2 s, and one run with 1000 ribs takes 1.1 s. So the general union is fast enough, and the strips
-  of section 6.8 are not built. No phone was measured.
+  of section 6.8 are not built. These bodies have no hole. A plate with ten round holes has 10,000 faces in the kernel: 23 ribs take 3 s and 60 ribs take 5 s, one run
+  each. The union and the exact volume of check 1 take most of this time. No phone was measured.
+- **A false refusal stays.** Two blocks can make one wall whose two faces differ by 1e-15 mm. A rib that ends there can be refused: 2 of 15 such bodies were. A wall
+  that leans by 0.00001 to 0.001 mm over 5 mm is refused also. The refusal is careful: no bad rib is accepted.
 
 ## Alternatives considered
 

@@ -1,7 +1,7 @@
 ---
 id: 1209
 title: A command puts a row of raised ribs on a flat face
-status: Active
+status: Done
 phase: B6.2
 opened: 2026-12-25
 depends-on: [1201, 1203, 1208]
@@ -91,10 +91,23 @@ One command puts a row of raised ribs on a flat face. The row follows the size o
 - [x] A second calculation judges random plates, and it compares each face that the row does not touch.
 - [x] The time is measured and written.
 - [x] Each planted error of these cases, and one planted fault for each rule, makes a test fail.
-- [ ] Another agent reviews the diff and calculates two cases again.
+- [x] Another agent reviews the diff and calculates two cases again.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b6-2-repeat`, from main at v0.678. The command, its step, its tests and ADR-0606.
 - 2026-12-25: the corrections after the first review. 18,000 random plates and 3,000 more agree with the second calculation. Thirty-eight planted faults of
   thirty-eight make a test fail. The test of box 1 is now two cases, because it took more than one second.
+- 2026-12-25: the second review: 0 critical, 0 high, 2 medium and 2 low findings. The time with holes and the very low rib are corrected. Done at v0.687.
+- 2026-12-25: rebased on main at v0.686, with new counts and the version v0.687.
+
+## Findings that stay open
+
+- Medium: with round holes the command is slow (ten holes: 23 ribs in 3 s, 60 ribs in 5 s). The union and the exact volume take the time.
+- Medium: two blocks that make one wall, with faces 1e-15 mm apart, can refuse a good row with a reason that is not the true one.
+- Low: a wall that leans by 0.00001 to 0.001 mm over 5 mm refuses a good row in the same way.
+
+## Method
+
+Self-review: I read the whole diff against the sheet and ADR-0606. No planted fault stayed in the code, and no test takes more than one second on a free PC.
+The quick check and the write-set check are the last steps before the last commit.
