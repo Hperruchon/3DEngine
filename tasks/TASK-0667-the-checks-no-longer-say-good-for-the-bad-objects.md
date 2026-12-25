@@ -1,7 +1,7 @@
 ---
 id: 0667
 title: The checks no longer say "good" for the known bad objects
-status: Active
+status: Done
 phase: B1.5
 opened: 2026-12-25
 depends-on: [0664, 0801]
@@ -100,7 +100,7 @@ No known bad object has the word "good". A shape that a check cannot judge is "n
 ## Method
 
 Each changed rule was compared with a second simple method on small random inputs, before the first commit. `RightWordJudgeTests` keeps seven of these
-comparisons. 49 planted faults, one for each rule or more, each made a test fail. The first run left 8 of them alive, and each one got its test.
+comparisons. 50 planted faults, one for each rule or more, each made a test fail. The first run left 8 of them alive, and each one got its test.
 
 Mechanical: the edges, the turns, the space of a head, the ways of a tool. Judgement: the angle of 60 degrees, one whole turn of thread, and the rounding of
 1E-12 mm (ADR-0305 items 2, 3 and 6).
@@ -119,7 +119,12 @@ The first review found six faults. Each one is corrected and has a test:
 5. high: two screws that cross were "good";
 6. high: a plate with three holes lost its word "good", because two searches used one limit.
 
+The second look at this correction closed the six findings and accepted ADR-0305 (ADR-0289). It found two low ones, and both are corrected:
+
+1. a pinched part of an edge that ends at two corners of other faces was missed: the search has these corners again, and a test keeps the shape;
+2. the length `Engagement` also counts the part where a tapped hole is open on a side: the contract says so now.
+
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-5-false-words`, from main at v0.682, then moved to v0.685. The code, the tests and ADR-0305.
-- 2026-12-25: the six findings of the first review are corrected.
+- 2026-12-25: the six findings of the first review and the two of the second look are corrected. Done.

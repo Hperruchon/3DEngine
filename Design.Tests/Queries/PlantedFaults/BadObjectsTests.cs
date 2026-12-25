@@ -113,6 +113,26 @@ public sealed class BadObjectsTests
         Assert.Equal(pinched, PinchedPlaces.Any(new NearestPoints.Tree(pieces), new NearestPoints.WorkCount(long.MaxValue)));
     }
 
+    // W3: a notch whose two walls pass beside each other along the bottom. The bottom goes through under both walls only from 4 to 8, between two corners of
+    // the walls. The two ends of that part and the middle of each whole edge look sound.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(0.001, false)]
+    public void A_Pinched_Part_Between_Two_Corners_Is_Found(double gap, bool pinched)
+    {
+        NearestPoints.Piece Piece(params (double X, double Y, double Z)[] corners) => new([.. corners.Select(at => Vector3R.FromDoubles(at.X, at.Y, at.Z))]);
+        NearestPoints.Piece[] pieces =
+        [
+            Piece((0, gap, 0), (0, gap, 8), (4, 11, 8), (4, 11, 0)),
+            Piece((-4, 11, 4), (-4, 11, 20), (0, gap, 20), (0, gap, 4)),
+            Piece((0, 0, 0), (10, 0, 0), (10, 0, 7), (0, 0, 4)),
+            Piece((-10, 0, 20), (-10, 0, 5), (0, 0, 8), (0, 0, 20)),
+            Piece((-10, 0, 4), (0, 0, 4), (10, 0, 7), (10, 0, 8), (0, 0, 8), (-10, 0, 5)),
+        ];
+
+        Assert.Equal(pinched, PinchedPlaces.Any(new NearestPoints.Tree(pieces), new NearestPoints.WorkCount(long.MaxValue)));
+    }
+
     // S2: the turn of an M5 is 0.8. A screw of 10.5 goes through 10 of plate, so 0.5 of it is in the tapped hole. With 10.8 it has one turn.
     [NativeManifoldTheory]
     [InlineData(10.5, Fail)]

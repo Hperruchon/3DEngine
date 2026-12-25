@@ -127,13 +127,17 @@ internal static class PinchedPlaces
         return found;
     }
 
-    // Where an edge of the face crosses the edge, away from its ends: from 0 to 1 along the edge. A corner that lies on the edge is a place of its own edge.
+    // Where a corner of the face lies on the edge, or an edge of the face crosses it, away from its ends: from 0 to 1 along the edge. A pinched part of an
+    // edge can end at such a corner, and its middle is then the only place that shows it.
     private static IEnumerable<double> Stops(V p, V to, Face face)
     {
         var d = to - p;
         for (var j = 0; j < face.Corners.Length; j++)
         {
             var (q, e) = (face.Corners[j], face.Corners[(j + 1) % face.Corners.Length] - face.Corners[j]);
+            var on = (q - p).Dot(d) / d.Dot(d);
+            if (on > 0 && on < 1 && (p + (d * on) - q).Length <= Near)
+                yield return on;
             var across = d.Cross(e);
             var square = across.Dot(across);
             if (square <= SameDirection * SameDirection * d.Dot(d) * e.Dot(e))

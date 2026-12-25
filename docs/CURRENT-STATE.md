@@ -2010,5 +2010,5 @@ Some good designs are "not verified" now: a wedge, a drawn slide with no gap, a 
 Not covered: a countersunk head in a hole with no countersink is still "good" (R-0111), and the calculation of the screws, the tools and the order (B5).
 The gap of two round parts (E290) is the next task of lane S.
 
-Proofs, on Windows only. Seven judges compare the rules with a second method on random objects. 49 planted faults of the code each made a test fail.
-The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 54 more. New diagnostic codes: none.
+Proofs, on Windows only. Seven judges compare the rules with a second method on random objects. 50 planted faults of the code each made a test fail.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 56 more. New diagnostic codes: none.
