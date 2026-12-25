@@ -1,7 +1,7 @@
 ---
 id: 1624
 title: An outside judge confirms the motion of the linked parts, and the speed is known
-status: Active
+status: Done
 phase: S2.7
 opened: 2026-12-25
 depends-on: [1200, 1621]
@@ -77,9 +77,15 @@ and of an answer is known on the PC.
 
 - 2026-12-25: the task is open. The judge, its 17 cases, the comparison, the five hashes and the times exist. Our numbers agree in each case. 200 random machines were compared by hand, and no fault of our module was found. One weak place is R-0702. Of 7 planted errors in the module, 7 are seen. The first list of cases missed one, a shock that forgets the rotor of a motor, so it has one more case. Left: the review, the ledger, the checks.
 - 2026-12-25: a reviewer calculated two cases again, and seven more motions, and all agree. It found four low errors. Three are corrected. The rotors of a new case were too small to show an error of 10 %. The strict reader did not check three words, and skipped a second section. The fourth is a sentence of `Design.Tests/Mechanics/Cases/MOT-34.json` that is now old, in a folder that this row cannot change.
+- 2026-12-25: rebased on v0.701. The lists and the ledger entry are written, and the row is marked as done. The quick check found a short path in `docs/INDEX.md`. It is corrected.
 
 ## Method
 Mechanical: the files of the machines, the program, the lists.
 Judgement:  the margin is a part of the largest number of a joint in its case. A number near 0 has no other limit.
 Weakest:    34 of the 53 random machines that differ were not run again with a stiffer stop. They look like the ones that were.
-Self-review: not done yet.
+Self-review: another agent calculated JUD-7 and the row of MOT-25 again, ran the judge again, and compared 240 random machines of its own. It found no
+high, no medium and four low findings. Three are corrected. The fourth is an old sentence in a case file that this row cannot change.
+
+## Outcome
+
+The ledger entry of S2.7 in `docs/CURRENT-STATE.md` holds the result.
