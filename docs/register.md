@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0108 |
+| R-0106 to R-0299 | B | R-0109 |
 | R-0300 to R-0499 | S | none |
 | R-0500 to R-0699 | B2 | none |
 | R-0700 to R-0899 | S2 | none |
@@ -116,6 +116,20 @@ Exit: the rule tries each axis of a box, and the bar in the hole gets its answer
 `MakeIndependent` gives an instance its own shape. When this body is a part of a Union and the other part changes, the rebuild does
 not know the step. The triangles stay as before, and the body gets a fault that names the step. The result is not silent.
 Exit: the rebuild knows the step, and the triangles agree with the exact solid.
+
+### R-0109 · The package of Manifold still has its old name in the code
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `eng/manifold-native/README.md` (section "The new name of the package"), `Design.Tests/Governance/ProjectNamesGateTests.cs`, TASK-0654, ADR-0294
+Run 51720785900 built `Design.Geometry.Manifold.Native` 3.5.2.3 on 2026-12-25 from the same source, and its binaries of Windows and Linux
+have other machine code than 3.5.2.2. The runners have newer compilers: GCC 15.2 in place of 13.3, and the Microsoft linker 14.52 in place
+of 14.51. The binaries of macOS and Android have the same bytes. With the two new files of Windows, the determinism hash is the same and
+53 tests pass, on one PC. Nobody ran the new files of Linux, and they need a
+newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux can refuse them. The code thus keeps `Engine.Geometry.Manifold.Native` 3.5.2.2, and a
+reader finds two names for one thing.
+Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
 
 ## Accepted compromises
 

@@ -274,32 +274,19 @@ The trial used the old binaries in a package with the new name, made with
 
 4. Read each file that `rename.js --same HEAD` names. Each such change must have a reason in the script.
 
-### The small merge — the package of Manifold
+### Later — the package of Manifold
 
-It comes when the branch `native-package/3.5.2.3` exists. It can come before or after merge 3.
-
-1. Take the package as in merge 2, with these two commands, before each build:
-   `git fetch origin native-package/3.5.2.3` and
-   `git show FETCH_HEAD:Design.Geometry.Manifold.Native.3.5.2.3.nupkg > nuget/Design.Geometry.Manifold.Native.3.5.2.3.nupkg`.
-2. Delete the old package from `nuget/`. Change the name and the version in `Design.Geometry.Manifold.csproj`, `nuget.config`, the two
-   comments of `ManifoldGeometryBackend.cs`, `NativePackageGateTests.cs`, `SupportedPlatformsGateTests.cs`,
-   `DependencyDirectionGateTests.cs`, `BackendSelectionTests.cs`, `docs/INDEX.md` and `THIRD-PARTY-NOTICES.md`.
-3. Remove `PermittedPackage` from `ProjectNamesGateTests.cs`. The gate then names each place that stays. An old version number in a
-   record keeps the old name.
-4. Correct ADR-0294 item 7. Compare the bytes as "By hand", item 2, says.
+The register entry R-0109 and `eng/manifold-native/README.md`, section "The new name of the package", give the steps.
 
 ### Merge 3 — the old names leave
 
-1. Remove each old name from `eng/write-set-check/ProjectNames.cs`, and its line from the list `PermittedFiles` of
-   `ProjectNamesGateTests.cs`. Remove `eng/rename/` from `PermittedFolders`.
-2. Run `planted-faults.js` one time, then delete `eng/rename/`. Remove `eng/rename/**` from `affects` of ADR-0294 and from `writes`.
-3. Copy the choices below into `docs/fr/choix-faits-sans-toi.md`, in plain French.
-4. Write the ledger entry, close the task and mark the row in `done.json`.
+The judge and the gates know the present names only, and the script and its planted faults left the repository. The commit `42efd26c`
+holds them in `eng/rename/`. The choices are in `docs/fr/choix-faits-sans-toi.md`.
 
 ## The choices where the row is not clear
 
 1. `RepoGates.csproj` keeps one name, because the pipeline builds it from the judged commit. `DiscardedTasks.cs` reads two names.
-2. The packages have a new version, 3.5.2.3 and 1.91.6.2, because a version is used one time. This changes a published package.
+2. The package of cimgui has a new version, 1.91.6.2, because a version is used one time. Its binaries have the same bytes.
 3. `ImGui.NET` stays at 1.91.6.1. Only the package of the Android library has 1.91.6.2.
 4. The program file is `Client.Desktop.exe`. The shortcut and the folder `artifacts/3DEngine` keep the name of the app.
 5. `Utils` becomes `SwapChainSupport`.
@@ -313,13 +300,28 @@ No choice changes the form of a saved file.
 
 ## Acceptance criteria
 
-- [ ] The package of Manifold has its new name (the small merge).
-- [ ] Each old project opens with the same drawing and the same bytes. The hash does not change.
-- [ ] `rename.js --check` finds no old name outside the permitted places.
-- [ ] Each gate of trap 1 of `docs/design/registry.md`, section 2.1, fails on its planted fault after the rename.
-- [ ] The counts of the tests change in merge 2 only by the tests of `ProjectNamesGateTests`.
-- [ ] The PC and the phone start, and the window shows its text.
-- [ ] A type with the planted name `BodyHelper` fails a test.
+The package of Manifold gets its new name in a later task (R-0109).
+
+- [x] Each old project opens with the same drawing and the same bytes. The hash does not change.
+- [x] `rename.js --check` finds no old name outside the permitted places.
+- [x] Each gate of trap 1 of `docs/design/registry.md`, section 2.1, fails on its planted fault after the rename.
+- [x] The counts of the tests change only by the tests of `ProjectNamesGateTests`, which the program of the gates runs.
+- [x] The PC starts, and the window shows its text.
+- [x] The phone app starts on the emulator of GitHub (run 51720785837).
+- [x] A type with the planted name `BodyHelper` fails a test.
+
+## Method
+
+Mechanical: a script moved the files and changed the names, and its second run changed nothing.
+Judgement: the choices above. The package of Manifold is apart: its new files of Windows and Linux have other machine code.
+Weakest: the script left the lines of the plan that name P0.286, so three rows after it kept old names. Merge 3 corrects them, and the
+gate reads these lines now.
+History: the new judge does not know the old names. A scratch copy
+of a branch of before the rename changed two gate files and the contracts at their old paths, then took `main`. The judge passed the
+old commit and refused the merge, because the merge changes the files at their new paths. On `main`, the pipeline builds the judge from
+the first commit of the range.
+Self-review: another agent read the script and ADR-0294 before merge 1, and it found one high fault (trial packages in the cache of
+NuGet) and two names that stayed. Each one is corrected. The author read the difference of merge 3 one time.
 
 ## Progress
 
@@ -337,3 +339,4 @@ No choice changes the form of a saved file.
 - 2026-12-25: GitHub gave no macOS runner to the build of the Manifold package. A change of the pin file starts it again.
 - 2026-12-25: the package of Manifold leaves merge 2. It gets its new name in a small merge.
 - 2026-12-25: the rename is made (merge 2). Build, Android build, 4382 tests, quick check and 20 planted faults pass. The determinism hash is the same as on `main`. The PC opens an old project with an STL mesh and one with an image; the phone was not started.
+- 2026-12-25: the old names left the judge, the gates and `eng/rename/`. The new Manifold package stays out: its files of Windows and Linux have other machine code.

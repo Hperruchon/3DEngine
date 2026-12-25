@@ -21,8 +21,7 @@ internal static class DiagnosticsScanner
     // of diagnostics. Each other Design.* project is. Until TASK-0039 the list
     // named three projects, and Design.Api.Http and Design.Geometry.Manifold,
     // which both raise codes, were not read (codebase review finding T2).
-    // Row P0.286 (ADR-0294): the projects have the old names or the new names, so the scanner reads both.
-    private static readonly IReadOnlyList<string> ExcludedProjects = WriteSetCheck.ProjectNames.GateProjects;
+    private const string ExcludedProject = WriteSetCheck.ProjectNames.GateProject;
 
     // The program repo-gates sets the root from its argument --root, because it
     // runs outside the checkout (TASK-0064). In the test process it stays null.
@@ -265,7 +264,7 @@ internal static class DiagnosticsScanner
     public static IEnumerable<string> DesignSourceProjects(string repoRoot)
         => Directory.EnumerateDirectories(repoRoot)
             .Select(folder => Path.GetFileName(folder))
-            .Where(name => WriteSetCheck.ProjectNames.IsDesignProject(name) && !ExcludedProjects.Contains(name))
+            .Where(name => WriteSetCheck.ProjectNames.IsDesignProject(name) && name != ExcludedProject)
             .OrderBy(name => name, StringComparer.Ordinal);
 
     public static IEnumerable<string> EnumerateDesignSources(string repoRoot)
