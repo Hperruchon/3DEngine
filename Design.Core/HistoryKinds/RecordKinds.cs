@@ -26,6 +26,7 @@ internal sealed class RecordKinds
         new MotorKind(),
         new SpringKind(),
         new TransmissionKind(),
+        new MotionKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

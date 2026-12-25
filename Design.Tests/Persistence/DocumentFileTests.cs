@@ -124,6 +124,9 @@ public sealed class DocumentFileTests : IDisposable
         ["AddTransmission"] = new AddTransmissionCommand { SheetId = Guid.NewGuid(), DriverJointId = Guid.NewGuid(), DrivenJointId = Guid.NewGuid(), RatioTop = "-1.0", RatioBottom = "345" },
         ["SetTransmission"] = new SetTransmissionCommand { TransmissionId = Guid.NewGuid(), SheetId = Guid.NewGuid(), DriverJointId = Guid.NewGuid(), DrivenJointId = Guid.NewGuid(), Lead = "8.00" },
         ["RemoveTransmission"] = new RemoveTransmissionCommand { TransmissionId = Guid.NewGuid() },
+        ["AddMotion"] = new AddMotionCommand { MotionName = "Walk", Orders = "[{\"do\":\"wait\",\"for\":\"1.50\"}]", HeldBodyIds = Guid.NewGuid().ToString(), WeightX = 0, WeightY = 0.5, WeightZ = -1, AcceptedDelay = 0.25, AllowedGap = 0.1, AllowedTurn = "0.50" },
+        ["SetMotion"] = new SetMotionCommand { MotionId = Guid.NewGuid(), MotionName = "Marche", Orders = "[]", HeldBodyIds = "a,b", WeightX = 1, WeightY = 0, WeightZ = 0 },
+        ["RemoveMotion"] = new RemoveMotionCommand { MotionId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).

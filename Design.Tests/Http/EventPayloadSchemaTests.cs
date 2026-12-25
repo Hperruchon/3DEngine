@@ -176,8 +176,12 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         var motor = await Added(new AddMotorCommand { JointId = joint, SheetId = motorSheet }, "motorId");
         var spring = await Added(new AddSpringCommand { JointId = joint, SheetId = springSheet, FreePlace = "3" }, "springId");
         var transmission = await Added(new AddTransmissionCommand { DriverJointId = joint, DrivenJointId = joint, SheetId = transmissionSheet, Lead = "8" }, "transmissionId");
+        // A motion, its change and its removal (ADR-0808, TASK-1627).
+        var motion = await Added(new AddMotionCommand { MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1 }, "motionId");
         foreach (var step in new Command[]
         {
+            new SetMotionCommand { MotionId = motion, MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 1, WeightY = 0, WeightZ = 0, AcceptedDelay = 1, AllowedGap = 1, AllowedTurn = "1" },
+            new RemoveMotionCommand { MotionId = motion },
             new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
             new SetJointValueCommand { JointId = joint, Distance = 3 },
             new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = motorSheet, Reverse = true },
@@ -192,7 +196,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
                 "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
-                "making.removed", "motor.changed", "motor.created", "motor.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
+                "making.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
                 "sketch.removed", "spring.changed", "spring.created", "spring.removed", "transmission.changed", "transmission.created", "transmission.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();

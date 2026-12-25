@@ -54,6 +54,7 @@ affects:
   - Design.Core/Hosting/HandlerCatalog.cs
   - Design.Core/Queries/CheckEnvelopeQuery.cs
   - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
   - Design.Core/Queries/CheckPosesQuery.cs
   - Design.Core/Queries/CheckPosesQueryHandler.cs
   - Design.Core/Queries/CheckTravelQuery.cs
@@ -121,3 +122,4 @@ calculation takes it now. S5.7 brings the sheets of the other servos.
 ## History
 
 - 2026-12-25 · TASK-1626 · Accepted during the run (ADR-0289), after the review of another agent.
+- 2026-12-25 · TASK-1627 · `affects`: the pair check, which left a waiting joint in the joint pairs (finding E305).

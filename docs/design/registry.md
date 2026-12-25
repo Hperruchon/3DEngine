@@ -261,7 +261,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `JointRecord` [REPO] | State gains `waiting` beside `tight` and `loose` | `joint` | pieces-reliees §6 | S3.2 |
 | `JointRecord` [REPO] | Kind gains `ball` and `turning-slide`; `JointValue` gains Turn? (four numbers); `JointLimits` gains TiltCos? and Free? (`turn`, `travel`) | `joint` | step-couleur-liaisons 3.3 | S11.2 |
 | `MotorRecord`, `SpringRecord` | gain Part? (`turn`, `travel`) for a turning slide | `motor`, `spring` | step-couleur-liaisons 3.6 | S11.6 |
-| `MotionRecord` | Id, Name, Orders, HeldBodyIds, Weight (direction), AcceptedDelay?, AllowedGap? | `motion` | pieces-reliees §6 | S3.3 |
+| `MotionRecord` | Id, Name, Orders, HeldBodyIds, WeightX, WeightY, WeightZ (direction), AcceptedDelay? (s), AllowedGap? (mm, sliders), AllowedTurn? (decimal text in degrees, pivots; ADR-0808) | `motion` | pieces-reliees §6 | S3.3 |
 | `FloorRecord` | Height, Normal, Surface. One for each document | `floor` | sol §5 | S7.5 |
 | `ContactShapeRecord` | BodyId (origin), Kind (`faces`, `ball`, `wheel`), Centre, Axis, Radius, Width, Surface? | `contact-shape` | sol §5 | S7.5 |
 | `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2 | S5.5 |
@@ -396,7 +396,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `SetJointValue` [REPO] | gains qw?, qx?, qy?, qz?; a turning slide takes cos with sin, distance, or all | S11.2 |
 | `SetJointLimits` [REPO] | gains tiltCos?; the turn and the travel are two halves | S11.2 |
 | `SetMotor`, `SetSpring` and their `Add` | gain part? | S11.6 |
-| `AddMotion`, `SetMotion`, `RemoveMotion` | name, orders (JSON text of five/ordres), heldBodyIds, weightX, weightY, weightZ, acceptedDelay?, allowedGap? | S3.3 |
+| `AddMotion`, `SetMotion`, `RemoveMotion` | name, orders (JSON text of five/ordres), heldBodyIds, weightX, weightY, weightZ, acceptedDelay?, allowedGap?, allowedTurn? | S3.3 |
 | `SetMotionConditions` | gravity, frictionLow, frictionHigh, acceptedDelay? | S6.1 |
 | `AddMotionTrial`, `RemoveMotionTrial` | name, motionId, resultKey; `Remove` takes trialId | S6.1 |
 | `SetFloor`, `RemoveFloor` | height, normalX, normalY, normalZ, surface | S7.5 |
@@ -447,7 +447,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetThinZones` | faces, kind, sizes | S4.2 |
 | `CheckStrength` | the whole part, for one saved question | S8.10 |
 | `GetMotors`, `GetSprings`, `GetTransmissions` | the records with their values in effect | S3.2 |
-| `GetMotions` | the motions with their orders | S3.3 |
+| `GetMotions` | the motions with their orders, and what is missing | S3.3 |
 | `GetMotionConditions`, `GetMotionTrials` | the records; a trial whose key has no result is « périmé ». The battery stays in `ElectricConditionsRecord` | S6.1 |
 | `GetRequiredEffort` | the effort for a wanted motion | S3.6 |
 | `GetMotionResult` | reads a saved result, with `stale` | S3.6 |
@@ -557,7 +557,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `STOCK` | `E-STOCK-INVALID`, `E-STOCK-NOT-FOUND`, `E-STOCK-IN-USE` | B15.7 |
 | `MOTOR` | `E-MOTOR-JOINT-KIND`, `E-MOTOR-JOINT-TAKEN`, `E-MOTOR-NOT-FOUND`, `E-MOTOR-INVALID` | S3.2 |
 | `SPRING`, `TRANSMISSION` | `E-SPRING-INVALID`, `E-SPRING-NOT-FOUND`, `E-TRANSMISSION-INVALID`, `E-TRANSMISSION-NOT-FOUND` | S3.2 |
-| `MOTION` | `E-MOTION-NOT-FOUND`, `E-MOTION-ORDER-INVALID`, `E-MOTION-NO-HOLDER` (S3.3), `W-MOTION-RESULT-NOT-SAVED` (S3.5), `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND` (S6.1), `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT` (S3.6 the first use, then S7.12) | see cell |
+| `MOTION` | `E-MOTION-NOT-FOUND`, `E-MOTION-INVALID`, `E-MOTION-ORDER-INVALID`, `E-MOTION-NO-HOLDER` (S3.3), `W-MOTION-RESULT-NOT-SAVED` (S3.5), `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND` (S6.1), `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT` (S3.6 the first use, then S7.12) | see cell |
 | `FLOOR` | `E-FLOOR-INVALID`, `E-FLOOR-NOT-FOUND`, `W-FLOOR-FRICTION-UNKNOWN` | S7.5 |
 | `CONTACT` [REPO] | `E-CONTACT-SHAPE-INVALID` | S7.5 |
 | `COMPONENT` | `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE` | S5.5 |

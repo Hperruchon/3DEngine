@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Joints;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Drawing;
@@ -612,9 +613,9 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
     }
 
     // ADR-0239 items 1 and 3 (phase P11e, TASK-0552): the pair of the two bodies of each joint of the Document, tight or loose,
-    // when the check holds the two bodies.
+    // when the check holds the two bodies. A joint that waits places nothing, so it excuses no crossing (ADR-0807 item 5).
     internal static HashSet<(Guid, Guid)> Joined(Document document, List<Guid> ids)
-        => document.Joints.Where(joint => ids.Contains(joint.ParentBodyId) && ids.Contains(joint.ChildBodyId))
+        => document.Joints.Where(joint => joint.State != JointRecord.Waiting && ids.Contains(joint.ParentBodyId) && ids.Contains(joint.ChildBodyId))
             .Select(joint => Key(joint.ParentBodyId, joint.ChildBodyId)).ToHashSet();
 
     // Items 2 and 5: the intended pairs, each as "a:b", separated by commas. The two bodies of a pair are two bodies of the check,
