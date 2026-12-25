@@ -36,6 +36,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates. Les dix couvercles d'essai ont la bonne réponse. Les axes et les trous ronds arrivent avec B1.3, et la fenêtre plus tard |
 | La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app ne fournit pas encore de fiche : celle du PLA arrive avec B5.4 |
+| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. La fenêtre arrive plus tard |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :

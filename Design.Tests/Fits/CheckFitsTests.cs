@@ -10,15 +10,15 @@ using Design.Tests.Queries.PlantedFaults;
 
 namespace Design.Tests.Fits;
 
-// ADR-0299 items 3 to 7 (row B1.2, TASK-0660): the gap and the word of each function between flat faces. The expected answers are the files of
+// ADR-0299 items 3 to 7 (row B1.2, TASK-0660): the gap and the word of each function between flat faces. RoundFitsTests has the round faces. The expected answers are the files of
 // Design.Tests/Fits/Cases, written before the code. ADR-0299 names this file in enforced-by.
 public sealed class CheckFitsTests
 {
-    private static JsonNode Case(string file, string id)
+    internal static JsonNode Case(string file, string id)
         => JsonNode.Parse(RepositoryFiles.Read("Design.Tests", "Fits", "Cases", file))!["cases"]!.AsArray().Single(item => (string)item!["id"]! == id)!;
 
     // The name of the face of a body that is on a plane across one axis, with its normal toward the low side (-1) or the high side (1).
-    private static async Task<string> Face(PlantedObjects objects, Guid body, char axis, int side, double at, double within = 0.06)
+    internal static async Task<string> Face(PlantedObjects objects, Guid body, char axis, int side, double at, double within = 0.06)
     {
         double On(double x, double y, double z) => axis == 'x' ? x : axis == 'y' ? y : z;
         var faces = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = body })).Faces;
@@ -26,14 +26,14 @@ public sealed class CheckFitsTests
         return Name(face.Reference);
     }
 
-    private static string Name(DatumReference face) => $"face:{face.FeatureId}:{face.Element}{(face.ItemId is { } item ? $":{item}" : "")}";
+    internal static string Name(DatumReference face) => $"face:{face.FeatureId}:{face.Element}{(face.ItemId is { } item ? $":{item}" : "")}";
 
-    private static Task<Guid> Fit(PlantedObjects objects, string function, params string[] faces) => Fit(objects, function, null, null, faces);
+    internal static Task<Guid> Fit(PlantedObjects objects, string function, params string[] faces) => Fit(objects, function, null, null, faces);
 
-    private static Task<Guid> Fit(PlantedObjects objects, string function, double? low, double? high, params string[] faces)
+    internal static Task<Guid> Fit(PlantedObjects objects, string function, double? low, double? high, params string[] faces)
         => objects.Made(new AddFitCommand { Function = function, Faces = string.Join(',', faces), Minimum = low, Maximum = high }, "fitId");
 
-    private static Task<FitsCheckInfo> Check(PlantedObjects objects) => objects.Asked<FitsCheckInfo>(new CheckFitsQuery());
+    internal static Task<FitsCheckInfo> Check(PlantedObjects objects) => objects.Asked<FitsCheckInfo>(new CheckFitsQuery());
 
     // The function "slide-wide" between the sides of a lid of a width and the sides of the groove of box 1.
     private static async Task Sides(PlantedObjects objects, Guid box, Guid lid, double width, double dy = 0)
@@ -41,12 +41,13 @@ public sealed class CheckFitsTests
             await Face(objects, lid, 'y', 1, 33.2 + (width / 2) + dy), await Face(objects, box, 'y', -1, 64.8));
 
     // True when a line has each value of the expected answer. A field that the cases have and a line does not is left out by name.
-    private static bool Holds(FitLine line, JsonObject expected)
+    internal static bool Holds(FitLine line, JsonObject expected)
     {
         var given = JsonSerializer.SerializeToNode(line, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
         given["range"] = new JsonArray(line.Minimum, line.Maximum);
         given["gap"] = line.TotalGap;
-        return expected.Where(field => field.Key is not ("lostFace" or "afterUndo" or "nearestDistance" or "nearDistance")).All(field => Same(given[field.Key], field.Value));
+        given["axisDistanceAtTheEnds"] = line.AxisDistance;
+        return expected.Where(field => field.Key is not ("lostFace" or "afterUndo" or "nearestDistance" or "nearDistance" or "beforeRowB13")).All(field => Same(given[field.Key], field.Value));
     }
 
     private static bool Same(JsonNode? given, JsonNode? expected) => (given, expected) switch
@@ -57,7 +58,7 @@ public sealed class CheckFitsTests
     };
 
     // The line has the expected answer, and it does not have the answer of the planted error.
-    private static void Agrees(JsonNode test, FitLine line, string? part = null)
+    internal static void Agrees(JsonNode test, FitLine line, string? part = null)
     {
         var expected = (part is null ? test["expected"]! : test["expected"]![part]!).AsObject();
         Assert.True(Holds(line, expected), $"{test["id"]}: {JsonSerializer.Serialize(line)}");
@@ -180,21 +181,6 @@ public sealed class CheckFitsTests
         Assert.Equal(high, Name(line.LostFace!));
         await objects.Session.Apply(new UndoCommand());
         Assert.True(Holds((await Check(objects)).Lines[0], test["expected"]!["afterUndo"]!.AsObject()));
-    }
-
-    // FIT-15 before the row B1.3: a pin in a hole of its own size.
-    [NativeManifoldFact]
-    public async Task A_Round_Pair_Is_Not_Verified()
-    {
-        using var objects = new PlantedObjects();
-        var block = await objects.Cut(await objects.Block(-3.5, 3.5, -3.5, 3.5, 0, 13.795), await objects.Bar(3, 0, 0, -1, 15));
-        var pin = await objects.Bar(3, 0, 0, -8, 22);
-        async Task<string> Round(Guid body) => Name(Assert.Single((await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = body })).Faces, face => face.Normal is null).Reference);
-        await Fit(objects, FitRecord.TurnWide, await Round(pin), await Round(block));
-
-        var line = Assert.Single((await Check(objects)).Lines);
-
-        Assert.Equal(((string)Case("round.json", "FIT-15")["expected"]!["beforeRowB13"]!["verdict"]!, FitReason.RoundFace), (line.Verdict, line.Reason));
     }
 
     // A slot of 10 in a block, x 0 to 20, y 0 to 20, with a bar of a width in its middle, and the faces of the two in the order of a function.

@@ -4,7 +4,7 @@ using Design.Contracts.Sketch;
 
 namespace Design.Core.Queries;
 
-// ADR-0299 items 3 to 7 (row B1.2, TASK-0660): the gap of each function of the Document (ADR-0298), and the word of it. The answer is for the
+// ADR-0299 items 3 to 8 (rows B1.2 and B1.3): the gap of each function of the Document (ADR-0298), and the word of it. The answer is for the
 // drawn place of the bodies.
 public sealed record CheckFitsQuery : Query
 {
@@ -25,15 +25,18 @@ public sealed record FitLine(string Verdict, string? Reason)
     public Guid? BodyIdA { get; init; }
     public Guid? BodyIdB { get; init; }
 
-    // The width of the slot, the range of the function, and the total gap: the width of the slot less the width of the part. For a function
-    // of two faces the total gap is the distance of the two faces, below 0 when each one is behind the other.
+    // The width of the slot, the range of the function, and the total gap: the width of the slot less the width of the part. For a hole with
+    // a shaft they are the true diameters. For a function of two flat faces the total gap is the distance of the two faces, below 0 when each one is behind the other.
     public double? Size { get; init; }
     public double? Minimum { get; init; }
     public double? Maximum { get; init; }
     public double? TotalGap { get; init; }
 
-    // The gap between the faces A and B, then the gap between the two opposite faces.
+    // The gap between the faces A and B, then the gap between the two opposite faces. Null for a hole with a shaft.
     public IReadOnlyList<double>? SideGaps { get; init; }
+
+    // The largest distance of the two axes over the common length of a hole and its shaft, when they are not in line.
+    public double? AxisDistance { get; init; }
 
     // The two ends of the total gap when the faces are not parallel.
     public double? GapFrom { get; init; }
@@ -75,6 +78,8 @@ public static class FitReason
     public const string OneBody = "the two faces are on one body";
     public const string BodyFault = "body with a fault";
     public const string RoundFace = "round face";
+    public const string NoRadius = "no known radius";
+    public const string NotWhole = "not a whole turn";
     public const string NoOppositeFace = "no opposite face";
     public const string NotParallel = "faces not parallel";
     public const string NotFacing = "faces not in front of each other";

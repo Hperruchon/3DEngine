@@ -46,7 +46,8 @@ The phone has no agent and no command line. Nobody has tried the zoom with two f
 
 **Promise 9, nothing in silence.**
 
-- `CheckFits` gives a word for a gap between flat faces only. Round faces and an STL body are "not verified" (ADR-0299). The word is for the drawn place.
+- `CheckFits` gives a word for flat faces and for a hole with its shaft. A cone, a ball, a part of a turn and an STL body are "not verified" (ADR-0299).
+  The word is for the drawn place.
   When two bodies have a function and also touch in another place, the word does not say it before the row B1.4.
 - The gap rule of `CheckInterference` does not judge two bodies that touch or overlap, and it can still pass (ADR-0253 item 2).
 - The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).

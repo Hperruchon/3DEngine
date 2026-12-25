@@ -182,15 +182,19 @@ internal static class FitResults
 
     // True when the feature is a step of the body, or a step of the source that the body is a copy of. A copy follows its source, so
     // the walk goes to the last step of the source first.
-    private static bool CanHold(FeatureList list, Guid body, Guid feature)
+    private static bool CanHold(FeatureList list, Guid body, Guid feature) => Steps(list, body).Contains(feature);
+
+    // The steps that made a body, from its last one, with the steps of the source of a copy.
+    internal static IEnumerable<Guid> Steps(FeatureList list, Guid body)
     {
         var open = new Stack<Guid>([body]);
         var seen = new HashSet<Guid>();
         while (open.TryPop(out var step))
         {
-            if (step == feature)
-                return true;
-            if (!seen.Add(step) || list.Creator(step) is not { } creator)
+            if (!seen.Add(step))
+                continue;
+            yield return step;
+            if (list.Creator(step) is not { } creator)
                 continue;
             foreach (var operand in FeatureList.Operands(creator))
                 open.Push(operand);
@@ -200,7 +204,5 @@ internal static class FitResults
             while (list.Consumer(source) is { } consumer && FeatureList.Creates(consumer) && !seen.Contains(consumer.CommandId))
                 open.Push(source = consumer.CommandId);
         }
-
-        return false;
     }
 }

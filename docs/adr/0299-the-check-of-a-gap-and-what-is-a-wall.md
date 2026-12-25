@@ -12,16 +12,18 @@ affects:
   - Design.Core/Queries/CheckFitsQuery.cs
   - Design.Core/Queries/CheckFitsQueryHandler.cs
   - Design.Core/Queries/FlatGap.cs
+  - Design.Core/Queries/RoundGap.cs
   - Design.Core/Queries/NearestPlaces.cs
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Values/Verdict.cs
   - Design.Tests/Fits/CheckFitsTests.cs
+  - Design.Tests/Fits/RoundFitsTests.cs
   - Design.Tests/Fits/WallCaseTests.cs
   - Design.Core/Commands/FitResults.cs
   - Design.Core/Hosting/HandlerCatalog.cs
 enforced-by: Design.Tests/Fits/CheckFitsTests.cs
-notes: Row B1.2, TASK-0660. WallCaseTests holds item 2, and WallAndGapLimitsTests holds item 1. Another agent reviewed it (ADR-0289).
+notes: Row B1.2, TASK-0660. WallCaseTests holds item 2, WallAndGapLimitsTests holds item 1, and RoundFitsTests holds item 8 (row B1.3, TASK-0661). Another agent reviewed it (ADR-0289).
 ---
 
 # ADR-0299 — The check of the gap of a function, and what is a wall
@@ -74,6 +76,18 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 
    A limit of the work is "not verified".
 7. **A pair with no function** has a line "not verified". An excluded body has none.
+8. **A hole and its shaft.** The function names two cylinders, one that turns toward its axis and one that turns away. The size is the
+   diameter of the hole, and the total gap is this diameter less the diameter of the shaft. Each side has the half.
+   1. The radius is the radius of the step that made the face. The facets only prove that the whole face is on this curve. If they do not, or
+      if the face is a cone, a ball or a torus, the answer is "no known radius".
+   2. The two axes are at most 0.000001 mm apart at each end of the common length, else "axes not in line".
+   3. At one height at least, each face goes all the way round, else "not a whole turn". A hole that is open on one side along its whole
+      length does not hold the shaft on that side.
+   4. For "good", no other place of the two bodies has a smaller gap away from the axis. A face on the same axis has its true radius. For
+      `never-touch` each direction counts.
+   5. An overlap that is only between the facets of the hole and the circles is no fault of another function.
+   6. A step can join a part to the body of a hole, or cut the tool of the hole. When this part comes inside the true circle, the drawn solid can
+      hide it between the facets. The gap is then not "good".
 
 ## Alternatives considered
 
@@ -86,9 +100,11 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 
 **Good:** the ten lids of the annex have their answers. The good box, the good lid and a pin have a complete answer.
 
-**Bad:** round faces wait for the row B1.3. The distance of a pair with no function, and a touch of two bodies in a place with no function when
-they have another function, wait for the row B1.4. A round pin near a flat face stops the word "good", also when the pin has room.
+**Bad:** a hole with a slot along its whole length is "not a whole turn", also when it holds the shaft. The distance of a pair with no function, and a touch of two bodies in a place with no function when
+they have another function, wait for the row B1.4. A round pin near a flat face, and not on the axis of a hole with its shaft, stops the word "good", also when
+the pin has room.
 
 ## History
 
 - 2026-12-25 · TASK-0660 · Written.
+- 2026-12-25 · TASK-0661 · Item 8 is new: the gap of a hole and its shaft. Item 6.2 does not count the round faces that item 8 proves.
