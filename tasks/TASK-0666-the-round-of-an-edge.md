@@ -55,6 +55,7 @@ writes:
     - docs/adr/0180-the-measure-queries-of-plane-faces.md
     - docs/adr/0270-exact-cylinders-in-the-step-file.md
     - docs/adr/0271-arcs-of-a-sketch-in-the-step-file.md
+    - docs/adr/0272-open-bands-in-the-step-file.md
     - docs/adr/0301-the-flat-chamfer-of-an-edge.md
     - docs/adr/README.md
     - docs/design/lane/done.json
@@ -113,3 +114,5 @@ One command rounds straight square edges of a body with one radius, and refuses 
 - 2026-12-25: opened on the branch `b3-2-round`, from main at v0.672. The command, its step, ADR-0304 and the cases.
 - 2026-12-25: each planted fault makes a test fail. The random judge has its bodies near the edge, because the first form almost never met a hollow. The
   documents, and a picture of a box with four rounds.
+- 2026-12-25: the review by another agent found two high and three low findings. The STEP export stopped at two cylinders that meet on a line, and good edges
+  of a turned body were refused. Each one is corrected with its test.

@@ -43,8 +43,8 @@ internal abstract class CutSection(double size, string element)
     // The parts of the plane that another face must not enter. Each is a list of half planes A + B X + C Y >= 0.
     public abstract IReadOnlyList<IReadOnlyList<(Rational A, Rational B, Rational C)>> Regions { get; }
 
-    // True when a point of such a part is in the cut or its margin.
-    public virtual bool Takes(Rational x, Rational y) => true;
+    // True when a point of such a part is in the cut or its margin, with the distance more around them.
+    public virtual bool Takes(Rational x, Rational y, Rational more) => true;
 
     protected static ProfileVertex Corner(Rational x, Rational y) => new(x, y, Guid.Empty);
 }
@@ -104,6 +104,9 @@ internal sealed class RoundSection : CutSection
     public override IReadOnlyList<IReadOnlyList<(Rational A, Rational B, Rational C)>> Regions => [[(Margin, 1, 0), (Margin, 0, 1), (Wide, -1, 0), (Wide, 0, -1)]];
 
     // The matter inside the circle stays. The distance from the axis is largest at a corner of a flat part, so the corners decide it.
-    public override bool Takes(Rational x, Rational y)
-        => ((_radius - x) * (_radius - x)) + ((_radius - y) * (_radius - y)) > (_radius - Margin) * (_radius - Margin);
+    public override bool Takes(Rational x, Rational y, Rational more)
+    {
+        var inner = _radius - Margin - more;
+        return inner.Sign <= 0 || ((_radius - x) * (_radius - x)) + ((_radius - y) * (_radius - y)) > inner * inner;
+    }
 }

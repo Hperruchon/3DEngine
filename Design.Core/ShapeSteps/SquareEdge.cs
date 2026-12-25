@@ -78,9 +78,9 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         }
     }
 
-    // Item 5: the reason, with its code, that a cut of the section on each of these edges of the solid is not in the law, or null. Curved gives the
-    // names of the faces of a curve of the design, because a short arc can have one flat facet only.
-    public static (string Code, string Message)? Fault(KernelSolid solid, IReadOnlyList<SquareEdge> edges, CutSection section, Func<FaceTag, bool> curved)
+    // Item 5: the reason, with its code, that a cut of the section on each of these edges of the solid is not in the law, or null. Curved is null
+    // for a flat face, and for a face of a curve it gives the largest distance of its facets from the curve (EdgeCut.Curved).
+    public static (string Code, string Message)? Fault(KernelSolid solid, IReadOnlyList<SquareEdge> edges, CutSection section, Func<FaceTag, Rational?> curved)
     {
         ArgumentNullException.ThrowIfNull(solid);
         ArgumentNullException.ThrowIfNull(edges);
@@ -102,7 +102,7 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
                     if (!section.Joins)
                         return (DiagnosticCodes.EdgeCorner, $"The edges '{edges[i].Name}' and '{edges[j].Name}' have a common corner, and a round takes edges with no common corner only.");
                 }
-                else if (PlanarBoolean.Intersect(edges[i].Prism(section.Around, Rational.Zero), edges[j].Prism(section.Around, Rational.Zero)) is not null)
+                else if (Overlap(edges[i].Prism(section.Around, Rational.Zero), edges[j].Prism(section.Around, Rational.Zero)))
                 {
                     return (DiagnosticCodes.EdgeNoRoom, Invariant($"The cuts of {section.Size} mm on the edges '{edges[i].Name}' and '{edges[j].Name}' need more than the body has between them."));
                 }
@@ -112,11 +112,20 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         // No other face of the body comes into the cut or its margin, so the tool takes exactly the matter between the two faces.
         foreach (var edge in edges)
         {
-            if (edge.OtherFace(solid, section))
+            if (edge.OtherFace(solid, section, curved))
                 return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {section.Size} mm on the edge '{edge.Name}'."));
         }
 
         return null;
+
+        // Two prisms with a gap between them along an axis need no boolean, which takes most of the time of the law.
+        static bool Overlap(KernelSolid a, KernelSolid b)
+        {
+            List<Vector3R> Corners(KernelSolid solid) => [.. solid.Polygons.SelectMany(piece => piece.Vertices)];
+            var (p, q) = (Corners(a), Corners(b));
+            return new Func<Vector3R, Rational>[] { v => v.X, v => v.Y, v => v.Z }.All(axis => p.Max(axis) > q.Min(axis) && q.Max(axis) > p.Min(axis))
+                && PlanarBoolean.Intersect(a, b) is not null;
+        }
     }
 
     // Item 6: the solid that the cut takes away: its section beside the edge, with the margin outside the body. The face of the cut has the name
@@ -145,10 +154,10 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         => KernelSolid.Extrude(Guid.Empty, section, Start - (Along * margin), In1, In2, End - Start + (Along * (margin * 2)), Rational.One);
 
     // An edge of two flat faces that are square to each other, with the matter in one quarter around it.
-    private (string Code, string Message)? OneEdge(Func<FaceTag, bool> curved)
+    private (string Code, string Message)? OneEdge(Func<FaceTag, Rational?> curved)
     {
-        if (curved(Name.First) || curved(Name.Second))
-            return (DiagnosticCodes.EdgeInvalid, $"The face '{(curved(Name.First) ? Name.First : Name.Second)}' of the edge '{Name}' is curved.");
+        if (curved(Name.First) is not null || curved(Name.Second) is not null)
+            return (DiagnosticCodes.EdgeInvalid, $"The face '{(curved(Name.First) is not null ? Name.First : Name.Second)}' of the edge '{Name}' is curved.");
         if (In1.Dot(Second.Normal).Sign > 0)
             return (DiagnosticCodes.EdgeInvalid, $"'{Name}' is an inside edge: the matter is on three sides of it.");
         return Small(First.Normal.Dot(Second.Normal), First.Normal, Second.Normal)
@@ -158,14 +167,14 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
 
     // One end of the edge: the matter there must be the inside of one square corner. So each piece of the body at the point is on one of the two
     // faces or on the plane across the edge, and it stays on the inner side of the three.
-    private (string Code, string Message)? EndFault(KernelSolid solid, Vector3R point, Vector3R outward, Func<FaceTag, bool> curved)
+    private (string Code, string Message)? EndFault(KernelSolid solid, Vector3R point, Vector3R outward, Func<FaceTag, Rational?> curved)
     {
         var pieces = solid.Polygons.Where(piece => piece.Plane.Side(point) == 0 && HoleTool.Inside(piece, point)).ToList();
         var (x, y, z) = point.ToDoubles();
         var at = Invariant($"At the end ({x}, {y}, {z}) of the edge '{Name}'");
         if (pieces.Any(piece => piece.Tag.Element == RoundSection.Name))
             return (DiagnosticCodes.EdgeCorner, $"{at}, the corner has an earlier round, and no cut goes into such a corner.");
-        if (pieces.FirstOrDefault(piece => curved(piece.Tag) || MeasureTarget.IsCurved(solid, piece.Tag)) is { } arc)
+        if (pieces.FirstOrDefault(piece => curved(piece.Tag) is not null || MeasureTarget.IsCurved(solid, piece.Tag)) is { } arc)
             return (DiagnosticCodes.EdgeInvalid, $"{at}, the body goes on with the curved face '{arc.Tag}'.");
         if (GoesOn(First, In1) && GoesOn(Second, In2))
             return (DiagnosticCodes.EdgeInvalid, $"{at}, the edge goes on between faces with other names, because two features have a face on one plane. One name gives a part of the edge only.");
@@ -174,7 +183,7 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             ? null
             : (DiagnosticCodes.EdgeCorner, $"{at}, the corner is not one outside corner of three square faces.");
 
-        bool GoesOn(PlaneR plane, Vector3R inward) => pieces.Any(piece => piece.Plane == plane && piece.Vertices.Any(vertex => (vertex - point).Dot(outward).Sign > 0) && piece.Vertices.All(vertex => Behind(vertex - point, -inward)));
+        bool GoesOn(PlaneR plane, Vector3R inward) => pieces.Any(piece => piece.Plane == plane && piece.Vertices.Any(vertex => !Behind(vertex - point, outward)) && piece.Vertices.All(vertex => Behind(vertex - point, -inward)));
     }
 
     // Each of the two faces has more than the size beside the whole edge. Two faces with two names on one plane count as one.
@@ -203,8 +212,9 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
     }
 
     // True when a face of the body, other than the two faces and the faces across the two ends, comes into the cut or into the margin on any side
-    // of it. A volume cannot say this: a hollow that touches the cut, or a very small one inside it, changes no digit of the sum.
-    private bool OtherFace(KernelSolid solid, CutSection section)
+    // of it. A volume cannot say this: a hollow that touches the cut, or a very small one inside it, changes no digit of the sum. The true circle
+    // of a hole goes a little past its facets, so the test of such a face has this distance more.
+    private bool OtherFace(KernelSolid solid, CutSection section, Func<FaceTag, Rational?> curved)
     {
         var along = End - Start;
         var (length, squared1, squared2) = (along.Dot(along), In1.Dot(In1), In2.Dot(In2));
@@ -216,10 +226,11 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         bool Comes(KernelPolygon piece, IReadOnlyList<(Rational A, Rational B, Rational C)> region)
         {
             IReadOnlyList<Vector3R>? part = piece.Vertices;
+            var more = curved(piece.Tag) ?? Rational.Zero;
             Func<Vector3R, Rational>[] ends = [p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along)];
-            foreach (var side in region.Select(half => (Func<Vector3R, Rational>)(p => half.A + (half.B * X(p)) + (half.C * Y(p)))).Concat(ends))
+            foreach (var side in region.Select(half => (Func<Vector3R, Rational>)(p => half.A + more + (half.B * X(p)) + (half.C * Y(p)))).Concat(ends))
                 part = part is null ? null : CurvedDistance.Clip(part, side)?.Vertices;
-            return part is { Count: > 2 } && part.Any(p => section.Takes(X(p), Y(p)));
+            return part is { Count: > 2 } && part.Any(p => section.Takes(X(p), Y(p), more));
         }
     }
 

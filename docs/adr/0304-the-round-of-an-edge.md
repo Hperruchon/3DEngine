@@ -49,8 +49,9 @@ code (`Design.Tests/Rounds/Cases/`).
 3. **The section.** It is the square of the radius beside the edge, less a quarter of the circle that touches the two faces. The quarter has 16 equal chords, with
    each corner on the circle, as each curve of ADR-0040 item 2. The tool goes 1/64 of the radius outside the body, and there it ends at the radius. So a
    wall on the face just after the round keeps its foot.
-4. **The room.** No other face of the body comes into the cut, or nearer to it than 1/64 of the radius, else `E-EDGE-NO-ROOM`. The test uses the distance from
-   the axis at the corners of each face near the edge. The matter inside the circle can have a hole.
+4. **The room.** No other face of the body comes into the cut, or nearer to its circle than 1/64 of the radius on the side of the matter, else
+   `E-EDGE-NO-ROOM`. A face can start just after the end of the cut on one of the two faces, because the tool stops there. The true circle of a hole goes past
+   its facets, so the test of its side adds this distance, for a chamfer too.
 5. **The face.** It has the feature of the step, the element `round`, and the item of ADR-0301 item 3. Its curve is a cylinder with the radius of the record,
    along the edge, at the radius from the two faces.
 6. **The true volume.** `GetMassProperties` takes away `r² (1 - π / 4)` times the length for each round, and moves the centre. It needs a body with flat faces
@@ -59,7 +60,8 @@ code (`Design.Tests/Rounds/Cases/`).
    gap from it, because it is not a whole turn. A screw does not take it as its hole. A body with a round that makes a hollow gives this hollow a curved wall.
 8. **The STEP file.** The face is one `CYLINDRICAL_SURFACE` between two arcs (ADR-0271). A turned body has the rounding of nine doubles, so the corners of an arc are not
    exactly in one plane at a right angle to the axis. `StepRings` accepts a difference of 1e-14 of the radius there. This changes the file of each cylinder on a
-   turned body: it was 64 planes, and it is one true cylinder now.
+   turned body: it was 64 planes, and it is one true cylinder now. Two cylinders can meet on one line, as a hole through a round. When one of them moves an
+   end of this line (ADR-0272 item 1), the first one in the file is a cylinder, and the other one stays planes.
 9. **The corners.** Two edges of one step with a common corner, and an edge that ends at an earlier round, give `E-EDGE-CORNER`. Row B3.3 opens the corners with
    one radius.
 

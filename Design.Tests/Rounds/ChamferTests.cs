@@ -330,7 +330,7 @@ public sealed class ChamferTests
     {
         using var objects = new PlantedObjects();
         var torus = await objects.Made(new CreateTorusCommand { Radius = 30, TubeRadius = 10 });
-        Assert.True(await objects.Session.Read((document, _) => EdgeCut.Curved(KernelWalk.Of(SectionView.Live(document)), torus)(new FaceTag(torus, "surface"))));
+        Assert.NotNull(await objects.Session.Read((document, _) => EdgeCut.Curved(KernelWalk.Of(SectionView.Live(document)), torus)(new FaceTag(torus, "surface"))));
     }
 
     // The faces of a turned sketch are not exact numbers. The cut has its volume, on a placed body too, and the body keeps its name.

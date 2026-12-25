@@ -254,6 +254,46 @@ public sealed class RoundTests
         Assert.Equal((false, 180000 - ((1 - (Math.PI / 4)) * 13 * 30)), (mass.Facets, mass.Volume), (a, b) => a.Item1 == b.Item1 && Math.Abs(a.Item2 - b.Item2) < 1e-6);
     }
 
+    // ADR-0304 item 4: the facets of this hole stop 0.004 before the end of the cut, and its true circle goes 0.02 past it. A hole that is turned by
+    // half a chord has the middle of a facet there. A little farther away, the round is good.
+    [NativeManifoldTheory]
+    [InlineData(27.02, false)]
+    [InlineData(26.97, true)]
+    public async Task The_True_Circle_Of_A_Hole_Counts(double x, bool good)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Made(new CreateCylinderCommand { Radius = 20, Height = 40 });
+        var half = Math.PI / 128;
+        tool = await objects.Moved(await objects.Made(new RotateCommand { BodyId = tool, Qw = Math.Cos(half), Qx = 0, Qy = 0, Qz = Math.Sin(half) }), x, 30, 0);
+        var box = await Box(objects);
+        var body = await objects.Cut(box, tool);
+
+        var result = await objects.Session.Apply(new RoundEdgesCommand { BodyId = body, Edges = Edge(box, "+x", "+y"), Radius = 3 });
+
+        Assert.Equal(good ? null : DiagnosticCodes.EdgeNoRoom, result.Error?.Code);
+
+        // Behind the round too: the margin of a radius of 1 ends at 1/64, and this point is 0.02 from the round.
+        var (near, more) = (new Rational(1, 1) - (Rational.FromDouble(0.98) * Rational.FromDouble(Math.Sqrt(0.5))), new Rational(1, 100));
+        Assert.Equal((false, true), (new RoundSection(1).Takes(near, near, Rational.Zero), new RoundSection(1).Takes(near, near, more)));
+    }
+
+    // ADR-0301 item 5: a turn leaves the last digits of a double in each face, and each edge of the box stays an edge of the law.
+    [NativeManifoldFact]
+    public async Task Each_Edge_Of_A_Turned_Box_Is_Accepted()
+    {
+        using var objects = new PlantedObjects();
+        var box = await Box(objects);
+        var sine = Math.Sin(Math.PI / 72) / Math.Sqrt(3);
+        var body = await objects.Made(new RotateCommand { BodyId = box, Qw = Math.Cos(Math.PI / 72), Qx = sine, Qy = sine, Qz = sine });
+        var solid = await Solid(objects.Session, body);
+        string[] faces = ["+x", "-x", "+y", "-y", "+z", "-z"];
+        foreach (var (a, b) in faces.SelectMany((a, i) => faces.Skip(i + 1).Where(b => b[1] != a[1]).Select(b => (a, b))))
+        {
+            var edge = SquareEdge.Find(solid, new EdgeName(new FaceTag(box, a), new FaceTag(box, b))).Edge!;
+            Assert.Null(SquareEdge.Fault(solid, [edge], new RoundSection(3), _ => null));
+        }
+    }
+
     // ADR-0304 item 4: a hole or a part in the way.
     [NativeManifoldFact]
     public async Task A_Hole_Or_A_Part_In_The_Way_Is_Refused()
@@ -486,7 +526,7 @@ public sealed class RoundTests
             {
                 var radius = random.Next(4, 33) / 4.0;
                 var section = new RoundSection(radius);
-                var fault = SquareEdge.Fault(body, [edge], section, _ => false);
+                var fault = SquareEdge.Fault(body, [edge], section, _ => null);
                 if (fault is { Code: not DiagnosticCodes.EdgeNoRoom })
                     continue;
                 Assert.Equal(fault is null, Clear(body, edge, radius, (fault is null ? 0.3 : 1.5) * radius / 64));

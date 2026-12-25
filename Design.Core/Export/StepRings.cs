@@ -137,7 +137,8 @@ internal static class StepRings
     }
 
     // ADR-0271 items 1 and 2: each band of the B-Rep, in the order of its first facet: a set of facets of one cylinder of the
-    // design that is no ring of Of and that makes one band of a part of the turn. Any other set of facets stays planes.
+    // design that is no ring of Of and that makes one band of a part of the turn. Any other set of facets stays planes. ADR-0304 item 8: two
+    // cylinders can meet on one line. When a band moves an end of this line, the later band stays planes, because the file has one place for it.
     public static IReadOnlyList<Band> Bands(Brep brep, IReadOnlyDictionary<FaceTag, SideCurve> curves, IReadOnlySet<int> turned)
     {
         ArgumentNullException.ThrowIfNull(brep);
@@ -150,11 +151,13 @@ internal static class StepRings
         foreach (var group in groups.OrderBy(group => group.Min()))
         {
             IReadOnlyList<int> facets = [.. group];
-            if (Find(brep, facets, curves[group.Key], turned) is null && Part(brep, facets, curves[group.Key]) is { } band)
+            if (Find(brep, facets, curves[group.Key], turned) is null && Part(brep, facets, curves[group.Key]) is { } band && !bands.Any(kept => Moves(kept, band) || Moves(band, kept)))
                 bands.Add(band);
         }
 
         return bands;
+
+        static bool Moves(Band band, Band other) => other.Runs.Any(run => run.Vertices.Any(band.Moved.ContainsKey));
     }
 
     // ADR-0271 item 2: the conditions of a band. The edges with one facet of the set make one cycle in the turn of the facets;
