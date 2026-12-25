@@ -1,5 +1,5 @@
 {
-  "about": "Two sharp hollows near a flat face. The thinnest wall is at the sharp edge, and no two faces there look at each other.",
+  "about": "Two sharp hollows near a flat face. The thinnest wall is at the sharp edge, and the two faces there are not parallel.",
   "conventions": "conventions.json",
   "cases": [
     {
@@ -65,14 +65,14 @@
           "missing": 0.9
         }
       },
-      "how": ["three equal sides of 10: 0.3 + 5 sqrt 3 = 8.960254038", "the corner is at y 0.3 and the flat face at y 0, so 0.3", "the normals of a side of the hole and of the flat face are 90 + 30 = 120 degrees apart, exactly on the limit of the first clause. The rounding of the corners can put them on each side of it, and the answer must be the same", "with a typed limit of 1.2: 1.2 - 0.3 = 0.9 is missing"],
+      "how": ["three equal sides of 10: 0.3 + 5 sqrt 3 = 8.960254038", "the corner is at y 0.3 and the flat face at y 0, so 0.3", "the normals of a side of the hole and of the flat face are 90 + 30 = 120 degrees apart, the limit of the first clause. These corners have nine decimals and give a little less, so the rule of the nearest place must find the wall. Rounding must not change the answer", "with a typed limit of 1.2: 1.2 - 0.3 = 0.9 is missing"],
       "plantedError": {
         "what": "The pair is dropped. The next wall is above the hole, to y 20",
         "wouldGive": {
           "thickness": 11.039746
         }
       },
-      "reading": "A corner of the hole points to the outside. With a flat side there, the two faces would look at each other, and the old rule would find them."
+      "reading": "A corner of the hole points to the outside. With a flat side there, the two faces would be parallel, and the first clause would find them."
     }
   ]
 }

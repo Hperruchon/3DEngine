@@ -10,13 +10,14 @@
         "hole": 30,
         "shaft": 29.97,
         "function": "turn-fine",
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15"
       },
       "expected": {
         "size": 30,
         "range": [0.02, 0.074],
         "totalGap": 0.03,
-        "verdict": "good"
+        "verdict": "good",
+        "notCounted": "the turn"
       },
       "how": ["30 - 29.97 = 0.03", "size 30 is in 18 to 30: 0.020 to 0.074"],
       "plantedError": {
@@ -36,7 +37,7 @@
         "hole": 30,
         "shaft": 29.99,
         "function": "turn-fine",
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15"
       },
       "expected": {
         "size": 30,
@@ -63,7 +64,7 @@
         "hole": 30,
         "shaft": 29.92,
         "function": "turn-fine",
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15"
       },
       "expected": {
         "size": 30,
@@ -89,7 +90,7 @@
         "hole": 30,
         "shaft": 30.01,
         "function": "turn-fine",
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15"
       },
       "expected": {
         "size": 30,
@@ -110,12 +111,12 @@
     },
     {
       "id": "FIT-15",
-      "rows": ["B1.3"],
+      "rows": ["B1.2", "B1.3"],
       "title": "A pin of 3 with no gap",
       "given": {
         "hole": 3,
         "shaft": 3,
-        "body": "the block 7 x 7 x 13.795 of that test, with the pin through it on its axis",
+        "body": "the block x -3.5..3.5, y -3.5..3.5, z 0..13.795 with the hole through it on the z axis, and the pin on the same axis, z -8..22",
         "function": "turn-wide"
       },
       "expected": {
@@ -124,7 +125,10 @@
         "totalGap": 0,
         "verdict": "refused",
         "reason": "too tight",
-        "tooTightBy": 0.06
+        "tooTightBy": 0.06,
+        "beforeRowB13": {
+          "verdict": "not-verified"
+        }
       },
       "how": ["3 - 3 = 0", "size 3 is in the row up to 3: 0.060 to 0.180", "0.060 - 0 = 0.060"],
       "plantedError": {
@@ -143,13 +147,14 @@
         "hole": 3.113,
         "shaft": 3,
         "function": "turn-wide",
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15"
       },
       "expected": {
         "size": 3.113,
         "range": [0.07, 0.22],
         "totalGap": 0.113,
-        "verdict": "good"
+        "verdict": "good",
+        "notCounted": "the turn"
       },
       "how": ["3.113 - 3 = 0.113", "the size is the hole, 3.113, so the row 3 to 6: 0.070 to 0.220"],
       "plantedError": {
@@ -168,7 +173,7 @@
         "hole": 3.01,
         "shaft": 2.945,
         "function": "turn-wide",
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end"
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15"
       },
       "expected": {
         "size": 3.01,
@@ -194,7 +199,7 @@
       "given": {
         "hole": 30,
         "shaft": 29.97,
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end",
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
         "shaftMoved": [0.005, 0, 0],
         "function": "turn-fine"
       },

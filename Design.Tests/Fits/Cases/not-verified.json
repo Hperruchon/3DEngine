@@ -33,7 +33,7 @@
       "given": {
         "hole": 30,
         "shaft": 29.97,
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end",
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
         "shaftForm": "an STL file of 64 facets, each corner at the radius 14.985",
         "function": "turn-fine"
       },
@@ -65,9 +65,9 @@
         "verdict": "not-verified",
         "reason": "faces not parallel",
         "gapFrom": 0.33,
-        "gapTo": 0.43
+        "gapTo": 0.429046
       },
-      "how": ["back end 63.2 - 62.87 = 0.33, front end 63.2 - 62.77 = 0.43. Both are in the range, and the word stays not-verified"],
+      "how": ["back end 63.2 - 62.87 = 0.33. The groove ends at x 106.4, and there 0.33 + 0.1 x 103.8 / 104.8 = 0.429046", "both are in the range, and the word stays not-verified"],
       "plantedError": {
         "what": "The gap is measured at the back end only",
         "wouldGive": {
@@ -119,9 +119,9 @@
         "verdict": "not-verified",
         "reason": "faces not parallel",
         "gapFrom": 0.33,
-        "gapTo": 0.335
+        "gapTo": 0.334952
       },
-      "how": ["the gap changes by 0.005 over the length of the lid, more than 0.000001"],
+      "how": ["front end of the groove: 0.33 + 0.005 x 103.8 / 104.8 = 0.334952. The gap changes by 0.004952, more than 0.000001"],
       "plantedError": {
         "what": "The value 0.01, which is only for the word touch, decides that the faces are parallel",
         "wouldGive": {
@@ -137,8 +137,9 @@
       "given": {
         "hole": 30,
         "shaft": 29.97,
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end",
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
         "turn": {
+          "body": "the shaft",
           "axis": "y, through the centre of the block",
           "sine": 0.0004,
           "cosine": 0.99999992
@@ -176,7 +177,8 @@
         "lostFace": "the high side of the lid",
         "afterUndo": {
           "totalGap": 0.33,
-          "verdict": "good"
+          "verdict": "good",
+          "notCounted": "the travel"
         }
       },
       "how": ["the side of the function was at y 64.635. The cut leaves a new side at y 64.5", "the app keeps the function, names the lost face and asks for a new tap. It takes no other face alone"],
@@ -195,7 +197,7 @@
       "given": {
         "hole": 30,
         "shaft": 29.97,
-        "body": "a block of 40 x 40 x 20 with the hole through it along z, and a shaft of length 30 on the same axis, 5 out at each end",
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
         "function": "turn-fine",
         "then": ["subtract a cylinder of diameter 30.04 on the same axis from the block", "undo"]
       },
@@ -205,7 +207,8 @@
         "lostFace": "the wall of the hole",
         "afterUndo": {
           "totalGap": 0.03,
-          "verdict": "good"
+          "verdict": "good",
+          "notCounted": "the turn"
         }
       },
       "how": ["the wall of 30 is gone, and the new wall has a diameter of 30.04"],

@@ -5,7 +5,11 @@
     "copy": "https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf",
     "pages": "16 (table 1), 17 and 18 (table 2) of the file",
     "read": "2026-12-25, as pictures. 96 cells. Each cell was found, so each one has the state standard. No cell is unconfirmed. Zero is the deviation of H and of h.",
-    "readAgain": []
+    "readAgain": {
+      "by": "a second agent, in the pictures of the pages. It chose the cells. It had the typed cells before, so this reading was not blind",
+      "equal": "20 of 20",
+      "cells": ["IT6 30-50", "IT6 80-120", "IT7 50-80", "IT8 18-30", "IT8 120-180", "IT11 120-180", "IT11 180-250", "IT11 250-315", "IT11 400-500", "c 6-10", "c 120-140", "c 160-180", "c 200-225", "c 280-315", "c 355-400", "c 450-500", "f 18-30", "g 80-120", "p 50-80", "p 180-250"]
+    }
   },
   "cells": {
     "state": "standard",
@@ -157,7 +161,7 @@
       "id": "FIT-104",
       "rows": ["B1.4"],
       "title": "Near parts above 250 mm",
-      "given": { "size": 257, "distance": 0.9, "function": null },
+      "given": { "bodies": "two blocks of 257 x 20 x 20, side by side along y, with 0.9 between them", "function": null },
       "expected": { "nearDistance": 0.94, "verdict": "not-verified" },
       "how": "250 to 280: 2 x 0.320 + 0.300 = 0.940, and 0.90 is nearer than this",
       "plantedError": { "what": "The old constant 0.86 of the row that ends at 250", "wouldGive": { "nearDistance": 0.86, "verdict": null } }
@@ -192,7 +196,8 @@
         "m6: the low end is below 0.070 and the high end is inside, so the word is depends"
       ],
       "tolerance": 0.000001,
-      "plantedError": { "what": "m6 read as minus: -8 to -2", "wouldGive": { "m6": { "gap": [0.0775, 0.1585], "verdict": "good" } } }
+      "plantedError": { "what": "m6 read as minus: -8 to -2", "wouldGive": { "m6": { "gap": [0.0775, 0.1585], "verdict": "good" } } },
+      "reading": "annex.md, section 9, and faits-a-confirmer.md give depends for m6. Registry.md, section 11.2, item 2, gives refused for a making with one class. The pin is bought, so the sheet of the case decides. Neither word is good."
     }
   ]
 }

@@ -8,9 +8,10 @@
   "sideGaps": "Flat faces only: the gap at the low y, then the gap at the high y.",
   "tooTightBy": "minimum of the range - totalGap",
   "tooWideBy": "totalGap - maximum of the range",
-  "overlap": "- totalGap, when it is below zero. The reason is then overlap, and not too tight.",
-  "limit": "A value past a limit by 0.000001 or less counts as on the limit, and a value on the limit is inside. The value 0.01 is only for the word touch and for the score of a stop.",
-  "tolerance": { "lids": 0.01, "other": 0.000001 },
+  "overlap": "There is an overlap when totalGap or one of the two side gaps is below -0.000001. The word is then refused with the reason overlap, also when totalGap is in the range. The number is - totalGap when totalGap is below zero, else the size of the negative side gap.",
+  "limit": "A value past a limit by 0.000001 or less counts as on the limit, and a value on the limit is inside. This is also true for a size on the edge of a range of the table. The value 0.01 is only for the word touch and for the score of a stop.",
+  "tolerance": { "lids.json": 0.01, "each other file": 0.000001, "a word": "exact" },
+  "notCounted": "The answer names this check as not counted, beside the word.",
   "plantedError": "Each case names one error of a programmer. The word that it gives is wrong, or its number is wrong by more than the tolerance.",
   "facets": "A circle has 64 chords, with each corner on the circle. The flats are cos(pi/64) = 0.998795456 of the radius from the axis.",
   "box1": {
@@ -23,7 +24,7 @@
     "faces": "The function is between the two side faces of the lid and the two side faces of the groove, y = 1.6 and y = 64.8."
   },
   "readings": [
-    "The word is for the drawn place. The annex asks for the gap in the whole travel or in the whole turn too, and B1 does not calculate it. The annex still gives good to five lids, so a case can be good, and the answer must say that the travel is not counted.",
+    "The word is for the drawn place. The annex asks for the gap in the whole travel or in the whole turn too, and B1 does not calculate it. The annex still gives good to five lids, so a case can be good, and its field notCounted names the missing check.",
     "Parallel: the gap between the two faces changes by at most 0.000001 over their common length. The sheet gives no number. A larger value gives more good answers.",
     "In line: the two axes are at most 0.000001 apart at each end of their common length. The sheet gives no number. A shaft that is beside the axis answers not-verified, also when its axis is parallel, because the annex lists axes not in line.",
     "A case whose word is not-verified asks for no gap. If the app shows one, it must be the number that the case gives.",
