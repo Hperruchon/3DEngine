@@ -50,6 +50,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - B7.1 — A body has a process and a direction down, and the data sheets of six processes and of five more materials come with the app. v0.709, TASK-1216, ADR-0610.
 - S8.1 — The movement of a held solid comes from bricks with 27 nodes and our own direct solver. v0.710, TASK-0813.
 - B9.0 — The expected answers of "pull the shape" are written, before their code. v0.711, TASK-1220.
+- B5.1 — The order check gives its answer for box 1 and for the hinge box, in a few seconds. v0.712, TASK-1217, ADR-0611.
 
 ## Track 0 — Foundations
 
@@ -180,7 +181,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B5.0 | Answers, and the good files of box 1 and of the hinge box, with the first set of faults. All sizes, answers and faults from `objects.md`. The good files use the commands of today, `AddFit` and `SetBodyMaterial`. Done at v0.701 (TASK-1213). | 5 |
-| B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. | 5 |
+| B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. Done at v0.712 (TASK-1217). | 5 |
 | B5.2 | 5b. The lid made from the box, and the slide. | 5 |
 | B5.3 | Window of 5b: choose the closing, open and close on the screen. | 5 |
 | B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". Done at v0.673 (TASK-1207). | 5 |

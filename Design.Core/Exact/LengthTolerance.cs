@@ -28,7 +28,7 @@ public static class LengthTolerance
     public static bool IsContactOverlap(KernelSolid overlap)
     {
         ArgumentNullException.ThrowIfNull(overlap);
-        return 2 * overlap.Volume().ToDouble() <= Length * Area(overlap);
+        return IsThin(overlap, Length);
     }
 
     // ADR-0305 item 6: true when the rounding of the numbers of a placement alone explains the overlap of two bodies that touch. The
@@ -37,8 +37,12 @@ public static class LengthTolerance
     public static bool IsRounding(KernelSolid overlap)
     {
         ArgumentNullException.ThrowIfNull(overlap);
-        return 2 * overlap.Volume().ToDouble() <= 1e-12 * Area(overlap);
+        return IsThin(overlap, 1e-12);
     }
+
+    // An area that is too large for a double says nothing, so the overlap counts as a true one.
+    private static bool IsThin(KernelSolid overlap, double thickness)
+        => Area(overlap) is var area && double.IsFinite(area) && 2 * overlap.Volume().ToDouble() <= thickness * area;
 
     // Item 3: the area of the boundary of a solid in mm².
     internal static double Area(KernelSolid solid)

@@ -641,3 +641,34 @@ Each file has its inputs, its answers with a tolerance and a formula, and its pl
 A second agent calculated C8 to C14, C16 to C18, C30 and C33 with its own program: 59 numbers and 19 words agree. It had seen two numbers before (C12 and C17). It found
 one high finding (the recess of C18), two medium and four low findings, and each one is corrected. C30 is by formula, not on a mesh. Android : pas encore vérifié. This task did not read a run of main.
 New tests: none. New diagnostic codes: none. Open findings: none.
+
+## v0.712 — The order check ends for box 1 and for the hinge box (B5.1, TASK-1217)
+
+`CheckAssemblyOrder` now looks for the first place where a move can make a shared volume (ADR-0611). Before, it looked at each touch of the move.
+
+| Object | Tests before | Prism | Search | Intersections | Time |
+|---|---|---|---|---|---|
+| Box 1, sharp, with its catch | 59,714,976 | 0 | 2,792 | 164 | 0.3 to 0.8 s |
+| Box 1 with fault 1-C (closed front) | not measured | 0 | 2,966 | 173 | 0.3 to 0.4 s |
+| Box 1 with no catch, rounds of 2.4 mm, 670 tiles | not measured | 43 | 4,369 | 26 | 1.9 s |
+| Box 1 with no catch, rounds of 1.3 mm, 1,216 tiles | not measured | 29 | 7,027 | 26 | 1.9 s |
+| Hinge box, 13 bodies | above 130,812 | 10,348 | 81,843 | 1,938 | 4.3 to 7.0 s |
+| Hinge box with fault 2-F (closed pin) | not measured | 8,721 | 77,454 | 1,965 | 3.8 to 6.0 s |
+| Limit | 100,000 | 100,000 | 200,000 | 100,000 | |
+
+The PC was loaded at 68 to 99 % during the times. The travel of a slider keeps its way and its limit.
+
+- Fault 1-C: the lid cannot move, in `+x` at 0 mm. The box with no catch and the box with rounds say "complete".
+- Fault 2-F: the closed pin cannot leave the knuckle. A free pin leaves it.
+- The good box 1 now says "fail": the stiff catch stops the lid at 0.565 mm. The good hinge box says "fail" because its pin is pressed in. Before, the check said nothing.
+  B5.5 and B5.8 remove these two words, and `today.json` holds them.
+
+What stays: fault 2-F has the same lines as the good hinge box until B5.8, so only two smaller tests separate them. The rounds of `objects.md` 4.1, with three radii at one
+corner, cannot be made today (`E-EDGE-CORNER`), so the rounded boxes here have other rounds. The answers of the phone are not measured (B11.1).
+
+Proofs, on Windows only. The old way and the new way judged about 9,650 random pairs in six directions: no false "free". In two cases the new way stops at
+0 where the old one said "free", at the limit of the rounding. Twelve planted faults each made a test fail. Two others change only the speed, and no word.
+Another agent accepts ADR-0611. It compared 48,480 stops with its own exact way and found no difference. It found one medium and one low finding, and both are corrected:
+an overlap of bodies above 1e77 mm was "a rounding", also before this task, and two sentences of the ADR were too strong.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 26. New diagnostic codes: none.
+Open entries: none new. R-0114 stays for B5.8. Open findings: none.

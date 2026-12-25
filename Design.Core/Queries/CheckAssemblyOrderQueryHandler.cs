@@ -44,32 +44,47 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
     internal static readonly (string Name, int Axis, int Sign)[] Directions =
         [("+x", 0, 1), ("-x", 0, -1), ("+y", 1, 1), ("-y", 1, -1), ("+z", 2, 1), ("-z", 2, -1)];
 
-    // A body of the order: its solid in the Document, its exact box and the count of its polygons.
-    internal sealed record Part(Guid Id, KernelSolid Solid, Vector3R Low, Vector3R High)
+    // A body of the order: its solid in the Document, its joined tiles and its exact box.
+    // ADR-0611 item 1: the sweeps and the intersections read the joined tiles, as the travel does.
+    internal sealed record Part(Guid Id, KernelSolid Solid, KernelSolid Tiles, ExactSweep.Features Features, Vector3R Low, Vector3R High)
     {
+        public double Area { get; } = LengthTolerance.Area(Tiles);
+
         public static Part Of(Guid id, KernelSolid solid)
         {
             ArgumentNullException.ThrowIfNull(solid);
             var vertices = solid.Polygons.SelectMany(polygon => polygon.Vertices).ToList();
+            var tiles = solid.JoinedTiles();
             return new Part(
                 id,
                 solid,
+                tiles,
+                ExactSweep.Features.Of(tiles),
                 new Vector3R(vertices.Min(v => v.X), vertices.Min(v => v.Y), vertices.Min(v => v.Z)),
                 new Vector3R(vertices.Max(v => v.X), vertices.Max(v => v.Y), vertices.Max(v => v.Z)));
         }
     }
 
-    // Item 5: the work of the query, the sweeps and the intersections, each one at most the limit of the pair check.
+    // Item 5 and ADR-0611 item 4: the work of one kind of test in the query, with its own limit.
     internal sealed class Work(long limit)
     {
-        public long Intersections { get; private set; }
+        public long Limit => limit;
 
-        public bool Add(long products)
+        public long Count { get; private set; }
+
+        public bool Passed => Count > limit;
+
+        public bool Add(long tests)
         {
-            Intersections += products;
-            return Intersections <= limit;
+            Count += tests;
+            return !Passed;
         }
     }
+
+    // ADR-0611 item 4: the most work of one query: the products of the rule of the prism, the tests of the sweeps and the products of the intersections.
+    // Each kind has its own limit, so the pairs that one kind decides take nothing from the others. The hinge box with its 13 bodies needs 10,348, 81,843
+    // and 1,938. Its sweeps end in 1.9 s on the PC of the owner, so 200,000 tests take about 5 s.
+    internal (long Rule, long Sweeps, long Shares) Limits { get; init; } = (100_000, 200_000, 100_000);
 
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
@@ -95,7 +110,6 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             parts.Add(Part.Of(id, solid));
         }
 
-        // Item 5: the work of the sweeps of each pair that a move can bring together, before the first sweep.
         var unitOf = new int[parts.Count];
         for (var u = 0; u < units.Count; u++)
         {
@@ -105,23 +119,24 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
 
         // ADR-0283 (TASK-0630, finding E262): the rule of a convex prism in a passage of another body comes before the sweeps. A
         // pair that the rule decides has no sweep. The key of a passage is the pair (prism, other body).
-        var work = new Work(ExactSweep.SweepLimit);
-        var prisms = parts.Select(part => PrismPassage.PrismOf(part.Solid)).ToArray();
+        // ADR-0611 item 4: the rule of the prism, the sweeps and the intersections have each one their own work.
+        var (rule, sweeps, shares) = (new Work(Limits.Rule), new Work(Limits.Sweeps), new Work(Limits.Shares));
+        var prisms = parts.Select(part => PrismPassage.PrismOf(part.Tiles)).ToArray();
         var passages = new Dictionary<(int Prism, int Other), PrismPassage.Passage>();
         for (var a = 0; a < parts.Count; a++)
         {
             for (var q = a + 1; q < parts.Count; q++)
             {
-                if (unitOf[a] == unitOf[q])
+                if (unitOf[a] == unitOf[q] || !Directions.Any(direction => Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null))
                     continue;
                 foreach (var (p, o) in new[] { (a, q), (q, a) })
                 {
                     if (prisms[p] is not { } prism)
                         continue;
                     ct.ThrowIfCancellationRequested();
-                    var (passage, within) = PrismPassage.Of(prism, parts[o].Solid, d => Reach(parts[p], parts[o], Directions[d].Axis, Directions[d].Sign), work, ct);
+                    var (passage, within) = PrismPassage.Of(prism, parts[o], d => Reach(parts[p], parts[o], Directions[d].Axis, Directions[d].Sign), rule, ct);
                     if (!within)
-                        return Failure(Limit($"The rule of a prism in a passage needs at least {work.Intersections} products of the polygons of the bodies"));
+                        return Failure(Limit("The rule of a prism in a passage needs", "products of the polygons of the bodies", rule));
                     if (passage is not null)
                     {
                         passages[(p, o)] = passage;
@@ -131,27 +146,31 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             }
         }
 
-        var sweeps = 0L;
-        for (var a = 0; a < parts.Count; a++)
-        {
-            for (var q = 0; q < parts.Count; q++)
-            {
-                if (unitOf[a] == unitOf[q] || passages.ContainsKey((a, q)) || passages.ContainsKey((q, a)))
-                    continue;
-                foreach (var direction in Directions)
-                {
-                    if (Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null)
-                        sweeps += ExactSweep.Work(parts[a].Solid, parts[q].Solid);
-                }
-            }
-        }
-
-        if (sweeps > ExactSweep.SweepLimit)
-            return Failure(Limit($"The sweeps of the order need {sweeps} tests of the features of the bodies"));
-
         // Item 3: for each part and each direction, the distance at which each other body stops it. A body stops a part when it
         // stops one of its bodies, at the smallest distance.
         // ADR-0283 item 3: a passage gives no distance; a stop that it decides waits in later until a stuck part needs its distance.
+        // ADR-0611 item 5: a move of a past q is the opposite move of q past a, so the two have one distance and one calculation.
+        var moves = new Dictionary<(int A, int Q, int Direction), Rational?>();
+        // Item 3 of it: two bodies that share nothing at the start need no look after the start of each move.
+        var aparts = new Dictionary<(int A, int Q), bool>();
+        (Rational? Distance, bool Within) StopOf(int a, int q, int d)
+        {
+            var key = a < q ? (a, q, d) : (a: q, q: a, d: d ^ 1);
+            if (moves.TryGetValue(key, out var known))
+                return (known, true);
+            if (!aparts.TryGetValue((key.a, key.q), out var apart))
+            {
+                if (LookAt(parts[a], parts[q], new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero), shares, ct) is not { } look)
+                    return (null, false);
+                aparts[(key.a, key.q)] = apart = look == Look.Clear;
+            }
+
+            var stop = Stop(parts[a], parts[q], d, apart, sweeps, shares, ct);
+            if (stop.Within)
+                moves[key] = stop.Distance;
+            return stop;
+        }
+
         var stops = new Dictionary<int, Rational>[units.Count, Directions.Length];
         var later = new HashSet<int>[units.Count, Directions.Length];
         for (var u = 0; u < units.Count; u++)
@@ -176,9 +195,9 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                             continue;
                         }
 
-                        var (distance, within) = Stop(parts[a], parts[q], d, work, ct);
+                        var (distance, within) = StopOf(a, q, d);
                         if (!within)
-                            return Failure(Limit($"The intersections of the order need at least {work.Intersections} products of the polygons of the bodies"));
+                            return Failure(Limit(sweeps, shares));
                         if (distance is { } t && (!found.TryGetValue(q, out var known) || t < known))
                             found[q] = t;
                     }
@@ -226,11 +245,9 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                             foreach (var a in units[u])
                             {
                                 ct.ThrowIfCancellationRequested();
-                                if (!work.Add(ExactSweep.Work(parts[a].Solid, parts[q].Solid)))
-                                    return Failure(Limit($"The sweeps of the order need at least {work.Intersections} tests of the features of the bodies"));
-                                var (distance, within) = Stop(parts[a], parts[q], d, work, ct);
+                                var (distance, within) = StopOf(a, q, d);
                                 if (!within)
-                                    return Failure(Limit($"The intersections of the order need at least {work.Intersections} products of the polygons of the bodies"));
+                                    return Failure(Limit(sweeps, shares));
                                 if (distance is { } t && (!stops[u, d].TryGetValue(q, out var known) || t < known))
                                     stops[u, d][q] = t;
                             }
@@ -263,39 +280,115 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             : new AssemblyOrderInfo(CheckScrewsQueryHandler.Undecided, false, steps, [], string.Join(' ', reasons)));
     }
 
+    // What two solids share: nothing, a volume that the rounding of the numbers explains (ADR-0305 item 6), or a volume.
+    private enum Look { Clear, Rounding, Share }
+
+    private static Look Shared(KernelSolid a, KernelSolid q, CancellationToken ct)
+        => PlanarBoolean.Intersect(a, q, ct) is not { } shared ? Look.Clear : LengthTolerance.IsRounding(shared) ? Look.Rounding : Look.Share;
+
     // ADR-0305 item 6: true when the two solids share a volume that the rounding of the numbers alone does not explain.
-    internal static bool ShareVolume(KernelSolid a, KernelSolid q, CancellationToken ct)
-        => PlanarBoolean.Intersect(a, q, ct) is { } shared && !LengthTolerance.IsRounding(shared);
+    internal static bool ShareVolume(KernelSolid a, KernelSolid q, CancellationToken ct) => Shared(a, q, ct) == Look.Share;
+
+    // ADR-0611 item 3: the part of the way in which the next event is looked for.
+    private const int Window = 4_096;
 
     // Item 4: the distance at which the body a, moved along the direction, first shares a volume with the body q, or null when it
-    // never does; within is false when the intersections pass the limit of the work. The sweep gives each distance at which the
+    // never does; within is false when the sweeps or the intersections pass their limit. The sweep gives each distance at which the
     // two solids touch. Between two of those distances the two solids keep the same faces in contact, so they share a volume at
     // each distance of the interval or at none; the exact intersection at the middle of each interval decides. A touch that
     // slides along a face or leaves it stops nothing; a touch that goes into the other body stops at its distance.
-    internal static (Rational? Distance, bool Within) Stop(Part a, Part q, int direction, Work work, CancellationToken ct)
+    internal static (Rational? Distance, bool Within) Stop(Part a, Part q, int direction, bool apart, Work sweeps, Work shares, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(q);
-        ArgumentNullException.ThrowIfNull(work);
+        ArgumentNullException.ThrowIfNull(shares);
         var (_, axis, sign) = Directions[direction];
         if (Reach(a, q, axis, sign) is not { } span)
             return (null, true);
         var n = Axis(axis, sign);
-        var points = new SortedSet<Rational>(ExactSweep.Events(a.Solid, q.Solid, n, span, ct)) { Rational.Zero, span };
-        var list = points.ToList();
+
+        // ADR-0611 item 3: nothing goes in before the entry, so the move needs a look after its start and after its entry only. A share that is only a
+        // rounding decides nothing: then each interval from there gets its own look, as before.
+        var from = Rational.Zero;
+        if ((apart ? (Look.Clear, from) : Near(from, null)) is not { } start)
+            return (null, false);
+        if (start.Look == Look.Share)
+            return (start.Distance, true);
+        if (start.Look == Look.Clear)
+        {
+            var (entry, within) = ExactSweep.Entry(a.Features, q.Features, n, span, sweeps, ct);
+            if (entry is null)
+                return (null, within);
+            from = entry.Distance;
+            if (Near(from, entry) is not { } entered)
+                return (null, false);
+            if (entered.Look == Look.Share)
+                return (entered.Distance, true);
+        }
+
+        if (ExactSweep.Events(a.Features, q.Features, n, from, span, sweeps, ct) is not { } events)
+            return (null, false);
+        var list = new SortedSet<Rational>(events) { from, span }.ToList();
         for (var i = 0; i + 1 < list.Count; i++)
         {
-            var middle = (list[i] + list[i + 1]) / (Rational)2;
-            var offset = n * middle;
-            if (!Share(a.Low + offset, a.High + offset, q.Low, q.High))
-                continue;
-            if (!work.Add((long)a.Solid.Polygons.Count * q.Solid.Polygons.Count))
+            if (LookAt(a, q, n * Place(list[i], list[i + 1]), shares, ct) is not { } look)
                 return (null, false);
-            if (ShareVolume(a.Solid.Translate(offset), q.Solid, ct))
+            if (look == Look.Share)
                 return (list[i], true);
         }
 
         return (null, true);
+
+        // What the two solids share just after the distance: near the middle of the way to the next event. The way on which that event is looked for is
+        // short, and its end is a good end also, because the faces in contact stay the same between two events. After an entry, the intervals of this
+        // short way come one after the other until one shows a share. Null when the work passes its limit.
+        (Look Look, Rational Distance)? Near(Rational distance, ExactSweep.Way? entry)
+        {
+            var end = distance + ((span - distance) / (Rational)Window);
+            if (ExactSweep.Events(a.Features, q.Features, n, distance, end, sweeps, ct) is not { } near)
+                return null;
+            var ends = new SortedSet<Rational>(near) { distance, end }.ToList();
+            for (var i = 0; i + 1 < ends.Count; i++)
+            {
+                var place = Place(ends[i], ends[i + 1]);
+                // Each line along the way holds at most the length since the entry in each piece of what they share, and each piece has two sides. So
+                // the mean thickness is at most this length, and under LengthTolerance.IsRounding it is a rounding for sure.
+                if (entry is not null && (place - distance).ToDouble() < 0.9e-12)
+                    continue;
+                // The boundary of what they share is a part of their two boundaries, so this volume is no rounding, with a margin of two for the
+                // numbers in doubles.
+                if (entry is not null && entry.Shared(a.Features, q.Features, n, place).ToDouble() > 1e-12 * (a.Area + q.Area))
+                    return (Look.Share, ends[i]);
+                if (LookAt(a, q, n * place, shares, ct) is not { } look)
+                    return null;
+                if (look == Look.Share || entry is null)
+                    return (look, ends[i]);
+            }
+
+            return (Look.Rounding, distance);
+        }
+    }
+
+    // What the body a, moved by the offset, shares with the body q, or null when the work passes its limit.
+    private static Look? LookAt(Part a, Part q, Vector3R offset, Work shares, CancellationToken ct)
+    {
+        if (!Share(a.Low + offset, a.High + offset, q.Low, q.High))
+            return Look.Clear;
+        if (!shares.Add(1 + a.Features.Pairs(offset, q.Features)))
+            return null;
+        return Shared(a.Tiles.Translate(offset), q.Tiles, ct);
+    }
+
+    // ADR-0611 item 3: a place near the middle between two distances. It is a multiple of a power of two, because an exact middle has long numbers and makes
+    // the intersection some times slower. The exact middle stays when a double gives no such place.
+    internal static Rational Place(Rational low, Rational high)
+    {
+        var middle = (low + high) / (Rational)2;
+        var (step, gap) = (1.0, (high - low).ToDouble());
+        while (step * 8 > gap && step > 1e-100)
+            step /= 2;
+        var place = Rational.FromDouble(Math.Floor(middle.ToDouble() / step) * step);
+        return place > low && place < high ? place : middle;
     }
 
     // ADR-0283 item 2: if the passage of the pair stops the body a moved in the direction d past the body q, and if the two bodies
@@ -384,8 +477,12 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
 
     private static ErrorDetail Invalid(string message) => new(DiagnosticCodes.CheckGroupInvalid, message);
 
-    private static ErrorDetail Limit(string what) => new(DiagnosticCodes.CheckWorkLimit,
-        $"{what}, above the limit of {ExactSweep.SweepLimit} (ADR-0200 item 5). Give fewer bodies with bodyIds, or bodies with fewer facets.");
+    private static ErrorDetail Limit(Work sweeps, Work shares) => sweeps.Passed
+        ? Limit("The sweeps of the order need", "tests of the features of the bodies", sweeps)
+        : Limit("The intersections of the order need", "products of the polygons of the bodies", shares);
+
+    private static ErrorDetail Limit(string what, string tests, Work work) => new(DiagnosticCodes.CheckWorkLimit,
+        $"{what} at least {work.Count} {tests}, above the limit of {work.Limit} (ADR-0200 item 5, ADR-0611 item 4). Give fewer bodies with bodyIds, or bodies with fewer facets.");
 
     private static Task<QueryHandlerResult> Success(AssemblyOrderInfo info) => Task.FromResult(QueryHandlerResult.Success(info));
 
