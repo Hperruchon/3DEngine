@@ -108,6 +108,7 @@ A body whose last rebuild failed never looks correct. No check says "pass" when 
 - 2026-12-25: the rules, the tests and ADR-0401 are written.
 - 2026-12-25: `main` is in the branch.
 - 2026-12-25: the review is done, and the task is done.
+- 2026-12-25: the entry R-0300 is in its section of the register, and the ledger names a run that stopped early.
 - 2026-12-25: the first review found two old projects that did not open (critical): the new body had the fault itself, and a joint, a function, a hole
   and `MakeIndependent` refuse a body with that fault. The new body now has a fault with its own code, which no command refuses.
 
