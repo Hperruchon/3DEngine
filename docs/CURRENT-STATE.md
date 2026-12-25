@@ -1353,3 +1353,82 @@ The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Nineteen planted fau
 program: no wrong "solved" in 60,000 random circuits, and at most 1.0e-13 V of difference in the usual ones. Its two reviews found 1 high, 4 medium
 and 6 low findings, all corrected. The high one: a load with no way back had a number. New tests: 15. New diagnostic codes: 0. Open entries: 4 of 15.
 These results are local, on Windows. The phone was not used.
+
+## v0.660 — An answer shows in a card near its part, and a person moves the card and docks it (B2.3, TASK-1202)
+
+"Status" of a body that a joint holds is the first answer of the card (ADR-0601). The later rows put their answers in it.
+
+- `Client.App/Window/AnswerCard.cs` draws the card near the part, at the right or at the bottom. A person drags its bar, folds it or closes it.
+- The card does not open over its part. With no free place it docks for this answer.
+- `Client.App/DeviceSettings.cs` keeps the place and the folded state in `settings.json` on the device. A project never holds them.
+- The texts of "Status" are in French and in English. `WindowUi.Card.cs` is gone.
+- `WindowTextGateTests` no longer takes the key of a dictionary for a text of the window.
+
+Not done: the keyboard way to the three places (B2.9). Until B2.8 the old ring takes the room near the part, so on a phone the card docks.
+The desktop started and showed its start page. No person opened the card there: the tests open it through the ring. The phone was not started.
+
+Seven planted faults of seven made their test fail. A review by another agent found 0 high, 5 medium and 6 low findings, and accepted ADR-0601
+on conditions. All are corrected, except the folded card that covers a tool of the old ring on a phone on its side: ADR-0601 names it.
+The test list holds 4512 (2838 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
+0 medium and 2 low.
+These results are local, on Windows.
+
+## v0.661 — Each step that makes a shape has one place (P0.288, TASK-1203)
+
+A move of code with no new behaviour (ADR-0602). `Design.Core/ShapeSteps/` holds one class for each of the sixteen steps, and `ShapeStepList` is their list.
+
+- A class gives the line of the step in the list, its rebuild, its shape, its planes and its volume. Each part is abstract.
+- The walks of the engine (`KernelProjection`, `Regeneration`, `DatumResolver`, `CutMass`, `MeasureCurve`, `FeatureList`) ask the step for its answer.
+- `ShapeStepTests` refuses a question for the type of the command of a step in another file, a part with a default answer, and a step with no line.
+
+**Proof.** The kept old projects give the same drawing. The determinism file (47 lines) is equal, byte for byte, to the one of v0.660. This is a local
+result on Windows. Six planted faults of six were caught: a question, a step with no line, a size command with no line, a default answer, a new maker of
+bodies with no line, and a step without its part `Removal`, which does not compile (CS0534).
+
+**Limits.** The gate does not find a comparison with a constant, or a table of names. Eighteen files still name the kind of a mesh file (R-0500).
+
+A review by another agent found 0 high, 4 medium and 5 low findings and no change of an answer. It accepted ADR-0602 on conditions, and they are met.
+Two low findings stay as they are: a move takes two frames of the stack, and it computes its turn two times.
+New tests: 30. Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.662 — A lid catch and a clip have their laws, and we have our own sine (S1.3, TASK-1614)
+
+The app looks and works as before. No program uses the laws yet: `CheckCatch` (B5.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Values/SineCosine.cs` gives the sine and the cosine with the same bits on each platform. The largest error in the test is below 1e-15.
+- `Design.Mechanics/Bars/Catch.cs` gives, for the two side arms of a sliding lid and for one clip on a thick wall, the hold, the opening force, the
+  closing force and the stretch, each with a low side and a high side. For the side arms it also gives the sure mass, the sure acceleration and the
+  speed of a sudden stop. The word "the lid does not fall" has the margin of 1.2.
+- It also gives the tilt from which a lid slides, the pull of the things on a tilted lid, and the mass of a body. A density outside 100 to
+  23 000 kg/m3 gives no mass.
+- Outside the range of a law the answer has no number, or the side that could prove "good" is missing. The new range conditions of the clip are in the
+  sheet `resistance`, A5.
+
+The 18 case files of the row pass. **Two limits of the cases of the clip.** STR-14 counts no play and no rounded corner: with them its hold can fall from
+2.84 to 0.88 times the weight, so `Clip` asks for both. STR-14 and STR-15 are right for a slope on the other part only. For the usual tooth on the arm,
+our exact bar gives 17.6 N in place of 25.1 N for the clip with the undercut 1.5, so the word "refused" of this case is not right for a tooth. `Clip`
+gives no number for a tooth. R-0701 says what B5.5, B5.6 and B5.10 must do. The cases did not change.
+
+Forty planted faults of forty made a test fail. Four of them passed at first, and the tests were corrected. New tests: 34. The test list
+holds 4531 (2886 in `Design.Tests`). Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. The file
+`docs/INDEX.md` had two rows for `Design.Mechanics`: one is left. These results are local, on Windows. The pipeline compares the two fixed hashes on
+the three systems after the merge.
+
+## v0.663 — The app says if the gap of a function is good between flat faces, and what is a wall (B1.2, TASK-0660)
+
+The window shows no change. An agent and a script can ask if each gap is good (ADR-0299).
+
+- `CheckFits` gives one line for each function: "good", "refused" or "not verified", with the reason, the size, the range and the gap of each side.
+  Two taps on a slide give the opposite faces with their widths, and no word. Two bodies with no function have a line "not verified".
+- "Good" also needs that the two bodies do not overlap in another place, that no other place is nearer, and that no round pin is near.
+- Not verified for now: round faces (B1.3), an STL body, `lock-turn` (B7.5), a `press` in its range, and a face that is lost or on two bodies.
+- `CheckWallsAndGaps` is the new name of `CheckPrintMeasures`. Its gap limit no longer passes two bodies in contact. A wall needs 120
+  degrees between the normals, or the nearest place of the two faces. The good box, the good lid and a pin of 3 mm have a complete answer.
+
+Proofs, on Windows only. The ten lids and the four more agree with their cases to 0.000001 mm. Fourteen planted faults of fourteen made a test fail,
+and each case of the row also refuses the answer of its planted error. The review of another agent found 2 critical, 2 high, 2 medium and 1
+low findings: a round pin with its facets, a nearer place with its own function, a hidden overlap, and a wall lost behind an oblique end. All are
+corrected, each with a test. A second look at
+the correction found one more critical finding, a wall lost behind an upright end at an angle, and one low one. Both are corrected, each with a
+test, and it accepts ADR-0299 with this correction. The app was not started by hand. This task did not read a run of main. Tests: 56 more.
+New diagnostic codes: 0.

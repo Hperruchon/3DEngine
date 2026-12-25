@@ -59,7 +59,7 @@ The value of the sheet is not on the safe side. No size of a front tongue gives 
 
 **Another false sentence:** "Ces chiffres sont le pire cas, sans rien savoir de ton impression." The sheet lets the bump and the thickness change by IT14, but it keeps the play at 0.06 to 0.18.
 
-**Another defect of form 3.** Its chamfer leaves a lip 0.6 wide and its crest is 0.4 wide between two opposite faces. The present wall check (ADR-0250 item 3, `CheckPrintMeasuresQueryHandler.cs`, two faces are opposite when the dot product is below zero) would refuse box 1 itself.
+**Another defect of form 3.** Its chamfer leaves a lip 0.6 wide and its crest is 0.4 wide between two opposite faces. The present wall check (ADR-0250 item 3, `CheckWallsAndGapsQueryHandler.cs`, two faces are opposite when the dot product is below zero) would refuse box 1 itself.
 
 **The front tongue is not lost.** It can come back as a variant after the level "whole solid part", with a contact on one side. Until then the app answers "pas vérifié" for it. Cases 26 and 27 of `resistance` stay as tests of the program ("plate glued on a strip"). They are not the support of the lid.
 
@@ -126,7 +126,7 @@ Only `+ - * /` and comparisons. `t` arm width in the bend, `b` height, `L` lengt
 
 1. Low softness factor: `k0 = 1 / (1 + t/L)^5`, with the **drawn t** and the **longest L** (L + e): 0.6177 for box 1. This is the safe side: the reduced t would give 1.2 % more hold. It covers the soft root, the shear and the pull of the opening.
    Own plane calculation of the real lid (9-node elements, three grids): 1.457 to 1.473 with the round end, 1.534 with a square end. The law gives 1.619. So the law is on the safe side.
-   Checked range: L/t from 6.25 to 17.2, t from 3.2 to 6.4. **Outside: "pas vérifié"**, « Cette forme sort du calcul simple ».
+   Checked range: L/t from 6.25 to 17.2, t from 3.2 to 6.4. **Outside: "pas vérifié"**, « Cette forme sort du calcul simple ». The pull was checked for a friction up to 0.38: a low friction above it gives no low hold. A bump above 0.6 t gives no high side (`resistance` A5, range of the clip law).
 2. Low stiffness: `K = k0 E b t^3 / (4 L^3)`, with E low, b - e, t - e, L + e.
    High stiffness: `K = E b t^3 / (4 L^3 (1 - nu^2))`, with E high, b + e, t + e, L - e. This is a perfect clamp, a true upper limit.
 3. Low overlap: `o - e - j_high/2 - 0.12`. The 0.12 is the loss of two corners that the print rounds.

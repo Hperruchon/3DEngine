@@ -13,10 +13,11 @@ affects:
   - Design.Core/QueryBus.cs
   - Design.Core/Queries/ISplitQueryHandler.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Core/Queries/CheckTravelQueryHandler.cs
   - Design.Core/Queries/CheckPosesQueryHandler.cs
   - Design.Core/Commands/JointTree.cs
+  - Design.Core/Queries/CheckFitsQueryHandler.cs
 enforced-by: Design.Tests/Queries/SplitQueryTests.cs
 notes: Phase P0.248, TASK-0616. Finding E275 of the codebase review of 2026-12-18. The owner, 2026-12-20, Q2 A.
 ---
@@ -28,8 +29,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 `DocumentSession.Query` holds the serial section of the session while the handler of the query runs. The checks
-`CheckInterference`, `CheckPrintMeasures`, `CheckTravel` and `CheckPoses` can take many seconds: on the lamp support case
-`CheckPrintMeasures` took about 34 seconds (finding E275 of the codebase review of 2026-12-18). Each command of the person
+`CheckInterference`, `CheckWallsAndGaps`, `CheckTravel` and `CheckPoses` can take many seconds: on the lamp support case
+`CheckWallsAndGaps` took about 34 seconds (finding E275 of the codebase review of 2026-12-18). Each command of the person
 waits for that time. On the desktop the query of an agent goes to its fork (ADR-0223), but a query from the program
 `design-api-http`, from the command line or from the person holds the one session.
 
@@ -80,3 +81,4 @@ is. The part in the section still builds each solid that the cache of the kernel
 
 - 2026-12-20 · TASK-0616 · Accepted, by the answer Q2 A of the owner.
 - 2026-12-25 · TASK-0657 · No change of a decision. A name in the text: `StepFollow.PlacedBy` (ADR-0297 item 7).
+- 2026-12-25 · TASK-0660 · `CheckFits` (ADR-0299) has the two parts too.

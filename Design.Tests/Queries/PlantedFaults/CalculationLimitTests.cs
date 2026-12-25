@@ -70,7 +70,7 @@ public sealed class CalculationLimitTests
         using var objects = new PlantedObjects();
         await objects.Mesh([.. Enumerable.Range(0, 40_001).Select(k => (float[])[0, 0, k, 10, 0, k, 0, 10, k])]);
 
-        await NotChecked<PrintMeasuresInfo>(objects, new CheckPrintMeasuresQuery(), DiagnosticCodes.CheckWorkLimit, "40001 pieces of their bodies, above the limit of 40000 ");
+        await NotChecked<WallsAndGapsInfo>(objects, new CheckWallsAndGapsQuery(), DiagnosticCodes.CheckWorkLimit, "40001 pieces of their bodies, above the limit of 40000 ");
     }
 
     // Exact cuts: a block in a closed void can never leave. A good pin in its hole, before it in the list, takes all the cuts.

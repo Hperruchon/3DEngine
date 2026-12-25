@@ -14,8 +14,8 @@ public sealed class FontTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
 
         // ADR-0117 item 1 (TASK-0342): a third font, Instrument Sans at the size of the name of a body. ADR-0175 item 4
-        // (TASK-0420): a fourth font, Instrument Sans at the size of the text of a list.
-        Assert.Equal(4, ui.FontCount);
+        // (TASK-0420): a fourth font, Instrument Sans at the size of the text of a list. ADR-0601: a fifth font, for the answer card.
+        Assert.Equal(5, ui.FontCount);
         Assert.Equal(WindowUi.ListSize, ui.ListFontSize);
         var (wide, narrow, one, eight) = (ui.TextWidths("WWWWWWWWWW"), ui.TextWidths("iiiiiiiiii"), ui.TextWidths("1111111111"), ui.TextWidths("8888888888"));
         Assert.Equal(wide.Mono, narrow.Mono);

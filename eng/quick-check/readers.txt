@@ -6,7 +6,9 @@
 # slow-tests.txt and not in the folder Pipeline, whose tests run at each change of a script.
 
 Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
+Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
+Design.Tests.Fits.WallCaseTests | Design.Tests/Fits/Cases
 Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
 Design.Tests.Governance.NativeCrashPatternTests | eng/android
 Design.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
@@ -37,8 +39,10 @@ Client.Core.Tests.ShaderSourceTests | Client.Vulkan/Shaders
 Design.Tests.Electric.CircuitLinesTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.CircuitSolverTests | Design.Tests/Electric/Cases
 Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
+Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl
 Design.Tests.History.RecordKindsTests | Design.Core/CommandBus.cs Design.Core/StepHistory.cs
+Design.Tests.Features.ShapeStepTests | Client.Android Client.App Client.Core Client.Desktop Client.Vulkan Design.Api.Http Design.Api.Http.Server Design.Cli Design.Contracts Design.Core Design.Electric Design.Geometry.Manifold Design.Kernel Design.Mechanics Design.Values eng

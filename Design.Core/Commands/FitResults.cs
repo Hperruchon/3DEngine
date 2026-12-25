@@ -5,6 +5,7 @@ using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Features;
 using Design.Core.Queries;
+using Design.Core.ShapeSteps;
 using Design.Kernel;
 using Design.Values;
 
@@ -150,23 +151,33 @@ internal static class FitResults
     {
         var tag = new FaceTag(face.FeatureId, face.Element, face.ItemId);
         var name = $"face:{tag.Feature}:{tag.Element}{(tag.Item is { } item ? ":" + item : "")}";
-        var list = FeatureList.Of(document);
-        var found = new List<Guid>();
-        foreach (var body in document.Bodies.Where(body => body.Kind != ImportStlCommandHandler.MeshKind && CanHold(list, body.Handle.Id, face.FeatureId)))
-        {
-            var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
-            if (solid is null)
-                return (default, $"The body '{body.Handle.Id}' can have the face '{name}', and its faces cannot be read: {error!.Message}");
-            if (solid.Polygons.Any(polygon => polygon.Tag == tag))
-                found.Add(body.Handle.Id);
-        }
-
+        var (found, fault) = Holders(document, face);
+        if (fault is not null)
+            return (default, $"The body '{fault.Value.Body}' can have the face '{name}', and its faces cannot be read: {fault.Value.Message}");
         return found.Count switch
         {
             1 => (found[0], null),
             0 => (default, $"No live body has the face '{name}'. A body of an STL file has no named face (ADR-0298 item 2)."),
             _ => (default, $"{found.Count} live bodies have the face '{name}', because one is a copy of the other, so the name does not give one body (ADR-0298 item 2)."),
         };
+    }
+
+    // The live bodies that have a face, or the first body that can have it and has no solid now. CheckFits reads this too (ADR-0299 item 3).
+    internal static (List<Guid> Found, (Guid Body, string Message)? Fault) Holders(Document document, DatumReference face)
+    {
+        var tag = new FaceTag(face.FeatureId, face.Element, face.ItemId);
+        var list = FeatureList.Of(document);
+        var found = new List<Guid>();
+        foreach (var body in document.Bodies.Where(body => body.Kind != ImportStlCommandHandler.MeshKind && CanHold(list, body.Handle.Id, face.FeatureId)))
+        {
+            var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
+            if (solid is null)
+                return (found, (body.Handle.Id, error!.Message));
+            if (solid.Polygons.Any(polygon => polygon.Tag == tag))
+                found.Add(body.Handle.Id);
+        }
+
+        return (found, null);
     }
 
     // True when the feature is a step of the body, or a step of the source that the body is a copy of. A copy follows its source, so
@@ -183,7 +194,7 @@ internal static class FitResults
                 continue;
             foreach (var operand in FeatureList.Operands(creator))
                 open.Push(operand);
-            if (((creator as AddInstanceCommand)?.SourceId ?? (creator as AddPatternCommand)?.SourceId) is not { } source)
+            if (ShapeStepList.Of(creator)?.Source is not { } source)
                 continue;
             open.Push(source);
             while (list.Consumer(source) is { } consumer && FeatureList.Creates(consumer) && !seen.Contains(consumer.CommandId))

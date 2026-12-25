@@ -186,7 +186,7 @@ internal static class DesktopHost
             if (surface.Measure)
                 surface.Document.Home = false;
             var scene = SessionScene.Create();
-            using var engine = new SessionScreen(window, new HostedSession(surface.Host, surface.Session.AgentDirect), synchronizationValidation: surface.SynchronizationValidation, address: surface.Address, document: surface.Document, assets: surface.Assets);
+            using var engine = new SessionScreen(window, new HostedSession(surface.Host, surface.Session.AgentDirect), synchronizationValidation: surface.SynchronizationValidation, address: surface.Address, document: surface.Document, assets: surface.Assets, device: surface.Session.Device);
 
             engine.Initialize();
             engine.LoadScene(scene);

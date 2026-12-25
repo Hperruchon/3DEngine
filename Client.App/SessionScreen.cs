@@ -110,12 +110,16 @@ public sealed class SessionScreen : IDisposable
     private SessionImages? _images;
     private ImageActions? _imageActions;
 
-    internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, string address = "", IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null)
+    // ADR-0601 item 4 (row B2.3, TASK-1202): the settings that this device keeps.
+    private readonly DeviceSettings? _device;
+
+    internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, string address = "", IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null, DeviceSettings? device = null)
     {
         _window = window;
         _document = document;
         _projects = document is { HasFolder: true } ? new ProjectFiles(host, document, new WindowDialogs(window)) : null;
         _assets = assets;
+        _device = device;
         _host = host;
         // ADR-0092 item 8 (TASK-0326): the host of the desktop gives the queue of the proposals with its session; the phone has
         // no HTTP surface, so it gives none.
@@ -216,6 +220,8 @@ public sealed class SessionScreen : IDisposable
         // ADR-0221 items 1 and 2 (phase R47, TASK-0531): a phone gets the controls of a phone and letters at the pixels of its
         // display.
         _ui = new WindowUi(_address, _host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
+        if (_device is { } device)
+            _ui.Pieces.AnswerCard.Restore(device.AnswerCard);
         var (width, height, rgba) = _ui.FontAtlas();
         _ui.SetFontTexture(_uiRenderer.CreateTexture(width, height, rgba));
         _actions = new BodyActions(_host.Session);
@@ -243,7 +249,7 @@ public sealed class SessionScreen : IDisposable
         _images = new SessionImages(_host, _assets);
         _imageActions = new ImageActions(_host.Session, _assets);
         _dispatch = new WindowDispatch(new WindowParts(_host, _renderer, new WindowPort(this), _ui, _actions, _line, _steps, _turn, _sketches,
-            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document));
+            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device));
         _sizeNote = new SizeNote(_overlaps);
         _dispatch.SizeNote = _sizeNote;
 
@@ -1005,13 +1011,9 @@ public sealed class SessionScreen : IDisposable
         // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
         // of the eye has no place.
         _ui.ShowGoing(preview?.Bodies?.Removed
-            .Select(record => (record.Handle.Id, Box: _renderer.BoxOf(record.Handle.Id)))
-            .Select(gone => (gone.Id, Corners: gone.Box is not { } box ? [] : new[] { box.Min.X, box.Max.X }
-                .SelectMany(x => new[] { box.Min.Y, box.Max.Y }.SelectMany(y => new[] { box.Min.Z, box.Max.Z }.Select(z => (x, y, z))))
-                .Select(corner => SketchOverlay.Segment(Camera, window.width, window.height, corner, corner)?.A)
-                .OfType<Vector2>().ToList()))
-            .Where(gone => gone.Corners.Count > 0)
-            .Select(gone => (gone.Id, new Vector2((gone.Corners.Min(corner => corner.X) + gone.Corners.Max(corner => corner.X)) / 2f, gone.Corners.Min(corner => corner.Y))))
+            .Select(record => (record.Handle.Id, Box: ScreenBox(record.Handle.Id)))
+            .Where(gone => gone.Box is not null)
+            .Select(gone => (gone.Id, new Vector2((gone.Box!.Value.X + gone.Box.Value.Z) / 2f, gone.Box.Value.Y)))
             .ToList());
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
@@ -1065,8 +1067,9 @@ public sealed class SessionScreen : IDisposable
                 return Task.Run(() => ConstraintMarks.Read(constraintSession, snapshot));
             });
             _motions = marksScene?.Motions;
-            // ADR-0240 item 5 (phase R38b1, TASK-0553): the lines of the card "Status" of the body whose card is open.
-            _ui.ShowStatusCard(_ui.StatusBody is { } statusBody ? ConstraintCard.Of(statusBody, joints, live, marksScene?.Motions, _host.Session.LengthUnit) : null);
+            // ADR-0240 item 5 (phase R38b1, TASK-0553) and ADR-0601: the answer "Status" of the body whose card is open.
+            if (_ui.Pieces.AnswerCard.Body is { } statusBody)
+                _ui.Pieces.AnswerCard.Show(ConstraintCard.Of(statusBody, joints, live, marksScene?.Motions, _host.Session.LengthUnit, _ui.Pieces.Texts), ScreenBox(statusBody));
             _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions),
                 joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
@@ -1122,6 +1125,18 @@ public sealed class SessionScreen : IDisposable
                     overlayRenderer?.Record(overlay, frameExtent, display, gizmo, presenter.CurrentImage);
                     ui.Record(overlay, frameExtent, panel, presenter.CurrentImage);
                 }, selected, images));
+    }
+
+    private Vector4? ScreenBox(Guid body) => _renderer?.BoxOf(body) is { } box ? ScreenBox(Camera, _window.Extent.width, _window.Extent.height, box) : null;
+
+    // A box on the window (left, top, right, bottom), from its corners in front of the eye, or null when no corner is there.
+    internal static Vector4? ScreenBox(Camera camera, uint width, uint height, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box)
+    {
+        var corners = new[] { box.Min.X, box.Max.X }
+            .SelectMany(x => new[] { box.Min.Y, box.Max.Y }.SelectMany(y => new[] { box.Min.Z, box.Max.Z }.Select(z => (x, y, z))))
+            .Select(corner => SketchOverlay.Segment(camera, width, height, corner, corner)?.A)
+            .OfType<Vector2>().ToList();
+        return corners.Count == 0 ? null : new Vector4(corners.Min(at => at.X), corners.Min(at => at.Y), corners.Max(at => at.X), corners.Max(at => at.Y));
     }
 
     // The scene gives the camera when it holds one; else the camera keeps its state.

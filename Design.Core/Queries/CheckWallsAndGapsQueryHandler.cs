@@ -7,12 +7,12 @@ using Design.Kernel;
 
 namespace Design.Core.Queries;
 
-// ADR-0250 (row K30a, TASK-0565): the print measures of the geometry. The query reads the solid of each body as the pair check
+// ADR-0250 (row K30a, TASK-0565): the thinnest walls and the smallest gap. The query reads the solid of each body as the pair check
 // reads it (ADR-0250 item 2), and writes nothing to the log. Each decision uses + - * / and comparisons on exact
 // rationals; a distance leaves as the root of an exact square.
-public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryHandler
+public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHandler
 {
-    public string QueryName => "CheckPrintMeasures";
+    public string QueryName => "CheckWallsAndGaps";
     public int SchemaVersion => 1;
 
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
@@ -35,7 +35,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
         };
 
     // Per ADR-0016.
-    public Query Create(QueryInput input) => new CheckPrintMeasuresQuery
+    public Query Create(QueryInput input) => new CheckWallsAndGapsQuery
     {
         QueryId = input.QueryId,
         BodyIds = input.Parameters.GetValueOrDefault("bodyIds") as string,
@@ -55,7 +55,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
     public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var print = (CheckPrintMeasuresQuery)query;
+        var print = (CheckWallsAndGapsQuery)query;
         var (ids, listError) = BodyList(document, print.BodyIds);
         if (ids is null)
             return Refused(listError!);
@@ -82,13 +82,15 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
         var pieces = parts.Sum(part => part.Pieces);
         if (pieces > CheckInterferenceQueryHandler.PieceLimit)
             return Refused(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
-                $"The print measures hold {pieces} pieces of their bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0250 item 2). Give fewer bodies with bodyIds, or bodies with fewer facets."));
+                $"The check of the walls and gaps holds {pieces} pieces of their bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0250 item 2). Give fewer bodies with bodyIds, or bodies with fewer facets."));
 
-        return token => Rest(ids, parts, wallLimit, gapLimit, token);
+        // ADR-0299 item 1: an overlap that the Document declares (ADR-0254) is no fault here.
+        var intended = Commands.ContactResults.Pairs(document, ids);
+        return token => Rest(ids, parts, intended, wallLimit, gapLimit, token);
     }
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
-    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, HashSet<(Guid, Guid)> intended, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit, CancellationToken ct)
     {
         var bodies = new List<CheckInterferenceQueryHandler.Body>(parts.Count);
         foreach (var part in parts)
@@ -112,7 +114,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
 
         // Item 5: the gap, from the pairs of the pair check, with one count of work for each pair.
         GapMeasure? gap = null;
-        var contacts = 0;
+        var contacts = new List<LimitItem>();
         if (bodies.Count >= 2)
         {
             foreach (var body in bodies)
@@ -131,7 +133,11 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
                         return QueryHandlerResult.Failure(Limit($"the gap of the bodies '{bodies[i].Id}' and '{bodies[j].Id}'"));
                     if (pair.Class != PairClass.Apart)
                     {
-                        contacts++;
+                        // ADR-0299 item 1: the gap of two bodies in contact is 0 or less. An overlap that nobody declared fails, and
+                        // for each other contact its function decides, which CheckFits reads.
+                        var known = intended.Contains(CheckInterferenceQueryHandler.Key(pair.BodyIdA, pair.BodyIdB));
+                        contacts.Add(new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap,
+                            pair.Class == PairClass.Overlapping && !known ? LimitCheck.Fail : LimitCheck.Undecided, pair.MeshOnly));
                         continue;
                     }
 
@@ -147,10 +153,10 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
                 [.. walls.Select(wall => new LimitItem(wall.BodyId, null, wall.Thickness, WallOutcome(wall, wallRequirement.Limit), wall.MeshOnly))]));
         if (gapLimit is { } gapRequirement)
             limits.Add(Verdict(gapRequirement.Id, LimitCheck.Gap, gapRequirement.Limit, gap is null
-                ? []
-                : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, gap.Gap < gapRequirement.Limit ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly)]));
+                ? contacts
+                : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, gap.Gap < gapRequirement.Limit ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly), .. contacts]));
 
-        return QueryHandlerResult.Success(new PrintMeasuresInfo(ids, walls, gap, contacts, CheckBasis.Guaranteed, limits));
+        return QueryHandlerResult.Success(new WallsAndGapsInfo(ids, walls, gap, contacts.Count, CheckBasis.Guaranteed, limits));
     }
 
     // ADR-0252 item 2: the limit of a requirement that the query names. The requirement is in the Document, its unit is mm, and its
@@ -202,7 +208,8 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
 
     // Items 3 and 4: the thinnest wall of the solid of the pieces of a tree. A piece is a convex polygon whose vertices turn
     // counter-clockwise about its Newell normal, which points out of the solid. Two pieces are opposite when their normals
-    // point in opposite directions (a dot product below zero). A wall is a segment from a point a of a piece P to a point b of
+    // point in opposite directions (a dot product below zero). ADR-0299 item 2: with less than 120 degrees between the normals, the pair is
+    // a wall only at its nearest place (NearestPlaces). A wall is a segment from a point a of a piece P to a point b of
     // an opposite piece Q that:
     // 1. leaves P into the material: (b - a) · nP < 0;
     // 2. comes to Q from the material: (b - a) · nQ > 0;
@@ -282,19 +289,29 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
                 continue;
             }
 
+            // ADR-0299 item 2: two whole faces with less than 120 degrees between their normals. This pair never splits.
+            if (item.Depth == 0 && !NearestPlaces.Wide(tree.Pieces[item.P].Normal, tree.Pieces[item.Q].Normal))
+            {
+                var place = NearestPlaces.Wall(tree, item.Part, item.Other!, item.Nearest!.Value, (a, b) => Through(tree, a, b, work), work);
+                if (work.Over)
+                    return null;
+                if (place.Pair is not null)
+                    return new Wall(place.Pair, complete);
+                complete &= !place.Open;
+                continue;
+            }
+
             // A pair of parts with its nearest points.
             var (nP, nQ) = (tree.Pieces[item.P].Normal, tree.Pieces[item.Q].Normal);
             var pair = item.Nearest!.Value;
             var d = pair.B - pair.A;
             if (nP.Dot(d).Sign < 0 && nQ.Dot(d).Sign > 0)
             {
-                switch (Through(tree, pair.A, pair.B, work))
-                {
-                    case null:
-                        return null;
-                    case false:
-                        return new Wall(pair, complete);
-                }
+                var through = Through(tree, pair.A, pair.B, work);
+                if (work.Over)
+                    return null;
+                if (!through)
+                    return new Wall(pair, complete);
             }
 
             if (item.Depth == depth)
@@ -347,6 +364,12 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
     {
         ArgumentNullException.ThrowIfNull(p);
         ArgumentNullException.ThrowIfNull(q);
+
+        // Two corners that satisfy the two conditions are such a segment, and most pairs of large faces have them.
+        var starts = p.Vertices.Select(v => (P: v.Dot(nP), Q: v.Dot(nQ))).ToList();
+        var ends = q.Vertices.Select(v => (P: v.Dot(nP), Q: v.Dot(nQ))).ToList();
+        if (starts.Any(a => ends.Any(b => b.P < a.P && b.Q > a.Q)))
+            return false;
         var at = new List<Rational> { Rational.Zero, Rational.One };
 
         // For a vertex v the value v · w is v · (nP + nQ) t - v · nQ, so two vertices give the same value at one t at most.
@@ -380,39 +403,11 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
         return false;
     }
 
-    // Condition 3: true when the segment goes through a piece of the solid strictly inside it; null when the work passes its limit.
-    private static bool? Through(NearestPoints.Tree tree, Vector3R a, Vector3R b, NearestPoints.WorkCount work)
+    // Condition 3: true when the segment goes through a piece of the solid strictly inside it. The caller looks at Over of the count.
+    private static bool Through(NearestPoints.Tree tree, Vector3R a, Vector3R b, NearestPoints.WorkCount work)
     {
         var segment = new NearestPoints.Piece([a, b]);
-        var stack = new Stack<int>();
-        stack.Push(0);
-        while (stack.Count > 0)
-        {
-            var node = tree.Nodes[stack.Pop()];
-            if (work.Add(1))
-                return null;
-            if (!NearestPoints.Gap(node.Low, node.High, segment.Low, segment.High).IsZero)
-                continue;
-            if (!node.Leaf)
-            {
-                stack.Push(node.Right);
-                stack.Push(node.Left);
-                continue;
-            }
-
-            for (var k = node.Start; k < node.Start + node.Count; k++)
-            {
-                var piece = tree.Pieces[tree.Order[k]];
-                if (!piece.IsPolygon || !NearestPoints.BoxGap(piece, segment).IsZero)
-                    continue;
-                if (work.Add(piece.Vertices.Count))
-                    return null;
-                if (MeshCrossings.Pierces(segment, piece))
-                    return true;
-            }
-        }
-
-        return false;
+        return NearestPlaces.Touching(tree, segment, work).Any(piece => piece.IsPolygon && !work.Add(piece.Vertices.Count) && MeshCrossings.Pierces(segment, piece));
     }
 
     // The square of the diagonal of the box of a piece.
@@ -467,7 +462,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
     }
 
     private static ErrorDetail Limit(string what) => new(DiagnosticCodes.CheckWorkLimit,
-        $"The print measures passed the limit of {CheckInterferenceQueryHandler.WorkLimit} tests for {what} (ADR-0250 item 7). Give fewer bodies with bodyIds, or bodies with fewer facets.");
+        $"The check of the walls and gaps passed the limit of {CheckInterferenceQueryHandler.WorkLimit} tests for {what} (ADR-0250 item 7). Give fewer bodies with bodyIds, or bodies with fewer facets.");
 
     private static Func<CancellationToken, QueryHandlerResult> Refused(ErrorDetail error) => SplitQuery.Done(QueryHandlerResult.Failure(error));
 }

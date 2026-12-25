@@ -34,9 +34,9 @@ public readonly record struct EndBend(LowHigh BendingMm, LowHigh ShearMm, LowHig
 public static class Bar
 {
     // A calculated number on a limit is inside the limit (docs/design/registry.md, section 11.5).
-    private const double OnTheLimit = 1e-9;
+    internal const double OnTheLimit = 1e-9;
 
-    private static readonly LowHigh NotKnown = new(null, null, null, ValueState.Unknown);
+    internal static readonly LowHigh NotKnown = new(null, null, null, ValueState.Unknown);
 
     // A bar with a perfect clamp at one end and a force across the other end. The sections go from the free end to the held end, at
     // equal distances. Between two sections the bar must stay between these two: the caller looks for a neck that no section shows.
@@ -128,7 +128,7 @@ public static class Bar
         return new(Max(a.Low, b.Low), Max(a.Value, b.Value), Max(a.High, b.High), Weakest(a.State, b.State));
     }
 
-    private static ValueState Weakest(ValueState a, ValueState b) => a < b ? a : b;
+    internal static ValueState Weakest(ValueState a, ValueState b) => a < b ? a : b;
 
     // How much longer a bar gets when a force pulls it along its length. A force that can push has no law here.
     public static LowHigh Lengthening(LowHigh forceN, LowHigh lengthMm, LowHigh stiffnessMPa, LowHigh areaMm2)

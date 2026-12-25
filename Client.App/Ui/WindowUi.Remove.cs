@@ -39,7 +39,7 @@ internal sealed unsafe partial class WindowUi
     internal void ShowRemoveCard(Guid body, IReadOnlyList<string> lines, bool joints)
     {
         _removeCard = (body, lines, joints);
-        _statusBody = null;
+        Pieces.AnswerCard.Close();
     }
 
     // Item 9: the unresolved dependants of the Document, for the rows of the structure view.
@@ -48,7 +48,7 @@ internal sealed unsafe partial class WindowUi
     // Item 8: the card, in the place of the status card. Each button gives its action and closes the card.
     private void RemoveCardWindow(Vector2 displaySize, Guid? selection, IReadOnlyList<LiveBody> bodies)
     {
-        if (_removeCard is not { } card || selection != card.Body || bodies.FirstOrDefault(body => body.Id == card.Body) is not { } live)
+        if (_removeCard is not { } card || Pieces.AnswerCard.Body is not null || selection != card.Body || bodies.FirstOrDefault(body => body.Id == card.Body) is not { } live)
         {
             _removeCard = null;
             return;

@@ -3,6 +3,7 @@ using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core.Features;
 using Design.Core.Sketch;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.Commands;
 
@@ -153,12 +154,7 @@ internal static class JointFollow
     {
         if (at == body || !consumed.TryGetValue(body, out var old) || !live.TryGetValue(at, out var now))
             return connector;
-        var move = graph.Consumer(body) switch
-        {
-            TranslateCommand translate => new BodyPlacement(1, 0, 0, 0, translate.Dx, translate.Dy, translate.Dz),
-            RotateCommand rotate => new BodyPlacement(rotate.Qw, rotate.Qx, rotate.Qy, rotate.Qz, 0, 0, 0),
-            _ => BodyPlacement.Identity,
-        };
+        var move = ShapeStepList.Of(graph.Consumer(body))?.Move?.Placement ?? BodyPlacement.Identity;
         var through = Placements.Compose(Placements.Inverse(Placements.Of(now)), Placements.Compose(move, Placements.Of(old)));
         return connector with { Frame = JointTree.Through(through, connector.Frame) };
     }

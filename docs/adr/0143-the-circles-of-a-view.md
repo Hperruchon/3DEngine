@@ -12,6 +12,7 @@ affects:
   - Design.Core/Drawing/ViewEdges.cs
   - Design.Core/Features/KernelProjection.cs
   - Design.Tests/Drawing/ViewCurvesTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Drawing/ViewCurvesTests.cs
 ---
 
@@ -78,3 +79,4 @@ sagitta of one facet.
   1e-9 of the view is along it.
 - 2026-11-14 · TASK-0380 · ADR-0147 item 1 amends item 3: an end within 1e-9 of across the view is one line on its diameter.
 - 2026-11-18 · TASK-0400 · Amended by ADR-0164 item 1: a frame of any length gives the circles, with L times the radius of the design (finding E211).
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

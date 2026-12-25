@@ -88,3 +88,4 @@ high side, and motors can be blocked together or alone.
   minus can lift above the plus of a small pack, and the order of the island is then false. A test of this case also showed that the order was
   decided too late.
 - 2026-12-25: fifty-four planted faults: fifty-three make a test fail. For the last one, a pin on the wrong side, another rule gives the same answer.
+- 2026-12-25: `main` at v0.663 is in the branch. Two lists had a conflict, and each one keeps the lines of the two sides.

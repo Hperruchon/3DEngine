@@ -18,7 +18,7 @@ public sealed class KnownFalsePassTests
         => (await objects.Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 })).Outcome;
 
     // W2: a wedge of 40 x 40 is 0.8 high at its ridge and thinner at each other place. Its three large faces meet at the edges, so
-    // the check gives the length of the wedge, 40, as its thinnest wall. CheckPrintMeasuresTests holds this rule of the edges as right.
+    // the check gives the length of the wedge, 40, as its thinnest wall. CheckWallsAndGapsTests holds this rule of the edges as right.
     [NativeManifoldFact]
     [Trait(Mark, "B1.5")]
     public async Task A_Wedge_Thinner_Than_The_Limit_Has_Its_Length_As_Wall()
@@ -42,41 +42,6 @@ public sealed class KnownFalsePassTests
         var (wall, _, info) = await objects.Measures();
 
         Assert.Equal((LimitCheck.Pass, 10), (wall.Outcome, Assert.Single(info.Walls).Thickness!.Value));
-    }
-
-    // G1, G2, G3, G5: the groove of box 1 is 63.2 wide, and the two sides together need a gap of 0.14 to 0.52. The gaps here are 0,
-    // 0.80, -0.05 and 0.10. The lid rests on the floor of the groove or enters the walls, so the pair is not apart, and the check of the gap
-    // skips it. The check asks for a least gap only: it has no way to say that the lid of 62.40 is too wide.
-    [NativeManifoldTheory]
-    [Trait(Mark, "B1.2")]
-    [InlineData(63.20)]
-    [InlineData(62.40)]
-    [InlineData(63.25)]
-    [InlineData(63.10)]
-    public async Task A_Resting_Lid_Of_A_Wrong_Width_Passes_The_Gap(double width)
-    {
-        using var objects = new PlantedObjects();
-        await objects.Box1();
-        await objects.Lid1(width);
-
-        var (_, gap, info) = await objects.Measures();
-
-        Assert.Equal((LimitCheck.Pass, 0, 1), (gap.Outcome, gap.Items.Count, info.Contacts));
-    }
-
-    // G4: a pin of 3.00 in a hole of 3.00 (fault 2-E) has no gap, and "Tourner large" needs 0.06 to 0.18 up to a size of 3. The
-    // knuckle is a block here.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.2")]
-    public async Task A_Pin_With_No_Gap_In_Its_Hole_Passes_The_Gap()
-    {
-        using var objects = new PlantedObjects();
-        await objects.Cut(await objects.Block(-3.5, 3.5, -3.5, 3.5, 0, 13.795), await objects.Bar(3, 0, 0, -1, 15));
-        await objects.Bar(3, 0, 0, -8, 22);
-
-        var (_, gap, info) = await objects.Measures();
-
-        Assert.Equal((LimitCheck.Pass, 0, 1), (gap.Outcome, gap.Items.Count, info.Contacts));
     }
 
     // G1 in the pair check: the lid of 63.20 has no gap on its two sides. The rule of the gap has no item for a contact, and passes.

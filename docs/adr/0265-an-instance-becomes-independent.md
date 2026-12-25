@@ -20,6 +20,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Tests/Commands/MakeIndependentTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Row P20b, TASK-0581. Q2 A of 2026-12-18 asked for MakeIndependent. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
@@ -72,3 +73,4 @@ rule. No field of `Design.Contracts` changes.
 
 - 2026-12-18 · TASK-0581 · Accepted.
 - 2026-12-20 · TASK-0634 · Amended by ADR-0286: item 2 reads the sketches and the frames of the datums at the step (R-0103).
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

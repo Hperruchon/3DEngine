@@ -67,7 +67,8 @@ internal sealed record WindowParts(
     ImageActions ImageActions,
     IProposalDesk? Desk = null,
     ProjectFiles? Projects = null,
-    IDocumentFiles? Document = null);
+    IDocumentFiles? Document = null,
+    DeviceSettings? Device = null);
 
 // ADR-0238 (phase P0.221, TASK-0551, finding V246 of the codebase review of 2026-12-13, the answer "Actions and taps"): the dispatch
 // of the actions of the panel and the flow of the armed taps of the window. Until P0.221 this code was in SessionScreen,
@@ -93,6 +94,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     private readonly IProposalDesk? _proposalDesk = parts.Desk;
     private readonly ProjectFiles? _projects = parts.Projects;
     private readonly IDocumentFiles? _document = parts.Document;
+    private readonly DeviceSettings? _device = parts.Device;
 
     // ADR-0202 item 3 (phase R27, TASK-0503): the arm of "Snap".
     public SnapArm SnapArm { get; } = new();
@@ -338,6 +340,11 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case FrameAction:
                     FrameBodies();
+                    break;
+                // ADR-0601 item 4 (row B2.3, TASK-1202): the place of the answer card is a setting of the device.
+                case KeepAnswerPlaceAction keep:
+                    if (_device is not null)
+                        _device.AnswerCard = (keep.Place, keep.Folded);
                     break;
                 // ADR-0137 item 4 (phase R21a, TASK-0369): a flat view, or the return to the view with perspective.
                 case FlatViewAction { View: { } view }:

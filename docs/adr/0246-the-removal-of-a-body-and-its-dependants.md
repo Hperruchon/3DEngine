@@ -28,7 +28,6 @@ affects:
   - Client.App/ProposalPreview.cs
   - Client.App/WindowDispatch.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Card.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Panel.cs
@@ -176,3 +175,4 @@ and the new row R50 makes a ring that turns.
   its steps, so its label of Undo counts the group as one step, as item 8 says. The run of R45 of 2026-12-17 found the error.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-25 · TASK-1202 · `WindowUi.Card.cs` is gone, so it left the list of the affected files (ADR-0601).

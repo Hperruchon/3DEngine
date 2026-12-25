@@ -28,6 +28,7 @@ affects:
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Window/WindowAction.cs
   - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/CreateConeCommandTests.cs
 ---
 
@@ -164,3 +165,4 @@ primitive is less than the true volume.
   that underflows or overflows the doubles (finding E194 of the codebase review of 2026-11-08 (b)).
 - 2026-11-08 · TASK-0303 · Item 6: a value whose double is not a normal double goes to the exact sign (finding E195 of the
   codebase review of 2026-11-08 (b)).
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

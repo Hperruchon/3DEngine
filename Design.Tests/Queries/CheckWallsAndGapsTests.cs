@@ -12,9 +12,9 @@ using Design.Tests.Geometry;
 
 namespace Design.Tests.Queries;
 
-// Row K30a (TASK-0565): the query CheckPrintMeasures (ADR-0250). ADR-0250 names this file in enforced-by. Each box is placed by a
+// Row K30a (TASK-0565): the query CheckWallsAndGaps (ADR-0250). ADR-0250 names this file in enforced-by. Each box is placed by a
 // Translate of its centre, so each expected wall and gap comes from the faces by hand, not from the code under test.
-public sealed class CheckPrintMeasuresTests
+public sealed class CheckWallsAndGapsTests
 {
     private static async Task<CommandResult> Applied(DocumentSession session, Command command)
     {
@@ -39,9 +39,9 @@ public sealed class CheckPrintMeasuresTests
     private static async Task<Guid> Cut(DocumentSession session, Guid body, Guid tool)
         => Output(await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = tool }));
 
-    private static async Task<PrintMeasuresInfo> Measures(DocumentSession session, string? bodyIds = null)
+    private static async Task<WallsAndGapsInfo> Measures(DocumentSession session, string? bodyIds = null)
     {
-        var result = await session.Query<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { BodyIds = bodyIds });
+        var result = await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = bodyIds });
         Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
         return result.Result!;
     }
@@ -176,7 +176,7 @@ public sealed class CheckPrintMeasuresTests
         var session = new DocumentSession(DesignHosting.CreateDefault(backend));
         var a = await Box(session, 10, 10, 10);
 
-        async Task<string?> Code(string bodyIds) => (await session.Query<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { BodyIds = bodyIds })).Error?.Code;
+        async Task<string?> Code(string bodyIds) => (await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = bodyIds })).Error?.Code;
 
         Assert.Equal(DiagnosticCodes.CheckPairInvalid, await Code($"{a},{a}"));
         Assert.Equal(DiagnosticCodes.CheckPairInvalid, await Code("not-an-id"));
@@ -201,8 +201,8 @@ public sealed class CheckPrintMeasuresTests
         ]);
         Assert.True(tree.Pieces[0].Normal.Z.Sign < 0 && tree.Pieces[1].Normal.Z.Sign > 0 && tree.Pieces[1].Normal.X.Sign < 0);
 
-        var shallow = CheckPrintMeasuresQueryHandler.Thinnest(tree, new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None, depth: 0)!;
-        var deep = CheckPrintMeasuresQueryHandler.Thinnest(tree, new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None)!;
+        var shallow = CheckWallsAndGapsQueryHandler.Thinnest(tree, new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None, depth: 0)!;
+        var deep = CheckWallsAndGapsQueryHandler.Thinnest(tree, new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None)!;
 
         Assert.Equal((null, false), (shallow.Pair, shallow.Complete));
         Assert.NotNull(deep.Pair);
@@ -221,11 +221,11 @@ public sealed class CheckPrintMeasuresTests
         var floor = new NearestPoints.Piece([P(0, 0, 0), P(0, 10, 0), P(10, 10, 0), P(10, 0, 0)]);
         var roof = new NearestPoints.Piece([P(0, 0, 2), P(10, 0, 2), P(10, 10, 2), P(0, 10, 2)]);
 
-        Assert.True(CheckPrintMeasuresQueryHandler.Apart(up, down, up.Normal, down.Normal));
-        Assert.False(CheckPrintMeasuresQueryHandler.Apart(floor, roof, floor.Normal, roof.Normal));
-        var air = CheckPrintMeasuresQueryHandler.Thinnest(
+        Assert.True(CheckWallsAndGapsQueryHandler.Apart(up, down, up.Normal, down.Normal));
+        Assert.False(CheckWallsAndGapsQueryHandler.Apart(floor, roof, floor.Normal, roof.Normal));
+        var air = CheckWallsAndGapsQueryHandler.Thinnest(
             new NearestPoints.Tree([up, down]), new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None, depth: 0)!;
-        var material = CheckPrintMeasuresQueryHandler.Thinnest(
+        var material = CheckWallsAndGapsQueryHandler.Thinnest(
             new NearestPoints.Tree([floor, roof]), new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None, depth: 0)!;
 
         Assert.Equal((null, true), (air.Pair, air.Complete));
@@ -244,7 +244,7 @@ public sealed class CheckPrintMeasuresTests
             new NearestPoints.Piece([P(0, 0, 0), P(6, 0, 0), P(6, 2, 0), P(0, 2, 0)]),
         })
         {
-            var parts = CheckPrintMeasuresQueryHandler.Split(piece);
+            var parts = CheckWallsAndGapsQueryHandler.Split(piece);
             Assert.True(parts.Count >= 3);
             var sum = parts.Aggregate(new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero), (total, part) => total + part.Normal);
             Assert.Equal(piece.Normal, sum);

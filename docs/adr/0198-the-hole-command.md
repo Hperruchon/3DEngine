@@ -24,6 +24,7 @@ affects:
   - Design.Tests/Commands/HoleCommandTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
   - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/HoleCommandTests.cs
 notes: Phase K23, TASK-0496. No change of Design.Contracts. The open choices were answered by the standing order of 2026-11-28 with the recommended option.
 ---
@@ -124,3 +125,4 @@ each open choice with the recommended option.
   The axis of the measure of a hole is the exact normal of its face, scaled to the height of the tool, so a hole on a turned body
   has the volume of the true circle. Until TASK-0502 the axis was the unit of the normal in doubles, which was not parallel to a
   turned face, and the measure took the facets.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

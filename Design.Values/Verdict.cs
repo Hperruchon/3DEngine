@@ -12,6 +12,18 @@ public enum Verdict
 
 public static class Verdicts
 {
+    // The word in the data (section 11.1).
+    public static string Token(Verdict verdict) => verdict switch
+    {
+        Verdict.Good => "good",
+        Verdict.Depends => "depends",
+        Verdict.Refused => "refused",
+        _ => "not-verified",
+    };
+
+    // The verdict of a word. A word that is not in the list proves nothing.
+    public static Verdict Of(string token) => Enum.GetValues<Verdict>().FirstOrDefault(verdict => Token(verdict) == token);
+
     // The word of a whole is the word of its worst line (section 11.4): refused, not verified, depends, good. A list with no
     // line did not check anything. The mark "stale" is not a verdict: the first row that has this mark adds its rule here.
     public static Verdict Worst(IReadOnlyCollection<Verdict> lines)

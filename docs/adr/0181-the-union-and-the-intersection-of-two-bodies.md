@@ -27,6 +27,7 @@ affects:
   - Design.Tests/Commands/UnionIntersectCommandTests.cs
   - Design.Tests/Kernel/PlanarUnionIntersectTests.cs
   - Design.Tests/Http/HttpUnionIntersectScenarioTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/UnionIntersectCommandTests.cs
 notes: K16. Each decision that the row, ADR-0126 and ADR-0157 leave open copies Subtract.
 ---
@@ -141,3 +142,4 @@ the solid of the kernel, which needs no valid B-Rep, so it gives the gap and the
   of 2026-11-20.
 - 2026-11-21 · TASK-0438 · Item 5: the form of `Intersect` with a token; item 6: two faces on one plane stay two (finding
   E231, a known limit); "Consequences": a union of two bodies that touch on an edge keeps its body (finding E230, Q6 A).
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

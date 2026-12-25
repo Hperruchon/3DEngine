@@ -337,7 +337,8 @@ internal static class PhoneHost
         // ADR-0221 item 1 (phase R47, TASK-0531): the units of the user interface are the points of Android, so a control of
         // 48 units is 48 dp at each scale of the display. The engine reads the scale when it makes its interface.
         window.UiScale = UiScaleOf(window);
-        using var engine = new SessionScreen(window, host, document: files, assets: assets);
+        using var engine = new SessionScreen(window, host, document: files, assets: assets,
+            device: new DeviceSettings(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "3DEngine", DeviceSettings.FileName)));
         PhoneMeasure? measureRun = null;
         // The audit of Codex of the phone host at d5209a2 (TASK-0286): the surface can be lost while the new engine makes
         // its device, when the activity goes into the background again at once. Until TASK-0286 only a frame had the guard

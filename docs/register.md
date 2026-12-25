@@ -54,7 +54,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0109 |
 | R-0300 to R-0499 | S | none |
-| R-0500 to R-0699 | B2 | none |
+| R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | none |
 
 ## Default lifetimes
@@ -131,6 +131,16 @@ newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux ca
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
 
+### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Commands/ImportStlCommandHandler.cs` (`MeshKind`), TASK-1203, ADR-0602
+Eighteen files of `Design.Core` name `ImportStlCommandHandler.MeshKind`, and most compare the kind of a body with it. The question is about a body with
+no exact solid, and not about a step. A second step that makes such a body must change each of these files, and no test names a forgotten one.
+Exit: one member of the engine answers if a body has an exact solid, and a gate refuses another comparison with the kind.
+
 ### R-0700 · A person cannot choose the language in the window
 - class: debt
 - opened: 2026-12-25
@@ -140,6 +150,17 @@ Exit: another agent or the owner accepts the new binaries, a task follows the st
 The plan asks for a small choice that the device keeps. No row of `docs/design/order.md` names the page « Réglages » with its part « Langue ».
 TASK-1603 did not add the choice to the present start page, because B2.10 replaces this page. The window has the language of the system.
 Exit: a row of milestone 2 makes the choice, and the device keeps it.
+
+### R-0701 · The round of box 1 and the usual clip are outside the range of our law
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Mechanics/Bars/Catch.cs`, `docs/design/sheets/resistance.md` (A5), `docs/design/objects.md` (sections 3.2 and 3.4), TASK-1614
+The round of box 1 is drawn at exactly half of the arm width. A round that is made smaller is outside the range of the factor 1.3, so "breaks" becomes
+"ça dépend" and not the expected "bon" (B5.5, B5.6). A clip with a tooth on its arm has no law, so B5.10 gets "pas vérifié". The case STR-15 says
+"refused" for the clip with the undercut 1.5, and our exact bar gives 17.6 N for a tooth, below the 22.2 N of the hand.
+Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
 
 ## Accepted compromises
 

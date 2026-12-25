@@ -26,6 +26,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
   - Design.Tests/Fits/*.cs
+  - Design.Core/Queries/CheckFitsQuery.cs
 enforced-by: Design.Tests/Fits/FitTableTests.cs
 notes: Row B1.1, TASK-0659. FitCommandTests holds items 1 to 4. It adds a record to Design.Contracts, so another agent reviewed and accepted it (ADR-0289).
 ---
@@ -85,3 +86,4 @@ function, as it does not name a screw or a contact.
 ## History
 
 - 2026-12-25 · TASK-0659 · Written, and accepted by another agent after corrections.
+- 2026-12-25 · TASK-0660 · `CheckFits` (ADR-0299) reads the record and the table.

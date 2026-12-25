@@ -7,7 +7,7 @@ date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0038', '0199', '0229', '0232', '0237']
-amended-by: ['0241']
+amended-by: ['0241', '0601']
 affects:
   - Client.Core/Gizmo/TranslateGizmo.cs
   - Client.Core/Input/Intents.cs
@@ -17,7 +17,6 @@ affects:
   - Client.App/TurnHandle.cs
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Card.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Joint.cs
   - Client.App/Ui/WindowUi.Ring.cs
@@ -139,3 +138,4 @@ This decision is R38b1.
 - 2026-12-14 · TASK-0553 · Accepted.
 - 2026-12-14 · TASK-0554 · ADR-0241 amends items 1, 4 and 7: a press on the selected held body moves it along its free moves,
   through the point under the press.
+- 2026-12-25 · TASK-1202 · ADR-0601 amends item 5: "Status" opens the answer card, near the body or docked. `WindowUi.Card.cs` is gone.

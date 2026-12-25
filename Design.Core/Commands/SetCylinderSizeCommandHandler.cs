@@ -60,8 +60,6 @@ public sealed class SetCylinderSizeCommandHandler : ICommandHandler, ICommandEnc
             return Task.FromResult(PrimitiveSize.Failure(
                 DiagnosticCodes.GeomInvalidParam, "SetCylinderSize requires a radius and a height that are finite and greater than zero."));
 
-        return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.CylinderId, "CreateCylinder", "cylinderId", creator => creator is CreateCylinderCommand cylinder
-            ? cylinder with { Radius = set.Radius, Height = set.Height }
-            : null));
+        return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.CylinderId, "CreateCylinder", "cylinderId"));
     }
 }

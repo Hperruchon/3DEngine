@@ -556,7 +556,7 @@ internal sealed unsafe partial class WindowUi
                 labels.AddRange([MoveLabel, TurnLabel]);
             // ADR-0240 item 5 (phase R38b1, TASK-0553): "Status" on each body that a joint holds, after "Turn".
             if (Held(body))
-                labels.Add(BodyStatusLabel);
+                labels.Add(ConstraintCard.Label(_texts));
             if (Places(body) && (_face is not null || Mesh(body)))
                 labels.Add(SnapLabel);
             // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on each body that no joint holds, native or mesh.
@@ -889,8 +889,8 @@ internal sealed unsafe partial class WindowUi
         else if (label == TurnLabel && Places(body))
             OpenBodyTurnPad(body);
         // ADR-0240 item 5 (phase R38b1, TASK-0553): "Status" opens the card of the body, and closes it.
-        else if (label == BodyStatusLabel && Held(body))
-            ToggleStatus(body);
+        else if (label == ConstraintCard.Label(_texts) && Held(body))
+            Pieces.AnswerCard.Toggle(body.Id);
         else if (label == SnapLabel && Places(body))
             _actions.Add(new SnapBodyAction(body.Id));
         // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends the joint.

@@ -253,8 +253,36 @@ internal static class NearestPoints
         var best = EdgesAgainst(x, y);
         if (best.Squared.IsZero)
             return best;
-        var other = EdgesAgainst(y, x).Swapped();
-        return other.Squared < best.Squared ? other : best;
+        return Inner(y, x) is { } other && other.Squared < best.Squared ? other.Swapped() : best;
+    }
+
+    // The nearest pair between the edges of a polygon and a point inside another polygon. The pairs of two edges come from the other
+    // direction, so they are not calculated again (row B1.2, TASK-0660).
+    private static Pair? Inner(Piece edges, Piece polygon)
+    {
+        Pair? best = null;
+        foreach (var (start, end) in Edges(edges))
+        {
+            if (Crossing(start, end, polygon) is { } crossing)
+                return crossing;
+            if (Under(start, polygon) is { } pair && (best is null || pair.Squared < best.Value.Squared))
+                best = pair;
+        }
+
+        return best;
+    }
+
+    // The point where a segment goes through a convex polygon, twice, or null.
+    private static Pair? Crossing(Vector3R a, Vector3R b, Piece polygon)
+    {
+        var n = polygon.Normal;
+        var offset = n.Dot(polygon.Vertices[0]);
+        var sa = n.Dot(a) - offset;
+        var sb = n.Dot(b) - offset;
+        if ((sa.IsZero && sb.IsZero) || sa.Sign * sb.Sign > 0)
+            return null;
+        var crossing = a + ((b - a) * (sa / (sa - sb)));
+        return Inside(polygon, crossing) ? new Pair(Rational.Zero, crossing, crossing) : null;
     }
 
     // The nearest pair between each edge of a piece and a polygon. A segment is a piece with one edge.
@@ -309,16 +337,8 @@ internal static class NearestPoints
     // parallel to the plane, and then an end or an edge gives the same distance.
     internal static Pair SegmentPolygon(Vector3R a, Vector3R b, Piece polygon)
     {
-        var n = polygon.Normal;
-        var offset = n.Dot(polygon.Vertices[0]);
-        var sa = n.Dot(a) - offset;
-        var sb = n.Dot(b) - offset;
-        if (!(sa.IsZero && sb.IsZero) && sa.Sign * sb.Sign <= 0)
-        {
-            var crossing = a + ((b - a) * (sa / (sa - sb)));
-            if (Inside(polygon, crossing))
-                return new Pair(Rational.Zero, crossing, crossing);
-        }
+        if (Crossing(a, b, polygon) is { } crossing)
+            return crossing;
 
         Pair? best = null;
         void Take(Pair pair)

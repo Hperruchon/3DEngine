@@ -12,35 +12,6 @@ public sealed class KnownFalseRefusalTests
 {
     private const string Mark = "KnownFalseRefusal";
 
-    // The thinnest wall of box 1 is 1.6 (section 4.2). The check takes the crest of a bump, 0.4 long, as a wall: the two flanks of the
-    // crest are at 90 degrees, and the rounding of a double makes their normals a little opposite. The volume is the one of section 3.2.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.2")]
-    public async Task The_Crest_Of_The_Bumps_Of_Box_1_Is_A_Wall_That_Is_Too_Thin()
-    {
-        using var objects = new PlantedObjects();
-        var box = await objects.Bumps(await objects.Box1());
-        Assert.Equal(52119.70, (await objects.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = box })).Volume, 0.01);
-
-        var (wall, _, info) = await objects.Measures();
-
-        Assert.Equal((LimitCheck.Fail, 0.4), (wall.Outcome, Math.Round(Assert.Single(info.Walls).Thickness!.Value, 9)));
-    }
-
-    // The arm of the lid of box 1 is 5.6 wide, and the material beside the slit is wider. The check takes the sharp corner where the
-    // round end of 5.6 cuts the slit as a wall of 0.128. The object is the part of the lid around this end, from x = 50 to x = 70.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.2")]
-    public async Task The_Round_End_Of_The_Slit_Of_Lid_1_Is_A_Wall_That_Is_Too_Thin()
-    {
-        using var objects = new PlantedObjects();
-        await objects.Cut(await objects.Block(50, 70, 1.765, 20, 32.4, 34.8), await objects.Block(40, 58.6, 7.365, 8.965, 30, 40), await objects.Bar(5.6, 58.6, 10.165, 30, 40));
-
-        var (wall, _, info) = await objects.Measures();
-
-        Assert.Equal((LimitCheck.Fail, 0.128), (wall.Outcome, Math.Round(Assert.Single(info.Walls).Thickness!.Value, 3)));
-    }
-
     // The good lid of box 1 leaves its box along +x. The order needs 158,976 tests for the box with no catch, and its limit is 100,000.
     [NativeManifoldFact]
     [Trait(Mark, "B5.1")]

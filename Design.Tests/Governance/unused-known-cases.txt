@@ -33,7 +33,6 @@ Design.Core.Proposing.Proposals.Behind
 Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
-Design.Core.Queries.NearestPoints.WorkCount.Over
 Design.Core.QueryRegistry.Registered
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
@@ -173,7 +172,10 @@ Design.Electric.VoltageLine : used by row S5.6
 Design.Electric.Wire : used by row S5.6
 Design.Mechanics.Bars.Bar : used by row S4.1
 Design.Mechanics.Bars.BarSection : used by row S4.1
+Design.Mechanics.Bars.Catch : used by row B5.6
+Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Bars.EndBend : used by row S4.1
+Design.Mechanics.Bars.SideArms : used by row B5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6
@@ -183,16 +185,19 @@ Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
 Design.Mechanics.Vector3D : used by row S3.6
 Design.Values.DecimalText : used by row B2.1
-Design.Values.FitRange : used by row B1.2
-Design.Values.FitTable.Below(int?, int?) : used by row B1.2
-Design.Values.FitTable.Grades : used by row B1.2
-Design.Values.FitTable.Hole(int?) : used by row B1.2
-Design.Values.FitTable.Limits(string, double) : used by row B1.2
-Design.Values.FitTable.OnLimit : used by row B1.2
-Design.Values.FitTable.Range(string, double) : used by row B1.2
-Design.Values.FitTable.WideDeviations : used by row B1.2
-Design.Values.LowHigh : used by row B1.2
+Design.Values.SineCosine : used by row B5.6
+Design.Values.LowHigh.Above(double?, double?) : used by row S4.1
+Design.Values.LowHigh.Below(double?, double?) : used by row S4.1
+Design.Values.LowHigh.DividedBy(Design.Values.LowHigh) : used by row S4.1
+Design.Values.LowHigh.Minus(Design.Values.LowHigh) : used by row S4.1
+Design.Values.LowHigh.OverAbove(double, double) : used by row S4.1
+Design.Values.LowHigh.OverBelow(double, double) : used by row S4.1
+Design.Values.LowHigh.Plus(Design.Values.LowHigh) : used by row S4.1
+Design.Values.LowHigh.Rest(double?, double?) : used by row S4.1
+Design.Values.LowHigh.RootAbove(double) : used by row B5.6
+Design.Values.LowHigh.RootBelow(double) : used by row B5.6
+Design.Values.LowHigh.SquareRoot() : used by row B5.6
+Design.Values.LowHigh.Times(Design.Values.LowHigh) : used by row S4.1
+Design.Values.LowHigh.TimesAbove(double, double) : used by row S4.1
+Design.Values.LowHigh.TimesBelow(double, double) : used by row S4.1
 Design.Values.Units : used by row B2.1
-Design.Values.ValueState : used by row B1.2
-Design.Values.Verdict : used by row B1.2
-Design.Values.Verdicts : used by row B1.2

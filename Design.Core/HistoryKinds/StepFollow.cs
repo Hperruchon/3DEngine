@@ -4,6 +4,7 @@ using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.HistoryKinds;
 
@@ -58,7 +59,7 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
         if (placed.Count > 0)
             _placedBy[document.Log.Count] = placed;
 
-        if (command is MakeIndependentCommand)
+        if (ShapeStepList.Of(command)?.Freezes == true)
             _frozenBy[document.Log.Count] = new FrozenState(
                 document.Sketches.ToDictionary(sketch => sketch.Id),
                 document.Datums.ToDictionary(datum => datum.Id, datum => datum.Frame));
