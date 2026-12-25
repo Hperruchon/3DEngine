@@ -408,4 +408,206 @@ public class CatchTests
             ("size across the bend", arms with { AcrossBendMm = Middle(arms.AcrossBendMm) }),
         }.MaxBy(changed => Low(changed.Arms.HoldN)).Name;
     }
+
+    private static Verdict[] Words(Catch part) => [Falls(part), Opens(part), Breaks(part)];
+
+    // Each value of a catch in turn, with the words that need it. The radius changes the stretch only.
+    private static IEnumerable<Verdict> WordsWith(SideArms arms, Func<LowHigh, LowHigh> weak) =>
+    [
+        .. Words(arms with { LengthMm = weak(arms.LengthMm) }), .. Words(arms with { AlongBendMm = weak(arms.AlongBendMm) }),
+        .. Words(arms with { AcrossBendMm = weak(arms.AcrossBendMm) }), .. Words(arms with { BumpMm = weak(arms.BumpMm) }),
+        .. Words(arms with { SidePlayMm = weak(arms.SidePlayMm) }), .. Words(arms with { PrintedCornersMm = weak(arms.PrintedCornersMm) }),
+        .. Words(arms with { StiffnessMPa = weak(arms.StiffnessMPa) }), .. Words(arms with { SideContraction = weak(arms.SideContraction) }),
+        .. Words(arms with { Friction = weak(arms.Friction) }), Breaks(arms with { RootRadiusMm = weak(arms.RootRadiusMm) }),
+        Falls(arms, weak(Weight)), Opens(arms, weak(Weight)),
+        Bar.Word(Of(0.001), arms.SureMassKg(weak(Weight))), Bar.Word(Of(0.1), arms.SureAcceleration(weak(Weight), true)),
+        Bar.Word(Of(0.001), (arms with { Friction = weak(arms.Friction) }).SureMassKg(Weight)),
+        Bar.Word(Of(0.001), arms.SpeedThatOpens(weak(Weight), arms.WorkMJ(Weight, Of(2), Of(0.4), Of(4.8)), true)),
+        Bar.Word(Of(0.001), arms.SpeedThatOpens(Weight, arms.WorkMJ(Weight, Of(2), weak(Of(0.4)), Of(4.8)), false)),
+    ];
+
+    private static IEnumerable<Verdict> WordsWith(Clip clip, Func<LowHigh, LowHigh> weak) =>
+    [
+        .. Words(clip with { LengthMm = weak(clip.LengthMm) }), .. Words(clip with { AlongBendMm = weak(clip.AlongBendMm) }),
+        .. Words(clip with { AcrossBendMm = weak(clip.AcrossBendMm) }), .. Words(clip with { UndercutMm = weak(clip.UndercutMm) }),
+        .. Words(clip with { BodyMm = weak(clip.BodyMm) }), .. Words(clip with { FaceDegrees = weak(clip.FaceDegrees) }),
+        .. Words(clip with { StiffnessMPa = weak(clip.StiffnessMPa) }), .. Words(clip with { SideContraction = weak(clip.SideContraction) }),
+        .. Words(clip with { Friction = weak(clip.Friction) }), Breaks(clip with { RootRadiusMm = weak(clip.RootRadiusMm) }),
+    ];
+
+    [Fact]
+    public void A_Weak_Value_Never_Gives_Good()
+    {
+        var (arms, clip) = (Arms(Full), ClipOf(stiffness: Full));
+        LowHigh Same(LowHigh number) => number;
+        Assert.All(WordsWith(arms, Same).Concat(WordsWith(clip, Same)), word => Assert.Equal(Verdict.Good, word));
+        foreach (var weak in new Func<LowHigh, LowHigh>[]
+        {
+            _ => NotKnown,
+            number => new(number.Low, number.Value, number.High, ValueState.Unconfirmed),
+            number => new(number.Low, number.Value, number.High, ValueState.Supposed),
+        })
+            Assert.All(WordsWith(arms, weak).Concat(WordsWith(clip, weak)), word => Assert.NotEqual(Verdict.Good, word));
+
+        // A number below 0 where the matter cannot have one.
+        var below = Range(-0.2, -0.1);
+        Assert.All(Words(arms with { Friction = below }).Concat(Words(arms with { AcrossBendMm = below })).Concat(Words(arms with { PrintedCornersMm = below }))
+            .Append(Opens(arms, below)), word => Assert.Equal(Verdict.NotVerified, word));
+        Assert.Null(Catch.AlongFactor(below, Of(45)).High);
+    }
+
+    // The words are: falls, opens, breaks. The hand limit is very high here, so only a missing number holds back the word.
+    [Fact]
+    public void A_Shape_Outside_The_Range_Never_Gives_Good()
+    {
+        static Verdict[] Of3(Catch part) => [Catch.WordOfHold(Of(1e-6), part.HoldN), Bar.Word(part.OpeningN(Zero), Of(1e6)), Bar.Word(part.Stretch, Of(1e6))];
+        var (yes, no, unsure) = (Verdict.Good, Verdict.NotVerified, Verdict.Depends);
+
+        // The arms: the length over the size along the bend from 6.25 to 17.2, this size from 3.2 to 6.4, and a friction checked up to 0.38.
+        Assert.Equal([yes, yes, yes], Of3(Arms(length: 35, along: 5.6)));
+        Assert.Equal([no, no, no], Of3(Arms(length: 34.9, along: 5.6)));
+        Assert.Equal([yes, yes, yes], Of3(Arms(length: 96.3, along: 5.6)));
+        Assert.Equal([no, no, no], Of3(Arms(length: 96.4, along: 5.6)));
+        Assert.Equal([no, no, no], Of3(Arms(length: 50, along: 3.19)));
+        Assert.Equal([yes, yes, yes], Of3(Arms(along: 6.4)));
+        Assert.Equal([no, no, no], Of3(Arms(along: 6.41)));
+        Assert.Equal([unsure, yes, yes], Of3(Arms() with { Friction = Range(0.39, 0.4) }));
+
+        // The clip: a thick body, a length of 3 times the size along the bend for the low side and from 5 to 40 times for the high side.
+        Assert.Equal([yes, yes, yes], Of3(ClipOf()));
+        Assert.Equal([no, no, no], Of3(ClipOf() with { BodyMm = Of(3.99) }));
+        Assert.Equal([yes, unsure, unsure], Of3(ClipOf(9.9) with { UndercutMm = Of(1.1) }));
+        Assert.Equal([no, no, no], Of3(ClipOf(5.9) with { UndercutMm = Of(1.1) }));
+        Assert.Equal([yes, unsure, unsure], Of3(ClipOf(80.1)));
+        // A deep undercut on a thin clip, a short clip with a small undercut, and a face that can lock itself.
+        Assert.Equal([yes, unsure, unsure], Of3(ClipOf(undercut: 0.9)));
+        Assert.Equal([unsure, yes, yes], Of3(ClipOf(12, undercut: 0.3)));
+        Assert.Equal([no, no, no], Of3(ClipOf() with { FaceDegrees = Of(70) }));
+        // The push of the closing is so far from the held end that the largest stretch leaves it: a steep face on a short clip.
+        Assert.Equal([unsure, yes, unsure], Of3(ClipOf(12, undercut: 0.8) with { FaceDegrees = Of(60) }));
+
+        // A sudden stop and a shake with no catch that holds: no speed is sure.
+        var flat = Arms(bump: 0.05);
+        Assert.Null(flat.SpeedThatOpens(Weight, flat.WorkMJ(Weight, Of(2), Of(0.4), Of(4.8)), false).Low);
+        Assert.Null(Arms().SpeedThatOpens(Weight, Arms().WorkMJ(Weight, Of(2), Of(0.4), Of(4.8)), true).Low);
+        Assert.Null(flat.SureMassKg(Weight).Low);
+    }
+
+    // A straight bar with a perfect clamp, bent by the overlap, with a force along it at its edge. A pull has the sign 1 and a push has the
+    // sign -1. The equation of the bar has an exact solution, and x is the length times the root of (force along the bar) / (E I). It gives the
+    // force across the bar over the one of the simple formula, and the same for the moment at the held end.
+    private static (double Force, double Moment) ExactBar(double length, double along, double overlap, double factor, int sign)
+    {
+        var (edge, f) = (along / 2 / length, factor * sign);
+        double Rest(double x) => (1 / f + edge - overlap / length) * (sign > 0 ? Math.Cosh(x) : Math.Cos(x)) - (sign > 0 ? Math.Sinh(x) : Math.Sin(x)) / (f * x) - edge;
+        var x = Change(1e-3, sign > 0 ? 10 : Math.PI / 2, x => Rest(x) > 0);
+        var force = x * x / factor;
+        var simple = 3 * overlap / length;
+        return (force / simple, force * (1 + f * (edge - overlap / length)) / simple);
+    }
+
+    // The plane calculation of STR-15 gives an extra length of at most 0.433 of the size along the bend, with the shear in it.
+    [Fact]
+    public void The_Exact_Bar_With_Its_Pull_Is_Between_The_Two_Sides()
+    {
+        var (lows, highs) = (0, 0);
+        foreach (var along in new[] { 0.8, 1.5, 3 })
+        foreach (var slender in new[] { 3, 4, 5, 7, 12, 25, 40 })
+        foreach (var overlap in new[] { 0.05, 0.2, 0.4, 0.59, 0.8 })
+        foreach (var face in new[] { 30, 45, 60 })
+        foreach (var friction in new[] { 0.12, 0.38 })
+        {
+            var length = along * slender;
+            var clip = ClipOf(length, 0, along: along) with
+            {
+                AlongBendMm = Of(along), AcrossBendMm = Of(10), UndercutMm = Of(along * overlap), FaceDegrees = Of(face), StiffnessMPa = Of(2000), Friction = Of(friction),
+            };
+            var factor = Low(Catch.AlongFactor(Of(friction), Of(face)));
+            double Simple(double held) => 2000 * 10 * Math.Pow(along / held, 3) / 4 * along * overlap * factor;
+            if (clip.HoldN.Low is > 0 and var low)
+            {
+                lows++;
+                var soft = length + 0.433 * along;
+                Assert.True(low <= Simple(soft) * ExactBar(soft, along, along * overlap, factor, 1).Force, $"{clip}: {low} is too much");
+            }
+            if (clip.HoldN.High is { } high)
+            {
+                highs++;
+                var (stiff, bend) = (Simple(length) / (1 - 0.43 * 0.43), 1.5 * along * along * overlap / length / length);
+                var pull = ExactBar(length, along, along * overlap, factor, 1);
+                Assert.True(stiff * pull.Force <= high, $"{clip}: {high} is not enough");
+                if (clip.Stretch.High is { } stretch)
+                {
+                    var push = ExactBar(length, along, along * overlap, factor, -1);
+                    Assert.True(stiff * push.Force <= clip.ClosingN(Zero).High, $"{clip}: {clip.ClosingN(Zero).High} is not enough to close");
+                    Assert.True(1.3 * bend * Math.Max(pull.Moment, push.Moment) <= stretch, $"{clip}: {stretch} is not enough");
+                }
+            }
+        }
+        Assert.InRange(lows, 100, 600);
+        Assert.InRange(highs, 100, 600);
+
+        // The reason of the two conditions: a deep overlap makes the bar stiffer than the simple formula, and a short bar is softer than 0.9 of it.
+        Assert.True(ExactBar(20, 1, 2, 2.2, 1).Force > 1.1);
+        Assert.True(ExactBar(4, 1, 0.05, 2, 1).Force < 0.9);
+    }
+
+    // The answer at each corner of the ranges is inside the answer of the ranges.
+    [Fact]
+    public void A_Range_Holds_Each_Catch_Inside_It()
+    {
+        var whole = Arms() with { RootRadiusMm = Of(3) };
+        static LowHigh[] Answers(SideArms arms)
+        {
+            var work = arms.WorkMJ(Weight, Of(2), Of(0.4), Of(4.8));
+            return [arms.HoldN, arms.OpeningN(Weight), arms.ClosingN(Weight), arms.Stretch, work, arms.SpeedThatOpens(Weight, work, false)];
+        }
+        var sides = Answers(whole);
+        for (var corner = 0; corner < 256; corner++)
+        {
+            LowHigh At(int place, LowHigh number) => Of(((corner >> place) & 1) == 0 ? Low(number) : High(number));
+            var one = Answers(whole with
+            {
+                LengthMm = At(0, whole.LengthMm), AlongBendMm = At(1, whole.AlongBendMm), AcrossBendMm = At(2, whole.AcrossBendMm), BumpMm = At(3, whole.BumpMm),
+                SidePlayMm = At(4, whole.SidePlayMm), PrintedCornersMm = At(5, whole.PrintedCornersMm), StiffnessMPa = At(6, whole.StiffnessMPa), Friction = At(7, whole.Friction),
+            });
+            Assert.All(one.Zip(sides), pair => Assert.True(pair.Second.Low <= pair.First.Low && pair.First.High <= pair.Second.High, $"corner {corner}"));
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0.38, 0.12)]
+    [InlineData(0.1, 0.38, 0.12)]
+    [InlineData(1, 0.38, 0.12)]
+    [InlineData(1, 0.1, 0.2)]
+    public void No_Tilt_Pulls_More_Than_The_Worst_One(double things, double thingsFriction, double lidFriction)
+    {
+        LowHigh Pull(double tilt) => Catch.PullN(Of(0.019604), Of(things), Of(thingsFriction), Of(lidFriction), Of(tilt));
+        var worst = High(Pull(Catch.WorstTiltDegrees(Of(0.019604), Of(things), Of(thingsFriction), Of(lidFriction))!.Value));
+        Assert.All(Enumerable.Range(0, 901), i => Assert.True(Pull(i / 10.0).High <= worst + 1e-9, $"tilt {i / 10.0}"));
+        Assert.Null(Pull(90.1).High);
+        Assert.Null(Catch.WorstTiltDegrees(Of(0.019604), NotKnown, Of(thingsFriction), Of(lidFriction)));
+    }
+
+    [Fact]
+    public void A_Density_Of_No_Solid_Gives_No_Mass()
+    {
+        Assert.Equal([true, true, false, false], new[] { 0.1, 23, 0.099, 23.1 }.Select(density => MassOf(1000, density).High is not null));
+        Assert.Null(MassOf(0, 1.24).High);
+    }
+
+    // The same bits on each system: the pipeline runs this test on three of them (ADR-0801 item 1).
+    [Fact]
+    public void The_Results_Have_The_Same_Bits_On_Each_System()
+    {
+        var work = Arms(Full).WorkMJ(Weight, Of(2), Of(0.4), Of(4.8));
+        LowHigh[] results =
+        [
+            .. new Catch[] { Arms(), Arms(Full), ClipOf(), ClipOf() with { FaceDegrees = Of(30) } }.SelectMany(part => new[] { part.RootFactor, part.HoldN, part.OpeningN(Weight), part.ClosingN(Weight), part.Stretch }),
+            work, Arms(Full).SpeedThatOpens(Weight, work, true), Catch.SlideDegrees(Friction), Catch.LockDegrees(Friction), PullOf("0.1", 39.6), PullOf("1", 10),
+        ];
+        var numbers = results.SelectMany(result => new[] { Low(result), High(result) }).Append(Catch.WorstTiltDegrees(Of(0.019604), Of(0.1), Of(0.38), Of(0.12))!.Value);
+        var hash = Convert.ToHexString(SHA256.HashData([.. numbers.SelectMany(BitConverter.GetBytes)]));
+        Assert.True(hash == "DA8C23A7B2EE3B31638C739A0E9853BDF0AE1753BAA353687790CE6DA1BB7EF6", $"The results changed: {hash}");
+    }
 }

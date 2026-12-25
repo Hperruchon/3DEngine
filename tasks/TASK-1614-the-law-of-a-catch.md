@@ -57,10 +57,11 @@ The row S1.3 of `docs/design/order.md`. The rows S2.1, B5.5, B5.6, B11.16 and B1
 
 - [x] The error of the sine and of the cosine is below 1e-12, and one fixed hash holds their bits.
 - [x] Each answer of the case files holds with its tolerance, and each planted error of the files fails.
-- [ ] An unknown input and a shape outside the range never give "good".
-- [ ] One fixed hash holds the bits of the catch.
+- [x] An unknown input and a shape outside the range never give "good".
+- [x] One fixed hash holds the bits of the catch.
 
 ## Progress
 
 - 2026-12-25: the sine and the cosine exist.
 - 2026-12-25: the laws of the catch exist, and the 18 case files pass.
+- 2026-12-25: the exact bar with its pull judges the two sides, and the sheet gives the range of the clip law.

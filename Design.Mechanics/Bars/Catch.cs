@@ -4,7 +4,8 @@ namespace Design.Mechanics.Bars;
 
 // A catch: an arm bends when it passes a bump. These are the laws of docs/design/objects.md, section 3.3, and docs/design/sheets/resistance.md,
 // A4 and A5, in mm, N and MPa. The low side of a force says if the catch holds, and the high side says if a hand opens it. Outside the range
-// of a law the answer has no number, or it has no side that could prove the word "good". A size has its drawn number as the typical number.
+// of a law the answer has no number, or its low side is 0, or it has no high side: none of these can prove the word "good". A size has its
+// drawn number as the typical number.
 //
 // A pull at the edge of the arm moves the force: with a force F along the arm, a size h along the bend and an overlap u, the force across the
 // arm is the force of a straight bar divided by 1 + (F / force across) (0.75 h - 1.2 u) / L. The test checks this with the exact bar.
@@ -49,7 +50,8 @@ public abstract record Catch
     // The angle between the face of the bump and the slide.
     protected abstract LowHigh Face { get; }
 
-    // The low stiffness of the arm over the one of a bar with a perfect clamp. Its high side is 1, or missing outside the range of the law.
+    // The low stiffness of the arm over the one of a bar with a perfect clamp. Its high side is 1. Outside the range of the law it
+    // has no number, and its low side is 0 when only the low force has no proof.
     protected abstract LowHigh SoftRoot { get; }
 
     // The stiffness of the arm over the one of a bar with a perfect clamp. The high side is this clamp, for an arm so wide that its sides
@@ -244,7 +246,7 @@ public sealed record SideArms : Catch
             if (!Within(LengthMm.Value / AlongBendMm.Value, 6.25, 17.2) || !Within(AlongBendMm.Value, 3.2, 6.4) || LengthMm.High is not { } longest)
                 return Bar.NotKnown;
             var ratio = One.Plus(Drawn(AlongBendMm).DividedBy(LowHigh.Exact(longest)));
-            return new(Friction.Low <= 0.38 ? One.DividedBy(Cube(ratio).Times(ratio).Times(ratio)).Low : null, null, 1, ratio.State);
+            return new(Friction.Low <= 0.38 ? One.DividedBy(Cube(ratio).Times(ratio).Times(ratio)).Low : 0, null, 1, ratio.State);
         }
     }
 
@@ -312,7 +314,7 @@ public sealed record Clip : Catch
     protected override LowHigh Face => FaceDegrees;
 
     // The low force is 0.9 of the one of a bar that is longer by half of its drawn size along the bend. The 0.9 must also hold the pull of the
-    // opening, which makes a short arm with a small overlap softer. If it does not, the force has no low side.
+    // opening, which makes a short arm with a small overlap softer. If it does not, the low side is 0.
     protected override LowHigh SoftRoot
     {
         get
@@ -323,7 +325,7 @@ public sealed record Clip : Catch
                 return Bar.NotKnown;
             var low = Cube(LowHigh.Exact(length).DividedBy(LowHigh.Exact(longest))).Times(LowHigh.Exact(0.9)).Low;
             var pull = SlidePerCross.Low * (0.75 * AlongBendMm.High - 1.2 * UndercutMm.Low) / LengthMm.Low;
-            return new(pull <= 1 / 0.9 - 1 ? low : null, null, 1, held.State);
+            return new(pull <= 1 / 0.9 - 1 ? low : 0, null, 1, held.State);
         }
     }
 }
