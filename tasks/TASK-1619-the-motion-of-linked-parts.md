@@ -75,3 +75,4 @@ force that names a missing part.
 ## Progress
 
 - 2026-12-25: the task is open. The two pages of the owner lost three old lines that a merge had left.
+- 2026-12-25: the step, the springs, the sources, the halving, the cases and the judge exist. Left: the planted errors, the review, the lists, the checks.

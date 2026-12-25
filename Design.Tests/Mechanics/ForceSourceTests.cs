@@ -6,29 +6,30 @@ using Design.Values;
 namespace Design.Tests.Mechanics;
 
 // The place of the air in the form of a force (ADR-0801 item 7). The wind and its source are here and not in the module: a new kind of
-// force changes nothing in it. Row S2.4 gives this source to its step.
+// force changes nothing in it. MotionInTimeTests gives this source to the step.
 public class ForceSourceTests
 {
-    private const double Area = Math.PI * 0.1 * 0.1 / 4;
+    // The number C and the surface of the disc of the case, in m2.
+    internal const double DiscSize = 1.17 * Math.PI * 0.1 * 0.1 / 4;
 
-    private sealed class Wind : IMedium
+    internal sealed class Wind(double speed) : IMedium
     {
-        public MediumAtPoint At(Vector3D point, double time) => new(1.225, 1.81e-5, new(10, 0, 0));
+        public MediumAtPoint At(Vector3D point, double time) => new(1.225, 1.81e-5, new(speed, 0, 0));
     }
 
-    // A flat disc whose face looks along x. It gets no turn here, so the speed of its centre is the speed of its frame.
-    private sealed class DiscInTheWind : IForceSource
+    // A flat disc whose face looks along x, on a body. It gets no turn here, so the speed of its centre is the speed of its frame.
+    internal sealed class DiscInTheWind(int body, double size) : IForceSource
     {
         public int StateSize => 0;
 
         public void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, ReadOnlySpan<double> state, List<ForceRecord> forces)
         {
-            var disc = bodies[0];
+            var disc = bodies[body];
             var air = medium.At(disc.Position, time);
             // The one sign: the wind minus the body.
             var speed = air.Velocity.X - disc.Velocity.X;
-            var factor = air.Density / 2 * 1.17 * Area * Math.Abs(speed);
-            forces.Add(new(0, null, default, new(factor * speed, 0, 0), default, null, new SymmetricMatrix(2 * factor, 0, 0, 0, 0, 0), null, "wind", ValueState.Published));
+            var factor = air.Density / 2 * size * Math.Abs(speed);
+            forces.Add(new(body, null, default, new(factor * speed, 0, 0), default, null, new SymmetricMatrix(2 * factor, 0, 0, 0, 0, 0), null, "wind", ValueState.Published));
         }
 
         public void Advance(double time, double step, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Span<double> state)
@@ -54,7 +55,7 @@ public class ForceSourceTests
     private static ForceRecord ForceAt(double speed)
     {
         var forces = new List<ForceRecord>();
-        new DiscInTheWind().Evaluate(0, [new(default, new(1, 0, 0, 0), new(speed, 0, 0), default)], new Wind(), [], forces);
+        new DiscInTheWind(0, DiscSize).Evaluate(0, [new(default, new(1, 0, 0, 0), new(speed, 0, 0), default)], new Wind(10), [], forces);
         return Assert.Single(forces);
     }
 }

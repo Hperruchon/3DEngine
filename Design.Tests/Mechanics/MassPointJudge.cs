@@ -86,6 +86,57 @@ internal sealed class MassPointJudge(IReadOnlyList<MassPointJudge.Part> parts, I
         })];
     }
 
+    // The acceleration of each joint, when the efforts of the joints and the pushes are given. Each point has a mass, a move for each joint and an
+    // acceleration that comes from the speeds alone. The virtual work gives one line for each joint, and an elimination with the largest number first
+    // solves them. A fixed joint has the acceleration 0.
+    public double[] Accelerations(IReadOnlyList<double> values, IReadOnlyList<double> speeds, IReadOnlyList<double> efforts, IReadOnlyList<Push> pushes)
+    {
+        var count = joints.Count;
+        var places = Places([.. values.Zip(speeds, (value, speed) => new JointMotion(value, speed, 0))]);
+        var moves = Enumerable.Range(0, count).Select(i => Places([.. values.Select((value, other) => new JointMotion(value, joints[i].Kind != JointKind.Fixed && other == i ? 1 : 0, 0))])).ToArray();
+        var lines = new double[count, count + 1];
+        for (var i = 0; i < count; i++)
+        {
+            lines[i, count] = efforts[i];
+            foreach (var push in pushes)
+            {
+                var at = On(places[push.Body].At, push.Point);
+                lines[i, count] += push.Force.Dot(On(moves[i][push.Body].Speed, push.Point));
+                if (push.Against is { } against)
+                    lines[i, count] -= push.Force.Dot(On(Times(moves[i][against].Speed, Back(places[against].At)), at));
+            }
+            for (var part = 0; part < parts.Count; part++)
+                foreach (var (mass, point) in parts[part].Points)
+                {
+                    var move = On(moves[i][part].Speed, point) * mass;
+                    lines[i, count] += move.Dot(gravity - On(places[part].Change, point));
+                    for (var j = 0; j < count; j++)
+                        lines[i, j] += move.Dot(On(moves[j][part].Speed, point));
+                }
+            if (joints[i].Kind == JointKind.Fixed)
+                (lines[i, i], lines[i, count]) = (1, 0);
+        }
+        return Solved(lines);
+    }
+
+    private static double[] Solved(double[,] lines)
+    {
+        var count = lines.GetLength(0);
+        for (var column = 0; column < count; column++)
+        {
+            var largest = Enumerable.Range(column, count - column).MaxBy(row => Math.Abs(lines[row, column]));
+            for (var i = 0; i <= count; i++)
+                (lines[column, i], lines[largest, i]) = (lines[largest, i], lines[column, i]);
+            for (var row = 0; row < count; row++)
+            {
+                var factor = row == column ? 0 : lines[row, column] / lines[column, column];
+                for (var i = column; i <= count; i++)
+                    lines[row, i] -= factor * lines[column, i];
+            }
+        }
+        return [.. Enumerable.Range(0, count).Select(row => lines[row, count] / lines[row, row])];
+    }
+
     // The parts that lose the held part when the joint is away.
     private HashSet<int> Beyond(int away)
     {
