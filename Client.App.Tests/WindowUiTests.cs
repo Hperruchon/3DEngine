@@ -112,17 +112,6 @@ public class WindowUiTests
         Assert.Equal(Display, data.DisplaySize);
     }
 
-    // ADR-0029 item 7: a row gives the name, or the kind and a short identifier, and "hidden".
-    [Fact]
-    public void A_Row_Gives_The_Name_Or_The_Kind_And_The_Word_Hidden()
-    {
-        var id = Guid.Parse("33333333-0000-0000-0000-000000000000");
-
-        Assert.Equal("Box  33333333", WindowUi.RowText(new LiveBody(id, "Box", null, true)));
-        Assert.Equal("Plate", WindowUi.RowText(new LiveBody(id, "Box", "Plate", true)));
-        Assert.Equal("Plate  (hidden)", WindowUi.RowText(new LiveBody(id, "Box", "Plate", false)));
-    }
-
     // ADR-0037 item 6 (K0c, TASK-0109): a body whose last rebuild failed has the word "fault" in
     // its row, and the selected body gives the reason; a body with no fault gives none. ADR-0131 item 1 (phase R18k,
     // TASK-0360): the first row of the rows of the selected body gives "failed" and the code in red, and a pointer over it
@@ -132,9 +121,6 @@ public class WindowUiTests
     {
         var id = Guid.Parse("44444444-0000-0000-0000-000000000000");
         var fault = new Design.Contracts.BodyFault("W-SKETCH-REBUILD-FAILED", "The extrude keeps its last solid: the lines are open.");
-
-        Assert.Equal("Plate  (fault)", WindowUi.RowText(new LiveBody(id, "Extrude", "Plate", true, fault)));
-        Assert.Equal("Plate  (hidden)  (fault)", WindowUi.RowText(new LiveBody(id, "Extrude", "Plate", false, fault)));
 
         LiveBody[] faulty = [new(id, "Extrude", "Plate", true, fault)];
         LiveBody[] sound = [new(id, "Extrude", "Plate", true)];
@@ -187,8 +173,8 @@ public class WindowUiTests
         StepWith(ui, selection);
     }
 
-    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows and the list of a cut
-    // are at least 44 pixels high.
+    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows
+    // is at least 44 pixels high.
     [Fact]
     public void Each_Control_Of_The_Selection_Is_At_Least_44_Pixels_High()
     {
@@ -196,7 +182,7 @@ public class WindowUiTests
         var selected = Bodies[0].Id;
         StepWith(ui, selected);
         StepWith(ui, selected);
-        foreach (var (label, rectangle) in new[] { (WindowUi.RowsTitleItem, ui.ItemRectangle(WindowUi.RowsTitleItem)), (WindowUi.CutLabel, ui.ItemRectangle(WindowUi.CutLabel)) })
+        foreach (var (label, rectangle) in new[] { (WindowUi.RowsTitleItem, ui.ItemRectangle(WindowUi.RowsTitleItem)) })
         {
             var shown = rectangle ?? throw new InvalidOperationException($"The window has no control {label}.");
             Assert.True(shown.W - shown.Y >= WindowUi.MinimumControlHeight, $"{label} is {shown.W - shown.Y} pixels high.");

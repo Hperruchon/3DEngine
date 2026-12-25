@@ -132,7 +132,7 @@ public sealed class BodyRowsTests
     [InlineData(360, 640, 0)]
     [InlineData(412, 915, 2)]
     [InlineData(768, 1024, 2)]
-    public void The_Cut_Row_Shows_On_A_Portrait_Display_With_Values(int width, int height, int count)
+    public void The_Row_Of_Hidden_Too_Shows_On_A_Portrait_Display_With_Values(int width, int height, int count)
     {
         var display = new Vector2(width, height);
         var tool = new LiveBody(Guid.Parse("62000000-0000-0000-0000-000000000009"), "Box", "Tool", true);
@@ -149,10 +149,8 @@ public sealed class BodyRowsTests
             ui.Frame(1f / 60f, display, Vector2.One, [Extrude, tool], Plate, null, values: [.. all.Take(count)]);
         }
 
-        var cut = ui.ItemRectangle(WindowUi.CutLabel) ?? throw new InvalidOperationException($"No cut row at {display}.");
         var hidden = ui.ItemRectangle(WindowUi.HiddenTooItem) ?? throw new InvalidOperationException($"No row of Hidden too at {display}.");
-        foreach (var row in new[] { cut, hidden })
-            Assert.True(row.Y >= 0f && row.W <= display.Y, $"The row {row} is out of the display at {display}.");
+        Assert.True(hidden.Y >= 0f && hidden.W <= display.Y, $"The row {hidden} is out of the display at {display}.");
     }
 
     // Item 2: the state after the kind: nothing (ADR-0307 item 8), or "failed" and the code; and "hidden".
@@ -332,28 +330,23 @@ public sealed class BodyRowsTests
         Assert.Contains(ui.Route([Key(InputKey.H)]), sample => sample is KeySample { Key: InputKey.H });
     }
 
-    // ADR-0099 items 3 and 4: the rows hold the list of a cut while another body is visible, then the lines of the selected
-    // face and edge, the size while the dimensions show, and the message of the document, in the column of the rows; a choice
-    // in the list gives the cut.
+    // ADR-0099 items 3 and 4: the rows hold the lines of the selected face and edge, the size while the dimensions show, and
+    // the message of the document, in the column of the rows. The cut left the rows for the tool « Réunir » (TASK-0674).
     [Fact]
-    public void The_Rows_Hold_The_Cut_The_Face_The_Edge_And_The_Message_Of_The_Document()
+    public void The_Rows_Hold_The_Face_The_Edge_And_The_Message_Of_The_Document()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var face = new FaceLine("Face +z of Plate", true, [], "Edge 3 of Plate");
         var document = new DocumentLine("bracket.3de", "Saved bracket.3de");
         ui.ShowDimensionsOn();
-        void Step(params InputSample[] samples)
+        for (var frame = 0; frame < 2; frame++)
         {
-            ui.Route(samples);
+            ui.Route([]);
             ui.Frame(1f / 60f, Display, Vector2.One, [Extrude, Box], Plate, document, face: face, size: "Size 60 x 40 x 10 mm", values: Values);
         }
 
-        Step();
-        Step();
         var last = ui.ItemRectangle(WindowUi.RowItem(Values[1].Key))!.Value;
-        var cut = ui.ItemRectangle(WindowUi.CutLabel) ?? throw new InvalidOperationException("No list of a cut.");
-        Assert.True(cut.Y >= last.W && cut.X >= last.X && cut.Z <= last.Z + 0.5f, $"The list of a cut at {cut} is not under the rows at {last}.");
-        var below = cut.W;
+        var below = last.W;
         foreach (var item in new[] { WindowUi.FaceLabel, WindowUi.EdgeLabel, WindowUi.SizeLabel, WindowUi.DocumentMessageLabel })
         {
             var line = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No line {item}.");
@@ -362,19 +355,6 @@ public sealed class BodyRowsTests
         }
 
         Assert.Empty(ui.PanelRectangles);
-        var at = Centre(cut);
-        Step(new PointerSample(DeviceKind.Touch, 1, 3, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(new PointerSample(DeviceKind.Touch, 1, 3, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Step();
-        Step();
-        var tool = ui.ItemRectangle(WindowUi.CutItem(Box.Id)) ?? throw new InvalidOperationException("No open list of a cut.");
-        Assert.True(ui.OverPanel(0, 0), "A tap on the scene reaches it while the list is open.");
-        var choice = Centre(tool);
-        Step(new PointerSample(DeviceKind.Touch, 1, 3, choice.X, choice.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(new PointerSample(DeviceKind.Touch, 1, 3, choice.X, choice.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Step();
-
-        Assert.Equal([new CutBodyAction(Plate, Box.Id)], ui.TakeActions());
     }
 
     // ADR-0099 item 4: the command line holds the controls of the panel that the rows hide: Rename, a cut with each other
@@ -386,10 +366,10 @@ public sealed class BodyRowsTests
         LiveBody[] bodies = [Extrude, Box, Box with { Id = Guid.NewGuid(), Name = "Hidden", Visible = false }];
         var names = ui.Commands(bodies, Plate).Select(command => command.Name).ToList();
         Assert.Contains(WindowUi.RenameLabel, names);
-        // Finding V153 of the codebase review of 2026-11-09 (TASK-0324): the name of a cut holds the text of the row of its
-        // tool.
-        Assert.Contains($"{WindowUi.CutLabel} {WindowUi.RowText(Box)}", names);
-        Assert.DoesNotContain(names, name => name.StartsWith($"{WindowUi.CutLabel} Hidden", StringComparison.Ordinal));
+        Assert.Contains(WindowTexts.Say("tool.hole"), names);
+        Assert.Contains(WindowTexts.Say("tool.join"), names);
+        // A hidden body is no second part, so one visible body has no « Join ».
+        Assert.DoesNotContain(WindowTexts.Say("tool.join"), ui.Commands([Box, bodies[2]], Box.Id).Select(command => command.Name));
         Assert.Contains(WindowUi.SketchOnFaceLabel, names);
         Assert.Contains(WindowUi.DimensionsLabel, names);
         Assert.DoesNotContain(WindowUi.HiddenTooLabel, names);
@@ -397,7 +377,8 @@ public sealed class BodyRowsTests
         ui.Commands(bodies, Plate).Single(command => command.Name == WindowUi.DimensionsLabel).Run();
         Assert.True(ui.ShowDimensions);
         Assert.Contains(WindowUi.HiddenTooLabel, ui.Commands(bodies, Plate).Select(command => command.Name));
-        ui.Commands(bodies, Plate).Single(command => command.Name == $"{WindowUi.CutLabel} {WindowUi.RowText(Box)}").Run();
-        Assert.Equal([new CutBodyAction(Plate, Box.Id)], ui.TakeActions());
+        ui.Commands(bodies, Plate).Single(command => command.Name == WindowTexts.Say("tool.join")).Run();
+        ui.Commands(bodies, Plate).Single(command => command.Name == WindowTexts.Say("tool.hole")).Run();
+        Assert.Equal([new JoinAction(Plate), new HoleAction(Plate)], ui.TakeActions());
     }
 }

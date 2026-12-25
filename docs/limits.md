@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 99 commands and 17 of the 46 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 52 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 50 of the 99 commands and 17 of the 46 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 49 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
@@ -41,9 +41,12 @@ adds it.
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
-Rows of `docs/design/order.md` give a place to some of them: B2.5 (`Hole`, `Union`, `Intersect`), B2.6 (`RepeatShape`), B3.4 (`ChamferEdges`,
+Rows of `docs/design/order.md` give a place to some of them: B2.6 (`RepeatShape`), B3.4 (`ChamferEdges`,
 `RoundEdges`), B4.4 (`HollowBody`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
+
+« Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only.
+On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
 
 A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.9 to B2.15 replace them.
 

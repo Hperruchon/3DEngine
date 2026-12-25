@@ -147,11 +147,11 @@ internal sealed unsafe partial class WindowUi
                 // ADR-0119 item 1 (phase R18e, TASK-0346): "Edit sketch" for a body that a sketch made.
                 if (SketchStep is { } sketch)
                     commands.Add((EditSketchLabel, () => _actions.Add(new EditSketchAction(sketch.Id))));
-                // Finding V153 of the codebase review of 2026-11-09 (TASK-0324): the name of a cut holds the text of the row of
-                // its tool, as the list of a cut in the rows does, so two bodies with no name and of one kind give two names.
-                // Until TASK-0324 the name held the kind only, and the list showed "Cut with Box" two times.
-                foreach (var tool in bodies.Where(other => other.Id != body.Id && other.Visible))
-                    commands.Add(($"{CutLabel} {RowText(tool)}", () => _actions.Add(new CutBodyAction(body.Id, tool.Id))));
+                // Row B2.5 (TASK-0674): « Trou » and « Réunir ». A mesh body takes no part in them.
+                if (!PlaceControls.Mesh(body))
+                    commands.Add((_texts.Get("tool.hole"), () => _actions.Add(new HoleAction(body.Id))));
+                if (!PlaceControls.Mesh(body) && bodies.Any(other => other.Id != body.Id && other.Visible && !PlaceControls.Mesh(other)))
+                    commands.Add((_texts.Get("tool.join"), () => _actions.Add(new JoinAction(body.Id))));
                 // ADR-0199 items 1 and 2 (phase R23, TASK-0497): no move for a body that a joint holds, and "Turn" for the child
                 // of a pivot.
                 // ADR-0212 items 1 and 5 (phase R36, TASK-0520): no move for a mesh body, which a Translate refuses (E-MESH-UNSUPPORTED);

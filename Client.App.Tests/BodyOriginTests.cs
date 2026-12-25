@@ -21,9 +21,9 @@ public sealed class BodyOriginTests
     public void An_Unnamed_Body_Shows_The_Kind_And_The_Identifier_Of_Its_Origin()
     {
         var (box, moved) = (Guid.Parse("33333333-0000-0000-0000-000000000000"), Guid.Parse("44444444-0000-0000-0000-000000000000"));
-        Assert.Equal("Box  33333333", WindowUi.RowText(new LiveBody(moved, "Solid", null, true, Origin: new BodyOrigin(box, "Box"))));
-        Assert.Equal("Plate", WindowUi.RowText(new LiveBody(moved, "Solid", "Plate", true, Origin: new BodyOrigin(box, "Box"))));
-        Assert.Equal("Solid  44444444", WindowUi.RowText(new LiveBody(moved, "Solid", null, true)));
+        Assert.Equal("Box  33333333", new LiveBody(moved, "Solid", null, true, Origin: new BodyOrigin(box, "Box")).Label);
+        Assert.Equal("Plate", new LiveBody(moved, "Solid", "Plate", true, Origin: new BodyOrigin(box, "Box")).Label);
+        Assert.Equal("Solid  44444444", new LiveBody(moved, "Solid", null, true).Label);
     }
 
     // The moved body takes the place of its origin in the list, after an event and after the first read of a new client, and an
@@ -41,13 +41,13 @@ public sealed class BodyOriginTests
         {
             using var bodies = new SessionBodies(new HostedSession(host));
             bodies.Apply(scene, meshes, device);
-            var rows = bodies.Live.Select(WindowUi.RowText).ToList();
+            var rows = bodies.Live.Select(body => body.Label).ToList();
 
             var moved = Output(await host.Session.Apply(new TranslateCommand { BodyId = second, Dx = 20, Dy = 0, Dz = 0 }));
             bodies.Apply(scene, meshes, device);
             Assert.Equal([first, moved, third], bodies.Live.Select(body => body.Id));
-            Assert.Equal(rows, bodies.Live.Select(WindowUi.RowText));
-            Assert.Equal($"Box  {second.ToString()[..8]}", WindowUi.RowText(bodies.Live[1]));
+            Assert.Equal(rows, bodies.Live.Select(body => body.Label));
+            Assert.Equal($"Box  {second.ToString()[..8]}", bodies.Live[1].Label);
 
             using (var reopened = new SessionBodies(new HostedSession(host)))
             {
@@ -58,7 +58,7 @@ public sealed class BodyOriginTests
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new UndoCommand())).Status);
             bodies.Apply(scene, meshes, device);
             Assert.Equal([first, second, third], bodies.Live.Select(body => body.Id));
-            Assert.Equal(rows, bodies.Live.Select(WindowUi.RowText));
+            Assert.Equal(rows, bodies.Live.Select(body => body.Label));
         }
         finally
         {

@@ -18,7 +18,7 @@ affects:
   - Client.App.Tests/NumericPadUiTests.cs
   - Client.App.Tests/WindowUiTests.cs
   - Client.App.Tests/FaceSelectionTests.cs
-  - Client.App.Tests/CutUiTests.cs
+  - Client.App.Tests/JoinHoleTests.cs
   - Client.App.Tests/DimensionOverlayTests.cs
   - Client.App.Tests/DesktopFormsTests.cs
   - Client.App.Tests/DimensionImageTests.cs

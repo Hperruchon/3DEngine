@@ -51,10 +51,6 @@ internal sealed unsafe partial class WindowUi
     // ADR-0099 item 3: the lines under the values, each with the item of its line in the panel, and its rectangle.
     private List<(string Item, string Text, Vector4 Rectangle)> _rowLines = [];
 
-    // ADR-0099 item 4: the row of the list of a cut, and the visible bodies that can cut the selected body.
-    private Vector4? _cutRow;
-    private List<LiveBody> _cutTools = [];
-
     // ADR-0131 item 3 (phase R18k, TASK-0360): the row of "Hidden too" while the dimensions show, and its item. A portrait
     // display has no command line, and the panel does not show with a selected body, so this row keeps the toggle reachable.
     public const string HiddenTooItem = "Row:hidden too";
@@ -94,7 +90,7 @@ internal sealed unsafe partial class WindowUi
     // does not show while they do. Until TASK-0313 they were at the upper right, under the command line.
     private void PlaceRows(Vector2 displaySize, LiveBody? body, IReadOnlyList<EdgeValues.Value>? values, IReadOnlyList<LiveBody> bodies, DocumentLine? document, IReadOnlyList<HistoryStep>? history = null)
     {
-        (_rows, _rowsArea, _rowLines, _cutRow, _cutTools, _madeFrom, _rowsUnder, _hiddenTooRow) = ([], null, [], null, [], null, false, null);
+        (_rows, _rowsArea, _rowLines, _madeFrom, _rowsUnder, _hiddenTooRow) = ([], null, [], null, false, null);
         if (!RowsShow(displaySize, body) || body is null || (Theme.Small(displaySize) && (Pieces.AnswerCard.Body is not null || Pieces.FunctionTool.Body is not null)))
         {
             _renaming = null;
@@ -146,13 +142,6 @@ internal sealed unsafe partial class WindowUi
         // command line hold no cut, so the row of a cut and the row of "Hidden too" come right after the first row and always
         // show, as the first row does; a value row that has no room keeps its chip. The review of the branch found that the
         // cut had no room on a phone with a ring and a value.
-        _cutTools = [.. bodies.Where(other => other.Id != body.Id && other.Visible)];
-        if (_rowsUnder && _cutTools.Count > 0 && (!limited || y + TargetSize <= bottom))
-        {
-            _cutRow = new Vector4(left, y, right, y + TargetSize);
-            y += TargetSize;
-        }
-
         if (_rowsUnder && _dimensions && (!limited || y + TargetSize <= bottom))
         {
             _hiddenTooRow = new Vector4(left, y, right, y + TargetSize);
@@ -175,13 +164,6 @@ internal sealed unsafe partial class WindowUi
             if (y + TargetSize > bottom)
                 break;
             _rows.Add((value, new Vector4(left, y, right, y + TargetSize)));
-            y += TargetSize;
-        }
-
-        // ADR-0099 item 4: the row of the list of a cut, while another body is visible, as in the panel (ADR-0073 item 1).
-        if (!_rowsUnder && _cutTools.Count > 0 && y + TargetSize <= bottom)
-        {
-            _cutRow = new Vector4(left, y, right, y + TargetSize);
             y += TargetSize;
         }
 
@@ -413,10 +395,6 @@ internal sealed unsafe partial class WindowUi
             _items[RowItem(value.Key)] = rectangle;
         }
 
-        // ADR-0099 item 4: the row of the list of a cut.
-        if (_cutRow is { } cut)
-            CutRow(body, cut);
-
         // ADR-0131 item 3: "Hidden too" in the colour of the text, and its state "on" in the accent or "off" in the quiet colour
         // at the right.
         if (_hiddenTooRow is { } hiddenTooRow)
@@ -437,52 +415,6 @@ internal sealed unsafe partial class WindowUi
             list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(rectangle.X, rectangle.Y + 6f), quiet, rectangle.W - rectangle.Y > (2f * ImGui.GetTextLineHeight()) + 11f ? shown : Fit(shown, _rowsWidth), _rowsWidth);
             _items[item] = rectangle;
         }
-    }
-
-    // ADR-0099 item 4: the label of the row, and at its right the list of the bodies that can cut the selected body; a choice
-    // gives the command Subtract, as the list of the panel does. The open list belongs to the panels (V116).
-    private void CutRow(LiveBody body, Vector4 row)
-    {
-        var width = 160f;
-        ImGui.SetNextWindowPos(new Vector2(row.X, row.Y + ((TargetSize - ImGui.GetFrameHeight()) / 2f)), ImGuiCond.Always);
-        // ADR-0131 item 1 (phase R18k, TASK-0360): the window of the row has no padding, but the open list keeps the padding of
-        // the style, as the list of the panel did, so each entry is inside the list. A window reads the padding at its Begin.
-        // TASK-0510 (phase P0.207, register entry R-0079): the window has the width of the row in this frame. A window that fits
-        // its content reads the content of the last frame, so until TASK-0510 it was narrower than its list for one frame after the
-        // column of the rows grew, as at 640 by 360 with a selected face when the ring of the body turned.
-        ImGui.SetNextWindowSize(new Vector2(row.Z - row.X, ImGui.GetFrameHeight()), ImGuiCond.Always);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        var shown = ImGui.Begin("##RowsCut", FixedFlags & ~ImGuiWindowFlags.AlwaysAutoResize);
-        ImGui.PopStyleVar();
-        if (shown)
-        {
-            ImGui.AlignTextToFramePadding();
-            ImGui.TextDisabled(CutLabel);
-            ImGui.SameLine(row.Z - row.X - width);
-            ImGui.SetNextItemWidth(width);
-            if (ImGui.BeginCombo($"##{CutLabel}", "Choose"))
-            {
-                foreach (var tool in _cutTools)
-                {
-                    if (ImGui.Selectable($"{RowText(tool)}##cut{tool.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, LeastControlHeight)))
-                        _actions.Add(new CutBodyAction(body.Id, tool.Id));
-                    Item(CutItem(tool.Id));
-                }
-
-                var (at, extent) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
-                _cutList = new Vector4(at.X, at.Y, at.X + extent.X, at.Y + extent.Y);
-                ImGui.EndCombo();
-            }
-
-            Item(CutLabel);
-            AddWindowRectangle();
-        }
-
-        ImGui.End();
-        if (_cutList is { } open)
-            _panels.Add(open);
-        var line = ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Separator]);
-        ImGui.GetBackgroundDrawList().AddLine(new Vector2(row.X, row.W), new Vector2(row.Z, row.W), line, 1f);
     }
 
     // V129 (TASK-0271): the name of the first row, and the parts of its second line: the kind, "failed" and the code (red),
@@ -563,8 +495,6 @@ internal sealed unsafe partial class WindowUi
         static Vector4 By(Vector4 rectangle, float distance) => rectangle with { Y = rectangle.Y + distance, W = rectangle.W + distance };
         _rows = [.. _rows.Select(row => (row.Value, By(row.Rectangle, down)))];
         _rowLines = [.. _rowLines.Select(row => (row.Item, row.Text, By(row.Rectangle, down)))];
-        if (_cutRow is { } cut)
-            _cutRow = By(cut, down);
         if (_madeFrom is { } made)
             _madeFrom = (made.Step, By(made.Rectangle, down));
         if (_hiddenTooRow is { } hiddenToo)

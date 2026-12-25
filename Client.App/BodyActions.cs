@@ -298,14 +298,41 @@ internal sealed class BodyActions(DocumentSession session)
         return entry;
     }
 
-    // ADR-0073 item 2 (phase R14e3, TASK-0227): a cut of the body with the tool. Subtract consumes both bodies and makes a
-    // new one, and the new body becomes the selection, as for a move. It returns null when the session applied it, or the
-    // rejection for the line of the panel.
-    public string? Cut(Guid body, Guid tool)
+    // Row B2.5 (TASK-0674): « Réunir » consumes both bodies and makes one, which becomes the selection. The first body keeps the
+    // material of a cut. It returns null when the session applied it, or the rejection for the line of the panel.
+    public string? Join(Guid first, Guid second, JoinMode mode)
     {
-        var result = session.Apply(new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = tool }).GetAwaiter().GetResult();
-        if (result.Status == CommandStatus.Applied && result.Outputs.TryGet<Guid>("bodyId", out var cut))
-            Follow(body, cut);
+        Command command = mode switch
+        {
+            JoinMode.Cut => new SubtractCommand { MinuendBodyId = first, SubtrahendBodyId = second },
+            JoinMode.Common => new IntersectCommand { FirstBodyId = first, SecondBodyId = second },
+            _ => new UnionCommand { FirstBodyId = first, SecondBodyId = second },
+        };
+        return Make(first, command);
+    }
+
+    // Row B2.5: « Trou » at a point of a plane face. The point of a tap lies on the picture of the face, so it goes onto the plane of
+    // the face before the command. A depth of 0 goes through the part.
+    public string? Hole(Guid body, DatumReference face, (double X, double Y, double Z) point, double diameter, double depth)
+    {
+        if (Info(body, null)?.Faces.FirstOrDefault(candidate => candidate.Reference == face) is { Normal: { } n } entry)
+        {
+            var off = (((point.X - entry.Point.X) * n.X) + ((point.Y - entry.Point.Y) * n.Y) + ((point.Z - entry.Point.Z) * n.Z)) / ((n.X * n.X) + (n.Y * n.Y) + (n.Z * n.Z));
+            point = (point.X - (off * n.X), point.Y - (off * n.Y), point.Z - (off * n.Z));
+        }
+
+        return Make(body, new HoleCommand
+        {
+            BodyId = body, FeatureId = face.FeatureId, Element = face.Element, ItemId = face.ItemId,
+            X = point.X, Y = point.Y, Z = point.Z, Diameter = diameter, Depth = depth == 0 ? null : depth,
+        });
+    }
+
+    private string? Make(Guid source, Command command)
+    {
+        var result = session.Apply(command).GetAwaiter().GetResult();
+        if (result.Status == CommandStatus.Applied && result.Outputs.TryGet<Guid>("bodyId", out var made))
+            Follow(source, made);
         return Rejection(result);
     }
 

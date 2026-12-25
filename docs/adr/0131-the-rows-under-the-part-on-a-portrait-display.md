@@ -15,7 +15,7 @@ affects:
   - Client.App/Ui/WindowUi.Proposal.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App.Tests/BodyRowsTests.cs
-  - Client.App.Tests/CutUiTests.cs
+  - Client.App.Tests/JoinHoleTests.cs
   - Client.App.Tests/DesktopFormsTests.cs
   - Client.App.Tests/WindowUiTests.cs
   - Client.App.Tests/DimensionOverlayTests.cs

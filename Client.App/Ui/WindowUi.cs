@@ -97,11 +97,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public const string NewTorusLabel = "New torus";
     public const string MoveLabel = "Move";
 
-    // ADR-0073 item 1 (phase R14e3, TASK-0227): the list of the tools of a cut of the selected body.
-    public const string CutLabel = "Cut with";
-
-    // The item of one tool in the list of a cut.
-    public static string CutItem(Guid tool) => $"{CutLabel}:{tool}";
     public const string SetDistanceLabel = "Set distance";
     // ADR-0245 item 7 (phase P12, TASK-0558): the size of the box or the cylinder that made the selected face.
     public const string SetSizeLabel = "Set size";
@@ -254,7 +249,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // Findings V40 and V41 of the codebase review of 2026-10-29 (TASK-0106): Chain is the active
     // sketch, the tool and the state of the chain, which decide whether the numbers of Next point
     // are a position or an offset; Active is the active sketch, which Extrude acts on.
-    private enum PadScope { None, Body, Sketch, Chain, Active }
+    internal enum PadScope { None, Body, Sketch, Chain, Active }
     private PadScope _padScope;
     private string? _padKey;
     private string _bodyKey = string.Empty;
@@ -462,7 +457,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // stayed open.
     // Row B2.7 (TASK-0672): an open menu of the bars acts as an open list.
     public bool OverPanel(double x, double y)
-        => _cutList is not null || Pieces.Covers(x, y)
+        => Pieces.Covers(x, y)
             || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
             || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverProposal(x, y) || OverPage(x, y);
 
@@ -612,13 +607,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // True when the sketch panel of the last frame had an active sketch.
     private bool _sketchActive;
 
-    // The text of a row: the name of the body, or its kind and a short identifier, the word
-    // "hidden" for a hidden body (ADR-0029 item 7), and the word "fault" for a body whose last
-    // rebuild failed (ADR-0037 item 6, K0c).
-    public static string RowText(LiveBody body)
-        => body.Label + (body.Visible ? string.Empty : "  (hidden)")
-        + (body.Fault is null ? string.Empty : "  (fault)");
-
     // ADR-0166 item 3 (TASK-0406): true when this frame drew the sketches, for a test.
     internal bool SketchesShown { get; private set; }
 
@@ -651,7 +639,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
         _lastFixed.AddRange(_fixed);
         _fixed.Clear();
         _anchorsTop = float.MaxValue;
-        _cutList = null;
         _items.Clear();
         FollowSelection(bodies, selection, sketchPanel);
         // ADR-0184 item 6 (phase R26, TASK-0447): no live body and the home screen end a section.
