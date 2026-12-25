@@ -114,7 +114,8 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
     }
 
     // The edit from the live record to the new one.
-    private RecordEdit Edit(IDesignRecord after) => kinds.Changed(document.FindRecord(after.GetType(), after.Id)!, after);
+    private RecordEdit Edit(IDesignRecord after) => new(kinds.Of(after.GetType()), after.Id,
+        document.FindRecord(after.GetType(), after.Id) ?? throw new InvalidOperationException($"No live {after.GetType().Name} {after.Id} to follow."), after);
 
     // The bodies whose placement the edits change, with the new placement of each one.
     private static List<(Guid Body, BodyPlacement Placement)> Moved(IReadOnlyList<RecordEdit> edits)

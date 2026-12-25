@@ -22,7 +22,7 @@ affects:
   - Design.Core/Preview/DocumentFork.cs
   - Design.Tests/History/RecordKindsTests.cs
 enforced-by: Design.Tests/History/RecordKindsTests.cs
-notes: Phase P0.287, TASK-0657. It changes ICommandHandler.cs, so another agent accepts it (ADR-0289, CLAUDE.md section "Stop and ask").
+notes: Phase P0.287, TASK-0657. It changes ICommandHandler.cs, so another agent reviewed and accepted it (ADR-0289, CLAUDE.md section "Stop and ask").
 ---
 
 # ADR-0297 — One description for each kind of record
@@ -44,7 +44,7 @@ twenty kinds (`docs/design/registry.md`, section 4).
    collections stay and read the same store. Its internal write methods are `AddRecord`, `RemoveRecord` and `ReplaceRecord`, in place of
    the methods of each kind. Only `CommandBus.cs` calls them.
 3. **The result of a handler.** `CommandHandlerResult.Changes` is one list of `RecordChange`: created, removed or changed. It takes the
-   place of the 27 lists. The named parameters of `CommandHandlerResult.Success` stay as a short form for the eleven kinds, so the
+   place of the 25 lists. The named parameters of `CommandHandlerResult.Success` stay as a short form for the eleven kinds, so the
    handlers do not change. A new kind gets no parameter: its handler uses `changes`.
 4. **The description.** `Design.Core/HistoryKinds/` has one class for each kind. It gives the word of the events, their fields, what a
    command may do (remove, change), what a change must keep, and when two records are the same for a preview. The history holds
@@ -70,7 +70,8 @@ twenty kinds (`docs/design/registry.md`, section 4).
 
 ## Consequences
 
-**Good:** a new kind needs its record, one description and one line. `CommandBus.cs` has about 600 lines in place of 1,559, and no kind
+**Good:** for the bus, the history, the file, the fork and the differences, a new kind needs its record, one description and one line. Its
+events also need their lines in `SchemaEventsEndpoint.cs`, which is the public list for an agent, and a test fails when one is absent. `CommandBus.cs` has about 600 lines in place of 1,559, and no kind
 in it.
 
 **Bad:** a record goes through `IDesignRecord`, so a cast takes the place of a type that the compiler checked. The list of a handler
@@ -80,4 +81,4 @@ sketches need it now.
 
 ## History
 
-- 2026-12-25 · TASK-0657 · Written.
+- 2026-12-25 · TASK-0657 · Written, and accepted by another agent after corrections.

@@ -36,8 +36,6 @@ internal sealed class RecordKinds
         ? item.Kind
         : throw new InvalidOperationException($"The record {record.Name} has no description in RecordKinds (ADR-0297 item 5).");
 
-    public RecordEdit Changed(IDesignRecord before, IDesignRecord after) => new(Of(after.GetType()), after.Id, before, after);
-
     // The edits in the order of their events: the kinds in the order of the list, and for each kind the created records, then the
     // removed ones, then the changed ones (ADR-0031 item 5). Two edits of one group keep their order.
     public IReadOnlyList<RecordEdit> InOrder(IReadOnlyList<RecordEdit> edits)

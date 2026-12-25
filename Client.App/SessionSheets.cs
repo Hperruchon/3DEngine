@@ -43,7 +43,7 @@ internal sealed class SessionSheets : IDisposable
         }
     }
 
-    // The record of the fields of the event (CommandBus.SheetFields). Finding V223 of the codebase review of 2026-11-21
+    // The record of the fields of the event (SheetKind of Design.Core). Finding V223 of the codebase review of 2026-11-21
     // (TASK-0431): the title block of the event too (ADR-0179 item 3), null for a sheet with no block. Until TASK-0431 the copy
     // lost its block at each event.
     private static SheetRecord Record(Guid id, IReadOnlyDictionary<string, object?> payload) => new(

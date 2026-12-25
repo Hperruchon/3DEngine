@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Design.Api.Http.Endpoints;
 using Design.Contracts;
 using Design.Contracts.Drawing;
 using Design.Contracts.Geometry;
@@ -42,8 +44,54 @@ public class RecordKindsTests
     // Each record type of the engine that the list does not describe.
     private static IEnumerable<string> Missing(RecordKinds kinds) => new[] { typeof(Document).Assembly, typeof(RecordKind).Assembly }
         .SelectMany(assembly => assembly.GetTypes())
-        .Where(type => type.IsClass && typeof(IDesignRecord).IsAssignableFrom(type) && kinds.List.All(kind => kind.Record != type))
+        .Where(type => !type.IsInterface && typeof(IDesignRecord).IsAssignableFrom(type) && kinds.List.All(kind => kind.Record != type))
         .Select(type => type.Name);
+
+    // GET /schema/events names each event of each kind, so an agent knows it.
+    [Fact]
+    public void Each_Event_Of_Each_Kind_Is_In_The_Schema()
+    {
+        var schema = SchemaEventsEndpoint.Kinds.Select(entry => entry.Kind).ToHashSet();
+        var events = RecordKinds.All.List.SelectMany(kind => new[] { kind.Name + ".created", kind.Name + ".removed", kind.RemovedByCommand }
+            .Concat(kind.CommandChanges ? [kind.Name + ".changed"] : []));
+        Assert.All(events, name => Assert.Contains(name, schema));
+    }
+
+    // The interface adds no member to the JSON of a body, whose identifier is in its handle.
+    [Fact]
+    public void The_Json_Of_A_Body_Does_Not_Change()
+        => Assert.DoesNotContain("\"Id\":", JsonSerializer.Serialize(new BodyRecord(new BodyHandle(Guid.Empty), "Box")).Replace("\"Handle\":{\"Id\":", "", StringComparison.Ordinal), StringComparison.Ordinal);
+
+    // ADR-0031 item 5: the kinds in the order of the list, and for each kind the created, the removed and the changed records, also when
+    // the handler gives them in another order.
+    [Fact]
+    public async Task The_Events_Of_A_Step_Have_One_Order()
+    {
+        SheetRecord Sheet(string name) => new(Guid.NewGuid(), name, "A4", true, false, [], []);
+        var (kept, gone) = (Sheet("A"), Sheet("B"));
+        var kit = DesignHosting.CreateDefault(NullGeometryBackend.Instance);
+        var handler = new ChangesHandler { Changes = [RecordChange.Created(kept), RecordChange.Created(gone)] };
+        kit.CommandRegistry.Register(handler);
+        var session = new DocumentSession(kit);
+        await Applied(session, new ChangesCommand());
+        handler.Changes =
+        [
+            RecordChange.Created(new GroupRecord(Guid.NewGuid(), "G", [], true, [])),
+            RecordChange.Changed(kept with { Name = "C" }),
+            RecordChange.Removed<SheetRecord>(gone.Id),
+            RecordChange.Created(Sheet("D")),
+        ];
+
+        await Applied(session, new ChangesCommand(), new UndoCommand());
+
+        Assert.Equal(
+            [
+                "command.applied", "sheet.created", "sheet.removed", "sheet.changed", "group.created",
+                "command.applied", "sheet.created", "sheet.removed", "sheet.changed", "group.removed",
+            ],
+            kit.Events.Snapshot().Skip(3).Select(record => record.Kind));
+        Assert.Equal(["A", "B"], await session.Read((document, _) => document.Sheets.Select(sheet => sheet.Name).Order(StringComparer.Ordinal).ToArray()));
+    }
 
     // The bus and the history name no kind: no record type, no collection of the Document and no event of a kind.
     [Theory]

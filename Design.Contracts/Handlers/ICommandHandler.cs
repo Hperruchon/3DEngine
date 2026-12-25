@@ -40,7 +40,8 @@ public sealed record CommandInput(
     Guid CommandId,
     long? ExpectedDocumentVersion);
 
-// ADR-0297 item 3 (P0.287, TASK-0657): what a command does to one record.
+// ADR-0297 item 3 (P0.287, TASK-0657): what a command does to one record. The order of the values is the order of the events of one kind
+// in a step (ADR-0031 item 5), so it never changes.
 public enum RecordAction
 {
     Created,

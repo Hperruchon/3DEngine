@@ -60,7 +60,7 @@ each host.
 ## Alternatives considered
 
 - **A copy of the whole Document.** `Document` holds its records only; the feature list and the placements of the steps of
-  the joints are tables of the bus, keyed by the object of the Document (`FeatureList`, `CommandBus.PlacedBy`). A copy has
+  the joints are tables of the bus, keyed by the object of the Document (`FeatureList`, `StepFollow.PlacedBy`). A copy has
   none of them, so a solid of the copy can differ from the solid of the Document. The triangles of a mesh body are in the
   backend, which is not safe to read outside the section. So the copy is the part of the Document that the check reads, as
   the check reads it in the section.
@@ -79,3 +79,4 @@ is. The part in the section still builds each solid that the cache of the kernel
 ## History
 
 - 2026-12-20 · TASK-0616 · Accepted, by the answer Q2 A of the owner.
+- 2026-12-25 · TASK-0657 · No change of a decision. A name in the text: `StepFollow.PlacedBy` (ADR-0297 item 7).
