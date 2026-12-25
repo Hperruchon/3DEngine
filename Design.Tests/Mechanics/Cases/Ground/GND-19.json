@@ -1,0 +1,112 @@
+{
+  "case": "GND-19",
+  "title": "Random shocks: the energy never grows",
+  "source": "sol-chocs-marche, case K19; 6.2, 6.5; package S0, item 2",
+  "rows": ["S7.1", "S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    {
+      "name": "row of random numbers",
+      "value": "x' = 48271 * x modulo 2147483647, and u = x' / 2147483647. Start with x = 1088497718. Each number below takes one new u, in the order of this list. The shocks follow each other in one row"
+    },
+    { "name": "shocks", "value": 30000, "unit": "1" },
+    { "name": "for each shock, first", "value": "bodies = 1 + whole part of 3 u, then contacts = 1 + whole part of 4 u" },
+    {
+      "name": "then for each body",
+      "value": "mass 0.1 / (0.01 + 0.99 u) kg. Three sizes x, y, z of 0.02 + 0.18 u m. Four numbers 2 u - 1: the quaternion w, x, y, z. Three speeds 4.43 (2 u - 1) m/s. Three turning speeds 20 (2 u - 1) rad/s"
+    },
+    {
+      "name": "body",
+      "value": "a solid block. The quaternion is divided by its length and turns the block to the world. If the sum of its four squares is below 0.01, it is 1, 0, 0, 0. All speeds are in world axes"
+    },
+    {
+      "name": "then for each contact, the bodies",
+      "value": "A = whole part of (bodies * u). j = whole part of (bodies * u). If j = A, the other body is the fixed floor. If not, it is j. The numbers start at 0"
+    },
+    {
+      "name": "then the normal",
+      "value": "three numbers 2 u - 1, divided by their length. If the sum of the squares is below 0.01, it is 0, 0, 1. It goes from the other body to A"
+    },
+    {
+      "name": "then the points",
+      "value": "three numbers 2 u - 1, each times the half size of A on that axis, turned as A: the arm from the mass centre of A. Then three numbers in the same way for the other body. The floor also takes its three numbers, and does not use them"
+    },
+    { "name": "then the surface", "value": "friction 1.5 u, then bounce 0.9 u" },
+    { "name": "gravity during a shock", "value": "none" }
+  ],
+  "answers": [
+    { "name": "row of random numbers after the first shock", "property": "x = 705061917", "how": "same row in two programs" },
+    {
+      "name": "energy before the first shock",
+      "unit": "J",
+      "value": 2.13338815333663,
+      "tolerance": 2.1e-12,
+      "added": true,
+      "how": "sum of m v^2 / 2 and w I w / 2; one body of 0.165194 kg and four contacts"
+    },
+    { "name": "row of random numbers after 500 shocks", "property": "x = 378838178", "how": "same row in two programs" },
+    { "name": "row of random numbers after 30,000 shocks", "property": "x = 107873666", "how": "one program" },
+    {
+      "name": "shocks with no solution of the first solve (S7.1)",
+      "unit": "1",
+      "atMost": 10,
+      "sheet": "10",
+      "how": "the limit of the sheet. The program of this agent leaves 4, and each one says so"
+    },
+    {
+      "name": "shocks with no solution of the whole law (S7.9)",
+      "unit": "1",
+      "atMost": 10,
+      "sheet": "10",
+      "how": "same. The program leaves 4: shocks 1519, 8504, 20879 and 26332"
+    },
+    {
+      "name": "first 500 shocks: shocks with no solution",
+      "unit": "1",
+      "atMost": 1,
+      "added": true,
+      "how": "10 in 30,000 gives 0.2 in 500. The program leaves 0"
+    },
+    { "name": "each shock with no solution", "property": "it says so: no speed is given, and the answer is not-verified", "how": "6.2, \"Error\"" },
+    {
+      "name": "solved shocks where the energy grows",
+      "unit": "1",
+      "value": 0,
+      "tolerance": 0,
+      "sheet": "0",
+      "how": "the energy after is more than the energy before by more than 1e-9 of the energy before"
+    },
+    {
+      "name": "largest growth of the energy, part of the energy before",
+      "unit": "1",
+      "atMost": 1e-9,
+      "sheet": "1e-9",
+      "how": "the law can only remove energy. The program gives 0"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "One bounce factor for each contact: a contact that closes must leave with e times its closing speed, in one solve.",
+      "name": "solved shocks where the energy grows",
+      "value": 470,
+      "unit": "1"
+    },
+    {
+      "error": "The guard compares with the normal impulses of the press (formula of 6.5, item 3), and the factors of the contacts are not equal. Shock 105 then gains 84.3 % of its energy.",
+      "name": "solved shocks where the energy grows",
+      "value": 1,
+      "unit": "1"
+    },
+    { "error": "Same guard: shock 105.", "name": "largest growth of the energy, part of the energy before", "value": 0.84288118629, "unit": "1" }
+  ],
+  "readings": [
+    "A person must decide: the guard of 6.5, item 3, is not safe when the contacts have different bounce factors. This file has the proof: shock 105.",
+    "The two agents find this shock and no other one. It gains 84.3 % in one program and 9.2 % in the other one, after the last solve. After the return it has 508 % more.",
+    "A guard that is safe: multiply the whole return by min(1, sqrt(P1' W P1 / R' W R)). R holds the normal impulses of the return, e x P1 normal for each contact. With it, no shock of seven rows of 30,000 gains energy.",
+    "The generator of the sheet was not kept. So the counts 4,338 and 6 of the sheet are for other shocks. The counts of this file are for this generator.",
+    "With 1 to 8 contacts for each shock, the method of 6.2 leaves 16 shocks with no solution. This file uses 1 to 4 contacts. The case 9 has 40 contacts.",
+    "Other starts of the row gave 1 to 9 shocks with no solution. So the limit of 10 is near. A program that leaves 11 needs a look, not a new limit.",
+    "The fault with one factor has no solution in 533 other shocks. A program can count these shocks in another way.",
+    "The pipeline runs the first 500 shocks. Shock 105 is one of them on purpose. In these 500, the fault with one factor grows the energy 11 times."
+  ]
+}

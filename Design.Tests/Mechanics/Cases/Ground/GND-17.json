@@ -1,0 +1,39 @@
+{
+  "case": "GND-17",
+  "title": "Wheel with all its mass at the hub",
+  "source": "sol-chocs-marche, case K17; 6.2",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.8, "unit": "m/s2" },
+    { "name": "wheel", "value": "8 equal spokes of 1 m from the hub, no rim. It rolls in one plane" },
+    { "name": "mass", "value": "1 kg. The mass centre is at the hub" },
+    { "name": "slope", "value": 0.08, "unit": "rad" },
+    { "name": "start", "value": "just after a shock: one spoke has just touched the floor, 22.5 degrees in front of the hub" },
+    { "name": "friction", "value": 0.6, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "inertia about the hub", "value": 0, "unit": "kg.m2" }
+  ],
+  "answers": [
+    {
+      "name": "smallest speed at the start that rolls",
+      "unit": "rad/s",
+      "value": 0.974919593262,
+      "tolerance": 0.00000975,
+      "sheet": "0.974920",
+      "how": "sqrt(2 * 9.8 (1 - cos(22.5 degrees - 0.08 rad)))"
+    },
+    {
+      "name": "answer of the solver",
+      "property": "it refuses a body with no inertia, and says the reason",
+      "how": "a body with no inertia has no turning speed after a push beside its centre"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "An inertia of 0.02 is added in silence.", "name": "smallest speed at the start that rolls", "value": 0.965314239869, "unit": "rad/s" },
+    { "error": "The solver gives a number.", "name": "answer of the solver", "property": "a movement with a word" }
+  ],
+  "readings": [
+    "The formula is a check of case 16 when the inertia goes to 0. The solver never runs this wheel."
+  ]
+}

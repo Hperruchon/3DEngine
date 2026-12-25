@@ -1,0 +1,41 @@
+{
+  "case": "GND-42",
+  "title": "Cylinder on its flat end",
+  "source": "sol-chocs-marche, case K42; 6.6, \"Rim on the floor\"",
+  "rows": ["S7.3"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "body", "value": "a solid cylinder, radius 20 mm, 160 mm high, 0.1 kg. It stands on its flat end" },
+    { "name": "friction", "value": 0.6, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "at rest" },
+    { "name": "slopes", "value": "0 degrees, then each slope up to the tip" }
+  ],
+  "answers": [
+    {
+      "name": "0 degrees, 10 s",
+      "property": "it stands. Each number of the result is a real number",
+      "how": "the axis is parallel to the normal, so the 64 points of the circle are used"
+    },
+    { "name": "0 degrees: force on the floor", "unit": "N", "value": 0.981, "tolerance": 0.000981, "added": true, "how": "0.1 * 9.81" },
+    { "name": "0 degrees: move in 10 s", "unit": "mm", "value": 0, "tolerance": 0.001, "added": true, "how": "it is held" },
+    {
+      "name": "slope where it tips",
+      "unit": "degree",
+      "value": 14.0362434679,
+      "tolerance": 0.2,
+      "sheet": "14.0362",
+      "how": "angle whose tangent is 20 / 80"
+    },
+    { "name": "highest slope with the answer \"it stands\"", "unit": "degree", "atMost": 14.0462434679, "sheet": "0.01 above", "how": "as GND-10" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The formula of the lowest point of a rim is used with an axis parallel to the normal: 0 divided by 0.",
+      "name": "0 degrees, 10 s",
+      "property": "a result that is not a number"
+    },
+    { "error": "The rim has only one contact point: the body stands on one point.", "name": "slope where it tips", "value": 0, "unit": "degree" }
+  ]
+}

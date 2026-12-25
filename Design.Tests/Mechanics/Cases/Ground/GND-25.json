@@ -1,0 +1,44 @@
+{
+  "case": "GND-25",
+  "title": "Robot on three feet",
+  "source": "sol-chocs-marche, case K25; 6.8; faits-a-confirmer, DAT-103",
+  "rows": ["S7.4"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "robot", "value": "1.5 kg. The legs have no mass of their own in this case" },
+    { "name": "feet", "value": "three points, at (-100, 120), (0, -120) and (100, 120) mm. x is forward" },
+    { "name": "mass centre", "value": "above the point (0, 0)" },
+    { "name": "floor", "value": "flat. Friction 0.30, typed" },
+    { "name": "side forces", "value": "none. The legs push straight down, and they do not push against each other" },
+    { "name": "lever", "value": "the distance along the floor from the loaded foot (0, -120) to the axis of its motor: 60 mm, then 55 mm" },
+    { "name": "rated effort of the motor", "value": 0.4903325, "unit": "N.m" },
+    { "name": "spread of the motor", "value": "10 %, because its sheet gives no tolerance" },
+    { "name": "duration", "value": "no end: the robot stands" }
+  ],
+  "answers": [
+    { "name": "foot (-100, 120)", "unit": "N", "value": 3.67875, "tolerance": 0.00000368, "sheet": "3.67875", "how": "14.715 / 4" },
+    { "name": "foot (0, -120)", "unit": "N", "value": 7.3575, "tolerance": 0.00000736, "sheet": "7.35750", "how": "14.715 / 2" },
+    { "name": "foot (100, 120)", "unit": "N", "value": 3.67875, "tolerance": 0.00000368, "sheet": "3.67875", "how": "14.715 / 4" },
+    {
+      "name": "margin before it tips",
+      "unit": "mm",
+      "value": 46.1538461538,
+      "tolerance": 0.00005,
+      "sheet": "46.1538",
+      "how": "distance from (0, 0) to the line of two feet: 100 * 120 / 260"
+    },
+    { "name": "60 mm: effort of the motor", "unit": "N.m", "value": 0.44145, "tolerance": 0.0000044, "sheet": "0.44145", "how": "7.3575 * 0.060" },
+    { "name": "55 mm: effort of the motor", "unit": "N.m", "value": 0.4046625, "tolerance": 0.000004, "sheet": "0.40466", "how": "7.3575 * 0.055" },
+    { "name": "limit for good", "unit": "N.m", "value": 0.44129925, "tolerance": 0.0000044, "sheet": "0.44130", "how": "0.9 * 0.4903325" },
+    { "name": "60 mm: word", "verdict": "depends", "place": "the motor of the foot (0, -120)", "how": "0.44145 is between 0.44130 and 0.53937" },
+    { "name": "55 mm: word", "verdict": "good", "how": "0.40466 is below 0.44130" }
+  ],
+  "plantedErrors": [
+    { "error": "0.49 is the limit of good.", "name": "60 mm: word", "verdict": "good" },
+    { "error": "0.49 is the limit of good.", "name": "limit for good", "value": 0.4903325, "unit": "N.m" }
+  ],
+  "readings": [
+    "At 60 mm the effort is only 0.034 % above the limit. So the error of the effort must stay below 0.000015 N.m, which is 1/10 of this distance."
+  ]
+}

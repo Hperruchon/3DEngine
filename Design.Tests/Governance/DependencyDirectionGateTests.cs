@@ -1432,7 +1432,8 @@ public class DependencyDirectionGateTests
     // eng/write-set-check judges the write set of each commit. The pipeline
     // builds it from main, alone (TASK-0053). eng/repo-gates runs the gates that
     // read only files of the repository, also from a build of main (TASK-0064).
-    private static readonly string[] Judges = ["WriteSetCheck", "RepoGates"];
+    // ADR-0402 item 9 (row S7.0, TASK-0808): eng/long-cases runs the long cases of our own calculation on the PC.
+    private static readonly string[] Judges = ["WriteSetCheck", "RepoGates", "LongCases"];
 
     // The verification spike of the vision library (phase V0, ADR-0042 item 4, TASK-0145).
     private static readonly string[] VisionVerifiers = ["Client.OpenCv.Tests"];

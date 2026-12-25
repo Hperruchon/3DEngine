@@ -1,0 +1,52 @@
+{
+  "case": "GND-14",
+  "title": "Ball that bounces",
+  "source": "sol-chocs-marche, case K14; 6.4, 6.5",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "ball", "value": "radius 20 mm, solid, 0.1 kg. Its lowest point is 1 m over the floor" },
+    { "name": "start", "value": "at rest" },
+    { "name": "bounce", "value": 0.8, "unit": "1" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "smallest shock with a bounce", "value": 0.01, "unit": "m/s" }
+  ],
+  "answers": [
+    {
+      "name": "instant of the fifth contact",
+      "unit": "s",
+      "value": 2.58416010209,
+      "tolerance": 0.00001,
+      "sheet": "2.584160",
+      "how": "0.4515236 (1 + 2 (0.8 + 0.8^2 + 0.8^3 + 0.8^4))"
+    },
+    {
+      "name": "instant of the rest",
+      "unit": "s",
+      "value": 4.06371276887,
+      "tolerance": 0.02,
+      "sheet": "4.063713",
+      "how": "0.4515236 (1 + 2 * 0.8 / 0.2)"
+    },
+    { "name": "height of a bounce for the height before", "unit": "1", "value": 0.64, "tolerance": 0.00001, "sheet": "0.64", "how": "0.8^2" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The factor 0.8 acts on the height and not on the speed.",
+      "name": "height of a bounce for the height before",
+      "value": 0.8,
+      "unit": "1"
+    },
+    {
+      "error": "The factor 0.8 acts on the height and not on the speed.",
+      "name": "instant of the fifth contact",
+      "value": 3.20578980578,
+      "unit": "s"
+    }
+  ],
+  "readings": [
+    "A shock below 0.01 m/s has no bounce (6.5). So the last bounce is before contact 29, and the ball rests at 4.056726 s. This is 0.007 s early, inside the tolerance.",
+    "The sheet names no fault. The planted error is a choice of this file."
+  ]
+}

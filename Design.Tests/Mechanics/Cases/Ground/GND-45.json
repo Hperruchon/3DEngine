@@ -1,0 +1,50 @@
+{
+  "case": "GND-45",
+  "title": "Box that falls on its front",
+  "source": "sol-chocs-marche, case K45; objects.md 3.2 and 3.3, item 10",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    {
+      "name": "box and lid",
+      "value": "those of GND-44, filled. The front side of the box is at x 106.4 mm, and the front end of the closed lid is at x 106.4 mm"
+    },
+    { "name": "direction in which the lid opens", "value": "x, to the front" },
+    { "name": "fall", "value": "the front is flat and parallel to the floor, 1 m over it, from rest" },
+    { "name": "way of the lid before a hook touches its bump", "value": "0.40 to 0.565 mm" }
+  ],
+  "answers": [
+    { "name": "speed at the floor", "unit": "m/s", "value": 4.42944691807, "tolerance": 0.00001, "added": true, "how": "sqrt(2 * 9.81 * 1)" },
+    {
+      "name": "energy of the lid at the floor",
+      "unit": "mJ",
+      "value": 183.55491,
+      "tolerance": 0.000184,
+      "added": true,
+      "how": "0.018711 * 9.81 * 1000"
+    },
+    {
+      "name": "way that is free in front of the lid",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 0.001,
+      "added": true,
+      "how": "106.4 - 106.4: the floor touches the box and the lid at the same instant"
+    },
+    { "name": "the lid", "property": "it stays shut", "how": "the floor holds it before a hook touches its bump" },
+    { "name": "word for the opening of the lid", "notVerdict": "refused", "how": "the lid cannot move to the front" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only the energy is compared: 183.6 mJ is more than the 11.90 mJ that open the catch.",
+      "name": "word for the opening of the lid",
+      "verdict": "refused"
+    }
+  ],
+  "readings": [
+    "A person must decide the word. The sheet says that the lid does not open, and gives no word. By registry.md 11.4, a fall is in the text 'Pas compté', and a question about a fall gives not-verified.",
+    "The case does not say if the box breaks.",
+    "The made sizes can leave the lid behind the front side. If this distance is below 0.40 mm, the answer stays."
+  ]
+}

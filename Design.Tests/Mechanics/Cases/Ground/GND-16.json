@@ -1,0 +1,87 @@
+{
+  "case": "GND-16",
+  "title": "Wheel with 8 spokes",
+  "source": "sol-chocs-marche, case K16; 6.3, 6.5",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.8, "unit": "m/s2" },
+    { "name": "wheel", "value": "8 equal spokes of 1 m from the hub, no rim. It rolls in one plane" },
+    { "name": "mass", "value": "1 kg. The mass centre is at the hub" },
+    { "name": "slope", "value": 0.08, "unit": "rad" },
+    { "name": "start", "value": "just after a shock: one spoke has just touched the floor, 22.5 degrees in front of the hub" },
+    { "name": "friction", "value": 0.6, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "inertia about the hub", "value": "two variants: 0.25 and 0.02 kg.m2" },
+    { "name": "turning speed at the start", "value": "1.2 rad/s. For the smallest start: 0.95 and 1.0 rad/s" }
+  ],
+  "answers": [
+    {
+      "name": "0.25: speed after shock 1",
+      "unit": "rad/s",
+      "value": 1.18596057223,
+      "tolerance": 0.00178,
+      "sheet": "1.185961",
+      "how": "(0.25 + cos 45) / 1.25 * sqrt(w^2 + 4 * 9.8 sin 22.5 sin 0.08 / 1.25)"
+    },
+    {
+      "name": "0.25: speed after shock 2",
+      "unit": "rad/s",
+      "value": 1.17765179382,
+      "tolerance": 0.00177,
+      "sheet": "1.177652",
+      "how": "(0.25 + cos 45) / 1.25 * sqrt(w^2 + 4 * 9.8 sin 22.5 sin 0.08 / 1.25)"
+    },
+    {
+      "name": "0.25: speed after shock 3",
+      "unit": "rad/s",
+      "value": 1.17275319933,
+      "tolerance": 0.00176,
+      "sheet": "1.172753",
+      "how": "(0.25 + cos 45) / 1.25 * sqrt(w^2 + 4 * 9.8 sin 22.5 sin 0.08 / 1.25)"
+    },
+    {
+      "name": "0.25: speed after shock 4",
+      "unit": "rad/s",
+      "value": 1.16987174203,
+      "tolerance": 0.00175,
+      "sheet": "1.169872",
+      "how": "(0.25 + cos 45) / 1.25 * sqrt(w^2 + 4 * 9.8 sin 22.5 sin 0.08 / 1.25)"
+    },
+    {
+      "name": "0.25: speed after shock 5",
+      "unit": "rad/s",
+      "value": 1.1681791131,
+      "tolerance": 0.00175,
+      "sheet": "1.168179",
+      "how": "(0.25 + cos 45) / 1.25 * sqrt(w^2 + 4 * 9.8 sin 22.5 sin 0.08 / 1.25)"
+    },
+    {
+      "name": "0.25: final speed",
+      "unit": "rad/s",
+      "value": 1.16577634824,
+      "tolerance": 0.00175,
+      "sheet": "1.165776",
+      "how": "the speed that one step does not change"
+    },
+    { "name": "0.02: final speed", "unit": "rad/s", "value": 1.10194497843, "tolerance": 0.00165, "sheet": "1.101945", "how": "same, with 0.02" },
+    {
+      "name": "0.02: smallest speed at the start that rolls",
+      "unit": "rad/s",
+      "value": 0.965314239869,
+      "tolerance": 0.00145,
+      "sheet": "0.965314",
+      "how": "sqrt(2 * 9.8 (1 - cos(22.5 degrees - 0.08 rad)) / 1.02)"
+    },
+    { "name": "0.02: start at 0.95 rad/s", "property": "the wheel does not pass over the first spoke. It stops", "how": "0.95 is less than 0.9653" },
+    { "name": "0.02: start at 1.0 rad/s", "property": "the wheel rolls", "how": "1.0 is more than 0.9653" }
+  ],
+  "plantedErrors": [
+    { "error": "The inertia is forgotten in the shock: the factor is cos 45.", "name": "0.25: final speed", "value": 0.979312228811, "unit": "rad/s" },
+    { "error": "The shock removes no speed.", "name": "0.25: speed after shock 1", "value": 1.5488874851, "unit": "rad/s" }
+  ],
+  "readings": [
+    "The sheet names the fault \"no memory of the closed contacts\". Its wrong number depends on the program, so this file does not give one. The person who writes the code must plant it and see the case fail.",
+    "The sheet gives no friction. The wheel needs up to 0.41 in the shock and in the swing. The value 0.6 is a choice of this file."
+  ]
+}

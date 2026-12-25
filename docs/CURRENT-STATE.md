@@ -1732,3 +1732,22 @@ in a unit test, and the pipeline compares it on three systems after the merge. A
 This task did not read a run of main. Five double rows left `docs/INDEX.md`, and three left the page of the owner: the commit b64ec701 says three for
 the index. Its sentence about a part far from the origin is true for a shape of the kernel only: an STL file rounds its points. New tests: 27.
 New diagnostic codes: 0. Open entries: 6 of 15. Open findings: 0 critical, 0 high, 0 medium and 4 low, in the task.
+
+## v0.679 — The expected answers of the ground, the shocks and the walk exist before their code (S7.0, TASK-0808)
+
+A person sees no change. Fifty files in `Design.Tests/Mechanics/Cases/Ground/` give the answers that the rows S7.1 to S7.15 must meet.
+
+- Two agents calculated each case apart. They agree on 208 of 209 numbers and on 43 of 45 words, and the walk of the test robot is in this count. The last number had two digits
+  too few in its file. The two words are those of a robot whose mass is too far forward (`GND-31`): the file keeps the words of the plan, which say "good" less often.
+- ADR-0402 gives the method: a hard contact, a solver with a limit on its error, and "not verified" when there is no answer.
+- The plan had a fault. Its rule for a bounce could give energy to a shock when two places have a different bounce. The new rule cannot (`sol-chocs-marche`, section 6.5).
+- The shock force of a foot in PLA comes from a source now: 507 to 565 N in place of 473 to 592 N.
+- `eng/long-cases` runs the long cases on the PC, and prints the time, the memory and the commit. It has one empty case.
+
+A third agent read the decision, the new rule of the bounce, the program and each case with the word "good". It proved the rule, and 163,419 random shocks gave no
+energy with it. It found 6 medium and 5 low findings, and no higher one. All are corrected: three cases had an input too few, one tolerance was larger than its
+margin, and the decision said nothing about a shock with several right answers. It accepts ADR-0402.
+
+Four doubled lines of the page of the owner left again: a merge of two lanes keeps both lines (T221).
+
+New tests: 1. New diagnostic codes: 0. Open entries: none. No code of the ground exists on the day of this entry.

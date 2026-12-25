@@ -1,0 +1,40 @@
+{
+  "case": "GND-12",
+  "title": "Four feet have no single answer",
+  "source": "sol-chocs-marche, case K12; 6.8",
+  "rows": ["S7.4"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "machine", "value": "1.5 kg, stiff" },
+    { "name": "feet", "value": "four points at x -100 and 100 mm, y -120 and 120 mm, on a flat floor" },
+    { "name": "mass centre", "value": "above the middle of the four feet" }
+  ],
+  "answers": [
+    { "name": "sum of the four forces", "unit": "N", "value": 14.715, "tolerance": 0.0147, "sheet": "14.715", "how": "1.5 * 9.81" },
+    {
+      "name": "one foot: lowest force",
+      "unit": "N",
+      "value": 0,
+      "tolerance": 1e-9,
+      "sheet": "0",
+      "how": "the two feet of the other diagonal carry all"
+    },
+    {
+      "name": "one foot: highest force",
+      "unit": "N",
+      "value": 7.3575,
+      "tolerance": 0.00736,
+      "sheet": "7.36",
+      "how": "two feet of one diagonal carry all: 14.715 / 2"
+    },
+    { "name": "text of the card", "property": "0 to 7.36 N for each foot", "how": "the high end is rounded up to 0.01" }
+  ],
+  "plantedErrors": [
+    { "error": "One exact value for each foot.", "name": "one foot: highest force", "value": 3.67875, "unit": "N" },
+    { "error": "One exact value for each foot.", "name": "one foot: lowest force", "value": 3.67875, "unit": "N" }
+  ],
+  "readings": [
+    "The sheet gives no places of the feet. Each rectangle gives the same range when the mass is above its middle."
+  ]
+}
