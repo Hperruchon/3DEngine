@@ -15,7 +15,9 @@ internal static class MotionCase
         Assert.Equal(answers.Keys.Order(), results.Keys.Concat(later).Order());
         Assert.All(results, result =>
             Assert.Equal(answers[result.Key].GetProperty("value").GetDouble(), result.Value, answers[result.Key].GetProperty("tolerance").GetDouble()));
-        Assert.All(file.GetProperty("plantedErrors").EnumerateArray().Where(error => error.TryGetProperty("value", out _) && results.ContainsKey(Key(error))), error =>
+        var planted = file.GetProperty("plantedErrors").EnumerateArray().ToList();
+        Assert.Subset(file.GetProperty("answers").EnumerateArray().Select(Key).ToHashSet(), planted.Select(Key).ToHashSet());
+        Assert.All(planted.Where(error => error.TryGetProperty("value", out _) && results.ContainsKey(Key(error))), error =>
             Assert.NotEqual(error.GetProperty("value").GetDouble(), results[Key(error)], answers[Key(error)].GetProperty("tolerance").GetDouble()));
     }
 }

@@ -273,7 +273,9 @@ public class LinkedPartsTests
             Assert.Contains("not in the list", Refused(three, 0, Joint(0, 1), Joint(wrong, 2)));
         }
         foreach (var wrong in new[] { -1e-9, double.NaN })
-            Assert.Contains("mass", Refused([Base, new(new(wrong, default, default), ValueState.Typed)], 0, Joint(0, 1)));
+            foreach (var mass in new BodyMass[]
+                { new(wrong, default, default), new(1, default, new(wrong, 1, 1, 0, 0, 0)), new(1, default, new(1, wrong, 1, 0, 0, 0)), new(1, default, new(1, 1, wrong, 0, 0, 0)) })
+                Assert.Contains("mass", Refused([Base, new(mass, ValueState.Typed)], 0, Joint(0, 1)));
     }
 
     [Fact]
@@ -307,7 +309,9 @@ public class LinkedPartsTests
         Assert.Equal([supposed, supposed, chosen], StatesOf([unknown, typed, supposed, chosen], 1));
         Assert.Equal([unknown, typed, typed], StatesOf([typed, typed, typed, typed], 1, Push(1, null, unknown)));
         Assert.Equal([unknown, unknown, typed], StatesOf([typed, typed, typed, typed], 1, Push(0, 2, unknown)));
-        // The numbers pass the largest double.
+        // An infinite moment, a force whose square is infinite, and numbers that pass the largest double.
+        Assert.Equal([unknown, unknown, typed], StatesOf([typed, typed, typed, typed], 1, Push(2, null, typed) with { Moment = new(0, 0, double.PositiveInfinity) }));
+        Assert.Equal([unknown, unknown, typed], StatesOf([typed, typed, typed, typed], 1, Push(2, null, typed) with { Force = new(0, 0, 1e200) }));
         Assert.Equal([unknown, unknown, unknown], StatesOf([typed, typed, typed, typed], 1e308));
     }
 
@@ -318,10 +322,14 @@ public class LinkedPartsTests
         Assert.Equal(10 + 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 3, 4)));
         Assert.Equal(10 + 0.5 * 4 - 2, motor.NeededEffort(10, new(1, -3, 4)));
         Assert.Equal(10 - 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 3, -4)));
-        // A start, in each direction, then a joint that stands still.
+        // A start or an end: the friction makes the effort larger, upwards and downwards.
         Assert.Equal(10 + 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 0, 4)));
-        Assert.Equal(10 - 0.5 * 4 - 2, motor.NeededEffort(10, new(1, 0, -4)));
+        Assert.Equal(10 - 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 0, -4)));
+        Assert.Equal(-10 + 0.5 * 4 - 2, motor.NeededEffort(-10, new(1, 0, 4)));
+        Assert.Equal(2, motor.NeededEffort(-2, new(1, 0, 4)));
+        // A joint that stands still.
         Assert.Equal(10, motor.NeededEffort(10, new(1, 0, 0)));
+        Assert.Equal(-10, motor.NeededEffort(-10, new(1, 0, 0)));
         foreach (var wrong in new MotorAtJoint[] { new(-1, 0), new(0, -1), new(double.NaN, 0), new(0, double.NaN) })
             Assert.Throws<InvalidOperationException>(() => wrong.NeededEffort(1, default));
     }

@@ -89,7 +89,7 @@ A round solid uses its facets for the inertia. A closed STL uses the exact solid
 
 ### 3.5 Needed effort
 
-From a wanted motion, calculate the effort of each joint, from the tips to the root (recursive Newton-Euler). The base accelerates at minus g, so the weight enters one time. Add `J * a` for the rotor of each motor. `J = N^2 * J_rotor`, where N is the ratio. The turning effect of a spinning rotor on its support is not counted, and the list says so. The friction in motion is against the speed, and at the speed 0 against the start. A joint that stands still gets no help from its friction.
+From a wanted motion, calculate the effort of each joint, from the tips to the root (recursive Newton-Euler). The base accelerates at minus g, so the weight enters one time. Add `J * a` for the rotor of each motor. `J = N^2 * J_rotor`, where N is the ratio. The turning effect of a spinning rotor on its support is not counted, and the list says so. The friction in motion is against the speed. At the speed 0 with an acceleration, a motion starts or ends, so the friction makes the effort larger. A joint that stands still gets no help from its friction.
 
 This part alone gives "a motor of at least X N.m at Y turns a minute". It is the smaller scope if the rest fails.
 

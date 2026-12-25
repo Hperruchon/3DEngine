@@ -2,7 +2,7 @@ using Design.Values;
 
 namespace Design.Mechanics.Motion;
 
-// The mass of a part, in the frame of the part, and the weakest state of its numbers (ADR-0295 item 3).
+// The mass of a part, in the frame of the part, and the weakest state of its numbers (ADR-0801 item 4).
 public readonly record struct LinkedPart(BodyMass Mass, ValueState Status);
 
 // Fixed: the two parts move as one. Pivot: a turn about the axis z of the joint. Slider: a move along this axis.
@@ -21,11 +21,12 @@ public readonly record struct JointMotion(double Value, double Speed, double Acc
 // What passes through a joint at one instant, from the parent to the child.
 //
 // Effort      along the axis of the joint, in N.m for a pivot and in N for a slider. A positive effort pushes the value up.
-// Drive       this effort as a force: what the motor, the spring, the friction and the stop of the joint give together.
+// Drive       this effort as a force: what the motor, the spring, the friction and the stop of the joint give together. It takes the place of
+//             their own records (ADR-0801 item 3), so nobody adds it to them.
 // Reaction    what holds the two parts together, without Drive. A fixed joint has this force only.
 //
 // The two forces have one status: the weakest state of the parts that the joint carries and of the outside forces on them. It is "unknown" too
-// when a number is not finite. Effort then proves nothing.
+// when a number is not finite, or when its square is not. Effort then proves nothing.
 public readonly record struct JointForce(double Effort, ForceRecord Drive, ForceRecord Reaction);
 
 // Parts that joints link to one part that something holds still (docs/design/sheets/pieces-reliees.md, sections 3.2 and 3.5). The links have no loop.
@@ -49,8 +50,8 @@ public sealed class LinkedParts
         bool Exists(int part) => part >= 0 && part < parts.Count;
         if (!Exists(held) || joints.Any(joint => !Exists(joint.Parent) || !Exists(joint.Child)))
             throw new ArgumentException("A joint or the holder names a part that is not in the list.");
-        if (parts.Any(part => !(part.Mass.Mass >= 0)))
-            throw new ArgumentException("A mass is negative or is not a number.", nameof(parts));
+        if (!parts.All(part => part.Mass is { Mass: >= 0, Inertia: { XX: >= 0, YY: >= 0, ZZ: >= 0 } }))
+            throw new ArgumentException("A mass or an inertia is negative or is not a number.", nameof(parts));
 
         var reached = new HashSet<int> { held };
         var next = new Queue<int>(reached);

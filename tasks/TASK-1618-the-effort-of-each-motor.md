@@ -71,3 +71,5 @@ motor a wanted motion needs.
 ## Progress
 
 - 2026-12-25: the tree, the effort, the forces, the four cases and the judge exist. Left: the planted errors, the review, the lists, the checks.
+- 2026-12-25: the review found 1 high, 2 medium and 5 low findings, and no false number in the tree. A gate failed on a citation. At the end of a motion,
+  the friction had the sign of a start. Corrected. Left: the second look, the planted errors, the lists, the checks.
