@@ -3,7 +3,7 @@
   "title": "Block on a plate that moves on a circle",
   "source": "sol-chocs-marche, case K11; 6.1, 6.3",
   "rows": ["S7.2"],
-  "checked": "one calculation by formula, and one program with small steps, which agrees when the step goes to 0",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     {

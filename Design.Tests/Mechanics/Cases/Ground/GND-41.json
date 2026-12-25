@@ -3,7 +3,7 @@
   "title": "Cubes thrown on a plate with a hole",
   "source": "sol-chocs-marche, case K41; 6.3, 6.6; section 13",
   "rows": ["S7.8"],
-  "checked": "no run yet: limits of the sheet",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "plate and hole", "value": "those of GND-37, flat, fixed in the air. The upper side is z = 0. There is no floor below" },

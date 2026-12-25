@@ -3,7 +3,7 @@
   "title": "Wheel on a slope",
   "source": "sol-chocs-marche, case K6; 6.6",
   "rows": ["S7.3"],
-  "checked": "the wheel: one calculation by formula. The 64 sides: two programs, one with instants and one with small steps, 194.393 and 194.4",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "wheel", "value": "radius 20 mm, width 10 mm, solid, 0.1 kg, inertia 1/2 m r^2" },

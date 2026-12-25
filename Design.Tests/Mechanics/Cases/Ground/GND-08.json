@@ -3,7 +3,7 @@
   "title": "Ball foot that rolls",
   "source": "sol-chocs-marche, case K8; 6.6; 7",
   "rows": ["S7.3"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "foot", "value": "a ball of radius 6 mm at the end of a leg" },
     { "name": "leg", "value": "turns by 40 degrees about a horizontal axis" },

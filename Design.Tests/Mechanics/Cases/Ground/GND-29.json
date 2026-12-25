@@ -3,7 +3,7 @@
   "title": "Walk on a slippery floor",
   "source": "sol-chocs-marche, case K29; 7",
   "rows": ["S7.14"],
-  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
     { "name": "friction", "value": "0.09, 0.07, 0.06 and 0.05" }

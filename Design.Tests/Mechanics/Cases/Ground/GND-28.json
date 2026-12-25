@@ -3,7 +3,7 @@
   "title": "Walk with two joints for each leg",
   "source": "sol-chocs-marche, case K28; 7",
   "rows": ["S7.14"],
-  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program. Another share of the mass gives 317.43 to 317.59 mm",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance. The slip of the planted error differs, because the error permits two readings",
   "given": [
     { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
     {

@@ -3,7 +3,7 @@
   "title": "Stacks",
   "source": "sol-chocs-marche, case K9; 6.2",
   "rows": ["S7.1"],
-  "checked": "one calculation by formula, and one program with the solver of 6.2, which agrees to 1e-7",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "blocks", "value": "each block is solid, 40 x 40 x 20 mm, one on the other with no shift. A side of 40 x 40 mm is down" },

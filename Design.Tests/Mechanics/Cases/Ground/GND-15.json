@@ -3,7 +3,7 @@
   "title": "Block that rocks",
   "source": "sol-chocs-marche, case K15; 6.5",
   "rows": ["S7.9"],
-  "checked": "one calculation by a program with small steps for the time, which is refined, and by formula for the shock",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "block", "value": "40 x 40 x 200 mm, 200 mm high, solid, 1 kg" },

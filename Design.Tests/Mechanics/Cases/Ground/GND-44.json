@@ -3,7 +3,7 @@
   "title": "Lid that opens in a sudden stop",
   "source": "sol-chocs-marche, case K44; objects.md 3.3, items 1 to 3 and 10; objects.md 3.7",
   "rows": ["S7.9"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "lid", "value": "18.711 g, two side arms" },

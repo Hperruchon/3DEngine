@@ -3,7 +3,7 @@
   "title": "Thin block against a thin wall",
   "source": "sol-chocs-marche, case K22; 6.4",
   "rows": ["S7.8"],
-  "checked": "the counts: one calculation, the exact places at the end of each step",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "wall", "value": "200 x 200 x 1 mm, fixed. Its near side is at x = 0" },
     { "name": "block", "value": "20 x 20 x 1.2 mm, solid, 0.01 kg. It moves along x, its thin direction, to the middle of the wall" },

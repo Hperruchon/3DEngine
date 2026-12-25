@@ -3,7 +3,7 @@
   "title": "PLA on steel: the condition decides",
   "source": "faits-a-confirmer, case DAT-113; 3.1 rows 15 to 17; registry.md 11.3",
   "rows": ["S7.5"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "PLA on steel, start of the slip", "value": "0.20 to 0.30, smooth steel, dry, 30 to 70 N. State: published" },
     { "name": "PLA on PLA, start of the slip", "value": "0.12 to 0.38. State: published" },

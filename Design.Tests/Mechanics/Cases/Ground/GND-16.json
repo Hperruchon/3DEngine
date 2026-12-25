@@ -3,7 +3,7 @@
   "title": "Wheel with 8 spokes",
   "source": "sol-chocs-marche, case K16; 6.3, 6.5",
   "rows": ["S7.9"],
-  "checked": "one calculation by formula, and one program that integrates each swing, which agrees to 0.00005",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.8, "unit": "m/s2" },
     { "name": "wheel", "value": "8 equal spokes of 1 m from the hub, no rim. It rolls in one plane" },

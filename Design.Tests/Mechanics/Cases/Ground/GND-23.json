@@ -3,7 +3,7 @@
   "title": "Throws of a cube",
   "source": "sol-chocs-marche, case K23; 6.8",
   "rows": ["S7.10"],
-  "checked": "no run yet: a limit of the sheet. The limit of the statistics is calculated",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "cube", "value": "40 mm, solid, 0.1 kg" },

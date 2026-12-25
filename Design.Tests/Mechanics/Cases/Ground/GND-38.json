@@ -3,7 +3,7 @@
   "title": "Ball on a hole",
   "source": "sol-chocs-marche, case K38; 6.6",
   "rows": ["S7.7"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "plate", "value": "200 x 200 x 10 mm, fixed and flat. Its middle plane is at z = 0" },

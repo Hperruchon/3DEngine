@@ -3,7 +3,7 @@
   "title": "Walker with two legs",
   "source": "sol-chocs-marche, case K18; 7",
   "rows": ["S7.9"],
-  "checked": "one agent, two programs with small steps. The factor: two ways, differences and the derivative of the step, which agree to 1e-8",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     {
       "name": "model",
@@ -83,6 +83,7 @@
     { "error": "The other foot starts with no speed after the shock.", "name": "0.009: time of a step", "value": 3.96795885442, "unit": "1" }
   ],
   "readings": [
+    "Two steps repeat on this slope. This case is the slow one. The fast one has at 0.009 a time of 3.0961 and a largest factor of 4.004.",
     "The factors differ from the sheet by 0.0001 to 0.0005. Two ways give the numbers of this file. The words \"below 1\" and \"above 1\" do not change.",
     "The tolerance of the factor is 0.0001. The nearest distance to 1 is 0.0195.",
     "A person must decide: the feet have almost no mass, so the mass ratio is above the 100 of the tested range (6.9). This case tests the equations, the instant and the shock. The solver with real bodies cannot reach 0.000001 here.",

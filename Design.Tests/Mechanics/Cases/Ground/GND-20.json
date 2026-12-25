@@ -3,7 +3,7 @@
   "title": "Random shocks: no contact still closes",
   "source": "sol-chocs-marche, case K20; 6.5, step 4",
   "rows": ["S7.9"],
-  "checked": "The law: one program of this agent for all shocks. A second program built the first 500 shocks again from this text, and checked the contact law and the energy from the speeds",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "shocks", "value": "the 30,000 shocks of GND-19, with the same row of random numbers" },
     {

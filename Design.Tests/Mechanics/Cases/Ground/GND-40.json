@@ -3,7 +3,7 @@
   "title": "Three turned cubes on a slope",
   "source": "sol-chocs-marche, case K40; 6.6",
   "rows": ["S7.7"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "cubes", "value": "three cubes of 40 mm, solid, 0.1 kg each, one on the other" },

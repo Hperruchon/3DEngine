@@ -184,7 +184,7 @@ Divide the gap by the largest possible speed: |v| + |w| x farthest radius, for b
 
 1. **Press.** Solve the contact law without gravity. This gives P1 and u1.
 2. **Return.** Give back e x P1 normal. Friction stays in the disc: friction x e x P1 normal. It removes as much energy as possible.
-3. **Guard.** R holds the normal impulses of the return, e x P1 normal, with the e of each contact. Multiply the whole return by min(1, sqrt(P1ᵀ W P1 / Rᵀ W R)). The press removes at least half of P1ᵀ W P1, and the return then adds at most as much. Do not compare with P1 normal: with two different e, one shock of 30,000 gained 84 % of its energy (S7.0).
+3. **Guard.** R holds the normal impulses of the return, e x P1 normal, with the e of each contact. Multiply the whole return by min(1, sqrt(P1ᵀ W P1 / Rᵀ W R)). The press removes at least half of P1ᵀ W P1, and the return then adds at most as much. Do not compare with P1 normal: with two different e, one shock of 30,000 gained energy (S7.0).
 4. **Check.** Read the normal speeds again. If one contact still closes faster than 1e-9 m/s, solve one more time without bounce. This can only remove energy.
 
 Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact that still closes, at up to 7.9 m/s. With it: 0, and the energy never grows. The common law of one factor for each contact adds energy in 4,338 of these 30,000 shocks.

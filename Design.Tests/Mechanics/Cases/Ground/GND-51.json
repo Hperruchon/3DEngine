@@ -3,7 +3,7 @@
   "title": "Complete machine: one good version and six faults",
   "source": "sol-chocs-marche, case K51; 6.9, 7; section 10; registry.md 11.3 and 11.4",
   "rows": ["S7.4", "S7.8", "S7.9", "S7.14"],
-  "checked": "level 3a: one calculation by formula. Level 6: one agent, one program with small steps, two steps for each fault",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     {

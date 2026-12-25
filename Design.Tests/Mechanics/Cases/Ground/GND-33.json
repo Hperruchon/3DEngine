@@ -3,7 +3,7 @@
   "title": "Weak motor",
   "source": "sol-chocs-marche, case K33; 6.2, \"Servo\"; 7",
   "rows": ["S7.14"],
-  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
     { "name": "motors", "value": "largest command 0.15 N.m, free speed 312.5 degrees per second" }

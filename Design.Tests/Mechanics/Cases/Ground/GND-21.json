@@ -3,7 +3,7 @@
   "title": "Flat box that lands on two corners",
   "source": "sol-chocs-marche, case K21; 6.5",
   "rows": ["S7.9"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "box", "value": "40 mm wide, 20 mm high, solid, 0.1 kg. The movement stays in one plane. Inertia m (0.04^2 + 0.02^2) / 12" },
     { "name": "contacts", "value": "the two lower corners, at x -20 and 20 mm, at the same instant" },

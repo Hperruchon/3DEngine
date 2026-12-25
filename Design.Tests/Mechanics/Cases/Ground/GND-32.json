@@ -3,7 +3,7 @@
   "title": "Motor inside the step",
   "source": "sol-chocs-marche, case K32; 6.2, \"Servo\"",
   "rows": ["S7.2"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "motor", "value": "torque = command - B x speed. The largest command is 1.91 N.m. The free speed is 312.5 degrees per second" },
     { "name": "command", "value": "half of the largest: 0.955 N.m, for the whole time" },

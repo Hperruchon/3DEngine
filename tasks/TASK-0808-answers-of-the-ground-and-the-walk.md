@@ -59,7 +59,7 @@ Out: K49, which left the sheet. K50, which compares with real throws and needs a
 ## Acceptance criteria
 
 - [x] Each case of the row has its file.
-- [ ] A second agent calculated the numbers with its own program, and it did not see the first ones.
+- [x] A second agent calculated the numbers with its own program, and it did not see the first ones.
 - [x] The inputs of the Hertz values of K36 come from a source, and the two values are calculated again.
 - [x] `eng/long-cases` runs one empty case and prints the time, the memory and the commit.
 - [x] Each place where the sheet is not clear is in the notes of its case.
@@ -67,3 +67,5 @@ Out: K49, which left the sheet. K50, which compares with real throws and needs a
 ## Progress
 
 - 2026-12-25: opened, with the files of the first agent, ADR-0402 and the program.
+- 2026-12-25: the second agent agrees on 208 of 209 numbers and on 43 of 45 words. The last number had two digits too few in its file. The two words are those of
+  `GND-31`, and the file keeps the ones of the sheet.

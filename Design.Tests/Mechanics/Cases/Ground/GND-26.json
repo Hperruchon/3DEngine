@@ -3,7 +3,7 @@
   "title": "Walk, legs with no mass, point feet",
   "source": "sol-chocs-marche, case K26; 7",
   "rows": ["S7.14"],
-  "checked": "the friction: one calculation by formula. The walk and the slip: two programs, one with the whole robot and one with one line of movement",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
     { "name": "mass", "value": "trunk 1.5 kg, legs 0 kg. The program of this agent uses 0.0001 kg for each leg" },

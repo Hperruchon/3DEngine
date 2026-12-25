@@ -3,7 +3,7 @@
   "title": "Walk of the test robot",
   "source": "sol-chocs-marche, case K27; 7; 6.2, \"Servo\"",
   "rows": ["S7.14"],
-  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "axes", "value": "x forward, y to the left, z up. The floor is z = 0, flat" },

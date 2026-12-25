@@ -3,7 +3,7 @@
   "title": "Force of a shock, low and high",
   "source": "sol-chocs-marche, case K36; 6.5, \"Shock force\"; resistance A4 and B5; faits-a-confirmer 3.1, row 9",
   "rows": ["S7.9"],
-  "checked": "the formulas: one calculation, with its formula beside each answer. The values of Hertz: two ways, the fifth root and small steps through the shock, which agree to 1e-10",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "mass", "value": 1.5, "unit": "kg" },

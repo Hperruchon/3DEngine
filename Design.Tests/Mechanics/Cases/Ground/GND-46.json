@@ -3,7 +3,7 @@
   "title": "Floor that is not known",
   "source": "sol-chocs-marche, case K46; 6.7; registry.md 11.3",
   "rows": ["S7.4", "S7.13"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "floor", "value": "'Sol inconnu': friction from 0 to 1.0, state supposed" },
@@ -52,6 +52,7 @@
     { "error": "Friction 1.0 is used for a floor that is not known.", "name": "A, 5.5 degrees, before the tap: word", "verdict": "good" }
   ],
   "readings": [
+    "The sheet has two rules for the necessary friction of a walk. Section 7: a foot starts to slip, 0.0979. Section 3: the slip of a step stays within 0.5 mm, 0.0768. This case takes the first one, which asks for more friction.",
     "The row S7.4 has no walk yet. So variant A is added: a block on a slope with almost the same necessary friction.",
     "Each tolerance is below 1/10 of the distance between the necessary friction and the number that decides.",
     "The words are for the friction only. In variant B the person has also accepted the gap of the distance."

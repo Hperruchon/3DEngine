@@ -3,7 +3,7 @@
   "title": "High friction, two joints",
   "source": "sol-chocs-marche, case K30; 6.7; 7",
   "rows": ["S7.14"],
-  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program. A formula at rest gives the same size",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
     { "name": "leg", "value": "the leg with two joints of GND-28" },

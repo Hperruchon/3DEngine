@@ -3,7 +3,7 @@
   "title": "Box that falls on its front",
   "source": "sol-chocs-marche, case K45; objects.md 3.2 and 3.3, item 10",
   "rows": ["S7.9"],
-  "checked": "a rule. The energies: one calculation by formula",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     {

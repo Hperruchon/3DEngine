@@ -3,7 +3,7 @@
   "title": "Push on a block",
   "source": "sol-chocs-marche, case K4; 6.8",
   "rows": ["S7.4"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "block", "value": "1 kg, 40 x 40 x 200 mm, solid, 200 mm high, on a flat floor" },

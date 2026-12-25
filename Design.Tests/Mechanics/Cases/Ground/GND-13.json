@@ -3,7 +3,7 @@
   "title": "Fall from 1 m",
   "source": "sol-chocs-marche, case K13; 6.4",
   "rows": ["S7.6"],
-  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
   "given": [
     { "name": "gravity", "value": 9.81, "unit": "m/s2" },
     { "name": "block", "value": "0.1 kg, 40 x 40 x 20 mm. Its lowest side is flat and 1 m over the floor" },
