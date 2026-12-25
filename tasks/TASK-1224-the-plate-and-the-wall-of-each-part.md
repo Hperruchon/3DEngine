@@ -1,7 +1,7 @@
 ---
 id: 1224
 title: CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough
-status: Active
+status: Done
 phase: B7.4
 opened: 2026-12-25
 depends-on: [1221]
@@ -80,7 +80,7 @@ A person or an agent sees before the print if a part is too large for the printe
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.726
 
 ## Method
 Mechanical: the documents and the lists.
