@@ -11,7 +11,12 @@ amended-by: []
 affects:
   - Design.Core/Commands/RepeatShapeCommand.cs
   - Design.Core/Commands/RepeatShapeCommandHandler.cs
+  - Design.Core/Commands/SetRepeatCommand.cs
+  - Design.Core/Commands/SetRepeatCommandHandler.cs
+  - Design.Core/Queries/GetFeaturesQuery.cs
+  - Design.Core/Queries/GetFeaturesQueryHandler.cs
   - Design.Core/ShapeSteps/RepeatStep.cs
+  - Design.Core/ShapeSteps/ShapeStep.cs
   - Design.Core/ShapeSteps/RaisedRibs.cs
   - Design.Core/ShapeSteps/ShapeStepList.cs
   - Design.Core/DiagnosticCodes.cs
@@ -22,8 +27,9 @@ affects:
   - Design.Kernel/KernelSolid.cs
   - Design.Tests/Repeat/RepeatShapeTests.cs
   - Design.Tests/Repeat/RepeatShapeJudgeTests.cs
+  - Design.Tests/Repeat/SetRepeatTests.cs
 enforced-by: Design.Tests/Repeat/RepeatShapeTests.cs
-notes: Row B6.2, TASK-1209. It adds a command and changes no old project. No change of Design.Contracts.
+notes: Rows B6.2 (TASK-1209) and B6.3 (TASK-1219). It adds two commands and changes no old project. No change of Design.Contracts.
 ---
 
 # ADR-0606 — The ribs of a row on a flat face
@@ -74,6 +80,20 @@ written before the code (`Design.Tests/Repeat/Cases/`).
    sloped edge.
 10. **The rebuild.** A new size makes the row, the checks and the warning again. When a check fails, the body keeps its last solid and gets the fault of
     the rebuild with the reason (ADR-0245).
+11. **The change.** `SetRepeat` (schema version 1) records `repeatId` and the whole new row: each value of item 1 without the body and the face. An
+    absent value is absent in the new row too. The row stays on its face. The engine makes the new row on the body before the step, with the laws and the
+    codes of items 5 to 8. So a row that cannot be is refused, and the step keeps its values. When the owned kernel cannot build the body before the step,
+    the code is `E-GEOM-FACES-FAILED`.
+    - **A reader of a face.** A joint, a screw, a fit or a requirement can name a face that the new row takes out: a face of a rib that leaves, or a face of
+      the body that the ribs then cover. The command is refused with `E-FEATURE-NOT-REMOVABLE` and the reader. When the present row has a fault, nobody
+      knows which faces it has. Each face of the row or of the body that is not in the new row then counts.
+    - **The rebuild.** The step and the later steps run again, as after `SetBoxSize` (ADR-0245 items 3 and 5). A later step that cannot follow keeps the last
+      solid and gets the fault `W-FEATURE-REBUILD-FAILED`. A row on the top of a rib that left is an example. A name `r<copy>/<piece>/` counts from the
+      start of the row, so a later step follows the rib with the same number.
+    - **The identifiers.** `E-REPEAT-NOT-FOUND` names no row in effect, and `E-REPEAT-ID-IN-USE` is a command sent again.
+12. **The values and the removal.** `GetFeatures` gives the numbers in effect in `values`, and `shape`, `section` and `mode` in `choices`, with the names of
+    the parameters of `SetRepeat`. A value that the row does not have is not there. `RemoveFeature` takes out a row (ADR-0609). A second row then runs again
+    on the free face, so it takes the free place.
 
 ## Evidence for items 3, 7 and 8
 
@@ -102,15 +122,20 @@ written before the code (`Design.Tests/Repeat/Cases/`).
 - **Let the end of a rib follow a sloped or round wall.** The rib is then not the prism of the sheet, and its volume has no simple formula. The person can
   ask for it later, and the command can then have one more value.
 - **Cut a rib where a bridge or a wall is in its way.** The person asks for ribs of one height, so the row is refused with the numbers of the ribs.
+- **Record only the values that change.** An absent value would then have two meanings: "no change" and "the usual value".
+- **Let `SetRepeat` move the row to another face.** Remove the row and make a new one: the names of the ribs have no meaning on another face.
+- **Accept a change that leaves a joint with no face.** The joint would lose its place with no word.
 - **Start the tool of the backend on the face.** Two engines would then decide in different ways which side of a common face stays.
 
 ## Consequences
 
 **Good:** the row follows the face. Each rib is whole, or the step is refused with the place. An old project does not change.
 
-**Bad:** a version of the app before this row refuses a file that holds `RepeatShape`. A row inside a round or sloped
+**Bad:** a version of the app before these rows refuses a file that holds `RepeatShape` or `SetRepeat`. `SetRepeat` makes the row two times, once for the laws and once
+for the rebuild. In a Release build on the PC, 60 ribs take 0.18 s for the first command and 0.28 s for the change. A row inside a round or sloped
 wall needs a margin at the ends of its ribs. A wall thinner than the hidden length of item 7 is refused. A body with a round hole gives the volume of its facets after the ribs, as after a chamfer (ADR-0301).
 
 ## History
 
 - 2026-12-25 · TASK-1209 · Written.
+- 2026-12-25 · TASK-1219 · Items 11 and 12: the change of a row, its values and its removal (row B6.3).

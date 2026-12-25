@@ -184,6 +184,8 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.RepeatTooMany,         "Error",   "REPEAT"), // ADR-0606 item 6, TASK-1209
         new(DiagnosticCodes.RepeatNotWhole,        "Error",   "REPEAT"), // ADR-0606 items 7 and 8, TASK-1209
         new(DiagnosticCodes.RepeatCut,             "Warning", "REPEAT"), // ADR-0606 item 9, TASK-1209
+        new(DiagnosticCodes.RepeatNotFound,        "Error",   "REPEAT"), // ADR-0606 item 11, TASK-1219
+        new(DiagnosticCodes.RepeatIdInUse,         "Error",   "REPEAT"), // ADR-0606 item 11, TASK-1219
         new(DiagnosticCodes.HollowInvalid,         "Error",   "HOLLOW"), // ADR-0607 item 5, TASK-1210
         new(DiagnosticCodes.HollowForm,            "Error",   "HOLLOW"), // ADR-0607 item 4, TASK-1210
         new(DiagnosticCodes.HollowSharpCorner,     "Warning", "HOLLOW"), // ADR-0608 item 5, TASK-1211

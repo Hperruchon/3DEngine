@@ -166,6 +166,11 @@ public sealed class DocumentFileTests : IDisposable
         ["SetCylinderSize"] = new SetCylinderSizeCommand { CylinderId = Guid.NewGuid(), Radius = 4.5, Height = 6.75 },
         ["SetChamfer"] = new SetChamferCommand { ChamferId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+y", Size = 0.1 + 0.2 },
         ["SetRound"] = new SetRoundCommand { RoundId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:side:{Guid.NewGuid()},face:{Guid.NewGuid()}:-z", Radius = 1.0 / 3 },
+        ["SetRepeat"] = new SetRepeatCommand
+        {
+            RepeatId = Guid.NewGuid(), Shape = "rib", Section = "rectangle", Width = 0.1 + 0.2, Height = 1.0 / 3, DirectionX = 0.5, DirectionY = -1, DirectionZ = 0.25,
+            Mode = "fixed", Pitch = 2.2, Count = 7, Margin = 3.2, MarginLow = 1.1, MarginHigh = 0.7, Clearance = 1.3,
+        },
         ["RemoveFeature"] = new RemoveFeatureCommand { FeatureId = Guid.NewGuid() },
         ["RemoveBody"] = new RemoveBodyCommand { BodyId = Guid.NewGuid() },
         ["CreateDatum"] = new CreateDatumCommand { FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), DatumName = "Wall" },

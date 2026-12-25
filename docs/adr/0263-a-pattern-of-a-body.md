@@ -74,3 +74,4 @@ alone and takes the recommended option of each design choice. No field of `Desig
 
 - 2026-12-18 · TASK-0579 · Accepted.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
+- 2026-12-25 · TASK-1219 · ADR-0606 gives `RepeatShape` and `SetRepeat` for a shape on a face. `AddPattern` stays as it is: a repeat of whole bodies.

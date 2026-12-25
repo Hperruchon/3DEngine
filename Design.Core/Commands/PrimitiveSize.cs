@@ -7,7 +7,7 @@ using Design.Core.ShapeSteps;
 
 namespace Design.Core.Commands;
 
-// ADR-0245 items 2 to 5 (phase P12, TASK-0558): the part that SetBoxSize, SetCylinderSize and the edits of ADR-0609 share. The handler of each
+// ADR-0245 items 2 to 5 (phase P12, TASK-0558): the part that SetBoxSize, SetCylinderSize, SetRepeat and the edits of ADR-0609 share. The handler of each
 // command checks its numbers, and this class checks the identifiers and runs the rebuild. A rebuild that fails gives the
 // body a fault and never refuses the command, as for SetExtrudeDistance (ADR-0049 item 5).
 internal static class PrimitiveSize

@@ -226,6 +226,7 @@ internal sealed class StepTexts
         "SetJointLimits" => "step.set-joint-limits",
         "SetJointState" => "step.set-joint-state",
         "SetJointValue" => "step.set-joint-value",
+        "SetRepeat" => "step.set-repeat",
         "SetRequirementStatus" => "step.set-requirement-status",
         "SetRound" => "step.set-round",
         "SetSheetTitle" => "step.set-sheet-title",

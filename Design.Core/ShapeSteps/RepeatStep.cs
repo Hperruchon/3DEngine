@@ -17,9 +17,36 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
 
     public override IReadOnlyList<Guid> Names => [repeat.FeatureId];
 
-    public override IReadOnlyDictionary<string, double>? Sizes => null;
+    // Item 12: the values in effect, with the names of the parameters of SetRepeat. A value that the row does not give is not there.
+    public override IReadOnlyDictionary<string, double>? Sizes => Given(
+        ("width", repeat.Width), ("height", repeat.Height), ("directionX", repeat.DirectionX), ("directionY", repeat.DirectionY), ("directionZ", repeat.DirectionZ),
+        ("pitch", repeat.Pitch), ("count", repeat.Count), ("margin", repeat.Margin), ("marginLow", repeat.MarginLow), ("marginHigh", repeat.MarginHigh), ("clearance", repeat.Clearance));
 
-    public override Command? Resized(Command size) => null;
+    public IReadOnlyDictionary<string, string> Words
+        => new[] { ("shape", repeat.Shape), ("section", repeat.Section), ("mode", repeat.Mode) }
+            .Where(word => word.Item2 is not null).ToDictionary(word => word.Item1, word => word.Item2!, StringComparer.Ordinal);
+
+    private static Dictionary<string, double> Given(params (string Name, double? Value)[] values)
+        => values.Where(item => item.Value is not null).ToDictionary(item => item.Name, item => item.Value!.Value, StringComparer.Ordinal);
+
+    // Item 11: the row takes each value of the command, and it keeps its body and its face.
+    public override Command? Resized(Command size) => size is not SetRepeatCommand set ? null : repeat with
+    {
+        Shape = set.Shape,
+        Section = set.Section,
+        Width = set.Width,
+        Height = set.Height,
+        DirectionX = set.DirectionX,
+        DirectionY = set.DirectionY,
+        DirectionZ = set.DirectionZ,
+        Mode = set.Mode,
+        Pitch = set.Pitch,
+        Count = set.Count,
+        Margin = set.Margin,
+        MarginLow = set.MarginLow,
+        MarginHigh = set.MarginHigh,
+        Clearance = set.Clearance,
+    };
 
     public override IEnumerable<Guid> Copies => [];
 
@@ -44,7 +71,7 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
         var (source, changed, failure) = run.Evaluate(repeat.BodyId);
         if (failure is not null)
             return (handle, false, failure);
-        if (!changed)
+        if (!changed && !run.HasNewSize(handle))
             return (handle, false, null);
         if (run.Backend.TryGet<ISolidMeshOps>() is not { } mesh || run.Backend.TryGet<IBooleanOps>() is not { } boolean)
             return (handle, false, "the active backend does not implement ISolidMeshOps and IBooleanOps");

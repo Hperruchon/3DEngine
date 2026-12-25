@@ -80,11 +80,11 @@ public sealed class GetFeaturesQueryHandler : IQueryHandler
                 : fault is null ? Correct
                 : FeatureList.Creates(command) ? Failed
                 : Unresolved;
-            return new FeatureInfo(id, command.Name, inputs, consumedBy, state, fault) { Values = Values(list.Creator(id)), Edges = step?.EdgeText };
+            return new FeatureInfo(id, command.Name, inputs, consumedBy, state, fault) { Values = Values(list.Creator(id)), Edges = step?.EdgeText, Choices = step?.Choices };
         }
     }
 
-    // ADR-0245 item 6 (phase P12, TASK-0558) and ADR-0609 item 2: the size in effect of a box, a cylinder, a chamfer or a round, with the names of
+    // ADR-0245 item 6 (phase P12, TASK-0558) and ADR-0609 item 2: the numbers in effect of a box, a cylinder, a chamfer, a round or a row, with the names of
     // the parameters of the command that changes it, in their order; null for each other feature.
     internal static IReadOnlyDictionary<string, double>? Values(Command? creator) => ShapeStepList.Of(creator)?.Sizes;
 

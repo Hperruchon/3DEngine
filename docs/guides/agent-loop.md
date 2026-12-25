@@ -65,6 +65,10 @@ refused, or an answer does not have its shape, the test fails.
   opening. The answer gives the count of the `copies`, the real `pitch` and the real `space`. The warning `W-REPEAT-CUT` names the ribs that are not whole on the
   face, and `E-REPEAT-NOT-WHOLE` names the ribs that cannot be whole. Its message gives the reason: another part of the body, a wall that only an edge of the rib
   touches, a thin wall behind the face, or a sharp edge of the face. A margin or a clearance corrects the second and the last one (ADR-0606).
+- **Change or remove a row of ribs.** `SetRepeat` takes `repeatId` (the `featureId` of the row in `GetFeatures`) and the whole new row: each value of
+  `RepeatShape` without the body and the face. Read `values` and `choices` of the row of `GetFeatures`, change what you want, and send all of them: a value that
+  you leave out is absent in the new row. A row that cannot be is refused, and the old one stays. `E-FEATURE-NOT-REMOVABLE` names the joint, the screw, the fit
+  or the requirement on a face that the new row takes out. `RemoveFeature` takes the row out, and an undo puts it back.
 - **Make a box, a cylinder or a drawn contour hollow with `HollowBody`.** `HollowBody` takes `bodyId`, the `thickness` of the walls, and `openFaces`, the names of the faces
   with no wall, with `|` between two names, for example `+z` or `+x|+z`. `keep` is `outside` when the outside sizes stay, and `inside` when the body becomes the
   space. A new size keeps the thickness. The ends of an extrude are `+z` and `-z`. The inside radius of a round is the outside radius less the

@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 85 commands and 17 of the 41 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 38 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 86 commands and 17 of the 41 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
@@ -61,8 +61,8 @@ union. The smallest size is 0.001 mm (ADR-0301).
 `RoundEdges` takes the same edges with one radius (ADR-0304). Two edges of one step meet on a mitre, and three
 meet on an eighth of a ball. It refuses an edge that ends at an earlier round, so one corner has one radius. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
 
-`RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. No command
-changes a row after it is made: undo the row, or make a new one. The ends of a rib are square, so a rib that ends at a sloped
+`RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. `SetRepeat`
+changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). The ends of a rib are square, so a rib that ends at a sloped
 or round wall needs a margin there. The wall behind the ribs must be thicker than 0.1 mm, or than 1/8 of their height when this is less. A face with an edge
 sharper than a right angle needs a margin there. Two faces that differ by the rounding only, as on two blocks that make one wall, and a wall that leans by less than 0.01 mm can
 refuse a good row, with a reason that is not the true one. A margin or a clearance helps. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. A body
