@@ -256,10 +256,11 @@ Design.Values.SineCosine : used by row B5.6
 Design.Values.LowHigh.RootAbove(double) : used by row B5.6
 Design.Values.LowHigh.RootBelow(double) : used by row B5.6
 Design.Values.LowHigh.SquareRoot() : used by row B5.6
-Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.5
-Design.Core.Analysis.KeptResult : used by row S3.5
+Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.6
+Design.Core.Analysis.KeptResult : used by row S3.6
 Design.Core.Mechanics.Find : used by row S3.6
 Design.Core.Mechanics.Machine : used by row S3.6
+Design.Core.Mechanics.MachineBody : used by row S3.6
 Design.Core.Mechanics.MachineDrives : used by row S3.6
 Design.Core.Mechanics.MachineFinding : used by row S3.6
 Design.Core.Mechanics.MachineJoint : used by row S3.6
@@ -267,8 +268,10 @@ Design.Core.Mechanics.MachineMotor : used by row S3.6
 Design.Core.Mechanics.MachinePart : used by row S3.6
 Design.Core.Mechanics.MachineReach : used by row S3.6
 Design.Core.Mechanics.MachineReader : used by row S3.6
+Design.Core.Mechanics.MachineReading : used by row S3.6
 Design.Core.Mechanics.MachineSpring : used by row S3.6
 Design.Core.Mechanics.MachineTransmission : used by row S3.6
 Design.Core.Mechanics.MachineTree : used by row S3.6
 Design.Core.Mechanics.MachineWords : used by row S3.6
+Design.Core.Mechanics.MotionInputs : used by row S3.6
 Design.Core.Mechanics.MotorPoint : used by row S3.6

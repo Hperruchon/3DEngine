@@ -46,10 +46,13 @@ public sealed class GetInertiaQueryHandler : IQueryHandler, ISplitQueryHandler
 
     // One number of the making, in the unit of the answer or in kg/m3, with the sheet or the person that gives it. A mass and a density are never
     // below 0, so 0 is a true low side when no other one is known.
-    private sealed record Known(LowHigh Range, bool HasLow, string State, string Source);
+    internal sealed record Known(LowHigh Range, bool HasLow, string State, string Source);
 
     // The values that the calculation uses. Volume is the one of GetMassProperties when the design has a closed form, or null.
-    private sealed record Matter(Known? Typed, bool HasChanged, bool HasMaterial, Known? Density, string? Filling, double? Volume);
+    internal sealed record Matter(Known? Typed, bool HasChanged, bool HasMaterial, Known? Density, string? Filling, double? Volume);
+
+    // All that the part after the section reads for one body. GeometryKey names the shape of Part (ADR-0059).
+    internal sealed record Inputs(Guid GeometryKey, CheckInterferenceQueryHandler.Part? Part, ErrorDetail? Error, Matter Matter, BodyPlacement Placement);
 
     public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
@@ -57,6 +60,12 @@ public sealed class GetInertiaQueryHandler : IQueryHandler, ISplitQueryHandler
         if (document.Bodies.FirstOrDefault(item => item.Handle.Id == id) is not { } body)
             return SplitQuery.Done(QueryHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.GeomBodyNotFound, $"No live body with id '{id}' exists in the Document.")));
 
+        var read = Read(document, backend, body);
+        return token => Rest(id, read, token);
+    }
+
+    internal static Inputs Read(Document document, IGeometryBackend backend, BodyRecord body)
+    {
         var (part, error) = ShapeMoments.Prepare(document, backend, body);
         var making = MakingResults.Of(document, body).Making;
         var sheet = making?.MaterialId is { } material ? DataSheetResults.Find(document, material) : null;
@@ -66,9 +75,8 @@ public sealed class GetInertiaQueryHandler : IQueryHandler, ISplitQueryHandler
             sheet is not null,
             DensityOf(sheet),
             making?.Filling,
-            part?.Solid is null ? null : MeasureCurve.DesignMass(document, id)?.Volume);
-        var placement = Placements.Of(body);
-        return token => Rest(id, part, error, matter, placement, token);
+            part?.Solid is null ? null : MeasureCurve.DesignMass(document, body.Handle.Id)?.Volume);
+        return new(body.GeometryKey, part, error, matter, Placements.Of(body));
     }
 
     // The density of the full material. A value with no condition is one too. The value with the condition "part" has no low side of its own: the
@@ -87,8 +95,9 @@ public sealed class GetInertiaQueryHandler : IQueryHandler, ISplitQueryHandler
     }
 
     // The part after the section of the Document. It reads no Document and no backend.
-    private static QueryHandlerResult Rest(Guid id, CheckInterferenceQueryHandler.Part? part, ErrorDetail? error, Matter matter, BodyPlacement placement, CancellationToken ct)
+    internal static QueryHandlerResult Rest(Guid id, Inputs read, CancellationToken ct)
     {
+        var (_, part, error, matter, placement) = read;
         var turn = TurnOf(placement);
         ShapeMoments? shape = null;
         if (part is not null)

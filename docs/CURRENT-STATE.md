@@ -924,3 +924,16 @@ Each printed part of `CheckMaking` has `inAir`: the area in mm2 that hangs in th
 
 Proof: the three areas of M7-16, a part at 45 degrees with different turns, and three planted faults.
 Not verified: no part was printed, and nobody started the app. New tests: 4, and one of them is a part of an old test that took one second. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.730 — A kept result of a motion knows when it is out of date (S3.5, TASK-1631)
+
+- **What exists.** `MachineReading` holds all that the calculation of a motion reads. `MotionInputs` makes the key of ADR-0605 from it, and the name of the kept file.
+- **Out of date.** The proof changes a lead, a mass, a material, a size, a joint value, a stop, a loose joint, a motor sheet, a spring, an order, the method
+  and a part that comes near. A new name keeps the result, and an undo gives it back.
+- **Nothing forgotten.** A test changes each member of `MachineReading` and wants another key. A later input that the key does not have makes it fail.
+- **The word.** `KeptResult.Verdict` never gives the old word of a result that is out of date.
+- **The safe side.** A body that somebody adds, also far away, makes the result out of date, because the answer names it.
+- **Not here.** S3.6 calculates the motion, gives the word and emits `W-MOTION-RESULT-NOT-SAVED`. No command or query uses the key now.
+- **Not verified.** No other agent read the change. The checks ran on Windows only.
+
+New tests: 6. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -17,11 +17,8 @@ namespace Design.Core.Mechanics;
 // The tree starts at the held bodies and follows each tight joint in the two directions. A body has one place in it, so a joint that arrives at a body of the tree closes a loop.
 internal static class MachineReader
 {
-    public const string NoTypicalMass = "the mass has its sides and no typical value";
-
-    // In m/s2.
-    // The part that reads the project, in its section. The result reads no Document and no backend, and it does the long part.
-    public static Func<CancellationToken, Machine> Begin(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
+    // The part that reads the project, in its section. The result holds what the long part needs.
+    public static MachineReading Begin(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
     {
         var findings = new List<MachineFinding>();
         var find = Into(findings);
@@ -38,7 +35,7 @@ internal static class MachineReader
         if (held.Count == 0)
         {
             find(MachineWords.NothingHeld, Verdict.NotVerified, []);
-            return _ => new([], [], [], default, [], [], [], findings);
+            return new(motion, [], [], [], default, [], [], [], findings);
         }
 
         var tree = MachineTree.Of(held, edges, live, find);
@@ -70,33 +67,19 @@ internal static class MachineReader
         }
 
         var alone = Alone(edges, live, tree, find);
-        var masses = tree.Bodies.Select(body => (Body: live[body], Answer: CountsInTheMass(live[body])
-            ? new GetInertiaQueryHandler().Begin(new GetInertiaQuery { BodyId = body }, document, backend, ct) : null)).ToList();
         var boxes = tree.Bodies.Where(tree.Moves).Concat(alone).ToDictionary(body => body, body => MachineReach.BoxOf(document, backend, live[body]));
         var weight = new Vector3D(motion.WeightX, motion.WeightY, motion.WeightZ).Unit() * FreeFall.Gravity;
-        return token =>
+        foreach (var body in alone)
         {
-            // A second call starts from the same findings.
-            List<MachineFinding> all = [.. findings];
-            var found = Into(all);
-            var parts = new List<MachinePart> { new(null, default(BodyMass), default(BodyMass), default(BodyMass), ValueState.Standard, false) };
-            foreach (var (body, answer) in masses)
-            {
-                token.ThrowIfCancellationRequested();
-                parts.Add(Part(body, answer?.Invoke(token), tree.Moves(body.Handle.Id), found));
-            }
+            var near = tree.Bodies.Where(tree.Moves).Where(part => MachineReach.CanTouch(boxes[body], tree.ReachOf(part), boxes[part])).ToList();
+            find(near.Count == 0 ? MachineWords.StandsStill : MachineWords.CanTouch, near.Count == 0 ? Verdict.Good : Verdict.NotVerified, [body, .. near]);
+        }
 
-            foreach (var body in alone)
-            {
-                var near = tree.Bodies.Where(tree.Moves).Where(part => MachineReach.CanTouch(boxes[body], tree.ReachOf(part), boxes[part])).ToList();
-                found(near.Count == 0 ? MachineWords.StandsStill : MachineWords.CanTouch, near.Count == 0 ? Verdict.Good : Verdict.NotVerified, [body, .. near]);
-            }
-
-            return new(held, parts, tree.Joints, weight, drives.Motors, drives.Springs, drives.Transmissions, all);
-        };
+        var bodies = tree.Bodies.Select(id => new MachineBody(id, live[id].Fault is not null, tree.Moves(id), CountsInTheMass(live[id]) ? GetInertiaQueryHandler.Read(document, backend, live[id]) : null));
+        return new(motion, held, [.. bodies], tree.Joints, weight, drives.Motors, drives.Springs, drives.Transmissions, findings);
     }
 
-    private static Find Into(List<MachineFinding> findings) => (kind, best, ids, reasons) => findings.Add(new(kind, best, [.. ids], reasons));
+    public static Find Into(List<MachineFinding> findings) => (kind, best, ids, reasons) => findings.Add(new(kind, best, [.. ids], reasons));
 
     // The joint that places each body, and each later joint of a body, with true when it agrees with the place of the body.
     private static (List<JointRecord> Edges, List<(JointRecord Joint, bool Agrees)> Others) Edges(
@@ -144,32 +127,6 @@ internal static class MachineReader
     }
 
     private static bool CountsInTheMass(BodyRecord body) => body.RoleOrPrint == BodyRecord.Print;
-
-    private static MachinePart Part(BodyRecord body, QueryHandlerResult? answer, bool moves, Find find)
-    {
-        var id = body.Handle.Id;
-        if (body.Fault is not null)
-            find(MachineWords.ShapeFault, Verdict.NotVerified, [id]);
-        if (answer is null)
-        {
-            // The part moves with no mass, and it can have one.
-            find(MachineWords.NotCounted, moves ? Verdict.Depends : Verdict.Good, [id]);
-            return new(id, default(BodyMass), default(BodyMass), default(BodyMass), ValueState.Standard, moves);
-        }
-
-        var info = (InertiaInfo)answer.Result!;
-        var status = info.State is { } word ? ValueStates.Read(word)!.Value : ValueState.Unknown;
-        var (low, value, high) = (Mass(info.MassLow, info.InertiaLow), Mass(info.Mass, info.Inertia), Mass(info.MassHigh, info.InertiaHigh));
-        if ((low ?? value ?? high) is null || status <= ValueState.Unconfirmed)
-            find(MachineWords.NoMass, Verdict.NotVerified, [id], info.Reasons);
-        else if (info.Reasons.Count > 0 || value is null)
-            find(MachineWords.MassNotSure, Verdict.Depends, [id], [.. info.Reasons, .. value is null ? new[] { NoTypicalMass } : []]);
-        return new(id, low, value, high, status, moves);
-
-        BodyMass? Mass(double? grams, InertiaMatrix? inertia)
-            => grams is { } known && inertia is { } about && info.Centre is { } centre
-                ? new(known / 1000, new Vector3D(centre.X, centre.Y, centre.Z) * 1e-3, new(about.Xx, about.Yy, about.Zz, about.Xy, about.Xz, about.Yz)) : null;
-    }
 }
 
 internal delegate void Find(string kind, Verdict best, IEnumerable<Guid> ids, params IReadOnlyList<string> reasons);
