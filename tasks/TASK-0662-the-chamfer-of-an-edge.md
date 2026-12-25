@@ -13,7 +13,7 @@ writes:
     - Design.Core/Commands/ChamferEdgesCommand.cs
     - Design.Core/Commands/ChamferEdgesCommandHandler.cs
     - Design.Core/ShapeSteps/ChamferStep.cs
-    - Design.Core/ShapeSteps/FlatCut.cs
+    - Design.Core/ShapeSteps/EdgeCut.cs
     - Design.Core/ShapeSteps/EdgeName.cs
     - Design.Core/ShapeSteps/SquareEdge.cs
     - Design.Tests/Rounds/ChamferTests.cs
@@ -29,7 +29,7 @@ writes:
     - Design.Core/GeometryKeys.cs
     - Design.Core/Hosting/HandlerCatalog.cs
     - Design.Core/ShapeSteps/ChamferStep.cs
-    - Design.Core/ShapeSteps/FlatCut.cs
+    - Design.Core/ShapeSteps/EdgeCut.cs
     - Design.Core/ShapeSteps/EdgeName.cs
     - Design.Core/ShapeSteps/SquareEdge.cs
     - Design.Core/ShapeSteps/ShapeStepList.cs
@@ -118,3 +118,4 @@ only, found no wrong cut in 2,726 cuts, and it accepts ADR-0301.
 - 2026-12-25: opened on the branch `b3-1-chamfer`, from main at v0.666. The command, its step, ADR-0301 and the cases.
 - 2026-12-25: the review found one critical fault: a hollow that touches the cut was accepted. It is corrected with its tests, and so are its other findings.
 - 2026-12-25: the second look is done. The ledger, the roadmap and the pages of the owner. Done at v0.672.
+- 2026-12-25: TASK-0666 gave the file `FlatCut.cs` the name `EdgeCut.cs`, so the write set names it.

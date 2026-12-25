@@ -51,6 +51,8 @@ refused, or an answer does not have its shape, the test fails.
   `face:<featureId>:+y,face:<featureId>:+z|face:<featureId>:+x,face:<featureId>:+z`. Put the edges that meet at a corner in one step: a corner that
   an earlier step cut is refused. An edge that goes on along another feature is refused too. A straight outside edge between two square flat faces is accepted, and each other edge gives an `E-EDGE-*` code
   (ADR-0301).
+- **Round an edge with `RoundEdges`.** `RoundEdges` takes `bodyId`, `edges` in the same form, and one `radius`. Two edges with a common corner are
+  refused, also in one step, and so is an edge that ends at an earlier round. `GetFaces` gives the new face the element `round` (ADR-0304).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of
@@ -140,6 +142,12 @@ refused, or an answer does not have its shape, the test fails.
   below 25 %. A `filling` that is null can be below 25 %, so a part thicker than 2.4 mm is then never sure: ask the person. A low strength of a print is
   before the factor 0.66.
   Do not invent a value: a value that is not in the list is not known (ADR-0604).
+- **Read if a thin part holds.** `CheckBending` takes a `bodyId`, the face that holds the part (`heldFeatureId`, `heldElement` and `heldItemId`, as `GetFaces`
+  gives them), the place of the force (`x`, `y`, `z`), its direction (`dx`, `dy`, `dz`), and `forceLow` and `forceHigh` in newtons. With `middle` true, the
+  force is in the middle of the width. The body must have its material. `verdict` is `good`, `depends`, `refused` or `not-verified`. `decides` names the value that
+  changes the word, and `reasons` says why there is no word. `goodForce` is the largest force that is still good. `cornerFrom` and `cornerTo` give the radius that
+  each corner at the held end needs. Only a thin bar with one held end gets a word: a plate, a tooth, a hole or a curve is `not-verified`. Ask the person for
+  the force, and do not guess it. `notCounted` names what the word leaves out (ADR-0803).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
   result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).

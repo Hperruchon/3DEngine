@@ -4,6 +4,7 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Features;
 using Design.Core.Queries;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.Fasteners;
 
@@ -32,7 +33,10 @@ public static class ScrewPlace
         // The axis of the hole is the curve of the design of its face (KernelProjection.Curves), which a Hole, an extrude of a
         // circle and a cylinder give through the cuts and the moves of the body. GetConnectors gives such an axis only for a body
         // of one creator and its moves (MeasureCurve.Whole), so a hole in a body would have none.
+        // ADR-0304 item 7: the cylinder of a round turns outward, so no screw goes along it.
         var tag = new Design.Kernel.FaceTag(hole.FeatureId, hole.Element, hole.ItemId);
+        if (tag.Element == RoundSection.Name)
+            return (null, $"The face '{Name(hole)}' is the round of an edge, and not the wall of a hole.");
         if (!KernelProjection.Curves(document, body.Handle.Id).TryGetValue(tag, out var curve) || curve.Kind != Drawing.SideCurveKind.Cylinder)
             return (null, $"The face '{Name(hole)}' of the hole is not the side of a cylinder of the design (ADR-0255 item 4).");
         var (px, py, pz) = curve.Base.ToDoubles();

@@ -40,6 +40,7 @@ public static class HandlerCatalog
         new IntersectCommandHandler(),
         new HoleCommandHandler(), // ADR-0198, phase K23, TASK-0496
         new ChamferEdgesCommandHandler(), // ADR-0301, row B3.1, TASK-0662
+        new RoundEdgesCommandHandler(), // ADR-0304, row B3.2, TASK-0666
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494
@@ -151,6 +152,7 @@ public static class HandlerCatalog
         new CheckWallsAndGapsQueryHandler(), // ADR-0250, TASK-0565
         new CheckFitsQueryHandler(), // ADR-0299, TASK-0660
         new GetWallRangeQueryHandler(), // ADR-0302, TASK-0663
+        new CheckBendingQueryHandler(), // row S4.1, TASK-1617
         new GetBodiesQueryHandler(),
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
     ];

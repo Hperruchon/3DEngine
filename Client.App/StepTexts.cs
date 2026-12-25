@@ -210,6 +210,7 @@ internal sealed class StepTexts
         "RenameBody" => "step.rename-body",
         "RenameSheet" => "step.rename-sheet",
         "Rotate" => "step.rotate",
+        "RoundEdges" => "step.round-edges",
         "ScaleSheetView" => "step.scale-sheet-view",
         "SetBodyRole" => "step.set-body-role",
         "SetBodyVisibility" => "step.set-body-visibility",

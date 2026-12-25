@@ -1811,3 +1811,48 @@ Proofs, on Windows only. FIT-9, FIT-65, FIT-104 and FIT-105 have their answers. 
 times. It found 5 critical, 2 high, 3 medium and 4 low findings. The critical and high ones are ways to a false good word. Each finding is corrected. No other
 agent read the last correction, which only gives more answers "not verified". A plate with ten holes and ten pins needs 6 to 9 seconds in a debug build. The app was not
 started by hand. This task did not read a run of main. Tests: 74 more. New diagnostic codes: 0.
+
+## v0.683 — A command makes a round on the edges of a body (B3.2, TASK-0666)
+
+The window shows no change. An agent and a script can round the edges of a body (ADR-0304).
+
+- `RoundEdges` takes a body, one or more edges and one radius. 3 mm on an edge of 30 mm removes 57.942 mm³ true, and 58.283 mm³ with facets. A new size of
+  the body, undo, redo, and a save with an open make the same round again.
+- The edge, its law and its refusals are those of the chamfer (ADR-0301). The two commands share one code, and only the section of the cut differs.
+- The STEP file holds one true cylinder for each round. A round, a hole and a shaft of a turned body are true cylinders there too: before, each one was
+  64 planes. When two cylinders meet on one line, the file has one of them as a cylinder and the other one as planes.
+- An edge of a turned body is accepted. Until now a turn about a general axis made half of the edges fail with a false reason, for a chamfer too.
+- `GetMassProperties` gives the true volume of a body with flat faces and rounds. With a hole beside a round it gives the volume of the facets, with its flag.
+- A round is curved for each check, also when a cut leaves one facet of it. `CheckFits` gives "not verified" on it, and a screw refuses it as its hole.
+- Not covered: two edges with a common corner, and an edge that ends at an earlier round (B3.3). `CheckScrews` can take a round on the axis of a screw as a
+  hole, and the STEP file of a hole just beside a chamfer can have two sides that cross (R-0110).
+
+Proofs, on Windows only. The cases of B3.0 for a round give their answers. The old projects open with the same design. A picture of a box with four rounds is
+right. Each planted fault makes a test fail. The random judge of the task cut 5,502 edges and found no wrong one. That run came before the last correction.
+The review of another agent found two high and three low findings. Its second look found one critical finding: the correction refused a chamfer that a file since v0.672
+can hold, so the file did not open. The chamfer has its first law of the room again. The third look opened 1,208 such files with the same bodies. It found one medium and two low
+findings: a round could be accepted although the true circle of a shallow groove in the end face came into it. The agent accepts ADR-0304 with the correction.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 43 more. New diagnostic codes: none.
+Open entries: one new, R-0110. Open findings: none.
+
+## v0.684 — The app finds the thin bar in a part, and a tap says if it holds (S4.1, TASK-1617)
+
+A person can ask « Ça tient ? » about a thin part, such as a clip or an arm of a lid (ADR-0803). The force comes first, then two taps: the place of the
+force and the face that holds the part. The card says "good", "depends", "refused" or "not verified", with the reason.
+
+- `CheckBending` gives the same answer to an agent. It finds the bar in the exact solid, its cuts, the bend and the largest stretch, and the largest force
+  that is still good. It is query 40, and the window uses 14 of them.
+- Only a thin bar with one held end gets a word. A plate, a tooth, a hole, a curve, a step and a thin base are "not verified".
+- "Good" needs a round with a checked radius on each side of the foot, or one side that goes straight on along the body. A sharp corner, a step or a narrow gap
+  within one thickness under the top gives at most "depends".
+- With no material the answer is "not verified". With a filling that is not known, a part thicker than 2.4 mm is never "good".
+
+Not covered: plates, compression and two held ends (S4.2), the check of a catch and a saved question (B5.6), and the whole part (S8). The app does not know the
+direction of the layers of a print, so it uses the lower stiffness. The window has no way to give a material to a body: an agent does it.
+
+Proofs, on Windows only. A judge compares the cuts with another calculation on random shapes, and another judge takes random true bars.
+The pictures at 384 x 823 and at 1440 x 900 show each step, and two of them were looked at again at the end.
+The review by another agent took four looks. The first three found five ways to a false "good", and each one is corrected with its tests. The fourth look tried
+382 gaps beside a bar and has no finding. It did not try a wall that is a concave arc.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 78 more. New diagnostic codes: 1,
+`E-CHECK-FORCE-INVALID`. Open entries: R-0701 has a new line, about the corner of the arm of the lid. Open findings: none.

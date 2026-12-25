@@ -120,6 +120,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.CheckPoseInvalid,      "Error",   "CHECK"), // ADR-0215 items 1, 3 and 4, TASK-0524
         new(DiagnosticCodes.CheckEnvelopeInvalid,  "Error",   "CHECK"), // ADR-0201 items 1 and 2, TASK-0500
         new(DiagnosticCodes.CheckGroupInvalid,     "Error",   "CHECK"), // ADR-0200 item 1, TASK-0499
+        new(DiagnosticCodes.CheckForceInvalid,     "Error",   "CHECK"), // row S4.1, TASK-1617
         new(DiagnosticCodes.ValBodyRoleInvalid,    "Error",   "VAL"), // ADR-0197 item 2, TASK-0494
         new(DiagnosticCodes.ExportNotPrint,        "Error",   "EXPORT"), // ADR-0197 item 3, TASK-0494
         new(DiagnosticCodes.ExportMeshOpen,        "Error",   "EXPORT"), // ADR-0197 item 4, TASK-0494

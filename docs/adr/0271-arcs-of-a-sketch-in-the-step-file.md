@@ -60,3 +60,5 @@ cylinder of such a side for the tag of its facets. No field of `Design.Contracts
 ## History
 
 - 2026-12-19 · TASK-0588 · Accepted.
+- 2026-12-25 · TASK-0666 · Item 2: the vertices of an arc can be 1e-14 of the radius apart along the axis (ADR-0304 item 8). The round of an edge
+  is a band.

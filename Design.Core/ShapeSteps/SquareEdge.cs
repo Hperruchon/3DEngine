@@ -1,6 +1,7 @@
 using static System.FormattableString;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
+using Design.Core.Drawing;
 using Design.Core.Queries;
 using Design.Kernel;
 
@@ -15,11 +16,8 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
     // The largest part of a length, an area, a volume or a direction that the rounding of a turned body can change.
     private static readonly Rational Tolerance = new(1, 1_000_000_000);
 
-    // The part of the size that must stay on each face beside the cut, so a face never ends exactly at the cut.
-    private static readonly Rational Room = Rational.One + new Rational(1, 1 << 20);
-
-    // A tool goes this part of the size outside the body, so none of its faces is on a face of the body.
-    private const int MarginPart = 64;
+    // The sine of the smallest angle that Past uses: the bulge of a chord of 1/64 turn divided by this sine is a little more than the chord.
+    private static readonly Rational LeastSine = new(1, 82);
 
     public double Length => Root(End - Start);
 
@@ -83,71 +81,86 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         }
     }
 
-    // Item 5: the reason, with its code, that a cut of the size on each of these edges of the solid is not in the law, or null. Curved gives the
-    // names of the faces of a curve of the design, because a short arc can have one flat facet only.
-    public static (string Code, string Message)? Fault(KernelSolid solid, IReadOnlyList<SquareEdge> edges, double size, Func<FaceTag, bool> curved)
+    // Item 5: the reason, with its code, that a cut of the section on each of these edges of the solid is not in the law, or null. Curved is null
+    // for a flat face, and for a face of a curve it gives the largest distance of its facets from the curve (EdgeCut.Curved).
+    public static (string Code, string Message)? Fault(KernelSolid solid, IReadOnlyList<SquareEdge> edges, CutSection section, Func<FaceTag, Rational?> curved)
     {
         ArgumentNullException.ThrowIfNull(solid);
         ArgumentNullException.ThrowIfNull(edges);
+        ArgumentNullException.ThrowIfNull(section);
         ArgumentNullException.ThrowIfNull(curved);
         foreach (var edge in edges)
         {
-            if ((edge.OneEdge(curved) ?? edge.EndFault(solid, edge.Start, -edge.Along, curved) ?? edge.EndFault(solid, edge.End, edge.Along, curved) ?? edge.RoomFault(solid, size)) is { } fault)
+            if ((edge.OneEdge(curved) ?? edge.EndFault(solid, edge.Start, -edge.Along, curved) ?? edge.EndFault(solid, edge.End, edge.Along, curved) ?? edge.RoomFault(solid, section)) is { } fault)
                 return fault;
         }
 
-        // Two edges with no common corner: a little more than the two cuts must stay apart.
-        var wide = Rational.FromDouble(size) * Room;
+        // Two edges with no common corner: a little more than the two cuts must stay apart. Two rounds with a common corner are the row B3.3.
         for (var i = 0; i < edges.Count; i++)
         {
             for (var j = i + 1; j < edges.Count; j++)
             {
-                if (!edges[i].Meets(edges[j]) && PlanarBoolean.Intersect(edges[i].Prism(wide, Rational.Zero), edges[j].Prism(wide, Rational.Zero)) is not null)
-                    return (DiagnosticCodes.EdgeNoRoom, Invariant($"The cuts of {size} mm on the edges '{edges[i].Name}' and '{edges[j].Name}' need more than the body has between them."));
+                if (edges[i].Meets(edges[j]))
+                {
+                    if (!section.Joins)
+                        return (DiagnosticCodes.EdgeCorner, $"The edges '{edges[i].Name}' and '{edges[j].Name}' have a common corner, and a round takes edges with no common corner only.");
+                }
+                else if (Overlap(edges[i].Prism(section.Around, Rational.Zero), edges[j].Prism(section.Around, Rational.Zero)))
+                {
+                    return (DiagnosticCodes.EdgeNoRoom, Invariant($"The cuts of {section.Size} mm on the edges '{edges[i].Name}' and '{edges[j].Name}' need more than the body has between them."));
+                }
             }
         }
 
         // No other face of the body comes into the cut or its margin, so the tool takes exactly the matter between the two faces.
         foreach (var edge in edges)
         {
-            if (edge.OtherFace(solid, size))
-                return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {size} mm on the edge '{edge.Name}'."));
+            if (edge.OtherFace(solid, section, curved))
+                return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {section.Size} mm on the edge '{edge.Name}', or too near it."));
         }
 
         return null;
+
+        // Two prisms with a gap between them along an axis need no boolean, which takes most of the time of the law.
+        static bool Overlap(KernelSolid a, KernelSolid b)
+        {
+            List<Vector3R> Corners(KernelSolid solid) => [.. solid.Polygons.SelectMany(piece => piece.Vertices)];
+            var (p, q) = (Corners(a), Corners(b));
+            return new Func<Vector3R, Rational>[] { v => v.X, v => v.Y, v => v.Z }.All(axis => p.Max(axis) > q.Min(axis) && q.Max(axis) > p.Min(axis))
+                && PlanarBoolean.Intersect(a, b) is not null;
+        }
     }
 
-    // Item 6: the solid that the cut takes away: the triangle of the size beside the edge, with the margin outside the body. The face of the
-    // cut has the name of the edge, with the feature and the element of the step.
-    public KernelSolid Tool(Guid feature, string element, double size)
-        => Prism(Rational.FromDouble(size), Margin(size)).Retagged(tag => tag.Item == Cut ? new FaceTag(feature, element, Name.Item) : new FaceTag(feature, "tool"));
+    // Item 6: the solid that the cut takes away: its section beside the edge, with the margin outside the body. The face of the cut has the name
+    // of the edge, with the feature and the element of the step.
+    public KernelSolid Tool(Guid feature, CutSection section)
+    {
+        ArgumentNullException.ThrowIfNull(section);
+        return Prism(section.Tool, section.Margin).Retagged(tag => tag.Item == CutSection.Cut ? new FaceTag(feature, section.Element, Name.Item) : new FaceTag(feature, "tool"));
+    }
 
     // Item 6: the same tool for the backend.
-    public ExtrudeParameters Backend(double size)
+    public ExtrudeParameters Backend(CutSection section)
     {
-        var margin = size / MarginPart;
+        ArgumentNullException.ThrowIfNull(section);
         return new ExtrudeParameters(
-            [(-margin, -margin), (size + margin, -margin), (-margin, size + margin)], Length + (2 * margin),
-            (Start - (Along * Rational.FromDouble(margin))).ToDoubles(), In1.ToDoubles(), In2.ToDoubles(), Along.ToDoubles());
+            [.. section.Tool.Select(corner => (corner.X.ToDouble(), corner.Y.ToDouble()))], Length + (2 * section.Margin.ToDouble()),
+            (Start - (Along * section.Margin)).ToDoubles(), In1.ToDoubles(), In2.ToDoubles(), Along.ToDoubles());
     }
 
-    private static Rational Margin(double size) => Rational.FromDouble(size / MarginPart);
+    // ADR-0304 item 5: the cylinder that a round of the radius leaves, along the edge at the radius from the two faces.
+    public SideCurve Cylinder(double radius)
+        => new(SideCurveKind.Cylinder, Start + ((In1 + In2) * Rational.FromDouble(radius)), End - Start, Rational.FromDouble(radius));
 
-    // The item of the side of the prism that the cut leaves on the body.
-    private static readonly Guid Cut = new("4c1f0e6b-93d2-4a57-8e0b-6a7d25c3f918");
-
-    // The triangle with the corners 0, size and size on the two faces, moved out by the margin on each side but the one of the cut.
-    private KernelSolid Prism(Rational size, Rational margin)
-        => KernelSolid.Extrude(
-            Guid.Empty,
-            [new(-margin, -margin, Guid.Empty), new(size + margin, -margin, Cut), new(-margin, size + margin, Guid.Empty)],
-            Start - (Along * margin), In1, In2, End - Start + (Along * (margin * 2)), Rational.One);
+    // The section along the whole edge, and past its two ends by the margin.
+    private KernelSolid Prism(IReadOnlyList<ProfileVertex> section, Rational margin)
+        => KernelSolid.Extrude(Guid.Empty, section, Start - (Along * margin), In1, In2, End - Start + (Along * (margin * 2)), Rational.One);
 
     // An edge of two flat faces that are square to each other, with the matter in one quarter around it.
-    private (string Code, string Message)? OneEdge(Func<FaceTag, bool> curved)
+    private (string Code, string Message)? OneEdge(Func<FaceTag, Rational?> curved)
     {
-        if (curved(Name.First) || curved(Name.Second))
-            return (DiagnosticCodes.EdgeInvalid, $"The face '{(curved(Name.First) ? Name.First : Name.Second)}' of the edge '{Name}' is curved.");
+        if (curved(Name.First) is not null || curved(Name.Second) is not null)
+            return (DiagnosticCodes.EdgeInvalid, $"The face '{(curved(Name.First) is not null ? Name.First : Name.Second)}' of the edge '{Name}' is curved.");
         if (In1.Dot(Second.Normal).Sign > 0)
             return (DiagnosticCodes.EdgeInvalid, $"'{Name}' is an inside edge: the matter is on three sides of it.");
         return Small(First.Normal.Dot(Second.Normal), First.Normal, Second.Normal)
@@ -157,12 +170,14 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
 
     // One end of the edge: the matter there must be the inside of one square corner. So each piece of the body at the point is on one of the two
     // faces or on the plane across the edge, and it stays on the inner side of the three.
-    private (string Code, string Message)? EndFault(KernelSolid solid, Vector3R point, Vector3R outward, Func<FaceTag, bool> curved)
+    private (string Code, string Message)? EndFault(KernelSolid solid, Vector3R point, Vector3R outward, Func<FaceTag, Rational?> curved)
     {
         var pieces = solid.Polygons.Where(piece => piece.Plane.Side(point) == 0 && HoleTool.Inside(piece, point)).ToList();
         var (x, y, z) = point.ToDoubles();
         var at = Invariant($"At the end ({x}, {y}, {z}) of the edge '{Name}'");
-        if (pieces.FirstOrDefault(piece => curved(piece.Tag) || MeasureTarget.IsCurved(solid, piece.Tag)) is { } arc)
+        if (pieces.Any(piece => piece.Tag.Element == RoundSection.Name))
+            return (DiagnosticCodes.EdgeCorner, $"{at}, the corner has an earlier round, and no cut goes into such a corner.");
+        if (pieces.FirstOrDefault(piece => curved(piece.Tag) is not null || MeasureTarget.IsCurved(solid, piece.Tag)) is { } arc)
             return (DiagnosticCodes.EdgeInvalid, $"{at}, the body goes on with the curved face '{arc.Tag}'.");
         if (GoesOn(First, In1) && GoesOn(Second, In2))
             return (DiagnosticCodes.EdgeInvalid, $"{at}, the edge goes on between faces with other names, because two features have a face on one plane. One name gives a part of the edge only.");
@@ -171,18 +186,17 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             ? null
             : (DiagnosticCodes.EdgeCorner, $"{at}, the corner is not one outside corner of three square faces.");
 
-        bool GoesOn(PlaneR plane, Vector3R inward) => pieces.Any(piece => piece.Plane == plane && piece.Vertices.Any(vertex => (vertex - point).Dot(outward).Sign > 0) && piece.Vertices.All(vertex => Behind(vertex - point, -inward)));
+        bool GoesOn(PlaneR plane, Vector3R inward) => pieces.Any(piece => piece.Plane == plane && piece.Vertices.Any(vertex => !Behind(vertex - point, outward)) && piece.Vertices.All(vertex => Behind(vertex - point, -inward)));
     }
 
     // Each of the two faces has more than the size beside the whole edge. Two faces with two names on one plane count as one.
-    private (string Code, string Message)? RoomFault(KernelSolid solid, double size)
+    private (string Code, string Message)? RoomFault(KernelSolid solid, CutSection section)
     {
-        var wide = Rational.FromDouble(size) * Room;
         var along = End - Start;
         foreach (var (plane, tag, inward) in new[] { (First, Name.First, In1), (Second, Name.Second, In2) })
         {
-            var strip = along.Cross(inward * wide).Dot(plane.Normal);
-            var (length, width) = (along.Dot(along), inward.Dot(inward) * wide);
+            var strip = along.Cross(inward * section.Wide).Dot(plane.Normal);
+            var (length, width) = (along.Dot(along), inward.Dot(inward) * section.Wide);
             var area = Rational.Zero;
             foreach (var polygon in solid.Polygons.Where(polygon => polygon.Plane == plane))
             {
@@ -194,41 +208,57 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             }
 
             if (!Near(area, strip.Sign < 0 ? -strip : strip))
-                return (DiagnosticCodes.EdgeNoRoom, Invariant($"The face '{tag}' does not have more than {size} mm beside the whole edge '{Name}'."));
+                return (DiagnosticCodes.EdgeNoRoom, Invariant($"The face '{tag}' does not have more than {section.Size} mm beside the whole edge '{Name}'."));
         }
 
         return null;
     }
 
     // True when a face of the body, other than the two faces and the faces across the two ends, comes into the cut or into the margin on any side
-    // of it. A volume cannot say this: a hollow that touches the cut, or a very small one inside it, changes no digit of the sum.
-    private bool OtherFace(KernelSolid solid, double size)
+    // of it. A volume cannot say this: a hollow that touches the cut, or a very small one inside it, changes no digit of the sum. The true circle
+    // of a hole goes a little past its facets, so for a round the test of such a face has this distance more.
+    private bool OtherFace(KernelSolid solid, CutSection section, Func<FaceTag, Rational?> curved)
     {
-        var (margin, wide, along) = (Margin(size), Rational.FromDouble(size) * Room, End - Start);
+        var along = End - Start;
         var (length, squared1, squared2) = (along.Dot(along), In1.Dot(In1), In2.Dot(In2));
-        var beyond = margin * Along.Dot(along);
-        var exact = Rational.FromDouble(size);
+        var beyond = section.Margin * Along.Dot(along);
         Rational X(Vector3R p) => (p - Start).Dot(In1) / squared1;
         Rational Y(Vector3R p) => (p - Start).Dot(In2) / squared2;
-        Func<Vector3R, Rational>[] around = [p => X(p) + margin, p => Y(p) + margin, p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along)];
+        IReadOnlyList<PlaneR> flats = section.CountsCircles ? [.. solid.Polygons.Where(piece => curved(piece.Tag) is null).Select(piece => piece.Plane).Distinct()] : [];
+        return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && section.Regions.Any(region => Comes(piece, region)));
 
-        // The tool itself, whose slope goes on outside the two faces, and the margin behind the cut, between the two faces only: a face can end just
-        // after the size.
-        Func<Vector3R, Rational>[] tool = [.. around, p => exact - X(p) - Y(p)];
-        Func<Vector3R, Rational>[] behind = [.. around, p => wide - X(p), p => wide - Y(p), p => exact + margin - X(p) - Y(p)];
-        return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && (Comes(piece, tool) || Comes(piece, behind)));
-
-        bool Comes(KernelPolygon piece, Func<Vector3R, Rational>[] sides)
+        bool Comes(KernelPolygon piece, IReadOnlyList<(Rational A, Rational B, Rational C)> region)
         {
             IReadOnlyList<Vector3R>? part = piece.Vertices;
-            foreach (var side in sides)
+            var more = section.CountsCircles && curved(piece.Tag) is { } bulge ? Past(piece, bulge) : Rational.Zero;
+            Func<Vector3R, Rational>[] ends = [p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along)];
+            foreach (var side in region.Select(half => (Func<Vector3R, Rational>)(p => half.A + more + (half.B * X(p)) + (half.C * Y(p)))).Concat(ends))
                 part = part is null ? null : CurvedDistance.Clip(part, side)?.Vertices;
-            return part is { Count: > 2 };
+            return part is { Count: > 2 } && part.Any(p => section.Takes(X(p), Y(p), more));
         }
 
-        // The faces across an end have the rounding of a turned body.
-        bool Across(KernelPolygon piece, Vector3R end, Vector3R outward)
-            => Same(piece.Plane.Normal, outward) && piece.Vertices.All(vertex => (vertex - end).Dot(along) is var gap && gap * gap <= Tolerance * Tolerance * length * length);
+        // How far the true circle can go past the facet. Where the facet ends on a flat face with a small angle, as at a shallow groove, the circle
+        // meets the face farther away: the bulge divided by the sine of the angle, and never more than one chord. The face can be any flat face of the
+        // body: one of the two faces, a face across an end, or a wall beside the cut.
+        Rational Past(KernelPolygon piece, Rational bulge)
+        {
+            var past = bulge;
+            foreach (var face in flats.Where(face => piece.Vertices.Any(vertex => face.Side(vertex) == 0)))
+            {
+                var sine = Rational.FromDouble(Root(Unit(piece.Plane.Normal).Cross(Unit(face.Normal))));
+                past = new[] { past, bulge / (sine > LeastSine ? sine : LeastSine) }.Max();
+            }
+
+            return past;
+        }
+    }
+
+    // A face across an end of the edge. It has the rounding of a turned body.
+    private bool Across(KernelPolygon piece, Vector3R end, Vector3R outward)
+    {
+        var along = End - Start;
+        var length = along.Dot(along);
+        return Same(piece.Plane.Normal, outward) && piece.Vertices.All(vertex => (vertex - end).Dot(along) is var gap && gap * gap <= Tolerance * Tolerance * length * length);
     }
 
     private bool Meets(SquareEdge other) => Start == other.Start || Start == other.End || End == other.Start || End == other.End;

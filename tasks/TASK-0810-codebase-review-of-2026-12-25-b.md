@@ -56,6 +56,7 @@ followed v0.667 when this task started, and five more are open in the other lane
 - 2026-12-25: four readers examined `fd40f981`. The session read the lines of the high finding and of each medium one again.
 - 2026-12-25: the list of the choices for the owner had three old rows beside their new ones (T221), so this file is in `writes`.
 - 2026-12-25: another agent read the record. Its 2 medium and 3 low findings are corrected.
+- 2026-12-25: `main` at v0.684 is in the branch. The page of the owner had a conflict. Its old row left, and two sentences that a merge had dropped are back.
 
 ## Method
 Mechanical: the measures, with the methods of the last review.

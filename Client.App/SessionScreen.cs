@@ -1078,6 +1078,10 @@ public sealed class SessionScreen : IDisposable
             _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions),
                 joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
+        // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold" of the selected body, after the answer "Status".
+        var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
+        _dispatch!.Bending.Show(_ui.Pieces, _host.Session, _steps.LogCount, askedBody, askedBody is null ? Design.Contracts.BodyPlacement.Identity : _renderer.PlacementOf(askedBody.Id),
+            Camera, window.width, window.height, askedBody is null ? null : ScreenBox(askedBody.Id));
         // ADR-0257 items 1 to 3 (row R51, TASK-0573): the lines of the screws, from a read off the frame thread.
         // Finding V242, answer 8 of 2026-12-20 (TASK-0627): the read starts again only after an event that changes a shape, a place,
         // a joint or a screw. Until TASK-0627 its key held the count of the log too, so a hide, a rename, a sheet, a requirement and

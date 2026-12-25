@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0109 |
+| R-0106 to R-0299 | B | R-0110 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
@@ -131,6 +131,21 @@ newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux ca
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
 
+### R-0110 · Two readers of a true cylinder can be wrong: the check of the screws, and the STEP file of a hole beside an edge
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Queries/CheckScrewsQueryHandler.cs` (`Holes`), `Design.Core/Export/StepRings.cs` (`Part`), TASK-0666, ADR-0304 items 4 and 7
+`Holes` reads each cylinder of the body on the axis of the screw, also a round or an arc that turns outward. A round with the diameter of a tapped hole then
+adds a length of thread that does not exist. The body must also have no matter on the axis there, so the case is rare. An arc of an
+extrude has had this fault since ADR-0256. TASK-0807 changed this file at the same time, so TASK-0666 did not correct it.
+The true circle of a hole goes past its facets by 0.0012 of the radius, and more at a shallow groove. When an edge or the slope of a chamfer is
+nearer than that, two sides of a plane face cross in the STEP file, and nothing says it. `RoundEdges` refuses this case beside its cut, but a file can hold a chamfer there,
+and a hole can come after the cut.
+Exit: `Holes` reads only a face that turns inward, with a test of a round on the axis of a screw. The STEP export keeps the facets of a hole whose circle
+crosses another edge, with a test of a chamfer beside a hole.
+
 ### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
 - class: debt
 - opened: 2026-12-25
@@ -161,6 +176,8 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 "ça dépend" and not the expected "bon" (B5.5, B5.6). A clip with a tooth on its arm has no law, so B5.10 gets "pas vérifié". The case STR-15 says
 "refused" for the clip with the undercut 1.5, and our exact bar gives 17.6 N for a tooth, below the 22.2 N of the hand.
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
+Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
+lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
 
 ### R-0300 · A copy can lose its exact solid with no fault
 - class: debt

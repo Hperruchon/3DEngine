@@ -58,3 +58,5 @@ a file of this ADR in the session.
 - 2026-12-19 · TASK-0589 · Accepted.
 - 2026-12-19 · TASK-0591 · Item 2 gets the condition of the three faces of a moved vertex (finding E276 of the codebase review
   of 2026-12-19).
+- 2026-12-25 · TASK-0666 · Item 1: when two bands share a vertex that one of them moves, the later band stays planes (ADR-0304 item 8). Before, the export
+  stopped with an exception.

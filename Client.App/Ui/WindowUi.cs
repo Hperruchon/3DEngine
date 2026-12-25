@@ -718,7 +718,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         if (!page && _home is null)
         {
             ConstraintPicture();
-            Pieces.AssemblyMarks.Draw(_constraintMarks);
+            Pieces.AssemblyMarks.Draw(_constraintMarks); Pieces.BendingTool.Draw();
         }
         if (face is not null && !page)
             FaceOutline(face);
@@ -815,7 +815,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 _imagesBox = null;
             // ADR-0124 item 3 (phase R20b2, TASK-0351): the list of the hidden bodies, over the ring, the rows and the windows.
             HiddenList(displaySize, bodies);
-            Pieces.AnswerCard.Keep(selectedBody is not null && Held(selectedBody) ? selectedBody.Id : null);
+            Pieces.AnswerCard.Keep(selectedBody is not null && (Held(selectedBody) || Pieces.BendingTool.Body == selectedBody.Id) ? selectedBody.Id : null);
             if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. _items.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value)], [.. _panels, .. _fixed], Phone, CameraGesture), _actions) is { } card) _items[nameof(AnswerCard)] = card;
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) _items[$"{nameof(AnswerCard)} {item}"] = box;
             // ADR-0246 item 8 (phase P25, TASK-0559): the card of a removal, in the same place; only one of the two opens at a time.

@@ -59,7 +59,8 @@ public sealed class RingTurnTests
         for (var i = 0; i < 3; i++)
             Step(ui, display);
         Assert.True(ui.RingTurnable);
-        Assert.Equal(all, ui.RingTools.ToHashSet());
+        // ADR-0803 item 10: a large ring with no room for "does it hold" does not turn for it, and the command line has it.
+        Assert.Equal([.. all, BendingTool.Label(ui.Pieces.Texts)], ui.RingTools.ToHashSet());
         var shown = ui.RingLabels.ToList();
         Assert.Equal(shown, ui.RingTools.Take(shown.Count));
         Assert.Equal([WindowUi.MoveLabel, WindowUi.HideLabel, WindowUi.RemoveBodyLabel, WindowUi.FocusLabel], shown);

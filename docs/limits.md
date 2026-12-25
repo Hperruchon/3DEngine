@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 78 commands and 13 of the 39 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 33 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 79 commands and 14 of the 40 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 34 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
@@ -51,6 +51,9 @@ its reason. Two faces that meet on two separate parts, as on the two sides of a 
 feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
 union. The smallest size is 0.001 mm (ADR-0301).
 
+`RoundEdges` takes the same edges with one radius (ADR-0304). It refuses two edges with a common corner, and an edge that ends at an earlier round. Row
+B3.3 opens these corners. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
+
 **Promise 9, nothing in silence.**
 
 - `CheckFits` gives a word for flat faces and for a hole with its shaft. A cone, a ball, a part of a turn and an STL body are "not verified" (ADR-0299).
@@ -68,6 +71,9 @@ union. The smallest size is 0.001 mm (ADR-0301).
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
+- `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are
+  "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
+  The app does not know the direction of the layers of a print, so it uses the lower stiffness.
 - "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
   the gaps, the screws and the assembly.
 
@@ -106,13 +112,14 @@ stays the same. Manifold computes each boolean, each transform and each mesh. Ma
 - **Surfaces, a closed list of five:** plane, cylinder, cone, sphere, torus. Each one is analytic and exact.
 - **Curves, a closed list of three:** line, circle, ellipse. A fourth type records an approximate intersection, and it says so.
 - **Topology, a closed list of seven:** vertex, edge, coedge, loop, face, shell, solid.
-- **Operations, a closed list of six:** extrude a sketch, revolve a sketch, boolean, transform, flat chamfer, section by a plane.
+- **Operations, a closed list of seven:** extrude a sketch, revolve a sketch, boolean, transform, flat chamfer, section by a plane, round of a
+  square edge (ADR-0304).
 - **A pair of surfaces with no closed formula refuses.** The operation then continues in Manifold, and the app must say so
   (promise 9).
 - **Exact booleans exist for plane faces only** (ADR-0057). The owned kernel still stores a cylinder as 64 flat faces (ADR-0076).
 
-A change to a closed list needs an ADR. The rounds and the free forms are open, so the first package of each one writes that ADR
-before its code (ADR-0288). A kernel that can refuse is a kernel that one person can finish.
+A change to a closed list needs an ADR. The free forms are open, so their first package writes that ADR before its code (ADR-0288), as
+ADR-0304 did for the rounds. A kernel that can refuse is a kernel that one person can finish.
 
 ## The rules of construction
 

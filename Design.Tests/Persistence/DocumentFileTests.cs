@@ -130,6 +130,8 @@ public sealed class DocumentFileTests : IDisposable
         ["Hole"] = new HoleCommand { BodyId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), X = 1.5, Y = -2.25, Z = 3, Diameter = 6.5, Depth = 4.75 },
         // ADR-0301 item 1 (TASK-0662).
         ["ChamferEdges"] = new ChamferEdgesCommand { BodyId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+y,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}|face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+z", Size = 0.1 + 0.2 },
+        // ADR-0304 item 1 (TASK-0666).
+        ["RoundEdges"] = new RoundEdgesCommand { BodyId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+y,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}|face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+z", Radius = 0.1 + 0.2 },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },
         ["SetBodyVisibility"] = new SetBodyVisibilityCommand { BodyId = Guid.NewGuid(), Visible = false },
         ["Undo"] = new UndoCommand { ExpectedDocumentVersion = 4 },
