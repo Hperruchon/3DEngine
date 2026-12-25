@@ -2,7 +2,7 @@
 date: 2026-12-25
 commit: fd40f981
 ledger: v0.682
-previous: 2026-12-25-codebase-review.md
+previous: none
 ---
 
 # Codebase review — 2026-12-25, the second one

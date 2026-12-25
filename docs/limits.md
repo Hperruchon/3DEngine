@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 82 commands and 16 of the 41 queries
+**Promise 8, the same commands for all.** The window sends 47 of the 82 commands and 17 of the 41 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 35 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -89,7 +89,8 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
   radius 100 in a block with its face at 99.9. The drawing is all inside the block, so another block at 100 passes with a true gap of zero.
   The same is true where a round comes out of one flat face and goes on over the next, lower face, by less than this error.
 - The thin sharp edge of a cut round part has a larger error than the round part, so its word is "undecided" more often.
-- A step that cuts the face of a joint moves the attached body, and no message says so (E298).
+- A step that cuts the face of a joint moves the attached body, and no message says so (E298). A hollow that keeps the inside moves it by three times the
+  thickness of the wall in one example (E299).
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).
 - The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, a notch that goes

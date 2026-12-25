@@ -56,6 +56,9 @@ there, that commit has it. A citation that starts with `e4ded768:` is the name t
 - The list of the reviews: `git ls-tree --name-only e4ded768 docs/reviews/`.
 - A word in each old file: `git grep <word> e4ded768 -- tasks docs`.
 
+The commit `c22b41cf` (v0.702) holds what the third review of 2026-12-25 removed (TASK-1218): the ledger from v0.598 to v0.681, the tasks of these
+entries, two codebase reviews, one closed entry of the register and the old rows of the roadmap. The same commands open them.
+
 ## Docs and process
 
 | Path | Purpose |

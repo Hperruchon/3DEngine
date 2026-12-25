@@ -445,15 +445,5 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 ## Closed
 
-The cleaning of TASK-0653 deleted the entries before this one. `git show e4ded768:docs/register.md` gives each earlier one.
-
-### R-0112 · The word "correct" of a part stands in green beside a lid that the check of the gaps refuses
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Client.App/Ui/WindowUi.Panel.cs` (the panel of the body), `Client.App/Ui/WindowUi.Rows.cs`, TASK-0670, ADR-0306
-The panel of a body writes "Extrude · correct" when the last step of the body has no fault. It does not speak of the gaps, but a person can read it
-as a "good" for the lid. The pictures of B1.7 show it above "1 refusé". The words are in English in a French window. These files leave with B2.15.
-Exit: the panel of a part no longer writes "correct" in green, or B2.15 removes the two files.
-Closed 2026-12-25 by TASK-0671 (ADR-0307 item 8): the two files no longer write "correct".
+The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
+`git show c22b41cf:docs/register.md` give them.
