@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 using Design.Kernel;
 
 namespace Design.Core.Queries;
@@ -63,10 +64,13 @@ internal static class MeasureTarget
     }
 
     // Item 6: a face name is curved when its pieces lie on more than one plane: the facets of a cylinder, a cone, a
-    // sphere, a torus or an arc of a profile. GetFaces gives no normal for the same names.
+    // sphere, a torus or an arc of a profile. GetFaces gives no normal for the same names. ADR-0304 item 7: a cut can leave one facet of a
+    // round, and its name says that it is curved.
     public static bool IsCurved(KernelSolid solid, FaceTag tag)
     {
         ArgumentNullException.ThrowIfNull(solid);
+        if (tag.Element == RoundSection.Name)
+            return true;
         PlaneR? first = null;
         foreach (var polygon in solid.Polygons)
         {

@@ -131,6 +131,54 @@ public sealed class StepCylinderTests
         EachEdgeIsUsedTwiceOneEachWay(file);
     }
 
+    // ADR-0304 item 8: the turn of a body has the rounding of nine doubles, and the file still holds one true cylinder.
+    [NativeManifoldFact]
+    public async Task A_Turned_Cylinder_Is_One_Cylindrical_Face()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var cylinder = await Body(session, new CreateCylinderCommand { Radius = 10, Height = 20 });
+        await Body(session, new RotateCommand { BodyId = cylinder, Qw = 0.9, Qx = 0.3, Qy = 0.2, Qz = 0.1 });
+
+        var file = await Written(session);
+
+        Assert.Equal((1, 2), (file.Count("CYLINDRICAL_SURFACE"), file.Count("PLANE")));
+        EachEdgeIsUsedTwiceOneEachWay(file);
+        EachCircleTurnsWithItsPlane(file);
+    }
+
+    // ADR-0304 item 8: a hole through a round shares a line with it, and each cylinder has its own place for the ends of it. One is a
+    // band and the other one stays planes. Each end of an arc is on its circle. In the third and
+    // the fourth case, one cylinder has a corner on the line, so the other one only moves it.
+    [NativeManifoldTheory]
+    [InlineData(3, 19, 12, 3)]
+    [InlineData(5, 17, 10, 6)]
+    [InlineData(5, 19.9774392573, 9.4790630651, 3)]
+    [InlineData(5, 19.9399250177, 9.2327686559, 3)]
+    public async Task A_Hole_Through_A_Round_Is_One_Band_And_Planes(double radius, double x, double y, double diameter)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var box = await Body(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 20 });
+        var first = await Body(session, new RoundEdgesCommand { BodyId = box, Edges = $"face:{box}:+x,face:{box}:+y", Radius = radius });
+        await Body(session, new HoleCommand { BodyId = first, FeatureId = box, Element = "+z", X = x, Y = y, Z = 10, Diameter = diameter });
+
+        var file = await Written(session);
+
+        Assert.Equal(1, file.Count("CYLINDRICAL_SURFACE"));
+        EachEdgeIsUsedTwiceOneEachWay(file);
+        EachCircleTurnsWithItsPlane(file);
+        foreach (var edge in file.Of("EDGE_CURVE").Select(id => file.Instances[id].Attributes))
+        {
+            var circle = file.Instances[StepReader.Id(edge[3])];
+            if (circle.Name != "CIRCLE")
+                continue;
+            var centre = file.Point(StepReader.Id(file.Instances[StepReader.Id(circle.Attributes[1])].Attributes[1]));
+            Assert.All(new[] { file.Vertex(StepReader.Id(edge[1])), file.Vertex(StepReader.Id(edge[2])) }, end =>
+                Assert.Equal(StepReader.Real(circle.Attributes[2]), Math.Sqrt(Math.Pow(end.X - centre.X, 2) + Math.Pow(end.Y - centre.Y, 2) + Math.Pow(end.Z - centre.Z, 2)), 9));
+        }
+    }
+
     // Item 2: the ring needs the curve of the design: a radius that the vertices do not have, or an axis that is not at a right
     // angle to the planes of the two loops, gives no ring, and the true curve gives one.
     [NativeManifoldFact]

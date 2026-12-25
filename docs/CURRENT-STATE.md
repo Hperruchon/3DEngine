@@ -1811,3 +1811,26 @@ Proofs, on Windows only. FIT-9, FIT-65, FIT-104 and FIT-105 have their answers. 
 times. It found 5 critical, 2 high, 3 medium and 4 low findings. The critical and high ones are ways to a false good word. Each finding is corrected. No other
 agent read the last correction, which only gives more answers "not verified". A plate with ten holes and ten pins needs 6 to 9 seconds in a debug build. The app was not
 started by hand. This task did not read a run of main. Tests: 74 more. New diagnostic codes: 0.
+
+## v0.683 — A command makes a round on the edges of a body (B3.2, TASK-0666)
+
+The window shows no change. An agent and a script can round the edges of a body (ADR-0304).
+
+- `RoundEdges` takes a body, one or more edges and one radius. 3 mm on an edge of 30 mm removes 57.942 mm³ true, and 58.283 mm³ with facets. A new size of
+  the body, undo, redo, and a save with an open make the same round again.
+- The edge, its law and its refusals are those of the chamfer (ADR-0301). The two commands share one code, and only the section of the cut differs.
+- The STEP file holds one true cylinder for each round. A round, a hole and a shaft of a turned body are true cylinders there too: before, each one was
+  64 planes. When two cylinders meet on one line, the file has one of them as a cylinder and the other one as planes.
+- An edge of a turned body is accepted. Until now a turn about a general axis made half of the edges fail with a false reason, for a chamfer too.
+- `GetMassProperties` gives the true volume of a body with flat faces and rounds. With a hole beside a round it gives the volume of the facets, with its flag.
+- A round is curved for each check, also when a cut leaves one facet of it. `CheckFits` gives "not verified" on it, and a screw refuses it as its hole.
+- Not covered: two edges with a common corner, and an edge that ends at an earlier round (B3.3). `CheckScrews` can take a round on the axis of a screw as a
+  hole, and the STEP file of a hole just beside a chamfer can have two sides that cross (R-0110).
+
+Proofs, on Windows only. The cases of B3.0 for a round give their answers. The old projects open with the same design. A picture of a box with four rounds is
+right. Each planted fault makes a test fail. The random judge of the task cut 5,502 edges and found no wrong one. That run came before the last correction.
+The review of another agent found two high and three low findings. Its second look found one critical finding: the correction refused a chamfer that a file since v0.672
+can hold, so the file did not open. The chamfer has its first law of the room again. The third look opened 1,208 such files with the same bodies. It found one medium and two low
+findings: a round could be accepted although the true circle of a shallow groove in the end face came into it. The agent accepts ADR-0304 with the correction.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 43 more. New diagnostic codes: none.
+Open entries: one new, R-0110. Open findings: none.

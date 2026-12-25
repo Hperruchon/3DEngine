@@ -51,6 +51,8 @@ refused, or an answer does not have its shape, the test fails.
   `face:<featureId>:+y,face:<featureId>:+z|face:<featureId>:+x,face:<featureId>:+z`. Put the edges that meet at a corner in one step: a corner that
   an earlier step cut is refused. An edge that goes on along another feature is refused too. A straight outside edge between two square flat faces is accepted, and each other edge gives an `E-EDGE-*` code
   (ADR-0301).
+- **Round an edge with `RoundEdges`.** `RoundEdges` takes `bodyId`, `edges` in the same form, and one `radius`. Two edges with a common corner are
+  refused, also in one step, and so is an edge that ends at an earlier round. `GetFaces` gives the new face the element `round` (ADR-0304).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of

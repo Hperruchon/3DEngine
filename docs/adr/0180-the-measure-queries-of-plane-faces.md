@@ -383,3 +383,4 @@ builds its pair check on item 4.
 - 2026-11-21 · TASK-0449 · Item 17: the angle of the side of an arc that bites into the profile, from the side of the
   material (finding E235, Q6 A of the third codebase review of 2026-11-21).
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
+- 2026-12-25 · TASK-0666 · Item 14: a body of plane faces with rounds has a true volume too (ADR-0304 item 6).

@@ -308,6 +308,7 @@ names. Do not read all of them.
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
 | [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Amended | Geometry, assembly, calculation | 0250, 0252 | 0303 |
 | [0302](0302-the-thinnest-and-the-thickest-flat-wall.md) | The thinnest and the thickest flat wall of a body | Accepted | Geometry, agent | — | — |
+| [0304](0304-the-round-of-an-edge.md) | The round of an edge is an operation of the engine, and its face is a true cylinder | Accepted | Geometry, commands | — | — |
 | [0301](0301-the-flat-chamfer-of-an-edge.md) | The flat chamfer of an edge, and the name of an edge in a command | Accepted | Geometry, commands | — | — |
 | [0402](0402-the-method-of-the-ground.md) | The ground is a hard contact, and it says when it has no answer | Accepted | Calculation, motion | — | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Accepted | Geometry, assembly, calculation | 0253, 0299 | — |

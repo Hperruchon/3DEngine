@@ -27,7 +27,7 @@ public sealed class StepSampleFilesTests
         var samples = await Task.WhenAll(Shapes().Select(shape => Task.Run(() => Make(shape.Name, shape.Volume, shape.Build))));
 
         Assert.Equal(
-            [("box", 1, 6, 0), ("hollow-box", 1, 12, 0), ("named-box", 1, 6, 0), ("cylinder", 1, 3, 1), ("plate-with-hole", 1, 7, 1),
+            [("box", 1, 6, 0), ("hollow-box", 1, 12, 0), ("named-box", 1, 6, 0), ("cylinder", 1, 3, 1), ("plate-with-hole", 1, 7, 1), ("turned-round", 1, 7, 1),
              ("bulge", 1, 6, 1), ("bite", 1, 6, 1), ("rounded-corner", 1, 7, 1), ("slot-with-hole", 1, 7, 3), ("flat-shaft", 1, 4, 1),
              ("hole-opened-by-slot", 1, 10, 1)],
             samples.Select(sample => (sample.Name, sample.Solids, sample.Faces, sample.Cylinders)));
@@ -85,6 +85,12 @@ public sealed class StepSampleFilesTests
         {
             var plate = await Body(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 });
             await Body(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 5, Y = -3, Z = 5, Diameter = 6 });
+        });
+        yield return ("turned-round", 180000 - ((1 - (Math.PI / 4)) * 9 * 30), async session =>
+        {
+            var box = await Body(session, new CreateBoxCommand { SizeX = 100, SizeY = 60, SizeZ = 30 });
+            var round = await Body(session, new RoundEdgesCommand { BodyId = box, Edges = $"face:{box}:+x,face:{box}:+y", Radius = 3 });
+            await Body(session, new RotateCommand { BodyId = round, Qw = 0.9, Qx = 0.3, Qy = 0.2, Qz = 0.1 });
         });
         yield return ("bulge", (100 + (12.5 * Math.PI)) * 4, session => ArcExtrude(session, bite: false));
         yield return ("bite", (100 - (12.5 * Math.PI)) * 4, session => ArcExtrude(session, bite: true));
