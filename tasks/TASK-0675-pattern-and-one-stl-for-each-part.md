@@ -69,6 +69,9 @@ Weakest: nobody tried the dialogs of a phone or started the app by hand. The num
 
 Self-review: the pictures in French of the two sizes were read. The first one showed cut words on the card; corrected.
 
+Review by another agent: one high and two medium findings on the ribs and the export, and the pad that stayed at a sketch; all corrected. Open: the direction on a round face. No test ran the export dialogs of a phone.
+
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-6-pattern`, from main at v0.723. The tool, the files, the card, their tests and the documents.
+- 2026-12-25: the findings of the review: the direction of the ribs, the lines of an export that stops, the pad at a sketch.

@@ -71,7 +71,7 @@ public sealed class JoinHoleTests
         Assert.All(ways, way => Assert.True(way.Y == ways[0].Y && way.W - way.Y >= screen.Ui.LeastControlHeight - 1 && way.Z <= card.Z));
         screen.Press(FunctionTool.CrossItem);
         Assert.Null(screen.Ui.ItemRectangle(FunctionTool.Item(0)));
-        screen.Do(new JoinAction(screen.Button));
+        screen.Do(new JoinAction(screen.Lid));
         screen.Press(FunctionTool.Item(1));
         screen.Press(FunctionTool.Item(0));
 
@@ -164,9 +164,9 @@ public sealed class JoinHoleTests
         await screen.Wait();
         if (turned)
         {
-            var half = Math.Sqrt(0.5);
-            await screen.Send(new PlaceBodyCommand { BodyId = screen.Lid, Qw = half, Qx = 0, Qy = 0, Qz = half, Dx = 6.6, Dy = -56.6, Dz = 0 });
-            screen.Move(new BodyPlacement(half, 0, 0, half, 6.6, -56.6, 0));
+            // A quarter turn as a quaternion that is not of length one, which PlaceBody keeps.
+            await screen.Send(new PlaceBodyCommand { BodyId = screen.Lid, Qw = 1, Qx = 0, Qy = 0, Qz = 1, Dx = 6.6, Dy = -56.6, Dz = 0 });
+            screen.Move(new BodyPlacement(1, 0, 0, 1, 6.6, -56.6, 0));
         }
 
         screen.Select(screen.Lid);
@@ -180,6 +180,19 @@ public sealed class JoinHoleTests
         Assert.Equal((screen.Lid, 2d, 2d, (double?)10d), (last.BodyId, last.Width, last.Height, last.Pitch));
         Assert.Equal((1d, 0d), (Math.Round(Math.Abs(last.DirectionX) / Math.Abs(last.DirectionX + last.DirectionY + last.DirectionZ), 9), Math.Round(last.DirectionY, 9)));
         Assert.StartsWith("Ribs made", screen.Line.Text);
+    }
+
+    [Fact]
+    public async Task A_Sketch_Closes_The_Pad_Of_The_Ribs()
+    {
+        using var screen = await FitScreen.Open(1440, 900, false);
+        await screen.Wait();
+        screen.Select(screen.Lid);
+        screen.Do(new HoleAction(screen.Lid, true));
+        Assert.True(screen.Tap(45, -25, 14));
+        screen.Do(new NewSketchAction(Guid.NewGuid()));
+
+        Assert.Null(screen.Ui.ItemRectangle(WindowUi.PadItem("Apply")));
     }
 
     [VulkanImageFact]

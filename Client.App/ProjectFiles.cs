@@ -78,6 +78,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // Row B2.6: the parts that wait for their dialog, and the parts of this export that give no file.
     private List<Design.Core.Export.StlExport.PrintPart>? _parts;
     private List<Design.Core.Export.StlExport.PrintPart> _left = [];
+    private List<string> _written = [];
 
     // True while the question before a change of project waits for its answer.
     public bool Asking { get; private set; }
@@ -137,8 +138,11 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     public FileOutcome Export()
     {
+        if (!dialogs.Save(StlFilter, StlPattern, DialogPurpose.ExportStl, Project() is { } project ? Path.ChangeExtension(project, ".stl") : null))
+            return BusyOutcome;
+        // Only a dialog that opened ends the export that waits.
         _parts = null;
-        return dialogs.Save(StlFilter, StlPattern, DialogPurpose.ExportStl, Project() is { } project ? Path.ChangeExtension(project, ".stl") : null) ? default : BusyOutcome;
+        return default;
     }
 
     // ADR-0268 item 1: the export dialog of a STEP file starts at the name of the project with ".step".
@@ -214,8 +218,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
             if (purpose == DialogPurpose.ExportStl && _parts is { } open)
             {
                 _parts = null;
-                var none = WindowTexts.Say("file.part-left", string.Join(", ", open.Select(part => part.File)));
-                return new FileOutcome(none, (string.Empty, none));
+                return Exported(_written, open, failure is null ? null : WindowTexts.Say("file.dialog-failed", failure));
             }
 
             return failure is null ? default : new FileOutcome(WindowTexts.Say("file.dialog-failed", failure), (string.Empty, WindowTexts.Say("file.dialog-failed", failure)));
@@ -275,11 +278,12 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         if (_parts is { } waiting)
         {
             _parts = null;
-            return WriteBytes(path, waiting[0].Content!) ?? Next(path, waiting);
+            return WriteBytes(path, waiting[0].Content!) is { } lost ? Exported(_written, waiting, lost.Line) : Next(path, waiting);
         }
 
         var parts = host.Session.ReadGeometry(Design.Core.Export.StlExport.Print).GetAwaiter().GetResult();
         _left = [.. parts.Where(part => part.Content is null)];
+        _written = [];
         var good = parts.Where(part => part.Content is not null).ToList();
         if (good.Count == 0)
             return _left.Count > 0 ? Refused(_left[0].Error!) : new FileOutcome(WindowTexts.Say("file.no-part"), (string.Empty, WindowTexts.Say("file.no-part")));
@@ -288,39 +292,42 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         if (IsContent(path))
             return WriteBytes(path, good[0].Content!) ?? Next(path, good);
 
-        var written = new List<string>();
-        foreach (var part in good)
+        for (var i = 0; i < good.Count; i++)
         {
-            var file = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(path)}-{part.File}");
-            if (WriteBytes(file, part.Content!) is { } failed)
-                return failed;
-            written.Add(Path.GetFileName(file));
+            var file = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(path)}-{good[i].File}");
+            if (WriteBytes(file, good[i].Content!) is { } failed)
+                return Exported(_written, good.Skip(i), failed.Line);
+            _written.Add(Path.GetFileName(file));
         }
 
-        return Exported(written);
+        return Exported(_written);
     }
 
     // The part at the head of the list has its file. The next part asks for its own file.
     private FileOutcome Next(string path, List<Design.Core.Export.StlExport.PrintPart> parts)
     {
         var done = parts[0].File;
-        if (parts.Count == 1)
-            return Exported([done]);
+        _written.Add(done);
         parts.RemoveAt(0);
+        if (parts.Count == 0)
+            return Exported(_written);
         if (!dialogs.Save(StlFilter, StlPattern, DialogPurpose.ExportStl, parts[0].File))
-            return BusyOutcome;
+            return Exported(_written, parts, BusyOutcome.Line);
         _parts = parts;
         return new FileOutcome(WindowTexts.Say("file.exported-next", done, parts[0].File));
     }
 
-    // A part that gives no file has its name and its reason, and the line is then a refusal.
-    private FileOutcome Exported(IReadOnlyList<string> written)
+    // The files that are there, then each part with no file: those not chosen, then those refused, with their reason.
+    private FileOutcome Exported(IReadOnlyList<string> written, IEnumerable<Design.Core.Export.StlExport.PrintPart>? missing = null, string? why = null)
     {
-        var line = WindowTexts.Say("file.exported-parts", string.Join(", ", written));
-        if (_left.Count == 0)
-            return new FileOutcome(line);
-        line += " " + WindowTexts.Say("file.part-left", string.Join(" ", _left.Select(part => $"{part.File} ({ReasonTexts.Of(part.Error!)})")));
-        return new FileOutcome(line, (_left[0].Error!.Code, line));
+        var left = (missing ?? []).Select(part => part.File).Concat(_left.Select(part => $"{part.File} ({ReasonTexts.Of(part.Error!)})")).ToList();
+        var line = string.Join(' ', new[]
+        {
+            written.Count > 0 ? WindowTexts.Say("file.exported-parts", string.Join(", ", written)) : null,
+            left.Count > 0 ? WindowTexts.Say("file.part-left", string.Join(", ", left)) : null,
+            why,
+        }.OfType<string>());
+        return left.Count == 0 && why is null ? new FileOutcome(line) : new FileOutcome(line, (_left.Count > 0 ? _left[0].Error!.Code : string.Empty, line));
     }
 
     // ADR-0268 item 2: the live bodies as one STEP file at the path (ADR-0070); the file of the project does not change. A body that

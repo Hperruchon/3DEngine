@@ -47,7 +47,7 @@ Animer has no tool yet.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 
-« Répéter » in the window makes raised ribs on a plane face, along the longest side of the face, with no margin. It shows no preview and it cannot change the ribs afterwards. Its number pad can lie over the part.
+« Répéter » in the window makes raised ribs on a plane face, along the longest side of the face, with no margin. On a round face, the direction is one small edge of the circle, so it is arbitrary. It shows no preview and it cannot change the ribs afterwards. Its number pad can lie over the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and it replaces a file of the same name with no question. No test ran the dialogs of a phone.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.

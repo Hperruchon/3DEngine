@@ -285,6 +285,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = null;
                 JoinArm.End();
                 HoleArm.End();
+                // A number pad that is open would send its command during the sketch.
+                _ui.EndPad(null);
             }
 
             if (AcceptHold.Held(action, ProposalAccept))
@@ -555,10 +557,12 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         : _actions.Hole(hole.Body, hole.Face, hole.Point, hole.Diameter, hole.Depth));
                     break;
                 case RibsAction ribs:
-                    var moved = _scene.PlacementOf(ribs.Body) != ribs.At;
-                    _ui.EndPad(moved ? WindowTexts.Say("hole.moved") : null);
-                    if (!moved)
-                        _line.Text = _actions.Ribs(ribs.Body, ribs.Face, ribs.Along, ribs.Width, ribs.Height, ribs.Pitch);
+                    // A refusal stays in the pad with its three values (ADR-0032 item 8).
+                    var (refused, made) = _scene.PlacementOf(ribs.Body) != ribs.At ? (WindowTexts.Say("hole.moved"), null)
+                        : _actions.Ribs(ribs.Body, ribs.Face, ribs.At, ribs.Width, ribs.Height, ribs.Pitch);
+                    _ui.EndPad(refused);
+                    if (refused is null)
+                        _line.Text = made;
                     break;
                 case SketchOnSelectedFaceAction:
                     _line.Text = SketchOnSelectedFace();
@@ -751,9 +755,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         var (placement, point) = (_scene.PlacementOf(body), hit.Point);
         if (HoleArm.Ribs)
         {
-            var along = _actions.LongSide(body, face, placement);
             _ui.OpenPad(new NumericPad(WindowTexts.Say("tool.repeat"), _host.Session.LengthUnit, new(WindowTexts.Say("repeat.width"), "2"), new(WindowTexts.Say("repeat.height"), "2"),
-                new(WindowTexts.Say("repeat.pitch"), "10")), values => new RibsAction(body, face, along, values[0], values[1], values[2], placement), scope: WindowUi.PadScope.Body);
+                new(WindowTexts.Say("repeat.pitch"), "10")), values => new RibsAction(body, face, values[0], values[1], values[2], placement), scope: WindowUi.PadScope.Body);
             return null;
         }
 
