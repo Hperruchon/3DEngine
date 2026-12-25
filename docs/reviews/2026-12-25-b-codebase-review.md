@@ -104,10 +104,11 @@ The authority diagram of `CLAUDE.md` holds. `DependencyDirectionGateTests` passe
 #### E290 · High · The gap limit passes for round parts that touch or go into each other · Observed
 
 - **Where.** `Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs:158`, `CheckInterferenceQueryHandler.cs:146`.
-- **What.** The two checks compare the gap of the 64 flat faces with the limit. The true circle is outside these faces, by up to 0.0012 x the radius. `CheckFits`
-  adds this depth since v0.682, and these two do not. No decision and no line of `docs/limits.md` says it for a gap. **[Observed]**
+- **What.** The two checks compare the gap of the 64 flat faces with the limit. The true circle is outside these faces, by up to 0.0012 x the radius, and
+  a sphere by about 0.0024 x. The errors of the two parts add. `CheckFits` adds this depth since v0.682, and these two do not. No decision and no line of `docs/limits.md` says it for a gap. **[Observed]**
 - **Evidence.** A shaft with a radius of 100 mm, turned by a half face, beside a flat plate, limit 0.07 mm. With a true contact the two say "pass" with 0.1205 mm.
-  With a true overlap of 0.04 mm they say "pass" with 0.0805 mm. A radius of 15 mm with a true gap of 0.200 and a limit of 0.21 also passes. By hand,
+  With a true overlap of 0.04 mm they say "pass" with 0.0805 mm. A radius of 15 mm with a true gap of 0.200 and a limit of 0.21 also passes. Two
+  cylinders of 100 mm in contact pass a limit of 0.2 with 0.2409, and a sphere of 100 mm on a plate passes it with 0.2402. By hand,
   100 x (1 - cos(180°/64)) = 0.1205. `CheckFits` says "not verified" for the same parts. **[Observed]**
 - **Correction.** Take the depth of the faces of the two bodies from the gap. When the limit is between the two values, the word is "undecided". **[Recommended]**
 
@@ -208,4 +209,4 @@ A random judge with round parts goes with this task. The present judges have box
 
 ## Questions for the owner
 
-None now. The page of the next stop asks if a joint keeps its place when a step cuts its face (E298). Until then the correction is the warning.
+None now. The page of the owner says that the next stop will ask if a joint keeps its place when a step cuts its face (E298). Until then the correction is the warning.

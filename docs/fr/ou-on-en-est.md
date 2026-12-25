@@ -81,6 +81,8 @@ pas de l'auteur.
 - Donner un dossier avec des copies de ses anciens projets. Sans lui, les essais utilisent des fichiers fabriqués.
 - Dire quels anciens projets peuvent servir de test public. La réponse « aucun » ne bloque rien.
 - Venir essayer l'app aux grands arrêts, avec le téléphone sur son câble : la page de chaque arrêt dit quoi essayer.
+- Au prochain rendez-vous, une question : quand tu coupes ou perces une face qui porte une pièce attachée, cette pièce doit-elle rester à sa place ?
+  Aujourd'hui elle suit le milieu de la face. Le changer modifierait d'anciens dessins.
 - Plus tard, créer la clé qui signe l'app Android.
 
 ## Les défauts connus
@@ -89,16 +91,16 @@ Un essai garde maintenant chaque mauvaise réponse trouvée dans les contrôles.
 Le premier jalon les corrige ou les change en « pas vérifié ». Le calcul trop long de la boîte et les vis dans l'ordre de montage
 viennent plus tard.
 
-- Corrigé : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
+- Corrigé, sauf pour les pièces rondes (voir plus bas) : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
   traversent. Le contrôle des collisions répond maintenant la même chose.
 - Corrigé : une pièce en défaut garde sa marque après chaque étape. Les contrôles des vis et du tournevis disent « pas vérifié » quand ils ne peuvent
   pas lire une pièce, et ils la nomment. Le contrôle des parois aussi, quand il n'a pas fini de chercher. L'impression refuse une pièce en défaut.
 - Corrigé, à essayer sur le vrai téléphone : un enregistrement raté se voit, le travail reste, et le téléphone ne remplace plus tout seul un
   fichier que le PC a changé.
-- **À corriger en premier, trouvé par la deuxième relecture du code du 25 décembre :** le contrôle « jeu minimum » peut dire « bon » pour une grosse pièce
-  ronde qui touche une autre pièce. L'app dessine un rond avec 64 petites faces plates, et ce contrôle mesure ces faces. L'erreur est de 0,12 mm pour
+- **À corriger en premier, trouvé par la deuxième relecture du code du 25 décembre :** le contrôle « jeu minimum » et celui des
+  collisions peuvent dire « bon » pour une grosse pièce ronde qui touche une autre pièce. L'app dessine un rond avec 64 petites faces plates, et ils mesurent ces faces. L'erreur est de 0,12 mm pour
   un rayon de 100 mm. Le contrôle des fonctions, lui, dit bien « pas vérifié ».
-- Quand tu coupes ou perces une face qui porte une pièce attachée, la pièce attachée peut bouger un peu, et l'app ne le dit pas. Un message arrive.
+- Quand tu coupes ou perces une face qui porte une pièce attachée, la pièce attachée peut bouger un peu, et l'app ne le dit pas encore. Un message sera ajouté.
 - Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
 - Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
   même si la vis la traverse.

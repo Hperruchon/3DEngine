@@ -63,8 +63,8 @@ union. The smallest size is 0.001 mm (ADR-0301).
   it can be in the way (ADR-0401).
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
-- The gap limit of `CheckWallsAndGaps` and of `CheckInterference` measures the 64 flat faces of a round part. The true gap can be smaller by up to 0.0012 x the
-  radius, and the word can be "pass" for two parts that touch (E290 of the review of 2026-12-25-b). `CheckFits` does not have this fault.
+- The gap limit of `CheckWallsAndGaps` and of `CheckInterference` measures the 64 flat faces of a round part. The true gap can be smaller: by
+  0.0012 x the radius for a cylinder and about 0.0024 x for a sphere, and the errors of the two parts add. The word can be "pass" for two parts that touch (E290 of the review of 2026-12-25-b). `CheckFits` does not have this fault.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
