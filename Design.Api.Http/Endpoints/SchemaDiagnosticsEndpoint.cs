@@ -88,6 +88,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.FeatureIdInUse,        "Error",   "FEATURE"), // ADR-0049 item 2, TASK-0163
         new(DiagnosticCodes.FeatureNotFound,       "Error",   "FEATURE"), // ADR-0049 item 2, TASK-0163
         new(DiagnosticCodes.FeatureRebuildFailed,  "Warning", "FEATURE"), // ADR-0049 item 5, TASK-0163
+        new(DiagnosticCodes.FeatureNotRemovable,   "Error",   "FEATURE"), // ADR-0609 item 4, TASK-1214
         new(DiagnosticCodes.FeatureSizeIdInUse,       "Error",   "FEATURE"), // ADR-0245 item 2, TASK-0558
         new(DiagnosticCodes.FeatureSizeNotFound,      "Error",   "FEATURE"), // ADR-0245 item 2, TASK-0558
         new(DiagnosticCodes.FeatureSizeRebuildFailed, "Warning", "FEATURE"), // ADR-0245 item 5, TASK-0558

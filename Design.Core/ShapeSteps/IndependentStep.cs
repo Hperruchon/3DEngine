@@ -14,6 +14,12 @@ internal sealed class IndependentStep(MakeIndependentCommand make) : LaterStep(m
 {
     public override IReadOnlyList<Guid> Operands => [make.BodyId];
 
+    public override IReadOnlyList<Guid> Names => [];
+
+    public override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public override Command? Resized(Command size) => null;
+
     public override IEnumerable<Guid> Copies => [];
 
     public override Guid? Source => null;

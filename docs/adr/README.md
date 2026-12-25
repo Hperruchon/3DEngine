@@ -67,7 +67,7 @@ names. Do not read all of them.
 | [0051](0051-references-and-datum-on-a-face.md) | The references to the elements of a feature, and a datum on a face | Amended | Contracts, feature graph, sketch | 0012, 0031, 0033, 0036, 0039 | 0052, 0053, 0059, 0112, 0297 |
 | [0052](0052-edge-and-vertex-references-in-a-sketch.md) | The edges and the vertices of a feature as references in a sketch | Accepted | Contracts, feature graph, sketch | 0033, 0035, 0036, 0051 | — |
 | [0053](0053-desktop-sketch-on-a-face.md) | The desktop starts a sketch on a face, and draws a sketch on a datum of the Document | Amended | Desktop, sketch, feature graph | 0029, 0034, 0051 | 0059 |
-| [0054](0054-ordered-feature-list.md) | The ordered feature list, a fold of the log | Amended | Feature graph, runtime | 0039 | 0055, 0245, 0246 |
+| [0054](0054-ordered-feature-list.md) | The ordered feature list, a fold of the log | Amended | Feature graph, runtime | 0039 | 0055, 0245, 0246, 0609 |
 | [0055](0055-regeneration.md) | The regeneration of the features after an edit | Amended | Feature graph, geometry, runtime | 0037, 0039, 0054 | 0059 |
 | [0056](0056-dimension-overlay.md) | The dimension overlay of the desktop | Amended | Desktop, renderer | — | 0125, 0174, 0234 |
 | [0057](0057-planar-subtract-in-the-owned-kernel.md) | The exact planar subtract of the owned kernel, with the provenance of each face | Amended | Kernel, geometry, determinism | — | 0058, 0181 |
@@ -250,7 +250,7 @@ names. Do not read all of them.
 | [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243, 0248 |
 | [0243](0243-the-window-sends-the-context-and-draws-the-targets.md) | The window sends the context of the person and draws the targets of a proposal | Accepted | Agent, window | 0092, 0218, 0242 | — |
 | [0244](0244-one-harness-takes-the-builder-of-a-scenario-and-its-criteria.md) | One harness takes the builder of a scenario and its criteria as data | Accepted | Tests, scenarios | — | — |
-| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Accepted | Feature graph, window, assembly | 0054, 0229 | — |
+| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Amended | Feature graph, window, assembly | 0054, 0229 | 0609 |
 | [0246](0246-the-removal-of-a-body-and-its-dependants.md) | The removal of a body, and its dependants as unresolved references | Amended | Feature graph, window, agent | 0054, 0122, 0131, 0187, 0218 | 0247 |
 | [0247](0247-the-shelf-with-the-person-and-the-agent.md) | The shelf with the person and the agent - four window tests, the run of the owner, and the two gaps they found | Accepted | Window, agent, surface | 0185, 0187, 0246 | — |
 | [0248](0248-the-targets-of-the-review-of-a-fork.md) | The targets of the review of a fork | Accepted | Agent, surface | 0220, 0242 | — |
@@ -324,6 +324,7 @@ names. Do not read all of them.
 | [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608 |
 | [0608](0608-a-hollow-contour-with-its-rounds.md) | A hollow contour with its rounds | Accepted | Geometry, commands | 0607 | — |
+| [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245 | — |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |

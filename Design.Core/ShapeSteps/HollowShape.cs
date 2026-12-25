@@ -169,6 +169,9 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
     {
         if (graph.Step(handle) is not { } step)
             return null;
+        // ADR-0609 item 3: a removed step leaves the body as it was.
+        if (step.Skips is { } same)
+            return Placed(graph, same, rounds);
         if (step.Command is RoundEdgesCommand round)
         {
             var before = Placed(graph, round.BodyId, rounds);

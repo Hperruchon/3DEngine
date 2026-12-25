@@ -15,6 +15,12 @@ internal sealed class HoleStep(HoleCommand hole) : LaterStep(hole)
 {
     public override IReadOnlyList<Guid> Operands => [hole.BodyId];
 
+    public override IReadOnlyList<Guid> Names => [hole.FeatureId];
+
+    public override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public override Command? Resized(Command size) => null;
+
     public override IEnumerable<Guid> Copies => [];
 
     public override Guid? Source => null;

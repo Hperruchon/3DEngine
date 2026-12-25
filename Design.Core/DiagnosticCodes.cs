@@ -147,6 +147,9 @@ public static class DiagnosticCodes
     public const string FeatureNotFound = "E-FEATURE-NOT-FOUND";
     public const string FeatureRebuildFailed = "W-FEATURE-REBUILD-FAILED";
 
+    // ADR-0609 item 4 (row B3.5, TASK-1214): RemoveFeature on a step that cannot leave, or that a step or a record in effect names.
+    public const string FeatureNotRemovable = "E-FEATURE-NOT-REMOVABLE";
+
     // ADR-0245 (phase P12, TASK-0558): an edit of the size of a box or a cylinder.
     public const string FeatureSizeIdInUse = "E-FEATURE-SIZE-ID-IN-USE";
     public const string FeatureSizeNotFound = "E-FEATURE-SIZE-NOT-FOUND";

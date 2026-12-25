@@ -14,6 +14,12 @@ internal abstract class PairStep(Command command, Guid first, Guid second) : Lat
 {
     public sealed override IReadOnlyList<Guid> Operands => [first, second];
 
+    public sealed override IReadOnlyList<Guid> Names => [];
+
+    public sealed override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public sealed override Command? Resized(Command size) => null;
+
     public sealed override IEnumerable<Guid> Copies => [];
 
     public sealed override Guid? Source => null;

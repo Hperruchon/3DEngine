@@ -12,6 +12,11 @@ namespace Design.Core.ShapeSteps;
 // cylinders with a common corner meet on one curve, and three meet an eighth of a ball.
 internal sealed class RoundStep(RoundEdgesCommand round) : EdgeStep(round, round.BodyId, round.Edges, () => new RoundSection(round.Radius))
 {
+    public override IReadOnlyDictionary<string, double>? Sizes => new Dictionary<string, double> { ["radius"] = round.Radius };
+
+    // ADR-0609 item 1.
+    public override Command? Resized(Command size) => size is SetRoundCommand set ? round with { Edges = set.Edges, Radius = set.Radius } : null;
+
     // Item 5: the curves of the body, and one cylinder for each edge and one ball for each corner of three edges, in the frame of the body.
     public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle)
     {

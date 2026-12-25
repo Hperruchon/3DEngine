@@ -458,7 +458,7 @@ internal sealed class BodyActions(DocumentSession session)
     // GetFeatures, or null for another feature.
     public (string Kind, IReadOnlyDictionary<string, double> Values)? Size(Guid feature)
         => session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features
-            .FirstOrDefault(row => row.FeatureId == feature) is { Values: { } values } found ? (found.Kind, values) : null;
+            .FirstOrDefault(row => row.FeatureId == feature) is { Kind: WindowUi.BoxKind or WindowUi.CylinderKind, Values: { } values } found ? (found.Kind, values) : null;
 
     // ADR-0245 item 7: the name of the box or the cylinder that made a face, or null. The kind of a feature never changes, so
     // the frame asks GetFeatures one time for each feature.

@@ -14,6 +14,12 @@ internal abstract class SharedShapeStep(Command command, Guid source) : LaterSte
 {
     public sealed override IReadOnlyList<Guid> Operands => [];
 
+    public sealed override IReadOnlyList<Guid> Names => [];
+
+    public sealed override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public sealed override Command? Resized(Command size) => null;
+
     public sealed override Guid? Source => source;
 
     public sealed override bool Freezes => false;

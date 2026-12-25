@@ -72,6 +72,7 @@ internal static class ReasonTexts
         Codes.ImageSizeInvalid => "reason.image-size",
         Codes.ImageScaleInvalid or Codes.ImageCalibrationInvalid => "reason.image-calibration",
         Codes.FeatureNotFound or Codes.FeatureSizeNotFound => "reason.feature-not-found",
+        Codes.FeatureNotRemovable => "reason.feature-not-removable",
         Codes.ExportRange => "reason.export-range",
         Codes.ExportNotPrint => "reason.export-not-print",
         Codes.ExportMeshOpen => "reason.export-open",

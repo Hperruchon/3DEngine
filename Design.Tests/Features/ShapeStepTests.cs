@@ -160,8 +160,9 @@ public class ShapeStepTests
     [Fact]
     public void Each_Step_Has_Its_Line()
     {
+        // A RemovedStep has no command in the log, so it has no line (ADR-0609 item 3).
         var made = ShapeStepList.All.Select(line => line.Make((Design.Contracts.Command)Activator.CreateInstance(line.Command)!)).ToList();
-        Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract).Select(type => type.Name).Order(), made.Select(step => step.GetType().Name).Order());
+        Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract && type != typeof(RemovedStep)).Select(type => type.Name).Order(), made.Select(step => step.GetType().Name).Order());
         Assert.All(made.Zip(ShapeStepList.All), pair => Assert.IsType(pair.Second.Command, pair.First.Command));
 
         // A step whose size a command changes names this command in its line, and its class answers with the new size and the names of the sizes.

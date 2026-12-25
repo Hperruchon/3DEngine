@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 82 commandes, qui changent le dessin, et 41 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
+L'app compte 85 commandes, qui changent le dessin, et 41 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -23,6 +23,8 @@ commandes et 17 questions. Le reste passe par l'agent.
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre | Agent |
 | Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
+| Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi | Agent |
+| Enlever un trou, un chanfrein, un arrondi, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |

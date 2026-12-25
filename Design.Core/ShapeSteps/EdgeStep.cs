@@ -13,7 +13,11 @@ namespace Design.Core.ShapeSteps;
 // the cut follows a face that a rebuild moves.
 internal abstract class EdgeStep(Command command, Guid body, string edges, Func<CutSection> sectionOf) : LaterStep(command)
 {
+    public string EdgeNames => edges;
+
     public sealed override IReadOnlyList<Guid> Operands => [body];
+
+    public sealed override IReadOnlyList<Guid> Names => [.. EdgeName.Read(edges).Edges.SelectMany(edge => new[] { edge.First.Feature, edge.Second.Feature }).Distinct()];
 
     public sealed override IEnumerable<Guid> Copies => [];
 
@@ -41,7 +45,8 @@ internal abstract class EdgeStep(Command command, Guid body, string edges, Func<
         var (source, changed, failure) = run.Evaluate(body);
         if (failure is not null)
             return (handle, false, failure);
-        if (!changed)
+        // ADR-0609 item 1: the command of the step can hold a new size from an earlier edit, so its first solid is not the solid now.
+        if (!changed && !run.HasNewSize(handle))
             return (handle, false, null);
         var (solid, reason) = run.Kernel(body);
         if (solid is null)
