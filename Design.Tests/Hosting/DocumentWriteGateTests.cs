@@ -43,7 +43,7 @@ public class DocumentWriteGateTests
     private const string Bus = "Design.Core/CommandBus.cs";
 
     private static readonly string[] DesignProjects =
-        ["Design.Contracts", "Design.Core", "Design.Kernel", "Design.Geometry.Manifold", "Design.Api.Http", "Design.Api.Http.Server", "Design.Cli"];
+        ["Design.Contracts", "Design.Core", "Design.Kernel", "Design.Values", "Design.Geometry.Manifold", "Design.Api.Http", "Design.Api.Http.Server", "Design.Cli"];
 
     // The reads of the internal scope. Each other internal or public method of the Document is a write, so a new method is a
     // write until this list names it.

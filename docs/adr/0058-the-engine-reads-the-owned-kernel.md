@@ -7,7 +7,7 @@ date: 2026-11-05
 supersedes: []
 superseded-by: []
 amends: ['0057']
-amended-by: ['0059', '0112', '0181', '0288']
+amended-by: ['0059', '0112', '0181', '0288', '0295']
 affects:
   - Design.Core/Features/KernelProjection.cs
   - Design.Core/Queries/GetFacesQuery.cs
@@ -40,9 +40,8 @@ query, so this record also makes the topology faster.
 
 ## Decision
 
-1. **The reference.** `Design.Core` references `Design.Kernel`. No other project of the engine does. This amends
-   ADR-0057 item 1. The dependency gate holds the rule with a fact. Later, `Design.Core` can also reference the module of our own
-   calculation, which references no project. The first package that adds the module changes the gate (ADR-0288 item 6).
+1. **The reference.** `Design.Core` references `Design.Contracts`, `Design.Kernel`, `Design.Values` and the calculation blocks.
+   The gate holds the exact list (ADR-0295 item 2). This amends ADR-0057 item 1.
 2. **The projection.** The kernel solid of a body is a projection of the steps in effect, as the regeneration reads
    them (ADR-0055). The walk goes from the body to the command that creates it:
    - `CreateBox` gives a box of the kernel with its sizes.
@@ -92,3 +91,4 @@ query, so this record also makes the topology faster.
 - 2026-11-10 · TASK-0335 · ADR-0112 item 5 amends item 2: `Rotate` turns the solid of its body in the projection.
 - 2026-11-21 · TASK-0433 · ADR-0181 item 6 amends item 2: the projection reads `Union` and `Intersect`.
 - 2026-12-23 · TASK-0638 · ADR-0288 item 6 amends item 1: later, the engine can also reference the module of our own calculation.
+- 2026-12-25 · TASK-0655 · ADR-0295 item 2 amends item 1: the engine also references `Design.Values` and the calculation blocks.

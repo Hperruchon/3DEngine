@@ -33,4 +33,5 @@ Client.App.Tests.PhoneLifecycleTests | Client.Android Client.Vulkan
 Client.App.Tests.SectionViewTests | Design.Tests/Assembly/BookcaseCase.cs
 Client.App.Tests.SheetAddTests | Client.App
 Client.Core.Tests.ShaderSourceTests | Client.Vulkan/Shaders
+Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl

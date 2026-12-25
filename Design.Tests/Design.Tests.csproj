@@ -34,6 +34,7 @@
     <!-- The judge of the write set (TASK-0053): the gates read the task files with its reader. -->
     <ProjectReference Include="..\eng\write-set-check\WriteSetCheck.csproj" />
     <ProjectReference Include="..\Design.Kernel\Design.Kernel.csproj" />
+    <ProjectReference Include="..\Design.Values\Design.Values.csproj" />
   </ItemGroup>
 
 </Project>

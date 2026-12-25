@@ -24,6 +24,7 @@ const projects = [
   'Design.Core',
   'Design.Geometry.Manifold',
   'Design.Kernel',
+  'Design.Values',
 ];
 
 // A property that holds a list of codes, and a property that stops the analyzers when it is false.

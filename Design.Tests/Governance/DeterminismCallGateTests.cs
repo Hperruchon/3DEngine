@@ -39,7 +39,7 @@ public class DeterminismCallGateTests
     // The projects whose code writes to the log or computes what the log
     // records. The render side is presentation and may use an angle.
     private static readonly string[] LogPathProjects =
-        ["Design.Contracts", "Design.Core", "Design.Geometry.Manifold", "Design.Kernel"];
+        ["Design.Contracts", "Design.Core", "Design.Geometry.Manifold", "Design.Kernel", "Design.Values"];
 
     // Rule 1: each transcendental function, and each function whose result is an
     // estimate or is not one correctly rounded result. Rule 3: FusedMultiplyAdd.
