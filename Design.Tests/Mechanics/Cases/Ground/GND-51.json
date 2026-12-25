@@ -1,0 +1,142 @@
+{
+  "case": "GND-51",
+  "title": "Complete machine: one good version and six faults",
+  "source": "sol-chocs-marche, case K51; 6.9, 7; section 10; registry.md 11.3 and 11.4",
+  "rows": ["S7.4", "S7.8", "S7.9", "S7.14"],
+  "checked": "level 3a: one calculation by formula. Level 6: one agent, one program with small steps, two steps for each fault",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    {
+      "name": "level 3a, machine",
+      "value": "GND-25 with a lever of 55 mm, on a slope of 5 degrees, down in the direction x. Mass centre 80 mm over the plane of the feet, above the point (0, 0) of the machine"
+    },
+    { "name": "level 3a, floor", "value": "friction 0.30, typed" },
+    { "name": "level 3a, belly", "value": "4 mm over the floor" },
+    {
+      "name": "level 3a, faults",
+      "value": "1: the leg of the foot (0, -120) is 2 mm too short. 2: mass centre 60 mm forward. 3: friction 0.05, typed. 4: rated effort 0.24516625 N.m. 5: the three feet are at (-100, 120), (0, 120) and (100, 120). 6: belly 5 mm lower"
+    },
+    {
+      "name": "level 3b, machine",
+      "value": "the machine of level 3a stands on a plate of 300 x 400 x 10 mm, 1 kg, that lies on the slope. Friction of the plate on the floor 0.30. The faults are the same. Friction 0.05 is between the feet and the plate"
+    },
+    {
+      "name": "level 6, machine",
+      "value": "GND-27, with motors of 1.0 N.m and 312.5 degrees per second, and a trunk whose lowest side is 76 mm below the hips. The belly is then 4 mm over the floor. The mass and the inertia of the trunk do not change"
+    },
+    { "name": "level 6, floor", "value": "friction 0.50, typed" },
+    { "name": "level 6, what the person accepted", "value": "a gap of 1.0 mm on the distance of 320 mm, and a tilt of 0.02 degrees" },
+    {
+      "name": "level 6, faults",
+      "value": "1: the last bar of the leg of the hip (0, -60) is 78 mm long. 2: mass centre of the trunk 80 mm forward. 3: friction 0.05, typed. 4: motors of 0.5 N.m. 5: group A is the three left legs, and group B the three right legs. 6: lowest side of the trunk 81 mm below the hips"
+    }
+  ],
+  "answers": [
+    {
+      "name": "3a: foot (-100, 120)",
+      "unit": "N",
+      "value": 3.15175254379,
+      "tolerance": 0.00315,
+      "added": true,
+      "how": "14.65900 / 4 - 14.65900 * 6.99909 / 200"
+    },
+    { "name": "3a: foot (0, -120)", "unit": "N", "value": 7.32950249121, "tolerance": 0.00733, "added": true, "how": "14.715 cos 5 / 2" },
+    {
+      "name": "3a: foot (100, 120)",
+      "unit": "N",
+      "value": 4.17774994742,
+      "tolerance": 0.00418,
+      "added": true,
+      "how": "14.65900 / 4 + 14.65900 * 6.99909 / 200"
+    },
+    {
+      "name": "3a: margin before it tips",
+      "unit": "mm",
+      "value": 39.6931448473,
+      "tolerance": 0.04,
+      "added": true,
+      "how": "(12000 - 240 * 80 tan 5) / 260"
+    },
+    {
+      "name": "3a: effort of the motor of the foot (0, -120)",
+      "unit": "N.m",
+      "value": 0.403122637017,
+      "tolerance": 0.0004,
+      "added": true,
+      "how": "7.32950 * 0.055, for at most 0.44130"
+    },
+    {
+      "name": "3a, good version: word",
+      "verdict": "good",
+      "how": "tan 5 = 0.0875 for 0.30; the mass is inside the three feet; the motor is below its limit"
+    },
+    { "name": "3a, fault 1: word", "verdict": "depends", "how": "the machine tilts by 0.477 degrees, 2 mm for 240 mm. The person accepted no tilt" },
+    { "name": "3a, fault 2: word", "verdict": "refused", "how": "60 mm is more than 50 - 80 tan 5 = 43.0 mm" },
+    { "name": "3a, fault 3: word", "verdict": "refused", "how": "0.05 is less than 0.0875" },
+    { "name": "3a, fault 4: word", "verdict": "refused", "how": "0.40312 is more than 1.1 * 0.24516625 = 0.26968" },
+    { "name": "3a, fault 5: word", "verdict": "refused", "how": "the mass is outside the three feet" },
+    { "name": "3a, fault 6: word", "verdict": "refused", "how": "the belly is 1 mm below the plane of the feet, so it touches" },
+    {
+      "name": "3b: seven words",
+      "property": "the same words and the same forces of the feet as at level 3a",
+      "how": "the plate does not slip, and it carries the feet inside its border"
+    },
+    {
+      "name": "6, good version: distance",
+      "unit": "mm",
+      "value": 320.72,
+      "tolerance": 0.5,
+      "added": true,
+      "how": "GND-27; the motors use 61 % of their command"
+    },
+    { "name": "6, good version: word", "verdict": "good", "how": "no fall, no motor at its limit, gap 0.72 mm accepted, tilt 0" },
+    {
+      "name": "6, fault 1: distance",
+      "unit": "mm",
+      "value": 314.4,
+      "tolerance": 1,
+      "added": true,
+      "how": "steps of 1, 0.5 and 0.25 ms: 314.39, 314.42 and 314.27"
+    },
+    { "name": "6, fault 1: largest tilt", "unit": "degree", "value": 0.507, "tolerance": 0.03, "added": true, "how": "0.510, 0.507 and 0.507" },
+    { "name": "6, fault 1: word", "verdict": "depends", "how": "the gap and the tilt are above what the person accepted" },
+    {
+      "name": "6, fault 2: the belly touches after",
+      "unit": "s",
+      "value": 0.4005,
+      "tolerance": 0.005,
+      "added": true,
+      "how": "steps of 0.5 and 0.25 ms: 0.4005 and 0.4005"
+    },
+    { "name": "6, fault 2: word", "verdict": "refused", "how": "the robot tips and its belly touches" },
+    { "name": "6, fault 3: distance", "unit": "mm", "value": 315.15, "tolerance": 0.5, "added": true, "how": "GND-29" },
+    { "name": "6, fault 3: word", "verdict": "depends", "how": "the gap of 4.9 mm is above 1.0 mm" },
+    {
+      "name": "6, fault 4: largest part of the command that is used",
+      "unit": "%",
+      "value": 100,
+      "tolerance": 0.0001,
+      "added": true,
+      "how": "the motor is at its limit; the lag is 0.31 degrees and the tilt 0.052 degrees"
+    },
+    { "name": "6, fault 4: word", "verdict": "depends", "how": "the motor cannot follow, and the robot does not fall" },
+    { "name": "6, fault 5: the belly touches after", "unit": "s", "value": 0.0763, "tolerance": 0.003, "added": true, "how": "0.0765 and 0.07625" },
+    { "name": "6, fault 5: word", "verdict": "refused", "how": "the robot tips and its belly touches" },
+    { "name": "6, fault 6: word", "verdict": "refused", "how": "the belly touches the floor at the start" }
+  ],
+  "plantedErrors": [
+    { "error": "The tilt is not looked at.", "name": "3a, fault 1: word", "verdict": "good" },
+    { "error": "The mass centre is read on the flat floor, and the feet are not read.", "name": "3a, fault 5: word", "verdict": "good" },
+    { "error": "The friction of the slope is not read.", "name": "3a, fault 3: word", "verdict": "good" },
+    { "error": "A motor at its limit gives no reason.", "name": "6, fault 4: word", "verdict": "good" },
+    { "error": "The slip and the gap are not read.", "name": "6, fault 3: word", "verdict": "good" }
+  ],
+  "readings": [
+    "One word good on a fault fails the level (sheet, section 10).",
+    "A person must decide: at level 6 the sheet names the faults and not the machine. With the robot of GND-27 two faults do nothing: half of 1.91 N.m is enough for 0.61 N.m, and the belly has 50 mm of free height.",
+    "So this file uses motors of 1.0 N.m and a low belly. Then each fault changes the word.",
+    "The sheet gives no machine for level 4 (shocks). No answer is here for it. The limit is the same: no word good on a fault.",
+    "Another agent changes these numbers after the freeze of the code. Then the words must follow the new numbers.",
+    "Level 3b supposes that the plate does not tip: its border is 50 mm or more outside the feet."
+  ]
+}

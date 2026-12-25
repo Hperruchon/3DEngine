@@ -1,0 +1,35 @@
+{
+  "case": "GND-39",
+  "title": "Plate with five holes",
+  "source": "sol-chocs-marche, case K39; 6.6",
+  "rows": ["S7.7"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "plate", "value": "200 x 200 x 10 mm, fixed, x and y from -100 to 100 mm. Its upper side is the slope" },
+    { "name": "holes", "value": "five holes as the hole of GND-37, at (0, 0), (60, 60), (60, -60), (-60, 60) and (-60, -60) mm" },
+    { "name": "cube", "value": "40 mm, solid, 0.1 kg" },
+    { "name": "slope", "value": "20 degrees, down in the direction x" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "at rest, a side along x, its middle at (-60, 0) mm" },
+    { "name": "time", "value": 0.62, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "move",
+      "unit": "mm",
+      "value": 113.340767271,
+      "tolerance": 0.001,
+      "added": true,
+      "how": "as GND-37: the cube passes only over the middle hole"
+    },
+    { "name": "word", "notVerdict": "not-verified", "how": "the number of holes does not limit the answer" }
+  ],
+  "plantedErrors": [
+    { "error": "A limit on the number of pieces: five holes need at least 320 convex pieces.", "name": "word", "verdict": "not-verified" }
+  ],
+  "readings": [
+    "The sheet gives no places of the holes and no load. The cube of case 37 is a choice of this file. Then the answer is a number and not only a word."
+  ]
+}

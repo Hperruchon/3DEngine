@@ -1,0 +1,113 @@
+{
+  "case": "GND-27",
+  "title": "Walk of the test robot",
+  "source": "sol-chocs-marche, case K27; 7; 6.2, \"Servo\"",
+  "rows": ["S7.14"],
+  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "axes", "value": "x forward, y to the left, z up. The floor is z = 0, flat" },
+    { "name": "trunk", "value": "a solid block 200 x 120 x 60 mm, 0.9 kg. Its middle is 80 mm over the floor at the start" },
+    { "name": "hips", "value": "six, at x -100, 0 and 100 mm and y -60 and 60 mm from the middle of the trunk, at its middle height" },
+    {
+      "name": "leg, from the hip outward",
+      "value": "a joint about the up axis of the trunk; a bar of 20 mm along the floor; a lift joint with its axis at a right angle to the leg, along the floor; a bar of 50 mm; a knee parallel to the lift joint; a bar of 80 mm. The knee is over the line from the lift joint to the foot"
+    },
+    {
+      "name": "mass of a leg",
+      "value": "0.1 kg: three solid bars with a section of 10 x 10 mm, with 0.0133333, 0.0333333 and 0.0533333 kg, each with its mass centre at its middle"
+    },
+    { "name": "foot", "value": "a ball of radius 6 mm with no mass. Its centre is at the end of the last bar. Only the balls touch the floor" },
+    {
+      "name": "place of a foot in the middle of its step",
+      "value": "its centre is at the x of its hip, at y -120 or 120 mm, and 74 mm below the hip"
+    },
+    { "name": "group A", "value": "the feet of the hips (-100, 60), (0, -60) and (100, 60)" },
+    { "name": "group B", "value": "the other three" },
+    {
+      "name": "orders",
+      "value": "eight half cycles of 0.5 s. u goes from 0 to 1 in each. p = 3 u^2 - 2 u^3. In the half cycles 1, 3, 5 and 7, group A is on the floor and group B is in the air. In the others they change"
+    },
+    { "name": "foot on the floor, order", "value": "x from its middle place = 20 - 40 p mm, in the frame of the trunk" },
+    { "name": "foot in the air, order", "value": "x = -20 + 40 p mm, and 320 u^2 (1 - u)^2 mm higher" },
+    { "name": "orders of the joints", "value": "the exact angles that put the centre of the ball at its order" },
+    {
+      "name": "motors",
+      "value": "each joint: largest command 1.91 N.m, free speed 312.5 degrees per second, as GND-32. The target of a step is the ordered speed and the place that is missing"
+    },
+    { "name": "friction", "value": 0.5, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "the trunk is at rest at x = 0. Each joint is at its order" },
+    { "name": "time", "value": 4, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "distance after 4 s",
+      "unit": "mm",
+      "value": 320.72,
+      "tolerance": 0.5,
+      "sheet": "320.8",
+      "how": "steps of 2, 1, 0.5 and 0.25 ms: 320.746, 320.729, 320.721 and 320.717"
+    },
+    {
+      "name": "distance after 1 s",
+      "unit": "mm",
+      "value": 80.18,
+      "tolerance": 0.15,
+      "added": true,
+      "how": "the walk of the pipeline. Steps of 1 and 0.5 ms: 80.182 and 80.180"
+    },
+    { "name": "fall", "property": "none", "how": "no part of the trunk touches the floor; the trunk stays flat" },
+    {
+      "name": "longest path of slip of a foot",
+      "unit": "mm",
+      "atMost": 3,
+      "sheet": "3",
+      "how": "the length of the path of the contact point of the ball against the floor, while the foot carries load"
+    },
+    {
+      "name": "path of slip of a foot of the hips at x 0",
+      "unit": "mm",
+      "value": 2.625,
+      "tolerance": 0.3,
+      "sheet": "1.6 to 2.4",
+      "differs": true,
+      "how": "4 steps of 0.656 mm"
+    },
+    {
+      "name": "path of slip of a foot of the hips at x -100",
+      "unit": "mm",
+      "value": 1.296,
+      "tolerance": 0.3,
+      "added": true,
+      "how": "4 steps of 0.324 mm"
+    },
+    {
+      "name": "path of slip of a foot of the hips at x 100",
+      "unit": "mm",
+      "value": 1.377,
+      "tolerance": 0.3,
+      "added": true,
+      "how": "4 steps of 0.344 mm"
+    },
+    {
+      "name": "largest effort of a motor",
+      "unit": "N.m",
+      "value": 0.609,
+      "tolerance": 0.03,
+      "added": true,
+      "how": "at the start of a half cycle; the motor uses 50 % of its command"
+    },
+    { "name": "word before the person accepts the gap", "verdict": "depends", "how": "the robot moves 320.7 mm for 320 mm (section 3)" }
+  ],
+  "plantedErrors": [
+    { "error": "The ball foot is replaced by a point.", "name": "path of slip of a foot of the hips at x 0", "value": 0.067, "unit": "mm" },
+    { "error": "The ball foot is replaced by a point.", "name": "distance after 4 s", "value": 319.99893, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet does not share the mass of a leg between its bars. This file does it by the length of the bars. Three other shares give 320.72 to 320.84 mm and slips up to 2.66 mm.",
+    "The sheet gives 1.6 to 2.4 mm of slip. This agent finds 1.3 to 2.6 mm. The limit of 3 mm stays.",
+    "The distance is the move of the middle of the trunk along x.",
+    "The time 4 s is the end of the orders. The run of the app is 1 s longer."
+  ]
+}

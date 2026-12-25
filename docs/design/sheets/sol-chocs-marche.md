@@ -184,7 +184,7 @@ Divide the gap by the largest possible speed: |v| + |w| x farthest radius, for b
 
 1. **Press.** Solve the contact law without gravity. This gives P1 and u1.
 2. **Return.** Give back e x P1 normal. Friction stays in the disc: friction x e x P1 normal. It removes as much energy as possible.
-3. **Guard.** If the energy grew, use e' = min(e, sqrt(P1ᵀ W P1 / P1nᵀ W P1n)).
+3. **Guard.** R holds the normal impulses of the return, e x P1 normal, with the e of each contact. Multiply the whole return by min(1, sqrt(P1ᵀ W P1 / Rᵀ W R)). The press removes at least half of P1ᵀ W P1, and the return then adds at most as much. Do not compare with P1 normal: with two different e, one shock of 30,000 gained 84 % of its energy (S7.0).
 4. **Check.** Read the normal speeds again. If one contact still closes faster than 1e-9 m/s, solve one more time without bounce. This can only remove energy.
 
 Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact that still closes, at up to 7.9 m/s. With it: 0, and the energy never grows. The common law of one factor for each contact adds energy in 4,338 of these 30,000 shocks.
@@ -192,7 +192,7 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
 - A shock slower than 0.01 m/s has no bounce. Such a bounce is 5 micrometres high.
 - Several shocks at one instant have no single answer. Calculate all together, one after the other, and in reverse order. If the word changes: "ça dépend". Example, a flat box 40 x 20 at 1 m/s with bounce 0.5: it goes up at 0.5 m/s with no turn, or at 0.375 m/s with 6.27 rad/s.
 
-**Shock force.** Give a low and a high value: F = m g + sqrt((m g)² + k m v²), with m = 1 / Wnn. The low k comes from the bending of the parts behind the contact. The high limit is Hertz, a ball on a rigid floor: F⁵ = K² (1.25 m v²)³, with K = 4/3 E' sqrt(R) and E' = E / (1 - nu²). The weight is not counted there. The module calculates the fifth root of a number a with Newton steps, x = (4 x + a / x⁴) / 5. They use only `+ - * /`, so the determinism gate accepts them. Start at the larger of a and 1. Stop when x does not become smaller. For 1.5 kg at 0.2 m/s: 31 N (k = 1e3 N/m), 260 N (1e6), 473 to 592 N (Hertz: R 6 mm, nu 0.36, E 2000 and 3500 MPa). Give both ends to the strength check. Text: « Ça dépend de la souplesse de la patte. »
+**Shock force.** Give a low and a high value: F = m g + sqrt((m g)² + k m v²), with m = 1 / Wnn. The low k comes from the bending of the parts behind the contact. The high limit is Hertz, a ball on a rigid floor: F⁵ = K² (1.25 m v²)³, with K = 4/3 E' sqrt(R) and E' = E / (1 - nu²). The weight is not counted there. The module calculates the fifth root of a number a with Newton steps, x = (4 x + a / x⁴) / 5. They use only `+ - * /`, so the determinism gate accepts them. Start at the larger of a and 1. Stop when x does not become smaller. For 1.5 kg at 0.2 m/s: 31 N (k = 1e3 N/m), 260 N (1e6), 507 to 565 N (Hertz: R 6 mm; E 2360 with nu 0.37, and E 2910 with nu 0.43, S7.0). Give both ends to the strength check. Text: « Ça dépend de la souplesse de la patte. »
 
 ### 6.6 Shapes
 

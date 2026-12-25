@@ -1,0 +1,54 @@
+{
+  "case": "GND-41",
+  "title": "Cubes thrown on a plate with a hole",
+  "source": "sol-chocs-marche, case K41; 6.3, 6.6; section 13",
+  "rows": ["S7.8"],
+  "checked": "no run yet: limits of the sheet",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "plate and hole", "value": "those of GND-37, flat, fixed in the air. The upper side is z = 0. There is no floor below" },
+    { "name": "cube", "value": "40 mm, solid, 0.1 kg. Each cube is thrown alone" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0.3, "unit": "1" },
+    {
+      "name": "row of random numbers",
+      "value": "x' = 48271 * x modulo 2147483647, u = x' / 2147483647, start with x = 161803. The 150 throws follow each other in one row"
+    },
+    { "name": "for each throw, first", "value": "the middle of the cube: x and y 120 u - 60 mm, z 60 + 40 u mm. Then the turn at the start" },
+    {
+      "name": "turn at the start",
+      "value": "four numbers 2 u - 1. If the sum of their squares is above 1 or below 0.01, take four new ones, until it is right. Divide by the length: the quaternion w, x, y, z"
+    },
+    { "name": "then", "value": "the speed: x and y u - 0.5 m/s, z -u m/s. Then three turning speeds 20 u - 10 rad/s, about x, y and z of the world" },
+    { "name": "longest time of a throw", "value": 10, "unit": "s" },
+    { "name": "over the side", "value": "the middle of the cube is below z = -50 mm" }
+  ],
+  "answers": [
+    {
+      "name": "cubes at rest or over the side",
+      "unit": "1",
+      "value": 150,
+      "tolerance": 0,
+      "sheet": "150",
+      "how": "a throw that is not solved says so, and is not counted as right"
+    },
+    {
+      "name": "largest gain of energy in a throw",
+      "unit": "J",
+      "atMost": 0.00001,
+      "sheet": "1e-5",
+      "how": "against the energy of the start of the throw"
+    },
+    { "name": "largest correction of a place", "unit": "mm", "atMost": 0.01, "sheet": "1e-5 m", "how": "6.3, step 6" },
+    { "name": "throw with a larger correction", "property": "it answers not-verified", "how": "package S5b" }
+  ],
+  "plantedErrors": [
+    { "error": "The prototype of the sheet: one correction of 0.74 mm.", "name": "largest correction of a place", "value": 0.74, "unit": "mm" }
+  ],
+  "readings": [
+    "No calculation proves these answers yet. The limits come from the sheet.",
+    "The wrong number 0.74 mm is the one of the sheet. This agent did not calculate it. It shows only that the limit catches the known fault.",
+    "A cube of 40 mm cannot go through the hole of 30 mm. A cube that goes through it is a fault.",
+    "The sheet gives no places and no speeds. They are choices of this file. The first 10 throws are for the pipeline."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "case": "GND-11",
+  "title": "Block on a plate that moves on a circle",
+  "source": "sol-chocs-marche, case K11; 6.1, 6.3",
+  "rows": ["S7.2"],
+  "checked": "one calculation by formula, and one program with small steps, which agrees when the step goes to 0",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    {
+      "name": "plate",
+      "value": "it moves on a circle of radius 25.3302959 mm, 2 turns each second. It does not turn on itself. Its acceleration is 4 m/s2"
+    },
+    { "name": "block", "value": "0.1 kg, 40 x 40 x 20 mm, solid. A side of 40 x 40 mm lies on the slope" },
+    { "name": "friction", "value": 0.2, "unit": "1" },
+    {
+      "name": "start",
+      "value": "the steady movement: the block moves at 0.156130999 m/s over the floor, and its speed is 60.6257 degrees behind the speed of the plate"
+    },
+    { "name": "time", "value": "1 s. Read the mean of the last turn" },
+    { "name": "step", "value": "1 ms, then 0.5 ms" }
+  ],
+  "answers": [
+    {
+      "name": "slip speed on the plate",
+      "unit": "m/s",
+      "value": 0.277388346438,
+      "tolerance": 0.00139,
+      "sheet": "0.2773883",
+      "how": "sqrt((4 / w)^2 - (0.2 * 9.81 / w)^2), with w = 4 pi rad/s"
+    },
+    {
+      "name": "radius of the path on the plate",
+      "unit": "mm",
+      "value": 22.0738632458,
+      "tolerance": 0.11,
+      "sheet": "22.0739",
+      "how": "slip speed / w"
+    },
+    {
+      "name": "speed of the block over the floor",
+      "unit": "m/s",
+      "value": 0.156130999173,
+      "tolerance": 0.000781,
+      "sheet": "0.156131",
+      "how": "0.2 * 9.81 / w"
+    },
+    {
+      "name": "error at 1 ms divided by the error at 0.5 ms",
+      "unit": "1",
+      "value": 2,
+      "tolerance": 0.2,
+      "sheet": "1.8 to 2.2",
+      "how": "first order: the direction of the slip turns. The program of this agent gives 1.9988"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Square cone, sides along the block: the slip speed goes from 0.19300 to 0.22321. This is the mean.",
+      "name": "slip speed on the plate",
+      "value": 0.2092664,
+      "unit": "m/s"
+    }
+  ],
+  "readings": [
+    "The sheet gives the range 0.193 to 0.223 m/s for the fault. The program of this agent gives the same range, and its mean is 0.20927.",
+    "At 1 ms the program is 0.35 % below the formula. So the tolerance 0.5 % needs a step of 1 ms or less."
+  ]
+}

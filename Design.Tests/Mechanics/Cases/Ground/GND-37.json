@@ -1,0 +1,46 @@
+{
+  "case": "GND-37",
+  "title": "Cube that slides over a hole",
+  "source": "sol-chocs-marche, case K37; 6.6",
+  "rows": ["S7.7"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "plate", "value": "200 x 200 x 10 mm, fixed, x and y from -100 to 100 mm. Its upper side is the slope" },
+    { "name": "hole", "value": "through the plate, diameter 30 mm, at (0, 0), 64 flat sides with their corners on the circle" },
+    { "name": "cube", "value": "40 mm, solid, 0.1 kg" },
+    { "name": "slope", "value": "20 degrees, down in the direction x" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    {
+      "name": "start",
+      "value": "at rest, one side flat on the plate, its middle at (-60, 0) mm. Two variants: a side along x, and turned by 30 degrees about the normal of the plate"
+    },
+    { "name": "time", "value": 0.62, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "side along x: move",
+      "unit": "mm",
+      "value": 113.340767271,
+      "tolerance": 0.001,
+      "sheet": "113.340767",
+      "how": "9.81 (sin 20 - 0.3 cos 20) * 0.62^2 / 2"
+    },
+    { "name": "turned by 30 degrees: move", "unit": "mm", "value": 113.340767271, "tolerance": 0.001, "sheet": "113.340767", "how": "same" },
+    { "name": "shocks", "property": "none", "how": "the plate carries the cube on both sides of the hole during the whole move" },
+    { "name": "move to the side", "unit": "mm", "value": 0, "tolerance": 0.001, "added": true, "how": "the slope has no part to the side" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The plate is cut into convex pieces. The front side of the cube catches on the joint of two pieces at the start of the hole, x = -15 mm.",
+      "name": "side along x: move",
+      "value": 25,
+      "unit": "mm"
+    }
+  ],
+  "readings": [
+    "The sheet gives no start place. With the start at x = -60 mm the cube ends at x = 53.3 mm, still on the plate.",
+    "The wrong number 25 mm is for a joint at x = -15 mm: the front side starts at x = -40 mm. Other pieces give another number."
+  ]
+}

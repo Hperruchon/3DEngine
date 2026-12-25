@@ -1,0 +1,50 @@
+{
+  "case": "GND-02",
+  "title": "Block that slides on a slope",
+  "source": "sol-chocs-marche, case K2; 6.1, 6.3",
+  "rows": ["S7.2"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "0.1 kg, 40 x 40 x 20 mm, solid. A side of 40 x 40 mm lies on the slope" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "at rest" },
+    { "name": "time", "value": 1, "unit": "s" },
+    { "name": "slopes", "value": "20, 16.8 and 16.6 degrees" },
+    { "name": "directions of the slope", "value": "eight: 0, 45, 90, ... 315 degrees, from a side of the block. The block keeps its direction" }
+  ],
+  "answers": [
+    {
+      "name": "20 degrees: move",
+      "unit": "mm",
+      "value": 294.851111526,
+      "tolerance": 0.001,
+      "sheet": "294.8511",
+      "how": "9.81 (sin 20 - 0.3 cos 20) / 2"
+    },
+    { "name": "16.8 degrees: move", "unit": "mm", "value": 9.0053233942, "tolerance": 0.001, "sheet": "9.00532", "how": "same" },
+    { "name": "16.6 degrees: move", "unit": "mm", "value": 0, "tolerance": 0.001, "sheet": "0", "how": "tan 16.6 = 0.2981 is less than 0.3" },
+    {
+      "name": "slope where the block starts to slide",
+      "unit": "degree",
+      "value": 16.699244234,
+      "tolerance": 0.01,
+      "sheet": "16.699",
+      "how": "angle whose tangent is 0.3"
+    },
+    { "name": "each of the eight directions", "property": "the same move, within 0.001 mm", "how": "the cone is round" }
+  ],
+  "plantedErrors": [
+    { "error": "Sine and cosine are exchanged.", "name": "20 degrees: move", "value": 4105.90966405, "unit": "mm" },
+    {
+      "error": "Square cone with sides along the block: the friction at 45 degrees is 0.3 sqrt 2 = 0.424.",
+      "name": "20 degrees: move",
+      "value": 0,
+      "unit": "mm"
+    }
+  ],
+  "readings": [
+    "The square cone gives 0 mm only at 45, 135, 225 and 315 degrees. It gives the right answer in the other four directions."
+  ]
+}

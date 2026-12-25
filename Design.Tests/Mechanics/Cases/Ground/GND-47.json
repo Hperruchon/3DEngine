@@ -1,0 +1,43 @@
+{
+  "case": "GND-47",
+  "title": "Shortcut: one run is enough",
+  "source": "sol-chocs-marche, case K47; 6.7, \"Shortcut with a proof\"",
+  "rows": ["S7.4"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "the block of GND-01, slope 10 degrees, 1 s, step 1 ms" },
+    { "name": "run A", "value": "the lowest friction of the floor is 0.2. The other values are 0.3, 0.6 and 1.0" },
+    { "name": "run B", "value": "the lowest friction of the floor is 0.1. The other values are 0.3, 0.6 and 1.0" }
+  ],
+  "answers": [
+    {
+      "name": "A: the four results",
+      "property": "the same bytes",
+      "how": "no contact slips at 0.2, because tan 10 = 0.1763. So the same forces fit in each larger cone"
+    },
+    { "name": "A: move at each friction", "unit": "mm", "value": 0, "tolerance": 0.001, "added": true, "how": "held" },
+    { "name": "B: move at 0.1", "unit": "mm", "value": 368.696108604, "tolerance": 0.001, "added": true, "how": "9.81 (sin 10 - 0.1 cos 10) / 2" },
+    {
+      "name": "B: move at 0.3, 0.6 and 1.0",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 0.001,
+      "added": true,
+      "how": "held, so each value needs its own run"
+    },
+    { "name": "B: word", "verdict": "depends", "place": "the floor", "how": "it slips at 0.1 and holds at 0.3" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The shortcut is used when a contact slips: the run at 0.1 is the answer for each friction.",
+      "name": "B: move at 0.3, 0.6 and 1.0",
+      "value": 368.696108604,
+      "unit": "mm"
+    },
+    { "error": "The shortcut is used when a contact slips: one run, one word.", "name": "B: word", "verdict": "refused" }
+  ],
+  "readings": [
+    "The sheet names the values 0.3, 0.6 and 1.0. The lowest value 0.2 and the run B are choices of this file."
+  ]
+}

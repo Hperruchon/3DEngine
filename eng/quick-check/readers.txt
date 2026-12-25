@@ -27,6 +27,7 @@ Design.Tests.Http.HttpConcurrencyTests | .github/workflows/ci.yml
 Design.Tests.Http.SchemaEndpointGateTests | docs/adr/0008-command-query-event-triad.md
 Design.Tests.Pipeline.QuickCheckTests | Client.App.Tests Client.Core.Tests
 Design.Tests.Pipeline.WindowsFolderTests | Client.Desktop/Client.Desktop.csproj
+Design.Tests.Mechanics.GroundCaseTests | Design.Tests/Mechanics/Cases/Ground
 Design.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
 Design.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
 Design.Tests.Import.StlImportTests | testdata/stl

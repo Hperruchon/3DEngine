@@ -1,0 +1,153 @@
+{
+  "case": "GND-09",
+  "title": "Stacks",
+  "source": "sol-chocs-marche, case K9; 6.2",
+  "rows": ["S7.1"],
+  "checked": "one calculation by formula, and one program with the solver of 6.2, which agrees to 1e-7",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "blocks", "value": "each block is solid, 40 x 40 x 20 mm, one on the other with no shift. A side of 40 x 40 mm is down" },
+    { "name": "stack A", "value": "ten blocks of 0.1 kg" },
+    { "name": "stack B", "value": "10 kg on 0.1 kg" },
+    { "name": "stack C", "value": "10 kg on three blocks of 0.01 kg" },
+    { "name": "stack D", "value": "10 kg on 0.1 kg, on a slope of 10 degrees along a side of the blocks" },
+    { "name": "friction of each contact", "value": 0.3, "unit": "1" },
+    { "name": "contacts", "value": "four corners for each joint between two blocks, and four corners on the floor" },
+    { "name": "step", "value": "1 ms, from rest. The force is the impulse divided by the step" }
+  ],
+  "answers": [
+    {
+      "name": "stack A: joint 1 from the floor",
+      "unit": "N",
+      "value": 9.81,
+      "tolerance": 0.00981,
+      "sheet": "9.81",
+      "how": "10 blocks above: 10 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 2 from the floor",
+      "unit": "N",
+      "value": 8.829,
+      "tolerance": 0.00883,
+      "added": true,
+      "how": "9 blocks above: 9 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 3 from the floor",
+      "unit": "N",
+      "value": 7.848,
+      "tolerance": 0.00785,
+      "added": true,
+      "how": "8 blocks above: 8 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 4 from the floor",
+      "unit": "N",
+      "value": 6.867,
+      "tolerance": 0.00687,
+      "added": true,
+      "how": "7 blocks above: 7 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 5 from the floor",
+      "unit": "N",
+      "value": 5.886,
+      "tolerance": 0.00589,
+      "added": true,
+      "how": "6 blocks above: 6 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 6 from the floor",
+      "unit": "N",
+      "value": 4.905,
+      "tolerance": 0.00491,
+      "added": true,
+      "how": "5 blocks above: 5 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 7 from the floor",
+      "unit": "N",
+      "value": 3.924,
+      "tolerance": 0.00392,
+      "added": true,
+      "how": "4 blocks above: 4 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 8 from the floor",
+      "unit": "N",
+      "value": 2.943,
+      "tolerance": 0.00294,
+      "added": true,
+      "how": "3 blocks above: 3 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 9 from the floor",
+      "unit": "N",
+      "value": 1.962,
+      "tolerance": 0.00196,
+      "added": true,
+      "how": "2 blocks above: 2 * 0.1 * 9.81"
+    },
+    {
+      "name": "stack A: joint 10 from the floor",
+      "unit": "N",
+      "value": 0.981,
+      "tolerance": 0.000981,
+      "sheet": "0.981",
+      "how": "1 blocks above: 1 * 0.1 * 9.81"
+    },
+    { "name": "stack B: on the floor", "unit": "N", "value": 99.081, "tolerance": 0.0991, "sheet": "99.081", "how": "10.1 * 9.81" },
+    { "name": "stack B: between the blocks", "unit": "N", "value": 98.1, "tolerance": 0.0981, "sheet": "98.1", "how": "10 * 9.81" },
+    { "name": "stack C: on the floor", "unit": "N", "value": 98.3943, "tolerance": 0.0984, "sheet": "98.3943", "how": "10.03 * 9.81" },
+    { "name": "stack C: joint 2 from the floor", "unit": "N", "value": 98.2962, "tolerance": 0.0983, "sheet": "98.2962", "how": "10.02 * 9.81" },
+    { "name": "stack C: joint 3 from the floor", "unit": "N", "value": 98.1981, "tolerance": 0.0982, "sheet": "98.1981", "how": "10.01 * 9.81" },
+    { "name": "stack C: joint 4 from the floor", "unit": "N", "value": 98.1, "tolerance": 0.0981, "sheet": "98.1", "how": "10 * 9.81" },
+    {
+      "name": "stack D: on the slope, normal force",
+      "unit": "N",
+      "value": 97.5757369762,
+      "tolerance": 0.0976,
+      "sheet": "97.57574",
+      "how": "99.081 * cos 10"
+    },
+    {
+      "name": "stack D: on the slope, friction force",
+      "unit": "N",
+      "value": 17.2052350914,
+      "tolerance": 0.0172,
+      "added": true,
+      "how": "99.081 * sin 10; the friction 0.3 permits 29.27 N"
+    },
+    {
+      "name": "stack D: between the blocks, normal force",
+      "unit": "N",
+      "value": 96.6096405705,
+      "tolerance": 0.0966,
+      "added": true,
+      "how": "98.1 * cos 10"
+    },
+    {
+      "name": "each stack: largest move in 1 s",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 0.001,
+      "sheet": "0",
+      "how": "each block is held: tan 10 = 0.176 is less than 0.3"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The loop stops after 10 iterations.", "name": "stack A: joint 1 from the floor", "value": 7.31424, "unit": "N" },
+    { "error": "The loop stops after 10 iterations.", "name": "stack B: on the floor", "value": 38.18947, "unit": "N" },
+    { "error": "The loop stops after 10 iterations.", "name": "stack C: on the floor", "value": 1.71689, "unit": "N" },
+    { "error": "The loop stops after 10 iterations.", "name": "stack D: on the slope, normal force", "value": 37.60928, "unit": "N" },
+    { "error": "Contact by contact, from the floor up, 1,000 passes.", "name": "stack C: on the floor", "value": 17.09931, "unit": "N" },
+    { "error": "Contact by contact, from the floor up, 1,000 passes.", "name": "stack C: joint 4 from the floor", "value": 16.95233, "unit": "N" },
+    { "error": "Contact by contact, from the floor up, 1,000 passes.", "name": "stack A: joint 1 from the floor", "value": 9.84228, "unit": "N" }
+  ],
+  "readings": [
+    "The force of a joint is the sum of its four corners. The force of one corner has no single answer.",
+    "The sheet gives no size and no friction. The block of case 1 and its friction 0.3 are choices of this file. The sums do not depend on them.",
+    "The sheet gives the move 0.001 mm with no time. The time of 1 s comes from case 40. The row S7.1 has no step yet, so the move is a check of S7.2.",
+    "The wrong numbers come from a loop with rho 0.1, eta 1e-9 and a start at 0, with no Newton finish. Another order of the contacts gives other wrong numbers."
+  ]
+}

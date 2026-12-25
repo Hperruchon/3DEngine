@@ -1,0 +1,28 @@
+{
+  "case": "GND-35",
+  "title": "Leg with two joints",
+  "source": "sol-chocs-marche, case K35; 7",
+  "rows": ["S7.14"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    {
+      "name": "leg",
+      "value": "two joints: one turns about a vertical axis, one lifts. The reach is the distance along the floor from the vertical axis to the foot. It does not change"
+    },
+    { "name": "variant A", "value": "reach 80 mm, turn of 40 degrees, from -20 to 20 degrees" },
+    { "name": "variant B", "value": "reach 60 mm, step of 40 mm forward, with the same angle on both sides" }
+  ],
+  "answers": [
+    { "name": "A: move to the side", "unit": "mm", "value": 4.82459033713, "tolerance": 0.0005, "sheet": "4.825", "how": "80 (1 - cos 20)" },
+    { "name": "A: move forward", "unit": "mm", "value": 54.7232229321, "tolerance": 0.0005, "sheet": "54.723", "how": "2 * 80 sin 20" },
+    { "name": "B: turn", "unit": "degree", "value": 38.942441269, "tolerance": 0.005, "sheet": "38.94", "how": "2 x angle whose sine is 20 / 60" },
+    { "name": "B: move to the side", "unit": "mm", "value": 3.43145750508, "tolerance": 0.0005, "sheet": "3.431", "how": "60 - sqrt(60^2 - 20^2)" }
+  ],
+  "plantedErrors": [
+    { "error": "The turn is counted from the middle and not on both sides.", "name": "A: move to the side", "value": 18.7164445505, "unit": "mm" },
+    { "error": "The foot goes straight.", "name": "B: move to the side", "value": 0, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet gives no tolerance. This file takes half of the last digit of the sheet."
+  ]
+}

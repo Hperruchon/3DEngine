@@ -1,0 +1,39 @@
+{
+  "case": "GND-04",
+  "title": "Push on a block",
+  "source": "sol-chocs-marche, case K4; 6.8",
+  "rows": ["S7.4"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "1 kg, 40 x 40 x 200 mm, solid, 200 mm high, on a flat floor" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "push", "value": "horizontal, at a right angle to a side, at the middle of its width. Its height is 50 or 150 mm over the floor" },
+    { "name": "start", "value": "at rest" },
+    { "name": "time of the push", "value": 0.3, "unit": "s" }
+  ],
+  "answers": [
+    { "name": "50 mm: slips above", "unit": "N", "value": 2.943, "tolerance": 0.0147, "sheet": "2.943", "how": "0.3 * 9.81" },
+    { "name": "50 mm: would tip above", "unit": "N", "value": 3.924, "tolerance": 0.0196, "added": true, "how": "9.81 * 20 / 50; it slips first" },
+    { "name": "50 mm, 2.9 N: move in 0.3 s", "unit": "mm", "value": 0, "tolerance": 0.001, "sheet": "0", "how": "2.9 is less than 2.943" },
+    {
+      "name": "50 mm, 3.0 N: move in 0.3 s",
+      "unit": "mm",
+      "value": 2.565,
+      "tolerance": 0.0128,
+      "sheet": "2.5650",
+      "how": "(3.0 - 2.943) / 1 * 0.3^2 / 2"
+    },
+    { "name": "50 mm, 3.0 N: the block", "property": "it slides and does not tip", "how": "the floor force is 14.7 mm from the middle, for 20 mm" },
+    { "name": "150 mm: tips above", "unit": "N", "value": 1.308, "tolerance": 0.00654, "sheet": "1.308", "how": "9.81 * 20 / 150" },
+    { "name": "150 mm, 1.25 N", "property": "it stays", "how": "1.25 is less than 1.308" },
+    { "name": "150 mm, 1.40 N", "property": "it tips", "how": "1.40 is more than 1.308" }
+  ],
+  "plantedErrors": [
+    { "error": "The push acts at the mass centre, 100 mm high.", "name": "150 mm: tips above", "value": 1.962, "unit": "N" },
+    { "error": "The push acts at the mass centre, 100 mm high.", "name": "150 mm, 1.40 N", "property": "it stays" }
+  ],
+  "readings": [
+    "The sheet gives no size. The numbers 1.308 N and 150 mm give a half width of 20 mm. So the block is the shape of case 3."
+  ]
+}

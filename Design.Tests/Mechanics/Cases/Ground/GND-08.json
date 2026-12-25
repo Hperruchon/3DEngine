@@ -1,0 +1,25 @@
+{
+  "case": "GND-08",
+  "title": "Ball foot that rolls",
+  "source": "sol-chocs-marche, case K8; 6.6; 7",
+  "rows": ["S7.3"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "foot", "value": "a ball of radius 6 mm at the end of a leg" },
+    { "name": "leg", "value": "turns by 40 degrees about a horizontal axis" },
+    { "name": "contact", "value": "the ball rolls on a flat floor and does not slip" }
+  ],
+  "answers": [
+    {
+      "name": "move of the contact on the floor",
+      "unit": "mm",
+      "value": 4.18879020479,
+      "tolerance": 0.001,
+      "sheet": "4.18879",
+      "how": "6 mm * 40 degrees in radians, 0.698132"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The contact point is fixed to the foot.", "name": "move of the contact on the floor", "value": 0, "unit": "mm" }
+  ]
+}

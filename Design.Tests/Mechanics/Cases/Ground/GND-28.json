@@ -1,0 +1,51 @@
+{
+  "case": "GND-28",
+  "title": "Walk with two joints for each leg",
+  "source": "sol-chocs-marche, case K28; 7",
+  "rows": ["S7.14"],
+  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program. Another share of the mass gives 317.43 to 317.59 mm",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    {
+      "name": "joints of a leg",
+      "value": "the first joint and the lift joint. The part from the lift joint to the foot is one stiff part: the bars of 50 and 80 mm, at the angle of the middle of the step of GND-27"
+    },
+    { "name": "order of the first joint", "value": "the angle whose sine is x / 60 mm, with the x of GND-27. The reach to the foot is 60 mm" },
+    {
+      "name": "order of the lift joint",
+      "value": "the centre of the ball has the ordered height: asin((z - 74) / 84.1190) - asin(-74 / 84.1190), z in mm over the floor place"
+    }
+  ],
+  "answers": [
+    {
+      "name": "distance after 4 s",
+      "unit": "mm",
+      "value": 317.59,
+      "tolerance": 0.5,
+      "sheet": "316.8",
+      "differs": true,
+      "how": "steps of 1, 0.5 and 0.25 ms: 317.563, 317.581 and 317.589"
+    },
+    {
+      "name": "shortest path of slip of a foot",
+      "unit": "mm",
+      "value": 16.85,
+      "tolerance": 1.5,
+      "sheet": "15",
+      "differs": true,
+      "how": "the hips at x 0"
+    },
+    { "name": "longest path of slip of a foot", "unit": "mm", "value": 40.12, "tolerance": 3, "sheet": "43", "how": "the hips at x 100" },
+    { "name": "move to the side", "unit": "mm", "value": 1.92, "tolerance": 0.3, "added": true, "how": "to the left" },
+    { "name": "word before the person accepts the gap", "verdict": "depends", "how": "the gap is 2.4 mm, and the card shows the slip" }
+  ],
+  "plantedErrors": [
+    { "error": "The leg gets the orders of a leg with three joints.", "name": "distance after 4 s", "value": 320.72, "unit": "mm" },
+    { "error": "The leg gets the orders of a leg with three joints.", "name": "longest path of slip of a foot", "value": 2.625, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet gives 316.8 mm. This agent finds 317.59 mm, with three steps and two shares of the mass. The sheet does not say the form of the stiff part and the order in the air. This can be the reason.",
+    "A person must decide if the tolerance 0.5 mm stays. It is for the leg of this file.",
+    "A foot that turns about a fixed axis goes 3.43 mm to the side in each step (GND-35, variant B). So the feet must slip."
+  ]
+}

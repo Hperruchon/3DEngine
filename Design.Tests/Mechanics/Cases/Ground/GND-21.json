@@ -1,0 +1,64 @@
+{
+  "case": "GND-21",
+  "title": "Flat box that lands on two corners",
+  "source": "sol-chocs-marche, case K21; 6.5",
+  "rows": ["S7.9"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "box", "value": "40 mm wide, 20 mm high, solid, 0.1 kg. The movement stays in one plane. Inertia m (0.04^2 + 0.02^2) / 12" },
+    { "name": "contacts", "value": "the two lower corners, at x -20 and 20 mm, at the same instant" },
+    { "name": "start", "value": "flat, 1 m/s down, no turn" },
+    { "name": "bounce", "value": 0.5, "unit": "1" },
+    { "name": "friction", "value": 0, "unit": "1" },
+    { "name": "gravity during the shock", "value": "none" }
+  ],
+  "answers": [
+    { "name": "two corners together: speed up", "unit": "m/s", "value": 0.5, "tolerance": 0.00001, "sheet": "0.5", "how": "0.5 * 1" },
+    {
+      "name": "two corners together: turning speed",
+      "unit": "rad/s",
+      "value": 0,
+      "tolerance": 0.0001,
+      "sheet": "0",
+      "how": "the two pushes are equal"
+    },
+    {
+      "name": "one after the other: speed up",
+      "unit": "m/s",
+      "value": 0.375050885406,
+      "tolerance": 0.00001,
+      "sheet": "0.375",
+      "how": "three shocks, W = 3.4 / m: speeds -0.558824, 0.154844, 0.375051"
+    },
+    {
+      "name": "one after the other, left corner first: turning speed",
+      "unit": "rad/s",
+      "value": 6.27417056788,
+      "tolerance": 0.0001,
+      "sheet": "6.27",
+      "how": "three shocks: 52.9412, 32.6990 and 6.2742, and the direction changes each time"
+    },
+    {
+      "name": "one after the other, right corner first: turning speed",
+      "unit": "rad/s",
+      "value": -6.27417056788,
+      "tolerance": 0.0001,
+      "sheet": "-6.27",
+      "how": "same, mirror"
+    },
+    { "name": "the choice of the order decides: word", "verdict": "depends", "how": "the answers with the three orders are not the same" }
+  ],
+  "plantedErrors": [
+    { "error": "Only the two corners together are calculated.", "name": "the choice of the order decides: word", "verdict": "good" },
+    {
+      "error": "One after the other, but the first corner is not looked at again after two shocks.",
+      "name": "one after the other: speed up",
+      "value": 0.154844290657,
+      "unit": "m/s"
+    }
+  ],
+  "readings": [
+    "The sheet gives no friction and no depth. This file takes friction 0 and one plane. With friction the numbers change.",
+    "The sign of the turn is a choice: positive when the right corner goes up faster than the left corner."
+  ]
+}

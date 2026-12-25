@@ -1,0 +1,36 @@
+{
+  "case": "GND-38",
+  "title": "Ball on a hole",
+  "source": "sol-chocs-marche, case K38; 6.6",
+  "rows": ["S7.7"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "plate", "value": "200 x 200 x 10 mm, fixed and flat. Its middle plane is at z = 0" },
+    { "name": "hole", "value": "through the plate, diameter 30 mm, at (0, 0), 64 flat sides with their corners on the circle" },
+    { "name": "balls", "value": "radius 10, 14 and 16 mm, solid, 0.1 kg" },
+    { "name": "start", "value": "at rest, on the axis of the hole. The lowest point of the ball is 1 mm over the upper side of the plate" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" }
+  ],
+  "answers": [
+    { "name": "radius 10 mm", "property": "it falls through the hole", "how": "10 is less than 15 cos(180/64 degrees) = 14.98193" },
+    { "name": "radius 14 mm", "property": "it falls through the hole", "how": "14 is less than 14.98193" },
+    {
+      "name": "radius 16 mm: height of its centre",
+      "unit": "mm",
+      "value": 10.6162014075,
+      "tolerance": 0.001,
+      "sheet": "10.616",
+      "how": "5 + sqrt(16^2 - 14.98193^2): the ball touches the middle of the flat sides"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The hole is closed by the outer shape of the plate.", "name": "radius 16 mm: height of its centre", "value": 21, "unit": "mm" },
+    { "error": "The hole is closed by the outer shape of the plate.", "name": "radius 10 mm", "property": "it stays on the plate, 15 mm high" },
+    { "error": "The hole is a true circle.", "name": "radius 16 mm: height of its centre", "value": 10.5677643628, "unit": "mm" }
+  ],
+  "readings": [
+    "The app answers for the body that exists. Its hole has 64 flat sides (sheet, K38)."
+  ]
+}

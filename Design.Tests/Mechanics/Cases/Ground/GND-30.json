@@ -1,0 +1,51 @@
+{
+  "case": "GND-30",
+  "title": "High friction, two joints",
+  "source": "sol-chocs-marche, case K30; 6.7; 7",
+  "rows": ["S7.14"],
+  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program. A formula at rest gives the same size",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    { "name": "leg", "value": "the leg with two joints of GND-28" },
+    { "name": "friction", "value": "0.1, then 1.0" }
+  ],
+  "answers": [
+    {
+      "name": "0.1: largest effort of a motor",
+      "unit": "N.m",
+      "value": 0.3175,
+      "tolerance": 0.016,
+      "sheet": "0.64",
+      "differs": true,
+      "how": "steps of 1, 0.5 and 0.25 ms: 0.31753, 0.31754 and 0.31755"
+    },
+    {
+      "name": "1.0: largest effort of a motor",
+      "unit": "N.m",
+      "value": 0.8836,
+      "tolerance": 0.044,
+      "sheet": "1.70",
+      "differs": true,
+      "how": "0.88290, 0.88334 and 0.88356"
+    },
+    {
+      "name": "the second for the first",
+      "unit": "1",
+      "value": 2.78,
+      "tolerance": 0.2,
+      "sheet": "2.66",
+      "how": "0.8836 / 0.3175. It must be more than 2"
+    },
+    { "name": "friction that decides the motor", "property": "the high one, 1.0", "how": "the legs push against each other" }
+  ],
+  "plantedErrors": [
+    { "error": "Only the low friction is calculated.", "name": "1.0: largest effort of a motor", "value": 0.3175, "unit": "N.m" },
+    { "error": "Only the low friction is calculated.", "name": "friction that decides the motor", "property": "the low one, 0.1" }
+  ],
+  "readings": [
+    "The efforts of the sheet are two times those of this agent. The ratio is the same. The sheet does not say what its program measured.",
+    "A formula at rest agrees with this file. The middle foot carries 7.36 N at 40 mm from its lift joint. At friction 1.0 the floor also pushes 7.36 N, 80 mm lower. Less the weight of the leg: 0.85 N.m.",
+    "At friction 0.1 the same formula gives 0.32 N.m.",
+    "The effort is the torque of the joint, without the part B x speed of the motor."
+  ]
+}

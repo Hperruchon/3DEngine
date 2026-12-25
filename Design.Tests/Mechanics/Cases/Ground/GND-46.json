@@ -1,0 +1,59 @@
+{
+  "case": "GND-46",
+  "title": "Floor that is not known",
+  "source": "sol-chocs-marche, case K46; 6.7; registry.md 11.3",
+  "rows": ["S7.4", "S7.13"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "floor", "value": "'Sol inconnu': friction from 0 to 1.0, state supposed" },
+    { "name": "tap on 'Mon sol accroche assez'", "value": "it writes the friction that the card shows as the low side, state typed" },
+    { "name": "rounding on the card", "value": "a need is rounded up to 0.01" },
+    { "name": "variant A (S7.4)", "value": "the block of GND-01 at rest on a slope of 5.5 degrees. The tap. Then the slope is 8.5 degrees" },
+    { "name": "variant B (S7.13)", "value": "the walk of GND-26 with a step of 40 mm for each half cycle of 0.5 s. The tap. Then the step is 60 mm" }
+  ],
+  "answers": [
+    { "name": "A, 5.5 degrees: necessary friction", "unit": "1", "value": 0.0962890481975, "tolerance": 0.0000963, "added": true, "how": "tan 5.5" },
+    { "name": "A, 5.5 degrees: number on the card", "unit": "1", "value": 0.1, "tolerance": 0, "added": true, "how": "0.0963 rounded up" },
+    { "name": "A, 5.5 degrees, before the tap: word", "verdict": "depends", "place": "the floor", "how": "a supposed value never gives good" },
+    {
+      "name": "A, 5.5 degrees, after the tap: word",
+      "verdict": "good",
+      "how": "0.10 is typed and at least 0.0963. The sentence keeps the condition 0.10"
+    },
+    { "name": "A, 8.5 degrees: necessary friction", "unit": "1", "value": 0.149451001349, "tolerance": 0.00005, "added": true, "how": "tan 8.5" },
+    { "name": "A, 8.5 degrees: number on the card", "unit": "1", "value": 0.15, "tolerance": 0, "sheet": "0.15", "how": "0.1495 rounded up" },
+    { "name": "A, 8.5 degrees, after the tap at 0.10: word", "verdict": "depends", "place": "the floor", "how": "0.10 is less than 0.1495" },
+    {
+      "name": "B, step 40 mm: necessary friction",
+      "unit": "1",
+      "value": 0.0978593272171,
+      "tolerance": 0.0002,
+      "added": true,
+      "how": "6 * 0.040 / (0.5^2 * 9.81)"
+    },
+    { "name": "B, step 40 mm: number on the card", "unit": "1", "value": 0.1, "tolerance": 0, "sheet": "0.10", "how": "0.0979 rounded up" },
+    { "name": "B, step 40 mm, before the tap: word", "verdict": "depends", "how": "as A" },
+    { "name": "B, step 40 mm, after the tap: word", "verdict": "good", "how": "0.10 is typed and at least 0.0979" },
+    {
+      "name": "B, step 60 mm: necessary friction",
+      "unit": "1",
+      "value": 0.146788990826,
+      "tolerance": 0.0003,
+      "added": true,
+      "how": "6 * 0.060 / (0.5^2 * 9.81)"
+    },
+    { "name": "B, step 60 mm: number on the card", "unit": "1", "value": 0.15, "tolerance": 0, "sheet": "0.15", "how": "0.1468 rounded up" },
+    { "name": "B, step 60 mm, after the tap at 0.10: word", "verdict": "depends", "place": "the floor", "how": "0.10 is less than 0.1468" }
+  ],
+  "plantedErrors": [
+    { "error": "The tap is stored as yes or no.", "name": "A, 8.5 degrees, after the tap at 0.10: word", "verdict": "good" },
+    { "error": "The tap is stored as yes or no.", "name": "B, step 60 mm, after the tap at 0.10: word", "verdict": "good" },
+    { "error": "Friction 1.0 is used for a floor that is not known.", "name": "A, 5.5 degrees, before the tap: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The row S7.4 has no walk yet. So variant A is added: a block on a slope with almost the same necessary friction.",
+    "Each tolerance is below 1/10 of the distance between the necessary friction and the number that decides.",
+    "The words are for the friction only. In variant B the person has also accepted the gap of the distance."
+  ]
+}

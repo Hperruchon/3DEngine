@@ -1,0 +1,58 @@
+{
+  "case": "GND-23",
+  "title": "Throws of a cube",
+  "source": "sol-chocs-marche, case K23; 6.8",
+  "rows": ["S7.10"],
+  "checked": "no run yet: a limit of the sheet. The limit of the statistics is calculated",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "cube", "value": "40 mm, solid, 0.1 kg" },
+    { "name": "floor", "value": "flat, at z = 0, no end" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0.3, "unit": "1" },
+    {
+      "name": "row of random numbers",
+      "value": "x' = 48271 * x modulo 2147483647, u = x' / 2147483647, start with x = 314159. The 300 throws follow each other in one row"
+    },
+    { "name": "for each throw, first", "value": "the height of the middle: 0.10 + 0.10 u m. Then the turn at the start" },
+    {
+      "name": "turn at the start",
+      "value": "four numbers 2 u - 1. If the sum of their squares is above 1 or below 0.01, take four new ones, until it is right. Divide by the length: the quaternion w, x, y, z"
+    },
+    { "name": "then", "value": "the speed: x and y 2 u - 1 m/s, z -u m/s. Then three turning speeds 20 u - 10 rad/s, about x, y and z of the world" },
+    { "name": "longest time of a throw", "value": 10, "unit": "s" },
+    { "name": "at rest", "value": "below 1 mm/s and 0.01 rad/s for 0.5 s" }
+  ],
+  "answers": [
+    { "name": "cubes at rest", "unit": "1", "value": 300, "tolerance": 0, "sheet": "300", "how": "each cube comes to rest flat on one side" },
+    {
+      "name": "chi-square of the six sides",
+      "unit": "1",
+      "atMost": 15.0862724527,
+      "sheet": "15.09",
+      "how": "sum of (count - 50)^2 / 50. The limit is the 99 % point for 5 degrees of freedom"
+    },
+    {
+      "name": "largest gain of energy in a throw",
+      "unit": "J",
+      "atMost": 0.000001,
+      "sheet": "1e-6",
+      "how": "against the energy of the start of the throw"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The turn at the start is not used: each cube starts flat and lands with the same side down.",
+      "name": "chi-square of the six sides",
+      "value": 1500,
+      "unit": "1"
+    }
+  ],
+  "readings": [
+    "No calculation proves these answers yet. The limits come from the sheet.",
+    "A right program fails the chi-square limit for 1 row of random numbers in 100. If this happens, run a second row before you look for a fault. Choose the second row before the first run: x = 271828.",
+    "The sheet gives no height, no speed, no friction and no bounce for the throws. They are choices of this file.",
+    "The rule for the turn gives each direction the same chance. Without the limit \"above 1\", the six sides do not have the same chance.",
+    "The value 1500 is for 300 cubes on one side. It supposes that the cubes do not tip."
+  ]
+}

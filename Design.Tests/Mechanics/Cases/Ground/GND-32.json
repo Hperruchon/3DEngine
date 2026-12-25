@@ -1,0 +1,37 @@
+{
+  "case": "GND-32",
+  "title": "Motor inside the step",
+  "source": "sol-chocs-marche, case K32; 6.2, \"Servo\"",
+  "rows": ["S7.2"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "motor", "value": "torque = command - B x speed. The largest command is 1.91 N.m. The free speed is 312.5 degrees per second" },
+    { "name": "command", "value": "half of the largest: 0.955 N.m, for the whole time" },
+    { "name": "inertia at the joint", "value": 0.0001, "unit": "kg.m2" },
+    { "name": "friction, gravity", "value": "none" },
+    { "name": "start", "value": "at rest" },
+    { "name": "steps", "value": "20 steps of 1 ms" }
+  ],
+  "answers": [
+    { "name": "B", "unit": "N.m.s", "value": 0.350191804384, "tolerance": 3.5e-7, "sheet": "0.3502", "how": "1.91 / 5.454154 rad/s" },
+    {
+      "name": "speed after 20 steps",
+      "unit": "rad/s",
+      "value": 2.72707695624,
+      "tolerance": 0.0000273,
+      "sheet": "2.72708",
+      "how": "half of the free speed: 156.25 degrees per second. The step gives the speed (J w + h x 0.955) / (J + h B)"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The line of the motor uses the speed at the start of the step: speed + h / J (0.955 - B x speed).",
+      "name": "speed after 20 steps",
+      "value": -251859869.584,
+      "unit": "rad/s"
+    }
+  ],
+  "readings": [
+    "With the fault each step multiplies the error by -2.50. So the speed grows with no limit."
+  ]
+}

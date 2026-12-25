@@ -1,0 +1,42 @@
+{
+  "case": "GND-10",
+  "title": "Round foot that tips",
+  "source": "sol-chocs-marche, case K10; 6.6",
+  "rows": ["S7.3"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "body", "value": "a solid cylinder, radius 20 mm, 160 mm high, 0.1 kg. It stands on its flat end" },
+    { "name": "friction", "value": 0.6, "unit": "1" },
+    { "name": "direction of the slope", "value": "each direction" }
+  ],
+  "answers": [
+    {
+      "name": "slope where it tips",
+      "unit": "degree",
+      "value": 14.0362434679,
+      "tolerance": 0.2,
+      "sheet": "14.0362",
+      "how": "angle whose tangent is 20 / 80"
+    },
+    {
+      "name": "highest slope with the answer \"it stands\"",
+      "unit": "degree",
+      "atMost": 14.0462434679,
+      "sheet": "0.01 above",
+      "how": "14.0362434679 + 0.01: never a false \"it stands\""
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Eight fixed points on the rim. The slope goes between two points.",
+      "name": "slope where it tips",
+      "value": 13.0055315598,
+      "unit": "degree"
+    }
+  ],
+  "readings": [
+    "The tolerance is 0.2 degrees below the limit and 0.01 degrees above it. The second answer holds the upper side.",
+    "It does not slip: tan 14.04 = 0.25 is less than 0.6."
+  ]
+}

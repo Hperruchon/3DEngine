@@ -1,0 +1,41 @@
+{
+  "case": "GND-33",
+  "title": "Weak motor",
+  "source": "sol-chocs-marche, case K33; 6.2, \"Servo\"; 7",
+  "rows": ["S7.14"],
+  "checked": "one agent, one program with small steps, written from the text of the sheet. Three steps show that it settles. The number of the sheet comes from another program",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    { "name": "motors", "value": "largest command 0.15 N.m, free speed 312.5 degrees per second" }
+  ],
+  "answers": [
+    {
+      "name": "largest part of the command that is used",
+      "unit": "%",
+      "value": 100,
+      "tolerance": 0.0001,
+      "sheet": "100",
+      "how": "the motor is at its limit"
+    },
+    {
+      "name": "largest tilt of the trunk",
+      "unit": "degree",
+      "value": 2.9,
+      "tolerance": 0.15,
+      "sheet": "3.7",
+      "differs": true,
+      "how": "steps of 2, 1, 0.5 and 0.25 ms: 2.885, 2.895, 2.897 and 2.902"
+    },
+    { "name": "largest lag of a joint", "unit": "degree", "value": 14.67, "tolerance": 0.5, "added": true, "how": "14.56, 14.63, 14.64 and 14.67" },
+    { "name": "fall", "property": "none", "how": "the lowest point of the trunk stays 40.8 mm over the floor" },
+    { "name": "word", "notVerdict": "good", "sheet": "never bon", "how": "the motor cannot follow" }
+  ],
+  "plantedErrors": [
+    { "error": "The motor always follows its orders.", "name": "largest tilt of the trunk", "value": 0, "unit": "degree" },
+    { "error": "The motor always follows its orders.", "name": "word", "verdict": "good" }
+  ],
+  "readings": [
+    "The sheet gives a tilt of about 3.7 degrees. This agent finds 2.90. The tilt depends on the share of the mass of a leg: with three equal bars it is 3.46.",
+    "The tolerance holds the choice of the step, not another share of the mass."
+  ]
+}

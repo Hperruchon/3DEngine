@@ -1,0 +1,76 @@
+{
+  "case": "GND-36",
+  "title": "Force of a shock, low and high",
+  "source": "sol-chocs-marche, case K36; 6.5, \"Shock force\"; resistance A4 and B5; faits-a-confirmer 3.1, row 9",
+  "rows": ["S7.9"],
+  "checked": "the formulas: one calculation, with its formula beside each answer. The values of Hertz: two ways, the fifth root and small steps through the shock, which agree to 1e-10",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "mass", "value": 1.5, "unit": "kg" },
+    { "name": "speed of the shock", "value": 0.2, "unit": "m/s" },
+    { "name": "m of the formula", "value": "1.5 kg, the push goes through the mass centre" },
+    { "name": "softness k", "value": "1000, 10000, 100000 and 1000000 N/m" },
+    { "name": "foot", "value": "a ball of radius 6 mm, PLA, on a rigid floor (the test robot of the sheet, section 7)" },
+    { "name": "PLA, low side of the stiffness", "value": "2360 MPa, with the Poisson number 0.37" },
+    { "name": "PLA, high side of the stiffness", "value": "2910 MPa, with the Poisson number 0.43" },
+    {
+      "name": "source of the stiffness",
+      "value": "maker sheet of PLA Basic V3.0: 2580 - 220 in tension and 2750 + 160 in bending, full print. State: sheet"
+    },
+    {
+      "name": "source of the Poisson numbers",
+      "value": "0.43 and 0.37, Li et al., Thin-Walled Structures 199 (2024) 111800, printed PLA, CC BY 4.0. State: published"
+    },
+    { "name": "Hertz", "value": "F^5 = K^2 (1.25 m v^2)^3, K = 4/3 E / (1 - nu^2) x sqrt(R), in N, m, kg. The weight is not counted" }
+  ],
+  "answers": [
+    {
+      "name": "k 1000: force",
+      "unit": "N",
+      "value": 31.3442280338,
+      "tolerance": 0.000031,
+      "sheet": "31.3",
+      "how": "14.715 + sqrt(14.715^2 + 1000 * 1.5 * 0.2^2)"
+    },
+    { "name": "k 10000: force", "unit": "N", "value": 43.2900104987, "tolerance": 0.000043, "sheet": "43.3", "how": "same" },
+    { "name": "k 100000: force", "unit": "N", "value": 93.5599822436, "tolerance": 0.000094, "sheet": "93.6", "how": "same" },
+    { "name": "k 1000000: force", "unit": "N", "value": 260.105568737, "tolerance": 0.00026, "sheet": "260.1", "how": "same" },
+    {
+      "name": "Hertz, low side of PLA: force",
+      "unit": "N",
+      "value": 507.437848831,
+      "tolerance": 0.00051,
+      "sheet": "473",
+      "differs": true,
+      "how": "K = 2.824004e8 N/m^1.5"
+    },
+    {
+      "name": "Hertz, high side of PLA: force",
+      "unit": "N",
+      "value": 564.566807435,
+      "tolerance": 0.00056,
+      "sheet": "592",
+      "differs": true,
+      "how": "K = 3.687198e8 N/m^1.5"
+    },
+    { "name": "high value for the strength check", "property": "the high side of PLA, 564.6 N", "how": "the high limit takes the stiffest foot" }
+  ],
+  "plantedErrors": [
+    { "error": "The weight is not counted.", "name": "k 1000: force", "value": 7.74596669241, "unit": "N" },
+    { "error": "The weight is not counted.", "name": "k 10000: force", "value": 24.4948974278, "unit": "N" },
+    {
+      "error": "The Poisson number is forgotten: E in place of E / (1 - nu^2).",
+      "name": "Hertz, high side of PLA: force",
+      "value": 520.235157344,
+      "unit": "N"
+    },
+    { "error": "The radius is in mm in place of m.", "name": "Hertz, high side of PLA: force", "value": 2247.58094296, "unit": "N" }
+  ],
+  "readings": [
+    "The values 473 and 592 N of the sheet come from inputs that were found from the result: E 2000 and 3500 MPa, nu 0.36. With these inputs this agent finds 473.33 and 592.08 N. No source gives them.",
+    "The new inputs have a source, and they give 507 to 565 N. The sheet must change to these numbers. The stiffness and the Poisson number come from two studies.",
+    "The tolerance is 1e-6 of the value.",
+    "The contact has a radius of 0.89 mm, and the mean pressure is above the strength of PLA. So a real foot gives less than the value of Hertz. It stays a high limit.",
+    "A foot that is not full is softer: 893 MPa gives 344 N. The high limit does not change, because the filling only lowers it."
+  ]
+}
