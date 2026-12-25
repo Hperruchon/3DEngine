@@ -1,0 +1,29 @@
+{
+  "case": "C16",
+  "title": "Keep matter behind the slot",
+  "source": "docs/design/sheets/forme-libre.md, case C16",
+  "rows": ["B9.4","B9.10"],
+  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by -2.5 mm along y" },
+    { "name": "smallest wall that the person asks", "value": "1.2 mm" },
+    { "name": "kept matter", "value": "the groove made larger by the thickness in each direction, then cut by the reference body" }
+  ],
+  "answers": [
+    { "name": "thickness 1.6: plane of the kept matter, y", "unit": "mm", "value": 33.2, "tolerance": 1e-9, "sheet": "33.2", "how": "31.6 + 1.6" },
+    { "name": "thickness 1.6: wall behind the slot", "unit": "mm", "value": 1.6, "tolerance": 0.000001, "sheet": "1.600", "how": "the kept matter is a larger box, so each distance is the thickness" },
+    { "name": "thickness 1.6: ledge", "unit": "mm", "value": 0.558107, "tolerance": 0.002, "sheet": "0.56", "how": "33.2 less the y of the skin at x = 0, z = 30.8" },
+    { "name": "thickness 1.6: answer", "verdict": "good", "how": "1.6 for at least 1.2, with the tolerance of 0.000001" },
+    { "name": "thickness 1.2: plane of the kept matter, y", "unit": "mm", "value": 32.8, "tolerance": 1e-9, "sheet": "32.8", "how": "31.6 + 1.2" },
+    { "name": "thickness 1.2: wall behind the slot", "unit": "mm", "value": 1.2, "tolerance": 0.000001, "sheet": "1.200", "how": "the kept matter is a larger box, so each distance is the thickness" },
+    { "name": "thickness 1.2: ledge", "unit": "mm", "value": 0.12661399999999645, "tolerance": 0.002, "how": "32.8 less the y of the skin at x = 0, z = 31.2" },
+    { "name": "thickness 1.2: answer", "verdict": "good", "how": "1.2 for at least 1.2, with the tolerance of 0.000001" },
+    { "name": "the groove is whole", "property": "yes", "how": "the kept matter goes in before the voids" }
+  ],
+  "plantedErrors": [
+    { "error": "the kept matter goes in after the voids, so it fills the slot", "name": "the groove is whole", "value": "no" },
+    { "error": "no matter is kept", "name": "thickness 1.6: wall behind the slot", "value": 1.1671083, "unit": "mm" }
+  ]
+}

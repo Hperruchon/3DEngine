@@ -1,0 +1,26 @@
+{
+  "case": "C15",
+  "title": "A new length after C7",
+  "source": "docs/design/sheets/forme-libre.md, case C15",
+  "rows": ["B9.3"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "note": "The volume of F does not show this fault: it is the same with the point 20 mm away. The place in x shows it. The sign of the fault follows the axis x of objects.md.",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by 18 mm along y" },
+    { "name": "new length", "value": "146.4 mm; the grid grows on its two sides from its middle" }
+  ],
+  "answers": [
+    { "name": "skin at the point, y", "unit": "mm", "value": 41.2, "tolerance": 1e-9, "sheet": "41.200", "how": "33.2 + 8" },
+    { "name": "skin at the point, x from the middle of the length", "unit": "mm", "value": 0, "tolerance": 1e-9, "how": "the pull is an offset from the start grid" },
+    { "name": "level", "unit": "level", "value": 5, "tolerance": 0, "sheet": "5", "how": "rule R1" },
+    { "name": "volume of F", "unit": "mm3", "value": 379853.46, "tolerance": 0.1, "sheet": "379,853.460", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" },
+    { "name": "volume of the voids", "unit": "mm3", "value": 295682.2272, "tolerance": 0.000001, "sheet": "295,682.227", "how": "140 x 60 x 30 + 144.8 x 63.2 x 2.52 + 143.2 x 60 x 2.4" },
+    { "name": "volume of the part", "unit": "mm3", "value": 84171.233, "tolerance": 0.1, "sheet": "84,171.233", "how": "F less the voids" },
+    { "name": "undo then redo gives the same hash", "property": "yes" }
+  ],
+  "plantedErrors": [
+    { "error": "the pull is saved as a place, and the corner at x = 0 of objects.md stays: the point stays 20 mm behind the middle", "name": "skin at the point, x from the middle of the length", "value": -8.88888888888889, "unit": "mm" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "case": "C13",
+  "title": "Middle of the top pulled up by 9",
+  "source": "docs/design/sheets/forme-libre.md, case C13",
+  "rows": ["B9.4"],
+  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the top by 9 mm along z" },
+    { "name": "opening above the lid", "value": "x -53.2 to 50, y -30 to 30" }
+  ],
+  "answers": [
+    { "name": "movement of the skin at the point", "unit": "mm", "value": 4, "tolerance": 1e-9, "sheet": "4.000", "how": "4/9 x 9" },
+    { "name": "level", "unit": "level", "value": 5, "tolerance": 0, "how": "rule R1" },
+    { "name": "matter of the part above z = 37.32 in the opening", "unit": "mm3", "value": 0, "tolerance": 0.000001, "how": "the tool goes up to 41.32 + 1" },
+    { "name": "width of the opening", "unit": "mm", "value": 60, "tolerance": 1e-9, "sheet": "60", "how": "place in the reference body" },
+    { "name": "the groove stays open at the front", "property": "yes" }
+  ],
+  "plantedErrors": [
+    { "error": "the tools are not extended: a cover stays above the opening", "name": "matter of the part above z = 37.32 in the opening", "value": 10888.182, "unit": "mm3" }
+  ]
+}

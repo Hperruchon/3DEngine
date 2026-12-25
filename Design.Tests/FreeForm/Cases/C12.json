@@ -1,0 +1,29 @@
+{
+  "case": "C12",
+  "title": "Push of 8, the skin opens the free room",
+  "source": "docs/design/sheets/forme-libre.md, case C12",
+  "rows": ["B9.4","B9.5"],
+  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "note": "The part is the mesh (section 0), so the area of the mesh is the answer. The 228 of the sheet is the area on the ideal surface.",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by -8 mm along y" },
+    { "name": "smallest wall that the person asks", "value": "1.2 mm" },
+    { "name": "inner face", "value": "y = 30, x -50 to 50, z 2.4 to 32.4: 3,000 mm2" }
+  ],
+  "answers": [
+    { "name": "level", "unit": "level", "value": 5, "tolerance": 0, "how": "rule R1" },
+    { "name": "skin at the point, y", "unit": "mm", "value": 29.644444444444446, "tolerance": 1e-9, "sheet": "29.644", "how": "33.2 - 4/9 x 8" },
+    { "name": "area that the inner face loses", "unit": "mm2", "value": 227.133, "tolerance": 0.1, "how": "part of the face where the mesh has y below 30" },
+    { "name": "area that the inner face loses, ideal surface", "unit": "mm2", "value": 228.12, "tolerance": 0.2, "sheet": "228", "how": "level 7 + (level 7 - level 6) / 3. It is not the answer of the app" },
+    { "name": "wall behind the slot", "unit": "mm", "value": 0.219111, "tolerance": 0.001, "sheet": "0.219", "how": "shortest distance between the edge y = 31.6, z = 32.4 of the groove and the triangles of the skin" },
+    { "name": "push of the first opening", "unit": "mm", "value": -7.2, "tolerance": 1e-9, "sheet": "-7.2", "how": "3.2 / (4/9)" },
+    { "name": "answer", "verdict": "refused", "how": "the loss is larger than 0.000001 mm x perimeter, and the face reaches no freed face" },
+    { "name": "reason", "property": "zone entamée" }
+  ],
+  "plantedErrors": [
+    { "error": "the check looks at another place", "name": "answer", "value": "good" },
+    { "error": "the loss of area is not looked at", "name": "area that the inner face loses", "value": 0, "unit": "mm2" }
+  ]
+}

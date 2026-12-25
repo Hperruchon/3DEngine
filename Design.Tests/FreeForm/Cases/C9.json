@@ -1,0 +1,29 @@
+{
+  "case": "C9",
+  "title": "Push of 2, the wall is sufficient",
+  "source": "docs/design/sheets/forme-libre.md, case C9",
+  "rows": ["B9.5"],
+  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "note": "The 0.100 of the old rule comes from the sheet. This row did not run the old rule.",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by -2 mm along y" },
+    { "name": "smallest wall that the person asks", "value": "1.2 mm" }
+  ],
+  "answers": [
+    { "name": "level", "unit": "level", "value": 4, "tolerance": 0, "sheet": "4", "how": "rule R1" },
+    { "name": "movement of the skin at the point", "unit": "mm", "value": -0.8888888888888888, "tolerance": 1e-9, "sheet": "-0.889", "how": "4/9 x -2" },
+    { "name": "wall of the cavity", "unit": "mm", "value": 2.3111111111, "tolerance": 0.000001, "sheet": "2.311", "how": "33.2 - 30 + movement of the skin" },
+    { "name": "wall behind the slot", "unit": "mm", "value": 1.2541273, "tolerance": 0.001, "sheet": "1.2541", "how": "shortest distance between the edge y = 31.6, z = 32.4 of the groove and the triangles of the skin" },
+    { "name": "place of this wall on the skin, z", "unit": "mm", "value": 32.317683, "tolerance": 0.01, "sheet": "32.32", "how": "end of the shortest segment, at x = 0" },
+    { "name": "answer", "verdict": "good", "how": "thinnest of the two walls against 1.2" },
+    { "name": "e", "unit": "mm", "value": 0.003765, "tolerance": 0.00001, "sheet": "0.004", "how": "1.5 x dev(4)" },
+    { "name": "answer when the person gave no limit", "verdict": "not-verified", "how": "section 3.8: no limit, so nothing decides" },
+    { "name": "answer when the search stops at its work limit", "verdict": "not-verified", "how": "section 3.8" }
+  ],
+  "plantedErrors": [
+    { "error": "the wall rule of v0.624 finds 0.100 at the outside edge", "name": "answer", "value": "refused" },
+    { "error": "with no limit, a wall that looks thick passes", "name": "answer when the person gave no limit", "value": "good" }
+  ]
+}

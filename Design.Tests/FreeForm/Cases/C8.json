@@ -1,0 +1,33 @@
+{
+  "case": "C8",
+  "title": "The exact zones stay after C7",
+  "source": "docs/design/sheets/forme-libre.md, case C8",
+  "rows": ["B9.4"],
+  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "note": "Tolerance 0 means the same bits as the reference body, where a plane is not a round number in binary.",
+  "given": [
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by 18 mm along y" },
+    { "name": "lid, closed", "value": "y -31.435 to 31.435, z 32.4 to 34.8" },
+    { "name": "smallest and largest gap of the sides", "value": "0.14 to 0.52 mm, for the two sides together" }
+  ],
+  "answers": [
+    { "name": "groove, side -y", "unit": "mm", "value": -31.6, "tolerance": 0, "sheet": "-31.6", "how": "place in the reference body" },
+    { "name": "groove, side +y", "unit": "mm", "value": 31.6, "tolerance": 0, "sheet": "31.6", "how": "place in the reference body" },
+    { "name": "groove, floor", "unit": "mm", "value": 32.4, "tolerance": 0, "sheet": "32.4", "how": "place in the reference body" },
+    { "name": "groove, roof", "unit": "mm", "value": 34.92, "tolerance": 0, "sheet": "34.92", "how": "place in the reference body" },
+    { "name": "groove, end in x", "unit": "mm", "value": 51.6, "tolerance": 0, "sheet": "51.6", "how": "53.2 - 1.6" },
+    { "name": "free room, length", "unit": "mm", "value": 100, "tolerance": 1e-9, "sheet": "100", "how": "place in the reference body" },
+    { "name": "free room, width", "unit": "mm", "value": 60, "tolerance": 1e-9, "sheet": "60", "how": "place in the reference body" },
+    { "name": "free room, height", "unit": "mm", "value": 30, "tolerance": 1e-9, "sheet": "30", "how": "place in the reference body" },
+    { "name": "gap on each side of the lid", "unit": "mm", "value": 0.165, "tolerance": 1e-9, "sheet": "0.165", "how": "31.6 - 31.435" },
+    { "name": "gap above the lid", "unit": "mm", "value": 0.12, "tolerance": 1e-9, "sheet": "0.12", "how": "34.92 - 34.8" },
+    { "name": "each plane above has the same bits before and after the pull", "property": "yes" },
+    { "name": "answer on the sides of the lid", "verdict": "good", "how": "0.33 for the two sides, in 0.14 to 0.52" }
+  ],
+  "plantedErrors": [
+    { "error": "the slot moves with the skin", "name": "groove, side +y", "value": 39.6, "unit": "mm" },
+    { "error": "the slot moves by 0.001", "name": "groove, side +y", "value": 31.601, "unit": "mm" },
+    { "error": "the slot moves by 0.001", "name": "each plane above has the same bits before and after the pull", "value": "no" }
+  ]
+}

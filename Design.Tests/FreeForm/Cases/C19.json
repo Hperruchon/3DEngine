@@ -1,0 +1,28 @@
+{
+  "case": "C19",
+  "title": "STEP file of C7",
+  "source": "docs/design/sheets/forme-libre.md, case C19",
+  "rows": ["B9.8"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by 18 mm along y" },
+    { "name": "largest number of free triangles", "value": 20000 }
+  ],
+  "answers": [
+    { "name": "level of the file", "unit": "level", "value": 4, "tolerance": 0, "sheet": "4", "how": "highest level with at most 20,000 free triangles" },
+    { "name": "triangles of the free mesh", "unit": "count", "value": 12288, "tolerance": 0, "how": "2 x 96 x 4^3; level 5 has 49,152" },
+    { "name": "e", "unit": "mm", "value": 0.033856, "tolerance": 0.00001, "sheet": "0.034", "how": "1.5 x dev(4)" },
+    { "name": "volume of the box in the file", "unit": "mm3", "value": 64502.181, "tolerance": 0.1, "how": "mesh of level 4 less the voids" },
+    { "name": "closed solids that eng/step-reader reads", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "one part" },
+    { "name": "largest relative difference between the volume of the file and the volume of its mesh", "unit": "", "value": 0, "tolerance": 0.000001, "sheet": "1e-6", "how": "same planes" },
+    { "name": "each exact plane is a plane of the file", "property": "yes" },
+    { "name": "word on the free part", "property": "écart estimé" },
+    { "name": "the zone check and the wall check run again on this mesh before the file is written", "property": "yes" }
+  ],
+  "plantedErrors": [
+    { "error": "the mesh of the STL file is used, over the limit", "name": "triangles of the free mesh", "value": 49152, "unit": "count" },
+    { "error": "the message says that the free part is exact", "name": "word on the free part", "value": "exact" }
+  ]
+}

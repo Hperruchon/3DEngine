@@ -624,3 +624,16 @@ the exact movements on uneven bricks. 17 planted faults each made a test fail. A
 program, and the hash stays with each group of processor instructions off. It found one medium and three low findings, and all are corrected.
 No phone and no emulator ran the hash. This task did not read a run of main. New tests: 15. New diagnostic codes: none.
 Open entries: none. Open findings: none.
+
+## v0.709 — The expected answers of "pull the shape" (B9.0, TASK-1220)
+
+`Design.Tests/FreeForm/Cases/` holds one file for each case C1 to C19, C28 to C33, C35 and C37 to C40 of `docs/design/sheets/forme-libre.md`.
+Each file has its inputs, its answers with a tolerance and a formula, and its planted errors. There is no code and no test yet.
+
+- A new program of this row calculated the numbers from the rules of the sheet. It agrees with the sheet, with one exception.
+- The exception is C17. The wall over the pockets is 6.032 and not "at least 6.09". The old number was at x = 90, and the pockets start at x = 89. The answer stays "good".
+- The area of C12 is 227.13 mm2 on the mesh. The 228 of the sheet is on the ideal surface.
+- C9 with no limit and C9 with a stopped search give "not-verified". C33 with no number gives "depends".
+- C28 has no hash: the first code gives it. The 0.100 of the old wall rule, a planted error of C9, comes from the sheet, and nobody ran the old rule here.
+
+A second agent calculates the cases with a gap, a wall or an exact zone apart. New tests: none. New diagnostic codes: none.

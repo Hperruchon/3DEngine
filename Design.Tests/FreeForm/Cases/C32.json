@@ -1,0 +1,24 @@
+{
+  "case": "C32",
+  "title": "C7 with symmetry on y",
+  "source": "docs/design/sheets/forme-libre.md, case C32",
+  "rows": ["B9.3"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by 18 mm along y" },
+    { "name": "mirror", "value": "y" }
+  ],
+  "answers": [
+    { "name": "side +y: movement of the skin", "unit": "mm", "value": 8, "tolerance": 1e-9, "sheet": "8.000", "how": "4/9 x 18, outward" },
+    { "name": "side -y: movement of the skin", "unit": "mm", "value": 8, "tolerance": 1e-9, "sheet": "8.000", "how": "4/9 x 18, outward" },
+    { "name": "level", "unit": "level", "value": 5, "tolerance": 0, "sheet": "5", "how": "rule R1" },
+    { "name": "added volume", "unit": "mm3", "value": 24808.109, "tolerance": 0.1, "sheet": "24,808.11", "how": "volume of the mesh less 263,664.3072" },
+    { "name": "a pull of 5 along y on the middle point of the top: movement of the point along y", "unit": "mm", "value": 0, "tolerance": 0, "sheet": "0", "how": "the point is on the mirror plane" }
+  ],
+  "plantedErrors": [
+    { "error": "the two movements add: each side takes its own movement and the one of its mirror", "name": "side +y: movement of the skin", "value": 16, "unit": "mm" },
+    { "error": "the point on the mirror plane keeps its movement across it", "name": "a pull of 5 along y on the middle point of the top: movement of the point along y", "value": 5, "unit": "mm" }
+  ]
+}

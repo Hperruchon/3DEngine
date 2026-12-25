@@ -1,0 +1,19 @@
+{
+  "case": "C29",
+  "title": "An old answer after one more pull",
+  "source": "docs/design/sheets/forme-libre.md, case C29",
+  "rows": ["B9.5"],
+  "checked": "one agent: a property, with no number to calculate",
+  "given": [
+    { "name": "first state", "value": "C9, with the answer \"good\"" },
+    { "name": "act", "value": "one more pull of the same point" }
+  ],
+  "answers": [
+    { "name": "mark of the old answer at once", "property": "stale" },
+    { "name": "the old word counts as an answer for the new form", "property": "no" }
+  ],
+  "plantedErrors": [
+    { "error": "the old \"good\" stays", "name": "mark of the old answer at once", "value": "none" },
+    { "error": "the old \"good\" stays", "name": "the old word counts as an answer for the new form", "value": "yes" }
+  ]
+}

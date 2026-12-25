@@ -49,6 +49,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - B6.3 — An agent changes a row of ribs, and the row leaves or follows a new size. v0.708, TASK-1219.
 - B7.1 — A body has a process and a direction down, and the data sheets of six processes and of five more materials come with the app. v0.709, TASK-1216, ADR-0610.
 - S8.1 — The movement of a held solid comes from bricks with 27 nodes and our own direct solver. v0.710, TASK-0813.
+- B9.0 — The expected answers of "pull the shape" are written, before their code. v0.709, TASK-1220.
 
 ## Track 0 — Foundations
 
@@ -238,7 +239,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B9.0 | Answers C1 to C19, C28 to C33, C35, C37 to C40. | 9 |
+| B9.0 | Answers C1 to C19, C28 to C33, C35, C37 to C40. Done at v0.709 (TASK-1220). | 9 |
 | B9.1 | Measure Manifold, decision D1. | 9 |
 | B9.2 | Smooth surface. | 9 |
 | B9.3 | Free, pull, crease. | 9 |

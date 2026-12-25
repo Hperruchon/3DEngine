@@ -1,0 +1,26 @@
+{
+  "case": "C33",
+  "title": "A blind hole gets shorter",
+  "source": "docs/design/sheets/forme-libre.md, case C33",
+  "rows": ["B9.4","B9.10"],
+  "checked": "waits for the second agent (rule 3 of \"Fast\")",
+  "note": "The 9.1185 of the sheet is on the ideal surface. The mesh gives 9.1192, and the tolerance holds the two.",
+  "given": [
+    { "name": "body", "value": "solid block 106.4 x 66.4 x 37.32, with no void" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "hole", "value": "diameter 8, depth 10, from the middle of the +y side: axis x = 0, z = 18.66, end at y = 23.2" },
+    { "name": "pull", "value": "middle point of the +y side by -2 mm along y" }
+  ],
+  "answers": [
+    { "name": "level", "unit": "level", "value": 4, "tolerance": 0, "how": "rule R1" },
+    { "name": "useful depth", "unit": "mm", "value": 9.119229, "tolerance": 0.001, "sheet": "9.1185", "how": "smallest y of the rim less 23.2" },
+    { "name": "answer", "verdict": "depends", "how": "shorter by more than 0.001 mm" },
+    { "name": "missing value", "property": "profondeur utile" },
+    { "name": "answer when the person types 9", "verdict": "good", "how": "9.119 for at least 9" },
+    { "name": "answer when the person types 9.5", "verdict": "refused", "how": "9.119 for at least 9.5" }
+  ],
+  "plantedErrors": [
+    { "error": "the depth of the command is used", "name": "useful depth", "value": 10, "unit": "mm" },
+    { "error": "the depth of the command is used", "name": "answer", "value": "good" }
+  ]
+}
