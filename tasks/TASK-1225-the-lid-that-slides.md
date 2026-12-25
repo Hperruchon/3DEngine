@@ -1,7 +1,7 @@
 ---
 id: 1225
 title: The lid that slides, made from its box
-status: Active
+status: Done
 phase: B5.2
 opened: 2026-12-25
 depends-on: [1210, 1213, 1217]
@@ -86,7 +86,7 @@ A box gets a lid that slides with commands, the lid follows the box, and the tra
 
 ## Outcome
 
-Status: Active.
+Status: Done · the commit that closes this task · v0.727
 
 ## Method
 
@@ -102,3 +102,4 @@ Self-review: another agent reviewed the change and accepts ADR-0616. It calculat
   for 180 random boxes. Five planted faults on the calculation each make a test fail.
 - 2026-12-25: the findings of the review are corrected, with three tests.
 - 2026-12-26: the three numbers of the direction declare their unit.
+- 2026-12-26: closed at v0.727.

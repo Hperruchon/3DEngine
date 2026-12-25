@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.726.
+Mis à jour le 25 décembre 2026, à la version v0.727.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -47,6 +47,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Moteur, ressort et transmission | Un projet les garde sur une liaison, avec leur fiche. Le calcul du mouvement les lira plus tard. Une bielle reste « en attente ». |
 | Mouvements | Un projet garde la liste des ordres d'un mouvement, les pièces tenues et le sens du poids. L'app ne calcule pas encore le mouvement. |
 | B2.5 | « Réunir » et « Trou » sont dans la nouvelle fenêtre. |
+| Le couvercle qui glisse | Fait, par l'agent : la boîte creuse donne sa rainure et son couvercle, avec le bon jeu. Si tu allonges la boîte, le couvercle suit et le jeu reste le même. L'app dit aussi à quel endroit un couvercle se bloque. Dans la fenêtre, c'est la prochaine tâche |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
