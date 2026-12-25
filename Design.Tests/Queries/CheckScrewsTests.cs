@@ -156,7 +156,7 @@ public sealed class CheckScrewsTests
     public async Task A_Cap_On_The_Seat_Blocks_A_Head_Above_The_Seat_Only()
     {
         using var backend = new ManifoldGeometryBackend();
-        var checks = await Heads(backend, 4.2, cap: true, ScrewRecord.SocketHead, ScrewRecord.Countersunk);
+        ScrewCheck[] checks = [.. await Heads(backend, 4.2, cap: true, ScrewRecord.SocketHead), .. await Heads(backend, 4.2, cap: true, ScrewRecord.Countersunk)];
         Assert.Equal([(CheckScrewsQueryHandler.Fail, false), (CheckScrewsQueryHandler.Pass, true)], checks.Select(check => (check.Outcome, check.HeadSeated)));
         Assert.Equal(3.1, Assert.Single(checks[1].Bodies).From, 9);
     }

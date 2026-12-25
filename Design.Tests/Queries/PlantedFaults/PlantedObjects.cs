@@ -10,6 +10,7 @@ using Design.Core.Geometry;
 using Design.Core.Hosting;
 using Design.Core.Queries;
 using Design.Geometry.Manifold;
+using Design.Kernel;
 
 namespace Design.Tests.Queries.PlantedFaults;
 
@@ -39,6 +40,12 @@ internal sealed class PlantedObjects : IDisposable
         Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
         return result.Result!;
     }
+
+    public Task<KernelSolid> Solid(Guid body) => Session.Read((document, _) => MeasureTarget.SolidOf(SectionView.Live(document), body).Solid!);
+
+    // The first screw of the body with no known way out. The order of assembly asks this for its bodies.
+    public Task<Guid?> HeldScrew(Guid body) => Session.Read((document, _) =>
+        ScrewWay.Held(SectionView.Live(document), _backend, [CheckAssemblyOrderQueryHandler.Part.Of(body, MeasureTarget.SolidOf(SectionView.Live(document), body).Solid!)], CancellationToken.None));
 
     // A block between two values on each axis.
     public async Task<Guid> Block(double x0, double x1, double y0, double y1, double z0, double z1)

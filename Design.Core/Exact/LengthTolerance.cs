@@ -31,6 +31,15 @@ public static class LengthTolerance
         return 2 * overlap.Volume().ToDouble() <= Length * Area(overlap);
     }
 
+    // ADR-0305 item 6: true when the rounding of the numbers of a placement alone explains the overlap of two bodies that touch. The
+    // rounding of a place under 1,000 mm is at most 1.2E-13 mm. The limit of the mean thickness is 1E-12 mm, so that a small true overlap beside a
+    // large layer still counts: with an area of 1,000,000 mm² the volume is at most 5E-7 mm³, a cube of 0.008 mm, which is under Length.
+    public static bool IsRounding(KernelSolid overlap)
+    {
+        ArgumentNullException.ThrowIfNull(overlap);
+        return 2 * overlap.Volume().ToDouble() <= 1e-12 * Area(overlap);
+    }
+
     // Item 3: the area of the boundary of a solid in mm².
     internal static double Area(KernelSolid solid)
     {

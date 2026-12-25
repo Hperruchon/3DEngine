@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
+using Design.Core.Exact;
 using Design.Kernel;
 
 namespace Design.Core.Queries;
@@ -24,9 +25,11 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
+            ["outcome"] = new("string"),
             ["complete"] = new("boolean"),
             ["steps"] = new("array"),
             ["stuck"] = new("array"),
+            ["fault"] = new("string"),
         };
 
     // Per ADR-0016.
@@ -188,24 +191,27 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
 
         // Item 3: the order. A part that no body that stays stops in one direction leaves in the first such direction; the first
         // such part in the order of the bodies goes first. A part that is free stays free when another part leaves, so this
-        // order finds an order of this family when one exists (item 3).
+        // order finds an order of this family when one exists (item 3). ADR-0305 item 5: a part that slides with a gap goes before a part that
+        // slides with none, and a part with a gap keeps it when another part leaves.
         var staying = Enumerable.Range(0, units.Count).ToList();
         var steps = new List<OrderStep>();
+        var pinched = new List<OrderStep>();
+        var contacts = new Dictionary<(int A, int Q, int Direction), IReadOnlyList<PinchedSlide.Contact>>();
         while (staying.Count > 1)
         {
             var bodies = staying.SelectMany(u => units[u]).ToHashSet();
-            (int Unit, int Direction)? next = null;
-            foreach (var u in staying)
+            var free = staying.SelectMany(u => Enumerable.Range(0, Directions.Length).Select(d => (Unit: u, Direction: d)))
+                .Where(move => !stops[move.Unit, move.Direction].Keys.Any(bodies.Contains) && !later[move.Unit, move.Direction].Any(bodies.Contains))
+                .Select(move => ((int Unit, int Direction)?)move).ToList();
+            var next = free.Find(move => !Pinched(move!.Value.Unit, move.Value.Direction));
+            var gap = next is not null;
+            next ??= free.FirstOrDefault();
+            bool Pinched(int u, int d) => PinchedSlide.IsPinched([.. units[u].SelectMany(a => bodies.Where(q => unitOf[q] != u).SelectMany(q =>
             {
-                for (var d = 0; d < Directions.Length && next is null; d++)
-                {
-                    if (!stops[u, d].Keys.Any(bodies.Contains) && !later[u, d].Any(bodies.Contains))
-                        next = (u, d);
-                }
-
-                if (next is not null)
-                    break;
-            }
+                if (!contacts.TryGetValue((a, q, d), out var known))
+                    contacts[(a, q, d)] = known = PinchedSlide.Contacts(parts[a].Solid, parts[q].Solid, Directions[d].Axis, Directions[d].Sign, ct);
+                return known;
+            }))]);
 
             if (next is not { } step)
             {
@@ -237,16 +243,29 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                     var first = stops[u, d].Where(stop => bodies.Contains(stop.Key)).OrderBy(stop => stop.Value).ThenBy(stop => stop.Key).First();
                     return new OrderBlock(Directions[d].Name, parts[first.Key].Id, first.Value.ToDouble());
                 })])).ToList();
-                return Success(new AssemblyOrderInfo(false, steps, stuck));
+                return Success(new AssemblyOrderInfo(CheckScrewsQueryHandler.Fail, false, steps, stuck, null));
             }
 
             steps.Add(new OrderStep(Ids(parts, units[step.Unit]), Directions[step.Direction].Name));
+            if (!gap)
+                pinched.Add(steps[^1]);
             staying.Remove(step.Unit);
         }
 
         steps.Add(new OrderStep(Ids(parts, units[staying[0]]), null));
-        return Success(new AssemblyOrderInfo(true, steps, []));
+
+        // ADR-0305 item 5: the steps move only the bodies, and they need a gap.
+        var reasons = pinched.Select(step => $"The step '{step.Direction}' of the body '{step.BodyIds[0]}' slides between two sides that it touches, with no gap.").ToList();
+        if (ScrewWay.Held(document, backend, parts, ct) is { } screw)
+            reasons.Add($"The check finds no straight way out for the screw '{screw}'.");
+        return Success(reasons.Count == 0
+            ? new AssemblyOrderInfo(CheckScrewsQueryHandler.Pass, true, steps, [], null)
+            : new AssemblyOrderInfo(CheckScrewsQueryHandler.Undecided, false, steps, [], string.Join(' ', reasons)));
     }
+
+    // ADR-0305 item 6: true when the two solids share a volume that the rounding of the numbers alone does not explain.
+    internal static bool ShareVolume(KernelSolid a, KernelSolid q, CancellationToken ct)
+        => PlanarBoolean.Intersect(a, q, ct) is { } shared && !LengthTolerance.IsRounding(shared);
 
     // Item 4: the distance at which the body a, moved along the direction, first shares a volume with the body q, or null when it
     // never does; within is false when the intersections pass the limit of the work. The sweep gives each distance at which the
@@ -272,7 +291,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 continue;
             if (!work.Add((long)a.Solid.Polygons.Count * q.Solid.Polygons.Count))
                 return (null, false);
-            if (PlanarBoolean.Intersect(a.Solid.Translate(offset), q.Solid, ct) is not null)
+            if (ShareVolume(a.Solid.Translate(offset), q.Solid, ct))
                 return (list[i], true);
         }
 
