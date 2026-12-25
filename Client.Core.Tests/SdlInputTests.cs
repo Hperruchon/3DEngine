@@ -305,16 +305,27 @@ public unsafe class SdlInputTests
             sample => Assert.Equal((InputKey.L, KeyModifiers.None), (((KeySample)sample).Key, ((KeySample)sample).Modifiers)));
     }
 
-    // ADR-0138 (phase R21b, TASK-0370): the digits of the views follow the place of the key, on the top row and on the pad, so
-    // an AZERTY keyboard gives them with no Shift; 2 gives no sample.
+    // Row B2.8 (TASK-0673, ADR-0309 item 3): each digit follows the place of the key, on the top row and on the pad, so an AZERTY
+    // keyboard gives it with no Shift; a letter of a tool follows the letter, and not the place.
     [Fact]
-    public void The_Digits_Of_The_Views_Follow_The_Place_Of_The_Key()
+    public void Each_Letter_Of_A_Tool_Follows_The_Letter()
+    {
+        var input = new SdlInput();
+        foreach (var letter in new[] { SDLK_C, SDLK_E, SDLK_I, SDLK_N, SDLK_O, SDLK_P })
+            input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_H, (uint)letter), 800, 600);
+        input.Translate(Key(SDL_EventType.SDL_EVENT_KEY_DOWN, SDL_Scancode.SDL_SCANCODE_SPACE), 800, 600);
+
+        Assert.Equal([InputKey.C, InputKey.E, InputKey.I, InputKey.N, InputKey.O, InputKey.P, InputKey.Space], input.TakeFrame().Select(sample => ((KeySample)sample).Key));
+    }
+
+    [Fact]
+    public void The_Digits_Follow_The_Place_Of_The_Key()
     {
         var input = new SdlInput();
         foreach (var code in new[] { SDL_Scancode.SDL_SCANCODE_1, SDL_Scancode.SDL_SCANCODE_KP_3, SDL_Scancode.SDL_SCANCODE_7, SDL_Scancode.SDL_SCANCODE_KP_0, SDL_Scancode.SDL_SCANCODE_2 })
             input.Translate(Key(SDL_EventType.SDL_EVENT_KEY_DOWN, code), 800, 600);
 
-        Assert.Equal([InputKey.Digit1, InputKey.Digit3, InputKey.Digit7, InputKey.Digit0], input.TakeFrame().Select(sample => ((KeySample)sample).Key));
+        Assert.Equal([InputKey.Digit1, InputKey.Digit3, InputKey.Digit7, InputKey.Digit0, InputKey.Digit2], input.TakeFrame().Select(sample => ((KeySample)sample).Key));
     }
 
     // ADR-0150 item 1 (phase P0.154, TASK-0385): on macOS the Command key gives Control to the keys after it, so Command and K

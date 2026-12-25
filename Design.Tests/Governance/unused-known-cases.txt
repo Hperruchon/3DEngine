@@ -83,13 +83,8 @@ Client.App.Ui.WindowUi.DimensionPlates
 Client.App.Ui.WindowUi.ExportOpen
 Client.App.Ui.WindowUi.FixedRectangles
 Client.App.Ui.WindowUi.FontCount
-Client.App.Ui.WindowUi.HasGlyph(char)
-Client.App.Ui.WindowUi.HiddenTools
-Client.App.Ui.WindowUi.HistoryArcCovers
-Client.App.Ui.WindowUi.HistoryNode
 Client.App.Ui.WindowUi.ImagesRectangle
 Client.App.Ui.WindowUi.ItemRectangles
-Client.App.Ui.WindowUi.Joint
 Client.App.Ui.WindowUi.LookColours()
 Client.App.Ui.WindowUi.OpenImages()
 Client.App.Ui.WindowUi.PadKeyNeed(string)
@@ -104,13 +99,6 @@ Client.App.Ui.WindowUi.ProposalCovers
 Client.App.Ui.WindowUi.ProposalTexts
 Client.App.Ui.WindowUi.ProposalWords
 Client.App.Ui.WindowUi.QuestionShown
-Client.App.Ui.WindowUi.RemoveCard
-Client.App.Ui.WindowUi.RingInUse(string)
-Client.App.Ui.WindowUi.RingLabels
-Client.App.Ui.WindowUi.RingLayoutOfFrame
-Client.App.Ui.WindowUi.RingTarget(string)
-Client.App.Ui.WindowUi.RingTools
-Client.App.Ui.WindowUi.RingTurnable
 Client.App.Ui.WindowUi.RowHeight
 Client.App.Ui.WindowUi.RowProposals
 Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)

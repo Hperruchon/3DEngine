@@ -183,10 +183,9 @@ public sealed class AnswerCardTests
             if (Card.Body is { } body)
                 Card.Show(ConstraintCard.Of(body, _joints, _bodies.LiveBodies, _motions, Document.Millimetre, Ui.Pieces.Texts), Part);
             var slider = _joints[0];
-            Ui.ShowJoint(new JointShown(_board, slider.Id, slider.Kind, slider.Value));
+            Ui.Pieces.JointControls.Show(new JointShown(_board, slider.Id, slider.Kind, slider.Value));
             var part = Part;
-            _data = Ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, _bodies.LiveBodies, _board, new DocumentLine("shelf.3de", null),
-                ringCentre: new Vector2(part.X + part.Z, part.Y + part.W) / 2f, ringBody: Vector2.Distance(new(part.X, part.Y), new(part.Z, part.W)) / 2f);
+            _data = Ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, _bodies.LiveBodies, _board, new DocumentLine("shelf.3de", null));
             _dispatch.Apply(Ui.TakeActions(), _bodies.LiveBodies);
         }
 
@@ -476,7 +475,7 @@ public sealed class AnswerCardTests
         }
     }
 
-    // ADR-0240 item 5: "Status" is on the ring and in the command line of a body that a joint holds only. It opens and closes the card, the
+    // ADR-0240 item 5: "Status" is a tool of a body that a joint holds only. It opens and closes the card, the
     // button of the card closes it, and a change of the selection closes it too.
     [Theory]
     [InlineData(1280, 720)]
@@ -492,7 +491,7 @@ public sealed class AnswerCardTests
         {
             ui.Route(samples);
             card.Show(new AnswerCard.Answer("Arm", "One move.", [new("Slider", false)]), new Vector4((width / 2f) - 60f, (height / 2f) - 60f, (width / 2f) + 60f, (height / 2f) + 60f));
-            ui.Frame(1f / 60f, new Vector2(width, height), Vector2.One, bodies, selection, new DocumentLine("lamp.3de", null), ringCentre: new Vector2(width, height) / 2f, ringBody: 80f);
+            ui.Frame(1f / 60f, new Vector2(width, height), Vector2.One, bodies, selection, new DocumentLine("lamp.3de", null));
         }
 
         void Press(Vector4 box)
@@ -504,27 +503,28 @@ public sealed class AnswerCardTests
             Step(held.Id);
         }
 
+        void Use()
+        {
+            ui.Run(bodies, held.Id, status);
+            Step(held.Id);
+        }
+
         Step(held.Id);
-        Assert.DoesNotContain(status, ui.RingLabels);
-        ui.ShowJoint(new JointShown(held.Id, Guid.NewGuid(), JointRecord.Slider, JointValue.None));
+        Assert.DoesNotContain(status, ui.Names(bodies, held.Id));
+        ui.Pieces.JointControls.Show(new JointShown(held.Id, Guid.NewGuid(), JointRecord.Slider, JointValue.None));
         for (var i = 0; i < 3; i++)
             Step(held.Id);
-        Assert.Contains(status, ui.RingLabels);
-        Vector4 OnRing() => ui.ItemRectangle(WindowUi.RingTextItem(status)) ?? throw new InvalidOperationException("No Status on the ring.");
-        Press(OnRing());
+        Use();
         Assert.Equal(held.Id, card.Body);
         Assert.NotNull(ui.ItemRectangle(nameof(AnswerCard)));
-        var (tool, box) = (OnRing(), card.Rectangle!.Value);
-        Assert.False(box.X < tool.Z && tool.X < box.Z && box.Y < tool.W && tool.Y < box.W, $"The card {box} covers Status {tool}.");
-        Press(tool);
+        Use();
         Assert.Null(card.Body);
 
-        ui.Commands(bodies, held.Id).Single(command => command.Name == status).Run();
-        Step(held.Id);
+        Use();
         Assert.Equal(held.Id, card.Body);
         Press(card.ItemRectangles[AnswerCard.CloseButton]);
         Assert.Null(card.Body);
-        Press(OnRing());
+        Use();
         Step(other.Id);
         Assert.Null(card.Body);
     }

@@ -11,9 +11,7 @@ amended-by: ['0122', '0123', '0261']
 affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App/Ui/WindowUi.Rows.cs
   - Client.App.Tests/RingToolsTests.cs
 enforced-by: Client.App.Tests/RingToolsTests.cs
@@ -82,3 +80,4 @@ display the two new tools leave the ring.
 - 2026-11-12 · TASK-0350 · Amended by ADR-0123: "Edit sketch" opens the sketch along the first input (finding V168).
 - 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: a ring that the span makes smaller turns, so a swipe shows the tools
   that leave it.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

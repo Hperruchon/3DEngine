@@ -16,9 +16,7 @@ affects:
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Section.cs
-  - Client.App/Ui/WindowUi.Part.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Pad.cs
   - Client.App.Tests/SectionViewTests.cs
 enforced-by: Client.App.Tests/SectionViewTests.cs
@@ -157,3 +155,4 @@ to learn. The ring of the part has one segment more, so a portrait ring with "Im
 - 2026-11-26 · TASK-0469 · Item 11 with no change of the decision: the sentence on 640 by 360 said that the first segment of the
   ring of six goes under the windows of the top left; the ring now moves away from them (ADR-0113 item 5, phase R32b), and
   R-0076 is closed.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

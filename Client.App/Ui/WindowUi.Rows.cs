@@ -15,9 +15,8 @@ internal sealed unsafe partial class WindowUi
     // The width of the column of the rows, and the height of one row: the 44 pixels of a target of ADR-0027 item 6.
     public const float RowsWidth = 360f;
 
-    // ADR-0172 item 1 (TASK-0418): the width of the column of the rows in this frame, and its least width.
+    // ADR-0172 item 1 (TASK-0418): the width of the column of the rows in this frame.
     private float _rowsWidth = RowsWidth;
-    internal const float RowsLeast = 200f;
     public const float RowHeight = ValueSize;
 
     // The item of the first row: the name and the state of the body.
@@ -96,7 +95,7 @@ internal sealed unsafe partial class WindowUi
     private void PlaceRows(Vector2 displaySize, LiveBody? body, IReadOnlyList<EdgeValues.Value>? values, IReadOnlyList<LiveBody> bodies, DocumentLine? document, IReadOnlyList<HistoryStep>? history = null)
     {
         (_rows, _rowsArea, _rowLines, _cutRow, _cutTools, _madeFrom, _rowsUnder, _hiddenTooRow) = ([], null, [], null, [], null, false, null);
-        if (!RowsShow(displaySize, body) || body is null)
+        if (!RowsShow(displaySize, body) || body is null || (Theme.Small(displaySize) && (Pieces.AnswerCard.Body is not null || Pieces.FunctionTool.Body is not null)))
         {
             _renaming = null;
             return;
@@ -104,12 +103,7 @@ internal sealed unsafe partial class WindowUi
 
         var left = 16f + _inset.X;
         var top = PanelTop;
-        // ADR-0172 item 1 (TASK-0418): on a landscape display the column ends 12 pixels left of a tool of the ring of the last
-        // frame beside the first row, and it is at least RowsLeast wide. Until TASK-0418 it was 360 pixels wide at each size, so
-        // it went under Move in a window less than about 600 pixels wide.
         _rowsWidth = RowsWidth;
-        if (!Portrait(displaySize) && RingLeftBeside(left, top, top + TargetSize + ImGui.GetTextLineHeight()) is { } ringLeft)
-            _rowsWidth = MathF.Floor(Math.Clamp(ringLeft - 12f - left, RowsLeast, _rowsWidth));
         var right = left + _rowsWidth;
         var bottom = displaySize.Y - 16f - _inset.W;
 
@@ -121,7 +115,7 @@ internal sealed unsafe partial class WindowUi
         {
             right = displaySize.X - 16f - _inset.Z;
             top = displaySize.Y / 2f;
-            bottom = Math.Min(bottom, (RingTop() ?? float.MaxValue) - 8f);
+            bottom -= 8f;
             // ADR-0135 item 3 (phase R18o, TASK-0368): the sheet of a proposal is under the arc at the top, so the rows no
             // longer end above it.
         }
@@ -226,19 +220,6 @@ internal sealed unsafe partial class WindowUi
             _renaming = null;
     }
 
-    // ADR-0172 item 1 (TASK-0418): the left side of the leftmost target of a tool of the ring of the last frame that meets a
-    // band of the display from one height to another, or null.
-    private float? RingLeftBeside(float left, float from, float to)
-    {
-        float? found = null;
-        foreach (var target in _ringBoxes)
-        {
-            if (target.Y < to && target.W > from && target.Z > left)
-                found = Math.Min(found ?? float.MaxValue, target.X);
-        }
-        return found;
-    }
-
     // ADR-0172 item 1 (TASK-0418): the top of the highest target of a tool of the ring of the last frame, or of an end of the arc
     // of a proposal and its word, that starts left of the right edge of a column and ends under a height, or null.
     private float? RingTopInColumn(float left, float right, float under)
@@ -246,7 +227,7 @@ internal sealed unsafe partial class WindowUi
         float? top = null;
         var half = ProposalButton / 2f;
         var ends = _lastProposalTargets.SelectMany(end => new[] { new Vector4(end.Centre.X - half, end.Centre.Y - half, end.Centre.X + half, end.Centre.Y + half), end.Word });
-        foreach (var target in _ringBoxes.Concat(ends))
+        foreach (var target in ends)
         {
             if (target.X < right + 8f && target.Z > left && target.W > under)
                 top = Math.Min(top ?? float.MaxValue, target.Y);

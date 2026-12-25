@@ -7,7 +7,7 @@ date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0084', '0086', '0095', '0101', '0108', '0113', '0116', '0119', '0132', '0174']
+amended-by: ['0084', '0086', '0095', '0101', '0108', '0113', '0116', '0119', '0132', '0174', '0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.cs
@@ -101,3 +101,4 @@ are not on the ring yet.
 - 2026-11-14 · TASK-0363 · ADR-0132 item 1: on the corner ring a label is drawn smaller, down to half of the size of the
   font, until it lies on no other label and fits inside the display.
 - 2026-11-19 · TASK-0419 · ADR-0174 item 1 amends item 1: with no selected body, the ring holds the tools of the part.
+- 2026-12-25 · TASK-0673 · ADR-0309 items 1 and 2 amend it: the ring around the selected body is gone. A long press opens the ring at the finger.

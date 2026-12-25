@@ -13,13 +13,12 @@ public sealed class CloseToolTests : IDisposable
 
     public CloseToolTests()
     {
-        // Git writes CRLF on Windows: the ledger has it here, and the roadmap has LF.
+        // Git writes CRLF on Windows: the ledger has it here, and the other files have LF.
         Write("docs/CURRENT-STATE.md", Ledger.Replace("\n", "\r\n", StringComparison.Ordinal));
         Write("main/CURRENT-STATE.md", Ledger);
-        Write("docs/roadmap.md", "## Shipped\n\n- B1.0 — Old. v0.7, TASK-0001.\n\n## Track 0 — Foundations\n\n| Phase | Content | Evenings |\n|---|---|---|\n| P0.1 | First. | 1 |\n\n## The plan\n\n| Phase | Content | Evenings |\n|---|---|---|\n| P0.9 | Later. | 1 |\n| B1.1 | A row. | 1 |\n");
         Write("docs/fr/ou-on-en-est.md", "à la version v0.7.\n\n| Préparation | État |\n|---|---|\n| Le but | Validé |\n\nSuite.\n");
         Write("tasks/TASK-0002-a-row.md", Task);
-        Write("text.txt", "The title\nThe sentence\n| La ligne | Faite |\n\nThe entry.\n");
+        Write("text.txt", "The title\n| La ligne | Faite |\n\nThe entry.\n");
     }
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
@@ -56,9 +55,6 @@ public sealed class CloseToolTests : IDisposable
         Assert.Equal((0, "v0.8"), Close());
 
         Assert.Equal((Ledger + "\n## v0.8 — The title (P0.2, TASK-0002)\n\nThe entry.\n").Replace("\n", "\r\n", StringComparison.Ordinal), Read("docs/CURRENT-STATE.md"));
-        var roadmap = Read("docs/roadmap.md");
-        Assert.Contains("TASK-0001.\n- P0.2 — The sentence. v0.8, TASK-0002.\n\n## Track 0", roadmap, StringComparison.Ordinal);
-        Assert.Contains("| P0.1 | First. | 1 |\n| P0.2 | The sentence. Track 0. Done at v0.8 (TASK-0002). | 1 |\n\n## The plan", roadmap, StringComparison.Ordinal);
         Assert.Equal("à la version v0.8.\n\n| Préparation | État |\n|---|---|\n| Le but | Validé |\n| La ligne | Faite |\n\nSuite.\n", Read("docs/fr/ou-on-en-est.md"));
         Assert.Equal("---\nstatus: Done\n---\n\n## Outcome\nStatus: Done · the commit that closes this task · v0.8\n", Read("tasks/TASK-0002-a-row.md"));
     }
@@ -77,9 +73,6 @@ public sealed class CloseToolTests : IDisposable
 
         var ledger = Read("docs/CURRENT-STATE.md").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Equal(Ledger + Other + "\n## v0.10 — The title (P0.2, TASK-0002)\n\nThe entry.\n", ledger);
-        var roadmap = Read("docs/roadmap.md");
-        Assert.Equal(2, roadmap.Split('\n').Count(line => line.Contains("TASK-0002", StringComparison.Ordinal)));
-        Assert.DoesNotContain("v0.8", roadmap, StringComparison.Ordinal);
         Assert.Single(Read("docs/fr/ou-on-en-est.md").Split('\n'), line => line == "| La ligne | Faite |");
     }
 
@@ -93,7 +86,6 @@ public sealed class CloseToolTests : IDisposable
         Assert.Equal(0, Close("B1.1").Exit);
 
         Assert.Contains("\"B1.1\"", Read("data/done.json"), StringComparison.Ordinal);
-        Assert.Contains("| B1.1 | A row. Done at v0.8 (TASK-0002). | 1 |", Read("docs/roadmap.md"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -101,12 +93,12 @@ public sealed class CloseToolTests : IDisposable
     {
         // The task file is the last place that the tool reads.
         Write("tasks/TASK-0002-a-row.md", "---\nstatus: Active\n---\n");
-        var before = (Read("docs/CURRENT-STATE.md"), Read("docs/roadmap.md"), Read("docs/fr/ou-on-en-est.md"));
+        var before = (Read("docs/CURRENT-STATE.md"), Read("docs/fr/ou-on-en-est.md"));
 
         var (exit, output) = Close();
 
         Assert.Equal(1, exit);
         Assert.Contains("Outcome", output, StringComparison.Ordinal);
-        Assert.Equal(before, (Read("docs/CURRENT-STATE.md"), Read("docs/roadmap.md"), Read("docs/fr/ou-on-en-est.md")));
+        Assert.Equal(before, (Read("docs/CURRENT-STATE.md"), Read("docs/fr/ou-on-en-est.md")));
     }
 }

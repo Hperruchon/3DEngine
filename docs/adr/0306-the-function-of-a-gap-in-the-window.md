@@ -18,9 +18,8 @@ affects:
   - Client.App/Window/FunctionTool.cs
   - Client.App.Tests/CommandLineTests.cs
   - Client.App.Tests/OverlapStatusTests.cs
-  - Client.App.Tests/RingTurnTests.cs
 enforced-by: Client.App.Tests/FunctionToolTests.cs
-notes: Phase B1.6, TASK-0669. CheckListTests holds items 1 to 3, FitCardTests holds items 4 and 5, FunctionToolTests holds items 6 and 7, and RingTurnTests holds item 8.
+notes: Phase B1.6, TASK-0669. CheckListTests holds items 1 to 3, FitCardTests holds items 4 and 5, FunctionToolTests holds items 6 and 7, and ToolRingTests holds item 8.
 ---
 
 # ADR-0306 — The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away
@@ -73,3 +72,4 @@ on the ring and for three counts. It leaves open how a person gives four faces, 
 
 - 2026-12-25 · TASK-0669 · Accepted: row B1.6. Amends ADR-0229 items 1 and 2. Shipped at v0.693.
 - 2026-12-25 · TASK-0671 · ADR-0307 item 4 amends item 2: the list also holds the walls, and its title is "Contrôles :".
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

@@ -77,18 +77,11 @@ public class SketchLiftImageTests
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies, null, sketches: strokes,
-                    sketchPanel: panel, ringCentre: ringCentre, ringBody: ringSize);
+                    sketchPanel: panel);
 
-            // ADR-0097 (the redesign, slice n, TASK-0308): the rows of the sketch are at the left in the place of the panel, the
-            // ring is on the right of the sketch with an icon on each tool.
+            // ADR-0097 (the redesign, slice n, TASK-0308): the rows of the sketch are at the left in the place of the panel.
             var rows = ui.SketchWindowRectangle ?? throw new InvalidOperationException("No rows of the sketch.");
             Assert.Equal(16f, rows.X);
-            foreach (var (label, _) in WindowUi.SketchRingTools)
-            {
-                var segment = ui.ItemRectangle(WindowUi.RingItem(label)) ?? throw new InvalidOperationException($"No segment {label}.");
-                Assert.True(segment.X > rows.Z, $"The segment {label} at {segment} is not right of the rows that end at {rows.Z}.");
-                Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(label)));
-            }
 
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>

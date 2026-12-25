@@ -74,11 +74,8 @@ internal sealed unsafe partial class WindowUi
         return double.IsFinite(middle) ? Math.Round(middle, MidpointRounding.AwayFromZero) : 0;
     }
 
-    // ADR-0184 items 1 to 3: the labels of the ring of the part while a section lasts.
-    private static List<string> SectionRingLabels() => [SectionLabel, SectionPlaneLabel, SectionOffsetLabel, SectionFlipLabel];
-
     // ADR-0184 items 1 to 3: the tool of a segment of the ring of the part that belongs to the section; false for another tool.
-    private bool UseSection(string label)
+    internal bool UseSection(string label)
     {
         switch (label)
         {
@@ -119,19 +116,6 @@ internal sealed unsafe partial class WindowUi
     // ADR-0184 item 3: the apply of a pad that changes a state of the window only, or null.
     private Action<double[]>? _padLocal;
 
-    // ADR-0184 items 2 and 3: the text of a segment of the section: the name of the plane, and the offset with its unit.
-    private string SegmentText(string label) => (label, _section) switch
-    {
-        (SectionPlaneLabel, { } shown) => shown.Plane.Name,
-        (SectionOffsetLabel, { } shown) => $"{SketchText.Number(shown.Offset)} {_unit}",
-        _ => RingText(label),
-    };
-
-    // ADR-0184 item 1: the segments of the section that have the colour of a tool in use: "Section" while a section lasts, and
-    // "Flip" while the side is flipped.
-    private bool SectionInUse(string label)
-        => _partRing && _section is { } shown && (label == SectionLabel || (label == SectionFlipLabel && shown.Flip));
-
     // ADR-0184 item 6: Escape at the level of the document ends the section: with no selected body and no active sketch. With a
     // selection Escape goes up to the document first, so a second Escape ends the section.
     private void WatchSectionKeys(IReadOnlyList<InputSample> samples)
@@ -146,37 +130,5 @@ internal sealed unsafe partial class WindowUi
     {
         if (bodies.Count == 0 || _home is not null)
             _section = null;
-    }
-
-    // ADR-0184 item 1: the icons of the section: a box with a cut line and its hatch for "Section", a plane in perspective for
-    // "Plane", the mark of a distance for "Offset", and two opposite arrows for "Flip".
-    private static bool SectionIcon(ImDrawListPtr list, string label, Vector2 c, uint ink, float h, float w)
-    {
-        switch (label)
-        {
-            case SectionLabel:
-                list.AddRect(c - new Vector2(h, h * 0.8f), c + new Vector2(h, h * 0.8f), ink, 1f, ImDrawFlags.None, w);
-                list.AddLine(c + new Vector2(0f, -h * 0.8f), c + new Vector2(0f, h * 0.8f), ink, w);
-                foreach (var y in new[] { -0.4f, 0.1f, 0.6f })
-                    list.AddLine(c + new Vector2(-h, h * y), c + new Vector2(-h * 0.4f, h * (y - 0.6f)), ink, w * 0.75f);
-                return true;
-            case SectionPlaneLabel:
-                list.AddQuad(c + new Vector2(-h, h * 0.6f), c + new Vector2(-h * 0.4f, -h * 0.6f), c + new Vector2(h, -h * 0.6f), c + new Vector2(h * 0.4f, h * 0.6f), ink, w);
-                return true;
-            case SectionOffsetLabel:
-                list.AddLine(c + new Vector2(-h, -h), c + new Vector2(-h, h), ink, w);
-                list.AddLine(c + new Vector2(-h, 0f), c + new Vector2(h, 0f), ink, w);
-                list.AddLine(c + new Vector2(h, 0f), c + new Vector2(h * 0.55f, -h * 0.4f), ink, w);
-                list.AddLine(c + new Vector2(h, 0f), c + new Vector2(h * 0.55f, h * 0.4f), ink, w);
-                return true;
-            case SectionFlipLabel:
-                list.AddLine(c + new Vector2(-h, -h * 0.4f), c + new Vector2(h, -h * 0.4f), ink, w);
-                list.AddLine(c + new Vector2(h, -h * 0.4f), c + new Vector2(h * 0.55f, -h * 0.8f), ink, w);
-                list.AddLine(c + new Vector2(h, h * 0.4f), c + new Vector2(-h, h * 0.4f), ink, w);
-                list.AddLine(c + new Vector2(-h, h * 0.4f), c + new Vector2(-h * 0.55f, h * 0.8f), ink, w);
-                return true;
-            default:
-                return false;
-        }
     }
 }

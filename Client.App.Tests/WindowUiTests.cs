@@ -36,7 +36,7 @@ public class WindowUiTests
     private static IReadOnlyList<InputSample> StepOf(WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection, params InputSample[] frame)
     {
         var intents = ui.Route(frame);
-        ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection, ringCentre: Display / 2f, ringBody: 120f);
+        ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection);
         return intents;
     }
 
@@ -154,7 +154,7 @@ public class WindowUiTests
 
     // The controls of the selected body give a rename, a hide and a show all, and the panel
     // changes nothing itself. ADR-0131 item 1 (phase R18k, TASK-0360): a tap on the first row of the rows opens the name
-    // field, Hide is a segment of the ring, and Show all is a tool. Until TASK-0360 the panel gave
+    // field, and Hide and Show all are tools. Until TASK-0360 the panel gave
     // the name field, Rename and Hide on a portrait display.
     [Fact]
     public void The_Controls_Of_The_Selected_Body_Give_A_Rename_A_Hide_And_A_Show_All()
@@ -165,7 +165,7 @@ public class WindowUiTests
         StepWith(ui, selected);
 
         Rename(ui, "Plate", selected);
-        Tap(ui, DeviceKind.Mouse, Centre(ui, WindowUi.RingItem(WindowUi.HideLabel)), selected);
+        ui.Run(Bodies, selected, WindowUi.HideLabel);
         ui.Commands(FirstHidden, null).Single(command => command.Name == WindowUi.ShowAllLabel).Run();
 
         Assert.Equal(
@@ -187,8 +187,8 @@ public class WindowUiTests
         StepWith(ui, selection);
     }
 
-    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows, the list of a cut and the
-    // segment Hide of the ring are at least 44 pixels high.
+    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows and the list of a cut
+    // are at least 44 pixels high.
     [Fact]
     public void Each_Control_Of_The_Selection_Is_At_Least_44_Pixels_High()
     {
@@ -196,7 +196,7 @@ public class WindowUiTests
         var selected = Bodies[0].Id;
         StepWith(ui, selected);
         StepWith(ui, selected);
-        foreach (var (label, rectangle) in new[] { (WindowUi.RowsTitleItem, ui.ItemRectangle(WindowUi.RowsTitleItem)), (WindowUi.CutLabel, ui.ItemRectangle(WindowUi.CutLabel)), (WindowUi.HideLabel, ui.RingTarget(WindowUi.HideLabel)) })
+        foreach (var (label, rectangle) in new[] { (WindowUi.RowsTitleItem, ui.ItemRectangle(WindowUi.RowsTitleItem)), (WindowUi.CutLabel, ui.ItemRectangle(WindowUi.CutLabel)) })
         {
             var shown = rectangle ?? throw new InvalidOperationException($"The window has no control {label}.");
             Assert.True(shown.W - shown.Y >= WindowUi.MinimumControlHeight, $"{label} is {shown.W - shown.Y} pixels high.");

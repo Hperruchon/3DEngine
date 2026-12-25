@@ -7,7 +7,7 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0100', '0127', '0137']
-amended-by: ['0166', '0167', '0168', '0222', '0232', '0308']
+amended-by: ['0166', '0167', '0168', '0222', '0232', '0308', '0309']
 affects:
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App/Ui/WindowUi.Fixed.cs
@@ -15,10 +15,10 @@ affects:
   - Client.App/SessionScreen.cs
   - Client.Core/Input/InputSamples.cs
   - Client.Vulkan/SdlInput.cs
-  - Client.App.Tests/FlatViewControlsTests.cs
   - Client.App.Tests/MixImageTests.cs
   - Client.Core.Tests/SdlInputTests.cs
-enforced-by: Client.App.Tests/FlatViewControlsTests.cs
+  - Client.App.Tests/ViewControlsTests.cs
+enforced-by: Client.App.Tests/ViewControlsTests.cs
 ---
 
 # ADR-0138 — A button "Views" opens a net of the six flat views and the 3D view, and the keys 1, 3, 7 and 0 give them
@@ -83,3 +83,4 @@ is closed.
 - 2026-12-11 · TASK-0544 · ADR-0232 item 5 amends item 1: the switch "Constraints" is in a fifth row of a portrait net and in a
   fifth column of a landscape net (phase R38a).
 - 2026-12-25 · TASK-0672 · Amended by ADR-0308: "Views" is a control beside the top bar, and on a phone a line of a menu. The net and its keys stay.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 3 amends item 3: the keys 1, 3, 7 and 0 go to the value field.

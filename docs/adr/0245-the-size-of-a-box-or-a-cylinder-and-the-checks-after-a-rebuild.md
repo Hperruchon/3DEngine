@@ -32,7 +32,6 @@ affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Pad.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Window/WindowAction.cs
@@ -158,3 +157,4 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
 - 2026-12-25 · TASK-1214 · ADR-0609 amends item 6: `values` also gives the size of a chamfer and of a round. Its item 5 uses items 3 and 5 for three more commands.
 - 2026-12-25 · TASK-1219 · ADR-0606 items 11 and 12 use the same items for `SetRepeat`: `values` also gives the numbers of a row of ribs.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

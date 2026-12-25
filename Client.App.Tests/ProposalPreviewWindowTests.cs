@@ -263,7 +263,7 @@ public sealed class ProposalPreviewWindowTests
                     ui.ShowProposalPreview(preview);
                     ui.ShowProposalOutcome(ProposalOutcome.ChangedText);
                     ui.Route([]);
-                    data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, bracket.Body, File, ringCentre: centre, ringBody: Vector2.Distance(diagonal.A, diagonal.B) / 2f, proposals: cards);
+                    data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, bracket.Body, File, proposals: cards);
                 }
 
                 Assert.Equal(WindowUi.PreviewChangedText, ui.PreviewTexts[WindowUi.PreviewChangedItem]);
@@ -670,14 +670,9 @@ public sealed class ProposalPreviewWindowTests
                 {
                     ui.ShowProposalPreview(preview);
                     ui.Route([]);
-                    data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, bracket.Body, File, ringCentre: centre, ringBody: Vector2.Distance(diagonal.A, diagonal.B) / 2f, proposals: cards);
+                    data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, bracket.Body, File, proposals: cards);
                 }
 
-                // Item 6: the panel ends left of each target of the ring of the bracket at its height.
-                var panel = ui.PreviewRectangle ?? throw new InvalidOperationException("No panel.");
-                Assert.NotEmpty(ui.RingLabels);
-                foreach (var label in ui.RingLabels)
-                    Assert.False(ui.RingTarget(label) is { } tool && Meets(tool, panel), $"The panel {panel} lies on the tool {label} of the ring.");
                 renderer.ProposalPreview = new PreviewDraw(preview, ui.PreviewMode);
                 pictures["window"] = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
                     overlay => panelRenderer.Record(overlay, extent, data, 0), bracket.Body));

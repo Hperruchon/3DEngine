@@ -101,13 +101,13 @@ public class GizmoTests
 
     // ADR-0038 item 4: the handle under a drag is yellow, and each other keeps its colour.
     [Fact]
-    public void The_Active_Handle_Is_Yellow()
+    public void The_Active_Handle_Is_Cyan()
     {
         var shapes = TranslateGizmo.Shapes(Layout(), GizmoHandle.X);
 
         Assert.Equal(6, shapes.Count);
         Assert.Equal(TranslateGizmo.Colour(GizmoHandle.X, GizmoHandle.X), shapes.Single(shape => shape.Handle == GizmoHandle.X).Colour);
-        Assert.Equal(0.85f, shapes.Single(shape => shape.Handle == GizmoHandle.X).Colour.Y, 2);
+        Assert.Equal(TranslateGizmo.Colour(GizmoHandle.Z, GizmoHandle.Z).Y, shapes.Single(shape => shape.Handle == GizmoHandle.X).Colour.Y, 2);
         Assert.Equal(TranslateGizmo.Colour(GizmoHandle.Y, null), shapes.Single(shape => shape.Handle == GizmoHandle.Y).Colour);
         Assert.Equal(9, shapes.Single(shape => shape.Handle == GizmoHandle.X).Triangles.Length);
     }

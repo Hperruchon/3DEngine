@@ -16,7 +16,7 @@ internal static class BarHand
     public static readonly string[] Items =
     [
         TopBar.BackItem, TopBar.PartsItem, TopBar.NameItem, TopBar.UndoItem, TopBar.RedoItem, "Dimensions", "Joints", "Focus", "Frame",
-        ViewControls.ViewsItem, ViewControls.MoreItem, ViewControls.SettingsItem, .. Enum.GetValues<Space>().Select(SpaceBar.SpaceItem),
+        ViewControls.ViewsItem, ViewControls.MoreItem, ViewControls.SettingsItem, HiddenChip.BackItem, .. Enum.GetValues<Space>().Select(SpaceBar.SpaceItem),
     ];
 
     public static void Press(WindowUi ui, string item, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)

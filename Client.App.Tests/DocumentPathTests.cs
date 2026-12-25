@@ -21,7 +21,6 @@ public sealed class DocumentPathTests
     private static readonly Guid A = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");
     private static readonly Guid B = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
 
-    private static readonly LiveBody Plate = new(A, "Box", "Plate", true);
     // Item 3: Escape goes up one level each time, from the edge to the document, and with nothing selected it gives nothing.
     // The test fails when Escape stops at the body again (ADR-0075 item 2 and ADR-0077 item 3 before this record).
     [Fact]

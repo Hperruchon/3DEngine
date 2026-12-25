@@ -7,11 +7,10 @@ date: 2026-12-23
 supersedes: []
 superseded-by: []
 amends: ['0058', '0118', '0126', '0157', '0207', '0208']
-amended-by: ['0289', '0295']
+amended-by: ['0289', '0295', '0614']
 affects:
   - docs/CHARTER.md
   - docs/limits.md
-  - docs/charter-numbers.md
   - docs/fr/charte.md
 enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 notes: Phase P0.270, TASK-0638. The owner validated the text on 2026-12-22 and put it in force on 2026-12-23. Governance only.
@@ -36,15 +35,15 @@ rounds of a part can meet in a square corner, with one radius for each step (que
 ## Decision
 
 1. **The charter.** `docs/CHARTER.md` holds the purpose, ten promises, the choices of today and how to decide.
-   The present stage left the charter on 2026-12-24, and the section "Order" of the roadmap holds it (TASK-0639).
+   The present stage left the charter on 2026-12-24, and `docs/fr/ou-on-en-est.md` holds it (TASK-0639, ADR-0614).
    `docs/fr/charte.md` holds the text that the owner validated, and it wins if the two differ. Only the owner changes them, with
    a date and a reason.
 2. **The limits.** `docs/limits.md` holds each thing that the project does not do now, with its reason and the moment to read it
    again. It also holds what the promises do not hold yet, the rules of construction and the platforms. A limit is not a promise:
    a request of the owner is accepted by default, and a limit gives a question to him.
-3. **The old numbers.** `docs/charter-numbers.md` gives the new place of each objective and each anti-objective. A record in force
+3. **The old numbers.** The table of their new places left the repository (ADR-0614, `docs/INDEX.md`, "The old documents"). A record in force
    that cites an old number keeps its text. If the old text and the new charter disagree, the new charter wins. A new text cites a
-   promise or a limit, and a line of the list "Next" of the roadmap can cite a promise in place of an old objective.
+   promise or a limit.
 4. **Our own simulation (amends ADR-0207 items 1, 8, 10 and 14, and ADR-0126 item 1).** We write the calculation of the motion,
    the ground, the shocks and the strength of the parts. No other program calculates a result of a simulation in the app. Free
    programs check our numbers, only in our tests. A result stays outside the log. Code of `Design.*` still starts no external
@@ -94,3 +93,4 @@ until a task can change that code (register entry R-0105).
 - 2026-12-23 · TASK-0638 · Accepted, from the answers of the owner of 2026-12-22 and 2026-12-23.
 - 2026-12-24 · TASK-0640 · ADR-0289 amends item 10: the owner gave the go, so the code of the app can start.
 - 2026-12-25 · TASK-0655 · ADR-0295 amends item 6: the module of our own calculation references `Design.Values`.
+- 2026-12-25 · TASK-1223 · The roadmap and the table of the old numbers left the repository (ADR-0614).

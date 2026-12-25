@@ -41,6 +41,20 @@ public sealed class IntentMachine
 
     private MousePress? _mouse;
 
+    // Row B2.8 (ADR-0309 item 1): what a long press did with the press that is still down. A press that opened the ring aims at a
+    // direction until its release; a press that gave another action gives nothing more.
+    private enum Hold
+    {
+        None,
+        Ring,
+        Spent,
+    }
+
+    private Hold _hold;
+
+    // Row B2.8 (ADR-0309 item 4): the last tap or click, for the second one at the same place.
+    private (Gesture Gesture, double X, double Y, ulong UpNs)? _lastTap;
+
     // ADR-0038 item 5: the drag of a handle of the gizmo, from the press on the handle to the
     // release. Started is true after the press moved beyond the slop, and Cancelled after a
     // cancel, which makes the rest of the press give nothing.
@@ -76,13 +90,15 @@ public sealed class IntentMachine
     // window, or null. Null when the host shows no gizmo.
     public Func<double, double, GizmoHandle?>? HitTest { get; set; }
 
-    public IReadOnlyList<Intent> Step(IEnumerable<InputSample> frame)
+    // The time of the frame, of the clock of the samples, opens the ring under a finger that does not move (ADR-0309 item 1).
+    public IReadOnlyList<Intent> Step(IEnumerable<InputSample> frame, ulong? nowNs = null)
     {
         ArgumentNullException.ThrowIfNull(frame);
         var intents = new List<Intent>();
 
         foreach (var sample in frame)
         {
+            LongPress(sample.TimestampNs, intents);
             if (sample is not PointerSample { Kind: DeviceKind.Touch or DeviceKind.Pen, Phase: PointerPhase.Move })
                 MovePair(intents);
 
@@ -112,7 +128,54 @@ public sealed class IntentMachine
         }
 
         MovePair(intents);
+        if (nowNs is { } now)
+            LongPress(now, intents);
         return intents;
+    }
+
+    // Row B2.8 (ADR-0309 item 1): one still contact, or the still left button, for the time of a long press. A press on a handle
+    // of the gizmo never opens the ring, except on the body that a joint holds: its drag starts with a motion.
+    private void LongPress(ulong nowNs, List<Intent> intents)
+    {
+        Press? press = _contacts.Count == 1 && !_twoContactsSeen ? _contacts[0]
+            : _contacts.Count == 0 && _mouse is { Button: PointerButtons.Left } ? _mouse : null;
+        if (press is null || press.Moved || _hold != Hold.None || nowNs < press.DownNs || nowNs - press.DownNs < _settings.LongPressNanoseconds
+            || _gizmo is { Cancelled: true } or { Handle: not GizmoHandle.Body })
+            return;
+        var action = _settings.ActionOf(Gesture.LongPress, _mode);
+        if (action == IntentAction.None)
+            return;
+        _gizmo = null;
+        _hold = action == IntentAction.Ring ? Hold.Ring : Hold.Spent;
+        Point(Gesture.LongPress, press.DownX, press.DownY, intents);
+    }
+
+    // The motion and the release of a press that a long press took. True when the press gives nothing else.
+    private bool Held(PointerSample sample, List<Intent> intents)
+    {
+        if (_hold == Hold.Ring)
+            intents.Add(sample.Phase == PointerPhase.Up ? new RingEndIntent(sample.X, sample.Y) : new RingAimIntent(sample.X, sample.Y));
+        var held = _hold != Hold.None;
+        if (sample.Phase == PointerPhase.Up)
+            _hold = Hold.None;
+        return held;
+    }
+
+    // A tap or a click, or the second one at the same place (ADR-0309 item 4). The first gives its action at once.
+    private void Tapped(Gesture gesture, Press press, ulong upNs, List<Intent> intents)
+    {
+        var twice = gesture == Gesture.Tap ? Gesture.DoubleTap : Gesture.DoubleClick;
+        if (_lastTap is { } last && last.Gesture == gesture && _settings.ActionOf(twice, _mode) != IntentAction.None
+            && press.DownNs >= last.UpNs && press.DownNs - last.UpNs <= _settings.DoubleTapNanoseconds
+            && Math.Sqrt(((press.DownX - last.X) * (press.DownX - last.X)) + ((press.DownY - last.Y) * (press.DownY - last.Y))) <= _settings.DoubleTapPixels)
+        {
+            _lastTap = null;
+            Point(twice, press.DownX, press.DownY, intents);
+            return;
+        }
+
+        _lastTap = (gesture, press.DownX, press.DownY, upNs);
+        Point(gesture, press.DownX, press.DownY, intents);
     }
 
     // The motion of a pair of contacts since its last motion: the drag of its centre, and
@@ -146,13 +209,17 @@ public sealed class IntentMachine
                 {
                     // A second contact stops a drag of the gizmo, and the pair pans and pinches.
                     CancelGizmo(intents);
-                    _gizmo = null;
+                    (_gizmo, _hold) = (null, Hold.None);
                 }
 
                 _contacts.Add(new Contact(sample));
                 _gestureContacts = Math.Max(_gestureContacts, _contacts.Count);
                 if (_contacts.Count == 2)
                     StartTwo();
+                break;
+
+            case PointerPhase.Move when contact is not null && _hold != Hold.None:
+                Held(sample, intents);
                 break;
 
             case PointerPhase.Move when contact is not null:
@@ -178,7 +245,11 @@ public sealed class IntentMachine
 
             case PointerPhase.Up when contact is not null:
                 _contacts.Remove(contact);
-                if (_contacts.Count == 0)
+                if (_hold != Hold.None)
+                {
+                    Held(sample, intents);
+                }
+                else if (_contacts.Count == 0)
                 {
                     var cancelled = EndGizmo(sample, intents);
                     var held = sample.TimestampNs - contact.DownNs;
@@ -188,9 +259,7 @@ public sealed class IntentMachine
                         // a press that Escape cancelled gives nothing, also no tap.
                     }
                     else if (!_twoContactsSeen && !contact.Moved && held <= _settings.TapMaxNanoseconds)
-                        Point(Gesture.Tap, contact.DownX, contact.DownY, intents);
-                    else if (!_twoContactsSeen && !contact.Moved && held >= _settings.LongPressNanoseconds)
-                        Point(Gesture.LongPress, contact.DownX, contact.DownY, intents);
+                        Tapped(Gesture.Tap, contact, sample.TimestampNs, intents);
                     else if (_twoContactsSeen && _gestureStill && sample.TimestampNs - _gestureDownNs <= _settings.TapMaxNanoseconds
                         && _gestureContacts switch { 2 => Gesture.TwoFingerTap, 3 => Gesture.ThreeFingerTap, 4 => Gesture.FourFingerTap, _ => (Gesture?)null } is { } tap)
                         NoPoint(tap, intents);
@@ -241,6 +310,10 @@ public sealed class IntentMachine
                     Hover(sample, intents);
                 break;
 
+            case PointerPhase.Move when _mouse is not null && _hold != Hold.None:
+                Held(sample, intents);
+                break;
+
             case PointerPhase.Move when _mouse is not null && _gizmo is not null:
                 if (_mouse.MoveFrom(sample, _settings.DragSlopPixels) is { } drag)
                     DragGizmo(_mouse, sample, drag, intents);
@@ -264,8 +337,14 @@ public sealed class IntentMachine
 
             case PointerPhase.Up when _mouse is not null && (sample.Buttons & _mouse.Button) != 0:
                 // Finding V65: and no click.
-                if (!EndGizmo(sample, intents) && !_mouse.Moved && sample.TimestampNs - _mouse.DownNs <= _settings.TapMaxNanoseconds)
-                    Point(_mouse.Button == PointerButtons.Right ? Gesture.RightClick : Gesture.Click, _mouse.DownX, _mouse.DownY, intents);
+                if (!Held(sample, intents) && !EndGizmo(sample, intents) && !_mouse.Moved)
+                {
+                    if (_mouse.Button == PointerButtons.Right)
+                        Point(Gesture.RightClick, _mouse.DownX, _mouse.DownY, intents);
+                    else if (sample.TimestampNs - _mouse.DownNs <= _settings.TapMaxNanoseconds)
+                        Tapped(Gesture.Click, _mouse, sample.TimestampNs, intents);
+                }
+
                 _mouse = null;
                 break;
 
@@ -326,6 +405,7 @@ public sealed class IntentMachine
         _twoContactsSeen = false;
         _pairMoved = false;
         _mouse = null;
+        (_hold, _lastTap) = (Hold.None, null);
     }
 
     // The handle under a press in the mode Scene, as the hit test of the host gives it.
@@ -411,6 +491,12 @@ public sealed class IntentMachine
                 break;
             case IntentAction.SketchPoint:
                 intents.Add(new SketchPointIntent(x, y));
+                break;
+            case IntentAction.Ring:
+                intents.Add(new RingIntent(x, y));
+                break;
+            case IntentAction.Isolate:
+                intents.Add(new IsolateIntent(x, y));
                 break;
         }
     }

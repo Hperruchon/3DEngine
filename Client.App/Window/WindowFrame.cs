@@ -1,4 +1,5 @@
 using System.Numerics;
+using Client.Core.Input;
 using ImGuiNET;
 
 namespace Client.App.Ui;
@@ -12,6 +13,10 @@ internal sealed class WindowFrame(WindowTexts texts)
     private OpenLists _lists = new(false, true, true);
     private int _presses;
     private bool _idle, _sketching;
+
+    // Row B2.8 (TASK-0673): the choices of the device, and the key that waits for the tools of its frame.
+    private WindowChoices _choices;
+    private InputKey? _key;
 
     // The texts of the language of the person.
     public WindowTexts Texts { get; } = texts;
@@ -42,6 +47,44 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public ViewControls ViewControls { get; } = new(texts);
 
+    // Row B2.8 (TASK-0673): the ring around the finger, and the line of the hidden parts.
+    public ToolRing ToolRing { get; } = new();
+
+    public HiddenChip HiddenChip { get; } = new(texts);
+
+    public FieldKeys FieldKeys { get; } = new();
+
+    // Row B2.8 (TASK-0673): the joint of the selected part, what places it, and the question before a part goes.
+    public JointControls JointControls { get; } = new();
+
+    public PlaceControls PlaceControls { get; } = new(texts);
+
+    public RemoveCard RemoveCard { get; } = new(texts);
+
+    // A pull by hand stops at the first contact that the app knows.
+    public bool StopAtContact => _choices.StopAtContact;
+
+    public void RestoreChoices(WindowChoices choices)
+    {
+        _choices = choices;
+        (SpaceBar.RingOnly, SpaceBar.Faster) = (choices.RingOnly, choices.Faster);
+    }
+
+    // The ring opens only when nothing else waits for an answer.
+    public bool RingMay { get; private set; }
+
+    // The letters of the tools and of the views (ADR-0309 item 3). The caller gives them only while no field and no pad has the keys.
+    public void TakeKeys(IEnumerable<InputSample> samples)
+    {
+        foreach (var key in samples.OfType<KeySample>().Where(key => key.Down && (key.Modifiers & KeyModifiers.Control) == 0))
+        {
+            if (key.Key == InputKey.F && (key.Modifiers & KeyModifiers.Shift) != 0)
+                ViewControls.OpenViews();
+            else if ((key.Modifiers & KeyModifiers.Shift) == 0)
+                _key = key.Key;
+        }
+    }
+
     // The fonts of the pieces go after the fonts of the old window, so an old place keeps its font.
     public static void LoadFonts(ImGuiIOPtr io, (nint Pointer, int Length) data, ImFontConfigPtr font, AnswerCard card)
     {
@@ -64,8 +107,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (home || waits)
             return safe;
         var small = Theme.Small(display);
-        var bottom = !small ? SpaceBar.WideTools : Theme.Low(display) ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight;
-        return safe + new Vector4(!small && PartsList.Open ? PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, bottom);
+        return safe + new Vector4(!small && PartsList.Open ? PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
     // A phone has no room for the bars over an open number pad, and a short phone or a phone on its side has none beside a waiting proposal. The bars wait then, and
@@ -74,16 +116,16 @@ internal sealed class WindowFrame(WindowTexts texts)
         => Theme.Small(display) && (pad || (proposal && (Theme.Low(display) || (display.X < display.Y && display.Y < 696f))));
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
+    public bool Covers(double x, double y) => ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
-    public bool TakeEscape(IEnumerable<Client.Core.Input.InputSample> samples, Vector2 display)
+    public bool TakeEscape(IEnumerable<InputSample> samples, Vector2 display)
     {
         var sheet = Theme.Small(display) && PartsList.Open;
         var list = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen;
         var menu = list || sheet;
-        if (!samples.Any(sample => sample is Client.Core.Input.KeySample { Down: true, Key: Client.Core.Input.InputKey.Escape }))
+        if (!samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
             return menu;
         if (menu)
         {
@@ -93,6 +135,13 @@ internal sealed class WindowFrame(WindowTexts texts)
             // One press closes one thing: the parts stay under a menu.
             if (sheet && !list)
                 PartsList.Restore(false);
+            return true;
+        }
+
+        // The menus lie over the ring, so the ring closes after them.
+        if (ToolRing.Shown)
+        {
+            ToolRing.Close();
             return true;
         }
 
@@ -111,10 +160,22 @@ internal sealed class WindowFrame(WindowTexts texts)
             TopBar.Hide();
             ViewControls.Hide();
             PartsList.Hide();
+            HiddenChip.Hide();
+            ToolRing.Close();
+            (RingMay, _key) = (false, null);
             return;
         }
 
-        var state = shown with { Refused = CheckList.Refused, NotVerified = CheckList.NotVerified };
+        var state = shown with
+        {
+            Refused = CheckList.Refused, NotVerified = CheckList.NotVerified,
+            Commands = [.. shown.Commands, ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
+                .. shown.Bodies.Count > 1 ? [("Stop at contact", () => Choose(_choices with { StopAtContact = !_choices.StopAtContact }, actions))] : Array.Empty<(string, Action)>()],
+            On = [.. shown.On, .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
+        };
+        if (state.Sketching != _sketching || !state.RingMay)
+            ToolRing.Close();
+        RingMay = state.RingMay;
         // A sketch that opens has its tools in « Dessiner ».
         if (state.Sketching && !_sketching && SpaceBar.Current != Space.Draw)
             Enter(Space.Draw, state.Display, null);
@@ -124,6 +185,9 @@ internal sealed class WindowFrame(WindowTexts texts)
         var on = state.On.Select(_tools.KeyOf).ToHashSet();
         var tools = _tools.Of(state.Commands, [.. on], state.Sketching, [.. state.Bodies.Where(body => body.Visible && body.Id != state.Selection).Select(body => body.Label)], state.Bodies.Count > 0);
         var before = SpaceBar.Current;
+        if (_key is { } key)
+            Letter(key, tools, run, state);
+        _key = null;
         // The page of a drawing belongs to « Fabriquer »: over it, no other tool acts.
         SpaceBar.Draw(state.Display, state.Safe, tools, !state.Page || SpaceBar.Current == Space.Make, items);
         if (SpaceBar.Presses != _presses)
@@ -132,14 +196,47 @@ internal sealed class WindowFrame(WindowTexts texts)
             Enter(SpaceBar.Current, state.Display, actions, before);
         }
 
+        if (SpaceBar.Faster != _choices.Faster)
+            Choose(_choices with { Faster = SpaceBar.Faster }, actions);
+
         var parts = TopBar.Draw(state, run, SpaceBar.Left, ViewControls.Right(state.Display), PartsList.Open, items);
         parts |= ViewControls.Draw(state, run, on, PartsList.Open, items);
         if (parts)
             PartsList.Open = !PartsList.Open;
-        PartsList.Draw(state, !Theme.Small(state.Display) ? SpaceBar.WideTools : Theme.Low(state.Display) ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight, actions, items);
+        PartsList.Draw(state, Bottom(state.Display), actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
+        if (ViewControls.HintShown)
+            HiddenChip.Hide();
+        else
+            HiddenChip.Draw(state, run, items);
+        if (ToolRing.Draw(state.Display, Bottom(state.Display) + state.Safe.W, SpaceTools.RingOf(tools, SpaceBar.Current), items) is { } taken)
+            SpaceBar.Use(taken);
     }
+
+    // A letter runs its tool in the space of that tool, and says what the tool waits for. C shows the parts, I shows one part alone, and Delete removes the part in the hand.
+    private void Letter(InputKey key, IReadOnlyList<SpaceTool> tools, IReadOnlyDictionary<string, Action> run, BarsState state)
+    {
+        if (key == InputKey.C)
+            PartsList.Open = !PartsList.Open;
+        else if (key == InputKey.I && run.TryGetValue("focus", out var alone))
+            alone();
+        else if (key == InputKey.Delete && run.TryGetValue("remove", out var remove))
+            remove();
+        else if (!state.Page && tools.FirstOrDefault(tool => tool.Letter == key) is { } tool)
+            SpaceBar.Take(tool);
+        ToolRing.Close();
+    }
+
+    private void Choose(WindowChoices choices, ICollection<WindowAction> actions)
+    {
+        RestoreChoices(choices);
+        actions.Add(new KeepChoicesAction(choices));
+    }
+
+    // The height of the bars at the bottom.
+    private static float Bottom(Vector2 display)
+        => !Theme.Small(display) ? SpaceBar.WideTools : Theme.Low(display) ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight;
 
     // The change of space: « Vérifier » opens the list of the checks, and « Fabriquer » opens the parts. A second press on a space opens or
     // closes its list. With no actions, no press asked for the change. From is the space before a press.

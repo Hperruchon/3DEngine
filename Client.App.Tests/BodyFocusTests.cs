@@ -24,7 +24,6 @@ public sealed class BodyFocusTests
     private static readonly Vector2 Landscape = new(1440, 900);
     private static readonly DocumentLine Bracket = new("bracket.3de", null, Kind: Document.Part);
     private static readonly LiveBody Plate = new(A, "Box", "Plate", true);
-    private static readonly LiveBody Post = new(B, "Box", "Post", true);
 
     private static IntentMachine Keys => new();
 
@@ -176,39 +175,6 @@ public sealed class BodyFocusTests
         Assert.NotEqual(renderer.BoxOf(A), renderer.Union(hiddenToo: false));
     }
 
-    // Item 3: "Focus" is a segment of the ring of a selected body, after Hide, on a landscape and on a portrait display, and
-    // a tap on it gives the action of the focus; while a focus lasts it is still there.
-    [Theory]
-    [InlineData(1440, 900)]
-    [InlineData(390, 844)]
-    public void Focus_Is_A_Segment_Of_The_Ring_After_Hide(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        var centre = new Vector2(width / 2f, height / 2f);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        void Step(params InputSample[] frame)
-        {
-            ui.Route(frame);
-            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Post], A, Bracket, ringCentre: centre);
-        }
-
-        foreach (var focus in new Guid?[] { null, A })
-        {
-            ui.Focus = focus;
-            Step();
-            Step();
-            var hide = Rectangle(ui, WindowUi.RingItem(WindowUi.HideLabel));
-            var at = Rectangle(ui, WindowUi.RingItem(WindowUi.FocusLabel));
-            Assert.NotEqual(hide, at);
-            ui.TakeActions();
-            var (x, y) = ((at.X + at.Z) / 2, (at.Y + at.W) / 2);
-            Step(Mouse(x, y, PointerPhase.Move, 0));
-            Step(Mouse(x, y, PointerPhase.Down, 10));
-            Step(Mouse(x, y, PointerPhase.Up, 20));
-            Assert.Equal([new FocusAction()], ui.TakeActions());
-        }
-    }
-
     // Item 3: "Focus" is a command of the command line for a selected body only.
     [Fact]
     public void Focus_Is_A_Command_For_A_Selected_Body()
@@ -253,7 +219,7 @@ public sealed class BodyFocusTests
                 for (var frame = 0; frame < 3; frame++)
                 {
                     ui.Route([]);
-                    data = ui.Frame(1f / 60f, new Vector2(width, height), Vector2.One, renderer.LiveBodies, A, Bracket, ringCentre: new Vector2(800, 410), ringBody: 70f);
+                    data = ui.Frame(1f / 60f, new Vector2(width, height), Vector2.One, renderer.LiveBodies, A, Bracket);
                 }
 
                 if (focused)
@@ -287,12 +253,6 @@ public sealed class BodyFocusTests
 
         return count;
     }
-
-    private static Vector4 Rectangle(WindowUi ui, string item)
-        => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-
-    private static PointerSample Mouse(double x, double y, PointerPhase phase, ulong ms)
-        => new(DeviceKind.Mouse, 1, 0, x, y, 1, phase == PointerPhase.Move ? PointerButtons.None : PointerButtons.Left, KeyModifiers.None, phase, ms * 1_000_000);
 
     // A hit on the top face of the box A, which is 10 units high around its centre.
     private static PickHit? Top(double x, double y) => new PickHit(A, 1) { Point = (0, 0, 5), Normal = (0, 0, 1) };

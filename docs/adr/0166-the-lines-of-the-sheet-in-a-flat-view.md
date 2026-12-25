@@ -1,13 +1,13 @@
 ---
 id: 0166
 title: A flat view of the window shows the lines of the sheet on a light paper, with the switch "Lines" and the key L, and Frame fills the free part
-status: Accepted
+status: Amended
 topic: Drawing, window
 date: 2026-11-18
 supersedes: []
 superseded-by: []
 amends: ['0138', '0140']
-amended-by: []
+amended-by: ['0309']
 affects:
   - Design.Core/Queries/GetViewLinesQuery.cs
   - Design.Core/Queries/GetViewLinesQueryHandler.cs
@@ -107,3 +107,4 @@ narrow, and so is the paper. Only the six flat views have lines; a view at a sla
 - 2026-11-18 · TASK-0410 · Item 1: GetViewLines gives the centre lines (the answer Q1 A, finding E220). Item 2: a read for a
   new version of the bodies only (V196), and the names of the skipped bodies (V201). Item 3: the chain of a centre line, and
   no gizmo on the paper (V198).
+- 2026-12-25 · TASK-0673 · ADR-0309 item 3 amends item 3: the key L takes the tool of the joint, and the switch "Lines" has no key.

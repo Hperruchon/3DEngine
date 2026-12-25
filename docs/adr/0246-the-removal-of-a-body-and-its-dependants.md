@@ -29,23 +29,20 @@ affects:
   - Client.App/WindowDispatch.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Preview.cs
   - Client.App/Ui/WindowUi.Proposal.cs
-  - Client.App/Ui/WindowUi.Remove.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Window/WindowAction.cs
   - Design.Tests/Commands/RemoveBodyTests.cs
   - Design.Tests/Http/ProposalAcceptTests.cs
-  - Client.App.Tests/RemoveBodyUiTests.cs
   - Client.App.Tests/WindowDispatchTests.cs
-  - Client.App.Tests/RingDimensionsTests.cs
   - Client.App.Tests/RingToolsTests.cs
-  - Client.App.Tests/CornerRingLabelsTests.cs
   - Client.App.Tests/DimensionOverlayTests.cs
   - Client.App.Tests/AcceptConsequenceTests.cs
   - Client.App/QueueDesk.cs
+  - Client.App/Window/RemoveCard.cs
+  - Client.App.Tests/RemoveCardTests.cs
 enforced-by: Design.Tests/Commands/RemoveBodyTests.cs
 notes: P25. The owner answered four questions on 2026-12-15, each with the recommended option, and the place of "Remove" on a small ring on 2026-12-16.
 ---
@@ -176,3 +173,4 @@ and the new row R50 makes a ring that turns.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
 - 2026-12-25 · TASK-1202 · `WindowUi.Card.cs` is gone, so it left the list of the affected files (ADR-0601).
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

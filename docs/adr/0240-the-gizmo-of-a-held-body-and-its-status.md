@@ -18,7 +18,6 @@ affects:
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Joint.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Design.Core/Commands/PlanarForms.cs
   - Design.Core/Queries/GetFreeMotionsQuery.cs
@@ -28,6 +27,8 @@ affects:
   - Client.App.Tests/JointGizmoTests.cs
   - Client.App.Tests/JointTurnTests.cs
   - Client.App.Tests/ConstraintViewTests.cs
+  - Client.App/Window/JointControls.cs
+  - Client.App/Window/WindowAction.cs
 enforced-by: Client.App.Tests/JointGizmoTests.cs
 notes: R38b1. ADR-0213 item 4. The owner chose the drag of the body itself and the gizmo with locked axes, the unit rule, the card from the ring, the drag of a selected body only, and two tasks on 2026-12-14.
 ---
@@ -139,3 +140,4 @@ This decision is R38b1.
 - 2026-12-14 · TASK-0554 · ADR-0241 amends items 1, 4 and 7: a press on the selected held body moves it along its free moves,
   through the point under the press.
 - 2026-12-25 · TASK-1202 · ADR-0601 amends item 5: "Status" opens the answer card, near the body or docked. `WindowUi.Card.cs` is gone.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

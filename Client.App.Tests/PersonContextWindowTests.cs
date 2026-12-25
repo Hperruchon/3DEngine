@@ -165,7 +165,7 @@ public sealed class PersonContextWindowTests
     private static void Frames(WindowUi ui, IReadOnlyList<ProposalCard> cards, TargetLines? targets)
     {
         for (var i = 0; i < 2; i++)
-            ui.Frame(1f / 60f, Display, Vector2.One, [Panel], Panel.Id, new DocumentLine("panel", null), ringCentre: new Vector2(720, 520), proposals: cards, targets: targets);
+            ui.Frame(1f / 60f, Display, Vector2.One, [Panel], Panel.Id, new DocumentLine("panel", null), proposals: cards, targets: targets);
     }
 
     private static readonly TargetLines Lines = new([(new Vector2(100, 100), new Vector2(200, 100))], [(new Vector2(100, 120), new Vector2(200, 120))],

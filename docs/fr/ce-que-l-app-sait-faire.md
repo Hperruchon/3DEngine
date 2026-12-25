@@ -13,6 +13,8 @@ commandes et 17 questions. Le reste passe par l'agent.
 
 En haut sur le PC, en bas sur le téléphone, cinq espaces : **Dessiner**, **Assembler**, **Animer**, **Vérifier** et **Fabriquer**.
 Chaque espace a sa barre d'outils. « Plus » montre ses autres outils, et son champ de recherche cherche dans les cinq espaces.
+Un appui long, ou un clic droit, ouvre un **anneau** d'outils sous le doigt. Chaque outil y garde toujours la même direction.
+Deux tapes montrent une pièce seule. Une pièce cachée laisse un signe, et chaque ligne de la liste des pièces a un œil.
 Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il attend quand tu le touches. Animer est encore vide.
 « Vérifier » ouvre la liste des contrôles, et « Fabriquer » la liste des pièces. Si tu fermes une liste, l'appareil s'en souvient.
 

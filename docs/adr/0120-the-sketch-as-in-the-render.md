@@ -17,7 +17,6 @@ affects:
   - Client.App/Ui/WindowUi.Sketch.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Overlay.cs
   - Client.App.Tests/SketchRenderTests.cs
 enforced-by: Client.App.Tests/SketchRenderTests.cs
@@ -79,3 +78,4 @@ so it shows one frame or more after the sketch opens.
 
 - 2026-11-11 · TASK-0347 · The record, from slice S6 of the proposal and the judgement of the session.
 - 2026-11-11 · TASK-0347 · Shipped at v0.330.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

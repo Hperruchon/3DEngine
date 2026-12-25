@@ -43,12 +43,16 @@ internal sealed class ViewControls(WindowTexts texts)
         ("lines", "lines", "view.lines"),
         ("hidden-too", "hide", "view.hidden-too"),
         ("section", "cut", "view.section"),
+        ("section-plane", "turn", "view.section-plane"),
+        ("section-offset", "sizes", "view.section-offset"),
+        ("section-flip", "undo", "view.section-flip"),
     ];
 
     private static readonly (string Command, string Icon, string Text)[] Settings =
     [
         ("compact-rows", "rows", "view.compact"),
         ("touch-rows", "rows", "view.touch"),
+        ("ring-only", "more", "view.ring-only"),
     ];
 
     private readonly List<Vector4> _boxes = [];
@@ -70,6 +74,9 @@ internal sealed class ViewControls(WindowTexts texts)
     public static float Right(Vector2 display) => Theme.Small(display) ? Theme.Finger : 14f + 4f + ((display.X >= WideFrom ? 1 : 2) * Theme.Pointer);
 
     public void Close() => _list = List.None;
+
+    // Row B2.8: Shift and F open the views.
+    public void OpenViews() => Open(List.Views);
 
     public bool Covers(double x, double y) => MenuOpen || _boxes.Any(box => Theme.Within(box, x, y));
 

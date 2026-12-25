@@ -28,8 +28,7 @@ public sealed class AgentRouteWindowTests
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
-            ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, line ?? new DocumentLine("bracket", null),
-                ringCentre: size.X < size.Y ? null : Low * (size / Display), proposals: cards);
+            ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, line ?? new DocumentLine("bracket", null), proposals: cards);
         }
     }
 

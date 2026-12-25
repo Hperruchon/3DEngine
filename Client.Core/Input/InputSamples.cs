@@ -73,15 +73,29 @@ public enum InputKey
     // With no Control: the view shows each visible body (ADR-0127 item 4, TASK-0354).
     F,
 
-    // ADR-0138 (phase R21b, TASK-0370): the keys of the flat views, by the place of the key, so an AZERTY keyboard needs no
-    // Shift: 1 Front, 3 Right and 7 Top, with Control the opposite view, and 0 the 3D view.
+    // Row B2.8 (TASK-0673, ADR-0309 item 3): a digit goes to the value field, by the place of the key, so an AZERTY keyboard
+    // needs no Shift. The space bar opens the same field. They replace the keys of the flat views (ADR-0138).
     Digit0,
     Digit1,
+    Digit2,
     Digit3,
+    Digit4,
+    Digit5,
+    Digit6,
     Digit7,
+    Digit8,
+    Digit9,
+    Space,
 
-    // ADR-0166 item 3 (phase R30a, TASK-0406): with no Control, the switch "Lines" of a flat view.
+    // Row B2.8 (ADR-0309 item 3): the letters of the tools and of the view, by the letter of the layout. A row that adds a tool
+    // adds its letter.
+    C,
+    E,
+    I,
     L,
+    N,
+    O,
+    P,
 }
 
 // One sample, at a time in nanoseconds of one clock of the host.

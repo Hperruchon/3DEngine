@@ -16,11 +16,7 @@ internal enum HistoryTap
 // name of its command), Text the text beside its node, State the state of the feature (correct, failed, consumed or
 // unresolved) and Code the code of a fault, or null. ADR-0123 item 1 (finding V168, TASK-0350): MadeFrom is true for the step
 // of the sketch that made the body, which the row "Made from" and "Edit sketch" open.
-internal sealed record HistoryStep(Guid Id, string Kind, string Text, string State, string? Code, HistoryTap Tap, bool MadeFrom = false)
-{
-    // A failed or an unresolved step says so, as the rows of a body do.
-    public bool Fault => State is GetFeaturesQueryHandler.Failed or GetFeaturesQueryHandler.Unresolved;
-}
+internal sealed record HistoryStep(Guid Id, string Kind, string Text, string State, string? Code, HistoryTap Tap, bool MadeFrom = false);
 
 // ADR-0104 item 1 (phase R16q, TASK-0325): the steps that made the selected body, from the result of GetFeatures (ADR-0054),
 // with no GPU and no Dear ImGui. The steps are the feature of the body and each feature that it reads through its inputs,

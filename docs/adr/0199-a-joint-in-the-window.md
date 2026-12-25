@@ -15,14 +15,13 @@ affects:
   - Client.App/WindowDispatch.cs
   - Client.App/SceneRenderer.cs
   - Client.App/SessionBodies.cs
-  - Client.App/Ui/WindowUi.Joint.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Window/WindowAction.cs
   - Client.App.Tests/JointTurnTests.cs
   - Client.App.Tests/JointTurnImageTests.cs
+  - Client.App/Window/JointControls.cs
 enforced-by: Client.App.Tests/JointTurnTests.cs
 notes: Phase R23, TASK-0497. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts or of Design.Core.
 ---
@@ -142,3 +141,4 @@ joint meets another body. The log gets one `SetJointValue` for each drag, with n
   handle Turn), item 6 (the travel is read again after a change of a shape, a place or a joint, V242) and item 7 (a slider and a
   planar joint get a drag, in millimetres).
 - 2026-12-14 · TASK-0554 · ADR-0241 amends item 3: a press on the selected body of a pivot turns it as the ring does.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

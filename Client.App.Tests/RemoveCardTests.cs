@@ -9,13 +9,13 @@ using Client.App.Ui;
 
 namespace Client.App.Tests;
 
-// ADR-0246 items 6, 8 and 9 (phase P25, TASK-0559): "Remove" on the ring of a body after "Hide", the card of a removal with its
+// ADR-0246 items 6, 8 and 9 (phase P25, TASK-0559): "Remove", the card of a removal with its
 // dependants, the rows of the unresolved dependants in the structure view, and the dependants in the panel of a preview and on
 // Accept. WindowDispatchTests sends the actions to a session.
 [Collection(DearImGui.Collection)]
-public sealed class RemoveBodyUiTests
+public sealed class RemoveCardTests
 {
-    public RemoveBodyUiTests() => System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+    public RemoveCardTests() => System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
 
     private static readonly Vector2 Display = new(1600, 1000);
     private static readonly LiveBody Back = new(Guid.Parse("88000000-0000-0000-0000-000000000001"), "Box", "Back panel", true);
@@ -27,7 +27,7 @@ public sealed class RemoveBodyUiTests
     private static void Step(WindowUi ui, Guid? selection, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, Display, Vector2.One, [Back], selection, new DocumentLine("shelf.3de", null), ringCentre: Display / 2f, ringBody: 80f);
+        ui.Frame(1f / 60f, Display, Vector2.One, [Back], selection, new DocumentLine("shelf.3de", null));
     }
 
     private static WindowUi Opened(Guid? selection = null)
@@ -51,18 +51,12 @@ public sealed class RemoveBodyUiTests
     // Item 9: the structure view shows while no body is selected; a selected body shows its rows in its place.
     private static readonly Guid None = Guid.Empty;
 
-    // Item 8: "Remove" is on the ring after "Hide", with an icon, and in the command line; a tap asks the host for the removal.
+    // Item 8: "Remove" is a tool of the selected body; it asks the host for the removal.
     [Fact]
-    public void Remove_Follows_Hide_On_The_Ring_And_Is_In_The_Command_Line()
+    public void Remove_Is_A_Tool_Of_The_Selected_Body()
     {
         using var ui = Opened();
-        var labels = ui.RingLabels.ToList();
-        Assert.Equal(labels.IndexOf(WindowUi.HideLabel) + 1, labels.IndexOf(WindowUi.RemoveBodyLabel));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(WindowUi.RemoveBodyLabel)));
-        Tap(ui, WindowUi.RingItem(WindowUi.RemoveBodyLabel));
-        Assert.Equal([new RemoveBodyAction(Back.Id)], ui.TakeActions());
-
-        var (_, run) = Assert.Single(ui.Commands([Back], Back.Id), command => command.Name == WindowUi.RemoveBodyLabel);
+        var (_, run) = Assert.Single(ui.Commands([Back], Back.Id), command => command.Name == CommandRun.Named(RemoveCard.Label));
         run();
         Assert.Equal([new RemoveBodyAction(Back.Id)], ui.TakeActions());
     }
@@ -76,34 +70,34 @@ public sealed class RemoveBodyUiTests
         var lines = new[] { ToLeft, Front, Spacing }.Select(DependantTexts.Of).ToList();
         Assert.Equal(["Joint J1", "Datum Front", "Dimension on a sheet"], lines);
 
-        ui.ShowRemoveCard(Back.Id, lines, joints: true);
+        ui.Pieces.RemoveCard.Ask(Back.Id, lines, joints: true);
         Step(ui, Back.Id);
         Step(ui, Back.Id);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RemoveCardItem));
+        Assert.NotNull(ui.ItemRectangle(RemoveCard.CardItem));
         for (var i = 0; i < lines.Count; i++)
-            Assert.NotNull(ui.ItemRectangle(WindowUi.RemoveCardLineItem(i)));
-        Tap(ui, WindowUi.RemoveCardButtonItem(WindowUi.RemoveWithJointsLabel));
+            Assert.NotNull(ui.ItemRectangle(RemoveCard.LineItem(i)));
+        Tap(ui, RemoveCard.WithJointsItem);
         Assert.Equal([new ConfirmRemoveAction(Back.Id, true)], ui.TakeActions());
-        Assert.Null(ui.RemoveCard);
+        Assert.Null(ui.Pieces.RemoveCard.Shown);
 
-        ui.ShowRemoveCard(Back.Id, lines[1..], joints: false);
+        ui.Pieces.RemoveCard.Ask(Back.Id, lines[1..], joints: false);
         Step(ui, Back.Id);
         Step(ui, Back.Id);
-        Assert.Null(ui.ItemRectangle(WindowUi.RemoveCardButtonItem(WindowUi.RemoveWithJointsLabel)));
-        Tap(ui, WindowUi.RemoveCardButtonItem(WindowUi.RemoveBodyLabel));
+        Assert.Null(ui.ItemRectangle(RemoveCard.WithJointsItem));
+        Tap(ui, RemoveCard.RemoveItem);
         Assert.Equal([new ConfirmRemoveAction(Back.Id, false)], ui.TakeActions());
 
-        ui.ShowRemoveCard(Back.Id, lines, joints: true);
+        ui.Pieces.RemoveCard.Ask(Back.Id, lines, joints: true);
         Step(ui, Back.Id);
         Step(ui, Back.Id);
-        Tap(ui, WindowUi.RemoveCardButtonItem(WindowUi.CancelRemoveLabel));
+        Tap(ui, RemoveCard.CancelItem);
         Assert.Empty(ui.TakeActions());
-        Assert.Null(ui.RemoveCard);
+        Assert.Null(ui.Pieces.RemoveCard.Shown);
 
         // A change of the selection closes the card.
-        ui.ShowRemoveCard(Back.Id, lines, joints: true);
+        ui.Pieces.RemoveCard.Ask(Back.Id, lines, joints: true);
         Step(ui, null);
-        Assert.Null(ui.RemoveCard);
+        Assert.Null(ui.Pieces.RemoveCard.Shown);
     }
 
     // Item 9: the structure view lists each unresolved dependant under the bodies; "Remove" shows for a dependant that a command
@@ -116,7 +110,7 @@ public sealed class RemoveBodyUiTests
         var grouped = new DependantEntry(Dependants.Joint, Guid.Parse("88000000-0000-0000-0000-000000000015"), "J2", Back.Id);
         var rows = DependantTexts.Rows([ToLeft, grouped, Front, Spacing], new HashSet<Guid> { grouped.Id });
         Assert.Equal([true, false, false, true], rows.Select(row => row.Removable));
-        ui.ShowUnresolved(rows);
+        ui.Pieces.RemoveCard.ShowUnresolved(rows);
         Step(ui, None);
         Step(ui, None);
 
@@ -126,7 +120,7 @@ public sealed class RemoveBodyUiTests
         Tap(ui, PartsList.RemoveItem(3), None);
         Assert.Equal([new RemoveDependantAction(Spacing)], ui.TakeActions());
 
-        ui.ShowUnresolved([]);
+        ui.Pieces.RemoveCard.ShowUnresolved([]);
         Step(ui, None);
         Assert.Null(ui.ItemRectangle(PartsList.RemoveItem(3)));
     }
@@ -147,7 +141,7 @@ public sealed class RemoveBodyUiTests
         Assert.Equal("· 1 becomes unresolved", WindowUi.UnresolvedCount(1));
 
         var lines = WindowUi.PreviewLinesOf(card, new ProposalCard(proposal, "Remove the back panel", ["RemoveBody"]), [Back], "mm");
-        Assert.Equal(WindowUi.BecomeUnresolvedText, Assert.Single(lines, line => line.Item == "Preview:unresolved").Text);
+        Assert.Equal(WindowTexts.Say("remove.lost"), Assert.Single(lines, line => line.Item == "Preview:unresolved").Text);
         Assert.Equal(["Joint J1", "Dimension on a sheet"],
             lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)).Select(line => line.Text));
         Assert.All(lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)), line => Assert.True(line.Amber));

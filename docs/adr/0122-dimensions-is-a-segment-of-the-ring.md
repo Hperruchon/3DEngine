@@ -7,15 +7,13 @@ date: 2026-11-11
 supersedes: []
 superseded-by: []
 amends: ['0119']
-amended-by: ['0246', '0261']
+amended-by: ['0246', '0261', '0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
-  - Client.App.Tests/RingDimensionsTests.cs
   - Client.App.Tests/RingToolsTests.cs
   - Client.App.Tests/ProposalArcTests.cs
-  - Client.App.Tests/RingImageTests.cs
-enforced-by: Client.App.Tests/RingDimensionsTests.cs
+  - Client.App.Tests/ToolRingTests.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0122 — Dimensions is a segment of the ring of a body
@@ -68,3 +66,4 @@ order puts "Focus" before "Dimensions", so a small ring keeps "Focus", which has
   place of "Dimensions" after "Hide"; the command line and the net of the views keep the toggle. Row R50 makes a ring that
   turns.
 - 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: "Dimensions" that leaves a small ring comes back when the ring turns.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 1 amends it: "Dimensions" is a tool of the bar and of "Plus".

@@ -18,7 +18,7 @@ public sealed class FrameFreePartWindowTests
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
-            ui.Frame(1f / 60f, display, Vector2.One, [Body], selection, new DocumentLine("block", null), ringCentre: selection is null ? null : display / 2f, ringBody: 80f,
+            ui.Frame(1f / 60f, display, Vector2.One, [Body], selection, new DocumentLine("block", null),
                 sketchPanel: sketches);
         }
 

@@ -1,13 +1,13 @@
 ---
 id: 0290
 title: A merge waits for the quick check of the PC, and GitHub runs each test after the merge
-status: Accepted
+status: Amended
 topic: Pipeline, run
 date: 2026-12-24
 supersedes: []
 superseded-by: []
 amends: ['0074', '0275', '0280']
-amended-by: []
+amended-by: ['0614']
 affects:
   - .github/workflows/ci.yml
   - eng/quick-check/**
@@ -35,7 +35,7 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
 ## Decision
 
 1. **The condition of a merge.** A task merges to `main` when the quick check passed on the PC with the newest `main` taken in, when
-   the write-set check passed, and when another agent reviewed the change. It does not wait for GitHub.
+   the write-set check passed, and after the review of another agent when the change needs one (ADR-0614). It does not wait for GitHub.
 2. **The quick check.** `node eng/quick-check/quick-check.js` builds, then it runs these parts at the same time: the gates of the
    repository in four parts, each test project that the change touches, and a comparison of the number of tests with
    `eng/test-floor.txt`. A test project is touched when it references a changed project, directly or through another project. A test
@@ -79,3 +79,4 @@ fault until the run on GitHub. A run on `main` is the only proof on Linux, macOS
 
 - 2026-12-24 · TASK-0643 · Accepted, from the words of the owner of 2026-12-24.
 - 2026-12-24 · TASK-0645 · Item 3: the owner removed the slow tests of the engine, and small tests hold their rules.
+- 2026-12-25 · TASK-1223 · Only some changes need another agent (ADR-0614).

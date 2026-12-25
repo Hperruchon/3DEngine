@@ -70,6 +70,27 @@ internal sealed class BodyActions(DocumentSession session)
         Face = null;
     }
 
+    // Row B2.8 (TASK-0673, ADR-0309 item 1): the ring opens on a part, and that part is in the hand. A part that is already in the hand keeps
+    // its face. Beside each part the ring gives the tools for no part, but a part that shows alone stays in the hand.
+    public void TakeForRing(Guid? body)
+    {
+        if (body != Selection && (body is not null || Focus is null))
+            Select(body);
+    }
+
+    // ADR-0309 item 4: shows this part alone. The same part again, or no part, gives the others back.
+    public void Isolate(Guid? body)
+    {
+        if (body is null || body == Focus)
+        {
+            Focus = null;
+            return;
+        }
+
+        Select(body);
+        Focus = body;
+    }
+
     // Applies an intent of the selection or of the visibility, with the pick of a point of the
     // window. It returns false for each other intent, which the host applies to the camera.
     // ADR-0077 item 3: edgeAt gives the edge of the selected face nearest a point of the window, at most 12 pixels away, or

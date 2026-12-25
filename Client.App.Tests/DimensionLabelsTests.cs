@@ -52,16 +52,8 @@ public sealed class DimensionLabelsTests
         var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         LiveBody[] bodies = [selected, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
         for (var frame = 0; frame < 3; frame++)
-            ui.Frame(1f / 60f, size, Vector2.One, bodies, selected.Id, dimensions: strokes, ringCentre: Centre(camera, Board), history: Steps);
+            ui.Frame(1f / 60f, size, Vector2.One, bodies, selected.Id, dimensions: strokes, history: Steps);
         return (ui, strokes, camera);
-    }
-
-    // True when a point is within 3 pixels of a segment.
-    private static bool OnSegment(Vector2 point, Vector2 a, Vector2 b)
-    {
-        var along = b - a;
-        var k = along.LengthSquared() == 0 ? 0f : Math.Clamp(Vector2.Dot(point - a, along) / along.LengthSquared(), 0f, 1f);
-        return Vector2.Distance(point, a + (along * k)) <= 3f;
     }
 
     private static bool Overlap(Vector4 a, Vector4 b) => a.X < b.Z && a.Z > b.X && a.Y < b.W && a.W > b.Y;
@@ -117,7 +109,7 @@ public sealed class DimensionLabelsTests
             for (var frame = 0; frame < 3; frame++)
             {
                 ui.ShowProposalPreview(card);
-                data = ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, ringCentre: Centre(camera, Board), history: Steps);
+                data = ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, history: Steps);
             }
 
             Assert.Equal(card is null ? WindowUi.SelectionDimensionColour : WindowUi.PreviewSelectionDimensionColour, ui.SelectionInk);
@@ -155,49 +147,36 @@ public sealed class DimensionLabelsTests
         }
     }
 
-    // Item 4: no plate is under the status line, the fixed controls, the rows, the ring or the history arc. In this scene
+    // Item 4: no plate is under the status line, the fixed controls, or the rows. In this scene
     // at least one plate starts under one of them, so the test fails when the placement does not read them.
     [Fact]
-    public void No_Plate_Is_Under_The_Status_Line_The_Ring_Or_The_History_Arc()
+    public void No_Plate_Is_Under_The_Status_Line_The_Rows_Or_A_Fixed_Control()
     {
-        var (ui, strokes, _) = Shown(Panel);
-        using (ui)
+        var under = 0;
+        foreach (var size in new[] { new Vector2(1280, 720), new Vector2(900, 600), new Vector2(700, 500), new Vector2(640, 360) })
         {
-            var covers = new List<Vector4>([.. ui.FixedRectangles, .. ui.PanelRectangles]);
-            if (ui.RowsArea is { } rows)
-                covers.Add(rows);
-            foreach (var label in ui.RingLabels)
+            var (ui, strokes, _) = Shown(Panel, size);
+            using (ui)
             {
-                foreach (var item in new[] { WindowUi.RingTextItem(label), WindowUi.RingIconItem(label) })
+                var covers = new List<Vector4>([.. ui.FixedRectangles, .. ui.PanelRectangles]);
+                if (ui.RowsArea is { } rows)
+                    covers.Add(rows);
+                // Where each plate starts before the placement: the place of ADR-0115 item 2.
+                under += strokes.Measures.Where((measured, i) =>
                 {
-                    if (ui.ItemRectangle(item) is { } rectangle)
-                        covers.Add(rectangle);
+                    var plate = ui.PlateSize(ui.DimensionPlates[i].Text);
+                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * WindowUi.Half(plate, measured.Line.Normal)) - (plate / 2f);
+                    return covers.Any(cover => Overlap(new Vector4(at.X, at.Y, at.X + plate.X, at.Y + plate.Y), cover));
+                }).Count();
+                foreach (var (text, _, _, _, plate) in ui.DimensionPlates)
+                {
+                    foreach (var cover in covers)
+                        Assert.False(Overlap(plate, cover), $"{size}: {text} at {plate} is under {cover}.");
                 }
             }
-            foreach (var item in new[] { WindowUi.RingCaptionItem, WindowUi.HistoryCaptionItem }
-                .Concat(Steps.SelectMany(step => new[] { WindowUi.HistoryItem(step.Id), WindowUi.HistoryTextItem(step.Id) })))
-            {
-                if (ui.ItemRectangle(item) is { } rectangle)
-                    covers.Add(rectangle);
-            }
-            Assert.NotEmpty(ui.RingLabels);
-            Assert.NotNull(ui.ItemRectangle(WindowUi.HistoryItem(Panel.Id)));
-
-            // Where each plate starts before the placement: the place of ADR-0115 item 2.
-            var starts = strokes.Measures.Select((measured, i) =>
-            {
-                var size = ui.PlateSize(ui.DimensionPlates[i].Text);
-                var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * WindowUi.Half(size, measured.Line.Normal)) - (size / 2f);
-                return new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
-            }).ToList();
-            Assert.Contains(starts, start => covers.Any(cover => Overlap(start, cover)));
-
-            foreach (var (text, _, _, _, plate) in ui.DimensionPlates)
-            {
-                foreach (var cover in covers)
-                    Assert.False(Overlap(plate, cover), $"{text} at {plate} is under {cover}.");
-            }
         }
+
+        Assert.True(under > 0, "No plate starts under a control.");
     }
 
     // Item 4: the placement moves a label off a cover: down while it can, else up, else right of it, else left of it.
@@ -280,7 +259,7 @@ public sealed class DimensionLabelsTests
             for (var frame = 0; frame < 3; frame++)
             {
                 ui.Route([]);
-                ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, ringCentre: centre, history: Steps, proposals: [card]);
+                ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, history: Steps, proposals: [card]);
             }
 
             // The circles of Reject and Accept, their words, the caption and each line, as the frame drew them.
@@ -309,7 +288,7 @@ public sealed class DimensionLabelsTests
                 for (var frame = 0; frame < 3; frame++)
                 {
                     alone.Route([]);
-                    alone.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, ringCentre: centre, history: Steps);
+                    alone.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, history: Steps);
                 }
 
                 foreach (var plate in alone.DimensionPlates.Select(placed => placed.Plate))
@@ -338,151 +317,6 @@ public sealed class DimensionLabelsTests
         var placed = DimensionOverlay.Place(labels, Size, Display, covers);
 
         Assert.Equal(labels.Select(label => label.At), placed.Select(label => label.At));
-    }
-
-    // Phase R20d (TASK-0423): the scenario of R20c in the window on 2026-11-20 found the history arc across "Overall · Y 400 mm".
-    // From 24 sides and four heights of the eye, with the panel selected, its ring and its history arc, no plate lies on the
-    // stroke of the arc, and in some views a plate starts on it, so the placement moved it. The test measures each plate from
-    // points of the arc itself, 1/8 of a degree apart, so a cover that does not hold the whole stroke fails it.
-    [Fact]
-    public void No_Plate_Lies_On_The_Stroke_Of_The_History_Arc()
-    {
-        LiveBody[] bodies = [Panel, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
-        var (on, started) = (new List<string>(), 0);
-        foreach (var pitch in new[] { 10f, 20f, 35f, 50f })
-        {
-            for (var yaw = 0; yaw < 360; yaw += 15)
-            {
-                var camera = new Camera { ZUp = true, YawDegrees = yaw, PitchDegrees = pitch, FarPlane = 50000f };
-                camera.Frame(Whole.Min, Whole.Max, Display.X / Display.Y);
-                var strokes = DimensionOverlay.Of(Whole, Board, camera, Display.X, Display.Y, "mm");
-                using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-                for (var frame = 0; frame < 3; frame++)
-                    ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, ringCentre: Centre(camera, Board), history: Steps);
-
-                var arc = ui.HistoryArcCovers;
-                Assert.Equal(WindowUi.HistoryArcParts, arc.Count);
-                var (centre, radius, upper, lower) = ui.HistoryArc!.Value;
-                var points = Enumerable.Range(0, 361).Select(k => upper - ((upper - lower) * k / 360f))
-                    .Select(angle => centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius)).ToList();
-                // The distance from a point to a rectangle; 0 inside it.
-                static float Distance(Vector2 point, Vector4 box)
-                    => new Vector2(MathF.Max(MathF.Max(box.X - point.X, 0f), point.X - box.Z), MathF.Max(MathF.Max(box.Y - point.Y, 0f), point.Y - box.W)).Length();
-                started += strokes.Measures.Select((measured, i) => (measured, i)).Count(entry =>
-                {
-                    var (measured, size) = (entry.measured, ui.PlateSize(ui.DimensionPlates[entry.i].Text));
-                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * WindowUi.Half(size, measured.Line.Normal)) - (size / 2f);
-                    return arc.Any(cover => Overlap(new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y), cover));
-                });
-                // The widest stroke of the glow is 2 * HistoryArcHalfWidth; a chord is 0.1 pixel at most from its arc.
-                on.AddRange(ui.DimensionPlates
-                    .Where(plate => points.Min(point => Distance(point, plate.Plate)) < WindowUi.HistoryArcHalfWidth - 0.2f)
-                    .Select(plate => $"{yaw}/{pitch}: {plate.Text} at {plate.Plate} on the arc"));
-            }
-        }
-
-        Assert.True(started > 0, "No plate starts on the arc, so the test proves nothing.");
-        Assert.True(on.Count == 0, string.Join("; ", on));
-    }
-
-    // Phase R20d (TASK-0423), ADR-0125 item 4: the scenario of R20c found a dimension line across the text "Box" of the history
-    // arc. Each text of the arc has the ground of the scene behind it: the background list holds a rectangle of that colour from
-    // HistoryGroundPad left of the text to HistoryGroundPad right of it, after the last dimension vertex inside it. Finding V220
-    // of the codebase review of 2026-11-20: the caption "HISTORY" and the amber text of a pending step too, and the pending text
-    // is a cover of a plate.
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Each_Text_Of_The_History_Arc_Has_The_Ground_Of_The_Scene_Behind_It(bool pending)
-    {
-        var camera = Camera();
-        var strokes = DimensionOverlay.Of(Whole, Board, camera, Display.X, Display.Y, "mm");
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        LiveBody[] bodies = [Panel, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
-        ProposalCard[]? proposals = pending
-            ? [new ProposalCard(Guid.Parse("72000000-0000-0000-0000-000000000011"), "Thicker panel", ["SetExtrudeDistance 72000000 30"],
-                Values: [new ProposedValue(null, null, Panel.Id, 30) { Name = "Cote gauche", Label = ProposedValues.DistanceLabel }])]
-            : null;
-        var drawn = UiDrawData.Empty;
-        for (var frame = 0; frame < 3; frame++)
-            drawn = ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, ringCentre: Centre(camera, Board), history: Steps, proposals: proposals);
-
-        Assert.NotEmpty(strokes.Measures);
-        var vertices = drawn.Vertices;
-        var ground = Theme.Plate(1f);
-        Assert.Contains(vertices, vertex => vertex.Colour is WindowUi.OverallDimensionColour or WindowUi.SelectionDimensionColour);
-        var texts = Steps.Select(step => (step.Text, ui.ItemRectangle(WindowUi.HistoryTextItem(step.Id))))
-            .Append(("HISTORY", ui.ItemRectangle(WindowUi.HistoryCaptionItem)))
-            .Append(("pending", ui.ItemRectangle(WindowUi.HistoryPendingTextItem)))
-            .Where(entry => entry.Item2 is not null).Select(entry => (Name: entry.Item1, Box: entry.Item2!.Value)).ToList();
-        Assert.Contains(texts, entry => entry.Name == "HISTORY");
-        Assert.Equal(pending, texts.Any(entry => entry.Name == "pending"));
-        Assert.True(texts.Count > 2, "The arc shows no text of a step.");
-        foreach (var (name, text) in texts)
-        {
-            var (left, right) = (text.X - WindowUi.HistoryGroundPad, text.Z + WindowUi.HistoryGroundPad);
-            // The last vertex of a dimension line inside the ground: the ground must come after it. A vertex of a line is within 3
-            // pixels of the line of a plate; a chip of a value, which the frame draws over the arc, is not a line.
-            var lastLine = Array.FindLastIndex(vertices, vertex => vertex.Colour is WindowUi.OverallDimensionColour or WindowUi.SelectionDimensionColour
-                && vertex.Position.X >= left && vertex.Position.X <= right && vertex.Position.Y >= text.Y && vertex.Position.Y <= text.W
-                && ui.DimensionPlates.Any(plate => OnSegment(vertex.Position, plate.From, plate.To)));
-            foreach (var corner in new[] { new Vector2(left, text.Y), new Vector2(right, text.Y), new Vector2(right, text.W), new Vector2(left, text.W) })
-            {
-                var found = Enumerable.Range(0, vertices.Length)
-                    .Where(i => vertices[i].Colour == ground && Vector2.Distance(vertices[i].Position, corner) < 0.01f).ToList();
-                Assert.True(found.Count > 0, $"No ground at {corner} behind the text {name}.");
-                Assert.True(found.Any(i => i > lastLine), $"The ground at {corner} of {name} is under a dimension line.");
-            }
-        }
-        if (pending)
-        {
-            var box = texts.Single(entry => entry.Name == "pending").Box;
-            Assert.DoesNotContain(ui.DimensionPlates, plate => Overlap(plate.Plate, box));
-        }
-    }
-
-    // Finding V228 of the codebase review of 2026-11-21 (TASK-0431): near the lower end of the arc a text goes left of its node,
-    // over the dot of the node above it, and the ground of the text is opaque (R20d). So the frame draws the ground of each text
-    // before the dot of each node: each ground comes before the ring of each node that is not selected. Until TASK-0431 the loop
-    // drew the dot, the ground and the text of one node, then the next node, so a later ground could hide an earlier dot.
-    [Fact]
-    public void Each_Ground_Of_The_History_Arc_Comes_Before_Each_Dot()
-    {
-        var camera = Camera();
-        var strokes = DimensionOverlay.Of(Whole, Board, camera, Display.X, Display.Y, "mm");
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        LiveBody[] bodies = [Panel, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
-        var drawn = UiDrawData.Empty;
-        for (var frame = 0; frame < 3; frame++)
-            drawn = ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, ringCentre: Centre(camera, Board), history: Steps);
-
-        var vertices = drawn.Vertices;
-        var (ground, accent) = (Theme.Plate(1f), (Theme.Accent & 0x00FFFFFFu) | 0xFF000000u);
-        var grounds = new List<(string Text, int Last)>();
-        foreach (var step in Steps)
-        {
-            var text = ui.ItemRectangle(WindowUi.HistoryTextItem(step.Id)) ?? throw new InvalidOperationException($"No text of {step.Text}.");
-            var (left, right) = (text.X - WindowUi.HistoryGroundPad, text.Z + WindowUi.HistoryGroundPad);
-            var corners = new[] { new Vector2(left, text.Y), new Vector2(right, text.Y), new Vector2(right, text.W), new Vector2(left, text.W) };
-            var found = Enumerable.Range(0, vertices.Length)
-                .Where(i => vertices[i].Colour == ground && corners.Any(corner => Vector2.Distance(vertices[i].Position, corner) < 0.01f)).ToList();
-            Assert.True(found.Count > 0, $"No ground behind the text {step.Text}.");
-            grounds.Add((step.Text, found.Max()));
-        }
-
-        var rings = 0;
-        foreach (var step in Steps.Where(step => step.Id != Panel.Id))
-        {
-            var node = ui.ItemRectangle(WindowUi.HistoryItem(step.Id)) ?? throw new InvalidOperationException($"No node of {step.Text}.");
-            var centre = new Vector2((node.X + node.Z) / 2f, (node.Y + node.W) / 2f);
-            var ring = Array.FindLastIndex(vertices, vertex => vertex.Colour == accent && MathF.Abs(Vector2.Distance(vertex.Position, centre) - WindowUi.HistoryDot) <= 2f);
-            Assert.True(ring >= 0, $"No ring at the node of {step.Text}.");
-            rings++;
-            foreach (var (text, last) in grounds)
-                Assert.True(last < ring, $"The ground of the text {text} comes after the ring of the node of {step.Text}.");
-        }
-
-        Assert.True(rings > 0, "No node that is not selected, so the test proves nothing.");
     }
 
     // Item 5: a body that is not a board has no thickness line.

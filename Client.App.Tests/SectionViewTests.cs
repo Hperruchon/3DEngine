@@ -74,12 +74,16 @@ public sealed class SectionViewTests
         return ui;
     }
 
-    private static readonly string[] SectionTools = [WindowUi.SectionLabel, WindowUi.SectionPlaneLabel, WindowUi.SectionOffsetLabel, WindowUi.SectionFlipLabel];
+    // A tool of the section, as its button of the bar of the views does.
+    private static IReadOnlyList<WindowAction> Use(WindowUi ui, Vector2 display, string label)
+    {
+        Assert.True(ui.UseSection(label));
+        Step(ui, display);
+        return ui.TakeActions();
+    }
 
     // Item 1: "Section" of the menu of the views starts a section on XZ through
-    // the middle of the visible bodies, rounded to a whole millimetre, with the side of +y going; the ring of the part then holds
-    // "Section", "Plane", "Offset" and "Flip", with "Section" in the colour of a tool in use, the name of the plane and the
-    // offset on their segments. The start gives no action.
+    // the middle of the visible bodies, rounded to a whole millimetre, with the side of +y going. The start gives no action.
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(390, 844)]
@@ -96,27 +100,12 @@ public sealed class SectionViewTests
         Assert.Equal(new SectionState(WindowUi.DefaultSectionPlane, 15, false), section);
         Assert.Equal("XZ", section.Plane.Name);
         Assert.Equal(new SectionCut((0, 15, 0), (0, 1, 0)), section.Cut);
-        Assert.Equal(SectionTools, ui.RingLabels);
-        Assert.True(ui.RingInUse(WindowUi.SectionLabel));
-        Assert.False(ui.RingInUse(WindowUi.SectionFlipLabel));
-        foreach (var label in SectionTools)
-        {
-            var text = ui.ItemRectangle(WindowUi.RingTextItem(label)) ?? throw new InvalidOperationException($"No label {label}.");
-            Assert.True(text.X >= 0f && text.Z <= display.X && text.Y >= 0f && text.W <= display.Y, $"The label {label} at {text} is outside the display {display}.");
-            Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(label)));
-        }
-
-        // The plane and the offset show on their segments: "XZ" is narrower than "Plane", and "15 mm" than "Offset".
-        Assert.True(Width(ui, WindowUi.SectionPlaneLabel) < Width(ui, WindowUi.SectionOffsetLabel));
 
         // With no live body a section ends.
         ui.Route([]);
         ui.Frame(1f / 60f, display, Vector2.One, [], null, File);
         Assert.Null(ui.Section);
-        Assert.DoesNotContain(WindowUi.SectionLabel, ui.RingLabels);
     }
-
-    private static float Width(WindowUi ui, string label) => ui.ItemRectangle(WindowUi.RingTextItem(label)) is { } box ? box.Z - box.X : float.NaN;
 
     // Item 3: "Offset" opens the pad of the offset with the offset in the unit of the document. An apply sets the offset and
     // closes the pad with no action; Escape in the pad closes it and keeps the offset.
@@ -127,7 +116,7 @@ public sealed class SectionViewTests
     {
         var display = new Vector2(width, height);
         using var ui = Sectioned(display);
-        Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionOffsetLabel)));
+        Assert.Empty(Use(ui, display, WindowUi.SectionOffsetLabel));
         var pad = ui.Pad ?? throw new InvalidOperationException("Offset opened no pad.");
         Assert.Equal(WindowUi.SectionOffsetLabel, pad.Title);
         Assert.Equal(Document.Millimetre, pad.Unit);
@@ -141,10 +130,9 @@ public sealed class SectionViewTests
         Assert.Equal(-42.5, ui.Section?.Offset);
         Assert.Equal(new SectionCut((0, -42.5, 0), (0, 1, 0)), ui.Section?.Cut);
         Step(ui, display);
-        Assert.Equal(SectionTools, ui.RingLabels);
 
         // Escape in the pad closes the pad only: the section and its offset stay.
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionOffsetLabel));
+        Use(ui, display, WindowUi.SectionOffsetLabel);
         Step(ui, display, null, new TextSample("7", 0));
         Step(ui, display, null, Key(InputKey.Escape));
         Assert.Null(ui.Pad);
@@ -161,19 +149,19 @@ public sealed class SectionViewTests
         using var ui = Sectioned(display);
         var shelf = new SectionPlane("Shelf top", (0, 0, 40), (0, 0, 1));
         ui.ShowSectionDatums([shelf]);
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionFlipLabel));
+        Use(ui, display, WindowUi.SectionFlipLabel);
 
         var seen = new List<(string Name, double Offset, bool Flip)>();
         for (var i = 0; i < 4; i++)
         {
-            Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel)));
+            Assert.Empty(Use(ui, display, WindowUi.SectionPlaneLabel));
             var section = ui.Section!;
             seen.Add((section.Plane.Name, section.Offset, section.Flip));
         }
 
         Assert.Equal([("YZ", 5d, true), ("Shelf top", 0d, true), ("XY", 4d, true), ("XZ", 15d, true)], seen);
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
+        Use(ui, display, WindowUi.SectionPlaneLabel);
+        Use(ui, display, WindowUi.SectionPlaneLabel);
         Assert.Equal(new SectionCut((0, 0, 40), (0, 0, -1)), ui.Section!.Cut);
     }
 
@@ -208,42 +196,39 @@ public sealed class SectionViewTests
         DatumRecord Shelf(string name, double z)
             => new(id, name, reference, new DatumFrame(new DatumPoint(0, 0, z), new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1)), null);
         ui.ShowSectionDatums(SectionDatums.Of([Shelf("Shelf top", 40)]));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionFlipLabel));
+        Use(ui, display, WindowUi.SectionPlaneLabel);
+        Use(ui, display, WindowUi.SectionPlaneLabel);
+        Use(ui, display, WindowUi.SectionFlipLabel);
         Assert.Equal(new SectionCut((0, 0, 40), (0, 0, -1)), ui.Section!.Cut);
 
         ui.ShowSectionDatums(SectionDatums.Of([Shelf("Top", 60)]));
         Assert.Equal(("Top", new SectionCut((0, 0, 60), (0, 0, -1))), (ui.Section!.Plane.Name, ui.Section.Cut));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
+        Use(ui, display, WindowUi.SectionPlaneLabel);
         Assert.Equal("XY", ui.Section!.Plane.Name);
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionPlaneLabel));
+        Use(ui, display, WindowUi.SectionPlaneLabel);
+        Use(ui, display, WindowUi.SectionPlaneLabel);
+        Use(ui, display, WindowUi.SectionPlaneLabel);
         Assert.Equal("Top", ui.Section!.Plane.Name);
 
         ui.ShowSectionDatums([]);
         Assert.Equal(new SectionState(WindowUi.DefaultSectionPlane, 15, true), ui.Section);
     }
 
-    // Item 4: "Flip" turns the side that goes, keeps the plane, and has the colour of a tool in use while the side is flipped.
+    // Item 4: "Flip" turns the side that goes and keeps the plane.
     [Fact]
     public void Flip_Turns_The_Side_That_Goes()
     {
         var display = new Vector2(390, 844);
         using var ui = Sectioned(display);
-        Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionFlipLabel)));
+        Assert.Empty(Use(ui, display, WindowUi.SectionFlipLabel));
         Assert.True(ui.Section!.Flip);
         Assert.Equal(new SectionCut((0, 15, 0), (0, -1, 0)), ui.Section.Cut);
-        Assert.True(ui.RingInUse(WindowUi.SectionFlipLabel));
-        Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionFlipLabel));
+        Use(ui, display, WindowUi.SectionFlipLabel);
         Assert.False(ui.Section!.Flip);
-        Assert.False(ui.RingInUse(WindowUi.SectionFlipLabel));
     }
 
     // Item 6: Escape ends the section at the level of the document. With a selected body Escape goes up to the document first, so
-    // the section stays; the next Escape ends it. A second tap on "Section" ends it too, and the ring of the part gives its tools
-    // back.
+    // the section stays; the next Escape ends it. A second tap on "Section" ends it too.
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(390, 844)]
@@ -264,10 +249,8 @@ public sealed class SectionViewTests
 
         ui.StartSection();
         Step(ui, display);
-        Assert.Equal(SectionTools, ui.RingLabels);
-        Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionLabel)));
+        Assert.Empty(Use(ui, display, WindowUi.SectionLabel));
         Assert.Null(ui.Section);
-        Assert.Empty(ui.RingLabels);
     }
 
     // Item 3: a box of 40 by 24 by 10 mm cut at its middle on x keeps half of its volume, closed by one cap of 24 by 10 mm on the
@@ -697,7 +680,7 @@ public sealed class SectionViewTests
                 void Frame(params InputSample[] samples)
                 {
                     ui.Route(samples);
-                    data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, null, File, ringCentre: new Vector2(width / 2f, height * 0.5f), ringBody: 120f);
+                    data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, null, File);
                 }
 
                 for (var i = 0; i < 3; i++)

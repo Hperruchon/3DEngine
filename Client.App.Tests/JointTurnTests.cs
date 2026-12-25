@@ -469,22 +469,19 @@ public sealed class JointTurnTests
     private static void Step(WindowUi ui, Vector2 display, Guid? selection, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null), ringCentre: selection is null ? null : display / 2f, ringBody: 80f);
+        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null));
     }
-
-    private static PointerSample Pointer(Vector2 at, PointerPhase phase, ulong ms)
-        => new(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, ms * 1_000_000);
 
     private static WindowUi Selected(Vector2 display, JointShown? joint)
     {
         var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowJoint(joint);
+        ui.Pieces.JointControls.Show(joint);
         for (var i = 0; i < 3; i++)
             Step(ui, display, Arm.Id);
         return ui;
     }
 
-    // Items 1 and 2: the ring and the command line of the child of a pivot have "Turn" with the angle, and no "Move"; the child of a
+    // Items 1 and 2: the child of a pivot has "Turn" with the angle, and no "Move"; the child of a
     // fixed joint has neither; a body that no joint holds keeps "Move". The font has the sign of degrees.
     [Theory]
     [InlineData(1280, 720)]
@@ -494,26 +491,22 @@ public sealed class JointTurnTests
         var display = new Vector2(width, height);
         using (var ui = Selected(display, new JointShown(Arm.Id, PivotId, JointRecord.Pivot, TurnHandle.FromDegrees(30)!)))
         {
-            Assert.Contains(WindowUi.TurnLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.MoveLabel, ui.RingLabels);
-            Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(WindowUi.TurnLabel)));
             var names = ui.Commands(Bodies, Arm.Id).Select(command => command.Name).ToList();
-            Assert.Contains(WindowUi.TurnLabel, names);
+            Assert.Contains(CommandRun.Named(JointControls.TurnLabel), names);
             Assert.DoesNotContain(WindowUi.MoveLabel, names);
-            Assert.True(ui.HasGlyph('°'));
+            Assert.True(FontTests.HasGlyph('°'));
         }
 
         using (var ui = Selected(display, new JointShown(Arm.Id, PivotId, JointRecord.Fixed, JointValue.None)))
         {
-            Assert.DoesNotContain(WindowUi.TurnLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.MoveLabel, ui.RingLabels);
+            Assert.DoesNotContain(CommandRun.Named(JointControls.TurnLabel), ui.Names(Bodies, Arm.Id));
             Assert.DoesNotContain(WindowUi.MoveLabel, ui.Commands(Bodies, Arm.Id).Select(command => command.Name));
         }
 
         // Phase R27 (TASK-0503): the "Turn" of a body that no joint holds is the turn of the body, in BodyPlaceTests.
         using (var ui = Selected(display, null))
         {
-            Assert.Contains(WindowUi.MoveLabel, ui.RingLabels);
+            Assert.Contains(WindowUi.MoveLabel, ui.Names(Bodies, Arm.Id));
         }
     }
 
@@ -527,15 +520,12 @@ public sealed class JointTurnTests
         var display = new Vector2(width, height);
         using var ui = Selected(display, new JointShown(Arm.Id, PivotId, JointRecord.Pivot, TurnHandle.FromDegrees(30)!));
         ui.TakeActions();
-        var box = ui.ItemRectangle(WindowUi.RingTextItem(WindowUi.TurnLabel)) ?? throw new InvalidOperationException("No Turn on the ring.");
-        var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
-        Step(ui, display, Arm.Id, Pointer(at, PointerPhase.Down, 0));
-        Step(ui, display, Arm.Id, Pointer(at, PointerPhase.Up, 50));
+        ui.Run(Bodies, Arm.Id, CommandRun.Named(JointControls.TurnLabel));
         Step(ui, display, Arm.Id);
         Assert.Empty(ui.TakeActions());
         var pad = ui.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
-        Assert.Equal(WindowUi.TurnLabel, pad.Title);
-        Assert.Equal(WindowUi.DegreeUnit, pad.Unit);
+        Assert.Equal(CommandRun.Named(JointControls.TurnLabel), pad.Title);
+        Assert.Equal(JointControls.DegreeUnit, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("angle", "30")], pad.Fields);
 
         pad.Clear();
@@ -553,16 +543,16 @@ public sealed class JointTurnTests
         var circle = Enumerable.Range(0, TurnHandle.CircleParts + 1).Select(i => new Vector2(640 + (80 * MathF.Cos(i * MathF.Tau / TurnHandle.CircleParts)), 300 + (80 * MathF.Sin(i * MathF.Tau / TurnHandle.CircleParts)))).ToArray();
         var picture = new TurnHandle.Picture(new Vector2(640, 300), circle, circle[..19], circle[..5], circle[4..19], new Vector2(720, 300), circle[4], false);
         using var ui = Selected(display, new JointShown(Arm.Id, PivotId, JointRecord.Pivot, new JointValue(1, 0, 0), picture, TurnHandle.Travel.Contact, "Arm touches Plate at 20°"));
-        var knob = ui.ItemRectangle(WindowUi.TurnKnobItem) ?? throw new InvalidOperationException("No knob.");
+        var knob = ui.ItemRectangle(JointControls.TurnKnobItem) ?? throw new InvalidOperationException("No knob.");
         Assert.True(Vector2.Distance(new Vector2((knob.X + knob.Z) / 2f, (knob.Y + knob.W) / 2f), picture.Knob) < 0.01f);
-        var contact = ui.ItemRectangle(WindowUi.TurnContactItem) ?? throw new InvalidOperationException("No contact mark.");
+        var contact = ui.ItemRectangle(JointControls.TurnContactItem) ?? throw new InvalidOperationException("No contact mark.");
         Assert.True(Vector2.Distance(new Vector2((contact.X + contact.Z) / 2f, (contact.Y + contact.W) / 2f), circle[4]) < 0.01f);
-        var note = ui.ItemRectangle(WindowUi.TurnNoteItem) ?? throw new InvalidOperationException("No note.");
+        var note = ui.ItemRectangle(JointControls.TurnNoteItem) ?? throw new InvalidOperationException("No note.");
         Assert.True(note.Y > 380, $"The note at {note} is not under the circle.");
 
-        ui.ShowJoint(new JointShown(Arm.Id, PivotId, JointRecord.Pivot, new JointValue(1, 0, 0)));
+        ui.Pieces.JointControls.Show(new JointShown(Arm.Id, PivotId, JointRecord.Pivot, new JointValue(1, 0, 0)));
         Step(ui, display, Arm.Id);
-        Assert.Null(ui.ItemRectangle(WindowUi.TurnKnobItem));
-        Assert.Null(ui.ItemRectangle(WindowUi.TurnNoteItem));
+        Assert.Null(ui.ItemRectangle(JointControls.TurnKnobItem));
+        Assert.Null(ui.ItemRectangle(JointControls.TurnNoteItem));
     }
 }

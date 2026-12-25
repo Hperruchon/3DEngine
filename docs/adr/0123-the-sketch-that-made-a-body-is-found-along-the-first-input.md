@@ -11,7 +11,6 @@ amended-by: []
 affects:
   - Client.App/HistorySteps.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App.Tests/HistoryArcTests.cs
 enforced-by: Client.App.Tests/HistoryArcTests.cs
 ---
@@ -60,3 +59,4 @@ that a cut made from a box and an extrude, in that order, has no sketch that mad
 
 - 2026-11-12 · TASK-0350 · The record, from finding V168 of the codebase review of 2026-11-12.
 - 2026-11-12 · TASK-0350 · Shipped at v0.335.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

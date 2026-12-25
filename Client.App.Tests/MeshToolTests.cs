@@ -350,72 +350,46 @@ public sealed class MeshToolTests
     private static void Step(WindowUi ui, Vector2 display, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, display, Vector2.One, Bodies, Scan.Id, new DocumentLine("robot.3de", null), ringCentre: display / 2f, ringBody: 80f);
+        ui.Frame(1f / 60f, display, Vector2.One, Bodies, Scan.Id, new DocumentLine("robot.3de", null));
     }
 
     private static WindowUi Selected(Vector2 display, JointShown? joint = null, Guid? choice = null)
     {
         var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowJoint(joint);
-        ui.ShowJointChoice(choice);
+        ui.Pieces.JointControls.Show(joint);
+        ui.Pieces.PlaceControls.Show(2, choice);
         for (var i = 0; i < 3; i++)
             Step(ui, display);
         return ui;
     }
 
-    private static void Press(WindowUi ui, Vector2 display, string label)
-    {
-        var box = ui.ItemRectangle(WindowUi.RingTextItem(label)) ?? throw new InvalidOperationException($"No {label} on the ring.");
-        var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
-        Step(ui, display, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(ui, display, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 50_000_000));
-        Step(ui, display);
-    }
-
     private static IReadOnlyList<string> CommandNames(WindowUi ui) => [.. ui.Commands(Bodies, Scan.Id).Select(command => command.Name)];
 
-    // Item 1: a free mesh body has "Turn", "Snap" with no selected face and "Joint", and no "Move", on a ring with room and in the
-    // command line; a portrait ring has room for "Turn" only, because a mesh body has no "Move", and the command line keeps the
-    // three. A mesh body that a pivot holds has the "Turn" of its joint only.
+    // Item 1: a free mesh body has "Turn", "Snap" with no selected face and "Joint", and no "Move".
+    // A mesh body that a pivot holds has the "Turn" of its joint only.
     [Fact]
     public void A_Free_Mesh_Body_Has_Turn_Snap_And_Joint_And_No_Move()
     {
         var landscape = new Vector2(1440, 900);
         using (var ui = Selected(landscape))
         {
-            Assert.Equal([WindowUi.TurnLabel, WindowUi.SnapLabel, WindowUi.JointLabel], ui.RingLabels.Take(3));
-            Assert.DoesNotContain(WindowUi.MoveLabel, ui.RingLabels);
-            Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(WindowUi.JointLabel)));
             var names = CommandNames(ui);
-            Assert.Contains(WindowUi.TurnLabel, names);
-            Assert.Contains(WindowUi.SnapLabel, names);
-            Assert.Contains(WindowUi.JointLabel, names);
+            Assert.Contains(CommandRun.Named(JointControls.TurnLabel), names);
+            Assert.Contains(CommandRun.Named(PlaceControls.SnapLabel), names);
+            Assert.Contains(CommandRun.Named(PlaceControls.JointLabel), names);
             Assert.DoesNotContain(WindowUi.MoveLabel, names);
-        }
-
-        using (var ui = Selected(new Vector2(390, 844)))
-        {
-            Assert.DoesNotContain(WindowUi.JointLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.SnapLabel, ui.RingLabels);
-            Assert.Equal(WindowUi.TurnLabel, ui.RingLabels[0]);
-            var names = CommandNames(ui);
-            Assert.Contains(WindowUi.JointLabel, names);
-            Assert.Contains(WindowUi.SnapLabel, names);
         }
 
         using (var ui = Selected(landscape, new JointShown(Scan.Id, Guid.NewGuid(), JointRecord.Pivot, new JointValue(1, 0, 0))))
         {
-            Assert.Contains(WindowUi.TurnLabel, ui.RingLabels);
-            foreach (var label in new[] { WindowUi.SnapLabel, WindowUi.JointLabel, WindowUi.MoveLabel })
-            {
-                Assert.DoesNotContain(label, ui.RingLabels);
+            Assert.Contains(CommandRun.Named(JointControls.TurnLabel), CommandNames(ui));
+            foreach (var label in new[] { CommandRun.Named(PlaceControls.SnapLabel), CommandRun.Named(PlaceControls.JointLabel), WindowUi.MoveLabel })
                 Assert.DoesNotContain(label, CommandNames(ui));
-            }
         }
     }
 
-    // Item 5: "Joint" gives one JointArmAction and "Snap" one SnapBodyAction; after the sixth tap the ring of the child shows the
-    // three kinds only, and a kind gives one JointKindAction, on the ring and in the command line.
+    // Item 5: "Joint" gives one JointArmAction and "Snap" one SnapBodyAction; after the sixth tap the child has the three
+    // kinds, and a kind gives one JointKindAction.
     [Fact]
     public void Joint_Arms_The_Taps_And_A_Kind_Sends_The_Joint()
     {
@@ -423,28 +397,24 @@ public sealed class MeshToolTests
         using (var ui = Selected(display))
         {
             ui.TakeActions();
-            Press(ui, display, WindowUi.JointLabel);
+            ui.Run(Bodies, Scan.Id, CommandRun.Named(PlaceControls.JointLabel));
             Assert.Equal([new JointArmAction(Scan.Id)], ui.TakeActions());
-            Press(ui, display, WindowUi.SnapLabel);
+            ui.Run(Bodies, Scan.Id, CommandRun.Named(PlaceControls.SnapLabel));
             Assert.Equal([new SnapBodyAction(Scan.Id)], ui.TakeActions());
         }
 
         using (var ui = Selected(display, choice: Scan.Id))
         {
-            Assert.Equal([WindowUi.FixedLabel, WindowUi.PivotLabel, WindowUi.SliderLabel], ui.RingLabels);
-            // "Fixed" is also a kind of a constraint, so it keeps the plate of a wide label and has no icon.
-            Assert.Null(ui.ItemRectangle(WindowUi.RingIconItem(WindowUi.FixedLabel)));
-            foreach (var label in new[] { WindowUi.PivotLabel, WindowUi.SliderLabel })
-                Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(label)));
+            Assert.Superset(new HashSet<string> { CommandRun.Named(PlaceControls.FixedLabel), CommandRun.Named(PlaceControls.PivotLabel), CommandRun.Named(PlaceControls.SliderLabel) }, CommandNames(ui).ToHashSet());
             ui.TakeActions();
-            Press(ui, display, WindowUi.PivotLabel);
+            ui.Run(Bodies, Scan.Id, CommandRun.Named(PlaceControls.PivotLabel));
             Assert.Equal([new JointKindAction(JointRecord.Pivot)], ui.TakeActions());
-            ui.Commands(Bodies, Scan.Id).Single(command => command.Name == WindowUi.SliderLabel).Run();
+            ui.Commands(Bodies, Scan.Id).Single(command => command.Name == CommandRun.Named(PlaceControls.SliderLabel)).Run();
             Assert.Equal([new JointKindAction(JointRecord.Slider)], ui.TakeActions());
         }
 
         using (var ui = Selected(display, choice: Base.Id))
-            Assert.DoesNotContain(WindowUi.PivotLabel, ui.RingLabels);
+            Assert.DoesNotContain(CommandRun.Named(PlaceControls.PivotLabel), CommandNames(ui));
     }
 
     // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on a native body. A tap on a face of one other native body and a kind send one
@@ -539,7 +509,7 @@ public sealed class MeshToolTests
         Assert.Null(arm.SendAsPlaced());
     }
 
-    // ADR-0228 item 4: a native body that no joint holds has "Joint" on the ring and in the command line, and each gives one
+    // ADR-0228 item 4: a native body that no joint holds has "Joint", which gives one
     // JointArmAction; a body that a joint holds has no "Joint".
     [Fact]
     public void A_Free_Native_Body_Has_Joint()
@@ -548,20 +518,18 @@ public sealed class MeshToolTests
         using (var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
         {
             for (var i = 0; i < 3; i++)
-                ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null), ringCentre: display / 2f, ringBody: 80f);
-            Assert.Contains(WindowUi.JointLabel, ui.RingLabels);
+                ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null));
             ui.TakeActions();
-            ui.Commands(Bodies, Base.Id).Single(command => command.Name == WindowUi.JointLabel).Run();
+            ui.Commands(Bodies, Base.Id).Single(command => command.Name == CommandRun.Named(PlaceControls.JointLabel)).Run();
             Assert.Equal([new JointArmAction(Base.Id)], ui.TakeActions());
         }
 
         using (var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
         {
-            ui.ShowJoint(new JointShown(Base.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None));
+            ui.Pieces.JointControls.Show(new JointShown(Base.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None));
             for (var i = 0; i < 3; i++)
-                ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null), ringCentre: display / 2f, ringBody: 80f);
-            Assert.DoesNotContain(WindowUi.JointLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.JointLabel, ui.Commands(Bodies, Base.Id).Select(command => command.Name));
+                ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null));
+            Assert.DoesNotContain(CommandRun.Named(PlaceControls.JointLabel), ui.Commands(Bodies, Base.Id).Select(command => command.Name));
         }
     }
 }

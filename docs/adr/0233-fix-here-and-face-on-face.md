@@ -15,12 +15,12 @@ affects:
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
   - Client.App/Window/WindowAction.cs
-  - Client.App/Ui/WindowUi.Place.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App.Tests/RingShortcutTests.cs
   - Client.App.Tests/ProposalArcTests.cs
   - Client.App.Tests/RingToolsTests.cs
+  - Client.App/Window/PlaceControls.cs
 enforced-by: Client.App.Tests/RingShortcutTests.cs
 notes: R38c. Row R38 (ADR-0213 item 13; the review of the owner on the PC, items 1 and 2) gives the two shortcuts; the owner took Q1 A and Q4 A on 2026-12-11.
 ---
@@ -78,3 +78,4 @@ here" are only in the command line.
   item 4.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

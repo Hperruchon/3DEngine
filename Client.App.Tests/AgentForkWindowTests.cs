@@ -33,35 +33,25 @@ public sealed class AgentForkWindowTests
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
-            data = ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, line ?? new DocumentLine("bracket", null),
-                ringCentre: size.X < size.Y ? null : Low * (size / Display), proposals: cards);
+            data = ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, line ?? new DocumentLine("bracket", null), proposals: cards);
         }
 
         return data;
     }
 
-    // The highest alpha of the vertices inside the label of Move on the ring, as RejectReasonTests reads the dim.
-    private static byte MoveAlpha(WindowUi ui, UiDrawData data)
-    {
-        var label = ui.ItemRectangle(WindowUi.RingTextItem(WindowUi.MoveLabel)) ?? throw new InvalidOperationException("No label of Move.");
-        return data.Vertices.Where(vertex => vertex.Position.X >= label.X && vertex.Position.X <= label.Z && vertex.Position.Y >= label.Y && vertex.Position.Y <= label.W)
-            .Select(vertex => (byte)(vertex.Colour >> 24)).DefaultIfEmpty().Max();
-    }
-
-    // Item 5: the word, and no arc, no glow and no dim, while the agent works and no proposal waits. A waiting proposal takes the
+    // Item 5: the word, and no arc and no glow, while the agent works and no proposal waits. A waiting proposal takes the
     // place of the word; with no fork that works the word goes.
     [Fact]
-    public void The_Top_Bar_Says_The_Agent_Works_And_The_Tools_Do_Not_Dim()
+    public void The_Top_Bar_Says_The_Agent_Works()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         ui.ShowWorking(3);
-        var data = Frames(ui, []);
+        Frames(ui, []);
         Assert.Equal("AGENT IS WORKING · 3 commands", ui.ProposalTexts[WindowUi.ProposalWorkingItem]);
         Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalWorkingItem));
         Assert.Null(ui.ItemRectangle(WindowUi.ProposalAcceptItem));
         Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalWaitingItem));
         Assert.Null(ui.ProposalGlowRectangle);
-        Assert.Equal(255, MoveAlpha(ui, data));
 
         ui.ShowWorking(1);
         Frames(ui, []);

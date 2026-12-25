@@ -11,7 +11,6 @@ amended-by: ['0188']
 affects:
   - Client.App/Ui/WindowUi.Proposal.cs
   - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
   - Client.App.Tests/ProposalWindowTests.cs
@@ -83,3 +82,4 @@ proposal waits. No person used the change in the window.
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-17 · TASK-0561 · Item 4: a proposal whose preview removes the selected body gives "Applied · Fond removed". The run
   of R45 of 2026-12-17 showed "Applied · Fond rebuilt" after the removal of "Fond". The owner accepted the change.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

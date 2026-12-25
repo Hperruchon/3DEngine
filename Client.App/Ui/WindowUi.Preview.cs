@@ -135,7 +135,7 @@ internal sealed unsafe partial class WindowUi
         // ADR-0246 item 6 (phase P25, TASK-0559): each dependant of a removal, in amber, as it becomes unresolved.
         if (card.Dependants.Count > 0)
         {
-            lines.Add(new("Preview:unresolved", BecomeUnresolvedText, Quiet: true));
+            lines.Add(new("Preview:unresolved", WindowTexts.Say("remove.lost"), Quiet: true));
             foreach (var (dependant, index) in card.Dependants.Take(PreviewRows).Select((dependant, index) => (dependant, index)))
                 lines.Add(new($"Preview:unresolved:{index}", DependantTexts.Of(dependant), Amber: true));
             if (card.Dependants.Count > PreviewRows)
@@ -226,9 +226,6 @@ internal sealed unsafe partial class WindowUi
         return ($"Joint {child}: {(change.After is null ? "no limits" : Range(change.After))}", $"was {Range(change.Before)}");
     }
 
-    // Item 6: the least width of the panel.
-    internal const float PreviewLeastWidth = 300f;
-
     // The state of the panel at the start of a frame: no panel until PreviewPanel shows one.
     private void BeginPreview()
     {
@@ -269,11 +266,6 @@ internal sealed unsafe partial class WindowUi
             lines = [.. lines.Take(room - 1), new PreviewLine("Preview:more", $"and {lines.Count - room + 1} more lines", Quiet: true)];
         var height = fixedHeight + (lines.Count * step);
         var top = bottom - height;
-        // Item 6: the panel ends left of each target of a tool of the ring at its height when the room right of the targets holds
-        // the least width; else it keeps its width and covers them, as the arc of a proposal keeps its place.
-        var beside = (_ringTargets?.Values ?? Enumerable.Empty<Vector4>()).Where(target => target.Y < bottom && top < target.W && target.Z > right - width).ToList();
-        if (beside.Count > 0 && right - (beside.Max(target => target.Z) + 8f) >= PreviewLeastWidth)
-            width = right - (beside.Max(target => target.Z) + 8f);
         var left = right - width;
         var narrower = Wrapped(ImGui.GetFont(), size, PreviewNeverText, width - (2f * pad));
         if (narrower.Count > never.Count)

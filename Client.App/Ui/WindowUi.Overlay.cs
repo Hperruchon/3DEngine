@@ -134,7 +134,7 @@ internal sealed unsafe partial class WindowUi
         _items[PlateLabelItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
         if (sketches.Under)
         {
-            var caption = Spaced(PlateCaption);
+            var caption = string.Join(" ", PlateCaption.ToUpperInvariant().ToCharArray()).Replace("   ", "  ");
             var extent = ImGui.CalcTextSize(caption);
             var place = new Vector2(Math.Max(left, middle - extent.X), at.Y + size.Y + 8f);
             list.AddText(place, ImGui.GetColorU32(ImGuiCol.TextDisabled), caption);
@@ -244,14 +244,6 @@ internal sealed unsafe partial class WindowUi
         covers.AddRange(_lastPanels);
         if (_rowsArea is { } rows)
             covers.Add(rows);
-        // The items of the ring ("Ring", "RingText", "RingIcon") and of the history arc ("History", "HistoryText", its caption)
-        // hold the rectangles of their icons, labels, nodes and texts.
-        covers.AddRange(_items
-            .Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal) || item.Key.StartsWith("History", StringComparison.Ordinal))
-            .Select(item => item.Value));
-        covers.AddRange(_ringTargets?.Values ?? Enumerable.Empty<Vector4>());
-        // Phase R20d (TASK-0423): the chords of the stroke of the history arc.
-        covers.AddRange(_historyArcCovers);
         // Finding V179 of the codebase review of 2026-11-14 (b) (TASK-0362): the arc of a proposal on a landscape display is no
         // window, so its targets, its caption and the plate of its lines of the last frame are covers too.
         covers.AddRange(_lastProposalCovers);

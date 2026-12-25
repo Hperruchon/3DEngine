@@ -78,9 +78,8 @@ internal static class Theme
     // ADR-0229 item 1 (phase R49, TASK-0541): the quiet colour of a part of the state, chrome-text-disabled #8a939f of Chrome.
     internal const uint Quiet = 0xFF9F938A;
 
-    // ADR-0108 item 2: the width of the outline of a control, and of the mark of the tool in use.
+    // ADR-0108 item 2: the width of the outline of a control.
     internal const float OutlineWidth = 1f;
-    internal const float InUseWidth = 2.5f;
 
     // ADR-0166 item 3 (phase R30a, TASK-0406): the light paper of the lines of a flat view, and the ink of its lines.
     internal const uint Paper = 0xFFEBF0F2;         // #f2f0eb
@@ -233,6 +232,13 @@ internal static class Theme
         {
             if (Line(lines[i].Item, lines[i].Icon, lines[i].Name, top + new Vector2(0f, i * least), new Vector2(width - 12f, least), lines[i].Waits ? BarQuiet : BarText, lines[i].On, items) && !moved && !fresh)
                 chosen = i;
+            // A line under the edge of the menu is no control until a scroll shows it.
+            var box = items[lines[i].Item];
+            var (from, to) = (MathF.Max(box.Y, at.Y + 6f), MathF.Min(box.W, at.Y + height - 6f));
+            if (to - from < least / 2f)
+                items.Remove(lines[i].Item);
+            else
+                items[lines[i].Item] = box with { Y = from, W = to };
         }
 
         ImGui.EndChild();

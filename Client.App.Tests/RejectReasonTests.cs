@@ -22,7 +22,7 @@ public sealed class RejectReasonTests
     {
         var size = display ?? Display;
         ui.Route(samples);
-        ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, new DocumentLine("bracket", null), ringCentre: size.X < size.Y ? null : Low * (size / Display), proposals: cards);
+        ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, new DocumentLine("bracket", null), proposals: cards);
     }
 
     private static Vector2 Middle(Vector4 rectangle) => new((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);

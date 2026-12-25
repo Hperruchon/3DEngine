@@ -198,7 +198,7 @@ public sealed class ResponsiveLayoutTests
                 ui.OpenDistancePad(A, 10);
             if (i == 1 && fields == 3)
                 ui.OpenNew(WindowUi.NewBoxLabel);
-            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], fields == 1 ? A : null, Shelf, ringCentre: new Vector2(width / 2f, height * 0.55f), ringBody: 120f);
+            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], fields == 1 ? A : null, Shelf);
         }
 
         Assert.Equal(fields, ui.Pad?.Fields.Count);
@@ -236,7 +236,7 @@ public sealed class ResponsiveLayoutTests
         {
             if (i == 1)
                 ui.OpenNextPointPad(false);
-            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], null, Shelf, sketchPanel: panel, ringCentre: new Vector2(width / 2f, height * 0.55f), ringBody: 120f);
+            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], null, Shelf, sketchPanel: panel);
         }
 
         Assert.Equal(WindowUi.NextPointLabel, ui.Pad?.Title);
@@ -277,7 +277,7 @@ public sealed class ResponsiveLayoutTests
             : state is State.MeshBody or State.JointChoice ? [Bracket, Rib]
             : [Plate, Rib];
         if (state == State.JointChoice)
-            ui.ShowJointChoice(A);
+            ui.Pieces.PlaceControls.Show(2, A);
         for (var i = 0; i < 3; i++)
         {
             if (state == State.Pad && i == 1)
@@ -304,7 +304,7 @@ public sealed class ResponsiveLayoutTests
         }
 
         void Draw() =>
-            ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, Shelf, sketchPanel: sketchPanel, imagePanel: images, face: face, ringCentre: selection is null && sketchPanel is null && state is not (State.StructureOpen or State.StructureForTouch) ? null : new Vector2(width / 2f, height * 0.55f), ringBody: 120f, history: history, proposals: cards);
+            ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, Shelf, sketchPanel: sketchPanel, imagePanel: images, face: face, history: history, proposals: cards);
 
         inspect?.Invoke(ui);
         var panels = ui.PanelRectangles.ToList();
@@ -312,23 +312,11 @@ public sealed class ResponsiveLayoutTests
         // The sheet is the smallest panel that holds Accept; on a phone the panel of the bodies holds it too.
         Vector4? sheet = accept is { } a ? panels.Where(panel => Holds(panel, a)).Cast<Vector4?>().MinBy(panel => panel!.Value.W - panel.Value.Y) : null;
         var windows = panels.Concat(ui.FixedRectangles).ToList();
-        // ADR-0111 item 4: a sheet that does not fit between the top bar and the ring ends above the anchors and covers the
-        // ring. ADR-0131 item 1 (phase R18k, TASK-0360): at 360 by 640 the sheet does not fit. Until TASK-0360 the panel of
-        // the selected body showed there, and its rule of the scrolled controls hid the tools of the ring under the sheet.
-        var sheetOnRing = sheet is { } covering && ui.RingTop() is { } ringTop && covering.W > ringTop - 8f + 0.5f;
         // Row B2.7 (TASK-0672): an open menu, and the list of the parts on a small display, lie over each window and take each tap.
         var menu = state is State.FileMenu or State.ViewsOpen || (state is State.StructureOpen or State.StructureForTouch && Theme.Small(display));
         var faults = new List<string>();
-        if (state == State.MeshBody && ui.RingLabels.Contains(WindowUi.MoveLabel))
-            faults.Add($"the ring of the mesh body has {string.Join(", ", ui.RingLabels)}, which holds Move");
-        if (state == State.JointChoice && ui.RingLabels.Count != 3)
-            faults.Add($"the ring of the choice of the joint has {string.Join(", ", ui.RingLabels)}, not the three kinds");
         foreach (var (name, r) in ui.ItemRectangles)
         {
-            // TASK-0510 (phase P0.207, register entry R-0079): the loop of the tools of the ring below checks each tool by its
-            // target, with no skip, so this loop does not read the items of the ring.
-            if (name.StartsWith("Ring", StringComparison.Ordinal))
-                continue;
             if (panels.Any(panel => Scrolled(panel, r)))
                 continue;
             if (r.X < -0.5f || r.Y < -0.5f || r.Z > width + 0.5f || r.W > height + 0.5f)
@@ -355,40 +343,6 @@ public sealed class ResponsiveLayoutTests
             }
         }
 
-        // TASK-0510 (phase P0.207, register entry R-0079): each tool of the ring by its target of a tap (ADR-0116 item 1), with no
-        // skip under a panel. A tool and its label are on the scene, so they are never a control of a window. Until TASK-0510 the
-        // loop of the items read the middle of the label and skipped it in the columns of a panel and below it, so Hide, Focus
-        // and Dimensions under the rows at 360 by 560 and the target of "Show hidden" on the status line at 844 by 390 were no
-        // fault. A ring of a sketch takes a tap on its whole band (ADR-0086), so its target is the box of its label. A tool that a
-        // proposal hides takes no tap (finding V186) and has no target.
-        foreach (var label in ui.RingLabels)
-        {
-            if (ui.HiddenTools.Contains(label))
-                continue;
-            if ((ui.RingTarget(label) ?? ui.ItemRectangle(WindowUi.RingTextItem(label))) is not { } target)
-            {
-                faults.Add($"the tool {label} of the ring has no target");
-                continue;
-            }
-
-            if (target.X < -0.5f || target.Y < -0.5f || target.Z > width + 0.5f || target.W > height + 0.5f)
-                faults.Add($"the target of {label} {Text(target)} goes out of the display");
-            if (menu)
-                continue;
-            if (ui.Pieces.Covers((target.X + target.Z) / 2f, (target.Y + target.W) / 2f))
-                faults.Add($"the target of {label} {Text(target)} is under a bar");
-            // ADR-0131 item 1 (phase R18k, TASK-0360): the rows take each tap on them (finding V169), and they are no window,
-            // so a tool of the ring on the rows is a fault too.
-            if (ui.RowsArea is { } rows && Overlap(rows, target))
-                faults.Add($"the target of {label} {Text(target)} is under the rows {Text(rows)}");
-            foreach (var window in windows)
-            {
-                if ((window == sheet && sheetOnRing) || !Overlap(window, target))
-                    continue;
-                faults.Add($"the target of {label} {Text(target)} is under the window {Text(window)}");
-            }
-        }
-
         // ADR-0114 item 4 (finding T181 of the codebase review of 2026-11-10, TASK-0339): each pair of windows, two panels too.
         // A control is the control of the window that holds its upper left corner, so a panel over a control of another
         // panel passed the check of the controls; the check of the pairs finds it. The sheet may cover the panel.
@@ -402,53 +356,6 @@ public sealed class ResponsiveLayoutTests
         }
 
         return faults;
-    }
-
-    // ADR-0113 item 5 (phase R32b, TASK-0469; the answer Q4 A of the owner of 2026-11-25, register entry R-0076): on a landscape
-    // phone of 640 by 360 the ring of the part with five or six segments moves away from the windows of the top left. Each segment
-    // keeps the angle of Layout and the inner radius its floor, the target of each tool is in the display and meets no window, and
-    // no two faces (a label with its icon) meet, because the labels side by side get smaller (ADR-0132 item 2, the answer A of the
-    // owner of 2026-11-26). Until TASK-0469 "New" of the ring of six went under the windows of the top left at 640 by 360, and the
-    // last tool of a ring of five or six was on the status line; Faults did not see the second fault, because its rule of a
-    // scrolled control skips a tool under the structure view (register entry R-0079). TASK-0510 (phase P0.207, R-0079): a window
-    // below the centre moves the ring too, and the move up or down reads only the windows in the columns of a target. So at 844 by
-    // 390 the target of "Show hidden" no longer meets the status line: the span turns down 0.01 radians with five tools and 0.16
-    // with six. At 640 by 360 it turns 0.52 and 0.77; until TASK-0510 each window above the centre counted for each target, and it
-    // turned 0.94 to 1.30 (ADR-0113, History). The least and the most turn of each case hold these values with a margin.
-    [Theory]
-    [InlineData(640, 360)]
-    [InlineData(844, 390)]
-    public void The_Ring_Of_A_Section_Meets_No_Window_On_A_Phone_On_Its_Side(int width, int height)
-    {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        var display = new Vector2(width, height);
-        ui.SectionBox = ((-1000, -12345.5, 0), (1000, 0, 300));
-        ui.StartSection();
-        for (var i = 0; i < 3; i++)
-            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib, Back], null, Shelf, ringBody: 120f);
-
-        Assert.Equal(4, ui.RingLabels.Count);
-
-        var windows = ui.PanelRectangles.Concat(ui.FixedRectangles).ToList();
-        foreach (var label in ui.RingLabels)
-        {
-            var target = ui.RingTarget(label) ?? throw new InvalidOperationException($"{width}x{height}: no target of {label}.");
-            Assert.True(target.X >= 0f && target.Y >= 0f && target.Z <= width && target.W <= height, $"{width}x{height}: the target of {label} at {Text(target)} goes out of the display.");
-            Assert.False(windows.Any(window => Overlap(window, target)), $"{width}x{height}: the target of {label} at {Text(target)} meets the window {Text(windows.FirstOrDefault(window => Overlap(window, target)))}.");
-        }
-
-        // The face of each tool of a moved ring: its label and its icon.
-        var faces = ui.RingLabels.Select(label =>
-        {
-            var text = ui.ItemRectangle(WindowUi.RingTextItem(label)) ?? throw new InvalidOperationException($"{width}x{height}: no label {label}.");
-            var icon = ui.ItemRectangle(WindowUi.RingIconItem(label)) ?? text;
-            return (Label: label, Box: new Vector4(Math.Min(text.X, icon.X), Math.Min(text.Y, icon.Y), Math.Max(text.Z, icon.Z), Math.Max(text.W, icon.W)));
-        }).ToList();
-        for (var i = 0; i < faces.Count; i++)
-        {
-            for (var j = i + 1; j < faces.Count; j++)
-                Assert.False(Overlap(faces[i].Box, faces[j].Box), $"{width}x{height}: {faces[i].Label} at {Text(faces[i].Box)} meets {faces[j].Label} at {Text(faces[j].Box)}.");
-        }
     }
 
     // ADR-0113 item 1: the pictures for the owner at the phone sizes and the smallest landscape display, with a selected body,
@@ -485,7 +392,7 @@ public sealed class ResponsiveLayoutTests
                     for (var frame = 0; frame < 3; frame++)
                     {
                         ui.Route([]);
-                        data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, plate, Shelf, ringCentre: new Vector2(width / 2f, height * 0.55f), ringBody: 120f, proposals: cards);
+                        data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, plate, Shelf, proposals: cards);
                     }
 
                     pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>

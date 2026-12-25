@@ -99,7 +99,7 @@ public sealed class EdgeValueTests
     private static void PortraitStep(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, Portrait, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values, ringCentre: Portrait / 2f, ringBody: 120f);
+        ui.Frame(1f / 60f, Portrait, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values);
     }
 
     private static void PortraitTap(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, string item)
@@ -186,7 +186,9 @@ public sealed class EdgeValueTests
         PortraitStep(ui, values, body);
         PortraitStep(ui, values, body);
         Assert.NotNull(ui.ItemRectangle(values[0].Key));
-        PortraitTap(ui, values, body, WindowUi.RingItem(WindowUi.MoveLabel));
+        ui.Run([new LiveBody(body, "Extrude", null, true)], body, WindowUi.MoveLabel);
+        PortraitStep(ui, values, body);
+        PortraitStep(ui, values, body);
 
         Assert.Equal(WindowUi.MoveLabel, ui.Pad?.Title);
         Assert.Null(ui.ItemRectangle(values[0].Key));

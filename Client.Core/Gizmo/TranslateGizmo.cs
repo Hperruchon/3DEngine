@@ -180,7 +180,7 @@ public static class TranslateGizmo
         return Along(Along((0, 0, 0), u, q.X - p.X), v, q.Y - p.Y);
     }
 
-    // The triangles of each handle in its colour; the active handle is yellow (ADR-0038 item 4). ADR-0240 item 2 (phase R38b1,
+    // The triangles of each handle in its colour; the active handle has the accent colour (ADR-0309 item 5). ADR-0240 item 2 (phase R38b1,
     // TASK-0553): with a set of free handles, a locked arrow is grey and a locked square does not show.
     public static IReadOnlyList<GizmoShape> Shapes(GizmoLayout layout, GizmoHandle? active, IReadOnlySet<GizmoHandle>? free = null)
     {
@@ -202,7 +202,7 @@ public static class TranslateGizmo
     public static Vector4 Colour(GizmoHandle handle, GizmoHandle? active)
     {
         if (handle == active)
-            return new Vector4(1f, 0.85f, 0.1f, 1f);
+            return new Vector4(0x30 / 255f, 0xEA / 255f, 1f, 1f);
         var alpha = Arrows.Contains(handle) ? 1f : 0.45f;
         return handle switch
         {

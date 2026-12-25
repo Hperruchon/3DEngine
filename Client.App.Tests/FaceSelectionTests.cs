@@ -60,32 +60,25 @@ public sealed class FaceSelectionTests
     // sketch on the selected face. ADR-0131 item 1 (phase R18k, TASK-0360): the line of the face is in the rows, and the
     // button is the segment "Sketch on face" of the ring. Until TASK-0360 both were in the panel on a portrait display.
     [Fact]
-    public void The_Panel_Shows_The_Face_And_A_Sketch_On_It()
+    public void The_Panel_Shows_The_Face()
     {
         LiveBody[] bodies = [new(A, "Box", "Plate", true)];
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         void Step(FaceLine? face, params InputSample[] frame)
         {
             ui.Route(frame);
-            ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face, ringCentre: Display / 2f, ringBody: 120f);
+            ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
         }
 
         var curved = new FaceLine("Face side: 314 square mm", false, []);
         Step(curved);
         Step(curved);
         Assert.NotNull(ui.ItemRectangle(WindowUi.FaceLabel));
-        Assert.Null(ui.ItemRectangle(WindowUi.RingItem(WindowUi.SketchOnFaceButtonLabel)));
 
         var flat = new FaceLine("Face +z: 1 square mm", true, [(new Vector2(500, 300), new Vector2(600, 300))]);
         Step(flat);
         Step(flat);
-        var button = ui.ItemRectangle(WindowUi.RingItem(WindowUi.SketchOnFaceButtonLabel)) ?? throw new InvalidOperationException("The ring has no segment for the sketch on the face.");
-        var (x, y) = ((button.X + button.Z) / 2, (button.Y + button.W) / 2);
-        Step(flat, new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(flat, new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Step(flat);
-
-        Assert.Contains(new SketchOnSelectedFaceAction(), ui.TakeActions());
+        Assert.NotNull(ui.ItemRectangle(WindowUi.FaceLabel));
         Step(null);
         Assert.Null(ui.ItemRectangle(WindowUi.FaceLabel));
     }

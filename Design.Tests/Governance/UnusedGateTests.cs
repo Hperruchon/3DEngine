@@ -114,7 +114,6 @@ public class UnusedGateTests
         "Client.App.Ui.WindowUi.Filter",
         "Client.App.Ui.WindowUi.FixedRectangles",
         "Client.App.Ui.WindowUi.FontCount",
-        "Client.App.Ui.WindowUi.HasGlyph(char)",
         "Client.App.Ui.WindowUi.HiddenListOpen",
         "Client.App.Ui.WindowUi.HiddenTools",
         "Client.App.Ui.WindowUi.HistoryArcCovers",

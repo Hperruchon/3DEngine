@@ -62,19 +62,7 @@ internal sealed unsafe partial class WindowUi
         // the tools of the ring on a phone.
         if (!_portrait)
             width = Math.Min(width, Math.Max(CommandLeft(displaySize) - 12f - 16f - _inset.X, 160f));
-        // On a landscape display the rows end 12 pixels left of the band of the ring of the last frame, as the rows of a body.
-        if (!_portrait && _ring is { } ring && _ringLabels.Count > 0)
-        {
-            var end = ring.Start + (_ringLabels.Count * ring.Segment) + ((_ringLabels.Count - 1) * RingGap);
-            if (ring.Start > -MathF.PI / 2f && end < MathF.PI / 2f)
-            {
-                var bandLeft = ring.Centre.X + (ring.Inner * Math.Min(MathF.Cos(ring.Start), MathF.Cos(end)));
-                width = Math.Min(width, Math.Max(MathF.Floor(bandLeft - 12f - 16f - _inset.X), 160f));
-            }
-        }
         var room = Math.Max(displaySize.Y - PanelTop - 16f - _inset.W, 0f);
-        if (_portrait && RingTop() is { } ringTop && ringTop - 8f - PanelTop >= LeastControlHeight)
-            room = Math.Min(room, ringTop - 8f - PanelTop);
         ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(width, room));
         ImGui.SetNextWindowSize(new Vector2(width, Math.Min(_sketchHeight ?? room, room)), ImGuiCond.Always);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
@@ -161,62 +149,38 @@ internal sealed unsafe partial class WindowUi
         ImGui.PushStyleColor(ImGuiCol.Text, sketch.Solved ? Theme.Correct : FailedColour);
         ImGui.TextUnformatted(SketchState(sketch));
         ImGui.PopStyleColor();
-        // ADR-0088 item 1 (the redesign, slice h, TASK-0277): while the ring of the sketch shows in this frame, it holds the
-        // tools, Finish and the kinds of a constraint, so the window does not show them again. The ring comes first in the
-        // frame, so _ring is the ring of this frame.
-        // V134 (TASK-0280): only when a tap reaches each segment; until TASK-0280 a ring under the window or below the
-        // display left the person with no Finish.
-        var ringHolds = _ring is not null && _ringReachable;
-        // Finding V140 of the codebase review of 2026-11-08 (TASK-0296): the second ring holds the kinds and Back, not the
-        // tools and Finish, so while it is open the window shows them. Until TASK-0296 the person tapped Back first.
-        var toolsOnRing = ringHolds && !_constrainOpen;
-        if (!toolsOnRing)
-        {
-            ToolButton(LineToolLabel, SketchToolKind.Line, panel.Tool);
-            ImGui.SameLine();
-            ToolButton(SelectToolLabel, SketchToolKind.Select, panel.Tool);
-            ImGui.SameLine();
-            ToolButton(CircleToolLabel, SketchToolKind.Circle, panel.Tool);
-            ImGui.SameLine();
-            ToolButton(ArcToolLabel, SketchToolKind.Arc, panel.Tool);
-        }
+        ToolButton(LineToolLabel, SketchToolKind.Line, panel.Tool);
+        ImGui.SameLine();
+        ToolButton(SelectToolLabel, SketchToolKind.Select, panel.Tool);
+        ImGui.SameLine();
+        ToolButton(CircleToolLabel, SketchToolKind.Circle, panel.Tool);
+        SameLineIfFits(ButtonWidth(ArcToolLabel));
+        ToolButton(ArcToolLabel, SketchToolKind.Arc, panel.Tool);
 
-        // The row of Next point stays near the top: the second row, or the first while the ring holds the tools (ADR-0088),
-        // so the pad below it stays inside a display of 1024 x 768 (finding V42); Finish and Extrude follow it (TASK-0122).
-        // Finding V138 of the codebase review of 2026-11-07 (c) (TASK-0282): the comment said the second row only.
-        // ADR-0120 item 2: while the ring holds the tools, "Next point" and "Extrude" are on it; End and Close stay here.
-        if (panel.Tool == SketchToolKind.Line && (!toolsOnRing || panel.ChainOpen))
+        // The row of Next point stays near the top, so the pad below it stays inside a display of 1024 x 768 (finding V42); Finish and
+        // Extrude follow it (TASK-0122).
+        if (panel.Tool == SketchToolKind.Line)
         {
-            if (!toolsOnRing && ImGui.Button(NextPointLabel))
+            if (ImGui.Button(NextPointLabel))
                 OpenNextPointPad(panel.ChainOpen);
-            if (!toolsOnRing)
-                Item(SketchItem(NextPointLabel));
+            Item(SketchItem(NextPointLabel));
             if (panel.ChainOpen)
             {
-                if (!toolsOnRing)
-                    ImGui.SameLine();
+                ImGui.SameLine();
                 SketchButton(EndLabel, new EndChainAction());
                 ImGui.SameLine();
                 SketchButton(CloseLabel, new CloseChainAction());
             }
         }
 
-        if (!toolsOnRing)
-        {
-            SketchButton(FinishLabel, new FinishSketchAction());
-            ImGui.SameLine();
-        }
+        SketchButton(FinishLabel, new FinishSketchAction());
+        ImGui.SameLine();
+        // ADR-0036 item 9 (Q4 A): the pad of one signed distance along the normal of the datum.
+        if (ImGui.Button(ExtrudeLabel))
+            OpenExtrudePad();
+        Item(SketchItem(ExtrudeLabel));
 
-        // ADR-0036 item 9 (Q4 A): the pad of one signed distance along the normal of the datum. ADR-0120 item 2: on the ring
-        // while it holds the tools.
-        if (!toolsOnRing)
-        {
-            if (ImGui.Button(ExtrudeLabel))
-                OpenExtrudePad();
-            Item(SketchItem(ExtrudeLabel));
-        }
-
-        SelectionButtons(sketch, panel.Selection, ringHolds);
+        SelectionButtons(sketch, panel.Selection);
         if (panel.Message is { } message)
             ImGui.TextWrapped(message);
 
@@ -366,7 +330,7 @@ internal sealed unsafe partial class WindowUi
     // ADR-0034 item 8: the buttons of the kinds that fit the selection, Move point, Value and
     // Delete. A kind with a value opens the pad with the current value. The items of a constraint
     // go in the order of its kind: the points first.
-    private void SelectionButtons(SketchInfo sketch, IReadOnlyList<Guid> selection, bool ringHolds)
+    private void SelectionButtons(SketchInfo sketch, IReadOnlyList<Guid> selection)
     {
         if (selection.Count == 0)
             return;
@@ -400,9 +364,7 @@ internal sealed unsafe partial class WindowUi
             Item(SketchItem(label));
         }
 
-        // ADR-0087 item 2 (TASK-0276): the window and the ring give the same constraints, from one rule. ADR-0088 item 1: while
-        // the ring shows, the kinds are on the ring only.
-        foreach (var (label, press) in ringHolds ? [] : FittingConstraints(sketch, selection))
+        foreach (var (label, press) in FittingConstraints(sketch, selection))
             Flow(label, press);
 
         if (shape == "P" && !origin)

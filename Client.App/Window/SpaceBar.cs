@@ -29,6 +29,13 @@ internal sealed class SpaceBar(WindowTexts texts)
     private string _search = string.Empty;
     private string? _hint;
     private float _hintLeft;
+    private readonly Dictionary<string, int> _used = [];
+
+    // Row B2.8 (screens.md 2.2): with « Anneau seul », a space that has a ring shows no tool but "Plus". Faster is true after the app
+    // showed the way to the ring one time.
+    public bool RingOnly { get; set; }
+
+    public bool Faster { get; set; }
 
     public Space Current { get; private set; }
 
@@ -85,6 +92,8 @@ internal sealed class SpaceBar(WindowTexts texts)
         var bar = own.Where(tool => tool.Slot > 0).OrderBy(tool => small && tool.Run is null).ThenBy(tool => tool.Slot).ToList();
         var more = own.Count > Math.Min(bar.Count, places);
         bar = [.. bar.Take(more ? places - 1 : places)];
+        if (RingOnly && own.Any(tool => tool.Ring is not null))
+            (bar, more) = ([], true);
         if (!withTools)
             (bar, more) = ([], false);
         if (!more)
@@ -187,7 +196,7 @@ internal sealed class SpaceBar(WindowTexts texts)
         foreach (var tool in bar)
         {
             if (Tool(ToolItem(tool.Key), tool.Icon, tool.Name, at, size, tool.On, tool.Run is null, items))
-                Use(tool);
+                FromBar(tool);
             at.X += size.X + gap;
         }
 
@@ -215,7 +224,32 @@ internal sealed class SpaceBar(WindowTexts texts)
         list.AddText(new Vector2(MathF.Round(at.X + ((width - wide) / 2f)), at.Y), colour, text);
     }
 
-    private void Use(SpaceTool tool)
+    // The words of a direction of the ring.
+    private static string Way(int way) => way switch
+    {
+        0 => "ring.at.top", 1 => "ring.at.top-right", 2 => "ring.at.right", 3 => "ring.at.bottom-right",
+        4 => "ring.at.bottom", 5 => "ring.at.bottom-left", 6 => "ring.at.left", _ => "ring.at.top-left",
+    };
+
+    // The second use of a tool of the bar that is in the ring too shows the ring, one time.
+    private void FromBar(SpaceTool tool)
+    {
+        Use(tool);
+        if (Faster || tool is not { Run: not null, Ring: { } way } || (_used[tool.Key] = _used.GetValueOrDefault(tool.Key) + 1) < 2)
+            return;
+        Faster = true;
+        (_hint, _hintLeft) = (WindowTexts.Say("ring.faster", tool.Name, texts.Get(Way(way))), 2f * HintTime);
+    }
+
+    // A tool that a letter of the keyboard asked for: its space comes first.
+    public void Take(SpaceTool tool)
+    {
+        Choose(tool.Space != Current, tool.Space);
+        _open = false;
+        Use(tool);
+    }
+
+    public void Use(SpaceTool tool)
     {
         (_hint, _hintLeft) = tool.Run is null ? (tool.Hint, HintTime) : (null, 0f);
         tool.Run?.Invoke();
@@ -328,9 +362,7 @@ internal sealed class SpaceBar(WindowTexts texts)
         Listed = names;
         if (chosen is not null)
         {
-            Choose(chosen.Space != Current, chosen.Space);
-            _open = false;
-            Use(chosen);
+            Take(chosen);
         }
     }
 

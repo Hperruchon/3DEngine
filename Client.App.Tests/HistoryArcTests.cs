@@ -44,18 +44,8 @@ public sealed class HistoryArcTests
     private static void Frame(WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection, IReadOnlyList<HistoryStep> steps, Vector2 display, SketchPanel? sketch = null, params InputSample[] samples)
     {
         ui.Route(samples);
-        ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, null, sketchPanel: sketch, ringCentre: display.X >= display.Y ? Centre : new Vector2(display.X / 2f, display.Y / 2f), history: steps);
+        ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, null, sketchPanel: sketch, history: steps);
     }
-
-    private static void Tap(WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid selection, IReadOnlyList<HistoryStep> steps, Vector2 at, DeviceKind kind)
-    {
-        var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
-        foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
-            Frame(ui, bodies, selection, steps, Display, null, new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, phase, 0));
-        Frame(ui, bodies, selection, steps, Display);
-    }
-
-    private static Vector2 Middle(Vector4 rectangle) => new((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
 
     // Item 1: the steps of an extrude are its feature and its sketch, the newest first; the text of a body is its name, and
     // the text of a sketch is its name, or "Sketch", with "on" and its plane: an origin plane, or "a face".
@@ -170,17 +160,7 @@ public sealed class HistoryArcTests
         Frame(ui, [plate], cut3, three, Display);
         Assert.Equal(three[^1], ui.SketchStep);
         Assert.NotNull(ui.ItemRectangle(WindowUi.MadeFromItem));
-        Assert.Contains(WindowUi.EditSketchLabel, ui.RingLabels);
-        Assert.Null(ui.ItemRectangle(WindowUi.HistoryItem(Sketch)));
-
-        // The arc draws the same nodes as for the six newest steps alone; a small radius drops a node past the bottom.
-        var drawn = three.Where(step => ui.ItemRectangle(WindowUi.HistoryItem(step.Id)) is not null).Select(step => step.Id).ToList();
-        using var six = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var newest = three.Take(HistorySteps.Most).ToList();
-        Frame(six, [plate], cut3, newest, Display);
-        Frame(six, [plate], cut3, newest, Display);
-        Assert.Equal(newest.Where(step => six.ItemRectangle(WindowUi.HistoryItem(step.Id)) is not null).Select(step => step.Id), drawn);
-        Assert.NotEmpty(drawn);
+        Assert.Contains(WindowUi.EditSketchLabel, ui.Names([plate], cut3));
     }
 
     // V168: a cut whose tool is an extrude of a newer sketch is made from the sketch of the body that it cuts, not from the
@@ -224,9 +204,9 @@ public sealed class HistoryArcTests
 
         var steps = HistorySteps.Of(features, [BracketBody with { Fault = new BodyFault(fault.Code, fault.Message) }], [Plate], Bracket);
 
-        Assert.Equal((GetFeaturesQueryHandler.Failed, "E-FEATURE-REBUILD", true), (steps[0].State, steps[0].Code, steps[0].Fault));
-        Assert.Equal((GetFeaturesQueryHandler.Unresolved, "E-REF-LOST", true), (steps[1].State, steps[1].Code, steps[1].Fault));
-        Assert.False(HistorySteps.Of(Extruded, [BracketBody], [Plate], Bracket)[0].Fault);
+        Assert.Equal((GetFeaturesQueryHandler.Failed, "E-FEATURE-REBUILD"), (steps[0].State, steps[0].Code));
+        Assert.Equal((GetFeaturesQueryHandler.Unresolved, "E-REF-LOST"), (steps[1].State, steps[1].Code));
+        Assert.Null(HistorySteps.Of(Extruded, [BracketBody], [Plate], Bracket)[0].Code);
     }
 
     // Item 1: the host computes the steps again only for a new version of the Document or a new selection.
@@ -274,129 +254,5 @@ public sealed class HistoryArcTests
         Assert.Same(steps, cache.Steps(6, Bracket, () => Task.FromResult(steps)));
         Assert.Empty(cache.Steps(6, Guid.NewGuid(), () => new TaskCompletionSource<IReadOnlyList<HistoryStep>>().Task));
         Assert.Equal(4, cache.Computed);
-    }
-
-    // Item 3: on a landscape display with a selection, each step has a node of at least 44 pixels at the lower left on the band
-    // of the ring, between its guide circles, the newest at the upper end, with its text beside it, and the caption under the
-    // lower end. The nodes and their texts are a part of the panels for a tap.
-    [Fact]
-    public void The_Nodes_Show_At_The_Lower_Left_On_The_Band_Of_The_Ring()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var steps = HistorySteps.Of(Extruded, [BracketBody], [Plate], Bracket);
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-
-        var ring = ui.RingLayoutOfFrame ?? throw new InvalidOperationException("No ring.");
-        var nodes = steps.Select(step => ui.ItemRectangle(WindowUi.HistoryItem(step.Id)) ?? throw new InvalidOperationException($"No node of {step.Text}.")).ToList();
-        foreach (var node in nodes)
-        {
-            Assert.True(node.Z - node.X >= WindowUi.MinimumControlHeight && node.W - node.Y >= WindowUi.MinimumControlHeight, $"The node {node} is less than 44 pixels.");
-            var middle = Middle(node);
-            Assert.True(middle.X < ring.Centre.X + 0.5f && middle.Y > ring.Centre.Y - 0.5f, $"The node at {middle} is not at the lower left of {ring.Centre}.");
-            Assert.True(Math.Abs(Vector2.Distance(middle, ring.Centre) - (ring.Inner + (WindowUi.RingBand / 2f))) < 1f, $"The node at {middle} is not on the band of the ring between {ring.Inner} and {ring.Outer}.");
-            Assert.True(ui.OverPanel(middle.X, middle.Y), $"A tap on the node at {middle} reaches the scene.");
-        }
-
-        Assert.True(Middle(nodes[0]).Y < Middle(nodes[1]).Y, "The newest node is not at the upper end.");
-        foreach (var step in steps)
-        {
-            var text = ui.ItemRectangle(WindowUi.HistoryTextItem(step.Id)) ?? throw new InvalidOperationException($"No text of {step.Text}.");
-            var node = ui.ItemRectangle(WindowUi.HistoryItem(step.Id))!.Value;
-            Assert.True(text.Y < node.W && node.Y < text.W, $"The text {text} is not beside its node {node}.");
-            Assert.True(ui.OverPanel(Middle(text).X, Middle(text).Y), $"A tap on the text of {step.Text} reaches the scene.");
-        }
-
-        var caption = ui.ItemRectangle(WindowUi.HistoryCaptionItem) ?? throw new InvalidOperationException("No caption.");
-        Assert.True(caption.Y > nodes.Max(node => node.W) - 0.5f, $"The caption {caption} is not under the nodes.");
-    }
-
-    // Item 3: no arc on a portrait display, while a sketch is active, while a pad is open, or with no selection.
-    [Fact]
-    public void No_Node_On_Portrait_With_A_Sketch_With_A_Pad_Or_With_No_Selection()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var steps = HistorySteps.Of(Extruded, [BracketBody], [Plate], Bracket);
-        bool Shows() => ui.ItemRectangle(WindowUi.HistoryItem(Bracket)) is not null || ui.ItemRectangle(WindowUi.HistoryCaptionItem) is not null;
-
-        var portrait = new Vector2(390, 844);
-        Frame(ui, [BracketBody], Bracket, steps, portrait);
-        Frame(ui, [BracketBody], Bracket, steps, portrait);
-        Assert.False(Shows(), "The arc shows on a portrait display.");
-
-        var sketch = new SketchPanel([Plate], Plate, SketchToolKind.Line, false, [], null);
-        Frame(ui, [BracketBody], Bracket, steps, Display, sketch);
-        Frame(ui, [BracketBody], Bracket, steps, Display, sketch);
-        Assert.False(Shows(), "The arc shows while a sketch is active.");
-
-        Frame(ui, [BracketBody], null, steps, Display);
-        Frame(ui, [BracketBody], null, steps, Display);
-        Assert.False(Shows(), "The arc shows with no selection.");
-
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-        Assert.True(Shows(), "The arc does not show on a landscape display with a selection.");
-        ui.OpenDistancePad(Bracket, 10);
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-        Assert.NotNull(ui.Pad);
-        Assert.False(Shows(), "The arc shows while a pad is open.");
-    }
-
-    // Item 2: a press and a release on the node of a sketch give the edit of that sketch, by touch and by mouse, and the tap
-    // does not reach the scene.
-    [Theory]
-    [InlineData(DeviceKind.Touch)]
-    [InlineData(DeviceKind.Mouse)]
-    public void A_Tap_On_A_Sketch_Node_Edits_The_Sketch(DeviceKind kind)
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var steps = HistorySteps.Of(Extruded, [BracketBody], [Plate], Bracket);
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-
-        var at = Middle(ui.ItemRectangle(WindowUi.HistoryItem(Sketch)) ?? throw new InvalidOperationException("No node of the sketch."));
-        var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
-        Assert.Empty(ui.Route([new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0)]));
-        ui.Frame(1f / 60f, Display, Vector2.One, [BracketBody], Bracket, null, ringCentre: Centre, history: steps);
-        Frame(ui, [BracketBody], Bracket, steps, Display, null, new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Up, 0));
-        Frame(ui, [BracketBody], Bracket, steps, Display);
-
-        Assert.Equal([new EditSketchAction(Sketch)], ui.TakeActions());
-    }
-
-    // Item 2: a tap on the node of a live body that is not consumed selects that body; a tap on a consumed body or on a datum
-    // gives nothing; a press on one node and a release on another gives nothing.
-    [Theory]
-    [InlineData(DeviceKind.Touch)]
-    [InlineData(DeviceKind.Mouse)]
-    public void A_Tap_On_A_Live_Body_Node_Selects_The_Body(DeviceKind kind)
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var features = new FeaturesInfo(
-        [
-            Feature(Base, "CreateBox"),
-            Feature(Datum, "CreateDatum", inputs: Base),
-            Feature(FaceSketch, "CreateSketch", inputs: Datum),
-            Feature(Boss, "Extrude", consumedBy: Moved, inputs: FaceSketch),
-            Feature(Moved, "Translate", inputs: Boss),
-        ]);
-        LiveBody[] bodies = [new(Base, "Box", "Base", true), new(Moved, "Solid", "Boss", true)];
-        var steps = HistorySteps.Of(features, bodies, [], Moved);
-        Frame(ui, bodies, Moved, steps, Display);
-        Frame(ui, bodies, Moved, steps, Display);
-        Vector2 NodeOf(Guid id) => Middle(ui.ItemRectangle(WindowUi.HistoryItem(id)) ?? throw new InvalidOperationException($"No node of {id}."));
-
-        Tap(ui, bodies, Moved, steps, NodeOf(Base), kind);
-        Assert.Equal([new SelectBodyAction(Base)], ui.TakeActions());
-
-        Tap(ui, bodies, Moved, steps, NodeOf(Boss), kind);
-        Tap(ui, bodies, Moved, steps, NodeOf(Datum), kind);
-        Assert.Empty(ui.TakeActions());
-
-        var (from, to) = (NodeOf(FaceSketch), NodeOf(Base));
-        Frame(ui, bodies, Moved, steps, Display, null, new PointerSample(DeviceKind.Touch, 1, 3, from.X, from.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Frame(ui, bodies, Moved, steps, Display, null, new PointerSample(DeviceKind.Touch, 1, 3, to.X, to.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Frame(ui, bodies, Moved, steps, Display);
-        Assert.Empty(ui.TakeActions());
     }
 }

@@ -19,7 +19,6 @@ affects:
   - Client.App/Ui/WindowUi.Proposal.cs
   - Client.App.Tests/ThemeTests.cs
   - Client.App.Tests/CommandLineTests.cs
-  - Client.App.Tests/RingImageTests.cs
   - Client.App.Tests/EdgeValueImageTests.cs
   - Client.App.Tests/ProposalArcTests.cs
 enforced-by: Client.App.Tests/ThemeTests.cs
@@ -93,3 +92,4 @@ the scene waits.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 1 amends item 5: "N overlaps" is red too, and "overlaps not checked" is quiet
   (phase R49).
 - 2026-12-25 · TASK-0671 · ADR-0307 item 8 amends item 5: no green "correct" after the kind of a part.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

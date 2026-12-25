@@ -5,7 +5,7 @@ status: Active
 phase: S8.2
 opened: 2026-12-25
 depends-on: [0813]
-governed-by: [0007, 0019, 0025, 0029, 0072, 0275, 0288, 0289, 0290, 0291, 0292, 0800, 0801]
+governed-by: [0007, 0019, 0025, 0029, 0072, 0275, 0288, 0289, 0290, 0291, 0292, 0614, 0800, 0801]
 writes:
   create:
     - tasks/TASK-0814-supports-loads-and-refusals-of-a-solid-part.md
@@ -28,7 +28,6 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/limits.md
-    - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
@@ -77,3 +76,4 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
   face. Two medium ones and one low one: 20 steps were not enough for a bar that peels from a table, no zone beside a pad, and a reason that nothing gave. All are corrected.
 - 2026-12-25: `main` is taken in. A second review read the corrections. It found one high fault: a plate held on its rim was refused. It is corrected, with the limit of the steps (200)
   and the zone beside a pad.
+- 2026-12-25: `main` is taken in again. `docs/roadmap.md` left there, thus it left the write set. The conflicts were in `docs/INDEX.md` and `eng/test-floor.txt`.

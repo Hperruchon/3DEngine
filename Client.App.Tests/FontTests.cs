@@ -35,8 +35,14 @@ public sealed class FontTests
 
         var characters = files.SelectMany(name => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(assembly.GetManifestResourceStream(name)!)!.Values)
             .SelectMany(text => text).Concat("àâäçéèêëîïôöùûüÿœŒÀÂÇÉÈÊËÎÏÔÙÛÜ«»’…·°\u00a0").Distinct();
-        Assert.DoesNotContain(characters, character => !ui.HasGlyph(character));
-        Assert.False(ui.HasGlyph('ж'));
+        Assert.DoesNotContain(characters, character => !HasGlyph(character));
+        Assert.False(HasGlyph('ж'));
+    }
+
+    internal static unsafe bool HasGlyph(char character)
+    {
+        var fonts = Theme.BarFont.ContainerAtlas.Fonts;
+        return fonts.Size > 0 && Enumerable.Range(0, fonts.Size).All(font => fonts[font].FindGlyphNoFallback(character).NativePtr != null);
     }
 
     // ADR-0800 items 3 and 5: French for a system in a language with no file, and the key itself for a key with no text.

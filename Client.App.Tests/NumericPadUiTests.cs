@@ -20,10 +20,6 @@ public sealed class NumericPadUiTests
     // them on a portrait display.
     private static readonly Vector2 Display = new(720, 1280);
 
-    // The centre and the size of the body on the display, for the ring of the selected body.
-    private static readonly Vector2 RingCentre = Display / 2f;
-    private const float RingBody = 120f;
-
     private static readonly LiveBody Body = new(Guid.Parse("22222222-0000-0000-0000-000000000000"), "Box", null, true);
 
     // A body of the kind Extrude, which the panel lists only while it is the selection, so each
@@ -33,7 +29,7 @@ public sealed class NumericPadUiTests
     private static IReadOnlyList<InputSample> Step(WindowUi ui, Guid? selection, params InputSample[] frame)
     {
         var intents = ui.Route(frame);
-        ui.Frame(1f / 60f, Display, Vector2.One, selection == Extruded.Id ? [Body, Extruded] : [Body], selection, ringCentre: RingCentre, ringBody: RingBody);
+        ui.Frame(1f / 60f, Display, Vector2.One, selection == Extruded.Id ? [Body, Extruded] : [Body], selection);
         return intents;
     }
 
@@ -96,7 +92,7 @@ public sealed class NumericPadUiTests
 
     // P8e (TASK-0119): the pad shows the length unit that the host gives, not a constant. The
     // engine permits the millimetre only (ADR-0015 item 7), so the test gives another text. ADR-0131 item 1 (phase R18k,
-    // TASK-0360): the list "New" is in the panel with no selection, and Move is on the ring of the selected body.
+    // TASK-0360): the list "New" is in the panel with no selection, and Move is a tool of the selected body.
     [Fact]
     public void Each_Pad_Shows_The_Length_Unit_Of_The_Document()
     {
@@ -110,7 +106,9 @@ public sealed class NumericPadUiTests
 
         Step(ui, Body.Id);
         Step(ui, Body.Id);
-        Tap(ui, DeviceKind.Mouse, WindowUi.RingItem(WindowUi.MoveLabel), Body.Id);
+        ui.Run([Body], Body.Id, WindowUi.MoveLabel);
+        Step(ui, Body.Id);
+        Step(ui, Body.Id);
         Assert.Equal(WindowUi.MoveLabel, ui.Pad?.Title);
         Assert.Equal("in", ui.Pad!.Unit);
     }
@@ -156,15 +154,15 @@ public sealed class NumericPadUiTests
         Assert.Equal([arrow, undo], Step(ui, null, arrow, undo));
     }
 
-    // ADR-0131 item 1 (phase R18k, TASK-0360): Move is a segment of the ring of the selected body on each display.
+    // ADR-0131 item 1 (phase R18k, TASK-0360): Move is a tool of the selected body.
     [Fact]
     public void Move_Shows_Only_With_A_Selection_And_Gives_The_Offsets_Of_The_Selected_Body()
     {
         using var none = Opened();
-        Assert.Null(none.ItemRectangle(WindowUi.RingItem(WindowUi.MoveLabel)));
+        Assert.DoesNotContain(WindowUi.MoveLabel, none.Names([Body], null));
 
         using var ui = Opened(Body.Id);
-        Tap(ui, DeviceKind.Touch, WindowUi.RingItem(WindowUi.MoveLabel), Body.Id);
+        ui.Run([Body], Body.Id, WindowUi.MoveLabel);
         Assert.Equal(["dx", "dy", "dz"], ui.Pad!.Fields.Select(field => field.Name));
         Step(ui, Body.Id);
         foreach (var label in new[] { "Clear", "5", "Next", "Next", "Clear", "-", "2", "Apply" })
@@ -175,15 +173,15 @@ public sealed class NumericPadUiTests
 
     // ADR-0049 item 8 (TASK-0163): Set distance shows only for a selected extrude and asks the host
     // for the pad; the pad starts with the distance in effect, and an apply gives the new distance. ADR-0131 item 1 (phase
-    // R18k, TASK-0360): Set distance is a segment of the ring of the selected body on each display.
+    // R18k, TASK-0360): Set distance is a tool of the selected body.
     [Fact]
     public void Set_Distance_Shows_Only_For_An_Extrude_And_Gives_The_New_Distance()
     {
         using var box = Opened(Body.Id);
-        Assert.Null(box.ItemRectangle(WindowUi.RingItem(WindowUi.SetDistanceLabel)));
+        Assert.DoesNotContain(WindowUi.SetDistanceLabel, box.Names([Body], Body.Id));
 
         using var ui = Opened(Extruded.Id);
-        Tap(ui, DeviceKind.Touch, WindowUi.RingItem(WindowUi.SetDistanceLabel), Extruded.Id);
+        ui.Run([Extruded], Extruded.Id, WindowUi.SetDistanceLabel);
         Assert.Equal([new EditDistanceAction(Extruded.Id)], ui.TakeActions());
 
         ui.OpenDistancePad(Extruded.Id, 5);
@@ -252,19 +250,16 @@ public sealed class NumericPadUiTests
 
     // V32 of the second codebase review of 2026-10-28: the Move pad moved the body that was
     // selected when it opened. It closes when the selection changes or its body leaves the list. ADR-0131 item 1 (phase
-    // R18k, TASK-0360): Move is on the ring of the selected body, and the list "New" is in the panel with no selection.
+    // R18k, TASK-0360): Move is a tool of the selected body, and the list "New" is in the panel with no selection.
     [Fact]
     public void The_Move_Pad_Closes_When_The_Selection_Changes()
     {
         var other = new LiveBody(Guid.Parse("33333333-0000-0000-0000-000000000000"), "Box", null, true);
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        void Draw(Guid? selection, params LiveBody[] bodies) => ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection, ringCentre: RingCentre, ringBody: RingBody);
+        void Draw(Guid? selection, params LiveBody[] bodies) => ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection);
         Draw(Body.Id, Body, other);
         Draw(Body.Id, Body, other);
-        var at = Centre(ui, WindowUi.RingItem(WindowUi.MoveLabel));
-        ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0)]);
-        Draw(Body.Id, Body, other);
-        ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 0)]);
+        ui.Run([Body, other], Body.Id, WindowUi.MoveLabel);
         Draw(Body.Id, Body, other);
         Assert.NotNull(ui.Pad);
 
@@ -276,10 +271,7 @@ public sealed class NumericPadUiTests
 
         // A body that leaves the list ends the pad too, also when the host keeps its selection.
         Draw(other.Id, Body, other);
-        at = Centre(ui, WindowUi.RingItem(WindowUi.MoveLabel));
-        ui.Route([new PointerSample(DeviceKind.Touch, 1, 3, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0)]);
-        Draw(other.Id, Body, other);
-        ui.Route([new PointerSample(DeviceKind.Touch, 1, 3, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0)]);
+        ui.Run([Body, other], other.Id, WindowUi.MoveLabel);
         Draw(other.Id, Body, other);
         Assert.NotNull(ui.Pad);
         Draw(other.Id, Body);

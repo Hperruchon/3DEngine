@@ -114,7 +114,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public const string HiddenTooLabel = "Hidden too";
     public const string SizeLabel = "Size";
     public const string FaceLabel = "Face";
-    public const string SketchOnFaceButtonLabel = "Sketch on face";
     public const string EdgeLabel = "Edge";
 
     // ADR-0034 items 6 and 8: the buttons of a new sketch in the panel, and the window of the
@@ -464,8 +463,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // Row B2.7 (TASK-0672): an open menu of the bars acts as an open list.
     public bool OverPanel(double x, double y)
         => _cutList is not null || Pieces.Covers(x, y)
-            || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W) || OverRing(x, y)
-            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverHistory(x, y) || OverProposal(x, y) || OverPage(x, y);
+            || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverProposal(x, y) || OverPage(x, y);
 
     // The font atlas as RGBA pixels, for the renderer to upload. It is built once.
     public (uint Width, uint Height, byte[] Rgba) FontAtlas() => _atlas;
@@ -498,8 +497,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
         }
 
         // ADR-0098 item 1 (the redesign, slice o, TASK-0312): Control and K give the command line the keys; an open pad keeps them.
+        var sceneKeys = _pad is null && _sheetPad is null && !_textActive && _home is null && !PageOpen && !ReasonsOpen;
         if (_pad is null)
-            WatchCommandKey(samples);
+            WatchCommandKey(samples, sceneKeys);
 
         // ADR-0127 item 4 (phase R18g, TASK-0354): F frames, while no field, no pad and no home screen takes the keys.
         // ADR-0168 item 6 (phase R30c, TASK-0408, finding V199 of the codebase review of 2026-11-18): the pad of a sheet and the
@@ -519,13 +519,12 @@ internal sealed unsafe partial class WindowUi : IDisposable
         if (!menu && _pad is null && _sheetPad is null && !_textActive && _home is null && !PageOpen)
         {
             WatchFrameKey(samples);
-            // ADR-0138 (phase R21b, TASK-0370): the keys of the flat views, under the same guard. The review of the branch found
-            // that a digit in the two frames after Control and K gave a view, before the field took the keys; so the keys of the
-            // views rest in the frame of Control and K and in the two frames after it.
+            // ADR-0309 item 3 (row B2.8, TASK-0673): the letters of the tools, under the same guard. A letter right after Control and K
+            // belongs to the field, so the letters rest in that frame and in the two frames after it (ADR-0138).
             if (_quietViewKeys > 0)
                 _quietViewKeys--;
             else
-                WatchViewKeys(samples);
+                Pieces.TakeKeys(samples);
             // ADR-0184 item 6 (phase R26, TASK-0447): Escape at the level of the document ends a section.
             WatchSectionKeys(samples);
         }
@@ -623,7 +622,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // ADR-0166 item 3 (TASK-0406): true when this frame drew the sketches, for a test.
     internal bool SketchesShown { get; private set; }
 
-    public UiDrawData Frame(float deltaSeconds, Vector2 displaySize, Vector2 framebufferScale, IReadOnlyList<LiveBody> bodies, Guid? selection = null, DocumentLine? document = null, SketchOverlay.Strokes? sketches = null, SketchPanel? sketchPanel = null, ImagePanel? imagePanel = null, DimensionOverlay.Strokes? dimensions = null, string? size = null, FaceLine? face = null, Vector2? ringCentre = null, float ringBody = 0f, Vector4 safeInsets = default, IReadOnlyList<EdgeValues.Value>? values = null, IReadOnlyList<HistoryStep>? history = null, IReadOnlyList<ProposalCard>? proposals = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null, TargetLines? targets = null)
+    public UiDrawData Frame(float deltaSeconds, Vector2 displaySize, Vector2 framebufferScale, IReadOnlyList<LiveBody> bodies, Guid? selection = null, DocumentLine? document = null, SketchOverlay.Strokes? sketches = null, SketchPanel? sketchPanel = null, ImagePanel? imagePanel = null, DimensionOverlay.Strokes? dimensions = null, string? size = null, FaceLine? face = null, Vector4 safeInsets = default, IReadOnlyList<EdgeValues.Value>? values = null, IReadOnlyList<HistoryStep>? history = null, IReadOnlyList<ProposalCard>? proposals = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null, TargetLines? targets = null)
     {
         ArgumentNullException.ThrowIfNull(bodies);
         _size = size;
@@ -706,8 +705,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
             TargetPicture();
         // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.
         if (!page && _home is null)
-            TurnPicture();
-            MovePicture();
+            Pieces.JointControls.Draw(_items);
+
         // ADR-0083 D6 (TASK-0259): the home screen takes the place of the panel and of the controls of a document.
         if (_home is { } recent)
         {
@@ -716,10 +715,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
             // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): the home screen has no command line, so a request
             // of its focus does not wait for the document. Until TASK-0324 the field took the keys after the home screen.
             _focusCommand = false;
-            _ring = null;
             _chips = [];
             (_rows, _rowsArea) = ([], null);
-            _historyNodes = [];
         }
         else
         {
@@ -741,34 +738,23 @@ internal sealed unsafe partial class WindowUi : IDisposable
             if (_view is not null)
                 bars.Add(("Lines", () => _lines = !_lines));
             if (bodies.Count > 0 && !_sketchActive)
-                bars.AddRange([("Section", () => { if (_section is null) StartSection(); else _section = null; }), ("Joints", () => _constraintMarks = !_constraintMarks)]);
+                bars.AddRange([("Section", () => UseSection(SectionLabel)), ("Joints", () => _constraintMarks = !_constraintMarks)]);
+            if (_section is not null)
+                bars.AddRange([("Section plane", () => UseSection(SectionPlaneLabel)), ("Section offset", () => UseSection(SectionOffsetLabel)), ("Section flip", () => UseSection(SectionFlipLabel))]);
+            // Row B2.8 (TASK-0673): the ring opens when nothing else waits for an answer.
+            var ringMay = _pad is null && _sheetPad is null && !page && !_imagesShown && _proposals.Count == 0 && _message is null && !_question && !_textActive;
             if (_sheet is not null || _sheetProposal is not null)
                 bars.Add(("Sheet page", () => { if (page) ClosePage(); else OpenPage(); }));
             if (!Theme.Small(displaySize))
                 bars.AddRange([("Compact rows", () => _density = RowDensity.Compact), ("Touch rows", () => _density = RowDensity.ForTouch)]);
             string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, _constraintMarks ? "Joints" : null, _lines ? "Lines" : null, _section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
                 _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, _sketchTool is { } tool ? SketchRingTools.FirstOrDefault(entry => entry.Kind == tool).Label : null];
-            Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null, _proposals.Count > 0) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, TreeRows(bodies), selection, bars, [.. on.OfType<string>()], _unresolved), _actions, _items);
+            Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null, _proposals.Count > 0) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, TreeRows(bodies), selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
             _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
             CommandLine(displaySize, bodies, selection);
             // ADR-0084 (TASK-0267): the rows of the selected body come first, so that the ring and the chips read them.
             PlaceRows(displaySize, selectedBody, selection is null ? null : values, bodies, document, history);
-            // ADR-0081 (TASK-0253): the tool ring of the selected body, around the centre of its box on the screen.
-            // ADR-0092 item 7 (TASK-0326): the tools of the ring dim while a proposal waits.
-            // ADR-0116 item 2 (phase R20a, TASK-0341): the ring and the history arc fade while the view turns, pans or zooms.
-            var dimmed = DimRing();
-            var faded = FadeForGesture();
-            Ring(displaySize, bodies, bodies.FirstOrDefault(body => body.Id == selection), ringCentre, ringBody);
-            if (faded)
-                ImGui.PopStyleVar();
-            if (dimmed)
-                ImGui.PopStyleVar();
-            // ADR-0104 (TASK-0325): the history arc inside the ring of the selected body, before the chips, which go over it.
-            faded = FadeForGesture();
-            History(displaySize, selectedBody, history);
-            if (faded)
-                ImGui.PopStyleVar();
             // ADR-0125 item 4: the dimensions on the first channel, with the rectangles of the controls drawn so far.
             if (dimensions is not null)
             {
@@ -797,11 +783,12 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 ImageWindow(imagePanel, displaySize);
             else
                 _imagesBox = null;
-            Pieces.AnswerCard.Keep(selectedBody is not null && (Held(selectedBody) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
+            Pieces.AnswerCard.Keep(selectedBody is not null && (Pieces.JointControls.Held(selectedBody.Id) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
             if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. _items.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value), .. Pieces.CheckList.Head is { } head ? [head] : Array.Empty<Vector4>()], [.. _panels, .. _fixed], Phone, CameraGesture), _actions) is { } card) _items[nameof(AnswerCard)] = card;
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) _items[$"{nameof(AnswerCard)} {item}"] = box;
             // ADR-0246 item 8 (phase P25, TASK-0559): the card of a removal, in the same place; only one of the two opens at a time.
-            RemoveCardWindow(displaySize, selection, bodies);
+            if (Pieces.RemoveCard.Draw(Pieces.AnswerCard.Body is null ? selectedBody : null, displaySize, _inset, _actions, _items) is { } question)
+                _fixed.Add(question);
         }
 
         if (_message is { } message)

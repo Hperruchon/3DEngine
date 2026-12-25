@@ -60,7 +60,7 @@ public sealed class AcceptConsequenceTests
     {
         ui.ShowProposalPreview(preview);
         ui.Route(samples);
-        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, File, ringCentre: selection is null ? null : centre ?? display * new Vector2(0.5f, 0.72f), proposals: [Waiting()]);
+        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, File, proposals: [Waiting()]);
     }
 
     private static void Steps(WindowUi ui, Vector2 display, PreviewCard? preview, Guid? selection = null, Vector2? centre = null)
@@ -190,14 +190,13 @@ public sealed class AcceptConsequenceTests
 
     private static bool Inside(Vector4 box, Vector2 display) => box.X >= 0f && box.Z <= display.X && box.Y >= 0f && box.W <= display.Y;
 
-    // True when the circle of Accept and each part of its label lie on no target of a tool of the ring and on no window but the preview panel, which ends
-    // left of the targets of the ring and lies under the arc.
+    // True when the circle of Accept and each part of its label lie on no window but the preview panel, which
+    // lies under the arc.
     private static bool Free(WindowUi ui, bool line = true)
     {
         var parts = ui.ProposalWords.Skip(1).Append(Item(ui, WindowUi.ProposalAcceptItem)).ToList();
-        var tools = ui.RingLabels.Select(ui.RingTarget).OfType<Vector4>().ToList();
         var windows = ui.PanelRectangles.Concat(ui.FixedRectangles).Where(panel => (ui.PreviewRectangle is not { } preview || panel != preview) && (line || panel.Y is not (80f or 68f))).ToList();
-        return !parts.Any(part => tools.Any(tool => Meets(tool, part)) || windows.Any(window => Meets(window, part)));
+        return !parts.Any(part => windows.Any(window => Meets(window, part)));
     }
 
     // Item 2: the header of the panel says what the preview never checks, wrapped under the title and above the switch.
