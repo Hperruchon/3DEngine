@@ -31,7 +31,7 @@ internal sealed class FunctionTool
     public Vector4? Rectangle { get; private set; }
 
     // For a test: the number of marks of the last frame.
-    public int Drawn { get; private set; }
+    public IReadOnlyList<Mark> Drawn { get; private set; } = [];
 
     public IReadOnlyList<string> Lines => _sheet?.Lines ?? [];
 
@@ -60,7 +60,7 @@ internal sealed class FunctionTool
             list.AddCircleFilled(at, Radius, fails ? Theme.Refused : Theme.Accent);
         }
 
-        Drawn = _marks.Count;
+        Drawn = _marks;
     }
 
     // A sheet at the bottom of a tall display, and at the right side of a wide one. A low display puts the buttons in two columns.

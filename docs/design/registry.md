@@ -244,7 +244,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `SketchRecord` [REPO] | gains Construction? (list of ids), then the item `curve` | as today | plus-de-formes A3, D5 | B17.19, B17.14 |
 | `DatumReference` [REPO] | gains Offset? | as today | plus-de-formes C3 | B17.11 |
 | `SavedViewRecord` | Id, Name, Eye, Target, Up, Lens? (mm; empty = no perspective, with Height), LightDirection, LightForce, Shadow, FollowsBodyId? (origin). Each direction is three numbers, never an angle | `saved-view` | `screens.md` 2.2 | B7.13 |
-| `RequirementRecord` [REPO] | gains Measure? (`wall`, `gap`), Source? | `requirement` | annex §6 | B2.4 |
+| `RequirementRecord` [REPO] | gains Measure? (`wall`; a gap has its function, ADR-0307), Source? | `requirement` | annex §6 | B2.4 |
 | `DataSheetRecord` | 3.3 | `data-sheet` | this file | B2.1 |
 | `MakingRecord` | BodyId (origin), MaterialId?, Filling? (`full`, or the percent that he typed: a decimal text from 0 to 100. `100` is not `full`), ProcessId?, Down? (direction), Mass? (`DataValue`), StockId?, Grain? (direction) | `making` | this file | B2.1 makes it with MaterialId and Filling. S3.1 adds Mass. B7.1 adds ProcessId and Down. B15.1 adds StockId and Grain |
 | `StrengthCheckRecord` | Id, Name, Kind (`catch`, `bending`, `whole`), BodyId, OtherBodyId?, StepId?, HeldFaces, Forces, Ends?, ContentsMass? | `strength-check` | resistance A8 | B5.6 |

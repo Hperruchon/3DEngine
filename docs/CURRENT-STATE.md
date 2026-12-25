@@ -2091,3 +2091,22 @@ warning. A box with twelve rounds takes one to three seconds, and up to 30 when 
 
 Proofs, on Windows only. A second calculation, with distances and no contour, judged 556 random contours. 21 planted faults of the code each made a test fail.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 42 more. Another agent accepts ADR-0608; its four low findings are corrected. New diagnostic codes: `W-HOLLOW-SHARP-CORNER`.
+
+## v0.696 — The walls stand in the one list of the checks, with a limit and its source (B2.4, TASK-0671)
+
+The list of the window is now "Contrôles :". It counts the gaps and the thinnest wall of each printed part (ADR-0307).
+
+- A requirement can have a measure (`wall`) and a source. `CheckWallsAndGaps` then takes its value as the limit by itself, for the parts that it names, or for
+  each printed part. An older file has neither field, and its answers do not change.
+- An estimate, an assumption and a failed test never give "good". They can give "refused". Beside a round face, the word holds for the true round.
+- A wall of 1.0 mm for a limit of 1.2 mm: "Refusé. Trop mince de 0,20 mm", with the source of the limit. A touch on the line selects the part, and two red
+  marks show the two points of the check on its two faces.
+- With no limit, a part is "pas vérifié", with its thickness. A good lid is thus no longer all green before an agent gives the limit.
+- "Extrude · correct" left the rows of a part, and R-0112 is closed. The text of a card has 17 pixels. No text goes under the bar of the open list, and on a
+  screen that is too narrow the title of the counts leaves, so no word is cut.
+
+What stays: marks for the walls and the gaps only, which the row permits. The window has no field for the limit: the agent gives it. The other checks
+get their lines in their rows. Each command starts all the checks again (R-0113).
+
+Proofs, on Windows only. Nineteen planted faults each made a test fail. The pictures of the two sizes were read. The app was not started by hand, and no phone ran it.
+This task did not read a run of main. Tests: 17 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0113. Open findings: none.

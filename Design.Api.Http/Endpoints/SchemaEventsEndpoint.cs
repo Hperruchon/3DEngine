@@ -91,13 +91,15 @@ internal static class SchemaEventsEndpoint
 
     // ADR-0226 item 5 (phase P13a, TASK-0538): requirement.created and requirement.changed carry the whole record. A
     // requirement with no number has a null value, and a requirement that is not "verified" has a null verification.
-    // ADR-0254 item 1 (row P13b, TASK-0570): the record also carries its kind.
+    // ADR-0254 item 1 (row P13b, TASK-0570): the record also carries its kind. ADR-0307 item 1: also its measure and its source, or null.
     private static readonly IReadOnlyDictionary<string, FieldSchema> RequirementFields = new Dictionary<string, FieldSchema>(Fields(
         ("requirementId", "guid"), ("text", "string"), ("unit", "string"), ("references", "array"), ("status", "string"), ("kind", "string")),
         StringComparer.Ordinal)
     {
         ["value"] = new FieldSchema("number", Required: false),
         ["verification"] = new FieldSchema("object", Required: false),
+        ["measure"] = new FieldSchema("string", Required: false),
+        ["source"] = new FieldSchema("string", Required: false),
     };
 
     // ADR-0298 item 1 (row B1.1, TASK-0659): the whole record of the function of a gap. The opposite faces and the typed limits can be null.

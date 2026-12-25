@@ -5,7 +5,9 @@ namespace Design.Contracts.Requirements;
 // design must do. Value is a number in Unit, or null for a requirement with no number, and then Unit is "". References names
 // the bodies, the faces and the joints that the requirement is about, in the order of the command. Status is one of Statuses.
 // Verification is the date, the result and the note of a physical test, and only the status "verified" has one. ADR-0254 item 1
-// (row P13b, TASK-0570, Q1 A of 2026-12-18): Kind is "requirement" or "assumption", and a record of an older file is a requirement.
+// (row P13b, TASK-0570, Q1 A of 2026-12-18): Kind is "requirement" or "assumption", and a record of an older file is a requirement. ADR-0307 item 1
+// (row B2.4, TASK-0671): Measure is one of Measures, or null for a requirement that no check reads by itself. Source says in plain words where the
+// value comes from, or null. A record of an older file has neither.
 public sealed record RequirementRecord(
     Guid Id,
     string Text,
@@ -14,13 +16,20 @@ public sealed record RequirementRecord(
     IReadOnlyList<RequirementReference> References,
     string Status,
     RequirementVerification? Verification,
-    string Kind = RequirementRecord.Requirement) : IDesignRecord
+    string Kind = RequirementRecord.Requirement,
+    string? Measure = null,
+    string? Source = null) : IDesignRecord
 {
     // ADR-0254 item 1: a requirement says what the design must do; an assumption says what the design takes as true.
     public const string Requirement = "requirement";
     public const string Assumption = "assumption";
 
     public static readonly IReadOnlyList<string> Kinds = [Requirement, Assumption];
+
+    // ADR-0307 item 1: the least thickness of each wall of the parts. A gap takes its limit from its function (ADR-0298), so it has no measure here.
+    public const string Wall = "wall";
+
+    public static readonly IReadOnlyList<string> Measures = [Wall];
 
     // ADR-0226 item 3 (the answer of 2026-12-09, A): the units of a value. "" is a number with no unit.
     public static readonly IReadOnlyList<string> Units = ["", "mm", "mm2", "mm3", "deg", "g", "N"];

@@ -84,9 +84,9 @@ internal sealed unsafe partial class WindowUi
     private EdgeValues.Value? RowAt(Vector2 point)
         => _rows.FirstOrDefault(row => point.X >= row.Rectangle.X && point.X < row.Rectangle.Z && point.Y >= row.Rectangle.Y && point.Y < row.Rectangle.W).Value;
 
-    // The state of the body after its kind: "correct", or "failed" and the code of its fault; and "hidden".
+    // The state of the body after its kind: nothing, or "failed" and the code of its fault; and "hidden" (ADR-0307 item 8).
     internal static string RowState(LiveBody body)
-        => $"{body.Kind} · {(body.Fault is { } fault ? $"failed {fault.Code}" : "correct")}{(body.Visible ? string.Empty : " · hidden")}";
+        => $"{body.Kind}{(body.Fault is { } fault ? $" · failed {fault.Code}" : string.Empty)}{(body.Visible ? string.Empty : $" · {WindowTexts.Say("body.hidden")}")}";
 
     // Item 1: on a landscape display, while a body is selected and no sketch is active, the rows show. Until TASK-0360 a
     // portrait display kept the data in the panel (ADR-0131 item 1). The frame places the rows before the ring and the
@@ -369,10 +369,8 @@ internal sealed unsafe partial class WindowUi
         var stateY = oneLine ? nameAt.Y + TitleSize - lineHeight - 2f : top + TargetSize;
         foreach (var (part, red) in parts)
         {
-            // ADR-0108 item 5 (phase R18a, TASK-0332): "correct" is green, as the render. ADR-0117 item 1: the kind too, as the
-            // render gives "Extrude · correct" in green.
-            var correct = body.Fault is null && !red;
-            list.AddText(new Vector2(x, stateY), red ? FailedColour : correct ? Theme.Correct : quiet, part);
+            // ADR-0307 item 8 (row B2.4): the row says no good word about a part. The list of the checks says it.
+            list.AddText(new Vector2(x, stateY), red ? FailedColour : quiet, part);
             x += ImGui.CalcTextSize(part).X;
         }
         list.AddLine(new Vector2(left, top + _titleHeight), new Vector2(right, top + _titleHeight), line, 1f);
@@ -507,7 +505,7 @@ internal sealed unsafe partial class WindowUi
     }
 
     // V129 (TASK-0271): the name of the first row, and the parts of its second line: the kind, "failed" and the code (red),
-    // or "correct", and "hidden"; each line fits the width of the column. A state that is too wide loses the kind first,
+    // and "hidden"; each line fits the width of the column. A state that is too wide loses the kind first,
     // then "hidden", so that "failed" and the code stay whole; the panel gives the kind and the visibility too.
     // ADR-0117 item 1 (TASK-0342): the name is in the font of a title, and OneLine is true when the state fits after it.
     internal (string Name, IReadOnlyList<(string Text, bool Red)> State, bool OneLine) RowTitle(LiveBody body)
@@ -525,20 +523,16 @@ internal sealed unsafe partial class WindowUi
     private (string Name, IReadOnlyList<(string Text, bool Red)> State) TitleParts(LiveBody body)
     {
         var name = FitTitle(body.Name ?? body.Kind, _rowsWidth);
-        var state = body.Fault is { } fault ? ($"failed {fault.Code}", true) : ("correct", false);
-        List<(string Text, bool Red)>[] forms =
-        [
-            [($"{body.Kind} · ", false), state, .. body.Visible ? Array.Empty<(string, bool)>() : [(" · hidden", false)]],
-            [state, .. body.Visible ? Array.Empty<(string, bool)>() : [(" · hidden", false)]],
-            [state],
-        ];
+        var state = body.Fault is { } fault ? $"failed {fault.Code}" : null;
+        List<(string Text, bool Red)> red = state is null ? [] : [(state, true)], hidden = body.Visible ? [] : [((red.Count > 0 ? " · " : string.Empty) + WindowTexts.Say("body.hidden"), false)];
+        List<(string Text, bool Red)>[] forms = [[(red.Count + hidden.Count > 0 ? $"{body.Kind} · " : body.Kind, false), .. red, .. hidden], [.. red, .. hidden], red];
         foreach (var form in forms)
         {
             if (ImGui.CalcTextSize(string.Concat(form.Select(part => part.Text))).X <= _rowsWidth)
                 return (name, form);
         }
 
-        return (name, [(Fit(state.Item1, _rowsWidth), state.Item2)]);
+        return (name, [(Fit(state!, _rowsWidth), true)]);
     }
 
     // ADR-0117 item 1: the text, or its start and "...", in the width, in the font of a title.

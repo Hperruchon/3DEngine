@@ -7,6 +7,7 @@ using Client.Vulkan;
 using Design.Contracts;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
+using Design.Contracts.Requirements;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Queries;
@@ -32,9 +33,13 @@ internal sealed class FitScreen : IDisposable
     }
 
     // The bodies with their triangles.
-    private sealed class Parts(IReadOnlyList<(LiveBody Body, Tessellation Shape)> parts) : IWindowScene
+    private sealed class Parts(IReadOnlyList<(LiveBody Body, Tessellation Shape)> all) : IWindowScene
     {
-        public IReadOnlyList<LiveBody> LiveBodies { get; } = [.. parts.Select(part => part.Body)];
+        private readonly List<(LiveBody Body, Tessellation Shape)> parts = [.. all];
+
+        public IReadOnlyList<LiveBody> LiveBodies => [.. parts.Select(part => part.Body)];
+
+        public void Remove(Guid body) => parts.RemoveAll(part => part.Body.Id == body);
 
         public IEnumerable<PickBody> PickBodies => parts.Select(part => new PickBody(part.Body.Id, part.Shape.Positions, part.Shape.Indices, true));
 
@@ -71,6 +76,9 @@ internal sealed class FitScreen : IDisposable
 
     private FitScreen(uint width, uint height, bool phone) => (_width, _height, _phone) = (width, height, phone);
 
+    // The source of the limit of the walls.
+    public const string Source = "réglage PLA du 25 décembre";
+
     public Guid Box { get; private set; }
 
     public Guid Lid { get; private set; }
@@ -91,9 +99,10 @@ internal sealed class FitScreen : IDisposable
 
     public string Label => FunctionTool.Label(Ui.Pieces.Texts);
 
+    // The left side of the box has the thickness of side. A limit of the walls is there, unless wall is null.
     // The lid is in the middle of the slot when shift is 0. With functions, it slides in the slot and it rests on the floor of the slot. It is the same box
     // as LidCase of Design.Tests, which the scenarios keep: a gate refuses one file for the two test projects.
-    public static async Task<FitScreen> Open(uint width, uint height, bool phone, double lid = 62.87, double shift = 0, bool button = true, bool functions = false)
+    public static async Task<FitScreen> Open(uint width, uint height, bool phone, double lid = 62.87, double shift = 0, bool button = true, bool functions = false, double side = 5, double? wall = 1.2)
     {
         var screen = new FitScreen(width, height, phone);
         screen._owned.Add(screen._host.Subscribe(record =>
@@ -102,7 +111,7 @@ internal sealed class FitScreen : IDisposable
             screen.Steps.Take(record);
         }));
         var (left, right) = (31.6 - (lid / 2) + shift, 31.6 + (lid / 2) + shift);
-        (screen.Box, var box) = await screen.Bar("Boîte", 40, (-5, 0), (68.2, 0), (68.2, 20), (63.2, 20), (63.2, 10), (0, 10), (0, 20), (-5, 20));
+        (screen.Box, var box) = await screen.Bar("Boîte", 40, (-side, 0), (68.2, 0), (68.2, 20), (63.2, 20), (63.2, 10), (0, 10), (0, 20), (-side, 20));
         (screen.Lid, var top) = await screen.Bar("Couvercle", 50, (left, 10), (right, 10), (right, 14), (left, 14));
         if (button)
             (screen.Button, _) = await screen.Bar("Bouton", 10, (25, 14), (35, 14), (35, 22), (25, 22));
@@ -111,6 +120,9 @@ internal sealed class FitScreen : IDisposable
             await screen.Send(new AddFitCommand { Function = FitRecord.SlideWide, Faces = $"{top[3]},{box[5]},{top[1]},{box[3]}" });
             await screen.Send(new AddFitCommand { Function = FitRecord.Rest, Faces = $"{top[0]},{box[4]}" });
         }
+
+        if (wall is { } least)
+            await screen.Send(new AddRequirementCommand { Text = "Paroi minimum", Value = least, Unit = "mm", Status = RequirementRecord.Measured, Measure = RequirementRecord.Wall, Source = Source });
 
         var parts = new List<(LiveBody, Tessellation)>();
         foreach (var (id, name) in new[] { (screen.Box, "Boîte"), (screen.Lid, "Couvercle"), (screen.Button, "Bouton") }.Where(part => part.Item1 != Guid.Empty))
@@ -151,6 +163,17 @@ internal sealed class FitScreen : IDisposable
             new TurnActions(session), Own(new SessionSketches(_host)), new SketchActions(session), Own(new SessionSheets(_host)), new SheetActions(session),
             new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null)));
         Look(-50, 35);
+    }
+
+    public async Task<T> Query<T>(Query query)
+        where T : class
+        => (await _host.Session.Query<T>(query)).Result!;
+
+    // The command, and the scene without the part.
+    public async Task Remove(Guid body)
+    {
+        await Send(new RemoveBodyCommand { BodyId = body });
+        _parts.Remove(body);
     }
 
     public async Task<CommandResult> Send(Command command)
@@ -268,11 +291,11 @@ internal sealed class FitScreen : IDisposable
         return taken;
     }
 
-    // The frames until the check of the present document ends.
+    // The frames until the two checks of the present document end.
     public async Task Wait()
     {
         Frame();
-        for (var i = 0; i < 400 && Ui.Pieces.CheckList.Shown is [var first, ..] && first.StartsWith('…'); i++)
+        for (var i = 0; i < 400 && Ui.Pieces.CheckList.Shown is [var first, ..] && (first.StartsWith('…') || !Fits.Walls.Ended); i++)
         {
             await Task.Delay(5);
             Frame();

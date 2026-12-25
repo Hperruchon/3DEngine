@@ -74,7 +74,7 @@ internal sealed unsafe partial class WindowUi
     // The first row gives the kind on its first line, and the unit, the count and the state of the bodies on its
     // second line (ADR-0100 item 4), with a mark at its right; a tap on it opens or folds the view. A message of the document
     // follows it. Open, the view gives the filter from eight bodies, one row for each body that the filter keeps (its name at
-    // the left; "correct", or "failed" and the code of its fault in red, and "hidden" at the right), and "Show all" while a
+    // the left; "failed" and the code of its fault in red, and "hidden" at the right), and "Show all" while a
     // body is hidden. A tap on a body row selects the body. The key of a body row is its row text, so a test finds it by the
     // same name as before R31a. ADR-0232 item 2 (phase R38a, TASK-0544): the body rows follow the tree of the joints: a body comes
     // under the body that holds it, one step of indent for each level, and the words of its constraint follow its name.
@@ -167,8 +167,8 @@ internal sealed unsafe partial class WindowUi
             // in the column, under the first row.
             var inside = ImGui.GetStyle().ItemSpacing.X / 2f;
             (min, max) = (ImGui.GetItemRectMin() + new Vector2(inside, 0f), ImGui.GetItemRectMax() - new Vector2(inside, 0f));
-            var state = body is null ? string.Empty : body.Fault is { } fault ? $"failed {fault.Code}" : "correct";
-            var hidden = body is null || body.Visible ? string.Empty : " · hidden";
+            var state = body is null ? string.Empty : body.Fault is { } fault ? $"failed {fault.Code}" : string.Empty;
+            var hidden = body is null || body.Visible ? string.Empty : (state.Length > 0 ? " · " : string.Empty) + WindowTexts.Say("body.hidden");
             var stateWidth = ImGui.CalcTextSize(state + hidden).X;
             // ADR-0232 item 2: the indent of the level, and the words of the constraint after the name, in the quiet colour.
             var indent = depth * ImGui.GetFontSize();

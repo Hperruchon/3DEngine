@@ -178,6 +178,9 @@ internal sealed record TouchOppositeFacesAction : WindowAction;
 // The answer of one line of the check, by its number in the last answer.
 internal sealed record OpenFitLineAction(int Line) : WindowAction;
 
+// ADR-0307 item 6 (row B2.4, TASK-0671): the thinnest wall of one part.
+internal sealed record OpenWallAction(Guid Body) : WindowAction;
+
 // The contacts with no function, and one accept that gives "rest" to all of them.
 internal sealed record ListContactsAction : WindowAction;
 

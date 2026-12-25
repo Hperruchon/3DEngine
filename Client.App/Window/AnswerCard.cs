@@ -23,7 +23,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     public const string Bar = "bar", PlaceButton = "place", FoldButton = "fold", CloseButton = "close";
 
     // screens.md 5.2: the sizes.
-    internal const float TextSize = 15f;
+    internal const float TextSize = 17f;
     private const float NearWidth = 340f, RightWidth = 320f, RowsHeight = 318f, PlainHeight = 260f;
     private const float Left = 14f, Right = 12f, Gap = 6f, EdgeWidth = 3f, SignWidth = 20f;
     private const int MostRows = 4;

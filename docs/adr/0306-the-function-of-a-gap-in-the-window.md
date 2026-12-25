@@ -1,18 +1,19 @@
 ---
 id: 0306
 title: The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away
-status: Accepted
+status: Amended
 topic: Window, assembly
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0229']
-amended-by: []
+amended-by: ['0307']
 affects:
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/FitChecks.cs
   - Client.App/FitCard.cs
+  - Client.App/WallChecks.cs
   - Client.App/Window/CheckList.cs
   - Client.App/Window/FunctionTool.cs
   - Client.App.Tests/CommandLineTests.cs
@@ -71,3 +72,4 @@ on the ring and for three counts. It leaves open how a person gives four faces, 
 ## History
 
 - 2026-12-25 · TASK-0669 · Accepted: row B1.6. Amends ADR-0229 items 1 and 2. Shipped at v0.693.
+- 2026-12-25 · TASK-0671 · ADR-0307 item 4 amends item 2: the list also holds the walls, and its title is "Contrôles :".

@@ -536,6 +536,11 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     if (Fits.Open(open.Line, live) is { } opened)
                         _actions.Select(opened);
                     break;
+                case OpenWallAction wall:
+                    EndArms();
+                    if (Fits.OpenWall(wall.Body))
+                        _actions.Select(wall.Body);
+                    break;
                 case ListContactsAction:
                     EndArms();
                     Fits.ListContacts();

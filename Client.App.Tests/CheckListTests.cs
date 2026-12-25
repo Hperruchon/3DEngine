@@ -28,7 +28,7 @@ public sealed class CheckListTests
     {
         using var screen = await FitScreen.Open(1440, 900, false, button: false);
         await screen.Wait();
-        Assert.Equal(["0 bon", "0 refusé", "1 pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
+        Assert.Equal(["2 bon", "0 refusé", "1 pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
         var computed = screen.Fits.Computed;
         screen.Frame();
         Assert.Equal(computed, screen.Fits.Computed);
@@ -49,7 +49,7 @@ public sealed class CheckListTests
         screen.Press(CheckList.CountsItem);
         screen.Press(CheckList.Item(0));
         Assert.Equal(2, screen.Ui.Pieces.FunctionTool.Lines.Count);
-        Assert.Equal(2, screen.Ui.Pieces.FunctionTool.Drawn);
+        Assert.Equal(2, screen.Ui.Pieces.FunctionTool.Drawn.Count);
         screen.Choose("Poser");
         await screen.Wait();
         Assert.True(screen.Ui.Pieces.CheckList.Green);

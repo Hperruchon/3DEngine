@@ -4,7 +4,7 @@ using Client.Vulkan;
 
 namespace Client.App.Tests;
 
-// Row B1.7 (TASK-0670), the end of the milestone M1: the three lids that the scenarios keep (LidCase), and the words that the person reads, on the two devices.
+// Rows B1.7 (TASK-0670) and B2.4 (TASK-0671: the walls, whose limit the third lid does not have), the end of the milestone M1: the three lids that the scenarios keep (LidCase), and the words that the person reads, on the two devices.
 [Collection(DearImGui.Collection)]
 public sealed class KeptLidTests
 {
@@ -12,15 +12,23 @@ public sealed class KeptLidTests
 
     private static readonly (string Name, double Width, bool Functions, string[] Counts, string[] Lines)[] Lids =
     [
-        ("good", 62.87, true, ["2 bon", "0 refusé", "0 pas vérifié"], [
+        ("good", 62.87, true, ["4 bon", "0 refusé", "0 pas vérifié"], [
             "Glisser large, Couvercle et Boîte. Bon. La pièce glisse librement. Jeu 0,33 mm. Il faut 0,14 à 0,52 mm. Pas compté : la course.",
             "Poser, Couvercle et Boîte. Bon. Les deux faces se touchent.",
+            "Parois, Boîte. Bon. Chaque paroi est assez épaisse. Paroi la plus mince\u00a0: 5,00 mm. Il faut au moins 1,20 mm. Source de la limite\u00a0: réglage PLA du 25 décembre",
+            "Parois, Couvercle. Bon. Chaque paroi est assez épaisse. Paroi la plus mince\u00a0: 4,00 mm. Il faut au moins 1,20 mm. Source de la limite\u00a0: réglage PLA du 25 décembre",
         ]),
-        ("rubs", 63.10, true, ["1 bon", "1 refusé", "0 pas vérifié"], [
+        ("rubs", 63.10, true, ["3 bon", "1 refusé", "0 pas vérifié"], [
             "Glisser large, Couvercle et Boîte. Refusé. Trop serré de 0,04 mm. Jeu 0,10 mm. Il faut 0,14 à 0,52 mm.",
             "Poser, Couvercle et Boîte. Bon. Les deux faces se touchent.",
+            "Parois, Boîte. Bon. Chaque paroi est assez épaisse. Paroi la plus mince\u00a0: 5,00 mm. Il faut au moins 1,20 mm. Source de la limite\u00a0: réglage PLA du 25 décembre",
+            "Parois, Couvercle. Bon. Chaque paroi est assez épaisse. Paroi la plus mince\u00a0: 4,00 mm. Il faut au moins 1,20 mm. Source de la limite\u00a0: réglage PLA du 25 décembre",
         ]),
-        ("no-function", 62.87, false, ["0 bon", "0 refusé", "1 pas vérifié"], ["1 contact sans fonction. Touchez pour le voir."]),
+        ("no-function", 62.87, false, ["0 bon", "0 refusé", "3 pas vérifié"], [
+            "1 contact sans fonction. Touchez pour le voir.",
+            "Parois, Boîte. Pas vérifié. Personne n’a donné l’épaisseur minimum. Paroi la plus mince\u00a0: 5,00 mm.",
+            "Parois, Couvercle. Pas vérifié. Personne n’a donné l’épaisseur minimum. Paroi la plus mince\u00a0: 4,00 mm.",
+        ]),
     ];
 
     public static TheoryData<uint, uint, bool, int> Cases
@@ -57,7 +65,7 @@ public sealed class KeptLidTests
     private static async Task Look(uint width, uint height, bool phone, int lid, GraphicsDevice? pictures)
     {
         var (name, lidWidth, functions, counts, lines) = Lids[lid];
-        using var screen = await FitScreen.Open(width, height, phone, lidWidth, button: false, functions: functions);
+        using var screen = await FitScreen.Open(width, height, phone, lidWidth, button: false, functions: functions, wall: functions ? 1.2 : null);
         await screen.Wait();
         Assert.Equal(counts, screen.Ui.Pieces.CheckList.Shown);
         // Only the good lid is green: a lid that rubs and a pair with no function never are.

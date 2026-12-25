@@ -100,8 +100,8 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are
   "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
-- The green count of the window is for the gaps only (ADR-0306). It says nothing about the walls, the screws and the assembly, and the window says that
-  these checks did not run. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
+- The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
+  assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 
 ## Limits that the owner reads again
 

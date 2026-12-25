@@ -200,7 +200,7 @@ Add: a hole and a shaft, an STL body, tilted faces, a face that a cut removed. U
 
 **Also here:** a part in a group, a screw absent from the order, and a skipped STL answer "pas vérifié" and never "pass".
 
-**Window.** Select a face, "Fonction" on the ring, tap the other face, choose. The words "all correct" go away. Write "Jeux :" and three counts of the same size. Under them: "Autres contrôles : pas lancés". Green only when refusé and pas vérifié are zero, and only for the gaps.
+**Window.** Select a face, "Fonction" on the ring, tap the other face, choose. The words "all correct" go away. Write "Jeux :" ("Contrôles :" from B2.4, ADR-0307) and three counts of the same size. Under them: "Autres contrôles : pas lancés". Green only when refusé and pas vérifié are zero, and only for the gaps.
 
 **Done when:** each case gives its answer to 0.01 mm on three systems; the function survives undo, redo, save, open and a size change; the return of the old skip makes the resting-lid case fail; no "known false pass" is left; the pictures of a good lid, a rubbing lid and a pair with no function exist on PC and phone size.
 

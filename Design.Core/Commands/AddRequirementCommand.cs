@@ -20,4 +20,10 @@ public sealed record AddRequirementCommand : Command
 
     // ADR-0254 item 1 (row P13b, TASK-0570): "requirement" or "assumption"; null is a requirement.
     public string? Kind { get; init; }
+
+    // ADR-0307 item 1 (row B2.4, TASK-0671): "wall", or null. CheckWallsAndGaps then takes the value as a limit by itself.
+    public string? Measure { get; init; }
+
+    // ADR-0307 item 1: where the value comes from, in the words of the person, or null.
+    public string? Source { get; init; }
 }

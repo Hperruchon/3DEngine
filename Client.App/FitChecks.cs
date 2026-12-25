@@ -29,6 +29,7 @@ internal sealed class FitChecks
         OppositeA,
         OppositeB,
         Contacts,
+        Wall,
     }
 
     private Step _step;
@@ -64,6 +65,12 @@ internal sealed class FitChecks
     // The answer for the document of this frame, or null while it is calculated or when it stopped.
     private FitsCheckInfo? _info;
 
+    // The walls of the parts, which have their lines in the same list (ADR-0307).
+    internal WallChecks Walls { get; } = new();
+
+    // For a test: the marks of the last frame, in the frame of the Document.
+    internal IReadOnlyList<((double X, double Y, double Z) At, bool Fails)> Marks { get; private set; } = [];
+
     // For a test: the number of calculations that started.
     internal int Computed { get; private set; }
 
@@ -89,6 +96,16 @@ internal sealed class FitChecks
         var shown = _info.Lines[line];
         (_step, _started, _body, _shown) = (Step.Answer, true, body, (shown.FitId, shown.BodyIdA, shown.BodyIdB));
         return body;
+    }
+
+    // The thinnest wall of a part, or false when the document changed after the touch.
+    public bool OpenWall(Guid body)
+    {
+        if (!Walls.Has(body))
+            return false;
+        End();
+        (_step, _started, _body) = (Step.Wall, true, body);
+        return true;
     }
 
     public void ListContacts()
@@ -185,8 +202,9 @@ internal sealed class FitChecks
         ArgumentNullException.ThrowIfNull(part);
         _changes = changes;
         var ended = Read(session, changes);
+        Walls.Read(session, changes, ended);
         var texts = pieces.Texts;
-        pieces.CheckList.Show(bodies.Count > 1 || _info?.Lines.Count > 0 ? ListOf(ended, bodies, texts) : null);
+        pieces.CheckList.Show(bodies.Count > 0 || _info?.Lines.Count > 0 ? ListOf(ended, bodies, texts) : null);
 
         // The question takes the scene, so its first frame closes the lines.
         if (_started)
@@ -195,7 +213,7 @@ internal sealed class FitChecks
         if (_body is { } asked && (selected != asked || (_card == asked && pieces.AnswerCard.Body != asked)))
             End();
         var line = Line();
-        if (ended && ((_step == Step.Answer && line is null) || (_step == Step.Contacts && Contacts().Count == 0)))
+        if (ended && ((_step == Step.Answer && line is null) || (_step == Step.Contacts && Contacts().Count == 0) || (_step == Step.Wall && Walls.Ended && !Walls.Has(_body!.Value))))
             End();
         var sheet = SheetOf(line, session, bodies, texts);
         if (_body is { } body && sheet is null)
@@ -212,7 +230,8 @@ internal sealed class FitChecks
             _card = null;
         }
 
-        pieces.FunctionTool.Show(_body, sheet, [.. MarksOf(line).Select(mark => (At: SketchOverlay.Segment(camera, width, height, mark.At, mark.At)?.A, mark.Fails))
+        Marks = [.. MarksOf(line)];
+        pieces.FunctionTool.Show(_body, sheet, [.. Marks.Select(mark => (At: SketchOverlay.Segment(camera, width, height, mark.At, mark.At)?.A, mark.Fails))
             .Where(mark => mark.At is not null).Select(mark => new FunctionTool.Mark(mark.At!.Value, mark.Fails))]);
     }
 
@@ -242,14 +261,15 @@ internal sealed class FitChecks
     {
         if (!ended)
             return new(false, false, []);
+        var walls = Walls.Rows(bodies, texts);
         if (_info is not { } info)
-            return new(true, false, [new(CheckList.Sign.NotVerified, texts.Get("gaps.stopped"), null)]);
+            return new(true, false, [new(CheckList.Sign.NotVerified, texts.Get("gaps.stopped"), null), .. walls]);
         CheckList.Row RowOf(FitLine line, int index) => new(
             line.Verdict == Verdicts.Token(Verdict.Good) ? CheckList.Sign.Good : line.Verdict == Verdicts.Token(Verdict.Refused) ? CheckList.Sign.Refused : CheckList.Sign.NotVerified,
             FitCard.Row(line, bodies, texts),
             line.Contacts is not null ? new ListContactsAction() : BodyOf(line, bodies) is null ? null : new OpenFitLineAction(index));
         // A refused line first, then what the app does not know, then the good ones.
-        return new(true, true, [.. info.Lines.Select(RowOf).OrderBy(row => row.Sign switch { CheckList.Sign.Refused => 0, CheckList.Sign.NotVerified => 1, _ => 2 })]);
+        return new(true, true, [.. info.Lines.Select(RowOf).Concat(walls).OrderBy(row => row.Sign switch { CheckList.Sign.Refused => 0, CheckList.Sign.NotVerified => 1, _ => 2 })]);
     }
 
     private static Guid? BodyOf(FitLine line, IReadOnlyList<LiveBody> bodies)
@@ -267,6 +287,7 @@ internal sealed class FitChecks
         {
             Step.First => new(texts.Get("fit.open"), Of("fit.first", _body), []),
             Step.Second => new(texts.Get("fit.open"), Of("fit.second", _body), []),
+            Step.Wall => Walls.CardOf(_body!.Value, bodies, texts),
             Step.OppositeA or Step.OppositeB => new(texts.Get("fit.open"), Of("fit.opposite", _body), []),
             _ => line is null ? new(texts.Get("fit.open"), texts.Get(_info is null && _reading is { IsCompleted: true } ? "gaps.stopped" : "strength.running"), []) : FitCard.Of(line, bodies, texts),
         };
@@ -312,6 +333,8 @@ internal sealed class FitChecks
     {
         if (_step == Step.Contacts)
             return Contacts().Select(contact => ((contact.Point.X, contact.Point.Y, contact.Point.Z), false));
+        if (_step == Step.Wall)
+            return Walls.Marks(_body!.Value);
         if (line?.OverlapPlace is { } place)
             return [(((place.MinX + place.MaxX) / 2, (place.MinY + place.MaxY) / 2, (place.MinZ + place.MaxZ) / 2), true)];
         return _touchedAt == _changes ? _touched.Select(at => (at, false)) : [];
