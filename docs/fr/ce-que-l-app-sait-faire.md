@@ -1,9 +1,9 @@
 # Ce que l'app sait faire
 
-État de la version v0.621, relu dans le code le 22 décembre 2026.
+État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
 L'app compte 82 commandes, qui changent le dessin, et 41 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
-commandes et 16 questions. Le reste passe par l'agent.
+commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.

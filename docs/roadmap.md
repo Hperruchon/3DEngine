@@ -14,96 +14,12 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 
 ## Shipped
 
-The rows that were done before v0.598 left on 2026-12-25 (ADR-0293). `git show e4ded768:docs/roadmap.md` gives them. The number of a
-row that left is never used again.
+The rows that were done before v0.598 left on 2026-12-25 (ADR-0293). `git show e4ded768:docs/roadmap.md` gives them. The rows from v0.598 to
+v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a row that left is never used again.
 
-- P12 — SetBoxSize and SetCylinderSize rebuild the chain of a box or a cylinder; "Set size" opens from a selected face, and
-  the status line says what the edit changed in the overlaps. v0.542, TASK-0558, ADR-0245.
-- P0.247 — The gates of the repository and the slowest tests of the engine run on Linux only. v0.598, TASK-0614, ADR-0275.
-- P0.248 — The long checks run their long part after the serial section of the session. v0.600, TASK-0616, ADR-0276.
-- P0.249 — A command that does not commit releases each solid that its handler made. v0.601, TASK-0617, ADR-0277.
-- P0.250 — The result of a query is a reference type, so a failed query gives no value. v0.602, TASK-0618, ADR-0278.
-- P0.251 — A read of the session gets a view of the Document that the end of the section closes. v0.603, TASK-0619, ADR-0279.
-- P0.252 — The tests of the judge hold a failed read of a test file and the steps of the workflow. v0.604, TASK-0620.
-- P0.253 — A run of the relaunch on the S23 Ultra shows the fix of the crash at a start. v0.605, TASK-0621.
-- P0.254 — The steps of the phone that waited run by adb on the S23 Ultra. v0.606, TASK-0622.
-- P0.255 — The build output of the desktop holds no native file of a 32-bit runtime. v0.607, TASK-0623.
-- P0.256 — The answers of the owner on the thirteen questions of the open findings. v0.608, TASK-0624.
-- P0.257 — The missing tests of the open findings V84, V246, T209 and T207. v0.609, TASK-0625.
-- P0.258 — On main the judge of the write set starts at the last commit that it passed (T32). v0.610, TASK-0626.
-- P0.259 — The answers on E84 and V242: a broken journal and the read of the screws. v0.611, TASK-0627.
-- P0.260 — The session owns its command bus, and the Document holds it with no static table (E24 part 2). v0.612, TASK-0628.
-- P0.261 — The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts (C1). v0.613, TASK-0629.
-- P0.262 — The order of assembly decides a convex prism in a passage before the sweeps (E262). v0.614, TASK-0630.
-- P0.263 — The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (P1). v0.615, TASK-0631.
-- P0.264 — The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (V15). v0.616, TASK-0632.
-- P0.265 — A gate follows each value that becomes a diagnostic code back to a registered code (T143). v0.617, TASK-0633.
-- P0.266 — The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step (R-0103). v0.618, TASK-0634.
-- P0.267 — Each number of the outputs of a command and of the result of a query declares its unit (R-0053). v0.619, TASK-0635.
-- P0.268 — The tap of computer use on Reject works, and R-0100 closes as not reproduced. v0.620, TASK-0636.
-- R34 — The phone opens a project file through the document picker of Android, saves it with "Save" and "Save as...", and
-  writes it at the pause and at the background; R-0056 closes. v0.621, TASK-0508, ADR-0205.
-- P0.269 — The first pages for the owner exist, and the documents hold no known false sentence. v0.622, TASK-0637.
-- P0.270 — The new charter of one page is in force, with its limits and the table of the old numbers. v0.623, TASK-0638, ADR-0288.
-- P0.281 — The charter names no person and no company. v0.624, TASK-0639.
-- P0.271 — The owner gave the go: the order of work, the tool of the two lanes and the rules of the run are in the repository.
-  v0.625, TASK-0640, ADR-0289.
-- P0.290 — The gate of the citations does not read the worktrees of other sessions. v0.626, TASK-0641.
-- P0.291 — Two scheduled tasks of the Claude app start the sessions of the lanes again, with `lane.js due`. v0.627, TASK-0642.
-- P0.292 — A merge waits for the quick check of the PC, and GitHub runs each test after the merge. v0.628, TASK-0643, ADR-0290.
-- P0.272 — The plan, its sheets and the accepted mock-up are in the repository. v0.629, TASK-0644.
-- P0.294 — Four lanes work at the same time, two for each list of rows. v0.630, TASK-0646, ADR-0291.
-- P0.295 — The triangles of a hole follow a new size of a box or of a cylinder. v0.631, TASK-0647.
-- P0.282 — The three programs that check our numbers have a pin and a checked download. v0.632, TASK-1200, ADR-0600.
-- P0.276 — A folder starts the desktop with a double click, with no .NET on the PC. v0.633, TASK-1600.
-- P0.273 — Projects that v0.622 wrote open at each test with the same design. v0.634, TASK-0800.
-- P0.293 — The slow tests that the owner does not want are gone, and small tests hold their rules. v0.635, TASK-0645.
-- P0.296 — Five rules make the run fast and stop work that is done two times. v0.636, TASK-0652.
-- B2.0 — The expected answers of block B2: the units, five bad data sheets and a thin wall. v0.637, TASK-0649.
-- B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
-- B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
-- B6.0 — The expected answers of "Répéter" and "Miroir" exist before their code. v0.640, TASK-1201.
-- S6.0 — The expected answers of a moving wire and of the power of a motion exist before their code. v0.644, TASK-1602.
-- P0.283 — The test of the emulator waits before Back, so Android does not lose the key. v0.643, TASK-1601.
-- S5.0 — The expected answers of parts, wires and box exist before their code. v0.642, TASK-1611.
-- P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
-- P0.285 — The old documents left the repository, and `docs/INDEX.md` says where git keeps them. v0.645, TASK-0653, ADR-0293.
 - P0.286 — Each project and each class has a name that says what it does. v0.646, TASK-0654, ADR-0294.
-- S1.0 — The expected answers of the bars, the catch and the own motion exist before their code. v0.647, TASK-1610.
-- P0.280 — The calculations share one project of values, and a gate holds the names of the register. v0.648, TASK-0655, ADR-0295.
-- P0.274 — Each step of a saved project records the version of the app. v0.649, TASK-0656, ADR-0296.
-- P0.277 — The texts of the window have one file for each language, and the first screen is in French and in English. v0.650, TASK-1603, ADR-0800.
-- P0.275 — Each false answer of the present checks has a test that names it. v0.651, TASK-0801.
-- S1.1 — Our own calculation has its module, and each force has one form. v0.652, TASK-1612, ADR-0801.
-- P0.289 — The new window has a frame and its first piece, and a gate stops the growth of the old window. v0.653, TASK-1604, ADR-0802.
-- B1.0 — The expected answers of the gaps, and the table of ranges read in the standard. v0.654, TASK-0658.
-- S5.1 — The calculation of electricity has its module, and the wiring has no schematic. v0.655, TASK-0802, ADR-0400.
-- P0.287 — One description for each kind of record, so a new kind needs one file and one line. v0.656, TASK-0657, ADR-0297.
-- S1.2 — A bar has its laws, with a low side, a high side and a word. v0.657, TASK-1613.
-- B1.1 — The function of the gap between two faces is saved, and one table gives its range. v0.658, TASK-0659, ADR-0298.
-- S5.2 — The voltages and the currents of a circuit. v0.659, TASK-0803.
-- B2.3 — The answer card shows near its part, and a person moves it and docks it. v0.660, TASK-1202, ADR-0601.
-- P0.288 — One class for each step that makes a shape, so a missing part does not compile. v0.661, TASK-1203, ADR-0602.
-- S1.3 — A lid catch and a clip have their laws, and we have our own sine. v0.662, TASK-1614.
-- B1.2 — The app says if the gap of a function is good between flat faces, and what is a wall. v0.663, TASK-0660, ADR-0299.
-- S5.3 — Each load and each wire of a circuit gets a word that holds inside the sides of its numbers. v0.664, TASK-0804.
-- P0.278 — The messages, the reasons, the steps, the files and the start errors are in French and in English. v0.665, TASK-1204, ADR-0800.
-- B2.1 — A project keeps its data sheets, and each body its material and its filling. v0.666, TASK-1205, ADR-0604.
-- S2.1 — The motion of linked parts has its small maths, and a solver that refuses a weak system. v0.667, TASK-1615.
-- B1.3 — The app says if the gap of a hole and its shaft is good, with the true radius. v0.668, TASK-0661, ADR-0299.
-- B2.2 — A result is kept beside the project, and a long calculation can be followed and stopped. v0.669, TASK-1206, ADR-0605.
-- P0.500 — The codebase review of 2026-12-25 is a record. v0.670, TASK-0806.
-- B4.3 — An agent can read the thinnest and the thickest flat wall of a part. v0.671, TASK-0663, ADR-0302.
-- B3.1 — A command makes a flat chamfer on the square edges of a body, and refuses each other edge with its reason. v0.672, TASK-0662, ADR-0301.
 - B5.4 — The app has the data sheet of the PLA with the source of each number, and a body uses only the values of its filling. v0.673, TASK-1207, ADR-0604.
-- P0.501 — A step, a check and an export have one rule for a body with a fault. v0.674, TASK-0807, ADR-0401.
-- P0.502 — The phone keeps each work that is not saved, and it says when a save fails. v0.675, TASK-0665, ADR-0205.
-- S5.4 — A fuse, a wire, a battery and a signal get a word that rests on their sheet. v0.676, TASK-0805.
-- B6.1 — One function gives the places of a row of repeated shapes and the pieces of each copy. v0.677, TASK-1208.
-- S2.2 — A shape has its volume, its centre and its inertia, and a mesh that is not one solid gives its reason. v0.678, TASK-1616.
 - S7.0 — The expected answers of the ground, the shocks and the walk exist before their code. v0.679, TASK-0808, ADR-0402.
-- S2.3 — A wanted motion of linked parts gives the effort of each motor and the force in each joint. v0.680, TASK-1618.
-- S7.1 — One solver finds the pushes of all contacts, stops and motors at one instant. v0.681, TASK-0809.
 - B1.4 — The app names the parts that touch or are near with no function. v0.682, TASK-0664, ADR-0303.
 - B3.2 — A command makes a round on the square edges of a body, with a true cylinder in the STEP file. v0.683, TASK-0666, ADR-0304.
 - S4.1 — A person touches a thin part and types a force, and the app says if the part holds. v0.684, TASK-1617, ADR-0803.
@@ -125,6 +41,7 @@ row that left is never used again.
 - S3.1 — A person can type the mass of a body, and one query gives its mass, its centre and its inertia. v0.700, TASK-1622, ADR-0805.
 - B5.0 — Box 1 and the hinge box exist as files that the program makes, with their answers and their first faults. v0.701, TASK-1213.
 - S2.7 — An outside judge confirms the motion of the linked parts, and five motions hold their hash. v0.702, TASK-1624.
+- P0.506 — The third codebase review of 2026-12-25 is a record, and the records before v0.682 left. v0.703, TASK-1218.
 
 ## Track 0 — Foundations
 
@@ -132,46 +49,10 @@ This track removes each condition that blocks other work.
 
 | Phase | Content | Evenings |
 |---|---|---|
-| P0.247 | The gates of the repository and the slowest tests of the engine run on Linux only (the owner, 2026-12-20, Q1 A; ADR-0275). Track 0. Done at v0.598 (TASK-0614). | 1 |
-| P0.248 | The long checks run their long part after the serial section of the session (finding E275 of the codebase review of 2026-12-18; the owner, 2026-12-20, Q2 A; ADR-0276). Track 0. Done at v0.600 (TASK-0616). | 1 |
-| P0.249 | A command that does not commit releases each solid that its handler made (finding E21 of the codebase review of 2026-10-04, R-0033; the owner, 2026-12-20, Q3 A; ADR-0277). Track 0. Done at v0.601 (TASK-0617). | 1 |
-| P0.250 | The result of a query is a reference type, so a failed query gives no value (finding E13 of the codebase review of 2026-09-30, R-0028; the owner, 2026-12-20, Q4 A; ADR-0278). Track 0. Done at v0.602 (TASK-0618). | 1 |
-| P0.251 | A read of the session gets a view of the Document that the end of the section closes (finding E19 of the codebase review of 2026-10-04, R-0033; the owner, 2026-12-20, Q5 A; ADR-0279). Track 0. Done at v0.603 (TASK-0619). | 1 |
-| P0.252 | The tests of the judge hold a failed read of a test file and the steps of the workflow (finding T37 of the codebase review of 2026-10-11). Track 0. Done at v0.604 (TASK-0620). | 1 |
-| P0.253 | A run of the relaunch on the S23 Ultra shows the fix of the crash at a start (finding V141 of the codebase review of 2026-11-08). Track 0. Done at v0.605 (TASK-0621). | 1 |
-| P0.254 | The steps of the phone that waited run by adb on the S23 Ultra (findings V29, V144 and V250). Track 0. Done at v0.606 (TASK-0622). | 1 |
-| P0.255 | The build output of the desktop holds no native file of a 32-bit runtime (finding V88 of the codebase review of 2026-11-06). Track 0. Done at v0.607 (TASK-0623). | 1 |
-| P0.256 | The answers of the owner on the thirteen questions of the open findings (all A, 2026-12-20). Track 0. Done at v0.608 (TASK-0624). | 1 |
-| P0.257 | The missing tests of the open findings V84, V246, T209 and T207 (answer 11 of 2026-12-20). Track 0. Done at v0.609 (TASK-0625). | 1 |
-| P0.258 | On main the judge of the write set starts at the last commit that it passed (finding T32, answer 1 of 2026-12-20, ADR-0280). Track 0. Done at v0.610 (TASK-0626). | 1 |
-| P0.259 | The answers on E84 and V242: a broken journal after a failed cut, and the read of the screws (answers 2 and 8 of 2026-12-20). Track 0. Done at v0.611 (TASK-0627). | 1 |
-| P0.260 | The session owns its command bus, and the Document holds it with no static table (finding E24 part 2, answer 3 of 2026-12-20, ADR-0281). Track 0. Done at v0.612 (TASK-0628). | 1 |
-| P0.261 | The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts (finding C1, answer 4 of 2026-12-20, ADR-0282). Track 0. Done at v0.613 (TASK-0629). | 1 |
-| P0.262 | The order of assembly decides a convex prism in a passage of another body before the sweeps (finding E262, answer 7 of 2026-12-20, ADR-0283). Track 0. Done at v0.614 (TASK-0630). | 1 |
-| P0.263 | The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (finding P1, answer 6 of 2026-12-20). Track 0. Done at v0.615 (TASK-0631). | 1 |
-| P0.264 | The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (finding V15, answer 9 of 2026-12-20, ADR-0284). Track 0. Done at v0.616 (TASK-0632). | 1 |
-| P0.265 | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string (finding T143, answer 5 B of 2026-12-20, ADR-0285). Track 0. Done at v0.617 (TASK-0633). | 1 |
-| P0.266 | The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step (register entry R-0103, ADR-0286). Track 0. Done at v0.618 (TASK-0634). | 1 |
-| P0.267 | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume (register entry R-0053, ADR-0287). Track 0. Done at v0.619 (TASK-0635). | 1 |
-| P0.268 | The tap of computer use on Reject of the arc of a proposal works, and R-0100 closes as not reproduced (the owner, 2026-12-21). Track 0. Done at v0.620 (TASK-0636). | 1 |
-| P0.269 | The first pages for the owner: `README.md`, what the program can do, and where the project is; the false sentences of the documents are corrected (the owner, 2026-12-22). Track 0. Done at v0.622 (TASK-0637). | 1 |
-| P0.270 | The new charter of one page, which the owner validated on 2026-12-22, replaces the old one: ten promises, the page of the limits, the table of the old numbers, and the two gates that read the charter (the owner, 2026-12-23; ADR-0288). Track 0. Done at v0.623 (TASK-0638). | 1 |
-| P0.281 | The charter names no person and no company: "Purpose" says that this is an open-source project where a person can learn (the owner, 2026-12-24). The numbers P0.271 to P0.280 belong to the new plan. Track 0. Done at v0.624 (TASK-0639). | 1 |
-| P0.271 | The go of the owner of 2026-12-24: the order of work (`docs/design/order.md`) and its data, the tool of the lanes with its locks, the program of the scheduled task (P0.291 removed it), the decisions that another agent accepts during the run, and the rows of the order as milestones for the review gate (ADR-0289). Track 0. Done at v0.625 (TASK-0640). | 1 |
-| P0.290 | The gate `AffectsCitationGateTests` leaves out `.claude/`, as four other gates do, so that it passes in a checkout that holds the worktrees of other sessions. Track 0. Done at v0.626 (TASK-0641). | 1 |
-| P0.291 | The command `lane.js due` replaces `restart.js`: two scheduled tasks of the Claude app start the sessions of the lanes again, in place of a scheduled task of Windows (the owner, 2026-12-24, Q82; ADR-0289 item 6). The tool keeps the folder of each lane, reads the rows on main, and starts no row before P0.286 when P0.286 can start. Track 0. Done at v0.627 (TASK-0642). | 1 |
-| P0.292 | The quick check `eng/quick-check/quick-check.js`: it runs the gates and the tests that the change touches at the same time, in about one minute, and a task merges when it passes. GitHub runs each test after the merge, and a push to a branch starts no run, except a branch `ci/<name>` (the owner, 2026-12-24; ADR-0290). Track 0. Done at v0.628 (TASK-0643). | 1 |
-| P0.272 | The plan, its sheets and the accepted mock-up are in the repository (`docs/design/`), with each correction of the last review of the plan. An agent that reads only the repository finds its next row, its sheet and its stop rule. Track 0. Done at v0.629 (TASK-0644). | 1 |
-| P0.294 | Four lanes in place of two: the lanes B and B2 take the rows of the boxes, S and S2 those of the calculation (the owner, 2026-12-24; ADR-0291). Two lanes of one list take different rows, and a row of a block that no other lane has open goes first. The lanes B2 and S2 start in the evening of 2026-12-24. Track 0. Done at v0.630 (TASK-0646). | 1 |
-| P0.295 | The rebuild of a hole reads the new size of the box or of the cylinder. Before, the triangles kept the hole at its old height after `SetBoxSize` or `SetCylinderSize`, with no message, and a later edit of another part gave the body its first size again. Track 0. Done at v0.631 (TASK-0647). | 1 |
-| P0.293 | The slow tests of whole objects, of parallel load and of wide comparisons leave (the owner, 2026-12-24). A test of less than one second holds each rule that lost its last guard. Track 0. Done at v0.635 (TASK-0645). | 1 |
-| P0.296 | Five rules make the run fast (the owner, 2026-12-25; ADR-0291 item 6): what opens the way first, no answers far in advance, checks by the risk, small rows together, and no task or check that is not strictly necessary. The tool of the lanes holds the second one. Track 0. Done at v0.636 (TASK-0652). | 1 |
-| P0.500 | The codebase review of 2026-12-25 examines `b096d4e7` at v0.667. It gives the state of the 26 findings that were open, and 29 new ones: 5 high, 12 medium and 12 low. Track 0. Done at v0.670 (TASK-0806). | 1 |
-| P0.501 | One rule for a body with a fault, and a check that did not look does not pass. The findings E277 to E280, and E282, E283 and E286 in the check of the walls. Track 0. Done at v0.674 (TASK-0807). | 1 |
-| P0.502 | The phone keeps each working file that its origin does not hold completely, and the start screen offers it. "Saved" comes only after a complete write, a failure shows its reason, and an automatic write never replaces a change of another program (findings V251, V252 and V253 of the codebase review of 2026-12-25; ADR-0205). Track 0. Done at v0.675 (TASK-0665). | 1 |
 | P0.503 | The second codebase review of 2026-12-25 examines `fd40f981` at v0.682. It gives the state of the 31 findings that were open, and 10 new ones: 1 high, 6 medium and 3 low. Track 0. Done at v0.685 (TASK-0810). | 1 |
 | P0.504 | The gap limit counts the true round faces, with one function for the two checks. The findings E290, E282 and E283, and a test for E292. Track 0. Done at v0.692 (TASK-0811). | 1 |
 | P0.505 | More rows can start while the window is made: the answers of four blocks in place of three, seven far answers that the owner freed, the new row B3.5, and fewer needs for B6.3 and S3.1. Track 0. Done at v0.697 (TASK-1212). | 1 |
+| P0.506 | The third codebase review of 2026-12-25 examines `c22b41cf` at v0.702. It gives the state of the 32 findings that were open, and 6 new ones: 5 medium and 1 low. It removes the records before v0.682. Track 0. Done at v0.703 (TASK-1218). | 1 |
 
 ## Track P — The platform
 
@@ -180,7 +61,6 @@ This track removes each condition that blocks other work.
 | P8b | The container model. One document holds one part. An assembly holds references at a fixed version. | 5–8 |
 | P10 | The sheet in the Document: commands for a sheet, its views (a direction as a matrix, and a scale) and the place of each dimension; ISO first angle by default and third angle as a choice of a sheet; the lines of a view are computed and not stored (ADR-0118 items 3 and 4; Q2 A and Q3 A of 2026-11-10). It changes the public shape of `Design.Contracts`: an ADR and a question to the owner first. After R22. The owner answered Q1 to Q8 on 2026-11-14 (ADR-0153), and the row has three parts. | 5–8 |
 | P11 | Joints in the Document: connectors, a fixed joint, a pivot and a slider between two bodies of one part, in a kinematic tree with no solver; limits as a cosine and a sine; the states tight and loose; a refusal of a joint that closes a loop; a joint declares its two parts as an intended contact; a command places a body by two connectors one time. P11.0 is its ADR: it decides the model of a move from the measure of K10 (ADR-0126 items 2 and 3, ADR-0157 items 2 to 5, R-0070). On 2026-11-25 the owner answered Q1 A: P11.0 decides a model of placements. Each body keeps its shape in its own frame, and a joint or a move changes only a stored placement, a rotation matrix and a translation, so the exact numbers do not grow (K10a measured a numerator of 2576 digits after 150 turns). It changes the public shape of `Design.Contracts`, so its ADR comes in the same commit. P11.0 is done (row P11.0, ADR-0191, v0.458): 150 turns with `PlaceBody` give a numerator of 19 digits. Commands and queries for the AI. After K10 and K17. | 3–5 |
-| P12 | The parametric loop: the missing edits that K10 found, and the checks that run again after a rebuild, in one window, with no STL and no manual history (capability 3). After K12 and K13, and after R37 (the owner, 2026-12-04, Q6 A, ADR-0207 item 7). It comes with the rows of the shelf, before the Spiderbot V6 (G12 item 1 A of 2026-12-06). Done at v0.542 (TASK-0558, ADR-0245): the commands `SetBoxSize` and `SetCylinderSize` change the size in effect, and the box or the cylinder and each step of its chain rebuild; `GetFeatures` gives the size in effect; "Set size" opens from a selected face of a box or a cylinder, live or consumed, with the diameter of a cylinder; after the edit the status line says what changed in the overlaps, as "Size set · 1 new overlap: Knob and Bracket". A cone, a sphere and a torus have no edit of their size yet. | 1–2 |
 | P15 | The preview of a proposal (S11 of `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md`): the host runs the commands of a proposal on a fork of the Document, with no change of the first Document or of its log, and gives the outcome of each command and four differences: the bodies, the state of the solver, the measures (K15) and the checks (K11). Its ADR gives the design of the second Document (R-0055, ADR-0157 item 8). After K11. The owner answered Q1 to Q5 of the third codebase review of 2026-11-21 with option A on 2026-11-22 (ADR-0185), and the row has two parts. | 3–5 |
 | P22b | Mass in the export: `GetMassProperties` takes a closed mesh body (the volume, the centre and the six numbers of the inertia for a density of one, with + − × ÷ only, "exact for the mesh only"), and the export takes a density and writes the inertia of each link. The rows S2.2 and S3.1 of the plan calculate the mass, the centre and the inertia of a shape, a closed mesh included. The inertia in the URDF file waits until a person needs that file in another program. | 1–2 |
 | P24 | Dropped on 2026-12-06 (G12 item 3 A): the row leaves the order until a real run of an external program needs a record. The row stays in the table, so that R37 and ADR-0207 keep their reference, and its text stays for that day; its names P13 and R37 are those of 2026-12-04. The record of a run of an external program: a command records the name and the version of the program, the SHA-256 of its input and of its result in the asset store (ADR-0044), and the requirement of P13 that the run answers, with a status. A client runs the program, and the engine starts no process (anti-objective 15). When it starts, it removes the non-goal "A record in the Document of a run of an external program" of the charter, and it amends anti-objective 5 (item 5 of section "Objectives for motion simulation and FEM" of `e4ded768:docs/proposals/2026-12-04-queue-motion-and-fem.md`). After P13 and R37. | to estimate |
@@ -203,7 +83,6 @@ Each phase ends with something that a person can observe.
 | R21 | The flat views in the window: a front, a top, a side and the other three views with no perspective, one tap each, and a return to the 3D view; Frame fills the free part of the scene (ADR-0118 item 2; Q5 A of 2026-11-10; problem 6 of the UX test). After R18. | 2–3 |
 | R22 | The right dimensions on a flat view: the values of the design, each one time in a view where its length is true, a chain with one reference in parentheses, a separate form for a size that no constraint fixes and for a lost value, and the place of each dimension proposed by the agent (ADR-0118 item 5). After K9. It needs a search of the free parts of a sketch in the solver. | 3–5 |
 | R24 | The end-to-end scenario of the tilting support of a light: the AI finds the contact of the knob with the arm, proposes a new value, runs the checks again, and shows the envelope within 60 mm; the physical load test has its own recorded result, with the criteria C1 to C11 of the design file (ADR-0126, ADR-0157 item 12). After each phase of the assembly work, and after R37 (the owner, 2026-12-04, Q6 A, ADR-0207 item 7). | 1–2 |
-| R34 | The phone opens and saves a project file through the document picker of Android, which gives a content address and not a path (R-0056; the answer of the owner of 2026-11-26, "give the phone project files"). The home screen of the phone gets "Open project" and "Save" as the desktop has them (P9g). Its ADR decides how a content address takes the place of a folder; the ADR of R41 on the open of a project covers the phone, and R34 amends it (G12 item 6 A of 2026-12-06). Done at v0.621 (TASK-0508, ADR-0205): an open copies the content address to a private working file, "Save" and "Save as..." write it to the address, the background, the pause and the end write it too, and a content address shows the name that its provider gives. The run of step 17 on the S23 Ultra passed on 2026-12-21. It closes R-0056. | 2–3 |
 | R38 | The structure view lists the constraints of each body: a child under each parent, the kind with the words "as placed" for a joint at the current place, and the free motions of the body; the ring of a body gets "Fix here" (a fixed joint at the current place to a body that the person picks next) and "Face on face" (the review of the owner on the PC, items 1 and 2; ADR-0213). The view shows each constraint with no selection (the owner, 2026-12-05, ADR-0213 item 13): a mark of its kind on the connector of the child, an outline of the face or the frame of the parent connector, and no mark on a body that no constraint holds; a selected body shows its free motions as arrows; a switch of the view hides the marks. Acceptance: a person tells a board that rests on another board from a board that a constraint holds, by a look at the view. Components and subassemblies still wait (the decision of 2026-11-08). After P11c2. R40 comes with it (G12 item 4 A of 2026-12-06). On 2026-12-11 the owner split the row and R40 into three tasks (Q1 A): R38a, the tree, the marks, the arrows and the switch; R38c, "Fix here" and "Face on face" on the ring; and R40. R38a, R38c and R40 have their own rows. | 2 |
 | R38b | A drag of a body along its free motions in the window, with `SetJointValue`, and the status of P11d2 on request: each body free, partly fixed or fixed, and each constraint that fails, with its numbers (ADR-0213 item 4). After P11e. On 2026-12-14 the owner split the row into two tasks ("Two tasks"): R38b1 and R38b2, which have their own rows. | 1–2 |
 
@@ -240,23 +119,12 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. Track 0. Done at v0.632 (TASK-1200). | preparation |
-| P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. Track 0. Done at v0.641 (TASK-0648). | preparation |
-| P0.285 | The old documents leave the repository. Track 0. Done at v0.645 (TASK-0653). | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. Track 0. Done at v0.646 (TASK-0654). | preparation |
-| P0.280 | Project `Design.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. Track 0. Done at v0.648 (TASK-0655). | preparation |
-| P0.274 | W2. Each step records the version of the app. Done at v0.649 (TASK-0656). | preparation |
-| P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. Done at v0.656 (TASK-0657). | preparation |
-| P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. Done at v0.661 (TASK-1203). | preparation |
 
 ### B1 — A right verdict (first lane)
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). Done at v0.654 (TASK-0658). | 1 |
-| B1.1 | M1a. Record of the function and its commands. Done at v0.658 (TASK-0659). | 1 |
-| B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). Done at v0.663 (TASK-0660). | 1 |
-| B1.3 | M1c. Hole and shaft, true radius. Done at v0.668 (TASK-0661). | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. Done at v0.682 (TASK-0664). | 1 |
 | B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. Done at v0.691 (TASK-0667). | 1 |
 | B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. Done at v0.693 (TASK-0669). | 1 |
@@ -266,10 +134,6 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. Done at v0.637 (TASK-0649). | 2 |
-| B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. Done at v0.666 (TASK-1205). | 2 |
-| B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. Done at v0.669 (TASK-1206). | 2 |
-| B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
 | B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. Marks for the walls and the gaps only. Done at v0.696 (TASK-0671). | 2 |
 | B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
 | B2.8 | Ring, gestures and keys. A long press opens the ring and no longer hides a part. | 2 |
@@ -290,8 +154,6 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B3.0 | Answers of milestone 3. Done at v0.638 (TASK-0650). | 3 |
-| B3.1 | Chamfer of one edge. Done at v0.672 (TASK-0662). | 3 |
 | B3.2 | Round of one edge. Done at v0.683 (TASK-0666). | 3 |
 | B3.3 | Corners with one radius, two edges and three edges. Done at v0.690 (TASK-0668). | 3 |
 | B3.5 | Change and remove a chamfer and a round, by command. | 3 |
@@ -301,10 +163,8 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B4.0 | Answers of milestone 4. Done at v0.639 (TASK-0651). | 4 |
 | B4.1 | Hollow a box and a cylinder. Done at v0.688 (TASK-1210). | 4 |
 | B4.2 | Hollow a drawn contour, with its rounds. Done at v0.695 (TASK-1211). | 4 |
-| B4.3 | Thinnest and thickest wall. Another agent than B4.1. Done at v0.671 (TASK-0663). | 4 |
 | B4.4 | Window, change and remove, end of milestone 4. | 4 |
 
 ### B5 — Close without screws, then BOXES STOP 1 (first lane)
@@ -330,8 +190,6 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B6.0 | Answers. Done at v0.640 (TASK-1201). | 6 |
-| B6.1 | Function of the row. Done at v0.677 (TASK-1208). | 6 |
 | B6.2 | `RepeatShape`, raised rib, speed. Done at v0.687 (TASK-1209). | 6 |
 | B6.3 | Change, remove, rebuild, undo. | 6 |
 | B6.4 | Card of the repeat. | 6 |
@@ -526,31 +384,17 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| P0.273 | W1. Old projects open at each test. Track 0. Done at v0.634 (TASK-0800), with generated files only: the folder of the owner has no name yet. | preparation |
-| P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. Done at v0.651 (TASK-0801). | preparation |
-| P0.276 | W4. Double-click start. Track 0. Done at v0.633 (TASK-1600). | preparation |
-| P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
-| P0.277 | W5a. Texts out of the code: mechanism and one screen. Track 0. Done at v0.650 (TASK-1603). | preparation |
-| P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. Track 0. Done at v0.653 (TASK-1604). | preparation |
-| P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. Done at v0.665 (TASK-1204). | preparation |
 | P0.279 | W5c. English, one time, on the new window. | preparation |
 
 ### S1 — The module and the bars (second lane)
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. Done at v0.647 (TASK-1610). | 12 and 13, base |
-| S1.1 | Decision and empty module `Design.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). Done at v0.652 (TASK-1612). | 12 and 13, base |
-| S1.2 | Bar laws, with the low and high values and the words of `Design.Values`. Done at v0.657 (TASK-1613). | 12 and 13, base |
-| S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. Done at v0.662 (TASK-1614). | 12 and 13, base |
 
 ### S2 — Own motion, levels 1 and 2 (second lane)
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. Done at v0.667 (TASK-1615). | 13 |
-| S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. Done at v0.678 (TASK-1616). | 13 |
-| S2.3 | Tree, needed effort, joint forces. Done at v0.680 (TASK-1618). | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. Done at v0.686 (TASK-1619). | 13 |
 | S2.5 | Friction, stops, solver. Done at v0.689 (TASK-1620). | 13 |
 | S2.6 | Motor, ratio, protection, low and high runs. Done at v0.698 (TASK-1621). | 13 |
@@ -586,11 +430,6 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. Done at v0.642 (TASK-1611). | step 7, electronics |
-| S5.1 | Decision and empty module `Design.Electric`. Done at v0.655 (TASK-0802). | step 7, electronics |
-| S5.2 | Solver. Done at v0.659 (TASK-0803). | step 7, electronics |
-| S5.3 | Models, sign rule, missing number. Done at v0.664 (TASK-0804). | step 7, electronics |
-| S5.4 | Fuse, short circuit, heat of a wire, battery. Done at v0.676 (TASK-0805). | step 7, electronics |
 | S5.5 | Saved data 1: sheet and component. One sheet for a motor, shared with S3.2. | step 7, electronics |
 | S5.6 | Saved data 2: connections, nets, `CheckElectric`. | step 7, electronics |
 | S5.7 | The other sheets of the first 15, with `sts3215-c046` and `xl330-m288`. Reader A, then reader B alone. | step 7, electronics |
@@ -608,7 +447,6 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S6.0 | Answers of E5 to E7: cases 36 to 44 and 50. Done at v0.644 (TASK-1602). | step 7, control |
 | S6.1 | Column "Programmer": the four folded lines under the list (Scène, Capteurs, Conditions, Essais), and the full list: group, repeat, wait with a maximum, output. The line Scène is absent until S7.13 brings the floor. | step 7, control |
 | S6.2 | Sensors with names, in the orders. | step 7, control |
 | S6.3 | Wire through a joint, calculation. | step 7, control |
@@ -623,7 +461,6 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S7.0 | Cases as data with DAT-113, and the ADR of the method. Folder `Design.Tests/Mechanics/Cases/Ground/`, no new test project. The program for the long cases of all blocks starts here. Done at v0.679 (TASK-0808). | 14 |
-| S7.1 | Contact solver. Done at v0.681 (TASK-0809). | 14 |
 | S7.2 | Step with contact, free base. One quaternion step, which S11.7 uses again. | 14 |
 | S7.3 | Shapes on the floor. | 14 |
 | S7.4 | Does it stand? Friction needed. | 14 |
