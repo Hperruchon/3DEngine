@@ -120,6 +120,7 @@ row that left is never used again.
 - B4.2 — A drawn contour becomes hollow with its rounds, and a sharp corner is said. v0.695, TASK-1211, ADR-0608.
 - B2.4 — The walls stand in the one list of the checks, with a limit that has a measure and a source. v0.696, TASK-0671, ADR-0307.
 - P0.505 — More rows can start while the window is made: a new row B3.5, fewer needs, and answers for four blocks. v0.697, TASK-1212, ADR-0291.
+- S2.6 — A motor follows its order, or the calculation says why it cannot. v0.698, TASK-1621.
 
 ## Track 0 — Foundations
 
@@ -548,7 +549,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S2.3 | Tree, needed effort, joint forces. Done at v0.680 (TASK-1618). | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. Done at v0.686 (TASK-1619). | 13 |
 | S2.5 | Friction, stops, solver. Done at v0.689 (TASK-1620). | 13 |
-| S2.6 | Motor, ratio, protection, low and high runs. | 13 |
+| S2.6 | Motor, ratio, protection, low and high runs. Done at v0.698 (TASK-1621). | 13 |
 | S2.7 | Outside judge (MuJoCo, PC only) and speed on PC and phone. | 13 |
 
 ### S3 — A machine in the window, then MACHINES STOP 1 (second lane)

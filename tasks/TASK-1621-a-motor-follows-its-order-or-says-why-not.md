@@ -1,7 +1,7 @@
 ---
 id: 1621
 title: A motor follows its order, or the calculation says why it cannot
-status: Active
+status: Done
 phase: S2.6
 opened: 2026-12-25
 depends-on: [1620]
@@ -91,9 +91,13 @@ missing value or an unknown decides.
 - 2026-12-25: the second look found one medium error: a release at the end of the program gave no word. It is corrected, with a test. The slow tests are shorter. Of 50 planted errors, 50 make a test fail.
 
 ## Outcome
-Status: Active
+Status: Done · commits dfafdc6d, 7e3068b5, 0c516ea2, b669e649 and the commit that closes this task · v0.698
 
 ## Method
 Mechanical: the formulas of the sheet, the tests of the cases, the lists, the roadmap, the ledger.
 Judgement:  the driver of a motor aims once in each step. Each combination of low and high values has its run, not the two that the sheet gave.
 Weakest:    the lag of a motor that is too weak settles slowly.
+Open for S3.6: the query must read the times of the outside forces in the forces themselves. With no time given for a force that changes, the word can be a false "good".
+Self-review: Another agent reviewed the row and calculated two of its cases again. It found 4 high, 4 medium and 2 low findings, and all are corrected with a test. The second
+look found 1 medium one: a release at the end of the program gave no word. It is corrected too. When only some motors are released, the word stays "not verified": to leave out
+the hold of the other motors can give a false "good".
