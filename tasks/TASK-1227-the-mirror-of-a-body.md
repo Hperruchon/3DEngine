@@ -67,6 +67,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - docs/register.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
@@ -111,10 +112,12 @@ An agent makes the mirror of a part, and the two parts stay equal after each cha
   a test of `MirrorBodyTests` fail.
 
 Self-review: the diff was read before the review. A public field that nobody used left `JoinedMirrorStep`.
+Review: three medium and two low findings, all corrected. The shape, the place and the volume agree with a second calculation by hand.
 
 ## Progress
 
 - 2026-12-25 · The commands, the kernel, the texts, the decision and 20 tests.
+- 2026-12-25 · The findings of the review: the typed mass and direction of a copy stay with it, a screw is always named, and the role goes to the copy.
 
 ## Outcome
 

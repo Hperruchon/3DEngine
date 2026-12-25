@@ -397,6 +397,49 @@ public sealed class MirrorBodyTests
         static List<string> Words(CommandResult result) => result.Outputs.TryGet<List<string>>("notTaken", out var words) ? words! : throw new InvalidOperationException("No words.");
     }
 
+    // Item 8: a screw names the first form of its body, so a later step does not hide it. The role goes to the copy.
+    [NativeManifoldFact]
+    public async Task The_Copy_Names_The_Screws_And_Takes_The_Role()
+    {
+        using var objects = new PlantedObjects();
+        var plate = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 });
+        var holed = await objects.Made(new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 5.5 });
+        await Applied(objects, new AddScrewCommand { BodyId = holed, HoleFeatureId = holed, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "+z", Size = "M5", Length = 20, Head = Contracts.Fasteners.ScrewRecord.SocketHead });
+        var body = await objects.Moved(holed, 50, 0, 0);
+        await Applied(objects, new SetBodyRoleCommand { BodyId = body, Role = "context" });
+        var made = await Applied(objects, New(body));
+        Assert.True(made.Outputs.TryGet<List<string>>("notTaken", out var words));
+        Assert.True(made.Outputs.TryGet<Guid>("bodyId", out var copy));
+        Assert.Equal(["screws"], words);
+        Assert.Equal("context", (await Record(objects, copy)).Role);
+    }
+
+    // Item 8: a mass and a direction down that a person typed on the copy stay with the copy when its source moves and when its plane changes.
+    [NativeManifoldFact]
+    public async Task The_Copy_Keeps_Its_Own_Making()
+    {
+        using var objects = new PlantedObjects();
+        var body = await objects.Moved(await objects.Block(0, 10, 0, 20, 0, 30), 100, 60, 20);
+        var copy = await objects.Made(New(body));
+        await Applied(objects, new SetBodyProcessCommand { BodyId = copy, DownX = 1, DownY = 0, DownZ = 0 });
+        await Applied(objects, new SetBodyMassCommand { BodyId = copy, Mass = "12", State = "measured", Source = "scale" });
+        await Kept(1);
+
+        // The down of the copy is the face -x of the source, which is on the side -x after a mirror about xz.
+        await Applied(objects, new SetMirrorCommand { MirrorId = copy, Plane = "xz" });
+        await Kept(-1);
+        await Applied(objects, new UndoCommand());
+        await Kept(1);
+        await Applied(objects, new TranslateCommand { BodyId = body, Dx = 5, Dy = 0, Dz = 0 });
+        await Kept(1);
+
+        async Task Kept(double x)
+        {
+            var row = (await objects.Asked<MakingInfo>(new GetMakingQuery())).Bodies.Single(item => item.BodyId == copy);
+            Assert.Equal((x, 0.0, 0.0, "measured"), (row.Down!.X, row.Down.Y, row.Down.Z, row.Mass!.State));
+        }
+    }
+
     // An instance and a pattern of a mirrored copy are mirrored too. MakeIndependent gives a mirrored body of its own, which stays when the source changes.
     [NativeManifoldFact]
     public async Task A_Copy_Of_The_Copy_Is_Mirrored_Too()

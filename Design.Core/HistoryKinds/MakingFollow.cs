@@ -51,9 +51,12 @@ internal static class MakingFollow
                     return;
                 // ADR-0805 item 2 (row S3.1, TASK-1622): a move gives a new key to the same shape, so a typed mass is still the one of the body.
                 // An instance follows its source to the new key. A body with a fault shows its last good shape, so its mass gets no new key.
-                var stays = step?.Move is not null && consumed[0].OwnFault() is null && own.MassGeometry == consumed[0].GeometryKey;
-                Add(own.BodyId, Through(owner.Mirror, In(place, Through(owner.Mirror, own))) with { MassGeometry = stays ? made!.GeometryKey : own.MassGeometry });
+                var stays = step?.Move is not null && consumed[0].OwnFault() is null && own.MassGeometry == Key(owner, consumed[0]);
+                Add(own.BodyId, Through(owner.Mirror, In(place, Through(owner.Mirror, own))) with { MassGeometry = stays ? Key(owner, made!) : own.MassGeometry });
             }
+
+            // ADR-0617 item 4: the shape of a mirrored copy has its own key.
+            static Guid Key(BodyRecord owner, BodyRecord shape) => owner.Mirror is { } mirror ? Mirrors.Key(shape.GeometryKey, mirror) : shape.GeometryKey;
 
             // ADR-0617 item 8: a mirrored copy keeps its own direction in its mirrored shape, and the step turns the shape of the source.
             static MakingRecord Through(BodyDirection? mirror, MakingRecord? making)

@@ -131,7 +131,7 @@ public sealed class MirrorBodyCommandHandler : ICommandHandler, ICommandEncoder
         }
 
         return (new BodyRecord(new BodyHandle(copyId), BodyRecord.InstanceKind, Geometry: key, Fault: source.Fault,
-            Placement: Placements.Stored(placement), Source: source.Handle.Id, Mirror: normal), null);
+            Placement: Placements.Stored(placement), Source: source.Handle.Id, Role: named.Role, Mirror: normal), null);
     }
 
     private static Task<CommandHandlerResult> Joined(MirrorBodyCommand mirror, Document document, IGeometryBackend backend)
@@ -181,9 +181,10 @@ public sealed class MirrorBodyCommandHandler : ICommandHandler, ICommandEncoder
         var fits = ((IDocumentView)document).Records<FitRecord>().SelectMany(fit => new[] { fit.FaceA, fit.FaceB }).Select(face => new FaceTag(face.FeatureId, face.Element, face.ItemId)).ToList();
         if (fits.Count > 0 && KernelProjection.Solid(KernelWalk.Of(document), bodyId).Solid is { } solid && KernelProjection.Tags(solid).Overlaps(fits))
             words.Add("fits");
-        if (((IDocumentView)document).Records<Contracts.Fasteners.ScrewRecord>().Any(screw => screw.BodyId == bodyId))
+        var body = document.Bodies.First(item => item.Handle.Id == bodyId);
+        if (((IDocumentView)document).Records<Contracts.Fasteners.ScrewRecord>().Any(screw => screw.BodyId == GroupResults.Identity(body)))
             words.Add("screws");
-        if (document.Bodies.FirstOrDefault(body => body.Handle.Id == bodyId) is { } body && MakingResults.Of(document, body).Making?.Mass is not null)
+        if (MakingResults.Of(document, body).Making?.Mass is not null)
             words.Add("mass");
         return words;
     }

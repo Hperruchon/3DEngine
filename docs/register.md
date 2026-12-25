@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0115 |
+| R-0106 to R-0299 | B | R-0116 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0702 |
@@ -241,6 +241,16 @@ runs again, and it can then lose a face too. An example is a plate with two rows
 row can take this rib away. The command is applied, the joint has no face, and no message says it. `SetBoxSize`, `SetChamfer`, `SetRound`
 and `RemoveFeature` have the same fault.
 Exit: each command that starts a rebuild names the joint, the screw, the fit or the requirement that lost its face, with a test for a later step.
+
+### R-0116 · A view draws the circle of a hole for one copy of a part only
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Drawing/ViewEdges.cs`, TASK-1227
+A view keeps one curve for each face name. A part and its copy have the same face names. The top view of a plate with a hole and of its
+copy draws the two outlines, but the circle of one hole only. The fault is older than the mirror, and a plain copy has it too.
+Exit: the view keeps one curve for each body and each face name, with a test on a part and its copy.
 
 ## Accepted compromises
 

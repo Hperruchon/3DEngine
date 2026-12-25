@@ -65,8 +65,9 @@ that (ADR-0191 item 1). No turn gives the mirror of a part, so the mirror must b
    name. Each other mirrored face has the identifier of the mirror, the word of its source face, and an item that comes from the name of the source face.
 7. **The change.** `SetMirror` takes `mirrorId` and another plane. A new part goes where `MirrorBody` would put it now, and a part that a joint holds is refused.
    A joined mirror follows the rules of ADR-0609: a face that something reads cannot leave. `RemoveFeature` takes a joined mirror out.
-8. **What the copy takes.** The copy has the material, the filling, the process and the mirrored direction down of its source. It has no joint, no fit, no screw
+8. **What the copy takes.** The copy has the role, the material, the filling, the process and the mirrored direction down of its source. It has no joint, no fit, no screw
    and no typed mass. The output `notTaken` names each of them that the source has: `joints`, `fits`, `screws`, `mass`. The inertia comes from its own shape.
+   A mass and a direction that a person types on the copy stay with it: `SetMirror` keeps the mass, and the direction stays on the same face.
 9. **The answer.** `GetBodies` and `GetBodyInfo` give `mirrored`. `GetFeatures` gives the mode and the plane in effect in `choices`.
 
 ## Alternatives considered

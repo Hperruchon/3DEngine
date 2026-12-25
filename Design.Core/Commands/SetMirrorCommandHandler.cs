@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Making;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Features;
@@ -60,14 +61,28 @@ public sealed class SetMirrorCommandHandler : ICommandHandler, ICommandEncoder
             if (JointTree.HolderOf(document, copy.Handle.Id) is { } joint)
                 return Failure(DiagnosticCodes.JointPlaced, $"The body '{copy.Handle.Id}' is the child of the joint '{joint.Id}', and the joint gives its placement.");
             if (KernelProjection.Source(FeatureGraph.Of(document), mirror.BodyId) is not { } source)
-                return Failure(DiagnosticCodes.InstanceSourceGone, $"The source '{mirror.BodyId}' of the mirrored copy '{copy.Handle.Id}' is gone.");
+                return Failure(DiagnosticCodes.InstanceSourceGone, $"The body '{mirror.BodyId}' that the mirror '{copy.Handle.Id}' was made from is not in the project now, so the mirror cannot take another plane. The copy stays as it is. Make a new mirror.");
             var (made, error) = MirrorBodyCommandHandler.Copy(set, source, copy.Handle.Id, document, backend);
             if (made is null)
                 return Task.FromResult(CommandHandlerResult.Failure(error!));
             List<BodyRecord> changed = [copy with { Placement = made.Placement, Mirror = made.Mirror, Geometry = made.Geometry, Fault = made.Fault }];
             changed.AddRange(JointTree.Below(document, document.Joints, copy.Handle.Id, Placements.Of(made)));
-            return Task.FromResult(CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["mirrorId"] = set.MirrorId }), changedBodies: changed));
+            return Task.FromResult(CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["mirrorId"] = set.MirrorId }), changedBodies: changed, changes: Making(copy, made)));
         }
+
+        // The making that the person typed on the copy: the direction down stays on the same face of the source, and a typed mass is still the one of the copy.
+        IReadOnlyList<RecordChange> Making(BodyRecord copy, BodyRecord made)
+        {
+            var origin = MakingResults.OriginOf(copy);
+            if (document.FindRecord(typeof(MakingRecord), origin) is not MakingRecord own)
+                return [];
+            var after = own with { MassGeometry = own.MassGeometry == copy.GeometryKey ? made.GeometryKey : own.MassGeometry };
+            if (own.Down is { } down && copy.Mirror != made.Mirror)
+                after = after with { Down = Through(made.Mirror, Through(copy.Mirror, down)) };
+            return after == own ? [] : [MakingResults.Change(origin, own, after)];
+        }
+
+        static BodyDirection Through(BodyDirection? mirror, BodyDirection down) => mirror is null ? down : Mirrors.Direction(down, mirror);
 
         Task<CommandHandlerResult> Joined(MirrorBodyCommand mirror)
         {
