@@ -87,6 +87,10 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 - 2026-12-25: the quick check found that the second part of the two checks kept the Document (ADR-0276 item 4). `GapLimit.Curves` now reads all
   bodies in the first part.
 - 2026-12-25: the comment of `GapLimit.Curves` names the test of this rule and not the ADR, whose list does not hold the file.
+- 2026-12-25: a second review found a false "pass" where a round comes out of a flat face at a small angle, and a false "fail" at a thin wall that the
+  true hole removes. The inner edge now has its distance, and the thin wall is "undecided". Eight more tests. Planted faults: the two
+  rules of the inner edge together, the rule of its corner, and the two rules of the thin wall are caught. The rule of the edge alone is not caught: in each
+  case that we tried, a flat end touches the edge, and the rule of the corner gives the same distance.
 
 ## Outcome
 Status: Active

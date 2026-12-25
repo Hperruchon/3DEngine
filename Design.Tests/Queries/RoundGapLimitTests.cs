@@ -193,6 +193,62 @@ public sealed class RoundGapLimitTests
         Assert.Equal(word, await Word(objects, limit));
     }
 
+    // A round that comes out of a flat face at a small angle: its true surface goes past the drawn edge, over the flat face. It comes out by 1.082 or
+    // 0.295. In the first case the true bodies share a place, and in the others the true gap is 0.016 and 0.0215.
+    [NativeManifoldTheory]
+    [InlineData(98.9177, 0, 0.05, 14.0981, 0.05)]
+    [InlineData(98.9177, 0, 0.1, 14.0981, 0.1)]
+    [InlineData(99.7053, 0.02771, 0.1, 6.5725, 0.1)]
+    public async Task A_Round_That_Comes_Out_Of_A_Flat_Face_Decides(double face, double turn, double gap, double low, double limit)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Joined(await objects.Block(0, face, -60, 60, -5, 5), await Turned(objects, await objects.Bar(200, 0, 0, -8, 8), turn));
+        await objects.Block(face + gap, face + 5, low, low + 20, -5, 5);
+
+        Assert.Equal(LimitCheck.Undecided, await Word(objects, limit));
+    }
+
+    // A steep end goes across the inner edge, so the true corner is farther from the drawn one than the true edge. The true bodies share a place there.
+    [NativeManifoldFact]
+    public async Task The_Corner_Of_A_Round_That_Comes_Out_Of_A_Flat_Face_Decides()
+    {
+        using var objects = new PlantedObjects();
+        var half = Math.Atan(4) / 2;
+        var part = await objects.Joined(await objects.Block(0, 98.9177, -60, 60, -20, 20), await objects.Bar(200, 0, 0, -20, 20));
+        var below = await objects.Made(new RotateCommand { BodyId = await objects.Block(-300, 300, -300, 300, -600, 0), Qw = Math.Cos(half), Qx = Math.Sin(half), Qy = 0, Qz = 0 });
+        await Common(objects, part, await objects.Moved(below, 0, 14.2, 0));
+        await objects.Block(98.9677, 104, 14.2, 20, 0, 5);
+
+        Assert.Equal(LimitCheck.Undecided, await Word(objects, 0.05));
+    }
+
+    // The same flat face is on its limit far from the round, so its word is sure.
+    [NativeManifoldFact]
+    public async Task A_Flat_Face_Passes_Far_From_The_Round_That_Comes_Out_Of_It()
+    {
+        using var objects = new PlantedObjects();
+        await objects.Joined(await objects.Block(0, 98.9177, -60, 60, -5, 5), await objects.Bar(200, 0, 0, -5, 5));
+        await objects.Block(99.2177, 104, 40, 50, -5, 5);
+
+        Assert.Equal(LimitCheck.Pass, await Word(objects, 0.3));
+        Assert.Equal(LimitCheck.Fail, await Word(objects, 0.301));
+    }
+
+    // The drawing leaves a wall of 0.07 beside the hole, and the true hole removes it. The true gap of the first block is 3.07, and its drawn gap is
+    // 0.2. The second block is in the drawn wall. The third wall is 2 thick and stays, so its word is sure.
+    [NativeManifoldTheory]
+    [InlineData(99.95, 100.15, LimitCheck.Undecided)]
+    [InlineData(99.95, 99.93, LimitCheck.Undecided)]
+    [InlineData(102, 102.2, LimitCheck.Fail)]
+    public async Task A_Wall_That_The_True_Hole_Removes_Does_Not_Fail(double wall, double from, string word)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Block(-120, wall, -120, 120, -5, 5), await Turned(objects, await objects.Bar(200, 0, 0, -6, 6), HalfFacet));
+        await objects.Block(from, from + 5, -0.1, 0.1, -5, 5);
+
+        Assert.Equal(word, await PairWord(objects, 1));
+    }
+
     // Two flat cuts at small angles make a point on the round face. The point goes out by more than each of its two edges: the block across it is
     // 0.05 from the true point and 1.19 from the drawn one.
     [NativeManifoldFact]

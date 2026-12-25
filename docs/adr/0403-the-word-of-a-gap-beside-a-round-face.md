@@ -45,6 +45,9 @@ function on such a body.
      uses the same numbers. They replace 0.0025 and 0.035 of ADR-0299 item 6.2, which refused to judge good parts.
    - At a sharp edge where another face cuts a round face, the true edge is farther from the drawn edge. The distance is the depth divided by the sine
      of the angle of the edge. At a point of two cuts it is longer. `CutRoundEdge` gives this distance for each facet.
+   - At an inner edge, where a round face comes out of another face at less than 90 degrees, the true surface goes past the drawn edge. The distance
+     is the same: the depth divided by the sine.
+   - A wall behind a hole that is not thicker than the depth can be absent in the true part. The word beside it is "undecided" and not "fail".
    - A round face with no curve in the design, as a torus, has a depth of 0.01 of its size, and it counts for the two sides.
 2. **Only the faces of the near place count.** A large round face far from the gap does not change the word of two flat faces. When the drawing
    and the depth do not decide, the curve of the design does: the centre of a ball or the axis of a shaft with the radius, and the two ends of the axis.
@@ -70,7 +73,7 @@ function on such a body.
 
 ## Consequences
 
-**Good.** No round part passes because of its drawing, with the one exception of the last item below. A shaft, a ball and a round have the same depth in the three checks.
+**Good.** No round part passes because of its drawing, with the exceptions of the last three items below. A shaft, a ball and a round have the same depth in the three checks.
 
 **Bad.**
 
@@ -79,6 +82,8 @@ function on such a body.
 - The thin sharp edge of a cut round part has a longer distance, so its word is "undecided" more often.
 - A torus that a cut makes very small can have a depth that is too small, because its size gives the depth.
 - A true round surface that comes out of a flat face by less than the depth, where the drawing is all inside, is not seen.
+- At an inner edge, the rule reads the face that touches the round face. When this face is a strip that is narrower than the distance of the rule, the
+  true surface can go over the next face too, and that part is not counted.
 
 ## History
 

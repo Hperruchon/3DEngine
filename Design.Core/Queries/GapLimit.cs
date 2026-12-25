@@ -46,12 +46,13 @@ internal static class GapLimit
         return Clear(pair, a, b, least, ct) ? LimitCheck.Pass : LimitCheck.Undecided;
     }
 
-    // How far the true body can be behind a point of the drawn body: the distance of each hole whose true wall can go past the point.
+    // How far the true body can be behind a point of the drawn body: the distance of each hole whose true wall can go past the point. It has no limit
+    // when the true hole can remove the wall at the point.
     private static double Behind(Side side, DatumPoint point)
     {
         var at = new FlatGap.Point(point.X, point.Y, point.Z);
-        return side.Drawn.Around(side.Faces.Inward.Keys, at, facet => side.Faces.Behind(facet) + LengthTolerance.Length)
-            .GroupBy(facet => facet.Tag).Sum(face => face.Max(side.Faces.Behind));
+        var near = side.Drawn.Around(side.Faces.Inward.Keys, at, facet => side.Faces.Behind(facet) + LengthTolerance.Length).ToList();
+        return near.Exists(side.Faces.IsThin) ? double.PositiveInfinity : near.GroupBy(facet => facet.Tag).Sum(face => face.Max(side.Faces.Behind));
     }
 
     // True when no true round face can be nearer than the least gap. Only the two faces of a place count, so a large round face far from the gap
@@ -98,7 +99,7 @@ internal static class GapLimit
 
     // True when the true bodies are nearer than the least gap for sure. The drawn bodies share a place, and only a hole can take it from the true
     // ones: its true wall is behind its facets. The two bodies cannot be farther apart than the depths of the holes at this place, and an overlap that
-    // is larger than the layers behind the facets of these holes is an overlap of the true bodies.
+    // is larger than the layers behind the facets of these holes is an overlap of the true bodies. A thin wall that the true hole can remove is a layer.
     private static bool Overlap(PairCheck pair, Side a, Side b, double least)
     {
         var (apart, layers) = (0.0, 0.0);
@@ -107,8 +108,9 @@ internal static class GapLimit
         {
             foreach (var face in side.Body.Solid.Polygons.Where(polygon => side.Faces.Inward.ContainsKey(polygon.Tag)).GroupBy(polygon => polygon.Tag))
             {
-                var near = face.Select(polygon => (Piece: new NearestPoints.Piece(polygon.Vertices), Depth: side.Faces.Behind(polygon))).Where(facet => Near(facet.Piece, place, facet.Depth)).ToList();
-                apart += near.Select(facet => facet.Depth).DefaultIfEmpty(0).Max();
+                var near = face.Select(polygon => (Piece: new NearestPoints.Piece(polygon.Vertices), Depth: side.Faces.Behind(polygon), Thin: side.Faces.IsThin(polygon)))
+                    .Where(facet => Near(facet.Piece, place, facet.Depth)).ToList();
+                apart += near.Select(facet => facet.Thin ? double.PositiveInfinity : facet.Depth).DefaultIfEmpty(0).Max();
                 layers += near.Sum(facet => Math.Sqrt(facet.Piece.Normal.Dot(facet.Piece.Normal).ToDouble()) / 2 * facet.Depth);
             }
         }

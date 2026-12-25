@@ -15,6 +15,7 @@ internal sealed class RoundFaces
     private readonly HashSet<FaceTag> _whole = [];
     private readonly Dictionary<KernelPolygon, double> _out = [];
     private readonly Dictionary<KernelPolygon, double> _in = [];
+    private readonly HashSet<KernelPolygon> _thin = [];
 
     // The curves are null for a file of triangles, which does not say which of its faces is round.
     public RoundFaces(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve>? curves)
@@ -38,6 +39,7 @@ internal sealed class RoundFaces
 
         if (_outward.Count + _inward.Count == 0)
             return;
+        _thin = CutRoundEdge.Thin(solid, _inward);
         (_out, _in) = (CutRoundEdge.Reaches(solid, _outward), CutRoundEdge.Reaches(solid, _inward));
         foreach (var (reaches, faces) in new[] { (_out, _outward), (_in, _inward) })
         {
@@ -59,6 +61,9 @@ internal sealed class RoundFaces
     public double Out(KernelPolygon facet) => _out.TryGetValue(facet, out var reach) ? reach : _outward.GetValueOrDefault(facet.Tag);
 
     public double Behind(KernelPolygon facet) => _in.TryGetValue(facet, out var reach) ? reach : _inward.GetValueOrDefault(facet.Tag);
+
+    // True for a facet of a hole when the true hole can remove the wall behind it. The true body can then be at any distance.
+    public bool IsThin(KernelPolygon facet) => _thin.Contains(facet);
 
     // The longest distance of a round face from its facets, on each side.
     public double Reach(FaceTag tag) => Math.Max(_outward.GetValueOrDefault(tag), _inward.GetValueOrDefault(tag));
