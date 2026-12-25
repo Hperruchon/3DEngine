@@ -236,6 +236,7 @@ Design.Mechanics.Motors.Transmission : used by row S3.6
 Design.Mechanics.Solid.Element27 : used by row S8.10
 Design.Mechanics.Solid.Front : used by row S8.10
 Design.Mechanics.Solid.Grid : used by row S8.10
+Design.Mechanics.Solid.GridStudy : used by row S8.10
 Design.Mechanics.Solid.HeldSolid : used by row S8.10
 Design.Mechanics.Solid.PressureLoad : used by row S8.10
 Design.Mechanics.Solid.SolidAnswer : used by row S8.10

@@ -78,6 +78,7 @@ Design.Tests.Repeat.MirrorBodyTests | Design.Tests/Repeat/Cases
 Design.Tests.Repeat.RepeatShapeTests | Design.Tests/Repeat/Cases
 Design.Tests.Repeat.SetRepeatTests | Design.Tests/Repeat/Cases
 Design.Tests.Mechanics.Solids.HeldSolidTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
+Design.Tests.Mechanics.Solids.GridStudyTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
 Design.Tests.Mechanics.Solids.SolidQuestionTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
 Design.Tests.Mechanics.InertiaTests | Design.Tests/Mechanics/Cases/MOT-15.json Design.Tests/Mechanics/Cases/MOT-15b.json testdata/stl/bracket.stl
 Design.Tests.Rounds.CornerTests | Design.Tests/Rounds/Cases

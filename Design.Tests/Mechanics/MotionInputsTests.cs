@@ -200,7 +200,7 @@ public sealed class MotionInputsTests
         var screw = await project.Do(new AddTransmissionCommand { SheetId = gear, DriverJointId = pivot, DrivenJointId = slider, Lead = "8" }, "transmissionId");
         var orders = $$"""[{"do":"moveTo","axis":"joint:{{pivot}}","to":"30","unit":"deg","in":"1"}]""";
         var motion = await project.Motion([ground], orders);
-        SetMotionCommand Motion(string name, string to) => new() { MotionId = motion, MotionName = name, Orders = orders.Replace("30", to), HeldBodyIds = ground.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1 };
+        SetMotionCommand Motion(string name, string to) => new() { MotionId = motion, MotionName = name, Orders = orders.Replace("\"30\"", $"\"{to}\""), HeldBodyIds = ground.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1 };
         var (lighter, steel, stronger) = (Motion("Walk", "31"), await project.Sheet("material", Value("density", "7850", "kg/m3")), await Motor("1500"));
 
         var question = new MotionQuery(motion);

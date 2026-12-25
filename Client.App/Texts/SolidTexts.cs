@@ -16,6 +16,9 @@ internal static class SolidTexts
         SolidFault.NotEnded => "strength.solid-not-ended",
         SolidFault.BesideASupport => "strength.solid-support-edge",
         SolidFault.NotAccurate => "strength.solid-too-thin",
+        SolidFault.GridsDoNotMatch => "strength.solid-grids",
+        SolidFault.NotOrderly => "strength.solid-not-steady",
+        SolidFault.LetsGoInPart => "strength.solid-lets-go",
         _ => throw new ArgumentOutOfRangeException(nameof(fault)),
     });
 }
