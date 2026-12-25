@@ -80,7 +80,7 @@ public class SmallMathsTests
     public void A_Turn_That_Does_Not_Have_The_Length_1_Is_Refused()
     {
         var turn = UnitQuaternion.About(Z, 1);
-        foreach (var wrong in new UnitQuaternion[] { default, new(0.7, 0, 0, 0.7), new(double.NaN, 0, 0, 1) })
+        foreach (var wrong in new UnitQuaternion[] { default, new(0.7071, 0, 0, 0.7071), new(1 + 1e-9, 0, 0, 0), new(double.NaN, 0, 0, 1) })
         {
             Assert.Throws<InvalidOperationException>(() => wrong * X);
             Assert.Throws<InvalidOperationException>(() => wrong * turn);
@@ -194,6 +194,10 @@ public class SmallMathsTests
     [InlineData(1, 0, 1, 1, 1, 2, false)]
     [InlineData(1, 1, 0, 1, 0, 1, false)]
     [InlineData(1, 1, 1, 1 + 1e-4, 1 + 1e-2, 2 + 1e-2, true)]
+    // The same system with three joints in other units. A joint that touches no other one counts in the size only.
+    [InlineData(1099511627776.0, 1048576.0, 1, 1 + 1e-4, (1 + 1e-2) / 1048576, (2 + 1e-2) / 1099511627776.0, true)]
+    [InlineData(1, 1, 0, 1 + 1.1e-11, 0, 1, false)]
+    [InlineData(1, 1, 0, 1 + 1.6e-11, 0, 1, true)]
     public void The_Error_Of_One_Joint_Counts_In_The_Next_Ones(double xx, double xy, double xz, double yy, double yz, double zz, bool solves)
     {
         // Each order of the joints gives the same answer.

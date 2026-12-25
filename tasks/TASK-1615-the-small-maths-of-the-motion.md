@@ -64,3 +64,4 @@ The row S2.1 of `docs/design/order.md`. The row S2.2 waits for it. S1.1 made a v
 - 2026-12-25: the findings of the review are corrected. The solver now estimates the error of the whole answer, a turn that does not have the length 1
   is refused, and the test reads MOT-15. Of 49 planted faults, 48 made a test fail. The other one changes no result. Left: the second look at this
   correction, the lists, the checks.
+- 2026-12-25: the second look accepts the estimate and found four low findings. They are corrected. Of 54 planted faults, 53 made a test fail.

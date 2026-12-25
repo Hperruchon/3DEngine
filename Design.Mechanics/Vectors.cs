@@ -58,8 +58,8 @@ public readonly record struct SymmetricMatrix(double XX, double YY, double ZZ, d
     }
 }
 
-// A turn as four numbers with the length 1. Another length gives a false place, and the default value has the length 0, so each use refuses
-// them. The rounding of many products adds up: a turn that the step carries from one instant to the next needs its length corrected.
+// A turn as four numbers with the length 1. Another length gives a false place, and the default value has the length 0, so each product
+// refuses them. A turn that comes from a file with few digits, or that the step carries through many instants, needs its length corrected first.
 public readonly record struct UnitQuaternion(double W, double X, double Y, double Z)
 {
     // The turn about an axis of any length, in rad. It is counterclockwise for an eye that the axis points at.

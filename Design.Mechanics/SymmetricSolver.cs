@@ -5,7 +5,8 @@ namespace Design.Mechanics;
 // Solve for each column of JT.
 public sealed class SymmetricSolver
 {
-    // The largest error of an answer that comes out, as a part of the whole answer. The outside judge of S2.7 permits 0.1 % on an effort.
+    // The largest error of an answer that comes out, as a part of the whole answer, with each number weighted by the root of its diagonal. A
+    // number that is very small beside the others can have a larger error of its own. The outside judge of S2.7 permits 0.1 % on an effort.
     private const double LargestError = 1e-4;
 
     // 2^-52, the step between 1 and the next double.
