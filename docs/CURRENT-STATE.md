@@ -1432,3 +1432,24 @@ corrected, each with a test. A second look at
 the correction found one more critical finding, a wall lost behind an upright end at an angle, and one low one. Both are corrected, each with a
 test, and it accepts ADR-0299 with this correction. The app was not started by hand. This task did not read a run of main. Tests: 56 more.
 New diagnostic codes: 0.
+
+## v0.664 — Each load and each wire of a circuit gets a word that holds for each value inside its sides (S5.3, TASK-0804)
+
+A person sees no change. `CheckElectric` (S5.6) is the first program that calls these functions.
+
+- `CircuitLines` gives the word of a load and of a conductor. "Good": the line passes with all motors blocked and the worst side of each number.
+  "Refused": one blocked motor alone fails, also with the best side of each number that nobody knows. In each other case it depends.
+- A battery is full, then empty, so its two ends happen for certain. A contact or the tolerance of a supply is one number that nobody knows.
+- In a usual circuit, the side of each number follows from the shape of the circuit. With a loop or two currents that go against each other, each choice
+  is tried, up to 1,024. Above this count, one battery with a margin still gets "good". Each other case is "not verified".
+- `MotorRow` gives the constants of a motor from its sheet, its spread of 10 % and a motor that turns behind its driver.
+- `MissingNumber.Limit` gives the largest value of a missing number for which the line passes. `CircuitChecks` has the limit of 30 V.
+- For 200 nets, all voltages take 0.2 to 4 s, and one solve less than 1 ms, on this PC.
+
+The sheet `electronique`, sections 4.5, 4.6 and 9, changes. Its rule of the signs is gone. It looked at one number at a time, and it stopped too early when two
+numbers need each other: two packs with one shared minus wire got a false "good" of 0.25 V.
+
+The cases ELE-06, 07, 09, 11 to 16, 45, 47 and 49 pass. A search with each choice judged the words of small machines: 13.7 million circuits with the final code, no false "good" and no false
+"refused". Two reviews by another agent, with its own solver, found 2 critical, 2 high, 7 medium and 6 low findings. All are corrected. The critical ones
+were two false "good" of the first form. Of 54 planted faults, 53 made a test fail, and the task names the other one.
+New tests: 30. New diagnostic codes: 0. These results are local, on Windows. The phone was not used.

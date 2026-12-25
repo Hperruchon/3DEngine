@@ -1,7 +1,7 @@
 ---
 id: 0804
 title: Each load and each wire of a circuit gets a word that holds for each value inside its sides
-status: Active
+status: Done
 phase: S5.3
 opened: 2026-12-25
 depends-on: [0803]
@@ -89,3 +89,17 @@ high side, and motors can be blocked together or alone.
   decided too late.
 - 2026-12-25: fifty-four planted faults: fifty-three make a test fail. For the last one, a pin on the wrong side, another rule gives the same answer.
 - 2026-12-25: `main` at v0.663 is in the branch. Two lists had a conflict, and each one keeps the lines of the two sides.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commits 53f6dbd6, a8423937 and 2a9fe8a6, and the commit that closes this task · v0.664
+
+## Method
+Mechanical: the lists of the known cases, of the readers and of the counts.
+Judgement:  the side of each number follows from the shape of the circuit, and not from the sign of a change as the sheet said. "Refused" needs a proof:
+the end of a battery is one, and an unknown contact is none.
+Weakest:    a machine with two packs, a loop and more than ten open numbers gets "not verified". The careful limit covers one source only.
+`CheckElectric` (S5.6) shows how often this comes.
+Self-review: a fresh agent wrote its own solver and searched for false words. First review: 2 critical, 2 high, 3 medium and 3 low findings. The method was
+replaced. Second review: 4 medium and 3 low findings. All are corrected. No review followed the last correction, because it had no high finding. The search
+with each choice ran on the final code.
