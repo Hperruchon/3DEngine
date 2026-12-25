@@ -25,7 +25,7 @@ adds it.
 - A file of v0.105 with an edit after an extrude can give another solid than the window gave then (ADR-0037).
 - A file whose log names another geometry library does not open (`E-IO-BACKEND-MISMATCH`). Another version of the same library
   gives a warning only.
-- No test opens a set of kept old projects. Until it exists, nobody can say that this list is complete.
+- `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
 **Promise 8, the same commands for all.** The window sends 45 of the 77 commands and 13 of the 37 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 32 commands have no place in the window:
@@ -147,7 +147,7 @@ A result of a simulation can vary a little between two devices, and it says so (
 
 ## Opened since 2026-12-22
 
-These limits of the old charter are open. The plan holds the work. No code of the app starts before the whole plan is finished.
+These limits of the old charter are open. The plan holds the work, and the owner gave the go on 2026-12-24.
 
 | Opened | What | Reason |
 |---|---|---|

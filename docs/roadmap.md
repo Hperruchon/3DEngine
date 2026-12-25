@@ -92,6 +92,7 @@ row that left is never used again.
 - S2.1 — The motion of linked parts has its small maths, and a solver that refuses a weak system. v0.667, TASK-1615.
 - B1.3 — The app says if the gap of a hole and its shaft is good, with the true radius. v0.668, TASK-0661, ADR-0299.
 - B2.2 — A result is kept beside the project, and a long calculation can be followed and stopped. v0.669, TASK-1206, ADR-0605.
+- P0.500 — The codebase review of 2026-12-25 is a record. v0.670, TASK-0806.
 
 ## Track 0 — Foundations
 
@@ -133,6 +134,7 @@ This track removes each condition that blocks other work.
 | P0.295 | The rebuild of a hole reads the new size of the box or of the cylinder. Before, the triangles kept the hole at its old height after `SetBoxSize` or `SetCylinderSize`, with no message, and a later edit of another part gave the body its first size again. Track 0. Done at v0.631 (TASK-0647). | 1 |
 | P0.293 | The slow tests of whole objects, of parallel load and of wide comparisons leave (the owner, 2026-12-24). A test of less than one second holds each rule that lost its last guard. Track 0. Done at v0.635 (TASK-0645). | 1 |
 | P0.296 | Five rules make the run fast (the owner, 2026-12-25; ADR-0291 item 6): what opens the way first, no answers far in advance, checks by the risk, small rows together, and no task or check that is not strictly necessary. The tool of the lanes holds the second one. Track 0. Done at v0.636 (TASK-0652). | 1 |
+| P0.500 | The codebase review of 2026-12-25 examines `b096d4e7` at v0.667. It gives the state of the 26 findings that were open, and 29 new ones: 5 high, 12 medium and 12 low. Track 0. Done at v0.670 (TASK-0806). | 1 |
 
 ## Track P — The platform
 
