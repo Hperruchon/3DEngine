@@ -6,7 +6,7 @@ topic: Process, code
 date: 2026-12-25
 supersedes: []
 superseded-by: []
-amends: []
+amends: ['0030', '0044']
 amended-by: []
 affects:
   - eng/write-set-check/ProjectNames.cs
@@ -37,7 +37,7 @@ The owner decided on 2026-12-24 that a name says what the project does, or the p
    agent on the stream of the events is a subscriber. **The word "engine"** names the design side only.
 3. **A name that a file of a person, an exported file or the phone script reads does not change.** Section 2.1 gives the list.
 4. **The settings keys are `Design:AssetFolder` and `Design:DocumentFolder`.** A host reads the old key `Engine:...` when the new
-   key is absent, so an old settings file still works.
+   key is absent, so an old settings file still works. This changes the keys of ADR-0030 item 2 and ADR-0044 item 4.
 5. **During the rename, each rule on a path holds for the old name and for the new name.** `eng/write-set-check/ProjectNames.cs`
    holds the two lists. The last merge of the row P0.286 removes the old names.
 6. **A list of files with an absent file is an error.** A filter on a name that no project has finds nothing and passes. So a gate

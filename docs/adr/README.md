@@ -43,7 +43,7 @@ names. Do not read all of them.
 | [0027](0027-text-and-panels.md) | Text and panels through Dear ImGui, drawn by a first-party renderer | Amended | Rendering, clients | 0026 | 0029, 0061, 0072, 0091, 0175 |
 | [0028](0028-body-name-and-visibility.md) | The name and the visibility of a body | Amended | Contracts, geometry | 0012, 0021 | 0037, 0049 |
 | [0029](0029-selection-and-hide-gestures.md) | The selection, the hide gestures and the frame of the camera in the desktop | Amended | Rendering, clients | 0025, 0026, 0027 | 0034, 0053, 0075, 0109, 0124 |
-| [0030](0030-document-file-in-the-desktop.md) | The document file in the desktop and for an agent | Amended | Persistence, deployment | — | 0061, 0071, 0080, 0090, 0102 |
+| [0030](0030-document-file-in-the-desktop.md) | The document file in the desktop and for an agent | Amended | Persistence, deployment | — | 0061, 0071, 0080, 0090, 0102, 0294 |
 | [0031](0031-undo-and-redo.md) | Undo and redo as commands of the log | Amended | Contracts, runtime | 0006, 0021 | 0032, 0033, 0037, 0045, 0051, 0071, 0080, 0188 |
 | [0032](0032-numeric-pad-and-evaluator.md) | The numeric pad, the expression evaluator and the keys of undo and redo | Amended | Clients, rendering | 0026, 0031 | 0034, 0076, 0098 |
 | [0033](0033-sketch-model.md) | The sketch model in the engine | Amended | Contracts, sketch | 0012, 0021, 0031 | 0035, 0045, 0051, 0052 |
@@ -57,7 +57,7 @@ names. Do not read all of them.
 | [0041](0041-snap-of-a-sketch-tap.md) | The snap of a tap of the sketch | Accepted | Clients, sketch | 0026, 0034 | — |
 | [0042](0042-vision-library.md) | The vision library and its place | Amended | Vision, boundary | — | 0047, 0103 |
 | [0043](0043-textured-quad.md) | An image on a flat rectangle of the scene | Accepted | Rendering, vision | — | — |
-| [0044](0044-asset-store.md) | The store of the assets of an account | Amended | Vision, persistence | — | 0083 |
+| [0044](0044-asset-store.md) | The store of the assets of an account | Amended | Vision, persistence | — | 0083, 0294 |
 | [0045](0045-image-on-a-datum.md) | An image on a datum, and its calibration | Amended | Contracts, vision | 0012, 0031, 0033 | 0083 |
 | [0046](0046-image-in-the-desktop.md) | The image of a datum in the desktop | Accepted | Rendering, vision, clients | — | — |
 | [0047](0047-contour-proposal.md) | The proposal of a contour and its accept as a sketch | Accepted | Vision, clients | 0042 | — |
@@ -299,7 +299,7 @@ names. Do not read all of them.
 | [0292](0292-a-gate-finds-what-nobody-uses.md) | A gate finds the code and the documents that nobody uses | Accepted | Process, code | — | — |
 | [0293](0293-the-old-documents-leave.md) | The old documents leave the repository, and git keeps them | Accepted | Process | — | — |
 | [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0074, 0275, 0280 | — |
-| [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | — | — |
+| [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | 0030, 0044 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 
 ## Topics

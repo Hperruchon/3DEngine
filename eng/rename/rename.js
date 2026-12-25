@@ -4,6 +4,7 @@
 //   node eng/rename/rename.js              renames: moves the files, then changes the names in each text file of Git
 //   node eng/rename/rename.js --check      lists each old name that stays outside the permitted places; exit code 1 when one stays
 //   node eng/rename/rename.js --writes     prints the gate files of the write set, with the old and the new path of each one
+//   node eng/rename/rename.js --binaries   after the build: compares the NuGet cache and the built folders with nuget/ and THIRD-PARTY-NOTICES.md
 //   node eng/rename/rename.js --same <commit>   shows that each file is equal to the file of the commit after the change of the names
 //
 // The rename needs the two new native packages in nuget/. When one is absent, the script stops before the first change and
@@ -88,7 +89,10 @@ const RULES = [
   // The name of the project in a sentence. The name of the app has no accents of code, except the name of the shortcut.
   [/(?<=`)(?<!shortcut `)3DEngine(?=`(?! devient))/g, 'Client.Desktop'],
   [/(?<=\bhost )3DEngine(?![A-Za-z0-9_.:])/g, 'Client.Desktop'],
-  [/(?<=(?:Engine|Design)\.[A-Za-z.]+, )3DEngine(?=, )/g, 'Client.Desktop'],
+  // In a list of projects, and as a command.
+  [/(?<=(?:Engine|Design|Client)\.[A-Za-z.]+, )3DEngine(?![A-Za-z0-9_.:\/\\])/g, 'Client.Desktop'],
+  [/(?<![A-Za-z0-9_.\/\\])3DEngine(?=, (?:3DEngine|Engine|Design|Client)\.[A-Z])/g, 'Client.Desktop'],
+  [/(?<![A-Za-z0-9_.\/\\])3DEngine(?= --[a-z])/g, 'Client.Desktop'],
 
   [new RegExp(`${L}(${alternatives(NAMESPACES)})${R}`, 'g'), (all, name) => NAMESPACES[name]],
   [new RegExp(`${L}ThreeDEngine(?=\\.\\*|\\.[A-Z])(?!\\.Desktop)`, 'g'), 'Client'],
@@ -322,6 +326,30 @@ function packages() {
   fs.writeFileSync(at(notices), text);
 }
 
+// NuGet never reads a package again when its cache holds the same version, so a trial package can stay there and enter the build.
+function binaries() {
+  const cache = process.env.NUGET_PACKAGES ?? path.join(require('os').homedir(), '.nuget', 'packages');
+  const text = fs.readFileSync(at('THIRD-PARTY-NOTICES.md'), 'utf8');
+  const bad = [];
+  let count = 0;
+  const compare = (file, wanted) => { count++; if (!fs.existsSync(file)) bad.push(`${file}: absent`); else if (sha(fs.readFileSync(file)) !== wanted) bad.push(`${file}: other bytes`); };
+  for (const one of PACKAGES) {
+    const [id, number] = [one.name.toLowerCase(), version(one)];
+    if (!text.includes(sha(fs.readFileSync(at(nupkg(one)))))) bad.push(`${nupkg(one)}: its checksum is not in THIRD-PARTY-NOTICES.md`);
+    compare(path.join(cache, id, number, `${id}.${number}.nupkg`), sha(fs.readFileSync(at(nupkg(one)))));
+    for (const [name, bytes] of entries(nupkg(one))) {
+      if (!name.startsWith('runtimes/') || bytes.length === 0) continue;
+      if (!text.includes(sha(bytes))) bad.push(`${name}: its checksum is not in THIRD-PARTY-NOTICES.md`);
+      compare(path.join(cache, id, number, name), sha(bytes));
+      // The build of the tests copies each file of Manifold. The package of the phone goes into the APK, which check-apk.sh reads.
+      if (one.prefix === '') compare(at(`Design.Tests/bin/Debug/net10.0/${name}`), sha(bytes));
+    }
+  }
+  for (const line of bad) console.log(line);
+  console.log(`${count} files compared, ${bad.length} faults.`);
+  process.exitCode = bad.length ? 1 : 0;
+}
+
 // ---- The gate of the names -------------------------------------------------------------------------------------------------
 
 function gate() {
@@ -382,6 +410,8 @@ const OLD = [
   /(?<![A-Za-z0-9_])3dengine\.(?!sln)[a-z]/,
   /(?<![A-Za-z0-9_/\\>)-])3DEngine[/\\](?!assets|unsaved|projects)/,
   /--project 3DEngine(?![A-Za-z0-9_])/,
+  /(?<=(?:Design|Client)\.[A-Za-z.]+`?, `?)3DEngine(?![A-Za-z0-9_.:\/\\])/,
+  /(?<![A-Za-z0-9_.\/\\])3DEngine(?=`?, `?(?:Design|Client)\.[A-Z]| --[a-z])/,
   /engine-api-http/,
   /(?<![A-Za-z0-9_])engine\.(?:dll|exe|tests)/,
   /[`"' ]engine (?:apply|query(?= [A-Z<]|`)|asset (?:put|get)|export (?:stl|step|svg|dxf|pdf|print|urdf)|step (?:read|import))(?![A-Za-z])/,
@@ -448,6 +478,7 @@ function same(commit) {
 const [command, value] = process.argv.slice(2);
 if (command === '--check') check();
 else if (command === '--writes') writes();
+else if (command === '--binaries') binaries();
 else if (command === '--same') same(value ?? 'HEAD');
 else if (command) { console.error(`The option ${command} does not exist.`); process.exitCode = 1; }
 else run();

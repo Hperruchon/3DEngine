@@ -7,7 +7,7 @@ date: 2026-10-31
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0083']
+amended-by: ['0083', '0294']
 affects:
   - Engine.Core/Assets/**
   - Engine.Api.Http/Endpoints/AssetsEndpoint.cs
@@ -41,7 +41,7 @@ recommendation for each other question, so this record is Accepted.
 3. **The limit.** An asset holds at most 16 MiB, under the request limit of Kestrel (30 MB). A larger one gives
    `E-ASSET-TOO-LARGE`, and the store keeps nothing of it.
 4. **The folder and HTTP.** The folder is `<local application data>/3DEngine/assets`, or the setting
-   `Engine:AssetFolder`; a host can register its own store. The store is outside each document session: a command, a
+   `Design:AssetFolder`; a host can register its own store. The store is outside each document session: a command, a
    save, a Save as and an open do not change it, and it is not in the log. The surface gains `PUT /assets`, whose body
    is the bytes and whose reply is `{ asset, size }`, and `GET /assets/{name}`, which gives the bytes. An error gives
    the envelope of the transport with the status 400, 404, 413 or 500. The two routes are outside the triad of

@@ -30,6 +30,8 @@ public class ProjectNamesGateTests
         + @"|(?<![A-Za-z0-9_])3DEngine(?:\\*\.|%2E)(?=[A-Za-z*({""'`$])(?!sln|lnk|files\.)"
         + @"|(?<![A-Za-z0-9_/\\>)-])3DEngine[/\\](?!assets|unsaved|projects)"
         + @"|--project 3DEngine(?![A-Za-z0-9_])"
+        + @"|(?<=(?:Design|Client)\.[A-Za-z.]+`?, `?)3DEngine(?![A-Za-z0-9_.:/\\])"
+        + @"|(?<![A-Za-z0-9_./\\])3DEngine(?=`?, `?(?:Design|Client)\.[A-Z]| --[a-z])"
         + @"|engine-api-http|(?<![A-Za-z0-9_])engine\.(?:dll|exe)|(?<![A-Za-z0-9_])Engine:(?:Asset|Document)Folder"
         + @"|DesktopEngineHost|DesktopUi|ServerEngine|EngineWait|EngineHost|EngineKit|EngineSurface|HeadlessClients",
         RegexOptions.Compiled);
@@ -70,6 +72,8 @@ public class ProjectNamesGateTests
     [InlineData("--project 3DEngine", true)]
     [InlineData("- 3DEngine/Program.cs", true)]
     [InlineData("new DesktopUi()", true)]
+    [InlineData("Areas: Client.App, 3DEngine, Client.Android.", true)]
+    [InlineData("`3DEngine --file <path>` opens the file", true)]
     [InlineData("<local application data>/3DEngine/assets", false)]
     [InlineData("\"3DEngine\", \"unsaved\"", false)]
     [InlineData("3DEngine.sln", false)]

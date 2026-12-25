@@ -208,7 +208,7 @@ The task stays `Active` until the last merge. One ledger entry comes at the last
 
 ### Merge 1 — the judge and the gates know both names, and the packages get their new name
 
-The commits are on the branch `p0286-names`. The code keeps the old names. This merge also holds the two groups of settings.
+This merge is on `main` at `a8b71055`. The code keeps the old names. This merge also holds the two groups of settings.
 
 1. Merge `origin/main` into the branch. Run `node eng/rename/rename.js --writes`, and compare it with the block `writes`.
 2. Run the quick check, then merge.
@@ -219,7 +219,8 @@ The commits are on the branch `p0286-names`. The code keeps the old names. This 
 Use Git Bash. PowerShell changes the bytes of a package with `>`.
 
 ```bash
-git switch -c p0286-rename origin/main
+git fetch origin && git merge --ff-only origin/main    # on the branch p0286-names; the package branches come from the merge a8b71055
+ls -d ~/.nuget/packages/design.geometry.manifold.native/3.5.2.3 ~/.nuget/packages/client.native.dearimgui/1.91.6.2    # both must be absent
 git fetch origin native-package/3.5.2.3
 git show FETCH_HEAD:Design.Geometry.Manifold.Native.3.5.2.3.nupkg > nuget/Design.Geometry.Manifold.Native.3.5.2.3.nupkg
 git fetch origin native-package-cimgui/1.91.6.2
@@ -231,6 +232,7 @@ node eng/rename/rename.js --check    # 0 old names
 node eng/rename/rename.js --same HEAD
 dotnet build 3DEngine.sln --no-incremental
 dotnet build eng/repo-gates
+node eng/rename/rename.js --binaries # 0 faults
 dotnet build Client.Android/Client.Android.csproj
 dotnet test 3DEngine.sln --no-build
 node eng/rename/planted-faults.js
@@ -238,18 +240,38 @@ dotnet run --project eng/write-set-check -- --staged --task TASK-0654
 node eng/quick-check/quick-check.js
 ```
 
+**The cache of NuGet.** NuGet does not read a package again when its cache holds the same version. The trial put its packages in the
+cache of the PC under the two final numbers, and the review found them. Thus the order is: take the real packages, then build, then
+run `--binaries`. It compares each file of the cache, and each file of Manifold in the output of the tests, with `nuget/` and with
+section 2.2 of `THIRD-PARTY-NOTICES.md`. If one of the two folders of the cache exists before the first build, delete it. Never pack a
+trial package under a number that a real package has or gets.
+
 Then correct by hand each text that the script names, and the texts of the section "By hand". Commit the rename as one commit: a
 half of it does not build. Start the app of the PC and the app of the phone. Open an old project with a photo and one with an STL.
 
 If GitHub does not make the packages, stop. The trial used the old binaries in a package with the new name, made with
-`dotnet pack` on the PC. Such a package is not a build of GitHub, so it must not go into `main`.
+`dotnet pack` on the PC. Such a package is not a build of GitHub, so it must not go into `main` or stay in the cache.
 
 ### By hand
 
-- `THIRD-PARTY-NOTICES.md`, section 2.1, the paragraph after the table: write the run and the commit of the two new builds. The
-  script changes the table only.
-- Compare the checksum of each binary with section 2.2. A new build can give other bytes. The test of the determinism hash must pass.
-- Read each file that `rename.js --same HEAD` names. Each such change must have a reason in the script.
+1. **`THIRD-PARTY-NOTICES.md`, section 2.1.** The script changes the tables only. Replace the paragraph after the table by this text,
+   with the numbers of the two runs and with the true sentence about the bytes:
+
+   > The package version 3.5.2.3 is the fourth build of the Manifold source 3.5.2, with the new name of the package (TASK-0654). The
+   > workflow `build-manifold-native.yml` built it in run <run> from the commit `a8b71055` of this repository, and pushed it to the
+   > branch `native-package/3.5.2.3`. The workflow `build-cimgui-native.yml` built the package of cimgui in run <run> from the same
+   > commit, and pushed it to the branch `native-package-cimgui/1.91.6.2`. The packages before them were
+   > `Engine.Geometry.Manifold.Native` 3.5.2.2 and `Engine.Native.DearImGui` 1.91.6.1 (TASK-0196, TASK-0226).
+
+   One of these sentences ends it: "Each binary has the same bytes as in the package before." or "The files <list> have other bytes
+   than in the package before, and the other files have the same bytes."
+2. **The bytes.** `git diff HEAD -- THIRD-PARTY-NOTICES.md` shows the change of each checksum in sections 2.2 and 2.3. When a file of
+   Manifold has other bytes, read the results of `CrossPlatformHashTests` in the complete run of GitHub on each platform. A
+   different hash is a different result of an old design: stop, and ask the owner.
+3. **The start.** Start `Client.Desktop`, open an old project with a photo and one with an STL, and look at the text, the photo and the
+   part. Install the APK, and look at the same things on the phone. The start proves the fonts, whose resource name changes.
+
+4. Read each file that `rename.js --same HEAD` names. Each such change must have a reason in the script.
 
 ### Merge 3 — the old names leave
 
@@ -269,6 +291,8 @@ If GitHub does not make the packages, stop. The trial used the old binaries in a
 6. The file name of a decision or of a task does not change, also when it holds an old name.
 7. Each document gets the new names, with the ledger, the reviews and the French pages. The exceptions are in `ProjectNamesGateTests.cs`.
 8. A setting has the group `Design`. The old group `Engine` is still read, so an old settings file works.
+
+9. ADR-0294 amends ADR-0030 and ADR-0044, because it changes the keys of their settings.
 
 No choice changes the form of a saved file.
 
@@ -293,3 +317,5 @@ No choice changes the form of a saved file.
 - 2026-12-25: the trial found four forms of an old name that the script did not know; `planted-faults.js` plants 17 faults, and each gate fails.
 - 2026-12-25: the last trial passes: build, 4377 tests, quick check and `--check`. The 20 planted faults ran on the trial before it, which differs only in texts.
 - 2026-12-25: two statements of this file are corrected.
+- 2026-12-25: merge 1 is on `main` at `a8b71055`. The findings of the review for merge 2 are in the script and in this file.
+- 2026-12-25: GitHub gave no macOS runner to the build of the Manifold package. A change of the pin file starts it again.
