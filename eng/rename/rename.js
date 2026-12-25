@@ -85,6 +85,10 @@ const RULES = [
   [/(?<=(?:^|[^A-Za-z0-9_.])\.\.?[/\\]|\]\()3DEngine(?=[/\\])/gm, 'Client.Desktop'],
   [/(?<=--project )3DEngine(?![A-Za-z0-9_.])/g, 'Client.Desktop'],
   [/(?<=")3DEngine(?=\/1\.0\.0")/g, 'Client.Desktop'],
+  // The name of the project in a sentence. The name of the app has no accents of code, except the name of the shortcut.
+  [/(?<=`)(?<!shortcut `)3DEngine(?=`(?! devient))/g, 'Client.Desktop'],
+  [/(?<=\bhost )3DEngine(?![A-Za-z0-9_.:])/g, 'Client.Desktop'],
+  [/(?<=(?:Engine|Design)\.[A-Za-z.]+, )3DEngine(?=, )/g, 'Client.Desktop'],
 
   [new RegExp(`${L}(${alternatives(NAMESPACES)})${R}`, 'g'), (all, name) => NAMESPACES[name]],
   [new RegExp(`${L}ThreeDEngine(?=\\.\\*|\\.[A-Z])(?!\\.Desktop)`, 'g'), 'Client'],
@@ -167,6 +171,8 @@ function typesOfTheHost() {
   hostTypes = new Set();
   for (const file of list().filter(one => /^(3DEngine|Client\.Desktop)\/[^/]*\.cs$/.test(one)))
     for (const [, name] of fs.readFileSync(at(file), 'utf8').matchAll(/^\s*(?:public |internal |sealed |static |partial |abstract )*(?:class|record|struct|enum|interface) (\w+)/gm)) hostTypes.add(name);
+  // The name of today of a type that has its new name already, for --same.
+  for (const name of [...hostTypes]) hostTypes.add(TYPES.reduce((out, [old, next]) => out.split(next).join(old), name));
   return hostTypes;
 }
 
@@ -228,6 +234,8 @@ const EDITS = [
   ['eng/windows-folder/check-windows-folder.js', 'writeList, PROGRAM, SHORTCUT', 'writeList, NAME, PROGRAM, SHORTCUT'],
   ['eng/windows-folder/make-windows-folder.js', 'writeList, PROGRAM, SHORTCUT', 'writeList, NAME, PROGRAM, SHORTCUT'],
   ['eng/windows-folder/make-windows-folder.js', "path.join(root, 'artifacts', PROGRAM)", "path.join(root, 'artifacts', NAME)"],
+  ['docs/INDEX.md', 'Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.1', 'Manifold 3.5.2.3 and the native cimgui of Android 1.91.6.2'],
+  ['Design.Geometry.Manifold/ManifoldGeometryBackend.cs', 'Design.Geometry.Manifold.Native 3.5.2.2', 'Design.Geometry.Manifold.Native 3.5.2.3'],
   // One word for one thing: a program that listens to the events is a subscriber.
   ['Design.Api.Http/DesignHost.cs', 'the count of the clients that listen to the event stream of the surface now.', 'the count of the subscribers to the event stream of the surface now.'],
   ['Design.Api.Http/DesignHost.cs', 'A subscription of Subscribe is not a client, so', 'A subscription of Subscribe is not in the count, so'],
@@ -290,9 +298,8 @@ function packages() {
     const file = nupkg(one);
     git('add', file);
     const old = list().find(other => other.startsWith(`nuget/${one.old}.`));
-    const before = old && old.slice(`nuget/${one.old}.`.length, -'.nupkg'.length);
     if (old) {
-      text = text.split(old).join(file).split(`${one.branch}/${before}`).join(`${one.branch}/${version(one)}`);
+      text = text.split(old).join(file);
       const gate = 'Design.Tests/Governance/NativePackageGateTests.cs';
       fs.writeFileSync(at(gate), fs.readFileSync(at(gate), 'utf8').split(old).join(file));
       const user = fs.readFileSync(at(one.user), 'utf8');
@@ -321,10 +328,7 @@ function gate() {
   const [from, to] = ['eng/rename/ProjectNamesGateTests.cs.txt', 'Design.Tests/Governance/ProjectNamesGateTests.cs'];
   if (!fs.existsSync(at(from))) return;
   git('mv', from, to);
-  // The counts of the tests change only by the tests of this gate, which the step "Test" of Linux leaves to repo-gates.
-  const added = (fs.readFileSync(at(to), 'utf8').match(/^\s*\[(?:Fact|InlineData)\b/gm) ?? []).length;
-  const floor = at('eng/test-floor.txt');
-  fs.writeFileSync(floor, fs.readFileSync(floor, 'utf8').replace(/^(Design\.Tests )(\d+)/m, (all, name, count) => name + (Number(count) + added)));
+  // The step "Test" leaves the gates to the program repo-gates, so eng/test-floor.txt does not change.
 }
 
 // ---- The commands ----------------------------------------------------------------------------------------------------------

@@ -208,7 +208,7 @@ The task stays `Active` until the last merge. One ledger entry comes at the last
 
 ### Merge 1 — the judge and the gates know both names, and the packages get their new name
 
-The commits are on the branch `p0286-names`. The code keeps the old names.
+The commits are on the branch `p0286-names`. The code keeps the old names. This merge also holds the two groups of settings.
 
 1. Merge `origin/main` into the branch. Run `node eng/rename/rename.js --writes`, and compare it with the block `writes`.
 2. Run the quick check, then merge.
@@ -230,6 +230,7 @@ node eng/rename/rename.js            # changes nothing
 node eng/rename/rename.js --check    # 0 old names
 node eng/rename/rename.js --same HEAD
 dotnet build 3DEngine.sln --no-incremental
+dotnet build eng/repo-gates
 dotnet build Client.Android/Client.Android.csproj
 dotnet test 3DEngine.sln --no-build
 node eng/rename/planted-faults.js
@@ -240,12 +241,36 @@ node eng/quick-check/quick-check.js
 Then correct by hand each text that the script names, and the texts of the section "By hand". Commit the rename as one commit: a
 half of it does not build. Start the app of the PC and the app of the phone. Open an old project with a photo and one with an STL.
 
+If GitHub does not make the packages, stop. The trial used the old binaries in a package with the new name, made with
+`dotnet pack` on the PC. Such a package is not a build of GitHub, so it must not go into `main`.
+
+### By hand
+
+- `THIRD-PARTY-NOTICES.md`, section 2.1, the paragraph after the table: write the run and the commit of the two new builds. The
+  script changes the table only.
+- Compare the checksum of each binary with section 2.2. A new build can give other bytes. The test of the determinism hash must pass.
+- Read each file that `rename.js --same HEAD` names. In the trial it named 27 changed files, and each change is in the list `EDITS`.
+
 ### Merge 3 — the old names leave
 
 1. Remove each old name from `eng/write-set-check/ProjectNames.cs`, and its line from the list `PermittedFiles` of
    `ProjectNamesGateTests.cs`. Remove `eng/rename/` from `PermittedFolders`.
-2. Delete `eng/rename/`. Run `planted-faults.js` one time before.
-3. Write the ledger entry, close the task and mark the row in `done.json`.
+2. Run `planted-faults.js` one time, then delete `eng/rename/`. Remove `eng/rename/**` from `affects` of ADR-0294 and from `writes`.
+3. Copy the choices below into `docs/fr/choix-faits-sans-toi.md`, in plain French.
+4. Write the ledger entry, close the task and mark the row in `done.json`.
+
+## The choices where the row is not clear
+
+1. `RepoGates.csproj` keeps one name, because the pipeline builds it from the judged commit. `DiscardedTasks.cs` reads two names.
+2. The packages have a new version, 3.5.2.3 and 1.91.6.2, because a version is used one time. This changes a published package.
+3. `ImGui.NET` stays at 1.91.6.1. Only the package of the Android library has 1.91.6.2.
+4. The program file is `Client.Desktop.exe`. The shortcut and the folder `artifacts/3DEngine` keep the name of the app.
+5. `Utils` becomes `SwapChainSupport`.
+6. The file name of a decision or of a task does not change, also when it holds an old name.
+7. Each document gets the new names, with the ledger, the reviews and the French pages. The exceptions are in `ProjectNamesGateTests.cs`.
+8. A setting has the group `Design`. The old group `Engine` is still read, so an old settings file works.
+
+No choice changes the form of a saved file.
 
 ## Acceptance criteria
 
@@ -266,3 +291,4 @@ half of it does not build. Start the app of the PC and the app of the phone. Ope
 - 2026-12-25: `main` at v0.645 is in the branch.
 - 2026-12-25: the count of the tests is correct.
 - 2026-12-25: the trial found four forms of an old name that the script did not know; `planted-faults.js` plants 17 faults, and each gate fails.
+- 2026-12-25: the last trial passes: build, 4377 tests, quick check, `--check` and 20 planted faults on the renamed tree.
