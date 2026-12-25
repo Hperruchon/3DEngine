@@ -54,12 +54,12 @@ public class FaceArmTests
         Assert.Null(ui.ArmMessage);
     }
 
-    // Rows B1.6 and B1.7: each question about a part ends the arm, so the next tap does not start a sketch.
+    // Rows B1.6, B1.7 and B2.4: each question about a part ends the arm, so the next tap does not start a sketch.
     [Fact]
     public void A_Question_Ends_The_Arm()
     {
         var body = Guid.NewGuid();
-        foreach (var question in new WindowAction[] { new AskBendingAction(body, 10), new StartFunctionAction(body), new OpenFitLineAction(0), new ListContactsAction() })
+        foreach (var question in new WindowAction[] { new AskBendingAction(body, 10), new StartFunctionAction(body), new OpenFitLineAction(0), new OpenWallAction(body), new ListContactsAction() })
         {
             var arm = new FaceArm();
             arm.Panel(new SketchOnFaceAction(), false);

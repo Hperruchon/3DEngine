@@ -63,6 +63,7 @@ Design.Tests.Repeat.RepeatShapeTests | Design.Tests/Repeat/Cases
 Design.Tests.Mechanics.InertiaTests | Design.Tests/Mechanics/Cases/MOT-15.json Design.Tests/Mechanics/Cases/MOT-15b.json testdata/stl/bracket.stl
 Design.Tests.Rounds.CornerTests | Design.Tests/Rounds/Cases
 Design.Tests.Rounds.RoundTests | Design.Tests/Rounds/Cases
+Design.Tests.Queries.WallRequirementTests | Design.Tests/Data/Cases/thin-wall.json
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl

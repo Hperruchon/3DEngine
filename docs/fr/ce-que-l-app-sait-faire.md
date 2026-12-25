@@ -45,7 +45,8 @@ commandes et 16 questions. Le reste passe par l'agent.
 | Fonction | Où |
 |---|---|
 | Deux pièces qui se traversent, à l'arrêt ou pendant un mouvement | Fenêtre |
-| Paroi trop fine, jeu trop petit | Agent |
+| Paroi trop fine, avec sa place sur la pièce | Fenêtre |
+| Jeu trop petit entre deux pièces | Agent |
 | Jeu entre deux faces plates, ou entre un trou et son axe, selon sa fonction (poser, glisser, tourner, centrer) : la réponse, et le choix de la fonction en touchant les deux faces | Fenêtre |
 | Paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place | Agent |
 | Pièces qui se touchent ou se frôlent sans fonction : la liste, et « poser » pour toutes en une fois | Fenêtre |
@@ -55,8 +56,9 @@ commandes et 16 questions. Le reste passe par l'agent.
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |
 
-**À savoir avant d'imprimer.** La fenêtre compte les jeux : bon, refusé, pas vérifié. Le vert ne parle que des jeux. Il ne dit
-rien sur les parois, les vis ou le montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
+**À savoir avant d'imprimer.** La fenêtre compte les jeux et les parois : bon, refusé, pas vérifié. Pour les parois, il faut une
+épaisseur minimum, et c'est l'agent qui l'écrit dans le projet. Sans elle, la réponse est « pas vérifié ». Le vert ne dit rien sur les vis ou le
+montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 
 ## Fabriquer et partager
 

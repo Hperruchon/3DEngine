@@ -7,7 +7,7 @@ date: 2026-12-09
 supersedes: []
 superseded-by: []
 amends: ['0060', '0225']
-amended-by: ['0254']
+amended-by: ['0254', '0307']
 affects:
   - Design.Contracts/Requirements/RequirementRecord.cs
   - Design.Contracts/Document.cs
@@ -146,3 +146,4 @@ limit; R43 and P11e follow.
 - 2026-12-18 · TASK-0570 · ADR-0254 item 1 amends items 1 and 6: a requirement has a kind, "requirement" or "assumption", and
   `AddRequirement` takes it. ADR-0254 gives the intended contacts that no joint declares.
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-25 · TASK-0671 · ADR-0307 item 1 amends item 1: a requirement can have a measure and a source.

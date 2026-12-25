@@ -9,6 +9,7 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
+  - Design.Contracts/Requirements/RequirementRecord.cs
   - Design.Contracts/Fits/**
   - Design.Values/FitTable.cs
   - Design.Core/Commands/AddFitCommand.cs
@@ -87,3 +88,4 @@ function, as it does not name a screw or a contact.
 
 - 2026-12-25 · TASK-0659 · Written, and accepted by another agent after corrections.
 - 2026-12-25 · TASK-0660 · `CheckFits` (ADR-0299) reads the record and the table.
+- 2026-12-25 · TASK-0671 · No change of a decision. The comment of `RequirementRecord.cs` cites it, so `affects` names the file (ADR-0307 item 1).

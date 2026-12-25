@@ -7,7 +7,7 @@ date: 2026-11-07
 supersedes: []
 superseded-by: []
 amends: ['0034', '0081', '0082']
-amended-by: ['0098', '0099', '0117', '0131']
+amended-by: ['0098', '0099', '0117', '0131', '0307']
 affects:
   - Client.App/Ui/WindowUi.Rows.cs
   - Client.App/Ui/WindowUi.cs
@@ -117,3 +117,4 @@ ADR-0027 item 6 is wide, so a name of more than about nine letters ends with "..
 - 2026-11-10 · TASK-0342 · ADR-0117 items 1 and 3 amend item 2: the name is larger with its state after it, and a length
   takes its label from its direction and the name of its constraint.
 - 2026-11-14 · TASK-0360 · ADR-0131 item 2 amends item 4: a chip on rows under the part goes above them.
+- 2026-12-25 · TASK-0671 · ADR-0307 item 8 amends item 2: the row gives no word "correct".

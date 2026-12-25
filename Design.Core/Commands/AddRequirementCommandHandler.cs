@@ -8,7 +8,7 @@ using Design.Core.Persistence;
 namespace Design.Core.Commands;
 
 // ADR-0226 items 1 to 6 (phase P13a, TASK-0538): the command that adds a requirement. The order of the checks: the identifier,
-// the text, the value and the unit, the status, the references. The handler reads no clock and no geometry.
+// the text, the value and the unit, the status, the references, the measure and the source. The handler reads no clock and no geometry.
 public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEncoder
 {
     public string CommandName => "AddRequirement";
@@ -26,6 +26,8 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
             ["result"] = new("string"),
             ["note"] = new("string"),
             ["kind"] = new("string"),
+            ["measure"] = new("string"),
+            ["source"] = new("string"),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -54,6 +56,12 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
         // change.
         if (add.Kind is not null)
             parameters["kind"] = add.Kind;
+
+        // ADR-0307 item 1: the same for the measure and the source.
+        if (add.Measure is not null)
+            parameters["measure"] = add.Measure;
+        if (add.Source is not null)
+            parameters["source"] = add.Source;
         return parameters;
     }
 
@@ -70,6 +78,8 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
         Result = input.Parameters.GetValueOrDefault("result") as string,
         Note = input.Parameters.GetValueOrDefault("note") as string,
         Kind = input.Parameters.GetValueOrDefault("kind") as string,
+        Measure = input.Parameters.GetValueOrDefault("measure") as string,
+        Source = input.Parameters.GetValueOrDefault("source") as string,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -97,7 +107,10 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
         if (reference is not null)
             return RequirementResults.Refused(DiagnosticCodes.RequirementReferenceInvalid, reference);
 
-        var requirement = new RequirementRecord(add.CommandId, add.Text, add.Value, add.Unit, references, add.Status, verification, kind);
+        if (RequirementResults.MeasureFault(add.Measure, add.Source, add.Value, add.Unit, references) is { } measure)
+            return RequirementResults.Invalid(measure);
+
+        var requirement = new RequirementRecord(add.CommandId, add.Text, add.Value, add.Unit, references, add.Status, verification, kind, add.Measure, add.Source);
         var outputs = new Outputs(new Dictionary<string, object?> { ["requirementId"] = requirement.Id });
         return Task.FromResult(CommandHandlerResult.Success(outputs, createdRequirements: [requirement]));
     }

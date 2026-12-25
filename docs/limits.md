@@ -83,7 +83,7 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
   it can be in the way (ADR-0401).
 - The gap of a round part is the gap of its 64 flat faces. The word of its limit holds for the true part (ADR-0403), but the number can differ by
   0.0012 x the radius of a cylinder and 0.0024 x the radius of a ball, for each of the two parts. When this decides, the word is "undecided".
-- An STL model does not say which of its faces is round, so the word of its gap is for its triangles. A torus that a cut makes very small can have a gap
+- An STL model does not say which of its faces is round, so the word of its gap is for its triangles, and its wall never says "good" (ADR-0307). A torus that a cut makes very small can have a gap
   smaller than its word says.
 - The check of a gap does not see a round surface that comes out of a flat face by less than the error of its drawing (ADR-0403). An example is a bar of
   radius 100 in a block with its face at 99.9. The drawing is all inside the block, so another block at 100 passes with a true gap of zero.
@@ -100,8 +100,8 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are
   "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
-- The green count of the window is for the gaps only (ADR-0306). It says nothing about the walls, the screws and the assembly, and the window says that
-  these checks did not run. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
+- The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
+  assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 
 ## Limits that the owner reads again
 

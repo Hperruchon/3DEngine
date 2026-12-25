@@ -15,7 +15,8 @@ public sealed record CheckWallsAndGapsQuery : Query
 
     public string? BodyIds { get; init; }
 
-    // ADR-0252 item 1 (row K30b, TASK-0568): a requirement whose value is the least thickness of each wall, or null.
+    // ADR-0252 item 1 (row K30b, TASK-0568): a requirement whose value is the least thickness of each wall. ADR-0307 item 2 (row B2.4): with no
+    // value, each requirement of the Document with the measure "wall" gives its limit by itself.
     public Guid? WallRequirementId { get; init; }
 
     // ADR-0252 item 1: a requirement whose value is the least gap between two bodies, or null.
@@ -42,7 +43,8 @@ public sealed record LimitItem(Guid BodyId, Guid? BodyIdB, double? Value, string
 // ADR-0252 items 2 to 5: the check of one requirement. Measure is "wall" or "gap". Limit is the value of the requirement in mm.
 // Items holds one item for each wall, or the item of the gap with the worst word and one item for each pair of bodies in contact. Outcome is "fail" when an item
 // fails, else "undecided" when an item is undecided, else "pass". Basis is DependsOnData: the limit is data of the Document.
-public sealed record LimitCheck(Guid RequirementId, string Measure, double Limit, string Outcome, IReadOnlyList<LimitItem> Items, CheckBasis Basis)
+// ADR-0307 item 2: Source is the source of the limit, or null. Guess is true when nobody confirmed the limit, and no item then passes.
+public sealed record LimitCheck(Guid RequirementId, string Measure, double Limit, string Outcome, IReadOnlyList<LimitItem> Items, CheckBasis Basis, string? Source = null, bool Guess = false)
 {
     public const string Wall = "wall";
     public const string Gap = "gap";
@@ -55,7 +57,7 @@ public sealed record LimitCheck(Guid RequirementId, string Measure, double Limit
 // wall for each body. Gap is null when fewer than two bodies are measured, or when no pair is Apart. Contacts is the count of
 // the pairs that touch or overlap, which the gap does not cover. Basis is the class of each measure (ADR-0250 item 6):
 // Guaranteed, from the nominal geometry alone. ADR-0252 item 5: Limits holds the check of each requirement that the query names,
-// the wall first; it is empty when the query names none.
+// the walls first, and of each wall requirement of the Document (ADR-0307 item 2); it is empty when there is none.
 public sealed record WallsAndGapsInfo(
     IReadOnlyList<Guid> BodyIds,
     IReadOnlyList<WallMeasure> Walls,

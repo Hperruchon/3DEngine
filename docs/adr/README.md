@@ -89,7 +89,7 @@ names. Do not read all of them.
 | [0081](0081-the-tool-ring-of-the-redesign.md) | The tools of the selected body are the segments of a ring that follows it | Amended | Clients, rendering | — | 0084, 0086, 0095, 0101, 0108, 0113, 0116, 0119, 0132, 0174 |
 | [0082](0082-the-values-on-the-edges-of-the-redesign.md) | A value that a command changes sits on the edge of the selected body that it measures | Amended | Clients, rendering | — | 0084, 0115, 0146 |
 | [0083](0083-the-mesh-body-and-the-stl-import.md) | An STL file opens as a mesh body of a new part, through one import command | Amended | Geometry, contract, clients | 0044, 0045, 0048 | 0102, 0127, 0182, 0209, 0222 |
-| [0084](0084-the-rows-of-the-selected-body.md) | The data of the selected body is in rows with no panel at the upper right | Amended | Clients, rendering | 0034, 0081, 0082 | 0098, 0099, 0117, 0131 |
+| [0084](0084-the-rows-of-the-selected-body.md) | The data of the selected body is in rows with no panel at the upper right | Amended | Clients, rendering | 0034, 0081, 0082 | 0098, 0099, 0117, 0131, 0307 |
 | [0085](0085-the-sketch-under-its-body.md) | The active sketch of a live extrude moves out of its body, and the camera stays | Amended | Clients, rendering | 0034 | 0120 |
 | [0086](0086-the-tools-of-the-sketch-on-the-ring.md) | While a sketch is active, the ring holds the tools of the sketch | Amended | Clients, rendering | 0081 | 0087, 0095, 0097, 0120 |
 | [0087](0087-constrain-on-the-ring-of-a-sketch.md) | "Constrain" on the ring of a sketch opens the constraints that fit the selection | Amended | Clients, sketch | 0086 | 0097 |
@@ -105,7 +105,7 @@ names. Do not read all of them.
 | [0097](0097-the-rows-of-a-sketch-take-the-place-of-the-panel.md) | The rows of an active sketch take the place of the panel, and its ring is on the right | Amended | Clients, sketch | 0034, 0086, 0087 | 0120, 0172 |
 | [0098](0098-the-command-line.md) | The command line at the upper right runs the commands of the state with Control and K | Amended | Clients, rendering | 0032, 0084 | 0099, 0101, 0108, 0113, 0119, 0120, 0127, 0128 |
 | [0099](0099-the-rows-of-a-selected-body-take-the-place-of-the-panel.md) | The rows of a selected body take the place of the panel at the upper left | Amended | Clients, rendering | 0084, 0093, 0098 | 0100, 0117, 0131, 0172 |
-| [0100](0100-a-path-line-from-the-document-to-the-selection.md) | A path line from the document to the selection, and the rows of the document | Amended | Clients, selection | 0075, 0077, 0093, 0099, 0102 | 0101, 0138, 0174, 0229 |
+| [0100](0100-a-path-line-from-the-document-to-the-selection.md) | A path line from the document to the selection, and the rows of the document | Amended | Clients, selection | 0075, 0077, 0093, 0099, 0102 | 0101, 0138, 0174, 0229, 0307 |
 | [0101](0101-a-focus-on-one-body.md) | A focus on one body is a state of the client that draws one body and writes nothing to the log | Accepted | Clients, selection | 0081, 0098, 0100 | — |
 | [0102](0102-a-project-in-any-folder.md) | The window opens and saves a project in any folder, through the dialogs of the system | Amended | Persistence, clients | 0030, 0083 | 0100, 0106, 0174, 0205, 0800 |
 | [0103](0103-the-vision-library-stays-in-the-spike-on-opencvsharp5.md) | The vision library stays in the spike, on OpenCvSharp5 | Accepted | Vision | 0042 | — |
@@ -113,7 +113,7 @@ names. Do not read all of them.
 | [0105](0105-the-values-on-the-edges-of-an-active-sketch.md) | The values of an active sketch show on its edges | Amended | Clients, rendering | — | 0115 |
 | [0106](0106-open-project-shows-an-stl-file-too.md) | "Open project..." shows an STL file too, and an STL file goes to the import | Amended | Persistence, clients | 0102 | 0224 |
 | [0107](0107-the-arc-of-a-proposal-is-in-the-free-room.md) | With no ring of a body, the arc of a proposal is in the room right of the panel | Accepted | Clients | 0092 | — |
-| [0108](0108-the-look-of-the-render.md) | The window has the look of the render, an almost black ground and outlined controls with no fill | Amended | Clients, rendering | 0078, 0081, 0092, 0095, 0098, 0113 | 0150, 0186, 0229 |
+| [0108](0108-the-look-of-the-render.md) | The window has the look of the render, an almost black ground and outlined controls with no fill | Amended | Clients, rendering | 0078, 0081, 0092, 0095, 0098, 0113 | 0150, 0186, 0229, 0307 |
 | [0109](0109-the-edges-of-the-body.md) | The edges of a body are lines, and the selected body is transparent with dashed hidden edges | Amended | Rendering, clients | 0029 | 0121, 0129, 0187 |
 | [0110](0110-a-proposal-shows-each-value-on-its-chip.md) | A proposal shows each value that it changes on the chip of that value | Amended | Clients, surface | 0092 | 0114, 0115, 0130 |
 | [0111](0111-a-proposal-takes-its-own-taps-and-commands.md) | A proposal takes its own taps, its own command identifiers and its own steps | Amended | Surface, clients | 0092 | 0114, 0135 |
@@ -122,7 +122,7 @@ names. Do not read all of them.
 | [0114](0114-the-findings-of-the-review-of-2026-11-10.md) | A turn refuses a quaternion of very small parts, a proposal shows an angle in degrees, and an accept holds less | Accepted | Geometry, clients | 0110, 0111, 0112, 0113 | — |
 | [0115](0115-the-values-as-in-the-render.md) | A value shows three decimals on a pill on its dimension line, outside the outline of the body | Accepted | Clients, rendering | 0082, 0105, 0110 | — |
 | [0116](0116-the-ring-takes-a-tap-only-on-its-labels.md) | Only the icon and the label of a segment of a body ring take a tap, and the ring fades while the view moves | Accepted | Clients, input | 0081, 0104 | — |
-| [0117](0117-the-rows-of-a-body-as-in-the-render.md) | The rows of a body show its name larger, the sketch that made it, and the direction and the constraint of each value | Amended | Clients, rendering | 0084, 0091, 0099 | 0123 |
+| [0117](0117-the-rows-of-a-body-as-in-the-render.md) | The rows of a body show its name larger, the sketch that made it, and the direction and the constraint of each value | Amended | Clients, rendering | 0084, 0091, 0099 | 0123, 0307 |
 | [0118](0118-the-2d-drawing-of-a-part.md) | The 2D drawing of a part has a date, and its work starts with a flat view | Amended | Charter, drawing | — | 0153, 0162, 0288, 0400 |
 | [0119](0119-the-ring-and-the-history-arc-as-in-the-render.md) | The ring gives Edit sketch and Rename in the span of four segments, and the history arc is a bright line with its nodes on it | Amended | Clients, rendering | 0081, 0098, 0104 | 0122, 0123, 0261 |
 | [0120](0120-the-sketch-as-in-the-render.md) | The rows of a sketch are its constraints and the body it makes, its ring holds Next point and Extrude, and its plate has a label | Accepted | Clients, sketch | 0085, 0086, 0097, 0098 | — |
@@ -231,7 +231,7 @@ names. Do not read all of them.
 | [0223](0223-the-route-of-an-agent-to-its-fork.md) | The route of an agent to its fork - the commands of an agent on the desktop go to its fork, and only the person opens and saves | Accepted | Surface, agent, window | 0019, 0092, 0214, 0220 | — |
 | [0224](0224-open-project-opens-a-project.md) | "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to do | Accepted | Persistence, clients | 0106 | — |
 | [0225](0225-one-tolerance-for-the-checks-of-an-assembly.md) | One tolerance for the checks of an assembly, from the global length value of the charter | Amended | Kernel, queries, assembly | 0182 | 0226 |
-| [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Amended | Contracts, assembly | 0060, 0225 | 0254 |
+| [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Amended | Contracts, assembly | 0060, 0225 | 0254, 0307 |
 | [0227](0227-a-joint-follows-an-edit.md) | A joint follows an edit, and a body keeps its shown name and its place through its origin | Amended | Contracts, assembly | 0193, 0194 | 0228, 0236, 0274 |
 | [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Amended | Contracts, assembly | 0193, 0209, 0212, 0227 | 0232, 0233 |
 | [0229](0229-the-status-line-counts-the-overlaps.md) | The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them | Amended | Window, assembly | 0093, 0100, 0108, 0124, 0127, 0188 | 0240, 0245, 0306 |
@@ -257,7 +257,7 @@ names. Do not read all of them.
 | [0249](0249-a-change-of-the-limits-of-a-joint.md) | A change of the limits of a joint keeps the joint, its identifier and its value | Accepted | Contracts, assembly, agent | 0185, 0187, 0193 | — |
 | [0250](0250-the-print-measures-of-the-geometry.md) | The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies | Amended | Geometry, assembly, agent | — | 0252, 0299, 0305 |
 | [0251](0251-the-proposal-queue-in-the-session-layer.md) | The queue of the proposals is in the session layer, so a host with no surface shows a proposal | Accepted | Agent, clients | 0092 | — |
-| [0252](0252-the-limits-of-the-print-measures.md) | The limits of the print measures - a wall and a gap against the value of a requirement | Amended | Geometry, assembly, agent | 0250 | 0299, 0401, 0305 |
+| [0252](0252-the-limits-of-the-print-measures.md) | The limits of the print measures - a wall and a gap against the value of a requirement | Amended | Geometry, assembly, agent | 0250 | 0299, 0401, 0305, 0307 |
 | [0253](0253-the-rule-of-a-gap-in-the-pair-check.md) | The rule of a gap in the pair check - each pair that is apart against the value of a requirement | Amended | Geometry, assembly, agent | 0182 | 0303, 0401, 0403 |
 | [0254](0254-assumptions-and-intended-contacts.md) | An assumption is a requirement of its kind, and an intended contact that no joint declares is a record of the Document | Accepted | Contracts, assembly, agent | 0182, 0226 | — |
 | [0255](0255-a-screw-as-data.md) | A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads | Accepted | Contracts, assembly | — | — |
@@ -311,10 +311,11 @@ names. Do not read all of them.
 | [0304](0304-the-round-of-an-edge.md) | The round of an edge is an operation of the engine, and its face is a true cylinder | Accepted | Geometry, commands | — | — |
 | [0301](0301-the-flat-chamfer-of-an-edge.md) | The flat chamfer of an edge, and the name of an edge in a command | Accepted | Geometry, commands | — | — |
 | [0402](0402-the-method-of-the-ground.md) | The ground is a hard contact, and it says when it has no answer | Accepted | Calculation, motion | — | — |
-| [0403](0403-the-word-of-a-gap-beside-a-round-face.md) | The word of a gap holds for the true round faces, and one function gives it | Accepted | Geometry, assembly, calculation | 0253, 0299, 0303, 0401 | — |
+| [0403](0403-the-word-of-a-gap-beside-a-round-face.md) | The word of a gap holds for the true round faces, and one function gives it | Amended | Geometry, assembly, calculation | 0253, 0299, 0303, 0401 | 0307 |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
-| [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Accepted | Window, assembly | 0229 | — |
+| [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Amended | Window, assembly | 0229 | 0307 |
+| [0307](0307-the-walls-in-the-one-list-of-the-checks.md) | The walls stand in the one list of the checks, with a limit that has a measure and a source | Accepted | Window, checks | 0084, 0100, 0108, 0117, 0226, 0252, 0306, 0403 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |

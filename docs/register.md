@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0112 |
+| R-0106 to R-0299 | B | R-0113 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
@@ -187,15 +187,16 @@ Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5
 Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
 lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
 
-### R-0112 · The word "correct" of a part stands in green beside a lid that the check of the gaps refuses
+### R-0113 · Each command starts all the checks of the window again
 - class: debt
 - opened: 2026-12-25
 - due: 2027-06-23
 - extended: no
-- refs: `Client.App/Ui/WindowUi.Panel.cs` (the panel of the body), `Client.App/Ui/WindowUi.Rows.cs`, TASK-0670, ADR-0306
-The panel of a body writes "Extrude · correct" when the last step of the body has no fault. It does not speak of the gaps, but a person can read it
-as a "good" for the lid. The pictures of B1.7 show it above "1 refusé". The words are in English in a French window. These files leave with B2.15.
-Exit: the panel of a part no longer writes "correct" in green, or B2.15 removes the two files.
+- refs: `Client.App/ShapeChanges.cs`, `Client.App/FitChecks.cs`, `Client.App/WallChecks.cs`, TASK-0671, ADR-0306, ADR-0307
+`ShapeChanges` leaves out the events of a sheet, of a requirement and of a group, because they change no shape (finding V242). But the session also sends
+`command.applied` for each command, and that event counts. A new note on a sheet thus starts the check of the gaps and of the walls again. No word is
+wrong, but the counts show "…" for no reason. A new wall limit must still start the walls again (`A_New_Limit_Starts_The_Walls_Again`).
+Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
 
 ### R-0300 · A copy can lose its exact solid with no fault
 - class: debt
@@ -423,4 +424,15 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 ## Closed
 
-No closed entry since the cleaning of TASK-0653. `git show e4ded768:docs/register.md` gives each earlier one.
+The cleaning of TASK-0653 deleted the entries before this one. `git show e4ded768:docs/register.md` gives each earlier one.
+
+### R-0112 · The word "correct" of a part stands in green beside a lid that the check of the gaps refuses
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Client.App/Ui/WindowUi.Panel.cs` (the panel of the body), `Client.App/Ui/WindowUi.Rows.cs`, TASK-0670, ADR-0306
+The panel of a body writes "Extrude · correct" when the last step of the body has no fault. It does not speak of the gaps, but a person can read it
+as a "good" for the lid. The pictures of B1.7 show it above "1 refusé". The words are in English in a French window. These files leave with B2.15.
+Exit: the panel of a part no longer writes "correct" in green, or B2.15 removes the two files.
+Closed 2026-12-25 by TASK-0671 (ADR-0307 item 8): the two files no longer write "correct".

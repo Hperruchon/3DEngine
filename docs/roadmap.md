@@ -118,6 +118,7 @@ row that left is never used again.
 - B1.6 — The window has the tool "Fonction" on the ring, and three counts for the gaps. v0.693, TASK-0669, ADR-0306.
 - B1.7 — Three kept lids go from the scenario to the words on the screen, on the two sizes. v0.694, TASK-0670.
 - B4.2 — A drawn contour becomes hollow with its rounds, and a sharp corner is said. v0.695, TASK-1211, ADR-0608.
+- B2.4 — The walls stand in the one list of the checks, with a limit that has a measure and a source. v0.696, TASK-0671, ADR-0307.
 
 ## Track 0 — Foundations
 
@@ -262,7 +263,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. Done at v0.666 (TASK-1205). | 2 |
 | B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. Done at v0.669 (TASK-1206). | 2 |
 | B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
-| B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. | 2 |
+| B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. Marks for the walls and the gaps only. Done at v0.696 (TASK-0671). | 2 |
 | B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
 | B2.8 | Ring, gestures and keys. A long press opens the ring and no longer hides a part. | 2 |
 | B2.5 | Réunir (union, cut, common part) and Trou in the window. | 2 |

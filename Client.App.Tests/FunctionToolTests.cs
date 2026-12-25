@@ -52,7 +52,7 @@ public sealed class FunctionToolTests
         Look("first");
         Assert.True(screen.Tap(0.165, -47, 12));
         Assert.Null(screen.Line.Text);
-        Assert.Equal(1, screen.Ui.Pieces.FunctionTool.Drawn);
+        Assert.Single(screen.Ui.Pieces.FunctionTool.Drawn);
         screen.Look(50, 35);
         Assert.True(screen.Tap(0, -20, 18));
         Assert.Null(screen.Line.Text);
@@ -79,7 +79,7 @@ public sealed class FunctionToolTests
         Assert.Null(screen.Ui.Pieces.FunctionTool.Rectangle);
         Assert.Equal(screen.Lid, screen.Ui.Pieces.AnswerCard.Body);
         Look("good");
-        Assert.Contains("1 bon", screen.Ui.Pieces.CheckList.Shown);
+        Assert.Contains("4 bon", screen.Ui.Pieces.CheckList.Shown);
 
         // The contacts, all at one time, and one step of Undo.
         screen.Press(CheckList.CountsItem);
@@ -94,7 +94,7 @@ public sealed class FunctionToolTests
         Assert.All(rests, rest => Assert.Equal(FitRecord.Rest, rest.Function));
         Assert.Single(rests.Select(rest => rest.GroupId).Distinct());
         Assert.NotNull(rests[0].GroupId);
-        Assert.Equal([$"{rests.Count + 1} bon", "0 refusé", "0 pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
+        Assert.Equal([$"{rests.Count + 4} bon", "0 refusé", "0 pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
         Assert.True(screen.Ui.Pieces.CheckList.Green);
         screen.Select(null);
         Look("all-good");
@@ -200,7 +200,7 @@ public sealed class FunctionToolTests
         Assert.Null(screen.Line.Text);
         await screen.Wait();
         Assert.NotNull(screen.Records()[0].OppositeB);
-        Assert.Contains("1 bon", screen.Ui.Pieces.CheckList.Shown);
+        Assert.Contains("3 bon", screen.Ui.Pieces.CheckList.Shown);
     }
 
     // Escape, another selection and the button of the choices each end the question, and no command goes.

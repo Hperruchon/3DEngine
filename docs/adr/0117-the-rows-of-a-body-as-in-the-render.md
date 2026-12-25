@@ -7,7 +7,7 @@ date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: ['0084', '0091', '0099']
-amended-by: ['0123']
+amended-by: ['0123', '0307']
 affects:
   - Client.App/EdgeValues.cs
   - Client.App/Ui/WindowUi.cs
@@ -67,3 +67,4 @@ one font. A long name with a long state takes two lines. The labels of a sketch 
 - 2026-11-10 · TASK-0342 · Shipped at v0.328.
 - 2026-11-12 · TASK-0350 · Amended by ADR-0123: the row "Made from" takes the sketch along the first input, which the history
   keeps after the six newest steps (finding V168).
+- 2026-12-25 · TASK-0671 · ADR-0307 item 8 amends item 1: the kind has the quiet colour, with no "correct".

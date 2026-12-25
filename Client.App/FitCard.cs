@@ -188,9 +188,9 @@ internal static class FitCard
         _ => Length(gap),
     };
 
-    private static string Down(double value) => Shown(Math.Floor(Clean(value) * 1000) / 1000);
+    internal static string Down(double value) => Shown(Math.Floor(Clean(value) * 1000) / 1000);
 
-    private static string Up(double value) => Shown(Math.Ceiling(Clean(value) * 1000) / 1000);
+    internal static string Up(double value) => Shown(Math.Ceiling(Clean(value) * 1000) / 1000);
 
     // Without the last digits of a subtraction, so 0.33 does not show as 0.329.
     private static double Clean(double value) => Math.Round(value, 7);

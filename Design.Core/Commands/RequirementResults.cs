@@ -12,6 +12,9 @@ internal static class RequirementResults
     public const int MaxText = 500;
     public const int MaxNote = 200;
 
+    // ADR-0307 item 1: the longest source of a value.
+    public const int MaxSource = 200;
+
     public static CommandHandlerResult Failure(string code, string message)
         => CommandHandlerResult.Failure(new ErrorDetail(code, message));
 
@@ -41,6 +44,22 @@ internal static class RequirementResults
         if (value is null && unit.Length > 0)
             return $"A requirement with no value has no unit, and this one has the unit '{unit}' (ADR-0226 item 3).";
         return null;
+    }
+
+    // ADR-0307 item 1: a measure of the list with a length above zero in mm, for bodies only; and a source for a value only.
+    public static string? MeasureFault(string? measure, string? source, double? value, string unit, IReadOnlyList<RequirementReference> references)
+    {
+        if (source is not null && (value is null || string.IsNullOrWhiteSpace(source) || source.Length > MaxSource))
+            return $"A source has 1 to {MaxSource} characters and needs a value (ADR-0307 item 1).";
+        if (measure is null)
+            return null;
+        if (!RequirementRecord.Measures.Contains(measure))
+            return $"The measure '{measure}' is not 'wall' (ADR-0307 item 1). A gap takes its limit from its function.";
+        if (unit != "mm" || value is not > 0)
+            return $"The measure '{measure}' needs a value above zero in mm (ADR-0307 item 1).";
+        return references.Any(reference => reference.Kind != RequirementReference.Body)
+            ? $"The measure '{measure}' is for bodies only: name bodies, or nothing for each printed part (ADR-0307 item 1)."
+            : null;
     }
 
     // Item 4: a status of the list, and a verification for the status "verified" only. The date is a day of the calendar as

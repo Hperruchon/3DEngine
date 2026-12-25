@@ -4,8 +4,8 @@ using ImGuiNET;
 
 namespace Client.App.Ui;
 
-// Annex 4, "Window" (row B1.6, TASK-0669): "Jeux :" and three counts of the same size, then the words that say that no other check ran. A
-// touch opens the lines. The words "all correct" went away: the list never says more than the check of the gaps says.
+// ADR-0306 item 2 and ADR-0307 item 4 (rows B1.6 and B2.4): the one list of the checks. "Contrôles :" and three counts of the same size, then the
+// words that say that no other check ran. A touch opens the lines of the gaps and of the walls. The list never says more than the checks say.
 internal sealed class CheckList(WindowTexts texts)
 {
     public enum Sign
@@ -52,6 +52,9 @@ internal sealed class CheckList(WindowTexts texts)
     // For a test: the texts of the lines that the open list drew last.
     public IReadOnlyList<string> Texts { get; private set; } = [];
 
+    // For a test: the least place between the right end of a text and the edge of its line. Below zero, a text is cut.
+    public float Spare { get; private set; }
+
     public static string Item(int index) => $"CheckList {index}";
 
     public void Show(State? state) => _state = state;
@@ -71,7 +74,7 @@ internal sealed class CheckList(WindowTexts texts)
         }
 
         var padding = 2f * ImGui.GetStyle().WindowPadding.X;
-        var width = Math.Min(room.Z - room.X, Math.Max(Title() + Enum.GetValues<Sign>().Sum(Cell) - Gap + padding, _open ? 360f : 320f));
+        var width = Math.Min(room.Z - room.X, Math.Max(Title() + Cells() + padding, _open ? 360f : 320f));
         var most = _open ? Math.Max(bottom, room.W) : room.W;
         if (_open && !_front)
             ImGui.SetNextWindowFocus();
@@ -101,16 +104,22 @@ internal sealed class CheckList(WindowTexts texts)
     // The place of one count: its word, or its sign and two digits.
     private float Cell(Sign sign) => Math.Max(ImGui.CalcTextSize(Word(sign)).X, ImGui.GetTextLineHeight() + 2f + ImGui.CalcTextSize("00").X) + Gap;
 
+    private float Cells() => Enum.GetValues<Sign>().Sum(Cell) - Gap;
+
     private void Counts(State state, float width, float least, IDictionary<string, Vector4> items)
     {
         var (start, line, list) = (ImGui.GetCursorScreenPos(), ImGui.GetTextLineHeight(), ImGui.GetWindowDrawList());
+        // A narrow screen has no title: a word of a count that is cut does not say its state, and one more line hides the part.
+        var named = Title() + Cells() <= width;
         var height = Math.Max((3f * line) + 10f, least);
         if (ImGui.InvisibleButton(CountsItem, new Vector2(width, height)))
             _open = !_open;
         items[CountsItem] = new Vector4(start.X, start.Y, start.X + width, start.Y + height);
         var ink = ImGui.GetColorU32(ImGuiCol.Text);
-        list.AddText(start, ink, texts.Get("gaps.title"));
-        var left = Title();
+        if (named)
+            list.AddText(start, ink, texts.Get("gaps.title"));
+        var left = named ? Title() : 0f;
+        Spare = width - left - Cells();
         var shown = new List<string>();
         foreach (var sign in Enum.GetValues<Sign>())
         {
@@ -139,7 +148,7 @@ internal sealed class CheckList(WindowTexts texts)
     private void Lines(State state, float width, float most, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         var line = ImGui.GetTextLineHeight();
-        var wrap = width - line - 22f;
+        var wrap = width - line - 22f - ImGui.GetStyle().ScrollbarSize;
         float Height(Row row) => Math.Max(least, ImGui.CalcTextSize(row.Text, false, wrap).Y + 12f);
         var rows = state.Rows.Count == 0 ? [new Row(Sign.NotVerified, texts.Get("gaps.none"), null)] : state.Rows;
         Texts = [.. rows.Select(row => row.Text)];
@@ -149,6 +158,7 @@ internal sealed class CheckList(WindowTexts texts)
         var moved = ImGui.GetIO().MouseDragMaxDistanceSqr[0] > 64f;
         if (moved && ImGui.IsMouseDown(ImGuiMouseButton.Left) && ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem))
             ImGui.SetScrollY(ImGui.GetScrollY() - ImGui.GetIO().MouseDelta.Y);
+        var edge = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
         var (low, high) = (ImGui.GetWindowPos().Y, ImGui.GetWindowPos().Y + ImGui.GetWindowSize().Y);
         for (var i = 0; i < rows.Count; i++)
         {
@@ -166,6 +176,7 @@ internal sealed class CheckList(WindowTexts texts)
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
             ImGui.TextUnformatted(row.Text);
             ImGui.PopTextWrapPos();
+            Spare = Math.Min(Spare, edge - ImGui.GetItemRectMax().X);
             ImGui.SetCursorPos(next);
         }
 

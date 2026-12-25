@@ -63,7 +63,8 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
             return Refused(listError!);
 
         // ADR-0252 item 2: each requirement is checked before the geometry, so a wrong requirement costs no search.
-        var (wallLimit, wallError) = LimitOf(document, print.WallRequirementId, "wallRequirementId");
+        // ADR-0307 item 2: with no name, the wall requirements of the Document give the limits.
+        var (wallRules, wallError) = WallLimit.Rules(document, print.WallRequirementId, ids);
         if (wallError is not null)
             return Refused(wallError);
         var (gapLimit, gapError) = LimitOf(document, print.GapRequirementId, "gapRequirementId");
@@ -90,13 +91,13 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         var intended = Commands.ContactResults.Pairs(document, ids);
         var joined = CheckInterferenceQueryHandler.Joined(document, ids);
 
-        // ADR-0403 item 1: the round faces of the design for the limit of the gap.
-        var curves = gapLimit is null ? [] : GapLimit.Curves(document, parts);
-        return token => Rest(ids, parts, intended, joined, wallLimit, gapLimit, curves, token);
+        // ADR-0403 item 1: the round faces of the design for the limits.
+        var curves = gapLimit is null && wallRules.Count == 0 ? [] : GapLimit.Curves(document, parts);
+        return token => Rest(ids, parts, intended, joined, wallRules, gapLimit, curves, token);
     }
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
-    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit,
+    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, IReadOnlyList<WallLimit.Rule> wallRules, (Guid Id, double Limit)? gapLimit,
         Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>?> curves, CancellationToken ct)
     {
         var bodies = new List<CheckInterferenceQueryHandler.Body>(parts.Count);
@@ -162,10 +163,14 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
             }
         }
 
-        var limits = new List<LimitCheck>(2);
-        if (wallLimit is { } wallRequirement)
-            limits.Add(Verdict(wallRequirement.Id, LimitCheck.Wall, wallRequirement.Limit,
-                [.. walls.Select(wall => new LimitItem(wall.BodyId, null, wall.Thickness, WallOutcome(wall, wallRequirement.Limit), wall.MeshOnly))]));
+        var limits = new List<LimitCheck>(wallRules.Count + 1);
+        foreach (var rule in wallRules)
+        {
+            List<LimitItem> items = [.. bodies.Zip(walls).Where(pair => rule.Covers(pair.First.Id))
+                .Select(pair => new LimitItem(pair.First.Id, null, pair.Second.Thickness, WallLimit.Word(pair.First, curves[pair.First.Id], pair.Second, rule, ct), pair.Second.MeshOnly))];
+            limits.Add(Verdict(rule.Id, LimitCheck.Wall, rule.Limit, items) with { Source = rule.Source, Guess = rule.Guess });
+        }
+
         if (gapLimit is { } gapRequirement)
             limits.Add(Verdict(gapRequirement.Id, LimitCheck.Gap, gapRequirement.Limit, worst is null ? contactItems : [worst, .. contactItems]));
 
@@ -187,6 +192,10 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         if (found.Unit != "mm" || found.Value is not { } value || !double.IsFinite(value) || value <= 0)
             return (null, new ErrorDetail(DiagnosticCodes.CheckLimitInvalid,
                 $"The requirement '{requirementId}' ({parameter}) is no limit of a length: its unit must be mm and its value a finite length above zero (ADR-0252 item 2)."));
+
+        // ADR-0307 item 1: a limit of a wall is no limit of a gap.
+        if (found.Measure is not null && parameter != "wallRequirementId")
+            return (null, new ErrorDetail(DiagnosticCodes.CheckLimitInvalid, $"The requirement '{requirementId}' ({parameter}) has the measure '{found.Measure}', so it is no limit of a gap (ADR-0307 item 1)."));
         return ((requirementId, value), null);
     }
 
@@ -246,8 +255,8 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
     // are a wall gives the answer. A pair of parts whose nearest points are no wall splits its larger part, to the depth
     // SplitDepth (a test gives another depth); a pair that is still undecided at that depth makes the answer incomplete. A pair
     // of pieces or parts in which no segment can satisfy conditions 1 and 2 together is left out (Apart). Items of the same
-    // bound come in the order in which the search made them, so each run gives the same answer.
-    internal static Wall? Thinnest(NearestPoints.Tree tree, NearestPoints.WorkCount work, CancellationToken ct, int depth = SplitDepth, long pinchedLimit = PinchedPlaces.WorkLimit)
+    // bound come in the order in which the search made them, so each run gives the same answer. With only, a wall has one end on such a piece (WallLimit).
+    internal static Wall? Thinnest(NearestPoints.Tree tree, NearestPoints.WorkCount work, CancellationToken ct, int depth = SplitDepth, long pinchedLimit = PinchedPlaces.WorkLimit, Func<int, bool>? only = null)
     {
         ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(work);
@@ -281,6 +290,8 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
                         {
                             var (p, q) = (Math.Min(tree.Order[m], tree.Order[n]), Math.Max(tree.Order[m], tree.Order[n]));
                             var (pieceP, pieceQ) = (tree.Pieces[p], tree.Pieces[q]);
+                            if (only?.Invoke(p) == false && !only(q))
+                                continue;
                             if (!pieceP.IsPolygon || !pieceQ.IsPolygon || pieceP.Normal.Dot(pieceQ.Normal).Sign >= 0)
                                 continue;
                             if (work.Add(1))

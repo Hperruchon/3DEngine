@@ -7,7 +7,7 @@ date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: ['0078', '0081', '0092', '0095', '0098', '0113']
-amended-by: ['0150', '0186', '0229']
+amended-by: ['0150', '0186', '0229', '0307']
 affects:
   - Client.App/Ui/Theme.cs
   - Client.App/Ui/WindowUi.cs
@@ -92,3 +92,4 @@ the scene waits.
   cut at its start and the word keeps its place left of the command line (phase P0.187).
 - 2026-12-10 · TASK-0541 · ADR-0229 item 1 amends item 5: "N overlaps" is red too, and "overlaps not checked" is quiet
   (phase R49).
+- 2026-12-25 · TASK-0671 · ADR-0307 item 8 amends item 5: no green "correct" after the kind of a part.

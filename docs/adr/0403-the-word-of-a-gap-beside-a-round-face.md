@@ -1,15 +1,16 @@
 ---
 id: 0403
 title: The word of a gap holds for the true round faces, and one function gives it
-status: Accepted
+status: Amended
 topic: Geometry, assembly, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0253', '0299', '0303', '0401']
-amended-by: []
+amended-by: ['0307']
 affects:
   - Design.Core/Queries/GapLimit.cs
+  - Design.Core/Queries/WallLimit.cs
   - Design.Core/Queries/RoundFaces.cs
   - Design.Core/Queries/CutRoundEdge.cs
   - Design.Core/Queries/RoundGap.cs
@@ -88,3 +89,4 @@ function on such a body.
 ## History
 
 - 2026-12-25 · TASK-0811 · Written.
+- 2026-12-25 · TASK-0671 · ADR-0307 item 3 extends item 1 to the limit of a wall, and `WallLimit.cs` is in the affects field.

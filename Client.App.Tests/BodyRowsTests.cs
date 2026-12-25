@@ -178,12 +178,12 @@ public sealed class BodyRowsTests
             Assert.True(row.Y >= 0f && row.W <= display.Y && (ui.RingTop() is not { } ring || row.W <= ring - 8f + 0.5f), $"The row {row} is out of the display or on the ring at {display}.");
     }
 
-    // Item 2: the state after the kind: "correct", or "failed" and the code; and "hidden".
+    // Item 2: the state after the kind: nothing (ADR-0307 item 8), or "failed" and the code; and "hidden".
     [Fact]
-    public void The_State_Gives_Correct_Or_Failed_With_The_Code_And_Hidden()
+    public void The_State_Gives_No_Good_Word_Or_Failed_With_The_Code_And_Hidden()
     {
-        Assert.Equal("Extrude · correct", WindowUi.RowState(Extrude));
-        Assert.Equal("Extrude · failed E-FEATURE-REBUILD · hidden",
+        Assert.Equal("Extrude", WindowUi.RowState(Extrude));
+        Assert.Equal($"Extrude · failed E-FEATURE-REBUILD · {WindowTexts.Say("body.hidden")}",
             WindowUi.RowState(Extrude with { Visible = false, Fault = new BodyFault("E-FEATURE-REBUILD", "The profile is open.") }));
     }
 
@@ -288,7 +288,7 @@ public sealed class BodyRowsTests
         Assert.Equal("Plate", name);
         Assert.Contains(("failed E-FEATURE-REBUILD", true), state);
         Assert.All(state.Where(part => part.Text != "failed E-FEATURE-REBUILD"), part => Assert.False(part.Red));
-        Assert.Equal([("Extrude · ", false), ("correct", false)], ui.RowTitle(Extrude).State);
+        Assert.Equal([("Extrude", false)], ui.RowTitle(Extrude).State);
         Assert.True(ui.TextSize(string.Concat(state.Select(part => part.Text))).X <= WindowUi.RowsWidth, "The state is wider than the column.");
     }
 

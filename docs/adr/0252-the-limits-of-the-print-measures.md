@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0250']
-amended-by: ['0299', '0401', '0305']
+amended-by: ['0299', '0401', '0305', '0307']
 affects:
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -97,3 +97,4 @@ query, with the class of ADR-0157 item 7. No contract and no saved Document chan
 - 2026-12-25 · TASK-0807 · ADR-0401 amends items 3 to 5: no wall with a stopped search, a check that measured nothing, a length on its limit, and an
   excluded body.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends item 3: a body with no wall is undecided.
+- 2026-12-25 · TASK-0671 · ADR-0307 item 2 amends items 1 and 2: with no name, the wall requirements of the Document give the limits.
