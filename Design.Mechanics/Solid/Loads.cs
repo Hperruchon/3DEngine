@@ -123,13 +123,12 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         return fault is null ? new(movement.MovementsMm, supports, error) : null;
     }
 
-    // Finds which of the points that only push do push. The energy of the part, its loads and its supports has one lowest place, and each step goes down to
-    // the lowest place on its line. Without this, a step can come back to an earlier set of points and never end.
+    // Finds which of the points that only push do push. Each point pushes at the start. Then a point that pulls lets the part go, and a point where the part
+    // goes into the support pushes again. When no point changes, the answer is exact. 400 random questions needed at most 15 steps (TASK-0814).
     private SolidMovement? Search(Stop[] stops, double[] loads, double smallestN, double lengthMm, int threads, out SolidFault? fault)
     {
-        // Each point pushes at the start. Then: the place of the search, and the force that the bricks and the other supports take there.
         var pushes = Array.ConvertAll(stops, _ => true);
-        var (place, taken) = (new double[loads.Length], new double[loads.Length]);
+        var place = new double[loads.Length];
         for (var search = 0; search < MostSearches; search++)
         {
             // When the points that push do not hold the part, each other point has a weak spring that is at rest at the place of the search.
@@ -141,7 +140,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
                 springs = Springs(WeakOverBed);
                 for (var stop = 0; stop < stops.Length; stop++)
                     if (!pushes[stop])
-                        AddForce(pulled, springs[stop], springs[stop].StiffnessNPerMm * Along(place, springs[stop]));
+                        AddForce(pulled, springs[stop].Point, springs[stop].Direction * (springs[stop].StiffnessNPerMm * Along(place, springs[stop])));
             }
             var movement = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault)?.Move(pulled, out fault);
             if (movement is null)
@@ -155,15 +154,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             var farthest = next.Max(Math.Abs);
             if (isSame && (farthest > lengthMm || next.Zip(place).Max(pair => Math.Abs(pair.First - pair.Second)) <= SmallestStep * farthest))
                 break;
-            for (var stop = 0; stop < stops.Length; stop++)
-                if (stops[stop].PushesOnly)
-                    AddForce(pulled, springs[stop], movement.SpringsN[stop]);
-            var part = search == 0 ? 1 : LowestPart(stops, loads, place, next, taken, pulled);
-            for (var number = 0; number < place.Length; number++)
-            {
-                place[number] += part * (next[number] - place[number]);
-                taken[number] += part * (pulled[number] - taken[number]);
-            }
+            place = next;
             pushes = Pushes(place);
         }
         fault = SolidFault.LiftsOff;
@@ -176,38 +167,8 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             || stop.Spring.StiffnessNPerMm * Along(movements, stop.Spring) is var force && (push ? force >= -smallestN : force > smallestN))];
     }
 
-    // The part of the way from one place to the next one where the energy is the lowest, 0 to 1. Its slope goes up along the way, in straight pieces
-    // between the parts where a point starts or stops to push.
-    private double LowestPart(Stop[] stops, double[] loads, double[] place, double[] next, double[] taken, double[] nextTaken)
-    {
-        var (start, change) = (0.0, 0.0);
-        for (var number = 0; number < loads.Length; number++)
-        {
-            var step = next[number] - place[number];
-            start += step * (taken[number] - loads[number]);
-            change += step * (nextTaken[number] - taken[number]);
-        }
-        var points = stops.Where(stop => stop.PushesOnly).Select(stop => (Along(place, stop.Spring), Along(next, stop.Spring), stop.Spring.StiffnessNPerMm)).ToArray();
-        double Slope(double part) => start + part * change
-            + points.Sum(point => point.StiffnessNPerMm * Math.Max(0, point.Item1 + part * (point.Item2 - point.Item1)) * (point.Item2 - point.Item1));
-
-        double[] parts = [0, .. points.Where(point => point.Item1 < 0 != point.Item2 < 0).Select(point => point.Item1 / (point.Item1 - point.Item2)).Order(), 1];
-        var (low, high) = (0, parts.Length - 1);
-        if (Slope(1) <= 0)
-            return 1;
-        while (high - low > 1)
-            if (Slope(parts[(low + high) / 2]) <= 0)
-                low = (low + high) / 2;
-            else
-                high = (low + high) / 2;
-        var (before, after) = (Slope(parts[low]), Slope(parts[high]));
-        return before >= 0 ? parts[low] : parts[low] + (parts[high] - parts[low]) * (before / (before - after));
-    }
-
     private double Along(double[] movements, Spring spring) => Grid.NodesOf(spring.Point.Brick).Zip(Grid.Parts(spring.Point)).Sum(one => one.Second
         * new Vector3D(movements[3 * one.First], movements[3 * one.First + 1], movements[3 * one.First + 2]).Dot(spring.Direction));
-
-    private void AddForce(double[] forces, Spring spring, double force) => AddForce(forces, spring.Point, spring.Direction * force);
 
     private void AddForce(double[] forces, SurfacePoint point, Vector3D force)
     {
