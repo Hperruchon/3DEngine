@@ -60,7 +60,7 @@ public readonly record struct GroundWork(double Weight, double Pushes, double La
 // come with the row S7.9. Until then, GroundRun gives no number for a motion with a landing. Kinetic is the energy of the motion at its end, in J.
 // HasUnknownTwist: the friction of a flat rim depends on how the load goes around it (MotionFault.Twist), so GroundRun gives no number.
 // HasSlip: a contact slides, or lands. Without it, the same forces hold with a higher friction (FrictionRuns).
-// LowestGap: the lowest gap of a point that comes down in the piece and does not touch, in m. Infinity: there is none.
+// LowestGaps: for each point, its lowest gap in the piece, in m. Infinity: it touches, or it does not come down. Null: nothing comes down.
 public sealed record GroundPiece(
     GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic, bool HasUnknownTwist = false, bool HasSlip = false,
-    double LowestGap = double.PositiveInfinity);
+    double[]? LowestGaps = null);

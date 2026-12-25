@@ -42,6 +42,31 @@ public class GroundInstantJudgeTests(Xunit.Abstractions.ITestOutputHelper output
         Assert.Contains("lands: Shock", faults);
     }
 
+    // A body turns at 150 rad/s. One pass is low and its gap settles, and a later pass goes into the plane by 2 or 0.5 micrometres. The later one is of another
+    // point (the body rises at 2 m/s), or of the same point (the floor goes up). A formula gives each gap.
+    [Theory]
+    [InlineData(true, 0.04, 0.04, -2e-6)]
+    [InlineData(false, 0.046, 0.0838, -5e-7)]
+    public void A_Low_Pass_Does_Not_Hide_A_Later_One(bool isAnother, double duration, double shortest, double depth)
+    {
+        Vector3D[] places = isAnother
+            ? [new(0.015027535428043883, 0, -0.1999913096962238), new(-0.21419879468382605, 0, -0.15562453378528815)]
+            : [new(0.01498594145454847, 0, -0.1994377636224415)];
+        var (rise, weight) = isAnother ? (2.0, Weight) : (0.0, default);
+        double Height(double time) => isAnother
+            ? 0 : 0.0002561047539745997 * (time - 0.0005) - 0.00045455829716454507 - 0.02666666666666667 * Math.Sin(75 * (time - 0.042387902047863905));
+        double Climb(double time) => isAnother ? 0 : 0.0002561047539745997 - 2 * Math.Cos(75 * (time - 0.042387902047863905));
+        var floor = new GroundPlane(null, default, new(0, 0, 1), time => new(new(0, 0, Height(time)), NoTurn, new(0, 0, Climb(time)), default));
+        var motion = new GroundStep([new(Alone(Solid(1, new(0.3, 0.1, 0.3)), new(0, 0, 0.2), NoTurn, weight), true)],
+            [.. places.Select((place, i) => new GroundPoint($"p{i}", new(0, 0), place, 0, floor, 0.3, ValueState.Measured))], []);
+
+        double Gap(Vector3D place, double time) =>
+            0.2 + rise * time + weight.Z * time * time / 2 - place.X * Math.Sin(150 * time) + place.Z * Math.Cos(150 * time) - Height(time);
+        Assert.Equal(depth, Enumerable.Range(0, (int)(duration * 1e6)).Min(i => places.Min(place => Gap(place, i * 1e-6))), 5e-8);
+        Assert.Null(GroundRun.Of(motion, motion.Start([[]], [[0, 0, rise, 0, 150, 0]]), duration, shortest, [0.05],
+            (piece, numbers) => numbers[0] = piece.End.Groups[0].Base.Position.Z).Numbers);
+    }
+
     // The lowest gap on the way of the steps of 1 ms, up to the first landing, and the gap there. Each speed changes in a straight line in a step. There are 40 looks in each piece.
     private static (double Lowest, double AtLanding) OnTheWay(GroundStep motion, GroundState start, Func<GroundState, double> gap)
     {

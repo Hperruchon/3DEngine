@@ -66,6 +66,8 @@ No point goes into its plane between two steps with no word.
 
 - 2026-12-26: the code and the judge exist. 4,500 random machines were compared with steps 32 times smaller: 1,807 land, and no run gives a number after a landing that it did not see. The five planted faults are caught: no walk, no rule for a near miss,
   no limit for a plane that turns, no turn in the limit, no limit of tests.
+- 2026-12-26: the review found one high fault. One lowest gap for the whole machine hid a later landing of another point. Each point now has its lowest gap in each
+  part of the motion. The same fault existed for two passes of one point (2 of 256 machines), and it is corrected too.
 
 ## Outcome
 Status: Active

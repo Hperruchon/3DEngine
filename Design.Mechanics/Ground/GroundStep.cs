@@ -81,6 +81,8 @@ public sealed class GroundStep
     // The weakest state of the numbers of the machine.
     public ValueState Status { get; }
 
+    public int PointCount => points.Length;
+
     // The sum of the weights, in N.
     public double WeightSize { get; }
 
@@ -197,7 +199,7 @@ public sealed class GroundStep
             if (tests > GapWalk.MostTests)
                 break;
             if (time is not { } instant)
-                return piece with { LowestGap = Lowest(piece, gaps, after, closed) };
+                return piece with { LowestGaps = Lowest(piece, gaps, after, closed) };
             end = instant;
         }
         fault = MotionFault.Limits;
@@ -220,16 +222,17 @@ public sealed class GroundStep
             time => [.. Way((time - start) / size).Select((gap, i) => double.IsPositiveInfinity(gap) ? gap : gap + (time - start) / size * (after[i] - end.Value[i]))]);
     }
 
-    // The lowest gap of the points that come down: at the end of the piece, or between its ends for a point that goes up again.
-    private double Lowest(GroundPiece piece, double[] before, double[] after, Touching closed)
+    // The lowest gap of each point that comes down: at the end of the piece, or between its ends for a point that goes up again.
+    private double[]? Lowest(GroundPiece piece, double[] before, double[] after, Touching closed)
     {
-        var (size, lowest) = (piece.End.Time - piece.Start.Time, double.PositiveInfinity);
+        var (size, lowest) = (piece.End.Time - piece.Start.Time, (double[]?)null);
         var (first, last) = (GapSpeeds(piece.Start.Time, Bodies(piece.Start.Groups), closed), GapSpeeds(piece.End.Time, Bodies(piece.End.Groups), closed));
         for (var i = 0; i < before.Length; i++)
         {
             if (!(first[i] < -ComesDown))
                 continue;
-            lowest = Math.Min(lowest, after[i]);
+            lowest ??= [.. before.Select(_ => double.PositiveInfinity)];
+            lowest[i] = after[i];
             if (!(last[i] > 0))
                 continue;
 
@@ -237,7 +240,7 @@ public sealed class GroundStep
             var (move, down, up) = (after[i] - before[i], first[i] * size, last[i] * size);
             var (square, cube) = (3 * move - 2 * down - up, down + up - 2 * move);
             var at = down / (-square - Math.Sqrt(Math.Max(0, square * square - 3 * cube * down)));
-            lowest = Math.Min(lowest, before[i] + at * (down + at * (square + at * cube)));
+            lowest[i] = Math.Min(after[i], before[i] + at * (down + at * (square + at * cube)));
         }
         return lowest;
     }

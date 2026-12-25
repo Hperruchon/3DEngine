@@ -186,7 +186,7 @@ For a corner or a ball and a plane with no edge, the step looks at the gap at th
 
 A point that turns can go in and come out in one step. The step walks along the way of the piece, where each speed changes in a straight line (S7.6). The machine gives the largest acceleration A of each gap: from the speeds, their changes and the lengths of the parts. Between two instants a and b, the gap is at least the straight line between its two ends, less A x (t - a) x (b - t) / 2. When this is above the plane, nothing lands there. If not, the walk looks at the middle, then at the two halves. This is the rule of the largest speed above, one order higher: it needs far fewer tests. At most 4,096 tests in a step, then "pas vérifié". A plane that moves by itself gives no limit: three instants of the step give it, times two.
 
-The way itself has an error, and more steps make it smaller. A point that passes 1 micrometre over the floor in the calculation can land in the true motion. The lowest gap of a point that comes down must thus settle as each number does (6.3), with itself as its margin. If it does not, the run gives no number.
+The way itself has an error, and more steps make it smaller. A point that passes 1 micrometre over the floor in the calculation can land in the true motion. The motion is thus cut in parts: one for each step of the first run, and at most 1,000. In each part, the lowest gap of each point that comes down must settle as each number does (6.3), with itself as its margin. If one does not, the run gives no number. One lowest gap for the whole machine is not enough: a low pass that settled would hide a later one.
 
 ### 6.5 Shock
 
