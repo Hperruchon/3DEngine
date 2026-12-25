@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Data;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
@@ -15,7 +16,7 @@ public sealed class GetMakingQueryHandler : IQueryHandler
 
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema>();
 
-    public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema> { ["bodies"] = new("array"), ["materials"] = new("array") };
+    public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema> { ["bodies"] = new("array"), ["materials"] = new("array"), ["processes"] = new("array") };
 
     public Query Create(QueryInput input) => new GetMakingQuery { QueryId = input.QueryId };
 
@@ -26,13 +27,21 @@ public sealed class GetMakingQueryHandler : IQueryHandler
             var (making, giver) = MakingResults.Of(document, body);
             var sheet = making?.MaterialId is { } id ? DataSheetResults.Find(document, id) : null;
             var (condition, missing) = PrintValues.Of(sheet, making?.Filling);
-            return new BodyMaking(body.Handle.Id, making?.MaterialId, making?.Filling, giver, condition, missing, making?.Mass);
+            return new BodyMaking(body.Handle.Id, making?.MaterialId, making?.Filling, giver, condition, missing, making?.Mass, making?.ProcessId, making?.Down);
         }).ToList();
-        var used = bodies.Select(body => body.MaterialId).ToHashSet();
-        var materials = GetSheetsQueryHandler.InLogOrder(document, DataSheetResults.All(document).Where(sheet => used.Contains(sheet.Id)).ToDictionary(sheet => sheet.Id))
-            .DistinctBy(sheet => sheet.Id)
+        var materials = Used(document, bodies.Select(body => body.MaterialId))
             .Select(sheet => new MaterialValues(sheet.Id, sheet.Key, sheet.Version, sheet.Name, DataValues.InEffect(sheet)))
             .ToList();
-        return Task.FromResult(QueryHandlerResult.Success(new MakingInfo(bodies, materials)));
+        var processes = Used(document, bodies.Select(body => body.ProcessId))
+            .Select(sheet => new ProcessValues(sheet.Id, sheet.Key, sheet.Version, sheet.Name, DataValues.InEffect(sheet), DataSheetText.Read(sheet.Text).Sheet!.Errors))
+            .ToList();
+        return Task.FromResult(QueryHandlerResult.Success(new MakingInfo(bodies, materials, processes)));
+    }
+
+    private static IEnumerable<DataSheetRecord> Used(Document document, IEnumerable<Guid?> ids)
+    {
+        var used = ids.ToHashSet();
+        return GetSheetsQueryHandler.InLogOrder(document, DataSheetResults.All(document).Where(sheet => used.Contains(sheet.Id)).ToDictionary(sheet => sheet.Id))
+            .DistinctBy(sheet => sheet.Id);
     }
 }

@@ -743,7 +743,7 @@ The strain with no damage of a named product = 0.42 x low strength / high stiffn
 
 - **Filling not known.** Two sheets disagree. `five/matieres.txt` says: not full = pas vérifié. `resistance` uses the values measured at 25 % filling, now with a true low side (893 MPa; 1245 is the mean). Decision: the low side of `resistance`, because the owner wants a calculation with a low and a high value where it is possible. Two limits: a typed filling below 25 % is outside the study, so pas vérifié. A part thicker than 2.4 mm with no known filling is at most ça dépend, and the app names the filling. Reason: the closed layers fill most of a thin arm, not a thick part. [AGENT] The answers task B5.0 must hold a fault of this kind: a thick bar with 10 % filling.
 - Density on the screen: g/cm3.
-- **Wood C24.** 24 MPa is a class value: about 5 % of the pieces are weaker. The low side is 24 x 0.60 / 1.3 = 11.08 MPa for a load that stays. A board with no mark has no class: pas vérifié.
+- **Wood C24.** 24 MPa is a class value: about 5 % of the pieces are weaker. The low side is 24 x 0.60 / 1.3 = 11.07 MPa, rounded down, for a load that stays. A board with no mark has no class: pas vérifié.
 - Friction PLA on PLA: 0.12 to 0.38, one study, state `published`. It is a surface pair, not a material.
 - Air: low 1.0161, typical 1.225, high 1.3137 kg/m3. (`pieces-reliees` had 1.11 to 1.29. The wider range has its two conditions written: 1000 m at 35 °C, and 0 °C at 1030 hPa.)
 
@@ -1107,7 +1107,7 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 - The fields marked [RESERVED] come from two lines of the annex. Milestones 2 to 5 and 8 have no detailed sheet in `sheets/`. The names are fixed; the sizes of the lid family are not listed here.
 - The numbers of the catch come from two programs of two agents that use one law. Row S1.0 gives the law itself to a second author before S1.3.
 - The rule "an arm up to 2.4 mm thick counts as filled" is a choice with a reason and no measure. A fault in B5.0 tests it.
-- The sizes 0.60 and 1.3 for wood come from `five/matieres.txt`. They were not read again in their source.
+- The sizes 0.60 and 1.3 for wood come from `five/matieres.txt`. B7.1 read them again in a source with a date, which is in the data sheet `c24`.
 - The row P0.280 is in the play of `order.md`: `lane/check.js` finds no fault (2026-12-24). `order.md` section 13 gives the count of the rows and of the reviews. The play gives each row the same length, so it proves an order, not a duration.
 - A rule in a text is not enough. P0.272 copies this file to `docs/design/registry.md`. P0.280 adds one test, `RegistryNamesGateTests`: a command, a query or a code that is in `HandlerCatalog.cs` or `DiagnosticCodes.cs`, that did not exist at d617d28f, and that is not in this file, fails. A row that needs a new name adds it here in the same commit.
 - `objects.md` gives the four sizes that no sheet fixed. This register gives no size for them.

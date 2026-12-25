@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "family": "material",
+  "key": "c24",
+  "version": 1,
+  "name": "Bois C24 (planche marquée)",
+  "reference": "EN 338:2016, class C24",
+  "values": [
+    {"key":"density","low":"350","value":"420","unit":"kg/m3","state":"sheet","source":"EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022. Low side: the 5 % of the lightest boards. No high side: a wet board is heavier.","date":"2026-12-25"},
+    {"key":"stiffnessInPlane","low":"7400","value":"11000","unit":"MPa","state":"sheet","source":"EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022. Along the grain. Low side: the 5 % of the softest boards.","date":"2026-12-25"},
+    {"key":"stiffnessBending","low":"7400","value":"11000","unit":"MPa","state":"sheet","source":"EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022. Along the grain. Low side: the 5 % of the softest boards.","date":"2026-12-25"},
+    {"key":"stiffnessAcross","value":"370","unit":"MPa","state":"sheet","source":"EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022. Across the grain. Mean value. No low and no high.","date":"2026-12-25"},
+    {"key":"strengthInPlane","low":"6.69","unit":"MPa","state":"chosen","source":"Our choice: tension along the grain, 14.5 x 0.60 / 1.3: a load that stays for years, indoors, with the UK annex of EN 1995-1-1. Do not count these two factors again. Wood also bends more with the years, and this number does not count it. EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022.","date":"2026-12-25"},
+    {"key":"strengthInPlane","low":"11.07","unit":"MPa","condition":"bending","state":"chosen","source":"Our choice: bending along the grain, 24 x 0.60 / 1.3: a load that stays for years, indoors, with the UK annex of EN 1995-1-1. Do not count these two factors again. Wood also bends more with the years, and this number does not count it. EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022.","date":"2026-12-25"},
+    {"key":"strengthAcross","low":"0.18","unit":"MPa","state":"chosen","source":"Our choice: tension across the grain, 0.4 x 0.60 / 1.3: a load that stays for years, indoors, with the UK annex of EN 1995-1-1. Do not count these two factors again. Wood also bends more with the years, and this number does not count it. EN 338:2016, table in Design of timber structures, volume 2, UK edition 1:2022.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"Design of timber structures, volume 2, UK edition 1:2022","link":"https://www.universityofgalway.ie/media/timberengineeringresearchgroup/Design-of-timber-structures_Volume2_Rules-and-formulas-according-to-Eurocode-5.pdf","date":"2026-12-25","licence":"No open licence: numbers only, no text"}
+  ]
+}

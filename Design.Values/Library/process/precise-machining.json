@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "family": "process",
+  "key": "precise-machining",
+  "version": 1,
+  "name": "Usinage précis",
+  "values": [
+    {"key":"gradeBestInside","value":"7","unit":"1","state":"chosen","source":"Our choice for a precise shop. Ask the shop for its grade.","date":"2026-12-25"},
+    {"key":"gradeWorstInside","value":"7","unit":"1","state":"chosen","source":"Our choice for a precise shop. Ask the shop for its grade.","date":"2026-12-25"},
+    {"key":"gradeBestOutside","value":"6","unit":"1","state":"chosen","source":"Our choice for a precise shop. Ask the shop for its grade.","date":"2026-12-25"},
+    {"key":"gradeWorstOutside","value":"6","unit":"1","state":"chosen","source":"Our choice for a precise shop. Ask the shop for its grade.","date":"2026-12-25"}
+  ]
+}

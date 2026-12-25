@@ -16,7 +16,7 @@ internal static class MakingResults
     public static Guid OriginOf(BodyRecord body) => body.Origin?.Id ?? body.Handle.Id;
 
     // A record with no value is no record.
-    public static MakingRecord? Stored(MakingRecord? making) => making is { MaterialId: null, Filling: null, Mass: null } ? null : making;
+    public static MakingRecord? Stored(MakingRecord? making) => making is { MaterialId: null, Filling: null, Mass: null, ProcessId: null, Down: null } ? null : making;
 
     public static RecordChange Change(Guid origin, MakingRecord? before, MakingRecord? after)
         => after is null ? RecordChange.Removed<MakingRecord>(origin) : before is null ? RecordChange.Created(after) : RecordChange.Changed(after);

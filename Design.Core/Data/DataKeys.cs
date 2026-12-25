@@ -12,6 +12,9 @@ internal static class DataKeys
         AboveZero,
         ZeroOrMore,
         Each,
+
+        // A tolerance grade of ISO 286 from 6 to 14. The app has the widths of these grades only.
+        Grade,
     }
 
     // Unit is one unit of the dimension of the key. The range is for the number in this unit. Unit is null for a key whose value is a text.
@@ -51,7 +54,48 @@ internal static class DataKeys
             ["friction"] = new("1", Range.ZeroOrMore),
             ["bounce"] = new("1", Range.ZeroOrMore),
         },
+        // ADR-0610 item 3 (row B7.1, TASK-1216): the keys of a print. The four measured numbers are the errors of the sizes that a person measured, so
+        // they can be below 0. B15.1 brings the keys of the other processes.
+        [DataSheetRecord.Process] = new(StringComparer.Ordinal)
+        {
+            ["gradeBestInside"] = new("1", Range.Grade),
+            ["gradeBestOutside"] = new("1", Range.Grade),
+            ["gradeWorstInside"] = new("1", Range.Grade),
+            ["gradeWorstOutside"] = new("1", Range.Grade),
+            ["insideLow"] = new("mm", Range.Each),
+            ["insideHigh"] = new("mm", Range.Each),
+            ["outsideLow"] = new("mm", Range.Each),
+            ["outsideHigh"] = new("mm", Range.Each),
+            ["firstLayer"] = new("mm"),
+            ["layer"] = new("mm"),
+            ["line"] = new("mm"),
+            ["minWall"] = new("mm"),
+            ["lipDrop"] = new("mm", Range.ZeroOrMore),
+            ["plateX"] = new("mm"),
+            ["plateY"] = new("mm"),
+            ["plateZ"] = new("mm"),
+            ["cornerX"] = new("mm"),
+            ["cornerY"] = new("mm"),
+        },
     };
+
+    // ADR-0610 item 4 (row B7.1, TASK-1216): the features of the list "errors" of a process. A length has a half width in mm, and a bend has one in
+    // degrees.
+    private static readonly Dictionary<string, Rule> Features = new(StringComparer.Ordinal)
+    {
+        ["outside"] = new("mm"),
+        ["inside"] = new("mm"),
+        ["hole"] = new("mm"),
+        ["thickness"] = new("mm"),
+        ["depth"] = new("mm"),
+        ["bendToEdge"] = new("mm"),
+        ["angle"] = new("deg"),
+    };
+
+    public static IEnumerable<string> FeatureNames => Features.Keys;
+
+    // The rule of a feature, or null for one that is not in the list.
+    public static Rule? Feature(string? name) => name is null ? null : Features.GetValueOrDefault(name);
 
     public static IEnumerable<string> FamilyNames => Families.Keys;
 

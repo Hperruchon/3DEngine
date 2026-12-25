@@ -61,6 +61,8 @@ internal static class DataValues
             typed.Add(number);
         }
 
+        if (rule.Range == DataKeys.Range.Grade && typed.Any(number => number.Shortest.Contains('.', StringComparison.Ordinal) || DecimalText.Read("6")!.IsAbove(number) || number.IsAbove(DecimalText.Read("14")!)))
+            return "a grade is a whole number from 6 to 14";
         var read = Units.Read(Number(value.Low), Number(value.Value), Number(value.High), state, value.Unit, rule.Unit!);
         return (read.Low ?? read.Value ?? read.High) switch
         {

@@ -11,4 +11,7 @@ public sealed record DataSheetRecord(
 
     // The family of the sheets of two surfaces that touch, for example the friction of PLA on PLA. It is no material of a body.
     public const string SurfacePair = "surface-pair";
+
+    // ADR-0610 item 3 (row B7.1, TASK-1216): the family of the sheets that a body can have as its process, for example a printer or a shop.
+    public const string Process = "process";
 }

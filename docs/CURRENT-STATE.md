@@ -581,3 +581,25 @@ after random changes, removals and undos. A count by hand gives the same volume.
 
 The eight old projects open with the same design. This task did not read a run of main. New tests: 15. New diagnostic codes: `E-REPEAT-NOT-FOUND`, `E-REPEAT-ID-IN-USE`.
 Open entries: R-0115, a joint on a face of a later step can lose this face with no word. Open findings: none.
+
+## v0.709 — A body has a process and a direction down, and the app has the data sheets of the ways to make a part (B7.1, TASK-1216)
+
+`SetBodyProcess` says how a body is made and which side of it is down (ADR-0610). `GetMaking` gives the two values of each body and the numbers of each process.
+
+- The direction is fixed to the matter of the part. A move, a turn and a union keep it on the same side of the matter, and each length above 0 is permitted.
+- A union of two bodies with two processes, or with two directions, has none. The app never chooses in the place of the person.
+- An instance uses the values of its source, until it has its own. With its own direction, it follows a turn of its source.
+- The data sheets have a second family, `process`. Its list `errors` says how much a made size can be wrong, for each range of sizes.
+- The app brings six processes: the print before and after a measure, two machinings, the bought part and the other way. The last two have no number.
+- The app brings five more materials: PETG Basic, PETG HF, 6082-T6, S235JR and C24. The two PETG have their own limits (DAT-112).
+- The two values are optional fields of `MakingRecord`. Each kept old project keeps its bytes and its design.
+
+What stays: no check reads the errors yet (B7.2). A copy with a mirror has no direction (B7.6). The grades of a desktop print and of a common shop are our
+choices, and only a measure replaces them. No PETG has a side contraction, because its maker gives none. The window has no place for the command.
+
+Proofs, on Windows only. The first part of M7-27 stays after a hole, a union, a change of a size, a save and a replay. A second calculation with quaternions
+agrees with the direction after moves and turns. 41 planted faults each made a test fail. Another agent accepts ADR-0610, calculated M7-27 and DAT-112 again
+and read the numbers of the sheets again. The grades of a print come from the abstract of a study, C24 from a book, and ISO 2768-1 from its Indian copy. It found
+two low findings, and both are corrected: two parts in one place could lose their direction, and one limit of PETG Basic was rounded too high.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 39. New diagnostic codes: `E-MAKING-DOWN-INVALID`.
+Open entries: none new. Open findings: none.

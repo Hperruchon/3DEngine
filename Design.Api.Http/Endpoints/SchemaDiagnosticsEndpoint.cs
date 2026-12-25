@@ -163,6 +163,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.DataSheetTooLarge, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
         new(DiagnosticCodes.MakingBodyNotFound, "Error", "MAKING"), // ADR-0604 item 8, TASK-1205
         new(DiagnosticCodes.MakingMassInvalid, "Error", "MAKING"), // ADR-0805 item 1, TASK-1622
+        new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunBusy, "Error", "RUN"), // ADR-0605 item 7, TASK-1206

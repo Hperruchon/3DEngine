@@ -1,13 +1,13 @@
 ---
 id: 0805
 title: A person can type the mass of a body, and GetInertia gives the mass with its two sides, its centre and its inertia
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0604']
-amended-by: []
+amended-by: ['0610']
 affects:
   - Design.Contracts/Making/MakingRecord.cs
   - Design.Core/Commands/SetBodyMassCommand.cs
@@ -103,3 +103,4 @@ says that it can.
 ## History
 
 - 2026-12-25 · TASK-1622 · Accepted during the run (ADR-0289), after the review of another agent.
+- 2026-12-25 · TASK-1216 · Amended by ADR-0610: an instance also follows a turn of its source, and it finds its source by its identity.

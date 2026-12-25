@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "family": "material",
+  "key": "s235jr",
+  "version": 1,
+  "name": "Acier S235JR, up to 40 mm thick",
+  "maker": "Ovako",
+  "reference": "S235JR, 31 January 2025",
+  "values": [
+    {"key":"density","value":"7800","unit":"kg/m3","state":"sheet","source":"Ovako S235JR, revised on 31 January 2025. Typical value. No low and no high.","date":"2026-12-25"},
+    {"key":"stiffnessInPlane","value":"210000","unit":"MPa","state":"sheet","source":"Ovako S235JR, revised on 31 January 2025. Typical value, 210 GPa. No low and no high.","date":"2026-12-25"},
+    {"key":"stiffnessBending","value":"210000","unit":"MPa","state":"sheet","source":"Ovako S235JR, revised on 31 January 2025. Typical value, 210 GPa. No low and no high.","date":"2026-12-25"},
+    {"key":"strengthInPlane","low":"225","unit":"MPa","state":"sheet","source":"Ovako S235JR, revised on 31 January 2025. Smallest yield strength: 235 below 16 mm thick, 225 from 16 to 40 mm. The smaller one is here. Above 40 mm it is lower.","date":"2026-12-25"},
+    {"key":"sideContraction","value":"0.3","unit":"1","state":"sheet","source":"Ovako S235JR, revised on 31 January 2025. Typical value. No low and no high.","date":"2026-12-25"},
+    {"key":"expansion","value":"0.000012","unit":"1/K","state":"sheet","source":"Ovako S235JR, revised on 31 January 2025. Typical value from 20 to 300 C, 12 per million. No low and no high.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"Ovako, S235JR","link":"https://www.ovako.com/media/205/s235.pdf","date":"2026-12-25","licence":"No open licence: numbers only, no text"}
+  ]
+}

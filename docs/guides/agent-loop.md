@@ -163,6 +163,11 @@ refused, or an answer does not have its shape, the test fails.
   below 25 %. A `filling` that is null can be below 25 %, so a part thicker than 2.4 mm is then never sure: ask the person. A low strength of a print is
   before the factor 0.66.
   Do not invent a value: a value that is not in the list is not known (ADR-0604).
+- **Give a body its process.** `GetLibrary` also gives data sheets of the family `process`, such as `desktop-print`. `SetBodyProcess` takes the `processId` and
+  the direction that is down when the body is made: `downX`, `downY` and `downZ`, in the frame of the shape. For the lower face, use 0, 0 and -1. It gives the two
+  values again: an absent one is not chosen. `GetMaking` gives `processId` and `down` for each body, and its list `processes` gives the values and the `errors`
+  of each process. `low` of an error is the half width of the best parts, and `high` is the one of the worst parts, for a size above `sizeFrom` up to and with
+  `sizeTo`. A union of two parts with different values has none: read `GetMaking` after a union, and ask the person (ADR-0610).
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of

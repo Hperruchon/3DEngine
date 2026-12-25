@@ -47,6 +47,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - S8.0 — The expected answers of the strength of a whole part exist before their code. v0.706, TASK-0812.
 - S7.2 — A machine moves on the ground: contact, friction and a free base in one step. v0.707, TASK-1623.
 - B6.3 — An agent changes a row of ribs, and the row leaves or follows a new size. v0.708, TASK-1219.
+- B7.1 — A body has a process and a direction down, and the data sheets of six processes and of five more materials come with the app. v0.709, TASK-1216, ADR-0610.
 
 ## Track 0 — Foundations
 
@@ -208,7 +209,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B7.0 | Answers, with DAT-112 and DAT-116. Case M7-23 and the catch cases use `objects.md` 3.4. Done at v0.699 (TASK-1215). | 7 |
-| B7.1 | `SetBodyProcess`, the fields ProcessId and Down of `MakingRecord`, sheets of the processes and of the other materials, with PETG Basic and PETG HF. | 7 |
+| B7.1 | `SetBodyProcess`, the fields ProcessId and Down of `MakingRecord`, sheets of the processes and of the other materials, with PETG Basic and PETG HF. Done at v0.709 (TASK-1216). | 7 |
 | B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Design.Making` starts here. | 7 |
 | B7.3 | Layers, start face, catch, line of the lip of box 1. | 7 |
 | B7.4 | Plate, position, walls. | 7 |

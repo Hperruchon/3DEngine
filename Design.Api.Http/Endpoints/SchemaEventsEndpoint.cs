@@ -181,7 +181,9 @@ internal static class SchemaEventsEndpoint
             ["filling"] = new FieldSchema("string", Required: false),
             ["mass"] = new FieldSchema("object", Required: false),
             ["massGeometry"] = new FieldSchema("guid", Required: false),
-        }), // ADR-0604 item 6, TASK-1205; ADR-0805 items 1 and 2, TASK-1622
+            ["processId"] = new FieldSchema("guid", Required: false),
+            ["down"] = new FieldSchema("object", Required: false),
+        }), // ADR-0604 item 6, TASK-1205; ADR-0805 items 1 and 2, TASK-1622; ADR-0610 item 1, TASK-1216
         new("making.removed", Fields(("bodyId", "guid"))), // ADR-0604 item 6, TASK-1205
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };

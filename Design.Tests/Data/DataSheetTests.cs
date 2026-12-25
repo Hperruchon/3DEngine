@@ -240,7 +240,7 @@ public sealed class DataSheetTests
     [InlineData("""[]""", "not a JSON object")]
     [InlineData("""{"format":1,"format":1,"family":"material","key":"m","version":1,"name":"M","values":[]}""", "one member two times")]
     [InlineData("""{"format":2,"family":"material","key":"m","version":1,"name":"M","values":[]}""", "'format' must be 1")]
-    [InlineData("""{"format":1,"family":"process","key":"m","version":1,"name":"M","values":[]}""", "The family 'process'")]
+    [InlineData("""{"format":1,"family":"tool","key":"m","version":1,"name":"M","values":[]}""", "The family 'tool'")]
     [InlineData("""{"format":1,"family":"material","key":"M","version":1,"name":"M","values":[]}""", "small letters")]
     [InlineData("""{"format":1,"family":"material","key":"m","version":0,"name":"M","values":[]}""", "'version'")]
     [InlineData("""{"format":1,"family":"material","key":"m","version":1,"name":" ","values":[]}""", "no name")]

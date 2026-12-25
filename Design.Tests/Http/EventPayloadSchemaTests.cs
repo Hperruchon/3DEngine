@@ -141,6 +141,8 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new SetBodyMaterialCommand { BodyId = cube, Filling = "15" },
             new SetBodyMassCommand { BodyId = cube, Mass = "50", State = "measured", Source = "S" },
             new SetBodyMassCommand { BodyId = cube },
+            new SetBodyProcessCommand { BodyId = cube, DownX = 0, DownY = 0, DownZ = -1 },
+            new SetBodyProcessCommand { BodyId = cube },
             new SetBodyMaterialCommand { BodyId = cube },
             new RemoveDataSheetCommand { SheetId = dataSheet },
             new UndoCommand(), new RedoCommand(),
