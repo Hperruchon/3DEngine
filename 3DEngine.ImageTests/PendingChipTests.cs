@@ -15,7 +15,6 @@ namespace ThreeDEngine.ImageTests;
 public sealed class PendingChipTests
 {
     private static readonly Vector2 Display = new(1440, 900);
-    private static readonly Vector2 Portrait = new(390, 844);
 
     private static readonly Guid Bracket = Guid.Parse("75000000-0000-0000-0000-000000000001");
     private static readonly Guid Plate = Guid.Parse("75000000-0000-0000-0000-0000000000a1");

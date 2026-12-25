@@ -868,6 +868,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
 - B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
 - B6.0 — The expected answers of "Répéter" and "Miroir" exist before their code. v0.640, TASK-1201.
+- P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1490,7 +1491,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. Track 0. Done at v0.632 (TASK-1200). | preparation |
-| P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. | preparation |
+| P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. Track 0. Done at v0.641 (TASK-0648). | preparation |
 | P0.285 | The old documents leave the repository. | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
 | P0.280 | Project `Engine.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. | preparation |

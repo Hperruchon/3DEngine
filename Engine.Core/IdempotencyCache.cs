@@ -28,8 +28,6 @@ public sealed class IdempotencyCache
         _insertionOrder = new Queue<Guid>(capacity);
     }
 
-    public int Capacity => _capacity;
-
     public int Count => _byId.Count;
 
     public bool TryGet(Guid commandId, out CommandResult result)

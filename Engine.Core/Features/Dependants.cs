@@ -30,9 +30,6 @@ public static class Dependants
     public const string Sketch = "sketch";
     public const string SheetDimension = "sheetDimension";
 
-    // The order of the kinds in a list.
-    public static readonly IReadOnlyList<string> Kinds = [Joint, Group, Requirement, Datum, Sketch, SheetDimension];
-
     // Item 3: the body and each body that a step of its chain consumed.
     public static IReadOnlySet<Guid> Chain(FeatureList list, Guid body)
     {
@@ -74,7 +71,7 @@ public static class Dependants
     public static string RemovedReason(Guid body, Guid feature)
         => $"the body '{body}' that holds the feature '{feature}' is removed (ADR-0246 item 4).";
 
-    // Item 3: the dependants of the body, in the order of Kinds, and in each kind in the order of the log of the commands that
+    // Item 3: the dependants of the body, in the order of the kinds above, and in each kind in the order of the log of the commands that
     // made them. The records of the Document are in no fixed order.
     public static IReadOnlyList<DependantEntry> Of(IDocumentView document, Guid body)
     {

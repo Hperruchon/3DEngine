@@ -123,7 +123,6 @@ internal sealed unsafe partial class DesktopUi : IDisposable
 
     // ADR-0034 items 6 and 8: the buttons of a new sketch in the panel, and the window of the
     // sketch with its controls. A row of the window has the label of its item (SketchText).
-    public const string SketchLineLabel = "Sketch on";
     public static readonly (string Label, Guid Datum)[] NewSketchButtons =
         [("Sketch XY", Datums.XY.Id), ("Sketch XZ", Datums.XZ.Id), ("Sketch YZ", Datums.YZ.Id)];
 
