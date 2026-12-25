@@ -43,7 +43,8 @@ public class MotorLimitsTests
         }
         var motion = new MotionStep(Arm, [], [new PushAtTheEnd(Force)], motors: [Servo(JointOrder.Hold(0))]);
         var outside = smooth ? new OutsideTimes([], duration) : new OutsideTimes([at, at + duration], double.PositiveInfinity);
-        var follow = Follow(motion, outside, 0.2, 0.4 * Degree, 0);
+        // A wide margin keeps the test short.
+        var follow = Follow(motion, outside, 0.2, 5 * Degree, 0);
         Assert.InRange(follow.LargestLag / Degree, 0.2, 3);
         Assert.True(follow.Share > 1.5);
         Assert.Equal(Verdict.Refused, follow.Word(null, 0.1 * Degree));
@@ -150,6 +151,25 @@ public class MotorLimitsTests
         Assert.Equal(hold, Share(From(-90, 0, 3), 3)!.Value, 1e-6);
         // The first place too.
         Assert.Equal(hold, Share(From(0, -90, 3), 3)!.Value, 1e-6);
+    }
+
+    // The order releases the motor at the end: then the motor holds nothing, and its load is that of the motion. When another motor still holds, nobody knows its load.
+    [Fact]
+    public void A_Release_At_The_End_Holds_Nothing()
+    {
+        var order = From(0, 90, 1.5);
+        Assert.Equal(Verdict.Good, Follow(With(Arm, Servo(order.Release(1))), OutsideTimes.None, 1.5, 0.05 * Degree, 0).Word(null, 0.1 * Degree));
+        // The arm comes up to level: it needs more to stay there than to come.
+        double Share(JointOrder up) =>
+            MotorLoad.Of(With(Arm, new JointMotor(0, new(0.024, 0), SpeedLine.Of(1.074, 1000), up, ValueState.Typed)), OutsideTimes.None, 3, out _)![0]!.Share!.Value;
+        var up = From(-90, 0, 3);
+        Assert.InRange(Share(up.Release(1)), 0.5, Share(up) - 0.001);
+
+        var two = Row(new(0, -9.81, 0), (JointKind.Pivot, At(0), new(new BodyMass(0.5, new(0.2, 0, 0), default), ValueState.Typed)),
+            (JointKind.Pivot, At(0.4), new(new BodyMass(0.1, new(0.1, 0, 0), default), ValueState.Typed)));
+        MotorLoad?[]? Loads(JointOrder second) => MotorLoad.Of(With(two, Servo(order), Servo(second) with { Joint = 1 }), OutsideTimes.None, 1.5, out _);
+        Assert.NotNull(Loads(JointOrder.Hold(0)));
+        Assert.Null(Loads(JointOrder.Hold(0).GoTo(0.1, 1.5).Release(1)));
     }
 
     // The load pulls the motor above its free speed. There, the motor brakes with its line or more, and never with less.

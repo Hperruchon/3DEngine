@@ -7,6 +7,6 @@ namespace Design.Mechanics.Motors;
 // Shortest  the shortest time in which a force changes little by little, in s. Infinity: no force does.
 public readonly record struct OutsideTimes(IReadOnlyList<double> Instants, double Shortest)
 {
-    // No outside force, or only forces that never change.
+    // No outside force, or only forces that never change. With a force that changes, a word can be a false "good": the query of S3.6 reads the times in the forces.
     public static OutsideTimes None => new([], double.PositiveInfinity);
 }

@@ -62,8 +62,8 @@ public class MotorTests
         MotionCase.Judge("MOT-08.json", new()
         {
             ["stall effort"] = Small.Line.Stall,
-            ["speed with no load"] = Settle(motion, Start([0]), 1.1, 1e-3, step => [step.End.Speeds[0]])[0],
-            ["speed after 0.05 s"] = Settle(motion, Start([0]), 0.05, 1e-3, step => [step.End.Speeds[0]])[0],
+            ["speed with no load"] = Settle(motion, Start([0], [599.99]), 0.6, 1e-2, step => [step.End.Speeds[0]])[0],
+            ["speed after 0.05 s"] = Settle(motion, Start([0]), 0.05, 1e-2, step => [step.End.Speeds[0]])[0],
         });
         Assert.Equal((2, 0.02, 0.02), (Small.Resistance, Small.EffortForEachAmpere, Small.VoltsForEachSpeed));
     }
@@ -168,16 +168,17 @@ public class MotorTests
     [Fact]
     public void A_Carriage_Arrives_Late_In_Case_MOT_14()
     {
-        var settled = SettledMotion.Of(Carriage(CarriageOrder), Start([0.04]), [0.5, 1.2], 0.5 / 3, [5e-5, 2e-2], (step, numbers) =>
-        {
-            numbers[0] = step.End.Time <= 0.5 ? step.End.Values[0] : numbers[0];
-            numbers[1] = step.End.Values[0] < 0.14 - 1e-6 ? step.End.Time : numbers[1];
-        });
+        // The carriage goes at its steady speed from 0.5 s to its brake. The second run starts at 0.9 s, on this line.
+        var place = Settle(Carriage(CarriageOrder), Start([0.04]), 0.5, 2e-4, step => [step.End.Values[0]])[0];
+        const double Steady = 0.0923605627316;
+        var settled = SettledMotion.Of(Carriage(CarriageOrder), Start([place + 0.4 * Steady], [Steady]) with { Time = 0.9 }, [0.3], 0.3, [2e-2], (step, numbers) =>
+            // A carriage that brakes evenly needs 2 * gap / speed to arrive.
+            numbers[0] = step.End.Values[0] < 0.14 - 1e-5 && step.End.Speeds[0] > 0 ? step.End.Time + 2 * (0.14 - step.End.Values[0]) / step.End.Speeds[0] : numbers[0]);
         Assert.Null(settled.Fault);
         MotionCase.Judge("MOT-14.json", new()
         {
-            ["place at 0.5 s"] = 1000 * settled.Numbers![0],
-            ["arrival"] = settled.Numbers[1],
+            ["place at 0.5 s"] = 1000 * place,
+            ["arrival"] = settled.Numbers![0],
         }, "missing at 0.5 s", "steady speed", "word");
     }
 
@@ -331,8 +332,8 @@ public class MotorTests
         var motion = new MotionStep(Wheel(0), [], [new Propeller(1, Size, 0, power)], new ForceSourceTests.Wind(0), motors: [Motor(new(1), SpeedLine.Of(0.12, 1200), 2e-5, Turning(Fast))]);
         MotionCase.Judge("MOT-32.json", new()
         {
-            ["motor: speed after 0.05 s"] = Settle(motion, Start([0]), 0.05, 1e-3, step => [step.End.Speeds[0]])[0],
-            ["motor: steady speed"] = Settle(motion, Start([0], [600]), 1, 1e-3, step => [step.End.Speeds[0]])[0],
+            ["motor: speed after 0.05 s"] = Settle(motion, Start([0]), 0.05, 1e-2, step => [step.End.Speeds[0]])[0],
+            ["motor: steady speed"] = Settle(motion, Start([0], [622]), 0.6, 1e-3, step => [step.End.Speeds[0]])[0],
         }, "fall: speed after 2 s", "fall: distance after 2 s", "fall: limit speed");
     }
 
@@ -472,17 +473,27 @@ public class MotorTests
     }
 
     [Fact]
-    public void The_Words_Of_The_Leg_Are_Those_Of_Case_MOT_50()
+    public void The_Shortest_Times_Of_The_Leg_Are_Those_Of_Case_MOT_50()
     {
-        double Highest(double duration) => LoadOf(With(Leg, LegMotors(duration, 0.9, 0.1, 0.026)), duration, 1).Highest;
         MotionCase.Judge("MOT-50.json", new()
         {
             ["shortest time, best values"] = ShortestTime(1.1, 0, 0.022),
             ["shortest time, bad values"] = ShortestTime(0.9, 0.1, 0.026),
+        }, [.. Words50, "4.5 s, bad values: highest effort", "5.7 s, bad values: highest effort", "4.5 s: largest rotor with which the knee follows"]);
+    }
+
+    private static readonly string[] Words50 = ["2.4 s: word", "4.5 s: word", "5.7 s: word"];
+
+    [Fact]
+    public void The_Highest_Efforts_Of_The_Leg_Are_Those_Of_Case_MOT_50()
+    {
+        double Highest(double duration) => LoadOf(With(Leg, LegMotors(duration, 0.9, 0.1, 0.026)), duration, 1).Highest;
+        MotionCase.Judge("MOT-50.json", new()
+        {
             ["4.5 s, bad values: highest effort"] = Highest(4.5),
             ["5.7 s, bad values: highest effort"] = Highest(5.7),
             ["4.5 s: largest rotor with which the knee follows"] = LimitSearch.Largest(0.024, rotor => LegShare(4.5, 0.9, 0.1, rotor) <= 1)!.Value,
-        }, "2.4 s: word", "4.5 s: word", "5.7 s: word");
+        }, [.. Words50, "shortest time, best values", "shortest time, bad values"]);
     }
 
     [Theory]

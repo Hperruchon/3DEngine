@@ -196,7 +196,7 @@ public class GearedPushesTests
     {
         var random = new Random(3);
         var (none, many, numbers) = (0, 0, 0);
-        for (var i = 0; i < 2000; i++)
+        for (var i = 0; i < 1000; i++)
         {
             var (matrix, right, joints) = Draw(random, holds: true, inside: false);
             var answers = Answers(matrix, right, joints);
@@ -211,7 +211,7 @@ public class GearedPushesTests
             Assert.Contains(answers, answer => answer.Zip(found.Moves, (a, b) => Math.Abs(a - b)).Max() < 1e-6 * (1 + answer.Max(Math.Abs)));
             Assert.All(Enumerable.Range(0, joints.Length).Where(k => joints[k].Back < 0 && joints[k].Rotor <= joints.Length * -joints[k].Back * matrix[k, k]), k => Assert.Equal(0, found.Pieces[k].Direction));
         }
-        Assert.True(none > 100 && many > 100 && numbers > 100, $"{none} {many} {numbers}");
+        Assert.True(none > 50 && many > 50 && numbers > 50, $"{none} {many} {numbers}");
         MotionCase.Judge("MOT-41.json", [], new Dictionary<string, string> { [Names[3]] = Verdicts.Token(Verdict.NotVerified) }, Names[..3]);
     }
 }

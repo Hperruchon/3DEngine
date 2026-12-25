@@ -184,7 +184,8 @@ What S2.6 fixed:
 - A share within 1e-4 of the whole motor, or above it, never gives bon.
 - The caller gives the instants and the shortest time of the outside forces also to the share. The list of efforts has at least 32 points in each turn, 16 in each part of an order and 8 in the shortest change outside. An effort is never too low, and at most 1/100 of the highest effort too high. More than 2^20 points give no list.
 - Above its free speed, a motor brakes with its line only. A curve that stops at a speed says nothing above this speed, also for a brake.
-- The first and the last place are held. The word counts the effort before the order and after it.
+- The first and the last place are held. The word counts the effort before the order and after it. After « relâche » for all the motors, nothing is held. When only some motors are released, the result is pas vérifié.
+- Waits for S3.6: the query must read the times of the outside forces in the forces themselves. A force that changes in time, with no time given, can give a false bon.
 - The state of the numbers goes with the result. An unconfirmed number gives pas vérifié, and a supposed one never gives bon.
 - A lag below 1e-9 rad or m is a rounding, not a lag.
 

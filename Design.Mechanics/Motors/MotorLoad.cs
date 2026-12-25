@@ -78,7 +78,8 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
             else
                 reason = MotionFault.TooFast;
         }
-        if (reason is null)
+        // After a release of all the motors, nothing is held. When only some motors are released, nobody knows where their joints go: the others have no load.
+        if (reason is null && motors.Any(motor => motor?.Order.Wanted(end, end) is not null))
             parts.Add((2 * end, At(end * (1 + 2 * SameTime), end)));
 
         // A closer look at each top of the effort and of the share. All its points stay.

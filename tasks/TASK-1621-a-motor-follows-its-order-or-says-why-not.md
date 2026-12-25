@@ -88,6 +88,7 @@ missing value or an unknown decides.
 
 - 2026-12-25: the task is open. The motors, their orders, the words, the cases and the judges exist. Case 42 found a fault of the driver: at a corner of an order inside a step, it aimed at a wrong place. It is corrected. Of 30 planted errors, 30 make a test fail.
 - 2026-12-25: a reviewer found four high, four medium and two low errors. A short push from outside was not seen, the state of the numbers was lost, « all values bad together » can miss the bad side, and a peak of the effort could fall between two points. All ten are corrected, and each has a test. Of 48 planted errors, 48 make a test fail. Left: the second look, the lists, the checks.
+- 2026-12-25: the second look found one medium error: a release at the end of the program gave no word. It is corrected, with a test. The slow tests are shorter. Of 50 planted errors, 50 make a test fail.
 
 ## Outcome
 Status: Active
