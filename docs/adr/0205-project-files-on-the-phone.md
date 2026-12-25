@@ -62,7 +62,8 @@ append, and a write that fails in the middle of a commit can damage the file. Th
    as its journal, as on the desktop. The content address is the origin of the working file. A new part journals in the folder
    `unsaved` inside the private folder. One change of document waits for the next session: an open refuses while a new part is
    pending, and a new part refuses while an open is pending. The new session reads the origin again before it starts, because the document
-   before it can write its last changes to the same file after the open. When nobody can read the origin then, it does not open.
+   before it can write its last changes to the same file after the open. When nobody can read the origin then, it does not open, and the copy stays on the
+   start screen.
 2. **Save (Q1 A).** A document with an origin has "Save" after "Open project..." in the file menu and in the command line. "Save"
    reads the bytes of the working file in the serial section of the session and writes them to the origin, with no dialog. A
    failed write gives `E-IO-SAVE-FAILED` with the name of the file, and the origin stays. "Save as..." on the phone writes to the

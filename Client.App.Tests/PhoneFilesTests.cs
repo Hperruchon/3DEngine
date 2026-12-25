@@ -467,7 +467,9 @@ public sealed class PhoneFilesTests : IDisposable
 
         Assert.Equal(0, Bodies(host));
         Assert.Contains("no such file", files.Notice!.Text, StringComparison.Ordinal);
-        Assert.Empty(files.Kept());
+        // The phone has the last copy, so it keeps it.
+        Assert.Equal("shelf.3de", Assert.Single(files.Kept()).Name);
+        Assert.Contains("stays on this phone", files.Notice.Text, StringComparison.Ordinal);
     }
 
     // The same review: "Save as..." to another address that fails keeps the work, also when the first file held it. The two addresses can be one
@@ -494,8 +496,8 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Null(files.AutoSave(host.Session, out var written));
         Assert.False(written);
         Assert.True(Saved(files, host));
-        // The person did not read the failure of the other file yet.
-        Assert.NotNull(files.Notice);
+        // The person did not read the failure of the other file yet, and no work waits on the start screen any more.
+        Assert.EndsWith("The disk is full.", files.Notice!.Text, StringComparison.Ordinal);
         host.Dispose();
     }
 
@@ -690,9 +692,14 @@ public sealed class PhoneFilesTests : IDisposable
         files.Delete(inside);
         Assert.False(File.Exists(inside) || File.Exists(inside + ".json") || Directory.Exists(results.FullName));
 
+        // The start also deletes the copy of an open that did not come to its end.
         File.WriteAllText(inside, "{\"header\":1}\n");
-        files.Tidy();
-        Assert.False(File.Exists(inside));
+        var other = Path.Combine(Private, "other.3de");
+        foreach (var path in new[] { inside + ".new", other, other + ".new" })
+            File.WriteAllText(path, "one\ntw");
+        Files().Tidy();
+        Assert.False(File.Exists(inside) || File.Exists(inside + ".new") || File.Exists(other + ".new"));
+        Assert.True(File.Exists(other));
     }
 
     // ADR-0205 item 2: the line of a document with an origin gives "Save" and no folder; a new part gives neither.

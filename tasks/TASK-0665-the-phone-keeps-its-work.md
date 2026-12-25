@@ -1,7 +1,7 @@
 ---
 id: 0665
 title: The phone keeps each work that is not saved, and says when a save fails
-status: Active
+status: Done
 phase: P0.502
 opened: 2026-12-25
 depends-on: [0806]
@@ -70,22 +70,36 @@ The phone loses no work in silence, and "saved" is true each time that a person 
 
 ## Acceptance criteria
 
-- [ ] A write that fails shows its reason in French and in English, and the project stays "not saved".
-- [ ] A write that stops in the middle leaves a complete private copy.
-- [ ] Each working file with no complete write stays, and the start offers it.
-- [ ] The pause writes only after a change, and never over a change of another program.
-- [ ] A damaged file says so, and the original keeps its bytes until a change.
+- [x] A write that fails shows its reason in French and in English, and the project stays "not saved".
+- [x] A write that stops in the middle leaves a complete private copy.
+- [x] Each working file with no complete write stays, and the start offers it.
+- [x] The pause writes only after a change, and never over a change of another program.
+- [x] A damaged file says so, and the original keeps its bytes until a change.
 
 ## Outcome
 
-Open.
+The five criteria are true in the tests, on Windows. Nobody ran the app on a phone. The job of the emulator got no new step: it starts the app with no
+document, so a proof needs taps on the window and a read of the private folder, and this is not a low cost. Step 18 of the test sheet has the check.
+
+"Save" of the person still replaces a file that another program changed, because the owner chose it.
 
 ## Method
 
-Open.
+The new tests use the new methods, so they do not compile on the old code. Planted faults put the old behaviour back for each of the five points, and each
+one made a test fail: "saved" for each document with a file, a failure in the log only, a start that deletes each working file, a write at each pause, a
+write with no comparison, and no notice of a damaged file.
+
+The gate of the texts followed the path of a file into the window. `StlOpening.FileName` is now an end of its walk. Two new cases of the gate show that
+the same method name in another class still counts.
+
+Weakest: the order of the calls in `PhoneHost`. No test runs its loop, and the critical finding of the review was there. The tests now make the same calls in the same order.
+
+Self-review: another agent read the diff and looked for a way to lose work. It found 1 critical, 1 high, 4 medium and 3 low findings. Its second look
+at the correction found 4 low ones. Each one is corrected with a test, except the low ones that have no visible result. No third look.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `p0-502-phone`, from main at v0.671. The files of the phone, the two pieces of the window, and their tests.
 - 2026-12-25: the review of another agent found 1 critical, 1 high, 4 medium and 3 low findings. Each critical, high and medium one is corrected
   with a test.
+- 2026-12-25: the second look found 4 low findings, and they are corrected. The ledger, the roadmap and the pages of the owner. Done at v0.674.

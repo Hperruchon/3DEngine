@@ -132,7 +132,7 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // P0.502: the work with no complete write, the newest first, for the start screen. The document of the session now is not in it.
     public IReadOnlyList<KeptFile> Kept()
-        => [.. Files(DocumentFile.Extension).Where(path => path != Volatile.Read(ref _held) && path != Volatile.Read(ref _open)?.Path && !Finished(path))
+        => [.. WorkingFiles().Where(path => path != Volatile.Read(ref _held) && path != Volatile.Read(ref _open)?.Path && !Finished(path))
             .Select(path => new KeptFile(path, RecordOf(path)?.Name, File.GetLastWriteTime(path))).OrderByDescending(file => file.Written)];
 
     // P0.502: the next session goes on with a kept file. A file that does not open stays.
@@ -210,7 +210,7 @@ internal sealed class PhoneFiles : IDocumentFiles
             var name = RecordOf(open.Path)?.Name ?? WindowTexts.Say("kept.no-name");
             Console.Error.WriteLine($"3DEngine: the project {name} did not open: {ex.Message}");
             var next = Begin(null, make);
-            Tell(WindowTexts.Say("notice.not-open"), WindowTexts.Say("notice.open-failed", name, ex.Message), open.Kept ? WindowTexts.Say("notice.kept") : null);
+            Tell(WindowTexts.Say("notice.not-open"), WindowTexts.Say("notice.open-failed", name, ex.Message), Finished(open.Path) ? null : WindowTexts.Say("notice.kept"));
             return next;
         }
 
@@ -242,14 +242,21 @@ internal sealed class PhoneFiles : IDocumentFiles
     }
 
     // The document before can write its last changes to the same file after the open read it. So the new session takes the bytes of now, and a
-    // file that nobody can read any more does not open.
+    // file that nobody can read any more does not open. The phone then keeps its copy, which can be the last one.
     private void ReadAgain(string working, string origin)
     {
-        if (ReadAt(origin, MaximumBytes, out var reason) is not { } now)
-            throw new IOException(reason);
-        if (RecordOf(working) is not { } shared || Hash(now) == shared.Known)
+        if (RecordOf(working) is not { } shared)
             return;
-        File.WriteAllBytes(working, now);
+        if (ReadAt(origin, MaximumBytes, out var reason) is not { } now)
+        {
+            _ = Record(working, shared with { Complete = null });
+            throw new IOException(reason);
+        }
+
+        if (Hash(now) == shared.Known)
+            return;
+        File.WriteAllBytes(working + Partial, now);
+        File.Move(working + Partial, working, overwrite: true);
         _ = Record(working, shared with { Known = Hash(now), Complete = Hash(now) });
     }
 
@@ -314,14 +321,24 @@ internal sealed class PhoneFiles : IDocumentFiles
     {
         if (_folder is null || !Inside(path, _folder) || path == Volatile.Read(ref _held))
             return;
+        Remove(path);
+        Remove(path + Partial);
+        // The record goes only after its file, because a file with no record has no origin.
+        if (File.Exists(path))
+            return;
+        Remove(RecordPath(path));
+        // ADR-0605 item 4: the results of a part that was never saved are beside its working file.
+        Remove(path + "-results");
+    }
+
+    private static void Remove(string path)
+    {
         try
         {
-            File.Delete(path);
-            File.Delete(path + Partial);
-            File.Delete(RecordPath(path));
-            // ADR-0605 item 4: the results of a part that was never saved are beside its working file.
-            if (Directory.Exists(path + "-results"))
-                Directory.Delete(path + "-results", recursive: true);
+            if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
+            else
+                File.Delete(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -334,21 +351,25 @@ internal sealed class PhoneFiles : IDocumentFiles
     public void Tidy()
     {
         // The copy of an open that did not come to its end. No open is in progress at the start of the program.
-        if (_held is null && _open is null)
+        if (_held is null && _open is null && Directory.Exists(_folder))
         {
-            foreach (var path in Files(DocumentFile.Extension + Partial))
-                Delete(path[..^Partial.Length]);
+            foreach (var path in Directory.EnumerateFiles(_folder, "*" + DocumentFile.Extension + Partial))
+            {
+                Remove(path);
+                if (!File.Exists(path[..^Partial.Length]))
+                    Remove(RecordPath(path[..^Partial.Length]));
+            }
         }
 
-        foreach (var path in Files(DocumentFile.Extension))
+        foreach (var path in WorkingFiles())
         {
             if (path != Volatile.Read(ref _held) && path != Volatile.Read(ref _open)?.Path && Finished(path))
                 Delete(path);
         }
     }
 
-    private List<string> Files(string end)
-        => _folder is null || !Directory.Exists(_folder) ? [] : [.. Directory.EnumerateFiles(_folder, "*" + end, new EnumerationOptions { RecurseSubdirectories = true })];
+    private List<string> WorkingFiles()
+        => _folder is null || !Directory.Exists(_folder) ? [] : [.. Directory.EnumerateFiles(_folder, "*" + DocumentFile.Extension, new EnumerationOptions { RecurseSubdirectories = true })];
 
     // True when the origin holds the working file completely, or when the file has its first line only, so no work.
     private static bool Finished(string path)
@@ -422,12 +443,13 @@ internal sealed class PhoneFiles : IDocumentFiles
             Volatile.Write(ref _shared, shared);
             Volatile.Write(ref _written, now.Log);
             _told = default;
-            if (!asked && _failed != address)
-                return null;
-            // The failure is over. A failure at another address stays until the person closes it or saves.
-            _failed = null;
+            // The failure is over. A failure at another address stays until the person closes it or saves, but no work waits any more.
+            var over = asked || _failed == address;
+            var kept = "\n\n" + WindowTexts.Say("notice.kept");
             lock (_telling)
-                Volatile.Write(ref _notices, [.. _notices.Where(notice => !notice.SaveAs)]);
+                Volatile.Write(ref _notices, [.. _notices.Where(notice => !(over && notice.SaveAs)).Select(notice => notice.SaveAs ? notice with { Text = notice.Text.Replace(kept, string.Empty, StringComparison.Ordinal) } : notice)]);
+            if (over)
+                _failed = null;
             return null;
         }
     }
