@@ -5,6 +5,7 @@ using Client.Core.Models;
 using Client.Core.Picking;
 using Client.Vulkan;
 using Design.Contracts;
+using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
@@ -90,8 +91,9 @@ internal sealed class FitScreen : IDisposable
 
     public string Label => FunctionTool.Label(Ui.Pieces.Texts);
 
-    // The lid is in the middle of the slot when shift is 0.
-    public static async Task<FitScreen> Open(uint width, uint height, bool phone, double lid = 62.87, double shift = 0, bool button = true)
+    // The lid is in the middle of the slot when shift is 0. With functions, it slides in the slot and it rests on the floor of the slot. It is the same box
+    // as LidCase of Design.Tests, which the scenarios keep: a gate refuses one file for the two test projects.
+    public static async Task<FitScreen> Open(uint width, uint height, bool phone, double lid = 62.87, double shift = 0, bool button = true, bool functions = false)
     {
         var screen = new FitScreen(width, height, phone);
         screen._owned.Add(screen._host.Subscribe(record =>
@@ -100,10 +102,16 @@ internal sealed class FitScreen : IDisposable
             screen.Steps.Take(record);
         }));
         var (left, right) = (31.6 - (lid / 2) + shift, 31.6 + (lid / 2) + shift);
-        screen.Box = await screen.Bar("Boîte", 40, (-5, 0), (68.2, 0), (68.2, 20), (63.2, 20), (63.2, 10), (0, 10), (0, 20), (-5, 20));
-        screen.Lid = await screen.Bar("Couvercle", 50, (left, 10), (right, 10), (right, 14), (left, 14));
+        (screen.Box, var box) = await screen.Bar("Boîte", 40, (-5, 0), (68.2, 0), (68.2, 20), (63.2, 20), (63.2, 10), (0, 10), (0, 20), (-5, 20));
+        (screen.Lid, var top) = await screen.Bar("Couvercle", 50, (left, 10), (right, 10), (right, 14), (left, 14));
         if (button)
-            screen.Button = await screen.Bar("Bouton", 10, (25, 14), (35, 14), (35, 22), (25, 22));
+            (screen.Button, _) = await screen.Bar("Bouton", 10, (25, 14), (35, 14), (35, 22), (25, 22));
+        if (functions)
+        {
+            await screen.Send(new AddFitCommand { Function = FitRecord.SlideWide, Faces = $"{top[3]},{box[5]},{top[1]},{box[3]}" });
+            await screen.Send(new AddFitCommand { Function = FitRecord.Rest, Faces = $"{top[0]},{box[4]}" });
+        }
+
         var parts = new List<(LiveBody, Tessellation)>();
         foreach (var (id, name) in new[] { (screen.Box, "Boîte"), (screen.Lid, "Couvercle"), (screen.Button, "Bouton") }.Where(part => part.Item1 != Guid.Empty))
             parts.Add((new LiveBody(id, "Extrude", name, true), (await screen._host.Session.Query<Tessellation>(new GetTessellationQuery { BodyId = id })).Result!));
@@ -112,17 +120,20 @@ internal sealed class FitScreen : IDisposable
         return screen;
     }
 
-    private async Task<Guid> Bar(string name, double length, params (double X, double Z)[] corners)
+    // The body, and its face on each side of the outline, in the order of the corners.
+    private async Task<(Guid Body, List<string> Faces)> Bar(string name, double length, params (double X, double Z)[] corners)
     {
         var sketch = await Made(new CreateSketchCommand { DatumId = Datums.XZ.Id }, "sketchId");
         var points = new List<Guid>();
         foreach (var (x, z) in corners)
             points.Add(await Made(new AddSketchPointCommand { SketchId = sketch, X = x, Y = z }, "pointId"));
+        var lines = new List<Guid>();
         for (var i = 0; i < points.Count; i++)
-            await Send(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Count] });
-        var body = await Made(new ExtrudeCommand { SketchId = sketch, Distance = length }, "bodyId");
+            lines.Add((await Send(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Count] })).CommandId);
+        var solid = await Send(new ExtrudeCommand { SketchId = sketch, Distance = length });
+        var body = Output(solid, "bodyId");
         await Send(new RenameBodyCommand { BodyId = body, NewName = name });
-        return body;
+        return (body, [.. lines.Select(line => $"face:{solid.CommandId}:side:{line}")]);
     }
 
     private void Start()
@@ -150,7 +161,10 @@ internal sealed class FitScreen : IDisposable
     }
 
     public async Task<Guid> Made(Command command, string key)
-        => (await Send(command)).Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
+        => Output(await Send(command), key);
+
+    private static Guid Output(CommandResult result, string key)
+        => result.Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
 
     public IReadOnlyList<Design.Contracts.Fits.FitRecord> Records()
         => [.. _host.Session.Query<FitsInfo>(new GetFitsQuery()).GetAwaiter().GetResult().Result!.Fits.Select(entry => entry.Fit)];

@@ -46,6 +46,9 @@ internal sealed class CheckList(WindowTexts texts)
 
     public bool Green { get; private set; }
 
+    // The counts and the line under them, without the open lines. A card beside a part leaves this place free (row B1.7).
+    public Vector4? Head { get; private set; }
+
     // For a test: the texts of the lines that the open list drew last.
     public IReadOnlyList<string> Texts { get; private set; } = [];
 
@@ -63,7 +66,7 @@ internal sealed class CheckList(WindowTexts texts)
     {
         if (_state is not { } state || free is not { } room)
         {
-            (Rectangle, Shown, Green) = (null, [], false);
+            (Rectangle, Head, Shown, Green) = (null, null, [], false);
             return;
         }
 
@@ -85,6 +88,7 @@ internal sealed class CheckList(WindowTexts texts)
                 Lines(state, inner, Math.Max((most - room.Y) * 0.55f, 2f * least), least, actions, items);
             var (at, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
             Rectangle = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+            Head = Rectangle.Value with { W = items[CountsItem].W };
         }
 
         ImGui.End();

@@ -15,6 +15,7 @@ affects:
   - Design.Tests/Scenarios/ScenarioHarnessTests.cs
   - Design.Tests/Assembly/SixpackCase.cs
   - Design.Tests/Assembly/BookcaseCaseTests.cs
+  - Design.Tests/Assembly/LidCase.cs
   - Design.Tests/Governance/DependencyDirectionGateTests.cs
   - Design.Tests/Hosting/DispatchSurfaceGateTests.cs
   - Design.Tests/EventSinkContractTests.cs
@@ -62,6 +63,8 @@ On 2026-12-15 the owner said "start" and answered four questions:
    - `JointCountIs`: the count of the joints of the Document;
    - `NoFault`: the check of the Document as it is (`CheckPoses` with one empty pose) finds no fault, with a list of intended
      pairs and a margin;
+   - `FitsAre`: `CheckFits` gives a word for the Document, and exactly these lines, each with its function, its word, its reason and
+     its total gap (TASK-0670);
    - `SaveAndOpen`: a save and an open give the same body records, the same box of each body and the same version, with no
      warning. The harness checks it last.
 
@@ -74,12 +77,15 @@ On 2026-12-15 the owner said "start" and answered four questions:
    use one harness. The report (`ScenarioReport`) holds the logic, and a test runs it; `Program.cs` gives it the arguments,
    the console, the fixtures, the native backend and the setting. The program is a headless client with the rules of a client
    (the dependency gate, the dispatch surface and the sink of events). The pipeline builds it and does not run it.
-4. **The fixtures.** `ScenarioFixtures` holds three:
+4. **The fixtures.** `ScenarioFixtures` holds seven:
    - "bookcase" (K10a): 19 bodies with their names, the box of each body exactly, and a save and an open;
    - "lamp" (K10b): 7 bodies with their names, the box of each body (to 0.5 mm for a curved body), the mount within 60 mm
      under the crossbar, the class of each of its 21 pairs at 0 degrees, and a save and an open;
+   - "bookcase-modules": the modules of the bookcase;
    - "sixpack" (R37), with the robot files: 28 bodies, 24 joints, and no fault in the Document as built, with the lid in the body
-     and each cap around its front hip servo as the intended pairs and a margin of 5 mm.
+     and each cap around its front hip servo as the intended pairs and a margin of 5 mm;
+   - "lid-good", "lid-rubs" and "lid-no-function" (B1.7): a box and its lid, with the words of `CheckFits` and a save and an open.
+     `KeptLidTests` builds the same three lids and holds the words on the screen.
 
    The tables of the bookcase and of the lamp move from their test classes into the fixtures, apart from the builders, so a
    wrong size or place in a builder fails a criterion. The builder of the SIXpack moves from its test class into
@@ -109,3 +115,4 @@ On 2026-12-15 the owner said "start" and answered four questions:
 - 2026-12-15 · TASK-0557 · Accepted.
 - 2026-12-24 · TASK-0645 · No test runs the fixture "lamp" now, and the two special tests of the bookcase and of the lamp (the 150 turns, the
   refused pairs) are gone (ADR-0290 item 3). The program `eng/scenario-run` still runs the fixture.
+- 2026-12-25 · TASK-0670 · One more kind of criterion, `FitsAre`, and three fixtures of a lid.

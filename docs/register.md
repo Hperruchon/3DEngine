@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0111 |
+| R-0106 to R-0299 | B | R-0112 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
@@ -186,6 +186,16 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
 Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
 lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
+
+### R-0112 · The word "correct" of a part stands in green beside a lid that the check of the gaps refuses
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Client.App/Ui/WindowUi.Panel.cs` (the panel of the body), `Client.App/Ui/WindowUi.Rows.cs`, TASK-0670, ADR-0306
+The panel of a body writes "Extrude · correct" when the last step of the body has no fault. It does not speak of the gaps, but a person can read it
+as a "good" for the lid. The pictures of B1.7 show it above "1 refusé". The words are in English in a French window. These files leave with B2.15.
+Exit: the panel of a part no longer writes "correct" in green, or B2.15 removes the two files.
 
 ### R-0300 · A copy can lose its exact solid with no fault
 - class: debt

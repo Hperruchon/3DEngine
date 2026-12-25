@@ -1,4 +1,5 @@
 using System.Globalization;
+using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Joints;
 using Design.Core;
@@ -84,6 +85,41 @@ public sealed class ScenarioHarnessTests : IDisposable
     }, criteria);
 
     private Task<IReadOnlyList<ScenarioOutcome>> Run(Scenario scenario) => ScenarioHarness.Run(scenario, () => new ManifoldGeometryBackend(), _folder, null);
+
+    // Row B1.7: the three kept lids. The tests of the window show the words of the same three.
+    [NativeManifoldTheory]
+    [InlineData("lid-good")]
+    [InlineData("lid-rubs")]
+    [InlineData("lid-no-function")]
+    public async Task Each_Kept_Lid_Gives_Its_Word(string name)
+    {
+        var outcomes = await Run(ScenarioFixtures.All.Single(scenario => scenario.Name == name));
+
+        Assert.Equal(3, outcomes.Count);
+        Assert.True(outcomes.All(outcome => outcome.Passed), Failed(outcomes));
+    }
+
+    // Row B1.7: a wrong word, a wrong reason, a wrong gap, a line too few and a line too many each fail.
+    [NativeManifoldFact]
+    public async Task The_Lines_Of_The_Gaps_Must_All_Agree()
+    {
+        (string?, string, string?, double?) slide = (FitRecord.SlideWide, "refused", FitReason.TooTight, 0.10), rest = (FitRecord.Rest, "good", null, 0);
+        FitsAre[] wrong =
+        [
+            new("good", [slide, rest]),
+            new("refused", [(FitRecord.SlideWide, "good", FitReason.TooTight, 0.10), rest]),
+            new("refused", [(FitRecord.SlideWide, "refused", FitReason.TooWide, 0.10), rest]),
+            new("refused", [(FitRecord.SlideWide, "refused", FitReason.TooTight, 0.11), rest]),
+            new("refused", [(FitRecord.SlideWide, "refused", FitReason.TooTight, null), rest]),
+            new("refused", [(FitRecord.SlideFine, "refused", FitReason.TooTight, 0.10), rest]),
+            new("refused", [slide]),
+            new("refused", [slide, rest, rest]),
+        ];
+        var outcomes = await Run(ScenarioFixtures.RubbingLid with { Criteria = [new FitsAre("refused", [slide, rest]), .. wrong] });
+
+        Assert.Equal([true, .. wrong.Select(_ => false)], outcomes.Select(outcome => outcome.Passed));
+        Assert.Equal("the check gives refused: slide-wide refused (too tight) 0.1 mm; rest good 0 mm", outcomes[1].Detail);
+    }
 
     // Item 2: each kind of criterion passes on true data, and the outcomes keep the order of the criteria.
     [NativeManifoldFact]
@@ -278,7 +314,7 @@ public sealed class ScenarioHarnessTests : IDisposable
         foreach (var file in new[]
                  {
                      @"Scenarios\ScenarioHarness.cs", @"Scenarios\ScenarioReport.cs", @"Scenarios\ScenarioFixtures.cs",
-                     @"Assembly\BookcaseCase.cs", @"Assembly\LampSupportCase.cs", @"Assembly\SixpackCase.cs", @"Assembly\BookcaseModuleCase.cs",
+                     @"Assembly\BookcaseCase.cs", @"Assembly\LampSupportCase.cs", @"Assembly\SixpackCase.cs", @"Assembly\BookcaseModuleCase.cs", @"Assembly\LidCase.cs",
                  })
             Assert.Contains($@"<Compile Include=""..\..\Design.Tests\{file}""", project, StringComparison.Ordinal);
         var program = RepositoryFiles.Read("eng", "scenario-run", "Program.cs");
