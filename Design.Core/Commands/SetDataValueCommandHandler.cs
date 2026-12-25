@@ -71,6 +71,9 @@ public sealed class SetDataValueCommandHandler : ICommandHandler, ICommandEncode
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
         => Task.FromResult(Result((SetDataValueCommand)command, document));
 
+    // Each event of a change carries the typed values, so their number has a limit.
+    private const int MostChanges = 100;
+
     private static CommandHandlerResult Result(SetDataValueCommand set, Document document)
     {
         if (DataSheetResults.Find(document, set.SheetId) is not { } sheet)
@@ -81,7 +84,9 @@ public sealed class SetDataValueCommandHandler : ICommandHandler, ICommandEncode
             return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The key '{value.Key}': {fault} (ADR-0604 item 4).");
         if (sheet.Changes.Contains(value))
             return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The data sheet '{sheet.Id}' already has this value of '{value.Key}', so the command changes nothing.");
-        return DataSheetResults.Success(RecordChange.Changed(
-            sheet with { Changes = [.. sheet.Changes.Where(other => !DataValues.SamePlace(other, value)), value] }));
+        List<DataValue> changes = [.. sheet.Changes.Where(other => !DataValues.SamePlace(other, value)), value];
+        return changes.Count > MostChanges
+            ? DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The data sheet '{sheet.Id}' has {MostChanges} typed values, and this is the limit.")
+            : DataSheetResults.Success(RecordChange.Changed(sheet with { Changes = changes }));
     }
 }

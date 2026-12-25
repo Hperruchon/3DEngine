@@ -69,7 +69,7 @@ public sealed class SetBodyMaterialCommandHandler : ICommandHandler, ICommandEnc
         var before = (MakingRecord?)document.FindRecord(typeof(MakingRecord), origin);
         var after = set.MaterialId is null && filling is null ? null : new MakingRecord(origin, set.MaterialId, filling);
         if (before == after)
-            return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The body '{set.BodyId}' already has these values, so the command changes nothing.");
+            return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The body '{set.BodyId}' already has these values of its own, so the command changes nothing. An instance with no values of its own uses those of its source.");
         var change = after is null ? RecordChange.Removed<MakingRecord>(origin) : before is null ? RecordChange.Created(after) : RecordChange.Changed(after);
         return CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["bodyId"] = set.BodyId }), changes: [change]);
     }

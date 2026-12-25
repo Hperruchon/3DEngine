@@ -200,7 +200,7 @@ A missing value is absent. It is never 0. `LowHigh` in `Design.Values` is the sa
 `Id` (identifier of the command), `Family`, `Key`, `Version`, `Name`, `Hash` (SHA-256 of the canonical text), `Text` (JSON), `Changes` (list of `DataValue` typed or measured by the person).
 
 - The text never changes. A correction is a new version. The project keeps its copy, so a new library never changes an old project.
-- A value in effect = the entry of `Changes` with the same key, else the value of the text.
+- A value in effect = the entry of `Changes` with the same key and condition, or with the same key and no condition, else the value of the text (ADR-0604 item 3).
 - Canonical text: members in alphabetical order, shortest exact numbers. Two sheets with one hash are one sheet.
 - At most 64 KiB for one sheet. Unknown members are refused.
 

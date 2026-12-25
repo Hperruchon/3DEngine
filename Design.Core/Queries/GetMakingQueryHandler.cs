@@ -28,6 +28,7 @@ public sealed class GetMakingQueryHandler : IQueryHandler
         }).ToList();
         var used = bodies.Select(body => body.MaterialId).ToHashSet();
         var materials = GetSheetsQueryHandler.InLogOrder(document, DataSheetResults.All(document).Where(sheet => used.Contains(sheet.Id)).ToDictionary(sheet => sheet.Id))
+            .DistinctBy(sheet => sheet.Id)
             .Select(sheet => new MaterialValues(sheet.Id, sheet.Key, sheet.Version, sheet.Name, DataValues.InEffect(sheet)))
             .ToList();
         return Task.FromResult(QueryHandlerResult.Success(new MakingInfo(bodies, materials)));

@@ -189,7 +189,8 @@ public sealed class MakingTests
         await Applied(session, new RemoveDataSheetCommand { SheetId = other });
 
         await Applied(session, new SetBoxSizeCommand { BoxId = first, SizeX = 12, SizeY = 10, SizeZ = 10 });
-        var moved = await Applied(session, new TranslateCommand { BodyId = cut, Dx = 1, Dy = 0, Dz = 0 });
+        var drilled = await Applied(session, new HoleCommand { BodyId = cut, FeatureId = first, Element = "+z", X = 4, Y = 4, Z = 5, Diameter = 1 });
+        var moved = await Applied(session, new TranslateCommand { BodyId = drilled, Dx = 1, Dy = 0, Dz = 0 });
         Assert.Equal((sheet, "15"), await Of(session, moved));
 
         // The key is the origin, so the command on the new body changes the same record.
@@ -260,6 +261,16 @@ public sealed class MakingTests
         await Applied(session, new SetBodyMaterialCommand { BodyId = moved });
         Assert.Equal(((null, "full"), (null, "25"), (null, null)), (await Of(session, own), await Of(session, free), await Of(session, moved)));
 
+        // A copy of an instance uses the record of the source, and an instance with no value of its own uses it again.
+        await Applied(session, new SetBodyMaterialCommand { BodyId = moved, Filling = "40" });
+        var third = await Applied(session, Copy(150) with { SourceId = moved });
+        await Applied(session, new SetBodyMaterialCommand { BodyId = third, Filling = "full" });
+        var fourth = await Applied(session, Copy(200) with { SourceId = third });
+        Assert.Equal(((null, "full"), (null, "40")), (await Of(session, third), await Of(session, fourth)));
+        await Applied(session, new SetBodyMaterialCommand { BodyId = third });
+        Assert.Equal((null, "40"), await Of(session, third));
+        await Refused(session, new SetBodyMaterialCommand { BodyId = third }, DiagnosticCodes.DataValueInvalid);
+
         // The copy of a source that is gone has no known making.
         var last = await Applied(session, new AddInstanceCommand { SourceId = free, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 9, Dy = 0, Dz = 0 });
         Assert.Equal((null, "25"), await Of(session, last));
@@ -267,7 +278,7 @@ public sealed class MakingTests
         Assert.Equal((null, null), await Of(session, last));
     }
 
-    // A project with no making and no sheet has the same events as before: the step of a union gives no event of a making.
+    // The first value gives the event of a change, because a body has one making at most.
     [Fact]
     public async Task The_First_Value_And_A_Change_Give_One_Kind_Of_Event()
     {

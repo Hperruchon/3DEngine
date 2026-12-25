@@ -1469,3 +1469,21 @@ The list of the old places of `WindowTextGateTests` is shorter, and no file of t
 from the tests; the app was not started by hand, and no phone ran it. A review by another agent found 5 high, 6 medium and 6 low findings, and its second look
 found 3 medium and 3 low ones. All are corrected, except the state above and the refusal of a travel, which shows its code only, as before. This task did not
 read a run of main. New tests: 16. Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.666 — A project keeps its data sheets, and each body its material and its filling (B2.1, TASK-1205)
+
+The window shows no change. An agent and a script can give a body its material and its filling (ADR-0604).
+
+- `AddDataSheet` copies the text of a sheet into the project, with its hash. The text never changes, so a newer sheet changes no old project.
+- `SetDataValue` and `RemoveDataValue` give and remove a typed value beside the text. Each value has its low side, its high side, its unit, its state
+  and its source, and it comes back as typed. A value that is not known is absent, and never 0.
+- `SetBodyMaterial` gives the material and the filling: `full`, or a percent as typed. A union keeps a field only when the two bodies agree.
+  `GetMaking` gives each body and the values in effect, and `GetDataSheets` gives each sheet.
+- The schema has 17 more kinds of unit. Only the family `material` has keys. No sheet comes with the app: the first one and `GetLibrary` come
+  with B5.4.
+
+Proofs, on Windows only. Each case of B2.0 for this row gives its answer, and Node.js gives the same hash. The old projects open with the same
+design. Fourteen planted faults of fourteen made a test fail: two needed a stronger test first. The review of another agent found 4 medium and 5
+low findings and one suspicion, with no critical or high one. It accepts ADR-0604 on four conditions, which are met. The app was not
+started by hand. This task did not read a run of main. Tests: 62 more. New diagnostic codes: 7 (`E-DATA-*` and `E-MAKING-BODY-NOT-FOUND`).
+Open entries: none. Open findings: none.

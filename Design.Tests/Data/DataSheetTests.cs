@@ -85,6 +85,11 @@ public sealed class DataSheetTests
                     DataKeys.Of("material", key.GetString()!)!.Unit is { } own ? Units.DimensionOf(own) : null);
         }
 
+        Assert.Equal(
+            units.GetProperty("keys").EnumerateArray().Where(line => line.GetProperty("family").GetString() == "material")
+                .SelectMany(line => line.GetProperty("keys").EnumerateArray()).Select(key => key.GetString()!).Order(StringComparer.Ordinal),
+            DataKeys.Of("material").Order(StringComparer.Ordinal));
+
         var session = Session();
         var sheet = await Applied(session, new AddDataSheetCommand { Sheet = Good });
         var version = 1;
@@ -111,7 +116,7 @@ public sealed class DataSheetTests
         }
     }
 
-    // Each of the 50 units of the table: a key of its dimension takes it, the text of the unit and of the number come back, and each other key refuses it.
+    // Each unit of the five dimensions of a material comes back with its number as typed, and each other unit of the table is refused.
     [Fact]
     public async Task Each_Unit_Comes_Back_Exactly()
     {
@@ -222,7 +227,10 @@ public sealed class DataSheetTests
 
         var session = Session();
         var id = await Applied(session, new AddDataSheetCommand { Sheet = sheet });
-        Assert.Contains(id.ToString(), await Refused(session, new AddDataSheetCommand { Sheet = same }, DiagnosticCodes.DataSheetInvalid), StringComparison.Ordinal);
+        Assert.Contains($"already holds this data sheet, with the id '{id}'", await Refused(session, new AddDataSheetCommand { Sheet = same }, DiagnosticCodes.DataSheetInvalid), StringComparison.Ordinal);
+
+        // The size of the text as given counts too, and not only that of the canonical text.
+        await Refused(session, new AddDataSheetCommand { Sheet = sheet.Replace("\"m\"", "\"n\"", StringComparison.Ordinal).PadRight(65600) }, DiagnosticCodes.DataSheetTooLarge);
         Assert.Contains("new version", await Refused(session, new AddDataSheetCommand { Sheet = sheet.Replace("1.10", "1.11", StringComparison.Ordinal) }, DiagnosticCodes.DataSheetInvalid), StringComparison.Ordinal);
     }
 
@@ -293,7 +301,27 @@ public sealed class DataSheetTests
         // A sheet takes the identifier of its command. Refused commands fill the cache of the results first, as for a function of a gap.
         for (var i = 0; i < 1024; i++)
             await session.Apply(new RedoCommand());
+
+        // Another command with the identifier of the sheet gives the sheet one time only.
+        var box = await session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
+        Assert.True(box.Outputs.TryGet<Guid>("bodyId", out var body));
+        await Applied(session, new SetBodyMaterialCommand { CommandId = sheet, BodyId = body, MaterialId = sheet });
+        Assert.Single(await Sheets(session));
+        Assert.Single((await session.Query<MakingInfo>(new GetMakingQuery())).Result!.Materials);
+        for (var i = 0; i < 1024; i++)
+            await session.Apply(new RedoCommand());
         Assert.Equal(DiagnosticCodes.DataIdInUse, (await session.Apply(new AddDataSheetCommand { CommandId = sheet, Sheet = Good.Replace("\"version\": 1", "\"version\": 2", StringComparison.Ordinal) })).Error!.Code);
+    }
+
+    [Fact]
+    public async Task A_Sheet_Has_At_Most_100_Typed_Values()
+    {
+        var session = Session();
+        var sheet = await Applied(session, new AddDataSheetCommand { Sheet = Good });
+        for (var i = 0; i < 100; i++)
+            await Applied(session, Typed(sheet, "density", "1", "kg/m3", $"case {i}"));
+        await Refused(session, Typed(sheet, "density", "1", "kg/m3", "case 100"), DiagnosticCodes.DataValueInvalid);
+        await Applied(session, Typed(sheet, "density", "2", "kg/m3", "case 99"));
     }
 
     [Theory]

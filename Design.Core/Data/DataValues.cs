@@ -15,7 +15,7 @@ internal static class DataValues
     public static string? Fault(string family, DataValue value)
     {
         if (DataKeys.Of(family, value.Key) is not { } rule)
-            return $"the key is not in the list of the family '{family}'";
+            return $"the key is not in the list of the family '{family}': {string.Join(", ", DataKeys.Of(family))}";
         if (ValueStates.Read(value.State) is not { } state)
             return $"the state '{value.State}' is not in the list: {string.Join(", ", ValueStates.Words)}";
         if (string.IsNullOrWhiteSpace(value.Source))
@@ -75,7 +75,7 @@ internal static class DataValues
     public static bool SamePlace(DataValue a, DataValue b) => a.Key == b.Key && a.Condition == b.Condition;
 
     // Item 3: the values of the sheet as the project uses them. A value that a person gives with a condition replaces the value with the same
-    // condition. With no condition, it replaces each value of its key.
+    // condition. With no condition, it replaces each value of its key in the text.
     public static IReadOnlyList<DataValue> InEffect(DataSheetRecord sheet)
         => [.. DataSheetText.Read(sheet.Text).Sheet!.Values
             .Where(value => !sheet.Changes.Any(change => SamePlace(change, value) || (change.Key == value.Key && change.Condition is null)))

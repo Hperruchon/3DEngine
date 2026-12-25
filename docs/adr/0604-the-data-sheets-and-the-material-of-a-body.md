@@ -43,7 +43,7 @@ affects:
   - Design.Tests/Data/*.cs
   - Design.Tests/Making/*.cs
 enforced-by: Design.Tests/Data/DataSheetTests.cs
-notes: Row B2.1, TASK-1205. MakingTests holds items 5 and 6. It adds records to Design.Contracts, so another agent must accept it (ADR-0289).
+notes: Row B2.1, TASK-1205. MakingTests holds items 5 and 6. It adds records to Design.Contracts, so another agent reviewed and accepted it (ADR-0289).
 ---
 
 # ADR-0604 — A project keeps its own data sheets, and the material and the filling of each body
@@ -65,18 +65,20 @@ gets corrections. The answer for an old project must not change when the app get
    names, no space, no empty text, the shortest text of each number. The events give the record without its text.
 3. **The commands.** `AddDataSheet` refuses a sheet that the project has, and another text with the same family, key and version.
    `SetDataValue` keeps a value of the person beside the text, in `Changes`. With a condition, it replaces the value with the same
-   condition. With no condition, it replaces each value of its key. `RemoveDataValue` names the key and the condition, and the value of the text is
+   condition. With no condition, it replaces each value of its key in the text, and a typed value with a condition stays. Each of the nine states is
+   permitted, because a person can type a value from a standard. One sheet has at most 100 typed values. `RemoveDataValue` names the key and the condition, and the value of the text is
    in effect again. `RemoveDataSheet` is refused while a body uses the sheet. `GetDataSheets` gives each record and its values in effect.
 4. **What a sheet can hold.** `DataSheetText` refuses each member that it does not know, more than 64 KiB, and a text that is not JSON. A
    refusal of a value names its line and its key. `DataKeys` is the closed list of the keys of a family with their dimension. Only
    the family `material` has keys now. Another family, and the members `tables` and `shape`, are refused until the row that
    needs them. A value needs a source. Only the state `unknown` has no number. A density, a stiffness or a strength of 0 is refused, because 0
-   is the usual sign of a missing number.
+   is the usual sign of a missing number. An open of a project reads the text again, so a later row can only make these rules wider.
 5. **The making of a body.** `MakingRecord` holds the origin of the body, its material and its filling. The filling is `full`, or a percent
    from 0 to 100 as typed. `100` is not `full`: a slicer at 100 percent can leave gaps. No field has a default.
 6. **What a step does to it.** `SetBodyMaterial` gives the two fields again, and an absent field is not known. A hole, a cut, a size and a
    move keep the record. A union or an intersection keeps a field only when the two bodies have the same value. A body that goes takes its
-   record with it. An instance uses the record of its source until it has its own, and `MakeIndependent` copies what it used. `MakingFollow`
+   record with it. An instance uses the record of its source until it has its own. With two absent fields, it uses the source again. A copy
+   of an instance has the same source, so it uses the record of this source and not that of the instance. `MakeIndependent` copies what the instance used. `MakingFollow`
    makes these changes in the same step, so one Undo reverses all. A body has one record at most, so its first value also gives
    `making.changed`, and there is no `making.created`. `GetMaking` gives the fields of each live body, the body that they come from, and the values of
    each material in use.
@@ -111,4 +113,5 @@ material or of a sheet, as for a function of a gap. An instance whose source is 
 
 ## History
 
-- 2026-12-25 · TASK-1205 · Written.
+- 2026-12-25 · TASK-1205 · Written, and accepted by another agent on four conditions: items 3, 4 and 6 are more exact, and
+  `docs/limits.md` names the gap of the preview.

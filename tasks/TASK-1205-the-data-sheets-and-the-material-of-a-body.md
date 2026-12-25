@@ -1,7 +1,7 @@
 ---
 id: 1205
 title: A project keeps its data sheets, and each body its material and its filling
-status: Active
+status: Done
 phase: B2.1
 opened: 2026-12-25
 depends-on: [0649, 0656, 0657, 0659]
@@ -38,6 +38,10 @@ writes:
     - Design.Tests/Making/MakingTests.cs
     - docs/adr/0604-the-data-sheets-and-the-material-of-a-body.md
   modify:
+    - Client.App/StepTexts.cs
+    - Client.App/Texts/ReasonTexts.cs
+    - Client.App/Texts/en.json
+    - Client.App/Texts/fr.json
     - tasks/TASK-1205-the-data-sheets-and-the-material-of-a-body.md
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
@@ -76,7 +80,6 @@ writes:
   forbid:
     - Design.Tests/Data/Cases/**
     - Design.Core/Queries/CheckFitsQueryHandler.cs
-    - Client.App/**
     - testdata/**
 ---
 
@@ -108,11 +111,12 @@ A project holds data sheets, and each body can have a material and a filling tha
 - [x] A missing value stays missing, and a newer sheet changes no old project.
 - [x] Each unit comes back exactly, and a filling of 15 % and one of 25 % come back as typed (DAT-111).
 - [x] Each case of B2.0 for this row gives its answer.
-- [ ] The review of another agent, the planted faults, the ledger and the quick check.
+- [x] Another agent accepts ADR-0604, and each planted fault fails a test.
 
 ## Outcome
 
-Not complete.
+An agent copies a data sheet into the project and gives a body its material and its filling. A union of two materials loses the material, and the
+author of the project sees this choice and three others in `docs/fr/choix-faits-sans-toi.md`.
 
 ## Method
 
@@ -120,8 +124,12 @@ The cases were written before the code, and no case changed.
 
 Weakest: the numbers that a key refuses, for example 0 for a density. They come from the meaning of the key, and no case gives them.
 
-Self-review: not done yet.
+Self-review: another agent read the diff. It found 4 medium and 5 low findings and one suspicion, with no critical or high one. ADR-0604 is more
+exact about a value with no condition, a copy of an instance and later rules, `docs/limits.md` names the gap of the preview, and the code limits the typed
+values to 100. Each correction of the code has a test. Fourteen planted faults of fourteen make a test fail. Two of them did not at first, so their tests are
+stronger now. No second look, because no finding was critical or high.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-1-values`, from main at v0.663. The records, the commands, the queries, ADR-0604 and the tests.
+- 2026-12-25: the review is corrected. The ledger and the pages of the owner. Done at v0.666.

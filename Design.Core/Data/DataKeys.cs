@@ -49,6 +49,8 @@ internal static class DataKeys
 
     public static IEnumerable<string> FamilyNames => Families.Keys;
 
+    public static IEnumerable<string> Of(string family) => Families[family].Keys;
+
     // The rule of a key, or null for a key that the family does not have.
     public static Rule? Of(string family, string key) => Families[family].GetValueOrDefault(key);
 }

@@ -22,6 +22,7 @@ public sealed class GetDataSheetsQueryHandler : IQueryHandler
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var sheets = GetSheetsQueryHandler.InLogOrder(document, DataSheetResults.All(document).ToDictionary(sheet => sheet.Id))
+            .DistinctBy(sheet => sheet.Id)
             .Select(sheet => new DataSheetEntry(sheet, DataValues.InEffect(sheet)))
             .ToList();
         return Task.FromResult(QueryHandlerResult.Success(new DataSheetsInfo(sheets)));
