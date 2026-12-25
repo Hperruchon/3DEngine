@@ -267,8 +267,12 @@ public sealed class SessionScreen : IDisposable
     // ADR-0222 item 3 (TASK-0611): the home screen at the start of an engine. It goes back to the document when "Start"
     // opened it, also in a new engine of the same files. The phone makes one after a destroy of its activity, as the picker
     // of an STL file can give; until TASK-0611 that home screen had no way back (step 13 of the test sheet of the phone).
+    // Row P0.502 (TASK-0665): the start screen also offers the work that is not saved.
     internal static void ShowStartHome(WindowUi ui, IDocumentFiles files)
-        => ui.ShowHome(files.Recent(RecentCount), files.HasFolder, back: files.HomeBack);
+    {
+        ui.Pieces.KeptWork.Show(files.Kept());
+        ui.ShowHome(files.Recent(RecentCount), files.HasFolder, back: files.HomeBack);
+    }
 
     // The count of the recent projects of the home screen: each one that the list keeps (ADR-0102 item 6, Q2 A). Until
     // TASK-0316 the home screen showed five files of the document folder.
@@ -1018,6 +1022,7 @@ public sealed class SessionScreen : IDisposable
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
         _ui.ShowQuestion(_projects?.Asking ?? false);
+        _ui.Pieces.SaveNotice.Show(_document?.Notice);
         // ADR-0127 items 1 to 3 (phase R18g, TASK-0354): the log, the agent, the step of Undo, and "saved" when the document has
         // its own file; a host with no folder of documents says nothing of a save.
         // ADR-0138 (phase R21b, TASK-0370): the view of the camera, for the cell of the net that has the colour of a tool in use.
@@ -1092,7 +1097,7 @@ public sealed class SessionScreen : IDisposable
             OverlapCheck.FaultPairs(await session.Query<Design.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
         // ADR-0246 item 9 (phase P25, TASK-0559): the unresolved dependants of the removed bodies, for the structure view.
         _ui.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
-        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps)
+        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), overlaps)
         {
             Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
         });

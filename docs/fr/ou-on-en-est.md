@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.674.
+Mis à jour le 25 décembre 2026, à la version v0.675.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -30,6 +30,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le cadre de la nouvelle fenêtre | Fait : la nouvelle fenêtre se construira morceau par morceau, et l'ancienne ne peut plus que raccourcir. Rien ne change encore à l'écran |
 | La carte des réponses | Faite : elle s'ouvre près de la pièce, se déplace et se fixe à droite ou en bas. « Status » est la première réponse qui l'utilise ; les contrôles suivront |
 | Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
+| Le travail sur le téléphone | Corrigé : un travail pas enregistré reste, et l'écran de départ le propose. Un enregistrement qui échoue se voit, avec sa raison. Le téléphone n'écrase plus tout seul un fichier que le PC a changé. À essayer sur le vrai téléphone |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates. Les dix couvercles d'essai ont la bonne réponse. Les axes et les trous ronds arrivent avec B1.3, et la fenêtre plus tard |
 | Les parois d'une pièce creuse | Par l'agent, l'app donne la paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place. Une boîte dont une paroi fait 2,3 mm au lieu de 2 est trouvée. Creuser une pièce arrive avec B4.1 |

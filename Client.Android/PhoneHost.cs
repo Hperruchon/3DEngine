@@ -94,8 +94,7 @@ internal static class PhoneHost
             if (document is not null)
                 Console.Error.WriteLine($"3DEngine: the session takes document {document.Number} of the earlier session.");
             var assets = document?.Assets ?? new AssetStore(AssetStore.Default);
-            // ADR-0205 item 1 (phase R34, TASK-0508): the project files of the phone, with a private folder of working files that
-            // starts empty (item 4) when no kept document holds one. SDL reads and writes a content address of the picker; the
+            // ADR-0205 item 1 (phase R34, TASK-0508): the project files of the phone, with a private folder of working files. SDL reads and writes a content address of the picker; the
             // check opens a working file in a scratch session on its own backend (ADR-0030 item 5).
             var files = document?.Files ?? NewFiles(create, assets);
             LocalSessionHost? host = null;
@@ -103,24 +102,8 @@ internal static class PhoneHost
             var keep = false;
 
             // ADR-0205 item 1: the session of an accepted open holds its working file; a new part journals in the unsaved folder.
-            // An open that fails after its check gives a new part, with a line in the log.
             LocalSessionHost NewHost(PhoneFiles.OpenRequest? open)
-            {
-                files.Start(open?.Origin);
-                try
-                {
-                    var made = new LocalSessionHost(create(), assets, create, open?.Path, files.UnsavedFolder, () => files.OriginName);
-                    // ADR-0605 item 6 (row B2.2, TASK-1206): the results of this document from an earlier run of the program.
-                    files.KeepResults(made.Session);
-                    return made;
-                }
-                catch (IOException ex) when (open is not null)
-                {
-                    Console.Error.WriteLine($"3DEngine: the project {StlOpening.FileName(open.Origin)} did not open: {ex.Message}");
-                    files.Drop(open.Path);
-                    return NewHost(null);
-                }
-            }
+                => files.Begin(open, path => new LocalSessionHost(create(), assets, create, path, files.UnsavedFolder, () => files.OriginName));
 
             try
             {
@@ -146,20 +129,17 @@ internal static class PhoneHost
                     if (step is Session.NewPart or Session.NewPartAfterLostSurface)
                     {
                         // ADR-0205 item 3: the document goes to its origin before its session ends; its working file stays
-                        // when the write fails, until the next start of the program.
-                        var (written, working) = (WriteOrigin(host, files, "before the change of document"), host.Session.FilePath);
-                        var hadOrigin = files.Origin is not null;
+                        // when the origin does not hold it completely.
+                        WriteOrigin(host, files, "before the change of document");
                         Pausable(null, files);
-                        host.Dispose();
-                        if (hadOrigin && written)
-                            files.Drop(working);
+                        files.End(host);
                         var open = files.TakeOpen();
                         host = NewHost(open);
                         Pausable(host, files);
                         number = Interlocked.Increment(ref s_documents);
                         Console.Error.WriteLine(open is null
                             ? $"3DEngine: a new part document, document {number}."
-                            : $"3DEngine: the project {StlOpening.FileName(open.Origin)} is open, document {number}.");
+                            : $"3DEngine: the project {files.OriginName} is open, document {number}.");
                         // E184 (TASK-0281): after a lost surface the next engine waits. ADR-0219 item 1: for a surface.
                         if (step == Session.NewPartAfterLostSurface && !WaitForEngine(turn, window, background: false))
                         {
@@ -216,8 +196,8 @@ internal static class PhoneHost
         }
     }
 
-    // ADR-0205 items 1 and 4 (phase R34, TASK-0508): the project files of a session that takes no kept document. Their private
-    // folder starts empty, because no list names its files and no kept session holds one.
+    // ADR-0205 items 1 and 4 (phase R34, TASK-0508): the project files of a session that takes no kept document. The start keeps each
+    // working file that its origin does not hold completely, and the start screen offers it (P0.502, TASK-0665).
     private static PhoneFiles NewFiles(Func<Design.Contracts.Geometry.IGeometryBackend> create, AssetStore assets)
     {
         var files = new PhoneFiles(
@@ -240,7 +220,8 @@ internal static class PhoneHost
                     (backend as IDisposable)?.Dispose();
                 }
             });
-        files.Clear();
+        files.Tidy();
+        Console.Error.WriteLine($"3DEngine: the start screen offers {files.Kept().Count} projects that are not saved.");
         return files;
     }
 
@@ -263,17 +244,16 @@ internal static class PhoneHost
         }
     }
 
-    // ADR-0205 items 2 and 3 (phase R34, TASK-0508): writes the working file of the session to its origin, with a line in the log.
-    // True when the write is complete or the document has no origin.
-    private static bool WriteOrigin(LocalSessionHost host, PhoneFiles files, string when)
+    // ADR-0205 item 3 (phase R34, TASK-0508): writes the working file of the session to its origin when the document changed, with a line
+    // in the log. PhoneFiles keeps the failure for the window.
+    private static void WriteOrigin(LocalSessionHost host, PhoneFiles files, string when)
     {
         if (files.OriginName is not { } name)
-            return true;
-        var error = files.Save(host.Session);
-        Console.Error.WriteLine(error is null
-            ? $"3DEngine: the document is written to {name} {when}."
-            : $"3DEngine: the document could not be written to {name} {when}: {error.Code}: {error.Message}");
-        return error is null;
+            return;
+        var error = files.AutoSave(host.Session, out var written);
+        Console.Error.WriteLine(error is not null
+            ? $"3DEngine: the document could not be written to {name} {when}: {error.Code}: {error.Message}"
+            : written ? $"3DEngine: the document is written to {name} {when}." : $"3DEngine: {name} holds the document already {when}.");
     }
 
     // True, with a line for the smoke test, when a later create of the activity took a turn after this session.

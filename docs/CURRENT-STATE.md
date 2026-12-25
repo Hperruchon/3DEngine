@@ -1641,3 +1641,24 @@ preview, and no test holds it.
 New tests: 29 more. New diagnostic codes: 1. Open entries: R-0300. E282 stays open in `CheckInterference`, and E283 in `CheckFits`: the open row B1.4
 changes these files. E281 and E284 stay open. These results are local, on Windows. One run of `Client.App.Tests` stopped after 504 tests, while three
 other copies built and tested on the same PC. The next run passed. Nobody looked for the cause.
+
+## v0.675 — The phone keeps each work that is not saved, and it says when a save fails (P0.502, TASK-0665)
+
+The findings V251, V252 and V253 of the codebase review of 2026-12-25 are corrected (ADR-0205). The files of the desktop do not change.
+
+- "Saved" shows only when the phone read the complete file again after the write. A write that fails opens a notice with its reason, in French or in
+  English. The project stays "not saved", and the notice offers "Save as…".
+- A private working file stays until the shared file holds it completely. The start screen offers each one, also a part that was never saved. A person
+  can delete one, after a question.
+- The phone writes the file by itself only after a change, and never over a change of another program. "Save" of the person still replaces the file.
+- A file with a damaged end opens with a notice. The original keeps its bytes until the person changes the project.
+- The gate of the texts does not count the name of a file as a text of the window.
+
+Proofs, on Windows only. Sixteen planted faults of sixteen made a test fail, and five of them put the old behaviour back. The review of another agent found
+1 critical, 1 high, 4 medium and 3 low findings. The critical one: the same file, opened again after a failed write, showed its old content as "saved".
+Six tests of these findings failed before their correction. Its second look found four low ones. Each finding is corrected, and nobody read the last correction again.
+The Android host builds, and nobody ran it on a phone or on the emulator. No test covers the two threads or the loop of the Android host. Step 18 of
+`docs/android-test-sheet.md` is the check on a phone. The pictures of the window come from the draw data of a test. This task did not read a run of main.
+Not explained: one quick check stopped, because the program of `Client.App.Tests` ended on a native fault (c0000005) after 1205 tests with no failure. The
+next quick check, two complete runs and 25 runs of the new tests passed, so the cause is not known.
+Tests: 24 more. New diagnostic codes: 0. Open entries: none new.

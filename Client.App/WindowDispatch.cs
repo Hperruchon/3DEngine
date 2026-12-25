@@ -241,6 +241,17 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case OpenRecentAction recent when _projects is not null:
                     Report(_projects.Change(() => _projects.OpenPath(recent.Path)));
                     break;
+                // Row P0.502 (TASK-0665): the work that is not saved, on the start screen, and the notice on a file.
+                case OpenKeptAction kept when _projects is not null:
+                    Report(_projects.Change(() => _projects.OpenKept(kept.Path)));
+                    break;
+                case DeleteKeptAction gone when _document is not null:
+                    _document.Delete(gone.Path);
+                    _ui.Pieces.KeptWork.Show(_document.Kept());
+                    break;
+                case CloseNoticeAction close:
+                    _document?.CloseNotice(close.Notice);
+                    break;
                 case SaveAsAction when _projects is not null:
                     Report(_projects.SaveAs());
                     break;
@@ -269,7 +280,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _document.Home = true;
                     _document.HomeBack = true;
                     // ADR-0222 item 3 (phase R48, TASK-0532): the home screen over a document goes back to it.
-                    _ui.ShowHome(_document.Recent(SessionScreen.RecentCount), _document.HasFolder, back: true);
+                    SessionScreen.ShowStartHome(_ui, _document);
                     break;
                 case CloseHomeAction when _document is not null:
                     _document.Home = false;
@@ -818,7 +829,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     {
         if (outcome.Line is { } line)
             _line.Text = line;
-        if (outcome.Refusal is { } refusal && _ui.HomeShown == true)
+        // P0.502: a failed save has its own notice.
+        if (outcome.Refusal is { } refusal && _ui.HomeShown == true && (refusal.Code != Design.Core.DiagnosticCodes.IoSaveFailed || _document?.Notice is null))
             _ui.ShowMessage(refusal, outcome.Project);
     }
 

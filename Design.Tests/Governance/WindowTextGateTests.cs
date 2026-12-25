@@ -163,6 +163,8 @@ public class WindowTextGateTests
     [InlineData("void F(string name) { ImGui.Button(WindowTexts.Say(\"a.b\", name)); }", null)]
     [InlineData("void F() { ImGui.Button(WindowTexts.Say(\"a.b\", \"Save\")); }", "Save")]
     [InlineData("void F(dynamic session) { var result = session.Apply(new Unknown.AddCommand { Kind = \"Hidden\" }); ImGui.Button(result.Error.Message); }", null)]
+    [InlineData("static class StlOpening { public static string FileName(string path) => path; } void F() { ImGui.Button(StlOpening.FileName(\"hidden\")); }", null)]
+    [InlineData("static class Other { public static string FileName(string path) => path; } void F() { ImGui.Button(Other.FileName(\"Save\")); }", "Save")]
     public void The_Gate_Finds_A_Literal_Text(string body, string? expected)
     {
         var (places, _) = Planted("Client.App/Ui/Planted.cs", body).DrawnTexts();
@@ -601,6 +603,9 @@ public class WindowTextGateTests
                         // The values that WindowTexts.Say puts in the sentence (TASK-1204).
                         foreach (var argument in invocation.Arguments.Skip(1))
                             Collect(argument.Value, null);
+                        return false;
+                    // The name of a file comes from the person, so the parts of its path are no text of the window (TASK-0665).
+                    case IInvocationOperation { TargetMethod: { Name: "FileName", ContainingType.Name: "StlOpening" } }:
                         return false;
                     case IInvocationOperation invocation when InSource(invocation.TargetMethod):
                         Follow(CodeFlow.Key(invocation.TargetMethod) + "#return", part);

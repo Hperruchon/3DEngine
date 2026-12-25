@@ -141,6 +141,15 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // The path of the file of the project, or null for a document with no file.
     private string? Project() => host.FileName is not null ? host.Session.FilePath : null;
 
+    // Row P0.502 (TASK-0665): the work that the phone keeps opens in the next session. A file that does not open stays.
+    public FileOutcome OpenKept(string path)
+    {
+        if (files.OpenKept(path, CancellationToken.None).GetAwaiter().GetResult() is not { } error)
+            return default;
+        Console.Error.WriteLine($"3DEngine: {path} did not open: {error.Code}: {error.Message}");
+        return new FileOutcome(ReasonTexts.Line(error), (error.Code, ReasonTexts.Of(error)), Project: true);
+    }
+
     // Item 1: the check of ADR-0030 item 5 and the next session (R14b), for a path in each folder.
     // ADR-0224 items 3 and 4 (phase R41, TASK-0536): an STL file is refused before the check, with the way to import it, and
     // a failed open says in words what happened and what to do. The message of the engine can name a command of the log, so

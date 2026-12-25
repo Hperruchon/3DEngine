@@ -54,9 +54,9 @@ construction"). The plan has six blocks that need this, and it wants one runner 
 5. **What has a file.** The plan gives the name of its file, or none. The last result replaces the one before it. If a file is not possible, the
    result stays in the session, and the run says why. A file has 64 MiB at most, so a larger result also stays in the session and the old file
    stays. "Save as..." tries again.
-6. **The phone (amends ADR-0205 item 4).** The private folder of the working files is empty at each start. So the results of a document with an
+6. **The phone (amends ADR-0205 item 4).** A working file leaves the phone when its origin holds it completely. So the results of a document with an
    origin are in another private folder, `results`, under the SHA-256 of the content address. "Save as..." to another address copies them.
-   A document with no origin loses its results at the next start.
+   The results of a document with no origin are beside its working file, and they stay with it.
 7. **The runner.** `CalculationRunner` runs one calculation at a time, on its own thread, in the order of the starts. At most 16 wait, and the last
    32 that ended can be read. A run is `waiting`, `running`, `done`, `stopped` or `failed`. After a stop, the kept result does not change, also if the
    calculation gives a late answer. A stop that comes while the store writes a complete answer is too late, and the run is `done`. A calculation must see a stop in 0.5 s: each report of its progress ends it. A fault gives
@@ -94,3 +94,4 @@ measure the two. A "Save as..." writes each result again while the commands wait
 ## History
 
 - 2026-12-25 · TASK-1206 · Written.
+- 2026-12-25 · TASK-0665 · Item 6: the start does not empty the folder of the working files any more (ADR-0205 item 4).
