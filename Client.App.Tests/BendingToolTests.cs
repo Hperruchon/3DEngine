@@ -70,6 +70,8 @@ public sealed class BendingToolTests
         private UiDrawData _data = UiDrawData.Empty;
         private ulong _time;
         private (OffscreenTarget Target, SceneRenderer Scene, UiRenderer Panel)? _painter;
+        // The renderer puts the bodies in the first scene that it gets, so each picture draws the same scene.
+        private readonly Scene _drawn = SessionScene.Create();
 
         private Screen(uint width, uint height, bool phone) => (_width, _height, _phone) = (width, height, phone);
 
@@ -253,12 +255,14 @@ public sealed class BendingToolTests
             }
 
             var (picture, renderer, panel) = _painter.Value;
-            var scene = SessionScene.Create();
             // The renderer frames the first bodies for the camera that it gets, and the picture is of the camera of the window.
-            renderer.Update(scene, new Camera { ZUp = true }, (float)_width / _height);
+            renderer.Update(_drawn, new Camera { ZUp = true }, (float)_width / _height);
             Frame();
             var pixels = picture.Render((commandBuffer, framebuffer, extent) =>
-                renderer.Record(commandBuffer, framebuffer, extent, scene, Camera, overlay => panel.Record(overlay, extent, _data, 0), Selection));
+                renderer.Record(commandBuffer, framebuffer, extent, _drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Selection));
+            // The outline of the selected part is orange. A picture with no part shows nothing of the question.
+            var outline = Enumerable.Range(0, pixels.Length / 4).Count(i => pixels[4 * i] > 200 && pixels[(4 * i) + 1] is > 100 and < 180 && pixels[(4 * i) + 2] < 80);
+            Assert.True(outline > 300, $"{name}: the picture has no part ({outline} pixels).");
 
             var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");
             Directory.CreateDirectory(folder);
