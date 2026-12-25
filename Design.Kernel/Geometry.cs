@@ -42,6 +42,13 @@ public readonly record struct PlaneR(Vector3R Normal, Rational Offset)
 
     public PlaneR Flipped() => new(-Normal, -Offset);
 
+    // Row B6.2 (ADR-0606): the one point on three planes, by Cramer's rule. No two of the planes are parallel.
+    public static Vector3R Common(PlaneR a, PlaneR b, PlaneR c)
+    {
+        var across = b.Normal.Cross(c.Normal);
+        return ((across * a.Offset) + (c.Normal.Cross(a.Normal) * b.Offset) + (a.Normal.Cross(b.Normal) * c.Offset)) * (Rational.One / a.Normal.Dot(across));
+    }
+
     // The sign of n · p - d: +1 in front of the plane, -1 behind it, 0 on it.
     public int Side(Vector3R p) => Rational.SignOfDotMinus(Normal.X, p.X, Normal.Y, p.Y, Normal.Z, p.Z, Offset);
 }

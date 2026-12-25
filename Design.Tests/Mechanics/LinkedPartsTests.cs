@@ -120,24 +120,24 @@ public class LinkedPartsTests
                     peaks[joint] = Math.Max(peaks[joint], Math.Abs(motor.NeededEffort(forces[joint].Effort, motions[joint])));
             }
         MotionCase.Judge("MOT-25.json", new() { ["rotor 0.022: peak at the hip"] = peaks[0], ["rotor 0.022: peak at the knee"] = peaks[1] },
-            "shortest time, rotor 0.022", "shortest time, rotor 0.024", "shortest time, rotor 0.026",
+            "2.4 s: word", "shortest time, rotor 0.022", "shortest time, rotor 0.024", "shortest time, rotor 0.026",
             "2.4 s, rotor 0.024: the knee is 0.1 degree late at", "2.4 s, rotor 0.024: largest lag of the knee");
     }
-    private static double Number(Random random, double size) => (random.NextDouble() * 2 - 1) * size;
+    internal static double Number(Random random, double size) => (random.NextDouble() * 2 - 1) * size;
 
-    private static Vector3D VectorOf(Random random, double size) => new(Number(random, size), Number(random, size), Number(random, size));
+    internal static Vector3D VectorOf(Random random, double size) => new(Number(random, size), Number(random, size), Number(random, size));
 
     // The same place for the module and for the judge.
-    private static (JointFrame Frame, double[,] Matrix) FrameOf(Random random)
+    internal static (JointFrame Frame, double[,] Matrix) FrameOf(Random random)
     {
         var (axis, angle, move) = ((VectorOf(random, 1) + new Vector3D(0, 0, 1.1)).Unit(), Number(random, 3), VectorOf(random, 0.4));
         return (new(move, UnitQuaternion.About(axis, angle)), MassPointJudge.Matrix(axis, angle, move));
     }
 
     // Some heavy points, and the same mass as one body: the sums of the mass, of the centre and of the inertia about it.
-    private static (LinkedPart Part, MassPointJudge.Part Points) PartOf(Random random)
+    internal static (LinkedPart Part, MassPointJudge.Part Points) PartOf(Random random, int least = 0)
     {
-        var points = Enumerable.Range(0, random.Next(0, 6)).Select(_ => (Mass: random.NextDouble(), Point: VectorOf(random, 0.3))).ToArray();
+        var points = Enumerable.Range(0, random.Next(least, 6)).Select(_ => (Mass: random.NextDouble(), Point: VectorOf(random, 0.3))).ToArray();
         var mass = points.Sum(point => point.Mass);
         var centre = points.Aggregate(default(Vector3D), (sum, point) => sum + point.Point * (point.Mass / mass));
         double Sum(Func<Vector3D, double> of) => points.Sum(point => point.Mass * of(point.Point - centre));
@@ -295,6 +295,8 @@ public class LinkedPartsTests
             Assert.Throws<ArgumentException>(() => With((JointKind)3).Bodies([motion]));
         }
         Assert.Throws<ArgumentException>(() => With(JointKind.Pivot).Forces([], []));
+        foreach (var (body, against) in new (int, int?)[] { (-1, null), (2, null), (0, -1), (0, 2) })
+            Assert.Contains("wind", Assert.Throws<ArgumentException>(() => With(JointKind.Pivot).Forces([default], [new(body, against, default, default, default, null, null, null, "wind", ValueState.Typed)])).Message);
         Assert.Throws<ArgumentException>(() => With(JointKind.Pivot).Bodies(new JointMotion[2]));
         Assert.Empty(new LinkedParts([Base], [], 0, At(0), Down).Forces([], []));
     }

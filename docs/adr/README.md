@@ -318,6 +318,8 @@ names. Do not read all of them.
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
 | [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Accepted | Contracts, calculation | 0060, 0287, 0297 | — |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
+| [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
+| [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Accepted | Geometry, commands | — | — |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |

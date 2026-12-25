@@ -17,8 +17,6 @@ public sealed record RepeatLayout(int Copies, Rational First, Rational Width, Ra
 
     public Rational? Space => Pitch - Width;
 
-    public Rational LastEnd => StartOf(Copies - 1) + Width;
-
     // The first copy is 0.
     public Rational StartOf(int copy) => First + (copy * (Pitch ?? Rational.Zero));
 

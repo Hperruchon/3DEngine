@@ -221,11 +221,12 @@ public class RepeatLayoutTests
         AssertField(answer, "pitch", row.Pitch, limit);
         AssertField(answer, "space", row.Space, limit);
         AssertField(answer, "first", row.First, limit);
-        AssertField(answer, "lastEnd", row.LastEnd, limit);
+        var lastEnd = row.StartOf(row.Copies - 1) + row.Width;
+        AssertField(answer, "lastEnd", lastEnd, limit);
         if (answer["freeEnds"] is JsonArray ends)
         {
             AssertNear(Exact((string)ends[0]!), row.First, limit);
-            AssertNear(Exact((string)ends[1]!), read((string)given["face"]!) - row.LastEnd, limit);
+            AssertNear(Exact((string)ends[1]!), read((string)given["face"]!) - lastEnd, limit);
         }
 
         if (answer["differencePercent"] is { } percent)

@@ -2,7 +2,7 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 79 commandes, qui changent le dessin, et 40 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
+L'app compte 81 commandes, qui changent le dessin, et 40 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
 commandes et 14 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -23,7 +23,9 @@ commandes et 14 questions. Le reste passe par l'agent.
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre | Agent |
 | Arrondi sur des arêtes droites et d'équerre, une seule arête par coin | Agent |
-| Pièce creuse | Non |
+| Rangée de nervures en relief sur une face plate | Agent |
+| Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
+| Pièce creuse à partir d'un contour dessiné | Non |
 
 ## Assembler
 

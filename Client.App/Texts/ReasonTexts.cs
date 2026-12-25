@@ -141,6 +141,15 @@ internal static class ReasonTexts
         Codes.EdgeInvalid => "reason.edge-invalid",
         Codes.EdgeCorner => "reason.edge-corner",
         Codes.EdgeNoRoom => "reason.edge-no-room",
+        Codes.RepeatFaceNotFound => "reason.repeat-face",
+        Codes.RepeatFaceCurved => "reason.repeat-curved",
+        Codes.RepeatValueInvalid => "reason.repeat-value",
+        Codes.RepeatNoRoom => "reason.repeat-no-room",
+        Codes.RepeatTooMany => "reason.repeat-too-many",
+        Codes.RepeatNotWhole => "reason.repeat-not-whole",
+        Codes.RepeatCut => "reason.repeat-cut",
+        Codes.HollowInvalid => "reason.hollow-invalid",
+        Codes.HollowForm => "reason.hollow-form",
         _ => null,
     };
 }

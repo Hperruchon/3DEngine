@@ -315,7 +315,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `SetChamfer` [RESERVED] | chamferId, edges, size | B3.4 |
 | `SetRound` [RESERVED] | roundId, edges, radius | B3.4 |
 | `RemoveFeature` | featureId. The step stays in the history and adds nothing. Later steps run again | B3.4 |
-| `HollowBody` [RESERVED] | bodyId, thickness, openFaces, keep (`inside`, `outside`) | B4.1 |
+| `HollowBody` | bodyId, thickness, openFaces, keep (`inside`, `outside`), as in ADR-0607 | B4.1 box and cylinder, B4.2 drawn contour |
 | `SetHollow` [RESERVED] | hollowId, thickness, openFaces, keep | B4.4 |
 | `CutForLid` [RESERVED] | bodyId, kind (`slide`, `hinge`, `rim`, `clip`), openFace, directionX, directionY, directionZ, the sizes of the family (below), catch (`none`, `arms`), armLength, armWidth, slitWidth, hookLength, notchLength, notchDepth, bumpHeight, bumpCrest | B5.2 slide, B5.5 catch, B5.8 hinge, B5.13 rim, B5.10 clip |
 | Sizes of `CutForLid` | slide: wallSide, grooveDepth, grooveHeight, lidThickness, lipThickness, gapFunction, lipRise? (B8.4; absent = flat lip). hinge: pinDiameter, pinLength, knuckleDiameter, knuckleWidth, knuckleCount, lidHeight, wall, gapFunction. rim: lidThickness, rimDepth, rimThickness, gapFunction, gap? (absent = the middle of the range of the function). They are JSON numbers of the kind `length`, but gapFunction is a name and knuckleCount a whole number of the kind `count`. Only the rim takes `gap`, because only its card has « Jeu du rebord ». Each kind also takes lidLengthExtra? and lidWidthExtra?: the difference with the box (absent = 0). The sizes of a clip: B5.10 writes them | as above |
@@ -332,7 +332,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddStrengthCheck` | name, kind, bodyId, otherBodyId?, stepId?, heldFaces?, forces?, ends?, contentsMass? | B5.6 |
 | `SetStrengthCheck` | strengthCheckId, and the same fields | B5.6 |
 | `RemoveStrengthCheck` | strengthCheckId | B5.6 |
-| `RepeatShape` | nervures §6.4. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |
+| `RepeatShape` | nervures §6.4 and ADR-0606: the rib of B6.2 is there. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |
 | `SetRepeat` | repeatId, and the values of `RepeatShape` | B6.3 |
 | `MirrorBody` | bodyId, mode (`new`, `joined`), plane | B6.6 |
 | `SetMirror` | mirrorId, plane | B6.6 |

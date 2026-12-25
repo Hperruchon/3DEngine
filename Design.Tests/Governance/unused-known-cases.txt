@@ -51,7 +51,6 @@ Design.Geometry.Manifold.Native.ManifoldNative.manifold_meshgl64_merge_length(ni
 Design.Kernel.Brep.Holes
 Design.Kernel.Bsp.ExactSignsOnThisThread
 Design.Kernel.PlanarBoolean.BooleansOnThisThread
-Design.Kernel.PlaneR.Through(Design.Kernel.Vector3R, Design.Kernel.Vector3R, Design.Kernel.Vector3R)
 Design.Kernel.Predicates
 Client.Core.Gizmo.TranslateGizmo.Axis(Client.Core.Input.GizmoHandle)
 Client.Core.Gizmo.TranslateGizmo.Plane(Client.Core.Input.GizmoHandle)
@@ -204,10 +203,17 @@ Design.Mechanics.Motion.JointForce : used by row S3.6
 Design.Mechanics.Motion.JointFrame : used by row S3.6
 Design.Mechanics.Motion.JointKind : used by row S3.6
 Design.Mechanics.Motion.JointMotion : used by row S3.6
+Design.Mechanics.Motion.JointSpring : used by row S3.6
 Design.Mechanics.Motion.LinkedJoint : used by row S3.6
 Design.Mechanics.Motion.LinkedPart : used by row S3.6
 Design.Mechanics.Motion.LinkedParts : used by row S3.6
+Design.Mechanics.Motion.MotionFault : used by row S3.6
+Design.Mechanics.Motion.MotionState : used by row S3.6
+Design.Mechanics.Motion.MotionStep : used by row S3.6
 Design.Mechanics.Motion.MotorAtJoint : used by row S3.6
+Design.Mechanics.Motion.SettledMotion : used by row S3.6
+Design.Mechanics.Motion.StepResult : used by row S3.6
+Design.Mechanics.Motion.StepWork : used by row S3.6
 Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
@@ -218,7 +224,3 @@ Design.Values.LowHigh.RootBelow(double) : used by row B5.6
 Design.Values.LowHigh.SquareRoot() : used by row B5.6
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.5
 Design.Core.Analysis.KeptResult : used by row S3.5
-Design.Kernel.RepeatCopy : used by row B6.2
-Design.Kernel.RepeatLayout : used by row B6.2
-Design.Kernel.RepeatRefusal : used by row B6.2
-Design.Kernel.RepeatRefusalReason : used by row B6.2

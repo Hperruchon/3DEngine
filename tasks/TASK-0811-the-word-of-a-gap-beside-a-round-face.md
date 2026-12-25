@@ -82,6 +82,8 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 - 2026-12-25: the shared function, the two checks, the tests and ADR-0403 are written.
 - 2026-12-25: a reviewer found a false "pass" at the sharp edge of a cut shaft, a false "fail" in an open hole, a needless "undecided" far from a hole
   and a limit that no text named. `CutRoundEdge` and the texts correct them, with eight more tests.
+- 2026-12-25: merged origin/main at v0.688. The lists of the choices and the test floor had a conflict. The task keeps the lines of both sides, and the
+  floor is the sum.
 
 ## Outcome
 Status: Active

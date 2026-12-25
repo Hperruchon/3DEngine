@@ -345,4 +345,18 @@ public static class DiagnosticCodes
     public const string EdgeInvalid = "E-EDGE-INVALID";
     public const string EdgeCorner = "E-EDGE-CORNER";
     public const string EdgeNoRoom = "E-EDGE-NO-ROOM";
+
+    // ADR-0606 items 5, 6 and 8 (row B6.2, TASK-1209): a row of ribs that a face cannot take, a rib that is not whole on the body, and the
+    // warning that names the ribs that an opening or a sloped edge changes.
+    public const string RepeatFaceNotFound = "E-REPEAT-FACE-NOT-FOUND";
+    public const string RepeatFaceCurved = "E-REPEAT-FACE-CURVED";
+    public const string RepeatValueInvalid = "E-REPEAT-VALUE-INVALID";
+    public const string RepeatNoRoom = "E-REPEAT-NO-ROOM";
+    public const string RepeatTooMany = "E-REPEAT-TOO-MANY";
+    public const string RepeatNotWhole = "E-REPEAT-NOT-WHOLE";
+    public const string RepeatCut = "W-REPEAT-CUT";
+
+    // ADR-0607 items 4 and 5 (row B4.1, TASK-1210): the refusals of HollowBody.
+    public const string HollowInvalid = "E-HOLLOW-INVALID";
+    public const string HollowForm = "E-HOLLOW-FORM";
 }

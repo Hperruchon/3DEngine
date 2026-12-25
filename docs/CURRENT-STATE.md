@@ -1654,7 +1654,7 @@ The findings V251, V252 and V253 of the codebase review of 2026-12-25 are correc
 - A file with a damaged end opens with a notice. The original keeps its bytes until the person changes the project.
 - The gate of the texts does not count the name of a file as a text of the window.
 
-Proofs, on Windows only. Sixteen planted faults of sixteen made a test fail, and five of them put the old behaviour back. The review of another agent found
+Proofs, on Windows only. Seventeen planted faults of seventeen made a test fail, and five of them put the old behaviour back. The review of another agent found
 1 critical, 1 high, 4 medium and 3 low findings. The critical one: the same file, opened again after a failed write, showed its old content as "saved".
 Six tests of these findings failed before their correction. Its second look found four low ones. Each finding is corrected, and nobody read the last correction again.
 The Android host builds, and nobody ran it on a phone or on the emulator. No test covers the two threads or the loop of the Android host. Step 18 of
@@ -1876,3 +1876,72 @@ Another agent read this record. It calculated E290 again and found two worse cas
 corrected.
 New tests: 0. New diagnostic codes: 0. Open findings at v0.682: 0 critical, 1 high, 15 medium and 16 low.
 The run of `main` at fd40f981 (51787027102) is green.
+
+## v0.686 — Linked parts move in time, and a motion that does not settle gives its reason and no number (S2.4, TASK-1619)
+
+The app looks and works as before. No program uses this code yet: `CheckMotion` (S3.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Motion/MotionStep.cs` calculates one step from the efforts to the motion: the weight, the springs and the dampers of the joints, and any
+  source of force (ADR-0801). A source can have a memory. It gives the forces, the works and the weakest state of the numbers that they come from.
+- `Design.Mechanics/Motion/SettledMotion.cs` makes the step two times smaller until the wanted numbers do not change. At the limit of 32,768 steps in a second,
+  it gives a reason and no number.
+- A step is refused when a spring, a damper or a turn is too fast for it, when a force has no known value, when a number is too large, or when a part has almost
+  no mass. A motion is refused when its energy, its efforts or its last change is not correct.
+- The caller gives three things that the calculation cannot find: the instants of the sudden changes, the shortest time of a change that comes little by little,
+  and the width of a zone that changes the force. A wrong one can give a false number.
+
+The sheet `pieces-reliees` changes in 3.12: the limit of a turn (1/16 of a turn in a step), the limit of a damper, the instants, a force that never jumps at a
+place, and the largest work of the weight in the check of the energy.
+
+Proofs, on Windows only. MOT-01, 02, 03, 06, 07, 18, 19, 29, 30, 31, the fall of MOT-32, MOT-33 and AIR-09 have each answer. A judge in the tests moves the same parts
+as separate points, with another method, and it agrees on random trees. The energy and the momentum stay when no force from outside works.
+An agent read the whole row. It found 1 critical, 2 high, 1 medium and 3 low findings. The critical one was a false speed that settles, for a fast turn.
+Its second look found 1 high and 2 low findings. The high one was a false number that settles, when a force jumps at a place. Each one is corrected, except one low finding.
+A new test of arms in balance then found a false refusal by the energy check. The same agent read this correction with 1,800 random machines, and it found no false number.
+Of 149 faults planted in the code, 147 made a test fail. One of the two others makes the tests run with no end. The other takes the check of the efforts out: no known input of the right code needs this check, and it finds other planted faults.
+
+One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
+hand. This task did not read a run of main. New tests: 37. New diagnostic codes: 0. Open entries: 8 of 15.
+Open findings: 0 critical, 0 high, 0 medium and 1 low: when a force has no known value and is also too large or too stiff, the reason names the size and not the unknown value.
+No number comes out in the two cases.
+
+## v0.687 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole (B6.2, TASK-1209)
+
+The command `RepeatShape` exists for the agent and for the command line. The window has no button for it: this is row B6.4.
+
+- The row follows the size of the body, an undo and an open. Its three modes are a largest pitch, a count, and a fixed pitch with a count.
+- A rib stops before an opening of the face. `W-REPEAT-CUT` names the ribs that an opening cuts and those that a sloped edge makes short.
+- The step is refused when a rib goes into another shape of the body, touches one with its top, or touches a wall with an edge only. The message names
+  the ribs and gives a place.
+- No command changes a row after it is made (B6.3). The groove, a second direction and `skip` come with B6.5.
+
+Proofs, on Windows only. REP-3, 6, 16, 18, 19, 24 to 28 and 31, and the first four answers of REP-30, give their answers. A second calculation agrees on
+21,000 random plates. Forty-three planted faults of forty-three make a test fail.
+
+Another agent reviewed the row two times. The first review led to exact common planes for a rib and its wall, and to the refusal of a contact on an edge only.
+The second one calculated REP-6 and REP-28 again, and its own program agreed on 1162 random bodies. It found no false acceptance, 2 medium and 2 low
+findings. Two are corrected: the checks calculate each face one time, and a rib lower than 0.003 mm can end on a wall. A part of the first one stays: on a plate
+with ten round holes, 23 ribs take 3 s and 60 ribs take 5 s, because the exact numbers of 10,000 small faces are slow. The target of 1 s is not met there.
+Nobody else read these last corrections.
+
+The phone was not measured, and the app was not started by hand. This task did not read a run of main. New tests: 28. New diagnostic codes: 7. Open entries: none.
+Open findings: 0 critical, 0 high, 2 medium and 1 low, in the task and in `docs/limits.md`.
+
+## v0.688 — A command makes a box or a cylinder hollow, and the walls keep their thickness (B4.1, TASK-1210)
+
+The command `HollowBody` exists for the agent and for the command line. The window has no button for it: this is row B4.4.
+
+- The person gives the thickness and the open faces. `keep` says if the outside stays, or if the body becomes the space.
+- The walls keep their thickness after a change of size, an undo and an open. An impossible size keeps the last good shape with a fault, and a
+  check of this body gives no answer.
+- The volume of a cylinder comes from its two circles, not from their 64 facets.
+- A closed space, two separate walls, a space that is too small, and a body that is not a whole box or a whole cylinder are refused with the reason.
+
+Proofs, on Windows only. Each case of row B4.1 gives its answer: 104 x 64 x 32 mm outside with walls of 2 mm has exactly 32,992 mm3. A second
+calculation with cells agrees on 800 random boxes. Sixteen planted faults of sixteen make a test fail.
+
+Another agent reviewed the row and calculated HOL-H05 and HOL-H08 again. Its own program agreed on 272 hollow bodies. It found 4 low findings, and all are
+corrected: a thin wall far from the origin is now refused, and the texts say three things that were not written. Nobody else read these corrections.
+
+The app was not started by hand. This task did not read a run of main. New tests: 40. New diagnostic codes: 2. Open entries: none.
+Open findings: none.

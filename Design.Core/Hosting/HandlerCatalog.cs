@@ -41,6 +41,8 @@ public static class HandlerCatalog
         new HoleCommandHandler(), // ADR-0198, phase K23, TASK-0496
         new ChamferEdgesCommandHandler(), // ADR-0301, row B3.1, TASK-0662
         new RoundEdgesCommandHandler(), // ADR-0304, row B3.2, TASK-0666
+        new RepeatShapeCommandHandler(), // ADR-0606, row B6.2, TASK-1209
+        new HollowBodyCommandHandler(), // ADR-0607, row B4.1, TASK-1210
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494

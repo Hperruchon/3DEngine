@@ -318,6 +318,14 @@ public sealed class Brep
 
     private static Rational Abs(Rational value) => value.Sign < 0 ? -value : value;
 
+    // Row B6.2 (ADR-0606): the loops of the faces of the solid with this tag, as points: each outer loop and each hole.
+    public static IReadOnlyList<IReadOnlyList<Vector3R>> Loops(KernelSolid solid, FaceTag tag)
+    {
+        ArgumentNullException.ThrowIfNull(solid);
+        var brep = Of(new KernelSolid([.. solid.Polygons.Where(polygon => polygon.Tag == tag)]));
+        return [.. brep.Faces.SelectMany(face => face.Loops).Select(loop => (IReadOnlyList<Vector3R>)[.. loop.Vertices.Select(vertex => brep.Vertices[vertex])])];
+    }
+
     // The vertices strictly between a and b on the segment ab, in their order from a. Only a vertex whose rounded value
     // is inside the rounded box of ab gets the exact test. TASK-0446: byX holds the vertices in the order of their rounded x,
     // and xs their rounded x, so the search reads only the vertices from the first x that is not less than the box.
