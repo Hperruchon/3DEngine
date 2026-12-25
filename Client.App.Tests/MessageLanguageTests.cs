@@ -41,7 +41,7 @@ public sealed class MessageLanguageTests
         for (var frame = 0; frame < 5; frame++)
         {
             data = ui.Frame(1f / 60f, new Vector2(width, height), Vector2.One, [Body], scene is Selected or Pad or Applying ? Body.Id : null,
-                new DocumentLine("support.3de", scene is Joint or Selected or Applying ? Text(scene) : null), ringCentre: new Vector2(width / 2f, height / 3f), ringBody: 40f, history: history, proposals: scene == Applying ? [Card] : null);
+                new DocumentLine("support.3de", scene is Joint or Selected or Applying ? Text(scene) : null), history: history, proposals: scene == Applying ? [Card] : null);
             if (scene == Pad && frame == 0)
             {
                 ui.OpenDistancePad(Body.Id, 12);

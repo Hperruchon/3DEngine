@@ -85,18 +85,18 @@ internal sealed unsafe partial class WindowUi
     private int _commandIndex;
     private bool _focusCommand;
 
-    // Item 1: Control and K, down, give the field the keys in the next frame.
-    private void WatchCommandKey(IReadOnlyList<InputSample> samples)
+    // Item 1: Control and K, down, give the field the keys in the next frame. ADR-0309 item 3: and Space or a digit.
+    private void WatchCommandKey(IReadOnlyList<InputSample> samples, bool scene)
     {
-        if (samples.Any(sample => sample is KeySample { Key: InputKey.K, Down: true } key && (key.Modifiers & KeyModifiers.Control) != 0))
+        if (Pieces.FieldKeys.Asks(samples, scene, _focusCommand))
             (_focusCommand, _quietViewKeys) = (true, 3);
     }
 
     // ADR-0127 item 4 (phase R18g, TASK-0354): F, down and with no Control, does what the command Frame does. The key is not
-    // an intent, because a touch has no gesture for it (objective 9); the command line and a portrait display keep Frame.
+    // an intent, because a touch has no gesture for it (objective 9); the command line and a portrait display keep Frame. ADR-0309: not with Shift.
     private void WatchFrameKey(IReadOnlyList<InputSample> samples)
     {
-        if (samples.Any(sample => sample is KeySample { Key: InputKey.F, Down: true } key && (key.Modifiers & KeyModifiers.Control) == 0))
+        if (samples.Any(sample => sample is KeySample { Key: InputKey.F, Down: true } key && (key.Modifiers & (KeyModifiers.Control | KeyModifiers.Shift)) == 0))
             _actions.Add(new FrameAction());
     }
 
@@ -156,30 +156,28 @@ internal sealed unsafe partial class WindowUi
                 // of a pivot.
                 // ADR-0212 items 1 and 5 (phase R36, TASK-0520): no move for a mesh body, which a Translate refuses (E-MESH-UNSUPPORTED);
                 // until TASK-0520 the command line gave it "Move". After the sixth tap of "Joint", the three kinds of the joint.
-                if (ChoosesJoint(body))
-                {
-                    foreach (var (label, _) in JointKinds)
-                        commands.Add((label, () => Use(label, body)));
-                }
-                if (Turns(body))
-                    commands.Add((TurnLabel, () => Use(TurnLabel, body)));
-                else if (!Held(body) && !Mesh(body))
+                if (Pieces.PlaceControls.Chooses(body.Id))
+                    foreach (var (label, _) in PlaceControls.JointKinds)
+                        commands.Add((_texts.Get(label), () => Use(label, body)));
+                if (Pieces.JointControls.Turns(body.Id))
+                    commands.Add((_texts.Get(JointControls.TurnLabel), () => Use(JointControls.TurnLabel, body)));
+                else if (!Pieces.JointControls.Held(body.Id) && !PlaceControls.Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
                 // ADR-0240 item 5 (phase R38b1, TASK-0553): "Status" of a body that a joint holds, as on the ring.
-                if (Held(body))
+                if (Pieces.JointControls.Held(body.Id))
                     commands.Add((ConstraintCard.Label(_texts), () => Use(ConstraintCard.Label(_texts), body)));
                 // ADR-0202 items 1 and 3 (phase R27, TASK-0503): "Turn" and "Snap" of a body that no joint holds, as on the ring.
                 // ADR-0212 item 1: "Snap" of a mesh body with no selected face, and "Joint".
-                if (Places(body))
+                if (!Pieces.JointControls.Held(body.Id))
                 {
-                    commands.Add((TurnLabel, () => Use(TurnLabel, body)));
-                    if (_face is not null || Mesh(body))
-                        commands.Add((SnapLabel, () => Use(SnapLabel, body)));
+                    commands.Add((_texts.Get(JointControls.TurnLabel), () => Use(JointControls.TurnLabel, body)));
+                    if (_face is not null || PlaceControls.Mesh(body))
+                        commands.Add((_texts.Get(PlaceControls.SnapLabel), () => Use(PlaceControls.SnapLabel, body)));
                     // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on each body that no joint holds.
-                    commands.Add((JointLabel, () => Use(JointLabel, body)));
+                    commands.Add((_texts.Get(PlaceControls.JointLabel), () => Use(PlaceControls.JointLabel, body)));
                     // ADR-0233 item 1 (phase R38c, TASK-0545): the two shortcuts of a joint, as on the ring.
-                    commands.Add((FixHereLabel, () => Use(FixHereLabel, body)));
-                    commands.Add((FaceOnFaceLabel, () => Use(FaceOnFaceLabel, body)));
+                    commands.Add((_texts.Get(PlaceControls.FixHereLabel), () => Use(PlaceControls.FixHereLabel, body)));
+                    commands.Add((_texts.Get(PlaceControls.FaceOnFaceLabel), () => Use(PlaceControls.FaceOnFaceLabel, body)));
                 }
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));
@@ -189,9 +187,9 @@ internal sealed unsafe partial class WindowUi
                 var visible = body.Visible ? HideLabel : ShowLabel;
                 commands.Add((visible, () => Use(visible, body)));
                 // ADR-0246 item 8 (phase P25, TASK-0559): "Remove", as on the ring.
-                commands.Add((RemoveBodyLabel, () => Use(RemoveBodyLabel, body)));
+                commands.Add((_texts.Get(RemoveCard.Label), () => Use(RemoveCard.Label, body)));
                 // ADR-0101 item 3 (phase R17b, TASK-0315): "Focus" starts a focus on the body, and ends it again.
-                commands.AddRange(Mesh(body) ? [(FocusLabel, () => Use(FocusLabel, body))] : [(FocusLabel, () => Use(FocusLabel, body)), (BendingTool.Label(_texts), () => Use(BendingTool.Label(_texts), body)), (FunctionTool.Label(_texts), () => Use(FunctionTool.Label(_texts), body))]);
+                commands.AddRange(PlaceControls.Mesh(body) ? [(FocusLabel, () => Use(FocusLabel, body))] : [(FocusLabel, () => Use(FocusLabel, body)), (BendingTool.Label(_texts), () => Use(BendingTool.Label(_texts), body)), (FunctionTool.Label(_texts), () => Use(FunctionTool.Label(_texts), body))]);
             }
 
             commands.Add((ShowAllLabel, () => _actions.Add(new ShowAllAction())));
@@ -287,7 +285,7 @@ internal sealed unsafe partial class WindowUi
         // stayed, and the field took the keys after a turn of the display. Row B2.7: also on a phone on its side, and while a proposal waits and nobody types, for the arc.
         if (Portrait(displaySize) || Theme.Low(displaySize) || (_proposals.Count > 0 && !ReasonsOpen && !_focusCommand && !ImGui.GetIO().WantTextInput))
         {
-            _focusCommand = false;
+            _focusCommand = Pieces.FieldKeys.Forget();
             return;
         }
 
@@ -313,6 +311,7 @@ internal sealed unsafe partial class WindowUi
             ImGui.PopStyleVar(3);
             var active = ImGui.IsItemActive();
             _focusCommand &= !active;
+            Pieces.FieldKeys.Give(active);
             var left = ImGui.IsItemDeactivated();
             Item(CommandItem);
             CommandMarks(_command.Length == 0, shown);

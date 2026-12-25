@@ -172,8 +172,7 @@ public sealed class BendingToolTests
             var selected = Selection is null ? null : Scene.LiveBodies[0];
             var box = SessionScreen.ScreenBox(Camera, _width, _height, Scene.BoxOf(Clip)!.Value)!.Value;
             Bending.Show(Ui.Pieces, _host.Session, Changes, selected, Scene.Place, Camera, _width, _height, box);
-            _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, Scene.LiveBodies, Selection, new DocumentLine("clip.3de", null),
-                ringCentre: new Vector2(box.X + box.Z, box.Y + box.W) / 2f, ringBody: Vector2.Distance(new(box.X, box.Y), new(box.Z, box.W)) / 2f);
+            _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, Scene.LiveBodies, Selection, new DocumentLine("clip.3de", null));
             _dispatch.Apply(Ui.TakeActions(), Scene.LiveBodies);
         }
 
@@ -186,28 +185,16 @@ public sealed class BendingToolTests
             Frame();
         }
 
-        // The ring, a new number, and "Apply".
+        // The tool, a new number, and "Apply".
         public void AskFor(string force)
         {
-            for (var i = 0; i < Ui.RingTools.Count && !Ui.RingLabels.Contains(Label); i++)
-                TurnRing();
-            Press(Ui.RingTarget(Label) ?? throw new InvalidOperationException("The ring has no tool."));
+            Ui.Run(Scene.LiveBodies, Selection, Label);
+            Frame();
+            Frame();
             Press(Ui.ItemRectangle(WindowUi.PadItem("Clear")) ?? throw new InvalidOperationException("No pad."));
             foreach (var sign in force)
                 Press(Ui.ItemRectangle(WindowUi.PadItem(sign.ToString()))!.Value);
             Press(Ui.ItemRectangle(WindowUi.PadItem("Apply"))!.Value);
-        }
-
-        private void TurnRing()
-        {
-            var (ring, start) = (Ui.RingLayoutOfFrame!, Ui.RingTarget(Ui.RingLabels[1])!.Value);
-            var from = new Vector2(start.X + start.Z, start.Y + start.W) / 2f;
-            var angle = MathF.Atan2(from.Y - ring.Centre.Y, from.X - ring.Centre.X) - (ring.Segment + 0.04f);
-            var to = ring.Centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * Vector2.Distance(from, ring.Centre));
-            foreach (var (at, phase) in new[] { (from, PointerPhase.Down), (Vector2.Lerp(from, to, 0.5f), PointerPhase.Move), (to, PointerPhase.Up) })
-                Frame(new PointerSample(DeviceKind.Touch, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, (_time += 50) * 1_000_000));
-            Frame();
-            Frame();
         }
 
         // A tap on a place of the part. The way of the drawing on XZ goes along -y.

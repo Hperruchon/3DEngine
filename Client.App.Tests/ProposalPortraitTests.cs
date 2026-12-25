@@ -36,7 +36,7 @@ public sealed class ProposalPortraitTests
         for (var frame = 0; frame < 4; frame++)
         {
             ui.Route([]);
-            ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: new Vector2(display.X / 2f, display.Y * 0.4f), values: values, history: Steps, proposals: [Card]);
+            ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, values: values, history: Steps, proposals: [Card]);
         }
 
         return ui;
@@ -88,9 +88,9 @@ public sealed class ProposalPortraitTests
     // room between the middle of the display and the ring is lower than the first row, the rows do not show, so they cover no tool
     // of the ring. Until TASK-0510 the first rows showed at 360 by 640 and at 390 by 560 on Hide, Focus and Dimensions.
     [Theory]
-    [InlineData(360, 640, false)]
-    [InlineData(390, 560, false)]
-    [InlineData(390, 844, false)] // The two bars take the room: the rows come back after the answer.
+    [InlineData(360, 640, true)]
+    [InlineData(390, 560, true)]
+    [InlineData(390, 844, true)]
     [InlineData(768, 1024, true)]
     public void The_Rows_Stay_Under_The_Sheet(int width, int height, bool shown)
     {
@@ -106,8 +106,8 @@ public sealed class ProposalPortraitTests
     // under the sheet. Until TASK-0374 the floor of the rows came from the sheet of the last frame.
     // TASK-0510 (ADR-0131 item 1): at 360 by 640 the rows have no room above the ring, so they do not show.
     [Theory]
-    [InlineData(360, 640, false)]
-    [InlineData(390, 844, false)]
+    [InlineData(360, 640, true)]
+    [InlineData(390, 844, true)]
     [InlineData(768, 1024, true)]
     public void In_The_First_Frame_Of_A_Proposal_The_Rows_Are_Under_The_Sheet(int width, int height, bool shown)
     {
@@ -116,11 +116,11 @@ public sealed class ProposalPortraitTests
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
-            ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: new Vector2(width / 2f, height * 0.4f), history: Steps);
+            ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, history: Steps);
         }
 
         ui.Route([]);
-        ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: new Vector2(width / 2f, height * 0.4f), history: Steps, proposals: [Card]);
+        ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, history: Steps, proposals: [Card]);
         Assert.Equal(shown, ui.RowsArea is not null);
         if (ui.RowsArea is not { } rows)
             return;

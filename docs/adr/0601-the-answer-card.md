@@ -19,7 +19,6 @@ affects:
   - Client.App/Ui/Theme.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Views.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.Desktop/DesktopSession.cs
   - Client.Android/PhoneHost.cs
 enforced-by: Client.App.Tests/AnswerCardTests.cs
@@ -67,3 +66,4 @@ because the old ring takes the room. The text of 15 is smaller than the text of 
 ## History
 
 - 2026-12-25 · TASK-1202 · Accepted during the run (ADR-0289): another agent reviewed the record and the change.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

@@ -14,7 +14,6 @@ affects:
   - Client.App/Client.App.csproj
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Home.cs
-  - Client.App/Ui/WindowUi.Joint.cs
   - Client.Desktop/DesktopSurface.cs
 enforced-by: Design.Tests/Governance/WindowTextGateTests.cs
 notes: Row P0.277, TASK-1603. Part W5 of docs/design/annex.md, section 3.
@@ -77,3 +76,4 @@ to a function, and a text that a method writes into an argument. Two calls that 
 
 - 2026-12-25 · TASK-1204 · Item 9 added: the messages, the reasons and the steps. Another agent reviewed the change.
 - 2026-12-25 · TASK-1603 · Accepted during the run (ADR-0289): another agent reviewed the record and the change.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

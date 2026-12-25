@@ -2,6 +2,7 @@ using Design.Contracts.Images;
 using Client.Core.Models;
 using Client.Core.Sketching;
 using System.Numerics;
+using Design.Contracts.Joints;
 
 namespace Client.App.Ui;
 
@@ -183,6 +184,15 @@ internal sealed record RestContactsAction : WindowAction;
 
 internal sealed record CloseFunctionAction : WindowAction;
 
+// ADR-0309 item 5 (row B2.8, TASK-0673): two parts that go one into the other on purpose. The app keeps the pair and does not refuse it any
+// more, or it reports the pair again.
+internal sealed record KeepContactAction(Guid BodyA, Guid BodyB) : WindowAction;
+
+internal sealed record ReportAgainAction(Guid BodyA, Guid BodyB) : WindowAction;
+
+// The answer of a pair that a person keeps and that has no line of the check now.
+internal sealed record OpenKeptPairAction(Guid BodyA, Guid BodyB) : WindowAction;
+
 // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps on the rims of the selected mesh body and of one other mesh
 // body, and a kind after the sixth tap sends one AddJoint.
 internal sealed record JointArmAction(Guid Body) : WindowAction;
@@ -330,7 +340,9 @@ internal enum Space
 
 // Row B2.7 (screens.md 2.2): a tool of a space. Slot is its place in the bar, or 0 for a tool that only "Plus" shows. A tool with no
 // Run waits for a thing, and Hint says what it waits for.
-internal sealed record SpaceTool(Space Space, string Key, string Name, string Icon, int Slot, Action? Run, bool On = false, string Hint = "");
+// Row B2.8 (ADR-0309 items 2 and 3): Ring is the direction of the tool in the ring, in eighths of a turn from the top with the clock, and
+// Letter is its key. Null is a tool that the ring does not hold, or that has no key.
+internal sealed record SpaceTool(Space Space, string Key, string Name, string Icon, int Slot, Action? Run, bool On = false, string Hint = "", int? Ring = null, Client.Core.Input.InputKey? Letter = null);
 
 // Row B2.7: a line of the list of the parts. Body is null for a group, which a press does not select.
 internal sealed record PartLine(Guid Id, Guid? Body, string Name, int Depth, string? State, bool Failed, bool Hidden, bool Selected);
@@ -341,8 +353,14 @@ internal readonly record struct OpenLists(bool Parts, bool Make, bool Checks);
 // Row B2.7: the lists that the person left open, which the device keeps.
 internal sealed record KeepListsAction(OpenLists Lists) : WindowAction;
 
+// Row B2.8: the choices of the device: the ring with no bar of tools, a pull that stops at the first contact, and that the app already
+// showed the faster way to a tool.
+internal readonly record struct WindowChoices(bool RingOnly, bool StopAtContact, bool Faster);
+
+internal sealed record KeepChoicesAction(WindowChoices Choices) : WindowAction;
+
 // Row B2.7: what the bars of a frame show. Commands holds each command that can act now, with its name of the command line, and On the
-// names of the ones that are on. Idle is true when no part, no card and no page is open. Refused and NotVerified count the lines of the checks.
+// names of the ones that are on. Focus is the part that shows alone, and RingMay is true when a ring may open. Idle is true when no part, no card and no page is open. Refused and NotVerified count the lines of the checks.
 internal sealed record BarsState(
     Vector2 Display,
     Vector4 Safe,
@@ -358,4 +376,22 @@ internal sealed record BarsState(
     IReadOnlyList<string> On,
     IReadOnlyList<UnresolvedRow> Unresolved,
     int Refused = 0,
-    int NotVerified = 0);
+    int NotVerified = 0,
+    Guid? Focus = null,
+    bool RingMay = false);
+
+// ADR-0199 items 1 to 6 (phase R23, TASK-0497): the joint that holds the selected body, as the host gives it to the window: the body,
+// the joint, its kind, its value now (the value of the drag during a drag), the picture of the turn handle or null, the state and the
+// note of the travel, and true during a drag of the handle. ADR-0240 item 4 (phase R38b1, TASK-0553): during a move drag of the joint
+// gizmo, the text of the value and the pixel of the origin of the gizmo.
+internal sealed record JointShown(
+    Guid Body,
+    Guid JointId,
+    string Kind,
+    JointValue Value,
+    TurnHandle.Picture? Picture = null,
+    TurnHandle.Travel Travel = TurnHandle.Travel.None,
+    string? Note = null,
+    bool Dragging = false,
+    string? MoveText = null,
+    Vector2? MoveAt = null);

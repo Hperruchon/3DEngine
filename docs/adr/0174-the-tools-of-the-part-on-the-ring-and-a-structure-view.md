@@ -7,13 +7,11 @@ date: 2026-11-19
 supersedes: []
 superseded-by: []
 amends: ['0056', '0076', '0081', '0093', '0100', '0102', '0172']
-amended-by: ['0175', '0184', '0232', '0308']
+amended-by: ['0175', '0184', '0232', '0308', '0309']
 affects:
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/WindowUi.Part.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App.Tests/PartRingTests.cs
@@ -107,3 +105,5 @@ not show.
 - 2026-12-11 · TASK-0544 · Amended by ADR-0232 item 2: the body rows of the structure view follow the tree of the joints, with an
   indent for each level and the words of each constraint.
 - 2026-12-25 · TASK-0672 · Amended by ADR-0308: the ring of the part leaves, and `SpaceTools.cs` gives a home to each of its commands. The structure view is `PartsList.cs`.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 1 amends it: a part has no ring of its own.

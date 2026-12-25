@@ -13,14 +13,18 @@ internal sealed class AnswerCard(WindowTexts texts)
     public sealed record Row(string Text, bool Fails);
 
     // The title of the bar, the one sentence, and the lines of the evidence.
-    public sealed record Answer(string Title, string Sentence, IReadOnlyList<Row> Rows);
+    public sealed record Answer(string Title, string Sentence, IReadOnlyList<Row> Rows)
+    {
+        // The one thing that the person can do with this answer, or null (ADR-0309 item 5).
+        public (string Label, WindowAction Action)? Does { get; init; }
+    }
 
     // What the window gives in each frame: the display and its safe insets, the free part of the scene, the boxes of the tools around the
     // part, the boxes of the windows, true on a phone, and true while the camera moves.
     public sealed record Around(Vector2 Display, Vector4 Inset, Vector4 Free, IReadOnlyList<Vector4> Tools, IReadOnlyList<Vector4> Windows, bool Phone, bool Gesture);
 
     // The keys of ItemRectangles.
-    public const string Bar = "bar", PlaceButton = "place", FoldButton = "fold", CloseButton = "close";
+    public const string Bar = "bar", PlaceButton = "place", FoldButton = "fold", CloseButton = "close", DoesButton = "does";
 
     // screens.md 5.2: the sizes.
     internal const float TextSize = 17f;
@@ -178,7 +182,17 @@ internal sealed class AnswerCard(WindowTexts texts)
             if (_menu)
                 Menu(box, around, actions);
             else if (!_folded)
-                Evidence(box, answer, BarHeight(around));
+            {
+                var foot = answer.Does is null ? 0f : FootHeight(around);
+                Evidence(box with { W = box.W - foot }, answer, BarHeight(around));
+                if (answer.Does is { } does)
+                {
+                    ImGui.SetCursorScreenPos(new Vector2(box.X + Left, box.W - foot));
+                    if (ImGui.Button(does.Label, new Vector2(box.Z - box.X - Left - Right, foot - 10f)))
+                        actions.Add(does.Action);
+                    Keep(DoesButton);
+                }
+            }
         }
 
         ImGui.End();
@@ -193,6 +207,8 @@ internal sealed class AnswerCard(WindowTexts texts)
     private static float BarHeight(Around around) => around.Phone ? 48f : 34f;
 
     private static float ButtonSize(Around around) => around.Phone ? 48f : 30f;
+
+    private static float FootHeight(Around around) => (around.Phone ? Theme.Finger : Theme.Pointer) + 10f;
 
     private static bool Offered(AnswerPlace place, Around around)
         => place switch { AnswerPlace.Right => around.Display.X >= LeastForRight, AnswerPlace.Bottom => around.Display.Y >= LeastForBottom, _ => true };
@@ -232,8 +248,9 @@ internal sealed class AnswerCard(WindowTexts texts)
             return new Vector2(width, around.Phone ? 48f : 32f);
         if (place == AnswerPlace.Right)
             return new Vector2(width, Math.Max(_bottom - 8f - RightTop(around), BarHeight(around)));
+        var foot = answer.Does is null ? 0f : FootHeight(around);
         var most = place == AnswerPlace.Bottom ? around.Phone ? 260f : 226f : answer.Rows.Count > 0 ? RowsHeight : PlainHeight;
-        return new Vector2(width, Math.Min(BarHeight(around) + ContentHeight(answer, width), most));
+        return new Vector2(width, Math.Min(BarHeight(around) + ContentHeight(answer, width) + foot, most));
     }
 
     // The top of the card at the right: under the windows of the upper band that reach its column.

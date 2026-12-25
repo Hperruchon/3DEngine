@@ -185,75 +185,43 @@ public sealed class BodyPlaceTests
     private static void Step(WindowUi ui, Vector2 display, Guid selection, FaceLine? face, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null), face: face, ringCentre: display / 2f, ringBody: 80f);
+        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null), face: face);
     }
 
     private static WindowUi Selected(Vector2 display, Guid selection, FaceLine? face, JointShown? joint = null)
     {
         var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowJoint(joint);
+        ui.Pieces.JointControls.Show(joint);
         for (var i = 0; i < 3; i++)
             Step(ui, display, selection, face);
         return ui;
     }
 
-    private static PointerSample Pointer(Vector2 at, PointerPhase phase, ulong ms)
-        => new(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, ms * 1_000_000);
-
-    private static void Press(WindowUi ui, Vector2 display, Guid selection, FaceLine? face, string label)
-    {
-        var box = ui.ItemRectangle(WindowUi.RingTextItem(label)) ?? throw new InvalidOperationException($"No {label} on the ring.");
-        var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
-        Step(ui, display, selection, face, Pointer(at, PointerPhase.Down, 0));
-        Step(ui, display, selection, face, Pointer(at, PointerPhase.Up, 50));
-        Step(ui, display, selection, face);
-    }
-
-    // Items 1 and 3: a body that no joint holds has "Move" and "Turn", and "Snap" when a face is selected, on a ring with room for
-    // them; a portrait ring has no room, so it keeps the tools that it had before R27, and the command line has the two tools; a
-    // body that a joint holds has neither. ADR-0212 (phase R36, TASK-0520) gives the tools of a mesh body (MeshToolTests); until
-    // TASK-0520 this test said that a mesh body had neither.
+    // Items 1 and 3: a body that no joint holds has "Move" and "Turn", and "Snap" when a face is selected; a body that a joint
+    // holds has neither "Turn" nor "Snap". ADR-0212 (phase R36, TASK-0520) gives the tools of a mesh body (MeshToolTests).
     [Fact]
-    public void A_Free_Body_Has_Turn_And_Snap_On_A_Ring_With_Room_And_In_The_Command_Line()
+    public void A_Free_Body_Has_Turn_And_With_A_Face_Snap()
     {
-        var landscape = new Vector2(1440, 900);
-        using (var ui = Selected(landscape, Arm.Id, null))
+        var display = new Vector2(1440, 900);
+        using (var ui = Selected(display, Arm.Id, null))
         {
-            Assert.Equal([WindowUi.MoveLabel, WindowUi.TurnLabel], ui.RingLabels.Take(2));
-            Assert.DoesNotContain(WindowUi.SnapLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.SnapLabel, ui.Commands(Bodies, Arm.Id).Select(command => command.Name));
+            Assert.Contains(WindowUi.MoveLabel, ui.Names(Bodies, Arm.Id));
+            Assert.Contains(CommandRun.Named(JointControls.TurnLabel), ui.Names(Bodies, Arm.Id));
+            Assert.DoesNotContain(CommandRun.Named(PlaceControls.SnapLabel), ui.Names(Bodies, Arm.Id));
         }
 
-        using (var ui = Selected(landscape, Arm.Id, Face))
-        {
-            Assert.Contains(WindowUi.TurnLabel, ui.RingLabels);
-            Assert.Contains(WindowUi.SnapLabel, ui.RingLabels);
-            Assert.NotNull(ui.ItemRectangle(WindowUi.RingIconItem(WindowUi.SnapLabel)));
-        }
+        using (var ui = Selected(display, Arm.Id, Face))
+            Assert.Contains(CommandRun.Named(PlaceControls.SnapLabel), ui.Names(Bodies, Arm.Id));
 
-        using (var ui = Selected(new Vector2(390, 844), Arm.Id, Face))
+        using (var ui = Selected(display, Arm.Id, Face, new JointShown(Arm.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None)))
         {
-            Assert.DoesNotContain(WindowUi.TurnLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.SnapLabel, ui.RingLabels);
-            Assert.Contains(WindowUi.MoveLabel, ui.RingLabels);
-            var names = ui.Commands(Bodies, Arm.Id).Select(command => command.Name).ToList();
-            Assert.Contains(WindowUi.TurnLabel, names);
-            Assert.Contains(WindowUi.SnapLabel, names);
-        }
-
-        using (var ui = Selected(landscape, Arm.Id, Face, new JointShown(Arm.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None)))
-        {
-            Assert.DoesNotContain(WindowUi.TurnLabel, ui.RingLabels);
-            Assert.DoesNotContain(WindowUi.SnapLabel, ui.RingLabels);
-            var names = ui.Commands(Bodies, Arm.Id).Select(command => command.Name).ToList();
-            Assert.DoesNotContain(WindowUi.TurnLabel, names);
-            Assert.DoesNotContain(WindowUi.SnapLabel, names);
+            Assert.DoesNotContain(CommandRun.Named(JointControls.TurnLabel), ui.Names(Bodies, Arm.Id));
+            Assert.DoesNotContain(CommandRun.Named(PlaceControls.SnapLabel), ui.Names(Bodies, Arm.Id));
         }
     }
 
     // Item 2: "Turn" of a free body opens the pad "Turn about" the axis of the view, at 0 degrees, and an apply of 90 gives one
-    // TurnBodyAction with that axis; "Snap" gives one SnapBodyAction. On the landscape ring a tap opens them; on the portrait
-    // display the command line runs them.
+    // TurnBodyAction with that axis; "Snap" gives one SnapBodyAction.
     [Theory]
     [InlineData(1440, 900)]
     [InlineData(390, 844)]
@@ -261,24 +229,19 @@ public sealed class BodyPlaceTests
     {
         var display = new Vector2(width, height);
         using var ui = Selected(display, Arm.Id, Face);
-        ui.ShowViewAxis(0);
+        ui.Pieces.PlaceControls.Show(0, null);
         ui.TakeActions();
         void Use(string label)
         {
-            if (ui.RingLabels.Contains(label))
-                Press(ui, display, Arm.Id, Face, label);
-            else
-            {
-                ui.Commands(Bodies, Arm.Id).Single(command => command.Name == label).Run();
-                Step(ui, display, Arm.Id, Face);
-            }
+            ui.Run(Bodies, Arm.Id, label);
+            Step(ui, display, Arm.Id, Face);
         }
 
-        Use(WindowUi.TurnLabel);
+        Use(CommandRun.Named(JointControls.TurnLabel));
         Assert.Empty(ui.TakeActions());
         var pad = ui.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
         Assert.Equal("Turn about x", pad.Title);
-        Assert.Equal(WindowUi.DegreeUnit, pad.Unit);
+        Assert.Equal(JointControls.DegreeUnit, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("angle", "0")], pad.Fields);
 
         pad.Clear();
@@ -289,7 +252,7 @@ public sealed class BodyPlaceTests
         Step(ui, display, Arm.Id, Face);
         Step(ui, display, Arm.Id, Face);
 
-        Use(WindowUi.SnapLabel);
+        Use(CommandRun.Named(PlaceControls.SnapLabel));
         Assert.Equal([new SnapBodyAction(Arm.Id)], ui.TakeActions());
     }
 }

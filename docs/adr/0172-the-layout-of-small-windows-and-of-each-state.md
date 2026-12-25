@@ -16,7 +16,6 @@ affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Pad.cs
   - Client.App/Ui/WindowUi.Sketch.cs
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App/Ui/WindowUi.Home.cs
   - Client.App/Ui/WindowUi.Image.cs
   - Client.App.Tests/ResponsiveLayoutTests.cs
@@ -120,3 +119,4 @@ that is a later task with its own record, and it moves the button "Images..." of
 - 2026-12-04 · TASK-0510 · Item 4 (phase P0.207, register entry R-0079): the images end 12 pixels left of the ring on a
   landscape display. Until TASK-0510 they covered Move, "Set distance" and Focus of a selected body at 640 by 360, and the
   target of Move at 712 and 720 by 560.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

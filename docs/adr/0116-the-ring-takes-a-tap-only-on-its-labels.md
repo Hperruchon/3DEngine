@@ -1,21 +1,21 @@
 ---
 id: 0116
 title: Only the icon and the label of a segment of a body ring take a tap, and the ring fades while the view moves
-status: Accepted
+status: Amended
 topic: Clients, input
 date: 2026-11-11
 supersedes: []
 superseded-by: []
 amends: ['0081', '0104']
-amended-by: []
+amended-by: ['0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App/SessionScreen.cs
   - Client.App/GestureFadeTimer.cs
-  - Client.App.Tests/RingTapTests.cs
-enforced-by: Client.App.Tests/RingTapTests.cs
+  - Client.App.Tests/ToolRingTests.cs
+  - Client.App/Window/ToolRing.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0116 — Only the icon and the label of a segment of a body ring take a tap, and the ring fades while the view moves
@@ -74,3 +74,4 @@ segment, not each corner. A finger on the phone is not tested; the tests simulat
 
 - 2026-11-11 · TASK-0341 · The record, from improvement A of the UX test of 2026-11-10 and the judgement of the session.
 - 2026-11-11 · TASK-0341 · Shipped at v0.331. The scenario in the window waits in R-0063.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 1 amends it: the ring takes a tool by the direction of a slide, or by a tap on it.

@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0025', '0026', '0027']
-amended-by: ['0034', '0053', '0075', '0109', '0124']
+amended-by: ['0034', '0053', '0075', '0109', '0124', '0309']
 affects:
   - Client.Core/Input/**
   - Client.Core/Picking/**
@@ -84,3 +84,4 @@ that framed it leaves the camera where it is.
   fill over its depth, with its edges in the colour of the selection and its hidden edges dashed.
 - 2026-11-12 · TASK-0351 · ADR-0124 item 1 amends item 3: when the selected body hides, the selection goes to the next
   visible body in the order of the list, else to the one before it, else to none.
+- 2026-12-25 · TASK-0673 · ADR-0309 items 1 and 4 amend item 4: a long press or a right click opens the ring, and "Cacher" is in it. A long press is 280 ms, and the state machine takes the time of the frame.

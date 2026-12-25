@@ -66,7 +66,7 @@ A gives the person a way back on each display. **Recommended: A.**
 3. **The way back (B5).** The home screen that "Start" opens has "Back to the document" first, above "Open project...". A
    tap closes the home screen, and the document, the selection and the camera do not change. The home screen at the start of
    the program has no document behind it and no way back.
-4. **The tests.** `StartAndHomeViewTests` holds items 1 to 3. `FlatViewControlsTests` holds the cell of the home view in
+4. **The tests.** `StartAndHomeViewTests` holds items 1 to 3. `ViewControlsTests` holds the cell of the home view in
    the net at each size, and the layout test of ADR-0113 holds the open net in each state.
 5. **The choices of the session.** The owner can change each one: the word "Start", the home view in the cell of "3D"
    (option B), the way back (option A) with the words "Back to the document", and no key for the home view.

@@ -1,17 +1,23 @@
+using Client.Core.Input;
+
 namespace Client.App.Ui;
 
 // Row B2.7 (TASK-0672, screens.md 2.2 and annex 6, part B): the place of each command of the window. A command has one home: a space, or
 // one of the fixed controls. A tool that does not exist is not here, so no bar draws it.
 internal sealed class SpaceTools(WindowTexts texts)
 {
-    // The command of the window: its key, its space, its icon, its place in the bar (0: "Plus" only) and its text.
-    private sealed record Entry(string Command, Space Space, string Icon, int Slot, string Text);
+    // The command of the window: its key, its space, its icon, its place in the bar (0: "Plus" only) and its text. Row B2.8 (TASK-0673,
+    // ADR-0309 items 2 and 3): its direction in the ring, in eighths of a turn from the top with the clock, and its letter.
+    private sealed record Entry(string Command, Space Space, string Icon, int Slot, string Text, int? Ring = null, InputKey? Letter = null);
+
+    // « Cacher » acts on the part in the hand in each space that has a ring, and always at the same direction.
+    private static readonly Space[] HideIn = [Space.Draw, Space.Assemble, Space.Check];
 
     // "Cercle" and "Extruder" keep the places 2 and 3 of the mock-up, and so on: a tool that comes later takes its own place.
     private static readonly Entry[] Table =
     [
-        new("circle", Space.Draw, "circle", 2, "tool.circle"),
-        new("extrude", Space.Draw, "extrude", 3, "tool.extrude"),
+        new("circle", Space.Draw, "circle", 2, "tool.circle", 2, InputKey.O),
+        new("extrude", Space.Draw, "extrude", 3, "tool.extrude", 0, InputKey.E),
         new("line", Space.Draw, "line", 0, "tool.line"),
         new("finish", Space.Draw, "finish", 0, "tool.finish"),
         new("arc", Space.Draw, "arc", 0, "tool.arc"),
@@ -34,20 +40,21 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("import-stl", Space.Draw, "import", 0, "tool.import-stl"),
         new("rename", Space.Draw, "name", 0, "tool.rename"),
         new("remove", Space.Draw, "remove", 0, "tool.remove"),
-        new("snap", Space.Assemble, "place", 1, "tool.snap"),
-        new("function", Space.Assemble, "function", 2, "fit.open"),
-        new("joint", Space.Assemble, "pivot", 3, "tool.joint"),
-        new("fix-here", Space.Assemble, "fix", 5, "tool.fix-here"),
+        new("snap", Space.Assemble, "place", 1, "tool.snap", 0, InputKey.P),
+        new("function", Space.Assemble, "function", 2, "fit.open", 1, InputKey.N),
+        new("joint", Space.Assemble, "pivot", 3, "tool.joint", 2, InputKey.L),
+        new("fix-here", Space.Assemble, "fix", 5, "tool.fix-here", 3),
         new("fixed", Space.Assemble, "fix", 0, "tool.fixed"),
         new("pivot", Space.Assemble, "pivot", 0, "tool.pivot"),
         new("slider", Space.Assemble, "pull", 0, "tool.slider"),
         new("face-on-face", Space.Assemble, "place", 0, "tool.face-on-face"),
         new("move", Space.Assemble, "place", 0, "tool.move"),
         new("turn", Space.Assemble, "turn", 0, "tool.turn"),
-        new("hide", Space.Assemble, "hide", 0, "tool.hide"),
-        new("show", Space.Assemble, "views", 0, "tool.show"),
+        new("hide", Space.Assemble, "hide", 0, "tool.hide", 7),
+        new("show", Space.Assemble, "views", 0, "tool.show", 7),
         new("show-all", Space.Assemble, "views", 0, "tool.show-all"),
         new("status", Space.Assemble, "joints", 0, "tool.status"),
+        new("stop-at-contact", Space.Assemble, "joints", 0, "tool.stop-at-contact"),
         new("strength", Space.Check, "strength", 3, "strength.open"),
         new("export-stl", Space.Make, "export", 1, "tool.export-stl"),
         new("sheet-page", Space.Make, "sheet", 2, "tool.sheet-page"),
@@ -66,6 +73,9 @@ internal sealed class SpaceTools(WindowTexts texts)
     private string? _waiting;
     private int _left;
 
+    // The commands of the placing and joint pieces have the words of the person too.
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove"];
+
     // The key of a command: its name in small letters, with "-" between two words. The tools of the pieces have the texts of the person.
     public string KeyOf(string command)
     {
@@ -75,6 +85,8 @@ internal sealed class SpaceTools(WindowTexts texts)
             return "strength";
         if (command == texts.Get("status.open"))
             return "status";
+        if (Table.FirstOrDefault(entry => Named.Contains(entry.Command) && texts.Get(entry.Text) == command) is { } named)
+            return named.Command;
         var key = string.Join('-', new string([.. command.ToLowerInvariant().Select(sign => char.IsAsciiLetterOrDigit(sign) ? sign : ' ')]).Split(' ', StringSplitOptions.RemoveEmptyEntries));
         return command.StartsWith("Cut with ", StringComparison.Ordinal) ? "cut-with" : key;
     }
@@ -101,18 +113,22 @@ internal sealed class SpaceTools(WindowTexts texts)
             foreach (var (run, i) in found.Select((run, i) => (run, i)))
             {
                 var text = entry.Command == "cut-with" && i < cutters?.Count ? WindowTexts.Say("tool.cut-with", cutters[i]) : texts.Get(entry.Text);
-                tools.Add(new SpaceTool(entry.Space, entry.Command, text, entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command)));
+                tools.Add(new SpaceTool(entry.Space, entry.Command, text, entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command), "", entry.Ring, entry.Letter));
             }
 
             if (found.Count > 0 || entry.Slot == 0)
                 continue;
             // A circle with no sketch opens one: on the face in the hand, or on the ground.
             var open = entry.Command == "circle" ? known.FirstOrDefault(command => command.Key == "circle-here").Run ?? known.FirstOrDefault(command => command.Key == "sketch-xy").Run : null;
-            tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching, parts)));
+            tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching, parts), entry.Ring, entry.Letter));
         }
 
         return tools;
     }
+
+    // The tools of the ring of a space. « Cacher » is in the ring of each space that has one.
+    public static IEnumerable<SpaceTool> RingOf(IEnumerable<SpaceTool> tools, Space space)
+        => tools.Where(tool => tool.Ring is not null && (tool.Space == space || (tool.Key is "hide" or "show" && HideIn.Contains(space))));
 
     private void Start(Action run)
     {

@@ -146,11 +146,18 @@ public sealed unsafe class SdlInput
             SDL_Scancode.SDL_SCANCODE_ESCAPE or SDL_Scancode.SDL_SCANCODE_AC_BACK => InputKey.Escape,
             SDL_Scancode.SDL_SCANCODE_TAB => InputKey.Tab,
             SDL_Scancode.SDL_SCANCODE_H => InputKey.H,
-            // ADR-0138 (phase R21b, TASK-0370): the digits of the views by the place of the key, on the top row and on the pad.
+            // Row B2.8 (ADR-0309 item 3): the digits by the place of the key, on the top row and on the pad.
             SDL_Scancode.SDL_SCANCODE_0 or SDL_Scancode.SDL_SCANCODE_KP_0 => InputKey.Digit0,
             SDL_Scancode.SDL_SCANCODE_1 or SDL_Scancode.SDL_SCANCODE_KP_1 => InputKey.Digit1,
+            SDL_Scancode.SDL_SCANCODE_2 or SDL_Scancode.SDL_SCANCODE_KP_2 => InputKey.Digit2,
             SDL_Scancode.SDL_SCANCODE_3 or SDL_Scancode.SDL_SCANCODE_KP_3 => InputKey.Digit3,
+            SDL_Scancode.SDL_SCANCODE_4 or SDL_Scancode.SDL_SCANCODE_KP_4 => InputKey.Digit4,
+            SDL_Scancode.SDL_SCANCODE_5 or SDL_Scancode.SDL_SCANCODE_KP_5 => InputKey.Digit5,
+            SDL_Scancode.SDL_SCANCODE_6 or SDL_Scancode.SDL_SCANCODE_KP_6 => InputKey.Digit6,
             SDL_Scancode.SDL_SCANCODE_7 or SDL_Scancode.SDL_SCANCODE_KP_7 => InputKey.Digit7,
+            SDL_Scancode.SDL_SCANCODE_8 or SDL_Scancode.SDL_SCANCODE_KP_8 => InputKey.Digit8,
+            SDL_Scancode.SDL_SCANCODE_9 or SDL_Scancode.SDL_SCANCODE_KP_9 => InputKey.Digit9,
+            SDL_Scancode.SDL_SCANCODE_SPACE => InputKey.Space,
             _ => null,
         };
 
@@ -169,6 +176,18 @@ public sealed unsafe class SdlInput
         // ADR-0166 item 3 (phase R30a, TASK-0406): L follows the letter too.
         else if ((uint)keycode == SDLK_L)
             key = InputKey.L;
+        // Row B2.8 (ADR-0309 item 3): and the letters of the tools and of the view.
+        else
+            key = (uint)keycode switch
+            {
+                SDLK_C => InputKey.C,
+                SDLK_E => InputKey.E,
+                SDLK_I => InputKey.I,
+                SDLK_N => InputKey.N,
+                SDLK_O => InputKey.O,
+                SDLK_P => InputKey.P,
+                _ => key,
+            };
         if (key is { } known)
             _frame.Add(new KeySample(known, down, _modifiers, time));
     }

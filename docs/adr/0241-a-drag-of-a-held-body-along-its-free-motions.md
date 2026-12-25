@@ -1,13 +1,13 @@
 ---
 id: 0241
 title: A drag of a held body along its free motions
-status: Accepted
+status: Amended
 topic: Assembly, window
 date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0026', '0038', '0199', '0240']
-amended-by: []
+amended-by: ['0309']
 affects:
   - Client.Core/Input/Intents.cs
   - Client.App/JointGizmo.cs
@@ -69,3 +69,4 @@ press that does not move stays a tap or a click (ADR-0038 item 5). So the body c
 ## History
 
 - 2026-12-14 · TASK-0554 · Accepted.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 5 amends item 2: the active handle is cyan and not yellow. With "Arrêter au contact", a pull by hand of a pivot stops.

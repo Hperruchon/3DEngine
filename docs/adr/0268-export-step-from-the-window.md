@@ -14,7 +14,6 @@ affects:
   - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Part.cs
   - Client.App.Tests/ProjectPathTests.cs
 enforced-by: Client.App.Tests/ProjectPathTests.cs
 notes: Row K6c, TASK-0584. ADR-0070 keeps the button of the desktop for a later slice of K6. The session took the recommended option while it waits for the answer of the owner of 2026-12-18.
@@ -57,3 +56,4 @@ person with no terminal has no STEP file. No field of `Design.Contracts` changes
 ## History
 
 - 2026-12-18 · TASK-0584 · Accepted.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

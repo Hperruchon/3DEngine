@@ -14,12 +14,11 @@ affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Place.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Window/WindowAction.cs
   - Client.App.Tests/BodyPlaceTests.cs
+  - Client.App/Window/PlaceControls.cs
 enforced-by: Client.App.Tests/BodyPlaceTests.cs
 notes: Phase R27, TASK-0503. The owner told the window lane to start R27 on 2026-11-29; the choices of this ADR take the recommended option, as the standing order of 2026-11-28 did; no change of Design.Contracts or of Design.Core.
 ---
@@ -123,3 +122,4 @@ body with two taps and no number. The log gets one `PlaceBody` or one `PlaceByCo
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: "Snap" and "Turn" that leave a small ring come back when the ring turns.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

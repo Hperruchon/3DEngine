@@ -192,8 +192,7 @@ public class MixImageTests
                     ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, body);
                 }
 
-                data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, body, new DocumentLine("bracket", null), sketches: strokes, sketchPanel: sketchPanel,
-                    ringCentre: centre, ringBody: size, values: values, history: history, proposals: proposals, sketchValues: sketchValues);
+                data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, body, new DocumentLine("bracket", null), sketches: strokes, sketchPanel: sketchPanel, values: values, history: history, proposals: proposals, sketchValues: sketchValues);
             }
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>
@@ -219,12 +218,6 @@ public class MixImageTests
             // ADR-0120 (TASK-0347): the label of the plate, its caption and the row "Makes".
             foreach (var item in new[] { WindowUi.PlateLabelItem, WindowUi.PlateCaptionItem, WindowUi.MakesItem })
                 Assert.NotNull(ui.ItemRectangle(item));
-        }
-        // TASK-0359: a portrait display has no history arc (ADR-0104 item 3), and its proposal is a sheet (ADR-0092 item 7).
-        else if (frameWidth >= frameHeight)
-        {
-            Assert.NotNull(ui.ItemRectangle(WindowUi.HistoryItem(body)));
-            Assert.NotNull(ui.ItemRectangle(WindowUi.HistoryItem(sketch)));
         }
 
         if (proposals is not null)

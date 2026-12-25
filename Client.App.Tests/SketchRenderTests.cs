@@ -52,7 +52,7 @@ public sealed class SketchRenderTests
     private static void Step(WindowUi ui, SketchPanel panel, bool ring = false, SketchOverlay.Strokes? strokes = null, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes, panel, ringCentre: ring ? new Vector2(760, 450) : null, ringBody: 80f);
+        ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes, panel);
     }
 
     private static IReadOnlyList<WindowAction> Tap(WindowUi ui, SketchPanel panel, string item, bool ring = false)
@@ -128,36 +128,6 @@ public sealed class SketchRenderTests
         Assert.Equal([(cut, "Bracket", HistoryTap.SelectBody)], made.Select(step => (step.Id, step.Text, step.Tap)));
         Assert.Empty(HistoryCache.Makes(features, live, null));
         Assert.Empty(HistoryCache.Makes(null, live, SketchId));
-    }
-
-    // Item 2: the ring of a sketch holds "Next point" while the tool Line is active and "Extrude" before Finish, in the span of
-    // a body ring; a tap on each opens its pad. The window does not show them while the ring holds the tools.
-    [Fact]
-    public void Next_Point_And_Extrude_Are_On_The_Ring_Of_A_Sketch()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var line = Panel(SketchToolKind.Line);
-        Step(ui, line, ring: true);
-        Step(ui, line, ring: true);
-        Assert.Equal([WindowUi.LineToolLabel, WindowUi.SelectToolLabel, WindowUi.CircleToolLabel, WindowUi.ArcToolLabel, WindowUi.NextPointLabel, WindowUi.ExtrudeLabel, WindowUi.FinishLabel], ui.RingLabels);
-        var ring = ui.RingLayoutOfFrame ?? throw new InvalidOperationException("No ring.");
-        var segments = ring.Segments(ui.RingLabels);
-        Assert.True(segments[^1].To - segments[0].From <= WindowUi.RingSpan + 0.001f, $"The ring of the sketch spans {segments[^1].To - segments[0].From} radians.");
-        Assert.Null(ui.ItemRectangle(WindowUi.SketchItem(WindowUi.ExtrudeLabel)));
-        Assert.Null(ui.ItemRectangle(WindowUi.SketchItem(WindowUi.NextPointLabel)));
-
-        Tap(ui, line, WindowUi.RingItem(WindowUi.ExtrudeLabel), ring: true);
-        Assert.Equal(WindowUi.ExtrudeLabel, ui.Pad?.Title);
-        ui.EndPad(null);
-        Step(ui, line, ring: true);
-        Tap(ui, line, WindowUi.RingItem(WindowUi.NextPointLabel), ring: true);
-        Assert.Equal(WindowUi.NextPointLabel, ui.Pad?.Title);
-
-        using var select = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Step(select, Panel(), ring: true);
-        Step(select, Panel(), ring: true);
-        Assert.DoesNotContain(WindowUi.NextPointLabel, select.RingLabels);
-        Assert.Contains(WindowUi.ExtrudeLabel, select.RingLabels);
     }
 
     // Item 2: the command line holds "Extrude" while a sketch is active, and its run opens the pad of an extrude.

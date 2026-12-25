@@ -151,32 +151,4 @@ internal sealed unsafe partial class WindowUi
     // Finding E220 (TASK-0410): the chain of a centre line in pixels: a long dash, a gap, a short dash and a gap.
     internal static readonly IReadOnlyList<float> CentreChain = [12f, 3f, 2f, 3f];
     private const float PaperRounding = 6f;
-
-    // The keys of the views: 1, 3 and 7 give Front, Right and Top, and with Control Back, Left and Bottom; 0 gives the 3D view.
-    private void WatchViewKeys(IReadOnlyList<InputSample> samples)
-    {
-        foreach (var sample in samples)
-        {
-            if (sample is not KeySample { Down: true } key)
-                continue;
-            var control = (key.Modifiers & KeyModifiers.Control) != 0;
-            // ADR-0166 item 3 (TASK-0406): L, with no Control, changes the switch "Lines", under the guard of the keys of the views.
-            if (key.Key == InputKey.L && !control)
-            {
-                _lines = !_lines;
-                continue;
-            }
-
-            (bool Known, FlatView? View) chosen = key.Key switch
-            {
-                InputKey.Digit1 => (true, control ? FlatView.Back : FlatView.Front),
-                InputKey.Digit3 => (true, control ? FlatView.Left : FlatView.Right),
-                InputKey.Digit7 => (true, control ? FlatView.Bottom : FlatView.Top),
-                InputKey.Digit0 => (true, null),
-                _ => (false, null),
-            };
-            if (chosen.Known)
-                _actions.Add(new FlatViewAction(chosen.View));
-        }
-    }
 }

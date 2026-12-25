@@ -13,6 +13,7 @@ internal sealed class DeviceSettings(string file)
 
     private const string Card = "answerCard";
     private const string Lists = "openLists";
+    private const string Choices = "choices";
 
     // The place of the answer card, and true for a folded card.
     public (AnswerPlace Place, bool Folded) AnswerCard
@@ -56,6 +57,26 @@ internal sealed class DeviceSettings(string file)
         }
 
         set => Write(Lists, new JsonObject { ["parts"] = value.Parts, ["make"] = value.Make, ["checks"] = value.Checks });
+    }
+
+    // Row B2.8 (TASK-0673): a device with no setting has the bar and the ring, and a pull goes through a contact.
+    public WindowChoices WindowChoices
+    {
+        get
+        {
+            try
+            {
+                return Read()?[Choices] is JsonObject choices
+                    ? new((bool?)choices["ringOnly"] ?? false, (bool?)choices["stopAtContact"] ?? false, (bool?)choices["faster"] ?? false)
+                    : default;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+            {
+                return default;
+            }
+        }
+
+        set => Write(Choices, new JsonObject { ["ringOnly"] = value.RingOnly, ["stopAtContact"] = value.StopAtContact, ["faster"] = value.Faster });
     }
 
     private void Write(string name, JsonObject value)

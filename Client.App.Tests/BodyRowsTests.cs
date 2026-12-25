@@ -31,7 +31,7 @@ public sealed class BodyRowsTests
     private static void Frame(WindowUi ui, LiveBody? body, Vector2 display, Vector2? ring = null, Vector4 inset = default, params InputSample[] samples)
     {
         ui.Route(samples);
-        ui.Frame(1f / 60f, display, Vector2.One, body is null ? [] : [body], body?.Id, null, ringCentre: ring, safeInsets: inset, values: body is null ? null : Values);
+        ui.Frame(1f / 60f, display, Vector2.One, body is null ? [] : [body], body?.Id, null, safeInsets: inset, values: body is null ? null : Values);
     }
 
     private static void Tap(WindowUi ui, LiveBody body, Vector2 at, DeviceKind kind, Vector2? ring = null)
@@ -45,27 +45,6 @@ public sealed class BodyRowsTests
     private static Vector2 Centre(Vector4 rectangle) => new((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
 
     private static KeySample Key(InputKey key, bool down = true) => new(key, down, KeyModifiers.None, 0);
-
-    // Finding V214 of the codebase review of 2026-11-20 (TASK-0426): the rows keep away from the tools of the ring of the last
-    // frame only while a ring shows. With no centre from the host the ring does not show, and the rows come back to their full
-    // width. Until TASK-0426 they kept away from the boxes of the last ring that showed.
-    [Fact]
-    public void The_Rows_Take_Their_Full_Width_Again_When_The_Ring_Goes()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var display = new Vector2(640, 560);
-        // The ring at the upper left, which the layout keeps in the display, is beside the first row.
-        for (var i = 0; i < 3; i++)
-            ui.Frame(1f / 60f, display, Vector2.One, [Extrude], Extrude.Id, null, ringCentre: Vector2.Zero, ringBody: 40f, values: Values);
-        var narrow = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
-        Assert.True(narrow.Z - narrow.X < WindowUi.RowsWidth, $"The rows at {narrow} do not keep away from the ring.");
-
-        for (var i = 0; i < 3; i++)
-            Frame(ui, Extrude, display);
-        Assert.Null(ui.RingLayoutOfFrame);
-        var full = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
-        Assert.Equal(WindowUi.RowsWidth, full.Z - full.X, 0.5f);
-    }
 
     // ADR-0099 item 1: the rows are at the upper left in the place of the panel, 16 pixels inside the display and under the
     // top bar, 360 pixels wide: the name and the state, then one row for each value, each 44 pixels high, and the rows are a
@@ -153,7 +132,7 @@ public sealed class BodyRowsTests
     [InlineData(360, 640, 0)]
     [InlineData(412, 915, 2)]
     [InlineData(768, 1024, 2)]
-    public void The_Cut_Row_Shows_On_A_Portrait_Display_With_A_Ring_And_Values(int width, int height, int count)
+    public void The_Cut_Row_Shows_On_A_Portrait_Display_With_Values(int width, int height, int count)
     {
         var display = new Vector2(width, height);
         var tool = new LiveBody(Guid.Parse("62000000-0000-0000-0000-000000000009"), "Box", "Tool", true);
@@ -167,13 +146,13 @@ public sealed class BodyRowsTests
         for (var frame = 0; frame < 4; frame++)
         {
             ui.Route([]);
-            ui.Frame(1f / 60f, display, Vector2.One, [Extrude, tool], Plate, null, ringCentre: display / 2f, ringBody: 80f, values: [.. all.Take(count)]);
+            ui.Frame(1f / 60f, display, Vector2.One, [Extrude, tool], Plate, null, values: [.. all.Take(count)]);
         }
 
         var cut = ui.ItemRectangle(WindowUi.CutLabel) ?? throw new InvalidOperationException($"No cut row at {display}.");
         var hidden = ui.ItemRectangle(WindowUi.HiddenTooItem) ?? throw new InvalidOperationException($"No row of Hidden too at {display}.");
         foreach (var row in new[] { cut, hidden })
-            Assert.True(row.Y >= 0f && row.W <= display.Y && (ui.RingTop() is not { } ring || row.W <= ring - 8f + 0.5f), $"The row {row} is out of the display or on the ring at {display}.");
+            Assert.True(row.Y >= 0f && row.W <= display.Y, $"The row {row} is out of the display at {display}.");
     }
 
     // Item 2: the state after the kind: nothing (ADR-0307 item 8), or "failed" and the code; and "hidden".
@@ -203,28 +182,6 @@ public sealed class BodyRowsTests
         Assert.Equal(WindowUi.EdgeValueLabel, ui.Pad?.Title);
         Assert.Equal(Values[1].Key, ui.PendingValue);
         Assert.Empty(ui.TakeActions());
-    }
-
-    // ADR-0099 item 1: on a landscape display the ring of a body is right of its centre, and the centre is at least the reach
-    // of the ring from the left edge, so no segment is on the rows at the left. Until TASK-0313 the rows were at the right,
-    // and a tap on a row over a segment gave the row only.
-    [Fact]
-    public void No_Segment_Of_The_Ring_Is_On_The_Rows()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Frame(ui, Extrude, Display);
-        Frame(ui, Extrude, Display);
-        var rows = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
-        string[] labels = [WindowUi.MoveLabel, WindowUi.SetDistanceLabel, WindowUi.HideLabel, WindowUi.SketchOnFaceButtonLabel];
-        foreach (var centre in new[] { new Vector2(0, 0), new Vector2(0, 720), new Vector2(200, 300), new Vector2(640, 360) })
-        {
-            var layout = WindowUi.Layout(Display, centre, labels.Length);
-            for (var x = rows.X; x < rows.Z; x += 4)
-            {
-                for (var y = rows.Y; y < rows.W; y += 4)
-                    Assert.Null(layout.At(labels, new Vector2(x, y)));
-            }
-        }
     }
 
     // Item 4: a chip that the placement puts on the rows goes under them, at the same x.

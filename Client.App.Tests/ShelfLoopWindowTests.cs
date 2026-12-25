@@ -287,7 +287,7 @@ public sealed class ShelfLoopWindowTests
         window.Actions.Select(named["Fond"]);
         window.Dispatch.Apply([new RemoveBodyAction(named["Fond"])], window.Bodies.Live);
         Assert.Equal(count, (await window.Log()).Count);
-        var card = window.Ui.RemoveCard!.Value;
+        var card = window.Ui.Pieces.RemoveCard.Shown!.Value;
         Assert.True(card.Joints);
         Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], card.Lines);
 

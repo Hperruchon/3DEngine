@@ -26,9 +26,6 @@ public sealed class ProposalPlaceTests
         ["SetSketchConstraintValue 77000000 77000000 75"], Values: [new ProposedValue(Sketch, Width, null, 75) { Name = "Plate", Label = "C1", Now = 60 }],
         CommandIds: [Guid.Parse("77000000-0000-0000-0000-00000000000a")]);
 
-    private static readonly string[] Tools =
-        [WindowUi.EditSketchLabel, WindowUi.MoveLabel, WindowUi.SetDistanceLabel, WindowUi.HideLabel, WindowUi.FocusLabel, WindowUi.DimensionsLabel, WindowUi.RenameLabel];
-
     private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
 
     // Items 1 and 2 (gap H2): at each landscape size, with the body at three places, each item of the arc is inside the
@@ -43,7 +40,7 @@ public sealed class ProposalPlaceTests
     [InlineData(1280, 720, true)]
     [InlineData(1440, 900, true)]
     [InlineData(1920, 1080, true)]
-    public void The_Arc_Lies_On_No_Row_And_No_Tool(int width, int height, bool large)
+    public void The_Arc_Lies_On_No_Row(int width, int height, bool large)
     {
         var display = new Vector2(width, height);
         IReadOnlyList<EdgeValues.Value> values =
@@ -60,7 +57,7 @@ public sealed class ProposalPlaceTests
             for (var frame = 0; frame < 3; frame++)
             {
                 ui.Route([]);
-                ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: centre, values: values, history: Steps, proposals: [Card]);
+                ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, values: values, history: Steps, proposals: [Card]);
             }
 
             var rows = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
@@ -69,33 +66,10 @@ public sealed class ProposalPlaceTests
             var arc = new[] { WindowUi.ProposalRejectItem, WindowUi.ProposalAcceptItem }.Concat(ui.ProposalTexts.Keys.Where(item => item.StartsWith("Proposal:", StringComparison.Ordinal) && item != WindowUi.ProposalWaitingItem))
                 .Select(item => (Item: item, Box: ui.ItemRectangle(item))).Where(entry => entry.Box is not null).Select(entry => (entry.Item, Box: entry.Box!.Value))
                 .Concat(ui.ProposalWords.Select(word => (Item: "word", Box: word))).ToList();
-            var tools = Tools.Select(label => (Label: label, Target: ui.RingTarget(label))).Where(entry => entry.Target is not null).Select(entry => (entry.Label, Target: entry.Target!.Value)).ToList();
-            Assert.NotEmpty(tools);
-
-            // ADR-0152 item 3: no tool that shows lies under a rectangle of the proposal: its ends, their words, its band and
-            // the plate of its lines.
-            faults.AddRange(tools.Where(tool => ui.ProposalCovers.Any(cover => Meets(cover, tool.Target))).Select(tool => $"{across}: {tool.Label} {tool.Target} is under the proposal"));
-
-            // The box of the band of the arc, from its ring and the directions of its two end circles at the inner and the outer
-            // radius, has no tool that shows under it.
-            if (ui.ItemRectangle(WindowUi.ProposalRejectItem) is { } reject && ui.ItemRectangle(WindowUi.ProposalAcceptItem) is { } accept)
-            {
-                var corners = new[] { reject, accept }.SelectMany(end =>
-                {
-                    var direction = Vector2.Normalize(new Vector2((end.X + end.Z) / 2, (end.Y + end.W) / 2) - ring.Centre);
-                    return new[] { ring.Centre + (direction * ring.Inner), ring.Centre + (direction * ring.Outer) };
-                }).ToArray();
-                var band = new Vector4(corners.Min(corner => corner.X), ring.Centre.Y - ring.Outer, corners.Max(corner => corner.X), corners.Max(corner => corner.Y));
-                faults.AddRange(tools.Where(tool => Meets(band, tool.Target)).Select(tool => $"{across}: {tool.Label} {tool.Target} is under the band {band}"));
-            }
             foreach (var (item, box) in arc)
             {
                 if (large && Meets(box, rows))
                     faults.Add($"{across}: {item} {box} lies on the rows {rows}");
-                // The ends of the arc are on the band of the ring with the tools, and they take a tap first (finding V160 of the
-                // codebase review of 2026-11-09 (b)), so only the caption and the lines must keep off the tools.
-                if (large && item.StartsWith("Proposal:", StringComparison.Ordinal) && item is not WindowUi.ProposalRejectItem and not WindowUi.ProposalAcceptItem)
-                    faults.AddRange(tools.Where(tool => Meets(box, tool.Target)).Select(tool => $"{across}: {item} {box} lies on {tool.Label} {tool.Target}"));
                 if (box.X < 0f || box.Y < 0f || box.Z > width || box.W > height)
                     faults.Add($"{across}: {item} {box} is out of the display");
             }
@@ -129,7 +103,7 @@ public sealed class ProposalPlaceTests
                 for (var frame = 0; frame < 3; frame++)
                 {
                     ui.Route([]);
-                    ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: centre, values: values, history: Steps, proposals: [Card]);
+                    ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, values: values, history: Steps, proposals: [Card]);
                 }
 
                 var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
@@ -149,53 +123,6 @@ public sealed class ProposalPlaceTests
             }
         }
 
-        Assert.True(moved > 0, "No block moved left.");
         Assert.True(faults.Count == 0, string.Join("; ", faults));
-    }
-
-    // Finding V186 of the codebase review of 2026-11-14 (d) (TASK-0373): on a small landscape display, with a selected face that
-    // gives the ring a tool more, and the body at sixteen places, no end of the arc and no word of an end lies on the target of
-    // a tool that shows; a tool under an end hides. Reject moves up from 235 degrees
-    // before a tool hides: at 832 by 384 and 915 by 412 it moves in at least one layout. Until TASK-0373 Reject lay on Move or
-    // Set distance at 832 by 384.
-    [Theory]
-    [InlineData(640, 360, false)]
-    [InlineData(800, 480, false)]
-    [InlineData(832, 384, true)]
-    [InlineData(915, 412, true)]
-    [InlineData(1280, 720, false)]
-    public void No_End_Of_The_Arc_Lies_On_A_Tool_That_Shows(int width, int height, bool rejectMoves)
-    {
-        var display = new Vector2(width, height);
-        var face = new FaceLine("Face +z of Bracket", true, []);
-        var faults = new List<string>();
-        var moved = 0;
-        for (var across = 0.35f; across <= 0.66f; across += 0.1f)
-        {
-            for (var down = 0.4f; down <= 0.71f; down += 0.1f)
-            {
-                using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-                for (var frame = 0; frame < 3; frame++)
-                {
-                    ui.Route([]);
-                    ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, face: face, ringCentre: new Vector2(width * across, height * down), history: Steps, proposals: [Card]);
-                }
-
-                var ends = new[] { WindowUi.ProposalRejectItem, WindowUi.ProposalAcceptItem }.Select(item => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No {item}."))
-                    .Concat(ui.ProposalWords).ToList();
-                var tools = Tools.Concat([WindowUi.SketchOnFaceButtonLabel]).Select(label => (Label: label, Target: ui.RingTarget(label))).Where(entry => entry.Target is not null).ToList();
-                faults.AddRange(tools.SelectMany(tool => ends.Where(end => Meets(end, tool.Target!.Value)).Select(end => $"{across}/{down}: {tool.Label} {tool.Target} under {end}")));
-                // A tool that hides is not drawn: it has no label.
-                faults.AddRange(ui.HiddenTools.Where(label => ui.ItemRectangle(WindowUi.RingTextItem(label)) is not null).Select(label => $"{across}/{down}: the hidden {label} is drawn"));
-                var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
-                var reject = ends[0];
-                var angle = Math.Atan2(((reject.Y + reject.W) / 2) - ring.Centre.Y, ((reject.X + reject.Z) / 2) - ring.Centre.X) * 180 / Math.PI;
-                moved += angle < 0 && angle + 360 > 235.5 ? 1 : 0;
-            }
-        }
-
-        Assert.True(faults.Count == 0, string.Join("; ", faults));
-        if (rejectMoves)
-            Assert.True(moved > 0, $"{width}x{height}: Reject stays at 235 degrees in each layout.");
     }
 }

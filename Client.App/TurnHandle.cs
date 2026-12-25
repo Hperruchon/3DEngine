@@ -165,6 +165,16 @@ internal static class TurnHandle
         return Limited(Math.Round(Math.Atan2(s, c) * 180 / Math.PI, MidpointRounding.AwayFromZero), limits);
     }
 
+    // Row B2.8 (TASK-0673, ADR-0309 item 5): the value of a drag that comes to the first contact of the travel is that contact. A drag that
+    // starts at the contact or after it keeps its value: the travel names the first contact only.
+    public static JointValue Stopped(JointValue start, JointValue value, JointValue? contact, JointLimits? limits)
+    {
+        if (contact is null || limits is null)
+            return value;
+        var stop = FromLower(Degrees(contact), limits);
+        return FromLower(Degrees(start), limits) < stop - LimitDegrees && FromLower(Degrees(value), limits) >= stop ? contact : value;
+    }
+
     // Item 5: the turn of the drawing from the value of the joint to the value of the drag, about the normal: a unit quaternion
     // (w, x, y, z) of doubles. The half angle comes from the formula of JointTree.Turn, with no angle.
     public static (double W, double X, double Y, double Z) Turn(Axis axis, JointValue from, JointValue to)
@@ -350,6 +360,9 @@ internal sealed class TurnActions(DocumentSession session)
     // The value of the drag in progress, or null.
     public JointValue? Value { get; private set; }
 
+    // The first contact at which a drag stops, or null for a drag that no contact stops (ADR-0309 item 5). The host sets it.
+    public JointValue? Contact { get; set; }
+
     // The joint of the drag in progress, or null.
     public Guid? Joint => _joint?.Id;
 
@@ -409,7 +422,7 @@ internal sealed class TurnActions(DocumentSession session)
         if (_joint is not { } joint || _axis is not { } axis || Value is null)
             return;
         if (TurnHandle.Direction(camera, width, height, axis, x, y) is { } to)
-            Value = TurnHandle.Dragged(joint.Value, _from, to, joint.Limits);
+            Value = TurnHandle.Stopped(joint.Value, TurnHandle.Dragged(joint.Value, _from, to, joint.Limits), Contact, joint.Limits);
         preview(joint, axis, Value);
     }
 

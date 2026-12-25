@@ -1,17 +1,18 @@
 ---
 id: 0261
 title: A ring of a body with no room for each tool turns, so a swipe along it shows the tools that the small ring leaves out
-status: Accepted
+status: Amended
 topic: Clients, rendering
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0119', '0122', '0202']
-amended-by: []
+amended-by: ['0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App.Tests/RingTurnTests.cs
-enforced-by: Client.App.Tests/RingTurnTests.cs
+  - Client.App.Tests/ToolRingTests.cs
+  - Client.App/Window/ToolRing.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 notes: Row R50, TASK-0577. The owner asked for the row on 2026-12-16 (ADR-0246 item 8). The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -60,3 +61,4 @@ finds the other tools only in the command line. The owner asked on 2026-12-16 fo
 ## History
 
 - 2026-12-18 · TASK-0577 · Accepted. Amends ADR-0119 item 2, ADR-0122 item 1 and ADR-0202 item 1.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 2 amends it: each tool has one direction, so the ring does not turn.

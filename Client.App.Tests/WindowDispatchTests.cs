@@ -296,7 +296,8 @@ public sealed class WindowDispatchTests
             ChildBodyId = window.Cube, ChildFeatureId = window.Cube, ChildElement = "-z", Cos = 1, Sin = 0,
         }), "jointId");
         await Applied(session, new SetJointLimitsCommand { JointId = pivot, LowerCos = 0, LowerSin = -1, UpperCos = 0, UpperSin = 1 });
-        window.Ui.OpenTurnPad(new JointShown(window.Cube, pivot, JointRecord.Pivot, new JointValue(1, 0, 0)));
+        window.Ui.Pieces.JointControls.Show(new JointShown(window.Cube, pivot, JointRecord.Pivot, new JointValue(1, 0, 0)));
+        window.Ui.Run(window.Bodies.Live, window.Cube, CommandRun.Named(JointControls.TurnLabel));
         var pad = window.Ui.Pad ?? throw new InvalidOperationException("No pad.");
         var count = (await window.Log()).Count;
 
@@ -465,12 +466,12 @@ public sealed class WindowDispatchTests
 
         window.Dispatch.Apply([new RemoveBodyAction(alone)], window.Bodies.Live);
         Assert.Equal(alone, Assert.IsType<RemoveBodyCommand>((await window.Log())[^1]).BodyId);
-        Assert.Null(window.Ui.RemoveCard);
+        Assert.Null(window.Ui.Pieces.RemoveCard.Shown);
 
         var count = (await window.Log()).Count;
         window.Dispatch.Apply([new RemoveBodyAction(back)], window.Bodies.Live);
         Assert.Equal(count, (await window.Log()).Count);
-        var card = window.Ui.RemoveCard!.Value;
+        var card = window.Ui.Pieces.RemoveCard.Shown!.Value;
         Assert.Equal((back, true), (card.Body, card.Joints));
         Assert.Equal(["Joint " + Assert.Single(window.Actions.DependantsOf(back)).Name], card.Lines);
 

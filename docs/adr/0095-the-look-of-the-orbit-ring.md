@@ -9,7 +9,6 @@ superseded-by: []
 amends: ['0081', '0086']
 amended-by: ['0108']
 affects:
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Ring.cs
 enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
@@ -61,3 +60,4 @@ that size.
 - 2026-11-08 · TASK-0306 · Shipped at v0.291.
 - 2026-11-10 · TASK-0332 · ADR-0108 item 2 amends item 2: a segment that is not in use and not under the pointer has no
   fill; its icon is in the accent.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

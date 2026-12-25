@@ -16,11 +16,10 @@ affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Place.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Window/WindowAction.cs
+  - Client.App/Window/PlaceControls.cs
 enforced-by: Client.App.Tests/MeshToolTests.cs
 notes: Phase R36, TASK-0520. The owner answered the two questions of R36 with the recommended option on 2026-12-05. Items 3, 5 and 6 hold choices of the session that the owner can change. No change of Design.Contracts or of Design.Core.
 ---
@@ -132,3 +131,4 @@ with six taps and one choice. The log gets one `PlaceBody`, one `PlaceByConnecto
 - 2026-12-11 · TASK-0545 · Amended by ADR-0233 item 1: "Face on face" and then "Fix here" leave a small ring before "Joint".
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

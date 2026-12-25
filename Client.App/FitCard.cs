@@ -82,6 +82,13 @@ internal static class FitCard
             ? With(texts.Get(contacts.Count == 1 ? "gaps.contact" : "gaps.contacts"), contacts.Count)
             : string.Join(" ", new[] { Title(line, bodies, texts) + ".", Sentence(line, texts), Numbers(line, texts), NotCounted(line, texts) }.Where(part => !string.IsNullOrEmpty(part)));
 
+    // A pair that a person keeps and that has no line of the check: the app says nothing about it, so it is not verified.
+    public static AnswerCard.Answer Kept(Guid a, Guid b, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
+        => new($"{texts.Get("collision.kept")}, {With(texts.Get("fit.pair"), NameOf(a, bodies, texts), NameOf(b, bodies, texts))}", $"{texts.Get("fit.not-verified")} {texts.Get("collision.not-reported")}", []);
+
+    // True for two parts that go one into the other with no function and no word of a person (ADR-0309 item 5).
+    public static bool Collides(FitLine line) => line is { FitId: null, Contacts: null, OverlapVolume: not null, BodyIdA: not null, BodyIdB: not null } && line.Verdict == Verdicts.Token(Verdict.Refused);
+
     // A contact with no function that AddFit takes, or why it cannot.
     public static string Contact(FitContact contact, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
     {
@@ -107,7 +114,9 @@ internal static class FitCard
             return $"{texts.Get("fit.refused")} {why}";
         }
 
-        return $"{texts.Get("fit.not-verified")} {texts.Get(Why(line.Reason))}";
+        // A pair that a person keeps says how much the two parts share, so it never hides a larger one.
+        var shared = line is { Reason: FitReason.DeclaredOverlap, OverlapVolume: { } kept } ? " " + With(texts.Get("fit.overlap"), Up(kept)) : "";
+        return $"{texts.Get("fit.not-verified")} {texts.Get(Why(line.Reason))}{shared}";
     }
 
     // The text of a reason with no number. A reason that this window does not know has its own text, and never a good word.
@@ -146,7 +155,13 @@ internal static class FitCard
     private static string Title(FitLine line, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
     {
         var pair = With(texts.Get("fit.pair"), NameOf(line.BodyIdA, bodies, texts), NameOf(line.BodyIdB, bodies, texts));
-        return line.Function is { } function ? $"{Name(function, texts)}, {pair}" : pair;
+        return line switch
+        {
+            { Function: { } function } => $"{Name(function, texts)}, {pair}",
+            { Reason: FitReason.DeclaredOverlap } => $"{texts.Get("collision.kept")}, {pair}",
+            { OverlapVolume: not null } => $"{texts.Get("collision.title")}, {pair}",
+            _ => pair,
+        };
     }
 
     private static string Numbers(FitLine line, WindowTexts texts)

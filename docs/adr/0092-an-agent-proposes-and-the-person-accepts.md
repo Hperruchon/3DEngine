@@ -22,6 +22,7 @@ affects:
   - Client.App.Tests/ProposalArcTests.cs
   - Client.App/QueueDesk.cs
   - Client.App/LocalSessionHost.cs
+  - Client.App/Ui/WindowUi.Ring.cs
 enforced-by: Design.Tests/Http/ProposalsEndpointTests.cs
 ---
 
@@ -194,3 +195,4 @@ first one.
 - 2026-12-18 · TASK-0567 · ADR-0251 amends items 7 and 8: the queue of the proposals is in the session layer of `Design.Core`, and
   the host with no surface (the phone) keeps a queue and gives the window the desk of the proposals. The affects field names the
   new files.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
