@@ -309,9 +309,11 @@ public sealed record SideArms : Catch
 // slope does not turn with the arm, and the force acts at the edge of the arm. The two faces of the slope have the same angle.
 public sealed record Clip : Catch
 {
+    // Measured with the lid against the side of the clip.
     public required LowHigh UndercutMm { get; init; }
 
-    // The whole play, because the lid can lie against the other side.
+    // The two sides together. The lid can lie against the side of the clip or against the other side, so the clip loses from nothing to the
+    // whole play.
     public required LowHigh PlayMm { get; init; }
 
     // False for a tooth that stands out of the arm: it turns with the arm, and its force acts farther from the arm. The exact bar then gives
@@ -323,7 +325,7 @@ public sealed record Clip : Catch
 
     public required LowHigh FaceDegrees { get; init; }
 
-    public override LowHigh OverlapMm => Overlap(UndercutMm, PlayMm);
+    public override LowHigh OverlapMm => Overlap(UndercutMm, new(0, null, AtLeastZero(PlayMm).High, PlayMm.State));
 
     protected override LowHigh OverlapOfOneArmMm => OverlapMm;
 

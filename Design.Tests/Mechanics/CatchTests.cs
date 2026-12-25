@@ -487,6 +487,8 @@ public class CatchTests
         Assert.Equal([no, no, no], Of3(ClipOf() with { SlopeIsOnTheOtherPart = false }));
         // The play and the rounded corners take away the hold of STR-14: 0.88 of the weight.
         Assert.Equal(Verdict.Depends, Falls(ClipOf(stiffness: Full) with { PlayMm = Range(0, 0.26), PrintedCornersMm = Range(0, 0.12) }, Of(0.19236)));
+        // The lid can lie against the side of the clip, so a play never makes the stretch smaller.
+        Assert.Equal(High(ClipOf(31).Stretch), High((ClipOf(31) with { PlayMm = Range(0.14, 0.52) }).Stretch));
         Assert.Equal([unsure, yes, yes], Of3(ClipOf(undercut: 0.2)));
         // The made radius counts, and not the drawn one.
         Assert.Equal([yes, yes, unsure], Of3(ClipOf() with { RootRadiusMm = Size(1, 0.1) }));

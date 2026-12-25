@@ -23,6 +23,7 @@ writes:
     - docs/design/sheets/resistance.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
+    - docs/register.md
     - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
@@ -66,3 +67,4 @@ The row S1.3 of `docs/design/order.md`. The rows S2.1, B5.5, B5.6, B11.16 and B1
 - 2026-12-25: the laws of the catch exist, and the 18 case files pass.
 - 2026-12-25: the exact bar with its pull judges the two sides, and the sheet gives the range of the clip law.
 - 2026-12-25: the findings of the review are corrected: the play and the form of a clip, the closing, the made radius, a face near its lock.
+- 2026-12-25: the second look found that the play made the stretch of a clip smaller. This is corrected, and R-0701 names what B5.5 to B5.10 must do.
