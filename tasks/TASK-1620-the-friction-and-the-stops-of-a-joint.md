@@ -73,6 +73,7 @@ The step finds these instants itself and cuts itself there, or it says why it gi
 - 2026-12-25: the list of code that waits for S3.6 has the limits of a joint.
 - 2026-12-25: the review found two false numbers and one drift of the time. The rate of an effort did not move the speeds, a peak between the two ends of a part was not seen, and the time of the steps added up. The three are corrected with their tests. The comparison program of the reviewer runs again: 600 carts, 1,800 peaks and 1,600 machines give no false number.
 - 2026-12-25: a test of one step with two blocks found a peak that this step did not see: the effort changed its sign, and the search used the nearest limit only. Each limit of a held joint now has its own search.
+- 2026-12-25: the second look of the review found no critical and no high finding. Its medium finding stays open: a peak almost equal to the hold value can give a false number. The sheet said that it gives none, and it now says the truth and what the query must do.
 
 ## Outcome
 Status: Active

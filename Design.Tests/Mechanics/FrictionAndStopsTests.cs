@@ -344,7 +344,7 @@ public class FrictionAndStopsTests
     [InlineData(-1)]
     public void A_Block_That_Stops_Inside_A_Step_Stays(int side)
     {
-        var parts = Parts(new(Sliding(1), [], [new TimedPush(time => side * (34 * (time - 0.25) + 1))], null, [Friction(10, 1)]), Start([0], [side]), 0.5, 1);
+        var parts = Parts(new(Sliding(1), [], [new TimedPush(time => side * (34 * (time - 0.25) + 9))], null, [Friction(20, 9)]), Start([0], [side]), 0.5, 1);
         Assert.Equal((8.5 - Math.Sqrt(4.25)) / 34, parts[0].End.Time, 1e-9);
         Assert.Equal((2, 0, parts[0].End.Values[0]), (parts.Count, parts[1].End.Speeds[0], parts[1].End.Values[0]));
     }
