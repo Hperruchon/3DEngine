@@ -95,12 +95,16 @@ gets corrections. The answer for an old project must not change when the app get
    reflection, and the gate of the determinism refuses reflection, because it can call a method that no source names. This method gives bytes and
    calls no code. So the gate permits this one method in this one file, and it refuses each other use of reflection there.
 10. **The values of a print.** A sheet of a printed material has values with the condition `full` and values with the condition `part`, a filling of
-   25 % or more. `GetMaking` gives the condition that is for each body. A filling that is not known uses `part`, because its low sides are the weaker ones.
-   A typed filling below 25 % uses neither, because no measure exists: `Missing` says so. With no material `Missing` is `no material`, "Il manque
-   la matière". No other value takes the place of a missing one.
+   25 % or more. `GetMaking` gives the condition that is for each body, and only when the sheet has such a value. A calculation uses the values with this condition
+   or with none. A filling that is not known uses `part`, because its low sides are weaker than those of `full`. But it can be below 25 %, so
+   a part thicker than 2.4 mm is then never "good", and the answer names the filling (`docs/design/registry.md`, section 12.1). The row of each
+   check holds this limit. A typed filling below 25 % uses no value of `part`, because no measure exists.
+   `Missing` says why a value is absent: no material ("Il manque la matière"), an empty sheet, a filling below 25 %, or no value for this filling.
+   No other value takes the place of a missing one.
 11. **The friction** of two surfaces is a sheet of the family `surface-pair`, and not a value of one material. The key is the two names in
    alphabetical order: `pla+pla`. A body cannot have such a sheet as its material.
-12. **A calculated low side.** The source of a value from a study holds the count of the samples and the deviation. A test calculates the low side
+12. **A calculated low side.** The source of a value `published` with a low side holds the count of the samples and the deviation, and the value has its
+   mean. The friction is the exception: its source gives the two ends of its results. A test calculates the low side
    again, and it refuses a mean, or a mean less one deviation, as a low side.
 
 The document file holds commands, so an old project opens with the same design. The file, the fork and the preview are generic since ADR-0297, so
@@ -131,4 +135,5 @@ material or of a sheet, as for a function of a gap. An instance whose source is 
 
 - 2026-12-25 · TASK-1205 · Written, and accepted by another agent on four conditions: items 3, 4 and 6 are more exact, and
   `docs/limits.md` names the gap of the preview.
-- 2026-12-25 · TASK-1207 · Item 9 has the library in place of its wait. Items 10 to 12 are new, and item 4 has a second family.
+- 2026-12-25 · TASK-1207 · Item 9 has the library in place of its wait. Items 10 to 12 are new, and item 4 has a second family. Another agent
+  accepted them on three conditions, which are met: the limit of a filling that is not known, a sheet with no value for a filling, and the study with no mean.

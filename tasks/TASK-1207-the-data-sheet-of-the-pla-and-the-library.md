@@ -1,7 +1,7 @@
 ---
 id: 1207
 title: The app has the data sheet of the PLA, and a body uses only the values of its filling
-status: Active
+status: Done
 phase: B5.4
 opened: 2026-12-25
 depends-on: [1205, 1610]
@@ -38,6 +38,7 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
+    - docs/limits.md
     - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
@@ -75,8 +76,25 @@ The app gives the data sheet of the PLA with the source of each number, and says
 - [x] A test calculates each low side again, and it refuses the planted errors of DAT-105.
 - [x] A filling of 15 % has no value, and one of 25 % has the low stiffness 893 MPa (DAT-111).
 - [x] The limit of the strain takes its strength and its stiffness from one test.
-- [ ] Another agent compares each number with the design sheets, and each planted fault fails a test.
+- [x] Another agent compares each number with the design sheets, and each planted fault fails a test.
+
+## Outcome
+
+The agent can copy the sheet of the PLA into a project, and it sees which values are for each body. v0.673.
+
+## Method
+
+The numbers come from the design sheets only, and no web page was read. No case changed.
+
+Weakest: the low side 893 MPa comes from five bars of one printer, and the friction from the summary of one study.
+
+Self-review: another agent read the diff and compared each number with its line in the plan. It found 5 medium and 7 low findings, with no critical or
+high one. The medium ones: a sheet with no value for a filling looked complete, a comment permitted a value outside its condition, the limit of a filling
+that is not known was not written, two means had the state `published`, and the tests did not read the unit, the typical number and the state. Each one
+is corrected. The key `bounce` stays with no value, because the list of B2.0 has it. Twenty-four planted faults of twenty-four make a test fail. The
+first run of the faults reported each one as missed: the script read only one of the two outputs of the test program. No second look, because no finding was critical or high.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b5-4-pla`, from main at v0.669. The sheets, the library, the query, the gate and the tests.
+- 2026-12-25: the findings of the review are corrected, and the faults are planted. The ledger and the pages of the owner. Done at v0.673.

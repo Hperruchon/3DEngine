@@ -52,7 +52,7 @@ Low and high values, each with its reason:
 | corners of the bump that the print rounds | 0.12 | 0 | choice, no measure |
 | mu PLA on PLA | 0.12 | 0.38 | one published study, abstract only |
 | strain that bends without damage | 0.465 % | | 0.42 x 31 / 2800: lowest strength on highest stiffness (2580 + 220) of the same tension test, x 0.7 (guide, one bend) x 0.6 (guide, many bends). The 2910 of the bending test is for forces only |
-| strain at break | | 3.127 % | (76 + 5) / (2750 - 160), sheet in bending |
+| strain at break | | 3.128 % | (76 + 5) / (2750 - 160) = 3.1274, sheet in bending. A high side is rounded up (B5.4). The older cases have 3.127 |
 | opening by hand | | 22.2 N | 5 lbf, US access rule 309.4, strictest public limit found |
 | density | 1.24 g/cm3 | | sheet |
 

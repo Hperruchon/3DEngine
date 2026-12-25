@@ -17,12 +17,17 @@ internal static class PrintValues
     {
         if (sheet is null)
             return (null, MakingMissing.NoMaterial);
-        if (filling == MakingRecord.Full)
-            return (MakingRecord.Full, null);
+        var values = DataValues.InEffect(sheet);
+        if (values.Count == 0)
+            return (null, MakingMissing.EmptySheet);
 
-        // A filling that is not known uses the values of a filling of 25 % or more: their low side is the weaker one (registry.md, section 12.1).
-        return filling is not null && Least.IsAbove(DecimalText.Read(filling)!)
-            ? (null, DataValues.InEffect(sheet).Any(value => value.Condition is MakingRecord.Full or Part) ? MakingMissing.LowFilling : null)
-            : (Part, null);
+        // A filling that is not known uses the values of "part". It can be below 25 %, so registry.md, section 12.1, limits the word of a thick part.
+        var isLow = filling is not null and not MakingRecord.Full && Least.IsAbove(DecimalText.Read(filling)!);
+        var condition = filling == MakingRecord.Full ? MakingRecord.Full : Part;
+        if (values.Any(value => value.Condition == condition))
+            return isLow ? (null, MakingMissing.LowFilling) : (condition, null);
+
+        // A material that nobody prints has none of the two conditions, so its filling changes nothing.
+        return (null, values.Any(value => value.Condition is MakingRecord.Full or Part) ? MakingMissing.OtherFilling : null);
     }
 }

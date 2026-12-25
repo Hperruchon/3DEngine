@@ -10,7 +10,6 @@ using Design.Core.Geometry;
 using Design.Core.Hosting;
 using Design.Core.Queries;
 using Design.Tests.Governance;
-using Design.Values;
 
 namespace Design.Tests.Data;
 
@@ -72,10 +71,11 @@ public sealed partial class SheetLibraryTests
     // confidence, and only 5 bars have a factor in the plan. The low side is rounded down, by 0.1 % at most. Null when the value is right.
     private static string? StudyFault(DataValue value)
     {
-        if (value is not { State: "published", Low: not null, Value: not null })
+        // The source of the friction gives the two ends of its results, and no mean.
+        if (value.State != "published" || value.Low is null || (value.Key == "friction" && value.Value is null))
             return null;
         var match = Deviation().Match(value.Source);
-        if (!match.Success || match.Groups["n"].Value != "5")
+        if (!match.Success || match.Groups["n"].Value != "5" || value.Value is null)
             return "the source does not give the deviation of 5 bars";
         var low = Number(value.Value) - 4.203 * Number(match.Groups["deviation"].Value);
         return Number(value.Low) <= low && Number(value.Low) >= low * 0.999 ? null : $"the low side is {low} and not {value.Low}";
@@ -102,37 +102,43 @@ public sealed partial class SheetLibraryTests
         Assert.All(file.GetProperty("plantedErrors").EnumerateArray().Where(error => error.TryGetProperty("value", out _)),
             error => Assert.NotNull(StudyFault(pla[("stiffnessBending", "part")] with { Low = error.GetProperty("value").GetRawText() })));
         Assert.NotNull(StudyFault(pla[("strengthInPlane", "part")] with { Source = "A study." }));
+        Assert.NotNull(StudyFault(pla[("strengthInPlane", "part")] with { Value = null, Low = "26.24" }));
     }
 
     // Each other side that the sheet of the PLA calculates, from the numbers of resistance.md, sections A4 and B5, and faits-a-confirmer.md, row 9.
-    // A low side is never above its calculation.
+    // A low side is never above its calculation, and a high side is never below it.
     [Theory]
-    [InlineData("stiffnessInPlane", "full", 2580.0 - 220.0, 2580.0 + 220.0)]
-    [InlineData("stiffnessAcross", "full", 2060.0 - 170.0, 2060.0 + 170.0)]
-    [InlineData("stiffnessBending", "full", 2580.0 - 220.0, 2750.0 + 160.0)]
-    [InlineData("stiffnessBending", "part", 1245.41 - 4.203 * 83.79, 2750.0 + 160.0)]
-    [InlineData("strengthInPlane", "full", 35.0 - 4.0, 35.0 + 4.0)]
-    [InlineData("strengthInPlane", "part", 26.24 - 4.203 * 0.77, null)]
-    [InlineData("strengthAcross", "full", 31.0 - 3.0, 31.0 + 3.0)]
-    [InlineData("strengthAcross", "part", 0.644 * 23.0, null)]
-    [InlineData("strengthSlip", "full", 0.463 * 31.0, null)]
-    [InlineData("strengthSlip", "part", 0.463 * 23.0, null)]
-    [InlineData("strainBreak", "full", null, 100 * (76 + 5) / (2750.0 - 160))]
-    [InlineData("strainBreak", "part", null, 100 * (76 + 5) / (2750.0 - 160))]
-    [InlineData("density", "full", null, 1240.0)]
-    [InlineData("density", "part", null, 1240.0)]
-    [InlineData("sideContraction", "full", 0.37, 0.43)]
-    [InlineData("sideContraction", "part", 0.37, 0.43)]
-    [InlineData("softening", null, 54.0, 57.0)]
-    [InlineData("useUpTo", null, null, 40.0)]
-    public async Task Each_Side_Of_The_PLA_Is_Calculated_Again(string key, string? condition, double? low, double? high)
+    [InlineData("stiffnessInPlane", "full", "sheet", "MPa", "2580", 2580.0 - 220.0, 2580.0 + 220.0)]
+    [InlineData("stiffnessAcross", "full", "sheet", "MPa", "2060", 2060.0 - 170.0, 2060.0 + 170.0)]
+    [InlineData("stiffnessBending", "full", "sheet", "MPa", "2750", 2580.0 - 220.0, 2750.0 + 160.0)]
+    [InlineData("stiffnessBending", "part", "published", "MPa", "1245.41", 1245.41 - 4.203 * 83.79, 2750.0 + 160.0)]
+    [InlineData("strengthInPlane", "full", "sheet", "MPa", "35", 35.0 - 4.0, 35.0 + 4.0)]
+    [InlineData("strengthInPlane", "part", "published", "MPa", "26.24", 26.24 - 4.203 * 0.77, null)]
+    [InlineData("strengthAcross", "full", "sheet", "MPa", "31", 31.0 - 3.0, 31.0 + 3.0)]
+    [InlineData("strengthAcross", "part", "chosen", "MPa", null, 0.644 * 23.0, null)]
+    [InlineData("strengthSlip", "full", "chosen", "MPa", null, 0.463 * 31.0, null)]
+    [InlineData("strengthSlip", "part", "chosen", "MPa", null, 0.463 * 23.0, null)]
+    [InlineData("strainBreak", "full", "chosen", "%", null, null, 100 * (76 + 5) / (2750.0 - 160))]
+    [InlineData("strainBreak", "part", "chosen", "%", null, null, 100 * (76 + 5) / (2750.0 - 160))]
+    [InlineData("density", "full", "chosen", "kg/m3", "1240", null, 1240.0)]
+    [InlineData("density", "part", "chosen", "kg/m3", null, null, 1240.0)]
+    [InlineData("sideContraction", "full", "chosen", "1", null, 0.37, 0.43)]
+    [InlineData("sideContraction", "part", "chosen", "1", null, 0.37, 0.43)]
+    [InlineData("softening", null, "sheet", "C", null, 54.0, 57.0)]
+    [InlineData("strainMany", "full", "chosen", "%", null, 100 * 0.42 * 31 / 2800, null)]
+    [InlineData("strainMany", "part", "chosen", "%", null, 100 * 0.42 * 31 / 2800, null)]
+    [InlineData("useUpTo", null, "chosen", "C", null, null, 40.0)]
+    public async Task Each_Side_Of_The_PLA_Is_Calculated_Again(string key, string? condition, string state, string unit, string? typical, double? low, double? high)
     {
-        var value = (await Pla())[(key, condition)];
+        var pla = await Pla();
+        Assert.Equal(20, pla.Count);
+        var value = pla[(key, condition)];
+        Assert.Equal((state, unit, typical), (value.State, value.Unit, value.Value));
         Assert.Equal((low is null, high is null), (value.Low is null, value.High is null));
         if (low is { } least)
             Assert.InRange(Number(value.Low), least * 0.995, least + 1e-9);
         if (high is { } most)
-            Assert.Equal(most, Number(value.High), most * 0.0002);
+            Assert.InRange(Number(value.High), most - 1e-9, most * 1.0005);
     }
 
     // The limit of the strain takes the strength and the stiffness of one test. The stiffness of the bending test, 2910, gives 0.447 %.
@@ -182,22 +188,29 @@ public sealed partial class SheetLibraryTests
         foreach (var filling in new[] { "0", "15", "24.999" })
             Assert.Equal((null, MakingMissing.LowFilling), await Of(pla, filling));
 
-        // A sheet with no value for a filling misses nothing because of the filling.
+        // The empty sheet has no value for any filling. A sheet with "full" only says so for each other filling, and a metal has no filling.
+        foreach (var filling in new[] { "full", "15", null })
+            Assert.Equal((null, MakingMissing.EmptySheet), await Of(other, filling));
+        SetDataValueCommand Density(string? condition) => new() { SheetId = other, Key = "density", Value = "1270", Unit = "kg/m3", Condition = condition, State = "typed", Source = "Test." };
+        await Applied(session, Density(null), "sheetId");
         Assert.Equal((null, null), await Of(other, "15"));
+        await Applied(session, Density("full"), "sheetId");
+        Assert.Equal(("full", null), await Of(other, "full"));
+        foreach (var filling in new[] { "30", "15", null })
+            Assert.Equal((null, MakingMissing.OtherFilling), await Of(other, filling));
 
         var expected = Case("DAT-111").GetProperty("answers").EnumerateArray().Single(item => item.GetProperty("name").GetString() == "25 %: low stiffness");
         Assert.Equal(expected.GetProperty("value").GetDouble(), Number((await Pla())[("stiffnessBending", "part")].Low), expected.GetProperty("tolerance").GetDouble());
     }
 
-    // A row "full" and a row "part" for each number of a print, and no value that waits for a second reader.
+    // A row "full" and a row "part" for each number of a print.
     [Fact]
-    public async Task Each_Number_Of_The_PLA_Says_Its_Filling_And_Its_State()
+    public async Task Each_Number_Of_The_PLA_Says_Its_Filling()
     {
         var pla = await Pla();
         string[] both = ["density", "sideContraction", "stiffnessBending", "strainBreak", "strainMany", "strengthAcross", "strengthInPlane", "strengthSlip"];
         Assert.Equal(both, pla.Keys.Where(place => place.Condition == "part").Select(place => place.Key).Order(StringComparer.Ordinal));
         Assert.Equal([.. both, "stiffnessAcross", "stiffnessInPlane"], pla.Keys.Where(place => place.Condition == "full").Select(place => place.Key).OrderBy(key => !both.Contains(key)).ThenBy(key => key, StringComparer.Ordinal));
         Assert.Equal(["softening", "useUpTo"], pla.Keys.Where(place => place.Condition is null).Select(place => place.Key).Order(StringComparer.Ordinal));
-        Assert.All(pla.Values, value => Assert.Contains(ValueStates.Read(value.State), new ValueState?[] { ValueState.Sheet, ValueState.Published, ValueState.Chosen }));
     }
 }

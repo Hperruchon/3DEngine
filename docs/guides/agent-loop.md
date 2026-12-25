@@ -132,7 +132,9 @@ refused, or an answer does not have its shape, the test fails.
   texts. `SetBodyMaterial` takes the `materialId` and the `filling`, which is `full` or a percent such as `15`. It gives the two fields again: an absent
   field is not known. `SetDataValue` gives a value that a person typed or measured, and `RemoveDataValue` removes it. `GetMaking` gives each
   body with the values in effect. Its field `condition` is `full` or `part`: use the
-  values of the sheet with this condition, or with none. Its field `missing` says why a body has no values: no material, or a filling below 25 %.
+  values of the sheet with this condition, or with none. Its field `missing` says why a value is absent, for example no material, or a filling
+  below 25 %. A `filling` that is null can be below 25 %, so a part thicker than 2.4 mm is then never sure: ask the person. A low strength of a print is
+  before the factor 0.66.
   Do not invent a value: a value that is not in the list is not known (ADR-0604).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this

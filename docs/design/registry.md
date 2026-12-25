@@ -160,7 +160,7 @@ A project and a namespace never have the name `Window`: `3DEngine.Vulkan` has a 
 | `Low`, `High` | decimal text or empty | the two sides. Guaranteed minimum = `Low`. Guaranteed maximum = `High` |
 | `Text` | text or empty | a value that is not a number |
 | `Unit` | text | from the list of section 10.2. "1" for a ratio |
-| `Condition` | text or empty | example: `25 % filling`, `7.4 V`, `20 C` |
+| `Condition` | text or empty | example: `full`, `part`, `7.4 V`, `20 C` |
 | `State` | text | one word of 3.2 |
 | `Source` | text | address, page, or the reason |
 | `Date` | text | yyyy-mm-dd |
@@ -722,7 +722,8 @@ Keys of the family `material`: `density`, `stiffnessInPlane`, `stiffnessAcross`,
 | strength in the plane, across, slip; part (25 % or more) or not known | 23.0, 14.8, 10.6 | | | MPa |
 | factor on a low strength until he measures | 0.66 | | | 1 |
 | strain, many bends | 0.465 | | | % |
-| strain at break | | | 3.127 | % |
+| strain at break | | | 3.128 | % |
+| side contraction (two directions, `resistance` B5) | 0.37 | | 0.43 | 1 |
 | softening | 54 | | 57 | C |
 | the calculation is valid up to | | | 40 | C |
 

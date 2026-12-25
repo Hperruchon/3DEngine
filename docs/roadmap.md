@@ -95,6 +95,7 @@ row that left is never used again.
 - P0.500 — The codebase review of 2026-12-25 is a record. v0.670, TASK-0806.
 - B4.3 — An agent can read the thinnest and the thickest flat wall of a part. v0.671, TASK-0663, ADR-0302.
 - B3.1 — A command makes a flat chamfer on the square edges of a body, and refuses each other edge with its reason. v0.672, TASK-0662, ADR-0301.
+- B5.4 — The app has the data sheet of the PLA with the source of each number, and a body uses only the values of its filling. v0.673, TASK-1207, ADR-0604.
 
 ## Track 0 — Foundations
 
@@ -279,7 +280,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. | 5 |
 | B5.2 | 5b. The lid made from the box, and the slide. | 5 |
 | B5.3 | Window of 5b: choose the closing, open and close on the screen. | 5 |
-| B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". | 5 |
+| B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". Done at v0.673 (TASK-1207). | 5 |
 | B5.5 | S22. Shape of the catch in the lid step. | 5 |
 | B5.6 | S23. `CheckCatch`, saved question, result. | 5 |
 | B5.7 | S24. Card of the catch, slider "Pencher la boîte". | 5 |
