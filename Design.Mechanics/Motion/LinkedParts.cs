@@ -209,6 +209,18 @@ public sealed class LinkedParts
         return speed < 3 ? (axis, default) : (axis.Cross(arm), axis);
     }
 
+    // In kg.m/s, with the whole mass.
+    internal (double Mass, Vector3D Momentum) Momentum(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var (mass, momentum) = (0.0, default(Vector3D));
+        for (var part = 0; part < parts.Length; part++)
+        {
+            var (own, body) = (parts[part].Mass, bodies[part]);
+            (mass, momentum) = (mass + own.Mass, momentum + (body.Velocity + body.TurnRate.Cross(body.Turn * own.Centre)) * own.Mass);
+        }
+        return (mass, momentum);
+    }
+
     // The energy of the motion, in J, and what the weight gives to it at this instant, in W.
     public (double Kinetic, double WeightPower) Energy(ReadOnlySpan<BodyMotion> bodies)
     {

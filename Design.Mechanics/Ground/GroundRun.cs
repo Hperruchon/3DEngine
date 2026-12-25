@@ -13,11 +13,8 @@ public static class GroundRun
     // The first run has at least this count of steps in the shortest time in which an order or a floor changes.
     private const double StepsInShortest = 8;
 
-    // A number has settled when two runs differ by at most this part of its margin.
-    private const double PartOfMargin = 0.1;
-
-    // The largest difference between the work and the change of the energy, and the largest work of the corrections, as parts of the largest energy. A machine that
-    // stands has no such energy: it gets the work of its weight over 0.001 mm.
+    // The largest difference between the work and the change of the energy, and the largest work of the corrections, as parts of the largest energy. The speed of
+    // the whole machine is not in this energy: it would hide the error of a part. A machine that stands gets the work of its weight over 0.001 mm.
     private const double EnergyError = 0.01;
     private const double CorrectionError = 0.001;
     private const double SmallMove = 1e-6;
@@ -35,18 +32,24 @@ public static class GroundRun
 
         var first = (long)Math.Ceiling(duration / Math.Min(FirstStep, shortest / StepsInShortest) * (1 - 1e-12));
         double[]? before = null;
+        var changes = Array.Empty<double>();
         for (var times = 1; ; times *= 2)
         {
             var numbers = new double[margins.Count];
             var fault = Run(motion, start, duration, first * times, numbers, read, stop);
-            double[] changes = before is null ? [] : [.. numbers.Zip(before, (now, last) => Math.Abs(now - last))];
+            var lastChanges = changes;
+            changes = before is null ? [] : [.. numbers.Zip(before, (now, last) => Math.Abs(now - last))];
 
-            // A run whose energy has too large an error has numbers to compare, but it is never the last one.
-            if (fault is null && before is not null && changes.Zip(margins, (change, margin) => change <= PartOfMargin * margin).All(settled => settled))
+            // A run whose energy has too large an error has numbers to compare, but it is never the last one. Two runs can agree by accident, so the rule of
+            // the held machines asks for three.
+            if (fault is null && lastChanges.Length > 0 && margins.Select((margin, i) => SettledMotion.HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
                 return new(numbers, changes, first * times, motion.Status, null);
             if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Shock || times == MostTimes)
                 return new(null, changes, first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
-            before = fault is null or MotionFault.Energy ? numbers : null;
+            if (fault is null or MotionFault.Energy)
+                before = numbers;
+            else
+                (before, changes) = (null, []);
         }
     }
 
@@ -54,7 +57,7 @@ public static class GroundRun
         GroundStep motion, GroundState start, double duration, long steps, double[] numbers, Action<GroundPiece, double[]> read, CancellationToken stop)
     {
         var (state, first) = (start, motion.Kinetic(start));
-        var (work, corrections, largest, error) = (0.0, 0.0, first, 0.0);
+        var (work, corrections, largest, error) = (0.0, 0.0, motion.OwnKinetic(start), 0.0);
         for (var i = 1L; i <= steps; i++)
         {
             if (stop.IsCancellationRequested)
@@ -72,7 +75,7 @@ public static class GroundRun
                 state = piece.End;
                 work += piece.Work.Weight + piece.Work.Pushes;
                 corrections += Math.Abs(piece.Work.Corrections);
-                largest = Math.Max(largest, Math.Max(piece.Kinetic, Math.Abs(work)));
+                largest = Math.Max(largest, Math.Max(motion.OwnKinetic(state), Math.Abs(work)));
                 error = Math.Max(error, Math.Abs(piece.Kinetic - first - work));
             }
         }

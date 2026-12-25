@@ -22,9 +22,13 @@ public sealed class GroundStep
     // A point that comes to its plane faster than this gets a landing, in m/s.
     private const double Closing = 1e-9;
 
-    // The limits of one step (sections 6.2 and 6.4).
+    // A point that goes down and up again in one piece is looked at when its lowest gap is below this part of its move. The curve of its gap comes from its two
+    // places and its two speeds, and its error is much smaller than this for a turn below the limit.
+    private const double PartOfDip = 1.0 / 16;
+
+    // The limits of one step (sections 6.2 and 6.4). A landing and the way to it are two pieces.
     private const int MostHalvings = 3;
-    private const int MostLandings = 200;
+    private const int MostPieces = 400;
     private const int MostTrials = 60;
 
     // A part turns at most 1/16 of a turn in a step.
@@ -83,6 +87,19 @@ public sealed class GroundStep
     // The energy of the motion, in J.
     public double Kinetic(GroundState state) => Kinetic(Bodies(state));
 
+    // The same without the speed of the whole machine: the energy that a person who moves with its mass centre sees.
+    internal double OwnKinetic(GroundState state)
+    {
+        var bodies = Bodies(state);
+        var (mass, momentum) = (0.0, default(Vector3D));
+        for (var i = 0; i < groups.Length; i++)
+        {
+            var (own, part) = groups[i].Linked.Momentum(bodies[i]);
+            (mass, momentum) = (mass + own, momentum + part);
+        }
+        return Kinetic(bodies) - momentum.Dot(momentum) / (2 * mass);
+    }
+
     // The pieces of the step that ends at the given time, in their order. Null with the reason: the step has no answer, and the word is "not verified".
     public List<GroundPiece>? Next(GroundState state, double end, out MotionFault? fault)
     {
@@ -92,9 +109,14 @@ public sealed class GroundStep
         if (Status == ValueState.Unknown)
             return null;
 
-        var (pieces, step, landings) = (new List<GroundPiece>(), end - state.Time, 0);
+        var (pieces, step) = (new List<GroundPiece>(), end - state.Time);
         while (state.Time < end)
         {
+            if (pieces.Count == MostPieces)
+            {
+                fault = MotionFault.Limits;
+                return null;
+            }
             var gaps = Gaps(state.Time, Bodies(state.Groups));
             bool[] closed = [.. gaps.Select((gap, i) => gap <= Touch || state.Contacts[i].IsClosed && gap < StillTouch)];
             var piece = Land(state, closed, out fault);
@@ -110,11 +132,6 @@ public sealed class GroundStep
                 if (piece is null)
                     return null;
             }
-            else if (++landings > MostLandings)
-            {
-                fault = MotionFault.Limits;
-                return null;
-            }
             pieces.Add(piece);
             state = piece.End;
         }
@@ -122,13 +139,50 @@ public sealed class GroundStep
         return pieces;
     }
 
-    // A piece that ends at the given time, or at the instant when the first open point comes to its plane (section 6.4). With flat faces and a short step, the
-    // look at the end of the piece is sufficient: a point that goes in and comes back inside one step is deeper by 1/8 of its acceleration x step x step only.
+    // A piece that ends at the given time, or at the instant when the first open point comes to its plane (section 6.4), or where a point is the lowest: a point
+    // that turns can go in and come out in one piece, and the gaps at its two ends do not show it.
     private GroundPiece? UpToLanding(GroundState state, double[] gaps, bool[] closed, double end, double whole, out MotionFault? fault)
+    {
+        for (var trial = 1; trial <= MostTrials; trial++)
+        {
+            if (UpToPlane(state, gaps, closed, end, whole, out var after, out fault) is not { } piece)
+                return null;
+            if (Lowest(piece, gaps, after, closed) is not { } time)
+                return piece;
+            end = time;
+        }
+        fault = MotionFault.Limits;
+        return null;
+    }
+
+    // The first instant when an open point is the lowest, if it can be below its plane there. Null: no point goes down and up.
+    private double? Lowest(GroundPiece piece, double[] before, double[] after, bool[] closed)
+    {
+        if (closed.All(touches => touches))
+            return null;
+        var (start, end, lowest) = (piece.Start.Time, piece.End.Time, double.PositiveInfinity);
+        var (first, last) = (GapSpeeds(start, Bodies(piece.Start)), GapSpeeds(end, Bodies(piece.End)));
+        for (var i = 0; i < closed.Length; i++)
+        {
+            if (closed[i] || !(first[i] < 0 && last[i] > 0))
+                continue;
+
+            // The curve of degree 3 through the two gaps, with the two speeds. Its slope goes from below 0 to above 0, so it has one lowest place.
+            var (move, down, up) = (after[i] - before[i], first[i] * (end - start), last[i] * (end - start));
+            var (square, cube) = (3 * move - 2 * down - up, down + up - 2 * move);
+            var at = down / (-square - Math.Sqrt(Math.Max(0, square * square - 3 * cube * down)));
+            var gap = before[i] + at * (down + at * (square + at * cube));
+            if (gap <= PartOfDip * (Math.Min(before[i], after[i]) - gap))
+                lowest = Math.Min(lowest, start + at * (end - start));
+        }
+        return lowest > start && lowest < end ? lowest : null;
+    }
+
+    private GroundPiece? UpToPlane(GroundState state, double[] gaps, bool[] closed, double end, double whole, out double[] after, out MotionFault? fault)
     {
         double Nearest(double[] at) => at.Where((_, i) => !closed[i]).DefaultIfEmpty(double.PositiveInfinity).Min();
 
-        var piece = Piece(state, gaps, closed, end, whole, out var after, out fault);
+        var piece = Piece(state, gaps, closed, end, whole, out after, out fault);
         if (piece is null || Nearest(after) >= Through)
             return piece;
 
@@ -472,6 +526,14 @@ public sealed class GroundStep
     {
         var (place, normal) = Plane(point.Plane, time, bodies);
         return normal.Dot(Centre(point, bodies) - place) - point.Radius;
+    })];
+
+    // How fast each gap grows, in m/s.
+    private double[] GapSpeeds(double time, BodyMotion[][] bodies) => [.. points.Select(point =>
+    {
+        var (centre, (_, normal)) = (Centre(point, bodies), Plane(point.Plane, time, bodies));
+        var plane = point.Plane.On is { } on ? SpeedAt(bodies[on.Group][on.Part], centre) : point.Plane.Motion is { } motion ? SpeedAt(motion(time), centre) : default;
+        return normal.Dot(SpeedAt(bodies[point.Of.Group][point.Of.Part], centre) - plane);
     })];
 
     private double Kinetic(BodyMotion[][] bodies) => groups.Select((group, i) => group.Linked.Energy(bodies[i]).Kinetic).Sum();

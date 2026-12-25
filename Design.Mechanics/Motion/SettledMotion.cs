@@ -82,7 +82,7 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
         }
     }
 
-    private static bool HasSettled(double change, double last, double margin) =>
+    internal static bool HasSettled(double change, double last, double margin) =>
         last <= margin && (change <= PartOfMargin * margin && change * Decrease <= last || change <= PartOfMarginThatIsNothing * margin);
 
     // One run, with equal steps in each part.

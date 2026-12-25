@@ -17,6 +17,7 @@ writes:
   modify:
     - Design.Mechanics/Motion/LinkedParts.cs
     - Design.Mechanics/Motion/MotionStep.cs
+    - Design.Mechanics/Motion/SettledMotion.cs
     - Design.Mechanics/Vectors.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md
@@ -72,11 +73,19 @@ verified".
 - [ ] A free machine in the air keeps its momentum and its energy, and the errors become four times smaller with half the step.
 - [ ] A run that did not settle, an unknown number, a landing and an error of the energy give no number.
 - [ ] One fixed hash holds the bits.
-- [ ] Each planted error that changes an answer makes a test fail.
+- [ ] Each planted error of the list below makes a test fail. The two rules with no test of their own are named.
 
 ## Progress
 
 - 2026-12-25: the step, the run, the cases and the judges exist. Of 23 planted errors, each one makes a test fail.
+- 2026-12-25: a fresh agent reviewed the range. Two high findings, one medium and one low, each corrected:
+  - High: a run settled after one small change between two steps. Now it needs three runs, with the rule of `SettledMotion`.
+  - High: a fast point went through the floor and out again inside one step. Now the step looks for the lowest gap inside the step.
+  - Medium: some planted errors made no test fail. New tests hold the plane of the same group, the floor that turns, the place of the floor at the end, the
+    command with an order, the two limits of a turn and the number of the steps.
+  - Low: the speed of the whole machine hid the error of the energy. Now the margin uses the motion without that speed.
+- 2026-12-25: 12 more planted errors, and each one makes a test fail. Two rules have no test of their own: the correction of a point that carries no load, and
+  the check that a run with a fault gives no number to the comparison.
 
 ## Outcome
 Status: Active
