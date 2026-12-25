@@ -102,7 +102,7 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
         var target = set.RepeatId;
 
         // An identifier that is not a row in effect goes to the refusal of Apply.
-        if (FeatureList.Of(document).Step(target)?.Edited(set) is not RepeatShapeCommand repeat)
+        if (ShapeStepList.Of(FeatureList.Of(document).Step(target)?.Edited(set))?.Row is not { } repeat)
             return Task.FromResult(Rebuilt());
 
         if (RaisedRibs.ValueFault(repeat) is { } wrong)
@@ -139,7 +139,7 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
     private static Func<DatumReference, bool> Gone(Document document, KernelWalk walk, Guid target, KernelSolid before, KernelSolid after)
     {
         var made = KernelProjection.Tags(after);
-        var now = new Lazy<IReadOnlySet<FaceTag>?>(() => FeatureList.Of(document).Step(target)?.Command is RepeatShapeCommand old && RaisedRibs.Made(old, before, walk).Result is { } solid
+        var now = new Lazy<IReadOnlySet<FaceTag>?>(() => FeatureList.Of(document).Step(target)?.Row is { } old && RaisedRibs.Made(old, before, walk).Result is { } solid
             ? KernelProjection.Tags(solid)
             : null);
         var body = new Lazy<IReadOnlySet<FaceTag>>(() => KernelProjection.Tags(before));

@@ -1,7 +1,7 @@
 ---
 id: 1219
 title: Change, remove, rebuild and undo a row of ribs
-status: Active
+status: Done
 phase: B6.3
 opened: 2026-12-25
 depends-on: [1209, 1214]
@@ -97,6 +97,8 @@ Self-review: the diff was read before the review. The rule for a face with a rea
 - 2026-12-25 · Twenty-four planted faults, one for each rule. Each one makes a test of `SetRepeatTests` fail.
 - 2026-12-25 · The review accepted items 11 and 12 with two medium findings. A rib under a roof hid its face from the check of the readers: corrected, with
   a test and a planted fault. A joint on a face of a later step loses this face with no word: R-0115, because four older commands do the same.
+- 2026-12-25 · Rebased on v0.707. The handler asked for the type of a step, and the gate of ADR-0602 refused it. `ShapeStep.Row` now gives the values.
+  The roadmap had the line of B2.7 two times after a merge: the line with the wrong version left.
 
 ## Outcome
 

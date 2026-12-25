@@ -22,6 +22,8 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
         ("width", repeat.Width), ("height", repeat.Height), ("directionX", repeat.DirectionX), ("directionY", repeat.DirectionY), ("directionZ", repeat.DirectionZ),
         ("pitch", repeat.Pitch), ("count", repeat.Count), ("margin", repeat.Margin), ("marginLow", repeat.MarginLow), ("marginHigh", repeat.MarginHigh), ("clearance", repeat.Clearance));
 
+    public RepeatShapeCommand Values => repeat;
+
     public IReadOnlyDictionary<string, string> Words
         => new[] { ("shape", repeat.Shape), ("section", repeat.Section), ("mode", repeat.Mode) }
             .Where(word => word.Item2 is not null).ToDictionary(word => word.Item1, word => word.Item2!, StringComparer.Ordinal);
