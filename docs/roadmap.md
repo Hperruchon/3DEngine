@@ -122,6 +122,7 @@ row that left is never used again.
 - P0.505 — More rows can start while the window is made: a new row B3.5, fewer needs, and answers for four blocks. v0.697, TASK-1212, ADR-0291.
 - S2.6 — A motor follows its order, or the calculation says why it cannot. v0.698, TASK-1621.
 - B7.0 — The expected answers of "ready to make" are written, before their code. v0.699, TASK-1215.
+- S3.1 — A person can type the mass of a body, and one query gives its mass, its centre and its inertia. v0.700, TASK-1622, ADR-0805.
 
 ## Track 0 — Foundations
 
@@ -557,7 +558,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S3.1 | Typed mass and density of a body. Query `GetInertia`. The test uses a test material: it does not wait for B5.4. | 13 |
+| S3.1 | Typed mass and density of a body. Query `GetInertia`. The test uses a test material: it does not wait for B5.4. Done at v0.700 (TASK-1622). | 13 |
 | S3.2 | Motor, spring, transmission. Joint state "waiting". | 13 |
 | S3.3 | Motion and its orders, stored form. | 13 |
 | S3.4 | From a project to numbers. | 13 |

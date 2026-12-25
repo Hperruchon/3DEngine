@@ -25,6 +25,7 @@ public sealed class SplitQueryTests
         typeof(GetWallRangeQueryHandler),
         typeof(CheckTravelQueryHandler),
         typeof(CheckPosesQueryHandler),
+        typeof(GetInertiaQueryHandler),
     };
 
     [Theory]

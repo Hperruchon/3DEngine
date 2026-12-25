@@ -246,7 +246,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `SavedViewRecord` | Id, Name, Eye, Target, Up, Lens? (mm; empty = no perspective, with Height), LightDirection, LightForce, Shadow, FollowsBodyId? (origin). Each direction is three numbers, never an angle | `saved-view` | `screens.md` 2.2 | B7.13 |
 | `RequirementRecord` [REPO] | gains Measure? (`wall`; a gap has its function, ADR-0307), Source? | `requirement` | annex §6 | B2.4 |
 | `DataSheetRecord` | 3.3 | `data-sheet` | this file | B2.1 |
-| `MakingRecord` | BodyId (origin), MaterialId?, Filling? (`full`, or the percent that he typed: a decimal text from 0 to 100. `100` is not `full`), ProcessId?, Down? (direction), Mass? (`DataValue`), StockId?, Grain? (direction) | `making` | this file | B2.1 makes it with MaterialId and Filling. S3.1 adds Mass. B7.1 adds ProcessId and Down. B15.1 adds StockId and Grain |
+| `MakingRecord` | BodyId (origin), MaterialId?, Filling? (`full`, or the percent that he typed: a decimal text from 0 to 100. `100` is not `full`), ProcessId?, Down? (direction), Mass? (`DataValue`), StockId?, Grain? (direction) | `making` | this file | B2.1 makes it with MaterialId and Filling. S3.1 adds Mass and MassGeometry (the geometry key of the body that had this mass). B7.1 adds ProcessId and Down. B15.1 adds StockId and Grain |
 | `StrengthCheckRecord` | Id, Name, Kind (`catch`, `bending`, `whole`), BodyId, OtherBodyId?, StepId?, HeldFaces, Forces, Ends?, ContentsMass? | `strength-check` | resistance A8 | B5.6 |
 | `FreeFormRecord` | FeatureId, StartCells, Offsets, Creases, Keep, Deforms | none: the body changes | forme-libre §8 | B9.3 |
 | `BodyRecord` [REPO] | gains SurfaceForm? (empty = each face keeps its true form, `facets`) | `body` | forme-libre §8 | B10.1 |
@@ -286,7 +286,7 @@ Dropped records: `CatalogueSheetRecord`, `ComponentSheetRecord`, `FootprintRecor
 - Hole, cut, size change, translate and place change nothing.
 - `Rotate` turns `Down` and `Grain` with the same matrix, because `Rotate` turns the shape in its own frame. `MirrorBody` mirrors them.
 - A union of two parts keeps a field only when both parts have the same value. A different material, process or grain empties the field, and the app says it: "pas vérifié" or "pas choisie". Reason: "take the first body" can give a "bon" for the wrong matter.
-- The mass typed for a part becomes `supposed` after a step that changes the shape. The volume in effect must be equal to the volume at the time of the weighing. `Condition` of the mass holds this volume.
+- The mass typed for a part becomes `supposed` after a step that changes the shape. `MassGeometry` holds the geometry key of the body at the time of the weighing, and it must be the key in effect. A change of a known material or filling also makes the mass `supposed`, and a union has no typed mass (ADR-0805).
 - An instance uses the record of its source until it has its own.
 - A weighed mass wins over density times volume.
 
@@ -442,7 +442,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetStocks` | the stocks | B15.7 |
 | `GetCutList`, `GetDrillList` | autres §4 | B15.9 |
 | `GetCutPlan` | stockId, sawWidth | B15.10 |
-| `GetInertia` | mass, centre, inertia, low and high | S3.1. S2.2 makes only the function of the module. Reason: S2.2 comes before B2.1, so the unit kinds do not exist yet |
+| `GetInertia` | mass, centre, inertia, low and high, and the reasons (ADR-0805 item 3) | S3.1. S2.2 makes only the function of the module. Reason: S2.2 comes before B2.1, so the unit kinds do not exist yet |
 | `CheckBending` | resistance A8, with one held face and no `materialId` (ADR-0803) | S4.1 |
 | `GetThinZones` | faces, kind, sizes | S4.2 |
 | `CheckStrength` | the whole part, for one saved question | S8.10 |

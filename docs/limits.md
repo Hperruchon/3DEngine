@@ -27,15 +27,15 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 81 commands and 16 of the 40 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 34 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 82 commands and 16 of the 41 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 35 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
-- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`;
+- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 

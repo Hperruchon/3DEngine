@@ -2,7 +2,6 @@ using Design.Contracts;
 using Design.Contracts.Making;
 using Design.Core.Commands;
 using Design.Core.ShapeSteps;
-using Design.Values;
 
 namespace Design.Core.HistoryKinds;
 
@@ -35,13 +34,19 @@ internal static class MakingFollow
             else if (step is { Operands.Count: 2, Removal: null })
                 // The matter of the two bodies is in the result.
                 Add(body, Common(first, MakingResults.Of(document, consumed[1]).Making));
+            else if (step?.Move is not null && consumed[0].OwnFault() is null)
+                // ADR-0805 item 2 (row S3.1, TASK-1622): a move gives a new key to the same shape, so a typed mass is still the one of the body.
+                // An instance follows its source to the new key. A body with a fault shows its last good shape, so its mass gets no new key.
+                foreach (var owner in document.Bodies.Where(item => item == consumed[0] || (item.Source is not null && item.GeometryKey == consumed[0].GeometryKey)))
+                    if (document.FindRecord(typeof(MakingRecord), MakingResults.OriginOf(owner)) is MakingRecord own && own.MassGeometry == consumed[0].GeometryKey)
+                        Add(own.BodyId, own with { MassGeometry = made!.GeometryKey });
         }
 
         return result;
 
         void Add(Guid origin, MakingRecord? making)
         {
-            var after = making is null or { MaterialId: null, Filling: null } ? null : making with { BodyId = origin };
+            var after = MakingResults.Stored(making is null ? null : making with { BodyId = origin });
             var before = document.FindRecord(typeof(MakingRecord), origin);
             if (!Equals(before, after))
                 result.Add(new RecordEdit(kinds.Of(typeof(MakingRecord)), origin, before, after));
@@ -49,14 +54,13 @@ internal static class MakingFollow
     }
 
     // Each field that has the same value in the two records. A field that differs, or that one body does not have, is not known for the result:
-    // the value of the first body could give a "good" for the wrong matter.
+    // the value of the first body could give a "good" for the wrong matter. The mass of the result is not known: the two bodies can share matter.
     private static MakingRecord? Common(MakingRecord? first, MakingRecord? second)
         => first is null || second is null ? null : first with
         {
             MaterialId = first.MaterialId == second.MaterialId ? first.MaterialId : null,
-            Filling = Number(first.Filling) == Number(second.Filling) ? first.Filling : null,
+            Filling = MakingResults.Number(first.Filling) == MakingResults.Number(second.Filling) ? first.Filling : null,
+            Mass = null,
+            MassGeometry = null,
         };
-
-    // "25" and "25.0" are one filling.
-    private static string? Number(string? filling) => filling is null ? null : DecimalText.Read(filling)?.Shortest ?? filling;
 }

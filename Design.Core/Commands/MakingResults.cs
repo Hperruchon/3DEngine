@@ -1,8 +1,10 @@
 using Design.Contracts;
+using Design.Contracts.Handlers;
 using Design.Contracts.Making;
 using Design.Contracts.Schema;
 using Design.Core.Features;
 using Design.Core.Sketch;
+using Design.Values;
 
 namespace Design.Core.Commands;
 
@@ -12,6 +14,15 @@ internal static class MakingResults
     public static IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = new Dictionary<string, FieldSchema> { ["bodyId"] = new("guid") };
 
     public static Guid OriginOf(BodyRecord body) => body.Origin?.Id ?? body.Handle.Id;
+
+    // A record with no value is no record.
+    public static MakingRecord? Stored(MakingRecord? making) => making is { MaterialId: null, Filling: null, Mass: null } ? null : making;
+
+    public static RecordChange Change(Guid origin, MakingRecord? before, MakingRecord? after)
+        => after is null ? RecordChange.Removed<MakingRecord>(origin) : before is null ? RecordChange.Created(after) : RecordChange.Changed(after);
+
+    // "25" and "25.0" are one filling.
+    public static string? Number(string? filling) => filling is null ? null : DecimalText.Read(filling)?.Shortest ?? filling;
 
     // The record of a live body, or the record of its source for an instance that has none, with the live body that gives it.
     public static (MakingRecord? Making, Guid? Giver) Of(Document document, BodyRecord body)

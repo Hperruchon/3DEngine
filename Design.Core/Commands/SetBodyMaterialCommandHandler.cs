@@ -53,12 +53,12 @@ public sealed class SetBodyMaterialCommandHandler : ICommandHandler, ICommandEnc
     {
         if (document.Bodies.FirstOrDefault(body => body.Handle.Id == set.BodyId) is not { } body)
             return DataSheetResults.Failure(DiagnosticCodes.MakingBodyNotFound, $"No live body has the id '{set.BodyId}'.");
-        if (set.MaterialId is { } material)
+        if (set.MaterialId is { } chosen)
         {
-            if (DataSheetResults.Find(document, material) is not { } sheet)
-                return DataSheetResults.NotFound(material);
+            if (DataSheetResults.Find(document, chosen) is not { } sheet)
+                return DataSheetResults.NotFound(chosen);
             if (sheet.Family != DataSheetRecord.Material)
-                return DataSheetResults.Failure(DiagnosticCodes.DataSheetInvalid, $"The data sheet '{material}' has the family '{sheet.Family}', and a material has the family '{DataSheetRecord.Material}'.");
+                return DataSheetResults.Failure(DiagnosticCodes.DataSheetInvalid, $"The data sheet '{chosen}' has the family '{sheet.Family}', and a material has the family '{DataSheetRecord.Material}'.");
         }
 
         var filling = DataValues.Known(set.Filling);
@@ -67,11 +67,17 @@ public sealed class SetBodyMaterialCommandHandler : ICommandHandler, ICommandEnc
 
         var origin = MakingResults.OriginOf(body);
         var before = (MakingRecord?)document.FindRecord(typeof(MakingRecord), origin);
-        var after = set.MaterialId is null && filling is null ? null : new MakingRecord(origin, set.MaterialId, filling);
+
+        // ADR-0805 item 2 (row S3.1, TASK-1622): a typed mass stays. It is the mass of a part with the material and the filling of that time, so a
+        // change of a known one says that the mass can be the one of another part.
+        // An instance with no record of its own takes the mass that it uses now: its new record replaces the one of its source.
+        var used = before is null && (set.MaterialId is not null || filling is not null) ? MakingResults.Of(document, body).Making : before;
+        var isOther = (used?.MaterialId is { } material && material != set.MaterialId)
+            || (used?.Filling is { } old && MakingResults.Number(old) != MakingResults.Number(filling));
+        var after = MakingResults.Stored(new MakingRecord(origin, set.MaterialId, filling, used?.Mass, isOther ? null : used?.MassGeometry));
         if (before == after)
             return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The body '{set.BodyId}' already has these values of its own, so the command changes nothing. An instance with no values of its own uses those of its source.");
-        var change = after is null ? RecordChange.Removed<MakingRecord>(origin) : before is null ? RecordChange.Created(after) : RecordChange.Changed(after);
-        return CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["bodyId"] = set.BodyId }), changes: [change]);
+        return CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["bodyId"] = set.BodyId }), changes: [MakingResults.Change(origin, before, after)]);
     }
 
     private static readonly DecimalText Most = DecimalText.Read("100")!;

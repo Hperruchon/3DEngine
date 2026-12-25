@@ -16,6 +16,12 @@ internal static class DataValues
     {
         if (DataKeys.Of(family, value.Key) is not { } rule)
             return $"the key is not in the list of the family '{family}': {string.Join(", ", DataKeys.Of(family))}";
+        return Fault(rule, value);
+    }
+
+    // The same for a value of no family, such as the mass of a body (ADR-0805 item 1).
+    public static string? Fault(DataKeys.Rule rule, DataValue value)
+    {
         if (ValueStates.Read(value.State) is not { } state)
             return $"the state '{value.State}' is not in the list: {string.Join(", ", ValueStates.Words)}";
         if (string.IsNullOrWhiteSpace(value.Source))

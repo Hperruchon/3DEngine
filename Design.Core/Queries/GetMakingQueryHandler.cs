@@ -26,7 +26,7 @@ public sealed class GetMakingQueryHandler : IQueryHandler
             var (making, giver) = MakingResults.Of(document, body);
             var sheet = making?.MaterialId is { } id ? DataSheetResults.Find(document, id) : null;
             var (condition, missing) = PrintValues.Of(sheet, making?.Filling);
-            return new BodyMaking(body.Handle.Id, making?.MaterialId, making?.Filling, giver, condition, missing);
+            return new BodyMaking(body.Handle.Id, making?.MaterialId, making?.Filling, giver, condition, missing, making?.Mass);
         }).ToList();
         var used = bodies.Select(body => body.MaterialId).ToHashSet();
         var materials = GetSheetsQueryHandler.InLogOrder(document, DataSheetResults.All(document).Where(sheet => used.Contains(sheet.Id)).ToDictionary(sheet => sheet.Id))
