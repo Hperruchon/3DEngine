@@ -41,6 +41,70 @@ internal static class GroundScenes
         return new([new(Alone(Solid(0.1, BlockSize), normal * 0.01, turn), true)], [.. Corners(0, BlockSize, new(null, default, normal), friction)], []);
     }
 
+    public static Vector3D Downhill(double degrees, double direction)
+    {
+        Slope(degrees, direction, out var normal);
+        return new Vector3D(normal.X * normal.Z, normal.Y * normal.Z, normal.Z * normal.Z - 1) * (1 / Math.Sqrt(1 - normal.Z * normal.Z));
+    }
+
+    // A ball (width 0) or a wheel that rolls down a slope. The two last numbers of the mass are the inertia about the axle and across it, in m r². The mass centre
+    // is at the origin at the start. Hole: the radius of a hole for an axle.
+    public static GroundStep RoundOnSlope(double degrees, double direction, double mass, double radius, double width, double about, double across, double friction, double hole = 0)
+    {
+        var turn = Slope(degrees, direction, out var normal);
+        var way = direction * Math.PI / 180;
+        var axle = new Vector3D(-Math.Sin(way), Math.Cos(way), 0);
+        var plane = new GroundPlane(null, normal * -radius, normal);
+        var (unit, more) = (mass * radius * radius, mass * radius * radius * (about - across));
+        var inertia = new SymmetricMatrix(unit * across + more * axle.X * axle.X, unit * across + more * axle.Y * axle.Y, unit * across, more * axle.X * axle.Y, 0, 0);
+        GroundPoint[] points = width > 0 ? Rims(new(0, 0), default, axle, radius, width, plane, friction) : [new("ball", new(0, 0), default, radius, plane, friction, ValueState.Standard)];
+        if (hole > 0)
+            points = [.. points, .. Rims(new(0, 0), default, axle, hole, width, plane, friction)];
+        return new([new(Alone(new(mass, default, inertia), default, turn), true)], points, []);
+    }
+
+    // The two rims of a wheel or of a cylinder.
+    public static GroundPoint[] Rims(GroundPart of, Vector3D centre, Vector3D axis, double radius, double width, GroundPlane plane, double friction) =>
+        [.. new[] { -1, 1 }.Select(side => new GroundPoint($"rim {side}", of, centre + axis * (side * width / 2), radius, plane, friction, ValueState.Standard, axis))];
+
+    // The cylinder of GND-10, on its flat end.
+    public static GroundStep Cylinder(double degrees, double direction, double friction = 0.6)
+    {
+        const double mass = 0.1, radius = 0.02, height = 0.16;
+        var turn = Slope(degrees, direction, out var normal);
+        const double across = mass * (3 * radius * radius + height * height) / 12;
+        return new([new(Alone(new(mass, default, new(across, across, mass * radius * radius / 2, 0, 0, 0)), normal * (height / 2), turn), true)],
+            Rims(new(0, 0), default, new(0, 0, 1), radius, height, new(null, default, normal), friction), []);
+    }
+
+    // The largest move of the mass centre of this cylinder, in mm.
+    public static double Lean(double degrees, double direction, double duration, int steps, Func<GroundPiece, bool>? read = null)
+    {
+        var motion = Cylinder(degrees, direction);
+        var (start, move) = (motion.Start([[]]), 0.0);
+        Run(motion, start, duration, steps, piece =>
+        {
+            move = Math.Max(move, 1000 * (Place(piece.End) - Place(start)).Length());
+            return read?.Invoke(piece) ?? true;
+        });
+        return move;
+    }
+
+    // A cylinder that moves less than this in 0.2 s stands, in mm. One that tips at 0.04 degrees above the limit moves four times more.
+    public const double StillStands = 0.01;
+
+    // The highest slope where this cylinder stands, in degrees.
+    public static double Tips(double direction)
+    {
+        var (stands, tips) = (0.0, 30.0);
+        while (tips - stands > 0.005)
+        {
+            var middle = (stands + tips) / 2;
+            (stands, tips) = Lean(middle, direction, 0.2, 20) < StillStands ? (middle, tips) : (stands, middle);
+        }
+        return stands;
+    }
+
     // Blocks of 40 x 40 x 20 mm, one on the other (GND-09).
     public static GroundStep Stack(double degrees, params double[] masses)
     {

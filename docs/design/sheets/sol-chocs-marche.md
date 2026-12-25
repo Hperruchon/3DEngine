@@ -203,8 +203,12 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
 **True round faces.** The engine gives the module the true spheres and cylinders of the finished body, not only the first step. The repository already has closed curved forms (`Design.Core/Queries/CurvedDistance.cs`). A wheel with an axle hole is round.
 - Ball on the floor: one point.
 - Rim on the floor: lowest point = centre + (width/2) a - r u, with u = n - (n.a) a made unit.
-- If the axis is parallel to n within 1e-6, u does not exist. Then use the 64 fixed points of the true circle.
-- When a rim lies flat: start with 3 far points, then add the point with the largest entry speed until none enters.
+- A rim is flat when its whole circle is within 1e-5 m of the plane (S7.3; the text before said "axis parallel within 1e-6"). Then use the 64 fixed points of the
+  true circle. When the axis is exactly parallel, u does not exist.
+- When a rim lies flat: start with 3 points around the last load, the one opposite included. Then add the point with the largest entry speed, until none enters by
+  more than the error of the pushes. If three near points share one load and the search finds no end, keep two points and go on.
+- A rim on its edge that falls flat makes a landing: its other side comes to the plane. If this side is not seen, its shock hides in an ordinary piece.
+- The 64 points put the tip of a round foot at most 0.017 degrees too low, never too high. A rim that wobbles fast near flat needs smaller steps, or there is no answer.
 
 **Almost round STL.** If the faces near the contact turn by less than 15 degrees from one to the next, do not say "tient". Ask the three buttons of section 4. Reason: 64 flat sides stand still up to 2.81 degrees.
 

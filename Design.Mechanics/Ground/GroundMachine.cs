@@ -17,8 +17,11 @@ public readonly record struct GroundPart(int Group, int Part);
 //         step does not look for a jump.
 public sealed record GroundPlane(GroundPart? On, Vector3D Point, Vector3D Normal, Func<double, BodyMotion>? Motion = null);
 
-// A corner, or a ball, that can touch a plane. Centre is in the frame of the part. Radius 0: a corner. Friction is the one coefficient of this run (ADR-0402 item 7).
-public sealed record GroundPoint(string Id, GroundPart Of, Vector3D Centre, double Radius, GroundPlane Plane, double Friction, ValueState Status);
+// A corner, a ball or a rim that can touch a plane. Centre is in the frame of the part. Radius 0: a corner. Friction is the one coefficient of this run (ADR-0402 item 7).
+//
+// Axis  null for a corner or a ball. For a rim: the unit vector, in the frame of the part, that the circle turns around. A wheel or a cylinder has two rims, one
+//       at each end. A hole for an axle has none: it does not touch.
+public sealed record GroundPoint(string Id, GroundPart Of, Vector3D Centre, double Radius, GroundPlane Plane, double Friction, ValueState Status, Vector3D? Axis = null);
 
 // The dry friction of a joint, in N.m or in N, and its motor. A joint with no friction and no motor needs no line.
 public sealed record GroundJoint(int Group, int Joint, double Friction, GroundMotor? Motor, ValueState Status);
@@ -37,7 +40,10 @@ public sealed record GroundMotor(double Stall, double FreeSpeed, Func<double, Jo
 public sealed record GroupState(JointFrame Base, double[] Values, double[] Speeds);
 
 // If a point touched its plane in the last step, and the mean force that it got there, in the world.
-public readonly record struct ContactState(bool IsClosed, Vector3D Force);
+//
+// Place   where this force acts at the end of the step, in the world. A rim that lies flat has a load all around: the place is then the middle of this load.
+// IsFlat  a rim lay flat on its plane.
+public readonly record struct ContactState(bool IsClosed, Vector3D Force, Vector3D Place = default, bool IsFlat = false);
 
 // One instant, in s. The next step needs nothing else, so a program can save it, put it back and get the same bits (section 5). Efforts are what the frictions,
 // then the orders of the joints, gave in the last step: the search of the next pushes starts there. Nobody changes its lists.

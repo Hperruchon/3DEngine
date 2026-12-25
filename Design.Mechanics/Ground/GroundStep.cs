@@ -26,6 +26,9 @@ public sealed class GroundStep
     // places and its two speeds, and its error is much smaller than this for a turn below the limit.
     private const double PartOfDip = 1.0 / 16;
 
+    // A spot of a flat rim that goes into its plane faster than this gets its own push, in m/s: the largest error of the pushes.
+    private const double Enters = -PushAnswer.LargestError;
+
     // The limits of one step (sections 6.2 and 6.4). A landing and the way to it are two pieces.
     private const int MostHalvings = 3;
     private const int MostPieces = 400;
@@ -40,6 +43,7 @@ public sealed class GroundStep
     private readonly GroundGroup[] groups;
     private readonly GroundPoint[] points;
     private readonly GroundJoint[] joints;
+    private readonly GroundShapes shapes;
 
     public GroundStep(IReadOnlyList<GroundGroup> groups, IReadOnlyList<GroundPoint> points, IReadOnlyList<GroundJoint> joints)
     {
@@ -48,6 +52,9 @@ public sealed class GroundStep
             throw new ArgumentException("A point or a plane names a part that is not in the list, or a point touches its own part.", nameof(points));
         if (!points.All(point => point.Radius >= 0 && double.IsFinite(point.Radius) && Math.Abs(point.Plane.Normal.Length() - 1) < 1e-9))
             throw new ArgumentException("A radius is 0 or more, and a normal has the length 1.", nameof(points));
+        if (!points.All(point => point.Axis is not { } axis || point.Radius > StillTouch && Math.Abs(axis.Length() - 1) < 1e-9))
+            throw new ArgumentException("The axis of a rim has the length 1, and the rim is larger than the distance of a contact.", nameof(points));
+        shapes = new(this.points);
         if (!joints.All(joint => joint.Group >= 0 && joint.Group < groups.Count && joint.Joint >= 0 && joint.Joint < groups[joint.Group].Linked.Moves.Count
             && groups[joint.Group].Linked.Moves[joint.Joint]) || joints.DistinctBy(joint => (joint.Group, joint.Joint)).Count() != joints.Count)
             throw new ArgumentException("A joint is not in the list, is fixed or has two lines.", nameof(joints));
@@ -117,8 +124,8 @@ public sealed class GroundStep
                 fault = MotionFault.Limits;
                 return null;
             }
-            var gaps = Gaps(state.Time, Bodies(state.Groups));
-            bool[] closed = [.. gaps.Select((gap, i) => gap <= Touch || state.Contacts[i].IsClosed && gap < StillTouch)];
+            var closed = Closed(state);
+            var gaps = Gaps(state.Time, Bodies(state.Groups), closed);
             var piece = Land(state, closed, out fault);
             if (fault is not null)
                 return null;
@@ -139,9 +146,33 @@ public sealed class GroundStep
         return pieces;
     }
 
+    // What touches in a piece. A rim is flat when its highest point touches too. The last list says where the lowest point of a rim is, from its centre.
+    private sealed record Touching(bool[] Closed, bool[] Flat, Vector3D[] Low)
+    {
+        public bool IsOnEdge(int point) => Low[point] != default;
+    }
+
+    private Touching Closed(GroundState state)
+    {
+        var (bodies, count) = (Bodies(state.Groups), points.Length);
+        var (closed, flat, low) = (new bool[count], new bool[count], new Vector3D[count]);
+        for (var i = 0; i < count; i++)
+        {
+            var (lowest, last) = (shapes.At(i, GroundShapes.Lowest, state.Time, bodies), state.Contacts[i]);
+            closed[i] = lowest.Gap <= Touch || last.IsClosed && lowest.Gap < StillTouch;
+            if (!closed[i] || !shapes.IsRim(i))
+                continue;
+            var highest = lowest.Gap + shapes.Spread(i, state.Time, bodies);
+            flat[i] = highest < StillTouch;
+            if (!flat[i])
+                low[i] = lowest.Place - shapes.Centre(i, bodies);
+        }
+        return new(closed, flat, low);
+    }
+
     // A piece that ends at the given time, or at the instant when the first open point comes to its plane (section 6.4), or where a point is the lowest: a point
     // that turns can go in and come out in one piece, and the gaps at its two ends do not show it.
-    private GroundPiece? UpToLanding(GroundState state, double[] gaps, bool[] closed, double end, double whole, out MotionFault? fault)
+    private GroundPiece? UpToLanding(GroundState state, double[] gaps, Touching closed, double end, double whole, out MotionFault? fault)
     {
         for (var trial = 1; trial <= MostTrials; trial++)
         {
@@ -156,15 +187,15 @@ public sealed class GroundStep
     }
 
     // The first instant when an open point is the lowest, if it can be below its plane there. Null: no point goes down and up.
-    private double? Lowest(GroundPiece piece, double[] before, double[] after, bool[] closed)
+    private double? Lowest(GroundPiece piece, double[] before, double[] after, Touching closed)
     {
-        if (closed.All(touches => touches))
+        if (before.All(double.IsPositiveInfinity))
             return null;
         var (start, end, lowest) = (piece.Start.Time, piece.End.Time, double.PositiveInfinity);
-        var (first, last) = (GapSpeeds(start, Bodies(piece.Start)), GapSpeeds(end, Bodies(piece.End)));
-        for (var i = 0; i < closed.Length; i++)
+        var (first, last) = (GapSpeeds(start, Bodies(piece.Start), closed), GapSpeeds(end, Bodies(piece.End), closed));
+        for (var i = 0; i < before.Length; i++)
         {
-            if (closed[i] || !(first[i] < 0 && last[i] > 0))
+            if (!(first[i] < 0 && last[i] > 0))
                 continue;
 
             // The curve of degree 3 through the two gaps, with the two speeds. Its slope goes from below 0 to above 0, so it has one lowest place.
@@ -178,11 +209,11 @@ public sealed class GroundStep
         return lowest > start && lowest < end ? lowest : null;
     }
 
-    private GroundPiece? UpToPlane(GroundState state, double[] gaps, bool[] closed, double end, double whole, out double[] after, out MotionFault? fault)
+    private GroundPiece? UpToPlane(GroundState state, double[] gaps, Touching closed, double end, double whole, out double[] after, out MotionFault? fault)
     {
-        double Nearest(double[] at) => at.Where((_, i) => !closed[i]).DefaultIfEmpty(double.PositiveInfinity).Min();
+        static double Nearest(double[] at) => at.DefaultIfEmpty(double.PositiveInfinity).Min();
 
-        var piece = Piece(state, gaps, closed, end, whole, out after, out fault);
+        var piece = Piece(state, closed, end, whole, out after, out fault);
         if (piece is null || Nearest(after) >= Through)
             return piece;
 
@@ -193,7 +224,7 @@ public sealed class GroundStep
             var time = trial % 3 == 0 ? (low + high) / 2 : low + (high - low) * (lowGap / (lowGap - highGap));
             if (!(time > low && time < high))
                 time = (low + high) / 2;
-            if (Piece(state, gaps, closed, time, whole, out after, out fault) is not { } part)
+            if (Piece(state, closed, time, whole, out after, out fault) is not { } part)
                 return null;
             var gap = Nearest(after);
             if (gap >= Through && gap <= Arrived)
@@ -207,43 +238,67 @@ public sealed class GroundStep
         return null;
     }
 
-    // One piece with one list of contacts. After: the gap of each point at its end, before the correction.
-    private GroundPiece? Piece(GroundState state, double[] gaps, bool[] closed, double end, double whole, out double[] after, out MotionFault? fault)
+    // One piece with one list of contacts. After: the gap of each open point at its end. For a rim on its edge it is the gap of its other side, after the correction.
+    private GroundPiece? Piece(GroundState state, Touching closed, double end, double whole, out double[] after, out MotionFault? fault)
     {
-        after = [];
+        (after, fault) = ([], null);
         var size = end - state.Time;
         double[][] start = [.. state.Groups.Select(group => group.Speeds)];
         var (speeds, rows, answer) = (start, new List<Row>(), default(Answer));
 
-        // The first pass predicts the speeds at the end, and the second one corrects them.
-        for (var pass = 0; pass < 2; pass++)
-        {
-            if (!IsSmall(speeds, size, out fault))
-                return null;
-            var middle = Moved(state.Groups, Mean(start, speeds), size / 2);
-            (rows, answer) = Solved(state, middle, closed, gaps, end, whole, out fault);
-            if (answer is null)
-                return null;
-            speeds = answer.Speeds;
-        }
+        // The first pass predicts the speeds at the end, and the second one corrects them. A pass has one more solve, with one more spot, as long as a flat rim
+        // goes through its plane between its spots. The middle of the piece stays the same in a pass: a speed with too few spots is far from the right one.
         if (!IsSmall(speeds, size, out fault))
             return null;
-        var pushes = answer!.Pushes;
+        var first = Bodies(state.Groups);
+        var (spots, mean, places, bodies, half) = (FirstOf(state, closed, first), start, state.Groups, first, first);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var (middle, tries) = (Moved(state.Groups, mean, size / 2), 0);
+            do
+            {
+                (rows, answer, fault) = Try(spots, ref tries, () => (Solved(state, middle, spots, end, whole, out var why), why));
+                if (answer is null)
+                    return null;
+                bodies = Bodies([.. middle.Zip(answer.Speeds, (group, speed) => group with { Speeds = speed })]);
+            }
+            while (More(spots, rows, answer, size, Entry, Enters));
+            (speeds, half) = (answer.Speeds, bodies);
+            if (!IsSmall(speeds, size, out fault))
+                return null;
+            mean = Mean(start, speeds);
+        }
+        places = [.. Moved(state.Groups, mean, size).Zip(speeds, (group, speed) => group with { Speeds = speed })];
+        bodies = Bodies(places);
 
-        var mean = Mean(start, speeds);
-        GroupState[] places = [.. Moved(state.Groups, mean, size).Zip(speeds, (group, speed) => group with { Speeds = speed })];
-        var bodies = Bodies(places);
-        after = Gaps(end, bodies);
+        // The same law as that of a push: the speed at the end of the piece, and the gap that it can still use.
+        double Entry(int i, int spot) =>
+            shapes.Speed(i, shapes.At(i, spot, state.Time + size / 2, bodies), end, bodies) + Math.Max(0, shapes.At(i, spot, state.Time, first).Gap) / size;
+
+        var pushes = answer!.Pushes;
+        // A piece that goes through a plane is only a trial (UpToPlane). A rim that falls flat goes through when its lowest place is on the other side.
+        after = Gaps(end, bodies, closed);
+        foreach (var i in Edges(closed))
+            after[i] = HasFlipped(i, closed, state.Time + size / 2, half) || HasFlipped(i, closed, end, bodies) ? double.NegativeInfinity : double.PositiveInfinity;
+        if (after.Any(gap => gap < Through))
+            return new(state, new(end, places, state.Contacts, state.Efforts), false, default, 0);
+
         var fall = Fall(bodies);
-        if (Corrected(places, rows, answer, after, size) is not { } corrected)
+        if (Corrected(places, rows, answer, [.. rows.Select(row => row.IsNormal ? shapes.At(row.Point!.Value, row.Spot, end, bodies).Gap : 0)], size) is not { } corrected)
         {
             fault = MotionFault.TooFast;
             return null;
         }
 
         var (contacts, efforts) = (new ContactState[points.Length], new double[2 * joints.Length]);
-        for (var i = 0; i < closed.Length; i++)
-            contacts[i] = new(closed[i], default);
+        bodies = Bodies(corrected);
+
+        // The correction turns the rim, so its other side is measured after it.
+        var gaps = Gaps(end, bodies, closed);
+        foreach (var i in Edges(closed))
+            after[i] = HasFlipped(i, closed, end, bodies) ? double.NegativeInfinity : gaps[i];
+        for (var i = 0; i < points.Length; i++)
+            contacts[i] = new(closed.Closed[i], default, LoadPlace(i, rows, pushes, end, bodies), closed.Flat[i]);
         for (var row = 0; row < rows.Count; row++)
         {
             if (rows[row].Point is { } point)
@@ -251,32 +306,112 @@ public sealed class GroundStep
             else
                 efforts[rows[row].Effort] = pushes[row] / size;
         }
-        bodies = Bodies(corrected);
         var work = rows.Select((row, i) => pushes[i] * row.Speed(mean)).Sum() + joints.Where(joint => joint.Motor is not null).Sum(joint =>
             size * (Command(joint.Motor!) - joint.Motor!.Brake * speeds[joint.Group][joint.Joint]) * mean[joint.Group][joint.Joint]);
         return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies));
     }
 
+    // The middle of the load of a contact that touches. Without a load, the lowest place.
+    private Vector3D LoadPlace(int point, List<Row> rows, double[] pushes, double time, BodyMotion[][] bodies)
+    {
+        int[] own = [.. Enumerable.Range(0, rows.Count).Where(row => rows[row].IsNormal && rows[row].Point == point)];
+        var load = own.Sum(row => pushes[row]);
+        return own.Length > 1 && load > 0
+            ? own.Select(row => shapes.At(point, rows[row].Spot, time, bodies).Place * (pushes[row] / load)).Aggregate((one, two) => one + two)
+            : shapes.At(point, GroundShapes.Lowest, time, bodies).Place;
+    }
+
+    // A place that gets its own push, the force that the search starts from, and the push along the normal of the last search.
+    private readonly record struct Spot(int Number, Vector3D Start, double Load = 0);
+
+    // The spots of each point that touches, at the start of the search: the force of the last step, and for a flat rim three spots around its place.
+    private List<Spot>[] FirstOf(GroundState state, Touching closed, BodyMotion[][] bodies) => [.. state.Contacts.Select((last, i) =>
+    {
+        if (!closed.Closed[i])
+            return new List<Spot>();
+        if (!closed.Flat[i])
+            return [new(GroundShapes.Lowest, last.Force)];
+        var (own, parts) = shapes.Around(i, last.IsFlat ? last.Place : shapes.Centre(i, bodies), bodies);
+        return own.Zip(parts, (spot, part) => new Spot(spot, last.Force * part)).ToList();
+    })];
+
+    // Three spots near each other can share one load in many ways, and the solve then finds no end. A flat rim then keeps two spots: the newest one, and the one
+    // that had the largest load. More looks at the others again, so an answer with fewer spots still obeys the law at each spot.
+    // Tries counts the solves: a rim that never finds its spots gives no answer.
+    private static (List<Row> Rows, Answer? Answer, MotionFault? Fault) Try(List<Spot>[] spots, ref int tries, Func<((List<Row> Rows, Answer? Answer) Found, MotionFault? Fault)> solve)
+    {
+        if (tries++ > GroundShapes.SpotCount)
+            return ([], null, MotionFault.NotSolved);
+        var (found, fault) = solve();
+        if (fault != MotionFault.NotSolved || spots.All(own => own.Count < 3))
+            return (found.Rows, found.Answer, fault);
+        for (var i = 0; i < spots.Length; i++)
+            if (spots[i].Count > 2)
+                spots[i] = [spots[i][..^1].MaxBy(spot => spot.Load), spots[i][^1]];
+        (found, fault) = solve();
+        return (found.Rows, found.Answer, fault);
+    }
+
+    // Gives each flat rim the spot that goes in the fastest, when it is faster than the limit. The next search starts with the whole load on it: the load goes to
+    // the side where the rim goes in. Without a new spot, it starts from the pushes of this search. False: no spot goes in.
+    private static bool More(List<Spot>[] spots, List<Row> rows, Answer answer, double size, Func<int, int, double> speed, double limit)
+    {
+        var more = false;
+        for (var i = 0; i < spots.Length; i++)
+        {
+            if (spots[i].Count < 2)
+                continue;
+            List<Spot> own = [.. spots[i].Select(spot => spot with
+            {
+                Start = Sum(rows.Select((row, r) => row.Point == i && row.Spot == spot.Number ? row.Axis * (answer.Pushes[r] / size) : default)),
+                Load = rows.Select((row, r) => row.IsNormal && row.Point == i && row.Spot == spot.Number ? answer.Pushes[r] : 0).Sum(),
+            })];
+            int[] others = [.. Enumerable.Range(0, GroundShapes.SpotCount).Except(own.Select(spot => spot.Number))];
+            if (others.Length > 0 && others.MinBy(spot => speed(i, spot)) is var worst && speed(i, worst) < limit)
+            {
+                own = [.. own.Select(spot => spot with { Start = default }), new(worst, Sum(own.Select(spot => spot.Start)))];
+                more = true;
+            }
+            spots[i] = own;
+        }
+        return more;
+
+        static Vector3D Sum(IEnumerable<Vector3D> all) => all.Aggregate(default(Vector3D), (one, two) => one + two);
+    }
+
     // A point that is new on its plane, and that still comes nearer, gets one push with no duration (ADR-0402 item 2). The others that touch push back in the same
     // solve. A friction or a motor has a limit, so it gives nothing in no time. Null with no fault: nothing lands.
-    private GroundPiece? Land(GroundState state, bool[] closed, out MotionFault? fault)
+    private GroundPiece? Land(GroundState state, Touching closed, out MotionFault? fault)
     {
         fault = null;
-        var lands = closed.Select((touches, i) => touches && !state.Contacts[i].IsClosed).ToArray();
-        if (!lands.Contains(true))
-            return null;
         double[][] before = [.. state.Groups.Select(group => group.Speeds)];
         var bodies = Bodies(state.Groups);
-        var rows = ContactRows(state, bodies, closed, state.Time, state.Time, 0);
-        if (!rows.Any(row => row.IsNormal && lands[row.Point!.Value] && row.Speed(before) - row.Target < -Closing))
+        double Speed(int point, int spot, BodyMotion[][] at) => shapes.Speed(point, shapes.At(point, spot, state.Time, at), state.Time, at);
+        if (!Enumerable.Range(0, points.Length).Any(i => closed.Flat[i]
+            ? !state.Contacts[i].IsFlat && Enumerable.Range(0, GroundShapes.SpotCount).Any(spot => Speed(i, spot, bodies) < -Closing)
+            : closed.Closed[i] && !state.Contacts[i].IsClosed && Speed(i, GroundShapes.Lowest, bodies) < -Closing))
+            return null;
+        if (Masses(state.Groups, bodies, 0, out fault) is not { } masses)
             return null;
 
-        if (Masses(state.Groups, bodies, 0, out fault) is not { } masses || Push(rows, masses, before, out fault) is not { } answer)
-            return null;
-        GroupState[] after = [.. state.Groups.Zip(answer.Speeds, (group, speeds) => group with { Speeds = speeds })];
+        var (spots, rows, answer, after, tries) = (FirstOf(state, closed, bodies), new List<Row>(), default(Answer), state.Groups, 0);
+        do
+        {
+            (rows, answer, fault) = Try(spots, ref tries, () => (Shock(out var why), why));
+            if (answer is null)
+                return null;
+            after = [.. state.Groups.Zip(answer.Speeds, (group, speeds) => group with { Speeds = speeds })];
+        }
+        while (More(spots, rows, answer, 1, (i, spot) => Speed(i, spot, Bodies(after)), -Closing));
+        (List<Row>, Answer?) Shock(out MotionFault? why)
+        {
+            var all = ContactRows(state, bodies, spots, state.Time, state.Time, 0);
+            return (all, Push(all, masses, before, out why));
+        }
+
         var mean = Mean(before, answer.Speeds);
         return new(
-            state, state with { Groups = after, Contacts = [.. state.Contacts.Select((contact, i) => contact with { IsClosed = closed[i] })] },
+            state, state with { Groups = after, Contacts = [.. state.Contacts.Select((contact, i) => contact with { IsClosed = closed.Closed[i], IsFlat = closed.Flat[i] })] },
             true, new(0, 0, rows.Select((row, i) => answer.Pushes[i] * row.Speed(mean)).Sum(), 0), Kinetic(Bodies(after)));
     }
 
@@ -285,6 +420,8 @@ public sealed class GroundStep
     private sealed record Row(int Group, double[] Column, int OtherGroup, double[]? OtherColumn, double Target, Push? Push, double Start)
     {
         public int? Point { get; init; }
+
+        public int Spot { get; init; }
 
         public Vector3D Axis { get; init; }
 
@@ -300,7 +437,7 @@ public sealed class GroundStep
 
     // The rows and the answer of a piece, from the machine at its middle.
     private (List<Row> Rows, Answer? Answer) Solved(
-        GroundState state, GroupState[] middle, bool[] closed, double[] gaps, double end, double whole, out MotionFault? fault)
+        GroundState state, GroupState[] middle, List<Spot>[] spots, double end, double whole, out MotionFault? fault)
     {
         var size = end - state.Time;
         var bodies = Bodies(middle);
@@ -328,10 +465,11 @@ public sealed class GroundStep
             free[i] = [.. speeds.Zip(masses[i].Solve(change), (speed, more) => speed + more)];
         }
 
-        var rows = ContactRows(state, bodies, closed, state.Time + size / 2, end, size);
+        var rows = ContactRows(state, bodies, spots, state.Time + size / 2, end, size);
+        var first = Bodies(state.Groups);
         for (var row = 0; row < rows.Count; row++)
             if (rows[row].IsNormal)
-                rows[row] = rows[row] with { Target = rows[row].Target - Math.Max(0, gaps[rows[row].Point!.Value]) / size };
+                rows[row] = rows[row] with { Target = rows[row].Target - Math.Max(0, shapes.At(rows[row].Point!.Value, rows[row].Spot, state.Time, first).Gap) / size };
         for (var i = 0; i < joints.Length; i++)
         {
             var (group, joint, friction, motor, _) = joints[i];
@@ -351,31 +489,29 @@ public sealed class GroundStep
 
     private static double Command(GroundMotor motor) => motor.Order is null ? motor.Command : 0;
 
-    // The three rows of each closed contact. The machine is at the time "at", and a floor that moves has its speed of the end of the piece. The search of the
+    // The three rows of each spot that touches. The machine is at the time "at", and a floor that moves has its speed of the end of the piece. The search of the
     // pushes starts from the forces of the last step. Size 0 is a landing: these forces then tell nothing.
-    private List<Row> ContactRows(GroundState state, BodyMotion[][] bodies, bool[] closed, double at, double end, double size)
+    private List<Row> ContactRows(GroundState state, BodyMotion[][] bodies, List<Spot>[] spots, double at, double end, double size)
     {
         var rows = new List<Row>();
-        for (var i = 0; i < points.Length; i++)
+        foreach (var (i, (spot, force, _)) in spots.SelectMany((own, i) => own.Select(spot => (i, spot))))
         {
-            if (!closed[i])
-                continue;
             var (of, on) = (points[i].Of, points[i].Plane.On);
-            var (_, normal) = Plane(points[i].Plane, at, bodies);
-            var place = Centre(points[i], bodies) - normal * points[i].Radius;
+            var (place, normal, _) = shapes.At(i, spot, at, bodies);
             var columns = Columns(of, bodies, place);
             var others = on is { } carrier ? Columns(carrier, bodies, place) : null;
-            var floor = points[i].Plane.Motion is { } motion ? SpeedAt(motion(end), place) : default;
-            var side = (Math.Abs(normal.X) < 0.6 ? new Vector3D(1, 0, 0) : new Vector3D(0, 1, 0)).Cross(normal).Unit();
+            var floor = points[i].Plane.Motion is { } motion ? GroundShapes.SpeedAt(motion(end), place) : default;
+            var side = GroundShapes.Side(normal);
             foreach (var axis in new[] { normal, side, normal.Cross(side) })
             {
                 double[] column = [.. columns.Select(speed => speed.Dot(axis))];
                 double[]? other = others is null ? null : [.. others.Select(speed => -speed.Dot(axis))];
                 if (other is not null && on!.Value.Group == of.Group)
                     (column, other) = ([.. column.Zip(other, (one, two) => one + two)], null);
-                rows.Add(new(of.Group, column, on?.Group ?? 0, other, floor.Dot(axis), axis == normal ? new Push(PushKind.Contact, points[i].Friction) : null, state.Contacts[i].Force.Dot(axis) * size)
+                rows.Add(new(of.Group, column, on?.Group ?? 0, other, floor.Dot(axis), axis == normal ? new Push(PushKind.Contact, points[i].Friction) : null, force.Dot(axis) * size)
                 {
                     Point = i,
+                    Spot = spot,
                     Axis = axis,
                 });
             }
@@ -460,10 +596,10 @@ public sealed class GroundStep
     private GroupState[]? Corrected(GroupState[] places, List<Row> rows, Answer answer, double[] gaps, double size)
     {
         var load = rows.Select((row, i) => row.IsNormal ? Math.Abs(answer.Pushes[i]) : 0).Sum();
-        int[] used = [.. Enumerable.Range(0, rows.Count).Where(i => rows[i].IsNormal && (answer.Pushes[i] > 1e-9 * Math.Max(load, WeightSize * size) || gaps[rows[i].Point!.Value] < 0))];
+        int[] used = [.. Enumerable.Range(0, rows.Count).Where(i => rows[i].IsNormal && (answer.Pushes[i] > 1e-9 * Math.Max(load, WeightSize * size) || gaps[i] < 0))];
         if (used.Length == 0)
             return places;
-        if (!used.All(i => Math.Abs(gaps[rows[i].Point!.Value]) <= LargestCorrection))
+        if (!used.All(i => Math.Abs(gaps[i]) <= LargestCorrection))
             return null;
 
         // Four corners of a block give one row too many, so a small number on the diagonal shares the correction.
@@ -472,7 +608,7 @@ public sealed class GroundStep
         for (var i = 0; i < used.Length; i++)
             for (var k = 0; k < used.Length; k++)
                 matrix[i, k] = answer.Rows[used[i], used[k]] + (i == k ? 1e-9 * mean : 0);
-        if (LinearSystem.Solve(matrix, [.. used.Select(i => -gaps[rows[i].Point!.Value])]) is not { } shifts)
+        if (LinearSystem.Solve(matrix, [.. used.Select(i => -gaps[i])]) is not { } shifts)
             return null;
         var pushes = new double[rows.Count];
         for (var i = 0; i < used.Length; i++)
@@ -510,32 +646,24 @@ public sealed class GroundStep
         return group.Linked.Bodies(Motions(state), root);
     })];
 
-    private (Vector3D Point, Vector3D Normal) Plane(GroundPlane plane, double time, BodyMotion[][] bodies) =>
-        (plane.On is { } on ? bodies[on.Group][on.Part] : plane.Motion?.Invoke(time)) is { } frame
-            ? (frame.Position + frame.Turn * plane.Point, frame.Turn * plane.Normal) : (plane.Point, plane.Normal);
+    // What can still come to its plane: the lowest place of a point that does not touch, and for a rim that touches on its edge, the point opposite to the one
+    // that touched at the start of the piece. This point comes to the plane when the rim falls flat. Null: it touches.
+    private ShapePlace? Open(int point, double time, BodyMotion[][] bodies, Touching closed) =>
+        !closed.Closed[point] ? shapes.At(point, GroundShapes.Lowest, time, bodies) : closed.IsOnEdge(point) ? shapes.Opposite(point, closed.Low[point], time, bodies) : null;
 
-    private static Vector3D Centre(GroundPoint point, BodyMotion[][] bodies)
-    {
-        var body = bodies[point.Of.Group][point.Of.Part];
-        return body.Position + body.Turn * point.Centre;
-    }
+    private IEnumerable<int> Edges(Touching closed) => Enumerable.Range(0, points.Length).Where(closed.IsOnEdge);
 
-    private static Vector3D SpeedAt(BodyMotion body, Vector3D place) => body.Velocity + body.TurnRate.Cross(place - body.Position);
+    // The lowest place of a rim on its edge is no longer on the side that touched at the start of the piece.
+    private bool HasFlipped(int point, Touching closed, double time, BodyMotion[][] bodies) =>
+        (shapes.At(point, GroundShapes.Lowest, time, bodies).Place - shapes.Centre(point, bodies)).Dot(closed.Low[point]) <= 0;
 
-    // How far each point is over its plane, in m.
-    private double[] Gaps(double time, BodyMotion[][] bodies) => [.. points.Select(point =>
-    {
-        var (place, normal) = Plane(point.Plane, time, bodies);
-        return normal.Dot(Centre(point, bodies) - place) - point.Radius;
-    })];
+    // How far each open point is over its plane, in m.
+    private double[] Gaps(double time, BodyMotion[][] bodies, Touching closed) => [.. points.Select((_, i) =>
+        Open(i, time, bodies, closed)?.Gap - (closed.IsOnEdge(i) ? StillTouch / 2 : 0) ?? double.PositiveInfinity)];
 
     // How fast each gap grows, in m/s.
-    private double[] GapSpeeds(double time, BodyMotion[][] bodies) => [.. points.Select(point =>
-    {
-        var (centre, (_, normal)) = (Centre(point, bodies), Plane(point.Plane, time, bodies));
-        var plane = point.Plane.On is { } on ? SpeedAt(bodies[on.Group][on.Part], centre) : point.Plane.Motion is { } motion ? SpeedAt(motion(time), centre) : default;
-        return normal.Dot(SpeedAt(bodies[point.Of.Group][point.Of.Part], centre) - plane);
-    })];
+    private double[] GapSpeeds(double time, BodyMotion[][] bodies, Touching closed) =>
+        [.. points.Select((_, i) => Open(i, time, bodies, closed) is { } place ? shapes.Speed(i, place, time, bodies) : 0)];
 
     private double Kinetic(BodyMotion[][] bodies) => groups.Select((group, i) => group.Linked.Energy(bodies[i]).Kinetic).Sum();
 
