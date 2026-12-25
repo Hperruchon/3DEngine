@@ -1,0 +1,89 @@
+---
+id: 0811
+title: The word of a gap holds for the true round faces
+status: Active
+phase: P0.504
+opened: 2026-12-25
+depends-on: [0807]
+governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0182, 0188, 0191, 0192, 0194, 0200, 0206, 0210, 0215, 0225, 0229, 0239, 0250, 0252, 0253, 0254, 0275, 0276, 0287, 0288, 0290, 0298, 0299, 0302, 0303, 0401, 0403]
+writes:
+  create:
+    - tasks/TASK-0811-the-word-of-a-gap-beside-a-round-face.md
+    - Design.Core/Queries/GapLimit.cs
+    - Design.Core/Queries/RoundFaces.cs
+    - Design.Tests/Queries/RoundGapLimitTests.cs
+    - docs/adr/0403-the-word-of-a-gap-beside-a-round-face.md
+  modify:
+    - tasks/TASK-0811-the-word-of-a-gap-beside-a-round-face.md
+    - Design.Core/Queries/CheckFitsQueryHandler.cs
+    - Design.Core/Queries/CheckInterferenceQuery.cs
+    - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+    - Design.Core/Queries/CheckWallsAndGapsQuery.cs
+    - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
+    - Design.Core/Queries/RoundGap.cs
+    - Design.Tests/Fits/NoFunctionTests.cs
+    - docs/adr/0253-the-rule-of-a-gap-in-the-pair-check.md
+    - docs/adr/0299-the-check-of-a-gap-and-what-is-a-wall.md
+    - docs/adr/0303-the-parts-with-no-function.md
+    - docs/adr/0401-one-rule-for-a-body-with-a-fault.md
+    - docs/adr/README.md
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/limits.md
+    - docs/roadmap.md
+    - eng/quick-check/readers.txt
+    - eng/quick-check/slow-tests.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/**/Cases/**
+    - testdata/**
+---
+
+# TASK-0811 — The word of a gap holds for the true round faces
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+The second codebase review of 2026-12-25 found a false "pass" (E290, high). Two checks compared the limit with the gap of the 64 flat faces that
+draw a round part. For a shaft of radius 100 that touches a plate, the check read a gap of 0.12 mm.
+
+## Goal
+
+The word of a gap limit holds for the true shapes, and two checks give the same word for the same pair.
+
+## Scope (in)
+
+- E290: one function, `GapLimit`, compares the gap of a pair with its limit. `CheckInterference` and `CheckWallsAndGaps` call it.
+- E282: a gap on its limit passes in `CheckInterference`, as in the walls.
+- E283: an excluded body has no gap check, and a function that names it does not count in `CheckFits`.
+
+## Scope (out)
+
+- The number of the gap: it stays the gap of the drawing.
+- The round faces of an STL model, which has none that the app knows.
+- The wall limit beside a round face.
+
+## Acceptance criteria
+
+- [x] Each case of the review that said "pass" for a false reason does not say it now.
+- [x] A pair of flat faces keeps its word beside a large round face.
+- [x] One test gives the same pairs to the two checks and demands the same word.
+- [x] A second calculation of the true gap agrees with each word on random parts.
+- [ ] Another agent reviewed the change.
+
+## Progress
+
+- 2026-12-25: the shared function, the two checks, the tests and ADR-0403 are written.
+
+## Outcome
+Status: Active
+
+## Method
+Mechanical: a test gives each pair to the two checks and demands the same word.
+Judgement:  the depth goes with the face that is near and not with the whole body, so a good flat pair keeps its "pass".
+Weakest:    the word is "undecided" for a true gap that is within the depth of the limit, when neither the axis nor the centre decides.
+Self-review: a judge with its own geometry compared the words of random round parts before the first commit.

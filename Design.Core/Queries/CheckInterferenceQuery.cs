@@ -89,5 +89,6 @@ public sealed record InterferenceInfo(IReadOnlyList<PairCheck> Pairs)
 
     // ADR-0253 items 2 and 3 (row P13b, TASK-0569): the rule of a gap, null when the query names no requirement. One item for each
     // pair, in the order of the pairs. A pair with a fault fails, and each other pair in contact is undecided. The class is DependsOnData.
+    // ADR-0403: the word holds for the true round faces, and an excluded body has no item unless the query names it.
     public LimitCheck? Gaps { get; init; }
 }

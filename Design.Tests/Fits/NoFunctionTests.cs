@@ -301,6 +301,21 @@ public sealed class NoFunctionTests
         Assert.Empty((await Check(objects)).Lines);
     }
 
+    // ADR-0403 item 4 (finding E283): a good function that names an excluded body does not count, so nothing is verified.
+    [NativeManifoldFact]
+    public async Task A_Function_That_Names_An_Excluded_Body_Does_Not_Count()
+    {
+        using var objects = new PlantedObjects();
+        var (block, lid) = (await objects.Block(0, 10, 0, 10, 0, 10), await objects.Block(0, 10, 0, 10, 10, 20));
+        await Fit(objects, FitRecord.Rest, await Face(objects, lid, 'z', -1, 10), await Face(objects, block, 'z', 1, 10));
+        Assert.Equal("good", (await Check(objects)).Verdict);
+
+        await objects.Session.Apply(new SetBodyRoleCommand { CommandId = Guid.NewGuid(), BodyId = lid, Role = BodyRecord.Excluded });
+
+        var info = await Check(objects);
+        Assert.Equal(("not-verified", 0), (info.Verdict, info.Lines.Count));
+    }
+
     // The count of the work: the middle block is read one time for its two neighbours, and a body that is far is not read.
     [NativeManifoldFact]
     public async Task The_Work_Is_Done_One_Time_For_Each_Body()

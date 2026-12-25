@@ -69,20 +69,14 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
         // More than the depth of the facets under a true surface of the body, and 0 for a body with flat faces only. A file of triangles does
         // not say its true faces, so it has the depth of a round face with no curve.
-        public double Depth => _depth ??= IsMesh ? 0.01 * Diagonal(Box)
-            : Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => IsRound(group.Key))
-                .Select(group => RoundGap.FacetDepth(Curves.GetValueOrDefault(group.Key), [.. group.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]))
-                .DefaultIfEmpty(0).Max();
+        public double Depth => _depth ??= IsMesh ? 0.01 * Diagonal(Box) : Faces.Depth;
 
-        // The same depth for each round face that turns outward. The true surface of a hole is farther than its facets.
-        private Dictionary<FaceTag, double>? _outward;
+        // ADR-0403 item 1: the round faces, with the same depths as the gap limits.
+        private RoundFaces? _faces;
 
-        public IReadOnlyDictionary<FaceTag, double> Outward => _outward ??= Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => IsRound(group.Key))
-            .Select(group => (group.Key, Curve: Curves.GetValueOrDefault(group.Key), Pieces: group.Select(polygon => new NearestPoints.Piece(polygon.Vertices)).ToList()))
-            .Where(face => face.Curve is null || !Inward(face.Curve, face.Pieces[0])).ToDictionary(face => face.Key, face => RoundGap.FacetDepth(face.Curve, face.Pieces));
+        private RoundFaces Faces => _faces ??= new RoundFaces(Solid, Curves);
 
-        // The base of the curve is on the axis, so a facet of a hole turns toward it.
-        public static bool Inward(SideCurve curve, NearestPoints.Piece facet) => facet.Normal.Dot(facet.Vertices[0] - curve.Base).Sign < 0;
+        public IReadOnlyDictionary<FaceTag, double> Outward => Faces.Outward;
 
         private static double Diagonal((Vector3R Low, Vector3R High) box) => Math.Sqrt((box.High - box.Low).Dot(box.High - box.Low).ToDouble());
 
@@ -99,7 +93,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
         public RoundGap.Shape Round => new(Solid, Curves, Meets);
 
-        public bool IsRound(FaceTag tag) => Curves.ContainsKey(tag) || MeasureTarget.IsCurved(Solid, tag);
+        public bool IsRound(FaceTag tag) => Faces.IsRound(tag);
     }
 
     public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -112,6 +106,10 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         {
             ct.ThrowIfCancellationRequested();
             var job = Find(document, fit);
+
+            // ADR-0403 item 4: an excluded body has no check of a gap, so a function on one of its faces does not count.
+            if (job.Stopped is null && document.Bodies.Any(body => (body.Handle.Id == job.BodyA || body.Handle.Id == job.BodyB) && body.Role == BodyRecord.Excluded))
+                continue;
             foreach (var id in job.Stopped is null ? new[] { job.BodyA, job.BodyB } : [])
             {
                 if (parts.ContainsKey(id))
@@ -690,7 +688,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 var pieces = face.Select(polygon => new NearestPoints.Piece(polygon.Vertices)).ToList();
                 var curve = body.Curves.GetValueOrDefault(face.Key);
 
-                if (!holes && curve is not null && Shape.Inward(curve, pieces[0]))
+                if (!holes && !body.Outward.ContainsKey(face.Key))
                     continue;
                 var reach = Rational.FromDouble(length + RoundGap.FacetDepth(curve, pieces));
                 foreach (var piece in pieces)

@@ -498,12 +498,13 @@ internal sealed class RoundGap
         }
     }
 
-    // More than the depth of a facet under its true surface. A full turn has 64 facets, so the depth is 0.0012 of the radius for a cylinder
-    // and a cone. A ball has fewer facets along one way. A round face with no curve in the design has the size of its box.
+    // More than the depth of a facet under its true surface. A full turn has 64 facets, so the depth is 0.001205 of the radius for a cylinder
+    // and a cone. The longest side of a triangle of a ball has two steps, one along each way, so its depth is 0.002408 of the radius. A round
+    // face with no curve in the design has the size of its box.
     internal static double FacetDepth(SideCurve? curve, List<NearestPoints.Piece> pieces)
     {
         if (curve is not null)
-            return curve.Radius.ToDouble() * (curve.Kind == SideCurveKind.Sphere ? 0.035 : 0.0025);
+            return curve.Radius.ToDouble() * (curve.Kind == SideCurveKind.Sphere ? 0.0025 : 0.00125);
         var box = new NearestPoints.Tree(pieces).Nodes[0];
         return 0.01 * Math.Sqrt((box.High - box.Low).Dot(box.High - box.Low).ToDouble());
     }

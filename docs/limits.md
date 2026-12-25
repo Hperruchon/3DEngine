@@ -66,8 +66,10 @@ B3.3 opens these corners. A body with a round and a hole gives the volume of its
   it can be in the way (ADR-0401).
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
-- The gap limit of `CheckWallsAndGaps` and of `CheckInterference` measures the 64 flat faces of a round part. The true gap can be smaller: by
-  0.0012 x the radius for a cylinder and about 0.0024 x for a sphere, and the errors of the two parts add. The word can be "pass" for two parts that touch (E290 of the review of 2026-12-25-b). `CheckFits` does not have this fault.
+- The gap of a round part is the gap of its 64 flat faces. The word of its limit holds for the true part (ADR-0403), but the number can differ by
+  0.0012 x the radius of a cylinder and 0.0024 x the radius of a ball, for each of the two parts. When this decides, the word is "undecided".
+- An STL model does not say which of its faces is round, so the word of its gap is for its triangles. A torus that a cut makes very small can have a gap
+  smaller than its word says.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.

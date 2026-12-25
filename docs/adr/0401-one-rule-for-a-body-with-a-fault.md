@@ -1,14 +1,15 @@
 ---
 id: 0401
 title: One rule for a body with a fault, and a check that did not look does not pass
-status: Accepted
+status: Amended
 topic: Queries, geometry
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0037', '0048', '0197', '0252', '0253', '0256', '0264']
-amended-by: []
+amended-by: ['0403']
 affects:
+  - Design.Core/Queries/GapLimit.cs
   - Design.Core/BodyFaults.cs
   - Client.App/BodyActions.cs
   - Design.Core/DiagnosticCodes.cs
@@ -89,3 +90,4 @@ test fails the test.
 ## History
 
 - 2026-12-25 · TASK-0807 · Written.
+- 2026-12-25 · TASK-0811 · Amended by ADR-0403: the tolerance and the excluded body are now in `CheckInterference` and `CheckFits` too.

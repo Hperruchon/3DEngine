@@ -35,11 +35,12 @@ public sealed record GapMeasure(Guid BodyIdA, Guid BodyIdB, double Gap, DatumPoi
 
 // ADR-0252 items 3 and 4 (row K30b, TASK-0568): the result of one measure against the limit of a requirement. BodyIdB is the
 // second body of a gap, null for a wall. Value is the measure, null for a body with no wall or for no gap. Outcome is "pass",
-// "fail" or "undecided" (a wall that is not complete and not below the limit, or two bodies in contact, ADR-0299 item 1).
+// "fail" or "undecided" (a wall that is not complete and not below the limit, two bodies in contact, ADR-0299 item 1, or a gap that a round face
+// can make smaller than its drawing, ADR-0403).
 public sealed record LimitItem(Guid BodyId, Guid? BodyIdB, double? Value, string Outcome, bool MeshOnly);
 
 // ADR-0252 items 2 to 5: the check of one requirement. Measure is "wall" or "gap". Limit is the value of the requirement in mm.
-// Items holds one item for each wall, or the item of the smallest gap and one item for each pair of bodies in contact. Outcome is "fail" when an item
+// Items holds one item for each wall, or the item of the gap with the worst word and one item for each pair of bodies in contact. Outcome is "fail" when an item
 // fails, else "undecided" when an item is undecided, else "pass". Basis is DependsOnData: the limit is data of the Document.
 public sealed record LimitCheck(Guid RequirementId, string Measure, double Limit, string Outcome, IReadOnlyList<LimitItem> Items, CheckBasis Basis)
 {

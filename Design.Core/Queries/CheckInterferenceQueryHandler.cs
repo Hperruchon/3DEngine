@@ -3,6 +3,7 @@ using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
+using Design.Core.Drawing;
 using Design.Kernel;
 
 namespace Design.Core.Queries;
@@ -95,12 +96,17 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
             return Refused(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
                 $"The check holds {pieces} pieces of its bodies, above the limit of {PieceLimit} (ADR-0206 item 4). Give fewer bodies with bodyIds, or bodies with fewer facets."));
 
+        // ADR-0403 items 1 and 4: the round faces of the design for the gap rule. An excluded body has no check of the gap, unless the query names it.
+        var curves = gapRule is null ? []
+            : parts.Where(part => check.BodyIds is not null || part.Record.RoleOrPrint != BodyRecord.Excluded).ToDictionary(part => part.Id, part => GapLimit.Curves(document, part));
+
         var workLimit = check.WorkLimit;
-        return token => Rest(parts, intended, joined, gapRule, workLimit, token);
+        return token => Rest(parts, intended, joined, gapRule, curves, workLimit, token);
     }
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
-    private static QueryHandlerResult Rest(List<Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, (Guid Id, double Limit)? gapRule, long workLimit, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, (Guid Id, double Limit)? gapRule,
+        Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>?> curves, long workLimit, CancellationToken ct)
     {
         var bodies = new List<Body>(parts.Count);
         foreach (var part in parts)
@@ -138,15 +144,12 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
         }
 
         // ADR-0253 items 2 and 3: each pair against the value of the requirement. ADR-0303 item 5: the function of a contact decides, and
-        // CheckFits reads it, so a contact is undecided, also for a joint, a group or an intended pair.
+        // CheckFits reads it, so a contact is undecided, also for a joint, a group or an intended pair. ADR-0403: one function gives the word.
+        var sides = bodies.Where(body => curves.ContainsKey(body.Id)).ToDictionary(body => body.Id, body => new GapLimit.Side(body, curves[body.Id]));
         var gaps = gapRule is { } rule
             ? CheckWallsAndGapsQueryHandler.Verdict(rule.Id, LimitCheck.Gap, rule.Limit, [.. pairs
-                .Select(pair => new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair switch
-                {
-                    { Class: PairClass.Apart } => pair.Gap < rule.Limit ? LimitCheck.Fail : LimitCheck.Pass,
-                    { Fault: true } => LimitCheck.Fail,
-                    _ => LimitCheck.Undecided,
-                }, pair.MeshOnly))])
+                .Where(pair => sides.ContainsKey(pair.BodyIdA) && sides.ContainsKey(pair.BodyIdB))
+                .Select(pair => GapLimit.Item(pair, sides[pair.BodyIdA], sides[pair.BodyIdB], rule.Limit, ct))])
             : null;
 
         return QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used, Gaps = gaps });

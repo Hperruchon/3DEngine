@@ -1,13 +1,13 @@
 ---
 id: 0303
 title: The parts that overlap, touch or are near with no function
-status: Accepted
+status: Amended
 topic: Geometry, assembly, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0253', '0299']
-amended-by: []
+amended-by: ['0403']
 affects:
   - Design.Core/Queries/CheckFitsQuery.cs
   - Design.Core/Queries/CheckFitsQueryHandler.cs
@@ -96,3 +96,4 @@ which is slow for a plate with many holes.
 ## History
 
 - 2026-12-25 · TASK-0664 · Written.
+- 2026-12-25 · TASK-0811 · Amended by ADR-0403: item 5. An overlap that only the drawing of a hole can make is undecided.
