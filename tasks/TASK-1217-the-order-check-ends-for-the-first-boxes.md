@@ -1,7 +1,7 @@
 ---
 id: 1217
 title: The order check ends for box 1 and for the hinge box
-status: Active
+status: Done
 phase: B5.1
 opened: 2026-12-25
 depends-on: [1213]
@@ -97,3 +97,4 @@ of the catch, 1-C and 2-F again, and they agree. It found one medium and one low
 - 2026-12-25: rebased on v0.710. The lists and the ledger entry are written.
 - 2026-12-25: the findings of the review are corrected. An area above the range of a double made each overlap a rounding, also before this task. Two sentences of
   ADR-0611 were too strong.
+- 2026-12-25: the quick check passes on the content of v0.712. The task is done.

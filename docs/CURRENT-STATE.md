@@ -642,7 +642,7 @@ A second agent calculated C8 to C14, C16 to C18, C30 and C33 with its own progra
 one high finding (the recess of C18), two medium and four low findings, and each one is corrected. C30 is by formula, not on a mesh. Android : pas encore vérifié. This task did not read a run of main.
 New tests: none. New diagnostic codes: none. Open findings: none.
 
-## v0.711 — The order check ends for box 1 and for the hinge box (B5.1, TASK-1217)
+## v0.712 — The order check ends for box 1 and for the hinge box (B5.1, TASK-1217)
 
 `CheckAssemblyOrder` now looks for the first place where a move can make a shared volume (ADR-0611). Before, it looked at each touch of the move.
 
