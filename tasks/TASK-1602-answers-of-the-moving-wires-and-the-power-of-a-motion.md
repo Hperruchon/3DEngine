@@ -1,7 +1,7 @@
 ---
 id: 1602
 title: The expected answers of the sensors, of a wire through a joint and of the power of a motion
-status: Active
+status: Done
 phase: S6.0
 opened: 2026-12-25
 depends-on: [0644]
@@ -46,12 +46,26 @@ Out: cases 1 to 35 and 45 to 49 (row S5.0), and the code.
 
 ## Acceptance criteria
 
-- [ ] Each case of the row has its file.
-- [ ] Cases 42 and 43 also have the line of the 6 V row.
-- [ ] A second agent calculated the numbers with a separate program, and the two sets agree inside the tolerance.
-- [ ] Each place where the sheet is not clear is in the notes of its case.
+- [x] Each case of the row has its file.
+- [x] Cases 42 and 43 also have the line of the 6 V row.
+- [x] A second agent calculated the numbers with a separate program, and the two sets agree inside the tolerance.
+- [x] Each place where the sheet is not clear is in the notes of its case.
+
+## Outcome
+
+See the ledger entry v0.644.
+
+## Method
+
+Mechanical: the numbers, which a program writes into the files.
+Judgement: the line of the 6 V row below 6 V, and the words with the spread of 4.2.
+Weakest: the limit 2 of case 40 comes from a search, which is no proof.
+
+Self-review: another agent calculated the numbers again with its own program and read each word. It found 1 high, 1 medium and 3 low
+findings in the files. Each one is corrected.
 
 ## Progress
 
+- 2026-12-25: done at v0.644.
 - 2026-12-25: the review by another agent is applied: the spread of 4.2 decides the words of case 42, and the inputs are complete.
 - 2026-12-25: opened, with the ten files. Two programs agree on each number.

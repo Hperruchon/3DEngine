@@ -868,6 +868,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
 - B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
 - B6.0 — The expected answers of "Répéter" and "Miroir" exist before their code. v0.640, TASK-1201.
+- S6.0 — The expected answers of a moving wire and of the power of a motion exist before their code. v0.644, TASK-1602.
 - P0.283 — The test of the emulator waits before Back, so Android does not lose the key. v0.643, TASK-1601.
 - S5.0 — The expected answers of parts, wires and box exist before their code. v0.642, TASK-1611.
 - P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
@@ -1859,7 +1860,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S6.0 | Answers of E5 to E7: cases 36 to 44 and 50. | step 7, control |
+| S6.0 | Answers of E5 to E7: cases 36 to 44 and 50. Done at v0.644 (TASK-1602). | step 7, control |
 | S6.1 | Column "Programmer": the four folded lines under the list (Scène, Capteurs, Conditions, Essais), and the full list: group, repeat, wait with a maximum, output. The line Scène is absent until S7.13 brings the floor. | step 7, control |
 | S6.2 | Sensors with names, in the orders. | step 7, control |
 | S6.3 | Wire through a joint, calculation. | step 7, control |
