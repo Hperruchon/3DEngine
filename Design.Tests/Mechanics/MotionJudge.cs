@@ -66,8 +66,8 @@ internal sealed class SpringBetweenPoints(int body, Vector3D point, int against,
     private double Push(double now, double speed) => stiffness * (length - now) - damping * speed;
 }
 
-// A drag at a point of a part, and a push there that changes with the time.
-internal sealed class DragAndPush(int body, Vector3D point, double size, Vector3D push) : IForceSource
+// A drag at a point of a part, and a push there that goes back and forth. Its rate is in rad/s.
+internal sealed class DragAndPush(int body, Vector3D point, double size, Vector3D push, double rate) : IForceSource
 {
     public int StateSize => 0;
 
@@ -84,7 +84,7 @@ internal sealed class DragAndPush(int body, Vector3D point, double size, Vector3
 
     public MassPointJudge.Push Push(double time, MassPointJudge.Moving[] places) => new(body, null, point, Push(time, MassPointJudge.On(places[body].Speed, point)));
 
-    private Vector3D Push(double time, Vector3D speed) => speed * (-size * speed.Length()) + push * Math.Sin(3 * time);
+    private Vector3D Push(double time, Vector3D speed) => speed * (-size * speed.Length()) + push * Math.Sin(rate * time);
 }
 
 // A push along x that comes late: what it remembers goes to its size with a delay. With a constant size, the closed form gives the motion.

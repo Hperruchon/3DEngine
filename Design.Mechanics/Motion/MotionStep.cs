@@ -24,7 +24,7 @@ public enum MotionFault
     // The numbers still change at the smallest step.
     NotSettled,
 
-    // A spring or a damper is too fast for the step.
+    // A spring, a damper or the change of an outside force is too fast for the step.
     TooFast,
 
     // A joint moves almost no mass.
