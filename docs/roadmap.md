@@ -81,6 +81,7 @@ row that left is never used again.
 - P0.287 — One description for each kind of record, so a new kind needs one file and one line. v0.656, TASK-0657, ADR-0297.
 - S1.2 — A bar has its laws, with a low side, a high side and a word. v0.657, TASK-1613.
 - B1.1 — The function of the gap between two faces is saved, and one table gives its range. v0.658, TASK-0659, ADR-0298.
+- S5.2 — The voltages and the currents of a circuit. v0.659, TASK-0803.
 
 ## Track 0 — Foundations
 
@@ -537,7 +538,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. Done at v0.642 (TASK-1611). | step 7, electronics |
 | S5.1 | Decision and empty module `Design.Electric`. Done at v0.655 (TASK-0802). | step 7, electronics |
-| S5.2 | Solver. | step 7, electronics |
+| S5.2 | Solver. Done at v0.659 (TASK-0803). | step 7, electronics |
 | S5.3 | Models, sign rule, missing number. | step 7, electronics |
 | S5.4 | Fuse, short circuit, heat of a wire, battery. | step 7, electronics |
 | S5.5 | Saved data 1: sheet and component. One sheet for a motor, shared with S3.2. | step 7, electronics |

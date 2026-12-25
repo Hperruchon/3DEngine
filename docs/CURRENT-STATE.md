@@ -1334,3 +1334,22 @@ each planted error of the five cases. The function survives undo, redo, save and
 design. A review by another agent found no critical, no high, 2 medium and 4 low findings. All are corrected, and it accepts ADR-0298. The app
 was not started by hand. This task did not read a run of main. New tests: 54. New diagnostic codes: 3 (`E-FIT-INVALID`, `E-FIT-NOT-FOUND`,
 `E-FIT-ID-IN-USE`).
+
+## v0.659 — The app can calculate the voltages and the currents of a circuit (S5.2, TASK-0803)
+
+A person sees no change. `CheckElectric` (S5.6) is the first program that calls the solver.
+
+- `CircuitSolver.Solve` gives the voltage of each net and of each load, and the current of each conductor and each source. A load is a resistance, a
+  constant current or a constant power.
+- A load with no way back, a load with no source and a voltage that falls each get a state, and no number (ADR-0400 item 4).
+- A circuit near its largest power can look settled when it is not stable. The pivots of the elimination prove that it is stable. Without this
+  proof the answer is "collapse".
+- `CircuitChecks` compares with a limit (equal is permitted) and refuses two sources on one plus net. `Wire.Ohm` gives the resistance of a wire.
+- The sheet `electronique`, section 4.3, changes. No exchange of rows. The loop starts at the sum of the sources. It stops at a step of 1e-10. A loop that
+  does not settle is "not verified" in place of "refused", because it proves nothing.
+- One load that falls gives "collapse" to each load of its island. S5.6 must find the cause before it names a part.
+
+The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Nineteen planted faults of nineteen made a test fail. Another agent compared the solver with its own
+program: no wrong "solved" in 60,000 random circuits, and at most 1.0e-13 V of difference in the usual ones. Its two reviews found 1 high, 4 medium
+and 6 low findings, all corrected. The high one: a load with no way back had a number. New tests: 15. New diagnostic codes: 0. Open entries: 4 of 15.
+These results are local, on Windows. The phone was not used.
