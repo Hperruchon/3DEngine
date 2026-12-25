@@ -20,7 +20,7 @@ affects:
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App.Tests/JointTurnTests.cs
   - Client.App.Tests/JointTurnImageTests.cs
 enforced-by: Client.App.Tests/JointTurnTests.cs

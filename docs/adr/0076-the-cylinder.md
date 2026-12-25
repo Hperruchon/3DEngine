@@ -20,7 +20,7 @@ affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
 enforced-by: Design.Tests/Commands/CreateCylinderCommandTests.cs
 ---
 

@@ -127,5 +127,6 @@ Out: each other screen of the old window. The rows of section 5.1 replace them.
 
 ## Progress
 
+- 2026-12-25: the actions of the window have their new name and their new folder.
 - 2026-12-25: a picture test of the screws passes on the old code.
 - 2026-12-25: opened on the branch `p0289-window-frame`.

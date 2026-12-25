@@ -42,7 +42,7 @@ public sealed class SectionViewTests
     private static Vector2 Mid(Vector4 box) => new((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
 
     // A tap on the middle of an item, and a frame after it; the actions of the tap.
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, string item)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, string item)
     {
         ui.TakeActions();
         var at = Mid(ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item} at {display}."));

@@ -12,7 +12,7 @@ affects:
   - Client.App/PhoneLifecycle.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/BodyActions.cs
   - Client.Android/**
 enforced-by: Client.App.Tests/CutUiTests.cs

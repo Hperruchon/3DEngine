@@ -18,7 +18,7 @@ affects:
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
 enforced-by: Client.App.Tests/FaceSelectionTests.cs
 ---
 

@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 `SessionScreen` is the render loop of the desktop and of the phone. It needs a window and a swapchain, so no test
 constructs it. Until this task it also held the dispatch of each action of the panel (a switch of about 70 kinds of
-`PanelAction`) and the flow of the armed taps of the scene: a sketch on a face, "Snap", "Joint", "Fix here" and "Face on
+`WindowAction`) and the flow of the armed taps of the scene: a sketch on a face, "Snap", "Joint", "Fix here" and "Face on
 face".
 
 Finding V246 of the codebase review of 2026-12-06 said that no test runs the code of the host for "Turn", "Snap" and "Joint".

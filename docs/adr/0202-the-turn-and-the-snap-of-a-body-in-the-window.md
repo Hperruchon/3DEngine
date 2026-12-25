@@ -18,7 +18,7 @@ affects:
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App.Tests/BodyPlaceTests.cs
 enforced-by: Client.App.Tests/BodyPlaceTests.cs
 notes: Phase R27, TASK-0503. The owner told the window lane to start R27 on 2026-11-29; the choices of this ADR take the recommended option, as the standing order of 2026-11-28 did; no change of Design.Contracts or of Design.Core.

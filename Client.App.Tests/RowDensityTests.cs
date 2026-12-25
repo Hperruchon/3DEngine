@@ -33,7 +33,7 @@ public sealed class RowDensityTests
         => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     // A tap on the middle of an item, and a frame after it; the actions of the tap.
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, string item, IReadOnlyList<LiveBody>? bodies = null)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, string item, IReadOnlyList<LiveBody>? bodies = null)
     {
         ui.TakeActions();
         var at = Mid(Rectangle(ui, item));

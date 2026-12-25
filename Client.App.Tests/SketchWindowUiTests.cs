@@ -65,7 +65,7 @@ public sealed class SketchWindowUiTests
         Step(ui, panel);
     }
 
-    private static IReadOnlyList<PanelAction> Taps(DeviceKind kind, SketchPanel? panel, params string[] items)
+    private static IReadOnlyList<WindowAction> Taps(DeviceKind kind, SketchPanel? panel, params string[] items)
     {
         using var ui = Opened(panel);
         foreach (var item in items)
@@ -82,7 +82,7 @@ public sealed class SketchWindowUiTests
     {
         var actions = Taps(kind, null, [.. WindowUi.NewSketchButtons.SelectMany(button => new[] { WindowUi.RingTextItem(WindowUi.PartSketchLabel), WindowUi.RingTextItem(button.Label) })]);
 
-        Assert.Equal(Datums.All.Select(datum => (PanelAction)new NewSketchAction(datum.Id)), actions);
+        Assert.Equal(Datums.All.Select(datum => (WindowAction)new NewSketchAction(datum.Id)), actions);
     }
 
     // With no active sketch, the window lists each live sketch with Edit, and shows nothing when no

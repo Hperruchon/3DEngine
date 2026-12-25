@@ -20,7 +20,7 @@ internal sealed class FaceArm
 
     // The change of the arm for an action of the panel, and the message of the line of the document, or null when the
     // action does not touch the arm.
-    public string? Panel(PanelAction action, bool sketchActive)
+    public string? Panel(WindowAction action, bool sketchActive)
     {
         ArgumentNullException.ThrowIfNull(action);
         switch (action)

@@ -30,7 +30,7 @@ public sealed class RingDimensionsTests
         ui.Frame(1f / 60f, display, Vector2.One, [body], body.Id, null, ringCentre: display / 2f, ringBody: 120f, history: body.Kind == "Extrude" ? Made : [Made[0]]);
     }
 
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, LiveBody body, string item)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, LiveBody body, string item)
     {
         ui.TakeActions();
         var at = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");

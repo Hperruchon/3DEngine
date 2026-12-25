@@ -170,7 +170,7 @@ public sealed class ProposalArcTests
     {
         var display = new Vector2(width, height);
         var card = Card();
-        foreach (var (item, expected) in new[] { (WindowUi.ProposalAcceptItem, (PanelAction)new AcceptProposalAction(card.Id)), (WindowUi.ProposalRejectItem, new RejectProposalAction(card.Id)) })
+        foreach (var (item, expected) in new[] { (WindowUi.ProposalAcceptItem, (WindowAction)new AcceptProposalAction(card.Id)), (WindowUi.ProposalRejectItem, new RejectProposalAction(card.Id)) })
         {
             using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
             LiveSketchFrame(ui, [card], display);
@@ -283,7 +283,7 @@ public sealed class ProposalArcTests
         var onTools = 0;
         var words = ui.ProposalWords;
         // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject gives no action and opens the reasons, which a second tap closes.
-        foreach (var (item, word, expected) in new[] { (WindowUi.ProposalRejectItem, words[0], (PanelAction?)null), (WindowUi.ProposalAcceptItem, words[1], new AcceptProposalAction(card.Id)) })
+        foreach (var (item, word, expected) in new[] { (WindowUi.ProposalRejectItem, words[0], (WindowAction?)null), (WindowUi.ProposalAcceptItem, words[1], new AcceptProposalAction(card.Id)) })
         {
             var middle = Middle(Item(ui, item));
             var points = new[] { Vector2.Zero, new Vector2(16, 0), new Vector2(-16, 0), new Vector2(0, 16), new Vector2(0, -16) }.Select(offset => middle + offset)
@@ -532,7 +532,7 @@ public sealed class ProposalArcTests
     public void The_Actions_That_Change_The_Document_Wait_For_An_Accept()
     {
         var body = Guid.NewGuid();
-        PanelAction[] held =
+        WindowAction[] held =
         [
             new UndoAction(), new RedoAction(), new CreateBoxAction(10, 10, 10), new MoveBodyAction(body, 1, 0, 0),
             new SetDistanceAction(body, 20), new RenameBodyAction(body, "Plate"), new SetVisibleAction(body, false),
@@ -540,7 +540,7 @@ public sealed class ProposalArcTests
         ];
         foreach (var action in held)
             Assert.True(AcceptHold.Holds(action), $"{action.GetType().Name} is not held.");
-        PanelAction[] free =
+        WindowAction[] free =
         [
             new SelectBodyAction(body), new FrameAction(), new HomeAction(), new HomeViewAction(), new CloseHomeAction(), new EditDistanceAction(body),
             new AcceptProposalAction(body), new RejectProposalAction(body),
@@ -559,7 +559,7 @@ public sealed class ProposalArcTests
     [Fact]
     public void The_Path_Line_And_The_Focus_Are_Free_During_An_Accept()
     {
-        foreach (var action in new PanelAction[] { new PathAction(PathLevel.Document), new FocusAction(), new EndFocusAction() })
+        foreach (var action in new WindowAction[] { new PathAction(PathLevel.Document), new FocusAction(), new EndFocusAction() })
             Assert.False(AcceptHold.Holds(action), $"{action.GetType().Name} is held.");
     }
 

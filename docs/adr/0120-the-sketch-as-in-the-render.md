@@ -12,7 +12,7 @@ affects:
   - Client.App/HistorySteps.cs
   - Client.App/SessionScreen.cs
   - Client.App/SketchOverlay.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Sketch.cs
   - Client.App/Ui/WindowUi.Ring.cs

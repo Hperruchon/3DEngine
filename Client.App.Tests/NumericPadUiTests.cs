@@ -399,7 +399,7 @@ public sealed class NumericPadUiTests
     [InlineData(DeviceKind.Mouse)]
     public void New_Cone_Sphere_And_Torus_Open_Their_Pads(DeviceKind kind)
     {
-        var cases = new (string Entry, string[] Fields, PanelAction Action)[]
+        var cases = new (string Entry, string[] Fields, WindowAction Action)[]
         {
             (WindowUi.NewConeLabel, ["radius", "height"], new CreateConeAction(5, 10)),
             (WindowUi.NewSphereLabel, ["radius"], new CreateSphereAction(5)),

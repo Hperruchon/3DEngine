@@ -1247,7 +1247,7 @@ internal sealed record ProposalOutcome(string? State, int Applied, int Count, in
 }
 
 // ADR-0092 item 6: Reject and Accept of the waiting proposal. The host applies them; no route of the surface does.
-internal sealed record AcceptProposalAction(Guid Proposal) : PanelAction;
+internal sealed record AcceptProposalAction(Guid Proposal) : WindowAction;
 
 // ADR-0217 item 1 (phase P26, TASK-0526): a reject carries the value of its reason and its text, or null for each.
-internal sealed record RejectProposalAction(Guid Proposal, string? Reason = null, string? Text = null) : PanelAction;
+internal sealed record RejectProposalAction(Guid Proposal, string? Reason = null, string? Text = null) : WindowAction;

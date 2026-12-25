@@ -55,7 +55,7 @@ public sealed class SketchRenderTests
         ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes, panel, ringCentre: ring ? new Vector2(760, 450) : null, ringBody: 80f);
     }
 
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, SketchPanel panel, string item, bool ring = false)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, SketchPanel panel, string item, bool ring = false)
     {
         ui.TakeActions();
         var at = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");

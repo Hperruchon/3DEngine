@@ -11,7 +11,7 @@ amended-by: []
 affects:
   - Client.App/ProjectFiles.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Part.cs

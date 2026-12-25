@@ -14,7 +14,7 @@ affects:
   - Client.App/LocalSessionHost.cs
   - Client.App/ProjectFiles.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Part.cs
