@@ -18,11 +18,11 @@ public sealed class CheckFitsTests
         => JsonNode.Parse(RepositoryFiles.Read("Design.Tests", "Fits", "Cases", file))!["cases"]!.AsArray().Single(item => (string)item!["id"]! == id)!;
 
     // The name of the face of a body that is on a plane across one axis, with its normal toward the low side (-1) or the high side (1).
-    private static async Task<string> Face(PlantedObjects objects, Guid body, char axis, int side, double at)
+    private static async Task<string> Face(PlantedObjects objects, Guid body, char axis, int side, double at, double within = 0.06)
     {
         double On(double x, double y, double z) => axis == 'x' ? x : axis == 'y' ? y : z;
         var faces = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = body })).Faces;
-        var face = Assert.Single(faces, face => face.Normal is { } n && On(n.X, n.Y, n.Z) * side > 0.99 && Math.Abs(On(face.Point.X, face.Point.Y, face.Point.Z) - at) < 0.06);
+        var face = Assert.Single(faces, face => face.Normal is { } n && On(n.X, n.Y, n.Z) * side > 0.99 && Math.Abs(On(face.Point.X, face.Point.Y, face.Point.Z) - at) < within);
         return Name(face.Reference);
     }
 
@@ -274,6 +274,62 @@ public sealed class CheckFitsTests
 
         Assert.Equal((what == "rib" ? "refused" : "not-verified", reason), (info.Lines[0].Verdict, info.Lines[0].Reason));
         Assert.NotEqual("good", info.Verdict);
+    }
+
+    // Two bumps of the block touch the bar, and each touch has its function "rest". The bar cannot slide by 0.2.
+    [NativeManifoldFact]
+    public async Task A_Nearer_Place_With_Its_Own_Function_Still_Counts()
+    {
+        using var objects = new PlantedObjects();
+        var (block, bar, f) = await Slot(objects, 9.8);
+        block = await objects.Joined(block, await objects.Block(8, 10, 4, 5.1, 4, 10), await objects.Block(8, 10, 14.9, 16, 4, 10));
+        await Fit(objects, FitRecord.SlideWide, f);
+        await Fit(objects, FitRecord.Rest, f[0], await Face(objects, block, 'y', 1, 5.1, 0.001));
+
+        var info = await Check(objects);
+
+        Assert.Equal(("not-verified", FitReason.NearerPlace), (info.Lines[0].Verdict, info.Lines[0].Reason));
+    }
+
+    // The bar of 10.01 is pressed in the slot of 10 and rests on its floor. With a rib of 2 mm in the bar, "rest" is not good.
+    [NativeManifoldTheory]
+    [InlineData(false, "good", null)]
+    [InlineData(true, "refused", "overlap")]
+    public async Task An_Overlap_That_Is_Expected_Does_Not_Hide_Another_One(bool rib, string verdict, string? reason)
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Cut(await objects.Block(0, 20, 0, 20, 0, 10), await objects.Block(-1, 21, 5, 15, 5, 11));
+        if (rib)
+            block = await objects.Joined(block, await objects.Block(8, 10, 9, 11, 4, 7));
+        var bar = await objects.Block(1, 19, 4.995, 15.005, 5, 9);
+        await Fit(objects, FitRecord.Press, await Face(objects, bar, 'y', -1, 4.995), await Face(objects, block, 'y', 1, 5), await Face(objects, bar, 'y', 1, 15.005), await Face(objects, block, 'y', -1, 15));
+        await Fit(objects, FitRecord.Rest, await Face(objects, bar, 'z', -1, 5), await Face(objects, block, 'z', 1, 5));
+
+        var line = (await Check(objects)).Lines[1];
+
+        Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
+    }
+
+    // A round pin whose facet is at 0.505 has its true surface nearer than the minimum of 0.5. A cut can leave one facet, which looks flat.
+    [NativeManifoldTheory]
+    [InlineData(10, false)]
+    [InlineData(100, true)]
+    public async Task The_True_Surface_Of_A_Round_Face_Decides(double radius, bool oneFacet)
+    {
+        using var objects = new PlantedObjects();
+        var half = Math.PI / 128;
+        var pin = await objects.Made(new CreateCylinderCommand { Radius = radius, Height = 20 });
+        pin = await objects.Made(new RotateCommand { BodyId = pin, Qw = Math.Cos(half), Qx = 0, Qy = 0, Qz = Math.Sin(half) });
+        pin = await objects.Moved(pin, 40, 19.495 - (radius * Math.Cos(Math.PI / 64)), 10);
+        if (oneFacet)
+            pin = await objects.Cut(pin, await objects.Block(-200, 38, -300, 40, -5, 25), await objects.Block(42, 200, -300, 40, -5, 25), await objects.Block(30, 50, -300, 0, -5, 25));
+        var part = await objects.Joined(await objects.Block(0, 20, 0, 19.498, 0, 20), await objects.Block(0, 40, 0, 5, 0, 20), pin);
+        var other = await objects.Block(-5, 60, 20, 30, 0, 20);
+        await Fit(objects, FitRecord.NeverTouch, 0.5, null, await Face(objects, part, 'y', 1, 19.498, 0.001), await Face(objects, other, 'y', -1, 20));
+
+        var line = Assert.Single((await Check(objects)).Lines);
+
+        Assert.Equal(("not-verified", FitReason.RoundFaceNear), (line.Verdict, line.Reason));
     }
 
     // FIT-105: a slot of 300 has no range for H7/h6, and the word is not "good" for a gap of 0.02.

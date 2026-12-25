@@ -295,8 +295,9 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
                 var place = NearestPlaces.Wall(tree, item.Part, item.Other!, item.Nearest!.Value, (a, b) => Through(tree, a, b, work), work);
                 if (work.Over)
                     return null;
-                if (place is not null)
-                    return new Wall(place, complete);
+                if (place.Pair is not null)
+                    return new Wall(place.Pair, complete);
+                complete &= !place.Open;
                 continue;
             }
 

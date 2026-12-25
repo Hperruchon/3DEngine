@@ -107,3 +107,4 @@ One query gives the gap and the word of each function between flat faces, and th
 
 - 2026-12-25: opened on the branch `b1-2-check`, from main at v0.658. The new name, the rule of a wall, and the contacts in the limit of the gap.
 - 2026-12-25: `CheckFits`, ADR-0299 and the cases of this row.
+- 2026-12-25: the review found two ways to a false good word and a lost wall. They are corrected, each with a test.

@@ -98,6 +98,23 @@ public sealed class WallCaseTests
         Assert.Equal((thickness, true, LimitCheck.Pass), (Math.Round(wall.Thickness!.Value, 2), wall.Complete, limit.Outcome));
     }
 
+    // A hollow that leans by 0.02, in a block of 40 x 5 x 20 whose ends are cut 30 degrees from square. The oblique end is nearer to the bottom of
+    // the hollow than the outside face is, and the wall of 0.30 behind it is still found.
+    [NativeManifoldFact]
+    public async Task A_Leaning_Hollow_Is_Found_Behind_An_Oblique_End()
+    {
+        using var objects = new PlantedObjects();
+        RotateCommand Turn(Guid body, double half) => new() { BodyId = body, Qw = Math.Sqrt(1 - (half * half)), Qx = half, Qy = 0, Qz = 0 };
+        var half = Math.Sin(Math.PI / 12);
+        var low = await objects.Made(Turn(await objects.Block(-30, 30, -10, 20, -20, 0), half));
+        var high = await objects.Moved(await objects.Made(Turn(await objects.Block(-30, 30, -10, 20, 0, 20), -half)), 0, 0, 20);
+        var block = await objects.Cut(await objects.Block(-20, 20, 0, 5, 0, 20), low, high);
+        var hollow = await objects.Moved(await objects.Profile(30, (0, 0.3), (2.191646, 5), (-2.191646, 5)), 0, 0, -5);
+        await objects.Cut(block, await objects.Made(Turn(hollow, -0.01)));
+
+        Assert.Equal(0.3036, Math.Round((await Wall(objects)).Thickness!.Value, 4));
+    }
+
     // The thin walls of objects.md stay: a groove that leaves 0.4, and the inner corner behind a round edge, r - (r - w) root 2, which is
     // 1.586 for r 3 and w 2, and 1.269 for r 2.4 and w 1.6. The facets take at most 0.0012 r.
     [NativeManifoldTheory]

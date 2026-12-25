@@ -14,43 +14,58 @@ internal static class NearestPlaces
         return d.Sign < 0 && d * d * 4 >= nP.Dot(nP) * nQ.Dot(nQ);
     }
 
-    // The first place of a pair that is a wall, or null. The caller looks at Over of the count: a search that stopped proves nothing.
-    public static NearestPoints.Pair? Wall(NearestPoints.Tree tree, NearestPoints.Piece p, NearestPoints.Piece q, NearestPoints.Pair near, Func<Vector3R, Vector3R, bool> through, NearestPoints.WorkCount work)
+    // The first place of a pair that is a wall, or null. Open is true when a place was refused and no other pair covers it: the caller then
+    // says that its answer is not complete. The caller looks at Over of the count: a search that stopped proves nothing.
+    public static (NearestPoints.Pair? Pair, bool Open) Wall(NearestPoints.Tree tree, NearestPoints.Piece p, NearestPoints.Piece q, NearestPoints.Pair near, Func<Vector3R, Vector3R, bool> through, NearestPoints.WorkCount work)
     {
         var v = near.B - near.A;
         if (p.Normal.Dot(v).Sign >= 0 || q.Normal.Dot(v).Sign <= 0)
-            return null;
-        foreach (var a in Places(tree, p, q, near.A, v, work))
+            return (null, false);
+        var open = false;
+        var (places, along) = Places(tree, p, q, near.A, v, work);
+        foreach (var a in places)
         {
-            if (IsNearest(tree, p.Normal, q.Normal, a, a + v, work) && !through(a, a + v))
-                return new NearestPoints.Pair(near.Squared, a, a + v);
+            var test = At(tree, p.Normal, q.Normal, a, a + v, work);
+            if (test == Place.Nearest)
+            {
+                if (!through(a, a + v))
+                    return (new NearestPoints.Pair(near.Squared, a, a + v), false);
+                test = Place.Open;
+            }
+
+            // Along a segment the refusal comes from a face at the side of the edge, and it is the same at each point.
+            if (test != Place.Open || along)
+                continue;
+            if ((Inside(tree, p, q, a, a + v, through, work) ?? Inside(tree, q, p, a + v, a, through, work)) is var (start, end))
+                return (start.Dot(p.Normal) == p.Vertices[0].Dot(p.Normal) ? new NearestPoints.Pair(near.Squared, start, end) : new NearestPoints.Pair(near.Squared, end, start), false);
+            open = true;
         }
 
-        return null;
+        return (null, open);
     }
 
     // The points of p to test: a, or the middle of each part of the segment on which v is reached. A corner of a face on the segment, or on
-    // its copy moved by v, cuts it, because another face starts there.
-    private static IReadOnlyList<Vector3R> Places(NearestPoints.Tree tree, NearestPoints.Piece p, NearestPoints.Piece q, Vector3R a, Vector3R v, NearestPoints.WorkCount work)
+    // its copy moved by v, cuts it, because another face starts there. Along is true for a segment.
+    private static (IReadOnlyList<Vector3R> Points, bool Along) Places(NearestPoints.Tree tree, NearestPoints.Piece p, NearestPoints.Piece q, Vector3R a, Vector3R v, NearestPoints.WorkCount work)
     {
         var most = p.Vertices.Max(x => x.Dot(v));
         var least = q.Vertices.Min(x => x.Dot(v));
         var onP = p.Vertices.Where(x => x.Dot(v) == most).ToList();
         var onQ = q.Vertices.Where(x => x.Dot(v) == least).Select(x => x - v).ToList();
         if (onP.Count < 2 || onQ.Count < 2)
-            return [a];
+            return ([a], false);
 
         // One of the two sets is an edge: with two whole faces the pair is parallel, and Wide takes it.
         var (line, other, normal) = Ends(onP) is { } edge ? (edge, onQ, q.Normal) : Ends(onQ) is { } second ? (second, onP, p.Normal) : default;
         if (other is null)
-            return [a];
+            return ([a], false);
         var (o, d) = (line.From, line.To - line.From);
         var (low, high) = (Rational.Zero, Rational.One);
         if (Ends(other) is { } facing)
         {
             var side = (facing.To - facing.From).Cross(d);
             if (!side.IsZero)
-                return [a];
+                return ([a], false);
             var (t0, t1) = ((facing.From - o).Dot(d) / d.Dot(d), (facing.To - o).Dot(d) / d.Dot(d));
             (low, high) = (Greater(low, Less(t0, t1)), Less(high, Greater(t0, t1)));
         }
@@ -68,7 +83,7 @@ internal static class NearestPlaces
         }
 
         if (low >= high)
-            return [a];
+            return ([a], false);
         var cuts = new SortedSet<Rational> { low, high };
         foreach (var from in new[] { o, o + v })
         {
@@ -85,7 +100,7 @@ internal static class NearestPlaces
         }
 
         var list = cuts.ToList();
-        return [.. Enumerable.Range(0, list.Count - 1).Select(i => o + (d * ((list[i] + list[i + 1]) / 2)))];
+        return ([.. Enumerable.Range(0, list.Count - 1).Select(i => o + (d * ((list[i] + list[i + 1]) / 2)))], true);
     }
 
     // The two ends of points on one line, or null when the points are not on one line.
@@ -97,26 +112,82 @@ internal static class NearestPlaces
         return (points.MinBy(point => point.Dot(d)), points.MaxBy(point => point.Dot(d)));
     }
 
-    // The test of the place: each face that touches a has its nearest point to b at a, and each face that touches b has its nearest point
-    // to a at b. One face does not count: a face whose plane holds both ends, when p and q open from it by at most 60 degrees. A hollow that is
-    // not exactly parallel to the outside is thinnest at such a face, at the end of the body.
-    private static bool IsNearest(NearestPoints.Tree tree, Vector3R nP, Vector3R nQ, Vector3R a, Vector3R b, NearestPoints.WorkCount work)
+    // An oblique end of a body can refuse the place where a leaning hollow is thinnest, and the wall is there a small step inside the edge.
+    // For each edge of q at b, the test is made again at 1/1024 of the edge. No face may be nearer than the edge itself. The answer keeps the
+    // length of the refused place, because the wall comes as near to it as a person wants.
+    private static (Vector3R Start, Vector3R End)? Inside(NearestPoints.Tree tree, NearestPoints.Piece p, NearestPoints.Piece q, Vector3R a, Vector3R b, Func<Vector3R, Vector3R, bool> through, NearestPoints.WorkCount work)
     {
-        var length = (b - a).Dot(b - a);
-        foreach (var (from, to) in new[] { (a, b), (b, a) })
+        for (var i = 0; i < q.Vertices.Count; i++)
         {
-            var (start, end) = (new NearestPoints.Piece([from, from]), new NearestPoints.Piece([to, to]));
-            foreach (var piece in Touching(tree, start, work))
+            var (from, to) = (q.Vertices[i], q.Vertices[(i + 1) % q.Vertices.Count]);
+            var edge = new NearestPoints.Piece([from, to]);
+            if (!Same(NearestPoints.Between(new NearestPoints.Piece([b, b]), edge).Squared))
+                continue;
+            foreach (var target in new[] { from, to })
             {
-                if (!piece.IsPolygon || work.Add(piece.Vertices.Count) || !Same(NearestPoints.Between(piece, start).Squared))
+                var end = b + ((target - b) * (Rational.One / (Rational)1024));
+                if (Same((end - b).Dot(end - b)) || work.Add(p.Vertices.Count))
                     continue;
-                if (Shorter(NearestPoints.Between(piece, end).Squared, length)
-                    && !(Holds(piece, to) && Wide(Across(nP, b - a, piece.Normal), Across(nQ, b - a, piece.Normal))))
-                    return false;
+                var start = NearestPoints.Between(p, new NearestPoints.Piece([end, end])).A;
+                var v = end - start;
+                if (p.Normal.Dot(v).Sign >= 0 || q.Normal.Dot(v).Sign <= 0)
+                    continue;
+                var least = NearestPoints.Between(new NearestPoints.Piece([start, start]), edge).Squared;
+                bool Refuses(Vector3R at, Vector3R other, Rational length)
+                    => Meeting(tree, at, work).Any(piece => Shorter(NearestPoints.Between(piece, new NearestPoints.Piece([other, other])).Squared, length));
+                if (!Refuses(end, start, least) && !Refuses(start, end, v.Dot(v)) && !through(start, end))
+                    return (start, end);
             }
         }
 
-        return true;
+        return null;
+    }
+
+    // Covered: a face that refuses the place makes another pair with a face at the other end, and the search tested that nearer pair before.
+    // Open: each face that refuses the place makes no such pair, for example the oblique end of a body.
+    private enum Place
+    {
+        Nearest,
+        Covered,
+        Open,
+    }
+
+    // The test of the place: each face that touches a has its nearest point to b at a, and each face that touches b has its nearest point
+    // to a at b. One face does not count: a face whose plane holds both ends, when p and q open from it by at most 60 degrees. A hollow that is
+    // not exactly parallel to the outside is thinnest at such a face, at the end of the body.
+    private static Place At(NearestPoints.Tree tree, Vector3R nP, Vector3R nQ, Vector3R a, Vector3R b, NearestPoints.WorkCount work)
+    {
+        var length = (b - a).Dot(b - a);
+        var (atA, atB) = (Meeting(tree, a, work), Meeting(tree, b, work));
+        var open = false;
+        foreach (var (faces, others, to) in new[] { (atA, atB, b), (atB, atA, a) })
+        {
+            var end = new NearestPoints.Piece([to, to]);
+            foreach (var piece in faces)
+            {
+                if (!Shorter(NearestPoints.Between(piece, end).Squared, length))
+                    continue;
+                if (Holds(piece, to))
+                {
+                    if (Wide(Across(nP, b - a, piece.Normal), Across(nQ, b - a, piece.Normal)))
+                        continue;
+                    return Place.Covered;
+                }
+
+                if (others.Any(other => other.Normal.Dot(piece.Normal).Sign < 0 && !Exact.LengthTolerance.IsContactGap(NearestPoints.Between(other, piece).Squared)))
+                    return Place.Covered;
+                open = true;
+            }
+        }
+
+        return open ? Place.Open : Place.Nearest;
+    }
+
+    // The faces that touch a point.
+    private static List<NearestPoints.Piece> Meeting(NearestPoints.Tree tree, Vector3R point, NearestPoints.WorkCount work)
+    {
+        var at = new NearestPoints.Piece([point, point]);
+        return [.. Touching(tree, at, work).Where(piece => piece.IsPolygon && !work.Add(piece.Vertices.Count) && Same(NearestPoints.Between(piece, at).Squared))];
     }
 
     // True when a point is on the plane of a face. The kernel can cut one flat face in several pieces, so the piece does not decide.

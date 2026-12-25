@@ -53,6 +53,9 @@ internal sealed class FlatGap
         public double Middle => (Low + High) / 2;
     }
 
+    // The place of a point in the view, and its height.
+    public ((double S, double T) At, double Height) Seen(Point point) => ((point.Dot(_u), point.Dot(_v)), point.Dot(_n));
+
     // The height of the plane of a face over the point (s, t) of the view.
     public double Height(Face face, (double S, double T) at)
     {
