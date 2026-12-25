@@ -201,6 +201,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
     // ADR-0800: the texts of the language of the person.
     private readonly WindowTexts _texts;
+    internal WindowFrame Pieces { get; } = new(); // ADR-0802 item 4
 
     // ADR-0015 item 7 and ADR-0032 item 7: the length unit of the document, which the pad shows beside
     // each field. The host gives the unit of its session, which the header of the file gave (P8e,
@@ -718,8 +719,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         if (!page && _home is null)
         {
             ConstraintPicture();
-            // ADR-0257 (row R51, TASK-0573): the lines of the screws, with the marks of the constraints.
-            ScrewPicture();
+            Pieces.AssemblyMarks.Draw(_constraintMarks);
         }
         if (face is not null && !page)
             FaceOutline(face);

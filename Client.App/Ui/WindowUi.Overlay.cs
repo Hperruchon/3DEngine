@@ -58,7 +58,7 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0078 item 2 (TASK-0246): a mark of the viewport over a dark casing of 2 pixels on each side, so that it holds
     // its contrast on each face and on the clear.
-    private static void Cased(ImDrawListPtr list, Vector2 a, Vector2 b, uint colour, float width)
+    internal static void Cased(ImDrawListPtr list, Vector2 a, Vector2 b, uint colour, float width)
     {
         list.AddLine(a, b, Theme.Casing, width + (2 * Theme.CasingWidth));
         list.AddLine(a, b, colour, width);

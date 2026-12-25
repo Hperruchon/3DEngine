@@ -222,7 +222,7 @@ public class WindowTextGateTests
     private static Walk Planted(string file, string body)
         => new(ConstantStrings.Models([(file, $"class Planted {{ {body} }}"), ("Client.App/Texts/WindowTexts.cs", "class WindowTexts { public string Get(string key) => key; }")]));
 
-    private static IEnumerable<(string Path, string Text)> Sources(IEnumerable<string> projects)
+    internal static IEnumerable<(string Path, string Text)> Sources(IEnumerable<string> projects)
         => projects.SelectMany(project => Directory.EnumerateFiles(RepositoryFiles.Path(project), "*.*", SearchOption.AllDirectories))
             .Where(UiLibraryGateTests.IsSource)
             .Select(file => (Path: RepositoryFiles.Relative(file), File: file))

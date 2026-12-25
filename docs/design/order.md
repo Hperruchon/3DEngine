@@ -249,7 +249,6 @@ To hold a lock for a short time, put new window code in a new piece `Client.App/
 | `WindowUi.Remove.cs` | ToolRing and AnswerCard | B2.8 |
 | `WindowUi.Ring.cs` | ToolRing | B2.8 |
 | `WindowUi.Rows.cs` | SizeLabels and AnswerCard | B2.12 |
-| `WindowUi.Screws.cs` | AssemblyMarks | B2.18 |
 | `WindowUi.Section.cs` | SectionControls | B2.14 |
 | `WindowUi.Sheet.cs` | DrawingPage | B2.14 |
 | `WindowUi.SheetPage.cs` | DrawingPage | B2.14 |

@@ -1075,7 +1075,7 @@ public sealed class SessionScreen : IDisposable
         // a joint or a screw. Until TASK-0627 its key held the count of the log too, so a hide, a rename, a sheet, a requirement and
         // a group started a read that holds the serial section of the session.
         var screwSession = _host.Session;
-        _ui.ShowScrews(ScrewMarks.Layout(Camera, window.width, window.height,
+        _ui.Pieces.AssemblyMarks.ShowScrews(ScrewMarks.Layout(Camera, window.width, window.height,
             _screws.Read($"{_shapes.Count}", () => Task.Run(() => ScrewMarks.Read(screwSession)))));
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
