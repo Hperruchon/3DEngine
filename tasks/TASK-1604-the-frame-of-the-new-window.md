@@ -1,0 +1,131 @@
+---
+id: 1604
+title: The frame of the new window, its first piece, and the gate that stops the growth of the old window
+status: Active
+phase: P0.289
+opened: 2026-12-25
+depends-on: [1603]
+governed-by: []
+writes:
+  create:
+    - tasks/TASK-1604-the-frame-of-the-new-window.md
+    - docs/adr/0802-the-pieces-of-the-window.md
+    - Client.App/Window/WindowFrame.cs
+    - Client.App/Window/WindowAction.cs
+    - Client.App/Window/AssemblyMarks.cs
+    - Client.App.Tests/AssemblyMarksTests.cs
+    - Design.Tests/Governance/WindowPiecesGateTests.cs
+    - Design.Tests/Governance/window-old-files.txt
+  modify:
+    - tasks/TASK-1604-the-frame-of-the-new-window.md
+    - docs/adr/0802-the-pieces-of-the-window.md
+    - Client.App/Window/WindowFrame.cs
+    - Client.App/Window/WindowAction.cs
+    - Client.App/Window/AssemblyMarks.cs
+    - Client.App.Tests/AssemblyMarksTests.cs
+    - Design.Tests/Governance/WindowPiecesGateTests.cs
+    - Design.Tests/Governance/window-old-files.txt
+    - Client.App/Ui/PanelAction.cs
+    - Client.App/Ui/WindowUi.Screws.cs
+    - Client.App.Tests/DocumentPathTests.cs
+    - Client.App.Tests/FaceArmTests.cs
+    - Client.App.Tests/HiddenBodiesTests.cs
+    - Client.App.Tests/NumericPadUiTests.cs
+    - Client.App.Tests/ProposalArcTests.cs
+    - Client.App.Tests/RingDimensionsTests.cs
+    - Client.App.Tests/RingToolsTests.cs
+    - Client.App.Tests/RowDensityTests.cs
+    - Client.App.Tests/SectionViewTests.cs
+    - Client.App.Tests/SheetExportTests.cs
+    - Client.App.Tests/ShowHiddenTests.cs
+    - Client.App.Tests/SketchRenderTests.cs
+    - Client.App.Tests/SketchWindowUiTests.cs
+    - Client.App/AcceptHold.cs
+    - Client.App/FaceArm.cs
+    - Client.App/Ui/WindowUi.Pad.cs
+    - Client.App/Ui/WindowUi.Part.cs
+    - Client.App/Ui/WindowUi.Proposal.cs
+    - Client.App/Ui/WindowUi.Sketch.cs
+    - Client.App/Ui/WindowUi.cs
+    - Client.App/WindowDispatch.cs
+    - Client.App/Ui/WindowUi.Overlay.cs
+    - Client.App/SessionScreen.cs
+    - Client.App.Tests/ScrewMarksTests.cs
+    - Design.Tests/Governance/UiLibraryGateTests.cs
+    - Design.Tests/Governance/WindowTextGateTests.cs
+    - eng/test-floor.txt
+    - docs/adr/0027-text-and-panels.md
+    - docs/adr/0073-the-phone-cuts-and-keeps-its-document.md
+    - docs/adr/0075-a-second-tap-selects-the-face.md
+    - docs/adr/0076-the-cylinder.md
+    - docs/adr/0077-a-tap-near-an-edge-selects-the-edge.md
+    - docs/adr/0082-the-values-on-the-edges-of-the-redesign.md
+    - docs/adr/0083-the-mesh-body-and-the-stl-import.md
+    - docs/adr/0089-the-cone-the-sphere-and-the-torus-are-closed-meshes.md
+    - docs/adr/0100-a-path-line-from-the-document-to-the-selection.md
+    - docs/adr/0101-a-focus-on-one-body.md
+    - docs/adr/0102-a-project-in-any-folder.md
+    - docs/adr/0120-the-sketch-as-in-the-render.md
+    - docs/adr/0137-the-flat-views-of-the-camera.md
+    - docs/adr/0167-add-a-view-to-a-sheet-from-the-window.md
+    - docs/adr/0168-the-sheet-page.md
+    - docs/adr/0170-export-a-sheet-from-the-window.md
+    - docs/adr/0171-the-section-action-of-the-sheet-page.md
+    - docs/adr/0176-put-a-value-on-a-sheet-from-the-window.md
+    - docs/adr/0199-a-joint-in-the-window.md
+    - docs/adr/0202-the-turn-and-the-snap-of-a-body-in-the-window.md
+    - docs/adr/0205-project-files-on-the-phone.md
+    - docs/adr/0212-the-mesh-tools-of-the-window.md
+    - docs/adr/0222-start-and-the-home-view.md
+    - docs/adr/0233-fix-here-and-face-on-face.md
+    - docs/adr/0238-the-dispatch-of-the-window-in-a-class-that-a-test-drives.md
+    - docs/adr/0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md
+    - docs/adr/0246-the-removal-of-a-body-and-its-dependants.md
+    - docs/adr/0257-the-window-draws-each-screw.md
+    - docs/adr/0266-drag-a-face-to-change-its-value.md
+    - docs/adr/0268-export-step-from-the-window.md
+    - docs/adr/README.md
+    - docs/templates.md
+    - docs/INDEX.md
+    - docs/design/lane/leaves.js
+    - docs/design/lane/done.json
+    - docs/design/order.md
+    - docs/roadmap.md
+    - docs/CURRENT-STATE.md
+    - docs/fr/ou-on-en-est.md
+    - docs/fr/choix-faits-sans-toi.md
+  forbid:
+    - Design.Core/**
+    - Design.Contracts/**
+---
+
+# TASK-1604 — The frame of the new window, its first piece, and the gate that stops the growth of the old window
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row P0.289 of `docs/design/order.md`, and its section 5.1. The class `WindowUi` has 28 files that share their fields.
+
+## Goal
+
+New code of the window is a separate piece, and the old window only becomes shorter.
+
+## Scope
+
+In: the frame, the first piece (the lines of the screws), the new name of the actions, and the gates.
+
+Out: each other screen of the old window. The rows of section 5.1 replace them.
+
+## Acceptance criteria
+
+- [ ] One small piece is replaced, and its old code is gone.
+- [ ] A `WindowUi*` file that becomes longer or gets a new method fails a test. A line that calls a piece passes.
+- [ ] The drawing library in a file outside `Ui/` and `Window/` fails.
+- [ ] A piece that reads the state of another piece fails a test.
+- [ ] The pictures of the tests are the same before and after.
+
+## Progress
+
+- 2026-12-25: a picture test of the screws passes on the old code.
+- 2026-12-25: opened on the branch `p0289-window-frame`.
