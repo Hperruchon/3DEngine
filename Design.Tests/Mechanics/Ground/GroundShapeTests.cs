@@ -126,6 +126,63 @@ public class GroundShapeTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0.981, end.Contacts[0].Force.Z, 1e-3);
     }
 
+    // A disc on its flat end, 40 mm wide, with a friction of 0.3. The numbers: its place along X in m, and how much it turned in radians.
+    private static SettledMotion Disc(double speed, double turning, double hole = 0, double holeFriction = 0.3, Func<double, BodyMotion>? floor = null)
+    {
+        var plane = Floor with { Motion = floor };
+        GroundPoint[] points = [.. Rims(new(0, 0), default, new(0, 0, 1), 0.02, 0.01, plane, 0.3)];
+        if (hole > 0)
+            points = [.. points, .. Rims(new(0, 0), default, new(0, 0, 1), hole, 0.01, plane, holeFriction).Select(rim => rim with { Id = "hole " + rim.Id })];
+        const double across = 0.1 * (3 * 0.0004 + 0.0001) / 12;
+        var disc = new GroundStep([new(Alone(new(0.1, default, new(across, across, 0.1 * 0.0002, 0, 0, 0)), new(0, 0, 0.005), NoTurn), true)], points, []);
+        return GroundRun.Of(disc, disc.Start([[]], [[speed, 0, 0, 0, 0, turning]]), 0.02, 0.02, [1e-4, 1e-2], (piece, numbers) =>
+        {
+            numbers[0] = Place(piece.End).X;
+            numbers[1] += (Turning(piece.Start).Z + Turning(piece.End).Z) / 2 * (piece.End.Time - piece.Start.Time);
+        });
+    }
+
+    // The friction of a flat end that turns depends on how the load goes around it. Nobody knows this, except when it only slides or when one rim only turns.
+    [Theory]
+    [InlineData(0, 0, 0, true)]
+    [InlineData(0.1, 0, 0, true)]
+    [InlineData(0, 40, 0, true)]
+    [InlineData(0.1, 0, 0.01, true)]
+    [InlineData(0.1, 5, 0, false)]
+    [InlineData(0.001, 40, 0, false)]
+    [InlineData(0, 40, 0.01, false)]
+    public void A_Flat_End_That_Turns_While_It_Slides_Gives_No_Number(double speed, double turning, double hole, bool isKnown)
+    {
+        var run = Disc(speed, turning, hole);
+        Assert.Equal((isKnown ? null : MotionFault.Twist, isKnown), (run.Fault, run.Numbers is not null));
+        if (!isKnown)
+            return;
+        // The friction slows the disc down by 0.3 x 9.81 m/s2, and its turn by this value x the radius / (the radius squared / 2).
+        const double slower = 0.3 * 9.81, time = 0.02;
+        Assert.Equal(speed > 0 ? speed * time - slower * time * time / 2 : 0, run.Numbers![0], 1e-4);
+        Assert.Equal(turning > 0 ? turning * time - slower * 2 / 0.02 * time * time / 2 : 0, run.Numbers[1], 1e-2);
+    }
+
+    // The two rims of one end are not of one material, and nobody knows which one carries.
+    [Fact]
+    public void Two_Frictions_Under_One_Flat_End_Give_No_Number() => Assert.Equal(MotionFault.Twist, Disc(0.1, 0, 0.01, 0.1).Fault);
+
+    // The floor starts to move and to turn below the disc. Each load holds it when the force and the twist are together below the friction. A load that is the
+    // same around the whole rim lets it slide from 0.954 of the friction. The three spots of the engine hold it up to 1.000.
+    [Theory]
+    [InlineData(0.65, true)]
+    [InlineData(0.97, false)]
+    public void A_Side_Force_And_A_Twist_Near_The_Friction_Give_No_Number(double part, bool isKnown)
+    {
+        var force = part * Math.Sqrt(0.5) * 0.3 * 9.81;
+        var twist = force * 2 / 0.02;
+        var run = Disc(0, 0, floor: time => new(new(force * time * time / 2, 0, 0), new(Math.Cos(twist * time * time / 4), 0, 0, Math.Sin(twist * time * time / 4)),
+            new(force * time, 0, 0), new(0, 0, twist * time)));
+        Assert.Equal((isKnown ? null : MotionFault.Twist, isKnown), (run.Fault, run.Numbers is not null));
+        if (isKnown)
+            Assert.Equal(force * 0.0004 / 2, run.Numbers![0], 1e-5);
+    }
+
     // The slope goes along a spot of the rim, between two of them, and in directions that have nothing to do with them.
     // The program eng/long-cases tries 64 directions.
     [Theory]

@@ -55,4 +55,5 @@ public readonly record struct GroundWork(double Weight, double Pushes, double La
 
 // One piece of a step: the whole step, or what is between two instants when a point comes to its plane. A landing has no duration. It has no bounce: the shocks
 // come with the row S7.9. Until then, GroundRun gives no number for a motion with a landing. Kinetic is the energy of the motion at its end, in J.
-public sealed record GroundPiece(GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic);
+// HasUnknownTwist: the friction of a flat rim depends on how the load goes around it (MotionFault.Twist), so GroundRun gives no number.
+public sealed record GroundPiece(GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic, bool HasUnknownTwist = false);

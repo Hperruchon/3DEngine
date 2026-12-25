@@ -209,6 +209,10 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
   more than the error of the pushes. If three near points share one load and the search finds no end, keep two points and go on.
 - A rim on its edge that falls flat makes a landing: its other side comes to the plane. If this side is not seen, its shock hides in an ordinary piece.
 - The 64 points put the tip of a round foot at most 0.017 degrees too low, never too high. A rim that wobbles fast near flat needs smaller steps, or there is no answer.
+- The step knows the size and the middle of the load of a flat end, but not how it goes around the rim. When the friction can depend on this, `GroundRun` gives no
+  number (`MotionFault.Twist`). This occurs when the end turns while it slides, when an end with a hole turns, and when a side force F and a twist T are near the
+  limit: F + T / arm > friction x load, where arm is the smallest distance from the middle of the load to a rim. Below this limit, each load holds the part.
+- Limit for a caller of one step (`GroundStep.Next`): a disc that wobbles almost flat can lose much energy in pieces with no landing. `GroundRun` then gives no number.
 
 **Almost round STL.** If the faces near the contact turn by less than 15 degrees from one to the next, do not say "tient". Ask the three buttons of section 4. Reason: 64 flat sides stand still up to 2.81 degrees.
 
@@ -293,7 +297,7 @@ A difference of more than 5 % opens a question in the register. The closed formu
 
 ## 9. Limits that the person reads
 
-Hard floor, flat pieces of floor, one friction for all directions, no brake on rolling, no soft foot, no air. A ball foot does not resist a turn on itself. The spin after an oblique bounce is not promised.
+Hard floor, flat pieces of floor, one friction for all directions, no brake on rolling, no soft foot, no air. A ball foot does not resist a turn on itself. The spin after an oblique bounce is not promised. A flat round end that turns while it slides gives no number (section 6.6). The load of a block is on its corners.
 
 ## 10. Stop rule
 

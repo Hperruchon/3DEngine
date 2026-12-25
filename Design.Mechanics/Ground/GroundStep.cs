@@ -29,6 +29,9 @@ public sealed class GroundStep
     // A spot of a flat rim that goes into its plane faster than this gets its own push, in m/s: the largest error of the pushes.
     private const double Enters = -PushAnswer.LargestError;
 
+    // A friction or a twist below this part of its limit is only rounding.
+    private const double PartOfLimit = 1e-6;
+
     // The limits of one step (sections 6.2 and 6.4). A landing and the way to it are two pieces.
     private const int MostHalvings = 3;
     private const int MostPieces = 400;
@@ -238,7 +241,7 @@ public sealed class GroundStep
         return null;
     }
 
-    // One piece with one list of contacts. After: the gap of each open point at its end. For a rim on its edge it is the gap of its other side, after the correction.
+    // One piece with one list of contacts. After: the gap of each open point at its end, after the correction. For a rim on its edge it is the gap of its other side.
     private GroundPiece? Piece(GroundState state, Touching closed, double end, double whole, out double[] after, out MotionFault? fault)
     {
         (after, fault) = ([], null);
@@ -293,10 +296,11 @@ public sealed class GroundStep
         var (contacts, efforts) = (new ContactState[points.Length], new double[2 * joints.Length]);
         bodies = Bodies(corrected);
 
-        // The correction turns the rim, so its other side is measured after it.
+        // The correction moves the parts, so the gaps are measured again after it.
         var gaps = Gaps(end, bodies, closed);
         foreach (var i in Edges(closed))
-            after[i] = HasFlipped(i, closed, end, bodies) ? double.NegativeInfinity : gaps[i];
+            gaps[i] = HasFlipped(i, closed, end, bodies) ? double.NegativeInfinity : gaps[i];
+        after = gaps;
         for (var i = 0; i < points.Length; i++)
             contacts[i] = new(closed.Closed[i], default, LoadPlace(i, rows, pushes, end, bodies), closed.Flat[i]);
         for (var row = 0; row < rows.Count; row++)
@@ -308,7 +312,43 @@ public sealed class GroundStep
         }
         var work = rows.Select((row, i) => pushes[i] * row.Speed(mean)).Sum() + joints.Where(joint => joint.Motor is not null).Sum(joint =>
             size * (Command(joint.Motor!) - joint.Motor!.Brake * speeds[joint.Group][joint.Joint]) * mean[joint.Group][joint.Joint]);
-        return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies));
+        var twist = Enumerable.Range(0, points.Length).Any(i => closed.Flat[i] && HasUnknownTwist(i, closed, rows, pushes, contacts, end, bodies, 1e-9 * WeightSize * size));
+        return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies), twist);
+    }
+
+    // The solve puts the load of a flat rim on a few spots, and nobody knows how it really goes around the rim, or between two rims of one end. The size N of the
+    // load and its middle are right. A side force F through this middle and a twist T hold with each load that has this middle, when F + T / arm is at most
+    // friction x N, and arm is the smallest distance from this middle to a place that can carry: one part of the friction takes F at each place, and the other
+    // part grows with the distance and takes T. Above this limit, the spots decide the answer, and it is unknown. A face that slides with no twist, or one rim
+    // that turns around its centre, is not above it.
+    private bool HasUnknownTwist(int point, Touching closed, List<Row> rows, double[] pushes, ContactState[] contacts, double time, BodyMotion[][] bodies, double none)
+    {
+        int[] face = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i] && points[i].Of == points[point].Of && points[i].Plane == points[point].Plane)];
+        var own = Enumerable.Range(0, rows.Count).Where(row => rows[row].Point is { } i && face.Contains(i)).ToLookup(row => rows[row].IsNormal);
+        var load = own[true].Sum(row => pushes[row]);
+        if (load <= none)
+            return false;
+        Vector3D Spot(int row) => shapes.At(rows[row].Point!.Value, rows[row].Spot, time, bodies).Place;
+        var middle = own[true].Aggregate(default(Vector3D), (sum, row) => sum + Spot(row) * (pushes[row] / load));
+        var (side, twist) = (default(Vector3D), default(Vector3D));
+        foreach (var row in own[false])
+        {
+            var friction = rows[row].Axis * pushes[row];
+            (side, twist) = (side + friction, twist + (Spot(row) - middle).Cross(friction));
+        }
+        var (near, far, least, most) = (double.PositiveInfinity, 0.0, double.PositiveInfinity, 0.0);
+        foreach (var i in face)
+        {
+            var (radius, away) = closed.Flat[i] ? (points[i].Radius, (middle - shapes.Centre(i, bodies)).Length()) : (0, (middle - contacts[i].Place).Length());
+            (near, far) = (Math.Min(near, Math.Abs(radius - away)), Math.Max(far, radius + away));
+            (least, most) = (Math.Min(least, points[i].Friction), Math.Max(most, points[i].Friction));
+        }
+        var (limit, turn) = (least * load, Math.Abs(twist.Dot(shapes.At(point, GroundShapes.Lowest, time, bodies).Normal)));
+        if (most <= 0 || (least == most && turn <= PartOfLimit * limit * far))
+            return false;
+        // At the limit, the twist is known only when each place has the same distance to the middle.
+        var known = least == most && far - near <= PartOfLimit * far;
+        return near <= 0 || side.Length() + turn / near > limit * (known ? 1 + PartOfLimit : 1 - PartOfLimit);
     }
 
     // The middle of the load of a contact that touches. Without a load, the lowest place.

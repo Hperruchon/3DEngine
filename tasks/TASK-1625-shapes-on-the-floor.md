@@ -13,7 +13,9 @@ writes:
     - Design.Tests/Mechanics/Ground/GroundShapeTests.cs
   modify:
     - Design.Mechanics/Ground/GroundMachine.cs
+    - Design.Mechanics/Ground/GroundRun.cs
     - Design.Mechanics/Ground/GroundStep.cs
+    - Design.Mechanics/Motion/MotionStep.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Mechanics/Ground/GroundScenes.cs
     - docs/CURRENT-STATE.md
@@ -64,6 +66,9 @@ A rim touches a plane at its true lowest point, or at the spots of its whole cir
 - 2026-12-25: the shapes, the step, the cases and the judges exist. Planted faults, each one seen: a division by 0 when the axis is along the normal, 8 spots
   for 64, a contact fixed to the foot, a fall to flat that nobody sees, a flat rim that never gets one more spot.
 - 2026-12-25: a sweep of 300 random cylinders found no false motion. Ten of them wobble fast and almost flat, and they stop with "the step is too long".
+- 2026-12-25: the review found one high and two low findings. High: a flat end that turns while it slides gave a settled number that the choice of the spots decided
+  (up to 0.115 mm wrong), and a side force with a twist held up to 7 % too much. `GroundRun` now gives no number there. This includes two rims of one end. Low: the gap of
+  an open rim is measured again after the correction. Low: the energy of a disc that wobbles, one line in the sheet.
 
 ## Outcome
 Status: Active
