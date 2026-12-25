@@ -65,7 +65,7 @@ Les trois premières comptent le plus. Sans elles, tu ne pourras pas juger les p
 | À préparer | Pourquoi | Qui |
 | --- | --- | --- |
 | Les bonnes réponses des objets d’essai | Le jeu, l’ordre et les défauts cachés s’écrivent avant le code, avec au moins deux défauts par objet. Sinon, on ne sait pas si l’app a raison. | un autre agent que celui qui programme |
-| Un écran qui montre les contrôles | La fenêtre écrit « all correct » dès qu’aucune pièce n’en traverse une autre, même si le couvercle n’a pas de jeu. | moi. Tu as accepté le dessin avec la maquette |
+| Un écran qui montre les contrôles | La fenêtre écrivait « all correct » dès qu’aucune pièce n’en traversait une autre, même si le couvercle n’avait pas de jeu. Depuis la v0.693, elle compte les jeux. | moi. Tu as accepté le dessin avec la maquette |
 | Une version qui s’ouvre d’un double-clic | L’app se lance aujourd’hui par une commande de développeur. | moi |
 | Une copie de tes projets | Un projet ne contient pas les modèles STL importés. Ils sont à part, dans le dossier de données de l’app. | toi |
 | Tes outils et ton stock | Pied à coulisse, vis, inserts, filaments : l’app ne doit pas proposer ce que tu n’as pas. Plus tard, pas dans ce plan. | toi, si tu veux, avec quelques photos |

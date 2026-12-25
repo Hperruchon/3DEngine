@@ -2036,3 +2036,21 @@ about 7,400 random parts: one false "pass", which is the named one, and no false
 One rule has no test of its own: at an inner edge, the rule of the corner gives the same distance in each case that we tried.
 The app was not started by hand, and no phone ran it. The run of main at v0.689 is green on the three systems. Tests: 43 more. New diagnostic codes: none. Open entries: none new.
 Open findings of `docs/reviews/2026-12-25-b-codebase-review.md` that this row closes: E290, E282, E283 and E292.
+
+## v0.693 — The window has the tool "Fonction" and three counts for the gaps (B1.6, TASK-0669)
+
+A person can now give the function of a gap in the window and read the answer of the check, on the PC and on the size of a phone (ADR-0306).
+
+- "Fonction" is on the ring and in the command line. The person touches two faces and chooses one of eight functions. The window sends the same `AddFit` or
+  `SetFit` as an agent. For four faces, the app shows the opposite faces that it found with their widths, and the person accepts them or touches them.
+- The list says "Jeux :" with the counts of good, refused and not verified, then "Autres contrôles : pas lancés". The good count is green only when the check
+  ended for this document and each line is good. A touch opens the lines, and a line opens its card.
+- "Poser" gives a function to all the contacts in one group, and one Undo removes it.
+- The words "all correct" went away from the status line and from the panel. This amends ADR-0229.
+
+The window now sends 47 of the 81 commands and 16 of the 40 queries. "Lock the rotation", "never touch" and the removal of a function stay with the agent.
+On a PC, a ring with no room does not show "Fonction" with no selected face. The command line has it.
+
+Proofs, on Windows only. Thirteen planted faults of the code each made a test fail. Eighteen pictures, nine on each size, were looked at on a low scale.
+The app was not started by hand, and no phone ran it: row B1.7 does this. This task did not read a run of main. Tests: 57 more, and one of them needs a
+Vulkan device. New diagnostic codes: none. Open entries: none new. Open findings: none.

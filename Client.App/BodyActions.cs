@@ -540,10 +540,17 @@ internal sealed class BodyActions(DocumentSession session)
             .Append(new RemoveBodyCommand { BodyId = body, GroupId = group })
             .ToList();
         expectGroup?.Invoke([.. commands.Select(command => command.CommandId)], group);
+        return SendGroup(commands) is { } refused ? refused.Length > 0 ? refused : WindowTexts.Say("body.remove-nothing", body) : null;
+    }
+
+    // One command of a question of the window (row B1.6), or its rejection.
+    public string? Send(Command command) => Rejection(session.Apply(command).GetAwaiter().GetResult());
+
+    // One group of commands, which is one step of undo; null when it applied, or its rejection, which is empty when no command ran.
+    public string? SendGroup(IReadOnlyList<Command> commands)
+    {
         var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
-        if (outcome.FailedIndex is null)
-            return null;
-        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : WindowTexts.Say("body.remove-nothing", body);
+        return outcome.FailedIndex is null ? null : outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : string.Empty;
     }
 
     // ADR-0246 item 9: the removal of one unresolved dependant by the command of its kind. A datum and a sketch have none.

@@ -14,10 +14,12 @@ public sealed class RingTurnTests
     private static readonly Guid Box = Guid.Parse("76000000-0000-0000-0000-000000000001");
     private static readonly LiveBody Body = new(Box, "Box", "Box", true);
 
-    private static void Step(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Step(WindowUi ui, Vector2 display, params InputSample[] samples) => Step(ui, display, null, samples);
+
+    private static void Step(WindowUi ui, Vector2 display, FaceLine? face, params InputSample[] samples)
     {
         ui.Route(samples);
-        ui.Frame(1f / 60f, display, Vector2.One, [Body], Box, null, ringCentre: display / 2f, ringBody: 80f);
+        ui.Frame(1f / 60f, display, Vector2.One, [Body], Box, null, face: face, ringCentre: display / 2f, ringBody: 80f);
     }
 
     private static InputSample Pointer(Vector2 at, PointerPhase phase, ulong time)
@@ -60,7 +62,7 @@ public sealed class RingTurnTests
             Step(ui, display);
         Assert.True(ui.RingTurnable);
         // ADR-0803 item 10: a large ring with no room for "does it hold" does not turn for it, and the command line has it.
-        Assert.Equal([.. all, BendingTool.Label(ui.Pieces.Texts)], ui.RingTools.ToHashSet());
+        Assert.Equal([.. all, BendingTool.Label(ui.Pieces.Texts), FunctionTool.Label(ui.Pieces.Texts)], ui.RingTools.ToHashSet());
         var shown = ui.RingLabels.ToList();
         Assert.Equal(shown, ui.RingTools.Take(shown.Count));
         Assert.Equal([WindowUi.MoveLabel, WindowUi.HideLabel, WindowUi.RemoveBodyLabel, WindowUi.FocusLabel], shown);
@@ -91,6 +93,22 @@ public sealed class RingTurnTests
         Step(ui, display, Pointer(tap, PointerPhase.Up, 50_000_000));
         Step(ui, display);
         Assert.True(ui.ShowDimensions);
+    }
+
+    // ADR-0306 item 8: with no selected face a full ring of a PC gives up "Function" and does not turn for it. With a selected face the
+    // person is at work on a gap, so the ring shows the tool with no turn, and another tool leaves.
+    [Fact]
+    public void A_Selected_Face_Brings_The_Function()
+    {
+        var display = new Vector2(1920, 1080);
+        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        var label = FunctionTool.Label(ui.Pieces.Texts);
+        for (var i = 0; i < 3; i++)
+            Step(ui, display);
+        Assert.Equal((false, false), (ui.RingTurnable, ui.RingLabels.Contains(label)));
+        for (var i = 0; i < 3; i++)
+            Step(ui, display, new FaceLine("Face", true, []));
+        Assert.Contains(label, ui.RingLabels);
     }
 
     // Item 2: the count of segments of a swipe is the nearest whole number, and a release off the band or less than half a segment

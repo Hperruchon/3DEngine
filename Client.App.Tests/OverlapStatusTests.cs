@@ -88,8 +88,8 @@ public sealed class OverlapStatusTests
         Assert.Null(check.Overlaps(second, 2, () => throw new InvalidOperationException("the same session and version")));
     }
 
-    // Items 1 and 2: one state in the status line and in the first row of the panel; "all correct" only with no failed feature
-    // and no overlap, each count in red, and the text of a check that did not end in the quiet colour.
+    // Items 1 and 2: one state in the status line and in the first row of the panel; no text with no failed feature and no
+    // overlap (ADR-0306 item 1), each count in red, and the text of a check that did not end in the quiet colour.
     [Fact]
     public void The_Status_Line_And_The_Panel_Give_One_State()
     {
@@ -97,8 +97,8 @@ public sealed class OverlapStatusTests
         LiveBody[] failed = [new(Guid.NewGuid(), "Box", null, true, new BodyFault("E-TEST", "a fault")), new(Guid.NewGuid(), "Box", null, true)];
 
         ui.ShowStatus(new SessionStatus(7, false, null, null, 0));
-        Assert.Equal($"log 7 · all correct · {Address}", ui.StatusText([]));
-        Assert.Equal([("mm · 0 bodies · all correct", false)], ui.DocumentState([]));
+        Assert.Equal($"log 7 · {Address}", ui.StatusText([]));
+        Assert.Equal([("mm · 0 bodies", false)], ui.DocumentState([]));
 
         ui.ShowStatus(new SessionStatus(7, false, null, null, 3));
         Assert.Equal($"log 7 · 3 overlaps · {Address}", ui.StatusText([]));

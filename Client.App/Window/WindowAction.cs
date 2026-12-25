@@ -165,6 +165,26 @@ internal sealed record SnapBodyAction(Guid Body) : WindowAction;
 // ADR-0803 item 10 (row S4.1, TASK-1617): "does it hold" for the body and a force in N. The next two taps give the place of the force and the held face.
 internal sealed record AskBendingAction(Guid Body, double ForceN) : WindowAction;
 
+// Annex 4, "Window" (row B1.6, TASK-0669): the steps of the function of a gap. The start takes the selected face, or arms a tap.
+internal sealed record StartFunctionAction(Guid Body) : WindowAction;
+
+internal sealed record ChooseFunctionAction(string Function) : WindowAction;
+
+// The person takes the two opposite faces that the check found, or touches them.
+internal sealed record UseOppositeFacesAction : WindowAction;
+
+internal sealed record TouchOppositeFacesAction : WindowAction;
+
+// The answer of one line of the check, by its number in the last answer.
+internal sealed record OpenFitLineAction(int Line) : WindowAction;
+
+// The contacts with no function, and one accept that gives "rest" to all of them.
+internal sealed record ListContactsAction : WindowAction;
+
+internal sealed record RestContactsAction : WindowAction;
+
+internal sealed record CloseFunctionAction : WindowAction;
+
 // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps on the rims of the selected mesh body and of one other mesh
 // body, and a kind after the sixth tap sends one AddJoint.
 internal sealed record JointArmAction(Guid Body) : WindowAction;

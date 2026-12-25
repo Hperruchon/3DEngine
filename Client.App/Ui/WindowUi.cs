@@ -479,7 +479,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public bool OverPanel(double x, double y)
         => _cutList is not null || _fileMenuOpen
             || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W) || OverRing(x, y)
-            || Pieces.AnswerCard.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverHistory(x, y) || OverProposal(x, y) || OverPage(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverHistory(x, y) || OverProposal(x, y) || OverPage(x, y);
 
     // The font atlas as RGBA pixels, for the renderer to upload. It is built once.
     public (uint Width, uint Height, byte[] Rgba) FontAtlas() => _atlas;
@@ -718,7 +718,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         if (!page && _home is null)
         {
             ConstraintPicture();
-            Pieces.AssemblyMarks.Draw(_constraintMarks); Pieces.BendingTool.Draw();
+            Pieces.AssemblyMarks.Draw(_constraintMarks); Pieces.BendingTool.Draw(); Pieces.FunctionTool.DrawMarks();
         }
         if (face is not null && !page)
             FaceOutline(face);
@@ -815,7 +815,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 _imagesBox = null;
             // ADR-0124 item 3 (phase R20b2, TASK-0351): the list of the hidden bodies, over the ring, the rows and the windows.
             HiddenList(displaySize, bodies);
-            Pieces.AnswerCard.Keep(selectedBody is not null && (Held(selectedBody) || Pieces.BendingTool.Body == selectedBody.Id) ? selectedBody.Id : null);
+            Pieces.AnswerCard.Keep(selectedBody is not null && (Held(selectedBody) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
             if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. _items.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value)], [.. _panels, .. _fixed], Phone, CameraGesture), _actions) is { } card) _items[nameof(AnswerCard)] = card;
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) _items[$"{nameof(AnswerCard)} {item}"] = box;
             // ADR-0246 item 8 (phase P25, TASK-0559): the card of a removal, in the same place; only one of the two opens at a time.
@@ -824,7 +824,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
         if (_message is { } message)
             MessageWindow(displaySize, message);
-        if (Pieces.SaveNotice.Draw(displaySize, _inset, LeastControlHeight, _actions, _items) is { } notice) _panels.Add(notice); // P0.502
+        if (Pieces.SaveNotice.Draw(displaySize, _inset, LeastControlHeight, _actions, _items) is { } notice) _panels.Add(notice); Pieces.DrawFits(_home is null && !page, FreePixels(_lastPanels.Concat(_lastFixed)), _lastPanels, displaySize, _inset, LeastControlHeight, _actions, _items); // P0.502, B1.6
         if (_question) // ADR-0102 item 5 (Q3 A, TASK-0316): the question before a change of project, over the other windows
             QuestionWindow(displaySize);
         if (_pad is { } pad)

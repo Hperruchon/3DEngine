@@ -7,7 +7,7 @@ date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0093', '0100', '0108', '0124', '0127', '0188']
-amended-by: ['0240', '0245']
+amended-by: ['0240', '0245', '0306']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Client.App/OverlapCheck.cs
@@ -94,3 +94,5 @@ check ends.
   after a hide, a rename, a requirement or a group (V242).
 - 2026-12-15 · TASK-0558 · ADR-0245 item 8 amends item 1: after an edit of a size, the status line gives what the edit changed
   in the overlaps after the state.
+- 2026-12-25 · TASK-0669 · ADR-0306 amends items 1 and 2: the words "all correct" go away. With no failed feature and no overlap,
+  the state has no text.

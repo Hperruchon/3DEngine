@@ -125,11 +125,11 @@ public sealed class FixedStatusTests
         ui.ShowStatus(new SessionStatus(7, true, null, null));
         Step(ui, Desktop);
 
-        Assert.Equal($"log 7 · all correct · agent connected · {Address}", ui.StatusText([]));
+        Assert.Equal($"log 7 · agent connected · {Address}", ui.StatusText([]));
         LiveBody[] failed = [new(Guid.NewGuid(), "Box", null, true, new BodyFault("E-TEST", "a fault"))];
         Assert.Equal($"log 7 · 1 failed · agent connected · {Address}", ui.StatusText(failed));
         ui.ShowStatus(new SessionStatus(7, false, null, null));
-        Assert.Equal($"log 7 · all correct · {Address}", ui.StatusText([]));
+        Assert.Equal($"log 7 · {Address}", ui.StatusText([]));
 
         ui.ShowStatus(new SessionStatus(7, true, null, null));
         var shown = new List<string?>();
@@ -140,7 +140,7 @@ public sealed class FixedStatusTests
                 shown.Add(ui.StatusShown);
         }
 
-        Assert.Equal([$"log 7 · all correct · agent connected · {Address}", "log 7 · all correct · agent connected", "log 7 · all correct", null], shown);
+        Assert.Equal([$"log 7 · agent connected · {Address}", "log 7 · agent connected", "log 7", null], shown);
     }
 
     // Item 5: the top bar gives "saved" when the document has its own file, "not saved" in the folder of the unsaved

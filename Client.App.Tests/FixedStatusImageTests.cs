@@ -55,7 +55,7 @@ public class FixedStatusImageTests
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies);
             step = ui.ItemRectangle(WindowUi.UndoStepItem) ?? throw new InvalidOperationException("No step of Undo.");
-            Assert.Equal("log 2 · all correct · agent connected · http://127.0.0.1:5180", ui.StatusShown);
+            Assert.Equal("log 2 · agent connected · http://127.0.0.1:5180", ui.StatusShown);
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>
                 renderer.Record(commandBuffer, framebuffer, frameExtent, scene, camera,

@@ -1,0 +1,345 @@
+using System.Diagnostics;
+using System.Numerics;
+using Client.App.Ui;
+using Client.Core.Input;
+using Client.Core.Models;
+using Client.Core.Picking;
+using Design.Contracts;
+using Design.Contracts.Fits;
+using Design.Contracts.Sketch;
+using Design.Core;
+using Design.Core.Commands;
+using Design.Core.Queries;
+using Design.Values;
+
+namespace Client.App;
+
+// Annex 4, "Window" (row B1.6, TASK-0669, ADR-0306): the function of a gap as a person gives it, and the counts of the gaps. It is a state of
+// the client (ADR-0007). The person touches two faces and chooses a function; the command is the one that an agent sends. CheckFits runs off the
+// thread of the frame after each change of a shape, a place or a function, and no count of an older document shows.
+internal sealed class FitChecks
+{
+    private enum Step
+    {
+        None,
+        First,
+        Second,
+        Choose,
+        Answer,
+        OppositeA,
+        OppositeB,
+        Contacts,
+    }
+
+    private Step _step;
+
+    // The body of the question, which is the selected body, or null.
+    public Guid? Body => _body;
+
+    // The selected body, the other body, and the two faces. For the opposite faces they are the bodies A and B of the line.
+    private Guid? _body, _other;
+    private DatumReference? _faceA, _faceB;
+
+    // The line whose answer shows: its function, or the two bodies when it has none.
+    private (Guid? Fit, Guid? BodyA, Guid? BodyB) _shown;
+
+    // The function that the two faces have, with the count of the changes at its read.
+    private (string? Function, long Changes)? _present;
+
+    // The places that the person touched, and the count of the changes at the last touch.
+    private readonly List<(double X, double Y, double Z)> _touched = [];
+    private long _changes, _touchedAt;
+
+    // True until the first frame of a question.
+    private bool _started;
+
+    // The body whose card this question opened.
+    private Guid? _card;
+
+    // The session and its count of changes at the last read.
+    private (object Session, long Changes)? _key;
+    private Task<QueryResult<FitsCheckInfo>>? _reading;
+    private long _restUntil;
+
+    // The answer for the document of this frame, or null while it is calculated or when it stopped.
+    private FitsCheckInfo? _info;
+
+    // For a test: the number of calculations that started.
+    internal int Computed { get; private set; }
+
+    // The two faces of the question start with the selected face, or with a tap.
+    public void Start(Guid body, DatumReference? face)
+    {
+        End();
+        (_body, _faceA, _step, _started) = (body, face, face is null ? Step.First : Step.Second, true);
+    }
+
+    public void End()
+    {
+        (_step, _body, _other, _faceA, _faceB, _shown) = (Step.None, null, null, null, null, default);
+        _touched.Clear();
+    }
+
+    // The answer of a line of the list. It gives the body to select, or null when the document changed after the touch.
+    public Guid? Open(int line, IReadOnlyList<LiveBody> bodies)
+    {
+        if (_info is null || line < 0 || line >= _info.Lines.Count || BodyOf(_info.Lines[line], bodies) is not { } body)
+            return null;
+        End();
+        var shown = _info.Lines[line];
+        (_step, _started, _body, _shown) = (Step.Answer, true, body, (shown.FitId, shown.BodyIdA, shown.BodyIdB));
+        return body;
+    }
+
+    public void ListContacts()
+    {
+        End();
+        (_step, _started) = (Step.Contacts, true);
+    }
+
+    // True when the question takes the intent, as BendingChecks.Take.
+    public bool Take(Intent intent, out SelectIntent? tap)
+    {
+        ArgumentNullException.ThrowIfNull(intent);
+        tap = intent as SelectIntent;
+        if (_step != Step.None && intent is CancelIntent { ByKey: true })
+        {
+            End();
+            return true;
+        }
+
+        return tap is not null && _step is (Step.First or Step.Second or Step.OppositeA or Step.OppositeB);
+    }
+
+    // A face of the question, or the text of the message for a tap that gives none.
+    public string? Tap(PickHit? hit, Func<PickHit, DatumReference?> faceAt, DocumentSession session, Func<Command, string?> send)
+    {
+        ArgumentNullException.ThrowIfNull(faceAt);
+        if (hit is not { } on || (_step == Step.Second ? on.Id == _body : on.Id != _body))
+            return WindowTexts.Say(_step == Step.Second ? "fit.touch-another" : "fit.touch-right");
+        if (faceAt(on) is not { } face)
+            return WindowTexts.Say("fit.no-face");
+        if (_step is Step.First or Step.OppositeA)
+        {
+            _touched.Clear();
+            (_body, _other, _faceA, _step) = _step == Step.First ? (_body, _other, face, Step.Second) : (_other, _body, face, Step.OppositeB);
+        }
+        else if (_step == Step.Second)
+        {
+            (_faceB, _other, _step, _present) = (face, on.Id, Step.Choose, null);
+        }
+        else
+        {
+            return Opposite(_faceA!, face, session, send);
+        }
+
+        _touched.Add((on.Point.X, on.Point.Y, on.Point.Z));
+        _touchedAt = _changes;
+        return null;
+    }
+
+    // One AddFit, or one SetFit when the two faces have a function. The same function again opens its answer and sends nothing.
+    public string? Choose(string function, DocumentSession session, Func<Command, string?> send)
+    {
+        ArgumentNullException.ThrowIfNull(send);
+        if (_step != Step.Choose || _faceA is not { } a || _faceB is not { } b)
+            return null;
+        var present = Fits(session).FirstOrDefault(fit => Same(fit, a, b));
+        var id = present?.Id ?? Guid.NewGuid();
+        if (present?.Function != function)
+        {
+            Command command = present is null
+                ? new AddFitCommand { CommandId = id, Function = function, Faces = Names(a, b) }
+                : new SetFitCommand { FitId = id, Function = function, Faces = FitCard.TwoFaces(function) ? Names(present.FaceA, present.FaceB) : Names(present.FaceA, present.FaceB, present.OppositeA, present.OppositeB) };
+            if (send(command) is { } refused)
+                return refused;
+        }
+
+        (_step, _shown) = (Step.Answer, (id, null, null));
+        return null;
+    }
+
+    // The person takes the two opposite faces that the check found and that the window showed with their widths.
+    public string? UseOpposite(DocumentSession session, Func<Command, string?> send)
+        => _step == Step.Answer && Line() is { Opposite: { } found } ? Opposite(found.FaceA, found.FaceB, session, send) : null;
+
+    // The next two taps give the opposite faces, first on the body of the first face.
+    public Guid? TouchOpposite()
+    {
+        if (_step != Step.Answer || Line() is not { BodyIdA: { } a, BodyIdB: { } b })
+            return null;
+        (_step, _body, _other) = (Step.OppositeA, a, b);
+        return a;
+    }
+
+    // "rest" for each contact that takes it, as one group.
+    public IReadOnlyList<Command> Rest(Guid group)
+        => _step != Step.Contacts ? []
+            : [.. Contacts().Select(contact => contact.Faces).OfType<string>().Distinct().Select(faces => new AddFitCommand { CommandId = Guid.NewGuid(), GroupId = group, Function = FitRecord.Rest, Faces = faces })];
+
+    // The frame of the window: the counts, then the step of the question on the card or in the window of the choices, and its marks.
+    public void Show(WindowFrame pieces, DocumentSession session, long changes, IReadOnlyList<LiveBody> bodies, Guid? selected, Camera camera, uint width, uint height, Func<Guid, Vector4?> part)
+    {
+        ArgumentNullException.ThrowIfNull(pieces);
+        ArgumentNullException.ThrowIfNull(bodies);
+        ArgumentNullException.ThrowIfNull(part);
+        _changes = changes;
+        var ended = Read(session, changes);
+        var texts = pieces.Texts;
+        pieces.CheckList.Show(bodies.Count > 1 || _info?.Lines.Count > 0 ? ListOf(ended, bodies, texts) : null);
+
+        // The question takes the scene, so its first frame closes the lines.
+        if (_started)
+            pieces.CheckList.Fold();
+        _started = false;
+        if (_body is { } asked && (selected != asked || (_card == asked && pieces.AnswerCard.Body != asked)))
+            End();
+        var line = Line();
+        if (ended && ((_step == Step.Answer && line is null) || (_step == Step.Contacts && Contacts().Count == 0)))
+            End();
+        var sheet = SheetOf(line, session, bodies, texts);
+        if (_body is { } body && sheet is null)
+        {
+            if (pieces.AnswerCard.Body != body)
+                pieces.AnswerCard.Toggle(body);
+            pieces.AnswerCard.Show(CardOf(line, bodies, texts), part(body));
+            _card = body;
+        }
+        else if (_card is { } old)
+        {
+            if (pieces.AnswerCard.Body == old && pieces.BendingTool.Body is null)
+                pieces.AnswerCard.Close();
+            _card = null;
+        }
+
+        pieces.FunctionTool.Show(_body, sheet, [.. MarksOf(line).Select(mark => (At: SketchOverlay.Segment(camera, width, height, mark.At, mark.At)?.A, mark.Fails))
+            .Where(mark => mark.At is not null).Select(mark => new FunctionTool.Mark(mark.At!.Value, mark.Fails))]);
+    }
+
+    // True when the check of this document ended. After a long check the next one waits as long, so a joint that turns does not use a processor alone.
+    private bool Read(DocumentSession session, long changes)
+    {
+        if (_key != (session, changes) && _reading is not { IsCompleted: false } && Environment.TickCount64 >= Interlocked.Read(ref _restUntil))
+        {
+            _key = (session, changes);
+            _reading = Task.Run(async () =>
+            {
+                var time = Stopwatch.StartNew();
+                var answer = await session.Query<FitsCheckInfo>(new CheckFitsQuery()).ConfigureAwait(false);
+                Interlocked.Exchange(ref _restUntil, Environment.TickCount64 + Math.Min(time.ElapsedMilliseconds, 5000));
+                return answer;
+            });
+            Computed++;
+        }
+
+        var ended = _key == (session, changes) && _reading is { IsCompleted: true };
+        _info = ended && _reading!.IsCompletedSuccessfully ? _reading.Result.Result : null;
+        _ = ended ? _reading!.Exception : null;
+        return ended;
+    }
+
+    private CheckList.State ListOf(bool ended, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
+    {
+        if (!ended)
+            return new(false, false, []);
+        if (_info is not { } info)
+            return new(true, false, [new(CheckList.Sign.NotVerified, texts.Get("gaps.stopped"), null)]);
+        CheckList.Row RowOf(FitLine line, int index) => new(
+            line.Verdict == Verdicts.Token(Verdict.Good) ? CheckList.Sign.Good : line.Verdict == Verdicts.Token(Verdict.Refused) ? CheckList.Sign.Refused : CheckList.Sign.NotVerified,
+            FitCard.Row(line, bodies, texts),
+            line.Contacts is not null ? new ListContactsAction() : BodyOf(line, bodies) is null ? null : new OpenFitLineAction(index));
+        // A refused line first, then what the app does not know, then the good ones.
+        return new(true, true, [.. info.Lines.Select(RowOf).OrderBy(row => row.Sign switch { CheckList.Sign.Refused => 0, CheckList.Sign.NotVerified => 1, _ => 2 })]);
+    }
+
+    private static Guid? BodyOf(FitLine line, IReadOnlyList<LiveBody> bodies)
+        => new[] { line.BodyIdA, line.BodyIdB }.FirstOrDefault(id => bodies.Any(body => body.Id == id && body.Visible));
+
+    private FitLine? Line() => _step != Step.Answer ? null
+        : _info?.Lines.FirstOrDefault(line => _shown.Fit is { } fit ? line.FitId == fit : line.FitId is null && line.Contacts is null && (line.BodyIdA, line.BodyIdB) == (_shown.BodyA, _shown.BodyB));
+
+    private IReadOnlyList<FitContact> Contacts() => _info?.Lines.FirstOrDefault(line => line.Contacts is not null)?.Contacts ?? [];
+
+    private AnswerCard.Answer CardOf(FitLine? line, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
+    {
+        string Of(string key, Guid? body) => FitCard.With(texts.Get(key), FitCard.NameOf(body, bodies, texts));
+        return _step switch
+        {
+            Step.First => new(texts.Get("fit.open"), Of("fit.first", _body), []),
+            Step.Second => new(texts.Get("fit.open"), Of("fit.second", _body), []),
+            Step.OppositeA or Step.OppositeB => new(texts.Get("fit.open"), Of("fit.opposite", _body), []),
+            _ => line is null ? new(texts.Get("fit.open"), texts.Get(_info is null && _reading is { IsCompleted: true } ? "gaps.stopped" : "strength.running"), []) : FitCard.Of(line, bodies, texts),
+        };
+    }
+
+    private FunctionTool.Sheet? SheetOf(FitLine? line, DocumentSession session, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
+    {
+        var close = new FunctionTool.Choice(texts.Get("notice.close"), new CloseFunctionAction());
+        string Pair(string key, Guid? a, Guid? b) => FitCard.With(texts.Get(key), FitCard.NameOf(a, bodies, texts), FitCard.NameOf(b, bodies, texts));
+        switch (_step)
+        {
+            case Step.Choose:
+                // The function that the two faces have now, read one time for this step.
+                if (_present?.Changes != _changes)
+                    _present = (Fits(session).FirstOrDefault(fit => Same(fit, _faceA!, _faceB!))?.Function, _changes);
+                var now = _present?.Function;
+                return new(Pair("fit.choose", _body, _other),
+                    [.. now is null ? [] : new[] { FitCard.With(texts.Get("fit.now"), FitCard.Name(now, texts)) }, texts.Get("fit.needs-numbers")],
+                    [.. FitCard.Offered.Select(function => new FunctionTool.Choice($"{FitCard.Name(function, texts)} · {FitCard.Hint(function, texts)}", new ChooseFunctionAction(function), function == now)), close]);
+            case Step.Answer when line is { Reason: FitReason.NoOppositeFace, BodyIdA: not null, BodyIdB: not null }:
+                var touch = new FunctionTool.Choice(texts.Get("fit.touch-faces"), new TouchOppositeFacesAction());
+                var need = $"{FitCard.Name(line.Function!, texts)}. {texts.Get("fit.not-verified")} {texts.Get("fit.why-no-opposite")}";
+                return line.Opposite is { } found
+                    ? new(need, [FitCard.With(texts.Get("fit.width"), FitCard.NameOf(line.BodyIdA, bodies, texts), FitCard.Length(found.WidthA)), FitCard.With(texts.Get("fit.width"), FitCard.NameOf(line.BodyIdB, bodies, texts), FitCard.Length(found.WidthB))],
+                        [new(texts.Get("fit.use-faces"), new UseOppositeFacesAction()), touch, close])
+                    : new(need, [texts.Get("fit.no-pair")], [touch, close]);
+            case Step.Contacts:
+                var contacts = Contacts();
+                if (contacts.Count == 0)
+                    return null;
+                var lines = contacts.Select(contact => FitCard.Contact(contact, bodies, texts)).ToList();
+                if (lines.Count > FunctionTool.MostLines)
+                    lines = [.. lines.Take(FunctionTool.MostLines - 1), FitCard.With(texts.Get("gaps.more"), lines.Count - FunctionTool.MostLines + 1)];
+                var taken = contacts.Count(contact => contact.Faces is not null);
+                return new(texts.Get("gaps.rest-question"), lines,
+                    taken == 0 ? [close] : [new(FitCard.With(texts.Get(taken == 1 ? "gaps.rest-one" : "gaps.rest-all"), taken), new RestContactsAction()), close]);
+            default:
+                return null;
+        }
+    }
+
+    private IEnumerable<((double X, double Y, double Z) At, bool Fails)> MarksOf(FitLine? line)
+    {
+        if (_step == Step.Contacts)
+            return Contacts().Select(contact => ((contact.Point.X, contact.Point.Y, contact.Point.Z), false));
+        if (line?.OverlapPlace is { } place)
+            return [(((place.MinX + place.MaxX) / 2, (place.MinY + place.MaxY) / 2, (place.MinZ + place.MaxZ) / 2), true)];
+        return _touchedAt == _changes ? _touched.Select(at => (at, false)) : [];
+    }
+
+    // The two opposite faces go in the function, and its limits and its source stay.
+    private string? Opposite(DatumReference a, DatumReference b, DocumentSession session, Func<Command, string?> send)
+    {
+        if (Fits(session).FirstOrDefault(fit => fit.Id == _shown.Fit) is not { } fit)
+        {
+            End();
+            return null;
+        }
+
+        var command = new SetFitCommand { FitId = fit.Id, Function = fit.Function, Faces = Names(fit.FaceA, fit.FaceB, a, b), Minimum = fit.Minimum, Maximum = fit.Maximum, Source = fit.Source };
+        if (send(command) is { } refused)
+            return refused;
+        _touched.Clear();
+        _step = Step.Answer;
+        return null;
+    }
+
+    private static IEnumerable<FitRecord> Fits(DocumentSession session)
+        => session.Query<FitsInfo>(new GetFitsQuery()).GetAwaiter().GetResult().Result?.Fits.Select(entry => entry.Fit) ?? [];
+
+    private static bool Same(FitRecord fit, DatumReference a, DatumReference b) => (fit.FaceA == a && fit.FaceB == b) || (fit.FaceA == b && fit.FaceB == a);
+
+    // The field "faces" of the two commands.
+    private static string Names(params DatumReference?[] faces)
+        => string.Join(",", faces.OfType<DatumReference>().Select(face => $"face:{face.FeatureId}:{face.Element}{(face.ItemId is { } item ? $":{item}" : "")}"));
+}

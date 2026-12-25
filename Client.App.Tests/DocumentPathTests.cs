@@ -181,7 +181,7 @@ public sealed class DocumentPathTests
         Assert.Equal("Part", WindowUi.DocumentKind(Bracket));
         Assert.Equal("Assembly", WindowUi.DocumentKind(Bracket with { Kind = Document.Assembly }));
         Assert.Equal([("mm · 2 bodies · ", false), ("1 failed", true)], ui.DocumentState(bodies));
-        Assert.Equal([("mm · 1 body · all correct", false)], ui.DocumentState([Plate]));
+        Assert.Equal([("mm · 1 body", false)], ui.DocumentState([Plate]));
 
         var first = Rectangle(ui, WindowUi.DocumentRowItem);
         var panel = ui.PanelRectangles[0];
