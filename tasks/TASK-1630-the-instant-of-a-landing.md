@@ -68,6 +68,9 @@ No point goes into its plane between two steps with no word.
   no limit for a plane that turns, no turn in the limit, no limit of tests.
 - 2026-12-26: the review found one high fault. One lowest gap for the whole machine hid a later landing of another point. Each point now has its lowest gap in each
   part of the motion. The same fault existed for two passes of one point (2 of 256 machines), and it is corrected too.
+- 2026-12-26: the second look found two more high faults, and both are corrected. Two runs that cut their steps can be the same run: a run with a halved step is
+  not compared now. The limit of 1,000 parts brought the first fault back in a motion of 40 s: each step of the first run now keeps its lowest gaps.
+  `SettledMotion` (S2.6) does not have the first fault: it cuts a step only at an instant of a friction or of a stop, and never makes it half.
 
 ## Outcome
 Status: Active

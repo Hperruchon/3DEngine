@@ -19,8 +19,9 @@ public static class GroundRun
     private const double CorrectionError = 0.001;
     private const double SmallMove = 1e-6;
 
-    // Each point has one lowest gap in each part of the motion. A part has one step of the first run or more, and there are at most this many parts.
-    private const long MostParts = 1000;
+    // Each point has one lowest gap for each step of the first run, and there are at most this many of them (32 MB). Above, there is no number: with longer
+    // parts, a low pass would hide a later one.
+    private const long MostGaps = 4_000_000;
 
     // shortest  the shortest time in which an order or a floor changes, in s, or the duration when nothing changes. A floor that shakes one time in each step
     //           stands still for the calculation. An order that jumps is not for this run.
@@ -34,16 +35,17 @@ public static class GroundRun
             throw new ArgumentException("A motion takes more than 0 s, and a margin is 0 or more.");
 
         var first = (long)Math.Ceiling(duration / Math.Min(LongestStep, shortest / StepsInShortest) * (1 - 1e-12));
+        if ((double)first * motion.PointCount > MostGaps)
+            return new(null, [], 0, ValueState.Unknown, MotionFault.Limits);
         double[]? before = null;
         var changes = Array.Empty<double>();
-        var parts = Math.Min(first, MostParts);
 
         // A point that passes near its plane can touch it in the true motion, so its lowest gaps must also settle, and their limit is the plane: a machine with a
         // landing that no run saw has no number. One lowest gap for the whole machine would hide a pass with a larger error.
         var count = margins.Count;
         for (var times = 1; ; times *= 2)
         {
-            var (result, lowest) = (new double[count], new double[parts * motion.PointCount]);
+            var (result, lowest) = (new double[count], new double[first * motion.PointCount]);
             Array.Fill(lowest, double.PositiveInfinity);
             var fault = Run(motion, start, duration, first, times, result, lowest, read, stop);
             double[] settling = [.. result, .. lowest];
@@ -69,7 +71,7 @@ public static class GroundRun
         GroundStep motion, GroundState start, double duration, long first, int times, double[] numbers, double[] lowest, Action<GroundPiece, double[]> read, CancellationToken stop)
     {
         var (steps, points) = (first * times, motion.PointCount);
-        var parts = Math.Min(first, MostParts);
+        var halved = (MotionFault?)null;
         var (state, kinetic) = (start, motion.Kinetic(start));
         var (work, corrections, largest, error) = (0.0, 0.0, motion.OwnKinetic(start), 0.0);
         for (var i = 1L; i <= steps; i++)
@@ -88,7 +90,8 @@ public static class GroundRun
                 if (piece.HasUnknownTwist)
                     return MotionFault.Twist;
                 read(piece, numbers);
-                var at = (i - 1) / times * parts / first * points;
+                halved ??= piece.Halved;
+                var at = (i - 1) / times * points;
                 for (var point = 0; point < piece.LowestGaps?.Length; point++)
                     lowest[at + point] = Math.Min(lowest[at + point], piece.LowestGaps[point]);
                 state = piece.End;
@@ -98,6 +101,9 @@ public static class GroundRun
                 error = Math.Max(error, Math.Abs(piece.Kinetic - kinetic - work));
             }
         }
+        // The next run can have the same small steps, and two equal runs prove nothing. So this run is not compared.
+        if (halved is not null)
+            return halved;
         if (!numbers.All(double.IsFinite))
             return MotionFault.TooLarge;
         var small = motion.WeightSize * SmallMove;

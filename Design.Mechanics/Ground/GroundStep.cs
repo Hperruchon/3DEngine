@@ -144,13 +144,16 @@ public sealed class GroundStep
                 return null;
             if (piece is null)
             {
+                var whole = (MotionFault?)null;
                 for (var halvings = 0; halvings <= MostHalvings && piece is null; halvings++)
                 {
+                    whole ??= fault;
                     var time = halvings == 0 ? end : state.Time + (end - state.Time) / (1 << halvings);
                     piece = UpToLanding(state, gaps, closed, time, step, ref tests, out fault);
                 }
                 if (piece is null)
                     return null;
+                piece = piece with { Halved = whole };
             }
             pieces.Add(piece);
             state = piece.End;

@@ -67,6 +67,34 @@ public class GroundInstantJudgeTests(Xunit.Abstractions.ITestOutputHelper output
             (piece, numbers) => numbers[0] = piece.End.Groups[0].Base.Position.Z).Numbers);
     }
 
+    // A body turns too fast for a step of 1 ms, so the first runs cut their steps. Two of them can then have the same small steps and the same numbers.
+    // The formula gives the height of the point at the end: each such number was wrong by some of its margins.
+    [Theory]
+    [InlineData(1200, 0.005)]
+    [InlineData(1600, 0.007)]
+    [InlineData(3000, 0.017)]
+    public void Two_Runs_With_The_Same_Small_Steps_Prove_Nothing(double rate, double margin)
+    {
+        var motion = new GroundStep([new(Alone(Solid(1, new(0.3, 0.1, 0.3)), new(0, 0, 1), NoTurn), true)],
+            [new("p", new(0, 0), new(0.05, 0, 0), 0, new(null, default, new(0, 0, 1)), 0.3, ValueState.Measured)], []);
+        var run = GroundRun.Of(motion, motion.Start([[]], [[0, 0, 0, 0, rate, 0]]), 0.05, 0.05, [margin],
+            (piece, numbers) => numbers[0] = (piece.End.Groups[0].Base.Position + piece.End.Groups[0].Base.Turn * new Vector3D(0.05, 0, 0)).Z);
+        var exact = 1 + Weight.Z * 0.05 * 0.05 / 2 - 0.05 * Math.Sin(rate * 0.05);
+        Assert.True(run.Numbers is null || Math.Abs(run.Numbers[0] - exact) <= margin / 2, $"{run.Numbers?[0]} m, and the exact height is {exact} m");
+        Assert.Equal(MotionFault.TooFast, motion.Next(motion.Start([[]], [[0, 0, 0, 0, rate, 0]]), 0.001, out _)![0].Halved);
+    }
+
+    // Each step of the first run keeps its own lowest gaps. A motion that has too many of them has no number: with longer parts, a low pass would hide a later one.
+    [Fact]
+    public void A_Motion_With_Too_Many_Lowest_Gaps_Has_No_Number()
+    {
+        var motion = new GroundStep([new(Alone(Solid(1, new(0.3, 0.1, 0.3)), new(0, 0, 1), NoTurn, default), true)],
+            [.. Corners(0, new(0.3, 0.1, 0.3), new(null, new(0, 0, -1), new(0, 0, 1)), 0.3)], []);
+        var points = motion.PointCount;
+        var run = GroundRun.Of(motion, motion.Start([[]]), 4001.0 / points, 1, [1], (_, _) => { });
+        Assert.Equal((null, MotionFault.Limits, 0L), (run.Numbers, run.Fault, run.Steps));
+    }
+
     // The lowest gap on the way of the steps of 1 ms, up to the first landing, and the gap there. Each speed changes in a straight line in a step. There are 40 looks in each piece.
     private static (double Lowest, double AtLanding) OnTheWay(GroundStep motion, GroundState start, Func<GroundState, double> gap)
     {
