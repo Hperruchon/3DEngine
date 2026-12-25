@@ -1,7 +1,7 @@
 ---
 id: 1626
 title: A project keeps a motor, a spring and a transmission, and a joint can wait
-status: Active
+status: Done
 phase: S3.2
 opened: 2026-12-25
 depends-on: [1622, 1624]
@@ -151,15 +151,17 @@ A project keeps the motor, the springs and the transmissions of its joints, and 
 - 2026-12-25 — The review by another agent: no critical, two high and one medium finding. A planar joint that came back could silence a later pivot.
   A travel said "free" with a transmission to a joint that it did not move. A motor of a slider took a transmission of another joint. Each is
   corrected, with a test. The reviewer read each 12 V number in the document of the maker, and each agrees, so the sheet is confirmed.
+- 2026-12-25 — The second look at the correction: no new finding, and ADR-0807 is accepted. The branch stands on v0.718.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.719
 
 ## Method
 
 - Mechanical: the commands, the queries and the documents. The gates hold them.
 - Judgement: the word of each query, and a travel that has no answer when a joint waits.
 - Weakest: the sheet at 7.4 V. Its document is a translated copy and names no exact model, so its word stays `not-verified`.
-- Self-review: five planted faults on the calculations each made a test fail: the exact model not asked, a free travel with a waiting joint, a loop of
-  transmissions, a value that is not confirmed, and the waiting joints not found.
+
+Self-review: five planted faults on the calculations each made a test fail: the exact model not asked, a free travel with a waiting joint, a loop of
+transmissions, a value that is not confirmed, and the waiting joints not found.
