@@ -16,6 +16,13 @@ internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
 
     public override IReadOnlyList<Guid> Operands => [hollow.BodyId];
 
+    // The open faces are elements of the first command of the body, which no RemoveFeature takes out.
+    public override IReadOnlyList<Guid> Names => [];
+
+    public override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public override Command? Resized(Command size) => null;
+
     public override IEnumerable<Guid> Copies => [];
 
     public override Guid? Source => null;

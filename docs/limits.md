@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 82 commands and 17 of the 41 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 35 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 85 commands and 17 of the 41 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 38 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,

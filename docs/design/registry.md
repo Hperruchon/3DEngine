@@ -312,9 +312,9 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; viewId | B7.13 |
 | `ChamferEdges` | bodyId, edges, size | B3.1 |
 | `RoundEdges` | bodyId, edges, radius | B3.2 |
-| `SetChamfer` [RESERVED] | chamferId, edges, size | B3.5 |
-| `SetRound` [RESERVED] | roundId, edges, radius | B3.5 |
-| `RemoveFeature` | featureId. The step stays in the history and adds nothing. Later steps run again | B3.5 |
+| `SetChamfer` | chamferId, edges, size | B3.5 |
+| `SetRound` | roundId, edges, radius | B3.5 |
+| `RemoveFeature` | featureId. The step stays in the history and adds nothing. Later steps run again, as in ADR-0609 | B3.5 |
 | `HollowBody` | bodyId, thickness, openFaces, keep (`inside`, `outside`), as in ADR-0607 and ADR-0608 | B4.1 box and cylinder, B4.2 drawn contour |
 | `SetHollow` [RESERVED] | hollowId, thickness, openFaces, keep | B4.4 |
 | `CutForLid` [RESERVED] | bodyId, kind (`slide`, `hinge`, `rim`, `clip`), openFace, directionX, directionY, directionZ, the sizes of the family (below), catch (`none`, `arms`), armLength, armWidth, slitWidth, hookLength, notchLength, notchDepth, bumpHeight, bumpCrest | B5.2 slide, B5.5 catch, B5.8 hinge, B5.13 rim, B5.10 clip |

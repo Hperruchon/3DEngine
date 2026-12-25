@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [0286]
+amended-by: ['0286', '0609']
 affects:
   - Design.Core/Commands/MakeIndependentCommand.cs
   - Design.Core/Commands/MakeIndependentCommandHandler.cs
@@ -73,4 +73,5 @@ rule. No field of `Design.Contracts` changes.
 
 - 2026-12-18 · TASK-0581 · Accepted.
 - 2026-12-20 · TASK-0634 · Amended by ADR-0286: item 2 reads the sketches and the frames of the datums at the step (R-0103).
+- 2026-12-25 · TASK-1214 · Amended by ADR-0609 item 7: a rebuild makes the solid of the state before the step again, so a later step on the body can change.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

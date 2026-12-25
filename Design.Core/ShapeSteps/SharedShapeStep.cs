@@ -14,6 +14,12 @@ internal abstract class SharedShapeStep(Command command, Guid source) : LaterSte
 {
     public sealed override IReadOnlyList<Guid> Operands => [];
 
+    public sealed override IReadOnlyList<Guid> Names => [];
+
+    public sealed override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public sealed override Command? Resized(Command size) => null;
+
     public sealed override Guid? Source => source;
 
     public sealed override bool Freezes => false;
@@ -29,7 +35,9 @@ internal abstract class SharedShapeStep(Command command, Guid source) : LaterSte
     public sealed override CutMass.Removal? Removal => null;
 
     // An instance follows its source after the rebuild (InstanceFollow).
-    public sealed override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key) => Unknown(handle);
+    // ADR-0609 item 7: a MakeIndependent step reads the shape of its instance, which is the shape of the source.
+    public sealed override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key)
+        => KernelProjection.Source(run.After.Graph, source) is { } end ? run.Evaluate(end) : Unknown(handle);
 
     public sealed override (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
         => KernelProjection.Source(walk.Graph, source) is { } end

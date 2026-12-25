@@ -37,8 +37,9 @@ public sealed class FeatureGraph
     // identifier of the command in the log and the new size, so a datum on a face of the box reads the new size.
     public FeatureGraph With(Command creator) => new(_list, creator, _limit);
 
-    // ADR-0265 item 2: the graph in the state before the place: each step at the place or after it is not in effect.
-    public FeatureGraph Before(int place) => new(_list, _after, Math.Min(place, _limit));
+    // ADR-0265 item 2: the graph in the state before the place: each step at the place or after it is not in effect. The edit of With comes
+    // after each step of the log, so it is not in that state (ADR-0609 item 7).
+    public FeatureGraph Before(int place) => new(_list, null, Math.Min(place, _limit));
 
     // ADR-0265 item 2: the distance in effect of the extrude in the state of the graph.
     public double Distance(ExtrudeCommand extrude) => _list.DistanceBefore(extrude, _limit);

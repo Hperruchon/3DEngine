@@ -53,6 +53,11 @@ refused, or an answer does not have its shape, the test fails.
   (ADR-0301).
 - **Round an edge with `RoundEdges`.** `RoundEdges` takes `bodyId`, `edges` in the same form, and one `radius`. Put the edges that meet at a corner in
   one step, as the twelve edges of a box: an edge that ends at an earlier round is refused. `GetFaces` gives the new face the element `round` (ADR-0304).
+- **Change or remove a chamfer or a round.** `SetChamfer` takes `chamferId`, `edges` and `size`, and `SetRound` takes `roundId`, `edges` and `radius`. The
+  two hold the full new list of the edges: read `edges` and `values` of the row of `GetFeatures`, then add or take out one edge. `RemoveFeature` takes the
+  `featureId` of a `Hole`, a `ChamferEdges`, a `RoundEdges`, a `RepeatShape` or a `HollowBody`. The body keeps its identifier, the later steps run
+  again, and the row has the state `removed`. `E-FEATURE-NOT-REMOVABLE` names the step, the joint, the screw, the fit or the requirement that reads a face of it.
+  `SetChamfer` and `SetRound` give the same code when a joint, a screw, a fit or a requirement names the face of an edge that you take out (ADR-0609).
 - **Put a row of ribs on a flat face with `RepeatShape`.** `RepeatShape` takes `bodyId`, the face as `GetFaces` names it (`featureId`, `element`,
   `itemId`), `shape` = `rib`, the `width` and the `height` of a rib, the direction of the row (`directionX`, `directionY`, `directionZ`), and the `margin`
   at the two ends of the row. `mode` is `spacing` (the wish `pitch` gives the count), `count` (the `count` gives the pitch) or `fixed` (both). The pitch goes

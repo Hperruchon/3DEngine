@@ -14,6 +14,12 @@ internal sealed class IndependentStep(MakeIndependentCommand make) : LaterStep(m
 {
     public override IReadOnlyList<Guid> Operands => [make.BodyId];
 
+    public override IReadOnlyList<Guid> Names => [];
+
+    public override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public override Command? Resized(Command size) => null;
+
     public override IEnumerable<Guid> Copies => [];
 
     public override Guid? Source => null;
@@ -33,7 +39,12 @@ internal sealed class IndependentStep(MakeIndependentCommand make) : LaterStep(m
 
     public override CutMass.Removal? Removal => null;
 
-    public override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key) => Unknown(handle);
+    // ADR-0609 item 7: the solid of the state before the step. An edit changes nothing in that state, so the step never changes.
+    public override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key)
+    {
+        var (frozen, _, failure) = run.Frozen(key, make, Before(run.After)).Evaluate(make.BodyId);
+        return failure is null ? (frozen, false, null) : (handle, false, failure);
+    }
 
     public override (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle) => KernelProjection.Solid(Before(walk), make.BodyId);
 

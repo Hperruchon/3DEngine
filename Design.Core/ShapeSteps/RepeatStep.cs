@@ -15,6 +15,12 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
 {
     public override IReadOnlyList<Guid> Operands => [repeat.BodyId];
 
+    public override IReadOnlyList<Guid> Names => [repeat.FeatureId];
+
+    public override IReadOnlyDictionary<string, double>? Sizes => null;
+
+    public override Command? Resized(Command size) => null;
+
     public override IEnumerable<Guid> Copies => [];
 
     public override Guid? Source => null;

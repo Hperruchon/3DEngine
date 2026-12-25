@@ -15,13 +15,16 @@ public sealed record FeaturesInfo(IReadOnlyList<FeatureInfo> Features);
 // ADR-0054 items 2 and 3. FeatureId is the identifier of the command, which is also the identifier of the object that it
 // creates. Kind is the name of the command. Inputs are the identifiers that the feature reads, in the order of its fields:
 // a body, a sketch, a datum (an origin plane too), or the feature of a datum or of a reference of a sketch. ConsumedBy is
-// the feature in effect that consumes the body, or null. State is correct, failed, consumed or unresolved, and Fault is
-// the reason of a failed or an unresolved feature, or null.
+// the feature in effect that consumes the body, or null. State is correct, failed, consumed, unresolved or removed (a
+// RemoveFeature took the step out, ADR-0609), and Fault is the reason of a failed or an unresolved feature, or null.
 public sealed record FeatureInfo(Guid FeatureId, string Kind, IReadOnlyList<Guid> Inputs, Guid? ConsumedBy, string State, FeatureFault? Fault)
 {
     // ADR-0245 item 6 (phase P12, TASK-0558): the size in effect of a box (sizeX, sizeY, sizeZ) or a cylinder (radius,
-    // height), or null.
+    // height), and ADR-0609 item 2: of a chamfer (size) or a round (radius), or null.
     public IReadOnlyDictionary<string, double>? Values { get; init; }
+
+    // ADR-0609 item 2 (row B3.5, TASK-1214): the edges in effect of a chamfer or a round, as SetChamfer and SetRound take them, or null.
+    public string? Edges { get; init; }
 }
 
 public sealed record FeatureFault(string Code, string Message);

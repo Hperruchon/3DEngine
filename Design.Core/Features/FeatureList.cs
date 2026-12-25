@@ -26,9 +26,9 @@ public sealed class FeatureList
     private readonly Dictionary<Guid, Command> _consumers = [];
     // ADR-0265 item 2 (phase P20b, TASK-0581): each distance with the place of its step, for a state before a place.
     private readonly Dictionary<Guid, List<(int Order, double Distance)>> _distances = [];
-    // ADR-0245 item 3 (phase P12, TASK-0558): the SetBoxSize and SetCylinderSize steps in effect of each box and cylinder, in
-    // the order of the log.
-    private readonly Dictionary<Guid, List<Command>> _sizes = [];
+    // ADR-0245 item 3 (phase P12, TASK-0558) and ADR-0609 item 1: the steps in effect that change or take out each step, in the order of the
+    // log. SetBoxSize, SetCylinderSize, SetChamfer, SetRound and RemoveFeature are such steps.
+    private readonly Dictionary<Guid, List<Command>> _edits = [];
     // ADR-0191 item 3 (phase P11.0, TASK-0474): the PlaceBody steps in effect of each body, in the order of the log.
     // ADR-0193 item 9 (phase P11a, TASK-0479): each step in effect that places the body, with the placement that it gives: a
     // PlaceBody, and each step of a joint that moves the body. Finding E251 (TASK-0488): each entry holds the place of its step in
@@ -88,8 +88,9 @@ public sealed class FeatureList
     // True when the log holds a command with the identifier, in effect or not.
     public bool Holds(Guid commandId) => _logged.Contains(commandId);
 
-    // The command in effect that creates the handle, or null. ADR-0245 item 3: a box or a cylinder comes with the size of
-    // the last SetBoxSize or SetCylinderSize in effect, so each reader of a creator reads the size in effect.
+    // The command in effect that creates the handle, or null. ADR-0245 item 3: a box, a cylinder, a chamfer or a round comes with the values of
+    // the last edit in effect, so each reader of a creator reads the size in effect. ADR-0609 item 3: a step that a RemoveFeature took out comes
+    // as a step that adds nothing.
     public Command? Creator(Guid handle) => CreatorBefore(handle, int.MaxValue);
 
     // ADR-0265 item 2 (phase P20b, TASK-0581): the creator in effect before the place, with the size in effect before the place.
@@ -273,10 +274,10 @@ public sealed class FeatureList
             stack.Add((order, set.Distance));
         }
 
-        if (Resized(command) is { } target)
+        if (ShapeStepList.EditTarget(command) is { } target)
         {
-            if (!_sizes.TryGetValue(target, out var stack))
-                _sizes[target] = stack = [];
+            if (!_edits.TryGetValue(target, out var stack))
+                _edits[target] = stack = [];
             stack.Add(command);
         }
 
@@ -291,18 +292,16 @@ public sealed class FeatureList
     // The identifier of each copy that the command makes beside its own body.
     private static IEnumerable<Guid> Copies(Command command) => ShapeStepList.Of(command)?.Copies ?? [];
 
-    // ADR-0245 item 3: the step whose size the command changes, or null.
-    private static Guid? Resized(Command command) => ShapeStepList.SizeTarget(command);
+    // P0.295: true when a step in effect before the place changes the size of the step, as a SetBoxSize does for a box.
+    public bool HasNewSize(Guid handle, int place) => _edits.TryGetValue(handle, out var stack) && stack.Any(step => Order(step.CommandId) < place);
 
-    // P0.295: true when a SetBoxSize or a SetCylinderSize is in effect for the box or the cylinder.
-    public bool HasNewSize(Guid handle) => _sizes.TryGetValue(handle, out var stack) && stack.Count > 0;
-
-    // ADR-0245 item 3: the creator with the size of the last SetBoxSize or SetCylinderSize in effect, or the creator as the
-    // log holds it. The handler refuses a size of the other kind, so a box has only SetBoxSize steps.
+    // ADR-0245 item 3: the creator with the size of the last edit in effect, or the creator as the log holds it. The handler refuses an edit of
+    // another kind, so a box has only SetBoxSize steps. ADR-0609 item 1: each edit holds the whole new state of the step, so the last one
+    // is enough, and nothing edits a step after its RemoveFeature.
     // ADR-0265 item 2: the last such step before the place.
     private Command? Sized(Command creator, int place)
-        => _sizes.TryGetValue(creator.CommandId, out var stack) && stack.LastOrDefault(step => Order(step.CommandId) < place) is { } last
-            ? ShapeStepList.Of(creator)?.Resized(last) ?? creator
+        => _edits.TryGetValue(creator.CommandId, out var stack) && stack.LastOrDefault(step => Order(step.CommandId) < place) is { } last
+            ? ShapeStepList.Of(creator)?.Edited(last) ?? creator
             : creator;
 
     // The reverse of Add for the last step in effect. One handle has at most one consumer in effect (ADR-0021 item 1),
@@ -321,8 +320,8 @@ public sealed class FeatureList
             _consumers.Remove(operand);
         if (command is SetExtrudeDistanceCommand set)
             _distances[set.ExtrudeId].RemoveAt(_distances[set.ExtrudeId].Count - 1);
-        if (Resized(command) is { } target)
-            _sizes[target].RemoveAt(_sizes[target].Count - 1);
+        if (ShapeStepList.EditTarget(command) is { } target)
+            _edits[target].RemoveAt(_edits[target].Count - 1);
         foreach (var (body, _) in placed ?? [])
             _placements[body].RemoveAt(_placements[body].Count - 1);
     }

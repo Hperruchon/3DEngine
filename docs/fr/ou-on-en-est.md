@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.703.
+Mis à jour le 25 décembre 2026, à la version v0.704.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -39,7 +39,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app fournit la fiche du PLA, avec la source de chaque chiffre : une pour une pièce pleine, une pour un remplissage de 25 % ou plus. En dessous, elle dit qu'il manque une mesure. La question « Ça tient ? » s'en sert |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. L'app nomme aussi les pièces qui se touchent ou se frôlent sans fonction, et une seule action donne « poser » à tous les contacts. La fenêtre a maintenant l'outil « Fonction » et les trois comptes : bon, refusé, pas vérifié. Le premier jalon est fini : un bon couvercle, un couvercle qui frotte et deux pièces sans fonction donnent chacun le bon mot, sur l'écran du PC et sur un écran de la taille du téléphone. **Pas essayé sur le téléphone** |
 | Les calculs longs | Leur place est prête : un calcul avance avec un pourcentage, s'arrête quand tu veux, et garde sa réponse à côté du projet. Si tu changes une taille après, la réponse est marquée « périmée ». Aucun vrai calcul ne l'utilise encore |
-| Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau ou arrondit des arêtes droites et d'équerre. La coupe suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Un autre logiciel reçoit un vrai arrondi, et pas des petites faces plates. Toutes les arêtes d'une boîte peuvent être arrondies en une fois, coins compris. La fenêtre suit plus tard (B3.4) |
+| Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau ou arrondit des arêtes droites et d'équerre. La coupe suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Un autre logiciel reçoit un vrai arrondi, et pas des petites faces plates. Toutes les arêtes d'une boîte peuvent être arrondies en une fois, coins compris. L'agent peut changer la taille ou les arêtes après coup, ou enlever la coupe : la suite se refait. La fenêtre suit plus tard (B3.4) |
 | Les nervures | Commencé : par l'agent, l'app met une rangée de nervures en relief sur une face plate. Leur nombre suit la taille de la face, et chaque nervure s'arrête avant une ouverture. Si une nervure ne peut pas être entière, l'app refuse et dit laquelle. Changer une rangée déjà faite arrive avec B6.3, et la fenêtre plus tard |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 

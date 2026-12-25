@@ -9,15 +9,11 @@ using Design.Kernel;
 
 namespace Design.Core.ShapeSteps;
 
-// ADR-0602 item 3: a step that makes a body from other bodies. The faces that a datum or a sketch can name, the sizes and the first curve
+// ADR-0602 item 3: a step that makes a body from other bodies. The faces that a datum or a sketch can name and the first curve
 // belong to the first step of each body, so this class gives those answers; the class of the step gives each other answer.
 internal abstract class LaterStep(Command command) : ShapeStep(command)
 {
     public sealed override ExtrudeCommand? Profile => null;
-
-    public sealed override IReadOnlyDictionary<string, double>? Sizes => null;
-
-    public sealed override Command? Resized(Command size) => null;
 
     public sealed override string? FaceForm(DatumReference reference) => DatumResolver.NoFeature(reference);
 

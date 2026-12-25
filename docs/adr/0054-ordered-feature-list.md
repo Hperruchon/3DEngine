@@ -7,7 +7,7 @@ date: 2026-11-03
 supersedes: []
 superseded-by: []
 amends: ['0039']
-amended-by: ['0055', '0245', '0246']
+amended-by: ['0055', '0245', '0246', '0609']
 affects:
   - Design.Core/Features/**
   - Design.Core/Queries/GetFeaturesQuery.cs
@@ -88,3 +88,4 @@ same day, each with the recommended answer:
 - 2026-12-15 · TASK-0558 · ADR-0245 item 6 amends item 5: each row gains `values`, the size in effect of a box or a cylinder.
 - 2026-12-16 · TASK-0559 · ADR-0246 item 1 amends item 3: `RemoveBody` consumes a live body and makes none, so the body is
   `consumed` with the removal as its consumer; a removal is not a row.
+- 2026-12-25 · TASK-1214 · ADR-0609 item 2 amends item 5: each row gains `edges`, the edges in effect of a chamfer or a round, and the state `removed`.

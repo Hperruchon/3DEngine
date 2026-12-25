@@ -1,13 +1,13 @@
 ---
 id: 0245
 title: The size of a box or a cylinder, and the checks after its rebuild
-status: Accepted
+status: Amended
 topic: Feature graph, window, assembly
 date: 2026-12-15
 supersedes: []
 superseded-by: []
 amends: ['0054', '0229']
-amended-by: []
+amended-by: ['0609']
 affects:
   - Design.Core/Commands/SetBoxSizeCommand.cs
   - Design.Core/Commands/SetBoxSizeCommandHandler.cs
@@ -156,3 +156,4 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
 - 2026-12-24 · TASK-0645 · The test of the collar on the lamp is gone (ADR-0290 item 3). `PrimitiveSizeTests` holds the same rules on small bodies:
   the rebuild of the end of the chain, and the check of a pair with the new size.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
+- 2026-12-25 · TASK-1214 · ADR-0609 amends item 6: `values` also gives the size of a chamfer and of a round. Its item 5 uses items 3 and 5 for three more commands.

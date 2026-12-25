@@ -11,6 +11,8 @@ internal abstract class FirstStep(Command command) : ShapeStep(command)
 {
     public sealed override IReadOnlyList<Guid> Operands => [];
 
+    public sealed override IReadOnlyList<Guid> Names => [];
+
     public sealed override IEnumerable<Guid> Copies => [];
 
     public sealed override Guid? Source => null;

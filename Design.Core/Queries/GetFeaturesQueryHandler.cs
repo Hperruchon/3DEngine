@@ -70,23 +70,27 @@ public sealed class GetFeaturesQueryHandler : IQueryHandler
             }
         }
 
+        // ADR-0609 item 3: a step that a RemoveFeature took out is removed, live or consumed. A body with a fault failed first.
         // Item 3: a consumed body is consumed; a body with a fault failed; a datum or a sketch with a fault is unresolved.
         FeatureInfo Row(IReadOnlyList<Guid> inputs, Guid? consumedBy, FeatureFault? fault)
         {
-            var state = consumedBy is not null ? Consumed
+            var step = list.Step(id);
+            var state = fault is null && step?.Skips is not null ? Removed
+                : consumedBy is not null ? Consumed
                 : fault is null ? Correct
                 : FeatureList.Creates(command) ? Failed
                 : Unresolved;
-            return new FeatureInfo(id, command.Name, inputs, consumedBy, state, fault) { Values = Values(list.Creator(id)) };
+            return new FeatureInfo(id, command.Name, inputs, consumedBy, state, fault) { Values = Values(list.Creator(id)), Edges = step?.EdgeText };
         }
     }
 
-    // ADR-0245 item 6 (phase P12, TASK-0558): the size in effect of a box or a cylinder, with the names of the parameters of
-    // SetBoxSize and SetCylinderSize, in their order; null for each other feature.
+    // ADR-0245 item 6 (phase P12, TASK-0558) and ADR-0609 item 2: the size in effect of a box, a cylinder, a chamfer or a round, with the names of
+    // the parameters of the command that changes it, in their order; null for each other feature.
     internal static IReadOnlyDictionary<string, double>? Values(Command? creator) => ShapeStepList.Of(creator)?.Sizes;
 
     public const string Correct = "correct";
     public const string Failed = "failed";
     public const string Consumed = "consumed";
     public const string Unresolved = "unresolved";
+    public const string Removed = "removed";
 }

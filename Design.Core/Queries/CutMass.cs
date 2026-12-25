@@ -150,12 +150,13 @@ internal static class CutMass
     {
         while (graph.Step(handle) is { } step)
         {
+            // ADR-0609 item 3: a removed step passes, as a move does.
             if (step.Removal is { } removal)
             {
                 if (removal.Has(document))
                     return true;
             }
-            else if (step.Chain != ChainPart.Moves)
+            else if (step.Chain != ChainPart.Moves && step.Skips is null)
             {
                 return false;
             }
@@ -179,7 +180,7 @@ internal static class CutMass
             return null;
         var step = graph.Step(handle)!;
         BodyPlacement? given = step.Chain == ChainPart.Moves ? BodyPlacement.Identity
-            : step.Removal is { Corners: not null } || step.Removal?.Tool(document, graph) is not null || step.Removal?.Whole?.Invoke(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
+            : step.Skips is not null || step.Removal is { Corners: not null } || step.Removal?.Tool(document, graph) is not null || step.Removal?.Whole?.Invoke(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
             : null;
         var now = graph.Placement(handle);
         if (given is not { } from || from == now)
@@ -203,6 +204,8 @@ internal static class CutMass
     {
         if (graph.Step(handle) is not { } step)
             return null;
+        if (step.Skips is { } same)
+            return Walk(document, graph, same);
         if (step.Move is { } move)
             return move.Known && Walk(document, graph, step.Operands[0]) is { } moved ? Mapped(moved, move.Point, move.Direction) : null;
         if (step.Removal?.Corners is { } corners)

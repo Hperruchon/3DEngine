@@ -34,6 +34,9 @@ internal sealed class HiddenParts(KernelWalk walk)
         var key = (handle, frozen);
         if (seen.TryGetValue(key, out var known))
             return known;
+        // ADR-0609 item 3: a removed step makes no wall and meets no face.
+        if (step.Skips is { } same)
+            return seen[key] = Visit(graph, same, tag, frozen, seen, meets);
         // A step that takes a tool away makes the wall of a hole. A round (ADR-0304 item 7) and the
         // outside of a hollow around its body (ADR-0607 item 8) turn outward, so their own solid says it.
         if (step.Command.CommandId == tag.Feature)
