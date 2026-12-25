@@ -1,7 +1,7 @@
 ---
 id: 0664
 title: The app names the parts that touch or are near with no function, and one action gives a function to the contacts
-status: Active
+status: Done
 phase: B1.4
 opened: 2026-12-25
 depends-on: [0658, 0660, 0661]
@@ -82,7 +82,27 @@ Each pair of parts that touches or is near with no function is "not verified", a
 
 ## Method
 
-The cases were written before the code, and no case changed.
+The cases were written before the code, and no case changed. 52 planted faults of the final code each made a test fail. The agent that stopped before the
+end of this task wrote this number, and the agent that closed the task did not run them again.
+
+Mechanical: the distance of the table, the lines, the list of the contacts. Judgement: when a place is a known contact (ADR-0303 item 3), and the word
+"not verified" for each other place.
+
+The time of a plate with ten holes of `HoleCommand` and ten pins, in a debug build, with other work on the PC: `CheckFits` needs 6.1 seconds with no function,
+and 8.8 then 8.0 seconds with ten functions. Row B1.3 measured 8 seconds with ten functions. So the search of the contacts adds no large part.
+
+Weakest: `ContactPlaces` and `RoundGap`, where a place is explained by a known contact. Each look of the review found a hidden contact there. A new form of
+round face must be read there.
+
+Self-review: another agent read the diff and calculated FIT-104 and FIT-9 by itself; the numbers agree. It looked four times.
+
+- First look, 2 critical, 1 high, 1 medium and 3 low findings. A head on the sharp rim, the true edge of a collar, a slope that touches alone, and a piece
+  with no area: each one is corrected with a test. A contact with a small gap that `rest` refuses, a contradiction in "Consequences" and a wrong item number:
+  the ADR and the comment are corrected.
+- Second look, 3 critical findings. A second pin, a narrow arm on a large rim and an oblique post: the whole pieces decide, with a test for each.
+- Third look, 1 high and 1 medium finding. A square hole above the round hole, and a blade beside a table: corrected, with a test for each.
+- Last look, 1 medium and 1 low finding, and the ADR accepted if it names them as limits. The code refuses both forms now, with a test for each, so the ADR
+  has no such limit. No other agent read this last correction (`cfa8ad43`). It only gives more answers "not verified".
 
 ## Progress
 
@@ -95,3 +115,4 @@ The cases were written before the code, and no case changed.
   function now speaks only at the heights of its wall, and a known contact must bound the whole piece beside a round face.
 - 2026-12-25: the last look accepted ADR-0303 with two limits: a flat post beside a wall that is on one side only, and a face in the plane of a known
   contact. The code now refuses both, so they are no limits. An edge under a collar that goes from one land of a table to another is refused too.
+- 2026-12-25: the time of the plate, the ledger, the roadmap and the pages of the owner. Done at v0.682.

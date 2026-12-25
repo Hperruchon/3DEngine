@@ -119,7 +119,11 @@ refused, or an answer does not have its shape, the test fails.
   are typed limits of the total gap: `never-touch` needs a minimum, and `lock-turn` needs both. `SetFit` gives each field again,
   `RemoveFit` removes the function, and `GetFits` gives each one with its class, for example H11/c11 (ADR-0298).
 - **Read if each gap is good.** `CheckFits` gives one line for each function: `verdict` is `good`, `refused` or `not-verified`, with the
-  `reason`, the `size`, the range, the `totalGap` and the `sideGaps`. A pair of bodies with no function is `not-verified`. A slide with two
+  `reason`, the `size`, the range, the `totalGap` and the `sideGaps`. Two bodies with no function that overlap are
+  `refused`, and two near ones are `not-verified` with their `nearestDistance` and their `nearDistance`. The last line holds all the `contacts` with
+  no function (ADR-0303). Ask the person if these contacts are wanted. Then send one proposal with one `AddFit` for each contact: `function` is
+  `rest`, and `faces` is the text of the contact. A proposal holds at most 16 commands. A contact with no `faces` gives its `reason`. A contact with a `gap` above
+  0.000001 mm is then `refused`, because `rest` needs a gap of 0. A slide with two
   faces gives its `opposite` faces: show the two widths to the person before you send `SetFit` with four faces. The word is for the drawn
   place, and `notCounted` names what it leaves out. A hole and its shaft take two
   faces, and the gap uses their true diameters (ADR-0299).

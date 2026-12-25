@@ -104,6 +104,7 @@ row that left is never used again.
 - S7.0 — The expected answers of the ground, the shocks and the walk exist before their code. v0.679, TASK-0808, ADR-0402.
 - S2.3 — A wanted motion of linked parts gives the effort of each motor and the force in each joint. v0.680, TASK-1618.
 - S7.1 — One solver finds the pushes of all contacts, stops and motors at one instant. v0.681, TASK-0809.
+- B1.4 — The app names the parts that touch or are near with no function. v0.682, TASK-0664, ADR-0303.
 
 ## Track 0 — Foundations
 
@@ -233,7 +234,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B1.1 | M1a. Record of the function and its commands. Done at v0.658 (TASK-0659). | 1 |
 | B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). Done at v0.663 (TASK-0660). | 1 |
 | B1.3 | M1c. Hole and shaft, true radius. Done at v0.668 (TASK-0661). | 1 |
-| B1.4 | M1d. Near parts with no function, groups, "Poser" for all. | 1 |
+| B1.4 | M1d. Near parts with no function, groups, "Poser" for all. Done at v0.682 (TASK-0664). | 1 |
 | B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. | 1 |
 | B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. | 1 |
 | B1.7 | M1g. Pictures and phone, end of milestone 1. | 1 |
