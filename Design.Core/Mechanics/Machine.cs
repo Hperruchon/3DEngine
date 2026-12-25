@@ -33,22 +33,26 @@ internal sealed record Machine(
     }
 }
 
-// A mass that is not known is null. The ground and a body that does not count in the mass have the mass 0. Low is also 0 when no low side is known. A finding names each such body.
+// A mass that is not known is null. The ground and a body that does not count in the mass have the mass 0. Low is also 0 when no low side is known. A finding names each such body, and each body
+// that has no typical mass.
 internal sealed record MachinePart(Guid? BodyId, BodyMass? Low, BodyMass? Value, BodyMass? High, ValueState Status, bool Moves);
 
 // The joint at the same place of the list that LinkedParts takes. JointId is null for the hold of a held body. Now, Low and High are in rad or in m, and Low and High are infinite
-// with no stop. The record of a pivot keeps no full turn: Low is above -180 and at most 180 degrees, and Now is in the turn that starts at Low. With no stop, Now is above -180 and at most 180 degrees.
+// with no stop. The record of a pivot keeps no full turn, so the reader chooses it: the stops hold 0 when a turn of them does, else Low is above -180 and at most 180 degrees. Now is between
+// the stops. With no stop, Now is above -180 and at most 180 degrees.
 internal sealed record MachineJoint(Guid? JointId, LinkedJoint Link, double Now, double Low, double High);
 
-// The motor before its gears, as its sheet gives it. Joint is the place in the list of joints. A value that the sheet does not know is null, and a finding names it.
-internal sealed record MachineMotor(
-    Guid Id, int Joint, bool Reverse, IReadOnlyList<MotorPoint> Points, LowHigh? RotorInertia, LowHigh? GearRatio, LowHigh? HoldFriction, LowHigh? SlideFriction);
+// The motor as its sheet gives it. Joint is the place in the list of joints.
+internal sealed record MachineMotor(Guid Id, int Joint, bool Reverse, IReadOnlyList<MotorPoint> Points);
 
-// The values at one voltage of the sheet, in V, N.m, A and rad/s.
-internal sealed record MotorPoint(double Volts, LowHigh StallTorque, LowHigh StallAmps, LowHigh FreeSpeed, LowHigh FreeAmps, LowHigh? RatedTorque);
+// The values at one voltage of the sheet, or for each voltage, in V, N.m, A, rad/s and kg.m2. A value that the sheet does not know is null, and a finding names it. Limits holds what
+// can stop the motor or break it, by the key of the sheet, in N.m, A, s and rad: a key that is absent is a limit that the sheet does not give.
+internal sealed record MotorPoint(
+    double Volts, LowHigh StallTorque, LowHigh StallAmps, LowHigh FreeSpeed, LowHigh FreeAmps, LowHigh? RatedTorque,
+    LowHigh? RotorInertia, LowHigh? GearRatio, LowHigh? HoldFriction, LowHigh? SlideFriction, IReadOnlyDictionary<string, LowHigh> Limits);
 
-// Stiffness is in N/m or N.m/rad, Damping in N.s/m or N.m.s/rad, and FreePlace in m or rad with its full turns.
-internal sealed record MachineSpring(Guid Id, int Joint, double FreePlace, LowHigh? Stiffness, LowHigh? Damping);
+// Stiffness is in N/m or N.m/rad, Damping in N.s/m or N.m.s/rad, and FreePlace in m or rad with its full turns. Largest is the effort that the spring permits, in N or N.m.
+internal sealed record MachineSpring(Guid Id, int Joint, double FreePlace, LowHigh? Stiffness, LowHigh? Damping, LowHigh? Largest);
 
 // Ratio is what the driven joint moves for each rad of the driver, in rad or in m, with its sign. Play is in rad or in m.
 internal sealed record MachineTransmission(Guid Id, int Driver, int Driven, double Ratio, LowHigh? Forward, LowHigh? Back, LowHigh? Play);
@@ -67,13 +71,14 @@ internal static class MachineWords
     public const string LostBody = "a joint lost a body";
     public const string OutOfStops = "the value of a joint is not between its stops";
     public const string CountedAsFixed = "a body can still slide on its face and counts as fixed";
-    public const string StandsStill = "a body with no joint is too far away to be touched";
-    public const string CanTouch = "a moving part can touch a body with no joint";
+    public const string StandsStill = "a body that no tight joint holds is too far away to be touched";
+    public const string CanTouch = "a moving part can touch a body that no tight joint holds";
     public const string NotHeld = "joined bodies that can move are not held";
     public const string ShapeFault = "the shape of a body has a fault";
     public const string NoMass = "the mass of a body is not known";
     public const string MassNotSure = "the mass of a body is not sure";
     public const string NotCounted = "a body does not count in the mass because of its role";
     public const string NotInTheMachine = "the motion, a motor, a spring or a transmission acts on a joint that is not calculated";
+    public const string TurnNotKnown = "a spring can be one full turn away, because the project keeps no full turn of a joint";
     public const string ValuesMissing = "a motor, a spring or a transmission has a value that is not known or not sure";
 }

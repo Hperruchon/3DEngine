@@ -33,13 +33,19 @@ nobody knows, or a load that nobody joined. If the reader leaves one out with no
    each held body to it. The frame of each part is the frame of the project at the present place.
 2. **The names.** `Machine.Findings` names each thing that the numbers do not show, with the best word that it permits. `Machine.Best` is the worst
    of these words, and no answer can be above it.
-   - `not-verified`: a loop, a joint that is loose or waits on a moving part, a joint that lost a body, a value outside its stops, a mass that nobody knows, a thing that is gone,
-     joined bodies that can move and are not held, and a motor or an order on a joint that is not in the tree.
-   - `depends`: a body that can still slide on its face, a mass or a sheet that is only supposed, and a moving body that does not count in the mass.
+   - `not-verified`: a loop, a joint that is loose or waits, a joint that lost a body, a value outside its stops, a mass that nobody knows, a thing that is gone,
+     joined bodies that can move and are not held, a motor or an order on a joint that
+     is not in the tree, and a spring that can be one full turn away.
+   - `depends`: a body that can still slide on its face, a mass or a sheet that is only supposed or has no side, a mass with no typical value, and a moving body that does not count in the mass.
+   - A loose joint has no effect only when the tree already holds its two bodies in place.
    - A later joint has no effect when its two bodies are one piece and it agrees with their places.
-3. **A body with no joint.** It is `not-verified` until the reader proves that no moving part can touch it. The proof is a ball about the first joint that moves the part. The
+3. **A body that no tight joint holds.** It is `not-verified` until the reader proves that no moving part can touch it. The proof is a ball about the first joint that moves the part. The
    ball holds each place of the part with no stop, so it is too large. Past it, the body is listed and changes nothing.
 4. **The drives.** A value that a sheet does not know is null, and a finding names it. It never becomes 0.
+   - Each limit that can stop or break a motor comes with the numbers. An absent gear limit has its name.
+   - A value for one voltage is only for that voltage. A value that the reader cannot use for this reason is `not-verified`.
+5. **The turn of the stops.** The record of a pivot keeps no full turn. The stops hold 0 when a turn of them does. Otherwise the low stop is above -180 and at
+   most 180 degrees.
 
 ## Alternatives considered
 

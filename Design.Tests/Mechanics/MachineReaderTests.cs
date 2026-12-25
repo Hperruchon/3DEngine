@@ -36,6 +36,9 @@ public sealed class MachineReaderTests
             return result.Outputs.TryGet<Guid>(output, out var id) ? id : Guid.Empty;
         }
 
+        public Task<Guid> Sheet(string family, params string[] values)
+            => Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text(family, string.Join(',', values), "\"reference\":\"ST-3215-C046\",") }, "sheetId");
+
         // A full box with its low corner and its sizes in mm, and its mass in g. With no mass, it also has no material.
         public async Task<Guid> Box((double X, double Y, double Z) low, (int X, int Y, int Z) size, string? mass = "10", string state = "measured")
         {
@@ -276,6 +279,14 @@ public sealed class MachineReaderTests
         Assert.Contains(InertiaWords.OnlySupposed, machine.Findings[0].Reasons);
         Assert.NotNull(machine.Linked(part => part.Value));
 
+        // A mass that has only its two sides gives no typical value.
+        await arm.Project.Do(new SetBodyMassCommand { BodyId = bare, MassLow = "9", MassHigh = "11", State = "measured", Source = "S" });
+        machine = await arm.Project.Hold(arm.Ground);
+        Assert.Equal((MachineWords.MassNotSure, "depends"), (Only(machine).Kind, Only(machine).Word));
+        Assert.Equal([MachineReader.NoTypicalMass], machine.Findings[0].Reasons);
+        Assert.Null(machine.Linked(part => part.Value));
+        Assert.NotNull(machine.Linked(part => part.High));
+
         // A body that is only there for the picture has no mass, and the reader says so.
         await arm.Project.Do(new SetBodyRoleCommand { BodyId = bare, Role = BodyRecord.Context });
         machine = await arm.Project.Hold(arm.Ground);
@@ -317,7 +328,7 @@ public sealed class MachineReaderTests
         Assert.Empty((await arm.Project.Read(motion)).Findings);
         await arm.Project.Do(new SetJointStateCommand { JointId = arm.Pivot, State = JointRecord.Loose });
         var machine = await arm.Project.Read(motion);
-        Assert.Equal([(MachineWords.Loose, Verdict.Good), (MachineWords.NotInTheMachine, Verdict.NotVerified), (MachineWords.StandsStill, Verdict.Good), (MachineWords.StandsStill, Verdict.Good)],
+        Assert.Equal([(MachineWords.Loose, Verdict.NotVerified), (MachineWords.NotInTheMachine, Verdict.NotVerified), (MachineWords.StandsStill, Verdict.Good), (MachineWords.StandsStill, Verdict.Good)],
             machine.Findings.Select(found => (found.Kind, found.Best)));
 
         await arm.Project.Do(new RemoveJointCommand { JointId = arm.Pivot });
@@ -337,6 +348,8 @@ public sealed class MachineReaderTests
     // The angle of a stop goes past the half turn: from 170 degrees up to 200 degrees, and not to -160.
     [Theory]
     [InlineData(170, 200, 185, 170, 185, 200)]
+    [InlineData(-170, 100, 0, -170, 0, 100)]
+    [InlineData(-200, 100, -190, -200, -190, 100)]
     [InlineData(-30, 45, 0, -30, 0, 45)]
     [InlineData(-30, 45, 45, -30, 45, 45)]
     [InlineData(-30, 45, -30, -30, -30, 45)]
@@ -355,6 +368,65 @@ public sealed class MachineReaderTests
         Assert.InRange(machine.Joints[1].Now, machine.Joints[1].Low, machine.Joints[1].High);
     }
 
+    private static string Value(string key, string value, string unit, string? condition = null, string state = "sheet") => MotorRecordTests.Value(key, value, unit, condition, state);
+
+    // A spring is wound by its full turns, and the record of the stops keeps none: 190 and -170 degrees are one stop.
+    [Theory]
+    [InlineData(-170, -90, "180", true)]
+    [InlineData(-170, -90, "-150", false)]
+    [InlineData(-30, 45, "-725.5", false)]
+    public async Task A_Spring_That_Can_Be_One_Turn_Away_Is_Named(double lower, double upper, string free, bool named)
+    {
+        var arm = await Build();
+        await arm.Project.Turn(arm.Pivot, (lower + upper) / 2 * Degree);
+        await arm.Project.Do(new SetJointLimitsCommand
+        {
+            JointId = arm.Pivot,
+            LowerCos = Math.Cos(lower * Degree), LowerSin = Math.Sin(lower * Degree), UpperCos = Math.Cos(upper * Degree), UpperSin = Math.Sin(upper * Degree),
+        });
+        var spring = await arm.Project.Do(new AddSpringCommand { SheetId = await arm.Project.Sheet("spring", Value("turnStiffness", "0.5", "N.m/rad"), Value("turnDamping", "0", "N.m.s/rad")), JointId = arm.Pivot, FreePlace = free }, "springId");
+        var found = (await arm.Project.Hold(arm.Ground)).Findings;
+        Assert.Equal(named ? [(MachineWords.TurnNotKnown, Verdict.NotVerified, spring)] : [], found.Select(item => (item.Kind, item.Best, item.Ids[0])));
+    }
+
+    // A limit of the motor or a friction that is left out can give a false "good": each one is in the numbers or has its name.
+    [Fact]
+    public async Task Each_Value_Of_A_Motor_Is_Read_Or_Named()
+    {
+        var arm = await Build();
+        string[] row =
+        [
+            Value("stallTorque", "1.4", "N.m", "7.4 V"), Value("stallAmps", "3.3", "A", "7.4 V"), Value("freeSpeed", "600", "deg/s", "7.4 V"), Value("freeAmps", "0.2", "A", "7.4 V"),
+            Value("ratedTorque", "0.45", "N.m", "7.4 V"), Value("rotorInertia", "0.02", "kg.m2"), Value("gearRatio", "345", "1"), Value("gearLimit", "10", "N.mm"), Value("play", "0.5", "deg"),
+            Value("protectionPart", "0.1", "1"), Value("protectionTime", "2", "s"), Value("slideFriction", "0.05", "N.m"),
+        ];
+        var motor = await arm.Project.Do(new AddMotorCommand { SheetId = await arm.Project.Sheet("component", row), JointId = arm.Pivot }, "motorId");
+        async Task<Machine> With(params string[] more)
+        {
+            await arm.Project.Do(new SetMotorCommand { MotorId = motor, SheetId = await arm.Project.Sheet("component", [.. row, .. more]), JointId = arm.Pivot });
+            return await arm.Project.Hold(arm.Ground);
+        }
+
+        var full = await With(Value("holdFriction", "0.4", "N.m"));
+        Assert.Empty(full.Findings);
+        var point = full.Motors[0].Points[0];
+        Assert.Equal(["gearLimit", "play", "protectionPart", "protectionTime"], point.Limits.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal((0.01, 0.1, 2.0), (point.Limits["gearLimit"].Value, point.Limits["protectionPart"].Value, point.Limits["protectionTime"].Value));
+        Assert.Equal(0.5 * Degree, point.Limits["play"].Value!.Value, 1e-15);
+
+        // The friction at another voltage is not the friction of this row.
+        var other = await With(Value("holdFriction", "0.001", "N.m", "12 V"), Value("holdFriction", "0.4", "N.m", "7.4 V"));
+        Assert.Equal((0.4, MachineWords.ValuesMissing, "not-verified"), (other.Motors[0].Points[0].HoldFriction!.Value, Only(other).Kind, Only(other).Word));
+        Assert.Contains(MachineDrives.OtherCondition, other.Findings[0].Reasons);
+        other = await With(Value("holdFriction", "0.001", "N.m", "12 V"));
+        Assert.Null(other.Motors[0].Points[0].HoldFriction);
+        Assert.Equal([MachineDrives.NoFriction, MachineDrives.OtherCondition], other.Findings[0].Reasons);
+
+        // A value with no side is said.
+        other = await With(MotorRecordTests.Value("holdFriction", "0.4", "N.m", sides: false));
+        Assert.Equal(("depends", MechanicsWords.NoSides), (Only(other).Word, Assert.Single(other.Findings[0].Reasons)));
+    }
+
     [Fact]
     public async Task The_Drives_Come_In_The_Units_Of_The_Calculation()
     {
@@ -364,8 +436,7 @@ public sealed class MachineReaderTests
         var driven = await project.Join(JointRecord.Pivot, arm.Ground, "+x", wheel);
         var car = await project.Box((0, 0, 200), (20, 20, 20));
         var slider = await project.Join(JointRecord.Slider, arm.Ground, "-x", car);
-        Task<Guid> Sheet(string family, params string[] values) => project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text(family, string.Join(',', values), "\"reference\":\"ST-3215-C046\",") }, "sheetId");
-        static string Value(string key, string value, string unit, string? condition = null, string state = "sheet") => MotorRecordTests.Value(key, value, unit, condition, state);
+        Task<Guid> Sheet(string family, params string[] values) => project.Sheet(family, values);
         string[] numbers = [Value("freeAmps", "240", "mA", "7.4 V"), Value("freeSpeed", "600", "deg/s", "7.4 V"), Value("ratedTorque", "0.45", "N.m", "7.4 V"),
             Value("stallAmps", "3.3", "A", "7.4 V"), Value("stallTorque", "1410", "N.mm", "7.4 V")];
         var bare = await Sheet("component", numbers);
@@ -390,9 +461,9 @@ public sealed class MachineReaderTests
         Assert.Equal(0.0002, machine.Transmissions[1].Play!.Value!.Value, 1e-15);
 
         // What the sheets do not give is null and has its name: never a friction of 0.
-        Assert.Equal((null, null, null, null), (read.RotorInertia, read.GearRatio, read.HoldFriction, read.SlideFriction));
+        Assert.Equal((null, null, null, null), (point.RotorInertia, point.GearRatio, point.HoldFriction, point.SlideFriction));
         var found = machine.Findings.Where(item => item.Kind == MachineWords.ValuesMissing).ToDictionary(item => item.Ids[0]);
-        Assert.Superset(new HashSet<string> { MachineDrives.NoRotorInertia, MachineDrives.NoGearRatio, MachineDrives.NoFriction }, found[motor].Reasons.ToHashSet());
+        Assert.Superset(new HashSet<string> { MachineDrives.NoRotorInertia, MachineDrives.NoGearRatio, MachineDrives.NoFriction, MachineDrives.NoGearLimit }, found[motor].Reasons.ToHashSet());
         Assert.Equal([MachineDrives.NoDamping], found[spring].Reasons);
         Assert.Equal((Verdict.Depends, Verdict.Depends), (found[motor].Best, found[spring].Best));
 

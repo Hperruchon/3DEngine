@@ -114,6 +114,9 @@ internal sealed class MachineTree
         // JointTree.InLimits is exact. A value on a stop can pass it here by one rounding, and by one almost full turn at the low stop.
         if (turn > room && JointTree.InLimits(joint.Kind, value, limits))
             turn = turn - room < FullTurn - turn ? room : 0;
+        // Stops of -180 and 90 degrees hold 0, and not 360.
+        if (low + room >= FullTurn)
+            low -= FullTurn;
         return (JointKind.Pivot, low + turn, low, low + room);
     }
 

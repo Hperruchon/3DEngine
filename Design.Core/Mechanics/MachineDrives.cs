@@ -16,7 +16,21 @@ internal static class MachineDrives
     public const string NoRotorInertia = "the sheet has no inertia of the rotor";
     public const string NoFriction = "the sheet has no friction";
     public const string NoGearRatio = "the sheet has no gear ratio";
+    public const string NoGearLimit = "the sheet does not say which torque breaks the gears";
+    public const string OtherCondition = "a value of the sheet is for another condition";
     public const string NoDamping = "the sheet has no damping for this kind of joint";
+
+    // What can stop a motor or break it, with the unit of the numbers. An angle becomes rad.
+    private static readonly (string Key, string Unit)[] Limits =
+    [
+        ("gearLimit", "N.m"), ("shortTorque", "N.m"), ("shortTime", "s"), ("protectionPart", "1"), ("protectionTime", "s"), ("protectionKept", "1"),
+        ("protectionAmps", "A"), ("protectionAmpsTime", "s"), ("ratedAmps", "A"), ("play", "deg"),
+    ];
+
+    // The word of row S3.2 judges the first five. The others do not change the motion: what the motor takes at rest, two other forms of its line, its step, which does not say if it follows,
+    // its mass, which its body has, and the length of a spring, which its free place replaces.
+    private static readonly string[] NotForHere =
+        ["stallTorque", "stallAmps", "freeSpeed", "freeAmps", "ratedTorque", "idleAmps", "windingOhms", "torquePerAmp", "step", "mass", "freeLength"];
 
     public static (List<MachineMotor> Motors, List<MachineSpring> Springs, List<MachineTransmission> Transmissions) Of(Document document, Func<Guid, int?> placeOf, Find find)
     {
@@ -28,8 +42,10 @@ internal static class MachineDrives
             var read = new Values(entry.Values);
             if (placeOf(motor.JointId) is { } joint)
             {
-                motors.Add(new(motor.Id, joint, motor.Reverse, [.. entry.Voltages.Select(read.Point)], read.Of("rotorInertia", "kg.m2", NoRotorInertia), read.Of("gearRatio", "1", NoGearRatio),
-                    read.Of("holdFriction", "N.m", NoFriction), read.Of("slideFriction", "N.m", NoFriction)));
+                motors.Add(new(motor.Id, joint, motor.Reverse, [.. entry.Voltages.Select(read.Point)]));
+                // With no voltage there is no point to read, and the word of the sheet says it.
+                if (entry.Voltages.Count > 0)
+                    read.NameTheRest();
                 Named(motor.Id, entry.Word, entry.Reasons, read);
             }
             else
@@ -47,7 +63,9 @@ internal static class MachineDrives
                 var turns = JointResults.Find(document, spring.JointId)!.Kind == JointRecord.Pivot;
                 springs.Add(new(spring.Id, joint, turns ? Number(spring.FreePlace, "deg", "deg") * SineCosine.Degree : Number(spring.FreePlace, "mm", "m"),
                     turns ? read.Of("turnStiffness", "N.m/rad") : read.Of("stiffness", "N/m"),
-                    turns ? read.Of("turnDamping", "N.m.s/rad", NoDamping) : read.Of("damping", "N.s/m", NoDamping)));
+                    turns ? read.Of("turnDamping", "N.m.s/rad", NoDamping) : read.Of("damping", "N.s/m", NoDamping),
+                    turns ? read.Of("largestTorque", "N.m") : read.Of("largestForce", "N")));
+                read.NameTheRest(turns ? ["stiffness", "damping", "largestForce"] : ["turnStiffness", "turnDamping", "largestTorque"]);
                 Named(spring.Id, entry.Word, entry.Reasons, read);
             }
             else
@@ -67,6 +85,7 @@ internal static class MachineDrives
                     : Number(transmission.RatioTop!, "1", "1") / Number(transmission.RatioBottom!, "1", "1");
                 transmissions.Add(new(transmission.Id, driver, driven, ratio, read.Of("eta", "1"), read.Of("etaBack", "1"),
                     transmission.Lead is null ? read.Of("turnPlay", "deg")?.Times(Degree) : read.Of("play", "m")));
+                read.NameTheRest(transmission.Lead is null ? "play" : "turnPlay");
                 Named(transmission.Id, entry.Word, entry.Reasons, read);
             }
             else
@@ -84,8 +103,12 @@ internal static class MachineDrives
                 all.Add(MechanicsWords.Unconfirmed);
             if (read.IsSupposed && !all.Contains(MechanicsWords.Supposed))
                 all.Add(MechanicsWords.Supposed);
+            if (read.HasNoSides && !all.Contains(MechanicsWords.NoSides))
+                all.Add(MechanicsWords.NoSides);
+            if (read.IsUnread)
+                all.Add(OtherCondition);
             if (all.Count > 0)
-                find(MachineWords.ValuesMissing, read.IsUnconfirmed ? Verdict.NotVerified : Verdicts.Of(word), [id], all);
+                find(MachineWords.ValuesMissing, read.IsUnconfirmed || read.IsUnread ? Verdict.NotVerified : Verdicts.Of(word), [id], all);
         }
     }
 
@@ -93,19 +116,25 @@ internal static class MachineDrives
 
     private static double Number(string text, string from, string to) => Units.Read(null, DecimalText.Read(text), null, ValueState.Chosen, from, to).Value!.Value;
 
-    // The values of one sheet, and what the reader found absent, not confirmed or only supposed while it read.
+    // The values of one sheet, and what the reader found while it read: a value that is absent, not confirmed, only supposed or with no side, and a value that it could not use.
     private sealed class Values(IReadOnlyList<DataValue> values)
     {
+        private readonly HashSet<DataValue> used = [];
+
         public List<string> Absent { get; } = [];
 
         public bool IsUnconfirmed { get; private set; }
 
         public bool IsSupposed { get; private set; }
 
-        // Reason is null when the word of the query of the record names the absent value.
-        public LowHigh? Of(string key, string unit, string? reason = null)
+        public bool HasNoSides { get; private set; }
+
+        public bool IsUnread { get; private set; }
+
+        // The value at this voltage, or the value with no condition. A value for another condition is not this value. Reason is null when the word of the query of the record names the absent value.
+        public LowHigh? Of(string key, string unit, string? reason = null, string? voltage = null)
         {
-            if (MechanicsValues.Known(values, key) is { } value)
+            if ((MechanicsValues.At(values, key, voltage) ?? MechanicsValues.At(values, key, null)) is { } value)
                 return Read(value, unit);
             if (reason is not null)
                 Absent.Add(reason);
@@ -115,12 +144,26 @@ internal static class MachineDrives
         public MotorPoint Point(string voltage)
         {
             LowHigh? At(string key, string unit) => MechanicsValues.At(values, key, voltage) is { } value ? Read(value, unit) : null;
-            return new(Number(voltage[..^2], "V", "V"), At("stallTorque", "N.m")!, At("stallAmps", "A")!, At("freeSpeed", "deg/s")!.Times(Degree), At("freeAmps", "A")!, At("ratedTorque", "N.m"));
+            var limits = new Dictionary<string, LowHigh>();
+            foreach (var (key, unit) in Limits)
+            {
+                if (Of(key, unit, key == "gearLimit" ? NoGearLimit : null, voltage) is { } limit)
+                    limits.Add(key, unit == "deg" ? limit.Times(Degree) : limit);
+            }
+
+            return new(Number(voltage[..^2], "V", "V"), At("stallTorque", "N.m")!, At("stallAmps", "A")!, At("freeSpeed", "deg/s")!.Times(Degree), At("freeAmps", "A")!, At("ratedTorque", "N.m"),
+                Of("rotorInertia", "kg.m2", NoRotorInertia, voltage), Of("gearRatio", "1", NoGearRatio, voltage), Of("holdFriction", "N.m", NoFriction, voltage), Of("slideFriction", "N.m", NoFriction, voltage), limits);
         }
+
+        // A value that the reader did not use, and that is not for another kind of joint, has a condition that the calculation does not have.
+        public void NameTheRest(params string[] others)
+            => IsUnread = values.Any(value => !used.Contains(value) && ValueStates.Read(value.State) != ValueState.Unknown && !NotForHere.Contains(value.Key) && !others.Contains(value.Key));
 
         private LowHigh Read(DataValue value, string unit)
         {
+            used.Add(value);
             var read = DataValues.Numbers(value, unit);
+            HasNoSides |= read.Low is null || read.High is null;
             IsUnconfirmed |= read.State <= ValueState.Unconfirmed;
             IsSupposed |= read.State == ValueState.Supposed;
             return read;

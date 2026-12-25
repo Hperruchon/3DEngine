@@ -17,6 +17,8 @@ namespace Design.Core.Mechanics;
 // The tree starts at the held bodies and follows each tight joint in the two directions. A body has one place in it, so a joint that arrives at a body of the tree closes a loop.
 internal static class MachineReader
 {
+    public const string NoTypicalMass = "the mass has its sides and no typical value";
+
     // In m/s2.
     // The part that reads the project, in its section. The result reads no Document and no backend, and it does the long part.
     public static Func<CancellationToken, Machine> Begin(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
@@ -51,14 +53,17 @@ internal static class MachineReader
 
         foreach (var joint in joints.Where(joint => joint.State != JointRecord.Tight))
         {
-            var moves = tree.Moves(joint.ParentBodyId) || tree.Moves(joint.ChildBodyId);
-            find(joint.State == JointRecord.Waiting ? MachineWords.Waiting : MachineWords.Loose, moves ? Verdict.NotVerified : Verdict.Good, [joint.Id, joint.ParentBodyId, joint.ChildBodyId]);
+            // Only two bodies that other joints hold in place do not need this joint.
+            var still = new[] { joint.ParentBodyId, joint.ChildBodyId }.All(body => tree.Has(body) && !tree.Moves(body));
+            find(joint.State == JointRecord.Waiting ? MachineWords.Waiting : MachineWords.Loose, still ? Verdict.Good : Verdict.NotVerified, [joint.Id, joint.ParentBodyId, joint.ChildBodyId]);
         }
 
         foreach (var joint in OrderText.Joints(motion.Orders).Where(joint => JointResults.Find(document, joint) is not null && tree.JointOf(joint) is null))
             find(MachineWords.NotInTheMachine, Verdict.NotVerified, [motion.Id, joint]);
 
         var drives = MachineDrives.Of(document, tree.JointOf, find);
+        foreach (var spring in drives.Springs.Where(spring => IsInAnotherTurn(spring.FreePlace, tree.Joints[spring.Joint])))
+            find(MachineWords.TurnNotKnown, Verdict.NotVerified, [spring.Id, tree.Joints[spring.Joint].JointId!.Value]);
         var alone = Alone(edges, live, tree, find);
         var masses = tree.Bodies.Select(body => (Body: live[body], Answer: CountsInTheMass(live[body])
             ? new GetInertiaQueryHandler().Begin(new GetInertiaQuery { BodyId = body }, document, backend, ct) : null)).ToList();
@@ -133,6 +138,13 @@ internal static class MachineReader
         return [.. alone.Where(body => live[body].RoleOrPrint != BodyRecord.Excluded)];
     }
 
+    // Stops that hold 0 have one natural turn. Other stops can be typed as 190 or as -170 degrees, so a free place that is nearer to them after one full turn proves nothing.
+    private static bool IsInAnotherTurn(double free, MachineJoint joint)
+    {
+        double Apart(double place) => Math.Max(0, Math.Max(joint.Low - place, place - joint.High));
+        return joint.Link.Kind == JointKind.Pivot && (joint.Low > 0 || joint.High < 0) && Math.Min(Apart(free + 2 * Math.PI), Apart(free - 2 * Math.PI)) < Apart(free);
+    }
+
     private static bool CountsInTheMass(BodyRecord body) => body.RoleOrPrint == BodyRecord.Print;
 
     private static MachinePart Part(BodyRecord body, QueryHandlerResult? answer, bool moves, Find find)
@@ -152,8 +164,8 @@ internal static class MachineReader
         var (low, value, high) = (Mass(info.MassLow, info.InertiaLow), Mass(info.Mass, info.Inertia), Mass(info.MassHigh, info.InertiaHigh));
         if ((low ?? value ?? high) is null || status <= ValueState.Unconfirmed)
             find(MachineWords.NoMass, Verdict.NotVerified, [id], info.Reasons);
-        else if (info.Reasons.Count > 0)
-            find(MachineWords.MassNotSure, Verdict.Depends, [id], info.Reasons);
+        else if (info.Reasons.Count > 0 || value is null)
+            find(MachineWords.MassNotSure, Verdict.Depends, [id], [.. info.Reasons, .. value is null ? new[] { NoTypicalMass } : []]);
         return new(id, low, value, high, status, moves);
 
         BodyMass? Mass(double? grams, InertiaMatrix? inertia)
