@@ -8,4 +8,29 @@
   <Target Name="RemoveThirtyTwoBitRuntimeFolders" AfterTargets="Build">
     <RemoveDir Directories="$(OutDir)runtimes/win-x86;$(OutDir)runtimes/linux-x86;$(OutDir)runtimes/android-x86;$(OutDir)runtimes/android-arm;$(OutDir)runtimes/linux-arm;$(OutDir)runtimes/win-arm" />
   </Target>
+  <!--
+    ADR-0296 (row P0.274, TASK-0656): the version of the app, which each step of a saved project records. It is the version of the
+    last entry of the ledger, the first eight characters of the commit, and ".modified" when files are not committed. With no answer
+    of git the commit is "unknown". The SDK writes it as the informational version of the three assemblies with a host: the
+    surface of the PC, the command line, and the app of the phone.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Design.Api.Http' Or '$(MSBuildProjectName)' == 'Design.Cli' Or '$(MSBuildProjectName)' == 'Client.App'">
+    <WritesAppVersion>true</WritesAppVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <Target Name="WriteAppVersion" BeforeTargets="AddSourceRevisionToInformationalVersion;GetAssemblyAttributes" Condition="'$(WritesAppVersion)' == 'true'">
+    <Exec Command="git --no-optional-locks status --porcelain=v2 --branch --untracked-files=normal" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="AppGitStatus" />
+      <Output TaskParameter="ExitCode" PropertyName="AppGitExitCode" />
+    </Exec>
+    <PropertyGroup>
+      <AppLedger>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)docs/CURRENT-STATE.md'))</AppLedger>
+      <AppLedgerVersion>$([System.Text.RegularExpressions.Regex]::Match($(AppLedger), '(?s).*\n## (v\d+\.\d+) ').Groups[1].Value)</AppLedgerVersion>
+      <AppCommit>unknown</AppCommit>
+      <AppCommit Condition="'$(AppGitExitCode)' == '0' And $([System.Text.RegularExpressions.Regex]::IsMatch($(AppGitStatus), 'branch\.oid [0-9a-f]{8}'))">$([System.Text.RegularExpressions.Regex]::Match($(AppGitStatus), 'branch\.oid ([0-9a-f]{8})').Groups[1].Value)</AppCommit>
+      <AppModified Condition="'$(AppGitExitCode)' == '0' And $([System.Text.RegularExpressions.Regex]::IsMatch($(AppGitStatus), ';[12u?] '))">.modified</AppModified>
+      <InformationalVersion>$(AppLedgerVersion)+$(AppCommit)$(AppModified)</InformationalVersion>
+    </PropertyGroup>
+    <Error Condition="'$(AppLedgerVersion)' == ''" Text="docs/CURRENT-STATE.md gives no version for the app (ADR-0296)." />
+  </Target>
 </Project>

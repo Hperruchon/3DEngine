@@ -134,14 +134,14 @@ public sealed class GroupHistoryTests
         var backend = new BackendIdentity("test", "1");
         var parameters = new Dictionary<string, object?> { ["echo"] = "a" };
 
-        var plain = EntryCodec.Entry(1, backend, new NoOpCommand { CommandId = id, Echo = "a" }, parameters, out _);
+        var plain = EntryCodec.Entry(1, backend, new NoOpCommand { CommandId = id, Echo = "a" }, parameters, null, out _);
         Assert.Equal(
             "{\"version\":1,\"backend\":{\"name\":\"test\",\"version\":\"1\"},\"command\":{\"name\":\"NoOp\",\"schemaVersion\":1,"
             + "\"commandId\":\"11111111-2222-3333-4444-555555555555\",\"expectedDocumentVersion\":null,\"parameters\":{\"echo\":\"a\"}}}",
             plain);
         Assert.Null(EntryCodec.ReadEntry(plain!, registry).Command.GroupId);
 
-        var grouped = EntryCodec.Entry(1, backend, new NoOpCommand { CommandId = id, Echo = "a", GroupId = group }, parameters, out _);
+        var grouped = EntryCodec.Entry(1, backend, new NoOpCommand { CommandId = id, Echo = "a", GroupId = group }, parameters, null, out _);
         Assert.Equal(
             "{\"version\":1,\"backend\":{\"name\":\"test\",\"version\":\"1\"},\"command\":{\"name\":\"NoOp\",\"schemaVersion\":1,"
             + "\"commandId\":\"11111111-2222-3333-4444-555555555555\",\"expectedDocumentVersion\":null,"

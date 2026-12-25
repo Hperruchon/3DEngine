@@ -68,6 +68,21 @@ public sealed class PhoneFilesTests : IDisposable
         return copy.ToArray();
     }
 
+    // ADR-0296 (row P0.274, TASK-0656): each step that the phone writes records the version of the app, in a new project and in a
+    // project that it opens.
+    [Fact]
+    public void Each_Step_Of_The_Phone_Records_The_Version_Of_The_App()
+    {
+        var path = Path.Combine(_folder, "steps.3de");
+        File.WriteAllBytes(path, Project(3));
+        using (var host = new LocalSessionHost(new ManifoldGeometryBackend(), open: path))
+            Assert.Null(new BodyActions(host.Session).CreateBox(1, 1, 1));
+
+        var steps = File.ReadAllLines(path).Skip(1).ToArray();
+        Assert.Equal(2, steps.Length);
+        Assert.All(steps, step => Assert.Matches(@"\},""app"":""v\d+\.\d+\+([0-9a-f]{8}(\.modified)?|unknown)"",""command"":", step));
+    }
+
     private static int Bodies(LocalSessionHost host) => host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
 
     [Fact]

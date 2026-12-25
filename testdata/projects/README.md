@@ -1,7 +1,7 @@
 # Projects of older versions
 
 These files are for a test. Each file `.3de` is a project that the program of v0.622 wrote on 2026-12-25 (commit `d617d28f`). The file `.json` beside it is the design
-that v0.622 read from it. `Engine.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
+that v0.622 read from it. `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
 
 | Project | Content |
 |---|---|

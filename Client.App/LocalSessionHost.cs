@@ -1,3 +1,4 @@
+using System.Reflection;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core;
@@ -31,9 +32,11 @@ internal sealed class LocalSessionHost : ISessionHost, IProposalDesk, IDisposabl
         ArgumentNullException.ThrowIfNull(backend);
         _backend = backend;
         _name = name;
+        // ADR-0296: each step of the project records the version of the app, which the build writes into this assembly.
+        var app = typeof(LocalSessionHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
         var kit = open is null
-            ? DesignHosting.CreateDefault(backend, assets: assets)
-            : DesignHosting.CreateDefault(backend, DocumentFile.ReadLengthUnit(open), DocumentFile.ReadKind(open), assets);
+            ? DesignHosting.CreateDefault(backend, assets: assets, app: app)
+            : DesignHosting.CreateDefault(backend, DocumentFile.ReadLengthUnit(open), DocumentFile.ReadKind(open), assets, app);
         _sink = new FanOutSink(kit.Events);
         Session = new DocumentSession(kit, _sink);
         Proposals = new Proposals(Session, _sink.Listen, forks, assets) { KeepShapes = true };

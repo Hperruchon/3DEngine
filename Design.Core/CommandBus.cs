@@ -33,6 +33,9 @@ public sealed class CommandBus
     private readonly IEventSink _events;
     private readonly IdempotencyCache? _idempotency;
     private readonly IGeometryBackend _backend;
+
+    // ADR-0296: the version of the app that each line of the document file records, or null for a bus with no host.
+    private readonly string? _app;
     private readonly SemaphoreSlim _serial = new(1, 1);
     private long _nextSeq = 1;
 
@@ -106,9 +109,11 @@ public sealed class CommandBus
         CommandRegistry registry,
         IEventSink events,
         IGeometryBackend? backend = null,
-        IdempotencyCache? idempotency = null)
+        IdempotencyCache? idempotency = null,
+        string? app = null)
         : this(document, registry, events, backend, idempotency ?? new IdempotencyCache(), deduplicate: true)
     {
+        _app = app;
     }
 
     // A replay applies each entry of a log one time. The cache protects against a
@@ -679,7 +684,7 @@ public sealed class CommandBus
                 $"The handler of '{command.Name}'@{command.SchemaVersion} has no encoder, so a document file cannot hold its "
                 + "command. ADR-0015 item 11: each handler of HandlerCatalog implements ICommandEncoder.");
 
-        var line = Persistence.EntryCodec.Entry(_document.Version + 1, _backend.Identity, command, encoder.Encode(command), out var refusal);
+        var line = Persistence.EntryCodec.Entry(_document.Version + 1, _backend.Identity, command, encoder.Encode(command), _app, out var refusal);
         if (line is null)
             return Reject(command, new ErrorDetail(DiagnosticCodes.IoNotEncodable, refusal!), stopwatch, handlerResult.Diagnostics);
 

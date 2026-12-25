@@ -1144,3 +1144,20 @@ The test list holds 4457 (2812 in `Design.Tests`). Six planted faults of six mad
 results of `LowHigh` and 150,014 changes of unit again with exact fractions and found no fault. It accepted ADR-0295. It found 3 medium and
 4 low findings. Five are corrected, and the task file gives the reason for the other two. Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
 These results are local, on Windows.
+
+## v0.649 — Each step of a saved project records the version of the app (P0.274, TASK-0656)
+
+A person sees no change in the app. A saved project now says which version of the app wrote each step (ADR-0296).
+
+- The line of a step holds `"app":"v0.649+01234567"` after `backend`: the last version of this ledger and the commit. It ends with
+  `.modified` when the build had files that were not committed.
+- The hosts of the PC, of the phone and of the command line give this text. A session with no host writes the same bytes as before.
+- `Directory.Build.targets` writes the text into the three assemblies at each build, and `AppVersionTests` compares it with this ledger.
+- No engine reads the member. The contracts and the format version do not change.
+
+Three proofs, on Windows only. (1) The eight old projects open with the same design and no changed byte, and a new step of the lamp changes no old
+byte. (2) A build of `d617d28f` (v0.622) opened nine files with the member: one that the new command line wrote, and the eight old projects with the
+member put in each step and one new step. Ten queries and the STL export gave the same answers as the same files without the member. That
+build also added a step to each file, and the new build opened them again. (3) The determinism hash is the one of main.
+
+Eleven planted faults of eleven made a test fail. The phone was not started by hand. New tests: 3. New diagnostic codes: 0.

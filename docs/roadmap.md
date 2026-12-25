@@ -71,6 +71,7 @@ row that left is never used again.
 - P0.286 — Each project and each class has a name that says what it does. v0.646, TASK-0654, ADR-0294.
 - S1.0 — The expected answers of the bars, the catch and the own motion exist before their code. v0.647, TASK-1610.
 - P0.280 — The calculations share one project of values, and a gate holds the names of the register. v0.648, TASK-0655, ADR-0295.
+- P0.274 — Each step of a saved project records the version of the app. v0.649, TASK-0656, ADR-0296.
 
 ## Track 0 — Foundations
 
@@ -185,7 +186,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.285 | The old documents leave the repository. Track 0. Done at v0.645 (TASK-0653). | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. Track 0. Done at v0.646 (TASK-0654). | preparation |
 | P0.280 | Project `Design.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. Track 0. Done at v0.648 (TASK-0655). | preparation |
-| P0.274 | W2. Each step records the version of the app. | preparation |
+| P0.274 | W2. Each step records the version of the app. Done at v0.649 (TASK-0656). | preparation |
 | P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. | preparation |
 | P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. | preparation |
 

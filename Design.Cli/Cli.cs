@@ -1,3 +1,4 @@
+using System.Reflection;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
@@ -753,7 +754,7 @@ public static class Cli
     // one choice of Design.Geometry.Manifold that each host uses. The one-shot process reclaims the native backend on exit.
     // ADR-0083 item 2 (TASK-0258): the store of the account, which the import of an STL file reads.
     private static DocumentSession Session(Func<IGeometryBackend> create, string kind, string unit, string folder)
-        => new(DesignHosting.CreateDefault(create(), unit, kind, new AssetStore(folder)));
+        => new(DesignHosting.CreateDefault(create(), unit, kind, new AssetStore(folder), typeof(Cli).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion));
 
     // The CLI dispatches by name only. It has no argument for a schema
     // version, therefore it asks for version 1. A second version of a command
