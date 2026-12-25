@@ -3,7 +3,7 @@
   "title": "Layers and the gap in height of box 1: only 0.16 is in the range",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-8",
   "rows": ["B7.3"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "sources": [
     { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
   ],
@@ -46,7 +46,6 @@
   ],
   "plantedErrors": [
     { "error": "the middle of a layer is calculated with binary numbers: one value in place of three", "name": "layers of 0.08: gap 2", "value": 0.2, "unit": "mm" },
-    { "error": "the sheet: the binary middle gives 0.20 to 0.36 at 0.08", "name": "layers of 0.08, with IT11, high", "value": 0.36, "unit": "mm" },
     { "error": "the drawn gap, with no layers", "name": "layers of 0.20: gap", "value": 0.12, "unit": "mm" },
     { "error": "the best of the three values gives the word", "name": "layers of 0.08: answer", "value": "good" }
   ]

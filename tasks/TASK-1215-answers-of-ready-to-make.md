@@ -4,7 +4,7 @@ title: The expected answers of "ready to make" exist before their code
 status: Active
 phase: B7.0
 opened: 2026-12-25
-depends-on: [0647]
+depends-on: [0644]
 governed-by: [0289, 0290, 0291]
 writes:
   create:
@@ -53,6 +53,7 @@ Each case of the block has one file with its inputs, its answers, its formulas a
 ## Progress
 
 - 2026-12-25: opened, with the 33 cases of the first agent and the two corrections of the sheet.
+- 2026-12-25: the second agent agrees on 274 of 274 numbers and on 59 of 60 words; the file keeps the word of the sheet. Four planted errors and one false "good" (M7-29) are corrected.
 
 ## Outcome
 

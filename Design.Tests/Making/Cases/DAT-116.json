@@ -3,7 +3,7 @@
   "title": "A layer at the exact half: the two values",
   "source": "docs/design/sheets/faits-a-confirmer.md, case DAT-116",
   "rows": ["B7.3"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "note": "A public page of a printing program shows 0.4 and 2.2 (read for the sheet, not read again here). The two are inside our two values.",
   "given": [
     { "name": "first layer", "value": 0.2, "unit": "mm" },

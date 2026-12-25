@@ -3,7 +3,7 @@
   "title": "A missing value, and the lip of box 1",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-20",
   "rows": ["B7.2","B7.3"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "note": "B7.2 proves the lines with no process and no material. B7.3 proves box 1. The typed drop of 0.12 is new: it is the last value that is not refused (section 7.5).",
   "given": [
     { "name": "box 1", "value": "on its floor, IT11, layers of 0.16, first layer 0.20" },

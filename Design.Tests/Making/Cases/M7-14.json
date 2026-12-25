@@ -3,7 +3,7 @@
   "title": "Ten measures of each: some drawn gaps work",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-14",
   "rows": ["B7.9"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "tongues, drawn 10", "value": "10.04, 10.06, 10.05, 10.07, 10.03, two times", "unit": "mm" },
     { "name": "slots, drawn 10", "value": "9.94, 9.96, 9.95, 9.93, 9.97, two times", "unit": "mm" },

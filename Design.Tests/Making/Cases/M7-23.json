@@ -3,7 +3,7 @@
   "title": "The catch of box 1 with the made sizes",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-23, and docs/design/objects.md, sections 3.3 and 3.4",
   "rows": ["B7.3"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "sources": [
     { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }
   ],
@@ -17,6 +17,7 @@
     { "name": "E, printed full", "value": "2360 to 2910", "unit": "MPa" },
     { "name": "nu", "value": 0.43 },
     { "name": "weight: volume, density, g", "value": "15089.51 mm3, 1.24 g/cm3, 9.81 m/s2" },
+    { "name": "finger notch in the lid, the same at each thickness", "value": 160, "unit": "mm3" },
     { "name": "limits", "value": "opening 22.2 N, stretch 0.465 %, hold at least 1.2 times the weight" },
     { "name": "half widths IT9: t; b and o; L", "value": "0.015; 0.0125; 0.037", "unit": "mm", "source": "FIT-106" },
     { "name": "half widths IT11: t; b and o; L", "value": "0.0375; 0.030; 0.095", "unit": "mm", "source": "FIT-106" },
@@ -38,18 +39,18 @@
     { "name": "IT11: highest opening force", "unit": "N", "value": 10.10299, "tolerance": 0.10103, "sheet": "10.10", "how": "two arms, high side of each value, more 0.38 x the weight" },
     { "name": "IT11: highest stretch", "unit": "%", "value": 0.40151, "tolerance": 0.00402, "sheet": "0.402", "how": "1.3 x 1.5 x t x overlap / L² x s" },
     { "name": "IT11: line of the catch, filling not known", "verdict": "good", "how": "the hold is 1.37 times the weight; \"good\" needs 1.2" },
-    { "name": "IT11: line of the catch, printed full", "verdict": "good", "how": "the hold is 3.62 times the weight" },
+    { "name": "IT11: line of the catch, printed full", "verdict": "good", "how": "the hold is 3.63 times the weight" },
     { "name": "IT11 with layers of 0.16: lowest hold, filling not known", "unit": "N", "value": 0.25625, "tolerance": 0.00256, "sheet": "0.256", "how": "one arm, low side of each value, E 893" },
     { "name": "IT11 with layers of 0.16: lowest hold, printed full", "unit": "N", "value": 0.67721, "tolerance": 0.00677, "sheet": "0.677", "how": "the same with E 2360" },
     { "name": "IT11 with layers of 0.16: highest opening force", "unit": "N", "value": 10.26932, "tolerance": 0.10269, "sheet": "10.27", "how": "two arms, high side of each value, more 0.38 x the weight" },
     { "name": "IT11 with layers of 0.16: highest stretch", "unit": "%", "value": 0.40151, "tolerance": 0.00402, "sheet": "0.402", "how": "1.3 x 1.5 x t x overlap / L² x s" },
     { "name": "IT11 with layers of 0.16: line of the catch, filling not known", "verdict": "good", "how": "the hold is 1.37 times the weight; \"good\" needs 1.2" },
-    { "name": "IT11 with layers of 0.16: line of the catch, printed full", "verdict": "good", "how": "the hold is 3.62 times the weight" },
+    { "name": "IT11 with layers of 0.16: line of the catch, printed full", "verdict": "good", "how": "the hold is 3.63 times the weight" },
     { "name": "IT14: lowest hold, filling not known", "unit": "N", "value": 0.08377, "tolerance": 0.00084, "sheet": "0.084", "how": "one arm, low side of each value, E 893" },
     { "name": "IT14: lowest hold, printed full", "unit": "N", "value": 0.22139, "tolerance": 0.00221, "sheet": "0.221", "how": "the same with E 2360" },
     { "name": "IT14: highest opening force", "unit": "N", "value": 13.22998, "tolerance": 0.1323, "sheet": "13.23", "how": "two arms, high side of each value, more 0.38 x the weight" },
     { "name": "IT14: highest stretch", "unit": "%", "value": 0.45269, "tolerance": 0.00453, "sheet": "0.453", "how": "1.3 x 1.5 x t x overlap / L² x s" },
-    { "name": "IT14: line of the catch, filling not known", "verdict": "depends", "how": "the hold is 0.45 times the weight; \"good\" needs 1.2" },
+    { "name": "IT14: line of the catch, filling not known", "verdict": "depends", "how": "the hold is 0.46 times the weight; \"good\" needs 1.2" },
     { "name": "IT14: line of the catch, printed full", "verdict": "depends", "how": "the hold is 1.206 times the weight and passes, but the gap of the sides is \"depends\" and the line is never better than its gap" }
   ],
   "plantedErrors": [

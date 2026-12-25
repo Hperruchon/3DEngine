@@ -3,7 +3,7 @@
   "title": "A bought bit in a printed pocket",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-22",
   "rows": ["B7.5"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "sources": [
     { "standard": "ISO 1173, edition 1975", "state": "the sizes of the bit were read for the sheet, in this edition. This row did not read them again", "presentEdition": "ISO 1173:2001. The catalogue of the Estonian standards body gives it as the edition in force, after the edition of 1988 (https://www.evs.ee/en/iso-1173-2001, read on 2026-12-25)", "notRead": "The text of the edition 2001 is not free, so its sizes were not read. The mark \"edition 1975\" stays", "secondPage": "Wikipedia, page \"Screwdriver bit\", read on 2026-12-25: 6.29 to 6.35 across flats and 7.11 to 7.18 across corners, for the forms C 6.3 and E 6.3 of the edition 2001. Its footnote names another year. It is a lead and no proof", "socket": "The socket, 6.390 to 6.448 across flats and at least 7.22 across corners, is in the edition 1975 only. No other source was found" },
     { "standard": "ISO 286-1:1988, table 1", "copy": "IS 919 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf, page 16 of the file (printed page 11)", "read": "2026-12-25, the page as a picture" }

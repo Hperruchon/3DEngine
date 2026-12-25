@@ -3,7 +3,7 @@
   "title": "Sides of box 1 with the usual machining of ISO 2768",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-6",
   "rows": ["B7.2"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "sources": [
     { "standard": "ISO 2768-1:1989, table 1", "copy": "IS 2102 part 1:1993, https://law.resource.org/pub/in/bis/S01/is.2102.1.1993.pdf, page 6 of the file (printed page 2)", "read": "2026-12-25, the page as a picture" }
   ],
@@ -23,6 +23,6 @@
   ],
   "plantedErrors": [
     { "error": "the value of the table is read as a whole width", "name": "best gap, fine, low", "value": 0.18, "unit": "mm" },
-    { "error": "the word of the class medium only", "name": "answer", "value": "depends" }
+    { "error": "a part of the interval in the range is sufficient for \"depends\"", "name": "answer", "value": "depends" }
   ]
 }

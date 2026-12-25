@@ -3,7 +3,7 @@
   "title": "The lid on one face or on the other",
   "source": "docs/design/sheets/nervures-fabrication.md, case M7-25",
   "rows": ["B7.3"],
-  "checked": "one agent; the second calculation is not done yet",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "layers", "value": 0.16, "unit": "mm" },
     { "name": "first layer", "value": 0.2, "unit": "mm" },
