@@ -265,7 +265,9 @@ internal sealed record HeldArm(
             var (under, over) = rooms[0];
             var (least, most, oneCorner) = (Least(under), Most(over), under == 0 || over == 0);
             // A side of the bar can go on along the body. When the body then grows on this side, within one thickness of the bar, there is a sharp corner.
-            if (slices.Grows(Slope / 2, (station - thick, bar.Least.U - thick, bar.Least.V - thick), (station, bar.Most.U + thick, bar.Most.V + thick)))
+            // A wall that faces the bar there makes a narrow gap, and the tip of the gap is a sharp corner too.
+            var (low, high) = ((station - thick, bar.Least.U - thick, bar.Least.V - thick), (station, bar.Most.U + thick, bar.Most.V + thick));
+            if (slices.Grows(Slope / 2, low, high) || slices.FacesWall(bar.Least, bar.Most, low, high))
                 radius = null;
             var covered = slices.AreaOn(held, least, most) + (around ? slices.AreaOn(last, station, least, most) : 0);
             if (covered < (most.U - least.U) * (most.V - least.V) * (1 - 1e-5))

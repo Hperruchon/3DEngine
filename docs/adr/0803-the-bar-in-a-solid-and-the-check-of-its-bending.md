@@ -56,8 +56,10 @@ their own cases.
    smallest one and the largest one go to the law. A round is good only if it touches the bar and lies along the body where it ends. A corner of
    another form has no radius, and then the word is at most "depends". A side of the bar can also go straight on along the body. When the body grows on
    this side within one thickness under its top, there is a sharp corner too. Our calculation gives 1.57 times the stretch for a step 0.1 mm under the
-   top of a bar of 3 mm, and 0.95 for a step of 2 mm. A face that is itself the end of the bar shows no body that holds it.
-   Then the word is at most "depends".
+   top of a bar of 3 mm, and 0.95 for a step of 2 mm. A wall beside the bar can make a narrow gap with a sharp tip there, and the top of the wall is
+   somewhere else. Another calculation gives a larger stretch at this tip than at the step, at each depth. So the word is also at most "depends" when
+   a part of a wall that faces the bar is within one thickness of the bar and within one thickness under the top. A deeper gap gives this word too,
+   which is on the safe side. A face that is itself the end of the bar shows no body that holds it. Then the word is at most "depends".
 5. **The body behind.** The laws of the sheet need a body two thicknesses deep. The app also needs a full block that goes one thickness past the
    bar on its two sides, or two past one side. The held face must cover the end of this block. The block between
    the bar and the held face bends less than 10 % of the bend of the bar, and this part goes into the high side. Else the answer is "not verified".

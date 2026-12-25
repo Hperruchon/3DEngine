@@ -108,3 +108,5 @@ A person touches a thin part and types a force, and the app says how far the par
 - 2026-12-25: ten of the twelve pictures had no part. The test gave a new scene to a renderer that knows one scene. The test now looks for the part.
 - 2026-12-25: the second look of the review found one more way to a false "good": a sharp corner a little under the top of the body. It is corrected with
   five shapes in the test, and seven planted faults of seven make a test fail.
+- 2026-12-25: the look at this correction found another false "good": the sharp tip of a narrow gap between the bar and a wall. It is corrected with seven
+  tests. Five planted faults of five make a test fail, and one of them is the smaller correction that reads only the lowest corner of the wall.

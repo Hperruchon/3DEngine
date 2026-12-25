@@ -188,6 +188,11 @@ public sealed class CheckBendingTests
     [InlineData("step 2.9 under the top", HeldBar.Corner)]
     [InlineData("step 3.1 under the top", null)]
     [InlineData("slope under the top", HeldBar.Corner)]
+    [InlineData("gap beside a wall that leans away", HeldBar.Corner)]
+    [InlineData("gap beside a straight wall", HeldBar.Corner)]
+    [InlineData("gap whose tip goes down along the width", HeldBar.Corner)]
+    [InlineData("side that leans out", null)]
+    [InlineData("wide and deep gap", null)]
     [InlineData("small round", HeldBar.Corner)]
     [InlineData("large round", HeldBar.Corner)]
     public async Task Only_A_Good_Round_On_Each_Side_Gives_The_Word_Good(string shape, string? decides)
@@ -201,6 +206,17 @@ public sealed class CheckBendingTests
         }
         // The left side has a good round. The right side goes on straight, and the body starts there below its top.
         Task<Guid> Step(double down, double far) => Outline(objects, 10, (0, 0), (40, 0), (40, far), (21, 12 - down), (21, 46), (18, 46), new Corner(18, 14, (16, 14)), (16, 12), (0, 12));
+        // On the right side, a wall and the side of the bar make a gap with a sharp tip under the top of the body.
+        Task<Guid> Gap(params Corner[] right) => Outline(objects, 10, [(0, 0), .. right, (21, 46), (18, 46), new Corner(18, 14, (16, 14)), (16, 12), (0, 12)]);
+        // The tip goes from 0.1 mm to 5.1 mm under the top, so the lowest place of the wall is far under the corner.
+        async Task<Guid> SlopedGap()
+        {
+            var tip = 11.9 / Math.Sqrt(1.25);
+            var wall = await objects.Moved(await objects.Profile(60, (21 + ((8 - tip) / 13), 8), (40, 8), (40, 20), (21 + ((20 - tip) / 13), 20)), 0, 0, -30);
+            wall = await objects.Made(new RotateCommand { BodyId = wall, Qw = 1, Qx = Math.Sqrt(5) - 2, Qy = 0, Qz = 0 });
+            wall = await objects.Cut(wall, await objects.Block(0, 60, -60, 60, -60, 0), await objects.Block(0, 60, -60, 60, 10, 80));
+            return await objects.Joined(await Step(10, 2), wall);
+        }
         var body = shape switch
         {
             "round" => await Clip(objects),
@@ -208,6 +224,11 @@ public sealed class CheckBendingTests
             "step 2.9 under the top" => await Step(2.9, 9.1),
             "step 3.1 under the top" => await Step(3.1, 8.9),
             "slope under the top" => await Step(1, 2),
+            "gap beside a wall that leans away" => await Gap((40, 0), (40, 30), (21 + (18.1 / 13), 30), (21, 11.9)),
+            "gap beside a straight wall" => await Gap((40, 0), (40, 30), (21 + (1.0 / 13), 30), (21 + (1.0 / 13), 11), (21, 12)),
+            "gap whose tip goes down along the width" => await SlopedGap(),
+            "side that leans out" => await Gap((21 + (11.0 / 13), 0), (21, 11)),
+            "wide and deep gap" => await Gap((40, 0), (40, 30), (26, 30), (26, 8), (21, 8)),
             "body that is wider under its top" => await objects.Joined(await Clip(objects), await objects.Block(0, 40, 0, 11, -10, 20)),
             "one side of the body" => await Outline(objects, 10, (18, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), (21, 14), (21, 46), (18, 46)),
             "round that meets the body at an angle" => await Angle(1),
@@ -230,7 +251,7 @@ public sealed class CheckBendingTests
         Assert.Equal((1.625, 2.875, decides is null), (info.CornerFrom, info.CornerTo, info.StrainHigh is not null));
 
         // With one corner only, the stretch there is larger (ADR-0803 item 7).
-        if (shape is "one side of the body" or "step 3.1 under the top")
+        if (shape is "one side of the body" or "step 3.1 under the top" or "side that leans out" or "wide and deep gap")
             Assert.Equal(1.4 / 1.3, info.StrainHigh!.Value / (await Clipped()).StrainHigh!.Value, 1e-6);
         async Task<BendingInfo> Clipped()
         {
@@ -238,6 +259,23 @@ public sealed class CheckBendingTests
             await Printed(objects, clip);
             return await Held(objects, clip, Push);
         }
+    }
+
+    // One flat face goes from the end of the bar to the bottom of the body, and it leans out. It is not a wall beside the bar.
+    [NativeManifoldTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_Side_That_Leans_Out_From_The_End_Of_The_Bar_Has_No_Sharp_Corner(bool right)
+    {
+        using var objects = new PlantedObjects();
+        var body = right ? await Outline(objects, 10, (0, 0), (21.3, 0), (20.15, 46), (18, 46), new Corner(18, 14, (16, 14)), (16, 12), (0, 12))
+            : await Outline(objects, 10, (17.7, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), (21, 14), (21, 46), (18.85, 46));
+        await Printed(objects, body);
+
+        var info = right ? await Held(objects, body, Push) : await Held(objects, body, new(21, 44, 5, -1, 0, 0), 30);
+
+        Assert.Empty(info.Reasons);
+        Assert.Equal(Good, info.Verdict);
     }
 
     // A value of the material that has no side for the calculation is never a "good".

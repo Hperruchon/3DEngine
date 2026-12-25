@@ -354,6 +354,24 @@ internal sealed class SolidSlices
         => Enumerable.Range(0, _faces.Length).Any(face => _growth[face] > slope && _stations[_faces[face].Low] < most.S - (Near / 1000) && _stations[_faces[face].High] > least.S
             && AreaOn([face], new(least.U, least.V), new(most.U, most.V)) > Near);
 
+    // True when a wall faces a bar, in a box that starts under a station: a part of the face is in the box, and a corner of the bar is in front of it at
+    // the highest place of this face there. A side that goes on along the body, or that leans out from there, has each corner behind it.
+    public bool FacesWall(SectionPoint barLeast, SectionPoint barMost, (double S, double U, double V) least, (double S, double U, double V) most)
+        => Enumerable.Range(0, _faces.Length).Any(face =>
+        {
+            if (_stations[_faces[face].Low] >= most.S - (Near / 1000) || _stations[_faces[face].High] <= least.S)
+                return false;
+            var (normal, on, top) = (_normals[face], On(face), Math.Min(most.S, _stations[_faces[face].High]));
+            var front = new[] { (barLeast.U, barLeast.V), (barLeast.U, barMost.V), (barMost.U, barLeast.V), (barMost.U, barMost.V) }
+                .Max(corner => ((top - on.S) * normal.S) + ((corner.Item1 - on.U) * normal.U) + ((corner.Item2 - on.V) * normal.V));
+            if (front <= 2 * Near)
+                return false;
+            var ring = _brep.Faces[face].Loops[0].Vertices.Select(vertex => (double[])[_places[vertex].S, _places[vertex].U, _places[vertex].V]).ToList();
+            foreach (var (axis, limit, sign) in new[] { (0, least.S, 1), (0, -most.S, -1), (1, least.U, 1), (1, -most.U, -1), (2, least.V, 1), (2, -most.V, -1) })
+                ring = Clip(ring, axis, limit, sign);
+            return ring.Count > 0;
+        });
+
     // The area of some faces across the line, in a box.
     public double AreaOn(IEnumerable<int> faces, SectionPoint least, SectionPoint most)
         => faces.Sum(face => Math.Abs(_brep.Faces[face].Loops.Sum(loop => AreaIn([.. loop.Vertices.Select(vertex => new SectionPoint(_places[vertex].U, _places[vertex].V))], least, most))));
