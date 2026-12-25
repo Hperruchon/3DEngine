@@ -136,15 +136,9 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             (Start - (Along * section.Margin)).ToDoubles(), In1.ToDoubles(), In2.ToDoubles(), Along.ToDoubles());
     }
 
-    // ADR-0304 item 5: the cylinder that a round of the radius leaves. Its axis is the exact normal of the face across the end, so the arcs of a
-    // turned body are square to it.
-    public SideCurve Cylinder(KernelSolid solid, double radius)
-    {
-        ArgumentNullException.ThrowIfNull(solid);
-        var normal = solid.Polygons.First(piece => Across(piece, End, Along)).Plane.Normal;
-        return new SideCurve(
-            SideCurveKind.Cylinder, Start + ((In1 + In2) * Rational.FromDouble(radius)), normal * ((End - Start).Dot(normal) / normal.Dot(normal)), Rational.FromDouble(radius));
-    }
+    // ADR-0304 item 5: the cylinder that a round of the radius leaves, along the edge at the radius from the two faces.
+    public SideCurve Cylinder(double radius)
+        => new(SideCurveKind.Cylinder, Start + ((In1 + In2) * Rational.FromDouble(radius)), End - Start, Rational.FromDouble(radius));
 
     // The section along the whole edge, and past its two ends by the margin.
     private KernelSolid Prism(IReadOnlyList<ProfileVertex> section, Rational margin)

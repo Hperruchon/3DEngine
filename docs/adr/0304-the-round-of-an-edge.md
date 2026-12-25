@@ -51,8 +51,8 @@ code (`Design.Tests/Rounds/Cases/`).
    wall on the face just after the round keeps its foot.
 4. **The room.** No other face of the body comes into the cut, or nearer to it than 1/64 of the radius, else `E-EDGE-NO-ROOM`. The test uses the distance from
    the axis at the corners of each face near the edge. The matter inside the circle can have a hole.
-5. **The face.** It has the feature of the step, the element `round`, and the item of ADR-0301 item 3. Its curve is a cylinder with the radius of the record. Its
-   axis is the exact normal of the face across the end of the edge.
+5. **The face.** It has the feature of the step, the element `round`, and the item of ADR-0301 item 3. Its curve is a cylinder with the radius of the record,
+   along the edge, at the radius from the two faces.
 6. **The true volume.** `GetMassProperties` takes away `r² (1 - π / 4)` times the length for each round, and moves the centre. It needs a body with flat faces
    before the first round. After a round, a step that is no round, no move and no turn gives the volume of the facets, with its flag. Before, it can be each flat step.
 7. **The checks.** A face with the element `round` is curved, also when a later cut leaves one flat facet of it. It is no plane for a measure. `CheckFits` never reads a

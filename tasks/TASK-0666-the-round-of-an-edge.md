@@ -111,3 +111,5 @@ One command rounds straight square edges of a body with one radius, and refuses 
 ## Progress
 
 - 2026-12-25: opened on the branch `b3-2-round`, from main at v0.672. The command, its step, ADR-0304 and the cases.
+- 2026-12-25: each planted fault makes a test fail. The random judge has its bodies near the edge, because the first form almost never met a hollow. The
+  documents, and a picture of a box with four rounds.

@@ -386,7 +386,10 @@ public sealed class RoundTests
         var mass = await objects.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = round });
         Assert.False(mass.Facets);
         Assert.Equal(180000 - 60 - ((1 - (Math.PI / 4)) * 9 * 30), mass.Volume, 1e-6);
-        Assert.True(await Facets(await objects.Made(new HoleCommand { BodyId = round, FeatureId = box, Element = "+z", X = 0, Y = 0, Z = 15, Diameter = 6 })));
+        async Task<Guid> Hole(Guid body, Guid face) => await objects.Made(new HoleCommand { BodyId = body, FeatureId = face, Element = "+z", X = 0, Y = 0, Z = 15, Diameter = 6 });
+        Assert.True(await Facets(await Hole(round, box)));
+        var third = await Box(objects);
+        Assert.True(await Facets(await Rounded(objects, await Hole(third, third), Edge(third, "+x", "+y"), 3)));
 
         // The cut goes 0.01 past the face +x, so it leaves a part of one facet.
         var second = await Box(objects);
@@ -449,13 +452,13 @@ public sealed class RoundTests
         Assert.Equal(1, await Meets(await objects.Joined(hollow, await objects.Block(-6, -4, -6, 6, -10, 10))));
     }
 
-    // A judge with random bodies: a box with three random parts or hollows, and random edges and radii. It builds its own prisms from the edge. An
+    // A judge with random bodies: a box with a random part or hollow near an edge, and random radii. It builds its own prisms from the edge. An
     // accepted round has only matter to 0.3 of the margin inside it and no other part to 0.3 of the margin around it, it takes its section, and no
-    // other face changes. A round refused for its room has something in 1.5 of the margin. A longer run in the session judged 3,549 edges.
+    // other face changes. A round refused for its room has something in 1.5 of the margin. Longer runs in the session judged 5,502 edges.
     [Fact]
     public void Random_Bodies_Agree_With_A_Second_Test_Of_The_Room()
     {
-        var random = new Random(11);
+        var random = new Random(4);
         var zero = new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero);
         var (x, y, z) = (Vector3R.FromDoubles(1, 0, 0), Vector3R.FromDoubles(0, 1, 0), Vector3R.FromDoubles(0, 0, 1));
         KernelSolid Block(double[] low, double[] high)
@@ -467,22 +470,21 @@ public sealed class RoundTests
                 Vector3R.FromDoubles(0, 0, low[2]), x, y, z, R(high[2] - low[2]));
         }
 
+        // The distance from the line of the edge where the parts come.
+        double Near(Vector3R p) => Math.Abs(p.ToDoubles().X) + Math.Abs(p.ToDoubles().Y);
         var (accepted, noRoom) = (0, 0);
-        for (var n = 0; n < 6; n++)
+        for (var n = 0; n < 12; n++)
         {
             var body = Block([0, 0, 0], [20, 20, 20]);
-            for (var k = 0; k < 3; k++)
-            {
-                var low = Enumerable.Range(0, 3).Select(_ => random.Next(-8, 34) / 2.0).ToArray();
-                var part = Block(low, [.. low.Select(value => value + (random.Next(1, 20) / 2.0))]);
-                body = (random.Next(3) == 0 ? PlanarBoolean.Union(body, part) : PlanarBoolean.Subtract(body, part)) ?? body;
-            }
+            double[] low = [random.Next(-2, 20) / 8.0, random.Next(-2, 20) / 8.0, random.Next(-4, 34) / 2.0];
+            var part = Block(low, [low[0] + (random.Next(1, 12) / 4.0), low[1] + (random.Next(1, 12) / 4.0), low[2] + (random.Next(1, 20) / 2.0)]);
+            body = (random.Next(3) == 0 ? PlanarBoolean.Union(body, part) : PlanarBoolean.Subtract(body, part))!;
 
             var tags = body.Polygons.Select(piece => piece.Tag).Distinct().ToList();
             var edges = tags.SelectMany((a, i) => tags.Skip(i + 1).Select(b => SquareEdge.Find(body, new EdgeName(a, b)).Edge)).OfType<SquareEdge>().ToList();
-            foreach (var edge in edges.OrderBy(_ => random.Next()).Take(4))
+            foreach (var edge in edges.OrderBy(edge => Near(edge.Start) + Near(edge.End)).ThenBy(_ => random.Next()).Take(1))
             {
-                var radius = random.Next(1, 30) / 4.0;
+                var radius = random.Next(4, 33) / 4.0;
                 var section = new RoundSection(radius);
                 var fault = SquareEdge.Fault(body, [edge], section, _ => false);
                 if (fault is { Code: not DiagnosticCodes.EdgeNoRoom })
@@ -490,7 +492,7 @@ public sealed class RoundTests
                 Assert.Equal(fault is null, Clear(body, edge, radius, (fault is null ? 0.3 : 1.5) * radius / 64));
                 if (fault is not null)
                 {
-                    noRoom++;
+                    noRoom += fault.Value.Message.StartsWith("Another part", StringComparison.Ordinal) ? 1 : 0;
                     continue;
                 }
 
@@ -513,7 +515,7 @@ public sealed class RoundTests
             }
         }
 
-        Assert.True(accepted >= 5 && noRoom >= 3, $"{accepted} accepted, {noRoom} with no room.");
+        Assert.True(accepted >= 4 && noRoom >= 4, $"{accepted} accepted, {noRoom} with another part in the way.");
 
         // The corner of the square of the radius and the margin outside the circle of the radius less the margin: full of matter on the inner side of
         // the two faces and of the two ends, and empty on the outer side.

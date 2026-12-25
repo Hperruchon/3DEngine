@@ -18,7 +18,7 @@ internal sealed class RoundStep(RoundEdgesCommand round) : EdgeStep(round, round
         if (KernelProjection.Solid(walk, round.BodyId).Solid is { } body)
         {
             foreach (var edge in Edges(body))
-                curves.TryAdd(new FaceTag(round.CommandId, RoundSection.Name, edge.Name.Item), edge.Cylinder(body, round.Radius));
+                curves.TryAdd(new FaceTag(round.CommandId, RoundSection.Name, edge.Name.Item), edge.Cylinder(round.Radius));
         }
 
         return curves;
