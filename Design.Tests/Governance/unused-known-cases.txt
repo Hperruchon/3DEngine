@@ -240,6 +240,7 @@ Design.Mechanics.Solid.BlockFace : used by row S8.10
 Design.Mechanics.Solid.ClosedSolid : used by row S8.10
 Design.Mechanics.Solid.CutCell : used by row S8.10
 Design.Mechanics.Solid.Element27 : used by row S8.10
+Design.Mechanics.Solid.FirstGrid : used by row S8.10
 Design.Mechanics.Solid.FlatFace : used by row S8.10
 Design.Mechanics.Solid.Front : used by row S8.10
 Design.Mechanics.Solid.Grid : used by row S8.10
@@ -258,6 +259,7 @@ Design.Mechanics.Solid.SpreadLoad : used by row S8.10
 Design.Mechanics.Solid.Spring : used by row S8.10
 Design.Mechanics.Solid.SupportKind : used by row S8.10
 Design.Mechanics.Solid.SurfacePoint : used by row S8.10
+Design.Mechanics.Solid.ThinMaterial : used by row S8.10
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion.About(Design.Mechanics.Vector3D, double) : used by row S3.6
 Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.12

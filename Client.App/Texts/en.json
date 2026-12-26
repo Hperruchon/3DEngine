@@ -721,6 +721,7 @@
   "strength.solid-one-point": "A support or a force on one point, or on one line, has no answer. Choose a face.",
   "strength.solid-support-edge": "At the edge of a support, the stress goes up with no end when you look closer.",
   "strength.solid-thin-for-grid": "A wall of this part is too thin for this calculation grid.",
+  "strength.solid-too-large": "The calculation of this part needs more memory than this device gives.",
   "strength.solid-too-thin": "This part is too thin for this calculation.",
   "strength.sure": "Sure up to {0} N, for a short load.",
   "strength.tap-held": "Now touch the face that holds the part, under the foot of this thin part.",

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Design.Mechanics;
 using Design.Mechanics.Solid;
 using Design.Tests.Mechanics.Ground;
 using Design.Tests.Mechanics.Solids;
@@ -18,6 +19,7 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-19"] = ShockLaw,
     ["GND-34"] = RobotStands,
     ["GND-42"] = CylinderStands,
+    ["SOL-29"] = BarBends,
     ["SOL-36"] = BoxMoves,
 };
 
@@ -112,12 +114,36 @@ static string? CylinderTips()
 // The case GND-42 (row S7.3): the same cylinder does not move in 10 s, on a flat floor and on each slope below its limit.
 static string? CylinderStands() => new[] { 0, 5, 10, 13.8 }.Select(slope => Above(GroundScenes.Lean(slope, 50, 10, 10000), 0.001, "mm")).FirstOrDefault(fault => fault is not null);
 
+// The case SOL-29 (row S8.5): the calculation chooses the grids of the bent bar in each turn of the case, with the memory of the PC. The error must hold the movement with no
+// grid error, and it must not be more than 1 % of it.
+static string? BarBends()
+{
+    var (truth, tolerance) = BoxGrids.Case(Text("SOL-29.json"), "end movement with no grid error");
+    var none = new Vector3D(0, 0, 0);
+    (Vector3D Along, Vector3D Side)[] turns = [.. new[] { (1, 0), (0.984807753, 0.173648178), (0.866025404, 0.5), (0.707106781, 0.707106781) }
+        .Select(turn => (new Vector3D(turn.Item1, 0, turn.Item2), new Vector3D(0, 1, 0))), (new Vector3D(13, 34, -14) * (1 / 39.0), new Vector3D(-26, 19, 22) * (1 / 39.0))];
+    foreach (var (along, side) in turns)
+    {
+        var up = along.Cross(side);
+        var bar = Shapes.Box((side + up) * -5, along, side, 100, 10, 10);
+        if (GridStudy.Of(bar, grid => new(grid, 2000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Dot(along) < -0.99))], [new SpreadLoad(End(grid), up * 10, none, along * 100)]),
+            2_000_000_000, Environment.ProcessorCount, out var fault) is not { } study)
+            return $"the direction {along}: {fault}";
+        var found = End(study.Grid).Sum(point => point.AreaMm2 / 100 * study.Grid.NodesOf(point.Brick).Zip(study.Grid.Parts(point)).Sum(one => one.Second * At(study.Finest.MovementsMm, one.First).Dot(up)));
+        if (!(Math.Abs(found - truth) <= study.ErrorMm + tolerance && study.ErrorMm <= 0.01 * truth))
+            return FormattableString.Invariant($"the direction {along}: {found} mm with an error of {study.ErrorMm} mm, and not {truth} mm");
+
+        static Vector3D At(double[] movements, int node) => new(movements[3 * node], movements[3 * node + 1], movements[3 * node + 2]);
+        IReadOnlyList<SurfacePoint> End(Grid grid) => grid.Surface((_, outward) => outward.Dot(along) > 0.99);
+    }
+    return null;
+}
+
 // The case SOL-36 (row S8.3): each grid of box 1 against the movement of the case, and the error of three grids that are cut in two. The error must hold the movement
 // with no grid error, and it must not be more than a fifth of it.
 static string? BoxMoves()
 {
-    using var resource = typeof(BoxGrids).Assembly.GetManifestResourceStream("SOL-36.json")!;
-    var text = new StreamReader(resource).ReadToEnd();
+    var text = Text("SOL-36.json");
     var questions = BoxGrids.Three(40);
     (string Name, SolidQuestion Question)[] grids = [("grid 10", BoxGrids.Question(BoxGrids.Grid(10))), ("grid 5", BoxGrids.Question(BoxGrids.Grid(5))),
         ("grid 2.5", BoxGrids.Question(BoxGrids.Grid(2.5))), ("first grid of the error bar", questions[0]), ("second grid of the error bar", questions[1])];
@@ -137,6 +163,12 @@ static string? BoxMoves()
 
     string? Off(string name, double found) => BoxGrids.Case(text, "movement, " + name) is var (value, off) && Math.Abs(found - value) <= off ? null
         : FormattableString.Invariant($"{name}: {found} mm and not {value} mm");
+}
+
+static string Text(string name)
+{
+    using var resource = typeof(BoxGrids).Assembly.GetManifestResourceStream(name)!;
+    return new StreamReader(resource).ReadToEnd();
 }
 
 static string? Above(double found, double largest, string unit) => found <= largest ? null : FormattableString.Invariant($"{found} {unit} is above {largest} {unit}");

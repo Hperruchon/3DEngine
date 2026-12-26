@@ -721,6 +721,7 @@
   "strength.solid-one-point": "Un appui ou une force sur un seul point, ou sur une seule ligne, n’a pas de réponse. Choisis une face.",
   "strength.solid-support-edge": "Au bord d’un appui, l’effort monte sans fin quand on regarde de plus près.",
   "strength.solid-thin-for-grid": "Une paroi de cette pièce est trop fine pour cette grille de calcul.",
+  "strength.solid-too-large": "Le calcul de cette pièce demande plus de mémoire que cet appareil n’en donne.",
   "strength.solid-too-thin": "Cette pièce est trop fine pour ce calcul.",
   "strength.sure": "Sûr jusqu’à {0} N, pour une charge courte.",
   "strength.tap-held": "Touche maintenant la face qui tient la pièce, sous le pied de cette partie.",

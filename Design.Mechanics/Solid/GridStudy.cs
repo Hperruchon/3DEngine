@@ -1,9 +1,9 @@
 namespace Design.Mechanics.Solid;
 
 // How far is the movement of the finest of three grids from the movement with no grid error (docs/design/sheets/resistance.md, section B6, and ADR-0404)?
-// ErrorMm holds for each node of the part and for each direction: the movement with no grid error is at most this far from the one of Finest. It is an estimate from the steps of
-// the grids, not a proof.
-public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
+// ErrorMm holds for each place of the material and for each direction: the movement with no grid error is at most this far from the one of Finest. It is an estimate from the
+// steps of the grids, not a proof. Grid: the finest one.
+public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm)
 {
     // The smallest ratio of two steps that has an error, the square root of 2: order 0.5. The end of a held face at an inside corner goes down to about 0.55. Section B6
     // caps the ratio at order 1.09, which is right for a free inside corner only. Thus the error here takes the slowest order that the study accepts.
@@ -25,13 +25,76 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
     private const double SamePlace = 1e-9;
     private const double SameLoad = 1e-6;
 
+    // A wall must be as thick as this many bricks of the finest grid, along its thickness (choice, ADR-0406).
+    private const double BricksInAWall = 1;
+
+    // What one brick of the box around the part needs in the memory, with material or not, and what one with material needs before the solver starts (measured, ADR-0406).
+    private const long BytesOfBrick = 1500;
+
+    // Chooses the grids of a closed solid. The first grid has few bricks. When the material is thinner than the bricks, or when three grids do not come closer to one value, each
+    // brick is cut in two again, up to the memory that the caller gives. ask: the question on a grid of the part.
+    public static GridStudy? Of(ClosedSolid solid, Func<Grid, SolidQuestion> ask, long mostBytes, int threads, out SolidFault? fault)
+    {
+        var first = FirstGrid.Of(solid);
+        var finest = Grid.Halved(Grid.Halved(first));
+        var walls = ThinMaterial.Of(solid, BricksInAWall * Math.Sqrt(finest.Sum(along => along.Zip(along.Skip(1)).Max(pair => (pair.Second - pair.First) * (pair.Second - pair.First)))));
+        var questions = new List<SolidQuestion>();
+        var answers = new List<SolidAnswer>();
+        SolidFault? before = null;
+        for (; ; (first, finest) = (Grid.Halved(first), Grid.Halved(finest)))
+        {
+            // The reason that a finer grid could remove is the reason that stays.
+            fault = before ?? SolidFault.TooLarge;
+            if (finest.Aggregate((double)BytesOfBrick, (bytes, along) => bytes * along.Length) > mostBytes)
+                return null;
+            if (walls.Exists(wall => wall.Mm < BricksInAWall * BrickAlong(finest, wall) * (1 - 1e-9)))
+            {
+                before = SolidFault.TooThinForTheGrid;
+                continue;
+            }
+
+            // Two of the three grids of the try before are here again.
+            if (questions.Count == 3)
+            {
+                questions.RemoveAt(0);
+                answers.RemoveAt(0);
+            }
+            while (questions.Count < 3)
+                questions.Add(ask(questions.Count == 0 ? new Grid(first[0], first[1], first[2], solid) : questions[^1].Grid.Halved()));
+            if (Front.BytesOf(questions[2].Grid) > mostBytes)
+                return null;
+            var study = Of(questions, answers, threads, out fault);
+            if (fault is not (SolidFault.NotOrderly or SolidFault.TooThinForTheGrid or SolidFault.TooNearALine))
+                return study;
+            before = fault;
+            if (answers.Count < 3)
+            {
+                questions.Clear();
+                answers.Clear();
+            }
+        }
+    }
+
+    // How long the brick around the middle of a wall is, along the thickness of the wall.
+    private static double BrickAlong(double[][] lines, ThinMaterial.Wall wall)
+    {
+        double[] place = [wall.Middle.X, wall.Middle.Y, wall.Middle.Z], along = [wall.Along.X, wall.Along.Y, wall.Along.Z];
+        return Enumerable.Range(0, 3).Where(direction => along[direction] != 0).Min(direction =>
+        {
+            var to = Math.Clamp(Array.FindIndex(lines[direction], line => line > place[direction]), 1, lines[direction].Length - 1);
+            return (lines[direction][to] - lines[direction][to - 1]) / Math.Abs(along[direction]);
+        });
+    }
+
     // The three questions are one part on three grids, the coarsest first. Each grid cuts each brick of the one before in two, in each direction.
-    public static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, int threads, out SolidFault? fault)
+    public static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, int threads, out SolidFault? fault) => Of(questions, [], threads, out fault);
+
+    // answers: those that are known, for the first questions. It gets the others.
+    private static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, List<SolidAnswer> answers, int threads, out SolidFault? fault)
     {
         if (questions.Count != 3)
             throw new ArgumentException("A study has three grids.", nameof(questions));
-        var answers = new List<SolidAnswer>();
-        foreach (var question in questions)
+        foreach (var question in questions.Skip(answers.Count).ToList())
         {
             fault = answers.Count > 0 && !IsFiner(questions[answers.Count - 1], question) ? SolidFault.GridsDoNotMatch : null;
             if (fault is not null || question.Answer(threads, out fault) is not { } answer)
@@ -40,7 +103,8 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
         }
 
         var (first, second, third) = (answers[0].MovementsMm, answers[1].MovementsMm, answers[2].MovementsMm);
-        var largest = Enumerable.Range(0, questions[2].Grid.NodeCount).Where(questions[2].Grid.HasMaterial).Max(node => At(third, node).Length());
+        var grid = questions[2].Grid;
+        var largest = Enumerable.Range(0, grid.CopyCount).Where(grid.IsFull).Max(copy => grid.CornersOf(copy).Max(place => grid.MovementAt(third, copy, place).Length()));
         if (largest > 0 && questions.Zip(answers).Any(one => LetsGo(one.First, one.Second)))
         {
             fault = SolidFault.LetsGoInPart;
@@ -49,7 +113,7 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
         double[] works = [.. questions.Zip(answers, (question, answer) => WorkNmm(question, answer.MovementsMm))];
         var error = ErrorOf(largest, LargestStep(questions[0].Grid, first, questions[1].Grid, second), LargestStep(questions[1].Grid, second, questions[2].Grid, third), works);
         fault = error is null ? SolidFault.NotOrderly : null;
-        return error is null ? null : new(answers[2], error.Value);
+        return error is null ? null : new(grid, answers[2], error.Value);
     }
 
     // The place that pushes changes with the bricks, and the steps of three grids say nothing about where it ends on the next one (ADR-0404).
@@ -74,28 +138,19 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
 
     // Each force of the loads times the movement of its point.
     private static double WorkNmm(SolidQuestion question, double[] movements) => question.Loads.Sum(load => load.Points.Zip(load.SharesN()).Sum(one =>
-        question.Grid.NodesOf(one.First.Brick).Zip(question.Grid.Parts(one.First)).Sum(node => node.Second * At(movements, node.First).Dot(one.Second))));
+        question.Grid.MovementAt(movements, one.First.Brick, one.First.PlaceMm).Dot(one.Second)));
 
-    // Each corner of a brick of the fine grid is a node of the coarse brick around it. Where bricks touch at an edge only, one place has more than one node, so the look goes brick by brick.
+    // At each corner of the material in each fine brick. Where a gap goes through a brick, or where bricks touch at an edge only, one place has more than one movement, so the look
+    // goes from one piece of the material to the piece around it.
     private static double LargestStep(Grid coarse, double[] before, Grid fine, double[] after)
     {
         var largest = 0.0;
-        for (var brick = 0; brick < fine.CopyCount; brick++)
-        {
-            if (!fine.IsFull(brick))
-                continue;
-            var (i, j, k) = fine.PlaceOfBrick(brick);
-            var (nodes, nodesBefore) = (fine.NodesOf(brick), coarse.NodesOf(fine.BrickBefore(brick, coarse)));
-            for (var corner = 0; corner < 8; corner++)
-            {
-                var (a, b, c) = (corner & 1, corner >> 1 & 1, corner >> 2);
-                largest = Math.Max(largest, (At(after, nodes[2 * a + 6 * b + 18 * c]) - At(before, nodesBefore[i % 2 + a + 3 * (j % 2 + b) + 9 * (k % 2 + c)])).Length());
-            }
-        }
+        foreach (var copy in Enumerable.Range(0, fine.CopyCount).Where(fine.IsFull))
+            if (fine.CopyBefore(copy, coarse) is >= 0 and var around)
+                foreach (var place in fine.CornersOf(copy))
+                    largest = Math.Max(largest, (fine.MovementAt(after, copy, place) - coarse.MovementAt(before, around, place)).Length());
         return largest;
     }
-
-    private static Vector3D At(double[] movements, int node) => new(movements[3 * node], movements[3 * node + 1], movements[3 * node + 2]);
 
     // The same part, held and pushed at the same places in the same way. A place that is not on the lines of the first grid changes with the bricks.
     private static bool IsFiner(SolidQuestion coarse, SolidQuestion fine)
@@ -114,12 +169,18 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
         });
     }
 
-    // Each face of the coarse grid has the same area of the place on the two grids, and no place ends inside a face.
+    // Each side of each coarse brick, and each flat face in it, has the same area of the place on the two grids. For the bricks of a cut solid the middle of this area
+    // is the same too, since a place can end inside a face there. A place on whole bricks must end on their lines.
     private static bool IsSamePlace(IReadOnlyList<SurfacePoint> fine, IReadOnlyList<SurfacePoint> coarse, Grid fineGrid, Grid coarseGrid)
     {
-        var areas = coarse.GroupBy(point => (point.Brick, point.Outward)).ToDictionary(face => face.Key, face => face.Sum(point => point.AreaMm2));
-        var others = fine.GroupBy(point => (Brick: fineGrid.BrickBefore(point.Brick, coarseGrid), point.Outward)).ToDictionary(face => face.Key, face => face.Sum(point => point.AreaMm2));
-        return fine.Concat(coarse).All(point => point.EndsOnLines) && areas.Count == others.Count
-            && areas.All(face => others.TryGetValue(face.Key, out var other) && Math.Abs(face.Value - other) <= SamePlace * face.Value);
+        var areas = Areas(coarse, copy => copy);
+        var others = Areas(fine, copy => fineGrid.CopyBefore(copy, coarseGrid));
+        return (fineGrid.IsCut || fine.Concat(coarse).All(point => point.EndsOnLines)) && areas.Count == others.Count
+            && areas.All(face => others.TryGetValue(face.Key, out var other) && Math.Abs(face.Value.AreaMm2 - other.AreaMm2) + (face.Value.Moment - other.Moment).Length() <= SamePlace * face.Value.AreaMm2);
+
+        // Moment: each area times its place in the coarse brick, as a part of the brick.
+        Dictionary<(int Copy, Vector3D), (double AreaMm2, Vector3D Moment)> Areas(IReadOnlyList<SurfacePoint> points, Func<int, int> before) => points
+            .GroupBy(point => (Copy: before(point.Brick), point.Outward)).Where(face => face.Key.Copy >= 0)
+            .ToDictionary(face => face.Key, face => (face.Sum(point => point.AreaMm2), face.Aggregate(new Vector3D(0, 0, 0), (sum, point) => sum + coarseGrid.PartOf(face.Key.Copy, point.PlaceMm) * point.AreaMm2)));
     }
 }

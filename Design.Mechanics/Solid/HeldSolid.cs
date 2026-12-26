@@ -44,6 +44,9 @@ public enum SolidFault
 
     // The part lifts from a piece of a support that only pushes. The place that is left changes with the bricks, so three grids do not give the error.
     LetsGoInPart,
+
+    // A calculation of this part needs more memory than the machine gives.
+    TooLarge,
 }
 
 // A support at one point of the part, as a spring along one direction of length 1. A spring of stiffness 0 holds nothing.

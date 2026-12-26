@@ -359,17 +359,6 @@ public sealed class CutBricksTests
 
     // Row S8.5 looks if three grids of a cut solid give its error. Until then, such a study has no number.
     [Fact]
-    public void Three_grids_of_a_cut_solid_give_no_error_yet()
-    {
-        var first = new Grid([0, 5, 10], [0, 4], [0, 4], Shapes.Pulled([Box(0, 10, 0, 3)], 4, None, Axes[0], Axes[1]));
-        SolidQuestion[] questions = [.. new[] { first, first.Halved(), first.Halved().Halved() }.Select(grid => new SolidQuestion(grid, 1000, 0.3,
-            [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.X < -0.99))], [new SpreadLoad(grid.Surface((_, outward) => outward.X > 0.99), new(0, 0, 1), None, new(10, 1.5, 2))]))];
-        Assert.All(questions, question => Assert.Equal(120, question.Grid.Surface((_, _) => true).Sum(point => point.PlaceMm.Dot(point.Outward) * point.AreaMm2) / 3, 1e-9));
-        Assert.Null(GridStudy.Of(questions, 1, out var fault));
-        Assert.Equal(SolidFault.GridsDoNotMatch, fault);
-    }
-
-    [Fact]
     public void Input_that_is_not_a_closed_surface_is_not_accepted()
     {
         Vector3D[] corners = [None, new(4, 0, 0), new(0, 4, 0), new(0, 0, 4), new(4, 4, 4)];

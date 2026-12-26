@@ -177,18 +177,36 @@ public sealed class Grid
 
     private Vector3D FromMm(int copy) => PlaceOfBrick(brickOf[copy]) is var (i, j, k) ? new(lines[0][i], lines[1][j], lines[2][k]) : default;
 
+    private double[][] HalvedLines() => Halved(lines);
+
+    internal static double[][] Halved(double[][] lines)
+        => [.. lines.Select(along => (double[])[.. along.Zip(along.Skip(1)).SelectMany(pair => new[] { pair.First, Middle(pair.First, pair.Second) }), along[^1]])];
+
     // The same part with each brick cut in two equal parts in each direction.
     public Grid Halved()
     {
-        var halved = lines.Select(along => (double[])[.. along.Zip(along.Skip(1)).SelectMany(pair => new[] { pair.First, Middle(pair.First, pair.Second) }), along[^1]]).ToArray();
+        var halved = HalvedLines();
         return solid is not null ? new(halved[0], halved[1], halved[2], solid, smallBrick) : new(halved[0], halved[1], halved[2], (i, j, k) => IsFull(Brick(i / 2, j / 2, k / 2)));
     }
 
-    // The brick of the grid before Halved() that holds this brick.
-    internal int BrickBefore(int brick, Grid coarse) => PlaceOfBrick(brick) is var (i, j, k) ? coarse.Brick(i / 2, j / 2, k / 2) : -1;
+    // The copy of the grid before Halved() that holds the material of this copy, or -1. Where a gap goes through the coarse brick, it is the one with a block around the middle
+    // of the largest block here.
+    internal int CopyBefore(int copy, Grid coarse)
+    {
+        var copies = PlaceOfCopy(copy) is var (i, j, k) ? coarse.CopiesOf(coarse.Brick(i / 2, j / 2, k / 2)).ToList() : [];
+        if (copies.Count < 2)
+            return copies.Count == 0 ? -1 : copies[0];
+        var largest = pieces[copy]!.Blocks.MaxBy(block => block.VolumeMm3())!.Corners;
+        var middle = largest.Aggregate(new Vector3D(0, 0, 0), (sum, corner) => sum + corner) * (1.0 / largest.Length);
+        return copies.MinBy(one => coarse.pieces[one]!.Blocks.Min(block => block.Faces.Max(face => (middle - block.Corners[face.Corners[0]]).Dot(face.Outward))));
+    }
 
-    // False when a solid cuts the bricks: nobody looked yet if three such grids give the error (row S8.5).
-    internal bool IsHalfOf(Grid coarse) => solid is null && coarse.solid is null && coarse.Halved() is var halved && lines.Zip(halved.lines).All(pair => pair.First.SequenceEqual(pair.Second)) && brickOf.SequenceEqual(halved.brickOf);
+    internal bool IsHalfOf(Grid coarse) => solid == coarse.solid && smallBrick == coarse.smallBrick && coarse.HalvedLines() is var halved && lines.Zip(halved).All(pair => pair.First.SequenceEqual(pair.Second))
+        && (solid is not null || Enumerable.Range(0, BrickCount).All(brick => PlaceOfBrick(brick) is var (i, j, k) && IsFull(brick) == coarse.IsFull(coarse.Brick(i / 2, j / 2, k / 2))));
+
+    // The corners of the material of a copy.
+    internal IEnumerable<Vector3D> CornersOf(int copy) => solid is null || pieces[copy]!.Weights is null
+        ? NodesOf(copy).Where((_, node) => (node % 3 | node / 3 % 3 | node / 9) % 2 == 0).Select(PlaceMm) : pieces[copy]!.Blocks.SelectMany(block => block.Corners);
 
     // The 27 nodes of a brick or of its copy, along x first, then y, then z.
     public int[] NodesOf(int copy) => nodesOf[copy];
@@ -235,8 +253,7 @@ public sealed class Grid
                 isTooThin |= root is null;
                 if (root is null)
                     continue;
-                var (at, size) = (PlaceMm(node) - FromMm(root.Value), SizeMm(root.Value));
-                Followers.Add((node, root.Value, Element27.Parts(new(at.X / size.X, at.Y / size.Y, at.Z / size.Z))));
+                Followers.Add((node, root.Value, Element27.Parts(PartOf(root.Value, PlaceMm(node)))));
                 roots[node] = root.Value;
             }
         var unknowns = Array.ConvertAll(nodes, its => its.Any(roots.ContainsKey) ? its.SelectMany(node => roots.TryGetValue(node, out var root) ? nodes[root] : [node]).Distinct().Order().ToArray() : its);
@@ -315,12 +332,19 @@ public sealed class Grid
     {
         if (point.Brick < 0 || point.Brick >= CopyCount || !IsFull(point.Brick))
             throw new ArgumentException("The point is in no full brick.", nameof(point));
-        var (at, size) = (point.PlaceMm - FromMm(point.Brick), SizeMm(point.Brick));
-        var place = new Vector3D(at.X / size.X, at.Y / size.Y, at.Z / size.Z);
+        var place = PartOf(point.Brick, point.PlaceMm);
         if (!(place.X >= -Outside && place.X <= 1 + Outside && place.Y >= -Outside && place.Y <= 1 + Outside && place.Z >= -Outside && place.Z <= 1 + Outside))
             throw new ArgumentException("The point is outside its brick.", nameof(point));
         return Element27.Parts(place);
     }
+
+    // The movement at a place of the material of a copy.
+    internal Vector3D MovementAt(double[] movements, int copy, Vector3D placeMm) => NodesOf(copy).Zip(Element27.Parts(PartOf(copy, placeMm)))
+        .Aggregate(new Vector3D(0, 0, 0), (sum, node) => sum + new Vector3D(movements[3 * node.First], movements[3 * node.First + 1], movements[3 * node.First + 2]) * node.Second);
+
+    // A place as parts of the lengths of the brick.
+    internal Vector3D PartOf(int copy, Vector3D placeMm)
+        => (placeMm - FromMm(copy), SizeMm(copy)) is var (at, size) ? new(at.X / size.X, at.Y / size.Y, at.Z / size.Z) : default;
 
     // The bricks around a place of a node: one to eight.
     private IEnumerable<int> BricksAround(int place)
