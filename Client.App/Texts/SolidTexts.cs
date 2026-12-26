@@ -9,7 +9,7 @@ internal static class SolidTexts
     {
         SolidFault.NotHeld => "strength.solid-not-held",
         SolidFault.CanStillMove => "strength.solid-can-move",
-        SolidFault.TouchesAtAnEdgeOnly => "strength.solid-edge-only",
+        SolidFault.TooThinForTheGrid => "strength.solid-thin-for-grid",
         SolidFault.OnOnePoint => "strength.solid-one-point",
         SolidFault.NotRound => "strength.solid-axis",
         SolidFault.LiftsOff => "strength.solid-lifts",

@@ -57,17 +57,7 @@ internal sealed class BrickPart
     }
 
     // A full brick that has the node.
-    private int BrickOf(int node)
-    {
-        var place = Grid.PlaceMm(node);
-        double[] along = [place.X, place.Y, place.Z];
-        int[] bricks = [.. lines.Select(line => line.Length - 1)];
-        return Enumerable.Range(0, bricks[0] * bricks[1] * bricks[2]).First(brick =>
-        {
-            int[] its = [brick % bricks[0], brick / bricks[0] % bricks[1], brick / bricks[0] / bricks[1]];
-            return isFull(its[0], its[1], its[2]) && Enumerable.Range(0, 3).All(axis => along[axis] >= lines[axis][its[axis]] && along[axis] <= lines[axis][its[axis] + 1]);
-        });
-    }
+    private int BrickOf(int node) => Enumerable.Range(0, lines.Aggregate(1, (count, line) => count * (line.Length - 1))).First(brick => Grid.NodesOf(brick).Contains(node));
 
     // An even pressure in N/mm2, in any direction, on the last or the first face along x, y or z. A flat face of 9 nodes takes 1, 4 and 1 sixths each way.
     public BrickPart Press(int direction, bool last, Vector3D pressure)
@@ -193,7 +183,7 @@ internal sealed class BrickPart
                 }
         }
 
-        int NodeOf(int node) => Grid.Node(2 * i + node % 3, 2 * j + node / 3 % 3, 2 * k + node / 9);
+        int NodeOf(int node) => Grid.NodesOf(i + (lines[0].Length - 1) * (j + (lines[1].Length - 1) * k))[node];
     }
 
     private double Size(int direction, int brick) => lines[direction][brick + 1] - lines[direction][brick];

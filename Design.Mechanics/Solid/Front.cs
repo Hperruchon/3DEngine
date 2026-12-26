@@ -17,7 +17,7 @@ internal sealed class Front
     private const int Step = 32;
 
     private readonly Front[] halves;
-    private readonly int brick;
+    private readonly int copy;
 
     // The movements of the grid in this front, 3 x node + direction: first those that leave here, then the others. Each part goes up.
     private readonly int[] movements;
@@ -37,9 +37,9 @@ internal sealed class Front
 
     public double LargestPivot { get; private set; }
 
-    private Front(Front[] halves, int brick, int[] movements, int leaving)
+    private Front(Front[] halves, int copy, int[] movements, int leaving)
     {
-        (this.halves, this.brick, this.movements, this.leaving) = (halves, brick, movements, leaving);
+        (this.halves, this.copy, this.movements, this.leaving) = (halves, copy, movements, leaving);
         waitsFor = halves.Length;
         foreach (var half in halves)
             half.around = this;
@@ -61,34 +61,40 @@ internal sealed class Front
             if (to[direction] - from[direction] > to[longest] - from[longest])
                 longest = direction;
 
-        Front[] halves = [];
-        var brick = grid.Brick(from[0], from[1], from[2]);
-        IEnumerable<int> all;
         if (to[longest] - from[longest] == 1)
         {
-            if (!grid.IsFull(brick))
-                return null;
-            all = grid.NodesOf(brick).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 });
-        }
-        else
-        {
-            int[] middleTo = [.. to], middleFrom = [.. from];
-            middleTo[longest] = middleFrom[longest] = (from[longest] + to[longest]) / 2;
-            var (first, second) = (Of(grid, from, middleTo, fronts), Of(grid, middleFrom, to, fronts));
-            if (first is null || second is null)
-                return first ?? second;
-            halves = [first, second];
-            all = first.movements.Skip(first.leaving).Union(second.movements.Skip(second.leaving));
+            // One copy of the brick after the other.
+            Front? one = null;
+            var its = new HashSet<int>();
+            foreach (var copy in grid.CopiesOf(grid.Brick(from[0], from[1], from[2])))
+            {
+                var own = Add([], copy, grid.UnknownsOf(copy).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 }), other => other == copy);
+                its.Add(copy);
+                one = one is null ? own : Around(one, own, its.Contains);
+            }
+            return one;
         }
 
-        bool IsInside(int other) => grid.PlaceOfBrick(other) is var (i, j, k) && i >= from[0] && i < to[0] && j >= from[1] && j < to[1] && k >= from[2] && k < to[2];
-        var parts = all.Order().ToLookup(movement => grid.FullBricksAround(movement / 3).All(IsInside));
-        fronts.Add(new(halves, brick, [.. parts[true], .. parts[false]], parts[true].Count()));
-        return fronts[^1];
+        int[] middleTo = [.. to], middleFrom = [.. from];
+        middleTo[longest] = middleFrom[longest] = (from[longest] + to[longest]) / 2;
+        var (first, second) = (Of(grid, from, middleTo, fronts), Of(grid, middleFrom, to, fronts));
+        return first is null || second is null ? first ?? second
+            : Around(first, second, other => grid.PlaceOfCopy(other) is var (i, j, k) && i >= from[0] && i < to[0] && j >= from[1] && j < to[1] && k >= from[2] && k < to[2]);
+
+        Front Around(Front one, Front other, Func<int, bool> isInside)
+            => Add([one, other], -1, one.movements.Skip(one.leaving).Union(other.movements.Skip(other.leaving)), isInside);
+
+        // A movement leaves in the first front that has each copy that moves with it.
+        Front Add(Front[] halves, int copy, IEnumerable<int> all, Func<int, bool> isInside)
+        {
+            var parts = all.Order().ToLookup(movement => grid.CopiesWith(movement / 3).TrueForAll(other => isInside(other)));
+            fronts.Add(new(halves, copy, [.. parts[true], .. parts[false]], parts[true].Count()));
+            return fronts[^1];
+        }
     }
 
     // Removes the movements of each front. With more than one thread, each thread takes a front whose halves are ready.
-    public static void Remove(List<Front> fronts, int threads, Func<int, (int[] Movements, double[] Matrix)> stiffnessOfBrick)
+    public static void Remove(List<Front> fronts, int threads, Func<int, (int[] Movements, double[] Matrix)> stiffnessOfCopy)
     {
         // A thread takes the newest front first, so few fronts wait for the front around them.
         using var ready = new BlockingCollection<Front>(new ConcurrentStack<Front>());
@@ -102,7 +108,7 @@ internal sealed class Front
             {
                 foreach (var front in ready.GetConsumingEnumerable())
                 {
-                    front.Remove(stiffnessOfBrick);
+                    front.Remove(stiffnessOfCopy);
                     if (front.around is null)
                         ready.CompleteAdding();
                     else if (Interlocked.Decrement(ref front.around.waitsFor) == 0)
@@ -123,7 +129,7 @@ internal sealed class Front
         cause?.Throw();
     }
 
-    private void Remove(Func<int, (int[] Movements, double[] Matrix)> stiffnessOfBrick)
+    private void Remove(Func<int, (int[] Movements, double[] Matrix)> stiffnessOfCopy)
     {
         if (halves.Any(half => half.left is null))
             return;
@@ -131,7 +137,7 @@ internal sealed class Front
         var front = new double[checked(size * size)];
         if (halves.Length == 0)
         {
-            var (all, matrix) = stiffnessOfBrick(brick);
+            var (all, matrix) = stiffnessOfCopy(copy);
             Add(front, matrix, all);
         }
         foreach (var half in halves)

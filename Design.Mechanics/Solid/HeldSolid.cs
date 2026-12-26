@@ -9,8 +9,8 @@ public enum SolidFault
     // The supports stop some movements only, or one piece of the part has no support.
     CanStillMove,
 
-    // Two bricks touch at an edge or at a corner only. One node for the two would make the part too stiff. Row S8.4 gives each one its own node.
-    TouchesAtAnEdgeOnly,
+    // A wall fills its bricks so little that they have no fuller brick beside them. Smaller bricks can give an answer.
+    TooThinForTheGrid,
 
     // A support or a load on one point, or along one line. The movement and the stress there have no limit when the bricks get smaller.
     OnOnePoint,
@@ -62,12 +62,13 @@ public sealed class HeldSolid
     private readonly Grid grid;
     private readonly Spring[] springs;
 
-    // The parts of the 81 movements of its brick in the movement of each spring, along the direction of the spring.
+    // The parts of the 81 movements of its copy of a brick in the movement of each spring, along the direction of the spring.
     private readonly double[][] partsOfSprings;
-    private readonly ILookup<int, int> springsOfBrick;
+    private readonly ILookup<int, int> springsOfCopy;
     private readonly double stiffnessMPa;
     private readonly double sideContraction;
     private readonly List<Front> fronts;
+    private readonly Dictionary<int, (int Root, double[] Parts)> followers;
 
     // The nodes of each piece of the part. A large movement of one piece must not hide the rounding of another one, thus the limits judge each piece.
     private readonly int[][] pieces;
@@ -75,7 +76,8 @@ public sealed class HeldSolid
     private HeldSolid(Grid grid, Spring[] springs, double[][] partsOfSprings, double stiffnessMPa, double sideContraction)
     {
         (this.grid, this.springs, this.partsOfSprings, this.stiffnessMPa, this.sideContraction) = (grid, springs, partsOfSprings, stiffnessMPa, sideContraction);
-        springsOfBrick = Enumerable.Range(0, springs.Length).ToLookup(spring => springs[spring].Point.Brick);
+        springsOfCopy = Enumerable.Range(0, springs.Length).ToLookup(spring => springs[spring].Point.Brick);
+        followers = grid.Followers.ToDictionary(follower => follower.Node, follower => (follower.Root, follower.Parts));
         fronts = Front.Of(grid);
         pieces = NodesOfPieces(grid);
     }
@@ -93,7 +95,7 @@ public sealed class HeldSolid
         double[][] parts = [.. springs.Select(spring => grid.Parts(spring.Point)
             .SelectMany(part => new[] { part * spring.Direction.X, part * spring.Direction.Y, part * spring.Direction.Z }).ToArray())];
 
-        fault = grid.TouchesAtAnEdgeOnly() ? SolidFault.TouchesAtAnEdgeOnly : FreeMovements(grid, springs) == 0 ? null
+        fault = grid.IsTooThin ? SolidFault.TooThinForTheGrid : FreeMovements(grid, springs) == 0 ? null
             : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld;
         if (fault is not null)
             return null;
@@ -108,15 +110,37 @@ public sealed class HeldSolid
 
     private double PivotRatio => fronts.Min(front => front.SmallestPivot) / fronts.Max(front => front.LargestPivot);
 
-    private (int[] Movements, double[] Matrix) StiffnessOf(int brick)
+    private double[] StiffnessOfNodes(int copy)
     {
         var matrix = new double[Element27.Movements * Element27.Movements];
-        Element27.Stiffness(grid.SizeMm(brick), stiffnessMPa, sideContraction, matrix);
-        foreach (var spring in springsOfBrick[brick])
+        Element27.Stiffness(grid.SizeMm(copy), grid.WeightsOf(copy), stiffnessMPa, sideContraction, matrix);
+        foreach (var spring in springsOfCopy[copy])
             for (var row = 0; row < Element27.Movements; row++)
-                for (var column = 0; column < Element27.Movements; column++)
+                for (var column = 0; column < Element27.Movements && partsOfSprings[spring][row] != 0; column++)
                     matrix[row * Element27.Movements + column] += springs[spring].StiffnessNPerMm * (partsOfSprings[spring][row] * partsOfSprings[spring][column]);
-        return ([.. grid.NodesOf(brick).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 })], matrix);
+        return matrix;
+    }
+
+    // The stiffness of a copy for the movements that are free. A node that follows a fuller copy gives its part to each node of that one.
+    private (int[] Movements, double[] Matrix) StiffnessOf(int copy)
+    {
+        var (nodes, unknowns, matrix) = (grid.NodesOf(copy), grid.UnknownsOf(copy), StiffnessOfNodes(copy));
+        int[] movements = [.. unknowns.SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 })];
+        if (ReferenceEquals(nodes, unknowns))
+            return (movements, matrix);
+        var parts = Array.ConvertAll(nodes, node => followers.TryGetValue(node, out var its) ? [.. grid.NodesOf(its.Root).Zip(its.Parts, (root, part) => (Array.BinarySearch(unknowns, root), part))]
+            : new (int At, double Part)[] { (Array.BinarySearch(unknowns, node), 1) });
+        // First the columns, then the rows.
+        var (size, half, whole) = (movements.Length, new double[Element27.Movements * movements.Length], new double[movements.Length * movements.Length]);
+        for (var row = 0; row < Element27.Movements; row++)
+            for (var column = 0; column < Element27.Movements; column++)
+                foreach (var (at, part) in parts[column / 3])
+                    half[row * size + 3 * at + column % 3] += part * matrix[row * Element27.Movements + column];
+        for (var row = 0; row < Element27.Movements; row++)
+            foreach (var (at, part) in parts[row / 3])
+                for (var column = 0; column < size; column++)
+                    whole[(3 * at + row % 3) * size + column] += part * half[row * size + column];
+        return (movements, whole);
     }
 
     // Of the six movements of a stiff body, three moves and three turns, the count of those that the supports do not stop. Two pieces of the part that
@@ -205,10 +229,21 @@ public sealed class HeldSolid
     private double[] Solve(double[] loads)
     {
         double[] answer = [.. loads];
+        foreach (var (node, root, parts) in grid.Followers)
+            for (var direction = 0; direction < 3; direction++)
+            {
+                foreach (var (other, part) in grid.NodesOf(root).Zip(parts))
+                    answer[3 * other + direction] += part * answer[3 * node + direction];
+                answer[3 * node + direction] = 0;
+            }
         foreach (var front in fronts)
             front.Forward(answer);
         foreach (var front in Enumerable.Reverse(fronts))
             front.Backward(answer);
+        foreach (var (node, root, parts) in grid.Followers)
+            foreach (var (other, part) in grid.NodesOf(root).Zip(parts))
+                for (var direction = 0; direction < 3; direction++)
+                    answer[3 * node + direction] += part * answer[3 * other + direction];
         return answer;
     }
 
@@ -216,11 +251,12 @@ public sealed class HeldSolid
     private double[] Left(double[] loads, double[] movements)
     {
         double[] left = [.. loads];
-        for (var brick = 0; brick < grid.BrickCount; brick++)
+        for (var copy = 0; copy < grid.CopyCount; copy++)
         {
-            if (!grid.IsFull(brick))
+            if (!grid.IsFull(copy))
                 continue;
-            var (its, matrix) = StiffnessOf(brick);
+            int[] its = [.. grid.NodesOf(copy).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 })];
+            var matrix = StiffnessOfNodes(copy);
             for (var row = 0; row < its.Length; row++)
                 for (var column = 0; column < its.Length; column++)
                     left[its[row]] -= matrix[row * its.Length + column] * movements[its[column]];
