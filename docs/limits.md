@@ -99,7 +99,8 @@ Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mi
 
 The start sheet has three examples: a linear axis, an arm of two pivots and a box with a lid that slides. The examples have no motor, and only their joints place their parts.
 The card of a lid has the slide and the hinge. The lid that is pushed on comes with row B5.13. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
-While a lid is open, its card shows no gap, and the state of the project can say « Refusé »: the lid does not rest on the rim (R-0502).
+While a lid is open, its card shows no gap, and its functions are « Pas vérifié »: close it to read its gaps (ADR-0311).
+The numbers of « Bloquer la rotation » come through the assistant: the window has no field for them. The free turn in degrees is not shown. Sides that are not the same number on the two parts are « Pas vérifié ».
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
 needs the choice of the plane. An end of an outline within 12 points of an edge or of the middle of the face takes this place and follows the part.
 The centre of a circle on the middle takes the place and does not follow the part: no constraint of today keeps it, and the window says it. An edge that

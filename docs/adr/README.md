@@ -315,6 +315,7 @@ names. Do not read all of them.
 | [0308](0308-the-five-spaces-of-the-window.md) | The window has five spaces with one bar of tools each, "Plus" for each other tool, and one order for Back | Accepted | Window | 0080, 0098, 0100, 0124, 0127, 0138, 0174, 0229, 0307 | — |
 | [0309](0309-the-ring-the-gestures-and-the-keys.md) | A long press opens the ring of tools, each tool has one direction, and the keys follow the tools | Accepted | Window | 0026, 0029, 0081, 0086, 0104, 0116, 0122, 0132, 0138, 0166, 0174, 0241, 0261 | — |
 | [0310](0310-the-proposal-is-a-card-near-the-part.md) | The proposal of the assistant is a card near the part, and the work goes on while it waits | Accepted | Window | 0107, 0111, 0130, 0133, 0134, 0135, 0136, 0139, 0152, 0187, 0217 | — |
+| [0311](0311-a-lock-on-turning-is-judged-side-by-side-and-an-open-joint-has-no-word.md) | A lock on turning is judged side by side, and an open joint has no word | Accepted | Fits | 0299, 0303, 0613 |  |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |

@@ -98,7 +98,16 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
             FitId = drawn.FitId, Function = drawn.Function, BodyIdA = drawn.BodyIdA, BodyIdB = drawn.BodyIdB, Size = drawn.Size, Minimum = drawn.Minimum,
             Maximum = drawn.Maximum, TotalGap = drawn.TotalGap, DrawnVerdict = drawn.Verdict, DrawnReason = drawn.Reason, NotCounted = drawn.NotCounted,
         };
-        if (drawn.Function is FitRecord.Rest or FitRecord.NeverTouch or FitRecord.LockTurn)
+        // ADR-0311 item 4: each pair of sides has its own size, so its own error. The worst one gives the line, and the worst one of each surface in the air too.
+        if (drawn.Pairs is { } pairs)
+        {
+            return pairs.SelectMany(pair => LinesOf(pair.Line with
+            {
+                BodyIdA = drawn.BodyIdA, BodyIdB = drawn.BodyIdB, Verdict = drawn.Verdict, Reason = drawn.Reason, NotCounted = drawn.NotCounted, OverlapPlace = drawn.OverlapPlace,
+            }, partOf)).GroupBy(one => one.SurfaceBodyId).Select(group => group.First(one => one.Verdict == Verdicts.Token(Verdicts.Worst([.. group.Select(two => Verdicts.Of(two.Verdict))]))));
+        }
+
+        if (drawn.Function is FitRecord.Rest or FitRecord.NeverTouch)
             return [line with { Reason = MakingReason.NoRule }];
 
         // Another fault of the drawing, such as an overlap in another place, has no gap that the making can change.

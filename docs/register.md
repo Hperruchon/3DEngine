@@ -148,15 +148,8 @@ wrong, but the counts show "…" for no reason. A new wall limit must still star
 Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
 
 ### R-0502 · A lid that is open makes the state of the project « Refusé »
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: `Client.App/FitChecks.cs`, `Client.App/LidArm.cs`, `Design.Core/Queries/CheckFitsQueryHandler.cs`, TASK-0685, row B5.3
-`CheckFits` reads the parts where they are. When a person opens a lid, its face leaves the rim, so the function "rest" is refused, and the title of the window says « Refusé (1) ».
-The design is good, and the word is only true for the open place. No bad object becomes good.
-Exit: a function between the two sides of a joint is judged at the start of the joint, or the title says that a joint is open.
-
+Closed 2026-12-26 (Resolve): TASK-0686.
+A function between the two sides of an open joint is « Pas vérifié » (ADR-0311). A fault at the start of the joint stays refused.
 ### R-0704 · Two corners at one place in double stop the reading of a shape
 - class: debt
 - opened: 2026-12-26
@@ -402,3 +395,4 @@ The commit b546fbb1 of 2026-12-25 (ADR-0609, item 7) corrected the rebuild. `Mak
 Closed 2026-12-26 (Resolve): TASK-1653.
 `Design.Core/Features/DeepWalk.cs` continues each walk over the steps of a body on a new stack after 32 steps, so there is no list and no refusal.
 `LongChainTests` holds a chain of 3000 moves with a new size, and the walks of the log with 12000. The rebuild had the same fault.
+

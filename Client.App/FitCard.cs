@@ -140,6 +140,7 @@ internal static class FitCard
         FitReason.NotInLine => "fit.why-not-in-line",
         FitReason.HoldNotCalculated => "fit.why-hold",
         FitReason.TurnNotCalculated => "fit.why-turn",
+        FitReason.JointOpen => "fit.why-joint-open",
         FitReason.DeclaredOverlap => "fit.why-declared",
         FitReason.HiddenPart => "fit.why-hidden",
         FitReason.NearerPlace => "fit.why-nearer",
@@ -190,6 +191,7 @@ internal static class FitCard
         "the turn" => texts.Get("fit.not-counted-turn"),
         "the way in" => texts.Get("fit.not-counted-way-in"),
         "the movement" => texts.Get("fit.not-counted-movement"),
+        "the corners" => texts.Get("fit.not-counted-corners"),
         var other => With(texts.Get("fit.not-counted"), other),
     };
 
