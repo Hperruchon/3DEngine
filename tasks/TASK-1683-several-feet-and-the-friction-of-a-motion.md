@@ -1,7 +1,7 @@
 ---
 id: 1683
 title: Several feet on the floor, and the friction that a motion needs
-status: Active
+status: Done
 phase: S7.22
 opened: 2026-12-26
 depends-on: [1676]
@@ -45,10 +45,10 @@ A machine on several feet with motors can be "good". A motion that slips gives t
 
 ## Progress
 - 2026-12-26: the feet, the frictions and their tests (ADR-0843). Two planted faults, each one caught: a short reach of the leg, and a need that skips a fall.
-- 2026-12-26: the review found one false "good" (a motor that turns fast gives less effort) and one wide range of frictions (a body that never touches the floor). Both are corrected and have a case.
+- 2026-12-26: the review found one false "good" (a motor that turns fast gives less effort) and one wide range of frictions (a body that never touches the floor). Both are corrected and have a case. The second look accepts the correction. One low finding stays open: a run that stops at its first landing with an unknown friction gives no range of tried frictions. Its word stays "not verified", and no needed friction existed there before.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.817
 
 ## Method
 Second way of the tests: the effort of one leg by hand, and the closed form of a slide.

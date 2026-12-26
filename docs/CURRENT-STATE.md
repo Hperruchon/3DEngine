@@ -2076,7 +2076,7 @@ Not verified: no KiCad ran, so the names of its faults come from the sheet, and 
 The runs 51949588067 and 51955966314 of `main` are red only because GitHub gave no macOS runner. Each other job is green, and the comparison between the systems did not run.
 New tests: 0. New diagnostic codes: none. Open findings: none.
 
-## v0.814 — A motor, a spring and a transmission in the window (S3.7, TASK-1682)
+## v0.815 — A motor, a spring and a transmission in the window (S3.7, TASK-1682)
 
 The card of a joint has its transmission, its motor and its springs. The window sends the commands of S3.1 to S3.6 and calculates nothing. The five kinds of transmission give one ratio, and a loss with no value is « Pas vérifié ». A number that a person types is « Supposé » until he says its origin. Another motor keeps its place, and « Annuler » gives the old one back.
 
@@ -2084,7 +2084,7 @@ Proofs, on Windows only: `DriveToolTests` presses each target at three sizes, an
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
 
-## v0.815 — The list of connections, the ready-made cable and « Corriger » (S5.10, TASK-1681)
+## v0.816 — The list of connections, the ready-made cable and « Corriger » (S5.10, TASK-1681)
 
 The tool « Câbler » counts the refused connections, joins two plugs with one cable, and tries at most three corrections on a copy of the project. Each one shows its words before and after. None adds a refusal or a "not verified".
 
@@ -2093,3 +2093,11 @@ The check compares a fuse with each wire behind it, and adds the currents of the
 Proofs, on Windows only: cases 9, 13, 20 and 27 in the test window, 18 pictures. Two reviews found five false "good"; each input is a test. Case 9 has no simple correction, and the page says so. Not tried on the real phone.
 
 New tests: 37. New diagnostic codes: none. Open findings: none.
+
+## v0.817 — "Good" for a machine on several feet, and the friction that a motion needs (S7.22, TASK-1683)
+
+`CheckMotion` can say "good" for a free machine that stands on several feet with motors. One motor alone must hold the whole push of the floor, at its top speed and after its losses (ADR-0843).
+When the friction of the floor is not known, or decides, the answer gives the friction that the motion needs, from 13 to 19 tried frictions. That number is never a "good".
+A walk that lands or slips, a held machine, and the bounces and the orders of the shocks have no "good" yet: row S7.23, and S7.15 waits for it.
+Proofs, on Windows only: the effort of one leg by hand, the closed form of a slide, two planted faults, and a review that found one false "good" (a motor that turns fast), now corrected.
+New tests: 19. New diagnostic codes: none. Open entries: none new. Open finding (low): a run that stops at its first landing with an unknown friction gives no range of tried frictions; its word stays "not verified".
