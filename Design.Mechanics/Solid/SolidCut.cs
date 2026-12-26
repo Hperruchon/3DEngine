@@ -8,6 +8,9 @@ internal sealed class SolidCut
     // Of the surface of each flat face and of the volume, the cuts can lose or add this part of all the surface or volume (choice). The rounding is far below it.
     public const double LargestLoss = 1e-6;
 
+    // Each cut in a cut takes one flat face from the brick, so a brick has at most as many of them as faces. This many keep the program inside its stack (choice, ADR-0406).
+    private const int MostCuts = 300;
+
     private static readonly Vector3D[] Directions = [new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)];
 
     private readonly ClosedSolid solid;
@@ -34,6 +37,9 @@ internal sealed class SolidCut
     // A face is so near to a line of the grid that the cuts lose it, or add a piece.
     public bool IsLost { get; }
 
+    // One brick has so many flat faces, one after the other, that the cuts stop. The blocks then say nothing.
+    public bool IsStopped { get; private set; }
+
     // The surface goes through itself, or two pieces of it are on each other, thus nobody knows where the material is.
     public bool IsCrossed { get; }
 
@@ -53,7 +59,7 @@ internal sealed class SolidCut
             var (from, to) = SidesOf(brick);
             var blocks = new List<Full>();
             var walls = 0;
-            isKnown[brick] = Cut(Box(from, to), its, [], null, SmallestArea(to - from), blocks, ref walls);
+            isKnown[brick] = Cut(Box(from, to), its, [], null, SmallestArea(to - from), 0, blocks, ref walls);
             if (blocks.Count > 0)
                 Bricks[brick] = blocks;
         }
@@ -129,8 +135,11 @@ internal sealed class SolidCut
 
     // The largest piece of the surface cuts the block with its plane, and each half has the pieces on its side. isFull: what the last cut says about this block, or null
     // when nothing cut. False when no piece is large enough to say it.
-    private bool Cut(Block block, List<Flat> flats, List<Skin> skins, bool? isFull, double smallest, List<Full> blocks, ref int walls)
+    private bool Cut(Block block, List<Flat> flats, List<Skin> skins, bool? isFull, double smallest, int cuts, List<Full> blocks, ref int walls)
     {
+        IsStopped |= cuts > MostCuts;
+        if (IsStopped)
+            return true;
         var largest = -1;
         var area = smallest;
         for (var flat = 0; flat < flats.Count; flat++)
@@ -157,7 +166,8 @@ internal sealed class SolidCut
         var before = block.Below(-outward, -limit, near, wall, ref isLost);
         var (flatsBehind, flatsBefore, skinsBehind, skinsBefore) = (new List<Flat>(), new List<Flat>(), new List<Skin>(), new List<Skin>());
         foreach (var flat in flats)
-            if (flat.Corners.All(corner => Math.Abs(corner.Dot(outward) - limit) <= near))
+            // A corner of a small triangle can be farther than near from the plane of its own face. The face is cut now, thus it leaves the pieces in each case.
+            if (flat.Face == flats[largest].Face || flat.Corners.All(corner => Math.Abs(corner.Dot(outward) - limit) <= near))
             {
                 var isSame = solid.Faces[flat.Face].Outward.Dot(outward) > 0;
                 skinsBehind.Add(new(flat.Corners, flat.Face, isSame));
@@ -181,9 +191,9 @@ internal sealed class SolidCut
                     skinsBefore.Add(skin with { Corners = high });
             }
         if (behind is not null)
-            Cut(behind, flatsBehind, skinsBehind, true, smallest, blocks, ref walls);
+            Cut(behind, flatsBehind, skinsBehind, true, smallest, cuts + 1, blocks, ref walls);
         if (before is not null)
-            Cut(before, flatsBefore, skinsBefore, false, smallest, blocks, ref walls);
+            Cut(before, flatsBefore, skinsBefore, false, smallest, cuts + 1, blocks, ref walls);
         return true;
     }
 

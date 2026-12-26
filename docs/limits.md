@@ -172,7 +172,8 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
   grids (ADR-0404). It is an estimate and not a proof, and no outside program checked it. A part that lifts from a piece of its support has no error, and a
   support or a load that does not end on the lines of the grid has none. A part can have any closed surface of flat faces (ADR-0406). A wall or a neck that is thinner than the smallest brick
   has a reason and no number. The same is true for a sharp edge below 15 degrees, and for small letters in relief. The search for thin places does not see a
-  pin of 3 or 5 sides: later checks refused each one that was tried, with no proof. A turned part whose corners have 6 digits or fewer often has a reason and no number. A step
+  pin of 3 or 5 sides: later checks refused each one that was tried, with no proof. A turned part whose corners have 6 digits or fewer, or a round part with 7 decimal digits, often has a reason
+  and no number. The same is true for a part with more than 300 small faces in one brick, at the limit of memory. A step
   on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is

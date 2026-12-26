@@ -27,6 +27,9 @@ public enum SolidFault
     // The corners of the part are too rounded for flat faces, and the cuts then lose a piece of a face, or faces cross. A part with more digits can have an answer.
     TooRough,
 
+    // One brick has so many small faces that the cuts stop. Smaller bricks can give an answer.
+    TooManyFaces,
+
     // The supports that only push do not find a place where the part stays: it lifts, it falls over or it slides.
     LiftsOff,
 

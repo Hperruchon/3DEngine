@@ -97,6 +97,36 @@ public sealed class ClosedSolidTests
         Assert.Equal(SolidFault.TooThinForTheGrid, fault);
     }
 
+    // A bar with one corner cut off, as a union or a round edge leaves it. The small triangle does not keep a plane of its own when the corners are rounded, or when they move to
+    // the planes of the large sides. The bricks have the volume of the solid, or there is a reason.
+    [Theory]
+    [InlineData(1e-5, true, SolidFault.TooRough)]
+    [InlineData(3e-5, false, null)]
+    public void A_corner_cut_off_by_less_than_the_rounding_has_its_volume_or_a_reason(double cut, bool isTurned, SolidFault? expected)
+    {
+        var (along, side) = isTurned ? (Along, Side) : (new(1, 0, 0), new(0, 1, 0));
+        Vector3D At(double x, double y, double z) => along * x + side * y + along.Cross(side) * z is var place && isTurned ? new((float)place.X, (float)place.Y, (float)place.Z) : place;
+        Vector3D[] corners = [At(0, 0, 0), At(100, 0, 0), At(100, 20, 0), At(0, 20, 0), At(0, 0, 20), At(100, 0, 20), At(0, 20, 20), At(100 - cut, 20, 20), At(100, 20 - cut, 20), At(100, 20, 20 - cut)];
+        var solid = new ClosedSolid(corners, [(0, 3, 2), (0, 2, 1), (0, 1, 5), (0, 5, 4), (0, 4, 6), (0, 6, 3), (4, 5, 8), (4, 8, 7), (4, 7, 6), (1, 2, 9), (1, 9, 8), (1, 8, 5), (3, 6, 7), (3, 7, 9), (3, 9, 2), (7, 8, 9)]);
+        double[] Lines(Vector3D axis) => corners.Min(corner => corner.Dot(axis)) - 1 is var from && corners.Max(corner => corner.Dot(axis)) + 1 is var to ? [.. Enumerable.Range(0, 4).Select(line => from + (to - from) * line / 3)] : [];
+        var grid = new Grid(Lines(Axes[0]), Lines(Axes[1]), Lines(Axes[2]), solid);
+        Assert.True(expected is not null || Math.Abs(grid.Material().VolumeMm3 / 40000 - 1) < 1e-6);
+        _ = HeldSolid.Of(grid, [.. grid.Surface((_, outward) => outward.Dot(along) < -0.99).SelectMany(point => Axes.Select(axis => new Spring(point, axis, 1000)))], 1000, 0.3, 8, out var fault);
+        Assert.Equal(expected, fault);
+    }
+
+    // Each face of a brick is one more cut in the last one. Past 300 cuts the calculation stops with a reason, before the program has no stack left. Smaller bricks have fewer faces.
+    [Theory]
+    [InlineData(1, SolidFault.TooManyFaces)]
+    [InlineData(2, null)]
+    public void A_brick_with_hundreds_of_faces_has_a_reason(int bricks, SolidFault? expected)
+    {
+        double[] lines = [.. Enumerable.Range(0, bricks + 1).Select(line => 31.0 * line / bricks)];
+        var grid = new Grid(lines, lines, lines, Shapes.EighthOfBall(20, 30, 16));
+        _ = HeldSolid.Of(grid, [.. grid.Surface((_, outward) => outward.Z < -0.99).SelectMany(point => Axes.Select(axis => new Spring(point, axis, 1000)))], 1000, 0.3, 8, out var fault);
+        Assert.Equal(expected, fault);
+    }
+
     // The bar of 10 x 10 x 100 mm with a turn about the three axes. Bricks of 5 mm cut its held end and its pushed end.
     [Fact]
     public void A_bent_bar_moves_the_same_with_a_turn_in_three_directions()

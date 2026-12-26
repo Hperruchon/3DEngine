@@ -74,7 +74,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm)
             if (Front.BytesOf(questions[^1].Grid) > mostBytes)
                 return null;
             var study = Of(questions, answers, threads, out fault);
-            if (fault is not (SolidFault.NotOrderly or SolidFault.TooThinForTheGrid or SolidFault.TooNearALine or SolidFault.TooRough))
+            if (fault is not (SolidFault.NotOrderly or SolidFault.TooThinForTheGrid or SolidFault.TooNearALine or SolidFault.TooRough or SolidFault.TooManyFaces))
                 return study;
             before = fault;
             if (answers.Count < 3)

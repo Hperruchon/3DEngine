@@ -72,7 +72,10 @@ internal static class FlatSides
             for (var face = 0; face < faces.Count; face++)
                 if (cornersOf[face].Length > 3 && cornersOf[face].Any(corner => !IsOn(corners[corner], faces[face])))
                 {
-                    var outward = ofFace[face].Aggregate(new Vector3D(0, 0, 0), (sum, triangle) => sum + Twice(triangles[triangle], corners)).Unit();
+                    var twice = ofFace[face].Aggregate(new Vector3D(0, 0, 0), (sum, triangle) => sum + Twice(triangles[triangle], corners));
+                    if (!(twice.Length() > near * near))
+                        return null;
+                    var outward = twice.Unit();
                     faces[face] = new(outward, cornersOf[face].Sum(corner => corners[corner].Dot(outward)) / cornersOf[face].Length);
                 }
             foreach (var its in planesOf)
@@ -86,8 +89,14 @@ internal static class FlatSides
                 return null;
         }
         for (var face = 0; face < faces.Count; face++)
-            if (cornersOf[face].Length == 3 && Twice(triangles[ofFace[face].First()], corners).Unit() is var outward)
-                faces[face] = new(outward, outward.Dot(corners[cornersOf[face][0]]));
+            if (cornersOf[face].Length == 3)
+            {
+                // The corners of a small triangle can move to one place or to one line. Such a triangle has no plane.
+                var twice = Twice(triangles[ofFace[face].First()], corners);
+                if (!(twice.Length() > near * near))
+                    return null;
+                faces[face] = new(twice.Unit(), twice.Unit().Dot(corners[cornersOf[face][0]]));
+            }
         return (faceOf, faces, corners);
 
         bool IsOn(Vector3D corner, FlatFace face) => Math.Abs(corner.Dot(face.Outward) - face.Limit) <= near / 2;

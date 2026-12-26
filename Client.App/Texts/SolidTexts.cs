@@ -10,6 +10,7 @@ internal static class SolidTexts
         SolidFault.NotHeld => "strength.solid-not-held",
         SolidFault.CanStillMove => "strength.solid-can-move",
         SolidFault.TooThinForTheGrid => "strength.solid-thin-for-grid",
+        SolidFault.TooManyFaces => "strength.solid-many-faces",
         SolidFault.TooNearALine => "strength.solid-near-line",
         SolidFault.TooRough => "strength.solid-rough",
         SolidFault.CrossesItself => "strength.solid-crosses",

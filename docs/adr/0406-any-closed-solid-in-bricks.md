@@ -48,6 +48,8 @@ it. The movement is then up to 6800 times too small, and three grids agree on it
    its faces, by at most 8 roundings (1e-4 mm at 100 mm from the point 0). The surface stays closed, and the volume changes by less than 0.1 %. If a corner finds no such place, or if
    the volume changes more, the corners of the caller stay. When such a solid then loses material or crosses itself in a cut, the reason is `TooRough`. The look for thin walls always
    uses the corners of the caller, thus a wall as thin as the rounding has a reason. Corners that are exact to 1e-12 keep their planes.
+8. **One brick has at most 300 cuts, one in the other.** Each cut takes one flat face from the brick, thus the cuts end. A brick with more faces than that needs a longer stack than a
+   program has. The reason is `TooManyFaces`, and the calculation tries smaller bricks (measured: 300 cuts need less than 768 KB, and a program has 1.5 MB).
 
 ## Consequences
 
@@ -66,8 +68,11 @@ it. The movement is then up to 6800 times too small, and three grids agree on it
 - With no limit for the heap, the .NET runtime can hold 2.4 times the estimate before it collects. The program that uses this calculation gives the limit to the runtime (S8.9, S8.10).
 
 - **Rounded parts.** Of 12 turned parts, these were good on all three grids before and after item 7. Corners of float32: box 11 and 12, L shape 8 and 12, tube of 16 sides 1 and 12, bar of 8 sides 4 and 12.
-  Corners of 9 digits: 12 of 12 for box, L shape and tube. Corners of 6 digits: box 11, L shape 11, tube 5, bar 7; the others have the reason `TooRough`. A step on a flat side that is lower than
+  Corners of 9 digits: 12 of 12 for box, L shape and tube. Corners of 6 digits: box 11, L shape 11, tube 5, bar 7; the others have the reason `TooRough`.
+  Round parts with 7 decimal digits have this reason too: of 12, a tube of 60 sides 7, a ball 11, a cone 2 and a tube of 16 sides 1. With float32 these four have it 0, 1, 0 and 0 times. A step on a flat side that is lower than
   the rounding becomes flat.
+- **A corner that is cut off by less than the rounding.** Of 1092 bars with such a corner, 15 had the reason `TooRough` or `TooNearALine`, and the others were cut to the right volume.
+- The rounding can also give `CrossesItself` in place of `TooRough`, in two rare inputs: a box with corners of 4 digits, and a float32 part at 10,000 mm with a step of 1e-4 mm. There is no number.
 - The judge compares each error with one finer grid only. These shapes had no judge: crossed notches, holes near a face, curved walls of many triangles, walls that are 10 to 20 degrees aslant, and
   fins that are a wedge.
 - The search for thin walls grows with the square of the number of triangles: 1.6 seconds for 39,600 triangles and 11.7 seconds for 159,200. It starts only after the first look at the memory.
