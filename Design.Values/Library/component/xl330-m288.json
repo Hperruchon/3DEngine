@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "servo",
   "key": "xl330-m288",
-  "version": 1,
+  "version": 2,
   "name": "Servo XL330-M288-T",
   "maker": "ROBOTIS",
   "reference": "XL330-M288-T",
@@ -33,6 +33,9 @@
     {"id":"gnd","number":"1","name":"GND","role":"minus"},
     {"id":"vdd","number":"2","name":"VDD","role":"plus"},
     {"id":"data","number":"3","name":"DATA","role":"servoBus","addressDefault":"1","state":"sheet","source":"Page of the maker, XL330-M288-T. A bus of 3.3 V that accepts 5 V. The exact levels are not printed."}
+  ],
+  "shape": [
+    {"form":"box","x":"0","y":"0","z":"0","sizeX":"34.0","sizeY":"20.0","sizeZ":"26.0","state":"sheet","source":"Page of the maker, XL330-M288-T. Printed 20.0 x 34.0 x 26.0 (W x H x D). The drawing of the maker, that one agent read, puts the shaft and the horn along the 26. No cable and no screw hole."}
   ],
   "sources": [
     {"title":"Page of the maker for the XL330-M288-T, with the table of the pins","link":"https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}

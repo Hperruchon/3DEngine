@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "servo",
   "key": "sts3215-c046",
-  "version": 1,
+  "version": 2,
   "name": "Servo STS3215-C046, 7.4 V",
   "maker": "FEETECH",
   "reference": "ST-3215-C046",
@@ -42,6 +42,9 @@
     {"id":"gnd","number":"1","name":"GND","role":"minus"},
     {"id":"vcc","number":"2","name":"VCC","role":"plus"},
     {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known. "}
+  ],
+  "shape": [
+    {"form":"box","x":"0","y":"0","z":"0","sizeX":"45.23","sizeY":"24.73","sizeZ":"36.5","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15, page 6, the drawing. The largest sizes that it prints: 36.5 is along the shaft, with the spline and the boss at the back. The table of page 4 prints 45.2 x 24.7 x 35. No horn, no cable and no screw hole."}
   ],
   "sources": [
     {"title":"Product specification ST-3215-C046, edition A/0, 2025-04-15","link":"https://akizukidenshi.com/goodsaffix/ST-3215-C046%20SEPC.pdf","date":"2026-12-26","sha256":"0ae6bb53f7f361aaf363145daacc5b44536a31137c2d5aede3dc45f62aa99c2c","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}

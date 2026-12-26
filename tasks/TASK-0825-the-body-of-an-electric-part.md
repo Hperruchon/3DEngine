@@ -5,7 +5,7 @@ status: Active
 phase: S5.11
 opened: 2026-12-26
 depends-on: [0824, 1634]
-governed-by: [0197, 0289, 0290, 0604, 0812]
+governed-by: [0197, 0220, 0289, 0290, 0409, 0604, 0614, 0812]
 writes:
   create:
     - tasks/TASK-0825-the-body-of-an-electric-part.md
@@ -21,6 +21,7 @@ writes:
     - Design.Tests/Components/ComponentSheetTests.cs
     - Design.Tests/Components/LibraryPartsTests.cs
     - Design.Tests/Components/SecondReading/numbers.json
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - Design.Values/Library/component/*.json
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -75,3 +76,5 @@ the pins and the wires stay.
 ## Progress
 
 - 2026-12-26: The row is open. Two agents read the sizes in the documents of the makers, each one alone.
+- 2026-12-26: The two readers agree on the outside size of eight parts. The Pico H, the board TB6612 and the switch D2F have no printed height that two readers found, so they have no shape.
+- 2026-12-26: The gate that no query changes the project needs a `componentId` in its scene, so its file is in the write set. No other open branch changes it.

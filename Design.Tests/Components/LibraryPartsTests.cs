@@ -37,6 +37,9 @@ public sealed partial class LibraryPartsTests
             found.Add("connector " + plug.GetProperty("id").GetString(), string.Join(' ', plug.GetProperty("pinIds").EnumerateArray().Select(pin => pin.GetString())));
         foreach (var link in List("links"))
             Add($"link {link.GetProperty("fromPin").GetString()}-{link.GetProperty("toPin").GetString()}", link);
+        // The place of a form is a choice of the sheet, and no maker prints it.
+        foreach (var (at, form) in List("shape").Index())
+            Add($"shape {at + 1}", form, "x", "y", "z");
         foreach (var row in List("tables").SelectMany(table => table.GetProperty("rows").EnumerateArray()).Select(row => row.EnumerateArray().Select(cell => cell.GetString()).ToList()))
             found.Add("row " + row[0], string.Join(' ', row.Skip(1)));
         return found;
@@ -46,13 +49,13 @@ public sealed partial class LibraryPartsTests
     public void The_Two_Readings_Of_Each_Part_Have_The_Same_Numbers()
     {
         var second = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Components", "SecondReading", "numbers.json")).RootElement;
-        // The two servos of S3.2 had their second reading for the plug only.
+        // The two servos of S3.2 had their second reading for the plug and the size only.
         Assert.Equal(
             Directory.EnumerateFiles(RepositoryFiles.Path("Design.Values", "Library", "component")).Select(file => Path.GetFileNameWithoutExtension(file)).Order(StringComparer.Ordinal),
             second.EnumerateObject().Select(part => part.Name).Order(StringComparer.Ordinal));
         foreach (var part in second.EnumerateObject())
         {
-            var numbers = Numbers(Text(part.Name)).Where(one => part.Name is not ("sts3215-7v4" or "sts3215-12v") || one.Key.StartsWith("pin ", StringComparison.Ordinal) || one.Key.StartsWith("connector ", StringComparison.Ordinal));
+            var numbers = Numbers(Text(part.Name)).Where(one => part.Name is not ("sts3215-7v4" or "sts3215-12v") || one.Key.StartsWith("pin ", StringComparison.Ordinal) || one.Key.StartsWith("connector ", StringComparison.Ordinal) || one.Key.StartsWith("shape ", StringComparison.Ordinal));
             Assert.Equal(part.Value.EnumerateObject().Select(one => $"{part.Name}: {one.Name} = {one.Value.GetString()}").Order(StringComparer.Ordinal), numbers.Select(one => $"{part.Name}: {one.Key} = {one.Value}").Order(StringComparer.Ordinal));
         }
     }

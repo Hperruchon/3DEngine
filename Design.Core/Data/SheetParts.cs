@@ -2,7 +2,7 @@ namespace Design.Core.Data;
 
 // ADR-0812 item 5 (row S5.5, TASK-1634): the parts of the sheet of a component that are not values. Each number is a decimal text in the unit that the member has, and
 // null is a number that is not known. State and Source are for the numbers of the same line, and a line with a number has the two.
-public sealed record SheetParts(IReadOnlyList<SheetConnector> Connectors, IReadOnlyList<SheetPin> Pins, IReadOnlyList<SheetLink> Links, IReadOnlyList<SheetTable> Tables);
+public sealed record SheetParts(IReadOnlyList<SheetConnector> Connectors, IReadOnlyList<SheetPin> Pins, IReadOnlyList<SheetLink> Links, IReadOnlyList<SheetTable> Tables, IReadOnlyList<SheetForm> Shape);
 
 // One plug. PinIds is in the order of the plug, seen from ViewSide: "mating" or "wire".
 public sealed record SheetConnector(
@@ -20,3 +20,13 @@ public sealed record SheetLink(string FromPin, string ToPin, string? Ohm, string
 public sealed record SheetTable(string Key, IReadOnlyList<SheetColumn> Columns, IReadOnlyList<IReadOnlyList<string>> Rows, string State, string Source);
 
 public sealed record SheetColumn(string Key, string Unit);
+
+// ADR-0409 item 1 (row S5.11, TASK-0825): one form of the shape of the part, in mm, in the frame of the part. X, Y and Z are its centre. A box has three sizes. A cylinder has an
+// axis ("x", "y" or "z"), a diameter and a height. A hole has an axis and a diameter: it goes through all the part, so it has no height and no place along its axis.
+public sealed record SheetForm(
+    string Form, string? X, string? Y, string? Z, string? SizeX, string? SizeY, string? SizeZ, string? Axis, string? Diameter, string? Height, string State, string Source)
+{
+    public const string Box = "box";
+    public const string Cylinder = "cylinder";
+    public const string Hole = "hole";
+}

@@ -131,7 +131,10 @@
     "pin plus role": "plus",
     "pin minus role": "minus",
     "pin free role": "none",
-    "connector lead": "plus minus free"
+    "connector lead": "plus minus free",
+    "shape 1 sizeX": "72",
+    "shape 1 sizeY": "15",
+    "shape 1 sizeZ": "51"
   },
   "pico-h": {
     "amps value": "95.6",
@@ -406,7 +409,10 @@
     "pin vin role": "plus",
     "pin gnd1 role": "minus",
     "pin gnd2 role": "minus",
-    "pin vout role": "plusOut"
+    "pin vout role": "plusOut",
+    "shape 1 sizeX": "20.3",
+    "shape 1 sizeY": "17.8",
+    "shape 1 sizeZ": "8.8"
   },
   "sts3215-12v": {
     "connector bus": "gnd vcc signal",
@@ -414,7 +420,10 @@
     "pin vcc role": "plus",
     "pin signal role": "servoBus",
     "pin signal lowInMax": "0.45",
-    "pin signal highInMin": "2"
+    "pin signal highInMin": "2",
+    "shape 1 sizeX": "45.23",
+    "shape 1 sizeY": "24.73",
+    "shape 1 sizeZ": "36.5"
   },
   "sts3215-7v4": {
     "connector bus": "gnd vcc signal",
@@ -422,7 +431,10 @@
     "pin vcc role": "plus",
     "pin signal role": "servoBus",
     "pin signal lowInMax": "0.45",
-    "pin signal highInMin": "2"
+    "pin signal highInMin": "2",
+    "shape 1 sizeX": "45.23",
+    "shape 1 sizeY": "24.73",
+    "shape 1 sizeZ": "36.5"
   },
   "sts3215-c046": {
     "freeAmps @ 6 V low": "378",
@@ -495,7 +507,10 @@
     "pin signal lowInMax": "0.45",
     "pin signal highInMin": "2",
     "pin signal role": "servoBus",
-    "connector bus": "gnd vcc signal"
+    "connector bus": "gnd vcc signal",
+    "shape 1 sizeX": "45.23",
+    "shape 1 sizeY": "24.73",
+    "shape 1 sizeZ": "36.5"
   },
   "supply-12v-gst25e12": {
     "ampsLimitMax high": "3.222",
@@ -509,7 +524,10 @@
     "voltsLow unit": "V",
     "pin plus role": "plus",
     "pin minus role": "minus",
-    "connector plug": "plus minus"
+    "connector plug": "plus minus",
+    "shape 1 sizeX": "79",
+    "shape 1 sizeY": "54",
+    "shape 1 sizeZ": "33"
   },
   "supply-5v-gst25e05": {
     "ampsLimitMax high": "6.316",
@@ -523,7 +541,10 @@
     "voltsLow unit": "V",
     "pin plus role": "plus",
     "pin minus role": "minus",
-    "connector plug": "plus minus"
+    "connector plug": "plus minus",
+    "shape 1 sizeX": "79",
+    "shape 1 sizeY": "54",
+    "shape 1 sizeZ": "33"
   },
   "tb6612fng-pololu-713": {
     "ampsLong value": "1",
@@ -614,7 +635,10 @@
     "pin vdd role": "plus",
     "pin data addressDefault": "1",
     "pin data role": "servoBus",
-    "connector bus": "gnd vdd data"
+    "connector bus": "gnd vdd data",
+    "shape 1 sizeX": "34.0",
+    "shape 1 sizeY": "20.0",
+    "shape 1 sizeZ": "26.0"
   },
   "xt30u": {
     "pin plusA role": "none",

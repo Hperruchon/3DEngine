@@ -212,7 +212,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `process` | `errors[]`, `files[]` | nervures §7.3, autres §4 | nervures, autres | six starting sheets of nervures; later laser, router, water jet, milling, bend | B7.1, then B15.1 |
 | `fastener` | none | vis-montage §4.1 | vis-montage | ISO 4762, 4032, 7089, 273, 7380-1, 10642, 4017, 2936, inserts, bearings, pins, wood screw | B11.2 |
 | `tool` | none | vis-montage §4.1 (keys), §6 | vis-montage | hex keys, screwdrivers, hand | B11.2 |
-| `component` | `connectors[]`, `pins[]`, `links[]`, at most 120 pins | electronique §2.1 | electronique, `five/moteurs.txt` | `sts3215-7v4`, `sts3215-12v`, `sts3215-c046`, `xl330-m288` and 15 other parts (S5.7). A silicone wire AWG 22 and AWG 28 and a servo cable wait for a sheet that prints their numbers | S3.2 for a motor, S5.7 for the rest, S9.5 for the parts of a board |
+| `component` | `connectors[]`, `pins[]`, `links[]`, at most 120 pins; `shape[]` with 40 forms at most (ADR-0409) | electronique §2.1 | electronique, `five/moteurs.txt` | `sts3215-7v4`, `sts3215-12v`, `sts3215-c046`, `xl330-m288` and 15 other parts (S5.7). A silicone wire AWG 22 and AWG 28 and a servo cable wait for a sheet that prints their numbers | S3.2 for a motor, S5.7 for the rest, S9.5 for the parts of a board |
 | `spring` | none | stiffness, damping, free length, largest force | pieces-reliees | "Autre" | S3.2 |
 | `transmission` | none | eta, etaBack, play | pieces-reliees | "Autre" | S3.2 |
 | `surface-pair` | none | frictionLow..High as one value `friction`, one value `bounce` | sol | PLA on PLA at B5.4, then the pairs of sol §7 | B5.4, then S7.5 |
@@ -455,6 +455,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the machine of one body, at rest on the floor: the first line has the word, the limit and the reason (ADR-0818) | S7.12 |
 | `GetComponents` | components with their sheets, their living bodies and their motors. No word before S5.6 | S5.5 |
+| `GetComponentBodySteps` | the commands that give an electric part its body, from the list `shape` of its sheet or with a living body (ADR-0409) | S5.11 |
 | `GetElectricNets`, `CheckElectric` | electronique §2. The first one gives the nets, the conditions and the pin orders | S5.6 |
 | `CheckPlugAccess` | room for the plug and the hand | S5.12 |
 | `GetWirePaths` | paths with length and bends | S5.13 |
