@@ -274,6 +274,8 @@
   "order.none-is": "{0} has no size of {1} mm.",
   "order.not-box": "{0} is not a plain box, so these three sizes do not fit it.",
   "order.not-whole": "{0}. The whole part stays larger, because of an other shape.",
+  "order.others": "This changes more than one part at once. Touch the line if you want it.",
+  "order.shared": "{0} shares its sizes with {1}. Give one size at a time.",
   "order.three": "{0} × {1} × {2}",
   "order.too-many": "Too many sizes fit this text. Write the name of the part and the size.",
   "order.touch": "Touch a part, or write its name.",

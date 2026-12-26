@@ -58,7 +58,7 @@ that the person closed does not count, and « ça dépend » counts as « pas v�
 
 The command field reads an order of one size of one part, in French or English, with no assistant. Each other text says that no assistant is there. It changes a size at once only when that size
 is the one of the whole part. A part that is made of pieces, a part with a hole and a size of a sketch often give the question « Laquelle ? ». A length without a unit is in millimetres.
-An order does not move a part and it does not make one. The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
+An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
 Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
 
 A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.10 to B2.15 replace them.

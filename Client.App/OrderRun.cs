@@ -9,7 +9,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
 {
     private const int MostChoices = 8;
 
-    private sealed record Choice(PartSize Size, SizeWord Word, double Next, string Name);
+    private sealed record Choice(PartSize Size, SizeWord Word, double Next, string Name, bool Shared);
 
     // The choices of « Laquelle ? », the last change of a size (the value before it, and the value after it), and the log that they saw.
     private IReadOnlyList<Choice> _choices = [];
@@ -49,7 +49,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
 
         if (found.Where(pair => pair.Bodies.Count > 0).ToList() is [{ Reading.Box: { } three, Bodies.Count: 1 }])
         {
-            Resize(bodies[0], three);
+            Resize(bodies[0], three, live);
             return;
         }
 
@@ -67,7 +67,8 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
                 {
                     if (choices.Any(choice => choice.Size.Same(size) && choice.Next == reading.Next(Shown(size, word)) && choice.Word == word))
                         continue;
-                    choices.Add(new Choice(size, word, reading.Next(Shown(size, word)), NameOf(body)));
+                    var others = OthersOf(size, live);
+                    choices.Add(new Choice(size, word, reading.Next(Shown(size, word)), string.Join(", ", others.Prepend(body).Select(NameOf)), others.Count > 0));
                     // « Largeur » is the width of the whole part. A word that says no single size needs a part whose sizes are all known.
                     sure &= reading.From is not null || reading.Size is SizeWord.Thickness or SizeWord.Any or SizeWord.Length ? size.Known : size.Sure;
                 }
@@ -87,7 +88,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         var changing = possible.Where(choice => choice.Next != Shown(choice.Size, choice.Word)).ToList();
         if (changing.Count == 0)
             Say(WindowTexts.Say(possible.Count == 0 ? "order.impossible" : "order.already"));
-        else if (sure && choices.Count == 1)
+        else if (sure && choices.Count == 1 && !choices[0].Shared)
             Do(choices[0], Shown(choices[0].Size, choices[0].Word));
         else if (changing.Count > MostChoices)
             Say(WindowTexts.Say("order.too-many"));
@@ -173,6 +174,12 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
 
     private static double Shown(PartSize size, SizeWord word) => Math.Abs(size.Value) * (word == SizeWord.Diameter ? 2 : 1);
 
+    // The other live parts that are made from the same step or the same sketch, as a copy, so the size changes them too.
+    private List<LiveBody> OthersOf(PartSize size, IReadOnlyList<LiveBody> live)
+    {
+        return [.. live.Where(body => body.Id != size.Body && PartSizes.MadeFrom(host.Session, body.Id).Contains(size.Sketch ?? size.Feature))];
+    }
+
     private PartSize? Now(PartSize size) => PartSizes.Of(host.Session, size.Body).FirstOrDefault(size.Same);
 
     private static string Text(double value) => WindowTexts.Number(value.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
@@ -198,7 +205,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         var names = choices.Select((choice, index) => lines.Count(line => line == lines[index]) == 1 ? lines[index]
             : $"{lines[index]} ({(choice.Size.Constraint is { } value && sketches.Live.FirstOrDefault(sketch => sketch.SketchId == choice.Size.Sketch) is { } sketch ? SketchText.Labels(sketch)[value] : index + 1)})");
         (_choices, _log) = (choices, steps.LogCount);
-        field.Answer = new FieldAnswer(WindowTexts.Say("order.which"), [.. names]);
+        field.Answer = new FieldAnswer(WindowTexts.Say(choices.Any(choice => choice.Shared) ? "order.others" : "order.which"), [.. names]);
     }
 
     // One command, and the line with « Un peu moins », « Un peu plus » and « Annuler ». Before is the value before the first of a chain of changes.
@@ -254,12 +261,18 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
     }
 
     // Three sizes are the width, the depth and the height of a part that is a plain box.
-    private void Resize(LiveBody body, (double X, double Y, double Z) box)
+    private void Resize(LiveBody body, (double X, double Y, double Z) box, IReadOnlyList<LiveBody> live)
     {
         var sizes = PartSizes.Of(host.Session, body.Id);
         if (SideOf(sizes, SizeWord.Width) is not { } width || SideOf(sizes, SizeWord.Depth) is not { } depth || SideOf(sizes, SizeWord.Height) is not { } height || !actions.MovesOf(body.Id, width.Feature))
         {
             Say(WindowTexts.Say("order.not-box", NameOf(body)));
+            return;
+        }
+
+        if (OthersOf(width, live) is { Count: > 0 } others)
+        {
+            Say(WindowTexts.Say("order.shared", NameOf(body), string.Join(", ", others.Select(NameOf))));
             return;
         }
 

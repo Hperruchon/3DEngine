@@ -65,6 +65,8 @@ internal static class ClearOrder
         ("shorter", SizeWord.Length, -1), ("bigger|larger", SizeWord.Any, 1), ("smaller", SizeWord.Any, -1),
     ];
 
+    private const string UnknownSign = "[^\\p{L}\\p{N} _.,=()#&\"«»+-]";
+
     private static readonly Regex[] Forms = Built();
 
     // The text with no accents and no capitals.
@@ -78,11 +80,14 @@ internal static class ClearOrder
 
     public static IReadOnlyList<OrderReading> Readings(string text)
     {
+        // A sign that this reader does not know can turn the meaning: « / 2 », « < 50 », « 5' » in feet.
+        if (Regex.IsMatch(text, @"\d\s*['’`]"))
+            return [];
         var said = Said(text);
         // « 1 200 » is a thousand, or the part « Plaque 1 » and 200. « 1,200 » is a thousand in English, and a little more than one in French.
         var joined = Regex.Replace(said, @"(?<![\d.,])(\d{1,3}) (\d{3})(?!\d)", "$1$2");
         var thousands = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? Regex.Replace(said, @"(?<![\d.,])(\d{1,3}),(\d{3})(?![\d,])", "$1$2") : said;
-        return [.. new[] { said, joined, thousands }.Distinct().SelectMany(one => Forms.Select(form => form.Match(one)).Where(match => match.Success).Select(Read)).OfType<OrderReading>().Distinct()];
+        return [.. new[] { said, joined, thousands }.Distinct().SelectMany(one => Forms.Select(form => form.Match(one)).Where(match => match.Success).Select(Read)).OfType<OrderReading>().Where(reading => !Regex.IsMatch(reading.Part, UnknownSign)).Distinct()];
     }
 
     // The text with one space between its words, its numbers, its units and its signs.

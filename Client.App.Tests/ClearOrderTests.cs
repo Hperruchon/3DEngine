@@ -47,6 +47,14 @@ public sealed class ClearOrderTests
     [InlineData("socle un peu plus large de 5")]
     [InlineData("+ 5")]
     [InlineData("100 x 60")]
+    [InlineData("largeur du socle / 2")]
+    [InlineData("largeur du socle ÷ 2")]
+    [InlineData("largeur du socle ^ 2")]
+    [InlineData("largeur du socle < 50")]
+    [InlineData("largeur du socle ~ 50")]
+    [InlineData("largeur du socle ? 50")]
+    [InlineData("largeur 5'")]
+    [InlineData("width of socle 5''")]
     public void An_Other_Text_Is_No_Order(string text) => Assert.False(ClearOrder.Reads(text));
 
     // A comma before three digits is a thousand in English: the order then says two things, and the window asks.

@@ -274,6 +274,8 @@
   "order.none-is": "{0} n’a aucune taille de {1} mm.",
   "order.not-box": "{0} n’est pas une simple boîte, alors ces trois tailles ne lui vont pas.",
   "order.not-whole": "{0}. La pièce entière reste plus grande, à cause d’une autre forme.",
+  "order.others": "Cela change plusieurs pièces à la fois. Touche la ligne si tu le veux.",
+  "order.shared": "{0} partage ses tailles avec {1}. Donne une seule taille à la fois.",
   "order.three": "{0} × {1} × {2}",
   "order.too-many": "Trop de tailles vont avec cette phrase. Écris le nom de la pièce et la taille.",
   "order.touch": "Touche une pièce, ou écris son nom.",

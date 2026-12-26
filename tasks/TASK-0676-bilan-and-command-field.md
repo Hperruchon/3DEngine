@@ -106,6 +106,11 @@ Weakest: nobody tried the field with the keyboard of a real phone. `Client.Vulka
 
 Self-review: the pictures in French of the two sizes were read. An order ends the tool in hand, and a choice on a part that changed or left changes nothing. The texts that came from outside the language file were removed.
 
+Review: no false « Bon ». Four findings, corrected: an order lost a sign that it did not know; an order changed the copies of a part with no question;
+a known overlap of an imported mesh left « Bilan » (corrected, with no test); one sentence of `docs/limits.md`. The correction also found that a copy
+that became independent showed the sizes of its old source as its own.
+
 ## Progress
 
 - 2026-12-26: opened on the branch `b2-9-bilan`, from main at v0.725. The two pieces, the reader of an order, their tests and the documents.
+- 2026-12-26: the corrections of the review.

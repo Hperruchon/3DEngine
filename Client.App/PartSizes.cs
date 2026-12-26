@@ -33,6 +33,32 @@ internal static class PartSizes
 {
     public const string Distance = "distance", Radius = "radius";
 
+    // The steps and the sketches that shape a part now. A copy follows its source. A copy that became independent does not, so its steps end there.
+    public static IReadOnlySet<Guid> MadeFrom(DocumentSession session, Guid body)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var rows = session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features.ToDictionary(row => row.FeatureId) ?? [];
+        var (seen, next) = (new HashSet<Guid>(), new Stack<Guid>([body]));
+        while (next.TryPop(out var id))
+        {
+            if (!seen.Add(id) || !rows.TryGetValue(id, out var row))
+                continue;
+
+            // A copy has the shape of the last step of its source.
+            if (session.Query<BodyInfo>(new GetBodyInfoQuery { BodyId = id }).GetAwaiter().GetResult().Result?.Source is { } source)
+            {
+                while (rows.GetValueOrDefault(source)?.ConsumedBy is { } later)
+                    source = later;
+                next.Push(source);
+            }
+
+            foreach (var input in row.Inputs)
+                next.Push(input);
+        }
+
+        return seen;
+    }
+
     public static IReadOnlyList<PartSize> Of(DocumentSession session, Guid body)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -46,6 +72,7 @@ internal static class PartSizes
         var sizes = new List<PartSize>();
         // True when a face, or an item of a sketch, has a size that this list cannot give.
         var unread = false;
+        var made = MadeFrom(session, body);
         void Add(PartSize size)
         {
             if (!sizes.Any(size.Same))
@@ -58,7 +85,9 @@ internal static class PartSizes
             var (feature, element) = (face.Reference.FeatureId, face.Reference.Element);
             var axis = face.Normal is { } normal ? AxisOf(normal.X, normal.Y, normal.Z) : null;
             var row = features.GetValueOrDefault(feature);
-            if (row is { Kind: WindowUi.BoxKind, Values: { } sides } && element.Length == 2)
+            if (!made.Contains(feature))
+                unread = true;
+            else if (row is { Kind: WindowUi.BoxKind, Values: { } sides } && element.Length == 2)
                 Add(new PartSize(body, WordOf(axis), sides["size" + char.ToUpperInvariant(element[1])], axis, feature, "size" + char.ToUpperInvariant(element[1])));
             else if (row is { Kind: WindowUi.CylinderKind, Values: { } round })
                 Add(element.Length == 2 ? new PartSize(body, WordOf(axis), round["height"], axis, feature, "height") : new PartSize(body, SizeWord.Radius, round[Radius], null, feature, Radius));

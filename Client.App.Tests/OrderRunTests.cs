@@ -170,6 +170,41 @@ public sealed class OrderRunTests : IDisposable
         Assert.Equal("Laquelle ?", Say("diamètre 30"));
     }
 
+    // A copy takes the shape of its source, so one order would change two parts: the app asks first, and names them.
+    [Fact]
+    public async Task An_Order_That_Changes_A_Copy_Too_Asks_First()
+    {
+        var part = await Box("Socle", 100, 60, 30);
+        var copy = await Send(new AddInstanceCommand { SourceId = part, Qw = Math.Sqrt(0.5), Qx = 0, Qy = 0, Qz = Math.Sqrt(0.5), Dx = 200, Dy = 0, Dz = 0 });
+        await Send(new RenameBodyCommand { BodyId = copy, NewName = "Copie" });
+        var count = Count;
+        Assert.StartsWith("Cela change plusieurs pièces", Say("copie plus large"));
+        Assert.StartsWith("Copie, Socle : largeur de 60 à 72 mm", Assert.Single(_field.Answer!.Options).Replace('\u00a0', ' '));
+        Assert.StartsWith("Socle partage ses tailles avec Copie", Say("socle 120 x 60 x 30"));
+        Assert.Equal(count, Count);
+        Say("socle plus large");
+        _run.Choose(0);
+        await Measures(part, 120, 60, 30);
+        Assert.Null(_actions.Undo());
+        await Measures(part, 100, 60, 30);
+
+        // The copy follows a later step of its source too.
+        var pin = await Send(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 90 });
+        var both = await Send(new UnionCommand { FirstBodyId = part, SecondBodyId = pin });
+        await Send(new RenameBodyCommand { BodyId = both, NewName = "Socle" });
+        Assert.StartsWith("Cela change plusieurs pièces", Say("socle de 90 à 95"));
+        for (var step = 0; step < 3; step++)
+            Assert.Null(_actions.Undo());
+
+        // A copy that became independent does not follow its source: the size of the source is not its size, and the source changes alone.
+        var own = await Send(new MakeIndependentCommand { BodyId = copy });
+        await Send(new RenameBodyCommand { BodyId = own, NewName = "Libre" });
+        count = Count;
+        Assert.StartsWith("Libre", Say("libre plus large"));
+        Assert.Equal(count, Count);
+        Assert.Equal("Socle : largeur de 100 à 120 mm", Say("socle plus large"));
+    }
+
     // The judge: random parts and random orders. A direct change gives the whole part the width, the depth or the height that the text names,
     // it changes no other size and no other part, and one undo takes it back.
     [Fact]
