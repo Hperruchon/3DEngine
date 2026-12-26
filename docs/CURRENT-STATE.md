@@ -1390,29 +1390,31 @@ Not verified: a finger on a real phone, and Linux and macOS. No other agent revi
 
 New tests: 12, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: V262 stays open: its file, `ProjectFiles.cs`, does not change here.
 
-## v0.758 — The app lists the thin zones of a part, and gives a bend and a buckling force only when a law covers them (S4.2, TASK-0820)
+## v0.758 — Two free parts that touch give a right number, or no number (S7.8, TASK-1642)
 
-`GetThinZones` lists the flat thin zones of a body with their faces, their sizes and their held edges (`ThinZones.cs`, `Plate.cs`, ADR-0407). Box 1 gives four walls, one floor,
-one lid and two arms. Each number is a low and a high side, and the answer has no word "good".
+A part can now rest, slide and fall on another part that also moves (`SolidStep.cs`, `SolidTouch.cs`). Two parts that go through each other get no number.
 
-- A panel with four held edges has a bend when its short side is at least 10 thicknesses and thick material goes round it with its four corners.
-- A bridge between two holders has a bend from 5 thicknesses. Its high side is an arm with one free end, because the other holder can hang on a soft link. When both holders are
-  stiff, it is more than 50 times the bend with two held ends.
-- A tongue and a bridge have a buckling force. If the material gives way first, there is no number.
-- Above half of the thickness, a bend has the reason `large-bend` and no number.
+- The 1,000 starts of the case GND-22 stop. The 150 thrown cubes of GND-41 rest or go over the side, with a correction of at most 7.4e-6 m.
+- In 26,000 random pairs and piles of real parts, no number has a depth above 1e-5 m.
+- When the shape is the reason, the two parts have their names in the answer.
+- GND-37 and GND-39 take less than one second. Their long parts are in `eng/long-cases`.
 
-What has no number: a zone with three held edges or with two adjacent ones, a tongue (use `CheckBending`), a hole, a step, a slope, a round corner, a side that is held in part, and a thin or
-loose holder. Each one has its reason. A round wall and a wedge are not in the list. An empty list with `complete` false does not say that the body has no thin zone.
+What stays "not verified": about 1 % of the random pairs and 10 % of the aligned piles of three parts have no number, and some piles take 20 s or more. Two foils
+thinner than 0.024 mm that start in each other keep a number (`docs/design/sheets/sol-chocs-marche.md`). No screen shows this before S7.12.
 
-Proofs, on Windows only. STR-21 and STR-22 pass, and five planted faults are caught. A test also fails when one of the three small terms of the holders is 0. The high side of a bridge has a reason by energy, and 30,000 random springs for each of three widths stay
-below it. For a panel the high side is a trial and not a proof: 210 random panels in bricks with 27 nodes reach 0.32 of it at most. 210 random bridges reach 0.84.
+The two looks of the review found two critical and two high faults: parts that were in each other kept a number. They are corrected, each with a test. No agent read the last correction.
 
-The review found bends that were too small when a holder was free, or hung on a soft link. They are corrected. The third look accepted ADR-0407. Its two medium findings and its low finding are
-corrected, and these last corrections had no further look.
+New tests: 39. New diagnostic codes: none. Open entries: none. Open findings: none.
 
-The numbers suppose one holder that is still at its two ends, or one side of the ring that is still and does not turn. The movement of the whole part is not in them (`holder-moves`). A
-tray that is held below one corner only can move 10 times the high side.
+## v0.759 — The test of the accept waits for the new preview of the card (P0.516, TASK-0821)
 
-Not verified: a printed part, Linux and macOS, and a body whose support is not at the ends of a holder.
+The run 51904091131 of main failed on Linux, and the same test failed one time on a PC with Windows. The test changed the drawing by hand and pressed
+« Accepter » at once. When the new preview arrives, the warning line leaves the card, and on a computer the buttons move 26 pixels. The press then went to
+« Changer ». `The_Person_Works_While_A_Proposal_Waits_And_Then_Accepts` now waits for the preview, as the other tests of its class do.
 
-New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.
+The movement of the buttons is a true fault of the window, and R-0301 holds it. This repair does not change the window.
+
+Proofs, on Windows only: a probe in 12 windows of each screen found the old middle of « Accepter » on « Changer ». The run of main after the merge is the proof
+on the other systems.
+
+New tests: none. New diagnostic codes: none. Open entries: R-0301. Open findings: none.

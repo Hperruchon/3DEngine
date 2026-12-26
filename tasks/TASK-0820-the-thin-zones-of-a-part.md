@@ -1,7 +1,7 @@
 ---
 id: 0820
 title: The app lists the thin zones of a part, and says how far a plate bends and when a bar buckles
-status: Done
+status: Active
 phase: S4.2
 opened: 2026-12-26
 depends-on: [1617]
@@ -88,6 +88,7 @@ An agent asks for the thin zones of a body, and gets each one with its faces, it
 - 2026-12-26: Main at v0.757 is in the branch. There are 123 commands and 55 queries, counted in the code.
 - 2026-12-26: The third look accepted ADR-0407, with two medium findings and one low finding. Each of the three small terms of the holders has a test now. The documents say which
   support the numbers suppose.
+- 2026-12-26: `main` at v0.759 was taken in. The conflicts were in the ledger, the two pages of `docs/fr/` and the test floor.
 
 ## Outcome
 

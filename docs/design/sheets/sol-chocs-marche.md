@@ -170,7 +170,7 @@ The step h is 1 ms, with values at the middle of the step.
 3. Each contact point enters with its own gap: un >= -gap / h when the gap is positive.
 4. New place = place + h (old speed + new speed) / 2.
 5. If a new point passes the floor or a part, find the instant (6.4).
-6. Correct the drift: solve (Wnn + 1e-9 x mean x I) q = -gap. Use only points that carried load or that have a negative gap. A point carries load when its push is more than 1e-9 of the sum of the pushes, and more than 1e-9 of the weight during the step. The sum alone is only rounding when a body leaves the floor, and the correction then holds it there. This changes no speed. If the correction is more than 1e-5 m, halve the step, at most 3 times. The sizes of the corrections of a whole run give at most 0.1 % of the largest energy that moved, without the speed of the whole machine, plus the work of the weight over 0.001 mm. Above this, the run has no number (S7.2).
+6. Correct the drift: solve (Wnn + 1e-9 x mean x I) q = -gap. Use only points that carried load or that have a negative gap. A point carries load when its push is more than 1e-9 of the sum of the pushes, and more than 1e-9 of the weight during the step. The sum alone is only rounding when a body leaves the floor, and the correction then holds it there. This changes no speed. If the correction of a place, or the move of the middle of a part, is more than 1e-5 m, halve the step, at most 3 times. When a step still has no answer, look again at the first quarter of its time, at most 6 times (S7.8). The sizes of the corrections of a whole run give at most 0.1 % of the largest energy that moved, without the speed of the whole machine, plus the work of the weight over 0.001 mm. Above this, the run has no number (S7.2).
 
 Do each run again at h / 2, and one time more at h / 4. The last difference must be at most 1/10 of the margin that decides, and 1.5 times smaller than the difference before, which is at most the margin. If not, halve again, down to 0.125 ms. Then stop with `W-MOTION-STEP`. A run with a halved step is not compared: the next run can have the same small steps, and two equal runs prove nothing (S7.6). Two runs only are not sufficient: they can agree by accident. Of 2,201 random machines, 18 then differed from a run at 0.05 ms by more than 1/4 of the margin, and one by 39 margins (S7.2).
 
@@ -254,6 +254,11 @@ Limits of the row S7.7. Each one gives no number and a reason, not a word:
 - A file with more than one piece. A file whose faces turn by less than 15 degrees asks the person (`MotionFault.LooksRound`).
 - A part that starts more than 5e-6 m inside another part. The look measures the middle of each edge piece that is inside, so the deepest place can be two times
   deeper. In 24,400 random runs with a number, the largest depth was 2.75e-6 m.
+- Two free parts (S7.8). A step can go at most 1e-5 m into a part before the correction. In 26,000 random pairs of real parts, the largest depth at the end of a
+  step was 9.6e-6 m. Some runs have no number, because the solver found no answer or because an edge went in near the end of another edge: about 1 % of the
+  pairs with free places, 2 % of the pairs with edges in one line, 5 % of the pairs with a corner over a corner, and 10 % of the piles of three aligned parts.
+- The reason names the two parts when the shape is the reason, also when one part is in the other one. When the solver has no answer, the reason names no part.
+- Two foils thinner than 0.024 mm can start in each other and keep a number: no place in them is deep enough for the look.
 The side of a round hole keeps its flat faces: they are inside the true hole. A mesh with many tiles has no time limit now.
 
 Rules 2, 4 and 6 come from faults that the prototype showed: a cube that vibrates at rest, a side that catches at 4 mm depth, a pair that opens when one point leaves.
@@ -363,7 +368,7 @@ He can change each one later:
 ## 13. Weak points
 
 - Speed on the phone: not measured. The 2.3 s are for a script on this PC. S14 measures it. Above 10 s the run goes to the background.
-- Part on part: 150 cubes thrown on a plate with a hole gave 145 at rest, 3 over the side, 2 not at rest after 1.2 s. The energy never grew by more than 6e-6 J. But one correction was 0.74 mm, and 18 solves stayed above the limit. S5b must bring the first below 1e-5 m, or answer "pas vérifié".
+- Part on part: 150 cubes thrown on a plate with a hole gave 145 at rest, 3 over the side, 2 not at rest after 1.2 s. The energy never grew by more than 6e-6 J. But one correction was 0.74 mm, and 18 solves stayed above the limit. S5b must bring the first below 1e-5 m, or answer "pas vérifié". The row S7.8 did it: 114 at rest, 36 over the side, correction 7.4e-6 m, gain 2.7e-6 J.
 - A ball that settles on the rim of a hole made about 520 small shocks in 0.6 s. It is right but slow.
 - 6 of 30,000 hard shocks stay unsolved: "pas vérifié".
 - Within about 0.2 degrees of the limit of a round foot, the word is « à la limite ».
@@ -424,7 +429,7 @@ Ideas only. No code is copied.
 - K38. Ball on the same hole: radius 10 and 14 mm fall through; radius 16 mm stays with its centre at 10.616 mm above the middle plane of the plate: the hole of the engine has 64 flat sides (`HoleCommandHandler.cs`), and the app answers for the body that exists. A true circle gives 10.568 mm. Tolerance 0.001 mm. Fault: hole closed by its outer shape.
 - K39. Plate with 5 holes: the answer exists and is not 'pas vérifié'. Fault: limit on the number of pieces.
 - K40. Three cubes of 0.1 kg, shifted and turned by 0, 30 and -20 degrees, on a slope of 5 degrees: 0 mm in 1 s; normal forces 2.93180, 1.95453 and 0.97727 N.
-- K41. 150 cubes thrown on the plate with a hole: energy gain below 1e-5 J, correction below 1e-5 m, all at rest or over the side. The prototype does not yet pass the second limit in each throw.
+- K41. 150 cubes thrown on the plate with a hole: energy gain below 1e-5 J, correction below 1e-5 m, all at rest or over the side. The prototype did not pass the second limit in each throw. The app does (S7.8).
 - K42. Cylinder that stands on its flat end: no division by zero; it stands; it tips at the angle of K10.
 - K43. STL of a wheel with 64 sides on a slope of 1 degree: 'pas vérifié, ta pièce semble ronde', never 'tient'. After « C'est une roue »: the numbers of K6.
 - K44. Lid of box 1 (18.71 g, two side arms, overlap 0.495 to 1.055 mm, faces at 45 degrees), rempli à fond, box lying flat. The box stops suddenly and nothing is in front of the lid. Formulas: objects.md 3.3, item 10. Below 0.0552 m/s the lid stays, shown 0.05 (one arm alone, margin of 1.2 on the work; without it 0.0604). Above 1.128 m/s it opens. Between: 'ça dépend'. Work of the catch: 0.1233 to 11.90 mJ. Filling not known: work from 0.0467 mJ, 0.0339 m/s, shown 0.03. With the opening down: 0.0188 m/s, shown 0.01; filling not known: no speed is sure. The low limit uses a bounce of 0.9. Planted error: overlap 0.615 and two arms give 0.0969, a false bon.

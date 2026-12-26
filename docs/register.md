@@ -53,7 +53,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0116 |
-| R-0300 to R-0499 | S | R-0300 |
+| R-0300 to R-0499 | S | R-0301 |
 | R-0500 to R-0699 | B2 | R-0501 |
 | R-0700 to R-0899 | S2 | R-0702 |
 
@@ -222,6 +222,17 @@ Exit: the two files give the same words, with a test that turns the round steps.
 `SetBoxSize` accepts a live part and a consumed part. It also accepts a part that the person removed, and nothing that a person sees changes. So a waiting
 proposal with this order is not said "not possible now" after the removal. A move of a removed part is refused.
 Exit: the order is refused on a removed part, or the preview says that nothing changes, with a test.
+
+### R-0301 · The buttons of the card of a proposal can move under the finger
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Client.App/Window/ProposalPanel.cs` (the method `DrawCard`), TASK-0821, TASK-0680
+On a computer, the card has one more line while its new preview is not ready. When this line comes or goes, the buttons move 26 pixels.
+The middle of « Accepter » is then on « Changer ». A press at this moment can do another thing than the person wants. An accept with the
+wrong preview still applies nothing, because the queue compares the two results. On a phone the buttons do not move.
+Exit: the buttons keep their place when the line comes or goes, and a test compares their places before and after a new preview.
 
 ## Accepted compromises
 
