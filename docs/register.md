@@ -144,16 +144,6 @@ and a hole can come after the cut.
 Exit: the STEP export keeps the facets of a hole whose circle
 crosses another edge, with a test of a chamfer beside a hole.
 
-### R-0111 · The check of a screw passes a countersunk head in a hole with no countersink
-- class: risk
-- opened: 2026-12-25
-- due: 2027-01-24
-- extended: no
-- refs: `Design.Core/Queries/CheckScrewsQueryHandler.cs` (`Check`), TASK-0667, ADR-0256 item 5, ADR-0305
-The head of a countersunk screw is under the seat, and the check reads only the diameter of the hole. In a plain hole the true head stands out by
-2.48 mm for the planted fault 4-C of `docs/design/objects.md`, and the check answers "pass". This word is false. A test of ADR-0256 holds it, so row B1.5 did not change it.
-Exit: a countersunk head whose cone meets material is refused or undecided, and the fault 4-C has its word.
-
 ### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
 - class: debt
 - opened: 2026-12-25
@@ -218,39 +208,6 @@ The good hinge box is made two times, with the round steps drawn along -x and al
 pin in the base is "not verified, hold not calculated". Along +x, the same pair gets one more line: "refused, overlap", 0.83 mm3 at one end. The thinnest wall
 of the lid also becomes "undecided". So a good object can be refused, and no bad object becomes good. The cause is not known. The good file draws along -x.
 Exit: the two files give the same words, with a test that turns the round steps.
-
-### R-0300 · A copy can lose its exact solid with no fault
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Design.Core/Commands/InstanceFollow.cs`, `Design.Core/Commands/AddInstanceCommandHandler.cs`, TASK-0807
-A copy that a person made from another copy reads that copy. When that other copy becomes independent or leaves, the owned kernel says "the source is gone",
-and the copy has no fault, so the window says "correct". The checks refuse or say "undecided", so no answer is false. A review saw 12 such bodies in
-700 random projects on 2026-12-25. The finding E281 of the review of 2026-12-25 is in the same place.
-Exit: the copy reads the live end of the chain of its source, or it has a fault that says why.
-
-### R-0115 · A joint on a face of a later step can lose this face with no word
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Design.Core/Commands/FaceReaders.cs`, `Design.Core/Commands/SetRepeatCommandHandler.cs`, TASK-1219, ADR-0606 item 11, ADR-0609
-A change of a step refuses to take out a face that a joint, a screw, a fit or a requirement names. It compares the faces of this step only. A later step
-runs again, and it can then lose a face too. An example is a plate with two rows of ribs and a joint on the last rib of the second row. A change of the first
-row can take this rib away. The command is applied, the joint has no face, and no message says it. `SetBoxSize`, `SetChamfer`, `SetRound`
-and `RemoveFeature` have the same fault.
-Exit: each command that starts a rebuild names the joint, the screw, the fit or the requirement that lost its face, with a test for a later step.
-
-### R-0116 · A view draws the circle of a hole for one copy of a part only
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Design.Core/Drawing/ViewEdges.cs`, TASK-1227
-A view keeps one curve for each face name. A part and its copy have the same face names. The top view of a plate with a hole and of its
-copy draws the two outlines, but the circle of one hole only. The fault is older than the mirror, and a plain copy has it too.
-Exit: the view keeps one curve for each body and each face name, with a test on a part and its copy.
 
 ## Accepted compromises
 

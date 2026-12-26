@@ -154,9 +154,10 @@ internal static class ViewEdges
         return (lines, skipped);
     }
 
+    // R-0116 (P0.512, TASK-1231): a part and its copy have the same face names, so the key of a curve has its body too.
     // ADR-0165 item 3 (phase R30g, TASK-0405): the lines and the skipped bodies of Of, with the curves of the design, so a read
     // can add the centre lines of the view.
-    public static (IReadOnlyList<ViewLine> Lines, IReadOnlyList<(Guid Body, string Reason)> Skipped, IReadOnlyDictionary<FaceTag, SideCurve> Curves) WithCurves(Document document, ViewFrame frame)
+    public static (IReadOnlyList<ViewLine> Lines, IReadOnlyList<(Guid Body, string Reason)> Skipped, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve> Curves) WithCurves(Document document, ViewFrame frame)
     {
         var (lines, skipped, curves, _) = Section(document, frame, null);
         return (lines, skipped, curves);
@@ -164,14 +165,14 @@ internal static class ViewEdges
 
     // ADR-0169 item 3 (phase R30h, TASK-0411): the lines of WithCurves, with each solid cut by the plane through the point whose
     // normal is the direction toward the eye when a cut is given, and the loops of the cut faces of each body on the view.
-    public static (IReadOnlyList<ViewLine> Lines, IReadOnlyList<(Guid Body, string Reason)> Skipped, IReadOnlyDictionary<FaceTag, SideCurve> Curves,
+    public static (IReadOnlyList<ViewLine> Lines, IReadOnlyList<(Guid Body, string Reason)> Skipped, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve> Curves,
         IReadOnlyList<(Guid Body, IReadOnlyList<IReadOnlyList<(Rational X, Rational Y)>> Loops)> CutFaces) Section(Document document, ViewFrame frame, (Vector3R Point, Guid View)? cut)
     {
         ArgumentNullException.ThrowIfNull(document);
         var cutFaces = new List<(Guid Body, IReadOnlyList<IReadOnlyList<(Rational X, Rational Y)>> Loops)>();
         var bodies = new List<(Guid Body, Brep Brep)>();
         var skipped = new List<(Guid Body, string Reason)>();
-        var curves = new Dictionary<FaceTag, SideCurve>();
+        var curves = new Dictionary<(Guid Body, FaceTag Tag), SideCurve>();
         // Finding E226 of the codebase review of 2026-11-20 (TASK-0426): the bodies that this read cuts, so the read keeps their
         // cuts and no other cut of the view.
         var cutBodies = new List<Guid>();
@@ -226,7 +227,7 @@ internal static class ViewEdges
                 }
 
                 foreach (var (tag, curve) in KernelProjection.Curves(document, record.Handle.Id))
-                    curves.TryAdd(tag, curve);
+                    curves.TryAdd((record.Handle.Id, tag), curve);
             }
             catch (InvalidOperationException ex)
             {
@@ -243,7 +244,7 @@ internal static class ViewEdges
 
     // ADR-0142 items 3 to 5: the lines of the bodies along the frame, in the order of the bodies, their edges and the
     // place on each edge. ADR-0143: with the curves of the design, the edges of a curved side become circles and arcs.
-    public static IReadOnlyList<ViewLine> Of(IReadOnlyList<(Guid Body, Brep Brep)> bodies, ViewFrame frame, IReadOnlyDictionary<FaceTag, SideCurve>? curves = null)
+    public static IReadOnlyList<ViewLine> Of(IReadOnlyList<(Guid Body, Brep Brep)> bodies, ViewFrame frame, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve>? curves = null)
     {
         ArgumentNullException.ThrowIfNull(bodies);
         if (!frame.IsValid)
@@ -350,7 +351,7 @@ internal static class ViewEdges
     // finding E211 of the codebase review of 2026-11-17): a frame of length L projects a length of the design to L times it,
     // so the radius of a circle on the view is L times the radius of the design. Until TASK-0400 a frame of another length
     // than 1 kept the facets, and each exact view at a slant has such a frame.
-    private static List<ViewLine> Curved(List<ViewLine> lines, ViewFrame frame, IReadOnlyDictionary<FaceTag, SideCurve> curves)
+    private static List<ViewLine> Curved(List<ViewLine> lines, ViewFrame frame, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve> curves)
     {
         var length = frame.Length;
         Rational OnView(Rational radius) => length.Exact is { } exact ? radius * exact : Rational.FromDouble(radius.ToDouble() * length.Value);
@@ -633,11 +634,11 @@ internal static class ViewEdges
     private static (double X, double Y) D((Rational X, Rational Y) p) => (p.X.ToDouble(), p.Y.ToDouble());
 
     // The curve of the curved side of a line: the one curved tag of an edge, or the tag of an outline.
-    private static SideCurve? CurveOf(ViewLine line, IReadOnlyDictionary<FaceTag, SideCurve> curves)
+    private static SideCurve? CurveOf(ViewLine line, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve> curves)
     {
         if (line.Kind == ViewLineKind.Outline)
-            return curves.TryGetValue(line.First, out var outline) ? outline : null;
-        var (first, second) = (curves.TryGetValue(line.First, out var a) ? a : null, curves.TryGetValue(line.Second, out var b) ? b : null);
+            return curves.TryGetValue((line.Body, line.First), out var outline) ? outline : null;
+        var (first, second) = (curves.TryGetValue((line.Body, line.First), out var a) ? a : null, curves.TryGetValue((line.Body, line.Second), out var b) ? b : null);
         return (first, second) switch
         {
             ({ } only, null) => only,
@@ -868,7 +869,7 @@ internal static class ViewEdges
     // Finding E218 of the codebase review of 2026-11-18 (TASK-0410): a circle gives its cross when its arcs, visible and hidden,
     // cover the whole turn (Whole), so a hole that another body covers in part keeps its cross. Until TASK-0410 only one line
     // that was the whole circle gave a cross.
-    public static IReadOnlyList<ViewLine> Centres(IReadOnlyList<ViewLine> lines, ViewFrame frame, IReadOnlyDictionary<FaceTag, SideCurve> curves)
+    public static IReadOnlyList<ViewLine> Centres(IReadOnlyList<ViewLine> lines, ViewFrame frame, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve> curves)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(curves);
@@ -889,7 +890,7 @@ internal static class ViewEdges
                 continue;
             var (a, b) = (Along(side, from), Along(side, to));
             var (low, high) = a <= b ? (a, b) : (b, a);
-            var index = axes.FindIndex(axis => axis.Tag == tag);
+            var index = axes.FindIndex(axis => axis.Body == line.Body && axis.Tag == tag);
             if (index < 0)
                 axes.Add((line.Body, tag, side, low, high));
             else
@@ -949,11 +950,11 @@ internal static class ViewEdges
     // Finding E223 of the codebase review of 2026-11-18 (b) (TASK-0416, Q1 A of the owner): the edge lies in one plane with the
     // axis, (to − from) × axis · (from − base) = 0, so the slanted edge of a cut through the axis of a cone gives the axis in
     // each look. Until TASK-0416 the edge had to be parallel to the axis, which only a cylinder gives.
-    private static (FaceTag Tag, SideCurve Side)? AxisSide(ViewLine line, IReadOnlyDictionary<FaceTag, SideCurve> curves)
+    private static (FaceTag Tag, SideCurve Side)? AxisSide(ViewLine line, IReadOnlyDictionary<(Guid Body, FaceTag Tag), SideCurve> curves)
     {
         if (line.World is not var (from, to))
             return null;
-        var (first, second) = (curves.TryGetValue(line.First, out var a) ? a : null, curves.TryGetValue(line.Second, out var b) ? b : null);
+        var (first, second) = (curves.TryGetValue((line.Body, line.First), out var a) ? a : null, curves.TryGetValue((line.Body, line.Second), out var b) ? b : null);
         (FaceTag Tag, SideCurve Side)? found = line.Kind switch
         {
             ViewLineKind.Outline when first is not null => (line.First, first),

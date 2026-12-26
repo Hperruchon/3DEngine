@@ -31,7 +31,7 @@ public sealed class ViewEllipsesTests
         var feature = Guid.NewGuid();
         var solid = kind == SideCurveKind.Cylinder ? KernelSolid.Cylinder(feature, Polygon(10), 20) : KernelSolid.Cone(feature, Polygon(10), 20);
         var curve = new SideCurve(kind, Map(new Vector3R(0, 0, -10)), Map(new Vector3R(0, 0, 20)), 10);
-        return ViewEdges.Of([(Guid.NewGuid(), Brep.Of(solid.Rotate(Turn.X, Turn.Y, Turn.Z)))], ViewFrame.Of(view),
+        return ViewCurvesTests.Of([(Guid.NewGuid(), Brep.Of(solid.Rotate(Turn.X, Turn.Y, Turn.Z)))], ViewFrame.Of(view),
             new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "side")] = curve });
     }
 
@@ -130,7 +130,7 @@ public sealed class ViewEllipsesTests
         foreach (var view in new[] { StandardView.Front, StandardView.Top, StandardView.Right })
         {
             var frame = ViewFrame.Of(view);
-            var lines = ViewEdges.Of([(Guid.NewGuid(), Brep.Of(solid))], frame, new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "side")] = curve });
+            var lines = ViewCurvesTests.Of([(Guid.NewGuid(), Brep.Of(solid))], frame, new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "side")] = curve });
             var ellipse = lines.First(line => line.Ellipse is not null).Ellipse!;
             var (cx, cy) = (ellipse.Centre.X.ToDouble(), ellipse.Centre.Y.ToDouble());
             var (mm, nn) = ((ellipse.Major.X * ellipse.Major.X) + (ellipse.Major.Y * ellipse.Major.Y), (ellipse.Minor.X * ellipse.Minor.X) + (ellipse.Minor.Y * ellipse.Minor.Y));

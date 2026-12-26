@@ -76,11 +76,11 @@ public static class SketchRebuild
     // diagnostics of the rebuild. Before is the record of the sketch in the Document, and
     // after is the solved record that the edit gives. Each extrude takes its distance in effect
     // (ADR-0049 item 3).
-    public static (IReadOnlyList<BodyRecord> Changed, IReadOnlyList<DatumRecord> Datums, IReadOnlyList<SketchRecord> Sketches, IReadOnlyList<Diagnostic> Diagnostics) Rebuild(
+    internal static Regeneration.Outcome Rebuild(
         Document document, IGeometryBackend backend, Guid edit, SketchRecord before, SketchRecord after)
     {
         var distance = FeatureList.Of(document).Distance;
-        return Run(document, backend, new Regeneration.Edit(
+        return Regeneration.Run(document, backend, new Regeneration.Edit(
             edit,
             extrude => extrude.SketchId == after.Id,
             extrude => new(after.Id, before, distance(extrude)),
@@ -93,13 +93,13 @@ public static class SketchRebuild
 
     // ADR-0049 items 4 and 5: the new record of the extrude, or of the end of its chain, after a
     // new distance. The sketch is its live record.
-    public static (IReadOnlyList<BodyRecord> Changed, IReadOnlyList<DatumRecord> Datums, IReadOnlyList<SketchRecord> Sketches, IReadOnlyList<Diagnostic> Diagnostics) RebuildDistance(
+    internal static Regeneration.Outcome RebuildDistance(
         Document document, IGeometryBackend backend, Guid edit, ExtrudeCommand target, double next)
     {
         var distance = FeatureList.Of(document).Distance;
         Regeneration.ExtrudeInput Live(ExtrudeCommand extrude, double value)
             => new(extrude.SketchId, document.Sketches.FirstOrDefault(sketch => sketch.Id == extrude.SketchId), value);
-        return Run(document, backend, new Regeneration.Edit(
+        return Regeneration.Run(document, backend, new Regeneration.Edit(
             edit,
             extrude => extrude.CommandId == target.CommandId,
             extrude => Live(extrude, distance(extrude)),
@@ -108,12 +108,5 @@ public static class SketchRebuild
             id => SketchModel.Find(document, id),
             DiagnosticCodes.FeatureRebuildFailed,
             DiagnosticCodes.FeatureRebuildFailed));
-    }
-
-    private static (IReadOnlyList<BodyRecord> Changed, IReadOnlyList<DatumRecord> Datums, IReadOnlyList<SketchRecord> Sketches, IReadOnlyList<Diagnostic> Diagnostics) Run(
-        Document document, IGeometryBackend backend, Regeneration.Edit edit)
-    {
-        var outcome = Regeneration.Run(document, backend, edit);
-        return (outcome.Bodies, outcome.Datums, outcome.Sketches, outcome.Diagnostics);
     }
 }
