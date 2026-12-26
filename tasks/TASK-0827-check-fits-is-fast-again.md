@@ -1,7 +1,7 @@
 ---
 id: 0827
 title: CheckFits takes the same time as before P0.519, with the same words
-status: Done
+status: Active
 phase: P0.528
 opened: 2026-12-26
 depends-on: [1650]
@@ -55,11 +55,12 @@ between two flat faces to its end. On the hinge box, one check took 29 s in plac
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.783
+Status: Active
 
 ## Method
 
 - Mechanical: the 287 tests of the fits and the two object files. No expected answer changed.
 - Weakest: the time was measured while other programs worked on the PC.
 
-Self-review: another agent reads the change, because it is in the check of a gap.
+Self-review: another agent read the change and accepts it. It found two low points, and the two comments are corrected: one was at a wrong place, and one did not give the limit of the quick box
+test, which is 4e9 mm.

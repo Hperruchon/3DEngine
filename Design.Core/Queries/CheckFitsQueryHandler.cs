@@ -35,13 +35,13 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     // One function with the bodies of its faces, or with the line that says why it cannot be measured.
     private sealed record Job(FitRecord Fit, Guid BodyA, Guid BodyB, FitLine? Stopped);
 
-    // A body with the round faces of its design. A cut can leave one facet of a round face, which looks flat, so the design says what is round.
     // A piece and its box in normal numbers.
     private sealed record Boxed(NearestPoints.Piece Piece)
     {
         private readonly FlatGap.Point _low = FlatGap.Point.Of(Piece.Low), _high = FlatGap.Point.Of(Piece.High);
 
-        // True when one axis alone shows that the two boxes are farther from each other than a length. The exact test then says the same. A gap of the last digits proves nothing.
+        // True when one axis alone shows that the two boxes are farther from each other than a length. The exact test then says the same, for each
+        // coordinate below 4e9 mm: above it, a normal number has no more digits for the margin.
         public bool IsFar(Boxed other, double length)
         {
             var (gap, back) = (other._low.Less(_high), _low.Less(other._high));
@@ -49,6 +49,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
     }
 
+    // A body with the round faces of its design. A cut can leave one facet of a round face, which looks flat, so the design says what is round.
     private sealed class Shape(CheckInterferenceQueryHandler.Part part, IReadOnlyDictionary<FaceTag, SideCurve> curves)
     {
         private readonly Lazy<(Vector3R Low, Vector3R High)> _box = new(() => part.Solid is { } solid ? CheckInterferenceQueryHandler.BoxOf(solid) : BoxOf(part.Mesh!));
