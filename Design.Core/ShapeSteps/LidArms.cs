@@ -51,6 +51,9 @@ internal sealed class LidArms
     internal const double LeastWall = 1.2;
     private const double FreeSlit = 0.6;
 
+    // Item 7: a body that is nearer to the arm than this length touches it.
+    private const double Touching = 0.01;
+
     // Item 5: the notch for the finger: its distance from the front of the lid, its length, half its width and its depth.
     private const double FingerFront = 16.4;
     private const double FingerLength = 10;
@@ -212,6 +215,14 @@ internal sealed class LidArms
     // Item 6: the place of the arms and of their slits, where a part that another step adds to the lid stops the arms.
     public KernelSolid ArmZone(int side)
         => Cell(BumpKey, "zone", (_back - _arm, _end + _arm), side, (_edge - (_arm * 2), _edge + _arm), (_rim - _plate, _rim + (_plate * 2)));
+
+    // Item 7: the arm with its hook and its notch, and its slit. A body in this place stops the arm. A body that is fixed to the lid also stops the arm when
+    // it only touches it, so its place goes a little past the arm.
+    public IEnumerable<KernelSolid> Place(int side, bool touched)
+    {
+        var past = touched ? Rational.FromDouble(Touching) : Rational.Zero;
+        return Fill(side).Prepend(Cell(BumpKey, "arm", (_back - past, _end), side, (_edge - _arm, _edge + past), (_rim - past, _rim + _plate + past)));
+    }
 
     // The curve of the round end of each slit, as a drawing shows it.
     public IEnumerable<(string Element, SideCurve Curve)> Rounds()

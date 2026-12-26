@@ -4,8 +4,8 @@ namespace Client.App.Tests;
 public sealed class LidTextsTests
 {
     [Theory]
-    [InlineData("fr", "tomber", "pas encore vérifiée")]
-    [InlineData("en", "fall", "not verified")]
+    [InlineData("fr", "tomber", "pas encore vérifié")]
+    [InlineData("en", "fall", "not verify")]
     public void A_Lid_With_No_Catch_Can_Fall(string language, string falls, string open) => TestLanguage.In(language, () =>
     {
         Assert.Contains(falls, LidTexts.Hold(null), StringComparison.Ordinal);

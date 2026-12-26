@@ -151,6 +151,36 @@ public sealed class LidCatchTests
         Assert.Null((await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{cut},{lid},{pin}" })).Catches);
     }
 
+    // A content near the lid and a part beside the box do not hold an arm.
+    [NativeManifoldFact]
+    public async Task Parts_Near_An_Arm_Let_The_Lid_Pass()
+    {
+        using var objects = new PlantedObjects();
+        var (_, cut, lid) = await Made(objects);
+        var (content, beside) = (await Block(objects, 10, 60, 4, 30, 3, 32.4), await Block(objects, 0, 40, -5, -0.5, 20, 37));
+
+        var order = await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{cut},{lid},{content},{beside}" });
+        Assert.Equal(("pass", 2), (order.Outcome, order.Catches?.Count));
+    }
+
+    // A plate that is fixed to the lid holds the arm when it touches it.
+    [NativeManifoldTheory]
+    [InlineData(34.8, true)]
+    [InlineData(34.82, false)]
+    public async Task A_Plate_On_The_Arm_Stops_The_Lid(double low, bool holds)
+    {
+        using var objects = new PlantedObjects();
+        var (_, cut, lid) = await Made(objects);
+        var plate = await Block(objects, 30, 40, 4, 6, low, 36);
+        await objects.Made(new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = lid, ParentFeatureId = lid, ParentElement = "+z", ChildBodyId = plate, AsPlaced = true }, "jointId");
+
+        var travel = await Travel(objects, cut, lid);
+        if (holds)
+            Stops(travel, Touch, lid, cut);
+        else
+            Assert.Equal((true, 2), (travel.Free, travel.Catches?.Count));
+    }
+
     // A second part between the hook and the bump: only the hook and the bump may meet.
     [NativeManifoldFact]
     public async Task A_Second_Part_At_The_Place_Of_The_Bump_Is_A_Contact()

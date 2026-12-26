@@ -210,7 +210,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             var placed = At(limits.Lower);
             BodyPlacement Where(Guid id) => placed.TryGetValue(id, out var moved) ? moved : Placements.Of(live[id]);
             var beside = moving.Where(m => m.Body.Handle.Id != one && goes).Select(m => Placements.Apply(placed[m.Body.Handle.Id], m.Shape))
-                .Concat(goes ? [] : parts.Where(part => part.Id != other).Select(part => part.Solid));
+                .Concat(goes ? [] : parts.Where(part => part.Id != other).Select(part => part.Solid)).Select(solid => (solid, true));
+            // A still body can be fixed to a still lid, so each one counts as fixed.
             var span = Rational.FromDouble(limits.Upper.Distance) - Rational.FromDouble(limits.Lower.Distance);
             if (lid.Touches(Where(lid.LidId), Where(lid.BoxId), goes, Vector3R.FromDoubles(x, y, z), span, beside, ct) is not { } found || lid.Made(ct) is not { } made)
                 return before;

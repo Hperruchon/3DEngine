@@ -100,3 +100,5 @@ Self-review: I read the diff of each file. I removed a second reading of the arm
 - 2026-12-26: opened on the branch `b5-5-catch`. The shape, the two checks and their tests are written. A second calculation in the tests gives the touch and
   the overlap for six random catches in the six directions. Five planted faults on the calculation: four made a test fail at once, and the limit of 1.125 mm did not.
   A new test at 1.12 and 1.13 mm holds it, and the same fault now makes it fail.
+- 2026-12-26: another agent reviewed the change. It found no hidden contact in 168 random cases. One high finding is corrected with two tests: a content of the box or
+  a part beside the box made the lid "stuck". A lid that is a copy or a mirror has no catch for the checks, and ADR-0618 and the limits now say it.

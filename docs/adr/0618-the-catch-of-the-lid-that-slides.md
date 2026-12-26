@@ -46,8 +46,8 @@ groove. The arms bend when the lid passes. The checks move rigid bodies, so they
    the arm. `arms` also makes the notch for the finger, 10 by 20 by 0.8 mm, at 2.4 mm from the front. Its sizes are fixed.
 3. **The box.** Each bump is a part of the wall that the groove leaves, with a slope of 45 degrees on two sides. It is in the middle of the notch of the closed lid. The wall
    behind the bump keeps its thickness.
-4. **The refusals.** A bump with no hook, and arms with no slit (the fault K-B), get `E-LID-INVALID` with the reason. `E-LID-NO-ROOM` refuses an arm, a hook or a plate under
-   1.6 mm, a slit narrower than the bump and 0.6 mm, a bump that does not fit in its notch, and a lid with no room for the arms or for the finger.
+4. **The refusals.** A bump with no hook, and arms with no slit (the fault K-B), get `E-LID-INVALID` with the reason. `E-LID-NO-ROOM` refuses an arm (measured at the notch), a hook or a
+   plate under the finger under 1.2 mm, a slit narrower than the bump and 0.6 mm, a bump that does not fit in its notch, and a lid with no room for the arms or for the finger.
 5. **The names.** The faces of the bumps have the identifier of the cut, `bump+y/crest` for example. The faces of the slits, of the notches and of the finger have the
    identifier of the lid.
 6. **The checks.** This amends ADR-0239 item 2 and ADR-0200 item 3. When a lid with a catch goes along its own way, `CheckTravel` and `CheckAssemblyOrder` do this:
@@ -56,10 +56,12 @@ groove. The arms bend when the lid passes. The checks move rigid bodies, so they
    - Only the hook and its own bump are left out. Their overlap is measured alone, on the two real solids, in the place where they are. It must be at most 1.125 mm.
    - The answer gives `catches`: for each hook, the length before the touch and the depth of the overlap.
 7. **No catch in doubt.** The checks use the drawn, rigid bodies when one of these is true: an overlap is over 1.125 mm; another step adds material in the place of an arm or
-   of its slit; a body that goes with the lid is in this place; or the hook and the bump overlap at the start or at the end. Then the bump stops the lid. In the order of
-   assembly, each other body in this place at the start has the same effect, even one that can leave first.
-8. **The words.** `free` and `pass` with `catches` say that the shape lets the lid pass. They do not say that the arms hold the lid or stay whole. That is the row B5.6. The card
-   says that a lid with no catch can fall.
+   of its slit; a body that goes with the lid is in this place or touches the arm; or the hook and the bump overlap at the start or at the end. Then the bump stops the lid. In the order of
+   assembly, each other body in this place at the start has the same effect, even one that can leave first. A copy or a mirror of a lid or of its box has no catch for the
+   checks, so its bump stops it too.
+8. **The words.** `free` and `pass` with `catches` say that the shape lets the lid pass. They do not say that the arms hold the lid or stay whole. That is the row B5.6. It must
+   read the real solid of the arm, which another step can cut, and it must say that the catch holds nothing when fewer than two hooks touch their bump. The card says that a
+   lid with no catch can fall.
 
 ## Alternatives rejected
 
@@ -80,7 +82,7 @@ Bad:
 - Two slits, each 57 mm long and 1.6 mm wide in box 1, are visible, and a small part can fall through them.
 - The arms are along the way of a slide only. The rim has its own row (B5.13).
 - The order of assembly can say "stuck" for a lid whose arm is held by a part that can leave first.
-- A lid that turns, or a joint that is not a slider, gets no catch.
+- A lid that turns, a joint that is not a slider, or a copy of the lid and its box gets no catch.
 
 ## History
 

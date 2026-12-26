@@ -137,9 +137,10 @@ internal sealed class LidCatch
     public bool IsAlong(BodyPlacement lid, Vector3R n) => Same(Turned(lid, _lid, _arms.Along), n, both: true);
 
     // The touches of the hooks when the catch lets the lid go past the bumps, or null when the overlap of the two bodies is a fault. The placements are the
-    // ones at the start of the way, n goes with the body that moves, and beside are the bodies that go with the lid.
+    // ones at the start of the way, n goes with the body that moves, and beside are
+    // the bodies that can hold an arm. Fixed is true for a body that goes with the lid.
     public IReadOnlyList<CatchTouch>? Touches(
-        BodyPlacement lid, BodyPlacement box, bool lidMoves, Vector3R n, Rational span, IEnumerable<KernelSolid> beside, CancellationToken ct)
+        BodyPlacement lid, BodyPlacement box, bool lidMoves, Vector3R n, Rational span, IEnumerable<(KernelSolid Solid, bool Fixed)> beside, CancellationToken ct)
     {
         if (!IsAlong(lid, n) || !Same(Turned(lid, _lid, _arms.Along), Turned(box, _box, _arms.Along)) || !Same(Turned(lid, _lid, _arms.Across(1)), Turned(box, _box, _arms.Across(1))) || Made(ct) is not { } parts)
             return null;
@@ -147,9 +148,8 @@ internal sealed class LidCatch
         var others = beside.ToList();
         for (var i = 0; i < Sides.Length; i++)
         {
-            // A body that goes with the lid, in or beside a slit, stops the arm.
-            var zone = Placements.Apply(lid, HollowShape.Moved(_arms.ArmZone(Sides[i]), _lid.Placed));
-            if (others.Exists(other => Share(zone, other, ct)))
+            var places = new[] { false, true }.Select(touched => _arms.Place(Sides[i], touched).Select(cell => Placements.Apply(lid, HollowShape.Moved(cell, _lid.Placed))).ToList()).ToList();
+            if (others.Exists(other => places[other.Fixed ? 1 : 0].Exists(place => Share(place, other.Solid, ct))))
                 return null;
             if (parts.Hooks[i] is not { } ownHook || parts.Bumps[i] is not { } ownBump)
                 continue;

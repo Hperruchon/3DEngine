@@ -171,7 +171,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             var (axis, sign) = (Directions[d].Axis, Directions[d].Sign);
             BodyPlacement Where(Guid id) => Placements.Of(document.Bodies.First(body => body.Handle.Id == id));
             var touches = Reach(parts[lid], parts[box], axis, sign) is { } span
-                ? item.Touches(Where(item.LidId), Where(item.BoxId), true, Axis(axis, sign), span, parts.Where((_, k) => k != lid && k != box).Select(part => part.Tiles), ct)
+                ? item.Touches(Where(item.LidId), Where(item.BoxId), true, Axis(axis, sign), span, Enumerable.Range(0, parts.Count).Where(k => k != lid && k != box).Select(k => (parts[k].Tiles, unitOf[k] == unitOf[lid])), ct)
                 : null;
             if (touches is not null && !made.ContainsKey(index) && item.Made(ct) is { } solids)
             {
