@@ -2043,4 +2043,6 @@ Proofs, on Windows only: cases 27, 30, 32, 33, 37 and 38, a judge at about 33000
 
 What is missing: no program uses it before S8.10. That row decides what the app says beside a support, and if a small hole gets smaller bricks. The law of B6 for a sharp corner of printed PLA is not done.
 
-New tests: 6. New diagnostic codes: none. Open findings: none.
+One review found a false number: a shallow groove inside one brick kept its stress. It has no number now, and the groove is a test.
+
+New tests: 9. New diagnostic codes: none. Open findings: none.

@@ -62,6 +62,9 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
     private const double LargestRatio = 2.5;
     private const double Safety = 1.25;
 
+    // A shallow form with a slope of s raises the stress by up to 2 s, and the push that the stress does not hold there is only s of it.
+    private const double RiseOverPush = 2;
+
     // Section B6: a stress that still grows by more than 20 % at the last step is a sharp corner, or a form that the bricks do not see
     // well. PlaceFault knows which one, thus this reason never asks to round a place that is round already.
     private const double GrowthOfACorner = 1.2;
@@ -72,18 +75,49 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
     // An error above this part of the highest stress comes from grids that do not see the place yet (choice, as in GridStudy).
     private const double LargestError = 1.0 / 3;
 
-    // Two faces that see each other through the air, nearer than one brick, with directions that differ by more than about 41 degrees: a sharp corner. When a third face has a
-    // direction between the two, by this much, the place is round and too small for the bricks. A weaker corner has no order, and Judge gives it no number (choices, ADR-0835).
+    // Two faces that see each other through the air belong to a round form with a radius of at least their distance over the size of the difference of their directions. The flat
+    // pieces of a round side add a turn of up to 8 degrees. A radius under this number of bricks is a form that the three grids do not see, also when it is shallow: they agree on a
+    // stress without it. A turn above about 41 degrees is a sharp corner. When a third face has a direction between the two, by Between, the place is round (choices, ADR-0835).
+    private const double SmallestRadiusOfBrick = 1.75;
+    private const double TurnOfAFlatPiece = 0.14;
     private const double SameDirection = 0.75;
     private const double Between = 0.1;
     private const double InFront = 1e-6;
 
     private readonly StressField[] fields = [.. grids.Zip(movementsMm, (grid, movements) => new StressField(grid, movements, stiffnessMPa, sideContraction, layers?.Stiffness()))];
 
-    // The faces of the finest grid by brick: the points of the material in one brick with one direction out of it, and their middle.
-    private readonly Lazy<ILookup<int, (Vector3D MiddleMm, SurfacePoint[] Points)>> faces = new(() => grids[2].Surface((_, _) => true).GroupBy(point => (point.Brick, point.Outward))
-        .ToLookup(face => face.Key.Brick, face => (face.Aggregate(new Vector3D(0, 0, 0), (sum, point) => sum + point.PlaceMm) * (1.0 / face.Count()), face.ToArray())));
+    // The faces of the finest grid by brick: the points of the material in one brick with one direction out of it.
+    private readonly Lazy<ILookup<int, Face>> faces = new(() => grids[2].Surface((_, _) => true).GroupBy(point => (point.Brick, point.Outward))
+        .ToLookup(face => face.Key.Brick, face => new Face([.. face])));
     private double? scale;
+
+    private sealed class Face
+    {
+        private readonly Vector3D middleMm;
+        private readonly double radiusMm;
+        private readonly double lowestMm;
+
+        public Face(SurfacePoint[] points)
+        {
+            Points = points;
+            middleMm = points.Aggregate(new Vector3D(0, 0, 0), (sum, point) => sum + point.PlaceMm) * (1.0 / points.Length);
+            radiusMm = points.Max(point => (point.PlaceMm - middleMm).Length());
+            lowestMm = points.Min(point => point.PlaceMm.Dot(Outward));
+        }
+
+        public SurfacePoint[] Points { get; }
+        public Vector3D Outward => Points[0].Outward;
+
+        // The three first comparisons are cheap and take most faces away.
+        public bool Sees(SurfacePoint from, double reachMm, double inFrontMm)
+        {
+            if (reachMm <= 0 || lowestMm - from.PlaceMm.Dot(Outward) >= -inFrontMm)
+                return false;
+            var middle = middleMm - from.PlaceMm;
+            return middle.Length() <= reachMm + radiusMm && middle.Dot(from.Outward) + radiusMm > inFrontMm && Points.Any(there => there.PlaceMm - from.PlaceMm is var way
+                && way.Length() <= reachMm && way.Dot(from.Outward) > inFrontMm && way.Dot(Outward) < -inFrontMm);
+        }
+    }
 
     private readonly record struct Reading(SymmetricMatrix First, SymmetricMatrix Second, SymmetricMatrix Third, double RestMPa)
     {
@@ -142,7 +176,7 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
         // Two looks at the finest grid alone: the stress of the brick itself, and the push on the surface that the stress must hold.
         var rest = Size(fields[2].Raw(point.Brick, point.PlaceMm), stresses[2]);
         if (pushMPa(point) is { } push)
-            rest += (stresses[2] * point.Outward - push).Length();
+            rest += RiseOverPush * (stresses[2] * point.Outward - push).Length();
         return new(stresses[0], stresses[1], stresses[2], rest);
     }
 
@@ -170,12 +204,9 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
         var size = grid.SizeMm(point.Brick);
         var brick = Math.Max(size.X, Math.Max(size.Y, size.Z));
         var seen = grid.NodesOf(point.Brick).SelectMany(grid.CopiesWith).Distinct().SelectMany(copy => faces.Value[copy]).Where(other =>
-        {
-            var (way, outward) = (other.MiddleMm - point.PlaceMm, other.Points[0].Outward);
-            return way.Length() <= brick && way.Dot(point.Outward) > InFront * brick && way.Dot(outward) < -InFront * brick;
-        }).Select(other => other.Points[0].Outward).ToList();
+            other.Sees(point, brick * Math.Min(1, SmallestRadiusOfBrick * ((other.Outward - point.Outward).Length() - TurnOfAFlatPiece)), InFront * brick)).Select(other => other.Outward).ToList();
         // A face with a direction between the two makes the place round: the bricks are too large for it, and nobody has to round it.
-        return seen.Where(other => other.Dot(point.Outward) < SameDirection).Select(other => (SolidFault?)(seen.Any(between =>
+        return seen.Select(other => (SolidFault?)(other.Dot(point.Outward) >= SameDirection || seen.Any(between =>
             Math.Min(between.Dot(point.Outward), between.Dot(other)) > other.Dot(point.Outward) + Between) ? SolidFault.StressNotAccurate : SolidFault.SharpCorner)).Min();
     }
 

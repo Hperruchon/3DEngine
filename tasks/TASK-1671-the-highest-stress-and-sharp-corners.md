@@ -56,6 +56,7 @@ Row S8.6 of `docs/design/order.md`. The calculation of a cut solid gives the str
 ## Progress
 
 - 2026-12-26: The code, its tests and the long cases hold.
+- 2026-12-26: The review found a false number at a shallow groove inside one brick. The correction compares the turn of two faces with their distance. Four small forms are tests.
 
 ## Outcome
 
