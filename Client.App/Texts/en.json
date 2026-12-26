@@ -1299,6 +1299,7 @@
   "strength.solid-rough": "The corners of this part are not precise enough. The calculation cannot cut its flat faces.",
   "strength.solid-sharp-corner": "The stress goes up with no end in a sharp inside corner. Round this corner.",
   "strength.solid-stress-not-accurate": "The stress at the most loaded point is not precise enough.",
+  "strength.solid-ends-not-known": "Nobody knows how the ends are held when the part goes out to the side.",
   "strength.solid-support-edge": "At the edge of a support, the stress goes up with no end when you look closer.",
   "strength.solid-thin-for-grid": "A wall of this part is too thin for this calculation grid.",
   "strength.solid-too-large": "The calculation of this part needs more memory than this device gives.",

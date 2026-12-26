@@ -204,6 +204,28 @@ public sealed class Grid
         return solid is not null ? new(halved[0], halved[1], halved[2], solid, smallBrick, Stop) : new(halved[0], halved[1], halved[2], (i, j, k) => IsFull(Brick(i / 2, j / 2, k / 2))) { Stop = Stop };
     }
 
+    // How thick is the material behind a place of the surface of a cut solid, straight in? Null: the surface on the other side is too much aslant for a wall.
+    internal double? WallBehind(Vector3D placeMm, Vector3D outward, double straight)
+    {
+        var (nearest, isWall) = (double.PositiveInfinity, false);
+        for (var triangle = 0; triangle < solid!.Triangles.Count; triangle++)
+        {
+            var (corners, other) = (solid.Triangles[triangle], solid.Faces[solid.FaceOf[triangle]].Outward);
+            var way = -other.Dot(outward);
+            if (way <= 0)
+                continue;
+            var length = (placeMm - corners[0]).Dot(other) / -way;
+            var place = placeMm - outward * length;
+            if (length > 0 && length < nearest && Enumerable.Range(0, 3).All(at => (corners[(at + 1) % 3] - corners[at]).Cross(place - corners[at]).Dot(other) >= 0))
+                (nearest, isWall) = (length, way > straight);
+        }
+        return isWall ? nearest : null;
+    }
+
+    internal double ThinnestBrick() => lines.Min(along => along.Zip(along.Skip(1), (from, to) => to - from).Min());
+
+    internal double SmallestSide() => lines.Min(along => along[^1] - along[0]);
+
     // The copy of the grid before Halved() that holds the material of this copy, or -1. Where a gap goes through the coarse brick, it is the one with a block around the middle
     // of the largest block here.
     internal int CopyBefore(int copy, Grid coarse)

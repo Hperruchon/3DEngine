@@ -242,7 +242,9 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
   on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
-  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
+  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835).
+  The number of times that the loads can grow before a held part goes out to the side takes half for a real form (ADR-0844). A round wall with a radius above 170 times its thickness can go out earlier.
+  A part that nothing holds in its calculation has no such number. No phone and no emulator ran it.
 - `CheckStrength` gives how far a whole part bends (ADR-0837). It never says "good": no answer gives the highest stress yet, and nobody gives the largest permitted bend. It uses the softest material of the
   sheet in all directions. The model with layers (S8.7) is calculated, and no program uses it before S8.14. An unknown print direction makes the part 2 to 5 % softer than its
   worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). For the bend of a whole part, a coarse grid compares each different instant (ADR-0837). Each one takes about half a second in a debug build, so 540 different instants take some minutes. A shock of a joint gives no force.

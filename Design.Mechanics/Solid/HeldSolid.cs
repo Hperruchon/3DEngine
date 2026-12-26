@@ -59,6 +59,9 @@ public enum SolidFault
 
     // The three grids give stresses that are too far apart at this place, or the stress still grows, or the bricks are too large for a round form. The error says nothing.
     StressNotAccurate,
+
+    // Nothing holds the part in the calculation, so nobody knows how its ends are held while it goes out to the side.
+    EndsNotKnown,
 }
 
 // A support at one point of the part, as a spring along one direction of length 1. A spring of stiffness 0 holds nothing.
@@ -89,16 +92,19 @@ public sealed class HeldSolid
     private readonly double stiffnessMPa;
     private readonly double sideContraction;
     private readonly double[]? layered;
+
+    // At 27 x node + node: what goes to the stiffness of a copy of a brick, the same in each direction. Null for a part at rest.
+    private readonly Func<int, double[]>? more;
     private readonly List<Front> fronts;
     private readonly Dictionary<int, (int Root, double[] Parts)> followers;
 
     // The nodes of each piece of the part. A large movement of one piece must not hide the rounding of another one, thus the limits judge each piece.
     private readonly int[][] pieces;
 
-    private HeldSolid(Grid grid, Spring[] springs, double[][] partsOfSprings, double stiffnessMPa, double sideContraction, double[]? layered)
+    private HeldSolid(Grid grid, Spring[] springs, double[][] partsOfSprings, double stiffnessMPa, double sideContraction, double[]? layered, Func<int, double[]>? more = null)
     {
         (this.grid, this.springs, this.partsOfSprings, this.stiffnessMPa, this.sideContraction) = (grid, springs, partsOfSprings, stiffnessMPa, sideContraction);
-        this.layered = layered;
+        (this.layered, this.more) = (layered, more);
         springsOfCopy = Enumerable.Range(0, springs.Length).ToLookup(spring => springs[spring].Point.Brick);
         followers = grid.Followers.ToDictionary(follower => follower.Node, follower => (follower.Root, follower.Parts));
         fronts = Front.Of(grid);
@@ -115,8 +121,7 @@ public sealed class HeldSolid
         if (!(sideContraction >= 0 && sideContraction < 0.5))
             throw new ArgumentOutOfRangeException(nameof(sideContraction), "The side contraction is from 0 to less than 0.5.");
         ArgumentOutOfRangeException.ThrowIfLessThan(threads, 1);
-        double[][] parts = [.. springs.Select(spring => grid.Parts(spring.Point)
-            .SelectMany(part => new[] { part * spring.Direction.X, part * spring.Direction.Y, part * spring.Direction.Z }).ToArray())];
+        double[][] parts = [.. springs.Select(spring => PartsOf(grid, spring))];
 
         fault = grid.Fault ?? (FreeMovements(grid, springs) == 0 ? null
             : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld);
@@ -134,6 +139,17 @@ public sealed class HeldSolid
     // Gives the memory of the factor to the next calculation. No load has an answer after it.
     public void Free() => fronts.ForEach(front => front.Free());
 
+    // True when the part comes back from each small push, with more added to its stiffness. The part itself is held.
+    internal static bool Holds(Grid grid, Spring[] springs, double stiffnessMPa, double sideContraction, int threads, LayeredMaterial? layers, Func<int, double[]> more)
+    {
+        double[][] parts = [.. springs.Select(spring => PartsOf(grid, spring))];
+        var solid = new HeldSolid(grid, springs, parts, stiffnessMPa, sideContraction, layers?.Stiffness(), more);
+        Front.Remove(solid.fronts, threads, solid.StiffnessOf);
+        return solid.fronts.TrueForAll(front => front.SmallestPivot > 0);
+    }
+
+    private static double[] PartsOf(Grid grid, Spring spring) => [.. grid.Parts(spring.Point).SelectMany(part => new[] { part * spring.Direction.X, part * spring.Direction.Y, part * spring.Direction.Z })];
+
     private double PivotRatio => fronts.Min(front => front.SmallestPivot) / fronts.Max(front => front.LargestPivot);
 
     private double[] StiffnessOfNodes(int copy)
@@ -144,6 +160,10 @@ public sealed class HeldSolid
             for (var row = 0; row < Element27.Movements; row++)
                 for (var column = 0; column < Element27.Movements && partsOfSprings[spring][row] != 0; column++)
                     matrix[row * Element27.Movements + column] += springs[spring].StiffnessNPerMm * (partsOfSprings[spring][row] * partsOfSprings[spring][column]);
+        if (more?.Invoke(copy) is { } added)
+            for (var pair = 0; pair < added.Length; pair++)
+                for (var direction = 0; direction < 3; direction++)
+                    matrix[(3 * (pair / Element27.Nodes) + direction) * Element27.Movements + 3 * (pair % Element27.Nodes) + direction] += added[pair];
         return matrix;
     }
 
@@ -252,7 +272,8 @@ public sealed class HeldSolid
         return sum;
     }
 
-    private double[] Solve(double[] loads)
+    // The movements for these loads, with no look at the rounding.
+    internal double[] Solve(double[] loads)
     {
         double[] answer = [.. loads];
         foreach (var (node, root, parts) in grid.Followers)

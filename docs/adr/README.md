@@ -365,6 +365,7 @@ names. Do not read all of them.
 | [0830](0830-the-ranges-the-stops-and-the-losses-on-the-floor.md) | The runs on the floor take the ranges, the stops, the springs and the losses | Amended | Calculation, queries | 0829 | 0839 |
 | [0838](0838-the-sun-its-shadow-and-the-light-of-the-sky.md) | One sun gives a soft shadow on the parts and on the floor, and a slow card waits with it | Accepted | Clients, rendering | — | — |
 | [0839](0839-a-machine-that-stands-on-the-floor-is-good.md) | A machine that stands on the floor can be "good", and the force of a shock is a range | Amended | Calculation, queries | 0829, 0830 | 0843 |
+| [0844](0844-how-far-the-loads-can-grow.md) | How far the loads can grow before a part goes out to the side | Accepted | Calculation, strength | — | — |
 | [0835](0835-the-stress-at-one-place-has-an-error.md) | The stress at one place has an error, and an uncertain place has a reason and no number | Accepted | Calculation, strength | 0406 | — |
 | [0843](0843-several-feet-and-the-friction-that-a-motion-needs.md) | A machine on several feet with motors can be "good", and a motion that slips gives the friction that it needs | Accepted | Calculation, queries | 0839 | — |
 | [0837](0837-the-question-about-a-whole-part.md) | The question about a whole part keeps its faces and forces as text, and it never says "good" by itself | Accepted | Contracts, calculation, strength | 0814, 0832 | — |

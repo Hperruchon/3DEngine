@@ -1299,6 +1299,7 @@
   "strength.solid-rough": "Les coins de cette pièce ne sont pas assez précis. Le calcul ne sait pas découper ses faces plates.",
   "strength.solid-sharp-corner": "L’effort monte sans fin dans un coin rentrant vif. Arrondis ce coin.",
   "strength.solid-stress-not-accurate": "L’effort au point le plus chargé n’est pas assez précis.",
+  "strength.solid-ends-not-known": "On ne sait pas comment les bouts sont tenus quand la pièce part de côté.",
   "strength.solid-support-edge": "Au bord d’un appui, l’effort monte sans fin quand on regarde de plus près.",
   "strength.solid-thin-for-grid": "Une paroi de cette pièce est trop fine pour cette grille de calcul.",
   "strength.solid-too-large": "Le calcul de cette pièce demande plus de mémoire que cet appareil n’en donne.",

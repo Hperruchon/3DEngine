@@ -262,18 +262,25 @@ internal sealed class StressField(Grid grid, double[] movementsMm, double stiffn
         var s = new double[9];
         for (var number = 0; number < 9 * nodes.Length; number++)
             s[number % 9] += movementsMm[3 * nodes[number / 9] + number % 9 / 3] * slopes[3 * (number / 9) + number % 3];
+        return Of(s);
+    }
+
+    // slopes: at 3 x i + j, how much the movement along i changes along j.
+    public SymmetricMatrix Of(ReadOnlySpan<double> slopes)
+    {
+        var s = slopes;
         if (layered is not null)
-            return new(Of(0, 0), Of(1, 1), Of(2, 2), Of(0, 1), Of(0, 2), Of(1, 2));
+            return new(Part(s, 0, 0), Part(s, 1, 1), Part(s, 2, 2), Part(s, 0, 1), Part(s, 0, 2), Part(s, 1, 2));
         var shear = stiffnessMPa / (2 * (1 + sideContraction));
         var all = stiffnessMPa * sideContraction / ((1 + sideContraction) * (1 - 2 * sideContraction)) * (s[0] + s[4] + s[8]);
         return new(2 * shear * s[0] + all, 2 * shear * s[4] + all, 2 * shear * s[8] + all, shear * (s[1] + s[3]), shear * (s[2] + s[6]), shear * (s[5] + s[7]));
 
         // The numbers of a print with its layers (LayeredMaterial).
-        double Of(int one, int other)
+        double Part(ReadOnlySpan<double> slopes, int one, int other)
         {
             var sum = 0.0;
             for (var number = 0; number < 9; number++)
-                sum += layered[27 * one + 9 * other + number] * s[number];
+                sum += layered[27 * one + 9 * other + number] * slopes[number];
             return sum;
         }
     }

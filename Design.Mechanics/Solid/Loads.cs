@@ -237,6 +237,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             .Select(direction => new Stop(number, at, new(point, direction, bed * point.AreaMm2), support.Kind != SupportKind.Fixed)));
     })];
 
+    // The supports as springs, when each point of them holds.
+    internal Spring[] Springs() => [.. Stops().Select(stop => stop.Spring)];
+
     private double[]? OwnMassN(IEnumerable<(Vector3D ForceN, Vector3D MomentNmm)> totals, Vector3D aboutMm)
     {
         var (force, moment) = totals.Aggregate((ForceN: new Vector3D(0, 0, 0), MomentNmm: new Vector3D(0, 0, 0)), (sum, total) => (sum.ForceN + total.ForceN, sum.MomentNmm + total.MomentNmm));

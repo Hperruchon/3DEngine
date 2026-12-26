@@ -3,8 +3,8 @@ namespace Design.Mechanics.Solid;
 // How far is the movement of the finest of three grids from the movement with no grid error (docs/design/sheets/resistance.md, section B6, and ADR-0404)?
 // ErrorMm holds for each place of the material and for each direction: the movement with no grid error is at most this far from the one of Finest. It is an estimate from the
 // steps of the grids, not a proof. Grid: the finest one.
-// Stress: the stress at each place, from the same three grids.
-public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, StressStudy Stress)
+// Stress: the stress at each place, from the same three grids. Buckling: how far the loads can grow, from the same grids too.
+public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, StressStudy Stress, BucklingStudy Buckling)
 {
     // The largest movement on each of the three grids, and its place on the finest one.
     public IReadOnlyList<double> LargestMm { get; init; } = [];
@@ -184,7 +184,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
         double[] works = [.. questions.Zip(answers, (question, answer) => WorkNmm(question, answer.MovementsMm))];
         var error = ErrorOf(largest, LargestStep(questions[0].Grid, first, questions[1].Grid, second), LargestStep(questions[1].Grid, second, questions[2].Grid, third), works);
         fault = error is null ? SolidFault.NotOrderly : null;
-        return error is null ? null : new(grid, answers[2], error.Value, StressOf(questions, answers)) { LargestMm = all, PlaceMm = Largest(grid, third).PlaceMm };
+        return error is null ? null : new(grid, answers[2], error.Value, StressOf(questions, answers), new([.. questions], [.. answers])) { LargestMm = all, PlaceMm = Largest(grid, third).PlaceMm };
     }
 
     // The push on a point is the share of each load there over its area. A point with no load has no push.
