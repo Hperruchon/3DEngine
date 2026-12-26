@@ -222,8 +222,8 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         await Refused(first, "x", HttpStatusCode.NotFound, "E-RUN-NOT-FOUND");
         _calculation.During = (_, stop) => wait.Wait(stop);
         var second = await Ask(Question);
-        await Refused(first, second, HttpStatusCode.Conflict, "E-RUN-COMPARE");
-        await Refused(second, first, HttpStatusCode.Conflict, "E-RUN-COMPARE");
+        await Refused(first, second, HttpStatusCode.Conflict, "E-API-RUN-COMPARE");
+        await Refused(second, first, HttpStatusCode.Conflict, "E-API-RUN-COMPARE");
         wait.Set();
         await Until(second, "done");
         Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Get, $"/runs/{second}?against={first}")).Status);
@@ -232,6 +232,6 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         var motion = await new MachineReaderTests.Project(_host.Session, _host.Backend).Motion([body]);
         var other = await Ask($"{{\"query\":\"CheckMotion\",\"schemaVersion\":1,\"parameters\":{{\"motionId\":\"{motion}\"}}}}");
         await Until(other, "done");
-        await Refused(other, first, HttpStatusCode.Conflict, "E-RUN-COMPARE");
+        await Refused(other, first, HttpStatusCode.Conflict, "E-API-RUN-COMPARE");
     }
 }

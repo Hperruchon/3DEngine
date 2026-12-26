@@ -42,7 +42,7 @@ An agent that changes a motor reads two results, and it had to compare each numb
 4. **Two runs.** `GET /runs/{id}?against={other}` adds `changes`: the word, the lines and the numbers of the other run (`before`) and of this run (`after`), with the change of each
    number. A line goes with the line of the same name, and a number with the number of the same name and unit. A thing that one result does not have is null, and never 0. The
    limits that only one result leaves out are in `notCountedBefore` and `notCountedNow`. Nothing says which result is better. Two runs of two queries, or a run with no result, give
-   `E-RUN-COMPARE`. This works for each query with a long form.
+   `E-API-RUN-COMPARE`. This works for each query with a long form.
 
 ## Alternatives considered
 

@@ -95,7 +95,7 @@ internal static class RunsEndpoint
         if (await Find(against.ToString()).ConfigureAwait(false) is not { } other)
             return NotFound(against.ToString());
         if (run.Result is not { } after || other.Result is not { } before || before.Query != after.Query)
-            return Failure(new(DiagnosticCodes.RunCompare, "The two runs must be of one query, and each of them must have its result."), StatusCodes.Status409Conflict);
+            return Failure(new(DiagnosticCodes.ApiRunCompare, "The two runs must be of one query, and each of them must have its result."), StatusCodes.Status409Conflict);
         return Results.Json(View(run) with { Changes = View(ResultComparison.Of(before.Answer, after.Answer)) }, ApiJson.Options);
     }
 

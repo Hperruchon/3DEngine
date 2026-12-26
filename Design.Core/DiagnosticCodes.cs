@@ -392,7 +392,7 @@ public static class DiagnosticCodes
     public const string RunFailed = "E-RUN-FAILED";
 
     // ADR-0408 item 4 (row S4.3, TASK-0823): two runs that cannot be compared.
-    public const string RunCompare = "E-RUN-COMPARE";
+    public const string ApiRunCompare = "E-API-RUN-COMPARE";
 
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.

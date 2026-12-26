@@ -5,7 +5,7 @@ status: Active
 phase: S4.3
 opened: 2026-12-26
 depends-on: [1640]
-governed-by: [0004, 0015, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0114, 0153, 0155, 0158, 0166, 0179, 0188, 0193, 0195, 0197, 0198, 0200, 0201, 0211, 0215, 0220, 0223, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0247, 0252, 0254, 0255, 0259, 0262, 0265, 0275, 0288, 0289, 0290, 0291, 0298, 0301, 0401, 0408, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0614, 0616, 0801, 0805, 0807, 0808, 0810, 0812, 0813, 0814, 0815]
+governed-by: [0004, 0013, 0015, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0114, 0153, 0155, 0158, 0166, 0179, 0188, 0193, 0195, 0197, 0198, 0200, 0201, 0211, 0215, 0220, 0223, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0247, 0252, 0254, 0255, 0259, 0262, 0265, 0275, 0288, 0289, 0290, 0291, 0298, 0301, 0401, 0408, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0614, 0616, 0801, 0805, 0807, 0808, 0810, 0812, 0813, 0814, 0815]
 writes:
   create:
     - tasks/TASK-0823-the-worst-motor-first-and-two-runs-compared.md
@@ -16,6 +16,7 @@ writes:
   modify:
     - tasks/TASK-0823-the-worst-motor-first-and-two-runs-compared.md
     - Design.Api.Http/Endpoints/RunsEndpoint.cs
+    - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Design.Core/DiagnosticCodes.cs
     - Design.Core/Mechanics/MotionCheck.cs
     - Design.Core/Queries/CheckMotionQueryHandler.cs
