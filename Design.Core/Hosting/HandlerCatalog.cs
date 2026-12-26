@@ -137,6 +137,10 @@ public static class HandlerCatalog
         new AddMotionCommandHandler(), // ADR-0808 item 1, TASK-1627
         new SetMotionCommandHandler(), // ADR-0808 item 1, TASK-1627
         new RemoveMotionCommandHandler(), // ADR-0808 item 1, TASK-1627
+        new SetFloorCommandHandler(), // ADR-0810 item 1, TASK-1632
+        new RemoveFloorCommandHandler(), // ADR-0810 item 1, TASK-1632
+        new SetContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
+        new RemoveContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
     ];
 
     public static IReadOnlyList<IQueryHandler> QueryHandlers() =>
@@ -187,6 +191,8 @@ public static class HandlerCatalog
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627
+        new GetFloorQueryHandler(), // ADR-0810 item 5, TASK-1632
+        new GetContactShapesQueryHandler(), // ADR-0810 item 5, TASK-1632
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)

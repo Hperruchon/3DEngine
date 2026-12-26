@@ -262,8 +262,8 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `JointRecord` [REPO] | Kind gains `ball` and `turning-slide`; `JointValue` gains Turn? (four numbers); `JointLimits` gains TiltCos? and Free? (`turn`, `travel`) | `joint` | step-couleur-liaisons 3.3 | S11.2 |
 | `MotorRecord`, `SpringRecord` | gain Part? (`turn`, `travel`) for a turning slide | `motor`, `spring` | step-couleur-liaisons 3.6 | S11.6 |
 | `MotionRecord` | Id, Name, Orders, HeldBodyIds, WeightX, WeightY, WeightZ (direction), AcceptedDelay? (s), AllowedGap? (mm, sliders), AllowedTurn? (decimal text in degrees, pivots; ADR-0808) | `motion` | pieces-reliees §6 | S3.3 |
-| `FloorRecord` | Height, Normal, Surface. One for each document | `floor` | sol §5 | S7.5 |
-| `ContactShapeRecord` | BodyId (origin), Kind (`faces`, `ball`, `wheel`), Centre, Axis, Radius, Width, Surface? | `contact-shape` | sol §5 | S7.5 |
+| `FloorRecord` | Height, NormalX, NormalY, NormalZ, Surface ("unknown" is « Sol inconnu »). One for each document | `floor` | sol §5, ADR-0810 | S7.5 |
+| `ContactShapeRecord` | BodyId (origin), Kind (`faces`, `ball`, `wheel`), Centre?, Axis?, Radius?, Width?, Surface?, Geometry? (the shape of the numbers) | `contact-shape` | sol §5 | S7.5 |
 | `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2 | S5.5 |
 | `MotionConditionsRecord` | Gravity (`DataValue`), FrictionLow, FrictionHigh (factors on the friction of the sheets), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
 | `MotionTrialRecord` | Id, Name, MotionId, ResultKey (key of the result in the store of B2.2) | `motion-trial` | screens 2.2, « Essais » | S6.1 |
@@ -400,7 +400,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `SetMotionConditions` | gravity, frictionLow, frictionHigh, acceptedDelay? | S6.1 |
 | `AddMotionTrial`, `RemoveMotionTrial` | name, motionId, resultKey; `Remove` takes trialId | S6.1 |
 | `SetFloor`, `RemoveFloor` | height, normalX, normalY, normalZ, surface | S7.5 |
-| `SetContactShape`, `RemoveContactShape` | sol §5, with surface? | S7.5 |
+| `SetContactShape`, `RemoveContactShape` | bodyId, kind, centreX?, centreY?, centreZ?, axisX?, axisY?, axisZ?, radius?, width?, surface? | S7.5 |
 | `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent` | electronique §2.2 | S5.5 |
 | `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins` | electronique §2.3 | S5.6 |
 | `ConfirmPinOrder` | ownerId, connectorId?, method, date, note | S5.6; the board uses the same command |
@@ -452,7 +452,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetRequiredEffort` | the effort for a wanted motion | S3.6 |
 | `GetMotionResult` | reads a saved result, with `stale` | S3.6 |
 | `CheckMotion` | one motion. With a floor it uses the ground solver, and the fields of contact are full | S3.6; floor fields S7.12 |
-| `GetFloor`, `GetContactShapes` | the records | S7.5 |
+| `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the answer at rest on the floor | S7.12 |
 | `GetComponents` | components with their sheets | S5.5 |
 | `GetElectricNets`, `CheckElectric` | electronique §2. The first one gives the nets, the conditions and the pin orders | S5.6 |

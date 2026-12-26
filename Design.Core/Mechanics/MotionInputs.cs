@@ -98,6 +98,34 @@ internal static class MotionInputs
             Range(item.Back);
             Range(item.Play);
         });
+        // ADR-0810 item 6 (row S7.5, TASK-1632): the floor, and the friction of each body on it.
+        Maybe(reading.Floor, floor =>
+        {
+            foreach (var number in new[] { floor!.Height, floor.NormalX, floor.NormalY, floor.NormalZ })
+                key.Add(number);
+            key.Add(floor.Surface);
+        });
+        List(reading.Contacts, contact =>
+        {
+            Add(contact.BodyId);
+            Maybe(contact.Shape, shape =>
+            {
+                Add(shape!.BodyId);
+                key.Add(shape.Kind);
+                Maybe(shape.Centre, centre => Vector(new(centre!.X, centre.Y, centre.Z)));
+                Maybe(shape.Axis, axis => Vector(new(axis!.X, axis.Y, axis.Z)));
+                key.Add(shape.Radius);
+                key.Add(shape.Width);
+                Text(shape.Surface);
+                Maybe(shape.Geometry, id => Add(id!.Value));
+            });
+            Flag(contact.ShapeIsCurrent);
+            Text(contact.Surface);
+            Text(contact.Pair);
+            Range(contact.Start);
+            Range(contact.Slide);
+            Range(contact.Bounce);
+        });
         List(reading.Findings, finding =>
         {
             key.Add(finding.Kind);

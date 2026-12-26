@@ -29,12 +29,15 @@ internal static class MakingResults
     {
         if (document.FindRecord(typeof(MakingRecord), OriginOf(body)) is MakingRecord own)
             return (own, body.Handle.Id);
-        if (body.Source is not { } source
-            || KernelProjection.End(FeatureGraph.Of(document), source).End is not { } end
-            || document.Bodies.FirstOrDefault(other => other.Handle.Id == end) is not { Source: null } giver)
-            return (null, null);
-        return document.FindRecord(typeof(MakingRecord), OriginOf(giver)) is MakingRecord shared ? (Mirrored(shared, body), end) : (null, null);
+        return SourceOf(document, body) is { } giver && document.FindRecord(typeof(MakingRecord), OriginOf(giver)) is MakingRecord shared
+            ? (Mirrored(shared, body), giver.Handle.Id) : (null, null);
     }
+
+    // The live body that has the shape of an instance, or null for a body that is no instance.
+    public static BodyRecord? SourceOf(Document document, BodyRecord body)
+        => body.Source is { } source
+            && KernelProjection.End(FeatureGraph.Of(document), source).End is { } end
+            && document.Bodies.FirstOrDefault(other => other.Handle.Id == end) is { Source: null } giver ? giver : null;
 
     // ADR-0617 item 8: a mirrored copy takes the material, the filling and the process of its source, and the direction down through the mirror. A typed mass
     // is a measure of the source, so the copy has the mass of its shape.
