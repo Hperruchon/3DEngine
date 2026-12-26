@@ -16,14 +16,14 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class BodyOriginTests
 {
-    // An unnamed body shows the kind and the identifier of its origin; a name stays first.
+    // An unnamed body shows its number, and the same number after another part is removed and after a new start; a name stays first.
     [Fact]
-    public void An_Unnamed_Body_Shows_The_Kind_And_The_Identifier_Of_Its_Origin()
+    public void An_Unnamed_Body_Shows_Its_Number()
     {
         var (box, moved) = (Guid.Parse("33333333-0000-0000-0000-000000000000"), Guid.Parse("44444444-0000-0000-0000-000000000000"));
-        Assert.Equal("Box  33333333", new LiveBody(moved, "Solid", null, true, Origin: new BodyOrigin(box, "Box")).Label);
+        Assert.Equal("Part 3", new LiveBody(moved, "Solid", null, true, Origin: new BodyOrigin(box, "Box"), Number: 3).Label);
         Assert.Equal("Plate", new LiveBody(moved, "Solid", "Plate", true, Origin: new BodyOrigin(box, "Box")).Label);
-        Assert.Equal("Solid  44444444", new LiveBody(moved, "Solid", null, true).Label);
+        Assert.Equal("a body", new LiveBody(moved, "Solid", null, true).Label);
     }
 
     // The moved body takes the place of its origin in the list, after an event and after the first read of a new client, and an
@@ -47,7 +47,7 @@ public sealed class BodyOriginTests
             bodies.Apply(scene, meshes, device);
             Assert.Equal([first, moved, third], bodies.Live.Select(body => body.Id));
             Assert.Equal(rows, bodies.Live.Select(body => body.Label));
-            Assert.Equal($"Box  {second.ToString()[..8]}", bodies.Live[1].Label);
+            Assert.Equal(["Part 1", "Part 2", "Part 3"], rows);
 
             using (var reopened = new SessionBodies(new HostedSession(host)))
             {
@@ -59,6 +59,11 @@ public sealed class BodyOriginTests
             bodies.Apply(scene, meshes, device);
             Assert.Equal([first, second, third], bodies.Live.Select(body => body.Id));
             Assert.Equal(rows, bodies.Live.Select(body => body.Label));
+
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new RemoveBodyCommand { BodyId = first })).Status);
+            using var later = new SessionBodies(new HostedSession(host));
+            later.Apply(scene, meshes, device);
+            Assert.Equal(["Part 2", "Part 3"], later.Live.Select(body => body.Label));
         }
         finally
         {

@@ -17,7 +17,7 @@ internal static class BendingCard
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(texts);
-        var name = body.Name ?? $"{body.ShownKind} {body.ShownId.ToString()[..8]}";
+        var name = body.Label;
         var title = With(texts.Get("strength.title"), name);
         if (!held || answer is null)
             return new(title, texts.Get(held ? "strength.running" : pushed ? "strength.tap-held" : "strength.tap-push"), []);

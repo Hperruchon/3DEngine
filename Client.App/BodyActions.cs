@@ -545,7 +545,22 @@ internal sealed class BodyActions(DocumentSession session)
 
     // ADR-0245 item 7: a new size from the pad, with the identifier of the command for the text of its step.
     public string? SetBoxSize(Guid box, double sizeX, double sizeY, double sizeZ, Guid? command = null)
-        => Rejection(session.Apply(new SetBoxSizeCommand { CommandId = command ?? Guid.NewGuid(), BoxId = box, SizeX = sizeX, SizeY = sizeY, SizeZ = sizeZ }).GetAwaiter().GetResult());
+        => SendWithLid(new SetBoxSizeCommand { CommandId = command ?? Guid.NewGuid(), BoxId = box, SizeX = sizeX, SizeY = sizeY, SizeZ = sizeZ });
+
+    // Row B5.3: a lid on a hinge moves with its box, so its joint starts again after the new size. The two are one step of Undo, and Joined
+    // gives the step of the size, all its commands and their group.
+    public Action<Guid, IReadOnlyList<Guid>, Guid>? Joined { get; set; }
+
+    private string? SendWithLid(SetBoxSizeCommand size)
+    {
+        var group = Guid.NewGuid();
+        if (Followed(size.BoxId, group) is not { Count: > 0 } follow)
+            return Rejection(session.Apply(size).GetAwaiter().GetResult());
+        Joined?.Invoke(size.CommandId, [size.CommandId, .. follow.Select(command => command.CommandId)], group);
+        return SendGroup([size with { GroupId = group }, .. follow]);
+    }
+
+    private IReadOnlyList<Command> Followed(Guid box, Guid group) => LidPlan.Read(session, box)?.Follow(group) ?? [];
 
     public string? SetCylinderSize(Guid cylinder, double radius, double height, Guid? command = null)
         => Rejection(session.Apply(new SetCylinderSizeCommand { CommandId = command ?? Guid.NewGuid(), CylinderId = cylinder, Radius = radius, Height = height }).GetAwaiter().GetResult());
@@ -562,7 +577,11 @@ internal sealed class BodyActions(DocumentSession session)
             document.Joints.Any(joint => joint.ChildBodyId == target.Body && joint.State == Design.Contracts.Joints.JointRecord.Tight))).GetAwaiter().GetResult();
         var group = Guid.NewGuid();
         var commands = FaceDrag.Commands(target, next, placement, !held && MovesOf(target.Body, target.Feature), group);
+        if (commands is [SetBoxSizeCommand moved, _, ..])
+            commands = [.. commands, .. Followed(moved.BoxId, group)];
         expect?.Invoke([.. commands.Select(command => command.CommandId)], commands.Count == 1 ? null : group);
+        if (commands is [SetBoxSizeCommand size])
+            return SendWithLid(size);
         if (commands.Count == 1)
             return Rejection(session.Apply(commands[0]).GetAwaiter().GetResult());
         var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();

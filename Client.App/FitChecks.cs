@@ -56,7 +56,7 @@ internal sealed class FitChecks
     private long _changes, _touchedAt;
 
     // True until the first frame of a question.
-    private bool _started;
+    private bool _started, _ended;
 
     // The body whose card this question opened.
     private Guid? _card;
@@ -231,7 +231,7 @@ internal sealed class FitChecks
         ArgumentNullException.ThrowIfNull(bodies);
         ArgumentNullException.ThrowIfNull(part);
         _changes = changes;
-        var ended = Read(session, changes);
+        var ended = _ended = Read(session, changes);
         Walls.Read(session, changes, ended);
         var texts = pieces.Texts;
         pieces.CheckList.Show(bodies.Count > 0 || _info?.Lines.Count > 0 ? ListOf(ended, bodies, texts) : null);
@@ -291,6 +291,11 @@ internal sealed class FitChecks
     // Row B2.9 (TASK-0676): true when a line of the present list names the two bodies, so an overlap of them has its word already. The line of an
     // imported mesh knows nothing of an overlap.
     public bool Names(OverlapPair pair) => _info?.Lines.Any(line => line.Reason != FitReason.MeshBody && line is { BodyIdA: { } a, BodyIdB: { } b } && OverlapPair.Of(a, b) == pair) == true;
+
+    // Row B5.3: the line that says the least good word of these parts, or null while the present document has no list.
+    public string? Worst(IReadOnlyCollection<Guid> parts, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
+        => !_ended ? null : _info is null ? texts.Get("gaps.stopped") : _info.Lines.Where(line => line is { Contacts: null, BodyIdA: { } a, BodyIdB: { } b } && parts.Contains(a) && parts.Contains(b))
+            .MinBy(line => line.Verdict == Verdicts.Token(Verdict.Refused) ? 0 : line.Verdict == Verdicts.Token(Verdict.Good) ? 2 : 1) is { } worst ? FitCard.Row(worst, bodies, texts) : null;
 
     private CheckList.State ListOf(bool ended, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
     {

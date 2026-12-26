@@ -14,7 +14,13 @@ internal sealed class FunctionTool
     {
         // Row B2.6: a sheet with a cross is a small card over the bar: its sentence, then its choices side by side.
         public WindowAction? Cross { get; init; }
+
+        // Row B5.3: a sheet with rows is a card: its rows, then its lines, then its choices.
+        public IReadOnlyList<Row>? Rows { get; init; }
     }
+
+    // The choices of one row are side by side, under a heading or under none.
+    public sealed record Row(string? Heading, IReadOnlyList<Choice> Choices);
 
     public const string CrossItem = "FunctionTool cross";
 
@@ -81,6 +87,12 @@ internal sealed class FunctionTool
             return;
         }
 
+        if (sheet is { Rows: { } rows, Cross: { } close })
+        {
+            DrawCard(sheet, rows, close, display, inset, least, actions, items);
+            return;
+        }
+
         if (sheet.Cross is { } cross)
         {
             DrawSmall(sheet, cross, display, inset, least, actions, items);
@@ -122,6 +134,118 @@ internal sealed class FunctionTool
 
         ImGui.End();
         ImGui.PopStyleColor();
+    }
+
+    // At the bottom of a tall display, and at the right side of a wide one. A low display puts the lines and the choices beside the rows.
+    private void DrawCard(Sheet sheet, IReadOnlyList<Row> rows, WindowAction cross, Vector2 display, Vector4 inset, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        var (tall, low) = (display.X < display.Y, Theme.Low(display) && rows.Count > 0);
+        var column = Math.Min(360f, (display.X - inset.X - inset.Z - 16f) / (low ? 2f : 1f));
+        var width = low ? 2f * column : column;
+        var (at, pivot) = tall ? (new Vector2(display.X / 2f, display.Y - inset.W - 4f), new Vector2(0.5f, 1f))
+            : (new Vector2(display.X - inset.Z - 16f, display.Y - inset.W - 8f), Vector2.One);
+        ImGui.SetNextWindowPos(at, ImGuiCond.Always, pivot);
+        ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, display.Y - inset.Y - inset.W - 8f));
+        if (_fresh)
+            ImGui.SetNextWindowFocus();
+        _fresh = false;
+        ImGui.SetNextWindowBgAlpha(1f);
+        ImGui.PushStyleColor(ImGuiCol.Border, Theme.Accent);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8f, 8f));
+        if (ImGui.Begin("###FunctionTool", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(4f, 2f));
+            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(8f, 6f));
+            // The text is smaller than in a bar, so that a tall display keeps a part of the scene.
+            ImGui.SetWindowFontScale(CardText);
+            var start = ImGui.GetCursorPos();
+            var inner = (low ? column : width) - 16f;
+            var index = 0;
+            if (!low)
+                Head(start);
+            foreach (var row in rows)
+            {
+                if (row.Heading is { } heading)
+                    ImGui.TextDisabled(heading);
+                Side(row.Choices);
+            }
+
+            var bottom = ImGui.GetCursorPosY();
+            if (low)
+            {
+                start.X += column;
+                Head(start);
+            }
+
+            ImGui.PushTextWrapPos(start.X + inner);
+            foreach (var line in Lines)
+            {
+                ImGui.SetCursorPosX(start.X);
+                ImGui.TextUnformatted(line);
+            }
+
+            ImGui.PopTextWrapPos();
+            ImGui.SetCursorPosX(start.X);
+            Side(sheet.Choices);
+            if (ImGui.GetCursorPosY() < bottom)
+            {
+                ImGui.SetCursorPosY(bottom);
+                ImGui.Dummy(Vector2.Zero);
+            }
+
+            ImGui.SetWindowFontScale(1f);
+            Choices = [.. rows.SelectMany(row => row.Choices).Concat(sheet.Choices).Select(choice => choice.Label)];
+            ImGui.PopStyleVar(2);
+            var (corner, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
+            Rectangle = new Vector4(corner.X, corner.Y, corner.X + size.X, corner.Y + size.Y);
+
+            void Head(Vector2 from)
+            {
+                ImGui.SetCursorPos(from + new Vector2(0f, (least - ImGui.GetTextLineHeight()) / 2f));
+                ImGui.TextUnformatted(sheet.Sentence);
+                ImGui.SetCursorPos(from + new Vector2(inner - least, 0f));
+                if (ImGui.Button($"x##{CrossItem}", new Vector2(least, least)))
+                    actions.Add(cross);
+                Keep(CrossItem, items);
+            }
+
+            void Side(IReadOnlyList<Choice> choices)
+            {
+                var button = (inner - ((choices.Count - 1) * 8f)) / choices.Count;
+                var labels = choices.Select(choice => Broken(choice.Label, button - 8f)).ToList();
+                var height = Math.Max(least, labels.Max(label => ImGui.CalcTextSize(label).Y) + 6f);
+                for (var i = 0; i < choices.Count; i++)
+                {
+                    if (i > 0)
+                        ImGui.SameLine();
+                    Press(choices[i] with { Label = labels[i] }, index++, new Vector2(button, height), actions, items);
+                }
+            }
+        }
+
+        ImGui.End();
+        ImGui.PopStyleVar();
+        ImGui.PopStyleColor();
+    }
+
+    private const float CardText = 0.82f;
+
+    // A line of a label that is wider than its button goes on at the next line, so that no word is cut.
+    private static string Broken(string label, float room)
+    {
+        var lines = label.Split('\n').ToList();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var end = lines[i].Length;
+            while (ImGui.CalcTextSize(lines[i][..end]).X > room && lines[i].LastIndexOf(' ', end - 1) is var space and > 0)
+                end = space;
+            if (end == lines[i].Length)
+                continue;
+            lines.Insert(i + 1, lines[i][(end + 1)..]);
+            lines[i] = lines[i][..end];
+        }
+
+        return string.Join('\n', lines);
     }
 
     private void DrawSmall(Sheet sheet, WindowAction cross, Vector2 display, Vector4 inset, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)

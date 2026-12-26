@@ -62,7 +62,7 @@ internal static class FitCard
     });
 
     public static string NameOf(Guid? id, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
-        => bodies.FirstOrDefault(body => body.Id == id) is { } live ? live.Name ?? $"{live.ShownKind} {live.ShownId.ToString()[..8]}" : texts.Get("body.unnamed");
+        => bodies.FirstOrDefault(body => body.Id == id) is { } live ? live.Label : texts.Get("body.unnamed");
 
     public static AnswerCard.Answer Of(FitLine line, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
     {

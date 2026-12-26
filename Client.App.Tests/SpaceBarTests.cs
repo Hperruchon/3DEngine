@@ -69,7 +69,7 @@ public sealed class SpaceBarTests
     {
         using var wide = await FitScreen.Open(1440, 900, false);
         using var phone = await FitScreen.Open(384, 823, true);
-        string[] first = [.. new[] { "tool.snap", "fit.open", "tool.joint", "tool.fix-here" }.Select(phone.Ui.Pieces.Texts.Get)];
+        string[] first = [.. new[] { "tool.snap", "fit.open", "tool.joint", "tool.lid" }.Select(phone.Ui.Pieces.Texts.Get)];
         foreach (var screen in new[] { wide, phone })
         {
             screen.Press(SpaceBar.SpaceItem(Space.Assemble));
@@ -79,11 +79,11 @@ public sealed class SpaceBarTests
         }
 
         Assert.Equal(first, wide.Ui.Pieces.SpaceBar.Shown.Take(4));
-        Assert.Equal([.. first.Skip(1), first[0]], phone.Ui.Pieces.SpaceBar.Shown.Take(4));
+        Assert.Equal([.. first.Skip(1), phone.Ui.Pieces.Texts.Get("tool.fix-here")], phone.Ui.Pieces.SpaceBar.Shown.Take(4));
 
         // A tool that waits says for what, and gives no action.
-        phone.Press(SpaceBar.ToolItem("snap"));
-        Assert.Equal(phone.Ui.Pieces.Texts.Get("hint.snap"), phone.Ui.Pieces.SpaceBar.HintShown);
+        wide.Press(SpaceBar.ToolItem("snap"));
+        Assert.Equal(wide.Ui.Pieces.Texts.Get("hint.snap"), wide.Ui.Pieces.SpaceBar.HintShown);
     }
 
     // A tool that waits is quiet in the bar and in "Plus". Each other one is bright.

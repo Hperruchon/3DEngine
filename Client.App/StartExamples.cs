@@ -14,7 +14,7 @@ internal static class StartExamples
     private const double Gap = 0.2;
 
     public static IReadOnlyList<Command> Of(StartExample example, Guid group)
-        => [.. (example == StartExample.Axis ? Axis() : Arm()).Select(command => command with { GroupId = group })];
+        => [.. (example switch { StartExample.Axis => Axis(), StartExample.Arm => Arm(), _ => Lid() }).Select(command => command with { GroupId = group })];
 
     // A rail of 300, a stop at each end and a cart that stops 1 mm before each one.
     private static List<Command> Axis()
@@ -27,6 +27,18 @@ internal static class StartExamples
         list.Add(Join("fixed", rail, (-145, 0, 6), Up, East, left, (0, 0, -12), Down, East));
         list.Add(Join("fixed", rail, (145, 0, 6), Up, East, right, (0, 0, -12), Down, East));
         list.Add(Join("slider", rail, (0, 0, 6), East, Up, cart, (0, 0, -12 - Gap), West, Up) with { Distance = -60, LowerDistance = -109, UpperDistance = 109 });
+        return list;
+    }
+
+    // Row B5.3: the box of 100 by 60 by 30 inside, with the lid that the card makes first.
+    private static List<Command> Lid()
+    {
+        var list = new List<Command>();
+        var box = Box(list, "example.box", 100, 60, 30);
+        var hollow = new HollowBodyCommand { BodyId = box, Thickness = 2.4, OpenFaces = "+z", Keep = HollowBodyCommand.Inside };
+        list.Add(hollow);
+        var plan = LidPlan.OfBox(box, hollow, 100, 60, 30);
+        list.AddRange(plan.Commands(plan.Start, default));
         return list;
     }
 

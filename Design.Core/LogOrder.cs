@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core;
 
@@ -23,5 +24,22 @@ public static class LogOrder
         // No body has another handle today; such a body still comes, after the others, in the order of its identifier.
         bodies.AddRange(live.Values.OrderBy(body => body.Handle.Id));
         return bodies;
+    }
+
+    // Row B5.3 (TASK-0685): the number of each body that a step makes from no other body, in the order of the log from 1. A part with no name
+    // shows this number. A step that is undone and a part that is removed keep their number, so no other part takes it.
+    public static IReadOnlyDictionary<Guid, int> PartNumbers(IDocumentView document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var numbers = new Dictionary<Guid, int>();
+        foreach (var entry in document.Log)
+        {
+            if (ShapeStepList.Of(entry.Command) is not { Operands.Count: 0 } step)
+                continue;
+            foreach (var body in step.Copies.Prepend(entry.Command.CommandId))
+                numbers.TryAdd(body, numbers.Count + 1);
+        }
+
+        return numbers;
     }
 }

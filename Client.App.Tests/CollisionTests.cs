@@ -1,5 +1,6 @@
 using System.Globalization;
 using Client.App.Ui;
+using Client.Core.Input;
 using Client.Vulkan;
 using Design.Core.Commands;
 
@@ -102,6 +103,11 @@ public sealed class CollisionTests
         screen.Select(screen.Lid);
         Assert.False(pieces.StopAtContact);
         screen.Press(SpaceBar.MoreItem);
+        // The list is longer than its panel, so the wheel moves it to the line.
+        var at = screen.Ui.ItemRectangle(SpaceBar.LineItem(4))!.Value;
+        screen.Frame(new PointerSample(DeviceKind.Mouse, 1, 0, at.X + 20f, at.Y + 10f, 0, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 1), new WheelSample(-20, 1));
+        for (var i = 0; i < 20; i++)
+            screen.Frame();
         screen.Press(SpaceBar.LineItem(pieces.SpaceBar.Listed.ToList().IndexOf("Arrêter au contact")));
         Assert.True(pieces.StopAtContact);
         Assert.NotNull(screen.Ui.ItemRectangle(SpaceBar.ToolItem("joint")));

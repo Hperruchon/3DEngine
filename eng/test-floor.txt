@@ -9,4 +9,4 @@ Client.Core.Tests 413
 # The verification spike of the vision library (ADR-0042, TASK-0145).
 Client.OpenCv.Tests 3
 # The image test runs on Ubuntu only (ADR-0025 item 4, R-0040).
-Client.App.Tests 1373 linux=1469
+Client.App.Tests 1399 linux=1495

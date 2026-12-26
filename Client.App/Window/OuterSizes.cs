@@ -40,7 +40,7 @@ internal sealed class OuterSizes
             return measured.Text;
         if (measured.Mark == DimensionOverlay.Mark.Overall || selected is null)
             return measured.Text;
-        var name = selected.Name ?? $"{selected.ShownKind} {selected.ShownId.ToString()[..8]}";
+        var name = selected.Label;
         ImGui.PushFont(font);
         name = Theme.Fit(name, DimensionNameWidth);
         ImGui.PopFont();

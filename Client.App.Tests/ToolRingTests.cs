@@ -46,7 +46,7 @@ public sealed class ToolRingTests
     {
         var all = All();
         Assert.Empty(Faults(all));
-        Assert.Equal(["constraint", "drill-circle", "extrude", "fix-here", "function", "hide", "hole", "joint", "repeat", "show", "snap"], all.Where(tool => tool.Ring is not null).Select(tool => tool.Key).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(["constraint", "drill-circle", "extrude", "fix-here", "function", "hide", "hole", "joint", "lid", "repeat", "show", "snap"], all.Where(tool => tool.Ring is not null).Select(tool => tool.Key).Distinct().Order(StringComparer.Ordinal));
         Assert.Equal(["circle has two directions.", "Draw: extrude, line have one direction."], Faults([Tool("circle", 2, null) with { Space = Space.Draw }, Tool("extrude", 0, null) with { Space = Space.Draw }, Tool("circle", 0, null) with { Space = Space.Draw }, Tool("line", 0, null) with { Space = Space.Draw }]));
         Assert.NotEmpty(Faults([Tool("snap", 0, null), Tool("joint", 0, null)]));
     }
@@ -159,7 +159,7 @@ public sealed class ToolRingTests
         pieces.ToolRing.Open(width / 2.0, height / 2.0);
         screen.Frame();
         // No face is in the hand, so « Placer » waits and is not in the ring.
-        Assert.Equal(["function", "joint", "fix-here", "hide"], pieces.ToolRing.Tools);
+        Assert.Equal(["function", "joint", "lid", "fix-here", "hide"], pieces.ToolRing.Tools);
         Look("assemble");
         screen.Press(ToolRing.ToolItem("function"));
         Assert.False(pieces.ToolRing.Shown);

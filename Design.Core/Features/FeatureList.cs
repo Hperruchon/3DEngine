@@ -123,6 +123,13 @@ public sealed class FeatureList
     // ADR-0049 item 2: the Extrude in effect with the identifier, live or consumed, or null.
     public ExtrudeCommand? Extrude(Guid extrudeId) => ShapeStepList.Of(_creators.GetValueOrDefault(extrudeId))?.Profile;
 
+    // Row B5.3 (TASK-0685): what the card of a lid asks of a step in effect: its hollow, the cut that its lid closes and its move, or null.
+    public HollowBodyCommand? Hollow(Guid step) => Step(step)?.Hollow;
+
+    public Guid? CutOfLid(Guid step) => Step(step)?.CutOfLid;
+
+    public BodyPlacement? Move(Guid step) => Step(step)?.Move?.Placement;
+
     // ADR-0049 item 3: the distance of the last SetExtrudeDistance in effect for the extrude, or else its own distance.
     public double Distance(ExtrudeCommand extrude)
         => DistanceBefore(extrude, int.MaxValue);

@@ -82,7 +82,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     private readonly IWindowScene _scene = parts.Scene;
     private readonly IWindowPort _port = parts.Port;
     private readonly AppWindow _ui = parts.Ui;
-    private readonly BodyActions _actions = parts.Actions;
+    private readonly BodyActions _actions = Joined(parts);
     private readonly MessageLine _line = parts.Line;
     private readonly StepTexts _steps = parts.Steps;
     private readonly TurnActions _turn = parts.Turn;
@@ -167,6 +167,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         Bending.End();
         JoinArm.End();
         HoleArm.End();
+        LidArm.End();
         _line.Text = null;
     }
 
@@ -257,6 +258,12 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return true;
         }
 
+        if (LidArm.Box is not null && intent is CancelIntent { ByKey: true })
+        {
+            LidArm.End();
+            return true;
+        }
+
         // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
         if (Bending.Take(intent, out var bendingTap))
         {
@@ -286,12 +293,14 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction or JoinAction or HoleAction)
             {
                 Fits.End();
+                LidArm.End();
                 JoinArm.End();
                 HoleArm.End();
             }
             // A sketch takes the next taps, so the arms of « Réunir » and « Trou » end at its start.
             if (action is NewSketchAction or EditSketchAction or SketchOnSelectedFaceAction)
             {
+                LidArm.End();
                 if (HoleArm.Body is not null)
                     _line.Text = null;
                 JoinArm.End();
@@ -570,6 +579,21 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     JoinArm.End();
                     _line.Text = null;
                     break;
+                case LidAction lid:
+                    OpenLid(lid.Body);
+                    break;
+                case LidFieldAction field:
+                    OpenLidField(field.Field);
+                    break;
+                case LidChoiceAction choice:
+                    ChooseLid(choice);
+                    break;
+                case TurnLidAction turned:
+                    TurnLid(turned.Open);
+                    break;
+                case CloseLidAction:
+                    LidArm.End();
+                    break;
                 case HoleAction drill:
                     EndArms();
                     _actions.Select(drill.Body);
@@ -628,6 +652,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         Fits.End();
                         JoinArm.End();
                         HoleArm.End();
+                        LidArm.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }
