@@ -197,6 +197,7 @@ public static class HandlerCatalog
         new CheckMakingQueryHandler(), // ADR-0613, TASK-1221
         new GetWallRangeQueryHandler(), // ADR-0302, TASK-0663
         new CheckBendingQueryHandler(), // row S4.1, TASK-1617
+        new GetThinZonesQueryHandler(), // row S4.2, TASK-0820
         new GetBodiesQueryHandler(),
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
         new GetMotorsQueryHandler(), // ADR-0807 item 7, TASK-1626

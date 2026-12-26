@@ -19,7 +19,7 @@ public sealed record HeldBar
         Thickness = "thickness";
 
     // A print with a filling that is not known can be hollow inside when it is thicker than this (registry.md, section 12.1).
-    private const double ClosedThicknessMm = 2.4;
+    public const double ClosedThicknessMm = 2.4;
 
     private const double Margin = 1.2;
 
@@ -89,6 +89,12 @@ public sealed record HeldBar
         }
         return from <= to ? (from.Value, to.Value) : null;
     }
+
+    // The largest size with an error in the table, and the size that is made. A larger one has no numbers.
+    public static double LargestMm => Errors[^1].UpTo;
+
+    public static LowHigh MadeSize(double sizeMm)
+        => sizeMm > LargestMm ? Bar.NotKnown : new(sizeMm - Error(sizeMm), sizeMm, sizeMm + Error(sizeMm), ValueState.Chosen);
 
     private static double Error(double sizeMm) => Errors.First(error => sizeMm <= error.UpTo * (1 + Bar.OnTheLimit)).Error;
 

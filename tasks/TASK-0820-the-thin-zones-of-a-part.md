@@ -4,8 +4,8 @@ title: The app lists the thin zones of a part, and says how far a plate bends an
 status: Active
 phase: S4.2
 opened: 2026-12-26
-depends-on: [1202, 1617]
-governed-by: [0004, 0007, 0013, 0016, 0019, 0025, 0028, 0029, 0057, 0058, 0072, 0131, 0250, 0275, 0276, 0288, 0289, 0290, 0291, 0292, 0295, 0302, 0604, 0614, 0800, 0801, 0802, 0803]
+depends-on: [1617]
+governed-by: [0004, 0013, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0089, 0112, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0276, 0288, 0289, 0290, 0291, 0292, 0298, 0299, 0301, 0302, 0304, 0401, 0404, 0405, 0406, 0407, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0613, 0614, 0616, 0801, 0803, 0805, 0807, 0808, 0810, 0812, 0813]
 writes:
   create:
     - tasks/TASK-0820-the-thin-zones-of-a-part.md
@@ -22,6 +22,7 @@ writes:
     - Design.Core/Hosting/HandlerCatalog.cs
     - Design.Core/Queries/CheckBendingQueryHandler.cs
     - Design.Mechanics/Bars/Bar.cs
+    - Design.Mechanics/Bars/HeldBar.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - docs/CURRENT-STATE.md
@@ -38,7 +39,6 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
-    - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/quick-check/slow-tests.txt
     - eng/test-floor.txt
@@ -72,14 +72,15 @@ An agent asks for the thin zones of a body, and gets each one with its faces, it
 
 ## Acceptance criteria
 
-- [ ] STR-21 and STR-22 pass, and their planted errors fail.
-- [ ] Box 1 gives four walls, one floor, one lid and two arms, each with its held edges.
-- [ ] The thinnest wall of `CheckWallsAndGaps` is in the list.
-- [ ] A zone outside a law has a reason and no number.
+- [x] STR-21 and STR-22 pass, and their planted errors fail.
+- [x] Box 1 gives four walls, one floor, one lid and two arms, each with its held edges.
+- [x] The thinnest wall of `CheckWallsAndGaps` is in the list.
+- [x] A zone outside a law has a reason and no number.
 
 ## Progress
 
 - 2026-12-26: The row is open.
+- 2026-12-26: The laws, the list of zones, the query, their tests and ADR-0407 exist. The review by another agent is next.
 
 ## Outcome
 
@@ -87,4 +88,6 @@ Open.
 
 ## Method
 
-Self-review: open.
+Self-review: a judge with its own model of blocks compared the list on 48,000 random bodies, in three turns each. It found one false held side beside an arm, and it is corrected: that
+side is now `partly-held`. The second way for the plates is finite differences at five ratios. Five faults were planted and each one failed a test: a holder of 1.2 h,
+no `partly-held`, a series with no sign, a low side of 1/2, and a tongue with the ends of a bridge.

@@ -137,7 +137,6 @@ Design.Electric.FuseModel.SafeAmps(double) : used by row S5.10
 Design.Electric.Signals.PinCurrents(System.Collections.Generic.IReadOnlyCollection<double>, double?, double?) : used by row S5.10
 Design.Electric.WireHeat.HeatFactor : used by row S5.10
 Design.Electric.WireHeat.SecondsOfShortCircuit(double, double) : used by row S5.10
-Design.Mechanics.Bars.Bar.Lengthening(Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh) : used by row S4.2
 Design.Mechanics.Bars.Catch : used by row B5.6
 Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Bars.SideArms : used by row B5.6

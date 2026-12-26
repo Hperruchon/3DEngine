@@ -105,7 +105,7 @@ Module Design.Mechanics comes from row S1.1: plain numbers in and out, no packag
 - The saved form of a value is `DataValue` (registry.md 3.1), with its states.
 - Query CheckCatch: lidBodyId, boxBodyId, catchId, contentsMass (optional). Result: weight, hold low/high, open low/high, strain low/high, sureMass, worstTilt, four words, decidingValue, unverified list.
 - Query CheckBending: bodyId, heldFaces, forcePoint, forceDirection, forceLow, forceHigh, ends (held, resting, unknown), materialId. Result: length, width, thickness, bend, strain, word, decidingValue, unverified list.
-- Query GetThinZones: bodyId. Result: faces, kind, sizes.
+- Query GetThinZones: bodyId, force (optional). Result: faces, kind, held edges, sizes, bend low/high, force along the bar low/high, and the reasons (ADR-0407).
 - All three use ISplitQueryHandler (ADR-0276): copy under the lock, calculate outside.
 - Commands AddStrengthCheck, SetStrengthCheck, RemoveStrengthCheck, with the fields of registry.md 5.1. They save the QUESTION in the document. This is optional added data: answer 71 A permits it if each test project still opens with the same design and another agent has read the ADR.
 - The RESULT is never in the log. It goes to the results file beside the project: check id, version of the drawing, of the material and of the program, settings, date, numbers, word. A changed input gives "périmé".

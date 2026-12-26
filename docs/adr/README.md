@@ -315,6 +315,7 @@ names. Do not read all of them.
 | [0404](0404-the-error-of-three-grids.md) | The error of three grids comes from the whole part and the slowest order | Accepted | Calculation, strength | — | — |
 | [0405](0405-a-brick-that-a-solid-cuts.md) | A brick that a solid cuts has one copy for each piece of its material | Amended | Calculation, strength | — | 0406 |
 | [0406](0406-any-closed-solid-in-bricks.md) | Any closed solid cuts the bricks, and the calculation chooses its grids | Accepted | Calculation, strength | 0405 | — |
+| [0407](0407-the-thin-zones-of-a-part.md) | The app lists the thin zones of a part, and gives a number only when a law covers the zone | Accepted | Calculation, strength | — | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
 | [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Amended | Window, assembly | 0229 | 0307 |
