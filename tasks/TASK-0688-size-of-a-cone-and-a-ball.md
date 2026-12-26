@@ -1,7 +1,7 @@
 ---
 id: 0688
 title: The size of a cone and of a ball
-status: Active
+status: Done
 phase: B2.16
 opened: 2026-12-26
 depends-on: [0687]
@@ -73,7 +73,7 @@ A cone and a ball kept the size of their create (row B2.16). A box and a cylinde
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.792
 
 ## Method
 

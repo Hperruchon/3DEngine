@@ -1848,7 +1848,7 @@ What is missing: the window (S5.8), and a sheet of the library with the place of
 
 New tests: 16. New diagnostic codes: none. Open findings: none.
 
-## v0.783 — The page « Fabriquer » (B7.7, TASK-0687)
+## v0.791 — The page « Fabriquer » (B7.7, TASK-0687)
 
 In the space « Fabriquer », the list of the parts is the page of the making. Each part has its word, its making and its material. A choice is one step of Undo, and
 it brings the sheet of the library one time. The card says each reason of `CheckMaking`. The page makes the files of B7.6, and it says when a file is old.
@@ -1857,7 +1857,7 @@ The page calculates nothing: `MakingChecks` asks the queries off the thread of t
 Proofs, on Windows only: one test with the mouse on a PC and by touch on a phone size, and pictures in both sizes. The real phone was not tried. What is missing: the face on the plate, the filling and a swipe on the phone.
 New tests: 2. New diagnostic codes: none. Open entries: none new.
 
-## v0.784 — The size of a cone and of a ball (B2.16, TASK-0688)
+## v0.792 — The size of a cone and of a ball (B2.16, TASK-0688)
 
 A cone and a ball take a new size, as a box and a cylinder do. The window, the field for an order and the agent change them, and each later step follows.
 `SetConeSize` and `SetSphereSize` follow ADR-0245 (ADR-0313). The changed body is equal to a new body of that size. A torus keeps its size.
