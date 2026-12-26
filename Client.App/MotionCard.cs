@@ -38,7 +38,7 @@ internal static partial class MotionCard
         ("the stepper turns faster", "motion.why-steps"),
         ("the motor does not follow its order", "motion.why-weak"),
         ("the motor is late on the way", "motion.why-late"),
-        ("the high estimate of the air", "motion.why-air"),
+        ("the high estimate of the air", "motion.why-air"), ("the area of a moving body", "motion.why-air-area"),
         ("the motor gives more than its sheet permits", "motion.why-long"),
         ("a value is only supposed", "motion.why-supposed"),
         ("the play of the gears", "motion.why-play"),

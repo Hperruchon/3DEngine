@@ -19,6 +19,7 @@ writes:
     - Design.Core/Queries/CheckMotionQueryHandler.cs
     - Design.Mechanics/Motion/LinkedParts.cs
     - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Mechanics/CheckMotionSupplyTests.cs
     - Design.Tests/Mechanics/MotionInputsTests.cs
     - docs/**
     - eng/**
@@ -48,6 +49,9 @@ A real calculation of the air, a wing, a propeller, and the push on a whole mach
 ## Progress
 
 - 2026-12-26: the code, the tests and the documents are complete. The review starts.
+- 2026-12-26: the review gave three findings, and each one is corrected. A shared supply could stay "good", because no push
+  is the worst one for two motors: 1.05 A was "good" and is "it depends". The card said "does not change the answer" when a
+  line was not good. A part with no shape had a false reason. No input is known that reaches the last two.
 
 ## Outcome
 

@@ -28,11 +28,13 @@ calculation again with this force in six directions. A direction in space can mi
 2. The force becomes an effort on each joint before the part. The effort is the force multiplied by its largest arm. It is
    at least the effort of the same force in each direction.
 3. The calculation runs again with four pushes: against the motion, with the weight, all plus and all minus.
+   The check of the supply runs one time, with the efforts of the four pushes together. The worst push of one motor can be
+   different from the worst push of the next motor, and their source gives the sum.
 4. If a good line is not good with one push, the line is "it depends" with the reason of the air. A refused line stays
    refused.
-5. If a moving part has no known shape, there is no estimate, and its good lines are "it depends".
+5. If a moving part has no known shape, there is no estimate, and its good lines are "it depends" with this reason.
 6. The estimate is not a proof. The card names the air as not counted in each case. It adds "does not change the answer"
-   only when the four pushes ran and changed no line.
+   only when each line is good and the four pushes changed no line.
 7. The push on a whole machine on a floor has no estimate. The card then names the air with no other statement.
 
 ## Alternatives considered

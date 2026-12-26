@@ -44,6 +44,7 @@ internal sealed class MotionCheck
     public const string TooMuchEffort = "the motor gives more than its sheet permits for this time";
     public const string OthersNotGood = "another part of the machine is not good";
     public const string AirDecides = "the high estimate of the air changes the answer";
+    public const string NoAirShape = "the area of a moving body is not known, so the air has no estimate";
     public const string AirIsSmall = "the air (its high estimate does not change the answer)";
     public const string NoAir = "the air";
     public const string Supposed = "a value is only supposed or has no sides";
@@ -187,22 +188,24 @@ internal sealed class MotionCheck
                     others = [.. machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, []))];
                 else if (wiring is not null)
                 {
-                    (var supplies, others) = check.Supplies(wiring);
+                    (var supplies, others) = check.Supplies(wiring, [check]);
                     var bad = lines.Any(line => line.Verdict != Verdict.Good);
                     lines = supplies.Any(line => line.Verdict != Verdict.Good) ? [.. lines.Select(NotAlone)] : lines;
                     lines.AddRange(bad ? supplies.Select(NotAlone) : supplies);
                     others = lines.Any(line => line.Verdict != Verdict.Good) ? [.. others.Select(NotAlone)] : others;
                 }
                 checks = check.checks;
+                var hasShapes = machine.Parts.All(part => !part.Moves || part.Air is not null);
                 var good = lines.Concat(others).Where(line => line.Verdict == Verdict.Good).Select(line => line.Name).ToHashSet();
                 if (good.Count > 0)
                 {
-                    good.IntersectWith(check.NotGoodInAir(query.Volts, check.legs.Count > 0 ? null : wiring, workers ?? Environment.ProcessorCount) ?? good);
+                    if (hasShapes)
+                        good.IntersectWith(check.NotGoodInAir(query.Volts, check.legs.Count > 0 ? null : wiring, workers ?? Environment.ProcessorCount));
                     if (good.Count > 0)
                         (lines, others) = ([.. lines.Select(InAir)], [.. others.Select(InAir)]);
-                    else if (!stands)
+                    else if (!stands && lines.Concat(others).All(line => line.Verdict == Verdict.Good))
                         air = AirIsSmall;
-                    ResultLine InAir(ResultLine line) => line.Verdict == Verdict.Good && good.Contains(line.Name) ? line with { Verdict = Verdict.Depends, Reason = AirDecides } : NotAlone(line);
+                    ResultLine InAir(ResultLine line) => line.Verdict == Verdict.Good && good.Contains(line.Name) ? line with { Verdict = Verdict.Depends, Reason = hasShapes ? AirDecides : NoAirShape } : NotAlone(line);
                 }
             }
         }
@@ -235,23 +238,28 @@ internal sealed class MotionCheck
     internal static ResultLine NotAlone(ResultLine line) => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line;
 
     // The circuit of each motor that has a wire. The efforts come from the runs of the words of the motors.
-    private (List<ResultLine> Needed, List<ResultLine> Others) Supplies(MotionWiring wiring) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
+    // With the air, the runs of each push come together: the worst side of one motor can be in another push than the worst side of the next motor.
+    private (List<ResultLine> Needed, List<ResultLine> Others) Supplies(MotionWiring wiring, IReadOnlyList<MotionCheck> all) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
     {
         var drive = drives[motor.Joint];
-        var known = steps.GetValueOrDefault(motor.Joint);
-        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, known.Runs ?? [], drive?.Fault ?? (motor.IsStepper ? MotorSupplyCheck.Stepper : known.Runs is null ? MotorSupplyCheck.OtherMotor : null), known.IsSure);
+        var known = all.Select(check => check.steps.GetValueOrDefault(motor.Joint)).ToList();
+        List<MotionStep>? runs = known.Any(one => one.Runs is null) ? null : [.. known.SelectMany(one => one.Runs)];
+        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, runs ?? [], drive?.Fault ?? (motor.IsStepper ? MotorSupplyCheck.Stepper : runs is null ? MotorSupplyCheck.OtherMotor : null), known.All(one => one.IsSure));
     })], orders.End, stop).Lines();
 
-    // The names of the lines that are not good by themselves with the high estimate of the air, or null when a moving part has no shape for it (row S3.11).
+    // The names of the lines that are not good by themselves with the high estimate of the air (row S3.11).
     // Each push is one more check of the same machine. The way of the air can make a motor easier, so a refused line never becomes good.
-    private HashSet<string>? NotGoodInAir(double? volts, MotionWiring? wiring, int workers)
-        => machine.Parts.Any(part => part.Moves && part.Air is null) ? null : [.. ParallelRuns.Of(Enum.GetValues<AirPush>().Length, workers, push =>
+    private HashSet<string> NotGoodInAir(double? volts, MotionWiring? wiring, int workers)
+    {
+        var pushes = ParallelRuns.Of(Enum.GetValues<AirPush>().Length, workers, push =>
         {
             var check = new MotionCheck(machine, motion, orders, volts, stop, (AirPush)push) { legs = legs };
             var motors = check.Motors(_ => { });
-            var (supplies, others) = wiring is null ? ([], []) : check.Supplies(wiring);
-            return motors.Concat(check.Springs(motors)).Concat(supplies).Concat(others).Where(line => line.Verdict != Verdict.Good && line.Reason != OthersNotGood).Select(line => line.Name).ToList();
-        }).SelectMany(names => names)];
+            return (Check: check, Lines: motors.Concat(check.Springs(motors)).ToList());
+        });
+        var (supplies, others) = wiring is null ? ([], []) : Supplies(wiring, [.. pushes.Select(push => push.Check)]);
+        return [.. pushes.SelectMany(push => push.Lines).Concat(supplies).Concat(others).Where(line => line.Verdict != Verdict.Good && line.Reason != OthersNotGood).Select(line => line.Name)];
+    }
 
     private static int WorstFirst(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
 

@@ -36,18 +36,20 @@ public sealed class AirOnJoints(LinkedParts linked, IReadOnlyList<AirShape?> par
                 continue;
             var (body, air) = (bodies[part], medium.At(bodies[part].Position + bodies[part].Turn * shape.Middle, time));
             var (speed, acceleration) = (0.0, 0.0);
+            var (own, turn) = turning[part];
+            var columns = linked.Columns(bodies, part, body.Position);
             Array.Clear(levers);
             foreach (var corner in shape.Corners)
             {
                 // A speed and a lever change evenly in the box, so a corner has the largest one.
                 var arm = body.Turn * corner;
                 speed = Math.Max(speed, (body.Velocity + body.TurnRate.Cross(arm) - air.Velocity).Length());
-                var (own, turn) = turning[part];
                 var most = (own + turn.Cross(arm) + body.TurnRate.Cross(body.TurnRate.Cross(arm))).Length();
-                foreach (var (joint, column) in linked.Columns(bodies, part, body.Position + arm).Index())
+                for (var joint = 0; joint < columns.Length; joint++)
                 {
-                    levers[joint] = Math.Max(levers[joint], column.Velocity.Length());
-                    most += orders[joint].LargestAcceleration * column.Velocity.Length();
+                    var lever = (columns[joint].Velocity + columns[joint].TurnRate.Cross(arm)).Length();
+                    levers[joint] = Math.Max(levers[joint], lever);
+                    most += orders[joint].LargestAcceleration * lever;
                 }
 
                 acceleration = Math.Max(acceleration, most);

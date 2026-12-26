@@ -217,6 +217,36 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         Assert.Equal(Verdict.Good, answer.Verdict);
     }
 
+    // One light plate goes down with its weight, and one turns level to its minus side. No push of the air is the worst one for both motors, and their source gives the sum.
+    [Fact]
+    public async Task The_Air_On_Two_Motors_Of_One_Source_Counts_Together()
+    {
+        var project = new MachineReaderTests.Project();
+        var wiring = new WiringProject(project.Session);
+        var trunk = await project.Box((-10, -10, -10), (20, 20, 20));
+        Guid[] pivots = [await project.Join(JointRecord.Pivot, trunk, "+y", await project.Box((0, 10, -100), (200, 2, 200), "100")),
+            await project.Join(JointRecord.Pivot, trunk, "+z", await project.Box((-200, -100, 300), (200, 200, 2), "100"))];
+        var servo = await wiring.Sheet(Servo());
+        var wire = await wiring.Sheet(WiringProject.Text("wire", values: "ohmPerMetre20 0.05 ohm/m, coreMm2 0.33 mm2, coreDiameter 0.8 mm, outerDiameter 1.6 mm, insulationCelsius 200 C"));
+        var power = await wiring.Part("supply", "p plus, m minus", "voltsLow 7.1 V, voltsHigh 7.2 V, ampsRated 1.05 A, ampsLimitMax 1.05 A, takesCurrentBack yes");
+        foreach (var pivot in pivots)
+        {
+            var part = await wiring.Applied(new AddComponentCommand { ComponentName = "Servo", SheetId = servo }, "componentId");
+            await wiring.Wire(power, "p", part, "p", wire, "300");
+            await wiring.Wire(part, "m", power, "m", wire, "300");
+            await project.Do(new AddMotorCommand { SheetId = servo, JointId = pivot, ComponentId = part }, "motorId");
+        }
+
+        var motion = await project.Do(new AddMotionCommand
+        {
+            MotionName = "Two", HeldBodyIds = trunk.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1, AllowedTurn = "1",
+            Orders = $$"""[{"do":"start","axis":"joint:{{pivots[0]}}","at":"-10","unit":"deg"},{"do":"start","axis":"joint:{{pivots[1]}}","at":"0","unit":"deg"},{"do":"together","lines":[[{"do":"moveTo","axis":"joint:{{pivots[0]}}","to":"0","unit":"deg","in":"0.3"}],[{"do":"moveTo","axis":"joint:{{pivots[1]}}","to":"-10","unit":"deg","in":"0.3"}]]}]""",
+        }, "motionId");
+        var answer = (await project.Session.Query<CalculationAnswer>(new CheckMotionQuery { MotionId = motion, Volts = 7.4 })).Result!;
+        Assert.Equal(Verdict.Depends, answer.Lines[0].Verdict);
+        Assert.Contains(answer.Lines, line => line.Reason == MotionCheck.AirDecides);
+    }
+
     // A second motor that has no motion can be blocked, so nobody knows the voltage of the first one.
     [Fact]
     public async Task Another_Motor_Of_The_Circuit_With_No_Motion_Is_Named()

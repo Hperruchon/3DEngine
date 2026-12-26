@@ -682,6 +682,7 @@
   "motion.stopped": "You stopped the calculation. Play starts it again.",
   "motion.title": "Motion: {0}",
   "motion.why-air": "It depends on the air: its high estimate changes the answer for {0}.",
+  "motion.why-air-area": "It depends on the air: the area of a moving part is not known ({0}).",
   "motion.why-almost": "Nothing slips, but a value is not certain or is too near to a limit.",
   "motion.why-below": "The machine starts below the floor.",
   "motion.why-contact": "The calculation does not know if the parts touch during the motion.",
