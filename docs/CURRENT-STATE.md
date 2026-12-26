@@ -1836,3 +1836,14 @@ In `CheckFits`, a flat face can stop a true round surface at an edge (`TrueRound
 This rule can only take a "good" away. No shape is known where the old rule gave a false "good". The test of the space fails without the rule. Proofs, on Windows only.
 
 New tests: 2. New diagnostic codes: none. Open findings: none.
+
+## v0.782 — The way of a plug and the heat of a closed box (S5.12, TASK-1661)
+
+`CheckPlugAccess` says if the plug of an electric part can leave in a straight line, and if it passes in a round hole. A sheet can give the place, the way and the size of a plug. `CheckBoxHeat`
+gives the lowest and the highest air temperature of a closed PLA box from its watts and its walls. ADR-0828 gives the rules. A shape that is not one plain box gives "not verified".
+
+Proofs, on Windows only: cases 29 to 31, two independent judges on random boxes, two planted faults. Another agent found two false "good" (a divided box, a pocket in a thick wall) and four smaller faults. Each one is corrected and is a test. No agent read the last two corrections.
+
+What is missing: the window (S5.8), and a sheet of the library with the place of its plug. The formula of section 4.9 gives a temperature that is too low for a small box with thick walls. `docs/limits.md` gives the other limits.
+
+New tests: 16. New diagnostic codes: none. Open findings: none.

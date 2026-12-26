@@ -159,6 +159,11 @@ public sealed class PlugAccessTests
         bench = await Bench.Of();
         await bench.Moved(await bench.Project.Applied(new CreateCylinderCommand { Radius = 20, Height = 40 }, "bodyId"), [15, 24.90001, 0]);
         Assert.Equal(("depends", "near", ""), await Answer(bench));
+        // The same, when the round body is a part of the electric part.
+        bench = await Bench.Of(size: [10, 60, 10]);
+        var round = await bench.Moved(await bench.Project.Applied(new CreateCylinderCommand { Radius = 20, Height = 40 }, "bodyId"), [15, 24.90001, 0]);
+        await bench.Project.Applied(new UnionCommand { FirstBodyId = await bench.Body(), SecondBodyId = round }, "bodyId");
+        Assert.Equal(("depends", "own-shape", ""), await Answer(bench));
     }
 
     [NativeManifoldFact]

@@ -1,7 +1,7 @@
 ---
 id: 1661
 title: The way of a plug, its hole, and the heat of a closed box
-status: Active
+status: Done
 phase: S5.12
 opened: 2026-12-26
 depends-on: [0825]
@@ -62,10 +62,11 @@ Row S5.12 of `docs/design/order.md` (EL-13). Two queries say if the plug of a pa
 
 - 2026-12-26: The code and its tests are written. The random judges agree with the code.
 - 2026-12-26: The review found one false "good" (a divided box) and three medium faults. Each one is corrected, and its input is a test.
+- 2026-12-26: The second look found a pocket in a thick floor and a round part of the own body. Both are corrected and are tests. The formula of section 4.9 stays: it is too low for thick walls.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.782
 
 ## Method
 

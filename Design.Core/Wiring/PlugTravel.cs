@@ -13,7 +13,7 @@ internal sealed class PlugTravel
     private sealed record Obstacle(Guid Id, KernelSolid Solid, double Depth);
 
     private readonly PlugPlace? _place;
-    private readonly KernelSolid? _own;
+    private readonly Obstacle? _own;
     private readonly List<Obstacle> _others = [];
     private readonly List<Guid> _unread = [];
     private readonly double? _length;
@@ -28,10 +28,11 @@ internal sealed class PlugTravel
         {
             var id = record.Handle.Id;
             var (solid, _) = MeasureTarget.SolidOf(document, record);
-            if (solid is not null && id == own!.Handle.Id)
-                _own = solid;
-            else if (solid is not null)
-                _others.Add(new(id, solid, new RoundFaces(solid, KernelProjection.Curves(document, id)).Depth));
+            Obstacle? read = solid is null ? null : new(id, solid, new RoundFaces(solid, KernelProjection.Curves(document, id)).Depth);
+            if (read is not null && id == own!.Handle.Id)
+                _own = read;
+            else if (read is not null)
+                _others.Add(read);
             else if (id == own!.Handle.Id || UnreadBodies.CanBeIn(document, backend, record, zone))
                 _unread.Add(id);
         }
@@ -84,12 +85,12 @@ internal sealed class PlugTravel
         return OwnShape(place, ct);
     }
 
-    // The part is a rough shape, and the seated plug is in it. Only its material in front of the plug can stop it, and the true part can have less.
+    // The part is a rough shape, and the seated plug is in it. Only its material in front of the plug can stop it, and the true part can have less. A round face makes the way larger, as for each other body.
     private PlugWay OwnShape(PlugPlace place, CancellationToken ct)
     {
-        if (_own is null || place.Swept(place.Length + FitTable.OnLimit, 2 * place.Length, -FitTable.OnLimit) is not { } front)
+        if (_own is not { Depth: var depth } own || place.Swept(place.Length + FitTable.OnLimit - depth, (2 * place.Length) + depth, depth - FitTable.OnLimit) is not { } front)
             return Answer(Verdict.Good, "free", []);
-        var (isRead, shared) = Shared(front, _own, ct);
+        var (isRead, shared) = Shared(front, own.Solid, ct);
         return isRead ? shared is null ? Answer(Verdict.Good, "free", []) : Answer(Verdict.Depends, "own-shape", []) : Answer(Verdict.NotVerified, "too-much-work", []);
     }
 

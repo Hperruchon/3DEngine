@@ -16,12 +16,15 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
     // The faces that look the same way in one space cover it one time. The rim of a lid adds a small part. More is a second wall.
     private const double InsideMost = 1.15;
 
+    // A face in a wall that looks back to the outside closes a pocket, and its air is not the air of the box. The seats of the screws take less than this part of a side.
+    private const double PocketMost = 0.02;
+
     // The middle of the space has no material, so nothing divides it. Only bosses and ribs can be nearer to a wall than this, in mm, or than a quarter of a small space.
     private const double NearWall = 5;
 
     private sealed record Flat((double X, double Y, double Z) Normal, double Offset, double Area);
 
-    private sealed record Side(double Outside, double Rectangle, bool HasInside, double Near, double Far, double Second);
+    private sealed record Side(double Outside, double Rectangle, bool HasInside, double Near, double Far, double Second, bool HasPocket);
 
     // Null: the shape is not a box with one space, so the calculation does not cover it.
     public static BoxWalls? Of(KernelSolid solid, CancellationToken ct)
@@ -54,7 +57,7 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
     {
         List<(double Low, double High)> inside = [.. spans.Select((span, i) => (span.Low + sides[(2 * i) + 1].Far, span.High - sides[2 * i].Far))];
         List<double> lengths = [.. inside.Select(span => span.High - span.Low)];
-        if (lengths.Any(length => length <= FitTable.OnLimit) || Enumerable.Range(0, 6).Any(side => sides[side].Second > InsideMost * lengths[((side / 2) + 1) % 3] * lengths[((side / 2) + 2) % 3]))
+        if (lengths.Any(length => length <= FitTable.OnLimit) || sides.Exists(side => side.HasPocket) || Enumerable.Range(0, 6).Any(side => sides[side].Second > InsideMost * lengths[((side / 2) + 1) % 3] * lengths[((side / 2) + 2) % 3]))
             return false;
         var free = lengths.Select(length => Rational.FromDouble(length - (2 * Math.Min(NearWall, length / 4)))).ToList();
         var centre = inside.Select(span => (span.Low + span.High) / 2).ToList();
@@ -65,17 +68,17 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
 
     private static Vector3R Exact((double X, double Y, double Z) way) => Vector3R.FromDoubles(way.X, way.Y, way.Z);
 
-    // One side of the box. Second is the area of the faces behind it that look the same way.
+    // One side of the box. Second is the area of the faces behind it that look the same way. A pocket has one of them in the wall.
     private static Side Of(List<Flat> flats, (double X, double Y, double Z) way, double end, double length, double rectangle)
     {
         var outside = 0.0;
-        var second = 0.0;
+        List<(double Depth, double Area)> second = [];
         foreach (var flat in flats.Where(flat => LengthTolerance.Parallel(flat.Normal, way) == LengthTolerance.Direction.Same))
         {
             if (flat.Offset >= end - FitTable.OnLimit)
                 outside += flat.Area;
             else
-                second += flat.Area;
+                second.Add((end - flat.Offset, flat.Area));
         }
 
         var inside = flats.Where(flat => LengthTolerance.Parallel(flat.Normal, way) == LengthTolerance.Direction.Opposite)
@@ -85,10 +88,10 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
         {
             sum += area;
             if (sum >= InsideLeast * rectangle)
-                return new(outside, rectangle, true, inside[0].Depth, depth, second);
+                return new(outside, rectangle, true, inside[0].Depth, depth, second.Sum(flat => flat.Area), second.Where(flat => flat.Depth < depth - FitTable.OnLimit).Sum(flat => flat.Area) > PocketMost * rectangle);
         }
 
-        return new(outside, rectangle, false, 0, 0, second);
+        return new(outside, rectangle, false, 0, 0, second.Sum(flat => flat.Area), false);
     }
 
     // The three directions of the sides: the two largest flat faces at a right angle, and the direction across them.

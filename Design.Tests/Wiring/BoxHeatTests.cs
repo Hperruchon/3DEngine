@@ -128,11 +128,13 @@ public sealed class BoxHeatTests
         var closed = await Hollow(project, size, walls);
         await Expect($"{closed},{await Box(project, [2, 46, 36], [30, 25, 20])}", 0.1, "not-verified", "walls-unknown");
         await Expect($"{closed},{await Box(project, [200, 200, 2], [30, 25, -1])}", 0.1, "not-verified", "walls-unknown");
-        // The inputs of the reviewer: a small space in one corner, a wall in the middle of thick walls, and a large opening in the top and the bottom.
+        // The inputs of the reviewer: a small space in one corner, a wall in the middle of thick walls, a pocket in a thick floor, and a large opening in the top and the bottom.
         size = [100, 60, 30];
         var corner = $"{await Box(project, [2, 28, 26], [29, 16, 15])},{await Box(project, [26, 2, 26], [15, 29, 15])}";
         await Expect($"{await Hollow(project, size, walls)},{corner}", 1.3, "not-verified", "walls-unknown");
         await Expect($"{await Hollow(project, size, [5, 5, 5, 5, 5, 5])},{await Box(project, [2, 50, 20], [50, 30, 15])}", 1.2, "not-verified", "walls-unknown");
+        var pocket = await project.Applied(new SubtractCommand { MinuendBodyId = Guid.Parse(await Hollow(project, [100, 60, 60], [2, 2, 2, 2, 16, 2])), SubtrahendBodyId = await Box(project, [30, 25, 10], [50, 29.5, 7]) }, "bodyId");
+        await Expect($"{pocket}", 1.5, "not-verified", "walls-unknown");
         var open = new SubtractCommand { MinuendBodyId = Guid.Parse(await Hollow(project, size, walls)), SubtrahendBodyId = await Box(project, [35, 40, 50], [50, 30, 15]) };
         await Expect($"{await project.Applied(open, "bodyId")}", 8.5, "depends", "not-closed");
     }
