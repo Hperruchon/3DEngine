@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 114 commands and 17 of the 49 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 63 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 120 commands and 17 of the 51 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 69 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
@@ -36,7 +36,8 @@ adds it.
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
-- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`;
+- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
+  `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
@@ -46,6 +47,10 @@ adds it.
 Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges`,
 `RoundEdges`), B4.4 (`HollowBody`), B5.3 (`CutForLid`, `CreateLid`, `SetLid`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
+
+`CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
+It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
+The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 

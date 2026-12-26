@@ -151,6 +151,7 @@ public sealed class BodyWithAFaultTests : IDisposable
 
     // Item 2: each query whose name starts with "Check", with its answer about a Document that holds a body with a fault: the code of the
     // refusal, or the outcome. A new check has no line here, so this test fails until its author gives it one.
+    // CheckElectric reads no body: it reads the data sheets and the connections.
     [NativeManifoldFact]
     public async Task No_Check_Passes_Over_A_Body_With_A_Fault()
     {
@@ -187,7 +188,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ["CheckTravel"] = (() => Asked<TravelInfo>(new CheckTravelQuery { JointId = joint }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckWallsAndGaps"] = (() => Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{part.Body}", WallRequirementId = wall }, info => info.Limits[0].Outcome), DiagnosticCodes.GeomBodyFaulted),
         };
-        Assert.Equal(HandlerCatalog.QueryHandlers().Select(handler => handler.QueryName).Where(name => name.StartsWith("Check", StringComparison.Ordinal)).Order(), checks.Keys.Order());
+        Assert.Equal(HandlerCatalog.QueryHandlers().Select(handler => handler.QueryName).Where(name => name.StartsWith("Check", StringComparison.Ordinal) && name != "CheckElectric").Order(), checks.Keys.Order());
 
         foreach (var (name, (ask, expected)) in checks)
             Assert.False((await ask()).StartsWith(expected, StringComparison.Ordinal), $"{name} says \"{expected}\" before the fault, so the test proves nothing.");

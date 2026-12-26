@@ -247,11 +247,15 @@ internal sealed class CircuitIsland
         var open = wires.Where(i => circuit.Conductors[i].Ohm == 0).Select(i => (From: circuit.Conductors[i].A, To: circuit.Conductors[i].B, Amps: wireAmps, At: i))
             .Concat(sources.Where(i => circuit.Sources[i].Ohm == 0).Select(i => (From: circuit.Sources[i].Minus, To: circuit.Sources[i].Plus, Amps: sourceAmps, At: i)))
             .Where(element => element.From != element.To).ToList();
-        bool IsLast(int net) => open.Count(element => element.From == net || element.To == net) == 1;
+        var left = new int[circuit.Nets];
+        foreach (var (from, to, _, _) in open)
+            (left[from], left[to]) = (left[from] + 1, left[to] + 1);
+        bool IsLast(int net) => left[net] == 1;
         while (open.FindIndex(element => IsLast(element.From) || IsLast(element.To)) is >= 0 and var next)
         {
             var (from, to, amps, at) = open[next];
             amps[at] = Flow(from, to, IsLast(from) ? -leaving[from] : leaving[to]);
+            (left[from], left[to]) = (left[from] - 1, left[to] - 1);
             open.RemoveAt(next);
         }
     }

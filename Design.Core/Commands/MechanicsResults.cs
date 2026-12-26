@@ -5,6 +5,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Schema;
+using Design.Contracts.Wiring;
 using Design.Core.Data;
 using Design.Values;
 
@@ -145,6 +146,8 @@ internal static class MechanicsResults
             return ("motor", motor.Id);
         foreach (var component in document.Records<ComponentRecord>().Where(component => component.SheetId == sheetId))
             return ("component", component.Id);
+        foreach (var wire in document.Records<ConnectionRecord>().Where(wire => wire.WireSheetId == sheetId))
+            return ("connection", wire.Id);
         foreach (var spring in document.Records<SpringRecord>().Where(spring => spring.SheetId == sheetId))
             return ("spring", spring.Id);
         foreach (var transmission in document.Records<TransmissionRecord>().Where(transmission => transmission.SheetId == sheetId))

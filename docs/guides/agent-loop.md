@@ -194,6 +194,11 @@ refused, or an answer does not have its shape, the test fails.
   `driver`, `card`, `sensor`, `switch`, `fuse`, `wire`, `cable` or `connector`. The sheet can have `connectors`, `pins`, `links`, and for a fuse `tables`. Each number needs its `state` and its
   `source`. Leave out a number that you do not know: do not write a typical one. `AddComponent` takes `name`, `sheetId` and an optional `bodyId`. `SetComponentSetting` takes `key` ("address",
   "rowVolts" or "jumper") and `value`. For a motor, give the `componentId` in `AddMotor`: the two have one sheet. `SetMotor` keeps this part, and `SetComponentSheet` changes the sheet of the two. `GetComponents` says if a body is absent. A copy of a body has no part (ADR-0812).
+- **Join the electric parts.** `ConnectPins` takes `componentA`, `pinA`, `componentB`, `pinB` and `carrier` ("wire" or "plug"). For a wire, give `wireSheetId` and `lengthMillimetres` if you
+  know them. `ConnectPlugs` joins two connectors with a cable: give `connectorA`, `connectorB` and `cableSheetId`. If the sheet has no map of its pins, ask the person and give `pinMap`,
+  as "1-3, 2-2, 3-1". `SetConnection` replaces each value, so give all of them. `ConfirmPinOrder` is for a person who looked at the plug: do not call it for a person who did not look.
+  `SetElectricConditions` takes `ambientCelsius` and `wantedMinutes`. Then read `CheckElectric`: each line has a `kind`, a `verdict`, and the missing inputs. Never say "good" when the word is
+  "not-verified": say what is missing (ADR-0813).
 - **Write a motion.** `AddMotion` takes `name`, `orders`, `heldBodyIds` (with commas), and the direction of the weight in `weightX`, `weightY` and
   `weightZ`: 0, 0, -1 pulls down. `acceptedDelay` in s, `allowedGap` in mm and `allowedTurn` in degrees are optional: ask the person, and do not guess them.
   `orders` is one JSON text, and each number in it is a text. An angle keeps its full turns: 370 is not 10. The forms are:

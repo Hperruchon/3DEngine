@@ -10,6 +10,7 @@ using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
+using Design.Contracts.Wiring;
 using Design.Core;
 using Design.Core.Assets;
 using Design.Core.Hosting;
@@ -94,6 +95,9 @@ internal static class OldProjectContent
             Floor = document.Records<FloorRecord>().SingleOrDefault(),
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
+            Connections = document.Records<ConnectionRecord>().OrderBy(wire => wire.Id).ToList(),
+            PinOrders = document.Records<PinOrderRecord>().OrderBy(order => order.Id).ToList(),
+            ElectricConditions = document.Records<ElectricConditionsRecord>().SingleOrDefault(),
             Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();
