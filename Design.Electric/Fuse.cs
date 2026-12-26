@@ -67,7 +67,7 @@ public static class FuseCheck
     private static (double Low, double High)? InAir(FuseModel fuse, double air)
     {
         FuseInAir[] rows = [new(SheetCelsius, fuse.Amps), .. fuse.InAir];
-        return rows.FirstOrDefault(row => air <= row.Celsius) is { Amps: > 0 } warmer ? (warmer.Amps, rows.LastOrDefault(row => row.Celsius <= air, rows[0]).Amps) : null;
+        return double.IsFinite(air) && rows.FirstOrDefault(row => air <= row.Celsius) is { Amps: > 0 } warmer ? (warmer.Amps, rows.LastOrDefault(row => row.Celsius <= air, rows[0]).Amps) : null;
     }
 
     // A peak of the normal current can open the fuse. "Good": the fuse stays colder than its wire that melts, also when the cycle repeats for ever.
@@ -119,7 +119,7 @@ public static class FuseCheck
     // Tests 3 and 4: a short circuit gives a current from the lowest to the highest one, and the fuse must open before the wire is damaged. "Good": it does
     // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time. The two currents are sizes.
     public static Verdict ShortCircuit(IReadOnlyList<FuseModel> models, double lowestAmps, double highestAmps, Func<double, double> secondsOfWire, Func<double, Verdict> supportsLong)
-        => !(lowestAmps >= 0 && CircuitChecks.AtMost(lowestAmps, highestAmps)) ? throw new ArgumentException("The lowest current is below 0 or above the highest one.") : EachModel(models, fuse =>
+        => !(lowestAmps >= 0 && double.IsFinite(lowestAmps) && CircuitChecks.AtMost(lowestAmps, highestAmps)) ? throw new ArgumentException("The lowest current is below 0, has no limit, or is above the highest one.") : EachModel(models, fuse =>
         {
             var (isGood, isRefused) = (true, true);
             for (var i = -1; i < fuse.Rows.Count; i++)
@@ -127,8 +127,8 @@ public static class FuseCheck
                 // Below the first row, the fuse never opens.
                 var from = Math.Max(lowestAmps, i < 0 ? 0 : fuse.Rows[i].Percent / 100 * fuse.Amps);
                 var next = i + 1 < fuse.Rows.Count ? fuse.Rows[i + 1].Percent / 100 * fuse.Amps : double.PositiveInfinity;
-                // A current that is equal to the next row belongs to it.
-                if (from > highestAmps || CircuitChecks.AtMost(next, from))
+                // A current that is equal to the next row belongs to it, also when rounding makes one of them larger.
+                if (!CircuitChecks.AtMost(from, highestAmps) || CircuitChecks.AtMost(next, from))
                     continue;
                 // The wire supports less time when the current is larger, so the end of the interval decides for "good".
                 var to = Math.Min(highestAmps, next);
