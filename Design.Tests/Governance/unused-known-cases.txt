@@ -217,3 +217,8 @@ Design.Mechanics.Ground.RepeatedRuns : used by row S7.12
 Design.Mechanics.ParallelRuns : used by row S7.12
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
 Client.App.LidTexts : used by row B5.3
+Client.App.MadeList : used by row B7.7
+Client.App.MadeState : used by row B7.7
+Client.App.MakingDialogs : used by row B7.7
+Design.Core.Export.MadeKey : used by row B7.7
+Design.Core.Export.MakingFiles.Keys(Design.Contracts.IDocumentView) : used by row B7.7

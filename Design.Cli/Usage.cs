@@ -29,6 +29,8 @@ Usage:
                                                   Write one sheet of a document file as one PDF file.
   design export print <document.3de> <folder> [--folder <path>]
                                                   Write each body to print of a document file as one STL file.
+  design export make <document.3de> <folder> [--folder <path>] [--language fr|en]
+                                                  Write the files to make the parts: the STL of each part as it is printed, its STEP and the sheet.
   design export urdf <document.3de> <folder> [--folder <path>]
                                                   Write the joints of a document file as robot.urdf and meshes/*.stl.
   design help                                     Print this usage.

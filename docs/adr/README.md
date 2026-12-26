@@ -191,7 +191,7 @@ names. Do not read all of them.
 | [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Amended | Contracts, geometry, assembly | 0182, 0193 | 0227, 0239, 0807 |
 | [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206, 0239, 0619, 0807 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Amended | Kernel, queries, assembly | 0195 | 0206, 0239, 0611 |
-| [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Amended | Contracts, export, assembly | 0048 | 0401 |
+| [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Amended | Contracts, export, assembly | 0048 | 0401, 0817 |
 | [0198](0198-the-hole-command.md) | The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log | Accepted | Kernel, commands | — | — |
 | [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Amended | Rendering, clients, assembly | 0038 | 0240, 0241 |
 | [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Amended | Kernel, queries, assembly | — | 0206, 0283, 0305, 0611, 0618, 0620 |
@@ -292,7 +292,7 @@ names. Do not read all of them.
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
 | [0400](0400-the-calculation-of-electricity-and-the-form-of-its-drawing.md) | The calculation of electricity has one module, and the wiring has no schematic | Accepted | Calculation, electricity | 0118 | — |
-| [0401](0401-one-rule-for-a-body-with-a-fault.md) | One rule for a body with a fault, and a check that did not look does not pass | Amended | Queries, geometry | 0037, 0048, 0197, 0252, 0253, 0256, 0264 | 0305, 0403 |
+| [0401](0401-one-rule-for-a-body-with-a-fault.md) | One rule for a body with a fault, and a check that did not look does not pass | Amended | Queries, geometry | 0037, 0048, 0197, 0252, 0253, 0256, 0264 | 0305, 0403, 0817 |
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
 | [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Amended | Geometry, assembly, calculation | 0250, 0252 | 0303, 0403 |
@@ -341,6 +341,7 @@ names. Do not read all of them.
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816 |
 | [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Accepted | Calculation, queries | — | — |
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
+| [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
 
 ## Topics
 

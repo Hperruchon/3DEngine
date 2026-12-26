@@ -13,6 +13,7 @@ Design.Tests.Making.BodyMassTests | Design.Tests/Data/Cases/sheets Design.Tests/
 Design.Tests.Mechanics.MotionRecordTests | Design.Tests/Mechanics/Cases
 Design.Tests.Mechanics.MotorRecordTests | Design.Tests/Mechanics/Cases Design.Values/Library
 Design.Tests.Making.BodyProcessTests | Design.Tests/Making/Cases/M7-27.json Design.Values/Library
+Design.Tests.Making.MakingFilesTests | Design.Tests/Making/Cases/M7-17.json
 Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Queries.CheckBendingTests | Design.Values/Library/material/pla-basic.json
 Design.Tests.Queries.GetThinZonesTests | Design.Values/Library/material/pla-basic.json

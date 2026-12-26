@@ -148,6 +148,10 @@ refused, or an answer does not have its shape, the test fails.
   `context` (a volume that the design must clear, as a lamp) or `excluded` (out of the envelope). `GET /export/stl?bodyId=<id>`
   gives the STL file of one part to print, after a check that its mesh is closed and has no degenerate triangle; `design export
   print <document.3de> <folder>` writes one file for each part to print (ADR-0197).
+- **Give the files to make the parts.** `GET /export/make` gives one ZIP file: the STL of each part as it lies on the plate, its STEP, and the text sheet. The sheet
+  gives the word of each check, and says "pas vérifié" for each thing that nobody verified. With `bodyId`, it gives the STL of that part only. `language=en` gives an
+  English sheet. A part that a check refuses keeps its files, with `_refuse` in their names. `design export make <document.3de> <folder>` writes the same files
+  (ADR-0817).
 - **Export the joints for a simulator.** `GET /export/urdf` gives the URDF file of the joints of the part: the link `base`, a
   fixed joint to the root of each tree, and one link for each body that a tight joint holds, with lengths in metres. A link to
   print uses the mesh `meshes/{id}.stl`, which `GET /export/stl?bodyId=<id>` gives. `design export urdf <document.3de>

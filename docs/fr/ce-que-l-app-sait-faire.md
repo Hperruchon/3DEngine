@@ -114,6 +114,7 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 | Poser une image sur un plan, la mettre à l’échelle et en tirer un contour | Fenêtre |
 | Ouvrir un modèle STL | Fenêtre |
 | Un fichier STL par pièce à imprimer | Fenêtre |
+| Les fichiers pour fabriquer : un STL par pièce posée comme sur le plateau, son STEP, et une fiche qui dit le mot de chaque contrôle et ce qui n'est pas vérifié | Agent |
 | Un robot au format URDF, pour un simulateur | Agent |
 | Fichier 3MF, notice de montage, ouvrir un fichier STEP | Non |
 

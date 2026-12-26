@@ -288,6 +288,44 @@ public sealed class PrintExportTests : IDisposable
         Assert.Equal(84 + (50 * 12), File.ReadAllBytes(Path.Combine(folder, "Crossbar.stl")).Length);
     }
 
+    // ADR-0817 (row B7.6, TASK-1647): design export make writes the files of each part and the sheet, and GET /export/make gives the same files in one ZIP file.
+    [NativeManifoldFact]
+    public async Task The_Command_Line_And_The_Surface_Give_The_Files_To_Make()
+    {
+        var document = Path.Combine(_folder, "lamp" + DocumentFile.Extension);
+        using var backend = new ManifoldGeometryBackend();
+        Guid part;
+        {
+            var (session, _) = NewSession(backend);
+            DocumentFile.Create(session, document);
+            part = await Box(session, "Pied");
+            session.Close();
+        }
+
+        var folder = Path.Combine(_folder, "make");
+        var stdout = new StringWriter();
+        Assert.Equal(0, global::Design.Cli.Cli.Run(["export", "make", document, folder, "--language", "en"], stdout, new StringWriter()));
+        var output = JsonDocument.Parse(stdout.ToString()).RootElement;
+        var files = output.GetProperty("files").EnumerateArray().Select(file => file.GetString()!).ToList();
+        Assert.Equal(3, files.Count);
+        Assert.Equal(files.Order(StringComparer.Ordinal), Directory.GetFiles(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal)!);
+        Assert.False(Assert.Single(output.GetProperty("parts").EnumerateArray()).GetProperty("refused").GetBoolean());
+        Assert.Contains("not verified", File.ReadAllText(Path.Combine(folder, files.Single(file => file.EndsWith(".txt", StringComparison.Ordinal)))), StringComparison.Ordinal);
+        Assert.Equal(2, global::Design.Cli.Cli.Run(["export", "make", document, folder, "--language", "de"], new StringWriter(), new StringWriter()));
+        Assert.Equal(2, global::Design.Cli.Cli.Run(["export", "stl", document, Path.Combine(_folder, "a.stl"), "--language", "en"], new StringWriter(), new StringWriter()));
+
+        await using var app = await StartSurface(new DesignHost(new ManifoldGeometryBackend(), new DocumentFileOptions(document)));
+        using var http = new HttpClient();
+        var root = app.Urls.First() + "/export/make";
+        using var zip = new System.IO.Compression.ZipArchive(await http.GetStreamAsync(root + "?language=en"));
+        Assert.Equal(files.Order(StringComparer.Ordinal), zip.Entries.Select(entry => entry.Name));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(folder, files.Single(file => file.EndsWith(".stl", StringComparison.Ordinal)))), await http.GetByteArrayAsync($"{root}?bodyId={part}"));
+        using var absent = await http.GetAsync($"{root}?bodyId={Guid.NewGuid()}");
+        using var wrong = await http.GetAsync($"{root}?bodyId=wibble");
+        using var other = await http.GetAsync($"{root}?language=de");
+        Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.BadRequest, HttpStatusCode.BadRequest), (absent.StatusCode, wrong.StatusCode, other.StatusCode));
+    }
+
     private static string? Code(string json) => JsonDocument.Parse(json).RootElement.GetProperty("error").GetProperty("code").GetString();
 
     private static async Task<WebApplication> StartSurface(DesignHost host)

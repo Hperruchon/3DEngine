@@ -138,6 +138,16 @@ public sealed unsafe partial class Window
         return true;
     }
 
+    // ADR-0817 (row B7.6, TASK-1647): the dialog of the system for one folder. SDL 3.5 has none on Android. This dialog has no filter, so its state gets an
+    // empty one. False when a dialog is open already.
+    public bool OpenFolder(int purpose, string? location)
+    {
+        if (FileDialogState.Begin(string.Empty, string.Empty, purpose, location) is not { } dialog)
+            return false;
+        SDL_ShowOpenFolderDialog(&Chosen, dialog.Number, _window, (byte*)dialog.Location, false);
+        return true;
+    }
+
     // The result of the dialog: Done is true one time after the dialog closes, with the path, or null when the person
     // closed it with no file or the dialog failed. Finding V131 of the codebase review of 2026-11-07 (b) (TASK-0271): Failure
     // gives the reason of SDL when the dialog failed, and null when the person closed it. ADR-0102 item 2: Purpose is the

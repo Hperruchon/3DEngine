@@ -124,7 +124,7 @@ public static class StlExport
         return name.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-' or '_' or '.') ? name : null;
     }
 
-    private static readonly HashSet<string> Reserved = new(
+    internal static readonly HashSet<string> Reserved = new(
         new[] { "CON", "PRN", "AUX", "NUL" }.Concat(Enumerable.Range(0, 10).SelectMany(digit => new[] { $"COM{digit}", $"LPT{digit}" })),
         StringComparer.OrdinalIgnoreCase);
 
@@ -163,7 +163,7 @@ public static class StlExport
     }
 
     // The bytes of one STL file of the meshes, in their order.
-    private static (byte[]? Content, ErrorDetail? Error) Bytes(List<(Guid Body, Tessellation Mesh)> meshes)
+    internal static (byte[]? Content, ErrorDetail? Error) Bytes(List<(Guid Body, Tessellation Mesh)> meshes)
     {
         var count = meshes.Sum(item => (long)(item.Mesh.Indices.Length / 3));
         if (count > MaximumTriangles)
