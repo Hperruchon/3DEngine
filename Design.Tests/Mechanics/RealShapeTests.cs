@@ -125,6 +125,24 @@ public sealed class RealShapeTests
         Assert.Equal(typed.Move, real.Move, 1e-9);
     }
 
+    // The upper rim lies on a plate of 2 mm, and the lower rim is under the plate: the roller goes through a plate that has no hole.
+    [Fact]
+    public async Task A_Wheel_That_Goes_Through_A_Thin_Plate_Gives_No_Number()
+    {
+        var roller = await Cylinder(5, 40);
+        var plate = (await Read(await Box(200, 200, 2))).Shape!;
+        var real = await Read(roller);
+        await Typed(roller, ContactShapeRecord.Wheel, 5, 40);
+        foreach (var shape in new[] { real, await Read(roller) })
+        {
+            var step = new SolidStep(
+                [new(Alone(Solid(1, new(0.2, 0.2, 0.002)), default, new(1, 0, 0, 0)), false), new(Alone(Solid(0.1, new(0.01, 0.01, 0.04)), new(0, 0, -0.019), new(1, 0, 0, 0)), true)],
+                [new(new(0, 0), plate), new(new(1, 0), shape.Shape!)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
+            Assert.Null(step.Next(step.Start([[], []]), 0.01, out var fault));
+            Assert.Equal(MotionFault.Limits, fault);
+        }
+    }
+
     // The side of a roller lies on a rail, 0.1 mm over it: its two rims are in the air. A ball or another wheel can be there in place of the rail.
     [Theory]
     [InlineData("rail")]

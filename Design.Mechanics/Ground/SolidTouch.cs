@@ -392,6 +392,18 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
         // A ball or a circle that is wholly inside is near no face.
         if (of.Shape.Rounds.Select(round => on.Own(of.World(round.Centre))).Any(centre => on.Shape.IsIn(centre) && on.Shape.DistanceTo(centre) > Overlap))
             return true;
+
+        // A typed wheel has no edge. When a thin plate cuts it between its two rims, far from each border of the plate, the line between the two centres goes through the plate.
+        if (of.Shape is { Corners.Length: 0, Rounds: [{ Axis: not null } one, { Axis: not null } two] })
+        {
+            var (from, to) = (on.Own(of.World(one.Centre)), on.Own(of.World(two.Centre)));
+            for (var face = 0; face < on.Shape.Faces.Length; face++)
+            {
+                var (first, last) = (on.Height(face, from), on.Height(face, to));
+                if (first < 0 != last < 0 && Math.Min(Math.Abs(first), Math.Abs(last)) > Overlap && on.Shape.Inside(face, from + (to - from) * (first / (first - last)), Overlap) is not null)
+                    return true;
+            }
+        }
         Vector3D[] there = [.. of.Shape.Corners.Select(corner => on.Own(of.World(corner)))];
         double[][] heights = [.. on.Shape.Faces.Select((_, face) => there.Select(at => on.Height(face, at)).ToArray())];
         foreach (var edge in of.Shape.Edges)

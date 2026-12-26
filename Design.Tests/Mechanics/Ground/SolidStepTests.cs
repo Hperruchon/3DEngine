@@ -70,6 +70,15 @@ public class SolidStepTests
         Assert.NotNull(fault);
     }
 
+    // The cube starts 0.05 mm inside the plate, and it is out before the end of the step.
+    [Fact]
+    public void A_Part_That_Starts_Inside_And_Goes_Out_Gives_No_Number()
+    {
+        var motion = OnPlate(0, Plate(), Solid(0.1, new(Side, Side, Side)), Block(new(Side, Side, Side)), new(0.01, 0, Side / 2 - 0.00005), 0);
+        Assert.Null(motion.Next(motion.Start([[], []], [[], [0, 0, 0.3, 0, 0, 0]]), 0.01, out var fault));
+        Assert.Equal(MotionFault.Limits, fault);
+    }
+
     // A ball in the middle of a block is far from each face and from each edge.
     [Fact]
     public void A_Ball_That_Is_Wholly_Inside_A_Block_Gives_No_Number()

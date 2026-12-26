@@ -91,6 +91,13 @@ public sealed class SolidStep : GroundMotion
             var reaches = Reaches(bodies, end - state.Time, further);
             if (touch.Near(bodies, state.Time, reaches, out fault) is not { } near)
                 return null;
+
+            // A part can go out of another one before the end of the step, so the look at the end does not see it.
+            if (looks == 0 && touch.IsInside(bodies, state.Time))
+            {
+                fault = MotionFault.Limits;
+                return null;
+            }
             var used = touch.Used(near);
             var step = new GroundStep(groups, [.. used.Select(at => at.Point)], joints, pushes, order, hasSlowBounces ? GroundShock.Slowest : GroundShock.Slow);
             var own = step.Pieces(state with { Contacts = Known(state, used), Names = [.. used.Select(at => at.Name)] }, end, out var missing);

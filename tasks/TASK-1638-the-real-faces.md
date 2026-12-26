@@ -80,6 +80,9 @@ A part touches the floor with its real faces, edges and corners, or it has a rea
   number. It has its side now, as the real cylinder has. A circle with no side is refused when the shape is made. A ball that is wholly inside a block, far from
   each face, had no look: it gives no number now. Of 6,000 random typed wheels and 3,000 balls on boxes, no number has a depth above 0.2 micrometre. The three
   low findings are two limits in the sheet and one line in the ledger.
+- 2026-12-26: the second look found one critical fault. A typed wheel went through a plate that is thinner than the wheel and got a number. A wheel whose axis
+  goes through a face gives no number now. A part that starts inside another one and goes out gives no number now. In the program of the reviewer, no wheel and
+  no ball that overlaps the plate gets a number now.
 
 ## Outcome
 Status: Active
