@@ -1,7 +1,7 @@
 ---
 id: 1657
 title: Most of the work of a row is its code
-status: Active
+status: Done
 phase: P0.525
 opened: 2026-12-26
 depends-on: []
@@ -37,7 +37,7 @@ ADR-0824 is in force in `CLAUDE.md` and in the rules of the run.
 - [x] The two files give the same limits as ADR-0824.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.775
 
 ## Method
 Mechanical: the texts. Judgement: the means, because the owner gave the targets for the code and the planted faults only.

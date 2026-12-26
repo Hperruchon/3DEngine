@@ -1674,3 +1674,10 @@ ADR-0822 gives the reason, and `DeterminismCallGateTests` names the file: the ca
 R-0108 had no fault now: ADR-0609 item 7 corrected it on 2026-12-25. The tests now hold a Union, a Cut and a common part with an independent copy.
 
 New tests: 15. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.775 — Most of the work of a row is its code (P0.525, TASK-1657)
+
+The owner gave the split of the tokens: code 40 to 50 %, planted faults 5 %, less for tests and reviews (ADR-0824).
+A row has one test for each line of its acceptance, at most two planted faults, and one look of a reviewer, only for a calculation that can say
+"good", a gap or the saved form. A second look follows only a false "good" or a lost project.
+Local on Windows: the quick check passes. No gate counts the lines of the tests.

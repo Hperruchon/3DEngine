@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0614']
 amended-by: []
-enforced-by: none
+enforced-by: Design.Tests/Governance/CodebaseReviewGateTests.cs
 ---
 
 # ADR-0824 — Most of the work of a row is its code
