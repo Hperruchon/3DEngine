@@ -7,7 +7,7 @@ namespace Client.App;
 // Row S3.8 (TASK-1687): the space « Animer ». A change of the list is one step of the person. The play bar moves the drawing only.
 internal sealed partial class WindowDispatch
 {
-    private readonly SessionMotion _motion = new();
+    internal SessionMotion SessionMotion { get; } = new();
     private string? _pulled;
 
     // Row S3.9: the calculation of the motion.
@@ -29,7 +29,7 @@ internal sealed partial class WindowDispatch
         said = null;
         if (_ui.Pieces.SpaceBar.Current != Space.Animate)
             return false;
-        if (_motion.Motion is not { } shown || shown.Joints.FirstOrDefault(one => one.Id == joint) is not { } moved)
+        if (SessionMotion.Motion is not { } shown || shown.Joints.FirstOrDefault(one => one.Id == joint) is not { } moved)
         {
             said = WindowTexts.Say("orders.no-pull");
             return true;
@@ -43,7 +43,7 @@ internal sealed partial class WindowDispatch
             return true;
         }
 
-        _motion.Ask(new ChangeOrdersAction(shown.Orders, new AddOrders(read.Orders, null)));
+        SessionMotion.Ask(new ChangeOrdersAction(shown.Orders, new AddOrders(read.Orders, null)));
         _pulled = said = WindowTexts.Say("orders.pulled", line);
         return true;
     }
@@ -52,8 +52,8 @@ internal sealed partial class WindowDispatch
     public IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)>? ShowMotion(long version, bool pulls, uint width, uint height)
     {
         var (tool, bar) = (_ui.Pieces.OrdersTool, _ui.Pieces.PlayBar);
-        _motion.Show(_host.Session, version, id => _scene.LiveBodies.FirstOrDefault(body => body.Id == id)?.Label ?? string.Empty, tool.TakeNext());
-        if (_motion.Next(_host.Session, version) is { } next)
+        SessionMotion.Show(_host.Session, version, id => _scene.LiveBodies.FirstOrDefault(body => body.Id == id)?.Label ?? string.Empty, tool.TakeNext());
+        if (SessionMotion.Next(_host.Session, version) is { } next)
         {
             var refusal = next.Refusal;
             if (next.Command is { } bare)
@@ -76,7 +76,7 @@ internal sealed partial class WindowDispatch
         // A hand on the machine ends the travel of a wire (S6.4).
         if (pulls)
             _ui.Pieces.WiringTool.Rest();
-        var shown = _motion.Motion;
+        var shown = SessionMotion.Motion;
         tool.Show(shown);
         // A calculation that ends while the bar plays waits for the next start, so no part jumps.
         _walk = MotionChecks.Walk is not { } walk || !here ? null : bar.Time <= 0 ? walk : _walk;
@@ -93,7 +93,7 @@ internal sealed partial class WindowDispatch
             _ordersView = View();
         }
 
-        MotionChecks.Show(_host, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
+        MotionChecks.Show(_host, version, SessionMotion, here, bar.TakeAsked(), tool.Ceiling is not null || (CameraLight.Open && Theme.Small(new System.Numerics.Vector2(width, height))), _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
         ShowProgram(version);
         if (here && _walk is { } plays)
             _ui.Pieces.FloorMarks.Play(plays, WalkPlay.At(plays, bar.Time), Camera, width, height);
@@ -103,7 +103,7 @@ internal sealed partial class WindowDispatch
     }
 
     private IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)> PosesAt(double time)
-        => _walk is { } walk ? WalkPlay.Poses(walk, time) : _motion.Poses(time, _scene.PlacementOf);
+        => _walk is { } walk ? WalkPlay.Poses(walk, time) : SessionMotion.Poses(time, _scene.PlacementOf);
 
     // « Appliquer » of a proposal of the card (S3.10): its commands are one group, thus one undo step.
     private void TakeFix(int number)
@@ -124,7 +124,7 @@ internal sealed partial class WindowDispatch
     private System.Numerics.Vector4? Travel(long version, uint width, uint height)
     {
         const int steps = 8;
-        var course = _motion.Motion?.Course;
+        var course = SessionMotion.Motion?.Course;
         if (_sweptOf != (course, _walk, version))
             _swept.Clear();
         _sweptOf = (course, _walk, version);

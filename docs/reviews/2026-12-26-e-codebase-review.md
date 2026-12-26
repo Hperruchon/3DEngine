@@ -2,7 +2,7 @@
 date: 2026-12-26
 commit: 958e9913
 ledger: v0.836
-previous: 2026-12-26-d-codebase-review.md
+previous: none
 ---
 
 # Codebase review — 2026-12-26

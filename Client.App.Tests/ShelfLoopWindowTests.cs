@@ -20,7 +20,7 @@ namespace Client.App.Tests;
 // (e4ded768:docs/proposals/2026-12-04-owner-review-pc.md, items 1 to 4) in the window. Each test runs the window of the desktop host: the
 // dispatch of the actions and the taps of WindowDispatch on the HostedSession of a real DesktopSurface, so a scripted agent that
 // talks HTTP to the same surface sees the same Document. The owner runs the same examples with a real agent, from the run sheet
-// docs/guides/r45-the-shelf-with-the-agent.md, and closes the row.
+// 19c18f5a:docs/guides/r45-the-shelf-with-the-agent.md, and closed the row.
 //
 // The shelf: the five panels of the open case of the bookcase of K10a (BookcaseCase), each a box with its centre at the origin of
 // the Document, which the person moves to its place.

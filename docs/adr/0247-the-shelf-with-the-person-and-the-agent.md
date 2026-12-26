@@ -46,7 +46,7 @@ The first run of the four tests found two gaps:
 1. **The tests and the run (the answers Form and Agent).** `Client.App.Tests/ShelfLoopWindowTests.cs` holds one test for each
    example. Each test runs the window of the desktop host: `WindowDispatch` on the `HostedSession` of a real `DesktopSurface`,
    the scene of a device with no window, the actions of the ring and the taps of "Fix here". A scripted agent talks HTTP to the
-   same surface: `GET /context`, `POST /proposals`, and the fork of ADR-0220. `docs/guides/r45-the-shelf-with-the-agent.md` is
+   same surface: `GET /context`, `POST /proposals`, and the fork of ADR-0220. `19c18f5a:docs/guides/r45-the-shelf-with-the-agent.md` is
    the run of the owner: the same four examples, with the words to type to a real agent and the conditions to pass. The
    tests are not the proof of the row; the run of the owner is.
 2. **A joint names its other body (gap 1, amends ADR-0246 item 3).** A `DependantEntry` of the kind `joint` also gives

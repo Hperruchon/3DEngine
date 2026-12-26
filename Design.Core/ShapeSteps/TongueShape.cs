@@ -56,17 +56,19 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
 
         // Item 4: the whole foot of the tongue stands on material, and the place above it is free.
         var frame = walk.Graph.Placement(tongue.BodyId, walk.Graph.Order(tongue.CommandId));
-        var (end, why) = atEnd ? KernelProjection.Solid(walk, Last(walk.Graph, tongue.CommandId)) : (solid, null);
+        var part = atEnd ? PartEnd.Of(walk.Graph, tongue) : null;
+        var (end, why) = part?.Solid(walk) ?? (solid, null);
         if (end is null)
             return (null, DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body of the tongue '{tongue.CommandId}': {why}");
         foreach (var block in blocks)
         {
             var foot = block.Beside(up.Axis, -up.Sign, Foot, grid).Solid(Guid.Empty);
-            if ((PlanarBoolean.Subtract(foot, solid) ?? PlanarBoolean.Subtract(foot, end)) is { } open)
+            var first = PlanarBoolean.Subtract(foot, solid);
+            if ((first ?? PlanarBoolean.Subtract(foot, end)) is { } open)
             {
                 var centre = TongueBlock.Centre(open.Polygons.SelectMany(face => face.Vertices));
                 centre += TongueBlock.Unit(up.Axis) * (rim - TongueBlock.On(centre, up.Axis));
-                return (null, DiagnosticCodes.TongueNoRoom, $"The wall is too thin for a tongue of {TonguePlace.Number(tongue.Thickness)} mm: it has no material under it {TonguePlace.Text(frame, centre)}.");
+                return (null, DiagnosticCodes.TongueNoRoom, $"The wall is too thin for a tongue of {TonguePlace.Number(tongue.Thickness)} mm: it has no material under it {(first is null && part is not null ? part.Place(walk.Graph, centre) : TonguePlace.Text(frame, centre))}.");
             }
 
             if (PlanarBoolean.Intersect(block.Solid(Guid.Empty), solid) is { } full)
@@ -76,26 +78,20 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
         return (new(blocks, up, rim), null, null);
     }
 
-    // The reason why a new size of the tongue is refused, in the part of the tongue or in the part of a groove, or no code.
-    public static (string? Code, string? Message) Resized(Document document, SetTongueCommand set)
+    // The reason why a new size of the tongue is refused, in the part of the tongue or in the part of a groove, or no code. Unjudged holds the later steps
+    // that the check cannot follow. A stored command opens without the judgement of the later steps, as it did before finding E308.
+    public static (string? Code, string? Message, IReadOnlyList<Command> Unjudged) Resized(Document document, SetTongueCommand set)
     {
         var list = FeatureList.Of(document);
         if (list.Step(set.TongueId)?.Edited(set) is not AddTongueCommand edited)
-            return (null, null);
-        var walk = KernelWalk.Of(document);
+            return (null, null, []);
+        var (walk, live) = (KernelWalk.Of(document), !SketchResults.ApplyingEntry.Value);
         walk = walk with { Graph = walk.Graph.With(edited) };
-        var (_, code, message) = Of(walk, edited, atEnd: true);
-        foreach (var groove in list.Steps.OfType<CutTongueGrooveCommand>().Where(groove => code is null && groove.TongueId == set.TongueId))
-            (_, code, message) = GrooveShape.Of(walk, groove, atEnd: true);
-        return (code, message);
-    }
-
-    // The body after the later cuts of the step, up to the first other step. Each of them keeps the frame.
-    internal static Guid Last(FeatureGraph graph, Guid body)
-    {
-        while (graph.Consumer(body) is { } consumer && ShapeStepList.Of(consumer) is { Chain: ChainPart.Cuts } step && step.Operands[0] == body)
-            body = consumer.CommandId;
-        return body;
+        var (_, code, message) = Of(walk, edited, live);
+        List<CutTongueGrooveCommand> grooves = [.. list.Steps.OfType<CutTongueGrooveCommand>().Where(groove => groove.TongueId == set.TongueId)];
+        foreach (var groove in grooves.TakeWhile(_ => code is null))
+            (_, code, message) = GrooveShape.Of(walk, groove, live);
+        return (code, message, live ? [.. grooves.Prepend<Command>(edited).SelectMany(step => PartEnd.Of(walk.Graph, step).Unjudged)] : []);
     }
 
     // The solid of the tongue, with the identifier of its step.

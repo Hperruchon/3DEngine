@@ -302,8 +302,8 @@ public sealed class OrdersToolTests
     {
         for (var i = 0; i < 6; i++)
         {
-            Thread.Sleep(5);
             screen.Frames(2);
+            screen.SettleOrders();
         }
     }
 

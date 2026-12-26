@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Client.App.Ui;
 using Design.Contracts;
@@ -165,29 +166,47 @@ internal sealed class MotionChecks
         }
 
         (_starting, _looking) = (null, null);
-        var query = new CheckMotionQuery { MotionId = motion };
         if (_wanted && !Runs && _seen == version)
         {
             _wanted = false;
             // A kept answer of a motion on the floor has no places, and the person wants to see them.
             if (Fresh(version) is not { } fresh || fresh.Result.Answer.OnFloor is null && WalkCard.Has(fresh.Result.Answer))
-                _starting = Task.Run(() => session.Runs.Start(session, query));
+                _starting = Task.Run(async () => await session.Runs.Start(session, await QueryOf(session, motion).ConfigureAwait(false)).ConfigureAwait(false));
         }
         else if (Runs || _seen != version)
         {
             _wanted &= !Runs;
             _looks = version;
             var run = _run;
-            _looking = Look(session, query, run);
+            _looking = Look(session, motion, run);
         }
 
         Settled = _starting is null && _looking is null;
     }
 
     // A run that is in progress gives its state. Without one, the answer that the machine kept counts.
-    private static Task<(CalculationRun?, KeptResult?, IReadOnlyList<CalculationResult>)> Look(DocumentSession session, CheckMotionQuery query, CalculationRun? run)
-        => Task.Run(async () => run is not null && await session.Runs.Get(run.Id).ConfigureAwait(false) is { } now ? (now, (KeptResult?)null, TrialsOf(session, query.MotionId))
-            : (null, await session.Runs.Kept(session, query).ConfigureAwait(false), TrialsOf(session, query.MotionId)));
+    private static Task<(CalculationRun?, KeptResult?, IReadOnlyList<CalculationResult>)> Look(DocumentSession session, Guid motion, CalculationRun? run)
+        => Task.Run(async () => run is not null && await session.Runs.Get(run.Id).ConfigureAwait(false) is { } now ? (now, (KeptResult?)null, TrialsOf(session, motion))
+            : (null, await session.Runs.Kept(session, await QueryOf(session, motion).ConfigureAwait(false)).ConfigureAwait(false), TrialsOf(session, motion)));
+
+    // ADR-0858: a sheet can have several voltages, and each motor of the circuit then takes the row nearest to the voltage of the one source. The line of the circuit
+    // still judges the true voltage. Without one source, or with a motor that has no part, there is no voltage, and the calculation says that it needs one.
+    internal static async Task<CheckMotionQuery> QueryOf(DocumentSession session, Guid motion)
+    {
+        var query = new CheckMotionQuery { MotionId = motion };
+        var motors = (await session.Query<MotorsInfo>(new GetMotorsQuery()).ConfigureAwait(false)).Result?.Motors ?? [];
+        if (motors.All(motor => motor.Voltages.Count < 2) || motors.Any(motor => motor.Motor.ComponentId is null))
+            return query;
+        var parts = (await session.Query<ComponentsInfo>(new GetComponentsQuery()).ConfigureAwait(false)).Result?.Components ?? [];
+        if (parts.Where(part => part.Kind is "battery" or "supply" or "regulator").ToList() is not [{ Kind: not "regulator" } source])
+            return query;
+        var nominal = source.Kind == "battery" ? Of("voltsNominal") : (Of("voltsLow") + Of("voltsHigh")) / 2;
+        var common = motors.Select(motor => motor.Voltages.Select(Volts)).Aggregate((some, others) => some.Intersect(others));
+        return nominal is null ? query : query with { Volts = common.OrderBy(volts => Math.Abs((volts - nominal) ?? double.MaxValue)).ThenBy(volts => volts).FirstOrDefault() };
+
+        double? Of(string key) => source.Values.FirstOrDefault(value => value.Key == key && value is { Unit: "V", Value: not null }) is { } value ? Volts(value.Value!) : null;
+        static double? Volts(string text) => double.TryParse(text.EndsWith(" V", StringComparison.Ordinal) ? text[..^2] : text, NumberStyles.Float, CultureInfo.InvariantCulture, out var volts) ? volts : null;
+    }
 }
 
 // The run that the person kept: its key, and the key of the older run whose numbers it replaced.

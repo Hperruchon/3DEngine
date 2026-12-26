@@ -17,7 +17,7 @@ internal sealed class TongueArm : IDisposable
 {
     internal readonly record struct Choice(Guid Body, Guid? Step, string Edges, double Thickness, double Height, Guid? Other, string Function);
 
-    private sealed record Answer(string? Code, string? Fault, Place? Mark, IReadOnlyList<FaceSegment> Lines, IReadOnlyList<string> Outline);
+    private sealed record Answer(string? Code, string? Fault, Place? Mark, IReadOnlyList<FaceSegment> Lines, IReadOnlyList<string> Outline, bool Unjudged = false);
 
     // The gap that the card proposes first.
     private const string First = FitRecord.DropIn;
@@ -148,7 +148,8 @@ internal sealed class TongueArm : IDisposable
         async Task<FacesInfo?> Faces(Guid body) => (await copy.Query<FacesInfo>(new GetFacesQuery { BodyId = body }, stop)).Result;
         var (before, sharp) = (LidPlan.Rows(copy), await Faces(choice.Body));
         var (commands, tongue) = Commands(choice);
-        if ((await copy.ApplyGroup(commands, null, stop)).Results.FirstOrDefault(result => result.Status != CommandStatus.Applied) is { } refused)
+        var results = (await copy.ApplyGroup(commands, null, stop)).Results;
+        if (results.FirstOrDefault(result => result.Status != CommandStatus.Applied) is { } refused)
             return new(refused.Error?.Code ?? "", null, TonguePlace.Of(refused.Error?.Message ?? ""), [], []);
         var rows = LidPlan.Rows(copy);
         if (rows.Values.FirstOrDefault(step => step.Fault is not null && before.GetValueOrDefault(step.FeatureId)?.Fault is null)?.Fault is { } fault)
@@ -164,7 +165,7 @@ internal sealed class TongueArm : IDisposable
             }
         }
 
-        return new(null, null, null, lines, sharp is null || choice.Step is not null ? [] : new PartEdges(sharp).Rim(PartEdges.List(choice.Edges)[0], lines));
+        return new(null, null, null, lines, sharp is null || choice.Step is not null ? [] : new PartEdges(sharp).Rim(PartEdges.List(choice.Edges)[0], lines), results.Any(result => result.Diagnostics.Any(diagnostic => diagnostic.Code == DiagnosticCodes.TongueNotJudged)));
     }
 
     public FunctionTool.Sheet Sheet(string unit)
@@ -188,7 +189,7 @@ internal sealed class TongueArm : IDisposable
         else if (waits is not null)
             lines.Add(waits);
         else if (answer is { Code: null, Fault: null })
-            lines.Add(WindowTexts.Say(Step is not null ? "tongue.good" : Other is null ? "tongue.other" : "tongue.pair"));
+            lines.Add(answer.Unjudged ? HollowTrial.Reason(DiagnosticCodes.TongueNotJudged) : WindowTexts.Say(Step is not null ? "tongue.good" : Other is null ? "tongue.other" : "tongue.pair"));
         else
             lines.Add(answer!.Code is { } code ? HollowTrial.Reason(code) : WindowTexts.Say("hollow.fault", HollowTrial.Reason(answer.Fault!)));
         if (waits is null && Mark is not null)

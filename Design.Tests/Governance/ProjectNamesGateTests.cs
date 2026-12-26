@@ -12,7 +12,6 @@ public class ProjectNamesGateTests
     [
         "Design.Tests/Governance/ProjectNamesGateTests.cs", // the patterns below
         "docs/adr/0294-names-that-say-what-is-done.md",     // the decision
-        "tasks/TASK-0654-names-that-say-what-is-done.md",   // the task
     ];
 
     // The old projects of a person, and the packages.

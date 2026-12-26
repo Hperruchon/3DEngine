@@ -6,8 +6,8 @@ ten promises and how to decide. `docs/fr/ou-on-en-est.md` gives the present stag
 
 ## Language
 
-Write all documentation in Simplified Technical English (ASD-STE100). Write session replies in the
-same language. The rules are:
+Answer the owner in plain French, in short full sentences. Write the internal documentation in Simplified Technical
+English (ASD-STE100). The rules are:
 
 - Write short sentences. Use a maximum of 20 words for an instruction. Use a maximum of 25 words
   for a description.
@@ -31,24 +31,25 @@ The old records left the repository. `docs/INDEX.md`, section "The old documents
 
 ## Workflow
 
-A session starts in this order:
+The common procedure is in `docs/design/order.md`, section 2: the lane, the choice of a row, the tests, the checks, the
+review, the merge and the end. This file does not repeat it. Start by your role:
 
-1. Read this file.
-2. Read the last entry in `docs/CURRENT-STATE.md`. It is the authority for "does X exist".
-3. Take your lane: `node eng/lane/lane.js take B`. The lanes are B, B2, S and S2. Then take the first row of your lane that
-   `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane takes a
-   free lane first: `node eng/lane/lane.js take <lane>`. If no lane is free, it takes no row.
-4. Read the ADRs in `governed-by` of that task. Do not read the other ADRs.
-5. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
+- **A scheduled session** follows its text. It runs `lane.js due <lane>` one time. Exit 2 ends the session at once. Exit 0
+  gives the lane: do not run `take`. It does one row.
+- **A session that the owner starts** takes a free lane with `node eng/lane/lane.js take <lane>`, then reads section 2. If no
+  lane is free, it takes no row.
+- **An agent** that a session starts takes no lane. It reads its prompt and its row, and it does not push or merge.
 
-The owner said on 2026-12-24 that the plan is finished, and he gave the go (ADR-0289). `docs/design/order.md` gives the
-order of the rows, the four lanes and the rules of the run. Two sessions never work in one lane: before each commit, each
-push and each merge, run `node eng/lane/lane.js mine <lane> <session>`. If it fails, stop at once.
+Read the last entry in `docs/CURRENT-STATE.md`: it is the authority for "does X exist". Read the ADRs in `governed-by` of the
+task, and no other ADR. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
+
+The owner said on 2026-12-24 that the plan is finished, and he gave the go (ADR-0289). Two sessions never work in one lane.
+Section 2, step 1, says how a session and an agent verify the lane before each commit. If this fails, stop at once.
 
 The charter says if you can act. This file says where. The relevant ADR says how. The ledger says
 what exists. Find the minimum information.
 
-A session ends only in these conditions:
+A task ends only in these conditions:
 
 - `docs/CURRENT-STATE.md` has a new entry. An entry of the ledger is permanent, with two exceptions that the owner gave on
   2026-12-24: the rename of P0.286 changes old names in old entries, and a cleaning row removes old entries. Git keeps each
@@ -172,28 +173,14 @@ Each rule here came from an error in an earlier session.
 
 - Read a file before you cite it. A statement in a prompt, or a copy of a file in your context, is
   a lead and not evidence. Report what you did not verify.
-- While you work, run the tests for the file that you changed. Before each merge, and before a commit that ends a task, run the
-  quick check and the write-set check:
-
-  ```bash
-  dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
-    node eng/quick-check/quick-check.js
-  ```
-
-  The first command judges the staged change against the write set of the task, and `&&` stops the
-  block at its failure. The second command builds, then it runs each gate and the tests that the change touches, at the same time.
-  Another agent reviews a change of a calculation that can say "good", of a gap or a clearance, or of the form of the saved
-  projects, one time (ADR-0824). Another change needs no such review. Merge when both commands pass, and after the review if the change
-  needs one. Do not wait for GitHub (the owner, 2026-12-24; ADR-0290).
-  GitHub runs each test on three operating systems and on the emulator after each merge. `.github/workflows/ci.yml` lists
-  its jobs. This run is the proof on the other systems: read the last complete run before the next merge, and repair a real fault
-  first. Report a local result as local.
-- For each row, the minimum is a short task file and a short ledger entry. Write an ADR only for a real choice
-  (ADR-0614).
-- For a calculation that can say "good", plant faults and watch a test fail, at most two in a row. Another change needs no
-  planted fault (ADR-0824). A change of a gate is the exception: a later item of this list gives its rule.
-- Most of the work of a row is its code. Write one test for each line of the acceptance, with its cases in one table. The tests
-  of a row are not longer than its code (ADR-0824).
+- Section 2 of `docs/design/order.md` gives the sequence of the checks (step 10), the rule of the tests and of the planted
+  faults (step 9, ADR-0824), the review by another agent (step 12), and the merge (steps 13 to 16). While you work, run
+  the tests of the file that you changed. Before each commit, run
+  `dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn`. Before the merge, the coordinator runs
+  `node eng/quick-check/quick-check.js` on the final content. Do not wait for GitHub (the owner, 2026-12-24; ADR-0290).
+  Report a local result as local.
+- Each change has a task file with its write set from the first commit, also a repair that is not in the plan. The minimum is
+  a short task file and a short ledger entry. Write an ADR only for a real choice (ADR-0614).
 - Run a command chain with `set -o pipefail`. A chain that ends in `tail` reports the exit code of
   `tail`.
 - Count warnings with a clean build: `dotnet build 3DEngine.sln --no-incremental`.

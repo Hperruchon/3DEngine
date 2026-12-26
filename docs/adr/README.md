@@ -377,6 +377,7 @@ names. Do not read all of them.
 | [0843](0843-several-feet-and-the-friction-that-a-motion-needs.md) | A machine on several feet with motors can be "good", and a motion that slips gives the friction that it needs | Amended | Calculation, queries | 0839 | 0849 |
 | [0837](0837-the-question-about-a-whole-part.md) | The question about a whole part keeps its faces and forces as text, and it never says "good" by itself | Accepted | Contracts, calculation, strength | 0814, 0832 | — |
 | [0846](0846-the-marks-of-the-floor-come-from-a-query.md) | The marks of the floor in the window come from a query | Accepted | Clients, queries | — | — |
+| [0858](0858-the-voltage-that-the-card-gives-to-the-check.md) | The card of a motion gives the check the voltage of the sheet that is nearest to the one source | Accepted | Clients, queries | — | — |
 | [0849](0849-a-rigid-machine-that-slides-can-be-good.md) | A rigid machine that slides on the floor can be "good", when each friction, bounce and order of the shocks gives the same answer | Accepted | Calculation, queries | 0843 | — |
 | [0856](0856-github-tests-the-optimised-code.md) | GitHub tests the optimised code | Accepted | Process, tests | — | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |

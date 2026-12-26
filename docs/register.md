@@ -460,31 +460,5 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 ## Closed
 
-The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
-`git show c22b41cf:docs/register.md` give them.
-
-### R-0503 · A joint through a third body can hide an overlap of a function
-Closed 2026-12-26 (Resolve): TASK-1668.
-An open joint counts through each chain of joints between the two bodies, and also when the other body has no joint (ADR-0311).
-
-### R-0502 · A lid that is open makes the state of the project « Refusé »
-Closed 2026-12-26 (Resolve): TASK-0686.
-A function between the two sides of an open joint is « Pas vérifié » (ADR-0311). A fault at the start of the joint stays refused.
-### R-0301 · The buttons of the card of a proposal can move under the finger
-Closed 2026-12-26 (Resolve): TASK-1656.
-On a computer, the card grows upwards from its bottom edge, with the details open or closed. A long warning can scroll.
-The test checks all three buttons on the same proposal at 1440 × 900 and 384 × 823.
-
-### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
-Closed 2026-12-26 (Resolve): TASK-1651.
-`Design.Core/ExactSolid.cs` answers if a body has an exact solid, and `ExactSolidGateTests` refuses another comparison with the kind.
-
-### R-0108 · A Union that holds an independent copy cannot rebuild when its other part changes
-Closed 2026-12-26 (Resolve): TASK-1653.
-The commit b546fbb1 of 2026-12-25 (ADR-0609, item 7) corrected the rebuild. `MakeIndependentTests` now holds a Union, a Cut and a common part.
-
-### R-0106 · A body with about 550 steps in one chain can stop the program
-Closed 2026-12-26 (Resolve): TASK-1653.
-`Design.Core/Features/DeepWalk.cs` continues each walk over the steps of a body on a new stack after 32 steps, so there is no list and no refusal.
-`LongChainTests` holds a chain of 3000 moves with a new size, and the walks of the log with 12000. The rebuild had the same fault.
-
+The cleanings of TASK-0653, TASK-1218 and TASK-1708 deleted the closed entries. `git show e4ded768:docs/register.md`,
+`git show c22b41cf:docs/register.md` and `git show 19c18f5a:docs/register.md` give them.

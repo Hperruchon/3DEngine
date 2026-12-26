@@ -239,6 +239,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.TongueInvalid,         "Error",   "TONGUE"), // ADR-0315, TASK-0693
         new(DiagnosticCodes.TongueNoRoom,          "Error",   "TONGUE"), // ADR-0315, TASK-0693
         new(DiagnosticCodes.TongueNotFound,        "Error",   "TONGUE"), // ADR-0315, TASK-0693
+        new(DiagnosticCodes.TongueNotJudged,       "Warning", "TONGUE"), // ADR-0315 item 7, TASK-1704
         new(DiagnosticCodes.MirrorPlane,           "Error",   "MIRROR"), // TASK-1227
         new(DiagnosticCodes.MirrorEmpty,           "Error",   "MIRROR"), // TASK-1227
         new(DiagnosticCodes.MirrorApart,           "Error",   "MIRROR"), // TASK-1227

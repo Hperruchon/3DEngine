@@ -5,6 +5,7 @@ using Design.Contracts;
 using Design.Contracts.Components;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
+using Design.Contracts.Wiring;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Hosting;
@@ -19,29 +20,37 @@ internal sealed class SessionMotion
     private readonly Queue<ChangeOrdersAction> _waiting = new();
     private (object Session, long Changes)? _key;
     private Task<Known?>? _reading;
+    internal bool Reading => _reading is { IsCompleted: false };
     private Known? _known;
     private (Known, Guid?, string)? _shownKey;
 
-    private sealed record Known(IReadOnlyList<JointRecord> Joints, IReadOnlyList<MotionRecord> Motions, IReadOnlyList<TransmissionRecord> Transmissions, IReadOnlyList<MotorRecord> Motors, IReadOnlyList<ComponentRecord> Components);
+    private sealed record Known(IReadOnlyList<JointRecord> Joints, IReadOnlyList<MotionRecord> Motions, IReadOnlyList<TransmissionRecord> Transmissions, IReadOnlyList<MotorRecord> Motors, IReadOnlyList<ComponentRecord> Components, IReadOnlyList<ConnectionRecord> Wires);
 
     // Id is null while the project has no motion. Return is the line that brings each part back to its start, or null.
     public sealed record Shown(Guid? Id, string Name, int Count, string Orders, IReadOnlyList<OrderRow> Rows, MotionCourse Course, IReadOnlyList<OrderJoint> Joints, IReadOnlyList<OrderPart> Parts, string? Return);
 
     public Shown? Motion { get; private set; }
 
-    // The name of the part that a motor or a joint moves, or of the sensor that an order waits for, or null.
+    // The name of the part that a motor or a joint moves, of a part of the wiring, or of a wire with its two ends, or null.
     public string? PartOf(Guid id)
     {
         var joint = _known?.Motors.FirstOrDefault(motor => motor.Id == id)?.JointId ?? id;
-        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name ?? Motion?.Parts.FirstOrDefault(part => part.Id == id)?.Name;
+        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name ?? Named(id)
+            ?? (_known?.Wires.FirstOrDefault(wire => wire.Id == id) is not { } found ? null : found.Name ?? (Named(found.ComponentA) is { } a && Named(found.ComponentB) is { } b ? WindowTexts.Say("motion.wire", a, b) : null));
+
+        string? Named(Guid part) => Motion?.Parts.FirstOrDefault(one => one.Id == part)?.Name;
     }
+
+    // The part of the drawing that a line of the answer speaks of: the part that a motor moves, or the part that a component is, or null.
+    public Guid? BodyOf(Guid id)
+        => _known?.Motors.FirstOrDefault(motor => motor.Id == id) is { } motor ? _known.Joints.FirstOrDefault(joint => joint.Id == motor.JointId)?.ChildBodyId : _known?.Components.FirstOrDefault(part => part.Id == id)?.BodyId;
 
     // One time in each frame. Name gives the name of a part, and next asks for the next motion of the project.
     public void Show(DocumentSession session, long changes, Func<Guid, string> name, bool next)
     {
         if (_key is { } key && !ReferenceEquals(key.Session, session))
             (_known, Motion, _shownKey) = (null, null, null);
-        if (_key != (session, changes) && _reading is not { IsCompleted: false })
+        if (_key != (session, changes) && !Reading)
         {
             _key = (session, changes);
             _reading = Task.Run(() => Read(session));
@@ -194,9 +203,10 @@ internal sealed class SessionMotion
         var transmissions = (await session.Query<TransmissionsInfo>(new GetTransmissionsQuery()).ConfigureAwait(false)).Result;
         var motors = (await session.Query<MotorsInfo>(new GetMotorsQuery()).ConfigureAwait(false)).Result;
         var components = (await session.Query<ComponentsInfo>(new GetComponentsQuery()).ConfigureAwait(false)).Result;
+        var wires = (await session.Query<ElectricNetsInfo>(new GetElectricNetsQuery()).ConfigureAwait(false)).Result;
         return joints is null || motions is null || transmissions is null ? null
             : new(joints.Joints, [.. motions.Motions.Select(entry => entry.Motion)], [.. transmissions.Transmissions.Select(entry => entry.Transmission)],
-                [.. motors?.Motors.Select(entry => entry.Motor) ?? []], [.. components?.Components.Select(entry => entry.Component) ?? []]);
+                [.. motors?.Motors.Select(entry => entry.Motor) ?? []], [.. components?.Components.Select(entry => entry.Component) ?? []], wires?.Connections ?? []);
     }
 
     // A turn of the drawing. The renderer takes its numbers as (W, X, Y, Z).

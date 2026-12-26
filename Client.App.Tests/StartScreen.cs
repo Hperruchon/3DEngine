@@ -239,6 +239,16 @@ internal sealed class StartScreen : IDisposable
 
     internal MotionChecks Motion => _dispatch.MotionChecks;
 
+    // Frames until the list of the orders is read (it is read away from the frame).
+    public void SettleOrders()
+    {
+        while (_dispatch.SessionMotion.Reading)
+        {
+            Thread.Sleep(1);
+            Frame();
+        }
+    }
+
     // Frames until the calculation of the motion rests.
     public void SettleMotion()
     {

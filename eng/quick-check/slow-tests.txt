@@ -47,3 +47,6 @@ Design.Tests.Mechanics.CheckStrengthTests | Design.Mechanics/Solid Design.Core/M
 # Each run of a motion on the floor takes about one second (row S7.15).
 Client.App.Tests.WalkTests.The_Window_Plays_The_Walk_And_Keeps_Two_Runs | Client.App/WalkCard.cs Client.App/WalkPlay.cs Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/FloorMarks.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics/FloorMotion.cs
 Client.App.Tests.WalkTests.The_Walk_Has_Its_Pictures | Client.App/WalkCard.cs Client.App/WalkPlay.cs Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/FloorMarks.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics/FloorMotion.cs
+
+# Each run of a machine with its circuit takes 5 to 12 seconds (row S6.6).
+Client.App.Tests.MotionCircuitTests.The_Machines_Show_Their_Circuit | Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics Design.Mechanics

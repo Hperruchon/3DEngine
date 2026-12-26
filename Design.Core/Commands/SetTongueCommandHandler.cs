@@ -42,10 +42,17 @@ public sealed class SetTongueCommandHandler : ICommandHandler, ICommandEncoder
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var set = (SetTongueCommand)command;
-        var (code, message) = TongueShape.Resized(document, set);
+        var (code, message, unjudged) = TongueShape.Resized(document, set);
         if (code is not null)
             return Task.FromResult(PrimitiveSize.Failure(code, message!));
 
-        return Task.FromResult(PrimitiveSize.Apply(set, document, backend, set.TongueId, "AddTongue", "tongueId", new(DiagnosticCodes.FeatureIdInUse, DiagnosticCodes.TongueNotFound, DiagnosticCodes.FeatureRebuildFailed)));
+        var result = PrimitiveSize.Apply(set, document, backend, set.TongueId, "AddTongue", "tongueId", new(DiagnosticCodes.FeatureIdInUse, DiagnosticCodes.TongueNotFound, DiagnosticCodes.FeatureRebuildFailed));
+        // The size is stored, and the answer says which later steps the check did not follow.
+        return Task.FromResult(result.Error is not null || unjudged.Count == 0 ? result : result with
+        {
+            Diagnostics = [.. result.Diagnostics, new Diagnostic(
+                Severity.Warning, DiagnosticCodes.TongueNotJudged,
+                $"The wall of the tongue is not judged after {string.Join(" and ", unjudged.Select(step => $"{step.GetType().Name[..^"Command".Length]} '{step.CommandId}'").Distinct())}: the check cannot follow the part through that step.")],
+        });
     }
 }

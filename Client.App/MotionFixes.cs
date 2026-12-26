@@ -91,7 +91,7 @@ internal sealed class MotionFixes : IDisposable
             var outcome = await copy.ApplyGroup(commands, null, CancellationToken.None).ConfigureAwait(false);
             if (outcome.FailedIndex is not null || outcome.Stale)
                 return false;
-            var after = await copy.Query<CalculationAnswer>(new CheckMotionQuery { MotionId = id }, stop).ConfigureAwait(false);
+            var after = await copy.Query<CalculationAnswer>(await MotionChecks.QueryOf(copy, id).ConfigureAwait(false), stop).ConfigureAwait(false);
             if ((await copy.Apply(new UndoCommand { CommandId = Guid.NewGuid() }, CancellationToken.None).ConfigureAwait(false)).Status != CommandStatus.Applied)
                 throw new InvalidOperationException("The copy did not take the proposal back.");
             return after.Result is { Verdict: Verdict.Good };
