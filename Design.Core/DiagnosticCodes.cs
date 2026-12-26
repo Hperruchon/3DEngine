@@ -358,6 +358,11 @@ public static class DiagnosticCodes
     public const string FloorFrictionUnknown = "W-FLOOR-FRICTION-UNKNOWN";
     public const string ContactShapeInvalid = "E-CONTACT-SHAPE-INVALID";
 
+    // ADR-0812 items 1 and 2 (row S5.5, TASK-1634): the commands of an electric part.
+    public const string ComponentNotFound = "E-COMPONENT-NOT-FOUND";
+    public const string ComponentIdInUse = "E-COMPONENT-ID-IN-USE";
+    public const string ComponentInvalid = "E-COMPONENT-INVALID";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

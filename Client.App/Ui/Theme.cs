@@ -88,6 +88,17 @@ internal static class Theme
     // stroke-casing: the width of the casing on each side of a mark.
     internal const float CasingWidth = 2f;
 
+    // The text of a message, on more than one line, then its code. The refusals of a file still hold texts of the old places of
+    // Design.Tests/Governance/window-text-known-places.txt (PhoneFiles, ProjectFiles, SheetExports, StlOpening).
+    public static void Wrapped(string text, string code = "")
+    {
+        ImGui.PushTextWrapPos(0f);
+        ImGui.TextUnformatted(text);
+        ImGui.PopTextWrapPos();
+        if (code.Length > 0)
+            ImGui.TextDisabled(code);
+    }
+
     // Sets the colours of the theme on the style of a context.
     public static void Apply(ImGuiStylePtr style)
     {
@@ -315,6 +326,7 @@ internal static class Theme
         ["animate"] = "7,4 20,12 7,20 7,4",
         ["check"] = "4,12 9,17 20,6",
         ["make"] = "4,20 4,10 9,13 9,10 14,13 14,4 20,4 20,20 4,20",
+        ["rectangle"] = "4,6 20,6 20,18 4,18 4,6",
         ["circle"] = "o12,12,8|o12,12,0.6",
         ["extrude"] = "5,17 12,20 19,17 12,14 5,17|12,11 12,3|9,6 12,3 15,6",
         ["pull"] = "4,19 8,17 12,10 16,17 20,19|12,8 12,3|9.5,5.5 12,3 14.5,5.5",

@@ -1067,3 +1067,103 @@ checked it (S8.13), and no program uses it yet (S8.10).
 Another agent reviewed the code three times: six high faults, four corrected and two stated above.
 
 New tests: 25. New diagnostic codes: none. Open entries: none. Open findings: the two stated above, for S8.5.
+
+## v0.739 — A project keeps its electric parts and their data sheets (S5.5, TASK-1634)
+
+What exists now (ADR-0812):
+
+- `AddComponent`, `RemoveComponent`, `RenameComponent`, `SetComponentBody`, `SetComponentSheet` and `SetComponentSetting` keep an electric part.
+  `GetComponents` gives each part, its body and its sheet.
+  The sheet has its connectors, its pins, its links and the table of a fuse. A wrong member is refused, with its name. A value with no source stays "unknown".
+- A motor can name its electric part. The two then have one sheet, so no number has two places. A project with motors from before opens with the same design.
+- A part stays when its body leaves. A copy, a mirror or an independent copy has no part. A union keeps the part of the first body.
+
+What stays: no wire and no word of a circuit uses the parts of the project yet (S5.6). The sheet accepts a reversed pair of numbers, such as an empty voltage above
+the full one. S5.6 must answer "not verified" for it. The window shows no part.
+
+Proofs, on Windows only: each kept old project opens and keeps its bytes. A project opens again after each step on a body with a part. Another agent reviewed the
+change with its own program: no critical or high fault, two medium and two low. Three are corrected, and ADR-0812, item 5, gives the last one to S5.6.
+
+New tests: 55. New diagnostic codes: three. Open entries: none. Open findings: the reversed pair, for S5.6.
+
+## v0.740 — A head with no countersink is refused, and a step that loses a face of a joint says so (P0.512, TASK-1231)
+
+Four entries of the register close, and the finding E281 closes.
+
+- R-0115: a change of a step is refused when a later step then loses a face that a joint, a screw, a fit or a requirement names. `Regeneration` is the one place
+  that names what lost its face. The open of an old project refuses nothing.
+- R-0111: `CheckScrews` reads the cone of a countersunk head. Without a countersink the word is fail. The word is undecided when the countersink is much wider than
+  the head or beside it, when the head can go lower than its way, and when a round face is too near to know (ADR-0305).
+- R-0116: a view keeps one curve for each body and each face name, so each copy has its circles.
+- R-0300: a copy of a copy keeps its solid when the copy between them leaves. The code of B6.6 did it, and a test now holds it. E281: such a copy is also possible
+  after a hole on the source.
+
+What stays: the check does not calculate the depth of a head in a countersink that is too wide. `docs/design/objects.md` says 2.48 for the fault 4-C, and the head
+stands out by 2.23.
+
+Proofs, on Windows only. The room of the cone has a test with a second way. Another agent reviewed the first two repairs. Its one high and two medium findings are
+corrected, each with a test. No agent read the correction. No test has a screw that loses its face.
+
+New tests: 20. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.741 — The pictures of the command field are for Linux only, as each other picture test (P0.513, TASK-1636)
+
+The picture test of B2.9 had the ordinary mark `Theory`, so it ran on the Windows and the macOS runners, which have no Vulkan driver. The runs 51872136880
+and 51873532775 of main failed for this cause only. The test now has `VulkanImageFact` (ADR-0025 item 4), and it is one test for the two screens.
+
+Proofs: the test passes on Windows with Vulkan. The run of main after the merge is the proof on the other systems.
+
+New tests: none, one less. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.742 — A lid that slides can have a catch, and only a hook and its bump may overlap (B5.5, TASK-1229)
+
+The step of the lid has a catch: two arms in the lid and two bumps in the groove of the box (ADR-0618).
+
+- The sizes are those of `objects.md` 3.2, within 0.01 mm. `CheckWallsAndGaps` gives 1.6 mm for the box with its two bumps and for the lid.
+- `CheckTravel` and `CheckAssemblyOrder` let the lid pass, and `catches` gives the touch and the depth of each side. Only the pair of a hook and its bump is
+  left out, and at most 1.125 mm. A hook that another step moves, or a second part at the place of an arm or of a bump, is a contact.
+- A bump with no hook and arms with no slit are refused with the reason. A lid and a box with no catch open with the same design.
+- The card has the text for a lid with a catch, and for a lid with no catch, which can fall.
+
+What stays: the word that says if the catch holds, and the arms that do not stay whole (B5.6); the window (B5.3). A lid that is a copy or a mirror has no catch
+for the checks, so they say "stuck" (`docs/limits.md`).
+
+Proofs, on Windows only. A second calculation gives the same touch and depth for six random catches in the six directions. Five planted faults: four made a test
+fail, and a new test holds the fifth. Another agent put 168 random blocks near an arm and found no hidden contact.
+It accepts ADR-0618. One high finding (a part near the lid made it "stuck") and two medium ones are corrected or declared. No agent read the last correction: the order
+of assembly now follows the fixed joints, as the reviewer proposed, and a new test holds it.
+Nobody opened the app.
+
+New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.743 — The app opens on a sheet where one gesture draws a rectangle or a circle (B2.10, TASK-0677)
+
+The app opens on a sheet with « Rectangle » in hand. One drag of a finger or of the mouse draws a rectangle or a circle, and the display shows its size. A person can type
+the size after it. One undo takes the shape away. A second finger, Escape, a tap, a very small drag or a turn of the phone draws nothing.
+
+Two examples open and move with no assistant: a linear axis and an arm. The example of the box with a lid is absent until row B5.3. « Ouvrir un fichier » is under the examples
+and opens a project. An STL file enters by the command field. The old start page left with the code that only it used.
+
+Task 1 with a second box that is cut out, and the file of task 5, run in the window at the two sizes. The scenario "box-cut-out" gives the same box by commands.
+On a phone the list of the live sketches starts closed, because it covered the parts.
+
+No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
+
+Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: R-0700 stays open. Open findings: none.
+
+## v0.744 — A machine that hits the ground has a number, or a reason with no number (S7.9, TASK-1633)
+
+A shock has a press, a return with the bounce, and a last press (sheet `sol-chocs-marche.md`, 6.5). The energy never rises. `ShockForce` gives a low and a high force.
+Shocks at one instant run in three orders. A press with friction at two or more linked contacts also needs a proof that it has one answer. When an order changes a
+number, or the proof is absent, there is no number, and the word is "ça dépend". `BounceRuns` runs both ends of an unknown bounce, and the word is never "bon".
+The energy at which a lid opens when its box stops at once is also there (GND-44).
+
+Limits. A rigid part that lands on four corners while it slides with friction has no number. A flat round foot that hits has none ("pas vérifié"). A run with many slow
+bounces can take some seconds. No command uses the shocks: S7.12 connects them.
+
+Proofs, on Windows only. The cases GND-14 to GND-21, GND-36, GND-44 and GND-45, and all the shocks of GND-20 in `eng/long-cases`. A second law checked 24,000 random
+machines. 81 numbers agree with a run of small steps. No shock with a proof had a second answer from 40 starts. Five planted faults made a test fail.
+Another agent looked two times. Its three grave findings (a flat rim, the weight in the force, a slow bounce) and its later ones are corrected. No agent read the last
+correction, which holds the proof of one answer.
+
+New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -36,7 +36,6 @@ Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
 Client.App.ISessionHost.Listeners : used by row B2.13
 Client.App.SolidTexts : used by row S8.11
-Client.App.StepTexts.Undo : used by row B2.18
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, string, System.Threading.CancellationToken)
@@ -98,7 +97,6 @@ Client.App.Ui.WindowUi.PreviewTexts
 Client.App.Ui.WindowUi.ProposalCovers
 Client.App.Ui.WindowUi.ProposalTexts
 Client.App.Ui.WindowUi.ProposalWords
-Client.App.Ui.WindowUi.QuestionShown
 Client.App.Ui.WindowUi.RowHeight
 Client.App.Ui.WindowUi.RowProposals
 Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)
@@ -162,6 +160,7 @@ Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Bars.SideArms : used by row B5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
+Design.Mechanics.Ground.BounceRuns : used by row S7.12
 Design.Mechanics.Ground.ContactSolver : used by row S7.12
 Design.Mechanics.Ground.ContactState : used by row S7.12
 Design.Mechanics.Ground.FrictionRun : used by row S7.12
@@ -177,6 +176,7 @@ Design.Mechanics.Ground.GroundPoint : used by row S7.12
 Design.Mechanics.Ground.GroundPush : used by row S7.12
 Design.Mechanics.Ground.GroundRun : used by row S7.12
 Design.Mechanics.Ground.GroundShapes : used by row S7.12
+Design.Mechanics.Ground.GroundShock : used by row S7.12
 Design.Mechanics.Ground.GroundState : used by row S7.12
 Design.Mechanics.Ground.GroundStep : used by row S7.12
 Design.Mechanics.Ground.GroundWork : used by row S7.12
@@ -188,6 +188,9 @@ Design.Mechanics.Ground.Push : used by row S7.12
 Design.Mechanics.Ground.PushAnswer : used by row S7.12
 Design.Mechanics.Ground.PushKind : used by row S7.12
 Design.Mechanics.Ground.ShapePlace : used by row S7.12
+Design.Mechanics.Ground.ShockForce : used by row S7.12
+Design.Mechanics.Ground.ShockOrder : used by row S7.12
+Design.Mechanics.Ground.ShockPushes : used by row S7.12
 Design.Mechanics.Ground.StandAnswer : used by row S7.12
 Design.Mechanics.Ground.StandLimit : used by row S7.12
 Design.Mechanics.Ground.StandMotor : used by row S7.12
@@ -287,3 +290,4 @@ Design.Core.Mechanics.MachineTree : used by row S3.6
 Design.Core.Mechanics.MachineWords : used by row S3.6
 Design.Core.Mechanics.MotionInputs : used by row S3.6
 Design.Core.Mechanics.MotorPoint : used by row S3.6
+Client.App.LidTexts : used by row B5.3

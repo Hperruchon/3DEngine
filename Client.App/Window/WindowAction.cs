@@ -448,3 +448,8 @@ internal sealed record JointShown(
     bool Dragging = false,
     string? MoveText = null,
     Vector2? MoveAt = null);
+
+// Row B2.10 (TASK-0677): an example of the start.
+internal enum StartExample { Axis, Arm }
+
+internal sealed record ExampleAction(StartExample Example) : WindowAction;

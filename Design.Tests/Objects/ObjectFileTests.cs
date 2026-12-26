@@ -3,6 +3,7 @@ using System.Text.Json;
 using Design.Contracts;
 using Design.Core.Commands;
 using Design.Core.Queries;
+using Design.Kernel;
 using Design.Tests.Governance;
 using Design.Tests.Geometry;
 using static System.FormattableString;
@@ -15,11 +16,16 @@ namespace Design.Tests.Objects;
 public sealed class ObjectFileTests
 {
     private static readonly string[] Names = ["box-1", "hinge-box"];
-    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops];
+    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops, HookOverlap, WayOut, NoWayToBend];
 
     // Row B5.2: the two places where a slide stops. CheckTravel finds each one to 0.001 mm, also when the sheet has more digits.
     private const string HookTouches = "way before a hook touches";
     private const string LidStops = "way before the lid stops";
+
+    // Row B5.5: the catch of the lid.
+    private const string HookOverlap = "overlap of a hook and its bump";
+    private const string WayOut = "way out";
+    private const string NoWayToBend = "overlap with no way to bend";
     private const double PlaceStep = 0.001;
 
     private const string Sag = "sag of the lips";
@@ -50,7 +56,7 @@ public sealed class ObjectFileTests
 
         await Compare(file, said, ObjectFile.Read(name).GetProperty("answers"), Later(name));
         Assert.Equal(Good(name), said.Lines);
-        // The order alone refuses a good file today: its lines name the overlap that a later row judges.
+        // The order alone refuses a good file today, the hinge box: its lines name the overlap that a later row judges.
         Assert.DoesNotContain(said.Lines, line => !line.StartsWith("order | fail |", StringComparison.Ordinal) && (line.Contains("| fail |", StringComparison.Ordinal) || line.Contains("| refused |", StringComparison.Ordinal)));
     }
 
@@ -105,14 +111,14 @@ public sealed class ObjectFileTests
     }
 
     // An answer is compared today, or it waits for a row. It is never in the two, and never in none. The sizes of a bought part are an answer apart: the
-    // program knows only the drawn size. The order refuses today, and it does not know yet that a good object with a pressed part is good.
+    // program knows only the drawn size. The order of a good object waits or is compared: the program does not know yet that a pressed part is good.
     private static IEnumerable<string> Unknown(string file, JsonElement answers, JsonElement later)
     {
         var names = answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!)
             .Concat(answers.EnumerateArray().Where(answer => answer.TryGetProperty("bought", out _)).Select(answer => answer.GetProperty("name").GetString() + ", sizes of the bought part")).ToList();
         var waits = later.EnumerateObject().Select(answer => answer.Name).ToList();
         var refused = answers.EnumerateArray().Any(answer => answer.GetProperty("name").GetString() == "order" && answer.GetProperty("verdict").GetString() == "refused");
-        return names.Where(answer => waits.Contains(answer) == (IsMeasured(answer) || (refused && answer == "order"))).Select(answer => $"{file}: the answer \"{answer}\" is compared and waits, or none of the two")
+        return names.Where(answer => (refused || answer != "order") && waits.Contains(answer) == (IsMeasured(answer) || (refused && answer == "order"))).Select(answer => $"{file}: the answer \"{answer}\" is compared and waits, or none of the two")
             .Concat(waits.Except(names).Select(answer => $"{file}: no answer has the name \"{answer}\""));
     }
 
@@ -159,7 +165,7 @@ public sealed class ObjectFileTests
             var name = answer.GetProperty("name").GetString()!;
             if (name == "order")
             {
-                Assert.Equal(answer.GetProperty("verdict").GetString() == "refused", said.Lines.Any(line => line.StartsWith("order | fail |", StringComparison.Ordinal)));
+                Assert.Equal(answer.GetProperty("verdict").GetString() == "refused", said.Lines.Any(line => line.StartsWith("order | ", StringComparison.Ordinal)));
                 continue;
             }
 
@@ -199,14 +205,27 @@ public sealed class ObjectFileTests
                     Assert.True(wall.Complete);
                     break;
                 case HookTouches:
-                    Assert.InRange(Math.Abs(value.GetDouble() - await Stop(file)), 0, PlaceStep);
+                    await EachHook(file, touch => Near(value.GetDouble(), touch.Touch));
+                    break;
+                case HookOverlap:
+                    await EachHook(file, touch => Near(value.GetDouble(), touch.Overlap));
+                    break;
+                case WayOut:
+                    Assert.True((await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Free);
+                    Near(value.GetDouble(), await End(file, "box", 1) + await End(file, "lid", -1));
+                    break;
+                case NoWayToBend:
+                    // The width of the lid at its hooks less the free width between the crests of the two bumps.
+                    Assert.Null((await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches);
+                    Assert.InRange(await Stop(file), 0.5, 0.6);
+                    var bumps = PlanarBoolean.Intersect(await file.Objects.Solid(file.Body("box")), KernelSolid.Box(Guid.NewGuid(), 1, 100, 2).Translate(Vector3R.FromDoubles(5.2, 33.2, 33.6)))!;
+                    var corners2 = bumps.Polygons.SelectMany(piece => piece.Vertices).Select(corner => corner.Y.ToDouble()).ToList();
+                    Near(value.GetDouble(), 62.87 - (corners2.Where(y => y > 33.2).Min() - corners2.Where(y => y < 33.2).Max()));
                     break;
                 case LidStops:
-                    // The hooks touch the bumps first, and no answer says yet that this overlap is right (row B5.5). So this travel starts after the bumps.
-                    await Sent(file, new SetJointValueCommand { JointId = file.Joint, Distance = 10 });
-                    foreach (var way in new[] { 104.8, 110 })
+                    foreach (var way in new[] { 110, 104.8 })
                     {
-                        await Sent(file, new SetJointLimitsCommand { JointId = file.Joint, LowerDistance = 10, UpperDistance = way });
+                        await Sent(file, new SetJointLimitsCommand { JointId = file.Joint, LowerDistance = 0, UpperDistance = way });
                         Assert.InRange(Math.Abs(value.GetDouble() - await Stop(file)), 0, PlaceStep);
                     }
 
@@ -247,6 +266,17 @@ public sealed class ObjectFileTests
     }
 
     private static async Task Sent(ObjectFile file, Command command) => Assert.Null((await file.Objects.Session.Apply(command with { CommandId = Guid.NewGuid() })).Error);
+
+    private static async Task EachHook(ObjectFile file, Action<CatchTouch> check)
+    {
+        var hooks = (await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches!;
+        Assert.Equal(2, hooks.Count);
+        Assert.All(hooks, check);
+    }
+
+    // The end of a part along x, or along -x.
+    private static async Task<double> End(ObjectFile file, string part, int sign)
+        => (await file.Objects.Solid(file.Body(part))).Polygons.SelectMany(piece => piece.Vertices).Max(corner => sign * corner.X.ToDouble());
 
     // The place where the slide of the file stops between its two limits.
     private static async Task<double> Stop(ObjectFile file)

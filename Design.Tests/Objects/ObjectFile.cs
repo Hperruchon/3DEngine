@@ -9,7 +9,8 @@ using Design.Tests.Queries.PlantedFaults;
 namespace Design.Tests.Objects;
 
 // Row B5.0 (TASK-1213): one good file of the folder Cases, or the good file with one of its planted faults, made with the commands of the
-// Document. The member "form" of the file explains the steps.
+// Document. The member "form" of the file explains the steps. Box 1 and its lid come from the commands of the lid (row B5.5) when these can make the form:
+// their sizes come from the steps, and the result is the drawn form of the steps.
 internal sealed class ObjectFile : IDisposable
 {
     private readonly PlantedObjects _objects = new();
@@ -19,6 +20,7 @@ internal sealed class ObjectFile : IDisposable
     private readonly Dictionary<string, List<Guid>> _bodies = [];
     private readonly Dictionary<Guid, string> _fits = [];
     private readonly Dictionary<string, double> _volumes = [];
+    private readonly bool _family;
 
     private ObjectFile(string name, string? fault)
     {
@@ -26,6 +28,8 @@ internal sealed class ObjectFile : IDisposable
         _fault = fault is null ? null : _good.GetProperty("faults").EnumerateArray().Single(entry => entry.GetProperty("fault").GetString() == fault);
         foreach (var step in Lines("steps").Values)
             _steps.Add(step.GetProperty("name").GetString()!, step);
+        _family = name == "box-1" && Texts(_steps["lid"], "less").Contains("near slit")
+            && !(_fault is { } entry && entry.TryGetProperty("steps", out var changed) && changed.EnumerateArray().Any(step => step.GetProperty("name").GetString() is "outside" or "free room" or "groove" or "plate"));
     }
 
     public PlantedObjects Objects => _objects;
@@ -142,10 +146,49 @@ internal sealed class ObjectFile : IDisposable
 
         if (step.TryGetProperty("move", out var move))
             bodies = [await _objects.Moved(bodies.Single(), move[0].GetDouble(), move[1].GetDouble(), move[2].GetDouble())];
+        if (_family && name is "box" or "lid")
+            bodies = [await Made(name, step, bodies.Single())];
         _bodies.Add(name, bodies);
         _volumes.Add(name, (await _objects.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = bodies[0] })).Volume);
         return bodies;
     }
+
+    // The box or the lid by the commands of the lid, in the place of the drawn one.
+    private async Task<Guid> Made(string name, JsonElement step, Guid drawn)
+    {
+        var body = name == "box" ? await CutBox() : await _objects.Made(new CreateLidCommand { CutId = (await Step("box")).Single(), BodyName = name });
+        foreach (var other in Texts(step, "plus").Where(other => !other.EndsWith(" bump", StringComparison.Ordinal)))
+            body = await _objects.Joined(body, await Shape(_steps[other]));
+        if (step.TryGetProperty("move", out var move))
+            body = await _objects.Moved(body, move[0].GetDouble(), move[1].GetDouble(), move[2].GetDouble());
+
+        var (made, asked) = (await _objects.Solid(body), await _objects.Solid(drawn));
+        foreach (var more in new[] { PlanarBoolean.Subtract(made, asked), PlanarBoolean.Subtract(asked, made) })
+            Assert.InRange(more?.Volume().ToDouble() ?? 0, 0, 1e-6);
+        Assert.Null((await _objects.Session.Apply(new RemoveBodyCommand { CommandId = Guid.NewGuid(), BodyId = drawn })).Error);
+        return body;
+    }
+
+    private async Task<Guid> CutBox()
+    {
+        double[] Block(string name) => Numbers(_steps[name], "block")!;
+        static double Less(double a, double b) => Math.Round(a - b, 9);
+        var (outside, room, groove, plate, slit, notch) = (Block("outside"), Block("free room"), Block("groove"), Block("plate"), Block("near slit"), Block("near notch"));
+        var bump = _steps["near bump"].GetProperty("prism").EnumerateArray().Select(corner => (X: corner[0].GetDouble(), Y: corner[1].GetDouble())).ToArray();
+        var space = await _objects.Block(room[0], room[1], room[2], room[3], room[4], groove[4]);
+        var hollow = await _objects.Made(new HollowBodyCommand { BodyId = space, Thickness = room[4], OpenFaces = "+z", Keep = "inside" });
+        return await _objects.Made(new CutForLidCommand
+        {
+            BodyId = hollow, Kind = CutForLidCommand.Slide, OpenFace = "+z", DirectionX = 1, DirectionY = 0, DirectionZ = 0, GapFunction = "slide-wide",
+            WallSide = Less(room[2], outside[2]), GrooveDepth = Less(room[2], groove[2]), GrooveHeight = Less(groove[5], groove[4]),
+            LidThickness = Less(plate[5], plate[4]), LipThickness = Less(outside[5], groove[5]), Catch = CutForLidCommand.Arms,
+            HookLength = Less(notch[0], plate[0]), ArmLength = Less(slit[1], notch[0]), ArmWidth = Less(slit[2], plate[2]), SlitWidth = Less(slit[3], slit[2]),
+            NotchLength = Less(notch[1], notch[0]), NotchDepth = Less(notch[3], plate[2]), BumpHeight = Less(bump[3].Y, bump[2].Y), BumpCrest = Less(bump[3].X, bump[4].X),
+        });
+    }
+
+    private static string[] Texts(JsonElement step, string member)
+        => step.TryGetProperty(member, out var names) ? [.. names.EnumerateArray().Select(name => name.GetString()!)] : [];
 
     private async Task<Guid[]> Named(JsonElement step, string member)
     {

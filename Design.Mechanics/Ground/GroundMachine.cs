@@ -21,7 +21,18 @@ public sealed record GroundPlane(GroundPart? On, Vector3D Point, Vector3D Normal
 //
 // Axis  null for a corner or a ball. For a rim: the unit vector, in the frame of the part, that the circle turns around. A wheel or a cylinder has two rims, one
 //       at each end. A hole for an axle has none: it does not touch.
-public sealed record GroundPoint(string Id, GroundPart Of, Vector3D Centre, double Radius, GroundPlane Plane, double Friction, ValueState Status, Vector3D? Axis = null);
+//
+// Bounce  the part of the push that comes back in a shock, from 0 to 1, for this run (BounceRuns). Null: nobody gave it, and a shock of this point gives no number.
+public sealed record GroundPoint(string Id, GroundPart Of, Vector3D Centre, double Radius, GroundPlane Plane, double Friction, ValueState Status, Vector3D? Axis = null,
+    double? Bounce = null);
+
+// Which shock of one instant comes first. Nobody knows it, so a run looks at three orders (section 6.5).
+public enum ShockOrder
+{
+    Together,
+    FirstToLast,
+    LastToFirst,
+}
 
 // The dry friction of a joint, in N.m or in N, and its motor. A joint with no friction and no motor needs no line.
 public sealed record GroundJoint(int Group, int Joint, double Friction, GroundMotor? Motor, ValueState Status);
@@ -46,7 +57,8 @@ public sealed record GroupState(JointFrame Base, double[] Values, double[] Speed
 //
 // Place   where this force acts at the end of the step, in the world. A rim that lies flat has a load all around: the place is then the middle of this load.
 // IsFlat  a rim lay flat on its plane.
-public readonly record struct ContactState(bool IsClosed, Vector3D Force, Vector3D Place = default, bool IsFlat = false);
+// IsLeaving  a shock threw the point away, and it is still at its plane.
+public readonly record struct ContactState(bool IsClosed, Vector3D Force, Vector3D Place = default, bool IsFlat = false, bool IsLeaving = false);
 
 // One instant, in s. The next step needs nothing else, so a program can save it, put it back and get the same bits (section 5). Efforts are what the frictions,
 // then the orders of the joints, gave in the last step: the search of the next pushes starts there. Nobody changes its lists.
@@ -56,12 +68,32 @@ public sealed record GroundState(double Time, GroupState[] Groups, ContactState[
 // Corrections: what the weight gives when the step puts a point back on its plane. It is an error, not a part of the motion.
 public readonly record struct GroundWork(double Weight, double Pushes, double Landings, double Corrections);
 
-// One piece of a step: the whole step, or what is between two instants when a point comes to its plane. A landing has no duration. It has no bounce: the shocks
-// come with the row S7.9. Until then, GroundRun gives no number for a motion with a landing. Kinetic is the energy of the motion at its end, in J.
+// One piece of a step: the whole step, or what is between two instants when a point comes to its plane. A landing is a shock (GroundShock) and has no
+// duration. Kinetic is the energy of the motion at its end, in J.
 // HasUnknownTwist: the friction of a flat rim depends on how the load goes around it (MotionFault.Twist), so GroundRun gives no number.
 // HasSlip: a contact slides, or lands. Without it, the same forces hold with a higher friction (FrictionRuns).
 // Halved: the reason why the whole step had no answer. The piece is then the first part of a smaller step (null: it is not).
 // LowestGaps: for each point, its lowest gap in the piece, in m. Infinity: it touches, or it does not come down. Null: nothing comes down.
 public sealed record GroundPiece(
     GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic, bool HasUnknownTwist = false, bool HasSlip = false,
-    double[]? LowestGaps = null, MotionFault? Halved = null);
+    double[]? LowestGaps = null, MotionFault? Halved = null)
+{
+    // Other orders of the shocks of this landing give other speeds, or no answer.
+    public bool DependsOnOrder { get; init; }
+
+    // Nobody proved that the shock of this landing has one answer only (GroundShock.HasOneAnswer).
+    public bool HasOtherAnswer { get; init; }
+
+    // A shock of this landing was not slow (GroundShock.Slow).
+    public bool IsFast { get; init; }
+
+    // A shock of this landing was too slow for a bounce, and one of its points has a bounce, or nobody knows it.
+    public bool HasSlowShock { get; init; }
+
+    // The point was open at the start and came to its plane, or a rim fell flat.
+    internal bool HasTouched(int point)
+    {
+        var (before, after) = (Start.Contacts[point], End.Contacts[point]);
+        return !before.IsClosed && (after.IsClosed || IsLanding && after.IsLeaving && !before.IsLeaving) || !before.IsFlat && after.IsFlat;
+    }
+}

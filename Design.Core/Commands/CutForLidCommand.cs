@@ -5,11 +5,15 @@ namespace Design.Core.Commands;
 // ADR-0616 item 1 (row B5.2, TASK-1225): the walls, the groove and the opening of a box that takes a lid, as one step of the log. The body is a box
 // that HollowBody made hollow with one open face. Kind says how the lid opens; this row makes "slide" only. Direction is the way that the lid goes
 // out, in the frame of the body. GapFunction is the name of a function of a gap (FitRecord), and the lid of CreateLid takes the middle of its range.
-// LidLengthExtra and LidWidthExtra are the difference of the lid from the size that the box gives, and an absent one is 0. The command consumes the
+// LidLengthExtra and LidWidthExtra are the difference of the lid from the size that the box gives, and an absent one is 0. Catch says what
+// holds the closed lid (ADR-0618): "none" or absent is a lid that can fall, and "arms" has two arms with a hook in the lid and two bumps in the box.
+// The eight sizes of the catch are required with "arms", and they are refused without it. The command consumes the
 // body and makes a new body. The record holds the inputs only.
 public sealed record CutForLidCommand : Command
 {
     public const string Slide = "slide";
+    public const string NoCatch = "none";
+    public const string Arms = "arms";
 
     public override string Name => "CutForLid";
     public override int SchemaVersion => 1;
@@ -28,4 +32,13 @@ public sealed record CutForLidCommand : Command
     public required string GapFunction { get; init; }
     public double? LidLengthExtra { get; init; }
     public double? LidWidthExtra { get; init; }
+    public string? Catch { get; init; }
+    public double? ArmLength { get; init; }
+    public double? ArmWidth { get; init; }
+    public double? SlitWidth { get; init; }
+    public double? HookLength { get; init; }
+    public double? NotchLength { get; init; }
+    public double? NotchDepth { get; init; }
+    public double? BumpHeight { get; init; }
+    public double? BumpCrest { get; init; }
 }

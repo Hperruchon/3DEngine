@@ -85,6 +85,9 @@ refused, or an answer does not have its shape, the test fails.
   (`featureId`, `element`, `itemId`). `new` gives a second part that follows its source, as an instance does. The output `notTaken` names what it does not have: `joints`,
   `fits`, `screws` or `mass`. `joined` completes a half and gives one body, and the half must touch the plane with a face. `SetMirror` takes `mirrorId` and another
   plane. `RemoveBody` takes a new part out, and `RemoveFeature` takes a joined mirror out (ADR-0617).
+- **Hold a lid that slides, with `catch` = `arms` in `CutForLid` or `SetLid`.** Give `armLength`, `armWidth`, `slitWidth`, `hookLength`, `notchLength`, `notchDepth`,
+  `bumpHeight` and `bumpCrest`. For a lid of about 105 by 63 mm, start with 55, 5.6, 1.6, 2, 3.2, 1.4, 1 and 0.4. Leave out all nine fields for a lid that can fall. `catches` in the
+  answer of `CheckTravel` and `CheckAssemblyOrder` gives the touch and the overlap of each hook. It does not say that the arms hold the lid (ADR-0618).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
@@ -187,6 +190,10 @@ refused, or an answer does not have its shape, the test fails.
   `AddMotor` takes `jointId`, `sheetId` and `reverse`. `AddSpring` takes `jointId`, `sheetId` and `freePlace`, the value of the joint with no effort, in
   degrees or in mm. `AddTransmission` takes `sheetId`, `driverJointId` and `drivenJointId`, with `lead` in mm for each turn for a slider, or `ratioTop` and
   `ratioBottom` for a pivot. `GetMotors`, `GetSprings` and `GetTransmissions` give a `word`, never `good`, and `reasons` (ADR-0807).
+- **Say what an electric part is.** Add its sheet with `AddDataSheet`: the family is `component`, and the kind is one of `motor`, `servo`, `stepper`, `battery`, `supply`, `regulator`,
+  `driver`, `card`, `sensor`, `switch`, `fuse`, `wire`, `cable` or `connector`. The sheet can have `connectors`, `pins`, `links`, and for a fuse `tables`. Each number needs its `state` and its
+  `source`. Leave out a number that you do not know: do not write a typical one. `AddComponent` takes `name`, `sheetId` and an optional `bodyId`. `SetComponentSetting` takes `key` ("address",
+  "rowVolts" or "jumper") and `value`. For a motor, give the `componentId` in `AddMotor`: the two have one sheet. `SetMotor` keeps this part, and `SetComponentSheet` changes the sheet of the two. `GetComponents` says if a body is absent. A copy of a body has no part (ADR-0812).
 - **Write a motion.** `AddMotion` takes `name`, `orders`, `heldBodyIds` (with commas), and the direction of the weight in `weightX`, `weightY` and
   `weightZ`: 0, 0, -1 pulls down. `acceptedDelay` in s, `allowedGap` in mm and `allowedTurn` in degrees are optional: ask the person, and do not guess them.
   `orders` is one JSON text, and each number in it is a text. An angle keeps its full turns: 370 is not 10. The forms are:

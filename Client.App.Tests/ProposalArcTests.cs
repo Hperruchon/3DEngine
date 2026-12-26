@@ -550,7 +550,7 @@ public sealed class ProposalArcTests
         Frames(ui, [Card()], Bracket);
         var accept = Middle(Item(ui, WindowUi.ProposalAcceptItem));
 
-        ui.ShowHome(["bracket"]);
+        ui.Pieces.StartSheet.Show(["bracket"], projects: true);
         Frames(ui, [Card()], Bracket);
 
         Assert.Null(ui.ProposalRing);

@@ -60,10 +60,6 @@ internal interface IDocumentFiles
     // ADR-0083 D6: true while the home screen shows; the first session of a program starts with it.
     bool Home { get; set; }
 
-    // ADR-0222 item 3 (TASK-0611): true when "Start" opened the home screen over a document, so a new engine of the same
-    // files, as the phone makes after a destroy of its activity, also shows "Back to the document".
-    bool HomeBack { get; set; }
-
     // ADR-0083 (TASK-0260): true when the host has a document folder, so the panel shows the name, Save as and Open. ADR-0205
     // item 1 (phase R34, TASK-0508): the phone has its project files too.
     bool HasFolder { get; }

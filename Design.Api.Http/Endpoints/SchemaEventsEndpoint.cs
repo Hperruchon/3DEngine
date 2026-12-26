@@ -119,8 +119,18 @@ internal static class SchemaEventsEndpoint
 
     // ADR-0807 items 1 to 3 (row S3.2, TASK-1626): the records of a motor, a spring and a transmission. A driven pivot has a ratio, and a driven slider
     // has a lead.
-    private static readonly IReadOnlyDictionary<string, FieldSchema> MotorFields = Fields(
-        ("motorId", "guid"), ("jointId", "guid"), ("sheetId", "guid"), ("reverse", "boolean"));
+    private static readonly IReadOnlyDictionary<string, FieldSchema> MotorFields = new Dictionary<string, FieldSchema>(Fields(
+        ("motorId", "guid"), ("jointId", "guid"), ("sheetId", "guid"), ("reverse", "boolean")), StringComparer.Ordinal)
+    {
+        ["componentId"] = new FieldSchema("guid", Required: false), // ADR-0812 item 3, TASK-1634
+    };
+
+    // ADR-0812 item 1 (row S5.5, TASK-1634): the record of an electric part.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> ComponentFields = new Dictionary<string, FieldSchema>(Fields(
+        ("componentId", "guid"), ("name", "string"), ("sheetId", "guid"), ("settings", "array")), StringComparer.Ordinal)
+    {
+        ["bodyId"] = new FieldSchema("guid", Required: false),
+    };
 
     private static readonly IReadOnlyDictionary<string, FieldSchema> SpringFields = Fields(
         ("springId", "guid"), ("sheetId", "guid"), ("jointId", "guid"), ("freePlace", "string"));
@@ -234,6 +244,9 @@ internal static class SchemaEventsEndpoint
             ["geometry"] = new FieldSchema("guid", Required: false),
         }), // ADR-0810 item 2, TASK-1632
         new("contact-shape.removed", Fields(("bodyId", "guid"))), // ADR-0810 item 2, TASK-1632
+        new("component.created", ComponentFields), // ADR-0812 item 1, TASK-1634
+        new("component.changed", ComponentFields), // ADR-0812 item 1, TASK-1634
+        new("component.removed", Fields(("componentId", "guid"))), // ADR-0812 item 1, TASK-1634
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

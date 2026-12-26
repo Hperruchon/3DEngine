@@ -51,6 +51,8 @@ public sealed class GetMotorsQueryHandler : IQueryHandler
             missing.Add(MechanicsWords.NeedsLead);
         if (joint.State == JointRecord.Waiting)
             missing.Add(MechanicsWords.Waiting);
+        if (motor.ComponentId is { } component && ComponentResults.Find(document, component) is null)
+            missing.Add(MechanicsWords.ComponentRemoved);
         var (word, reasons) = MechanicsValues.Word(missing, used);
         return new MotorEntry(motor, values, voltages, word, reasons);
     }

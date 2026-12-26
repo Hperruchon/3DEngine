@@ -394,6 +394,53 @@ public sealed class SetRepeatTests
         Assert.StartsWith($"The joint '{joint}'", (await Refused(objects, Change(row) with { Mode = "count", Pitch = null, Count = 1, Margin = 1 }, DiagnosticCodes.FeatureNotRemovable)).Message, StringComparison.Ordinal);
     }
 
+    // R-0115 (P0.512): the row runs again after an edit of an earlier step, and it can lose a rib. The one check of Regeneration names what reads the rib.
+    [NativeManifoldFact]
+    public async Task An_Earlier_Step_Does_Not_Take_Out_A_Face_Of_A_Later_Step()
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Profile(40, (0, 0), (20, 0), (20, 10), (0, 10));
+        var side = (await Solid(objects.Session, block)).Polygons.First(polygon => polygon.Plane.Normal.ToDoubles().X > 0).Tag!;
+        var row = await objects.Made(Row(block, side.Feature, side.Element) with { ItemId = side.Item, DirectionX = 0, DirectionZ = 1, Pitch = 10, Margin = 1 });
+        var second = await objects.Made(Row(row, block, "end") with { Mode = "count", Pitch = null, Count = 2 });
+        var last = (await Solid(objects.Session, second)).Polygons.Where(polygon => polygon.Tag?.Feature == row && polygon.Tag.Element.EndsWith("/top", StringComparison.Ordinal))
+            .MaxBy(polygon => polygon.Vertices[0].ToDoubles().Z)!.Tag!.Element;
+        var joint = await objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = second, ParentFeatureId = row, ParentElement = last, ChildBodyId = await objects.Moved(await Plate(objects, 10, 10, 10), 0, 0, 200), AsPlaced = true,
+        }, "jointId");
+
+        var shorter = new SetExtrudeDistanceCommand { ExtrudeId = block, Distance = 22 };
+        Assert.Equal($"The joint '{joint}' names a face that this change takes out. Change it or remove it first.", (await Refused(objects, shorter, DiagnosticCodes.FeatureNotRemovable)).Message);
+        await Applied(objects.Session, shorter with { Distance = 41 });
+        await Applied(objects.Session, new RemoveFeatureCommand { FeatureId = second });
+        await Applied(objects.Session, new UndoCommand());
+
+        // A file of an earlier version can hold the change. Its open applies the entry.
+        Assert.Equal(CommandStatus.Applied, (await objects.Session.ApplyEntry(shorter with { CommandId = Guid.NewGuid() })).Status);
+    }
+
+    // The same for the size of a box. A joint on a copy reads the rib of the source.
+    [NativeManifoldFact]
+    public async Task A_Smaller_Box_Does_Not_Take_Out_A_Face_That_A_Copy_Shows()
+    {
+        using var objects = new PlantedObjects();
+        var box = await Plate(objects, 40, 20, 5);
+        var row = await objects.Made(Row(box, box) with { Pitch = 10, Margin = 1 });
+        var copy = await objects.Made(new AddInstanceCommand { SourceId = row, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 50 });
+        var shorter = new SetBoxSizeCommand { BoxId = box, SizeX = 22, SizeY = 20, SizeZ = 5 };
+        await Applied(objects.Session, shorter);
+        await Applied(objects.Session, new UndoCommand());
+        var joint = await objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = copy, ParentFeatureId = row, ParentElement = "r3/0/top", ChildBodyId = await objects.Moved(await Plate(objects, 10, 10, 10), 0, 0, 200), AsPlaced = true,
+        }, "jointId");
+        Assert.StartsWith($"The joint '{joint}'", (await Refused(objects, shorter, DiagnosticCodes.FeatureNotRemovable)).Message, StringComparison.Ordinal);
+        await Applied(objects.Session, shorter with { SizeX = 41 });
+        await Applied(objects.Session, new RemoveJointCommand { JointId = joint });
+        await Applied(objects.Session, shorter);
+    }
+
     // Item 11: a roof comes down on the ribs. The owned kernel can still join them, and the tops are then hidden. The row has a fault, so no hidden top is "gone already".
     [NativeManifoldFact]
     public async Task A_Reader_Of_A_Rib_Under_A_Roof_Still_Stops_The_Change()

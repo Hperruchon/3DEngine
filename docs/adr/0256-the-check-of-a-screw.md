@@ -48,7 +48,7 @@ The query changes no record of `Design.Contracts`.
 4. **The tip.** Material of a body that starts where a hole of the same body ends (within 1e-6 mm) is the bottom of a blind hole.
    When the shank reaches it, `TipBlocked` is true. That material is not also an overlap.
 5. **The head (amended by ADR-0305 item 3).** `HeadSeated` is true when the hole of the screw is smaller than the head diameter dk and no body has material on
-   the axis in the span of the head.
+   the axis in the span of the head. For a countersunk head, no body has material in its cone (TASK-1231, ADR-0305).
 6. **The outcome (amended by ADR-0305 item 3: one whole turn in one hole, not each engagement above zero).** `pass` when the head is seated, the tip is free, no crossing is an overlap and the engagement (the length of
    the shank in tapped holes) is above zero; `fail` otherwise. A body that the check cannot read gives `undecided` in place of `pass`
    (ADR-0401 item 2).
@@ -81,3 +81,4 @@ The query changes no record of `Design.Contracts`.
 - 2026-12-18 · TASK-0572 · Accepted.
 - 2026-12-25 · TASK-0807 · ADR-0401 amends item 6: a body that the check cannot read gives `undecided`.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends items 3, 5 and 6: one whole turn in one hole, and the space of the head and of the shank beside the axis.
+- 2026-12-26 · TASK-1231 · Item 5: the cone of a countersunk head.

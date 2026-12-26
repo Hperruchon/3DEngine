@@ -147,7 +147,7 @@ public sealed class TypedValueTests
             Assert.Empty(ui.ValueCommands(text));
 
         Type(ui, state, "fra");
-        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.FrameLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem("Frame")));
 
         using var empty = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         var none = new State(null, null, null, null);

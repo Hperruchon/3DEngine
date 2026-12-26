@@ -104,9 +104,13 @@ B5.1 to B5.11 can calculate more.
 - A screw in a tapped hole that is open on a side, and two screws in one hole.
 - A body with so many faces that the search of the pinched places passes its limit. A plate with nine holes uses less than a quarter of it.
 
-The check of a screw does not see a countersunk head in a hole with no countersink (R-0111). Two bodies with round holes still pass the limit of the work of the
+The check of a screw reads the cone of a countersunk head since P0.512. Material in the cone gives "fail". Material that enters it by
+1 % of the radius of the head or less gives "undecided". So does a round face beside the axis when its true surface can be in the cone. Only a round wall about the axis of
+the screw holds the head. "undecided" is also the word when this wall is more than half a pitch away, when another face is nearer than it, and when the head goes a little
+lower and the tip or the shank then meets material. Two bodies with round holes still pass the limit of the work of the
 order check, and row B5.1 removes this.
 
 ## History
 
 - 2026-12-25 · TASK-0667 · Written.
+- 2026-12-26 · TASK-1231 · The cone of a countersunk head is a part of item 3 (P0.512), so the gap R-0111 closes.

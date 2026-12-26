@@ -1,6 +1,6 @@
 namespace Design.Mechanics.Ground;
 
-// What one push can be. A contact has three rows: its normal, then its two tangents. Each other push has one row.
+// What one push can be. A contact has three rows: its normal, then its two tangents. A disc has the two tangents. Each other push has one row.
 public enum PushKind
 {
     // It pushes and never pulls, and its friction is at most the coefficient times the push, in each direction the same.
@@ -11,12 +11,15 @@ public enum PushKind
 
     // It stays between two limits: the dry friction of a joint, or a motor.
     Bounded,
+
+    // The friction of a contact whose push along the normal is known: its size stays below one limit, in each direction the same.
+    Disc,
 }
 
-// Limit is the friction coefficient of a contact, or the largest push of a bounded row in its two directions. A one-sided row has none.
+// Limit is the friction coefficient of a contact, or the largest push of a bounded row in its two directions or of a disc. A one-sided row has none.
 public readonly record struct Push(PushKind Kind, double Limit = 0)
 {
-    public int Rows => Kind == PushKind.Contact ? 3 : 1;
+    public int Rows => Kind switch { PushKind.Contact => 3, PushKind.Disc => 2, _ => 1 };
 }
 
 // Pushes: one number for each row, in N.s or N.m.s. Error: how far the answer is from the law, in m/s or rad/s. Not solved: the numbers have no use,
@@ -224,6 +227,12 @@ public static class ContactSolver
                     q[first] = Math.Max(0, q[first]);
                 else if (push.Kind == PushKind.Bounded)
                     q[first] = Math.Clamp(q[first], -push.Limit / scale[first], push.Limit / scale[first]);
+                else if (push.Kind == PushKind.Disc)
+                {
+                    var part = push.Limit / scale[first] / Length(q[first], q[first + 1]);
+                    if (part < 1)
+                        (q[first], q[first + 1]) = (q[first] * part, q[first + 1] * part);
+                }
                 else
                 {
                     var (friction, normal, side) = (push.Limit, q[first], Length(q[first + 1], q[first + 2]));
@@ -252,6 +261,19 @@ public static class ContactSolver
             var slope = new double[size, size];
             foreach (var (push, first) in blocks)
             {
+                if (push.Kind == PushKind.Disc)
+                {
+                    var length = Length(q[first], q[first + 1]);
+                    var part = Math.Min(1, push.Limit / scale[first] / length);
+                    var (x, y) = part < 1 ? (q[first] / length, q[first + 1] / length) : (0, 0);
+                    for (var column = 0; column < size; column++)
+                    {
+                        var along = x * inside[first, column] + y * inside[first + 1, column];
+                        slope[first, column] = -part * (inside[first, column] - x * along);
+                        slope[first + 1, column] = -part * (inside[first + 1, column] - y * along);
+                    }
+                    continue;
+                }
                 if (push.Kind != PushKind.Contact)
                 {
                     var limit = push.Kind == PushKind.OneSided ? double.PositiveInfinity : push.Limit / scale[first];

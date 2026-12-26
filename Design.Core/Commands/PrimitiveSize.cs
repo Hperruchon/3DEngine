@@ -53,6 +53,8 @@ internal static class PrimitiveSize
         {
             Primitive = sized,
         });
+        if (outcome.Refusal is { } refusal)
+            return CommandHandlerResult.Failure(refusal);
         return CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { [output] = target }),
             diagnostics: outcome.Diagnostics,

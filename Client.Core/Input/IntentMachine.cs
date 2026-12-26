@@ -140,7 +140,7 @@ public sealed class IntentMachine
         Press? press = _contacts.Count == 1 && !_twoContactsSeen ? _contacts[0]
             : _contacts.Count == 0 && _mouse is { Button: PointerButtons.Left } ? _mouse : null;
         if (press is null || press.Moved || _hold != Hold.None || nowNs < press.DownNs || nowNs - press.DownNs < _settings.LongPressNanoseconds
-            || _gizmo is { Cancelled: true } or { Handle: not GizmoHandle.Body })
+            || _gizmo is { Cancelled: true } or { Handle: not (GizmoHandle.Body or GizmoHandle.Draw) })
             return;
         var action = _settings.ActionOf(Gesture.LongPress, _mode);
         if (action == IntentAction.None)
@@ -408,9 +408,9 @@ public sealed class IntentMachine
         (_hold, _lastTap) = (Hold.None, null);
     }
 
-    // The handle under a press in the mode Scene, as the hit test of the host gives it.
+    // The handle under a press, as the hit test of the host gives it. In a sketch only a shape can start under the finger.
     private GizmoPress? Handle(PointerSample sample)
-        => _mode == IntentMode.Scene && HitTest?.Invoke(sample.X, sample.Y) is { } handle ? new GizmoPress(handle) : null;
+        => HitTest?.Invoke(sample.X, sample.Y) is { } handle && (_mode == IntentMode.Scene || handle == GizmoHandle.Draw) ? new GizmoPress(handle) : null;
 
     // A motion of the press on a handle beyond the slop: the start with the point of the press,
     // then the point of the pointer.

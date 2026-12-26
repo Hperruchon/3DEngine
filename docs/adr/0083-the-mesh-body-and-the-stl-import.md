@@ -22,7 +22,7 @@ affects:
   - Design.Core/Geometry/InProcessMeshBackend.cs
   - Client.Vulkan/Window.FileDialog.cs
   - Client.App/StlOpening.cs
-  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Window/FileMessages.cs
   - Client.Desktop/DesktopDocument.cs
   - Client.Desktop/DesktopSession.cs
   - Client.Android/PhoneHost.cs
@@ -229,3 +229,4 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
+- 2026-12-26 · TASK-0677 · Row B2.10 removes the old start page. The affects field names the file of the messages.

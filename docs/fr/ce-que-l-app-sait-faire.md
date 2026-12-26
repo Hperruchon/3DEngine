@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 108 commandes, qui changent le dessin, et 48 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
+L'app compte 114 commandes, qui changent le dessin, et 49 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -22,6 +22,9 @@ Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demand
 « Vérifier » ouvre la liste des contrôles, et « Fabriquer » la liste des pièces. Si tu fermes une liste, l'appareil s'en souvient.
 
 ## Dessiner
+
+L'app s'ouvre sur une **feuille**, avec Rectangle en main : tu traces tout de suite, d'un seul geste, au doigt ou à la souris. La taille s'affiche pendant le geste, et tu peux la taper après.
+La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis tes projets récents et « Ouvrir un fichier ». La flèche en haut à gauche y ramène.
 
 | Fonction | Où |
 |---|---|
@@ -43,6 +46,7 @@ Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demand
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change | Agent |
+| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app ne dit pas encore s'il tient assez | Agent |
 
 ## Assembler
 
@@ -58,6 +62,7 @@ Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demand
 | Moteur, ressort et transmission d'une liaison, avec leur fiche ; liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids. L'app ne le calcule pas encore | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). Aucun calcul ne s'en sert encore | Agent |
+| Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages. Aucun contrôle ne lit encore le montage | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
 | Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |
@@ -108,6 +113,6 @@ Le téléphone utilise la même fenêtre que le PC, en hauteur. Le bouton Retour
 - **Essayé sur le Galaxy S23 Ultra :** créer une boîte et un cylindre, couper, annuler, ouvrir un STL, ouvrir et enregistrer un
   projet, retrouver sa pièce après une pause.
 - **Pas encore essayé :** le zoom à deux doigts, l'export STL et STEP, les plans.
-- **Ton travail reste, mais personne ne l'a encore essayé sur un vrai téléphone :** l'écran de départ propose chaque travail pas enregistré.
+- **Ton travail reste, mais personne ne l'a encore essayé sur un vrai téléphone :** la feuille de départ propose chaque travail pas enregistré.
   Si un enregistrement échoue, l'app dit pourquoi. Elle n'écrit pas toute seule sur un fichier que le PC a changé.
 - **Absent :** l'agent, et la ligne où l'on tape une commande.

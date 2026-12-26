@@ -14,8 +14,8 @@ namespace Design.Core.ShapeSteps;
 
 // ADR-0616 (row B5.2, TASK-1225): the box with its groove and the lid that slides in it, in the frame of the box before its moves. Block is the box
 // with its new walls. Room, Groove and Opening are the three boxes that the cut takes away, and Lid is the plate in its closed place. Each solid
-// is a box, so each number is exact. Placed is the map from the frame of the box to the frame of the body.
-internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid Groove, KernelSolid Opening, KernelSolid Lid, KernelProjection.Placement Placed, Func<FaceTag, FaceTag> Names)
+// is a box, so each number is exact. Arms is the catch, or null (ADR-0618): it gives bumps to the groove and slits to the plate. Placed is the map from the frame of the box to the frame of the body.
+internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid Groove, KernelSolid Opening, KernelSolid Lid, LidArms? Arms, KernelProjection.Placement Placed, Func<FaceTag, FaceTag> Names)
 {
     private static readonly Guid BlockKey = new("a4c61c0e-5a0b-4a52-9d0e-51f7a3d2c801");
     private static readonly Guid RoomKey = new("a4c61c0e-5a0b-4a52-9d0e-51f7a3d2c802");
@@ -87,16 +87,11 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
         var length = front + Rational.FromDouble(cut.LidLengthExtra ?? 0) - (back - depth);
         if (Small(length))
             return NoRoom("The difference lidLengthExtra leaves no length of the lid.");
-        KernelSolid Solid(Guid feature, (Rational From, Rational To) along, Rational across, (Rational From, Rational To) up)
-        {
-            var (from, to) = (new Rational[3], new Rational[3]);
-            void Set(int axis, int sign, (Rational From, Rational To) range) => (from[axis], to[axis]) = sign > 0 ? range : (-range.To, -range.From);
-            Set(way.Index, way.Sign, along);
-            Set(open.Index, open.Sign, up);
-            (from[side], to[side]) = (-across, across);
-            Rational Middle(int axis) => (from[axis] + to[axis]) / 2;
-            return KernelSolid.Box(feature, to[0] - from[0], to[1] - from[1], to[2] - from[2]).Translate(new Vector3R(Middle(0), Middle(1), Middle(2)));
-        }
+        var frame = new LidFrame(way, open);
+        KernelSolid Solid(Guid feature, (Rational From, Rational To) along, Rational across, (Rational From, Rational To) up) => frame.Box(feature, along, (-across, across), up);
+        var (arms, code, message) = LidArms.Of(cut, frame, (back - depth, back - depth + length, width / 2), (rim, ledge), slot / 2, half[side], least);
+        if (message is not null)
+            return (null, code, message);
 
         var block = Solid(BlockKey, (back - wall, front), half[side] + wall, (low - thickness, top));
         var room = Solid(RoomKey, (back, half[way.Index]), half[side], (low, rim + (height / 2)));
@@ -112,17 +107,25 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
                 : tag.Feature == GrooveKey ? new(cut.CommandId, "groove" + tag.Element)
                 : tag.Feature == OpeningKey ? new(cut.CommandId, "opening" + tag.Element)
                 : new(tag.Element == bottom ? floorOwner : cut.CommandId, tag.Element);
-        return (new LidShape(block, room, groove, opening, lid, placed, Named), null, null);
+        return (new LidShape(block, room, groove, opening, lid, arms, placed, Named), null, null);
     }
 
     // The box with its groove in the owned kernel, in the frame of the body. The step keeps the boolean.
     public KernelSolid? Box(Guid document, CutForLidCommand cut)
-        => PlanarBoolean.Union(Room, Groove) is { } both && PlanarBoolean.Union(both, Opening) is { } all && KernelProjection.Boolean(document, cut, Block, all) is { } result
+        => Less(Groove, Arms?.BumpTools(cut.CommandId)) is { } groove && PlanarBoolean.Union(Room, groove) is { } both && PlanarBoolean.Union(both, Opening) is { } all && KernelProjection.Boolean(document, cut, Block, all) is { } result
             ? HollowShape.Moved(result.Retagged(Names), Placed)
             : null;
 
     // The lid in the owned kernel, in the frame of the body. Its faces have the identifier of the lid.
-    public KernelSolid Plate(Guid lid) => HollowShape.Moved(Lid.Retagged(tag => new(lid, tag.Element)), Placed);
+    public KernelSolid? Plate(Guid lid)
+        => Drawn(lid) is { } plate ? HollowShape.Moved(plate, Placed) : null;
+
+    // The same lid in the frame of the box before its moves.
+    public KernelSolid? Drawn(Guid lid) => Less(Lid.Retagged(tag => new(lid, tag.Element)), Arms?.LidTools(lid));
+
+    // Each cut splits the faces, so the pieces of a flat face become one again after each cut: the next cut and each check then have less work.
+    private static KernelSolid? Less(KernelSolid solid, IEnumerable<KernelSolid>? tools)
+        => (tools ?? []).Aggregate((KernelSolid?)solid, (left, tool) => left is null ? null : PlanarBoolean.Subtract(left, tool)?.JoinedTiles(CancellationToken.None));
 
     // The same steps in the backend. The keys of the solids come from the key of the result.
     public (Action<Guid>? Run, string? Missing) Calls(IGeometryBackend backend)
@@ -133,8 +136,9 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
         return (result =>
         {
             BodyHandle Key(Guid part) => new(GeometryKeys.Derive(result, part));
-            foreach (var (part, solid) in new[] { (BlockKey, Block), (RoomKey, Room), (GrooveKey, Groove), (OpeningKey, Opening) })
+            foreach (var (part, solid) in new[] { (BlockKey, Block), (RoomKey, Room), (OpeningKey, Opening) })
                 Create(mesh, Key(part), solid);
+            Cut(boolean, mesh, Key(GrooveKey), Groove, Arms?.BumpTools(Guid.Empty));
             boolean.Union(Key(RoomGrooveKey), Key(RoomKey), Key(GrooveKey));
             boolean.Union(Key(AllKey), Key(RoomGrooveKey), Key(OpeningKey));
             boolean.Subtract(new BodyHandle(result), Key(BlockKey), Key(AllKey));
@@ -144,7 +148,25 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
     public (Action<Guid>? Run, string? Missing) PlateCalls(IGeometryBackend backend)
     {
         ArgumentNullException.ThrowIfNull(backend);
-        return backend.TryGet<ISolidMeshOps>() is { } mesh ? (result => Create(mesh, new BodyHandle(result), Lid), null) : (null, "the active backend does not implement ISolidMeshOps");
+        if (backend.TryGet<ISolidMeshOps>() is not { } mesh)
+            return (null, "the active backend does not implement ISolidMeshOps");
+        var boolean = backend.TryGet<IBooleanOps>();
+        return Arms is not null && boolean is null
+            ? (null, "the active backend does not implement IBooleanOps")
+            : (result => Cut(boolean, mesh, new BodyHandle(result), Lid, Arms?.LidTools(Guid.Empty)), null);
+    }
+
+    // The solid less each tool. The solid before the tool i and the tool have their own keys, from the key of the result.
+    private void Cut(IBooleanOps? boolean, ISolidMeshOps mesh, BodyHandle result, KernelSolid solid, IEnumerable<KernelSolid>? tools)
+    {
+        BodyHandle Key(string part, int index) => new(GeometryKeys.Derive(result.Id, new Guid($"a4c61c0e-5a0b-4a52-9d0e-51f7a3d2{part}{index:d3}")));
+        List<KernelSolid> cuts = [.. tools ?? []];
+        Create(mesh, cuts.Count == 0 ? result : Key("d", 0), solid);
+        for (var i = 0; i < cuts.Count; i++)
+        {
+            Create(mesh, Key("e", i), cuts[i]);
+            boolean!.Subtract(i + 1 == cuts.Count ? result : Key("d", i + 1), Key("d", i), Key("e", i));
+        }
     }
 
     private void Create(ISolidMeshOps mesh, BodyHandle handle, KernelSolid solid)

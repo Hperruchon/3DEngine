@@ -16,7 +16,8 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-01"] = SlopeHolds,
     ["GND-09"] = StacksStand,
     ["GND-10"] = CylinderTips,
-    ["GND-19"] = ShockLaw,
+    ["GND-19"] = PressLaw,
+    ["GND-20"] = WholeShocks,
     ["GND-34"] = RobotStands,
     ["GND-42"] = CylinderStands,
     ["SOL-29"] = BarBends,
@@ -54,7 +55,7 @@ return failed > 0 ? 1 : 0;
 
 // The case GND-19 (row S7.1): the pushes of 30,000 random shocks. The case permits ten with no solution. The two
 // weights of the solver leave none, so one is a step back. Each solved one follows the law and gives no energy.
-static string? ShockLaw()
+static string? PressLaw()
 {
     var shocks = new RandomShocks();
     var open = new List<int>();
@@ -62,6 +63,22 @@ static string? ShockLaw()
     {
         var shock = shocks.Next();
         if (shock.Fault(out var isSolved) is { } fault)
+            return $"shock {i}: {fault}";
+        if (!isSolved)
+            open.Add(i);
+    }
+    return shocks.State != 107873666 ? $"the row of random numbers ends at {shocks.State}"
+        : open.Count > 0 ? $"{open.Count} shocks have no solution: {string.Join(", ", open)}" : null;
+}
+
+// The case GND-20 (row S7.9): the whole law of the same 30,000 shocks, with their bounces, against a second way.
+static string? WholeShocks()
+{
+    var shocks = new RandomShocks();
+    var open = new List<int>();
+    for (var i = 1; i <= 30000; i++)
+    {
+        if (shocks.Next().ShockFault(out var isSolved, out _) is { } fault)
             return $"shock {i}: {fault}";
         if (!isSolved)
             open.Add(i);

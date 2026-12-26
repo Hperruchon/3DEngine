@@ -117,24 +117,41 @@ public sealed class CheckScrewsTests
         Assert.All(check.Bodies, crossing => Assert.Equal(ScrewTable.Clearance, crossing.Class));
     }
 
-    // A plate of 5 with a through hole of the diameter on the z axis, and a screw M5 of 5 on its face +z for each head. The result is
-    // the check of each screw in the order of the heads.
-    private static async Task<IReadOnlyList<ScrewCheck>> Heads(IGeometryBackend backend, double diameter, bool cap, params string[] heads)
+    private static Task<IReadOnlyList<ScrewCheck>> Heads(IGeometryBackend backend, double diameter, bool cap, params string[] heads)
+        => Heads(backend, diameter, cap, 0, "M5", heads);
+
+    // A plate of 5 with a through hole of the diameter on the z axis, and a screw of 5 on its face +z for each head. A countersink above 0 is the radius
+    // on the face +z of a cone of 90 degrees that is cut around the hole. The result is the check of each screw in the order of the heads.
+    private static Task<IReadOnlyList<ScrewCheck>> Heads(IGeometryBackend backend, double diameter, bool cap, double countersink, string size, params string[] heads)
+        => Heads(backend, diameter, cap, countersink, 0, _ => Task.CompletedTask, size, heads);
+
+    // The same with the axis of the countersink beside the axis of the hole, and with one more step before the screws.
+    private static async Task<IReadOnlyList<ScrewCheck>> Heads(
+        IGeometryBackend backend, double diameter, bool cap, double countersink, double beside, Func<DocumentSession, Task> more, string size, params string[] heads)
     {
         var session = NewSession(backend);
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 5 }));
         var body = Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 2.5, Diameter = diameter }));
+        var hole = body;
+        if (countersink > 0)
+        {
+            var cone = Output(await Applied(session, new CreateConeCommand { Radius = countersink, Height = countersink }));
+            await Applied(session, new PlaceBodyCommand { BodyId = cone, Qw = 0, Qx = 1, Qy = 0, Qz = 0, Dx = beside, Dy = 0, Dz = 2.5 - (countersink / 2) });
+            body = Output(await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = cone }));
+        }
+
         if (cap)
         {
             var above = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }));
             await Applied(session, new PlaceBodyCommand { BodyId = above, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 7.5 });
         }
 
+        await more(session);
         foreach (var head in heads)
         {
             await Applied(session, new AddScrewCommand
             {
-                BodyId = body, HoleFeatureId = body, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "+z", Size = "M5", Length = 5, Head = head,
+                BodyId = body, HoleFeatureId = hole, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "+z", Size = size, Length = 5, Head = head,
             });
         }
 
@@ -151,14 +168,109 @@ public sealed class CheckScrewsTests
 
     // Items 1 and 5: a body on the axis in the span of the head blocks the head. The cap on the seat blocks a socket head, which is above
     // the seat, and not a countersunk head, which is under the seat. The hole of 4.2 is tapped, so the head alone decides the outcome.
-    // The shank of the countersunk screw starts at the height of its head, 3.1.
+    // The shank of the countersunk screw starts at the height of its head, 3.1. R-0111: its head has a countersink here.
     [NativeManifoldFact]
     public async Task A_Cap_On_The_Seat_Blocks_A_Head_Above_The_Seat_Only()
     {
         using var backend = new ManifoldGeometryBackend();
-        ScrewCheck[] checks = [.. await Heads(backend, 4.2, cap: true, ScrewRecord.SocketHead), .. await Heads(backend, 4.2, cap: true, ScrewRecord.Countersunk)];
+        ScrewCheck[] checks = [.. await Heads(backend, 4.2, cap: true, ScrewRecord.SocketHead), .. await Heads(backend, 4.2, cap: true, 5.6, "M5", ScrewRecord.Countersunk)];
         Assert.Equal([(CheckScrewsQueryHandler.Fail, false), (CheckScrewsQueryHandler.Pass, true)], checks.Select(check => (check.Outcome, check.HeadSeated)));
-        Assert.Equal(3.1, Assert.Single(checks[1].Bodies).From, 9);
+        Assert.Equal(3.5, Assert.Single(checks[1].Bodies).From, 9);
+    }
+
+    // R-0111 (P0.512): the cone of a countersunk head, M5 with 11.2 on the seat, 5 below it and 3.1 high, against a countersink of the radius.
+    // No countersink stops the head, as the fault 4-C of docs/design/objects.md for M4. A cone of 5.3 stops it. A cone that lacks 0.02 is in the size of the
+    // flat pieces of a round wall, and in a cone of 6.1 the head goes 0.5 lower, so nobody knows the word.
+    [NativeManifoldTheory]
+    [InlineData("M5", 4.2, 0, CheckScrewsQueryHandler.Fail)]
+    [InlineData("M4", 4.5, 0, CheckScrewsQueryHandler.Fail)]
+    [InlineData("M5", 4.2, 5.3, CheckScrewsQueryHandler.Fail)]
+    [InlineData("M5", 4.2, 5.58, CheckScrewsQueryHandler.Undecided)]
+    [InlineData("M5", 4.2, 5.6, CheckScrewsQueryHandler.Pass)]
+    [InlineData("M5", 4.2, 5.8, CheckScrewsQueryHandler.Pass)]
+    [InlineData("M5", 4.2, 6.1, CheckScrewsQueryHandler.Undecided)]
+    public async Task A_Countersunk_Head_Needs_Its_Countersink(string size, double hole, double countersink, string word)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var check = Assert.Single(await Heads(backend, hole, cap: false, countersink, size, ScrewRecord.Countersunk));
+        Assert.Equal((word, word != CheckScrewsQueryHandler.Fail, word == CheckScrewsQueryHandler.Undecided), (check.Outcome, check.HeadSeated, check.Fault is not null));
+    }
+
+    // R-0111: a cone of 5.8 lets the head go 0.2 lower. A block 0.1 below the tip then stops the screw before its head holds.
+    [NativeManifoldTheory]
+    [InlineData(5.6, CheckScrewsQueryHandler.Pass)]
+    [InlineData(5.8, CheckScrewsQueryHandler.Undecided)]
+    public async Task A_Head_That_Goes_Lower_Needs_Room_Below_Its_Tip(double countersink, string word)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var check = Assert.Single(await Heads(backend, 4.2, cap: false, countersink, 0, Below, "M5", ScrewRecord.Countersunk));
+        Assert.Equal(word, check.Outcome);
+
+        static async Task Below(DocumentSession session)
+        {
+            var block = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 2 }));
+            await Applied(session, new PlaceBodyCommand { BodyId = block, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = -3.6 });
+        }
+    }
+
+    // R-0111: a countersink of 7 that is 1.35 beside the axis touches the head on one side only. A large round bar enters the cone by 0.06, and its flat
+    // pieces do not. A hole of 5.5 starts on one side of the head only, so its wall does not hold the head.
+    // No thread holds the screw in that hole, so its word is fail, and its reason names the head.
+    [NativeManifoldTheory]
+    [InlineData(4.2, 7, 1.35, false)]
+    [InlineData(5.5, 7, 1.35, false)]
+    [InlineData(5.5, 6.5, 0.85, false)]
+    [InlineData(4.2, 5.6, 0, true)]
+    public async Task A_Head_With_A_Face_Beside_Its_Axis_Has_No_Word(double hole, double countersink, double beside, bool bar)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var check = Assert.Single(await Heads(backend, hole, cap: false, countersink, beside, Bar, "M5", ScrewRecord.Countersunk));
+        Assert.Equal((hole > 5 ? CheckScrewsQueryHandler.Fail : CheckScrewsQueryHandler.Undecided, true), (check.Outcome, check.Fault is not null));
+
+        async Task Bar(DocumentSession session)
+        {
+            if (!bar)
+                return;
+            // The middle of a flat piece of the bar, one of 64, is the nearest to the axis: 50 + 5.541 along the direction of 180 / 64 degrees.
+            var round = Output(await Applied(session, new CreateCylinderCommand { Radius = 50, Height = 20 }));
+            await Applied(session, new PlaceBodyCommand
+            {
+                BodyId = round, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 55.541 * 0.9987954562051724, Dy = 55.541 * 0.049067674327418015, Dz = 0,
+            });
+        }
+    }
+
+    // The room of the cone against many points of a triangle. No point has less room, and the points come near to the least one.
+    [Fact]
+    public void The_Room_Of_A_Cone_Is_The_Least_Of_All_Points()
+    {
+        var random = new Random(512);
+        double Next(double size) => size * ((2 * random.NextDouble()) - 1);
+        var cone = new AxisCylinder((0, 0, 0), (0, 0, 1), 0, 3, 5);
+        for (var i = 0; i < 300; i++)
+        {
+            var (a, b, c) = ((X: Next(6), Y: Next(6), Z: Next(4)), (X: Next(6), Y: Next(6), Z: Next(4)), (X: Next(6), Y: Next(6), Z: Next(4)));
+            var (u, v) = ((X: b.X - a.X, Y: b.Y - a.Y, Z: b.Z - a.Z), (X: c.X - a.X, Y: c.Y - a.Y, Z: c.Z - a.Z));
+            var normal = ((u.Y * v.Z) - (u.Z * v.Y), (u.Z * v.X) - (u.X * v.Z), (u.X * v.Y) - (u.Y * v.X));
+            var least = double.PositiveInfinity;
+            const int Steps = 120;
+            for (var j = 0; j <= Steps; j++)
+            {
+                for (var k = 0; j + k <= Steps; k++)
+                {
+                    var (s, t) = ((double)j / Steps, (double)k / Steps);
+                    var (x, y, z) = (a.X + (s * u.X) + (t * v.X), a.Y + (s * u.Y) + (t * v.Y), a.Z + (s * u.Z) + (t * v.Z));
+                    if (z is >= 0 and <= 3)
+                        least = Math.Min(least, Math.Sqrt((x * x) + (y * y)) - (5 - (z * 2.5 / 3)));
+                }
+            }
+
+            var room = cone.ConeRoom([a, b, c], normal, 2.5);
+            if (least < double.PositiveInfinity)
+                Assert.InRange(least - room!.Value, -1e-9, 0.2);
+            else
+                Assert.True(room is null or > -5);
+        }
     }
 
     // Item 3: the classes of the table for M5 (d = 5, P = 0.8): clearance from 5.3, tapped from 3.8 to 4.6.

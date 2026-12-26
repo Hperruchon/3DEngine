@@ -7,7 +7,7 @@ date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0206', '0283', '0305', '0611']
+amended-by: ['0206', '0283', '0305', '0611', '0618']
 affects:
   - Design.Core/Queries/CheckAssemblyOrderQuery.cs
   - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -50,7 +50,7 @@ joint, which has no direction to leave, and wrong for an order of assembly.
 2. **The family of moves.** A part is one body, or one group. A part moves along one of the six axis directions of the Document,
    in this order: `+x`, `-x`, `+y`, `-y`, `+z`, `-z`, by any distance from zero, with no turn. The screw axes wait for P19; their
    moves join this family when a screw exists.
-3. **The order and the answer (amended by ADR-0305 item 5).** A part is free in a direction when no body of another part that stays shares a volume with it
+3. **The order and the answer (amended by ADR-0305 item 5 and ADR-0618 item 6).** A part is free in a direction when no body of another part that stays shares a volume with it
    at any distance of the move. The first part in the order of the bodies that is free in some direction leaves in the first such
    direction, and the query continues with the parts that stay. The last part is the base and has no direction. A part that is
    free stays free when another part leaves, so when this family has an order, the query finds one. The answer gives
@@ -112,3 +112,4 @@ joint, which has no direction to leave, and wrong for an order of assembly.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends items 3 and 4: a pinched slide or a held screw makes the order undecided, and a layer of rounding is a touch.
 - 2026-12-25 · TASK-1217 · ADR-0611 amends items 4 and 5: the query looks for the first shared volume of a move, and it has three counts with their limits.
   The answer does not change.
+- 2026-12-26 · TASK-1229 · ADR-0618 amends item 3: the hook of a lid goes past its bump, and nothing else of the two bodies.

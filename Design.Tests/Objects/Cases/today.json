@@ -2,10 +2,7 @@
   "about": "What the program says today about the good files and about their faults (row B5.0). \"good\": each word that is not \"good\", with its reason and the row that removes it (null: no row does, on purpose). \"later\": each answer of the case files that the program cannot give today, with the row that brings it. \"faults\": \"lines\" are the lines that a fault adds to the lines of its good file, and \"gone\" are the lines of the good file that it takes away. A row that changes a word changes this file, and never the answers.",
   "good": {
     "box-1": [
-      { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
-      { "line": "order | fail | box | +x lid 0, -x lid 0.565, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12", "why": "the hooks touch the bumps on the way out, at 0.565 mm along +x, and no answer says yet that this overlap is right", "removedBy": "B5.5" },
-      { "line": "order | fail | lid | +x box 0.565, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0", "why": "the hooks touch the bumps on the way out, at 0.565 mm along +x, and no answer says yet that this overlap is right", "removedBy": "B5.5" },
-      { "line": "travel | contact at 0.565 mm", "why": "the hooks touch the bumps, and no answer says yet that this overlap is right", "removedBy": "B5.5" }
+      { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null }
     ],
     "hinge-box": [
       { "line": "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
@@ -26,9 +23,6 @@
   },
   "later": {
     "box-1": {
-      "slide: way out": "B5.5",
-      "slide: overlap of a hook and its bump": "B5.5",
-      "order": "B5.5",
       "catch, falls": "B5.6",
       "catch, opens": "B5.6",
       "catch, breaks": "B5.6"
@@ -63,19 +57,20 @@
         "fit | no function | not-verified | contact with no function | 2 contacts",
         "order | fail | box | +x lid 0, -x lid 0, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12",
         "order | fail | lid | +x box 0, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0"
-      ], "gone": [
-        "order | fail | box | +x lid 0, -x lid 0.565, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12",
-        "order | fail | lid | +x box 0.565, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0"
       ], "later": {} },
       "1-D": { "lines": [
         "wall | box | fail | 0.4"
       ], "later": {} },
-      "1-E": { "lines": [], "later": {} },
+      "1-E": { "lines": [
+        "travel | contact at 51.2 mm"
+      ], "later": {} },
       "1-F": { "lines": [
         "fit | sides | refused | too wide | 20.33"
       ], "later": {} },
       "K-A": { "lines": [], "later": { "catch, falls": "B5.6" } },
-      "K-B": { "lines": [], "later": { "slide: overlap with no way to bend": "B5.5" } },
+      "K-B": { "lines": [
+        "travel | contact at 0.565 mm"
+      ], "later": {} },
       "K-C": { "lines": [], "later": { "catch, falls": "B5.6" } },
       "K-D": { "lines": [], "later": { "catch, falls": "B5.6", "catch, opens": "B5.6", "catch, breaks": "B5.6" } },
       "K-E": { "lines": [], "later": { "catch, falls": "B5.6" } },

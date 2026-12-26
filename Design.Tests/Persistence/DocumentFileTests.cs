@@ -115,8 +115,8 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveDataSheet"] = new RemoveDataSheetCommand { SheetId = Guid.NewGuid() },
         ["SetBodyMaterial"] = new SetBodyMaterialCommand { BodyId = Guid.NewGuid(), MaterialId = Guid.NewGuid(), Filling = "15" },
         // ADR-0805 item 1 (TASK-1622).
-        ["AddMotor"] = new AddMotorCommand { JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true },
-        ["SetMotor"] = new SetMotorCommand { MotorId = Guid.NewGuid(), JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true },
+        ["AddMotor"] = new AddMotorCommand { JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true, ComponentId = Guid.NewGuid() },
+        ["SetMotor"] = new SetMotorCommand { MotorId = Guid.NewGuid(), JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true, ComponentId = Guid.NewGuid() },
         ["RemoveMotor"] = new RemoveMotorCommand { MotorId = Guid.NewGuid() },
         ["AddSpring"] = new AddSpringCommand { SheetId = Guid.NewGuid(), JointId = Guid.NewGuid(), FreePlace = "-400.50" },
         ["SetSpring"] = new SetSpringCommand { SpringId = Guid.NewGuid(), SheetId = Guid.NewGuid(), JointId = Guid.NewGuid(), FreePlace = "1e-3" },
@@ -131,6 +131,12 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveFloor"] = new RemoveFloorCommand(),
         ["SetContactShape"] = new SetContactShapeCommand { BodyId = Guid.NewGuid(), Kind = "wheel", CentreX = 0.1 + 0.2, CentreY = 1, CentreZ = 2, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 20.5, Width = 8, Surface = "rubber" },
         ["RemoveContactShape"] = new RemoveContactShapeCommand { BodyId = Guid.NewGuid() },
+        ["AddComponent"] = new AddComponentCommand { ComponentName = "Battery", SheetId = Guid.NewGuid(), BodyId = Guid.NewGuid() },
+        ["RenameComponent"] = new RenameComponentCommand { ComponentId = Guid.NewGuid(), ComponentName = "Card" },
+        ["SetComponentSheet"] = new SetComponentSheetCommand { ComponentId = Guid.NewGuid(), SheetId = Guid.NewGuid() },
+        ["SetComponentBody"] = new SetComponentBodyCommand { ComponentId = Guid.NewGuid(), BodyId = Guid.NewGuid() },
+        ["SetComponentSetting"] = new SetComponentSettingCommand { ComponentId = Guid.NewGuid(), Key = "address", Value = "1" },
+        ["RemoveComponent"] = new RemoveComponentCommand { ComponentId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).
@@ -162,12 +168,14 @@ public sealed class DocumentFileTests : IDisposable
         {
             BodyId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-wide", LidLengthExtra = -0.5, LidWidthExtra = 0.7,
+            Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
         },
         ["CreateLid"] = new CreateLidCommand { CutId = Guid.NewGuid(), BodyName = "lid" },
         ["SetLid"] = new SetLidCommand
         {
             CutId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-fine", LidLengthExtra = 0.5, LidWidthExtra = -0.7,
+            Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
         },
         ["HollowBody"] = new HollowBodyCommand { BodyId = Guid.NewGuid(), Thickness = 0.1 + 0.2, OpenFaces = "+z|-x", Keep = "inside" },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },

@@ -39,7 +39,7 @@ public class GroundInstantJudgeTests(Xunit.Abstractions.ITestOutputHelper output
         foreach (var group in faults.GroupBy(fault => fault))
             output.WriteLine($"{group.Key} {group.Count()}");
         Assert.Contains("over: ", faults);
-        Assert.Contains("lands: Shock", faults);
+        Assert.Contains("lands: UnknownValue", faults);
     }
 
     // A body turns at 150 rad/s. One pass is low and its gap settles, and a later pass goes into the plane by 2 or 0.5 micrometres. The later one is of another
@@ -58,7 +58,7 @@ public class GroundInstantJudgeTests(Xunit.Abstractions.ITestOutputHelper output
         double Climb(double time) => isAnother ? 0 : 0.0002561047539745997 - 2 * Math.Cos(75 * (time - 0.042387902047863905));
         var floor = new GroundPlane(null, default, new(0, 0, 1), time => new(new(0, 0, Height(time)), NoTurn, new(0, 0, Climb(time)), default));
         var motion = new GroundStep([new(Alone(Solid(1, new(0.3, 0.1, 0.3)), new(0, 0, 0.2), NoTurn, weight), true)],
-            [.. places.Select((place, i) => new GroundPoint($"p{i}", new(0, 0), place, 0, floor, 0.3, ValueState.Measured))], []);
+            [.. places.Select((place, i) => new GroundPoint($"p{i}", new(0, 0), place, 0, floor, 0.3, ValueState.Measured, Bounce: 0))], []);
 
         double Gap(Vector3D place, double time) =>
             0.2 + rise * time + weight.Z * time * time / 2 - place.X * Math.Sin(150 * time) + place.Z * Math.Cos(150 * time) - Height(time);

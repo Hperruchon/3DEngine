@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Design.Contracts;
+using Design.Contracts.Components;
 using Design.Contracts.Data;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
@@ -92,6 +93,7 @@ internal static class OldProjectContent
             Motions = document.Records<MotionRecord>().OrderBy(motion => motion.Id).ToList(),
             Floor = document.Records<FloorRecord>().SingleOrDefault(),
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
+            Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
             Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();

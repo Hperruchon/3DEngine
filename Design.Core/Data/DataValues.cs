@@ -11,11 +11,11 @@ internal static class DataValues
 {
     private const int MaxText = 1000;
 
-    // The reason that the family cannot hold the value, or null.
-    public static string? Fault(string family, DataValue value)
+    // The reason that a sheet with this list of keys cannot hold the value, or null. DataKeys.ListOf gives the name of the list.
+    public static string? Fault(string list, DataValue value)
     {
-        if (DataKeys.Of(family, value.Key) is not { } rule)
-            return $"the key is not in the list of the family '{family}': {string.Join(", ", DataKeys.Of(family))}";
+        if (DataKeys.Of(list, value.Key) is not { } rule)
+            return $"the key is not in the list of '{list}': {string.Join(", ", DataKeys.Of(list))}";
         return Fault(rule, value);
     }
 
@@ -43,7 +43,9 @@ internal static class DataValues
         if (state == ValueState.Unknown)
             return "a value with the state 'unknown' has no number and no text";
         if (rule.Unit is null)
-            return numbers.Count == 0 ? null : "the key takes a text and no number";
+            return numbers.Count > 0 ? "the key takes a text and no number"
+                : rule.Words is { } words && !words.Contains(value.Text) ? $"the text '{value.Text}' is not in the list: {string.Join(", ", words)}"
+                : null;
         if (value.Text is not null)
             return "the key takes a number and no text";
         return NumberFault(numbers!, value, state, rule);

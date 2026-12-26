@@ -29,7 +29,11 @@ public sealed class ViewCurvesTests
     }
 
     private static IReadOnlyList<ViewLine> Lines(StandardView view, IReadOnlyDictionary<FaceTag, SideCurve> curves, params KernelSolid[] solids)
-        => ViewEdges.Of([.. solids.Select(solid => (Guid.NewGuid(), Brep.Of(solid)))], ViewFrame.Of(view), curves);
+        => Of([.. solids.Select(solid => (Guid.NewGuid(), Brep.Of(solid)))], ViewFrame.Of(view), curves);
+
+    // Each body of the tests has its own feature, so one curve for each face name is enough here.
+    internal static IReadOnlyList<ViewLine> Of(IReadOnlyList<(Guid Id, Brep Solid)> bodies, ViewFrame frame, IReadOnlyDictionary<FaceTag, SideCurve> curves)
+        => ViewEdges.Of(bodies, frame, (from body in bodies from curve in curves select (Key: (body.Id, curve.Key), curve.Value)).ToDictionary(entry => entry.Key, entry => entry.Value));
 
     private static (double X, double Y) D((Rational X, Rational Y) p) => (p.X.ToDouble(), p.Y.ToDouble());
 
@@ -37,6 +41,20 @@ public sealed class ViewCurvesTests
     {
         var (x, y) = D(actual);
         Assert.True(Math.Abs(x - expected.X) < Close && Math.Abs(y - expected.Y) < Close, $"expected {expected}, actual ({x}, {y})");
+    }
+
+    // R-0116 (P0.512): a plate with a hole and its copy have the same face names, and a view draws the circle of each one.
+    [NativeManifoldFact]
+    public async Task A_Copy_Has_Its_Own_Circle()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(DesignHosting.CreateDefault(backend));
+        var plate = await Output(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 5 }, "bodyId");
+        var holed = await Output(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 3, Y = 0, Z = 2.5, Diameter = 6 }, "bodyId");
+        var copy = await Output(session, new AddInstanceCommand { SourceId = holed, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 50, Dy = 0, Dz = 0 }, "bodyId");
+
+        var (top, _) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Top)));
+        Assert.Equal([(holed, new ViewCircle((3, 0), 3)), (copy, new ViewCircle((53, 0), 3))], top.Where(line => line.Circle is not null).Select(line => (line.Body, line.Circle!)).OrderBy(circle => circle.Item2.Centre.X));
     }
 
     // Item 2: from the top, the ends of a cylinder are one whole circle with the centre and the radius of the design.
@@ -98,7 +116,7 @@ public sealed class ViewCurvesTests
     {
         var (solid, tag, curve) = Cylinder(10, 20);
         var frame = new ViewFrame(new(2, 0, 0), new(0, 2, 0), new(0, 0, 1));
-        var lines = ViewEdges.Of([(Guid.NewGuid(), Brep.Of(solid))], frame, new Dictionary<FaceTag, SideCurve> { [tag] = curve });
+        var lines = Of([(Guid.NewGuid(), Brep.Of(solid))], frame, new Dictionary<FaceTag, SideCurve> { [tag] = curve });
 
         Assert.True(frame.IsValid);
         Assert.Equal((Rational?)2, frame.Length.Exact);
@@ -119,10 +137,10 @@ public sealed class ViewCurvesTests
         var (tag, size) = (new FaceTag(Guid.NewGuid(), "side"), Rational.FromDouble(length));
         var prism = KernelSolid.Cylinder(tag.Feature, [(10, 0), (0, 10), (-10, 0), (0, -10)], 20);
         var curves = new Dictionary<FaceTag, SideCurve> { [tag] = new(SideCurveKind.Cylinder, new Vector3R(0, 0, -10), new Vector3R(0, 0, 20), 10) };
-        IReadOnlyList<ViewLine> Of(Vector3R right, Vector3R up, Vector3R eye) => ViewEdges.Of([(Guid.NewGuid(), Brep.Of(prism))], new ViewFrame(right, up, eye), curves);
+        IReadOnlyList<ViewLine> Seen(Vector3R right, Vector3R up, Vector3R eye) => Of([(Guid.NewGuid(), Brep.Of(prism))], new ViewFrame(right, up, eye), curves);
 
-        var top = Of(new Vector3R(1, 0, 0) * size, new Vector3R(0, 1, 0) * size, new Vector3R(0, 0, 1));
-        var slant = Of(new(2, 2, -1), new(-1, 2, 2), new Vector3R(2, -1, 2) * size);
+        var top = Seen(new Vector3R(1, 0, 0) * size, new Vector3R(0, 1, 0) * size, new Vector3R(0, 0, 1));
+        var slant = Seen(new(2, 2, -1), new(-1, 2, 2), new Vector3R(2, -1, 2) * size);
 
         Assert.Equal(new ViewCircle((0, 0), 10 * size), Assert.Single(top).Circle);
         var ellipses = slant.Where(line => line.Ellipse is not null).Select(line => line.Ellipse!).ToArray();
@@ -146,7 +164,7 @@ public sealed class ViewCurvesTests
         var curves = new Dictionary<FaceTag, SideCurve> { [tag] = new(SideCurveKind.Sphere, new Vector3R(5, 0, 0), new Vector3R(0, 0, 0), 10) };
         var frame = new ViewFrame(new(2, 0, 0), new(0, 0, 2), new(0, -1, 0));
 
-        var line = Assert.Single(ViewEdges.Of([(Guid.NewGuid(), Brep.Of(sphere))], frame, curves));
+        var line = Assert.Single(Of([(Guid.NewGuid(), Brep.Of(sphere))], frame, curves));
 
         Assert.Equal(new ViewCircle((10, 0), 20), line.Circle);
         Assert.True(line.Visible);

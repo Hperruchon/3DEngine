@@ -74,7 +74,9 @@ public sealed class SetExtrudeDistanceCommandHandler : ICommandHandler, ICommand
             return Task.FromResult(Failure(
                 DiagnosticCodes.FeatureNotFound, $"No Extrude in effect has the id '{set.ExtrudeId}'."));
 
-        var (bodies, datums, sketches, diagnostics) = SketchRebuild.RebuildDistance(document, backend, set.CommandId, extrude, set.Distance);
+        var (bodies, datums, sketches, diagnostics, refusal) = SketchRebuild.RebuildDistance(document, backend, set.CommandId, extrude, set.Distance);
+        if (refusal is not null)
+            return Task.FromResult(CommandHandlerResult.Failure(refusal));
         return Task.FromResult(CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { ["extrudeId"] = extrude.CommandId }),
             diagnostics: diagnostics,

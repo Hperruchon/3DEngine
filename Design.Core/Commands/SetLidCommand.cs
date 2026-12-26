@@ -24,4 +24,13 @@ public sealed record SetLidCommand : Command
     public required string GapFunction { get; init; }
     public double? LidLengthExtra { get; init; }
     public double? LidWidthExtra { get; init; }
+    public string? Catch { get; init; }
+    public double? ArmLength { get; init; }
+    public double? ArmWidth { get; init; }
+    public double? SlitWidth { get; init; }
+    public double? HookLength { get; init; }
+    public double? NotchLength { get; init; }
+    public double? NotchDepth { get; init; }
+    public double? BumpHeight { get; init; }
+    public double? BumpCrest { get; init; }
 }

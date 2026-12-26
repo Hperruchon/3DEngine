@@ -97,6 +97,7 @@ public enum InputKey
     N,
     O,
     P,
+    R,
     T,
 }
 

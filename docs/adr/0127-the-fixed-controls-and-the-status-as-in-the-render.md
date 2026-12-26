@@ -16,7 +16,7 @@ affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Window/StartSheet.cs
   - Client.Desktop/HostedSession.cs
   - Client.Core/Input/InputSamples.cs
   - Client.Vulkan/SdlInput.cs
@@ -129,3 +129,4 @@ change in the window.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-25 · TASK-0672 · Amended by ADR-0308: the name of the step of Undo, the number of the log and the text of the agent leave the row of the anchors.
+- 2026-12-26 · TASK-0677 · Row B2.10 removes the old start page. The affects field names the start sheet.

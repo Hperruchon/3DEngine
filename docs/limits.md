@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 108 commands and 17 of the 48 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 57 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 114 commands and 17 of the 49 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 63 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
@@ -36,6 +36,7 @@ adds it.
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
+- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
@@ -61,7 +62,12 @@ is the one of the whole part. A part that is made of pieces, a part with a hole 
 An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. A size of a sketch that has two equal sides, an angle or a similar link asks first too, and so does a number with no unit just after the name of the part, as « socle 3 plus large ». The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
 Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
 
-A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.10 to B2.15 replace them.
+A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.12 to B2.15 replace them.
+
+The start sheet has two examples: a linear axis and an arm of two pivots. The box with a lid waits for row B5.3. The examples have no motor, and only their joints place their parts.
+A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
+needs the choice of the plane. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
+« Ouvrir un fichier » opens a project. An STL file enters by the command field and by the command line, because the owner asked for two actions (ADR-0224).
 
 "Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
 window does not show the steps of a body until row B2.18. Nobody has tried the ring and its times on a phone.
@@ -88,8 +94,8 @@ project or a flat face of the body, and no other datum. A mirrored copy has no j
 cannot be put on a mirrored face of a joined body.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. `SetRepeat`
-changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). A joint on a face of a later step can lose
-this face with no word (R-0115). The ends of a rib are square, so a rib that ends at a sloped
+changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). So does one on a face of a later step
+that the change takes out. The ends of a rib are square, so a rib that ends at a sloped
 or round wall needs a margin there. The wall behind the ribs must be thicker than 0.1 mm, or than 1/8 of their height when this is less. A face with an edge
 sharper than a right angle needs a margin there. Two faces that differ by the rounding only, as on two blocks that make one wall, and a wall that leans by less than 0.01 mm can
 refuse a good row, with a reason that is not the true one. A margin or a clearance helps. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. A body
@@ -104,7 +110,9 @@ smallest space are 0.001 mm, and more for a body over 1 km from the origin. A da
 the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and the catch for the row B5.5. `CreateLid` is refused after a move of the
+the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
+arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks say that the shape lets the lid pass, not that the
+arms hold it (row B5.6). For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. An overlap that starts and ends between two samples, at most 1 mm
 apart, is not found. When the two bodies share a thin layer along the way, the place can be up to 1 mm late or 0.05 mm early.
 
@@ -122,8 +130,9 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
 - The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.
 - `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).
-- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
-  countersunk head stands out of a hole with no countersink (R-0111).
+- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. For a
+  countersunk head it asks a countersink that fits: one that is wider by more than half a pitch around the head,
+  or that is beside the axis, is "undecided".
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).
@@ -138,7 +147,8 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298). A hollow that keeps the inside moves it by three times the
   thickness of the wall in one example (E299).
 - `SetJointValue` does not move the joint that a transmission drives, and no message says so (E306).
-- The order of assembly supposes that no part bends. So it says that a lid with a catch, or a pin that is pressed in, is stuck (rows B5.5 and B5.8).
+- The order of assembly supposes that no part bends, with one exception: the arms of `CutForLid` (ADR-0618). So it says that a drawn clip, or a pin that is pressed in, is stuck (row B5.8).
+  A body in the place of an arm at the start keeps the arm straight, also when this body can leave first. Then the lid can be "stuck".
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).
 - The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, a notch that goes
