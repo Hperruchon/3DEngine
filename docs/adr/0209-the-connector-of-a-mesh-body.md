@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0083', '0157', '0193']
 amended-by: ['0228']
-affects:
-  - Design.Core/Commands/AddJointCommand.cs
-  - Design.Core/Commands/AddJointCommandHandler.cs
-  - Design.Core/Commands/PlaceByConnectorsCommand.cs
-  - Design.Core/Commands/PlaceByConnectorsCommandHandler.cs
-  - Design.Core/Commands/JointResults.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
 enforced-by: Design.Tests/Commands/MeshConnectorTests.cs
 notes: Phase K26, TASK-0515. The owner answered the four questions of the session with the recommended option on 2026-12-04.
 ---

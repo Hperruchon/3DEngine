@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0227']
 amended-by: []
-affects:
-  - Design.Core/Queries/GetBodyInfoQuery.cs
-  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
-  - Design.Core/Queries/GetBodiesQueryHandler.cs
-  - Design.Api.Http/WebSockets/WireMessage.cs
-  - Design.Tests/Commands/BodyNameAndVisibilityTests.cs
-  - Design.Tests/Queries/DocumentListQueryTests.cs
 enforced-by: Design.Tests/Commands/BodyNameAndVisibilityTests.cs
 notes: Phase P0.240, TASK-0607. Finding E274 (low) of the codebase review of 2026-12-06 offered two corrections; the session took the first, which the review gave first.
 ---

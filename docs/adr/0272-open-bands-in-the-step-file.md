@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: [0270]
 amended-by: []
-affects:
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Export/StepRings.cs
-  - Design.Tests/Export/StepOpenBandTests.cs
-  - Design.Tests/Export/StepCylinderTests.cs
 enforced-by: Design.Tests/Export/StepOpenBandTests.cs
 notes: Row K6g, TASK-0589. The coordinator relayed on 2026-12-19 to start option B of the session (a band that a later cut opened) under the autonomous order of the owner. The session took the recommended option. It amends ADR-0270, whose test of a cylinder cut on one side kept planes.
 ---

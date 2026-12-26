@@ -8,41 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0604', '0807']
 amended-by: ['0813']
-affects:
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Contracts/Components/ComponentRecord.cs
-  - Design.Contracts/Mechanics/MotorRecord.cs
-  - Design.Core/Commands/AddComponentCommand.cs
-  - Design.Core/Commands/AddComponentCommandHandler.cs
-  - Design.Core/Commands/AddMotorCommand.cs
-  - Design.Core/Commands/ComponentResults.cs
-  - Design.Core/Commands/MechanicsResults.cs
-  - Design.Core/Commands/RemoveComponentCommand.cs
-  - Design.Core/Commands/RemoveComponentCommandHandler.cs
-  - Design.Core/Commands/RenameComponentCommand.cs
-  - Design.Core/Commands/RenameComponentCommandHandler.cs
-  - Design.Core/Commands/SetComponentBodyCommand.cs
-  - Design.Core/Commands/SetComponentBodyCommandHandler.cs
-  - Design.Core/Commands/SetComponentSettingCommand.cs
-  - Design.Core/Commands/SetComponentSettingCommandHandler.cs
-  - Design.Core/Commands/SetComponentSheetCommand.cs
-  - Design.Core/Commands/SetComponentSheetCommandHandler.cs
-  - Design.Core/Commands/SetMotorCommand.cs
-  - Design.Core/Commands/SetMotorCommandHandler.cs
-  - Design.Core/Data/ComponentParts.cs
-  - Design.Core/Data/DataKeys.cs
-  - Design.Core/Data/DataSheetText.cs
-  - Design.Core/Data/SheetParts.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/HistoryKinds/ComponentKind.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/GetComponentsQuery.cs
-  - Design.Core/Queries/GetComponentsQueryHandler.cs
-  - Design.Core/Queries/MechanicsWords.cs
-  - Design.Tests/Components/ComponentRecordTests.cs
-  - Design.Tests/Components/ComponentSheetTests.cs
-  - Design.Tests/Http/EventPayloadSchemaTests.cs
 enforced-by: Design.Tests/Components/ComponentRecordTests.cs
 notes: Row S5.5, TASK-1634. It adds one record and one optional field to Design.Contracts, so another agent reviews it (ADR-0289).
 ---

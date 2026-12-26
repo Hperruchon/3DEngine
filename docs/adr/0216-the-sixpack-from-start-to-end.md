@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Tests/Assembly/SixpackScenarioTests.cs
-  - Design.Tests/Assembly/SixpackCase.cs
 enforced-by: Design.Tests/Assembly/SixpackScenarioTests.cs
 notes: Phase R37, TASK-0525. The owner took the recommended option of the four questions of R37 on 2026-12-06 and confirmed the picture of the arrangement ("Arrangement correct"). Items 3 to 6 hold choices of the session that the owner can change.
 ---

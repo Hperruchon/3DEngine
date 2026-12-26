@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0035', '0154']
 amended-by: ['0164']
-affects:
-  - Design.Core/Sketch/SketchSolver.cs
-  - Design.Tests/Sketch/FixedLengthsTests.cs
 enforced-by: Design.Tests/Sketch/FixedLengthsTests.cs
 ---
 

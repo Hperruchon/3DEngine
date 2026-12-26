@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0032']
 amended-by: ['0174']
-affects:
-  - Design.Core/Commands/CreateCylinderCommand.cs
-  - Design.Core/Commands/CreateCylinderCommandHandler.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Window/WindowAction.cs
 enforced-by: Design.Tests/Commands/CreateCylinderCommandTests.cs
 ---
 

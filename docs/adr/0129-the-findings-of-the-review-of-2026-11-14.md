@@ -8,25 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0109', '0124', '0125', '0127']
 amended-by: []
-affects:
-  - Client.App/ProposalCard.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/DimensionOverlay.cs
-  - Client.App/StepTexts.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SketchActions.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.Vulkan/EdgeLines.cs
-  - Client.App.Tests/HiddenBodiesTests.cs
-  - Client.App.Tests/OuterSizesTests.cs
-  - Client.App.Tests/FixedStatusTests.cs
-  - Client.App.Tests/FixedStatusImageTests.cs
-  - Client.App.Tests/BodyEdgesImageTests.cs
 enforced-by: Client.App.Tests/HiddenBodiesTests.cs
 ---
 

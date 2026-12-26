@@ -8,21 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0193', '0194']
 amended-by: ['0228', '0236', '0274']
-affects:
-  - Design.Contracts/BodyRecord.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/JointFollow.cs
-  - Design.Core/Commands/TranslateCommandHandler.cs
-  - Design.Core/Commands/RotateCommandHandler.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Client.App/SessionBodies.cs
-  - Design.Tests/Commands/JointFollowTests.cs
-  - Design.Tests/Commands/JointFindingsTests.cs
-  - Design.Tests/Commands/RotateCommandTests.cs
-  - Client.App.Tests/BodyOriginTests.cs
-  - Design.Core/HistoryKinds/BodyKind.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
 enforced-by: Design.Tests/Commands/JointFollowTests.cs
 notes: K32. G1 A of 2026-12-06 gives the row; Q4 A of the review of the phone (B6) adds the name and the place; the owner took the recommended option of three questions on 2026-12-10.
 ---

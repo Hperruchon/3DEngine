@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0006', '0008', '0010']
 amended-by: []
-affects:
-  - Design.Contracts/Document.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Replay.cs
-  - Design.Api.Http/WebSockets/**
 enforced-by: Design.Tests/ReplayDeterminism/ReplayVersionTests.cs
 ---
 

@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0083', '0294']
-affects:
-  - Design.Core/Assets/**
-  - Design.Api.Http/Endpoints/AssetsEndpoint.cs
 enforced-by: Design.Tests/Assets/AssetStoreTests.cs
 ---
 

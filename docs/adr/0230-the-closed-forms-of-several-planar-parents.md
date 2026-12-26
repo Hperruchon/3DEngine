@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Commands/PlanarForms.cs
-  - Design.Tests/Commands/PlanarFormsTests.cs
 enforced-by: Design.Tests/Commands/PlanarFormsTests.cs
 notes: P11d1. G6 A of 2026-12-06 and ADR-0213 item 4 give the row; the owner took the recommended option of two questions on 2026-12-10.
 ---

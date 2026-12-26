@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0037', '0048', '0197', '0252', '0253', '0256', '0264']
 amended-by: ['0305', '0403', '0817']
-affects:
-  - Design.Core/Queries/GapLimit.cs
-  - Design.Core/BodyFaults.cs
-  - Client.App/BodyActions.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
-  - Design.Core/Queries/UnreadBodies.cs
-  - Design.Core/Queries/CheckScrewsQueryHandler.cs
-  - Design.Core/Queries/CheckToolAccessQueryHandler.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Core/Export/StlExport.cs
-  - Design.Tests/Queries/BodyWithAFaultTests.cs
 enforced-by: Design.Tests/Queries/BodyWithAFaultTests.cs
 notes: Phase P0.501, TASK-0807. Findings E277 to E280, E282, E283 and E286 of the codebase review of 2026-12-25.
 ---

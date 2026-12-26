@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0031', '0033', '0036', '0039']
 amended-by: ['0052', '0053', '0059', '0112', '0297']
-affects:
-  - Design.Contracts/Sketch/DatumRecord.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Commands/CreateDatumCommand.cs
-  - Design.Core/Commands/CreateDatumCommandHandler.cs
-  - Design.Core/Queries/GetDatumQuery.cs
 enforced-by: Design.Tests/Sketch/DatumTests.cs (TASK-0166 creates it)
 ---
 

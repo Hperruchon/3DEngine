@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Cli/**
 enforced-by: Design.Tests/Cli/**
 ---
 

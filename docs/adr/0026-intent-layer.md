@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0023']
 amended-by: ['0027', '0029', '0032', '0034', '0038', '0041', '0241', '0309']
-affects:
-  - Client.Core/Input/**
 enforced-by: Client.Core.Tests/IntentParityTests.cs (TASK-0082 creates it)
 ---
 

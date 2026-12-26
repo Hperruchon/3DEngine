@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0242']
-affects:
-  - Client.Desktop/**
-  - Client.App/**
 enforced-by: UNENFORCED (accepted risk)
 notes: No render host wires the projection yet.
 ---

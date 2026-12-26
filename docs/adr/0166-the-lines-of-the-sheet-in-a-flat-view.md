@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0138', '0140']
 amended-by: ['0309']
-affects:
-  - Design.Core/Queries/GetViewLinesQuery.cs
-  - Design.Core/Queries/GetViewLinesQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.App/ViewLines.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/WindowFrame.cs
-  - Client.App/Ui/Theme.cs
-  - Client.Core/Input/InputSamples.cs
-  - Client.Vulkan/SdlInput.cs
-  - Client.Core/Models/Camera.cs
-  - Design.Tests/Drawing/ViewLinesTests.cs
-  - Client.App.Tests/LinePaperTests.cs
-  - Client.Core.Tests/FrameFreePartTests.cs
 enforced-by: Client.App.Tests/LinePaperTests.cs
 ---
 

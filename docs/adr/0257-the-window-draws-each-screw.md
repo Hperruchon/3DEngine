@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.App/ScrewMarks.cs
-  - Client.App/Window/AssemblyMarks.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SessionScreen.cs
-  - Client.App.Tests/ScrewMarksTests.cs
-  - Client.App.Tests/AssemblyMarksTests.cs
 enforced-by: Client.App.Tests/ScrewMarksTests.cs
 notes: Row R51, TASK-0573. Q5 A of the owner of 2026-12-18 (ADR-0255 item 6). The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

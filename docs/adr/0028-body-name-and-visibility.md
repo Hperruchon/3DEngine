@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0021']
 amended-by: ['0037', '0049', '0297']
-affects:
-  - Design.Contracts/BodyRecord.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/**
-  - Design.Core/Queries/**
 enforced-by: Design.Tests/Commands/BodyNameAndVisibilityTests.cs (TASK-0085 creates it)
 ---
 

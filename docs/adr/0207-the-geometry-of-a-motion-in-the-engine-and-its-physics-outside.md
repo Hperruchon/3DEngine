@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0126', '0157']
 amended-by: ['0288', '0600']
-affects:
-  - docs/CHARTER.md
 enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 notes: Phase P0.210, TASK-0511. The owner answered "Q1-Q13 all A" on 2026-12-04. Governance only. Each row opens its own ADR when it changes the Document or the contract.
 ---

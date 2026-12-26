@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0157', '0193', '0235', '0236']
 amended-by: ['0240']
-affects:
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Commands/ParentPass.cs
-  - Design.Core/Commands/PlanarForms.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Commands/JointResults.cs
-  - Design.Core/Commands/JointFollow.cs
-  - Design.Core/Commands/AddJointCommandHandler.cs
-  - Design.Core/Commands/AddGroupCommandHandler.cs
-  - Design.Core/Commands/SetJointValueCommandHandler.cs
-  - Design.Core/Queries/GetFreeMotionsQuery.cs
-  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
-  - Design.Core/Queries/CheckPosesQueryHandler.cs
-  - Design.Core/Export/UrdfExport.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.App/ConstraintTree.cs
-  - Design.Tests/Commands/SeveralParentsTests.cs
-  - Client.App.Tests/ConstraintViewTests.cs
 enforced-by: Design.Tests/Commands/SeveralParentsTests.cs
 notes: P11d2. The owner answered the four questions of the task on 2026-12-13 - Q1 B, Q2 A, Q3 B and Q4 A. Q1 and Q3 are not the recommended options.
 ---

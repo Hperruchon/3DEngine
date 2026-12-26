@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0153', '0162', '0288', '0400']
-affects:
-  - docs/CHARTER.md
 enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 ---
 

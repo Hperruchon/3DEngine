@@ -8,27 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0048']
 amended-by: ['0401', '0817']
-affects:
-  - Design.Contracts/BodyRecord.cs
-  - Design.Core/Commands/SetBodyRoleCommand.cs
-  - Design.Core/Commands/SetBodyRoleCommandHandler.cs
-  - Design.Core/Commands/BooleanStep.cs
-  - Design.Core/Commands/SubtractCommandHandler.cs
-  - Design.Core/Commands/RotateCommandHandler.cs
-  - Design.Core/Commands/TranslateCommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Export/StlExport.cs
-  - Design.Core/Queries/GetBodyInfoQuery.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/ExportEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/WebSockets/WireMessage.cs
-  - Design.Cli/Cli.cs
-  - Design.Tests/Export/PrintExportTests.cs
-  - Design.Tests/Http/HttpBodyNameScenarioTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Design.Tests/Export/PrintExportTests.cs
 notes: Phase P14, TASK-0494. The owner answered "P14, all A" for Q1 to Q5 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md).
 ---

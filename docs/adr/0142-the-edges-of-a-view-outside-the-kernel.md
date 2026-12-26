@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0143']
-affects:
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Tests/Drawing/ViewEdgesTests.cs
 enforced-by: Design.Tests/Drawing/ViewEdgesTests.cs
 ---
 

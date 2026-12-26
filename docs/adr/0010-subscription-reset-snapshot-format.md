@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0020', '0015']
-affects:
-  - Design.Api.Http/WebSockets/**
 enforced-by: Design.Tests/Http/EventsEndpointWireShapeTests.cs
 ---
 

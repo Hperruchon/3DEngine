@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0037', '0039', '0054']
 amended-by: ['0059']
-affects:
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/SketchRebuild.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - docs/CHARTER.md
 enforced-by: Design.Tests/Features/RegenerationTests.cs (TASK-0174 creates it)
 ---
 

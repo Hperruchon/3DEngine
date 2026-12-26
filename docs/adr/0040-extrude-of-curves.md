@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0036']
 amended-by: ['0050']
-affects:
-  - Design.Core/Sketch/SketchProfile.cs
-  - Design.Core/Commands/ExtrudeCommandHandler.cs
 enforced-by: Design.Tests/Sketch/CurveProfileTests.cs (TASK-0126 creates it)
 ---
 

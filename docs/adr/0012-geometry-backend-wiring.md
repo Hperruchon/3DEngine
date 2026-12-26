@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0018', '0021', '0028', '0015', '0033', '0037', '0045', '0051', '0071', '0112', '0181', '0192', '0282', '0297']
-affects:
-  - Design.Contracts/Geometry/**
-  - Design.Core/Commands/**
 enforced-by: Design.Tests/Commands/CreateBoxCommandTests.cs
 ---
 

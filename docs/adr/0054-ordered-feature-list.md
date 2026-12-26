@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0039']
 amended-by: ['0055', '0245', '0246', '0609']
-affects:
-  - Design.Core/Features/**
-  - Design.Core/Queries/GetFeaturesQuery.cs
-  - Design.Core/Queries/GetFeaturesQueryHandler.cs
 enforced-by: Design.Tests/Features/FeatureListTests.cs (TASK-0173 creates it)
 ---
 

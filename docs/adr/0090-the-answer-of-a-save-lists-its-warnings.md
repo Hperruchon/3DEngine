@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0030']
 amended-by: []
-affects:
-  - Design.Api.Http/Endpoints/DocumentEndpoint.cs
 enforced-by: Design.Tests/Http/DocumentEndpointTests.cs
 ---
 

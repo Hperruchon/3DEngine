@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0140', '0143', '0144']
 amended-by: ['0147']
-affects:
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Tests/Drawing/ViewPlaceTests.cs
-  - Client.App/Ui/WindowUi.Views.cs
-  - Client.App.Tests/FrameFreePartWindowTests.cs
 enforced-by: Design.Tests/Drawing/ViewPlaceTests.cs
 ---
 

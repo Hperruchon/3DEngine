@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0074', '0275', '0280']
 amended-by: ['0614']
-affects:
-  - .github/workflows/ci.yml
-  - eng/quick-check/**
-  - eng/repo-gates/Program.cs
-  - Design.Tests/OneSystem.cs
 enforced-by: Design.Tests/Pipeline/QuickCheckTests.cs
 notes: Phase P0.292, TASK-0643. The owner, 2026-12-24 - merge as soon as the quick tests pass on his PC.
 ---

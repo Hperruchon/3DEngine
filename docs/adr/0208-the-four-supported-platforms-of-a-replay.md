@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0061']
 amended-by: ['0288']
-affects:
-  - eng/compare-determinism.js
-  - eng/android/smoke-emulator.sh
 enforced-by: Design.Tests/Governance/SupportedPlatformsGateTests.cs
 notes: Phase P0.211, TASK-0512. Finding C2 of the council of 2026-12-04, and the answer C2 A of the owner on the same day.
 ---

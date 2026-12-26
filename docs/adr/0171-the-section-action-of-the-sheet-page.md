@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0155', '0168', '0169']
 amended-by: []
-affects:
-  - Design.Core/Drawing/SheetLayout.cs
-  - Design.Core/Queries/GetSheetQuery.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Client.App/SheetPage.cs
-  - Client.App/SheetActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Window/DrawingPage.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App.Tests/SheetSectionPageTests.cs
 enforced-by: Client.App.Tests/SheetSectionPageTests.cs
 ---
 

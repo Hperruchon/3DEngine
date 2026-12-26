@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0252', '0299', '0305', '0615']
-affects:
-  - Design.Core/Queries/CheckWallsAndGapsQuery.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Queries/CheckWallsAndGapsTests.cs
 enforced-by: Design.Tests/Queries/CheckWallsAndGapsTests.cs
 notes: Row K30a, TASK-0565. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here.
 ---

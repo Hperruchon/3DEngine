@@ -8,27 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0019', '0092', '0214', '0220']
 amended-by: []
-affects:
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http/AgentFork.cs
-  - Design.Api.Http/Endpoints/CommandsEndpoint.cs
-  - Design.Api.Http/Endpoints/QueriesEndpoint.cs
-  - Design.Api.Http/Endpoints/DocumentEndpoint.cs
-  - Design.Api.Http/Endpoints/AgentForkEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.Desktop/DesktopSurface.cs
-  - Client.Desktop/DesktopSession.cs
-  - Client.Desktop/DesktopHost.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Design.Tests/Http/AgentRouteTests.cs
-  - Client.App.Tests/AgentRouteWindowTests.cs
-  - Design.Tests/Guides/AgentGuideExamplesTests.cs
-  - Client.App.Tests/ProjectPathTests.cs
-  - Client.App.Tests/StlOpenTests.cs
-  - Client.App/LocalSessionHost.cs
 enforced-by: Design.Tests/Http/AgentRouteTests.cs
 notes: Phase P17b, TASK-0533. The owner took Q1 A of ADR-0214 on 2026-12-05 and G2 A on 2026-12-06 (ADR-0213 item 14), and said "Start P17b" on 2026-12-07. Items 2 and 3 hold the choices of the session that the row asks this record to make; the owner can change them.
 ---

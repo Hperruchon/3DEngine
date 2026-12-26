@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0091', '0102']
 amended-by: []
-affects:
-  - Client.App/Texts/**
-  - Client.App/StepTexts.cs
-  - Client.App/Client.App.csproj
-  - Client.App/Ui/LibraryContext.cs
-  - Client.App/Window/StartSheet.cs
-  - Client.Desktop/DesktopSurface.cs
 enforced-by: Design.Tests/Governance/WindowTextGateTests.cs
 notes: Row P0.277, TASK-1603. Part W5 of docs/design/annex.md, section 3.
 ---

@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0009', '0017', '0022']
 amended-by: ['0029', '0094']
-affects:
-  - Client.App.Tests/**
-  - scripts/first-demonstration.js
 enforced-by: Client.App.Tests/FirstDemonstrationImageTests.cs (TASK-0076 creates it)
 ---
 

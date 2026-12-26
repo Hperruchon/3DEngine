@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0037']
 amended-by: ['0049', '0051', '0054', '0055', '0112']
-affects:
-  - Design.Core/Sketch/**
 enforced-by: Design.Tests/Sketch/ChainRebuildTests.cs (TASK-0116 creates it)
 ---
 

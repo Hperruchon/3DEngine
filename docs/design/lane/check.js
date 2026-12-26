@@ -21,8 +21,8 @@ const counted=id=>/^(?:[RKV]\d+(?:[a-z]\d*|\.\d+)?|P(?!0\.)\d+(?:[a-z]\d*|\.\d+)
 const old=id=>/^(?:[RKV]\d+|P(?!0\.)\d+)(?:[a-z]\d*|\.\d+)?$/.test(id);
 // As in eng/lane/lane.js: this row runs alone. When its needs are done, no other row starts before it is done.
 const ALONE=['P0.286'];
-// The gate of the reviews is red above 15 counted rows. The other lanes merge rows while one lane makes the review.
-const REVIEW_AT=9;
+// The gate of the reviews is red above 30 counted rows (ADR-0823). The other lanes merge rows while one lane makes the review.
+const REVIEW_AT=23;
 function run(lanes){
  const done=new Set(DONE),q={B:order.B.filter(x=>!DONE.has(x)),S:[...order.S]},helped=[],idle=[],t=[];let time=0,cnt=0,reviews=0,most=0;const at={},last={};
  while(q.B.length+q.S.length&&time<600){
@@ -48,7 +48,7 @@ function run(lanes){
   t.push([time,...taken,cnt]);
   time++;
  }
- if(most>15)fault('REVIEW TOO LATE',lanes.join(' '),most);
+ if(most>30)fault('REVIEW TOO LATE',lanes.join(' '),most);
  return {t,idle,reviews,at,time,helped,last,most};
 }
 const r=run(['B','B2','S','S2']),two=run(['B','S']);

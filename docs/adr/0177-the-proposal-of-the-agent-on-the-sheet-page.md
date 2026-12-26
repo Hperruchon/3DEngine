@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092', '0168']
 amended-by: []
-affects:
-  - Client.App/ProposalCard.cs
-  - Client.App/ProposedSheet.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Window/DrawingPage.cs
-  - Client.App.Tests/ProposedSheetTests.cs
-  - Client.App/QueueDesk.cs
 enforced-by: Client.App.Tests/ProposedSheetTests.cs
 ---
 

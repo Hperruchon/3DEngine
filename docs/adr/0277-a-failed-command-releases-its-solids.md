@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/IGeometryBackend.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Geometry/RecordingBackend.cs
-  - Design.Core/Geometry/InProcessMeshBackend.cs
-  - Design.Core/Geometry/NullGeometryBackend.cs
-  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
 enforced-by: Design.Tests/Commands/ReleaseOnFailureTests.cs
 notes: Phase P0.249, TASK-0617. Finding E21 of the codebase review of 2026-10-04 (R-0033). The owner, 2026-12-20, Q3 A.
 ---

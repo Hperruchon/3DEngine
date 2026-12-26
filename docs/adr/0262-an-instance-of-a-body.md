@@ -8,23 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0617']
-affects:
-  - Design.Contracts/BodyRecord.cs
-  - Design.Core/Commands/AddInstanceCommand.cs
-  - Design.Core/Commands/AddInstanceCommandHandler.cs
-  - Design.Core/Commands/InstanceFollow.cs
-  - Design.Core/Commands/PlaceBodyCommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/GetBodyInfoQuery.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/InstanceTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/InstanceTests.cs
 notes: Row P20, first part P20a, TASK-0578. The owner answered Q0 to Q4 with "all a" on 2026-12-18. The session split the row in P20a and P20b.
 ---

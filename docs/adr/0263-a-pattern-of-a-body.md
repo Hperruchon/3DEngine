@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Commands/AddPatternCommand.cs
-  - Design.Core/Commands/AddPatternCommandHandler.cs
-  - Design.Core/Commands/PatternSteps.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Commands/PatternTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/PatternTests.cs
 notes: Row K21, TASK-0579. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

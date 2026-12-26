@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0146', '0148']
 amended-by: ['0151', '0154']
-affects:
-  - Design.Core/Sketch/SketchSolver.cs
-  - Design.Core/Queries/GetSketchQuery.cs
-  - Design.Core/Queries/GetSketchQueryHandler.cs
-  - Design.Tests/Sketch/FixedLengthsTests.cs
-  - Client.App/EdgeValues.cs
-  - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App.Tests/FreeSizeTests.cs
-  - Client.App.Tests/ChainReferenceTests.cs
-  - Client.App.Tests/FlatViewValuesTests.cs
 enforced-by: Client.App.Tests/FreeSizeTests.cs
 ---
 

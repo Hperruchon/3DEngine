@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0075', '0077', '0102']
 amended-by: ['0101', '0138', '0174', '0229', '0307', '0308']
-affects:
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App.Tests/DocumentPathTests.cs
-  - Client.App.Tests/BodyActionsTests.cs
 enforced-by: Client.App.Tests/DocumentPathTests.cs
 ---
 

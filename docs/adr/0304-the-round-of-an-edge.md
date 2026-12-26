@@ -8,28 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Commands/EdgeCutHandler.cs
-  - Design.Kernel/Brep.cs
-  - Design.Core/Commands/RoundEdgesCommand.cs
-  - Design.Core/Commands/RoundEdgesCommandHandler.cs
-  - Design.Core/ShapeSteps/BallCorner.cs
-  - Design.Core/ShapeSteps/CutSection.cs
-  - Design.Core/ShapeSteps/EdgeCut.cs
-  - Design.Core/ShapeSteps/EdgeStep.cs
-  - Design.Core/ShapeSteps/RoundStep.cs
-  - Design.Core/ShapeSteps/SquareEdge.cs
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Export/StepRings.cs
-  - Design.Core/Fasteners/ScrewPlace.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/CutMass.cs
-  - Design.Core/Queries/GetFacesQueryHandler.cs
-  - Design.Core/Queries/HiddenParts.cs
-  - Design.Core/Queries/MeasureTarget.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Tests/Rounds/CornerTests.cs
-  - Design.Tests/Rounds/RoundTests.cs
 enforced-by: Design.Tests/Rounds/RoundTests.cs
 notes: Rows B3.2 and B3.3, TASK-0666 and TASK-0668. It adds a command and changes no old project. No change of Design.Contracts.
 ---

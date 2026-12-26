@@ -8,43 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0060', '0287', '0297']
 amended-by: ['0610', '0805', '0807', '0812']
-affects:
-  - Design.Contracts/Data/**
-  - Design.Contracts/Making/**
-  - Design.Contracts/Schema/FieldSchema.cs
-  - Design.Values/DecimalText.cs
-  - Design.Values/ValueState.cs
-  - Design.Values/Library/**
-  - Design.Core/Data/**
-  - Design.Core/Commands/AddDataSheetCommand.cs
-  - Design.Core/Commands/AddDataSheetCommandHandler.cs
-  - Design.Core/Commands/SetDataValueCommand.cs
-  - Design.Core/Commands/SetDataValueCommandHandler.cs
-  - Design.Core/Commands/RemoveDataValueCommand.cs
-  - Design.Core/Commands/RemoveDataValueCommandHandler.cs
-  - Design.Core/Commands/RemoveDataSheetCommand.cs
-  - Design.Core/Commands/RemoveDataSheetCommandHandler.cs
-  - Design.Core/Commands/SetBodyMaterialCommand.cs
-  - Design.Core/Commands/SetBodyMaterialCommandHandler.cs
-  - Design.Core/Commands/DataSheetResults.cs
-  - Design.Core/Commands/MakingResults.cs
-  - Design.Core/HistoryKinds/DataSheetKind.cs
-  - Design.Core/HistoryKinds/MakingKind.cs
-  - Design.Core/HistoryKinds/MakingFollow.cs
-  - Design.Core/HistoryKinds/RecordKind.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Core/Queries/GetDataSheetsQuery.cs
-  - Design.Core/Queries/GetDataSheetsQueryHandler.cs
-  - Design.Core/Queries/GetMakingQuery.cs
-  - Design.Core/Queries/GetMakingQueryHandler.cs
-  - Design.Core/Queries/GetLibraryQuery.cs
-  - Design.Core/Queries/GetLibraryQueryHandler.cs
-  - Design.Tests/Data/*.cs
-  - Design.Tests/Making/*.cs
 enforced-by: Design.Tests/Data/DataSheetTests.cs
 notes: Row B2.1, TASK-1205. MakingTests holds items 5 and 6, and SheetLibraryTests holds items 9 to 12 (row B5.4, TASK-1207). It adds records to Design.Contracts, so another agent reviewed and accepted it (ADR-0289).
 ---

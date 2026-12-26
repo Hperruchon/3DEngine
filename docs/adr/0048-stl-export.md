@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0083', '0197', '0401']
-affects:
-  - Design.Core/Export/**
-  - Design.Api.Http/Endpoints/ExportEndpoint.cs
 enforced-by: Design.Tests/Export/StlExportTests.cs
 ---
 

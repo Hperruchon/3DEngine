@@ -8,21 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0153']
 amended-by: ['0165']
-affects:
-  - Design.Core/Commands/PlaceSheetDimensionCommand.cs
-  - Design.Core/Commands/PlaceSheetDimensionCommandHandler.cs
-  - Design.Core/Commands/RemoveSheetDimensionCommand.cs
-  - Design.Core/Commands/RemoveSheetDimensionCommandHandler.cs
-  - Design.Core/Commands/SheetResults.cs
-  - Design.Core/Drawing/SheetSources.cs
-  - Design.Core/Queries/GetSheetQuery.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Drawing/SheetDimensionTests.cs
-  - Design.Tests/Http/HttpSheetScenarioTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Design.Tests/Drawing/SheetDimensionTests.cs
 ---
 

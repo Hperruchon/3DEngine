@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0029']
 amended-by: ['0129', '0229', '0308']
-affects:
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App.Tests/HiddenBodiesTests.cs
-  - Client.App.Tests/BodyActionsTests.cs
 enforced-by: Client.App.Tests/HiddenBodiesTests.cs
 ---
 

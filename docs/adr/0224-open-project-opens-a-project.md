@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0106']
 amended-by: []
-affects:
-  - Client.App/ProjectFiles.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/FileMessages.cs
-  - Client.App.Tests/ProjectPathTests.cs
-  - Client.App.Tests/StlOpenTests.cs
 enforced-by: Client.App.Tests/ProjectPathTests.cs
 ---
 

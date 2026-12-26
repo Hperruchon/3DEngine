@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Queries/GetConnectorsQuery.cs
-  - Design.Core/Queries/GetConnectorsQueryHandler.cs
-  - Design.Tests/Queries/GetConnectorsQueryTests.cs
-  - Design.Tests/Http/HttpConnectorsScenarioTests.cs
 enforced-by: Design.Tests/Queries/GetConnectorsQueryTests.cs
 notes: K17. ADR-0157 item 4 gives the decision of the owner; this record gives the shape of the query, by the standing order of the owner of 2026-11-20.
 ---

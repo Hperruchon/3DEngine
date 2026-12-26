@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0136', '0137']
 amended-by: ['0152', '0310']
-affects:
-  - Client.Core/Models/Camera.cs
-  - Client.Core/Sketching/SketchCamera.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.Core.Tests/FlatViewTests.cs
-  - Client.App.Tests/ProposalPanelTests.cs
 enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 

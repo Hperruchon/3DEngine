@@ -8,25 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0153', '0155', '0159', '0160', '0161']
 amended-by: []
-affects:
-  - Design.Contracts/Drawing/SheetRecord.cs
-  - Design.Core/Commands/SetSheetTitleCommand.cs
-  - Design.Core/Commands/SetSheetTitleCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Drawing/TitleBlock.cs
-  - Design.Core/Queries/GetSheetQuery.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Design.Core/Export/SvgExport.cs
-  - Design.Core/Export/DxfExport.cs
-  - Design.Core/Export/PdfExport.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.App/SheetPlacement.cs
-  - Client.App/SessionSheets.cs
-  - Design.Tests/Drawing/SheetTitleTests.cs
-  - Design.Core/HistoryKinds/SheetKind.cs
 enforced-by: Design.Tests/Drawing/SheetTitleTests.cs
 notes: R30i. The answers Q4 A to Q7 A of the codebase review of 2026-11-20, by the standing order of the owner of 2026-11-20.
 ---

@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0154', '0164']
 amended-by: []
-affects:
-  - .github/workflows/rerun-lost-runner.yml
-  - .github/workflows/ci.yml
-  - eng/lost-runner.js
-  - eng/report-failed-tests.js
-  - Design.Tests/Pipeline/**
-  - Design.Tests/Http/DesignHostSubscriptionTests.cs
-  - Design.Tests/Http/HttpConcurrencyTests.cs
-  - Design.Tests/Http/HostGuardTests.cs
 enforced-by: Design.Tests/Pipeline/LostRunnerTests.cs
 ---
 

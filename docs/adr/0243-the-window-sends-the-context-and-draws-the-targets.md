@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092', '0218', '0242']
 amended-by: []
-affects:
-  - Client.App/ProposalCard.cs
-  - Client.App/PersonContextSender.cs
-  - Client.App/TargetOverlay.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App.Tests/PersonContextWindowTests.cs
-  - Client.App/QueueDesk.cs
 enforced-by: Client.App.Tests/PersonContextWindowTests.cs
 notes: R39. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A). The owner answered four questions on 2026-12-15.
 ---

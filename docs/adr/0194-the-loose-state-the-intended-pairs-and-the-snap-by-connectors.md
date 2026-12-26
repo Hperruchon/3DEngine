@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0182', '0193']
 amended-by: ['0227', '0239', '0807']
-affects:
-  - Design.Contracts/Joints/JointRecord.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Commands/JointResults.cs
-  - Design.Core/Commands/PlaceBodyCommandHandler.cs
-  - Design.Core/Commands/SetJointStateCommand.cs
-  - Design.Core/Commands/SetJointStateCommandHandler.cs
-  - Design.Core/Commands/PlaceByConnectorsCommand.cs
-  - Design.Core/Commands/PlaceByConnectorsCommandHandler.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Tests/Commands/JointStateTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/HistoryKinds/JointKind.cs
 enforced-by: Design.Tests/Commands/JointStateTests.cs
 notes: Phase P11b, TASK-0489. The owner answered "Yes, all A" for Q1 to Q7 of e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md on 2026-11-28; Q5 A and Q6 A decide this ADR.
 ---

@@ -8,18 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0253', '0299', '0303', '0401']
 amended-by: ['0307']
-affects:
-  - Design.Core/Queries/GapLimit.cs
-  - Design.Core/Queries/WallLimit.cs
-  - Design.Core/Queries/RoundFaces.cs
-  - Design.Core/Queries/CutRoundEdge.cs
-  - Design.Core/Queries/RoundGap.cs
-  - Design.Core/Queries/CheckFitsQueryHandler.cs
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/CheckWallsAndGapsQuery.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Tests/Queries/RoundGapLimitTests.cs
 enforced-by: Design.Tests/Queries/RoundGapLimitTests.cs
 notes: Phase P0.504, TASK-0811. Findings E290, E282 and E283 of the two codebase reviews of 2026-12-25.
 ---

@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0165', '0169', '0179']
-affects:
-  - Design.Core/Export/PdfExport.cs
-  - Design.Api.Http/Endpoints/ExportEndpoint.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Cli/Cli.cs
-  - Design.Cli/Usage.cs
-  - Design.Tests/Export/PdfExportTests.cs
 enforced-by: Design.Tests/Export/PdfExportTests.cs
 ---
 

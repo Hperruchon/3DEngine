@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0192']
-affects:
-  - Design.Core/Queries/GetSheetsQuery.cs
-  - Design.Core/Queries/GetSheetsQueryHandler.cs
-  - Design.Core/Queries/GetBodiesQuery.cs
-  - Design.Core/Queries/GetBodiesQueryHandler.cs
-  - Design.Tests/Queries/DocumentListQueryTests.cs
 enforced-by: Design.Tests/Queries/DocumentListQueryTests.cs
 notes: P21. The owner approved the two queries with the answer Q5 A of 2026-11-25 (TASK-0464); this record gives their shape.
 ---

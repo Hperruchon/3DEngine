@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0029']
 amended-by: ['0121', '0129', '0187']
-affects:
-  - Client.App/SceneRenderer.cs
-  - Client.App/SessionBodies.cs
-  - Client.Vulkan/EdgeLines.cs
-  - Client.Vulkan/EdgePipeline.cs
-  - Client.Vulkan/GpuMesh.cs
-  - Client.Vulkan/RenderPipeline.cs
-  - Client.Vulkan/Shaders/edge.vert
-  - Client.Vulkan/Shaders/edge.frag
-  - Client.Vulkan/Shaders/highlight.frag
-  - Client.App.Tests/BodyEdgesImageTests.cs
 enforced-by: Client.App.Tests/BodyEdgesImageTests.cs
 ---
 

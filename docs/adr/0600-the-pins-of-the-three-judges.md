@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0207']
 amended-by: []
-affects:
-  - eng/judges/**
-  - eng/mujoco-judge/**
 enforced-by: Design.Tests/Pipeline/JudgeToolTests.cs
 notes: Phase P0.282, TASK-1200. The owner permitted the three downloads in the go of 2026-12-24.
 ---

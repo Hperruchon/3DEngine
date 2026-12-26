@@ -8,18 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0202']
 amended-by: ['0228', '0233']
-affects:
-  - Client.Core/Picking/Picker.cs
-  - Client.App/MeshTap.cs
-  - Client.App/SnapArm.cs
-  - Client.App/JointArm.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Window/PlaceControls.cs
 enforced-by: Client.App.Tests/MeshToolTests.cs
 notes: Phase R36, TASK-0520. The owner answered the two questions of R36 with the recommended option on 2026-12-05. Items 3, 5 and 6 hold choices of the session that the owner can change. No change of Design.Contracts or of Design.Core.
 ---

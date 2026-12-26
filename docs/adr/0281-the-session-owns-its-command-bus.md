@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0297']
-affects:
-  - Design.Contracts/Document.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Hosting/DesignHosting.cs
-  - Design.Tests/Hosting/DesignHostingTests.cs
 enforced-by: Design.Tests/Hosting/DesignHostingTests.cs
 notes: Phase P0.260, TASK-0628. Finding E24 part 2 of the codebase review of 2026-10-04 (R-0033); the owner, 2026-12-20, answer 3 A.
 ---

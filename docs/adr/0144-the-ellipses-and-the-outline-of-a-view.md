@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0143']
 amended-by: ['0145', '0164']
-affects:
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Tests/Drawing/ViewEllipsesTests.cs
 enforced-by: Design.Tests/Drawing/ViewEllipsesTests.cs
 ---
 

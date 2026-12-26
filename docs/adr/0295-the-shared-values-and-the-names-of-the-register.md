@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0058', '0288']
 amended-by: []
-affects:
-  - Design.Values/**
-  - Design.Tests/Governance/RegistryNamesGateTests.cs
 enforced-by: Design.Tests/Governance/RegistryNamesGateTests.cs
 notes: Phase P0.280, TASK-0655. DependencyDirectionGateTests, DeterminismCallGateTests and LowHighTests hold items 1 to 5.
 ---

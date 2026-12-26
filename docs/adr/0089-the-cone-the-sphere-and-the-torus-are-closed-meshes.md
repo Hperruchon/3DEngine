@@ -8,27 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/ISolidMeshOps.cs
-  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Design.Geometry.Manifold/Native/ManifoldNative.cs
-  - Design.Core/Commands/CreateConeCommand.cs
-  - Design.Core/Commands/CreateConeCommandHandler.cs
-  - Design.Core/Commands/CreateSphereCommand.cs
-  - Design.Core/Commands/CreateSphereCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Kernel/Bsp.cs
-  - Client.App/BodyActions.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Window/WindowAction.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/CreateConeCommandTests.cs
 ---
 

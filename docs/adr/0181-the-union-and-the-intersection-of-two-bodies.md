@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0057', '0058']
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/IBooleanOps.cs
-  - Design.Core/Commands/UnionCommand.cs
-  - Design.Core/Commands/UnionCommandHandler.cs
-  - Design.Core/Commands/IntersectCommand.cs
-  - Design.Core/Commands/IntersectCommandHandler.cs
-  - Design.Core/Commands/BooleanStep.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Sketch/FaceGone.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Kernel/PlanarBoolean.cs
-  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Design.Geometry.Manifold/Native/ManifoldNative.cs
-  - Design.Tests/Commands/UnionIntersectCommandTests.cs
-  - Design.Tests/Kernel/PlanarUnionIntersectTests.cs
-  - Design.Tests/Http/HttpUnionIntersectScenarioTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/UnionIntersectCommandTests.cs
 notes: K16. Each decision that the row, ADR-0126 and ADR-0157 leave open copies Subtract.
 ---

@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0118']
 amended-by: ['0155', '0158', '0165', '0169', '0179', '0297']
-affects:
-  - Design.Contracts/Drawing/SheetRecord.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/CreateSheetCommand.cs
-  - Design.Core/Commands/CreateSheetCommandHandler.cs
-  - Design.Core/Commands/RenameSheetCommand.cs
-  - Design.Core/Commands/RenameSheetCommandHandler.cs
-  - Design.Core/Commands/RemoveSheetCommand.cs
-  - Design.Core/Commands/RemoveSheetCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Drawing/SheetTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Commands/SheetResults.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Core/HistoryKinds/SheetKind.cs
 enforced-by: Design.Tests/Drawing/SheetTests.cs
 ---
 

@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0807']
-affects:
-  - Design.Core/Queries/CheckEnvelopeQuery.cs
-  - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Queries/CheckEnvelopeTests.cs
 enforced-by: Design.Tests/Queries/CheckEnvelopeTests.cs
 notes: Phase K13, TASK-0500. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts.
 ---

@@ -8,41 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0054', '0122', '0187', '0218']
 amended-by: ['0247']
-affects:
-  - Design.Core/Commands/RemoveBodyCommand.cs
-  - Design.Core/Commands/RemoveBodyCommandHandler.cs
-  - Design.Core/Features/Dependants.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Queries/GetBodyDependantsQuery.cs
-  - Design.Core/Queries/GetBodyDependantsQueryHandler.cs
-  - Design.Core/Preview/DocumentFork.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Proposing/Proposals.Preview.cs
-  - Design.Core/Proposing/PreviewContent.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/BodyActions.cs
-  - Client.App/DependantTexts.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/ProposalPreview.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Window/ProposalView.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Window/WindowAction.cs
-  - Design.Tests/Commands/RemoveBodyTests.cs
-  - Design.Tests/Http/ProposalAcceptTests.cs
-  - Client.App.Tests/WindowDispatchTests.cs
-  - Client.App.Tests/RingToolsTests.cs
-  - Client.App.Tests/DimensionOverlayTests.cs
-  - Client.App.Tests/AcceptConsequenceTests.cs
-  - Client.App/QueueDesk.cs
-  - Client.App/Window/RemoveCard.cs
-  - Client.App.Tests/RemoveCardTests.cs
 enforced-by: Design.Tests/Commands/RemoveBodyTests.cs
 notes: P25. The owner answered four questions on 2026-12-15, each with the recommended option, and the place of "Remove" on a small ring on 2026-12-16.
 ---

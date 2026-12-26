@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Commands/ChamferEdgesCommand.cs
-  - Design.Core/Commands/ChamferEdgesCommandHandler.cs
-  - Design.Core/ShapeSteps/ChamferStep.cs
-  - Design.Core/Commands/EdgeCutHandler.cs
-  - Design.Core/ShapeSteps/CutSection.cs
-  - Design.Core/ShapeSteps/EdgeCut.cs
-  - Design.Core/ShapeSteps/EdgeStep.cs
-  - Design.Core/ShapeSteps/EdgeName.cs
-  - Design.Core/ShapeSteps/SquareEdge.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/GeometryKeys.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Sketch/FaceGone.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Rounds/ChamferTests.cs
 enforced-by: Design.Tests/Rounds/ChamferTests.cs
 notes: Row B3.1, TASK-0662. It adds a command and changes no old project. No change of Design.Contracts.
 ---

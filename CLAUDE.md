@@ -59,7 +59,7 @@ A session ends only in these conditions:
 - You put each open question in `docs/register.md` with a date and a time limit.
 - The task reviewed its own diff before the merge, and its block "Method" has the line "Self-review:".
 
-A codebase review is due when more than fifteen product milestones (tracks R, K, P and V, and each row B or S of
+A codebase review is due when more than thirty product milestones (tracks R, K, P and V, and each row B or S of
 `docs/design/order.md` that does not end in `.0`) follow the last review, or when the owner
 asks for one. The build fails when it is late. A medium or low finding gets no task of its own. The section "Findings of the previous review" of the last review lists each open finding. A task
 that changes the file of an open finding corrects it. `docs/templates.md`, section 7, gives the form and the
@@ -127,9 +127,11 @@ only those operations and comparisons is safe.
 5. Do not ship a 32-bit x86 runtime identifier. This is a condition for determinism, not a packaging
    preference.
 6. Do not put a tessellation in the Document. A tessellation is presentation. See ADR-0007.
+7. Parallel runs are permitted. Each run is serial, its result is stored by its run number, and no sum depends on
+   the order (ADR-0811).
 
-`Design.Tests/Governance/DeterminismCallGateTests.cs` scans for the calls of rules 1, 3 and 4 and
-for the runtime identifier of rule 5. Rules 2 and 6 need judgement.
+`Design.Tests/Governance/DeterminismCallGateTests.cs` scans for the calls of rules 1, 3 and 4,
+for the runtime identifier of rule 5 and for the parallel work of rule 7. Rules 2 and 6 need judgement.
 
 ## Diagnostic codes
 

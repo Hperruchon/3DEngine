@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0005', '0007', '0092']
 amended-by: ['0243', '0248']
-affects:
-  - Design.Api.Http/PersonContext.cs
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Api.Http/Json/ApiJson.cs
-  - Design.Api.Http/Endpoints/ContextEndpoint.cs
-  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Design.Core/Proposing/Proposals.cs
-  - Design.Api.Http/WebSockets/EventBroadcaster.cs
-  - Design.Tests/Http/PersonContextTests.cs
-  - docs/guides/agent-loop.md
-  - Design.Core/Proposing/SelectionPath.cs
-  - Client.App/LocalSessionHost.cs
 enforced-by: Design.Tests/Http/PersonContextTests.cs
 notes: P23. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A). The owner answered four questions on 2026-12-14.
 ---

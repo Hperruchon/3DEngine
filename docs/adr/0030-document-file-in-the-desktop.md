@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0061', '0071', '0080', '0090', '0102', '0294']
-affects:
-  - Client.Desktop/DesktopSurface.cs
-  - Client.Desktop/DesktopHost.cs
-  - Client.App/Ui/**
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Api.Http/Endpoints/DocumentEndpoint.cs
 enforced-by: Design.Tests/Http/DocumentEndpointTests.cs (TASK-0092 creates it)
 ---
 

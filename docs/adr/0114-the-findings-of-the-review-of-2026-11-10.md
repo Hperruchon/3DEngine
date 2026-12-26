@@ -8,18 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0110', '0111', '0112', '0113']
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/Rotation.cs
-  - Design.Core/Commands/RotateCommandHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Tests/Commands/RotateCommandTests.cs
-  - Client.App/ProposedValues.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/AcceptHold.cs
-  - Client.App/SessionScreen.cs
-  - Client.App.Tests/PendingChipTests.cs
-  - Client.App.Tests/ProposalPanelTests.cs
-  - Client.App.Tests/ResponsiveLayoutTests.cs
 enforced-by: Design.Tests/Commands/RotateCommandTests.cs
 ---
 

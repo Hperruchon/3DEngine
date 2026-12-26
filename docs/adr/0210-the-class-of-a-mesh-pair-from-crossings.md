@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0182']
 amended-by: ['0239']
-affects:
-  - Design.Core/Queries/MeshCrossings.cs
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
 enforced-by: Design.Tests/Queries/MeshCrossingsTests.cs
 notes: Phase K27, TASK-0516. The owner answered the two questions of K27 and the four questions of R-0091 with the recommended option on 2026-12-04 and 2026-12-05.
 ---

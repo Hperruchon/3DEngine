@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0024', '0223']
-affects:
-  - Design.Api.Http/**
-  - Design.Cli/**
-  - Client.Desktop/**
-  - Client.App/**
 enforced-by: Design.Tests/Http/DesktopSurfaceTests.cs
 ---
 

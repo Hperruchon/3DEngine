@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0083']
 amended-by: ['0188', '0192', '0194', '0206', '0210', '0225', '0239', '0253', '0254']
-affects:
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Tests/Queries/CheckInterferenceQueryTests.cs
-  - Design.Tests/Http/HttpInterferenceScenarioTests.cs
 enforced-by: Design.Tests/Queries/CheckInterferenceQueryTests.cs
 notes: K11. ADR-0157 items 5 to 7 give the decisions of the owner; this record gives the shape of the query.
 ---

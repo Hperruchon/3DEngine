@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0282']
-affects:
-  - Design.Contracts/Geometry/**
 enforced-by: Design.Tests/Geometry/InProcessMeshBackendTests.cs
 ---
 

@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Mechanics/Solid/FirstGrid.cs
-  - Design.Mechanics/Solid/GridStudy.cs
-  - docs/design/sheets/resistance.md
 enforced-by: Design.Tests/Mechanics/Solids/GridStudyTests.cs
 notes: Phase S8.3, TASK-0816. S8.5 added FirstGrid.cs to affects.
 ---

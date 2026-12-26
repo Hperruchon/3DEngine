@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0109']
 amended-by: []
-affects:
-  - Client.App/SessionBodies.cs
-  - Client.App/SectionView.cs
-  - Client.Vulkan/EdgeLines.cs
-  - Client.App.Tests/BodyEdgesImageTests.cs
 enforced-by: Client.App.Tests/BodyEdgesImageTests.cs
 ---
 

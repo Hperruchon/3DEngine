@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0227']
 amended-by: ['0237']
-affects:
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Commands/JointFollow.cs
-  - Design.Core/Commands/BooleanStep.cs
-  - Design.Core/Commands/SubtractCommandHandler.cs
-  - Design.Core/Commands/AddJointCommandHandler.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/BooleanJointTests.cs
 enforced-by: Design.Tests/Commands/BooleanJointTests.cs
 notes: P0.220. Finding E271 (high) and E272 (low) of the codebase review of 2026-12-13; the owner took the recommended option of Q1 on 2026-12-13.
 ---

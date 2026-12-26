@@ -8,29 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0054', '0245', '0265']
 amended-by: []
-affects:
-  - Design.Core/Commands/EdgeCutChange.cs
-  - Design.Core/Commands/FaceReaders.cs
-  - Design.Core/Commands/PrimitiveSize.cs
-  - Design.Core/Commands/RemoveFeatureCommand.cs
-  - Design.Core/Commands/RemoveFeatureCommandHandler.cs
-  - Design.Core/Commands/SetChamferCommand.cs
-  - Design.Core/Commands/SetChamferCommandHandler.cs
-  - Design.Core/Commands/SetRoundCommand.cs
-  - Design.Core/Commands/SetRoundCommandHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/CutMass.cs
-  - Design.Core/Queries/GetFeaturesQuery.cs
-  - Design.Core/Queries/GetFeaturesQueryHandler.cs
-  - Design.Core/Queries/HiddenParts.cs
-  - Design.Core/ShapeSteps/**
-  - Design.Core/Sketch/FeatureGraph.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Features/ShapeStepTests.cs
-  - Design.Tests/Rounds/EditTests.cs
 enforced-by: Design.Tests/Rounds/EditTests.cs
 notes: Row B3.5, TASK-1214. Three new commands, so no old project changes. No change of Design.Contracts.
 ---

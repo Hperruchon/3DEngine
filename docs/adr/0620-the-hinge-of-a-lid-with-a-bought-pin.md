@@ -8,23 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0200', '0616']
 amended-by: []
-affects:
-  - Design.Core/Queries/PressedPins.cs
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Design.Core/Queries/CheckFitsQueryHandler.cs
-  - Design.Core/Commands/CutForLidCommand.cs
-  - Design.Core/Commands/CutForLidCommandHandler.cs
-  - Design.Core/Commands/CreateLidCommandHandler.cs
-  - Design.Core/Commands/SetLidCommand.cs
-  - Design.Core/Commands/SetLidCommandHandler.cs
-  - Design.Core/ShapeSteps/HingeShape.cs
-  - Design.Core/ShapeSteps/LidPair.cs
-  - Design.Core/ShapeSteps/LidShape.cs
-  - Design.Core/ShapeSteps/LidArms.cs
-  - Design.Core/ShapeSteps/LidCutStep.cs
-  - Design.Core/ShapeSteps/LidStep.cs
-  - Design.Tests/Lids/HingeTests.cs
-  - Design.Tests/Queries/PressedPinTests.cs
 enforced-by: Design.Tests/Lids/HingeTests.cs
 notes: Row B5.8, TASK-1645. It adds seven optional fields to two commands, and five fields of the slide become optional. No new kind of record and no new code.
 ---

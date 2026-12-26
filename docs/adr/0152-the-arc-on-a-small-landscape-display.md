@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0134', '0139']
 amended-by: ['0310']
-affects:
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App.Tests/ProposalPanelTests.cs
 enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 

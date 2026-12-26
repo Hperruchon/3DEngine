@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0100', '0108', '0226', '0252', '0306', '0403']
 amended-by: ['0308']
-affects:
-  - Design.Contracts/Requirements/RequirementRecord.cs
-  - Design.Core/Commands/AddRequirementCommand.cs
-  - Design.Core/Commands/AddRequirementCommandHandler.cs
-  - Design.Core/Commands/RequirementResults.cs
-  - Design.Core/HistoryKinds/RequirementKind.cs
-  - Design.Core/Queries/WallLimit.cs
-  - Design.Core/Queries/CheckWallsAndGapsQuery.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Client.App/FitChecks.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WallChecks.cs
-  - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App/Window/CheckList.cs
-  - Client.App/Window/WindowAction.cs
 enforced-by: Design.Tests/Queries/WallRequirementTests.cs
 notes: Phase B2.4, TASK-0671. WallRequirementTests holds items 1 to 3, WallChecksTests holds items 4 to 7, and BodyRowsTests holds item 8.
 ---

@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.App/FaceDrag.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.Core/Input/Intents.cs
-  - Client.App.Tests/FaceDragTests.cs
 enforced-by: Client.App.Tests/FaceDragTests.cs
 notes: Row R29, TASK-0582. ADR-0157 item 15 asks for the drag of a face. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

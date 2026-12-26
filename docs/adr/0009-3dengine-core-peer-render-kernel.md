@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0022', '0025']
-affects:
-  - Client.Core/**
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

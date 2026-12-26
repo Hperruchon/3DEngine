@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0006']
 amended-by: ['0020']
-affects:
-  - Design.Contracts/**
 enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 ---
 

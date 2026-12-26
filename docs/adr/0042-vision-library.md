@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0047', '0103']
-affects:
-  - Client.OpenCv.Tests/**
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.Core/Imaging/**
-  - Client.App/SessionImages.cs
-  - Client.App/ImagePlacement.cs
-  - Client.App/ImageActions.cs
 enforced-by: Client.App.Tests/ImageActionsTests.cs
 ---
 

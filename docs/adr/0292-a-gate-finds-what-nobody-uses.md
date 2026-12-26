@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Tests/Governance/UnusedGateTests.cs
-  - Design.Tests/Governance/unused-known-cases.txt
 enforced-by: Design.Tests/Governance/UnusedGateTests.cs
 notes: Phase P0.284, TASK-0648. The owner, 2026-12-24 - no unused code and no unused document stays.
 ---

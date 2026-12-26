@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0036', '0040']
 amended-by: []
-affects:
-  - Design.Core/Exact/**
-  - Design.Core/Sketch/SketchProfile.cs
 enforced-by: Design.Tests/Exact/PredicateTests.cs (TASK-0164 creates it)
 ---
 

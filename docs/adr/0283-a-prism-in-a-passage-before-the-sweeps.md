@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0200']
 amended-by: ['0305', '0611']
-affects:
-  - Design.Core/Queries/PrismPassage.cs
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Design.Tests/Queries/CheckAssemblyOrderTests.cs
 enforced-by: Design.Tests/Queries/CheckAssemblyOrderTests.cs
 notes: Phase P0.262, TASK-0630. Finding E262 of the codebase review of 2026-11-29 (R-0089); the owner, 2026-12-20, answer 7 A.
 ---

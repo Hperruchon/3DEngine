@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092', '0185']
 amended-by: ['0223', '0248']
-affects:
-  - Design.Core/Preview/DocumentFork.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/AgentFork.cs
-  - Design.Api.Http/Endpoints/AgentForkEndpoint.cs
-  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Design.Tests/Http/AgentForkTests.cs
-  - Client.App.Tests/AgentForkWindowTests.cs
-  - Client.App/LocalSessionHost.cs
 enforced-by: Design.Tests/Http/AgentForkTests.cs
 notes: Phase P27, TASK-0529. The owner took G2 A and G12 A of the review of the roadmap on 2026-12-06 (ADR-0213 item 14), and said "Start new P27". Items 1, 3, 4 and 5 hold choices of the session about the routes, the codes, the limit and the bound; the owner can change them.
 ---

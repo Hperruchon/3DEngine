@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0037', '0040', '0050', '0051', '0052']
-affects:
-  - Design.Contracts/Geometry/**
-  - Design.Core/Commands/ExtrudeCommand.cs
-  - Design.Core/Commands/ExtrudeCommandHandler.cs
-  - Design.Core/Sketch/SketchProfile.cs
-  - Design.Geometry.Manifold/**
 enforced-by: Design.Tests/Sketch/ExtrudeTests.cs (TASK-0103 creates it)
 ---
 

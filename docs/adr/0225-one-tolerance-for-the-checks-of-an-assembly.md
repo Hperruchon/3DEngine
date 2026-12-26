@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0182']
 amended-by: ['0226']
-affects:
-  - Design.Core/Exact/LengthTolerance.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Tests/Queries/LengthToleranceTests.cs
-  - Design.Tests/Http/PoseSequenceTests.cs
 enforced-by: Design.Tests/Queries/LengthToleranceTests.cs
 notes: K33. ADR-0213 items 5 and 6 and G7 A of 2026-12-06 give the row; the owner chose the value and the rule of a mesh pair on 2026-12-08.
 ---

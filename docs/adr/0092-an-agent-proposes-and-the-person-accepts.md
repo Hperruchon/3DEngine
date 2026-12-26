@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223', '0242', '0243', '0251']
-affects:
-  - Client.App/ProposalCard.cs
-  - Design.Core/Proposing/Proposals.cs
-  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Api.Http/DesignHost.cs
-  - Design.Tests/Http/ProposalsEndpointTests.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App.Tests/ProposalPanelTests.cs
-  - Client.App/QueueDesk.cs
-  - Client.App/LocalSessionHost.cs
-  - Client.App/Ui/WindowUi.Ring.cs
 enforced-by: Design.Tests/Http/ProposalsEndpointTests.cs
 ---
 

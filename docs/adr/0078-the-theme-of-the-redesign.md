@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0091', '0108']
-affects:
-  - Client.App/Ui/Theme.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/SceneRenderer.cs
 enforced-by: Client.App.Tests/ThemeTests.cs
 ---
 

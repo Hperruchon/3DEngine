@@ -8,21 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0205']
 amended-by: []
-affects:
-  - Design.Core/Analysis/**
-  - Design.Core/DocumentSession.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Mechanics/MotionInputs.cs
-  - Design.Core/Persistence/CalculationResult.cs
-  - Design.Core/Queries/CheckMotionQueryHandler.cs
-  - Design.Core/Persistence/ResultStore.cs
-  - Design.Api.Http/AgentFork.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Api.Http/Endpoints/RunsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.Android/PhoneHost.cs
-  - Client.App/PhoneFiles.cs
-  - Design.Tests/Analysis/*.cs
 enforced-by: Design.Tests/Analysis/CalculationRunnerTests.cs
 notes: Row B2.2, TASK-1206. ResultStoreTests holds items 2 to 5, PhoneFilesTests item 6 and RunsEndpointTests item 8. No change of Design.Contracts and of the project file.
 ---

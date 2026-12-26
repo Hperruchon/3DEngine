@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0240']
 amended-by: []
-affects:
-  - Client.App/Window/AnswerCard.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Window/WindowFrame.cs
-  - Client.App/DeviceSettings.cs
-  - Client.App/ConstraintCard.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Ui/Theme.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Views.cs
-  - Client.Desktop/DesktopSession.cs
-  - Client.Android/PhoneHost.cs
 enforced-by: Client.App.Tests/AnswerCardTests.cs
 notes: Row B2.3, TASK-1202. Section 5 of docs/design/screens.md.
 ---

@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0056', '0076', '0081', '0100', '0102', '0172']
 amended-by: ['0184', '0232', '0308', '0309']
-affects:
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Views.cs
-  - Client.App.Tests/PartRingTests.cs
 enforced-by: Client.App.Tests/SpaceBarTests.cs
 ---
 

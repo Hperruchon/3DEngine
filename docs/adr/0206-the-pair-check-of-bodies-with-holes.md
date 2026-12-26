@@ -8,24 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0182', '0188', '0195', '0196', '0200']
 amended-by: ['0611', '0619']
-affects:
-  - Design.Kernel/Bsp.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Kernel/PlanarBoolean.cs
-  - Design.Kernel/SplitCount.cs
-  - Design.Core/Queries/NearestPoints.cs
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/CheckTravelQuery.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Design.Core/Queries/ExactSweep.cs
-  - Design.Core/Preview/PreviewDifferences.cs
-  - Design.Tests/Queries/PairCheckWorkTests.cs
-  - Design.Tests/Queries/CheckInterferenceQueryTests.cs
-  - Design.Tests/Queries/CheckTravelTests.cs
-  - Design.Tests/Scenarios/ScenarioFixtures.cs
-  - Design.Tests/Http/ProposalAcceptTests.cs
 enforced-by: Design.Tests/Queries/PairCheckWorkTests.cs
 notes: Phase K24, TASK-0493. The owner answered "Join tiles + box tree (Recommended)" on 2026-11-30 (P0.205). The values of the limits and the way of the count are choices of the session under the standing order of 2026-12-04. No change of Design.Contracts, of a command or of an event kind.
 ---

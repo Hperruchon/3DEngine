@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0026', '0031']
 amended-by: ['0034', '0076', '0098']
-affects:
-  - Client.Core/Numeric/**
-  - Client.Core/Input/**
-  - Client.Vulkan/SdlInput.cs
-  - Client.App/Ui/**
-  - Client.App/BodyActions.cs
 enforced-by: Client.Core.Tests/ExpressionTests.cs (TASK-0094 creates it)
 ---
 

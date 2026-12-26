@@ -30,7 +30,6 @@ public class AdrGateTests
         IReadOnlyList<string> SupersededBy,
         IReadOnlyList<string> Amends,
         IReadOnlyList<string> AmendedBy,
-        string Affects,
         string EnforcedBy);
 
     // A withdrawn or superseded record leaves the repository (ADR-0293). Its number stays in one line of docs/adr/README.md,
@@ -58,11 +57,15 @@ public class AdrGateTests
                 continue;
             }
 
-            foreach (var required in new[] { "id", "title", "status", "date", "affects", "enforced-by" })
+            foreach (var required in new[] { "id", "title", "status", "date", "enforced-by" })
             {
                 if (!fields.ContainsKey(required) || fields[required].Length == 0)
                     problems.Add($"{name}: field '{required}' is absent or empty");
             }
+
+            // ADR-0823: the list of files left. A new one comes from an old habit, or from a merge of an old branch.
+            if (fields.ContainsKey("affects"))
+                problems.Add($"{name}: the field 'affects' left (ADR-0823). Remove it");
         }
 
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));
@@ -371,7 +374,6 @@ public class AdrGateTests
                 RepositoryFiles.ParseInlineList(Get("superseded-by")),
                 RepositoryFiles.ParseInlineList(Get("amends")),
                 RepositoryFiles.ParseInlineList(Get("amended-by")),
-                Get("affects"),
                 Get("enforced-by")));
 
             string Get(string key) => fields.TryGetValue(key, out var value) ? value : string.Empty;

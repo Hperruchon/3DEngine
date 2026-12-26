@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Tests/Assembly/BookcaseModuleCase.cs
-  - Design.Tests/Assembly/BookcaseScenarioTests.cs
-  - Design.Tests/Scenarios/ScenarioFixtures.cs
-  - Design.Tests/Scenarios/ScenarioHarnessTests.cs
-  - eng/scenario-run/ScenarioRun.csproj
 enforced-by: Design.Tests/Assembly/BookcaseScenarioTests.cs
 notes: Row R28, TASK-0583. ADR-0157 item 12 asks for the scenario. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

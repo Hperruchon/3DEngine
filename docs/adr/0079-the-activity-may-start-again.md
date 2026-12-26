@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0073']
 amended-by: ['0219']
-affects:
-  - Client.Android/MainActivity.cs
-  - Client.Android/PhoneHost.cs
-  - Client.App/SessionTurns.cs
 enforced-by: eng/android/smoke-emulator.sh
 ---
 

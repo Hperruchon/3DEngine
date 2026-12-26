@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/Requirements/RequirementRecord.cs
-  - Design.Contracts/Fits/**
-  - Design.Values/FitTable.cs
-  - Design.Core/Commands/AddFitCommand.cs
-  - Design.Core/Commands/AddFitCommandHandler.cs
-  - Design.Core/Commands/SetFitCommand.cs
-  - Design.Core/Commands/SetFitCommandHandler.cs
-  - Design.Core/Commands/RemoveFitCommand.cs
-  - Design.Core/Commands/RemoveFitCommandHandler.cs
-  - Design.Core/Commands/FitResults.cs
-  - Design.Core/HistoryKinds/FitKind.cs
-  - Design.Core/Queries/GetFitsQuery.cs
-  - Design.Core/Queries/GetFitsQueryHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Tests/Fits/*.cs
-  - Design.Core/Queries/CheckFitsQuery.cs
 enforced-by: Design.Tests/Fits/FitTableTests.cs
 notes: Row B1.1, TASK-0659. FitCommandTests holds items 1 to 4. It adds a record to Design.Contracts, so another agent reviewed and accepted it (ADR-0289).
 ---

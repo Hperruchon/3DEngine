@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0026', '0029', '0032']
 amended-by: ['0041', '0053', '0085', '0096']
-affects:
-  - Client.Core/Input/**
-  - Client.Core/Picking/**
-  - Client.Core/Numeric/**
-  - Client.Core/Sketching/**
-  - Client.App/Ui/**
-  - Client.App/SketchActions.cs
-  - Client.App/SketchOverlay.cs
 enforced-by: Client.Core.Tests/SketchToolTests.cs
 ---
 

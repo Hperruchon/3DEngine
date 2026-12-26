@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0212', '0228']
 amended-by: []
-affects:
-  - Client.App/JointArm.cs
-  - Client.App/FaceOnFaceArm.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App.Tests/RingShortcutTests.cs
-  - Client.App.Tests/ProposalPanelTests.cs
-  - Client.App.Tests/RingToolsTests.cs
-  - Client.App/Window/PlaceControls.cs
 enforced-by: Client.App.Tests/RingShortcutTests.cs
 notes: R38c. Row R38 (ADR-0213 item 13; the review of the owner on the PC, items 1 and 2) gives the two shortcuts; the owner took Q1 A and Q4 A on 2026-12-11.
 ---

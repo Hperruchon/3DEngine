@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: [0272]
-affects:
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Export/StepRings.cs
-  - Design.Tests/Export/StepCylinderTests.cs
 enforced-by: Design.Tests/Export/StepCylinderTests.cs
 notes: Row K6e, TASK-0587. ADR-0070 item 6 and its section "Next" keep the surfaces of K5 for a later slice of K6. The owner ordered autonomous work until 2026-12-20; the coordinator named this row on 2026-12-18. The session took the recommended option.
 ---

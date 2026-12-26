@@ -8,18 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092']
 amended-by: ['0310']
-affects:
-  - Design.Core/Proposing/Proposals.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.cs
-  - Design.Tests/Http/ProposalsEndpointTests.cs
-  - Design.Tests/Guides/AgentGuideExamplesTests.cs
-  - Client.App.Tests/ProposalPanelTests.cs
-  - Client.App.Tests/ProposedSheetTests.cs
-  - Client.App/QueueDesk.cs
 enforced-by: Client.App.Tests/ProposalPanelTests.cs
 notes: Phase P26, TASK-0526. The owner took Q2 A of R-0094 on 2026-12-05 (ADR-0214 item 3). Items 2 and 3 hold choices of the session about the place of the list and the text that the owner can change.
 ---

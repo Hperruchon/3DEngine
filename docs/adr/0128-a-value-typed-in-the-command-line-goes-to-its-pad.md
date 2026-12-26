@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0098']
 amended-by: []
-affects:
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Ui/WindowUi.Pad.cs
-  - Client.App/Ui/WindowUi.Sketch.cs
-  - Client.App.Tests/TypedValueTests.cs
 enforced-by: Client.App.Tests/TypedValueTests.cs
 ---
 

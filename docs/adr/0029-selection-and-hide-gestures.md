@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0025', '0026', '0027']
 amended-by: ['0034', '0053', '0075', '0109', '0124', '0309']
-affects:
-  - Client.Core/Input/**
-  - Client.Core/Picking/**
-  - Client.Desktop/**
-  - Client.App/**
 enforced-by: Client.Core.Tests/PickingTests.cs (TASK-0086 creates it)
 ---
 

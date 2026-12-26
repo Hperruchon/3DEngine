@@ -8,31 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0060', '0225']
 amended-by: ['0254', '0307']
-affects:
-  - Design.Contracts/Requirements/RequirementRecord.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Contracts/Schema/FieldSchema.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/Commands/AddRequirementCommand.cs
-  - Design.Core/Commands/AddRequirementCommandHandler.cs
-  - Design.Core/Commands/SetRequirementStatusCommand.cs
-  - Design.Core/Commands/SetRequirementStatusCommandHandler.cs
-  - Design.Core/Commands/RemoveRequirementCommand.cs
-  - Design.Core/Commands/RemoveRequirementCommandHandler.cs
-  - Design.Core/Commands/RequirementResults.cs
-  - Design.Core/Queries/GetRequirementsQuery.cs
-  - Design.Core/Queries/GetRequirementsQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/RequirementTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Tests/Http/SchemaEndpointGateTests.cs
-  - Design.Tests/Http/EventPayloadSchemaTests.cs
-  - Design.Core/HistoryKinds/RequirementKind.cs
 enforced-by: Design.Tests/Commands/RequirementTests.cs
 notes: P13a. ADR-0213 item 14 (G12 item 2 A of 2026-12-06) gives the thin row; the owner chose the commands, the references, the units and the test of a requirement on 2026-12-09.
 ---

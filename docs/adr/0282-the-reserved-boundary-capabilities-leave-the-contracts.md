@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0001', '0012']
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/**
-  - Design.Tests/Geometry/InProcessMeshBackendTests.cs
-  - Design.Tests/Geometry/ManifoldGeometryBackendTests.cs
 enforced-by: Design.Tests/Geometry/InProcessMeshBackendTests.cs
 notes: Phase P0.261, TASK-0629. Finding C1 (R-0027); the owner, 2026-12-20, answer 4 A.
 ---

@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0148', '0149']
 amended-by: []
-affects:
-  - Client.App/EdgeValues.cs
-  - Client.App.Tests/FreeSizeTests.cs
 enforced-by: Client.App.Tests/FreeSizeTests.cs
 ---
 

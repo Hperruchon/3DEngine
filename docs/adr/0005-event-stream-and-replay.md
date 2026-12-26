@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0242']
-affects:
-  - Design.Core/InMemoryEventSink.cs
-  - Design.Api.Http/WebSockets/**
 enforced-by: Design.Tests/ReplayDeterminism/ReplayDeterminismGateTests.cs
 ---
 

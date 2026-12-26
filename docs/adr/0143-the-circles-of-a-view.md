@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0142']
 amended-by: ['0144', '0145', '0147', '0164']
-affects:
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Tests/Drawing/ViewCurvesTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Drawing/ViewCurvesTests.cs
 ---
 

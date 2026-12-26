@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0286', '0609']
-affects:
-  - Design.Core/Commands/MakeIndependentCommand.cs
-  - Design.Core/Commands/MakeIndependentCommandHandler.cs
-  - Design.Core/Commands/InstanceFollow.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Sketch/FeatureGraph.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/MakeIndependentTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Row P20b, TASK-0581. Q2 A of 2026-12-18 asked for MakeIndependent. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

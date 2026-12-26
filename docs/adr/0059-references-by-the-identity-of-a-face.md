@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0051', '0053', '0055', '0058']
 amended-by: ['0112']
-affects:
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/FaceGone.cs
-  - Design.Core/Sketch/FaceFinder.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Commands/SubtractCommandHandler.cs
-  - Design.Core/Commands/CreateDatumCommandHandler.cs
 enforced-by: Design.Tests/Sketch/FaceGoneTests.cs (TASK-0185 creates it)
 ---
 

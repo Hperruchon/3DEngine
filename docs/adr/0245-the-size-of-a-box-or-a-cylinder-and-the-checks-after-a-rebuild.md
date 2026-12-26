@@ -8,36 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0054', '0229']
 amended-by: ['0609']
-affects:
-  - Design.Core/Commands/SetBoxSizeCommand.cs
-  - Design.Core/Commands/SetBoxSizeCommandHandler.cs
-  - Design.Core/Commands/SetCylinderSizeCommand.cs
-  - Design.Core/Commands/SetCylinderSizeCommandHandler.cs
-  - Design.Core/Commands/PrimitiveSize.cs
-  - Design.Core/Commands/CreateCylinderCommandHandler.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/FeatureGraph.cs
-  - Design.Core/Queries/GetFeaturesQuery.cs
-  - Design.Core/Queries/GetFeaturesQueryHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.App/SizeNote.cs
-  - Client.App/OverlapCheck.cs
-  - Client.App/BodyActions.cs
-  - Client.App/StepTexts.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Pad.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Window/WindowAction.cs
-  - Design.Tests/Commands/PrimitiveSizeTests.cs
-  - Client.App.Tests/PrimitiveSizeUiTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/PrimitiveSizeTests.cs
 notes: P12. The owner answered four questions on 2026-12-15, each with the recommended option.
 ---

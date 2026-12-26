@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Export/StepExport.cs
-  - Design.Tests/Export/StepExportTests.cs
 enforced-by: Design.Tests/Export/StepExportTests.cs
 notes: Row K6d, TASK-0586. ADR-0070 item 6 keeps the name and the colour of a body in the file for a later slice of K6. The review of 2026-12-18 (b) recommends the name first. The session took the recommended option under the autonomous order of the owner of 2026-12-18.
 ---

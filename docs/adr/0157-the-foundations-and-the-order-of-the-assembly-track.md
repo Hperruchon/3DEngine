@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0126']
 amended-by: ['0162', '0191', '0193', '0207', '0209', '0237', '0239', '0288']
-affects:
-  - docs/adr/0157-the-foundations-and-the-order-of-the-assembly-track.md
 enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Governance only. Each phase opens its own ADR when it changes the Document or the contract.
 ---
@@ -126,10 +124,6 @@ family. One fork serves the preview, the accept, the travel and the order search
 K10 measures it, so the estimate of P11 can change. The estimates of the new rows come from a read of the code and of the
 documentation of other tools, not from a measure.
 
-**A limit:** the field `affects` names this record only. `AffectsCitationGateTests` refuses a code file that cites this
-record and is not in that field. So the code of a later phase cites the ADR of its phase, or its task adds the path to
-`affects` with a line of history.
-
 **Next:** register entry R-0070 (the model of a move and the sizes of the two cases; the owner chose one entry on
 2026-11-15, because the register held 14 of its 15 entries). Row K10 opens the first task after P10c.
 
@@ -150,3 +144,4 @@ record and is not in that field. So the code of a later phase cites the ADR of i
   joints, and the rounds are open.
 - 2026-12-25 · TASK-0653 · Item 12 holds the text of the criteria C1 to C11, because the design file left (ADR-0293). Their meaning does
   not change.
+- 2026-12-26 · TASK-1654 · ADR-0823 removes the field `affects`. The limit of this field left "Consequences". No decision changes.

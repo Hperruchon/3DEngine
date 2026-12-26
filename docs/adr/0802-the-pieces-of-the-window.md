@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0027']
 amended-by: []
-affects:
-  - Client.App/Window/**
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/Theme.cs
 enforced-by: Design.Tests/Governance/WindowPiecesGateTests.cs
 notes: Row P0.289, TASK-1604. Section 5.1 of docs/design/order.md.
 ---

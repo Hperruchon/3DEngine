@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0060']
 amended-by: ['0604']
-affects:
-  - Design.Contracts/Schema/FieldSchema.cs
-  - Design.Core/Commands/CalibrateImageCommandHandler.cs
-  - Design.Core/Queries/GetBoundingBoxQueryHandler.cs
-  - Design.Core/Queries/GetTessellationQueryHandler.cs
-  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
-  - Design.Core/Queries/GetSketchQueryHandler.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Design.Core/Queries/GetMassPropertiesQueryHandler.cs
-  - Design.Core/Queries/GetDistanceQueryHandler.cs
-  - Design.Core/Queries/GetAngleQueryHandler.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Tests/Http/SchemaEndpointGateTests.cs
 enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 notes: Phase P0.267, TASK-0635. Register entry R-0053; the owner chose this exit on 2026-11-09 (TASK-0317).
 ---

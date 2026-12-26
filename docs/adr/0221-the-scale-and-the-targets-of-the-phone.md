@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0113']
 amended-by: []
-affects:
-  - Client.Android/**
-  - Client.App/SessionScreen.cs
-  - Client.App/PhoneMeasure.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Density.cs
-  - Client.Vulkan/Window.cs
-  - Client.Vulkan/SdlInput.cs
-  - eng/android/smoke-emulator.sh
 enforced-by: Client.App.Tests/PhoneTargetTests.cs
 ---
 

@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Export/StepRings.cs
-  - Design.Tests/Export/StepArcTests.cs
 enforced-by: Design.Tests/Export/StepArcTests.cs
 notes: Row K6f, TASK-0588. ADR-0270 keeps a part of the turn of a cylinder for a later slice. The owner ordered autonomous work until 2026-12-20. The session took the recommended option.
 ---

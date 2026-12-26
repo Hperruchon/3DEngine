@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0042']
 amended-by: []
-affects:
-  - Client.OpenCv.Tests/Client.OpenCv.Tests.csproj
-  - Client.OpenCv.Tests/VisionSpikeTests.cs
 enforced-by: Client.OpenCv.Tests/VisionSpikeTests.cs
 ---
 

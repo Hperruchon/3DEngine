@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0195']
 amended-by: ['0206', '0239', '0611']
-affects:
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Queries/ExactSweep.cs
-  - Design.Tests/Queries/CheckSlideTests.cs
 enforced-by: Design.Tests/Queries/CheckSlideTests.cs
 notes: Phase K12b, TASK-0491. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts.
 ---

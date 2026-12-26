@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0104', '0119']
 amended-by: []
-affects:
-  - Client.App/HistorySteps.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App.Tests/HistoryArcTests.cs
 enforced-by: Client.App.Tests/HistoryArcTests.cs
 ---
 

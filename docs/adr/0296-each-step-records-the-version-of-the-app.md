@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0015']
 amended-by: []
-affects:
-  - Design.Core/CommandBus.cs
-  - Design.Core/Hosting/DesignHosting.cs
-  - Design.Core/Persistence/EntryCodec.cs
-  - Design.Api.Http/DesignHost.cs
-  - Design.Cli/Cli.cs
-  - Client.App/LocalSessionHost.cs
-  - Design.Tests/Persistence/AppVersionTests.cs
-  - Client.App.Tests/PhoneFilesTests.cs
-  - Directory.Build.targets
 enforced-by: Design.Tests/Persistence/AppVersionTests.cs
 notes: Phase P0.274, TASK-0656. Another agent accepts it, because the information is only added (CLAUDE.md, section "Stop and ask").
 ---

@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Mechanics/Machine.cs
-  - Design.Core/Mechanics/MachineDrives.cs
-  - Design.Core/Mechanics/MachineReach.cs
-  - Design.Core/Mechanics/MachineReader.cs
-  - Design.Core/Mechanics/MachineTree.cs
 enforced-by: Design.Tests/Mechanics/MachineReaderTests.cs
 notes: Row S3.4, TASK-1629. Another agent reviewed and accepted it (ADR-0289).
 ---

@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0008', '0020', '0031']
-affects:
-  - Design.Core/CommandBus.cs
 enforced-by: Design.Tests/CommandBusTests.cs
 notes: ADR-0008 extended the CommandResult shape. ADR-0020 changed the meaning of the version.
 ---

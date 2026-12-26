@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Queries/GetMassPropertiesQuery.cs
-  - Design.Core/Queries/GetMassPropertiesQueryHandler.cs
-  - Design.Core/Queries/GetDistanceQuery.cs
-  - Design.Core/Queries/GetDistanceQueryHandler.cs
-  - Design.Core/Queries/GetAngleQuery.cs
-  - Design.Core/Queries/GetAngleQueryHandler.cs
-  - Design.Core/Queries/MeasureTarget.cs
-  - Design.Core/Queries/NearestPoints.cs
-  - Design.Core/Queries/MeasureCurve.cs
-  - Design.Core/Queries/CurvedDistance.cs
-  - Design.Core/Queries/RevolvedDistance.cs
-  - Design.Core/Queries/CutMass.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Tests/Queries/MeasureQueryTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Queries/MeasureQueryTests.cs
 notes: K15a, K15b, K15c and K15d. The answers Q1 A to Q4 A of the codebase review of 2026-11-21, by the standing order of the owner of 2026-11-20.
 ---

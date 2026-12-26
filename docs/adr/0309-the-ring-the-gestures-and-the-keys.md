@@ -8,33 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0026', '0029', '0081', '0086', '0104', '0116', '0122', '0132', '0138', '0166', '0174', '0241', '0261']
 amended-by: []
-affects:
-  - Client.App/BodyActions.cs
-  - Client.App/DeviceSettings.cs
-  - Client.App/FitCard.cs
-  - Client.App/FitChecks.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/TurnHandle.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Window/AnswerCard.cs
-  - Client.App/Window/AssemblyMarks.cs
-  - Client.App/Window/FieldKeys.cs
-  - Client.App/Window/HiddenChip.cs
-  - Client.App/Window/PartsList.cs
-  - Client.App/Window/PlaceControls.cs
-  - Client.App/Window/SpaceBar.cs
-  - Client.App/Window/SpaceTools.cs
-  - Client.App/Window/ToolRing.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Window/WindowFrame.cs
-  - Client.App/WindowDispatch.cs
-  - Client.Core/Gizmo/TranslateGizmo.cs
-  - Client.Core/Input/InputSamples.cs
-  - Client.Core/Input/IntentMachine.cs
-  - Client.Core/Input/Intents.cs
-  - Client.Vulkan/SdlInput.cs
 enforced-by: Client.App.Tests/ToolRingTests.cs
 notes: Phase B2.8, TASK-0673. ToolRingTests holds items 1 and 2, IntentParityTests holds items 1 and 4, SdlInputTests and FieldKeysTests hold item 3, and CollisionTests holds item 5.
 ---

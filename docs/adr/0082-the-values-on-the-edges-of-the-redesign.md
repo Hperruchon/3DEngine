@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0115', '0146']
-affects:
-  - Client.App/EdgeValues.cs
-  - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/SketchActions.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Pad.cs
-  - Client.App/Ui/WindowUi.Rows.cs
 enforced-by: Client.App.Tests/EdgeValueTests.cs
 ---
 

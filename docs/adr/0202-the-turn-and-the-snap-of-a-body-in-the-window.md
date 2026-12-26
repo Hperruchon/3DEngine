@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0212', '0261']
-affects:
-  - Client.App/BodyTurn.cs
-  - Client.App/SnapArm.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App.Tests/BodyPlaceTests.cs
-  - Client.App/Window/PlaceControls.cs
 enforced-by: Client.App.Tests/BodyPlaceTests.cs
 notes: Phase R27, TASK-0503. The owner told the window lane to start R27 on 2026-11-29; the choices of this ADR take the recommended option, as the standing order of 2026-11-28 did; no change of Design.Contracts or of Design.Core.
 ---

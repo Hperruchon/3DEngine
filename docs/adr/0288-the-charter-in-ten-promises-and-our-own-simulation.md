@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0058', '0118', '0126', '0157', '0207', '0208']
 amended-by: ['0289', '0295', '0614']
-affects:
-  - docs/CHARTER.md
-  - docs/limits.md
-  - docs/fr/charte.md
 enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 notes: Phase P0.270, TASK-0638. The owner validated the text on 2026-12-22 and put it in force on 2026-12-23. Governance only.
 ---

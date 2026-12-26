@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: [0405]
 amended-by: []
-affects:
-  - Design.Mechanics/Solid/ClosedSolid.cs
-  - Design.Mechanics/Solid/FlatSides.cs
-  - Design.Mechanics/Solid/SolidCut.cs
-  - Design.Mechanics/Solid/FirstGrid.cs
-  - Design.Mechanics/Solid/ThinMaterial.cs
-  - Design.Mechanics/Solid/GridStudy.cs
-  - docs/design/sheets/resistance.md
 enforced-by: Design.Tests/Mechanics/Solids/SolidStudyTests.cs
 notes: Phase S8.5, TASK-0819.
 ---

@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0168']
 amended-by: []
-affects:
-  - Client.App/SheetExports.cs
-  - Client.App/ProjectFiles.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Window/DrawingPage.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.Vulkan/Window.FileDialog.cs
-  - Client.App.Tests/SheetExportTests.cs
 enforced-by: Client.App.Tests/SheetExportTests.cs
 ---
 

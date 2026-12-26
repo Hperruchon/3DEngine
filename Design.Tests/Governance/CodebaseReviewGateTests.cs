@@ -269,7 +269,8 @@ public class CodebaseReviewGateTests
     // The decision of the owner of 2026-12-04 (Q1 A, TASK-0509): a review is due when more than fifteen product
     // milestones follow it, or when the owner asks; the limit of twelve entries of any kind is gone. In 2026-11 the
     // limits of four and twelve gave 40 reviews, and the last 12 reviews found 2 high findings.
-    private const int ProductMilestoneLimit = 15;
+    // The decision of the owner of 2026-12-26 (ADR-0823): the limit is thirty. Four lanes reach fifteen in a few hours.
+    private const int ProductMilestoneLimit = 30;
 
     [Fact]
     public void A_Review_Is_Not_Overdue()
@@ -351,25 +352,25 @@ public class CodebaseReviewGateTests
     // The cases of the method of the decision of 2026-10-27. The ledger starts at the reviewed version v0.10. The count
     // reads the phase of each heading (ADR-0614).
     [Theory]
-    // TASK-0509: the limit is fifteen product milestones, and entries of track 0, of governance or with no task never
+    // ADR-0823: the limit is thirty product milestones, and entries of track 0, of governance or with no task never
     // make a review due.
     [InlineData("seven governance entries", false)]
-    [InlineData("fifteen product entries", false)]
-    [InlineData("sixteen product entries", true)]
+    [InlineData("thirty product entries", false)]
+    [InlineData("thirty-one product entries", true)]
     [InlineData("forty track 0 entries", false)]
-    [InlineData("sixteen entries of a row of the order", true)]
-    [InlineData("sixteen entries of a row of expected answers", false)]
+    [InlineData("thirty-one entries of a row of the order", true)]
+    [InlineData("thirty-one entries of a row of expected answers", false)]
     [InlineData("forty entries with no task", false)]
     public void A_Review_Follows_The_Product_Milestones(string scenario, bool overdue)
     {
         var (count, heading) = scenario switch
         {
             "seven governance entries" => (7, "(governance, TASK-0001)"),
-            "fifteen product entries" => (15, "(R7, TASK-0002)"),
-            "sixteen product entries" => (16, "(R7, TASK-0002)"),
+            "thirty product entries" => (30, "(R7, TASK-0002)"),
+            "thirty-one product entries" => (31, "(R7, TASK-0002)"),
             "forty track 0 entries" => (40, "(P0.33, TASK-0004)"),
-            "sixteen entries of a row of the order" => (16, "(B1.2, TASK-0003)"),
-            "sixteen entries of a row of expected answers" => (16, "(B1.0, TASK-0003)"),
+            "thirty-one entries of a row of the order" => (31, "(B1.2, TASK-0003)"),
+            "thirty-one entries of a row of expected answers" => (31, "(B1.0, TASK-0003)"),
             "forty entries with no task" => (40, "(governance)"),
             _ => throw new ArgumentException(scenario),
         };

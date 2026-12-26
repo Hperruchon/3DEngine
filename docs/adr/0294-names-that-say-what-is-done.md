@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0030', '0044']
 amended-by: []
-affects:
-  - eng/write-set-check/ProjectNames.cs
-  - eng/repo-gates/DiscardedTasks.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Tests/Diagnostics/DiagnosticsScanner.cs
-  - Design.Tests/Governance/DependencyDirectionGateTests.cs
-  - Design.Tests/Governance/WriteSetJudgeTests.cs
 enforced-by: Design.Tests/Governance/ProjectNamesGateTests.cs
 notes: Phase P0.286, TASK-0654. The owner, 2026-12-24 - the list of names in docs/design/registry.md, section 2.1.
 ---

@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0031', '0033']
 amended-by: ['0083', '0297']
-affects:
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Contracts/Images/**
-  - Design.Core/CommandBus.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/Commands/PlaceImageCommand.cs
-  - Design.Core/Commands/PlaceImageCommandHandler.cs
-  - Design.Core/Commands/CalibrateImageCommand.cs
-  - Design.Core/Commands/CalibrateImageCommandHandler.cs
-  - Design.Core/Commands/ImageResults.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/WebSockets/WireMessage.cs
 enforced-by: Design.Tests/Images/ImageCommandTests.cs
 ---
 

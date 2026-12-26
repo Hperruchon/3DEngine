@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0033', '0035', '0036', '0051']
 amended-by: []
-affects:
-  - Design.Core/Commands/AddSketchReferenceCommand.cs
-  - Design.Core/Commands/AddSketchReferenceCommandHandler.cs
-  - Design.Core/Sketch/DatumResolver.cs
 enforced-by: Design.Tests/Sketch/SketchReferenceTests.cs (TASK-0167 creates it)
 ---
 

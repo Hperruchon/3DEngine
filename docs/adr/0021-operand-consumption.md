@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012']
 amended-by: ['0028', '0031', '0033', '0037', '0297']
-affects:
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/**
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/WebSockets/WireMessage.cs
 enforced-by: Design.Tests/Commands/OperandConsumptionTests.cs
 ---
 

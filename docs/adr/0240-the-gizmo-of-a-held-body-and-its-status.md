@@ -8,27 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0038', '0199', '0229', '0232', '0237']
 amended-by: ['0241', '0601']
-affects:
-  - Client.Core/Gizmo/TranslateGizmo.cs
-  - Client.Core/Input/Intents.cs
-  - Client.App/JointGizmo.cs
-  - Client.App/ConstraintCard.cs
-  - Client.App/ShapeChanges.cs
-  - Client.App/TurnHandle.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Design.Core/Commands/PlanarForms.cs
-  - Design.Core/Queries/GetFreeMotionsQuery.cs
-  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
-  - docs/guides/agent-loop.md
-  - Design.Tests/Commands/SeveralParentsTests.cs
-  - Client.App.Tests/JointGizmoTests.cs
-  - Client.App.Tests/JointTurnTests.cs
-  - Client.App.Tests/ConstraintViewTests.cs
-  - Client.App/Window/JointControls.cs
-  - Client.App/Window/WindowAction.cs
 enforced-by: Client.App.Tests/JointGizmoTests.cs
 notes: R38b1. ADR-0213 item 4. The owner chose the drag of the body itself and the gizmo with locked axes, the unit rule, the card from the ring, the drag of a selected body only, and two tasks on 2026-12-14.
 ---

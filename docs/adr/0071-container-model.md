@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0015', '0030', '0031', '0060']
 amended-by: ['0297']
-affects:
-  - Design.Contracts/Assembly/**
-  - Design.Core/Commands/DocumentKinds.cs
-  - Design.Core/Commands/AddPartReference*.cs
-  - Design.Core/Queries/GetPartReferences*.cs
 enforced-by: Design.Tests/Assembly/ContainerModelTests.cs
 ---
 
