@@ -186,7 +186,7 @@ public sealed class DocumentFileTests : IDisposable
             BodyId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-wide", LidLengthExtra = -0.5, LidWidthExtra = 0.7,
             Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
-            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4,
+            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4, RimDepth = 5, RimThickness = 1.6, Gap = 0.1 + 0.2,
         },
         ["CreateLid"] = new CreateLidCommand { CutId = Guid.NewGuid(), BodyName = "lid" },
         ["SetLid"] = new SetLidCommand
@@ -194,7 +194,7 @@ public sealed class DocumentFileTests : IDisposable
             CutId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-fine", LidLengthExtra = 0.5, LidWidthExtra = -0.7,
             Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
-            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4,
+            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4, RimDepth = 5, RimThickness = 1.6, Gap = 0.1 + 0.2,
         },
         ["AddTongue"] = new AddTongueCommand { BodyId = Guid.NewGuid(), Edges = "face:a", Thickness = 0.1 + 0.2, Height = 2 },
         ["CutTongueGroove"] = new CutTongueGrooveCommand { TongueId = Guid.NewGuid(), BodyId = Guid.NewGuid(), GapFunction = "drop-in" },

@@ -1,0 +1,56 @@
+---
+id: 0696
+title: The lid that is put on
+status: Active
+phase: B5.13
+opened: 2026-12-26
+depends-on: [1637, 1645]
+governed-by: [0012, 0016, 0018, 0028, 0155, 0194, 0200, 0239, 0245, 0289, 0616, 0618, 0620, 0318]
+writes:
+  create:
+    - Client.App/LidPlan.Rim.cs
+    - Client.App.Tests/RimCardTests.cs
+    - Design.Core/ShapeSteps/RimShape.cs
+    - Design.Tests/Lids/RimTests.cs
+    - docs/adr/0318-the-lid-that-is-put-on.md
+    - tasks/TASK-0696-the-lid-that-is-put-on.md
+  modify:
+    - Client.App/LidArm.cs
+    - Client.App/LidPlan.Read.cs
+    - Client.App/LidPlan.cs
+    - Client.App/Texts/LidTexts.cs
+    - Client.App/Texts/en.json
+    - Client.App/Texts/fr.json
+    - Design.Core/Commands/CutForLidCommand.cs
+    - Design.Core/Commands/CutForLidCommandHandler.cs
+    - Design.Core/Commands/SetLidCommand.cs
+    - Design.Core/Commands/SetLidCommandHandler.cs
+    - Design.Core/ShapeSteps/HingeShape.cs
+    - Design.Core/ShapeSteps/LidCutStep.cs
+    - Design.Core/ShapeSteps/LidPair.cs
+    - Design.Core/ShapeSteps/LidShape.cs
+    - Design.Tests/Lids/LidTests.cs
+    - Design.Tests/Persistence/DocumentFileTests.cs
+    - docs/CURRENT-STATE.md
+    - docs/adr/README.md
+    - docs/design/lane/done.json
+    - docs/fr/ce-que-l-app-sait-faire.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/limits.md
+    - eng/test-floor.txt
+  delete: []
+  forbid: []
+---
+
+## Context
+
+Row B5.13 of `docs/design/order.md`. The card of the lid had a lid that slides and a lid that turns, and no lid that is put on.
+
+## Goal
+
+`CutForLid` makes a box and a lid with a rim that goes into the opening, and the card « Emboîté » draws, checks and changes it (ADR-0318).
+
+## Method
+
+- 2026-12-26: a second agent calculated the volumes, the gap and the word of four lids before the code. The code gave the same numbers at the first run.

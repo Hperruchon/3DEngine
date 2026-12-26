@@ -60,6 +60,9 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             KnuckleCount = typed.KnuckleCount,
             LidHeight = typed.LidHeight,
             Wall = typed.Wall,
+            RimDepth = typed.RimDepth,
+            RimThickness = typed.RimThickness,
+            Gap = typed.Gap,
         });
     }
 
@@ -101,6 +104,9 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             KnuckleCount = cut.KnuckleCount,
             LidHeight = cut.LidHeight,
             Wall = cut.Wall,
+            RimDepth = cut.RimDepth,
+            RimThickness = cut.RimThickness,
+            Gap = cut.Gap,
         };
     }
 

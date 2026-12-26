@@ -40,4 +40,7 @@ public sealed record SetLidCommand : Command
     public long? KnuckleCount { get; init; }
     public double? LidHeight { get; init; }
     public double? Wall { get; init; }
+    public double? RimDepth { get; init; }
+    public double? RimThickness { get; init; }
+    public double? Gap { get; init; }
 }
