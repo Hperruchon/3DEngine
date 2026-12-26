@@ -23,7 +23,7 @@ internal static class ElectricCheck
     {
         var nets = ElectricNets.Of(document);
         var conditions = WiringResults.Conditions(document);
-        var orders = ((IDocumentView)document).Records<PinOrderRecord>().ToDictionary(order => (order.OwnerId, order.ConnectorId ?? string.Empty));
+        var orders = PinOrders(document);
         var wireSheets = WireSheets(document, nets);
         var ambient = conditions?.AmbientCelsius ?? ElectricNets.UsualAir;
         ElectricLines lines = new();
@@ -120,14 +120,23 @@ internal static class ElectricCheck
 
         void Order(PartPin first, SheetConnector connector)
         {
-            var component = first.Part.Component;
-            // The drawing of the maker says nothing about a battery that another maker sells with the other order.
-            var drawingCounts = first.Part.Kind != "battery" || connector.Family?.Contains(TwoOrders, StringComparison.OrdinalIgnoreCase) != true;
-            var isSeen = orders.TryGetValue((component.Id, connector.Id), out var look) && look.SheetId == component.SheetId && (look.Method != PinOrderRecord.Sheet || drawingCounts);
-            // The two readers do not help when nobody is sure of the order, such as a maker who prints two orders, or when a motor has no exact model.
-            var isRead = drawingCounts && connector.State is not ("unknown" or "unconfirmed" or "supposed") && (!first.Part.IsMotor || first.Part.Sheet.HasExactModel) && DataSheetText.HasTwoReaders(DataSheetResults.Find(document, component.SheetId)!.Text);
-            lines.OfPart("pin-order", isSeen || isRead ? Verdict.Good : Verdict.NotVerified, first.Part, first, default, isSeen || isRead ? [] : [new("connector " + connector.Id, component.Id)]);
+            var isSure = IsOrderSure(document, orders, first.Part, connector);
+            lines.OfPart("pin-order", isSure ? Verdict.Good : Verdict.NotVerified, first.Part, first, default, isSure ? [] : [new("connector " + connector.Id, first.Part.Id)]);
         }
+    }
+
+    public static Dictionary<(Guid Owner, string Connector), PinOrderRecord> PinOrders(IDocumentView document)
+        => document.Records<PinOrderRecord>().ToDictionary(order => (order.OwnerId, order.ConnectorId ?? string.Empty));
+
+    // Somebody looked at the part, or two readers agree on the sheet.
+    public static bool IsOrderSure(Document document, Dictionary<(Guid Owner, string Connector), PinOrderRecord> orders, ElectricPart part, SheetConnector connector)
+    {
+        var component = part.Component;
+        // The drawing of the maker says nothing about a battery that another maker sells with the other order.
+        var drawingCounts = part.Kind != "battery" || connector.Family?.Contains(TwoOrders, StringComparison.OrdinalIgnoreCase) != true;
+        var isSeen = orders.TryGetValue((component.Id, connector.Id), out var look) && look.SheetId == component.SheetId && (look.Method != PinOrderRecord.Sheet || drawingCounts);
+        // The two readers do not help when nobody is sure of the order, such as a maker who prints two orders, or when a motor has no exact model.
+        return isSeen || drawingCounts && connector.State is not ("unknown" or "unconfirmed" or "supposed") && (!part.IsMotor || part.Sheet.HasExactModel) && DataSheetText.HasTwoReaders(DataSheetResults.Find(document, component.SheetId)!.Text);
     }
 
     // The two pins are one pin inside the part, or a link of its sheet goes from one to the other.

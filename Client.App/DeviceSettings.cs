@@ -82,6 +82,25 @@ internal sealed class DeviceSettings(string file)
         set => Write(Choices, new JsonObject { ["ringOnly"] = value.RingOnly, ["stopAtContact"] = value.StopAtContact, ["faster"] = value.Faster });
     }
 
+    // Row S5.16 (TASK-1689): the steps of the wiring notices that the person did.
+    public IReadOnlyList<string> WiringSteps
+    {
+        get
+        {
+            try
+            {
+                return Read()?["wiring"]?["done"] is JsonArray done ? [.. done.Select(key => (string)key!)] : [];
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+            {
+                return [];
+            }
+        }
+
+        // shortcut: the last 500 steps of all the projects, a list for each project when a person loses a step.
+        set => Write("wiring", new JsonObject { ["done"] = new JsonArray([.. value.TakeLast(500).Select(key => JsonValue.Create(key))]) });
+    }
+
     private void Write(string name, JsonObject value)
     {
         // A file that does not open now keeps its settings.

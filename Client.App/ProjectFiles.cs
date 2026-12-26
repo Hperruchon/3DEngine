@@ -27,6 +27,9 @@ internal enum DialogPurpose
 
     // ADR-0826 (row B11.21, TASK-1659): the project with its STL files and its images.
     ExportComplete = 9,
+
+    // Row S5.16 (TASK-1689): the wiring notice.
+    ExportNotice = 10,
 }
 
 // The dialogs of the system, apart from the window so that a test gives the results as samples.
@@ -93,6 +96,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     // Row B2.6: the parts that wait for their dialog, and the parts of this export that give no file.
     private List<Design.Core.Export.StlExport.PrintPart>? _parts;
+    private (string Extension, byte[] Bytes)? _notice;
     private List<Design.Core.Export.StlExport.PrintPart> _left = [];
     private List<string> _written = [];
 
@@ -184,6 +188,26 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // ADR-0826 item 5: the dialog of a complete project starts at the name of the project with ".zip".
     public FileOutcome ExportComplete()
         => dialogs.Save(WindowTexts.Say("file.zip-filter"), CompleteProject.Extension[1..], DialogPurpose.ExportComplete, Project() is { } project ? Path.ChangeExtension(project, CompleteProject.Extension) : null) ? default : BusyOutcome;
+
+    // Row S5.16 (TASK-1689): the notice of now. The dialog starts beside the project.
+    public FileOutcome ExportNotice(string extension, Func<string, byte[]> bytes)
+    {
+        var project = Project();
+        var name = project is null ? WindowTexts.Say("bar.no-name") : Path.GetFileNameWithoutExtension(StlOpening.FileName(project));
+        _notice = (extension, bytes(name));
+        return dialogs.Save(WindowTexts.Say(extension switch { WiringNotice.Pdf => "wiring.notice.filter.pdf", WiringNotice.Svg => "wiring.notice.filter.svg", _ => "wiring.notice.filter.csv" }), extension[1..], DialogPurpose.ExportNotice,
+            project is null ? null : Path.Combine(Path.GetDirectoryName(project) ?? string.Empty, $"{name}-{WindowTexts.Say("wiring.notice.file")}{extension}")) ? default : BusyOutcome;
+    }
+
+    private FileOutcome WriteNotice(string chosen, bool agreed)
+    {
+        if (_notice is not { } notice)
+            return BusyOutcome;
+        var path = WithExtension(chosen, notice.Extension);
+        if (!agreed && path != chosen && File.Exists(path))
+            return AskReplace([path], () => WriteNotice(chosen, true), () => ExportNotice(notice.Extension, _ => notice.Bytes));
+        return WriteBytes(path, notice.Bytes) ?? new FileOutcome(WindowTexts.Say("wiring.notice.saved", NameOf(path)));
+    }
 
     // The path of the file of the project, or null for a document with no file.
     internal string? Project() => host.FileName is not null ? host.Session.FilePath : null;
@@ -277,6 +301,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
                 return WriteStep(path, false);
             case DialogPurpose.ExportComplete:
                 return WriteComplete(path, false);
+            case DialogPurpose.ExportNotice:
+                return WriteNotice(path, false);
             default:
                 return default;
         }

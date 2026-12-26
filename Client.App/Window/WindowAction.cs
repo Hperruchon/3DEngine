@@ -580,6 +580,11 @@ internal sealed record ConfirmOrderAction(Guid Part, string Connector, string Me
 
 internal sealed record WiringAgainAction : WiringAction;
 
+// Row S5.16 (TASK-1689): the notice in one format, and the steps that the person did.
+internal sealed record ExportNoticeAction(string Format) : WiringAction;
+
+internal sealed record KeepStepsAction(IReadOnlyList<string> Done) : WiringAction;
+
 // Row S3.7 (TASK-1682): what the person asks of the motor, the springs and the transmission of a joint. Origin is a word of ValueStates.
 internal abstract record DriveAction : WindowAction;
 

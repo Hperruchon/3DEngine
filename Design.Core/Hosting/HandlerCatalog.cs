@@ -225,6 +225,7 @@ public static class HandlerCatalog
         new CheckWirePathQueryHandler(), // ADR-0834, TASK-1670
         new CheckBoxHeatQueryHandler(), // ADR-0828 item 6, TASK-1661
         new GetElectricNetsQueryHandler(), // ADR-0813 item 8, TASK-1635
+        new GetWiringStepsQueryHandler(), // row S5.16, TASK-1689
         new GetWirePathsQueryHandler(), // ADR-0834 item 4, TASK-1669
         new CheckElectricQueryHandler(), // ADR-0813 item 9, TASK-1635
         new GetStrengthChecksQueryHandler(), // ADR-0814 item 3, TASK-1639

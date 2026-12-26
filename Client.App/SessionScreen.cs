@@ -233,6 +233,7 @@ public sealed class SessionScreen : IDisposable
         {
             _ui.Pieces.AnswerCard.Restore(device.AnswerCard);
             _ui.Pieces.RestoreLists(device.OpenLists);
+            _ui.Pieces.WiringTool.Done.AddRange(device.WiringSteps);
             _ui.Pieces.RestoreChoices(device.WindowChoices);
         }
 

@@ -2136,3 +2136,13 @@ New tests: 25. New diagnostic codes: `W-STRENGTH-MEMORY`. Open findings: none. N
 Proofs, on Windows only: `TongueTests` with the case file of a second agent, two planted faults, `TongueToolTests`, and pictures at 1440 x 900 and 384 x 823.
 
 New tests: 44. New diagnostic codes: `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM`, `E-TONGUE-NOT-FOUND`. Open findings: none.
+
+## v0.822 — The wiring notice: one step for each wire, as PDF, SVG and CSV (S5.16, TASK-1689)
+
+`GetWiringSteps` gives the wiring in order: the addresses, the minus wires, the plus wires, the signals, the motors, and the source last. The tool « Câbler » shows the steps, and a touch says that one is done. The files draw each plug from the side of the wire, and end with the list before the first power.
+
+No line of the window breaks inside a number now, or between a number and its unit.
+
+Proofs, on Windows only: case 35 in the kernel and in the test window at three sizes. Two agents that saw only the PDF wrote the 14 connections without a fault. The steps that are done stay on the device. Not tried on the real phone or on paper.
+
+New tests: 12. New diagnostic codes: none. Open findings: none.

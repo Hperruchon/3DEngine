@@ -54,15 +54,32 @@ public static class PdfExport
     public static string Text(SheetInfo sheet)
     {
         ArgumentNullException.ThrowIfNull(sheet);
-        var content = Content(sheet);
+        return File(sheet.Name, sheet.Width, sheet.Height, [Content(sheet)]);
+    }
+
+    // Row S5.16 (TASK-1689): pages of lines and texts, with no frame of a drawing.
+    public static string Text(string name, double width, double height, IReadOnlyList<TitleBlockLayout> pages)
+        => File(name, width, height, [.. pages.Select(page =>
+        {
+            var w = Start();
+            Block(w, page);
+            return w.ToString();
+        })]);
+
+    // The first page keeps the numbers 3 and 5 of a file with one page. Each other page has its two objects at the end.
+    private static string File(string name, double width, double height, IReadOnlyList<string> contents)
+    {
+        string Page(int number) => $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {N(width * PointsPerMillimetre)} {N(height * PointsPerMillimetre)}] /Resources << /Font << /F1 4 0 R >> >> /Contents {number} 0 R >>";
+        static string Stream(string content) => $"<< /Length {content.Length} >>\nstream\n{content}endstream";
         string[] objects =
         [
             "<< /Type /Catalog /Pages 2 0 R >>",
-            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {N(sheet.Width * PointsPerMillimetre)} {N(sheet.Height * PointsPerMillimetre)}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            $"<< /Type /Pages /Kids [3 0 R{string.Concat(contents.Skip(1).Select((_, i) => $" {7 + (2 * i)} 0 R"))}] /Count {contents.Count} >>",
+            Page(5),
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-            $"<< /Length {content.Length} >>\nstream\n{content}endstream",
-            $"<< /Title {Literal(sheet.Name)} /Producer (3DEngine) >>",
+            Stream(contents[0]),
+            $"<< /Title {Literal(name)} /Producer (3DEngine) >>",
+            .. contents.Skip(1).SelectMany((content, i) => new[] { Page(8 + (2 * i)), Stream(content) }),
         ];
 
         var w = new StringBuilder();
@@ -82,16 +99,16 @@ public static class PdfExport
         return w.ToString();
     }
 
-    // ADR-0161 items 3 to 6: the content of the page, in millimetres of the paper with y up.
-    private static string Content(SheetInfo sheet)
+    private static StringBuilder Start()
     {
         var w = new StringBuilder();
         w.Append(CultureInfo.InvariantCulture, $"{N(PointsPerMillimetre)} 0 0 {N(PointsPerMillimetre)} 0 0 cm\n");
         w.Append("0 G 0 g 0 J 0 j\n");
+        return w;
+    }
 
-        // Item 5: the frame and the title block, as in the SVG file. ADR-0179 items 4 to 6 (phase R30i, TASK-0428): the lines of
-        // TitleBlock.Layout with their widths and dashes, and its texts with the size of the font of their capital letters.
-        var block = TitleBlock.Layout(sheet);
+    private static void Block(StringBuilder w, TitleBlockLayout block)
+    {
         foreach (var line in block.Lines)
         {
             var stroke = SvgExport.Stroke(line);
@@ -101,6 +118,16 @@ public static class PdfExport
 
         foreach (var text in block.Texts)
             Label(w, text.Text, text.X, text.Y, SvgExport.FontSize(text.Size), centred: false);
+    }
+
+    // ADR-0161 items 3 to 6: the content of the page, in millimetres of the paper with y up.
+    private static string Content(SheetInfo sheet)
+    {
+        var w = Start();
+
+        // Item 5: the frame and the title block, as in the SVG file. ADR-0179 items 4 to 6 (phase R30i, TASK-0428): the lines of
+        // TitleBlock.Layout with their widths and dashes, and its texts with the size of the font of their capital letters.
+        Block(w, TitleBlock.Layout(sheet));
 
         // Item 3: the lines of each view, the hidden lines first, as in the SVG file.
         foreach (var view in sheet.Views)

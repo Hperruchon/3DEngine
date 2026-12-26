@@ -170,7 +170,7 @@ internal static partial class Theme
     public static void Wrapped(string text, string code = "")
     {
         ImGui.PushTextWrapPos(0f);
-        ImGui.TextUnformatted(Lines(text, ImGui.GetContentRegionAvail().X));
+        ImGui.TextUnformatted(text);
         ImGui.PopTextWrapPos();
         if (code.Length > 0)
             ImGui.TextDisabled(code);
