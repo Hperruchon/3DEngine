@@ -238,7 +238,7 @@ internal sealed class WireClearance
     private static double? Distance(IReadOnlyList<WireStretch> line, CheckInterferenceQueryHandler.Body body, CancellationToken ct) => Distance([.. Pieces(line)], body, ct);
 
     // Null: the search is too long. A line in the material has the distance 0.
-    private static double? Distance(IReadOnlyList<NearestPoints.Piece> line, CheckInterferenceQueryHandler.Body body, CancellationToken ct)
+    internal static double? Distance(IReadOnlyList<NearestPoints.Piece> line, CheckInterferenceQueryHandler.Body body, CancellationToken ct)
     {
         if (line.Count == 0)
             return double.PositiveInfinity;
@@ -308,7 +308,7 @@ internal sealed class WireClearance
     }
 
     // The least and the largest diameter of the wires together. One wire of the path stops the line for sure, and the circle around all of them is enough. A row of wires is never wider than their number.
-    private static SheetNumber Together(Document document, WirePathRecord path, HashSet<ElectricInput> inputs)
+    internal static SheetNumber Together(Document document, WirePathRecord path, HashSet<ElectricInput> inputs)
     {
         var sheets = WirePlan.Sheets(document, path);
         List<SheetNumber> sizes = [.. sheets.Select(sheet => sheet?.Number("outerDiameter") ?? default)];
@@ -331,7 +331,7 @@ internal sealed class WireClearance
     private static IEnumerable<NearestPoints.Piece> Pieces(IEnumerable<WireStretch> line, (double X, double Y, double Z) side = default)
         => line.SelectMany(part => part.Points.Zip(part.Points.Skip(1), (a, b) => Piece(a, b, side)));
 
-    private static NearestPoints.Piece Piece((double X, double Y, double Z) a, (double X, double Y, double Z) b, (double X, double Y, double Z) side) => new([Exact(a) + Exact(side), Exact(b) + Exact(side)]);
+    internal static NearestPoints.Piece Piece((double X, double Y, double Z) a, (double X, double Y, double Z) b, (double X, double Y, double Z) side) => new([Exact(a) + Exact(side), Exact(b) + Exact(side)]);
 
     private static Vector3R Exact((double X, double Y, double Z) point) => Vector3R.FromDoubles(point.X, point.Y, point.Z);
 }

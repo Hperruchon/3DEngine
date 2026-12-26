@@ -463,7 +463,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetWirePaths` | paths with length and bends | S5.13 |
 | `CheckWirePath` | the free space around the wire of a path, and the way of its plug along it (ADR-0834) | S5.14 |
 | `GetWiringSteps` | pictures of the wiring | S5.16 |
-| `CheckWireMotion` | a wire through a joint | S6.3 |
+| `CheckWireMotion` | the length, the bend and the free space of a wire through a joint, for the whole travel (ADR-0414) | S6.3 |
 | `GetBoards`, `GetBoard` | circuit-imprime §4 | S9.4 |
 | `CheckBoard` | rules of a board | S9.7 |
 | `GetBoardFiles` | names, sizes, refused points | S9.19 |

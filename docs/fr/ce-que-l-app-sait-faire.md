@@ -2,7 +2,7 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 131 commandes, qui changent le dessin, et 63 questions, qui le lisent ou le vérifient. La fenêtre utilise 94
+L'app compte 131 commandes, qui changent le dessin, et 64 questions, qui le lisent ou le vérifient. La fenêtre utilise 94
 commandes et 37 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -90,6 +90,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Dessiner une pièce électrique avec les tailles de sa fiche, en une seule étape à annuler. L'app ne donne pas de fichier à imprimer pour ce dessin. Tu peux mettre une vraie forme à sa place, et les fils restent | Agent |
 | Dire si une prise peut sortir tout droit, ou quelle pièce la bloque et après combien de mm. Dire aussi si elle passe dans un trou rond, ou si seuls ses fils passent. La place pour ta main n'est pas comptée | Agent |
 | Dire si un fil dessiné passe entre les pièces : la place libre autour de lui, les bords coupants, et si sa prise peut suivre le même trajet. Les autres fils ne sont pas comptés | Agent |
+| Dire si un fil qui passe par une articulation est trop court, se plie trop ou peut toucher une pièce, sur toute la course. Il faut donner sa longueur libre entre deux attaches. Sa durée de vie reste inconnue | Agent |
 | Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
 | Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
