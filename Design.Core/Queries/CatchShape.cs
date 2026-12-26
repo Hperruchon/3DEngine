@@ -12,7 +12,7 @@ internal sealed class CatchShape
     // Two sides of a lid that differ by less than this, in mm, are the same. A place on a face is this far inside, so a face alone fills no cell.
     private const double Alike = 1e-3;
 
-    // The slit is wider than the bump by this, the arm keeps this at its notch, and the cell of the box goes this far into the wall (objects.md, section 3.2).
+    // The slit is wider than the bump by this, the arm and its hook keep this at the notch, and the cell of the box goes this far into the wall (objects.md, section 3.2).
     private const double Free = 0.6, Rest = 1.2, Wall = 1.1;
 
     // The arm of one side. Edge and Inner are its two long faces, from the middle of the lid. The notch goes from NotchFrom to NotchTo along the way out.
@@ -132,6 +132,8 @@ internal sealed class CatchShape
                 return CatchWords.ArmShape;
         }
         Hook = first.NotchFrom - _back;
+        if (Hook < Rest - Alike)
+            return CatchWords.ArmShape;
         Crest = Math.Max(right.Crest, left.Crest);
         Way = Hook + (right.To - right.From) + Crest;
         return null;
@@ -224,7 +226,11 @@ internal sealed class CatchShape
         {
             var thick = edge - inner!.Value;
             var radius = round.Count == 0 ? 0 : round.Min();
-            if (notchFrom is null || radius > 0 && round.Max() > 1.02 * radius || !IsFull(side, end, end + thick, edge - 2 * thick, edge))
+
+            // The law of the held end is for a plate that is full behind the two arms. Our plane calculation (TASK-1639) found an end that is as stiff as the law
+            // for a plate of this depth, and a softer one for a plate of two arm widths. So a slot near the held end takes the word away.
+            var behind = Math.Max(3 * thick, LidWidth / 4);
+            if (notchFrom is null || radius > 0 && round.Max() > 1.02 * radius || !IsFull(side, end, end + behind, -_edges[side > 0 ? 1 : 0], edge))
                 return (null, CatchWords.ArmShape);
             return (new(edge, inner.Value, Across, root ?? end, radius, notchFrom.Value, notchTo!.Value, depth, slit), null);
         }

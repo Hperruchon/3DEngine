@@ -36,17 +36,21 @@ public sealed class CatchInputsTests
     {
         static LowHigh Range(double low) => new(low, low + 1, low + 2, ValueState.Sheet);
         static Guid Id(int number) => new(number, 0, 0, new byte[8]);
-        static CatchBody Body(int number) => new(Id(number), Id(number + 1), new(1, 0, 0, 0, 4, 5, 6), true, new BodyDirection(0, 0, -1),
+        static CatchBody Body(int number) => new(Id(number), Id(number + 1), new(1, 0, 0, 0, 4, 5, 6), true, BodyRecord.Context, new BodyDirection(0, 0, -1),
             new(Id(number + 2), "process", "print", 1, "Print", "hash", "{}", [new("error", "0.1", "0", "0.2", "text", "mm", "a condition", "sheet", "a source", "2026-01-01")]));
         return new(
             new(Id(1), "Lid", StrengthCheckRecord.Catch, Id(2), Id(3), "20"), Body(10), Body(20), new(1, 0, 0), false,
             new("a word", "full", "full", Range(18), Range(1200), Range(2000), Range(0.3), Range(0.02)), Range(0.2), true,
-            [new(Id(30), FitRecord.SlideFine, new(Id(31), "+x", Id(32)), new(Id(33), "+x", Id(34)), new(Id(35), "+x", Id(36)), new(Id(37), "+x", Id(38)), 0.1, 0.4, "a source")]);
+            [new(Id(30), FitRecord.SlideFine, new(Id(31), "+x", Id(32)), new(Id(33), "+x", Id(34)), new(Id(35), "+x", Id(36)), new(Id(37), "+x", Id(38)), 0.1, 0.4, "a source")], ["a body"], false);
     }
 
-    // The proof of the row: each change is made in a project, and an undo gives the same key again.
-    [NativeManifoldFact]
-    public async Task A_Changed_Input_Makes_The_Kept_Word_Out_Of_Date_And_A_Name_Does_Not()
+    // The proof of the row: each change is made in a project, and an undo gives the same key again. The changes are in four parts, so each part is quick.
+    [NativeManifoldTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task A_Changed_Input_Makes_The_Kept_Word_Out_Of_Date_And_A_Name_Does_Not(int part)
     {
         using var objects = new PlantedObjects();
         var (box, lid) = await CheckCatchTests.Made(objects);
@@ -60,12 +64,9 @@ public sealed class CatchInputsTests
         var pair = new AddDataSheetCommand { Sheet = (await objects.Asked<LibraryInfo>(new GetLibraryQuery())).Sheets.Single(sheet => sheet.Key == "pla+pla").Text };
         var question = new CheckCatchQuery { StrengthCheckId = check };
         var session = objects.Session;
-        var (run, refusal) = await session.Runs.Start(session, question);
-        Assert.Null(refusal);
-        while ((run = await session.Runs.Get(run!.Id))!.State is RunState.Waiting or RunState.Running)
-            await Task.Delay(1);
+        var state = await Keep(session, question);
         var kept = (await session.Runs.Kept(session, question))!;
-        Assert.Equal((RunState.Done, Verdict.Good, false), (run.State, kept.Verdict, kept.Stale));
+        Assert.Equal((RunState.Done, Verdict.Good, false), (state, kept.Verdict, kept.Stale));
 
         SetStrengthCheckCommand Asked(string name, string? mass) => new() { StrengthCheckId = check, CheckName = name, Kind = StrengthCheckRecord.Catch, BodyId = lid, OtherBodyId = box, ContentsMass = mass };
         async Task<string> Face(Guid body)
@@ -86,11 +87,12 @@ public sealed class CatchInputsTests
             ("the process of the box", new SetBodyProcessCommand { BodyId = box, ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 }, true),
             ("the friction", pair, true),
             ("a function of a gap", new AddFitCommand { Function = FitRecord.Rest, Faces = $"{await Face(lid)},{await Face(box)}" }, true),
+            ("the role of the lid", new SetBodyRoleCommand { BodyId = lid, Role = BodyRecord.Excluded }, true),
             ("another joint", new AddJointCommand { Kind = JointRecord.Planar, ParentBodyId = box, ParentFeatureId = box, ParentElement = "groove-x", ChildBodyId = lid, AsPlaced = true }, true),
             ("the place of the lid", new SetJointValueCommand { JointId = slider, Distance = 1 }, true),
             ("a box that is gone", new RemoveBodyCommand { BodyId = box }, true),
         ];
-        foreach (var (what, change, isStale) in changes)
+        foreach (var (what, change, isStale) in changes.Where((_, i) => i % 4 == part))
         {
             await CheckCatchTests.Sent(objects, change);
             kept = (await session.Runs.Kept(session, question))!;
@@ -100,5 +102,29 @@ public sealed class CatchInputsTests
 
         // Each change was taken back, so the project is the one of the word again.
         Assert.False((await session.Runs.Kept(session, question))!.Stale);
+    }
+
+    // A joint declares the contact of its two bodies, so a declared contact is for a lid with no joint.
+    [NativeManifoldFact]
+    public async Task A_Declared_Contact_Makes_The_Kept_Word_Out_Of_Date()
+    {
+        using var objects = new PlantedObjects();
+        var (box, lid) = await CheckCatchTests.Made(objects);
+        var question = new CheckCatchQuery { StrengthCheckId = await CheckCatchTests.Asked(objects, lid, box) };
+        var slider = await objects.Session.Read((document, _) => document.Records<JointRecord>().Single().Id);
+        await CheckCatchTests.Sent(objects, new RemoveJointCommand { JointId = slider });
+        await Keep(objects.Session, question);
+        Assert.False((await objects.Session.Runs.Kept(objects.Session, question))!.Stale);
+        await CheckCatchTests.Sent(objects, new AddIntendedContactCommand { BodyIdA = box, BodyIdB = lid });
+        Assert.True((await objects.Session.Runs.Kept(objects.Session, question))!.Stale);
+    }
+
+    private static async Task<RunState> Keep(DocumentSession session, CheckCatchQuery question)
+    {
+        var (run, refusal) = await session.Runs.Start(session, question);
+        Assert.Null(refusal);
+        while ((run = await session.Runs.Get(run!.Id))!.State is RunState.Waiting or RunState.Running)
+            await Task.Delay(1);
+        return run.State;
     }
 }

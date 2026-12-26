@@ -95,6 +95,9 @@ public abstract record Catch
     }
 
     // The largest stretch of a fibre at the held end, as a part of 1. The low side is the soft root with no factor for the corner.
+    // An arm of the lid has one round corner, and its factor is 1.31 to 1.37 for a given force. Here the overlap is given, and the force is the one of a
+    // perfect clamp. The real end gives way by 0.354 of the size along the bend or more, so its force is smaller: 1.37 / (1 + 0.354 / 17.2)^3 = 1.29 for
+    // the longest arm that the law knows, and less for a shorter one. So 1.3 is the high side here (R-0701, TASK-1639).
     public LowHigh Stretch
     {
         get

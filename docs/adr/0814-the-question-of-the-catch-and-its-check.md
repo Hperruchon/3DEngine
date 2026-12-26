@@ -56,13 +56,17 @@ its lid step: a hole can cut an arm. So the numbers of the step do not prove the
 4. **Answer.** `CheckCatch` reads one question. It has five lines: `falls`, `opens`, `breaks`, `contents` and `gap`. Each line has a word, the value that decides, and its numbers with a
    low and a high side. The word of the answer is the worst one. The result can be kept (ADR-0605).
 5. **The two real solids.** The check finds the arms, the slits, the hooks, the notches and the bumps on the solids. It measures them with cuts on the axes of the lid. A form
-   that is not the one of the law gives "not-verified" with its reason: an arm in pieces, two sides that differ, a hook that does not close, a lid that the box does not hold. A bump that
+   that is not the one of the law gives "not-verified" with its reason: an arm in pieces, two sides that differ, a hook that does not close or is thinner than 1.2 mm, a lid that the box does not hold. The law
+   of the held end needs a full plate behind the two arms: over the whole width of the lid, to a depth of three arm widths and of a quarter of this width. A slot there gives "not-verified". A bump that
    the play can hide gives "depends". A lid with no catch, or with bumps and nothing that bends, is "refused". The way out comes from the lid step. For another lid it is the farther limit
    of the slider.
 6. **Sizes.** Each size has the largest errors of its process. With no process the check takes IT14, and `unverified` says it. The word of `falls` and of `contents` is never better than the
    word of the gap. A person who names no filling gets "depends" at best. Layers that are not in the plane of the bend give "not-verified".
+   The stretch of the arm keeps the factor 1.3 of the law. The factor 1.4 of a bar with one round corner is for a given force. Here the overlap is given, and the held end that gives way
+   makes the largest factor 1.29.
 7. **Friction.** The friction comes from the data sheet of the pair in the project. With none, it comes from the library, and `unverified` names it.
-8. **Out of date.** The key of a kept result holds each value that the check reads. A name changes nothing. Each function of a gap in the project is in the key, so a change of
+8. **Out of date.** The key of a kept result holds each value that the check reads: also the role of the two bodies, their declared contact, and the bodies that hold each
+   face of a function. A name changes nothing. Each function of a gap in the project is in the key, so a change of
    another gap also makes the result out of date. This is the safe side.
 
 ## Consequences

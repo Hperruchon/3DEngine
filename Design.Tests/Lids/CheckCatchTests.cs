@@ -164,6 +164,9 @@ public sealed class CheckCatchTests
         { "a cut that makes an arm thinner", "lid", [30, 40, 0, 2.5, 30, 40] },
         { "a hook that is gone", "lid", [0, 3.7, 0, 7.365, 30, 40] },
         { "the free end of an arm that is gone", "lid", [0, 20, 0, 7.365, 30, 40] },
+        { "a hook that is too thin", "lid", [0, 3.58, 0, 7.365, 30, 40] },
+        { "a slot behind the held end", "lid", [67.1, 68.1, -1, 25, 30, 40] },
+        { "a window behind the held ends", "lid", [61.8, 75, 13.5, 52.9, 30, 40] },
         { "a bump that is gone", "box", [3.9, 6.5, 1.6, 2.7, 32.2, 34.92] },
         { "a lip that is gone", "box", [-1, 110, 0, 10, 34.92, 40] },
     };

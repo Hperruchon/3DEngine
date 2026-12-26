@@ -15,10 +15,11 @@ using Design.Values;
 namespace Design.Core.Queries;
 
 // ADR-0814 items 4 and 8 (row B5.6, TASK-1639): all that the check of a catch reads in the project, less the two solids: Geometry names them. Lid and Box
-// are null for a body that left the project. Fits has each function of a gap in the project: the check of the gaps finds the ones of the two parts. WayOut is null when nothing says where the lid goes out.
+// are null for a body that left the project. Fits has each function of a gap in the project: the check of the gaps finds the ones of the two parts. Holders has the bodies
+// of each face of a function, because another body can take or lose this face. HasContact is the declared contact of the two parts. WayOut is null when nothing says where the lid goes out.
 internal sealed record CatchReading(
     StrengthCheckRecord Check, CatchBody? Lid, CatchBody? Box, BodyDirection? WayOut, bool HasOtherJoint, CatchMatter Matter, LowHigh Friction, bool IsFrictionFromLibrary,
-    IReadOnlyList<FitRecord> Fits)
+    IReadOnlyList<FitRecord> Fits, IReadOnlyList<string> Holders, bool HasContact)
 {
     // The number of the method of the calculation: another number makes each kept result out of date.
     private const int Method = 1;
@@ -27,14 +28,22 @@ internal sealed record CatchReading(
     public static CatchReading Of(Document document, StrengthCheckRecord check, BodyRecord? lid, BodyRecord? box)
     {
         if (lid is null || box is null)
-            return new(check, null, null, null, false, new(null, null, null, null, null, null, null, null), new(null, null, null, ValueState.Unknown), false, []);
+            return new(check, null, null, null, false, new(null, null, null, null, null, null, null, null), new(null, null, null, ValueState.Unknown), false, [], [], false);
         var (friction, isFromLibrary) = SurfaceFriction.BetweenParts(document, lid, box);
         var ids = new HashSet<Guid> { lid.Handle.Id, box.Handle.Id };
         var joints = document.Joints.Where(joint => joint.ParentBodyId == lid.Handle.Id || joint.ChildBodyId == lid.Handle.Id).ToList();
         var slider = joints.Where(joint => joint.Kind == JointRecord.Slider && ids.Contains(joint.ParentBodyId) && ids.Contains(joint.ChildBodyId)).ToList();
+        List<FitRecord> fits = [.. FitResults.All(document).OrderBy(fit => fit.Id)];
         return new(check, CatchBody.Of(document, lid), CatchBody.Of(document, box), WayOutOf(document, lid, box, slider), joints.Count > slider.Count || slider.Count > 1,
             CatchMatter.Of(document, lid), friction, isFromLibrary,
-            [.. FitResults.All(document).OrderBy(fit => fit.Id)]);
+            fits, [.. fits.SelectMany(fit => new[] { fit.FaceA, fit.FaceB, fit.OppositeA, fit.OppositeB }).Select(face => face is null ? "" : HoldersOf(document, face))],
+            ContactResults.Of(document, GroupResults.Identity(lid), GroupResults.Identity(box)) is not null);
+    }
+
+    private static string HoldersOf(Document document, DatumReference face)
+    {
+        var (found, fault) = FitResults.Holders(document, face);
+        return string.Join(",", found.Select(id => id.ToString("N"))) + (fault is { } known ? $" fault {known.Body:N}" : "");
     }
 
     // The step that made the catch knows its way out. For another lid, the slider goes out at its limit that is farther from the place of now.
@@ -86,6 +95,8 @@ internal sealed record CatchReading(
             key.Add(fit.Minimum);
             key.Add(fit.Maximum);
         });
+        List(Holders, key.Add);
+        Flag(HasContact);
         return key;
 
         void Add(Guid id) => key.Add(id.ToString("N"));
@@ -137,6 +148,7 @@ internal sealed record CatchReading(
             foreach (var number in new[] { body.Placement.Qw, body.Placement.Qx, body.Placement.Qy, body.Placement.Qz, body.Placement.Dx, body.Placement.Dy, body.Placement.Dz })
                 key.Add(number);
             Flag(body.HasMaterial);
+            Text(body.Role);
             Maybe(body.Down, Direction);
             Maybe(body.Process, sheet =>
             {
@@ -157,12 +169,13 @@ internal sealed record CatchReading(
 }
 
 // Down is in the frame of the shape of the body. The check of the made gap asks for a material of each part.
-internal sealed record CatchBody(Guid Id, Guid Geometry, BodyPlacement Placement, bool HasMaterial, BodyDirection? Down, DataSheetRecord? Process)
+internal sealed record CatchBody(Guid Id, Guid Geometry, BodyPlacement Placement, bool HasMaterial, string? Role, BodyDirection? Down, DataSheetRecord? Process)
 {
     public static CatchBody Of(Document document, BodyRecord body)
     {
         var making = MakingResults.Of(document, body).Making;
-        return new(body.Handle.Id, body.GeometryKey, Placements.Of(body), making?.MaterialId is { } material && DataSheetResults.Find(document, material) is not null, making?.Down, making?.ProcessId is { } id ? DataSheetResults.Find(document, id) : null);
+        return new(body.Handle.Id, body.GeometryKey, Placements.Of(body), making?.MaterialId is { } material && DataSheetResults.Find(document, material) is not null,
+            body.Role, making?.Down, making?.ProcessId is { } id ? DataSheetResults.Find(document, id) : null);
     }
 }
 
@@ -183,7 +196,8 @@ internal sealed record CatchMatter(
 
         // A typed mass is for the shape that the person weighed.
         var typed = making!.Mass is { } mass && making.MassGeometry == lid.GeometryKey && lid.OwnFault() is null ? DataValues.Numbers(mass, "g") : null;
-        var values = DataValues.InEffect(sheet!).Where(value => value.Condition is null || value.Condition == condition).ToList();
+        // The value of this print comes before a value with no condition.
+        var values = DataValues.InEffect(sheet!).Where(value => value.Condition is null || value.Condition == condition).OrderBy(value => value.Condition is null).ToList();
         LowHigh? Of(string key, string unit) => values.FirstOrDefault(value => value.Key == key) is { } value ? DataValues.Numbers(value, unit) : null;
         var (stiffness, contraction, density) = (Of("stiffnessBending", "MPa"), Of("sideContraction", "1"), Of("density", "kg/m3"));
         var (many, breaks) = (Of("strainMany", "1"), Of("strainBreak", "1"));
