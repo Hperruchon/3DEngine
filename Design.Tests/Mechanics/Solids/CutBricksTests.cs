@@ -357,7 +357,6 @@ public sealed class CutBricksTests
         }
     }
 
-    // Row S8.5 looks if three grids of a cut solid give its error. Until then, such a study has no number.
     [Fact]
     public void Input_that_is_not_a_closed_surface_is_not_accepted()
     {
