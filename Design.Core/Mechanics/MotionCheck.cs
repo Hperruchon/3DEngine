@@ -504,6 +504,7 @@ internal sealed class MotionCheck
             return agrees ? InAir(found, Verdict.Good) : Verdict.NotVerified;
 
             // The air has the largest speed and acceleration of the order. A run that is faster has more air than that, so it proves no "good" (row S3.11).
+            // This is a second guard: a motor that is late has no "good" before it, so it changes no word today.
             Verdict InAir(FollowedOrder of, Verdict word) =>
                 word == Verdict.Good && air is not null && !of.IsWithin(topSpeed, OrderOf(joint).LargestAcceleration) ? Verdict.Depends : word;
 

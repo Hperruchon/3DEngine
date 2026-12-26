@@ -1,7 +1,7 @@
 ---
 id: 1697
 title: The card of a motion names the air, and the air can take away the word "good"
-status: Active
+status: Done
 phase: S3.11
 opened: 2026-12-26
 depends-on: [1693]
@@ -13,6 +13,7 @@ writes:
     - docs/adr/0853-the-air-of-a-motion-has-a-high-estimate.md
     - tasks/TASK-1697-the-air-in-the-answer-of-a-motion.md
   modify:
+    - eng/test-floor.txt
     - Client.App/MotionCard.cs
     - Client.App/Texts/**
     - Design.Core/Mechanics/**
@@ -56,11 +57,13 @@ A real calculation of the air, a wing, a propeller, and the push on a whole mach
 - 2026-12-26: the second look accepts this correction and the ADR. The main session asked that the speed and the
   acceleration of the runs decide too. A run that is faster than its order now takes away the word "good".
 
-- 2026-12-26: the words of a machine on a floor stay, and R-0712 holds this limit. The look at the last correction is open.
+- 2026-12-26: the words of a machine on a floor stay, and R-0712 holds this limit.
+- 2026-12-26: the reviewer accepts the last correction and decision 7. One low finding: the guard for a run faster than
+  its order changes no word today. It stays as a second guard, and the code and the ADR say so.
 
 ## Outcome
 
-Not closed.
+Status: Done · the commit that closes this task · v0.844
 
 ## Method
 
