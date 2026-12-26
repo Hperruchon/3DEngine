@@ -56,6 +56,14 @@ internal static partial class MotionCard
         ("the moving bodies stay above the floor", "motion.why-floor"),
         ("this word is for a machine with no floor", "motion.why-floor"),
         ("the friction of the floor decides", "motion.why-slip"),
+        ("one calculation with the middle", "motion.why-one-run"),
+        ("each friction of the floor that has a run", "motion.why-one-run"),
+        ("with the lowest friction of the floor", "motion.why-slip"),
+        ("nothing slips", "motion.why-almost"),
+        ("a shock decides", "motion.why-shock"),
+        ("a body hits another one", "motion.why-shock"),
+        ("bodies touch, and their friction", "motion.why-grip"),
+        ("one or more of the 60 runs", "motion.why-fall-unsure"),
         ("the machine starts below the floor", "motion.why-below"),
         ("no run of 60", "motion.why-fall-unsure"),
         ("a small change of the start", "motion.why-fall-unsure"),
@@ -92,7 +100,7 @@ internal static partial class MotionCard
         ("the wires", "motion.left-wires"), ("the plugs", "motion.left-wires"), ("the contact of the floor", "motion.left-floor"), ("a pause between two motions", "motion.left-pause"),
     ];
 
-    public static AnswerCard.Answer Of(SessionMotion motion, bool starts, CalculationRun? run, ErrorDetail? refusal, KeptResult? fresh, WindowTexts texts)
+    public static AnswerCard.Answer Of(SessionMotion motion, bool starts, CalculationRun? run, ErrorDetail? refusal, KeptResult? fresh, IReadOnlyList<CalculationResult> kept, WindowTexts texts)
     {
         var title = motion.Motion is { Name.Length: > 0 } shown ? BendingCard.With(texts.Get("motion.title"), shown.Name) : texts.Get("orders.motion");
         AnswerCard.Answer Not(string text) => new(title, BendingCard.With(texts.Get("strength.not-verified"), texts.Get(text)), []);
@@ -111,11 +119,13 @@ internal static partial class MotionCard
             return Not("motion.stopped");
         if (fresh is null)
             return new(title, texts.Get("motion.old"), []);
-        return Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts);
+        var card = Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts, kept);
+        return !WalkCard.Has(fresh.Result.Answer) || kept.Any(one => one.Inputs == fresh.Result.Inputs) ? card
+            : card with { Does = (texts.Get(kept.Count < MotionChecks.MostKept ? "walk.keep" : "walk.replace"), new KeepRunAction()) };
     }
 
     // PartOf gives the name of the part that a motor or a joint moves.
-    internal static AnswerCard.Answer Of(string title, Verdict word, CalculationAnswer answer, Func<Guid, string?> partOf, WindowTexts texts)
+    internal static AnswerCard.Answer Of(string title, Verdict word, CalculationAnswer answer, Func<Guid, string?> partOf, WindowTexts texts, IReadOnlyList<CalculationResult>? kept = null)
     {
         // The line that gives the word comes first. A line that only sends to another line comes after it.
         var lines = answer.Lines.OrderBy(line => line.Verdict != word).ThenBy(Sends).ToList();
@@ -132,11 +142,13 @@ internal static partial class MotionCard
             sentence += " " + BendingCard.With(texts.Get("motion.from"), BendingCard.Number(Math.Floor(Math.Max(0, from) * 100) / 100, "0.##"));
 
         var rows = lines.Where(line => line != worst).Select(line => new AnswerCard.Row(Line(line, partOf, texts), line.Verdict == Verdict.Refused)).Distinct().ToList();
-        var most = AnswerCard.MostRows - 1;
+        // The numbers of a motion on the floor come first, and the other lines keep one place or more.
+        var walk = WalkCard.Rows(answer, kept ?? [], texts).ToList();
+        var most = AnswerCard.MostRows - 1 - walk.Count;
         if (rows.Count > most)
             rows = [.. rows.Take(most - 1), new(BendingCard.With(texts.Get("motion.more"), rows.Count - most + 1), rows.Skip(most - 1).Any(row => row.Fails))];
         rows.Add(new(NotCounted(answer.NotCounted, texts), false));
-        return new(title, sentence, rows);
+        return new(title, sentence, [.. walk, .. rows]);
     }
 
     private static bool Sends(ResultLine line) => line.Reason is { } reason && (reason.StartsWith("another part of the machine", StringComparison.Ordinal) || reason.StartsWith("the machine cannot be calculated", StringComparison.Ordinal));
@@ -147,7 +159,7 @@ internal static partial class MotionCard
         string text = line.Name.StartsWith("orders", StringComparison.Ordinal) ? "motion.why-orders"
             : reason.Contains("the numbers are too near to a limit", StringComparison.Ordinal) ? "motion.why-near"
             : Known(Reasons, reason) ?? "motion.why-other";
-        return BendingCard.With(texts.Get(text), Who(line, partOf, texts));
+        return text == "motion.why-slip" && WalkCard.Friction(line) is { } need ? BendingCard.With(texts.Get("walk.friction"), need) : BendingCard.With(texts.Get(text), Who(line, partOf, texts));
     }
 
     private static string Who(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)

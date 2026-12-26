@@ -149,6 +149,9 @@ internal sealed class MotionGround
         }
     }
 
+    // The motion that Judge found, or null when it has no numbers.
+    public FloorMotion? Motion { get; private set; }
+
     // Judge writes it, with the bodies that it proved to be far away.
     public IReadOnlyList<string> NotCounted { get; private set; } = [];
 
@@ -161,6 +164,7 @@ internal sealed class MotionGround
     // tell gets the part that is done, from 0 to 1. The size of a slice changes no number (GND-48).
     public List<ResultLine> Judge(Machine machine, MotionOrders orders, IReadOnlyList<GroundDrive> drives, double? gap, Action<double> tell, CancellationToken stop, int slice, int workers)
     {
+        Motion = null;
         NotCounted = [OwnJoint, RotorOnGround, MotorLimits,
             .. bodies.Where(body => body.Contact.Shape?.Radius is not null).Select(body => body.Id).ToList() is { Count: > 0 } round ? [$"{OnlyRound}: {string.Join(", ", round)}"] : Array.Empty<string>()];
         if (Missing(machine, drives) is { } missing)
@@ -189,8 +193,10 @@ internal sealed class MotionGround
                 ? Without(Verdict.NotVerified, $"{(pair.Face is null ? "one body is in another one" : $"{MachineWords.UnknownFace} ({pair.Face})")}: {pair.First}, {pair.Second}")
                 : Without(GroundRun.WordWithout(run.Fault!.Value), MotionCheck.TextOf(run.Fault.Value));
 
+        Motion = run.Numbers is null ? null : middle.Log?.Motion([.. bodies.Select(body => body.Id)]);
         List<ResultNumber> shown = run.Numbers is not { } numbers ? [] : [.. isFree ? [new($"largest tilt of the body {bodies[0].Id}", numbers[0] / SineCosine.Degree, "deg"), new($"distance of the body {bodies[0].Id} from its start, at the end", numbers[1] * 1000, "mm")]
-            : Array.Empty<ResultNumber>(), new("longest slip of a body on the floor", numbers.Skip(GroundScene.FirstSlip).Take(bodies.Count).Max() * 1000, "mm")];
+            : Array.Empty<ResultNumber>(), new("longest slip of a body on the floor", numbers.Skip(GroundScene.FirstSlip).Take(bodies.Count).Max() * 1000, "mm"),
+            .. middle.Log?.LongestStep is { } step ? [new("largest slip of a body in one step", step * 1000, "mm")] : Array.Empty<ResultNumber>()];
         // One run has the middle of each value, and the hardest shock of its last step sizes.
         ResultLine[] shocks = middle.Watch?.Shock is { } shock && run.Numbers is not null ? [new(ShockLine, Verdict.Depends, double.IsPositiveInfinity(shock.High) ? NoHighest : Softness,
             [new("lowest force", shock.Low, "N"), .. double.IsPositiveInfinity(shock.High) ? Array.Empty<ResultNumber>() : [new("highest force", shock.High, "N")]])] : [];
@@ -261,6 +267,7 @@ internal sealed class MotionGround
                 ? Followed(index, gapNow, 1 / SineCosine.Degree, "deg") : Followed(index, gapNow, 1000, "mm"))];
 
         ResultLine Followed(int index, double most, double factor, string unit) => new(moved[index].Name, Verdict.Depends, OneRun, [new("largest gap to the order", most * factor, unit),
+            .. middle.Log?.PartOf(index) is { } part ? [new(MotionCheck.PartOfMotor, part, "1")] : Array.Empty<ResultNumber>(),
             .. frictions?.MostGap(index) is { } other ? [new("with other frictions of the floor, the largest gap to the order", other * factor, unit)] : Array.Empty<ResultNumber>()]);
 
         // The friction that the motion needs, and the frictions that ran.

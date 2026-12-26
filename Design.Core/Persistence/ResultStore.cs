@@ -26,6 +26,9 @@ public sealed partial class ResultStore
     internal ResultStore(Func<string, Stream>? create = null, int most = MaximumBytes)
         => (_create, _most) = (create ?? (path => new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)), most);
 
+    // The name of a run of a motion that a person keeps. No calculation writes it (row S7.15).
+    public static string TrialName(Guid motion, int number) => $"trial-{motion:N}-{number}";
+
     // The folder of the results of a project file.
     internal static string FolderOf(string projectPath) => Path.GetFullPath(projectPath) + "-results";
 

@@ -57,6 +57,7 @@ internal sealed class AnswerCard(WindowTexts texts)
 
     // The place near the part, the place that the person gave, and the display of the last frame.
     private Vector2? _near, _moved;
+    private Vector2 _nearSize;
     private Vector2 _display;
 
     // The drag of the bar: the pointer at the press, the pointer in the card, and true after the first real move.
@@ -69,7 +70,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     // The top of the bars at the bottom, and the room that the docked card takes from the view.
     private float _bottom;
     private Vector4? _docked;
-    private (AnswerPlace, bool, Vector2)? _framed;
+    private (AnswerPlace, bool, Vector2, float)? _framed;
 
     // The body whose answer shows, or null.
     public Guid? Body { get; private set; }
@@ -154,7 +155,8 @@ internal sealed class AnswerCard(WindowTexts texts)
         _docked = _moved is null && Place != AnswerPlace.Near ? box : null;
         // The host frames the scene again when a docked card comes over the part or its tools, and not while the person holds the card. A view
         // that the person zoomed stays when nothing is under the card.
-        (AnswerPlace, bool, Vector2)? framed = _docked is null ? null : (Place, _folded, around.Display);
+        // The answer can be higher than the line that says that the calculation runs, so the height counts too.
+        (AnswerPlace, bool, Vector2, float)? framed = _docked is null ? null : (Place, _folded, around.Display, box.W - box.Y);
         if (framed != _framed && !_dragging)
         {
             if (framed is not null && !_pushed && (_part is not { } under || Touch(box, under, 0f) || around.Tools.Any(tool => Touch(box, tool, 0f))))
@@ -287,11 +289,16 @@ internal sealed class AnswerCard(WindowTexts texts)
             if (_near is not { } kept || (!still && !Free(Box(kept, size), around)))
                 _near = Search(size, around);
             if (_near is { } near)
+            {
+                _nearSize = size;
                 return Box(near, size);
+            }
+
             if (waits && !seen)
                 return null;
             // Item 3: no place beside the part, so the card docks for this answer.
-            _pushed = seen;
+            // A card that grew with its answer took the room itself, so the view goes away from it.
+            _pushed = seen && size == _nearSize;
             Place = _place = Offered(AnswerPlace.Bottom, around) ? AnswerPlace.Bottom : AnswerPlace.Right;
             size = SizeOf(answer, around, Place);
         }

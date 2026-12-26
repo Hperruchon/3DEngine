@@ -3,6 +3,8 @@ using Client.App.Ui;
 using Design.Contracts;
 using Design.Core;
 using Design.Core.Analysis;
+using Design.Core.Mechanics;
+using Design.Core.Persistence;
 using Design.Core.Queries;
 
 namespace Client.App;
@@ -12,6 +14,14 @@ namespace Client.App;
 internal sealed class MotionChecks
 {
     private static readonly ErrorDetail Lost = new(DiagnosticCodes.RunFailed, "The calculation did not start.");
+
+    // Row S7.15: the runs that a person keeps, for a comparison. Their files are beside the project. The next one takes the place of the oldest one.
+    public const int MostKept = 2;
+
+    private IReadOnlyList<CalculationResult> _trials = [];
+
+    // The motion that the calculation found on the floor, or null. An answer from a file does not have it.
+    internal FloorMotion? Walk { get; private set; }
 
     private DocumentSession? _session;
     private Guid? _motion;
@@ -23,7 +33,7 @@ internal sealed class MotionChecks
     private bool _open;
     private bool _offered;
     private Task<(CalculationRun? Run, ErrorDetail? Refusal)>? _starting;
-    private Task<(CalculationRun? Run, KeptResult? Kept)>? _looking;
+    private Task<(CalculationRun? Run, KeptResult? Kept, IReadOnlyList<CalculationResult> Trials)>? _looking;
     private CalculationRun? _run;
     private KeptResult? _kept;
     private ErrorDetail? _refusal;
@@ -52,7 +62,7 @@ internal sealed class MotionChecks
             (_session, _motion) = (session, id);
         }
 
-        Card = null;
+        (Card, Walk) = (null, null);
         if (id is not { } shown)
             return;
         if (_open && card.Body != shown)
@@ -72,7 +82,9 @@ internal sealed class MotionChecks
                 card.Toggle(shown);
         }
 
-        Card = _open && !hidden ? MotionCard.Of(motion, _wanted || _starting is not null, _run, _refusal, Fresh(version), texts) : null;
+        var fresh = Fresh(version);
+        Walk = fresh?.Result.Answer.OnFloor;
+        Card = _open && !hidden ? MotionCard.Of(motion, _wanted || _starting is not null, _run, _refusal, fresh, _trials, texts) : null;
         if (_open)
             card.Show(Card, hidden ? null : part());
     }
@@ -86,9 +98,23 @@ internal sealed class MotionChecks
             starting.ContinueWith(done => done.Result.Run is { } late ? other.Runs.Stop(late.Id) : null, TaskContinuationOptions.OnlyOnRanToCompletion);
     }
 
+    // « Garder l'essai »: the numbers of the answer that shows go to their own file, which the next calculation does not replace.
+    public void KeepRun()
+    {
+        if (_session is not { } session || _motion is not { } motion || _seen is not { } seen || Fresh(seen)?.Result is not { } result)
+            return;
+        var oldest = _trials.Count < MostKept ? _trials.Count : _trials.Index().MinBy(trial => trial.Item.Date).Index;
+        session.Results.Write(ResultStore.TrialName(motion, oldest + 1), result);
+        _trials = TrialsOf(session, motion);
+    }
+
+    private static IReadOnlyList<CalculationResult> TrialsOf(DocumentSession session, Guid motion)
+        => [.. Enumerable.Range(0, MostKept).Select(number => session.Results.Read(ResultStore.TrialName(motion, number + 1))).OfType<CalculationResult>()];
+
     private void End()
     {
         Stop();
+        _trials = [];
         (_seen, _run, _kept, _refusal, _starting, _looking) = (null, null, null, null, null, null);
         (_open, _offered, Settled) = (false, false, true);
     }
@@ -107,7 +133,7 @@ internal sealed class MotionChecks
         else if (_looking is { } looked)
         {
             _refusal = looked.IsCompletedSuccessfully ? null : Lost;
-            ((_run, _kept), _seen) = (looked.IsCompletedSuccessfully ? looked.Result : (null, null), _looks);
+            ((_run, _kept, _trials), _seen) = (looked.IsCompletedSuccessfully ? looked.Result : (null, null, _trials), _looks);
         }
 
         (_starting, _looking) = (null, null);
@@ -115,7 +141,8 @@ internal sealed class MotionChecks
         if (_wanted && !Runs && _seen == version)
         {
             _wanted = false;
-            if (Fresh(version) is null)
+            // A kept answer of a motion on the floor has no places, and the person wants to see them.
+            if (Fresh(version) is not { } fresh || fresh.Result.Answer.OnFloor is null && WalkCard.Has(fresh.Result.Answer))
                 _starting = Task.Run(() => session.Runs.Start(session, query));
         }
         else if (Runs || _seen != version)
@@ -130,6 +157,7 @@ internal sealed class MotionChecks
     }
 
     // A run that is in progress gives its state. Without one, the answer that the machine kept counts.
-    private static Task<(CalculationRun?, KeptResult?)> Look(DocumentSession session, CheckMotionQuery query, CalculationRun? run)
-        => Task.Run(async () => run is not null && await session.Runs.Get(run.Id).ConfigureAwait(false) is { } now ? (now, (KeptResult?)null) : (null, await session.Runs.Kept(session, query).ConfigureAwait(false)));
+    private static Task<(CalculationRun?, KeptResult?, IReadOnlyList<CalculationResult>)> Look(DocumentSession session, CheckMotionQuery query, CalculationRun? run)
+        => Task.Run(async () => run is not null && await session.Runs.Get(run.Id).ConfigureAwait(false) is { } now ? (now, (KeptResult?)null, TrialsOf(session, query.MotionId))
+            : (null, await session.Runs.Kept(session, query).ConfigureAwait(false), TrialsOf(session, query.MotionId)));
 }

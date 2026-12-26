@@ -43,3 +43,7 @@ Client.App.Tests.LidCardTests.An_Open_Hinge_Follows_The_Box | Client.App/LidPlan
 
 # A whole part has three grids, and the finest one takes about one second (row S8.10).
 Design.Tests.Mechanics.CheckStrengthTests | Design.Mechanics/Solid Design.Core/Mechanics Design.Core/Analysis Design.Core/Commands/StrengthFaces.cs Design.Core/Queries/CheckStrengthQueryHandler.cs Design.Core/Queries/CheckBendingQueryHandler.cs
+
+# Each run of a motion on the floor takes about one second (row S7.15).
+Client.App.Tests.WalkTests.The_Window_Plays_The_Walk_And_Keeps_Two_Runs | Client.App/WalkCard.cs Client.App/WalkPlay.cs Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/FloorMarks.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics/FloorMotion.cs
+Client.App.Tests.WalkTests.The_Walk_Has_Its_Pictures | Client.App/WalkCard.cs Client.App/WalkPlay.cs Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/FloorMarks.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics/FloorMotion.cs

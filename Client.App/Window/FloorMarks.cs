@@ -1,7 +1,9 @@
 using System.Numerics;
 using Client.Core.Models;
 using Design.Contracts.Mechanics;
+using Design.Core.Mechanics;
 using Design.Core.Queries;
+using Design.Mechanics;
 using Design.Values;
 using ImGuiNET;
 
@@ -15,19 +17,72 @@ internal sealed class FloorMarks
 
     private readonly List<(Vector2 A, Vector2 B)> _edge = [], _outline = [], _arrows = [];
     private readonly List<(Vector2 At, bool Touches)> _feet = [];
+    private readonly List<(Vector2 At, string Text, bool Over)> _slips = [];
     private (Vector2 At, bool Inside)? _centre;
 
     // The marks of the last frame, for a test.
     internal (int Edge, int Outline, int Feet, int Arrows, bool? Inside) Drawn { get; private set; }
 
-    public void Show(FloorRecord? floor, StanceMarksInfo? marks, bool slides, Camera camera, double width, double height)
+    // The feet of the last frame, for a test: how many are in the air, and the texts of the ones that slip.
+    internal (int InAir, IReadOnlyList<string> Slips) Played { get; private set; } = (0, []);
+
+    // Row S7.15: a slip that is shorter than this, in mm, is not shown.
+    private const double Seen = 0.5;
+
+    // The feet of the motion that plays: a disc holds, a disc with an arrow and its mm slips, a ring is in the air.
+    public void Play(FloorMotion motion, FloorInstant now, Camera camera, double width, double height)
+    {
+        Clear();
+        var up = Of(motion.Normal);
+        foreach (var foot in now.Feet)
+        {
+            if (PixelOf(Of(foot.At), up, camera, width, height) is not { } at)
+                continue;
+            _feet.Add((at, foot.Touches));
+            if (!foot.Touches || foot.Slip < Seen)
+                continue;
+            // The text is on the other side of the arrow.
+            var isOver = false;
+            if (foot.Slide.Length() > 0.1 && PixelOf(Of(foot.At + foot.Slide * (20 / foot.Slide.Length())), up, camera, width, height) is { } end && Vector2.Distance(at, end) > 1f)
+            {
+                Arrow(at, end);
+                isOver = end.Y > at.Y;
+            }
+
+            _slips.Add((at, WindowTexts.Say("walk.mark", WindowTexts.Number(foot.Slip.ToString("0", System.Globalization.CultureInfo.InvariantCulture))), isOver));
+        }
+
+        Drawn = (0, 0, _feet.Count, _arrows.Count / 3, null);
+        Played = (_feet.Count(foot => !foot.Touches), [.. _slips.Select(slip => slip.Text)]);
+    }
+
+    private static Vector3 Of(Vector3D place) => new((float)place.X, (float)place.Y, (float)place.Z);
+
+    private static Vector2? PixelOf(Vector3 at, Vector3 up, Camera camera, double width, double height)
+        => SketchOverlay.Segment(camera, width, height, (at.X, at.Y, at.Z), (at.X + (up.X * 0.01f), at.Y + (up.Y * 0.01f), at.Z + (up.Z * 0.01f)))?.A;
+
+    private void Clear()
     {
         _edge.Clear();
         _outline.Clear();
         _arrows.Clear();
         _feet.Clear();
+        _slips.Clear();
         _centre = null;
         Drawn = default;
+    }
+
+    private void Arrow(Vector2 at, Vector2 end)
+    {
+        var way = Vector2.Normalize(end - at);
+        var tip = at + way * 26f;
+        var across = new Vector2(-way.Y, way.X) * 5f;
+        _arrows.AddRange([(at, tip), (tip, tip - way * 8f + across), (tip, tip - way * 8f - across)]);
+    }
+
+    public void Show(FloorRecord? floor, StanceMarksInfo? marks, bool slides, Camera camera, double width, double height)
+    {
+        Clear();
         if (floor is null || marks is not { Places.Count: > 0 })
             return;
         var up = new Vector3((float)floor.NormalX, (float)floor.NormalY, (float)floor.NormalZ);
@@ -47,12 +102,7 @@ internal sealed class FloorMarks
                 continue;
             _feet.Add((at, place.Touches));
             if (slides && place.Touches && down.Length() > 1e-4f && Pixel(Of(place.At) + Vector3.Normalize(down) * reach * 0.2f) is { } end && Vector2.Distance(at, end) > 4f)
-            {
-                var way = Vector2.Normalize(end - at);
-                var tip = at + way * 26f;
-                var across = new Vector2(-way.Y, way.X) * 5f;
-                _arrows.AddRange([(at, tip), (tip, tip - way * 8f + across), (tip, tip - way * 8f - across)]);
-            }
+                Arrow(at, end);
         }
 
         if (marks.Centre is { } centre && Pixel(Of(centre)) is { } cross)
@@ -68,7 +118,7 @@ internal sealed class FloorMarks
 
         (Vector2 A, Vector2 B)? Line(Vector3 a, Vector3 b) => SketchOverlay.Segment(camera, width, height, (a.X, a.Y, a.Z), (b.X, b.Y, b.Z));
 
-        Vector2? Pixel(Vector3 at) => Line(at, at + up * 0.01f)?.A;
+        Vector2? Pixel(Vector3 at) => PixelOf(at, up, camera, width, height);
     }
 
     public void Draw()
@@ -92,6 +142,14 @@ internal sealed class FloorMarks
 
         foreach (var (a, b) in _arrows)
             Theme.Cased(list, a, b, Theme.Accent, 2f);
+        foreach (var (at, text, isOver) in _slips)
+        {
+            var size = ImGui.CalcTextSize(text);
+            var from = at + new Vector2(-size.X / 2f, isOver ? -Foot - 4f - size.Y : Foot + 4f);
+            list.AddRectFilled(from - new Vector2(4f, 1f), from + size + new Vector2(4f, 1f), Theme.Bar | 0xFF000000, 4f);
+            list.AddText(from, Theme.BarText, text);
+        }
+
         if (_centre is { } centre)
         {
             var colour = centre.Inside ? Theme.BarText : Theme.BarRed;
