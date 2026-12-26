@@ -1,0 +1,77 @@
+---
+id: 0818
+title: A solid with slanted and round faces cuts the bricks of the calculation
+status: Active
+phase: S8.4
+opened: 2026-12-26
+depends-on: [0816]
+governed-by: [0007, 0019, 0025, 0029, 0072, 0275, 0288, 0289, 0290, 0291, 0292, 0402, 0404, 0405, 0614, 0800, 0801]
+writes:
+  create:
+    - tasks/TASK-0818-cut-bricks-of-a-pulled-drawing.md
+    - docs/adr/0405-a-brick-that-a-solid-cuts.md
+    - Design.Mechanics/Solid/**
+    - Design.Tests/Mechanics/Solids/**
+  modify:
+    - tasks/TASK-0818-cut-bricks-of-a-pulled-drawing.md
+    - docs/adr/0405-a-brick-that-a-solid-cuts.md
+    - docs/adr/README.md
+    - docs/design/sheets/resistance.md
+    - docs/design/lane/packages-s.js
+    - docs/design/order.md
+    - Design.Mechanics/Solid/**
+    - Design.Tests/Mechanics/Solids/**
+    - Client.App/Texts/SolidTexts.cs
+    - Client.App/Texts/fr.json
+    - Client.App/Texts/en.json
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/design/lane/done.json
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/limits.md
+    - eng/long-cases/**
+    - eng/quick-check/slow-tests.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Core/**
+    - Design.Tests/Mechanics/Cases/**
+---
+
+# TASK-0818 — A solid with slanted and round faces cuts the bricks of the calculation
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row S8.4 of `docs/design/order.md`, section B3 of `docs/design/sheets/resistance.md`. The answers are the files `SOL-25`, `SOL-26`, `SOL-28`, `SOL-29` and `SOL-31` of row S8.0.
+
+## Goal
+
+`Design.Mechanics/Solid/` calculates a drawing that is pulled along one direction, with any turn in the grid. Its faces cut the bricks. Two walls with a gap never pull on each other.
+
+## Scope
+
+In: the cut of the bricks, the exact weights, the pieces of a brick, the nodes of each piece, and the small bricks that follow a fuller one.
+
+Out: a solid that is not one pulled drawing (S8.5), the bar of case 29 with a turn in three directions (S8.5), the highest stress (S8.6), an outside program (S8.13).
+
+## Acceptance criteria
+
+- [ ] The cases 25, 26, 28, 29 in the plane and 31 pass.
+- [ ] They pass also when a small brick is less than 0.2 or 0.4 full, in place of 0.3.
+- [ ] Planted faults each make a test fail.
+
+## Progress
+
+- 2026-12-26: opened.
+
+## Outcome
+
+Status: Active
+
+## Method
+
+Self-review: not done yet.
