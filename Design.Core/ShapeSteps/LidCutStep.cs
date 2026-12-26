@@ -24,10 +24,12 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
     {
         ("directionX", cut.DirectionX), ("directionY", cut.DirectionY), ("directionZ", cut.DirectionZ), ("wallSide", cut.WallSide), ("grooveDepth", cut.GrooveDepth),
         ("grooveHeight", cut.GrooveHeight), ("lidThickness", cut.LidThickness), ("lipThickness", cut.LipThickness), ("lidLengthExtra", cut.LidLengthExtra), ("lidWidthExtra", cut.LidWidthExtra),
+        ("armLength", cut.ArmLength), ("armWidth", cut.ArmWidth), ("slitWidth", cut.SlitWidth), ("hookLength", cut.HookLength),
+        ("notchLength", cut.NotchLength), ("notchDepth", cut.NotchDepth), ("bumpHeight", cut.BumpHeight), ("bumpCrest", cut.BumpCrest),
     }.Where(item => item.Value is not null).ToDictionary(item => item.Name, item => item.Value!.Value, StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, string> Words
-        => new Dictionary<string, string>(StringComparer.Ordinal) { ["kind"] = cut.Kind, ["openFace"] = cut.OpenFace, ["gapFunction"] = cut.GapFunction };
+        => new Dictionary<string, string>(StringComparer.Ordinal) { ["kind"] = cut.Kind, ["openFace"] = cut.OpenFace, ["gapFunction"] = cut.GapFunction, ["catch"] = cut.Catch ?? CutForLidCommand.NoCatch };
 
     public override Command? Resized(Command size) => size is not SetLidCommand set ? null : cut with
     {
@@ -44,6 +46,15 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
         GapFunction = set.GapFunction,
         LidLengthExtra = set.LidLengthExtra,
         LidWidthExtra = set.LidWidthExtra,
+        Catch = set.Catch,
+        ArmLength = set.ArmLength,
+        ArmWidth = set.ArmWidth,
+        SlitWidth = set.SlitWidth,
+        HookLength = set.HookLength,
+        NotchLength = set.NotchLength,
+        NotchDepth = set.NotchDepth,
+        BumpHeight = set.BumpHeight,
+        BumpCrest = set.BumpCrest,
     };
 
     public override IEnumerable<Guid> Copies => [];
@@ -84,7 +95,7 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
         return shape.Box(walk.Document, cut) is { } solid ? (solid, null) : (null, $"The CutForLid '{cut.CommandId}' leaves no solid in the owned kernel.");
     }
 
-    // Each face of the box and of the groove is flat.
+    // Each face of the box, of the groove and of the bumps is flat.
     public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle) => [];
 
     public override KernelProjection.Placement? Placed(FeatureGraph graph) => null;

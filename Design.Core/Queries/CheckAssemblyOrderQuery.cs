@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Design.Contracts;
 
 namespace Design.Core.Queries;
@@ -33,4 +34,10 @@ public sealed record StuckPart(IReadOnlyList<Guid> BodyIds, IReadOnlyList<OrderB
 // which no move of this family takes out.
 // ADR-0305 item 5: Outcome is pass (Complete is true), fail (Stuck names a part) or undecided. An undecided order gives the steps of the bodies, and Fault
 // says why nobody knows if they are possible: a step slides between two sides with no gap, or a screw has no straight way out.
-public sealed record AssemblyOrderInfo(string Outcome, bool Complete, IReadOnlyList<OrderStep> Steps, IReadOnlyList<StuckPart> Stuck, string? Fault);
+public sealed record AssemblyOrderInfo(string Outcome, bool Complete, IReadOnlyList<OrderStep> Steps, IReadOnlyList<StuckPart> Stuck, string? Fault)
+{
+    // ADR-0618 item 6 (row B5.5, TASK-1229): the hooks of a lid that bend past their bumps in a step. The two bodies overlap there on purpose. The order
+    // does not say that the arms hold it.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CatchTouch>? Catches { get; init; }
+}

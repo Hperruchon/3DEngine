@@ -105,7 +105,9 @@ smallest space are 0.001 mm, and more for a body over 1 km from the origin. A da
 the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and the catch for the row B5.5. `CreateLid` is refused after a move of the
+the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
+arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks say that the shape lets the lid pass, not that the
+arms hold it (row B5.6). A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. An overlap that starts and ends between two samples, at most 1 mm
 apart, is not found. When the two bodies share a thin layer along the way, the place can be up to 1 mm late or 0.05 mm early.
 
@@ -140,7 +142,8 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298). A hollow that keeps the inside moves it by three times the
   thickness of the wall in one example (E299).
 - `SetJointValue` does not move the joint that a transmission drives, and no message says so (E306).
-- The order of assembly supposes that no part bends. So it says that a lid with a catch, or a pin that is pressed in, is stuck (rows B5.5 and B5.8).
+- The order of assembly supposes that no part bends, with one exception: the arms of `CutForLid` (ADR-0618). So it says that a drawn clip, or a pin that is pressed in, is stuck (row B5.8).
+  A body in the place of an arm at the start keeps the arm straight, also when this body can leave first. Then the lid can be "stuck".
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).
 - The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, a notch that goes

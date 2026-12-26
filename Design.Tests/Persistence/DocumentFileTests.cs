@@ -168,12 +168,14 @@ public sealed class DocumentFileTests : IDisposable
         {
             BodyId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-wide", LidLengthExtra = -0.5, LidWidthExtra = 0.7,
+            Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
         },
         ["CreateLid"] = new CreateLidCommand { CutId = Guid.NewGuid(), BodyName = "lid" },
         ["SetLid"] = new SetLidCommand
         {
             CutId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-fine", LidLengthExtra = 0.5, LidWidthExtra = -0.7,
+            Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
         },
         ["HollowBody"] = new HollowBodyCommand { BodyId = Guid.NewGuid(), Thickness = 0.1 + 0.2, OpenFaces = "+z|-x", Keep = "inside" },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },

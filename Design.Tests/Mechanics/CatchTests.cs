@@ -23,7 +23,7 @@ public class CatchTests
     // The stretch that bends with no damage, and the stretch at break.
     private static readonly LowHigh StretchLimit = Range(0.00465, 0.03127);
 
-    // The catch has 15089.51 mm3 (docs/design/objects.md, section 3.2). The shape of row B5.5 measures it later.
+    // The catch has 15089.51 mm3 (docs/design/objects.md, section 3.2). ObjectFileTests measures it on the shape of row B5.5.
     private const double LidMm3 = 15089.510387;
     private static readonly LowHigh Weight = WeightOf(LidMm3, 1.24);
 

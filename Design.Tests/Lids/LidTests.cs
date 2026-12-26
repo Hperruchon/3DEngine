@@ -28,22 +28,24 @@ public sealed class LidTests
     private const double Near = 0.01;
     private const string Wide = FitRecord.SlideWide;
 
-    private static CutForLidCommand Cut(Guid body) => new()
+    internal static CutForLidCommand Cut(Guid body) => new()
     {
         CommandId = Guid.NewGuid(), BodyId = body, Kind = "slide", OpenFace = "+z", DirectionX = 1, DirectionY = 0, DirectionZ = 0,
         WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52, LidThickness = 2.4, LipThickness = 2.4, GapFunction = Wide,
     };
 
-    private static SetLidCommand Set(CutForLidCommand cut, Guid id) => new()
+    internal static SetLidCommand Set(CutForLidCommand cut, Guid id) => new()
     {
         CommandId = Guid.NewGuid(), CutId = id, Kind = cut.Kind, OpenFace = cut.OpenFace, DirectionX = cut.DirectionX, DirectionY = cut.DirectionY, DirectionZ = cut.DirectionZ,
         WallSide = cut.WallSide, GrooveDepth = cut.GrooveDepth, GrooveHeight = cut.GrooveHeight, LidThickness = cut.LidThickness, LipThickness = cut.LipThickness,
         GapFunction = cut.GapFunction, LidLengthExtra = cut.LidLengthExtra, LidWidthExtra = cut.LidWidthExtra,
+        Catch = cut.Catch, ArmLength = cut.ArmLength, ArmWidth = cut.ArmWidth, SlitWidth = cut.SlitWidth, HookLength = cut.HookLength,
+        NotchLength = cut.NotchLength, NotchDepth = cut.NotchDepth, BumpHeight = cut.BumpHeight, BumpCrest = cut.BumpCrest,
     };
 
-    private static HollowBodyCommand Hollow(Guid box, string keep = "inside", string open = "+z") => new() { CommandId = Guid.NewGuid(), BodyId = box, Thickness = 2.4, OpenFaces = open, Keep = keep };
+    internal static HollowBodyCommand Hollow(Guid box, string keep = "inside", string open = "+z") => new() { CommandId = Guid.NewGuid(), BodyId = box, Thickness = 2.4, OpenFaces = open, Keep = keep };
 
-    private static async Task<(Guid Space, Guid Hollow)> Hollowed(PlantedObjects objects, double length = 100)
+    internal static async Task<(Guid Space, Guid Hollow)> Hollowed(PlantedObjects objects, double length = 100)
     {
         var space = await objects.Made(new CreateBoxCommand { SizeX = length, SizeY = 60, SizeZ = 30 });
         return (space, await objects.Made(Hollow(space)));
@@ -57,7 +59,7 @@ public sealed class LidTests
     }
 
     // The volume of the owned kernel, which the triangles of the backend must also have.
-    private static async Task<double> Volume(DocumentSession session, Guid body)
+    internal static async Task<double> Volume(DocumentSession session, Guid body)
     {
         var exact = (await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid!)).Volume().ToDouble();
         var mesh = await session.Query<Tessellation>(new GetTessellationQuery { BodyId = body });
@@ -65,10 +67,10 @@ public sealed class LidTests
         return exact;
     }
 
-    private static double Answer(string name) => ObjectFile.Read("box-1").GetProperty("answers").EnumerateArray()
+    internal static double Answer(string name) => ObjectFile.Read("box-1").GetProperty("answers").EnumerateArray()
         .Single(answer => answer.GetProperty("name").GetString() == name).GetProperty("value").GetDouble();
 
-    private static string Face(Guid feature, string element) => $"face:{feature}:{element}";
+    internal static string Face(Guid feature, string element) => $"face:{feature}:{element}";
 
     // The two functions of the sheet and its slide, as the window sends them after the lid (docs/design/registry.md).
     private static async Task<Guid> Held(PlantedObjects objects, Guid cut, Guid lid, double way = 104.8)
@@ -322,7 +324,7 @@ public sealed class LidTests
             }
 
             Assert.True(shape is not null, $"{said}: {code} {message}");
-            var (solid, plate) = (shape.Box(Guid.NewGuid(), cut)!, shape.Plate(Guid.NewGuid()));
+            var (solid, plate) = (shape.Box(Guid.NewGuid(), cut)!, shape.Plate(Guid.NewGuid())!);
             var volume = ((length + (2 * w)) * (across + (2 * w)) * (t + high + g + l)) - (length * across * high) - ((length + w + d) * (across + (2 * d)) * g) - ((length + w) * across * l);
             Assert.True(Math.Abs(volume - solid.Volume().ToDouble()) < 1e-6, $"{said}: {solid.Volume().ToDouble()}, and not {volume}");
             Assert.True(Math.Abs((plateLength * plateWidth * p) - plate.Volume().ToDouble()) < 1e-6, said);

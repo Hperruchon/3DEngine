@@ -30,6 +30,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             ["steps"] = new("array"),
             ["stuck"] = new("array"),
             ["fault"] = new("string"),
+            ["catches"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -117,6 +118,11 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 unitOf[member] = u;
         }
 
+        // ADR-0618 item 6 (row B5.5, TASK-1229): the lids with a catch, each with the index of the lid and of its box in two different units.
+        var catches = LidCatch.Of(document, ids.Select(id => document.Bodies.First(body => body.Handle.Id == id)))
+            .Select(item => (Item: item, Lid: ids.IndexOf(item.LidId), Box: ids.IndexOf(item.BoxId)))
+            .Where(item => unitOf[item.Lid] != unitOf[item.Box]).ToList();
+
         // ADR-0283 (TASK-0630, finding E262): the rule of a convex prism in a passage of another body comes before the sweeps. A
         // pair that the rule decides has no sweep. The key of a passage is the pair (prism, other body).
         // ADR-0611 item 4: the rule of the prism, the sweeps and the intersections have each one their own work.
@@ -127,7 +133,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         {
             for (var q = a + 1; q < parts.Count; q++)
             {
-                if (unitOf[a] == unitOf[q] || !Directions.Any(direction => Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null))
+                if (unitOf[a] == unitOf[q] || catches.Exists(item => item.Lid == a || item.Lid == q) || !Directions.Any(direction => Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null))
                     continue;
                 foreach (var (p, o) in new[] { (a, q), (q, a) })
                 {
@@ -153,11 +159,67 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         var moves = new Dictionary<(int A, int Q, int Direction), Rational?>();
         // Item 3 of it: two bodies that share nothing at the start need no look after the start of each move.
         var aparts = new Dictionary<(int A, int Q), bool>();
+        // ADR-0618 item 6: the parts of a lid with a catch and of its box, and the touches of the hooks for a direction of the lid. A body that is in the way of
+        // an arm keeps it straight, even when the body can leave first.
+        var bent = new Dictionary<(int Catch, int Direction), IReadOnlyList<CatchTouch>?>();
+        var made = new Dictionary<int, (Part Full, List<(Part Lid, Part Box)> Pairs)>();
+        IReadOnlyList<CatchTouch>? Bent(int index, int d)
+        {
+            if (bent.TryGetValue((index, d), out var known))
+                return known;
+            var (item, lid, box) = catches[index];
+            var (axis, sign) = (Directions[d].Axis, Directions[d].Sign);
+            BodyPlacement Where(Guid id) => Placements.Of(document.Bodies.First(body => body.Handle.Id == id));
+            var touches = Reach(parts[lid], parts[box], axis, sign) is { } span
+                ? item.Touches(Where(item.LidId), Where(item.BoxId), true, Axis(axis, sign), span, parts.Where((_, k) => k != lid && k != box).Select(part => part.Tiles), ct)
+                : null;
+            if (touches is not null && !made.ContainsKey(index) && item.Made(ct) is { } solids)
+            {
+                Part Whole(Guid id, KernelSolid solid) => Part.Of(id, Placements.Apply(Where(id), solid));
+                made[index] = (Whole(item.LidId, solids.Full), [.. solids.Pairs().Select(pair => (Whole(item.LidId, pair.Lid), Whole(item.BoxId, pair.Box)))]);
+            }
+
+            return bent[(index, d)] = touches;
+        }
+
+        // The pairs of solids that stop the body a, moved in the direction d, at the body q, or null when the two bodies are the pair.
+        List<(Part A, Part Q)>? Instead(int a, int q, int d)
+        {
+            for (var index = 0; index < catches.Count; index++)
+            {
+                var (_, lid, box) = catches[index];
+                if ((a != lid && q != lid) || Bent(index, a == lid ? d : d ^ 1) is null)
+                    continue;
+                var (full, pairs) = made[index];
+                if (a == box || q == box)
+                    return [.. pairs.Select(pair => a == lid ? (pair.Lid, pair.Box) : (pair.Box, pair.Lid))];
+                return [a == lid ? (full, parts[q]) : (parts[a], full)];
+            }
+
+            return null;
+        }
+
         (Rational? Distance, bool Within) StopOf(int a, int q, int d)
         {
             var key = a < q ? (a, q, d) : (a: q, q: a, d: d ^ 1);
             if (moves.TryGetValue(key, out var known))
                 return (known, true);
+            if (Instead(a, q, d) is { } instead)
+            {
+                Rational? least = null;
+                foreach (var (one, other) in instead)
+                {
+                    var (distance, within) = Stop(one, other, d, false, sweeps, shares, ct);
+                    if (!within)
+                        return (null, false);
+                    if (distance is { } t && (least is null || t < least.Value))
+                        least = t;
+                }
+
+                moves[key] = least;
+                return (least, true);
+            }
+
             if (!aparts.TryGetValue((key.a, key.q), out var apart))
             {
                 if (LookAt(parts[a], parts[q], new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero), shares, ct) is not { } look)
@@ -186,11 +248,11 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                         if (unitOf[q] == u)
                             continue;
                         ct.ThrowIfCancellationRequested();
-                        if (Passed(passages, a, q, d) is { } passed)
+                        if (Passed(passages, a, q, d) is { } decided)
                         {
-                            if (passed.Blocked && passed.Overlap)
+                            if (decided.Blocked && decided.Overlap)
                                 found[q] = Rational.Zero;
-                            else if (passed.Blocked)
+                            else if (decided.Blocked)
                                 waiting.Add(q);
                             continue;
                         }
@@ -215,6 +277,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         var staying = Enumerable.Range(0, units.Count).ToList();
         var steps = new List<OrderStep>();
         var pinched = new List<OrderStep>();
+        var passed = new List<CatchTouch>();
         var contacts = new Dictionary<(int A, int Q, int Direction), IReadOnlyList<PinchedSlide.Contact>>();
         while (staying.Count > 1)
         {
@@ -260,10 +323,17 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                     var first = stops[u, d].Where(stop => bodies.Contains(stop.Key)).OrderBy(stop => stop.Value).ThenBy(stop => stop.Key).First();
                     return new OrderBlock(Directions[d].Name, parts[first.Key].Id, first.Value.ToDouble());
                 })])).ToList();
-                return Success(new AssemblyOrderInfo(CheckScrewsQueryHandler.Fail, false, steps, stuck, null));
+                return Success(new AssemblyOrderInfo(CheckScrewsQueryHandler.Fail, false, steps, stuck, null) { Catches = passed.Count > 0 ? passed : null });
             }
 
             steps.Add(new OrderStep(Ids(parts, units[step.Unit]), Directions[step.Direction].Name));
+            for (var index = 0; index < catches.Count; index++)
+            {
+                var (lid, box) = (unitOf[catches[index].Lid], unitOf[catches[index].Box]);
+                if (staying.Contains(lid) && staying.Contains(box) && (step.Unit == lid || step.Unit == box))
+                    passed.AddRange(Bent(index, step.Unit == lid ? step.Direction : step.Direction ^ 1) ?? []);
+            }
+
             if (!gap)
                 pinched.Add(steps[^1]);
             staying.Remove(step.Unit);
@@ -275,9 +345,10 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         var reasons = pinched.Select(step => $"The step '{step.Direction}' of the body '{step.BodyIds[0]}' slides between two sides that it touches, with no gap.").ToList();
         if (ScrewWay.Held(document, backend, parts, ct) is { } screw)
             reasons.Add($"The check finds no straight way out for the screw '{screw}'.");
-        return Success(reasons.Count == 0
+        var answer = reasons.Count == 0
             ? new AssemblyOrderInfo(CheckScrewsQueryHandler.Pass, true, steps, [], null)
-            : new AssemblyOrderInfo(CheckScrewsQueryHandler.Undecided, false, steps, [], string.Join(' ', reasons)));
+            : new AssemblyOrderInfo(CheckScrewsQueryHandler.Undecided, false, steps, [], string.Join(' ', reasons));
+        return Success(answer with { Catches = passed.Count > 0 ? passed : null });
     }
 
     // What two solids share: nothing, a volume that the rounding of the numbers explains (ADR-0305 item 6), or a volume.

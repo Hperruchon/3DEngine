@@ -59,6 +59,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             ["upper"] = new("object"),
             ["waitingJoints"] = new("array"),
             ["transmissions"] = new("array"),
+            ["catches"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -139,7 +140,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
         var waiting = JointTree.WaitingAt(document, turning, asOnePiece: true);
         var transmissions = JointTree.TransmissionsLeftOut(document, new HashSet<Guid> { joint.Id });
-        return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, joints, order, live, token), waiting, transmissions);
+        // ADR-0618 item 6: only a slider moves a lid along its way with no turn.
+        var catches = joint.Kind == JointRecord.Slider ? LidCatch.Of(document, document.Bodies) : [];
+        return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, catches, joints, order, live, token), waiting, transmissions);
     }
 
     // ADR-0807 item 6 (row S3.2, TASK-1626): the bodies behind a waiting joint or a transmission did not move, so a travel with no contact is not verified. A
@@ -159,6 +162,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         BodyRecord child,
         List<(BodyRecord Body, KernelSolid Shape)> moving,
         List<(Guid Id, KernelSolid Solid)> still,
+        IReadOnlyList<LidCatch> catches,
         List<JointRecord> joints,
         Dictionary<Guid, (int Entry, int Index)> order,
         Dictionary<Guid, BodyRecord> live,
@@ -169,6 +173,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
 
         var joined = joints.Select(other => Key(other.ParentBodyId, other.ChildBodyId)).ToHashSet();
         var all = moving.SelectMany(m => parts.Select(s => (Moving: m, Still: s))).ToList();
+        var touches = new List<CatchTouch>();
+        foreach (var lid in catches)
+            all = Bent(lid, all);
         var pairs = all.Where(pair => !joined.Contains(Key(pair.Moving.Body.Handle.Id, pair.Still.Id))).ToList();
         var jointPairs = all.Where(pair => joined.Contains(Key(pair.Moving.Body.Handle.Id, pair.Still.Id))).ToList();
 
@@ -183,7 +190,42 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         if (joint.Kind == JointRecord.Slider)
-            return Slide(joint, limits, parentPlacement, At, pairs, jointPairs, tolerance, travel.WorkLimit, ct);
+        {
+            var slid = Slide(joint, limits, parentPlacement, At, pairs, jointPairs, tolerance, travel.WorkLimit, ct);
+            return slid.Result is TravelInfo way && touches.FindAll(touch => way.Contact is null || touch.Touch < way.Contact.Distance - way.Lower.Distance) is { Count: > 0 } passed
+                ? Success(way with { Catches = passed })
+                : slid;
+        }
+
+        // ADR-0618 item 6 (row B5.5, TASK-1229): when the arms of a lid can bend past the bumps of its box, the lid with full slits goes against the box
+        // without the bumps, and each hook goes past its own bump only. All the other parts of the two bodies stop each other as before.
+        List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> Bent(LidCatch lid, List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> before)
+        {
+            var goes = moving.Exists(m => m.Body.Handle.Id == lid.LidId);
+            if (goes == moving.Exists(m => m.Body.Handle.Id == lid.BoxId))
+                return before;
+            var (one, other) = goes ? (lid.LidId, lid.BoxId) : (lid.BoxId, lid.LidId);
+            var frame = joint.Parent.Frame;
+            var (x, y, z) = Placements.Direction(parentPlacement, frame.Normal.X, frame.Normal.Y, frame.Normal.Z);
+            var placed = At(limits.Lower);
+            BodyPlacement Where(Guid id) => placed.TryGetValue(id, out var moved) ? moved : Placements.Of(live[id]);
+            var beside = moving.Where(m => m.Body.Handle.Id != one && goes).Select(m => Placements.Apply(placed[m.Body.Handle.Id], m.Shape))
+                .Concat(goes ? [] : parts.Where(part => part.Id != other).Select(part => part.Solid));
+            var span = Rational.FromDouble(limits.Upper.Distance) - Rational.FromDouble(limits.Lower.Distance);
+            if (lid.Touches(Where(lid.LidId), Where(lid.BoxId), goes, Vector3R.FromDoubles(x, y, z), span, beside, ct) is not { } found || lid.Made(ct) is not { } made)
+                return before;
+            touches.AddRange(found);
+            Part Still(KernelSolid solid) => Of(other, Placements.Apply(Where(other), solid));
+            var body = moving.Find(m => m.Body.Handle.Id == one).Body;
+            return
+            [
+                .. before.Where(pair => pair.Moving.Body.Handle.Id != lid.LidId && pair.Still.Id != lid.LidId),
+                .. goes
+                    ? parts.Where(part => part.Id != other).Select(part => ((body, made.Full), part))
+                    : moving.Where(m => m.Body.Handle.Id != one).Select(m => (m, Still(made.Full))),
+                .. made.Pairs().Select(pair => goes ? ((body, pair.Lid), Still(pair.Box)) : ((body, pair.Box), Still(pair.Lid))),
+            ];
+        }
 
         var (lower, upper) = (Unit(limits.Lower.Cos, limits.Lower.Sin), Unit(limits.Upper.Cos, limits.Upper.Sin));
 

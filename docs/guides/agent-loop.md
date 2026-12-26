@@ -85,6 +85,9 @@ refused, or an answer does not have its shape, the test fails.
   (`featureId`, `element`, `itemId`). `new` gives a second part that follows its source, as an instance does. The output `notTaken` names what it does not have: `joints`,
   `fits`, `screws` or `mass`. `joined` completes a half and gives one body, and the half must touch the plane with a face. `SetMirror` takes `mirrorId` and another
   plane. `RemoveBody` takes a new part out, and `RemoveFeature` takes a joined mirror out (ADR-0617).
+- **Hold a lid that slides, with `catch` = `arms` in `CutForLid` or `SetLid`.** Give `armLength`, `armWidth`, `slitWidth`, `hookLength`, `notchLength`, `notchDepth`,
+  `bumpHeight` and `bumpCrest`. For a lid of about 105 by 63 mm, start with 55, 5.6, 1.6, 2, 3.2, 1.4, 1 and 0.4. Leave out all nine fields for a lid that can fall. `catches` in the
+  answer of `CheckTravel` and `CheckAssemblyOrder` gives the touch and the overlap of each hook. It does not say that the arms hold the lid (ADR-0618).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
