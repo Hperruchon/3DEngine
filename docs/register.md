@@ -202,17 +202,6 @@ Exit: the good hinge box has a word for each of these pairs, or a row of the pla
 proposal with this order is not said "not possible now" after the removal. A move of a removed part is refused.
 Exit: the order is refused on a removed part, or the preview says that nothing changes, with a test.
 
-### R-0301 · The buttons of the card of a proposal can move under the finger
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: `Client.App/Window/ProposalPanel.cs` (the method `DrawCard`), TASK-0821, TASK-0680
-On a computer, the card has one more line while its new preview is not ready. When this line comes or goes, the buttons move 26 pixels.
-The middle of « Accepter » is then on « Changer ». A press at this moment can do another thing than the person wants. An accept with the
-wrong preview still applies nothing, because the queue compares the two results. On a phone the buttons do not move.
-Exit: the buttons keep their place when the line comes or goes, and a test compares their places before and after a new preview.
-
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
@@ -430,6 +419,11 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
 `git show c22b41cf:docs/register.md` give them.
+
+### R-0301 · The buttons of the card of a proposal can move under the finger
+Closed 2026-12-26 (Resolve): TASK-1656.
+On a computer, the card grows upwards from its bottom edge, with the details open or closed. A long warning can scroll.
+The test checks all three buttons on the same proposal at 1440 × 900 and 384 × 823.
 
 ### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
 Closed 2026-12-26 (Resolve): TASK-1651.
