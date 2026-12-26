@@ -53,6 +53,7 @@ internal sealed class ProposalPanel(WindowTexts texts)
     private IReadOnlyList<ProposalCard> _cards = [];
     private Guid? _folded, _opened, _asking, _placed;
     private Vector2 _at;
+    private float _bottom;
     private bool? _details;
     private bool _busy;
     private (string Text, int? UndoAt, float Left)? _outcome;
@@ -205,12 +206,17 @@ internal sealed class ProposalPanel(WindowTexts texts)
 
         var rows = Wrap(Rows(card, around), inner);
         IReadOnlyList<Row> changes = preview is null || around.Page is not null || card.IsQuestion ? [] : Wrap(Changes(preview, around), inner);
-        // A question changes nothing, so it has no result to warn about.
-        var warning = card.IsQuestion || Asking ? [] : Wrap([.. PreviewTexts.Warning(preview, card.Commands.Count) is { } said ? [new Row(WarningItem, said, Theme.Amber)] : Array.Empty<Row>()], inner);
+        var canWarn = !card.IsQuestion && !Asking;
+        // One line stays free for the warning, so the switch of the details keeps its place too while a preview updates.
+        var warning = canWarn ? new Row(WarningItem, PreviewTexts.Warning(preview, card.Commands.Count) ?? string.Empty, Theme.Amber) : null;
+        var warningLines = warning is null ? [] : Wrap([warning], inner);
         var body = Height(rows) + (changes.Count == 0 ? 0f : press + Gap + (details ? press + Gap + Height(changes) : 0f));
         var buttons = Asking ? (press * (typed is null ? 3f : 4f)) + (Gap * (typed is null ? 3f : 4f)) + 24f : (2f * press) + Gap;
-        var fixedHeight = 42f + (warning.Count == 0 ? 0f : Height(warning) + Gap) + buttons + (2f * Pad);
+        var controls = 42f + buttons + (2f * Pad);
         var room = small ? around.Bottom - (around.Field?.W ?? around.Inset.Y) - 12f : Math.Min(640f, around.Bottom - around.Inset.Y - 24f);
+        var fullWarning = warning is null ? 0f : Height(warningLines) + Gap;
+        var warningHeight = Math.Min(fullWarning, Math.Max(0f, room - controls - 24f));
+        var fixedHeight = controls + warningHeight;
         if (small && !low)
             room = Math.Min(room, Math.Max(around.Display.Y * 0.55f, fixedHeight + 60f));
         var seen = Math.Max(24f, Math.Min(body, room - fixedHeight));
@@ -248,8 +254,15 @@ internal sealed class ProposalPanel(WindowTexts texts)
         var y = at.Y + 42f;
         Body(new Vector2(at.X, y), new Vector2(width, seen), body, rows, changes, details, around.Mode, press, items);
         y += seen + Pad;
-        if (warning.Count > 0)
-            y = Lines(list, warning, new Vector2(at.X + Pad, y), items) + Gap;
+        if (warning is not null && warningHeight > Gap && warningHeight < fullWarning)
+        {
+            var lines = Wrap([warning], inner - Theme.ScrollBar);
+            Body(new Vector2(at.X, y), new Vector2(width, warningHeight - Gap), Height(lines), lines, [], false, around.Mode, press, items, "##ProposalWarning");
+        }
+        else if (warning is { Text.Length: > 0 })
+            Lines(list, warningLines, new Vector2(at.X + Pad, y), items);
+
+        y += warningHeight;
 
         var used = false;
         var free = !card.Applying;
@@ -331,12 +344,12 @@ internal sealed class ProposalPanel(WindowTexts texts)
         => [.. PreviewTexts.LinesOf(preview, around.Bodies, around.Unit).Select(line => new Row(line.Item, line.Text, line.Amber ? Theme.Amber : line.Quiet ? Theme.BarQuiet : Theme.BarText)),
             new Row(PreviewTexts.NeverItem, texts.Get("proposal.never"), Theme.BarQuiet)];
 
-    private void Body(Vector2 at, Vector2 size, float whole, IReadOnlyList<Row> rows, IReadOnlyList<Row> changes, bool details, PreviewMode chosen, float press, IDictionary<string, Vector4> items)
+    private void Body(Vector2 at, Vector2 size, float whole, IReadOnlyList<Row> rows, IReadOnlyList<Row> changes, bool details, PreviewMode chosen, float press, IDictionary<string, Vector4> items, string name = "##ProposalBody")
     {
         ImGui.SetCursorScreenPos(at);
         ImGui.PushStyleVar(ImGuiStyleVar.ScrollbarSize, Theme.ScrollBar);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        ImGui.BeginChild("##ProposalBody", size, ImGuiChildFlags.None, whole > size.Y ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoScrollbar);
+        ImGui.BeginChild(name, size, ImGuiChildFlags.None, whole > size.Y ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoScrollbar);
         var moved = Theme.Scroll();
         var list = ImGui.GetWindowDrawList();
         var y = at.Y - ImGui.GetScrollY();
@@ -439,8 +452,10 @@ internal sealed class ProposalPanel(WindowTexts texts)
             : new Vector4(around.Inset.X, around.Inset.Y, around.Display.X - around.Inset.Z, around.Bottom);
         bool Clear(Vector2 at, bool part) => at.X >= zone.X && at.Y >= zone.Y && at.X + size.X <= zone.Z && at.Y + size.Y <= zone.W
             && !around.Windows.Any(box => Meets(at, size, box)) && !(part && Part is { } over && Meets(at, size, over));
-        if (_placed == proposal && (around.Held || Clear(_at, true)))
-            return _at;
+        // The card of the same proposal keeps its bottom edge and grows up, so its buttons do not move.
+        var kept = new Vector2(_at.X, _bottom - size.Y);
+        if (_placed == proposal && (around.Held || Clear(kept, true)))
+            return _at = kept;
         var places = new List<Vector2>();
         if (Part is { } box)
         {
@@ -453,6 +468,7 @@ internal sealed class ProposalPanel(WindowTexts texts)
         places.AddRange(corners);
         var found = places.Where(place => Clear(place, true)).Concat(corners.Where(place => Clear(place, false))).Append(corners[0]).First();
         (_placed, _at) = (proposal, Vector2.Max(new Vector2(MathF.Round(found.X), MathF.Round(found.Y)), new Vector2(around.Inset.X + 8f, around.Inset.Y + 8f)));
+        _bottom = _at.Y + size.Y;
         return _at;
     }
 

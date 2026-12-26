@@ -182,16 +182,18 @@ Each rule here came from an error in an earlier session.
 
   The first command judges the staged change against the write set of the task, and `&&` stops the
   block at its failure. The second command builds, then it runs each gate and the tests that the change touches, at the same time.
-  Another agent reviews a change of a calculation, of a gap or a clearance, or of the form of the saved projects
-  (ADR-0614). Another change needs no such review. Merge when both commands pass, and after the review if the change
+  Another agent reviews a change of a calculation that can say "good", of a gap or a clearance, or of the form of the saved
+  projects, one time (ADR-0824). Another change needs no such review. Merge when both commands pass, and after the review if the change
   needs one. Do not wait for GitHub (the owner, 2026-12-24; ADR-0290).
   GitHub runs each test on three operating systems and on the emulator after each merge. `.github/workflows/ci.yml` lists
   its jobs. This run is the proof on the other systems: read the last complete run before the next merge, and repair a real fault
   first. Report a local result as local.
 - For each row, the minimum is a short task file and a short ledger entry. Write an ADR only for a real choice
   (ADR-0614).
-- For a calculation, plant faults and watch a test fail, at most five in a row. Another change needs no planted
-  fault. A change of a gate is the exception: a later item of this list gives its rule.
+- For a calculation that can say "good", plant faults and watch a test fail, at most two in a row. Another change needs no
+  planted fault (ADR-0824). A change of a gate is the exception: a later item of this list gives its rule.
+- Most of the work of a row is its code. Write one test for each line of the acceptance, with its cases in one table. The tests
+  of a row are not longer than its code (ADR-0824).
 - Run a command chain with `set -o pipefail`. A chain that ends in `tail` reports the exit code of
   `tail`.
 - Count warnings with a clean build: `dotnet build 3DEngine.sln --no-incremental`.
