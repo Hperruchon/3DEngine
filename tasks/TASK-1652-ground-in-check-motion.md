@@ -80,6 +80,7 @@ writes:
 ## Progress
 - 2026-12-26: E296. An unknown friction could leave the solver without its state; the answer now has it.
 - 2026-12-26: the ground in one run (ADR-0821). The rest is the row S7.19.
+- 2026-12-26: five planted faults (friction, start height, distance of the feet, slip, place of the second body). The last one passed; a new test catches it.
 
 ## Method
 Mechanical: each expected number is calculated by hand: the fall, the slide, and the turn of a machine against its arm.

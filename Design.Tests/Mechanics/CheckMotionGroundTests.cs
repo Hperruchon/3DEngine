@@ -93,6 +93,20 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Assert.DoesNotContain(answer.Lines, line => line.Verdict == Verdict.Good);
     }
 
+    // Two boxes on each other, held by a fixed joint. The lower one stands on the floor, as the first or as the second body of the machine.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Each_Body_Of_A_Machine_Touches_At_Its_Own_Place(bool isLowerFirst)
+    {
+        var project = await Floor();
+        var (lower, upper) = (await Box(project, (0, 0, 0), (20, 20, 20)), await Box(project, (0, 0, 20), (20, 20, 20)));
+        await (isLowerFirst ? project.Join(JointRecord.Fixed, lower, "+z", upper) : project.Join(JointRecord.Fixed, upper, "-z", lower));
+        var answer = await Check(project, await project.Motion([], Short));
+        Says(answer, Verdict.Depends, MotionGround.OneRun);
+        Assert.All(Line(answer).Numbers, number => Assert.InRange(number.Value, 0, 0.01));
+    }
+
     // The weight leans by 45 degrees: the box slides by g (sin - friction cos) t^2 / 2 in 0.2 s.
     [Fact]
     public async Task A_Box_Slides_As_Its_Friction_Says()
