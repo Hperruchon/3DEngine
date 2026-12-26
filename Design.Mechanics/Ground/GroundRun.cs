@@ -29,7 +29,7 @@ public static class GroundRun
     // read      sees each piece in its order, and it writes the numbers that decide the word. Each run starts with a list of 0.
     // stop      the caller has the clock. A limit in seconds here would give another word on a slow machine.
     public static SettledMotion Of(
-        GroundStep motion, GroundState start, double duration, double shortest, IReadOnlyList<double> margins, Action<GroundPiece, double[]> read, CancellationToken stop = default)
+        GroundMotion motion, GroundState start, double duration, double shortest, IReadOnlyList<double> margins, Action<GroundPiece, double[]> read, CancellationToken stop = default)
     {
         if (!(duration > 0 && double.IsFinite(duration) && shortest > 0) || !margins.All(margin => margin >= 0))
             throw new ArgumentException("A motion takes more than 0 s, and a margin is 0 or more.");
@@ -37,8 +37,8 @@ public static class GroundRun
         var first = (long)Math.Ceiling(duration / Math.Min(LongestStep, shortest / StepsInShortest) * (1 - 1e-12));
         if ((double)first * motion.PointCount > MostGaps)
             return new(null, [], 0, ValueState.Unknown, MotionFault.Limits);
-        double[]? before = null;
-        var changes = Array.Empty<double>();
+        var before = default((double[] Numbers, Dictionary<int, double[]> Lowest)?);
+        var (changes, passes) = (default(double[]), new Dictionary<int, double[]>());
         var hits = new List<int>();
 
         // A point that passes near its plane can touch it in the true motion, so its lowest gaps must also settle, and their limit is the plane: a machine with a
@@ -46,39 +46,46 @@ public static class GroundRun
         var count = margins.Count;
         for (var times = 1; ; times *= 2)
         {
-            var (result, lowest) = (new double[count], new double[first * motion.PointCount]);
-            Array.Fill(lowest, double.PositiveInfinity);
-            var (lastChanges, lastHits) = (changes, hits);
+            var (result, lowest) = (new double[count], new Dictionary<int, double[]>());
+            var (lastChanges, lastPasses, lastHits) = (changes, passes, hits);
             hits = [];
             var fault = Run(motion, start, duration, first, times, result, lowest, hits, read, stop, out var dependsOnOrder, out var hasSlowShock);
-            double[] settling = [.. result, .. lowest];
 
             // Two runs whose shocks are at other points, or in another order, did not see the same motion. Their numbers can agree by accident.
             if (!hits.SequenceEqual(lastHits))
                 before = null;
 
             // A point can come down in a part of one run only: it then turns back at the end of the part, and its gap in the part beside it is compared.
-            changes = before is null ? [] : [.. settling.Zip(before, (now, last) => double.IsPositiveInfinity(now) || double.IsPositiveInfinity(last) ? 0 : Math.Abs(now - last))];
+            // Another list of points has no gap to compare.
+            (changes, passes) = (null, []);
+            if (before is { } last)
+            {
+                changes = Changes(result, last.Numbers);
+                foreach (var (name, gaps) in lowest)
+                    if (last.Lowest.TryGetValue(name, out var then))
+                        passes[name] = Changes(gaps, then);
+            }
 
             // A run whose energy has too large an error has numbers to compare, but it is never the last one. Two runs can agree by accident, so the rule of
             // the held machines asks for three.
-            if (fault is null && changes.Length > 0 && lastChanges.Length > 0 && margins.Concat(lowest).Select((margin, i) => SettledMotion.HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
+            if (fault is null && changes is not null && lastChanges is not null && AllSettled(changes, lastChanges, margins)
+                && lowest.All(own => AllSettled(passes.GetValueOrDefault(own.Key), lastPasses.GetValueOrDefault(own.Key), own.Value)))
             {
-                var settled = new SettledMotion(result, changes[..count], first * times, motion.Status, null);
+                var settled = new SettledMotion(result, changes, first * times, motion.Status, null);
                 if (dependsOnOrder)
                     settled = InOther(settled, MotionFault.Shock, motion.InOrder(ShockOrder.FirstToLast), motion.InOrder(ShockOrder.LastToFirst));
                 return hasSlowShock && settled.Numbers is not null ? InOther(settled, MotionFault.NotSettled, motion.WithSlowBounces()) : settled;
             }
             if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Twist or MotionFault.Shock || times == MostTimes)
-                return new(null, [.. changes.Take(count)], first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
+                return new(null, changes ?? [], first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
             if (fault is null or MotionFault.Energy)
-                before = settling;
+                before = (result, lowest);
             else
-                (before, changes) = (null, []);
+                (before, changes) = (null, null);
         }
 
         // The same motion with other shocks. The numbers stay only when none of them can move one over its limit.
-        SettledMotion InOther(SettledMotion settled, MotionFault fault, params GroundStep[] others)
+        SettledMotion InOther(SettledMotion settled, MotionFault fault, params GroundMotion[] others)
         {
             var most = settled.Changes;
             foreach (var one in others)
@@ -97,21 +104,44 @@ public static class GroundRun
     // The word of a motion that has no numbers. When only the order of its shocks decides, or when a shock can have another answer, the word is "it depends" (section 6.5).
     public static Verdict WordWithout(MotionFault fault) => fault == MotionFault.Shock ? Verdict.Depends : Verdict.NotVerified;
 
-    // Hits: the points of each fast shock, in their order, with -1 after each one. The slow bounces before the rest are never the same in two runs.
-    private static MotionFault? Run(GroundStep motion, GroundState start, double duration, long first, int times, double[] numbers, double[] lowest, List<int> hits,
+    private static double[] Changes(double[] now, double[] then) =>
+        [.. now.Zip(then, (one, other) => double.IsPositiveInfinity(one) || double.IsPositiveInfinity(other) ? 0 : Math.Abs(one - other))];
+
+    // No list: nothing changed.
+    private static bool AllSettled(double[]? changes, double[]? last, IReadOnlyList<double> margins) =>
+        margins.Select((margin, i) => SettledMotion.HasSettled(changes?[i] ?? 0, last?[i] ?? 0, margin)).All(settled => settled);
+
+    // Hits: the names of the points of each fast shock, in their order, with -1 after each one. The slow bounces before the rest are never the same in two runs.
+    private static MotionFault? Run(GroundMotion motion, GroundState start, double duration, long first, int times, double[] numbers, Dictionary<int, double[]> lowest, List<int> hits,
         Action<GroundPiece, double[]> read, CancellationToken stop, out bool dependsOnOrder, out bool hasSlowShock)
     {
         (dependsOnOrder, hasSlowShock) = (false, false);
-        var (steps, points) = (first * times, motion.PointCount);
+        var (steps, hasTooMany) = (first * times, false);
         var halved = (MotionFault?)null;
 
         // The lowest gaps of each point while it comes down. They count when it goes up again, or at the end. A point that touches did not pass near its plane.
-        var down = Enumerable.Range(0, points).Select(_ => new List<(long At, double Gap)>()).ToArray();
-        void Passes(int point)
+        // By name: the real shapes of a machine give another list of points in each step.
+        var down = new Dictionary<int, List<(long At, double Gap)>>();
+        void Passes(int name)
         {
-            foreach (var (at, gap) in down[point])
-                lowest[at] = Math.Min(lowest[at], gap);
-            down[point].Clear();
+            if (!down.Remove(name, out var gaps))
+                return;
+            foreach (var (at, gap) in gaps)
+                Pass(name, at, gap);
+        }
+        void Pass(int name, long at, double gap)
+        {
+            if (!lowest.TryGetValue(name, out var own))
+            {
+                if ((lowest.Count + 1.0) * first > MostGaps)
+                {
+                    hasTooMany = true;
+                    return;
+                }
+                lowest[name] = own = new double[first];
+                Array.Fill(own, double.PositiveInfinity);
+            }
+            own[at] = Math.Min(own[at], gap);
         }
         var (state, kinetic) = (start, motion.Kinetic(start));
         var (work, corrections, largest, error) = (0.0, 0.0, motion.OwnKinetic(start), 0.0);
@@ -133,18 +163,32 @@ public static class GroundRun
                 halved ??= piece.Halved;
                 dependsOnOrder |= piece.DependsOnOrder;
                 hasSlowShock |= piece.HasSlowShock;
-                var at = (i - 1) / times * points;
-                for (var point = 0; point < points; point++)
+                var at = (i - 1) / times;
+                for (var point = 0; point < piece.End.Contacts.Length; point++)
+                {
+                    var name = piece.Name(point);
                     if (piece.HasTouched(point))
                     {
-                        down[point].Clear();
+                        down.Remove(name);
                         if (piece.IsFast)
-                            hits.Add(point);
+                            hits.Add(name);
                     }
                     else if (piece.LowestGaps?[point] is { } gap && !double.IsPositiveInfinity(gap))
-                        down[point].Add((at + point, gap));
+                    {
+                        if (!down.TryGetValue(name, out var gaps))
+                            down[name] = gaps = [];
+                        gaps.Add((at, gap));
+                    }
                     else if (!piece.IsLanding)
-                        Passes(point);
+                        Passes(name);
+                }
+                if (piece.End.Names is { } names)
+                    foreach (var name in down.Keys.Where(name => !names.Any(own => own.Id == name)).ToArray())
+                        Passes(name);
+                foreach (var (name, distance) in piece.Borders ?? [])
+                    Pass(name, at, distance);
+                if (hasTooMany)
+                    return MotionFault.Limits;
                 if (piece.IsFast)
                     hits.Add(-1);
                 state = piece.End;
@@ -154,8 +198,10 @@ public static class GroundRun
                 error = Math.Max(error, Math.Abs(piece.Kinetic - kinetic - work));
             }
         }
-        for (var point = 0; point < points; point++)
-            Passes(point);
+        foreach (var name in down.Keys.ToArray())
+            Passes(name);
+        if (hasTooMany)
+            return MotionFault.Limits;
 
         // The next run can have the same small steps, and two equal runs prove nothing. So this run is not compared.
         if (halved is not null)

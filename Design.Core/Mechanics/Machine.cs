@@ -77,6 +77,8 @@ internal static class MachineWords
     public const string CanTouch = "a moving part can touch a body that no tight joint holds";
     public const string NotHeld = "joined bodies that can move are not held";
     public const string ShapeFault = "the shape of a body has a fault";
+    public const string MorePieces = "the file of a body holds more than one piece";
+    public const string UnknownFace = "a round face of a body has no known form for the touch";
     public const string NoMass = "the mass of a body is not known";
     public const string MassNotSure = "the mass of a body is not sure";
     public const string NotCounted = "a body does not count in the mass because of its role";

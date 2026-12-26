@@ -15,7 +15,10 @@ public readonly record struct GroundPart(int Group, int Part);
 // On      the part that carries the plane. Point and Normal are then in its frame. Null: the plane is in the world.
 // Motion  how a floor moves in the world, at each time. Point and Normal are then in the frame of the floor. Null: it stands. It changes little by little: the
 //         step does not look for a jump.
-public sealed record GroundPlane(GroundPart? On, Vector3D Point, Vector3D Normal, Func<double, BodyMotion>? Motion = null);
+//
+// Edge    not a face, but an edge of the part, through the point and along this unit vector. Length 0: a corner at the point. A ball touches it at its nearest
+//         place, and Normal does not count. An edge of the other part touches it where the two cross: the real normal is across both, on the side of Normal.
+public sealed record GroundPlane(GroundPart? On, Vector3D Point, Vector3D Normal, Func<double, BodyMotion>? Motion = null, Vector3D? Edge = null);
 
 // A corner, a ball or a rim that can touch a plane. Centre is in the frame of the part. Radius 0: a corner. Friction is the one coefficient of this run (ADR-0402 item 7).
 //
@@ -23,8 +26,10 @@ public sealed record GroundPlane(GroundPart? On, Vector3D Point, Vector3D Normal
 //       at each end. A hole for an axle has none: it does not touch.
 //
 // Bounce  the part of the push that comes back in a shock, from 0 to 1, for this run (BounceRuns). Null: nobody gave it, and a shock of this point gives no number.
+//
+// Edge    the unit vector along an edge of the part, through the centre. It touches only an edge of the other part. Null: not an edge.
 public sealed record GroundPoint(string Id, GroundPart Of, Vector3D Centre, double Radius, GroundPlane Plane, double Friction, ValueState Status, Vector3D? Axis = null,
-    double? Bounce = null);
+    double? Bounce = null, Vector3D? Edge = null);
 
 // Which shock of one instant comes first. Nobody knows it, so a run looks at three orders (section 6.5).
 public enum ShockOrder
@@ -62,7 +67,15 @@ public readonly record struct ContactState(bool IsClosed, Vector3D Force, Vector
 
 // One instant, in s. The next step needs nothing else, so a program can save it, put it back and get the same bits (section 5). Efforts are what the frictions,
 // then the orders of the joints, gave in the last step: the search of the next pushes starts there. Nobody changes its lists.
-public sealed record GroundState(double Time, GroupState[] Groups, ContactState[] Contacts, double[] Efforts);
+public sealed record GroundState(double Time, GroupState[] Groups, ContactState[] Contacts, double[] Efforts)
+{
+    // Which places of the real shapes touch, one for each contact (SolidStep). Null: the contacts are the points of a list that does not change.
+    public ContactName[]? Names { get; init; }
+}
+
+// The name of a contact between two shapes. The number stays the same in the whole calculation. Pair: the pair of parts. IsOnFirst: the force is the one on the
+// first part of the pair, and not on the second one. Patch: the two flat faces that lie one on the other (-1: none). They remember together that they touch.
+public readonly record struct ContactName(int Id, int Pair, bool IsOnFirst, long Patch);
 
 // The work in one piece of a step, in J. Pushes: the contacts, the frictions, the motors and the pushes from outside. Landings: what a point loses when it comes to its plane.
 // Corrections: what the weight gives when the step puts a point back on its plane. It is an error, not a part of the motion.
@@ -89,6 +102,13 @@ public sealed record GroundPiece(
 
     // A shock of this landing was too slow for a bounce, and one of its points has a bounce, or nobody knows it.
     public bool HasSlowShock { get; init; }
+
+    // How near a place that came to a flat face was to the border of this face, in m, by name (SolidStep). On the other side of the border, the motion is another
+    // one, so these distances must settle too.
+    internal (int Name, double Distance)[]? Borders { get; init; }
+
+    // The number of a point that stays the same when the list of the points changes.
+    internal int Name(int point) => End.Names?[point].Id ?? point;
 
     // The point was open at the start and came to its plane, or a rim fell flat.
     internal bool HasTouched(int point)

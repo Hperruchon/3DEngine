@@ -46,6 +46,7 @@ Design.Tests.Mechanics.Ground.GroundShapeTests | Design.Tests/Mechanics/Cases/Gr
 Design.Tests.Mechanics.Ground.MachineStandTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.GroundShockTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.ShockWordTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
+Design.Tests.Mechanics.Ground.SolidStepTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.SlopeWalkerTests | Design.Tests/Mechanics/Cases/Ground/GND-18.json
 Design.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
 Design.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
