@@ -59,9 +59,18 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
         return answer.Result;
     }
 
-    // The function permits 1 degree.
-    private static Task<Guid> Hold(MachineReaderTests.Project project, Guid trunk, string orders)
-        => project.Do(new AddMotionCommand { MotionName = "Hold", Orders = orders, HeldBodyIds = trunk.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1, AllowedTurn = "1" }, "motionId");
+    private static List<ResultLine> Motors(CalculationAnswer answer) => [.. answer.Lines.Where(line => line.Name.StartsWith("motor", StringComparison.Ordinal))];
+
+    // An arm of 100 mm on one side of a trunk of 20 mm, with its motor. It goes from the axis at x = 10 to x = 100, so its middle is 40 mm away.
+    private static async Task<(Guid Body, Guid Motor)> Arm(MachineReaderTests.Project project, Guid trunk, string face, int side, string mass, string[] sheet)
+    {
+        var body = await project.Box((0, side, 5), (100, 10, 10), mass);
+        var pivot = await project.Join(JointRecord.Pivot, trunk, face, body);
+        return (body, await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", sheet), JointId = pivot }, "motorId"));
+    }
+
+    private static Task<Guid> Hold(MachineReaderTests.Project project, Guid trunk, string orders, string permitted = "1", double? delay = null)
+        => project.Do(new AddMotionCommand { MotionName = "Hold", Orders = orders, HeldBodyIds = trunk.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1, AllowedTurn = permitted, AcceptedDelay = delay }, "motionId");
 
     private static double Number(ResultLine line, string name) => Assert.Single(line.Numbers, number => number.Name == name).Value;
 
@@ -84,6 +93,52 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
         Assert.All(answer.SelfChecks, check => Assert.True(check.Passed, check.Name));
     }
 
+    // The review of S4.3: the arm arrives 5.94 degrees late, and the function permits 5.935. The first calculation, which is less exact, puts the lag of the strongest run at 0.103676 rad
+    // with a change of 0.0000045, and the exact one at 0.103540, below the limit of 0.103585. So "refused" is false.
+    [Theory]
+    [InlineData("5.934", "depends")]
+    [InlineData("5.936", "depends")]
+    [InlineData("2", "refused")]
+    public async Task A_Less_Exact_Calculation_Does_Not_Refuse_Near_The_Limit(string permitted, string word)
+    {
+        var project = new MachineReaderTests.Project();
+        var trunk = await project.Box((-10, -10, -10), (20, 20, 20));
+        var pivot = await project.Join(JointRecord.Pivot, trunk, "+y", await project.Box((0, 10, -10), (100, 20, 20), "100"));
+        await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", CheckMotionTests.Motor("0.0406370273", "45.0321685", "1/min", "5", "0.00001286")), JointId = pivot }, "motorId");
+        var orders = $$"""[{"do":"start","axis":"joint:{{pivot}}","at":"-91","unit":"deg"},{"do":"moveTo","axis":"joint:{{pivot}}","to":"-128","unit":"deg","in":"0.12768604"}]""";
+        Assert.Equal(word, Verdicts.Token(Motors(await Check(project, await Hold(project, trunk, orders, permitted, 10)))[0].Verdict));
+    }
+
+    // Two arms that stand still. The run that the motors with room have together takes the high mass of the light arm, 120 g, and its motor is too weak for it. So this motor has a
+    // check with its own run and its middle mass.
+    [Fact]
+    public async Task Each_Check_Of_The_Program_Has_A_Real_Motor()
+    {
+        var project = new MachineReaderTests.Project();
+        var trunk = await project.Box((0, 0, 0), (20, 20, 20));
+        await Arm(project, trunk, "+y", 20, "187.5", CheckMotionTests.Motor("5", "60", "1/min", "3"));
+        var (light, _) = await Arm(project, trunk, "-y", -10, "62.5", CheckMotionTests.Motor("0.03", "60", "1/min", "3"));
+        await project.Do(new SetBodyMassCommand { BodyId = light, MassLow = "5", MassHigh = "120", State = "measured", Source = "Written for the test." });
+        var answer = await Check(project, await Hold(project, trunk, "[]"));
+
+        Assert.Equal(2, answer.SelfChecks.Count);
+        Assert.All(answer.SelfChecks, check => Assert.True(check.Passed, check.Name));
+    }
+
+    // With no effort with no end in the two sheets, the part of the blocked effort gives the order: 0.02 for the heavy arm of 5 kg, and 1.2 for the light one.
+    [Fact]
+    public async Task A_Sheet_With_No_Rated_Effort_Has_Its_Place_From_The_Blocked_Effort()
+    {
+        var project = new MachineReaderTests.Project();
+        var trunk = await project.Box((0, 0, 0), (20, 20, 20));
+        string[] Sheet(string stall) => CheckMotionTests.Without(CheckMotionTests.Motor(stall, "60", "1/min", "1"), "ratedTorque");
+        await Arm(project, trunk, "+y", 20, "5000", Sheet("100"));
+        var light = await Arm(project, trunk, "-y", -10, "62.5", Sheet("0.02"));
+        var motors = Motors(await Check(project, await Hold(project, trunk, "[]")));
+        Assert.Equal(["not-verified", "not-verified"], motors.Select(line => Verdicts.Token(line.Verdict)));
+        Assert.Equal("motor " + light.Motor, motors[0].Name);
+    }
+
     // An arm of two bars of 100 g is held level. The motor of the knee is much too weak, so the second bar falls. At the bottom it pulls with 2.5 times its weight, and the hip then
     // needs 0.29 N.m, which is more than its 0.24 N.m. The order asks 0.2 N.m from it, so the hip alone has room, and the check of the program must not fail.
     [Fact]
@@ -101,7 +156,7 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
             await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", CheckMotionTests.Motor(stall, "300", "1/min", "5")), JointId = joint }, "motorId");
 
         var answer = await Check(project, await Hold(project, trunk, """[{"do":"wait","for":"0.3"}]"""));
-        Assert.Equal(["refused", "depends"], answer.Lines.Where(line => line.Name.StartsWith("motor", StringComparison.Ordinal)).Select(line => Verdicts.Token(line.Verdict)));
+        Assert.Equal(["refused", "depends"], Motors(answer).Select(line => Verdicts.Token(line.Verdict)));
         Assert.All(answer.SelfChecks, check => Assert.True(check.Passed, check.Name));
         Assert.Single(answer.SelfChecks);
     }
@@ -124,17 +179,11 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
         {
             var project = new MachineReaderTests.Project();
             var trunk = await project.Box((0, 0, 0), (20, 20, 20));
-            async Task<Guid> Arm(string face, int side, string mass, string rated, string gears)
-            {
-                var pivot = await project.Join(JointRecord.Pivot, trunk, face, await project.Box((0, side, 5), (100, 10, 10), mass));
-                return await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", [.. CheckMotionTests.Without(CheckMotionTests.Motor("5", "60", "1/min", rated), "gearLimit"), Gears(gears)]), JointId = pivot }, "motorId");
-            }
-
-            // The arm goes from the axis at x = 10 to x = 100, so its middle is 40 mm away.
-            Task<Guid> Heavy() => Arm("+y", 20, "187.5", heavyRated, heavyGears);
-            Task<Guid> Light() => Arm("-y", -10, "62.5", lightRated, lightGears);
+            string[] Sheet(string rated, string gears) => [.. CheckMotionTests.Without(CheckMotionTests.Motor("5", "60", "1/min", rated), "gearLimit"), Gears(gears)];
+            async Task<Guid> Heavy() => (await Arm(project, trunk, "+y", 20, "187.5", Sheet(heavyRated, heavyGears))).Motor;
+            async Task<Guid> Light() => (await Arm(project, trunk, "-y", -10, "62.5", Sheet(lightRated, lightGears))).Motor;
             Guid[] added = isTurned ? [await Light(), await Heavy()] : [await Heavy(), await Light()];
-            var motors = (await Check(project, await Hold(project, trunk, "[]"))).Lines.Where(line => line.Name.StartsWith("motor", StringComparison.Ordinal)).ToList();
+            var motors = Motors(await Check(project, await Hold(project, trunk, "[]")));
             Assert.Equal("motor " + added[first == "heavy" == isTurned ? 1 : 0], motors[0].Name);
             Assert.Equal(words, string.Join(' ', motors.Select(line => Verdicts.Token(line.Verdict))));
         }

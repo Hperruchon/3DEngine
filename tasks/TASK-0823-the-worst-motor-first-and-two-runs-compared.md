@@ -79,3 +79,13 @@ A machine with several motors gives its worst motor first, with the instant. An 
 
 - 2026-12-26: The row is open.
 - 2026-12-26: The first run of the leg took 4.8 minutes and gave "not verified". A late motor now has its own runs. The code, the tests and ADR-0408 exist. The review is next.
+- 2026-12-26: `main` at v0.763 was taken in, with no conflict. The review found one high, three medium and one low finding. All are corrected.
+
+## Method
+
+Self-review: another agent looked at the diff. It found no false "good", one high, three medium and one low finding: a less exact calculation refused a motor near its limit, the
+last change of a lag had the name "possible error", a self check passed with a motor that was not real, a sheet with no rated effort gave a wrong first motor, and two texts promised
+an instant that is not always there. All are corrected. Its cases are tests, except the texts.
+Eight faults were planted, and each one fails a test: the order of the motors (two), a late joint in the run of the others, an instant with no search, an absent number as 0, the small change as
+the error, a rated effort of 1 N.m, and a run that throws in place of the own run of a motor. The first run of two of them was not caught, so two tests are new.
+120 random motors were compared with the formula by hand: 48 good, 42 "depends", 30 refused, and no word disagrees.

@@ -77,7 +77,7 @@ internal sealed class MotionCheck
     private readonly MotionState start;
     private readonly Drive?[] drives;
     private readonly List<SelfCheck> checks = [];
-    private (FollowedOrder?[]? Joints, MotionFault? Fault)? withRoom;
+    private (HashSet<int> Real, IReadOnlyList<FollowedOrder?>? Joints, MotionFault? Fault)? withRoom;
 
     private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop)
     {
@@ -224,7 +224,7 @@ internal sealed class MotionCheck
                 if (load.Share is { } share && double.IsFinite(share))
                     found.Add(new("part of the motor that the motion uses", share, "1"));
                 // The blocked effort and the speed, or the effort that the motor gives with no end: the one that is nearer to its limit.
-                found.Add(new("instant of the worst moment", load.Share * sheet.RatedAtJoint > load.Highest ? load.Instants.Share!.Value : load.Instants.Highest, "s"));
+                found.Add(new("instant of the worst moment", load.Share is { } of && of >= sheet.PartOfRated(load) ? load.Instants.Share!.Value : load.Instants.Highest, "s"));
                 if (double.IsFinite(over))
                     found.Add(new("first instant at which the motion asks more than the weakest motor gives", over, "s"));
             }
@@ -235,7 +235,7 @@ internal sealed class MotionCheck
             var (factor, place) = IsPivot(joint) ? (1 / SineCosine.Degree, "deg") : (1000, "mm");
             found.Add(new("largest lag", lag.LargestLag * factor, place));
             found.Add(new("lag at the end", lag.LagAtEnds * factor, place));
-            found.Add(new("possible error of these lags", lag.Error * factor, place));
+            found.Add(new("difference between the last two calculations of these lags", lag.Error * factor, place));
         }
 
         return new(new(name, word, reason, found), used, over);
@@ -261,7 +261,7 @@ internal sealed class MotionCheck
                 middle.Load = load;
             if (drive.Values is not { } values || load.Share is not { } share)
                 return new(Verdict.NotVerified, double.NaN);
-            var part = Math.Max(share, load.Highest / values.RatedAtJoint);
+            var part = Math.Max(share, values.PartOfRated(load));
             (used, over) = (Math.Max(used, part), Math.Min(over, load.Instants.Over ?? over));
             var time = values.TimeWord(load, Side(sides, own.Stall));
             var follow = Follow(step, share, sides, isMiddle);
@@ -305,40 +305,50 @@ internal sealed class MotionCheck
             FollowedOrder? found = null;
             if (!hasRoom)
             {
+                var word = Verdict.NotVerified;
                 foreach (var less in LessExact)
                 {
                     (var list, var why) = FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, less * SmallestGap(), stop);
                     stop.ThrowIfCancellationRequested();
                     found = list?[joint];
                     fault ??= why;
-                    // Only "refused" can come before the exact calculation: the lag is above the limit by more than ten times its error.
-                    if (found is null || Word(found) == Verdict.Refused)
+                    word = found is null ? Verdict.NotVerified : Word(found, less * SmallestGap());
+                    // Only "refused" can come before the exact calculation.
+                    if (word is Verdict.NotVerified or Verdict.Refused)
                         break;
                 }
 
                 followed = isMiddle ? found : followed;
-                return found is null ? Verdict.NotVerified : Word(found);
+                return word;
             }
 
             if (withRoom is null)
             {
                 var loads = MotorLoad.Of(Step(sides, item => item.Values is not null)!, OutsideTimes.None, orders.End, out _, stop);
                 stop.ThrowIfCancellationRequested();
-                var (list, why) = FollowedOrder.Of(Step(sides, item => item.Values is not null && loads?[item.Joint]?.Share < 1 - NearTheEnd)!, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
-                stop.ThrowIfCancellationRequested();
-                withRoom = (list?.ToArray(), why);
+                HashSet<int> real = [.. drives.OfType<Drive>().Where(item => item.Values is not null && loads?[item.Joint]?.Share < 1 - NearTheEnd).Select(item => item.Joint)];
+                var (list, why) = FollowedOrder.Of(Step(sides, item => real.Contains(item.Joint))!, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
+                withRoom = (real, list, why);
             }
 
-            fault ??= withRoom.Value.Fault;
-            followed = found = withRoom.Value.Joints?[joint];
+            // The masses of this motor are not always the ones of the run of the others. A motor that was not real there is not checked by it.
+            var (joints, reason) = withRoom.Value.Real.Contains(joint) ? (withRoom.Value.Joints, withRoom.Value.Fault)
+                : FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
+            stop.ThrowIfCancellationRequested();
+            fault ??= reason;
+            followed = found = joints?[joint];
             if (found is null)
                 return Verdict.NotVerified;
             var agrees = found.Word(null, null) == Verdict.Good || found.Status <= ValueState.Supposed;
             checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
             return agrees ? Verdict.Good : Verdict.NotVerified;
 
+            // The last change of a lag can be much smaller than its error. So "refused" needs a lag above its limit by the whole margin of the calculation.
+            Verdict Word(FollowedOrder of, double margin)
+                => WordOf(of) is var word && word == Verdict.Refused ? WordOf(of with { Error = Math.Max(of.Error, margin / 10) }) : word;
+
             // A joint that only holds is at the end of its order at each instant.
-            Verdict Word(FollowedOrder of) => of.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);
+            Verdict WordOf(FollowedOrder of) => of.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);
         }
     }
 
@@ -547,7 +557,8 @@ internal sealed class MotionCheck
         public ValueState State { get; }
         public bool IsNotSure { get; }
 
-        public double RatedAtJoint => (Rated is null ? 1 : Of(Rated, 0)) / Math.Abs(Ratio);
+        // The part of the effort with no end that the motion uses, or 0 when the sheet does not give this effort.
+        public double PartOfRated(MotorLoad load) => Rated is null ? 0 : load.Highest * Math.Abs(Ratio) / Of(Rated, 0);
 
         // The word for the efforts in time. A protection cuts after a time that has two sides: a motor that only its low side refuses is not refused.
         public Verdict TimeWord(MotorLoad load, double stall)

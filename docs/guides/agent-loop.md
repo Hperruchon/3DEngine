@@ -220,7 +220,8 @@ refused, or an answer does not have its shape, the test fails.
   `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone (ADR-0808).
 - **Check a motion.** `CheckMotion` takes `motionId`, and `volts` when the sheet of a motor has several voltages. Start it with `POST /runs`: a motor that is really late can take half a
   minute. The answer has one line for each motor, for each joint with no motor, for each spring, and one line `contact`. Each line has its `verdict`, its `reason` and its numbers, such as the
-  highest effort and the largest lag. The worst line is first. The line of a motor has the instant of its worst moment, and the first instant at which it is too weak (ADR-0408). A motor that is too weak is `refused`, and its two efforts are in the line. For a word, the sheet of the motor needs `stallTorque`, `stallAmps`,
+  highest effort and the largest lag. The worst line is first. The line of a motor has the instant of its worst moment, and the first instant at which it is too weak for its speed. A motor that only passes
+  the limit of its gears or its effort with no end does not have this second instant (ADR-0408). A motor that is too weak is `refused`, and its two efforts are in the line. For a word, the sheet of the motor needs `stallTorque`, `stallAmps`,
   `freeSpeed`, `freeAmps`, `ratedTorque` or `ratedAmps`, `rotorInertia`, `gearRatio`, `holdFriction`, `slideFriction` and `play`, with `low` and `high` when they are known. A slider needs a
   transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
