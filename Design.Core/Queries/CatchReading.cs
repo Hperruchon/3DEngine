@@ -22,7 +22,7 @@ internal sealed record CatchReading(
     IReadOnlyList<FitRecord> Fits, IReadOnlyList<string> Holders, bool HasContact)
 {
     // The number of the method of the calculation: another number makes each kept result out of date.
-    private const int Method = 1;
+    private const int Method = 2;
 
     // The two bodies are live ones.
     public static CatchReading Of(Document document, StrengthCheckRecord check, BodyRecord? lid, BodyRecord? box)

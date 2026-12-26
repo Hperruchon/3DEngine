@@ -1,13 +1,13 @@
 ---
 id: 0615
 title: CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0213', '0250']
-amended-by: []
+amended-by: ['0816']
 affects:
   - Design.Making/PlatePosition.cs
   - Design.Making/PrinterPlate.cs

@@ -17,11 +17,40 @@ public sealed record CheckMakingQuery : Query
 
 // Verdict is the word of the worst line, those of the parts too, and "not-verified" when no line exists. Lines has the order of CheckFits. A line for a
 // surface in the air comes after the line of its gap. Parts has each body that a person makes, and no bought part.
-public sealed record MakingCheckInfo(string Verdict, IReadOnlyList<MakingLine> Lines, IReadOnlyList<PartCheck> Parts);
+public sealed record MakingCheckInfo(string Verdict, IReadOnlyList<MakingLine> Lines, IReadOnlyList<PartCheck> Parts)
+{
+    // Row B7.3 (ADR-0816): one line for each saved question about a catch of these bodies. Verdict counts them.
+    public IReadOnlyList<MadeCatch> Catches { get; init; } = [];
+}
+
+// How a printed catch comes out. Verdict is the word of CheckCatch about the lid alone, and "not-verified" when a value of the print is missing.
+public sealed record MadeCatch(Guid StrengthCheckId, string Verdict, string? Reason)
+{
+    public IReadOnlyList<MissingValue> Missing { get; init; } = [];
+
+    // What CheckCatch supposes: words of CatchWords.
+    public IReadOnlyList<string> Supposes { get; init; } = [];
+
+    public string NotCounted { get; } = "things that lie on the lid";
+}
+
+// The face of a part that lies on the plate of the printer, with the area in mm2 of each flat face there. Face is null when the body has no such face.
+// Calculated is false when a person typed which side is down. Reason is not null when the face is not sure, so no height of this part has a word.
+public sealed record PlateFace(Guid BodyId, DatumReference? Face, double Area, bool Calculated, string? Reason)
+{
+    // A round face that can come lower than the plate. The check does not know its lowest point.
+    public DatumReference? UnknownFace { get; init; }
+}
+
+// The gap with one thickness of the layers, in mm. PrintedGaps are the gaps with no other error, and Worst is the gap between the worst parts.
+public sealed record LayerChoice(double Layer, IReadOnlyList<double> PrintedGaps, MadeRange Worst, string Verdict);
 
 // ADR-0615 (row B7.4, TASK-1224): one body on the plate of its printer, and its thinnest wall.
 public sealed record PartCheck(Guid BodyId, Guid? ProcessId, PlateLine Plate, WallLine Wall)
 {
+    // The face on the plate, for a part with layers.
+    public PlateFace? PlateFace { get; init; }
+
     // Row B7.10: the surfaces in the air while the part is printed. They are information and change no word. Null when nobody said that the part is made in
     // layers or which side is down, or when its shape was not read.
     public AirSurfaces? InAir { get; init; }
@@ -85,6 +114,25 @@ public sealed record MakingLine(string Verdict, string? Reason)
     // The two sizes, the one of the body A first. Empty when no gap was measured.
     public IReadOnlyList<MadeSize> Sizes { get; init; } = [];
 
+    // For a gap along the direction in which the layers go up. The gaps that the layers give with no other error: two of them when a face is in the middle of
+    // a layer.
+    public IReadOnlyList<double> PrintedGaps { get; init; } = [];
+
+    // What the word supposes: layers of one thickness. Null for a gap that has no height.
+    public string? Supposes { get; init; }
+
+    // The answer for the usual thicknesses, when the word is not "good" and the other values are known.
+    public IReadOnlyList<LayerChoice> Layers { get; init; } = [];
+
+    // True when no other height of the slot has a better word with these layers.
+    public bool NoHeightWorks { get; init; }
+
+    public IReadOnlyList<PlateFace> PlateFaces { get; init; } = [];
+
+    // For a surface in the air: how much it can go down, in mm, before it touches the other part in the worst case. CanRub is true when the typed drop is more.
+    public double? PermittedDrop { get; init; }
+    public bool CanRub { get; init; }
+
     // What the project must have before this line can have a word.
     public IReadOnlyList<MissingValue> Missing { get; init; } = [];
 
@@ -113,7 +161,11 @@ public static class MakingReason
     public const string Drawing = "see the drawn gap";
     public const string NoRule = "no rule for this function";
     public const string Tilted = "tilted gap";
-    public const string Layers = "layers not calculated";
+    public const string LayersDecide = "the layers decide";
+    public const string FixedLayers = "layers of one thickness";
+    public const string NoPlateFace = "no flat face known on the plate";
+    public const string AcrossLayers = "arm not flat in the layers";
+    public const string Catch = "see the check of the catch";
     public const string PartsDecide = "the made parts decide";
     public const string OutOfRange = "errors larger than the range";
     public const string SurfaceInAir = "surface in the air";

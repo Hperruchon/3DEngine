@@ -143,8 +143,11 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   The word is for the drawn place.
   Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
-- `CheckMaking` gives a word for the gap between made parts, when `CheckFits` can measure it (ADR-0613). A gap along the direction down of a print, a tilted gap and
-  the function `press` are "not verified". The sag of a lip in the air has a line, but no number. The errors of a print are those of a table, before the person measures the printer.
+- `CheckMaking` gives a word for the gap between made parts, when `CheckFits` can measure it (ADR-0613). A tilted gap and the function `press` are "not verified".
+  The errors of a print are those of a table, before the person measures the printer.
+- `CheckMaking` counts a gap in height with layers of one thickness (ADR-0816). Layers of different thicknesses are not counted. The app does not know how much a lip in the
+  air goes down, so its line is "not verified" before a person types `lipDrop`. A file of triangles, and a part with a round face that can come under the plate, have
+  no sure face on the plate, so their heights are "not verified".
 - `CheckMaking` says if a part goes on the plate of its printer, and if its thinnest wall is thick enough (ADR-0615). The person types the plate, because the library
   gives one for each printer. The word is about the size only: it counts no border, no support, and not how the part holds on the plate. A torus that is larger than the plate is "not-verified" and not "refused".
 - The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.

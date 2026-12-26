@@ -356,7 +356,7 @@ public sealed class ObjectFileTests
 
         var lip = Assert.Single(info.Lines, line => line.SurfaceBodyId is not null);
         Assert.Equal((word, MakingReason.SurfaceInAir, file.Body("box"), new MissingValue(file.Body("box"), "lipDrop")), (lip.Verdict, lip.Reason, lip.SurfaceBodyId!.Value, Assert.Single(lip.Missing)));
-        Assert.Contains(info.Lines, line => line.FitId == lip.FitId && line is { SurfaceBodyId: null, Reason: MakingReason.Layers });
+        Assert.Contains(info.Lines, line => line.FitId == lip.FitId && line is { SurfaceBodyId: null, Reason: MakingReason.ValueMissing } && line.Missing.Any(missing => missing.Key == "layer"));
         Assert.Contains(info.Lines, line => line.Reason == MakingReason.PartsDecide && line.Best is { Low: > 0.25 and < 0.26 });
         Assert.Equal("not-verified", info.Verdict);
     }

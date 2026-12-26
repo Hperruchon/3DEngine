@@ -1,13 +1,13 @@
 ---
 id: 0613
 title: CheckMaking gives the gap between made parts, from the errors of the process of each part
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0816']
 affects:
   - Design.Making/**
   - Design.Values/FitTable.cs
