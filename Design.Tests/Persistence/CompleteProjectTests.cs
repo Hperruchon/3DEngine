@@ -113,14 +113,18 @@ public sealed class CompleteProjectTests : IDisposable
             file.SetLength(CompleteProject.MaximumBytes + 1);
         }
 
-        var before = GC.GetTotalAllocatedBytes();
-        var error = await Unpack();
+        // The first pass has no wait, so the count of this thread is the whole memory of the refusal. Other tests run at the same time.
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var refusal = Unpack();
+        var taken = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(refusal.IsCompleted);
+        var error = await refusal;
 
         Assert.Equal(DiagnosticCodes.IoCompleteRefused, error?.Code);
         Assert.Contains(reason, error!.Message, StringComparison.Ordinal);
         Assert.Equal(0, _checks);
         Assert.Equal([Zip], Directory.EnumerateFileSystemEntries(_folder));
-        Assert.True(GC.GetTotalAllocatedBytes() - before < 100_000_000, "A refusal takes at most 100 MB more memory.");
+        Assert.True(taken < 100_000_000, $"The refusal took {taken} bytes. It can take at most 100 MB.");
     }
 
     // The engine refuses the document of a good ZIP file, so its assets do not go to the store.
