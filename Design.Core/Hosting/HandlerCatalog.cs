@@ -217,6 +217,7 @@ public static class HandlerCatalog
         new CheckElectricQueryHandler(), // ADR-0813 item 9, TASK-1635
         new GetStrengthChecksQueryHandler(), // ADR-0814 item 3, TASK-1639
         new CheckCatchQueryHandler(), // ADR-0814 item 4, TASK-1639
+        new GetMeasuredErrorsQueryHandler(), // ADR-0827 item 3, TASK-1660
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)

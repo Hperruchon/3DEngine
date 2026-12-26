@@ -327,7 +327,7 @@ names. Do not read all of them.
 | [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245, 0265 | — |
 | [0610](0610-the-process-of-a-body.md) | A body has a process and a direction down, and the data sheets of the processes come with the app | Accepted | Contracts, calculation | 0604, 0805 | — |
 | [0611](0611-the-order-looks-for-the-first-shared-volume.md) | The order of assembly looks for the first shared volume of a move | Accepted | Kernel, queries, assembly | 0196, 0200, 0206, 0283 | — |
-| [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Amended | Contracts, calculation | — | 0816 |
+| [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Amended | Contracts, calculation | — | 0816, 0827 |
 | [0615](0615-the-plate-and-the-wall-of-each-part.md) | CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough | Amended | Contracts, calculation | 0213, 0250 | 0816 |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
@@ -351,6 +351,7 @@ names. Do not read all of them.
 | [0823](0823-a-review-after-thirty-milestones-and-no-list-of-files.md) | A review follows thirty product milestones, and a record lists no files | Accepted | Process | — | — |
 | [0824](0824-most-of-a-row-is-its-code.md) | Most of the work of a row is its code, with fewer tests, reviews and planted faults | Accepted | Process, run | 0614 | — |
 | [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Accepted | Calculation, queries | 0821 | — |
+| [0827](0827-the-measures-of-a-person.md) | A person can measure his own parts, and the measures give the errors of his process | Accepted | Contracts, calculation | 0613 | — |
 
 ## Topics
 

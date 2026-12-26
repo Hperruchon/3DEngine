@@ -115,20 +115,4 @@ public sealed class GetComponentBodyStepsQueryHandler : IQueryHandler
     private static double Number(string? text) => double.Parse(text!, NumberStyles.Float, CultureInfo.InvariantCulture);
 
     private static Task<QueryHandlerResult> Refused(CommandHandlerResult refusal) => Task.FromResult(QueryHandlerResult.Failure(refusal.Error!));
-
-    // The identifiers come from the one of the query, so two answers never share one, and the steps can name each other.
-    private sealed class StepList(Guid query)
-    {
-        private readonly List<CommandStep> _all = [];
-
-        public IReadOnlyList<CommandStep> All => _all;
-
-        public Guid Add<T>(T handler, Func<Guid, Command> make)
-            where T : ICommandHandler, ICommandEncoder
-        {
-            var command = make(GeometryKeys.Derive(query, new Guid(_all.Count, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)));
-            _all.Add(new(handler.CommandName, handler.SchemaVersion, command.CommandId, handler.Encode(command)));
-            return command.CommandId;
-        }
-    }
 }

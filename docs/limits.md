@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 59 of the 123 commands and 22 of the 56 queries
+**Promise 8, the same commands for all.** The window sends 59 of the 123 commands and 22 of the 57 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 64 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
@@ -172,7 +172,8 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
 - `CheckMaking` gives a word for the gap between made parts, when `CheckFits` can measure it (ADR-0613). A tilted gap and the function `press` are "not verified".
-  The errors of a print are those of a table, before the person measures the printer.
+  The errors of a print are those of a table, before the person measures the printer. `GetMeasuredErrors` gives the errors from 5 to 20 measured parts (ADR-0827). For a size above
+  50 mm, the measures of short parts give at most "it depends". The error of the calliper, 0.03 mm, has no source. The window does not show the measuring piece.
 - `CheckMaking` counts a gap in height with layers of one thickness (ADR-0816). Layers of different thicknesses are not counted. The app does not know how much a lip in the
   air goes down, so its line is "not verified" before a person types `lipDrop`. A file of triangles, and a part with a round face that can come under the plate, have
   no sure face on the plate, so their heights are "not verified". Two round faces can come under the plate by less than 0.25 % of their radius with no word: a round edge or an

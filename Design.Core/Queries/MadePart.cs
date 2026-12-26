@@ -1,3 +1,4 @@
+using System.Globalization;
 using Design.Contracts;
 using Design.Contracts.Data;
 using Design.Core.Commands;
@@ -8,7 +9,7 @@ using Design.Values;
 namespace Design.Core.Queries;
 
 // ADR-0613 items 2 and 7 (row B7.2, TASK-1221): what the project says about how one body is made. A value with a condition is not used: nothing says
-// that this part has the condition. A value that is absent goes in the list of the missing ones, and no other value takes its place.
+// that this part has the condition, except the length of its measured parts (ADR-0827 item 4). A value that is absent goes in the list of the missing ones, and no other value takes its place.
 internal sealed class MadePart
 {
     public const string Inside = "inside", Hole = "hole", Outside = "outside";
@@ -23,6 +24,7 @@ internal sealed class MadePart
 
     private readonly Dictionary<string, DataValue> _values = [];
     private readonly HashSet<string> _limits = [];
+    private readonly List<(string Key, double UpTo, LowHigh Limit)> _long = [];
     private readonly IReadOnlyList<SizeError> _errors = [];
 
     private MadePart(Document document, BodyRecord body, Guid? process)
@@ -47,8 +49,21 @@ internal sealed class MadePart
         foreach (var value in values.Where(value => value.Condition is null))
             _values.TryAdd(value.Key, value);
         _limits.UnionWith(values.Where(IsLimit).Select(value => value.Key));
+        foreach (var value in values.Where(value => IsLimit(value) && ValueStates.Read(value.State) == ValueState.Measured))
+        {
+            if (SizeOf(value.Condition) is { } upTo)
+                _long.Add((value.Key, upTo, DataValues.Numbers(value, "mm")));
+        }
+
         _errors = DataSheetText.Read(sheet.Text).Sheet!.Errors;
     }
+
+    // ADR-0827 item 4: the condition of a measured limit that comes from parts longer than MeasuredSizes.ShortUpTo.
+    public static string UpTo(double size) => string.Create(CultureInfo.InvariantCulture, $"up to {size:0.####} mm");
+
+    private static double? SizeOf(string? condition)
+        => condition is not null && condition.StartsWith("up to ", StringComparison.Ordinal) && condition.EndsWith(" mm", StringComparison.Ordinal) && condition.Length > 9
+            && double.TryParse(condition[6..^3], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var size) ? size : null;
 
     public static MadePart Of(Document document, BodyRecord body, Guid? process) => new(document, body, process);
 
@@ -126,7 +141,8 @@ internal sealed class MadePart
             }
 
             var measured = low.State == ValueState.Measured && high.State == ValueState.Measured;
-            return (PartError.OfLimits(low.Number, high.Number, Weaker(low.State, high.State), measured), null, null);
+            return (measured && band > MeasuredSizes.ShortUpTo + FitTable.OnLimit ? Longer(low.Number, high.Number, lowKey, highKey, band)
+                : PartError.OfLimits(low.Number, high.Number, Weaker(low.State, high.State), measured), null, null);
         }
 
         if (_errors.Where(line => line.Error.Key == feature).ToList() is { Count: > 0 } lines)
@@ -159,6 +175,20 @@ internal sealed class MadePart
                 && DataSheetText.Read(sheet.Text).Sheet!.Errors.Count == 0);
 
     // A limit that the sheet knows, with a condition or not.
+    // The error of a long part goes from the one of a short part to the one of a longer part, so it is inside the limits of both. With no longer part the app
+    // supposes that the short one tells enough, and a guess never gives "good".
+    private PartError Longer(double low, double high, string lowKey, string highKey, double band)
+    {
+        foreach (var ends in _long.Where(item => item.UpTo >= band - FitTable.OnLimit).GroupBy(item => item.UpTo).OrderBy(group => group.Key))
+        {
+            var (lows, highs) = (ends.Where(item => item.Key == lowKey).Select(item => item.Limit.Low ?? item.Limit.Value), ends.Where(item => item.Key == highKey).Select(item => item.Limit.High ?? item.Limit.Value));
+            if (lows.Min() is { } least && highs.Max() is { } most)
+                return PartError.OfLimits(Math.Min(Math.Min(low, least), most), Math.Max(Math.Max(high, most), least), ValueState.Measured, measured: true);
+        }
+
+        return PartError.OfLimits(low, high, ValueState.Supposed, measured: true);
+    }
+
     private static bool IsLimit(DataValue value) => LimitKeys.Contains(value.Key) && ValueStates.Read(value.State) is > ValueState.Unknown;
 
     private static ValueState Weaker(ValueState a, ValueState b) => a < b ? a : b;

@@ -32,27 +32,10 @@ public sealed partial class MadeGapTests
         Assert.Equal((null, null, null, null), (FitTable.Width(5, 20), FitTable.Width(15, 20), FitTable.Width(9, 0), FitTable.Width(9, -4)));
     }
 
-    // M7-13 and M7-14: the errors that measured parts have. Row B7.9 calculates them from the measures.
+    // The middle is below the range, so more care does not repair the drawing. MeasuringPieceTests has M7-13 and M7-14.
     [Fact]
-    public void Measured_Parts_Have_The_Gaps_Of_M7_13_And_M7_14()
-    {
-        var (five, ten) = (MakingCase.Read("M7-13"), MakingCase.Read("M7-14"));
-        var few = new MadeGap(0.33, Slide, Measured(-0.160543212, 0.060543212), Measured(-0.060543212, 0.160543212));
-        five.Is("drawn 0.33 becomes, low", few.Worst.Low);
-        five.Is("drawn 0.33 becomes, high", few.Worst.High);
-        five.Is("drawn 0.33: answer", Verdicts.Token(few.Word()));
-        Assert.Null(few.PermittedDrawn());
-
-        MadeGap Many(double drawn) => new(drawn, Slide, Measured(-0.130415879, 0.030415879), Measured(-0.030415879, 0.130415879));
-        ten.Is("drawn 0.33: answer", Verdicts.Token(Many(0.33).Word()));
-        ten.Is("drawn 0.33 becomes, low", Many(0.33).Worst.Low);
-        ten.Is("drawn 0.33 becomes, high", Many(0.33).Worst.High);
-        ten.Is("drawn 0.43: answer", Verdicts.Token(Many(0.43).Word()));
-        ten.Is("permitted drawn gap, low", Many(0.33).PermittedDrawn()!.Value.Low);
-        ten.Is("permitted drawn gap, high", Many(0.33).PermittedDrawn()!.Value.High);
-        // The middle is below the range, so more care does not repair the drawing.
-        Assert.Equal(Verdict.Refused, Many(0.2).Word());
-    }
+    public void Measured_Parts_With_Their_Middle_Outside_Are_Refused()
+        => Assert.Equal(Verdict.Refused, new MadeGap(0.2, Slide, Measured(-0.130415879, 0.030415879), Measured(-0.030415879, 0.130415879)).Word());
 
     private static PartError Measured(double low, double high) => PartError.OfLimits(low, high, ValueState.Measured, measured: true);
 

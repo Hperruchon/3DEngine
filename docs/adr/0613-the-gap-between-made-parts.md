@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0816']
+amended-by: ['0816', '0827']
 enforced-by: Design.Tests/Making/MadeGapTests.cs
 notes: Row B7.2, TASK-1221. It adds one query and one calculation block. It changes no saved file.
 ---
@@ -54,7 +54,7 @@ its errors. The project needs a second word, for the gap that the made parts hav
    - The function is `rest`, `never-touch` or `lock-turn`: no rule exists for it.
    - The gap has no function, or the drawing has another fault.
    - A value of a process with a condition is not used, because nothing says that the part has this condition. A limit that exists only with a condition
-     is `missing`, and no grade takes its place.
+     is `missing`, and no grade takes its place. ADR-0827 item 4 gives the one condition that counts.
 
    A bought part has the sheet `bought`, or a sheet that says only limits, with no measured one. A sheet with a grade, a layer or a line of errors is a
    process, also when it has typed limits.

@@ -431,6 +431,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetMaking` | the making record of each body, with its values in effect | B2.1 |
 | `GetStrengthChecks`, `CheckCatch` | saved questions; resistance A8 | B5.6 |
 | `CheckMaking` | bodyIds?, processId?. Lines of the making: gap, layers, plate, walls. One query from milestone 7 to 15 | B7.2; families at B15.3 |
+| `GetMeasuredErrors` | processId, slots?, tongues?, size?, calliper?. The commands that write the errors of a process from measured parts, or the measuring piece (ADR-0827) | B7.9 |
 | `GetCage`, `GetUnfreedZones` | forme-libre §8. The second one gives the zones that keep their original faces | B9.3, B9.4 |
 | `GetHardware` | hardware and old screws together | B11.4 |
 | `GetFastenings` | fixings with their pieces | B11.6 |
