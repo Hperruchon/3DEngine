@@ -45,9 +45,10 @@ Status: Active
 
 Mechanical: the set of pairs becomes `OpenJoints`.
 Judgement:  a body that no joint places is on the ground. In a loop of joints, one open joint takes the word away.
-Weakest:    two open joints that cancel each other also take the word away.
+Weakest:    two open joints that cancel each other also take the word away. A planar joint from two faces does it too, because its record keeps no start.
 Self-review: I read the diff. A judge follows each way link by link on 400 small designs with loops. Two planted faults of two made a test fail.
 
 ## Progress
 
 - 2026-12-26: opened on the branch `p0-529-chain`, and the rule and its tests are written.
+- 2026-12-26: the review found one false "good": the joints of an excluded body were left out. Corrected, with three test cases.

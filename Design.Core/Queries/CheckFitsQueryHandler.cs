@@ -177,7 +177,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         var declared = ContactResults.Pairs(document, [.. parts.Keys]);
-        var open = new OpenJoints(document.Joints, live);
+        // An excluded body is in no pair, but its joints still place their bodies.
+        var open = new OpenJoints(document.Joints, [.. document.Bodies.Select(body => body.Handle.Id)]);
         return token => Rest(jobs, parts, declared, open, live, twice, token);
     }
 

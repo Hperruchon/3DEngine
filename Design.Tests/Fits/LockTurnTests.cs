@@ -140,7 +140,7 @@ public sealed class LockTurnTests
     }
 
     // R-0503: the lid enters its box by 3 mm at the start of the joints, and it is on the box when they are open by 3 mm. Each joint is
-    // "parent>child:open", with b the box, l the lid and r, s two rails beside them. The judge follows each body to its first parent.
+    // "parent>child:open", with b the box, l the lid and r, s two rails beside them. An excluded rail still places its bodies. The judge follows each body to its first parent.
     [NativeManifoldTheory]
     [InlineData("r>l:3", true)]
     [InlineData("r>b:0 r>l:3", true)]
@@ -150,7 +150,10 @@ public sealed class LockTurnTests
     [InlineData("r>b:3 b>l:0", false)]
     [InlineData("b>l:0 l>s:3", false)]
     [InlineData("b>l:0 r>s:3", false)]
-    public async Task An_Open_Joint_Counts_Through_Each_Chain(string joints, bool moved)
+    [InlineData("r>b:0 r>l:3", true, 'r')]
+    [InlineData("r>b:0 r>s:3 s>l:0", true, 's')]
+    [InlineData("r>b:0 r>l:0", false, 'r')]
+    public async Task An_Open_Joint_Counts_Through_Each_Chain(string joints, bool moved, char? excluded = null)
     {
         using var objects = new PlantedObjects();
         var links = joints.Split(' ').Select(text => (Parent: text[0], Child: text[2], Open: double.Parse(text[4..], System.Globalization.CultureInfo.InvariantCulture))).ToList();
@@ -173,6 +176,8 @@ public sealed class LockTurnTests
 
         foreach (var (joint, link) in made.Zip(links).Where(pair => pair.Second.Open != 0))
             Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetJointValueCommand { JointId = joint, Distance = link.Open })).Status);
+        if (excluded is { } rail)
+            Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetBodyRoleCommand { BodyId = bodies[rail], Role = "excluded" })).Status);
 
         var line = (await CheckFitsTests.Check(objects)).Lines.Single(line => line.FitId is not null);
         Assert.Equal(moved ? ("not-verified", FitReason.JointOpen) : ("good", null), (line.Verdict, line.Reason));
