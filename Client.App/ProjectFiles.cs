@@ -27,6 +27,9 @@ internal enum DialogPurpose
 
     // ADR-0826 (row B11.21, TASK-1659): the project with its STL files and its images.
     ExportComplete = 9,
+
+    // Row S5.16 (TASK-0832): the table of the wires.
+    ExportCsv = 10,
 }
 
 // The dialogs of the system, apart from the window so that a test gives the results as samples.

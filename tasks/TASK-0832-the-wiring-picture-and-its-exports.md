@@ -34,6 +34,7 @@ writes:
     - Client.App.Tests/WiringNoticeTests.cs
     - Design.Core/Export/PdfExport.cs
     - Design.Core/Export/PictureExport.cs
+    - Design.Core/Export/SvgExport.cs
     - Design.Core/Hosting/HandlerCatalog.cs
     - Design.Core/Queries/GetWiringStepsQuery.cs
     - Design.Core/Queries/GetWiringStepsQueryHandler.cs
@@ -62,11 +63,23 @@ Row S5.16 of `docs/design/order.md`. The app says in which order a person makes 
 
 ## Acceptance criteria
 
-- [ ] Case 35: the order of the steps, the battery last, one step for each new address, and each expected voltage with its range.
-- [ ] Case 18: a plug is seen from the side of the wire, also when its sheet shows the other side.
-- [ ] Two readers make the list of the 14 connections from the pictures only.
-- [ ] The tool « Câbler » shows the steps, keeps « Fait » on the device, and writes the PDF, the SVG and the CSV.
+- [x] Case 35: the order of the steps, the battery last, one step for each new address, and each expected voltage with its range.
+- [x] Case 18: a plug is seen from the side of the wire, also when its sheet shows the other side.
+- [x] Two readers make the list of the 14 connections from the pictures only.
+- [x] The tool « Câbler » shows the steps, keeps « Fait » on the device, and writes the PDF, the SVG and the CSV.
 
 ## Progress
 
 - 2026-12-26: The row is open.
+- 2026-12-26: The query, the pages, the three files and « Fait » work. Two readers with no knowledge of the project made the list of the 14 connections again. They found that the list before the first power spoke of power too early, and its texts are corrected.
+
+## Outcome
+
+Status: Active
+
+## Method
+
+- Mechanical: cases 35 and 18 come from the files of the answers. 12 pictures at three sizes; the pages of a wire, of an address and of the measures were looked at.
+- Weakest: no sheet of the library says the side of its plug, so these pages show « Côté inconnu ».
+- Not verified: the real phone, the save dialog of the phone with a CSV, a print on paper, and the PDF in a reader of PDF (a test reads its text and its count of pages).
+Self-review: read the whole diff. The refactoring of `ElectricCheck` moves two rules and changes no word, so no other agent reviews it: the notice shows the word of the check and calculates none. Each connection is in one step, also with a pin that left its sheet.

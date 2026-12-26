@@ -231,6 +231,8 @@ refused, or an answer does not have its shape, the test fails.
 - **Draw the path of a wire.** `SetWirePath` takes `connectionIds` (one id, or more with commas) and `points`, as "bodyId:x:y:z:clamp|bodyId:x:y:z:clamp", in the frame of each body. `GetWirePaths` gives
   the length to cut. `CheckElectric` then takes this length (ADR-0834).
   `CheckWirePath` takes `wirePathId` and says if the wire is free. Start and end the line in the two plugs, and go straight out of each one. `wire-then-plug` has the same meaning as in the next item.
+- **Say how to make the wiring.** `GetWiringSteps` gives the steps in their order, with the plugs seen from the side of the wire, the length to cut, and the list before the first power. Keep this order: the source is last.
+  With `isWireSide` false, say that the side of the plug is not known. With `isOrderKnown` false, ask the person to measure (ADR-0413).
 - **Ask if a plug can leave, and if a box is too warm.** Write `plugX`, `plugY`, `plugZ`, `plugOut`, `plugUp`, `plugLength`, `plugWidth` and `plugHeight` in the connector of the sheet, only from the maker or from a
   measurement. `CheckPlugAccess` takes `componentId`, `connectorId`, `holeDiameter` and `awayBodyIds` (the lid, for example). `wire-then-plug` means: the wires go in the hole first, then a person mounts the plug.
   `CheckBoxHeat` takes `bodyIds` (the box and its lid) and `watts`. For the wires in the box, put its air in `SetElectricConditions` and read `CheckElectric` again. The space for the hand is not in the answer: say it (ADR-0828).

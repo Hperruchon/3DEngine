@@ -142,7 +142,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     public PreviewCard? ShownPreview { get; set; }
 
     // ADR-0170 item 2 (phase R30d, TASK-0412): the export of a sheet that waits for the save dialog.
-    public (Guid Sheet, SheetFormat Format)? ExportWaiting { get; set; }
+    // Sheet is null for « Notice de câblage ».
+    public (Guid? Sheet, SheetFormat Format)? ExportWaiting { get; set; }
 
     // ADR-0085 item 1 (TASK-0273): the sketch and the body of the edit of a sketch that makes a live extrude, or null.
     public (Guid Sketch, Guid Body)? Lifted { get; private set; }
@@ -508,8 +509,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 // ADR-0170 item 2 (phase R30d, TASK-0412): the save dialog of the system for the file of the sheet, also on the phone,
                 // where it is the document picker of Android.
+                // Row S5.16: « Notice de câblage » goes the same way.
                 case SheetExportAction export:
-                    var exportName = _sheets.Live.FirstOrDefault(live => live.Id == export.Sheet)?.Name ?? "Sheet";
+                    var exportName = export.Sheet is null ? WindowTexts.Say("wiring.notice") : _sheets.Live.FirstOrDefault(live => live.Id == export.Sheet)?.Name ?? "Sheet";
                     var (exportFilter, exportPattern) = SheetExports.Filter(export.Format);
                     var exportProject = _host.FileName is not null ? _host.Session.FilePath : null;
                     if (_port.Dialogs.Save(exportFilter, exportPattern, SheetExports.Purpose(export.Format), SheetExports.Location(exportProject, exportName, export.Format)))
@@ -527,6 +529,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case FrameAction:
                     FrameBodies();
+                    break;
+                case WiringDoneAction wiringDone:
+                    KeepDone(wiringDone);
                     break;
                 // ADR-0601 item 4 (row B2.3, TASK-1202): the place of the answer card is a setting of the device.
                 case KeepAnswerPlaceAction keep:

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Client.Core.Numeric;
 using Design.Contracts.Wiring;
+using Design.Core.Export;
 using Design.Values;
 using ImGuiNET;
 
@@ -14,19 +15,19 @@ internal sealed class WiringTool(WindowTexts texts)
     public const float Room = 344f;
 
     public const string BackItem = "Wiring back", CloseItem = "Wiring close", MainItem = "Wiring main", SheetItem = "Wiring sheet", LengthItem = "Wiring length", ColorItem = "Wiring color",
-        CutItem = "Wiring disconnect", SeenItem = "Wiring seen", MeasuredItem = "Wiring measured", RemoveItem = "Wiring remove", PlaceItem = "Wiring place", WhyItem = "Wiring why", CableItem = "Wiring cable";
+        CutItem = "Wiring disconnect", SeenItem = "Wiring seen", MeasuredItem = "Wiring measured", RemoveItem = "Wiring remove", PlaceItem = "Wiring place", WhyItem = "Wiring why", CableItem = "Wiring cable", NoticeItem = "Wiring notice";
 
     private const float Width = 330f;
 
     private static readonly string[] Colors = ["red", "black", "yellow", "green", "blue", "white"];
 
-    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why, Fixes }
+    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why, Fixes, Notice, Step }
 
     private Func<Guid, Vector4?> _boxOf = _ => null;
     private Page _page, _fixFrom;
     private Guid? _part, _other, _wire, _selected, _fixing;
     private string? _pin, _otherPin;
-    private int _sheet, _color, _cable;
+    private int _sheet, _color, _cable, _step;
     private double? _length;
 
     // Used is true for a pin with a wire. Needed is true for a pin that waits for its wire. Plug is the plug of the pin.
@@ -49,7 +50,7 @@ internal sealed class WiringTool(WindowTexts texts)
         IReadOnlyList<Choice> Cables);
 
     // A line of the page. A text that is Whole takes the lines that it needs. Marked is the accent of a line that fits.
-    private sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, uint? Dot = null, bool Marked = false, bool Whole = false, Action? Run = null);
+    private sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, uint? Dot = null, bool Marked = false, bool Whole = false, Action? Run = null, PicturePage? Picture = null);
 
     public static string PartItem(Guid part) => $"Wiring part {part}";
 
@@ -61,6 +62,10 @@ internal sealed class WiringTool(WindowTexts texts)
 
     public static string FixItem(int number) => $"Wiring fix {number}";
 
+    public static string StepItem(int number) => $"Wiring step {number}";
+
+    public static string NoticeFileItem(SheetFormat format) => $"Wiring notice {format}";
+
     public bool Open { get; private set; }
 
     // The part or the wire of the page « Corriger », or null when that page does not show.
@@ -70,6 +75,14 @@ internal sealed class WiringTool(WindowTexts texts)
     public string? FixWaits { get; private set; }
 
     public IReadOnlyList<Fix> Fixes { get; private set; } = [];
+
+    // Row S5.16: true while a page of « Notice de câblage » shows. Notice is null while the app reads the project.
+    public bool ReadsNotice => Open && _page is Page.Notice or Page.Step;
+
+    public IReadOnlyList<WiringNotice.Page>? Notice { get; private set; }
+
+    // The keys of the pages that are « Fait » on this device.
+    public IReadOnlySet<string> Done { get; set; } = new HashSet<string>();
 
     public State Shown { get; private set; } = new(true, false, false, string.Empty, null, [], [], [], [], []);
 
@@ -94,6 +107,8 @@ internal sealed class WiringTool(WindowTexts texts)
 
     // Waits is what the page says while the app has no answer.
     public void ShowFixes(string? waits, IReadOnlyList<Fix> fixes) => (FixWaits, Fixes) = (waits, fixes);
+
+    public void ShowNotice(IReadOnlyList<WiringNotice.Page>? pages) => Notice = pages;
 
     // The bars wait behind an open pad of a phone, and the tool stays open.
     public void Hide() => Box = null;
@@ -135,6 +150,9 @@ internal sealed class WiringTool(WindowTexts texts)
                 break;
             case Page.Fixes:
                 _page = _fixFrom;
+                break;
+            case Page.Step:
+                _page = Page.Notice;
                 break;
             case Page.Answer when WireOf(_wire) is null && _otherPin is not null:
                 _page = Page.Wire;
@@ -190,6 +208,7 @@ internal sealed class WiringTool(WindowTexts texts)
             Page.OtherPins or Page.Wire => PartOf(_part) is null || PartOf(_other) is null,
             Page.Answer => !Shown.Running && WireOf(_wire) is null,
             Page.Fixes => PartOf(_fixing) is null && WireOf(_fixing) is null,
+            Page.Notice or Page.Step => Notice is { Count: 0 },
             _ => false,
         };
         if (gone)
@@ -210,7 +229,7 @@ internal sealed class WiringTool(WindowTexts texts)
             room = MathF.Min(room, display.Y - safe.W - under - ceiling);
         ImGui.PushFont(Theme.BarFont);
         var text = width - 12f - 20f - Theme.ScrollBar;
-        float High(Row row) => row.Whole ? MathF.Max(ImGui.CalcTextSize(row.Text, text - 20f).Y + 14f, row.Item is null ? 0f : least) : row.Under is null ? least : small ? 54f : 46f;
+        float High(Row row) => row.Picture is { } picture ? MathF.Ceiling((text + 12f) * (float)(picture.Height / picture.Width)) + 4f : row.Whole ? MathF.Max(ImGui.CalcTextSize(row.Text, text - 20f).Y + 14f, row.Item is null ? 0f : least) : row.Under is null ? least : small ? 54f : 46f;
         var height = MathF.Min(title + foot + rows.Sum(High) + 4f, room);
         var at = small ? new Vector2(MathF.Round((display.X - width) / 2f), display.Y - safe.W - under - height) : new Vector2(safe.X + 14f, top);
         Box = Theme.BeginBar(small ? "###WiringSheet" : "###WiringColumn", at, new Vector2(width, height), 14f, Theme.Bar | 0xFF000000, front: small && fresh);
@@ -272,6 +291,7 @@ internal sealed class WiringTool(WindowTexts texts)
         Page.Wire => texts.Get("wiring.new"),
         Page.Fixes => texts.Get("wiring.fix"),
         Page.Answer => WireOf(_wire)?.Label ?? texts.Get("wiring.new"),
+        Page.Notice or Page.Step => texts.Get("wiring.notice"),
         _ => texts.Get("tool.wire"),
     };
 
@@ -288,8 +308,29 @@ internal sealed class WiringTool(WindowTexts texts)
             Page.Why when PartOf(_part) is { } part && MayCorrect(part.Reasons) => (texts.Get("wiring.fix"), () => Correct(part.Id)),
             Page.Why => (texts.Get("wiring.connect"), () => _page = Page.Pins),
             Page.Wire => (texts.Get("wiring.create"), () => Create(actions)),
+            Page.Notice when Notice is { } pages && pages.ToList().FindIndex(page => !Done.Contains(page.Key)) is >= 0 and var next => (texts.Get(next == 0 ? "wiring.notice.start" : "wiring.notice.continue"), () => (_step, _page) = (next, Page.Step)),
+            Page.Step when StepOf() is { } step => Hand(step, actions),
             _ => null,
         };
+    }
+
+    private WiringNotice.Page? StepOf() => Notice is { } pages && _step < pages.Count ? pages[_step] : null;
+
+    // « Fait » goes to the next page. A long cable has more than one page, and it is « Fait » on its last one.
+    private (string Name, Action Run) Hand(WiringNotice.Page step, ICollection<WindowAction> actions)
+    {
+        if (_step + 1 < Notice!.Count && Notice[_step + 1].Key == step.Key)
+            return (texts.Get("wiring.notice.next"), () => _step++);
+        if (Done.Contains(step.Key))
+            return (texts.Get("wiring.notice.not-done"), () => actions.Add(new WiringDoneAction(step.Key, false)));
+        return (texts.Get("wiring.notice.done"), () =>
+        {
+            actions.Add(new WiringDoneAction(step.Key, true));
+            if (_step + 1 < Notice.Count)
+                _step++;
+            else
+                _page = Page.Notice;
+        });
     }
 
     private static bool MayCorrect(IReadOnlyList<Reason> reasons) => reasons.Any(reason => reason.Word is Verdict.Refused or Verdict.Depends);
@@ -322,6 +363,8 @@ internal sealed class WiringTool(WindowTexts texts)
             case Page.Parts:
                 if (Shown.Guide.Length > 0)
                     rows.Add(new(Shown.First is null ? null : WhyItem, Shown.Guide, Word: Shown.First is null ? null : WordOf(Shown.First.Value), Whole: true, Run: () => Explain(Shown.First)));
+                if (Shown.Wires.Count > 0)
+                    rows.Add(new(NoticeItem, texts.Get("wiring.notice"), texts.Get("wiring.notice.about"), Run: () => (Notice, _page) = (null, Page.Notice)));
                 if (Shown.Parts.Count > 0)
                     rows.Add(new(null, texts.Get("wiring.parts"), Whole: true));
                 rows.AddRange(Shown.Parts.Select(part => new Row(PartItem(part.Id), part.Name, Free(part), Word: part.Word, Run: () => (_part, _page) = (part.Id, Page.Pins))));
@@ -333,6 +376,17 @@ internal sealed class WiringTool(WindowTexts texts)
 
                 rows.AddRange(Shown.Wires.Select(wire => new Row(WireItem(wire.Id), wire.Label, $"{wire.Sheet ?? texts.Get("wiring.no-sheet")} · {wire.Length ?? texts.Get("wiring.no-length")}", Word: wire.Word, Dot: Ink(wire.Color),
                     Run: () => Explain(wire.Id))));
+                break;
+            case Page.Notice or Page.Step when Notice is null:
+                rows.Add(new(null, texts.Get("making.running"), Whole: true));
+                break;
+            case Page.Notice:
+                rows.AddRange(Notice!.Select((page, i) => new Row(StepItem(i), page.Title, page.Under, Done.Contains(page.Key) ? texts.Get("wiring.notice.done") : null, Run: () => (_step, _page) = (i, Page.Step))));
+                rows.Add(new(null, texts.Get("wiring.notice.save"), Whole: true));
+                rows.AddRange(SheetExports.NoticeFormats.Select(format => new Row(NoticeFileItem(format), SheetExports.Label(format), Run: () => actions.Add(new SheetExportAction(null, format)))));
+                break;
+            case Page.Step when StepOf() is { } step:
+                rows.Add(new(null, string.Empty, Picture: step.Picture));
                 break;
             case Page.Library:
                 rows.AddRange(Shown.Choices.Select(choice => new Row(ChoiceItem(choice.Key), choice.Name, choice.Kind, Run: () =>
@@ -451,15 +505,19 @@ internal sealed class WiringTool(WindowTexts texts)
 
     private string Under(Pin pin) => pin.Needed ? $"{pin.RoleName} · {texts.Get("wiring.needed")}" : pin.RoleName;
 
-    private string ColorName(string color) => texts.Get(color switch
+    private string ColorName(string color) => texts.Get(ColorKey(color) ?? "wiring.color.white");
+
+    // The key of the word of a colour, or null for a colour that this app does not know.
+    public static string? ColorKey(string color) => color switch
     {
         "red" => "wiring.color.red",
         "black" => "wiring.color.black",
         "yellow" => "wiring.color.yellow",
         "green" => "wiring.color.green",
         "blue" => "wiring.color.blue",
-        _ => "wiring.color.white",
-    });
+        "white" => "wiring.color.white",
+        _ => null,
+    };
 
     private string Say(Verdict word) => texts.Get(word switch
     {
@@ -489,6 +547,12 @@ internal sealed class WiringTool(WindowTexts texts)
         var middleY = at.Y + (size.Y / 2f) - ImGui.GetWindowPos().Y;
         var pressed = row.Item is { } item && middleY > 0f && middleY < ImGui.GetWindowHeight() && Theme.Press(item, at, size, items);
         var list = ImGui.GetWindowDrawList();
+        if (row.Picture is { } picture)
+        {
+            Draw(list, picture, at + new Vector2(2f, 2f), (size.Y - 4f) / (float)picture.Height);
+            return false;
+        }
+
         var left = 8f;
         if (row.Whole)
         {
@@ -536,6 +600,41 @@ internal sealed class WiringTool(WindowTexts texts)
         }
 
         return pressed;
+    }
+
+    // The page of the paper, with one pixel scale for all of it.
+    private static void Draw(ImDrawListPtr list, PicturePage page, Vector2 at, float scale)
+    {
+        Vector2 Place(double x, double y) => at + (new Vector2((float)x, (float)y) * scale);
+        static uint Ink(uint color) => 0xFF000000 | ((color & 0xFF) << 16) | (color & 0xFF00) | ((color >> 16) & 0xFF);
+        list.AddRectFilled(at, Place(page.Width, page.Height), 0xFFFFFFFF, 4f);
+        foreach (var shape in page.Shapes)
+        {
+            switch (shape)
+            {
+                case PictureBox box:
+                    var (from, to) = (Place(box.X, box.Y), Place(box.X + box.Width, box.Y + box.Height));
+                    if (box.Fill is { } fill)
+                        list.AddRectFilled(from, to, Ink(fill));
+                    if (box.Line is { } border)
+                        list.AddRect(from, to, Ink(border));
+                    break;
+                case PictureLine line:
+                    list.AddLine(Place(line.FromX, line.FromY), Place(line.ToX, line.ToY), Ink(line.Color), MathF.Max(1f, (float)line.Thickness * scale));
+                    break;
+                case PictureText text:
+                    // The font of the window is not the font of the paper, so a text keeps the width that the page gives it.
+                    var size = (float)text.Size * scale;
+                    var wide = ImGui.CalcTextSize(text.Text).X * size / ImGui.GetFontSize();
+                    var room = (float)PictureExport.Width(text.Text, text.Size) * scale;
+                    if (wide > room)
+                        (size, wide) = (size * room / wide, room);
+                    list.AddText(ImGui.GetFont(), size, Place(text.X, text.Y) - new Vector2(text.IsCentred ? wide / 2f : 0f, size * 0.8f), Ink(text.Color), text.Text);
+                    break;
+                default:
+                    break;
+            }
+        }
     }
 
     // Over the scene: the wires between the parts that have a body, one word for each two parts, and an outline on the part in the hand and on those that fit.

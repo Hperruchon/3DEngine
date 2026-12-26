@@ -65,20 +65,26 @@ public static class PdfExport
             $"<< /Title {Literal(sheet.Name)} /Producer (3DEngine) >>",
         ];
 
+        return File(objects);
+    }
+
+    // The file of the objects. The first one is the catalogue and the last one is the information.
+    internal static string File(IReadOnlyList<string> objects)
+    {
         var w = new StringBuilder();
         w.Append("%PDF-1.4\n");
         var offsets = new List<int>();
-        for (var i = 0; i < objects.Length; i++)
+        for (var i = 0; i < objects.Count; i++)
         {
             offsets.Add(w.Length);
             w.Append(CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
         }
 
         var table = w.Length;
-        w.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        w.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
         foreach (var offset in offsets)
             w.Append(CultureInfo.InvariantCulture, $"{offset:D10} 00000 n \n");
-        w.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n{table}\n%%EOF\n");
+        w.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R /Info {objects.Count} 0 R >>\nstartxref\n{table}\n%%EOF\n");
         return w.ToString();
     }
 

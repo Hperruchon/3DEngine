@@ -217,7 +217,7 @@ public static class SvgExport
     // is the replacement character U+FFFD: a character of control other than the tab, the line feed and the return, U+FFFE,
     // U+FFFF, and a surrogate with no pair. The rules of a name accept U+FFFE and U+FFFF, so until TASK-0400 such a name gave
     // a file that was not XML.
-    private static string Escape(string text)
+    internal static string Escape(string text)
     {
         var s = new StringBuilder(text.Length);
         for (var i = 0; i < text.Length; i++)

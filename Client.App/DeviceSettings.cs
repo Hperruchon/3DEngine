@@ -17,6 +17,10 @@ internal sealed class DeviceSettings(string file)
     private const string Card = "answerCard";
     private const string Lists = "openLists";
     private const string Choices = "choices";
+    private const string Wiring = "wiringDone";
+
+    // The file stays small: the oldest pages leave.
+    private const int MostWiring = 2000;
 
     // The place of the answer card, and true for a folded card.
     public (AnswerPlace Place, bool Folded) AnswerCard
@@ -82,7 +86,25 @@ internal sealed class DeviceSettings(string file)
         set => Write(Choices, new JsonObject { ["ringOnly"] = value.RingOnly, ["stopAtContact"] = value.StopAtContact, ["faster"] = value.Faster });
     }
 
-    private void Write(string name, JsonObject value)
+    // Row S5.16 (TASK-0832): the pages of « Notice de câblage » that are « Fait », the oldest first.
+    public IReadOnlyList<string> WiringDone
+    {
+        get
+        {
+            try
+            {
+                return Read()?[Wiring] is JsonArray pages ? [.. pages.Select(page => page?.GetValue<string>()).OfType<string>()] : [];
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+            {
+                return [];
+            }
+        }
+
+        set => Write(Wiring, new JsonArray([.. value.TakeLast(MostWiring).Select(page => (JsonNode)page)]));
+    }
+
+    private void Write(string name, JsonNode value)
     {
         // A file that does not open now keeps its settings.
         if (Read() is not { } all)

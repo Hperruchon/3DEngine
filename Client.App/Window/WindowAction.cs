@@ -212,7 +212,8 @@ internal sealed record PutOnSheetAction(FlatView View, EdgeValues.Value Value) :
 internal sealed record SheetSectionAction(Guid Sheet, Guid View, string Look, double PointX, double PointY, double PointZ, double X, double Y) : WindowAction;
 
 // ADR-0170 item 1 (phase R30d, TASK-0412): "Export" of the sheet page and of the command line, in one format.
-internal sealed record SheetExportAction(Guid Sheet, SheetFormat Format) : WindowAction;
+// Sheet is null for « Notice de câblage » (row S5.16).
+internal sealed record SheetExportAction(Guid? Sheet, SheetFormat Format) : WindowAction;
 
 // ADR-0082 item 3 (TASK-0254): the new value of a constraint of the sketch of the selected extrude, from the pad of its chip
 // on an edge, with no active sketch.
@@ -563,6 +564,9 @@ internal sealed record PlacePartAction(Guid Part) : WiringAction;
 internal sealed record ConfirmOrderAction(Guid Part, string Connector, string Method) : WiringAction;
 
 internal sealed record WiringAgainAction : WiringAction;
+
+// Row S5.16 (TASK-0832): « Fait » of one page of the notice. It stays on the device.
+internal sealed record WiringDoneAction(string Page, bool Done) : WindowAction;
 
 // Row S3.7 (TASK-1682): what the person asks of the motor, the springs and the transmission of a joint. Origin is a word of ValueStates.
 internal abstract record DriveAction : WindowAction;

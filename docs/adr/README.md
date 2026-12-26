@@ -310,6 +310,7 @@ names. Do not read all of them.
 | [0410](0410-the-voltage-of-a-motor-in-its-motion.md) | CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor | Amended | Calculation, electricity | 0815 | 0411 |
 | [0411](0411-the-fuse-the-wires-and-the-battery-in-a-motion.md) | A motion starts again with no pause for its fuses, its wires and its battery, and only a proof is refused | Accepted | Calculation, electricity | 0410 | — |
 | [0412](0412-the-curve-of-a-stepper.md) | The sheet of a stepper has its curve, and a stepper follows its order or loses its place | Accepted | Contracts, calculation | 0812, 0815 | — |
+| [0413](0413-the-steps-and-the-pictures-of-the-wiring.md) | The wiring is made one step at a time, the source last, and each plug is seen from the side of the wire | Accepted | Queries, calculation | — | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
 | [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Amended | Window, assembly | 0229 | 0307 |

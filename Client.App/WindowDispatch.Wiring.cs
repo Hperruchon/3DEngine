@@ -9,6 +9,11 @@ internal sealed partial class WindowDispatch
 
     internal WiringFixes WiringFixes { get; } = new();
 
+    private readonly WiringNotice _notice = new();
+
+    // Row S5.16: the pages of the notice that are « Fait ». A device with no settings keeps them until the app closes.
+    private HashSet<string>? _wiringDone;
+
     // The view that the tool gave on a phone, so that the end of the tool gives the whole scene back if the person did not turn it.
     private ((double, double, double) Target, double Distance, double Yaw, double Pitch)? _wiringView;
 
@@ -17,6 +22,9 @@ internal sealed partial class WindowDispatch
     {
         var tool = _ui.Pieces.WiringTool;
         Components.Show(tool, _host.Session, version, _ui.Pieces.Texts, boxOf);
+        _notice.Follow(tool, _host.Session, version);
+        if (tool.ReadsNotice)
+            tool.Done = _wiringDone ??= [.. _device?.WiringDone ?? []];
         WiringFixes.Follow(tool, _host, version, _ui.Pieces.Texts, Components.Words(_ui.Pieces.Texts));
         if (!tool.Open && _wiringView is { } given)
         {
@@ -31,6 +39,13 @@ internal sealed partial class WindowDispatch
         }
 
         ((double, double, double), double, double, double) View() => (Camera.Target, Camera.Distance, Camera.YawDegrees, Camera.PitchDegrees);
+    }
+
+    private void KeepDone(WiringDoneAction action)
+    {
+        var pages = _wiringDone ??= [.. _device?.WiringDone ?? []];
+        if ((action.Done ? pages.Add(action.Page) : pages.Remove(action.Page)) && _device is not null)
+            _device.WiringDone = [.. pages];
     }
 
     private void Wire(WiringAction action)

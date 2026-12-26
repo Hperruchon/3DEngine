@@ -11,6 +11,9 @@ internal enum SheetFormat
     Pdf,
     Svg,
     Dxf,
+
+    // Row S5.16 (TASK-0832): the table of the wires. A sheet has no such file.
+    Csv,
 }
 
 // ADR-0170 (phase R30d, TASK-0412): the export of a sheet from the window. The window asks the save dialog of the system for a
@@ -21,6 +24,9 @@ internal static class SheetExports
     // ADR-0170 item 1: the formats in the order of the page: PDF, SVG and DXF.
     public static readonly IReadOnlyList<SheetFormat> Formats = [SheetFormat.Pdf, SheetFormat.Svg, SheetFormat.Dxf];
 
+    // Row S5.16: the files of « Notice de câblage ».
+    public static readonly IReadOnlyList<SheetFormat> NoticeFormats = [SheetFormat.Pdf, SheetFormat.Svg, SheetFormat.Csv];
+
     // The word of a format on a button: "PDF", "SVG" or "DXF".
     public static string Label(SheetFormat format) => format.ToString().ToUpperInvariant();
 
@@ -30,7 +36,8 @@ internal static class SheetExports
         SheetFormat.Pdf => (WindowTexts.Say("sheet.filter-pdf"), "pdf"),
         SheetFormat.Svg => (WindowTexts.Say("sheet.filter-svg"), "svg"),
         SheetFormat.Dxf => (WindowTexts.Say("sheet.filter-dxf"), "dxf"),
-        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "A format of a sheet is PDF, SVG or DXF."),
+        SheetFormat.Csv => (WindowTexts.Say("wiring.notice.filter-csv"), "csv"),
+        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "A format is PDF, SVG, DXF or CSV."),
     };
 
     // ADR-0170 item 2: the purpose of the save dialog of each format, so a late result of another dialog never writes a sheet.
@@ -39,7 +46,8 @@ internal static class SheetExports
         SheetFormat.Pdf => DialogPurpose.ExportPdf,
         SheetFormat.Svg => DialogPurpose.ExportSvg,
         SheetFormat.Dxf => DialogPurpose.ExportDxf,
-        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "A format of a sheet is PDF, SVG or DXF."),
+        SheetFormat.Csv => DialogPurpose.ExportCsv,
+        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "A format is PDF, SVG, DXF or CSV."),
     };
 
     public static SheetFormat? FormatOf(DialogPurpose purpose) => purpose switch
@@ -47,6 +55,7 @@ internal static class SheetExports
         DialogPurpose.ExportPdf => SheetFormat.Pdf,
         DialogPurpose.ExportSvg => SheetFormat.Svg,
         DialogPurpose.ExportDxf => SheetFormat.Dxf,
+        DialogPurpose.ExportCsv => SheetFormat.Csv,
         _ => null,
     };
 
@@ -83,9 +92,7 @@ internal static class SheetExports
         if (error is not null)
             return ReasonTexts.Line(error);
 
-        var target = path.StartsWith("content://", StringComparison.OrdinalIgnoreCase)
-            ? path
-            : ProjectFiles.WithExtension(path, "." + Filter(format).Pattern);
+        var target = Target(path, format);
         if (save(target, content!) is { } failure)
             return ReasonTexts.Line(DiagnosticCodes.ExportWriteFailed, failure);
         var text = FileName(target) is { } file
@@ -93,6 +100,22 @@ internal static class SheetExports
             : WindowTexts.Say("sheet.exported-unnamed", name, Label(format), content!.Length);
         return skipped.Count == 0 ? text : $"{text} {string.Join(" ", skipped.Select(body => WindowTexts.Say("lines.no-lines", bodies.GetValueOrDefault(body.Body) ?? WindowTexts.Say("body.unnamed-first"), body.Reason)))}";
     }
+
+    // Row S5.16 (TASK-0832): « Notice de câblage » goes the same way as a sheet.
+    public static string WriteNotice(DocumentSession session, SheetFormat format, string path, Func<string, byte[], string?> save)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(save);
+        if (session.Query<WiringStepsInfo>(new GetWiringStepsQuery()).GetAwaiter().GetResult() is not { Result: { Steps.Count: > 0 } info })
+            return WindowTexts.Say("wiring.notice.none");
+        var target = Target(path, format);
+        if (save(target, WiringNotice.File(info, format)) is { } failure)
+            return ReasonTexts.Line(DiagnosticCodes.ExportWriteFailed, failure);
+        return FileName(target) is { } file ? WindowTexts.Say("wiring.notice.exported", file) : WindowTexts.Say("wiring.notice.exported-unnamed");
+    }
+
+    private static string Target(string path, SheetFormat format)
+        => path.StartsWith("content://", StringComparison.OrdinalIgnoreCase) ? path : ProjectFiles.WithExtension(path, "." + Filter(format).Pattern);
 
     // Finding V209 of the codebase review of 2026-11-18 (b) (TASK-0416): the name of the file for the text of an export. A content
     // URI of Android ends in an encoded document identifier, as "primary%3ADocuments%2Fplate.pdf"; its decoded last segment is
