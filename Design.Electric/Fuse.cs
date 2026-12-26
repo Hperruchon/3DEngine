@@ -45,7 +45,7 @@ public static class FuseCheck
     private const double LimitedVoltAmps = 100;
 
     // From the plus pin of the source to its fuse, in mm. The wire has no protection there. The second limit is for a closed box or a sleeve.
-    private const double NearSource = 175;
+    public const double NearSource = 175;
     private const double NearSourceInABox = 1000;
 
     // A supply has a largest current in its sheet. A battery has a resistance, and it gives the most power at half of its voltage. A source with
@@ -57,17 +57,17 @@ public static class FuseCheck
     public static Verdict DistanceToSource(double millimetres, bool inAClosedBox) => CircuitChecks.AtMost(millimetres, NearSource) ? Verdict.Good
         : inAClosedBox && CircuitChecks.AtMost(millimetres, NearSourceInABox) ? Verdict.Depends : Verdict.Refused;
 
-    // Test 1: the normal current, as root mean square.
+    // Test 1: the normal current, as root mean square. Its sign is only its direction.
     public static Verdict NormalCurrent(IReadOnlyList<FuseModel> models, double amps, double air) => EachModel(models, fuse
         => InAir(fuse, air) is not { } limit ? Verdict.NotVerified
-            : CircuitChecks.AtMost(amps, GoodPart * limit.Low) ? Verdict.Good
-            : !CircuitChecks.AtMost(amps, RefusedPart * limit.High) ? Verdict.Refused : Verdict.Depends);
+            : CircuitChecks.AtMost(Math.Abs(amps), GoodPart * limit.Low) ? Verdict.Good
+            : !CircuitChecks.AtMost(Math.Abs(amps), RefusedPart * limit.High) ? Verdict.Refused : Verdict.Depends);
 
     // The largest long current in this air. Between two rows of the sheet, the true one is between their two numbers. Null above the last row.
     private static (double Low, double High)? InAir(FuseModel fuse, double air)
     {
         FuseInAir[] rows = [new(SheetCelsius, fuse.Amps), .. fuse.InAir];
-        return rows.FirstOrDefault(row => air <= row.Celsius) is { Amps: > 0 } warmer ? (warmer.Amps, rows.LastOrDefault(row => row.Celsius <= air, rows[0]).Amps) : null;
+        return double.IsFinite(air) && rows.FirstOrDefault(row => air <= row.Celsius) is { Amps: > 0 } warmer ? (warmer.Amps, rows.LastOrDefault(row => row.Celsius <= air, rows[0]).Amps) : null;
     }
 
     // A peak of the normal current can open the fuse. "Good": the fuse stays colder than its wire that melts, also when the cycle repeats for ever.
@@ -117,22 +117,24 @@ public static class FuseCheck
     }
 
     // Tests 3 and 4: a short circuit gives a current from the lowest to the highest one, and the fuse must open before the wire is damaged. "Good": it does
-    // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time.
+    // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time. The two currents are sizes.
     public static Verdict ShortCircuit(IReadOnlyList<FuseModel> models, double lowestAmps, double highestAmps, Func<double, double> secondsOfWire, Func<double, Verdict> supportsLong)
-        => !CircuitChecks.AtMost(lowestAmps, highestAmps) ? throw new ArgumentException("The lowest current is above the highest one.") : EachModel(models, fuse =>
+        => !(lowestAmps >= 0 && double.IsFinite(lowestAmps) && CircuitChecks.AtMost(lowestAmps, highestAmps)) ? throw new ArgumentException("The lowest current is below 0, has no limit, or is above the highest one.") : EachModel(models, fuse =>
         {
             var (isGood, isRefused) = (true, true);
+            // Rounding can put the highest current below the lowest one.
+            var most = Math.Max(lowestAmps, highestAmps);
             for (var i = -1; i < fuse.Rows.Count; i++)
             {
                 // Below the first row, the fuse never opens.
                 var from = Math.Max(lowestAmps, i < 0 ? 0 : fuse.Rows[i].Percent / 100 * fuse.Amps);
                 var next = i + 1 < fuse.Rows.Count ? fuse.Rows[i + 1].Percent / 100 * fuse.Amps : double.PositiveInfinity;
-                // A current that is equal to the next row belongs to it.
-                if (from > highestAmps || CircuitChecks.AtMost(next, from))
+                // A current that is equal to the next row belongs to it, also when rounding makes one of them larger.
+                if (!CircuitChecks.AtMost(from, most) || CircuitChecks.AtMost(next, from))
                     continue;
                 // The wire supports less time when the current is larger, so the end of the interval decides for "good".
-                var to = Math.Min(highestAmps, next);
-                isGood &= secondsOfWire(to) >= (i < 0 ? double.PositiveInfinity : fuse.Rows[i].LongestSeconds) || supportsLong(to) == Verdict.Good;
+                var to = Math.Min(most, next);
+                isGood &= secondsOfWire(to) >= fuse.LongestSeconds(from) || supportsLong(to) == Verdict.Good;
                 // The time of the fuse is between the two rows. So only a wire that is damaged before the time of the next row has no protection, and the
                 // start of the interval decides. Above 5 s, the wire loses heat, so its time alone proves nothing.
                 var ofWire = secondsOfWire(from);
@@ -143,7 +145,7 @@ public static class FuseCheck
 
     // Test 5: the full voltage. Test 6: the largest current that a short circuit can give.
     public static Verdict Opens(IReadOnlyList<FuseModel> models, double fullVolts, double highestAmps) => EachModel(models, fuse
-        => CircuitChecks.AtMost(fullVolts, fuse.MostVolts) && CircuitChecks.AtMost(highestAmps, fuse.BreakingAmps) ? Verdict.Good : Verdict.Refused);
+        => CircuitChecks.AtMost(Math.Abs(fullVolts), fuse.MostVolts) && CircuitChecks.AtMost(Math.Abs(highestAmps), fuse.BreakingAmps) ? Verdict.Good : Verdict.Refused);
 
     private static Verdict EachModel(IReadOnlyList<FuseModel> models, Func<FuseModel, Verdict> word)
     {

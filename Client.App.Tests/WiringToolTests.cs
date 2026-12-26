@@ -159,7 +159,7 @@ public sealed class WiringToolTests
     }
 
     // A data sheet from short texts: "p plus voltsMin=4, m minus" for the pins, "stallAmps 2 A @6 V" for the values and "c p m" for a plug.
-    private static string Sheet(string kind, string pins, string values, string plug = "")
+    internal static string Sheet(string kind, string pins, string values, string plug = "")
     {
         static string Each(string list, Func<string[], string> one) => string.Join(',', list.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(text => $"{{{one(text.Split(' '))},\"state\":\"published\",\"source\":\"test\"}}"));
         static string Limits(string[] words) => string.Concat(words.Where(word => word.Contains('=')).Select(word => word.Split('=')).Select(pair => $",\"{pair[0]}\":\"{pair[1]}\""));
@@ -178,7 +178,7 @@ public sealed class WiringToolTests
     private static void Add(StartScreen screen, string name, string sheet, Guid? body)
         => screen.Send(new AddComponentCommand { ComponentName = name, SheetId = screen.Sent(new AddDataSheetCommand { Sheet = sheet }, "sheetId"), BodyId = body });
 
-    private static void Connect(StartScreen screen, string a, string pinA, string b, string pinB)
+    internal static void Connect(StartScreen screen, string a, string pinA, string b, string pinB)
     {
         while (screen.Ui.ItemRectangle(WiringTool.BackItem) is not null)
             Press(screen, WiringTool.BackItem);
@@ -191,7 +191,7 @@ public sealed class WiringToolTests
         Settle(screen);
     }
 
-    private static void Length(StartScreen screen, string millimetres)
+    internal static void Length(StartScreen screen, string millimetres)
     {
         Press(screen, WiringTool.LengthItem);
         Keys(screen, millimetres);
@@ -212,7 +212,7 @@ public sealed class WiringToolTests
     internal static WiringTool.State Shown(StartScreen screen) => screen.Ui.Pieces.WiringTool.Shown;
 
     // The finger moves the list until the row is in sight.
-    private static void Press(StartScreen screen, string item)
+    internal static void Press(StartScreen screen, string item)
     {
         for (var i = 0; i < 12 && screen.Ui.ItemRectangle(item) is null && screen.Ui.Pieces.WiringTool.Box is { } box; i++)
         {

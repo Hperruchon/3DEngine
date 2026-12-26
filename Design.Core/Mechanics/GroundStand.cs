@@ -13,7 +13,8 @@ namespace Design.Core.Mechanics;
 // Size      the box around all the places of the machine in the whole motion, from corner to corner, in m.
 // Growth    the energy of a small motion can become at most this many times larger, because the arms change the force of the floor, its place and the turning of the machine.
 // Distance  the distance to the nearest other object, in m.
-internal readonly record struct StandNumbers(double Friction, double Inside, double Height, double Move, double Load, double Size, double Growth, double Distance);
+// Push      the push of the floor over the weight, at its largest.
+internal readonly record struct StandNumbers(double Friction, double Inside, double Height, double Move, double Load, double Size, double Growth, double Distance, double Push);
 
 // One run of a machine that stands: its numbers, and the largest change of each one between the last two step sizes.
 internal sealed record StandRun(StandNumbers Numbers, StandNumbers Changes);
@@ -28,6 +29,9 @@ internal sealed record StandRun(StandNumbers Numbers, StandNumbers Changes);
 //            run, something slips, lands or leaves the floor, or the run has no numbers.
 internal sealed record StandCase(ValueState State, LowHigh Friction, double Bounce, double MassRatio, int Points, IReadOnlyList<StandRun?> Runs)
 {
+    // How far the play in the joints of the legs lets the machine move, for each m of its size, and how far it moves in any case, in m.
+    public (double Turn, double Way) Play { get; init; }
+
     public const string Stands = "the machine stands: nothing slips on the floor or leaves it, for each friction in the range and at both ends of each other value";
     public const string IsSupposed = "nothing slips, but a value of the machine or of the floor is supposed";
     public const string OutsideTested = "nothing slips, but the calculation is not tested for such a machine: a mass ratio above 100, a friction above 1.5, or more than 40 contacts";
@@ -68,11 +72,15 @@ internal sealed record StandCase(ValueState State, LowHigh Friction, double Boun
         if (Runs.Count % 2 == 0 || Runs.Any(run => run is null))
             return (Verdict.Depends, RangeDecides);
         var lowest = Friction.Low!.Value / (Friction.State is ValueState.Typed or ValueState.Measured ? 1 : PublishedMargin);
-        var (friction, inside) = (Worst(all => all.Friction, 1), Math.Max(0, Worst(all => all.Inside, -1)));
+        var (friction, size) = (Worst(all => all.Friction, 1), Worst(all => all.Size, 1));
+
+        // The machine can stand at each place that the play of its legs permits, and it can fall from one to the other.
+        var play = Play.Turn * size + Play.Way;
+        var inside = Math.Max(0, Worst(all => all.Inside, -1) - play);
 
         // The force of the floor can lean by this friction, so its way to the border is shorter than the one on the floor. The size is the largest one of the motion.
-        var (way, size, load) = (inside / Math.Sqrt(1 + friction * friction), Worst(all => all.Size, 1), Worst(all => all.Load, -1));
-        var lean = GroundScene.Lean(size);
+        var (way, load) = (inside / Math.Sqrt(1 + friction * friction), Worst(all => all.Load, -1));
+        var lean = GroundScene.Lean(size) + play;
         var growth = Worst(all => all.Growth, 1);
         var energy = load > 0 && growth < MostGrowth ? Rocking * lean / load : double.PositiveInfinity;
         var start = energy * growth;
@@ -93,7 +101,7 @@ internal sealed record StandCase(ValueState State, LowHigh Friction, double Boun
     private static double Lift(double way, double size) => Math.Sqrt(way * way + size * size) - size;
 
     // The highest value (side 1) or the lowest one (side -1) that a number can have: the errors, and all the changes of the values with a range at the same time.
-    private double Worst(Func<StandNumbers, double> number, int side)
+    public double Worst(Func<StandNumbers, double> number, int side)
     {
         var (middle, sum) = (number(Runs[0]!.Numbers), 0.0);
         for (var end = 1; end < Runs.Count; end += 2)
@@ -108,7 +116,8 @@ internal sealed record StandCase(ValueState State, LowHigh Friction, double Boun
 }
 
 // What a look at one motion sees of the feet and of the shocks. A run that starts again has a new list of numbers, and its shocks start again too.
-internal sealed class GroundWatch(Vector3D normal, double weight)
+// IsOnLegs: joints with motors are between the feet, so nobody knows how the feet divide the load.
+internal sealed class GroundWatch(Vector3D normal, double weight, bool isOnLegs)
 {
     // A turning effort that is this small part of the weight, at 1 m, is a rounding of the calculation.
     private const double NoTurn = 1e-9;
@@ -120,6 +129,15 @@ internal sealed class GroundWatch(Vector3D normal, double weight)
     public bool IsStill { get; private set; } = true;
 
     public int MostPoints { get; private set; }
+
+    // The pairs of the floor and a body that touched.
+    public HashSet<int> Touched { get; } = [];
+
+    // Two bodies of the machine touch, and nobody knows their friction.
+    public bool HasUnknownPair { get; set; }
+
+    // For each joint of a leg, how far its feet touch the floor from its axis, in m.
+    public Dictionary<int, double> Reach { get; } = [];
 
     // The hardest shock of the motion, in N. High is infinity when nobody knows it. Null: no shock.
     public (double Low, double High)? Shock => shocks.Where(shock => shock.High > 0).ToList() is { Count: > 0 } all ? (all.Min(shock => shock.Low), all.Max(shock => shock.High)) : null;
@@ -136,7 +154,7 @@ internal sealed class GroundWatch(Vector3D normal, double weight)
     public void Hits(double low, double high) => shocks[^1] = (Math.Max(shocks[^1].Low, low), Math.Max(shocks[^1].High, high));
 
     // The friction that the pushes need, how far the load is inside the border, and the whole force over the weight. No contact: the machine does not stand.
-    public (double Friction, double Inside, double Load, Vector3D Centre) Feet(GroundPiece piece, Func<int, bool> isFloor)
+    public (double Friction, double Inside, double Load, double Push, Vector3D Centre) Feet(GroundPiece piece, Func<int, bool> isFloor)
     {
         var closed = piece.End.Contacts.Index().Where(contact => contact.Item.IsClosed).ToList();
         IsStill &= !piece.HasSlip && !piece.IsLanding && closed.Count > 0 && closed.All(contact => isFloor(contact.Index) && !contact.Item.IsFlat) && !piece.End.Contacts.Any(contact => contact.IsLeaving);
@@ -151,28 +169,30 @@ internal sealed class GroundWatch(Vector3D normal, double weight)
         }
 
         if (!IsStill || !(load > 0))
-            return (double.MaxValue, 0, 0, default);
+            return (double.MaxValue, 0, 0, 0, default);
         centre *= 1 / load;
 
         // Many forces of the contacts of one rigid piece hold it, and the solver gives one of them. This one is always the same: each contact takes the force along the floor in the ratio
-        // of its push, and the turning effort around the load centre in the ratio of its push times its distance.
-        var (turning, spread, far) = (0.0, 0.0, 0.0);
+        // of its push, and the turning effort around the load centre in the ratio of its push times its distance. On legs, the worst division has all the push at the nearest distance.
+        var (turning, spread, far, near) = (0.0, 0.0, 0.0, double.PositiveInfinity);
         foreach (var (_, contact) in closed)
         {
             var arm = contact.Place - centre;
             arm -= normal * arm.Dot(normal);
             turning += normal.Dot(arm.Cross(contact.Force));
             spread += Math.Max(0, contact.Force.Dot(normal)) * arm.Dot(arm);
-            far = Math.Max(far, arm.Length());
+            (far, near) = (Math.Max(far, arm.Length()), Math.Min(near, arm.Dot(arm)));
         }
 
+        spread = isOnLegs ? load * near : spread;
+
         var turned = Math.Abs(turning) <= NoTurn * weight ? 0 : spread > 0 ? Math.Abs(turning) * far / spread : double.MaxValue;
-        return (along.Length() / load + turned, Inside([.. closed.Select(contact => contact.Item.Place)], centre), Math.Sqrt(load * load + along.Dot(along)) / weight, centre);
+        return (along.Length() / load + turned, Inside([.. closed.Select(contact => contact.Item.Place)], centre), Math.Sqrt(load * load + along.Dot(along)) / weight, load / weight, centre);
     }
 
     // The growth in one step. The energy that a small rocking or a small jump has in the push of the floor changes at most as this push and its distance to each side of the border. The
     // energy of its speed changes at most as the speed that the places of the machine get when it turns around the border. Moved: how far the mass moved in this step, as a mean square, in m.
-    public double Grows((double Friction, double Inside, double Load, Vector3D Centre) feet, double moved, bool isNew)
+    public double Grows((double Friction, double Inside, double Load, double Push, Vector3D Centre) feet, double moved, bool isNew)
     {
         var from = isNew ? feet with { Load = 1 } : lastFeet;
         lastFeet = feet;
@@ -183,7 +203,7 @@ internal sealed class GroundWatch(Vector3D normal, double weight)
         return Math.Max(1, feet.Load / from.Load * (1 + (feet.Centre - from.Centre).Length() / way)) * turns * turns;
     }
 
-    private (double Friction, double Inside, double Load, Vector3D Centre) lastFeet;
+    private (double Friction, double Inside, double Load, double Push, Vector3D Centre) lastFeet;
 
     // The distance from the place to the nearest side of the border around the points. Points on one line, or fewer than three, have no inside: 0.
     public double Inside(IReadOnlyList<Vector3D> points, Vector3D place)

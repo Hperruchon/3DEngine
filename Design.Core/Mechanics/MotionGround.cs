@@ -17,6 +17,9 @@ namespace Design.Core.Mechanics;
 // Motor gives the motor for the side of each of its values, from -1 to 1: the stall torque, the free speed, the friction, the rotor, and the two efficiencies.
 internal sealed record GroundDrive(string Name, int Joint, bool IsFree, Func<IReadOnlyList<double>, JointMotor>? Motor, string? Fault)
 {
+    // In rad or m. A play that nobody knows is 0 here: the line of its motor is then not "good".
+    public double Play { get; init; }
+
     public const int Sides = 6;
 }
 
@@ -28,6 +31,8 @@ internal sealed class MotionGround
 {
     public const string Line = "floor";
     public const string OneRun = "one calculation with the middle of each value: another value, or a small change of the start, can give another motion";
+    public const string EachFriction = "each friction of the floor that has a run gives the same answer, but something slips, lands or leaves the floor, and a small change of the start can give another motion";
+    public const string FrictionDecides = "the friction of the floor decides: with some of its values the machine falls, slips farther than the motion permits, or has no numbers";
     public const string NoNumbers = "the motion on the floor has no numbers: see the line of the floor";
     public const string HasSpring = "the stiffness of a spring is not known";
     public const string HasLosses = "a transmission that can hold its load alone is not calculated yet for a machine that moves on the floor";
@@ -146,8 +151,11 @@ internal sealed class MotionGround
     // Judge writes it, with the bodies that it proved to be far away.
     public IReadOnlyList<string> NotCounted { get; private set; } = [];
 
+    // For a machine that stands: the highest effort that the floor can give to the motor of each leg, by the place of its joint, in N.m or N.
+    public IReadOnlyDictionary<int, double> Legs { get; private set; } = new Dictionary<int, double>();
+
     // tell gets the part that is done, from 0 to 1. The size of a slice changes no number (GND-48).
-    public List<ResultLine> Judge(Machine machine, MotionOrders orders, IReadOnlyList<GroundDrive> drives, Action<double> tell, CancellationToken stop, int slice, int workers)
+    public List<ResultLine> Judge(Machine machine, MotionOrders orders, IReadOnlyList<GroundDrive> drives, double? gap, Action<double> tell, CancellationToken stop, int slice, int workers)
     {
         NotCounted = [OwnJoint, RotorOnGround, MotorLimits,
             .. bodies.Where(body => body.Contact.Shape?.Radius is not null).Select(body => body.Id).ToList() is { Count: > 0 } round ? [$"{OnlyRound}: {string.Join(", ", round)}"] : Array.Empty<string>()];
@@ -162,7 +170,7 @@ internal sealed class MotionGround
         if (middle.StartsBelow)
             return Without(Verdict.NotVerified, StartsBelow);
         if (middle.HasUnknown)
-            return Without(Verdict.NotVerified, UnknownFriction);
+            return Without(Verdict.NotVerified, UnknownFriction, Needs(scene.Frictions(middle.Watch?.Touched ?? [], gap, stop, slice, workers)));
         if (middle.Close.Count > 0)
             return Without(Verdict.NotVerified, $"{MachineWords.CanTouch}: {string.Join(", ", middle.Close)}");
 
@@ -170,7 +178,7 @@ internal sealed class MotionGround
         if (others.Count > 0)
             NotCounted = [.. NotCounted, $"{(run.Numbers is null ? AfterStop : MachineWords.StandsStill)}: {string.Join(", ", others.Select(other => other.Id))}"];
         if (run.Numbers is null && scene.HasUnknownFriction && GroundRun.WordWithout(run.Fault!.Value) != Verdict.NotVerified)
-            return Without(Verdict.NotVerified, UnknownFriction);
+            return Without(Verdict.NotVerified, UnknownFriction, Needs(scene.Frictions(middle.Watch?.Touched ?? [], gap, stop, slice, workers)));
         if (run.Numbers is null && run.Fault != MotionFault.Shock)
             return run.Fault == MotionFault.UnknownValue && middle.Status != ValueState.Unknown ? Without(Verdict.NotVerified, NoBounce)
                 : run.Fault == MotionFault.UnknownShape && middle.Unknown is { } pair
@@ -208,7 +216,7 @@ internal sealed class MotionGround
         // The middle of each value is a run of a machine that stands, so its lowest friction and the ends of its values can say more.
         if (run.Numbers is not null && middle is { OtherSide: false, Watch.IsStill: true } && scene.CanStand(drives.Any(drive => drive.IsFree)))
         {
-            var (stands, why, friction) = scene.Stand(stop, slice, workers);
+            (var stands, var why, var friction, Legs) = scene.Stand(stop, slice, workers);
             if (friction is { } enough)
                 shown.Add(new("friction that the machine needs", enough, "1"));
 
@@ -223,6 +231,12 @@ internal sealed class MotionGround
             }
         }
 
+        // Something slips, or the friction is supposed: the other frictions of the floor can give another motion.
+        var frictions = run.Numbers is not null && middle is not { OtherSide: false, Watch.IsStill: true } ? scene.Frictions(middle.Watch?.Touched ?? [], gap, stop, slice, workers) : null;
+        shown.AddRange(Needs(frictions));
+        if (frictions is { IsNone: false } && reason is OneRun)
+            reason = frictions.IsEach ? EachFriction : FrictionDecides;
+
         // One run has the middle of each value, and the hardest shock of its last step sizes.
         ResultLine[] shocks = middle.Watch?.Shock is { } shock && run.Numbers is not null ? [new(ShockLine, Verdict.Depends, double.IsPositiveInfinity(shock.High) ? NoHighest : Softness,
             [new("lowest force", shock.Low, "N"), .. double.IsPositiveInfinity(shock.High) ? Array.Empty<ResultNumber>() : [new("highest force", shock.High, "N")]])] : [];
@@ -231,11 +245,17 @@ internal sealed class MotionGround
 
         return [new(Line, word, reason, shown), .. shocks,
             .. moved.Select((drive, index) => run.Numbers is null ? new(drive.Name, Verdict.Depends, NoNumbers, [])
-                : run.Numbers[GroundScene.FirstSlip + bodies.Count + index] is var gap && machine.Joints[drive.Joint].Link.Kind == JointKind.Pivot
-                ? new ResultLine(drive.Name, Verdict.Depends, OneRun, [new("largest gap to the order", gap / SineCosine.Degree, "deg")])
-                : new(drive.Name, Verdict.Depends, OneRun, [new("largest gap to the order", gap * 1000, "mm")]))];
+                : run.Numbers[GroundScene.FirstSlip + bodies.Count + index] is var gapNow && machine.Joints[drive.Joint].Link.Kind == JointKind.Pivot
+                ? Followed(index, gapNow, 1 / SineCosine.Degree, "deg") : Followed(index, gapNow, 1000, "mm"))];
 
-        List<ResultLine> Without(Verdict word, string reason) => [new(Line, word, reason, []),
+        ResultLine Followed(int index, double most, double factor, string unit) => new(moved[index].Name, Verdict.Depends, OneRun, [new("largest gap to the order", most * factor, unit),
+            .. frictions?.MostGap(index) is { } other ? [new("with other frictions of the floor, the largest gap to the order", other * factor, unit)] : Array.Empty<ResultNumber>()]);
+
+        // The friction that the motion needs, and the frictions that ran.
+        ResultNumber[] Needs(GroundFrictions? all) => all is null ? [] : [.. all.Need is { } need && (isFree || gap is not null) ? [new(gap is null ? "lowest friction with which the machine does not fall" : "lowest friction with which the slip stays in the gap of the motion", need, "1")] : Array.Empty<ResultNumber>(),
+            .. all.MostSlip is { } slip ? [new("with other frictions of the floor, the longest slip", slip * 1000, "mm")] : Array.Empty<ResultNumber>(), new("frictions with a run", all.Runs.Count, "1"), new("lowest friction with a run", all.Runs[0].Friction, "1"), new("highest friction with a run", all.Runs[^1].Friction, "1")];
+
+        List<ResultLine> Without(Verdict word, string reason, params ResultNumber[] numbers) => [new(Line, word, reason, numbers),
             .. drives.Where(drive => !drive.IsFree).Select(drive => new ResultLine(drive.Name, drive.Fault is null ? word : Verdict.NotVerified, drive.Fault ?? NoNumbers, []))];
     }
 

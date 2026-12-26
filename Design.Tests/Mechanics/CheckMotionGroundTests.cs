@@ -79,7 +79,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     {
         Assert.Equal(word, Line(answer).Verdict);
         Assert.StartsWith(reason, Line(answer).Reason!, StringComparison.Ordinal);
-        Assert.Equal(word == Verdict.Depends, Line(answer).Numbers.Count > 0);
+        Assert.Equal(word == Verdict.Depends || reason == MotionGround.UnknownFriction, Line(answer).Numbers.Count > 0);
         Assert.NotEqual(Verdict.Good, answer.Verdict);
     }
 
@@ -134,6 +134,58 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var motion = await project.Do(new AddMotionCommand { MotionName = "Turn", Orders = orders, HeldBodyIds = "", WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 0.1, AllowedTurn = "0.1" }, "motionId");
         var answer = await Check(project, motion);
         Assert.Equal((motor, floor, motor), (Line(answer, "motor").Verdict, Line(answer).Verdict, answer.Verdict));
+    }
+
+    // Row S7.22 (ADR-0843). A box of 100 g between two feet, each on its own motor. One foot can have all the weight of 1.96 N at its far corner, with the force leaning by the highest friction:
+    // sqrt(1 + 1.5²) * 1.96 N * (sqrt(30² + 15²) mm + 1 mm) = 0.122 N.m. The motor holds it with 0.147 N.m (1.2 times more), or the two words are not "good".
+    [Theory]
+    [InlineData("0.4", "0.2", "wait", Verdict.Good, Verdict.Good)]
+    [InlineData("0.4", "0.13", "wait", Verdict.Depends, Verdict.Depends)]
+    [InlineData("0.4", "0.2", "leg", Verdict.Depends, Verdict.Depends)]
+    public async Task A_Machine_On_Two_Motorised_Feet_Stands(string stall, string rated, string what, Verdict motor, Verdict floor)
+    {
+        var project = await Floor();
+        var body = await Box(project, (0, 0, 5), (20, 20, 20));
+        var left = await Foot(20, "+y");
+        await Foot(-10, "-y");
+        var orders = (what == "leg" ? $"[{{'do':'moveTo','axis':'joint:{left}','to':'5','unit':'deg','in':'0.03'}}]" : "[{'do':'wait','for':'0.03'}]").Replace('\'', '"');
+        var answer = await Check(project, await project.Do(new AddMotionCommand { MotionName = "Stand", Orders = orders, HeldBodyIds = "", WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 0.1, AllowedTurn = "0.1" }, "motionId"));
+        Assert.Equal((floor, motor), (Line(answer).Verdict, answer.Verdict));
+        Assert.Contains(answer.Lines, line => line.Name.StartsWith("motor", StringComparison.Ordinal) && line.Verdict == motor);
+
+        async Task<Guid> Foot(int y, string face)
+        {
+            var pivot = await project.Join(JointRecord.Pivot, body, face, await Box(project, (-20, y, 0), (60, 10, 10), "50"));
+            await project.Do(new AddMotorCommand { JointId = pivot, SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor(stall, "750", "1/min", rated)), "\"reference\":\"ST-3215-C046\",") }, "sheetId") }, "motorId");
+            return pivot;
+        }
+    }
+
+    // The review of S7.22. The two motors of the leg turn against each other, so the machine stands still on its wide foot. Each motor turns at up to 9 turns a minute, and it gives almost nothing there when its
+    // free speed is 10: it cannot hold the machine alone, although it holds it when it does not turn.
+    [Theory]
+    [InlineData("750", Verdict.Good)]
+    [InlineData("10", Verdict.Depends)]
+    public async Task A_Leg_That_Turns_Has_The_Effort_Of_Its_Speed(string free, Verdict word)
+    {
+        var project = await Floor();
+        var body = await Box(project, (0, 0, 15), (20, 20, 20), "10");
+        List<string> lines = [];
+        var middle = await Box(project, (0, 20, 15), (20, 5, 20), "20");
+        await Turns(body, middle, "1");
+        await Turns(middle, await Box(project, (-20, -20, 0), (60, 60, 10), "80"), "-1");
+
+        var orders = $"[{{\"do\":\"together\",\"lines\":[{string.Join(',', lines)}]}}]";
+        var answer = await Check(project, await project.Do(new AddMotionCommand { MotionName = "Turn", Orders = orders, HeldBodyIds = "", WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 0.1, AllowedTurn = "0.1" }, "motionId"));
+        Assert.Equal((word, word), (Line(answer).Verdict, answer.Verdict));
+        Assert.All(answer.Lines.Where(line => line.Name.StartsWith("motor", StringComparison.Ordinal)), line => Assert.Equal((word, word == Verdict.Good ? null : MotionCheck.OneLegCarries), (line.Verdict, line.Reason)));
+
+        async Task Turns(Guid parent, Guid child, string to)
+        {
+            var pivot = await project.Join(JointRecord.Pivot, parent, "+y", child);
+            await project.Do(new AddMotorCommand { JointId = pivot, SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("0.4", free, "1/min", "0.3")), "\"reference\":\"ST-3215-C046\",") }, "sheetId") }, "motorId");
+            lines.Add($"[{{\"do\":\"moveTo\",\"axis\":\"joint:{pivot}\",\"to\":\"{to}\",\"unit\":\"deg\",\"in\":\"0.03\"}}]");
+        }
     }
 
     // The review of S7.21. A light foot with a heavy box above it, held by a fixed joint. The weight leans, so its way to the border is less than the one on the floor: a start of 0.1 mm and
@@ -381,6 +433,38 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Assert.InRange(Number(line, "distance"), way - 0.2, way + 0.2);
         Assert.InRange(Number(line, "longest slip"), way - 0.2, way + 0.2);
         Assert.InRange(Number(line, "largest tilt"), 0, 0.01);
+    }
+
+    // Row S7.22. The box slides on a slope with the tangent 0.3 for 0.05 s, so its slip is g cos (tangent - friction) t^2 / 2, and the friction that it needs comes from the permitted slip.
+    [Theory]
+    [InlineData(false, "0.31", "published", 1.0, Verdict.NotVerified, MotionGround.UnknownFriction)]
+    [InlineData(true, "0.3", "supposed", 1.0, Verdict.Depends, MotionGround.FrictionDecides)]
+    [InlineData(true, "0.3", "published", 1.5, Verdict.Depends, MotionGround.FrictionDecides)]
+    [InlineData(true, "0.3", "published", 3.0, Verdict.Depends, MotionGround.EachFriction)]
+    public async Task A_Slide_Gives_The_Friction_That_The_Motion_Needs(bool isKnown, string friction, string state, double gap, Verdict word, string reason)
+    {
+        const double tangent = 0.3;
+        var project = await Floor(isKnown: isKnown, friction: friction, state: state);
+        await Box(project, (0, 0, 0), (40, 40, 10));
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Slide", Orders = "[{\"do\":\"wait\",\"for\":\"0.05\"}]", HeldBodyIds = "", WeightX = tangent, WeightY = 0, WeightZ = -1, AllowedGap = gap }, "motionId");
+        var answer = await Check(project, motion);
+        Says(answer, word, reason);
+        var need = Math.Max(tangent - gap / 1000 / (G / Math.Sqrt(1 + tangent * tangent) * 0.05 * 0.05 / 2), state == "published" && isKnown ? 0.14 : 0);
+        Assert.InRange(Number(Line(answer), "lowest friction with which the slip"), need - 0.001, need + 0.003);
+    }
+
+    // The review of S7.22. The upper body never touches the floor, so nobody needs its friction there.
+    [Fact]
+    public async Task A_Body_That_Does_Not_Touch_The_Floor_Has_No_Friction_To_Try()
+    {
+        var project = await Floor();
+        var foot = await Box(project, (0, 0, 0), (40, 40, 10));
+        var upper = await project.Box((10, 10, 10), (20, 20, 10), "10");
+        await project.Do(new SetContactShapeCommand { BodyId = upper, Kind = ContactShapeRecord.Faces, Surface = "rubber" });
+        await project.Join(JointRecord.Fixed, foot, "+z", upper);
+        var line = Line(await Check(project, await project.Do(new AddMotionCommand { MotionName = "Slide", Orders = "[{\"do\":\"wait\",\"for\":\"0.05\"}]", HeldBodyIds = "", WeightX = 0.3, WeightY = 0, WeightZ = -1 }, "motionId")));
+        Assert.InRange(Number(line, "lowest friction with a run"), 0.1399, 0.1401);
+        Assert.InRange(Number(line, "highest friction with a run"), 0.2299, 0.2301);
     }
 
     // The floor is 1 m lower. The machine falls by g t^2 / 2, and the arm turns the box back by its part of the inertia: no other thing turns the machine.

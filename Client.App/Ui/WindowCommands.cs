@@ -1,6 +1,7 @@
 using Client.Core.Models;
 using Client.Core.Numeric;
 using Client.Core.Sketching;
+using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core.Queries;
 
@@ -111,7 +112,11 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 commands.Add((ImageControls.ImagesName, pieces.ImageControls.OpenImages));
             foreach (var (label, datum) in NewSketchButtons)
                 commands.Add((label, () => actions.Add(new NewSketchAction(datum))));
-            commands.Add((_texts.Get("tool.wire"), () => pieces.WiringTool.Toggle(selection)));
+            commands.Add((_texts.Get("tool.wire"), () =>
+            {
+                pieces.DriveTool.Close();
+                pieces.WiringTool.Toggle(selection);
+            }));
             commands.Add((SketchOnFaceLabel, () => actions.Add(new SketchOnFaceAction())));
             commands.Add((DimensionsLabel, () => Dimensions = !Dimensions));
             if (Dimensions)
@@ -134,6 +139,20 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                     commands.Add((_texts.Get(JointControls.TurnLabel), () => Use(JointControls.TurnLabel, body)));
                 else if (!pieces.JointControls.Held(body.Id) && !PlaceControls.Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
+                // Row S3.7: the drives of a joint that moves one way.
+                if (pieces.JointControls.Joint is { Kind: JointRecord.Pivot or JointRecord.Slider })
+                {
+                    commands.Add((_texts.Get("tool.motor"), () => Drive("motor")));
+                    commands.Add((_texts.Get("tool.spring"), () => Drive("spring")));
+                    commands.Add((_texts.Get("tool.transmission"), () => Drive("transmission")));
+                }
+
+                void Drive(string name)
+                {
+                    pieces.WiringTool.Close();
+                    pieces.DriveTool.Toggle(name);
+                }
+
                 if (pieces.JointControls.Held(body.Id))
                     commands.Add((ConstraintCard.Label(_texts), () => Use(ConstraintCard.Label(_texts), body)));
                 if (!pieces.JointControls.Held(body.Id))

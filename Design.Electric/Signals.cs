@@ -12,13 +12,17 @@ public static class Signals
     // The smallest high level of the output, and what the input still reads as high.
     public static Verdict HighLevel(double? lowestOutput, double? lowestInput, double rise) => Below(lowestInput, lowestOutput - Math.Abs(rise));
 
-    // The lowest and the highest voltage at a pin, and those that it accepts. The rise of a minus moves the voltage up or down.
+    // The lowest and the highest voltage at a pin, and those that it accepts. The rise of a minus moves the voltage up or down. A lowest one
+    // above the highest one is a mistake in the numbers, and it proves nothing.
     public static Verdict PinVoltage(double? lowest, double? highest, double? lowestAccepted, double? highestAccepted, double rise)
-        => Verdicts.Worst([Below(highest + Math.Abs(rise), highestAccepted), Below(lowestAccepted, lowest - Math.Abs(rise))]);
+        => lowest is { } low && highest is { } high && !CircuitChecks.AtMost(low, high) ? Verdict.NotVerified
+            : Verdicts.Worst([Below(highest + Math.Abs(rise), highestAccepted), Below(lowestAccepted, lowest - Math.Abs(rise))]);
 
-    // The current of each output of one card. The card has a limit for one pin, and another one for all pins together.
+    // The current of each output of one card. The card has a limit for one pin, and another one for all pins together. An output
+    // gives a current or takes one: the sign says it, and the limits hold for the size. What it gives and what it takes use two wires of the card.
     public static Verdict PinCurrents(IReadOnlyCollection<double> amps, double? ofOnePin, double? ofAllPins)
-        => amps.Count == 0 ? Verdict.Good : Verdicts.Worst([Below(amps.Max(), ofOnePin), Below(amps.Sum(), ofAllPins)]);
+        => amps.Count == 0 ? Verdict.Good : Verdicts.Worst([Below(amps.Max(Math.Abs), ofOnePin), Below(amps.Sum(one => Math.Max(0, one)), ofAllPins),
+            Below(amps.Sum(one => Math.Max(0, -one)), ofAllPins)]);
 
     // Two parts with one address on one bus answer at the same time.
     public static Verdict Addresses(IReadOnlyCollection<int> ofOneBus) => ofOneBus.Distinct().Count() == ofOneBus.Count ? Verdict.Good : Verdict.Refused;

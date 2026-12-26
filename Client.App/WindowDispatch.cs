@@ -425,6 +425,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case WiringAction wiring:
                     Wire(wiring);
                     break;
+                case DriveAction drive:
+                    Drive(drive);
+                    break;
                 case ChooseMakingAction choice:
                     Choose(choice);
                     break;

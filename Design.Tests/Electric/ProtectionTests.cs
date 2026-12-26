@@ -212,6 +212,43 @@ public class ProtectionTests
         Assert.Equal([Verdict.Good, Verdict.Good, Verdict.Good, Verdict.Refused], [Signals.Addresses([1, 2]), Signals.PullUp(1), Signals.PinCurrents([], null, null), Signals.PinCurrents([13], 12, 50)]);
     }
 
+    // Finding E294: numbers in the wrong order or with a minus sign never give "good", and the same numbers in order keep their word.
+    [Fact]
+    public void An_Exchanged_Side_Or_A_Negative_Current_Is_Never_Good()
+    {
+        FuseModel[] fuse = [Atof(5)];
+        (Verdict Wrong, Verdict Right)[] rows =
+        [
+            (Signals.PinVoltage(5, 0, 0, 3.3, 0), Verdict.NotVerified),
+            (Signals.PinVoltage(0, 5, 0, 3.3, 0), Verdict.Refused),
+            (Signals.PinVoltage(0, 3.3, 3.6, 0, 0), Verdict.Refused),
+            (Signals.PinVoltage(3.3, 3.3, 0, 3.3, 0), Verdict.Good),
+            (Signals.PinCurrents([-13], 12, 50), Verdict.Refused),
+            (Signals.PinCurrents([12, 12, 12, 12, 12, -12], 12, 50), Verdict.Refused),
+            (Signals.PinCurrents([-12, -12, -12, -12, -12, 12], 12, 50), Verdict.Refused),
+            (Signals.PinCurrents([12, 12, 12, 12, -12, -12, -12, -12], 12, 50), Verdict.Good),
+            (Signals.PinCurrents([double.NaN, 1], 12, 50), Verdict.Refused),
+            (FuseCheck.NormalCurrent(fuse, -20, 25), Verdict.Refused),
+            (FuseCheck.NormalCurrent(fuse, -3, 25), Verdict.Good),
+            (FuseCheck.Opens(fuse, 12, -2000), Verdict.Refused),
+            (FuseCheck.Opens(fuse, -40, 60), Verdict.Refused),
+            (WireHeat.Word(WireHeat.Temperature(Awg22, Constant(3), 2, 60, 20), PlaGood, PlaRefused), Verdict.NotVerified),
+            (WireHeat.Word(WireHeat.Temperature(Awg22, [new(10, 3), new(-1, 9)], 2, 25, 25), PlaGood, PlaRefused), Verdict.NotVerified),
+            (WireHeat.Word(WireHeat.Temperature(Awg22, Constant(5), 1, 25, 25), 160, 60), Verdict.NotVerified),
+            (FuseCheck.NormalCurrent(fuse, 3, double.NegativeInfinity), Verdict.NotVerified),
+            // A current that rounding puts just below a row of the table is still judged.
+            (Burns([Atof(3)], 3.3, 3.3, _ => 0.1), Verdict.Refused),
+            (Burns([Atof(3)], 4.05, 4.05, _ => 0.1), Verdict.Refused),
+            (Burns([Atof(3)], 4.8, 4.8, _ => 0.1), Verdict.Refused),
+            (Burns([Atof(5)], 3.4475 / 0.197, 3.4475 / 0.197, _ => 0.2), Verdict.Depends),
+            (Burns([Atof(5)], 12.000000000000002, 12, _ => 0.1), Verdict.Refused),
+            (Burns([Atof(1)], 1.09999999945, 1.0999999989, _ => 0), Verdict.Refused),
+        ];
+        Assert.Equal(rows.Select(row => row.Right), rows.Select(row => row.Wrong));
+        Assert.Throws<ArgumentException>(() => FuseCheck.ShortCircuit(fuse, -30, -20, _ => 0, _ => Verdict.Refused));
+        Assert.Throws<ArgumentException>(() => Burns(fuse, double.PositiveInfinity, double.PositiveInfinity, _ => 0));
+    }
+
     // A battery gives two currents: empty with the high resistances, and full with the low ones and with the other loads on.
     [Fact]
     public void A_Short_Circuit_Has_Two_Currents()

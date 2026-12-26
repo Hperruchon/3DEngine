@@ -545,6 +545,12 @@ internal sealed record AddPartAction(string Key, Guid? Sheet) : WiringAction;
 
 internal sealed record ConnectAction(Guid Id, Guid A, string PinA, Guid B, string PinB, string? Key, Guid? Sheet, double? Length, string Color) : WiringAction;
 
+// Row S5.10 (TASK-1681): a ready-made cable from plug to plug.
+internal sealed record ConnectCableAction(Guid Id, Guid A, string PlugA, Guid B, string PlugB, string Key, Guid? Sheet, double? Length) : WiringAction;
+
+// The number of the correction that the person takes.
+internal sealed record FixAction(int Number) : WiringAction;
+
 internal sealed record WireLengthAction(Guid Wire, double Length) : WiringAction;
 
 internal sealed record DisconnectAction(Guid Wire) : WiringAction;
@@ -557,3 +563,22 @@ internal sealed record PlacePartAction(Guid Part) : WiringAction;
 internal sealed record ConfirmOrderAction(Guid Part, string Connector, string Method) : WiringAction;
 
 internal sealed record WiringAgainAction : WiringAction;
+
+// Row S3.7 (TASK-1682): what the person asks of the motor, the springs and the transmission of a joint. Origin is a word of ValueStates.
+internal abstract record DriveAction : WindowAction;
+
+// Typed has the numbers of a motor that the person types, and Key and Sheet are then null. A joint that has a motor gets this one in its place.
+internal sealed record UseMotorAction(Guid Joint, string? Key, Guid? Sheet, IReadOnlyDictionary<string, double>? Typed, string Origin) : DriveAction;
+
+internal sealed record TurnMotorAction(Guid Motor) : DriveAction;
+
+internal sealed record UseTransmissionAction(Guid Joint, string Kind, string Name, double First, double Second, bool Opposite) : DriveAction;
+
+// Null is a pad with no number.
+internal sealed record AddSpringAction(Guid Id, Guid Joint, bool Turns, double? Stiffness, string Origin) : DriveAction;
+
+internal sealed record FreePlaceAction(Guid Spring, double? Place) : DriveAction;
+
+internal sealed record SetDriveValueAction(Guid Sheet, string Key, string Unit, string? Condition, double? Value, string Origin) : DriveAction;
+
+internal sealed record RemoveDriveAction(Guid Id) : DriveAction;

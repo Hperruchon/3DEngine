@@ -334,6 +334,8 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowWiring(Steps.LogCount ?? 0, body => _bodies.BoxOf(body) is null ? null : Around(body));
         if (Wiring is { } change && Ui.Pieces.WiringTool.Shown is { } wiring)
             Ui.Pieces.WiringTool.Show(change(wiring), body => _bodies.BoxOf(body) is null ? null : Around(body));
+        // Row S3.7: the motor, the springs and the transmission.
+        _dispatch.ShowDrives(Steps.LogCount ?? 0);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -451,7 +453,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }

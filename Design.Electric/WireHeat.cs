@@ -32,10 +32,11 @@ public static class WireHeat
     private const int Places = 8;
 
     // The highest temperature of a wire whose current repeats a cycle. A constant current is a cycle of one part. Null: this law does not cover the
-    // wire. Together is the number of wires that touch: a supply has two at least. The air has two sides in a closed box.
+    // wire. Together is the number of wires that touch: a supply has two at least. The air has two sides in a closed box, the
+    // colder one first.
     public static WireTemperature? Temperature(WireKind wire, IReadOnlyList<CurrentPart> cycle, int together, double lowAir, double highAir)
     {
-        if (DegreesPerWatt(wire, together) is not { } degrees || lowAir < 0 || highAir > 70)
+        if (DegreesPerWatt(wire, together) is not { } degrees || !(lowAir >= 0 && lowAir <= highAir && highAir <= 70) || cycle.Any(part => !(part.Seconds >= 0)))
             return null;
         // The highest temperature is not below the one of the mean heat. A light insulation follows a peak, and a heavy one keeps the heat of the peak
         // before. The worst one can be between the two.
@@ -58,7 +59,7 @@ public static class WireHeat
 
     // Permitted: below it, the wire is good. Damage: above it, the wire or the plastic that it touches is damaged.
     public static Verdict Word(WireTemperature? wire, double permitted, double damage)
-        => wire is not { } known ? Verdict.NotVerified
+        => wire is not { } known || !CircuitChecks.AtMost(permitted, damage) ? Verdict.NotVerified
             : known.Low is not { } low || !CircuitChecks.AtMost(low, damage) ? Verdict.Refused
             : known.High is { } high && CircuitChecks.AtMost(high, permitted) ? Verdict.Good : Verdict.Depends;
 

@@ -53,8 +53,8 @@ no program can calculate a circuit of the project.
    - A pin with no connection has a line. A pin that the part needs is "not-verified", and another free pin is "depends". A part that
      gets no power is refused.
    - Two sources on one plus net are refused. A source above 30 V is refused.
-   - A battery that needs a fuse and has none before its load is refused. With a fuse, the line `protection` is "not-verified": S5.10 compares the fuse and the
-     wire in a short circuit.
+   - A battery that needs a fuse and has none before its load is refused. With a fuse, each wire behind it has a line that compares
+     the fuse and the wire in a short circuit (S5.10).
    - The minus pins of one part are one pin, unless a link of the sheet names one of them. The same rule holds for the plus pins of a motor, a battery and a supply.
    - A power pin with `ampsMax` in its sheet has a line `current`, and the outputs of a part with `ampsMaxAll` have one line together. If more than one wire
      comes to a pin, the program knows only the highest possible sum, so a sum above the limit is "not-verified". The same rule holds when another output of the part has no
@@ -64,7 +64,7 @@ no program can calculate a circuit of the project.
    - A linear regulator has a line `regulator-heat` with its heat in milliwatts. It is always "not-verified", because no sheet says yet what heat it holds.
      The heat of a switching regulator is not calculated.
    - A card whose `watts` is more than its `amps` at the lowest voltage that it gets has two values that do not agree, so it is "not-verified".
-   - The sum of the currents of the signal pins of a card is not a line now. S5.10 adds it.
+   - The sum of the currents of the signal pins of a card has a line when its sheet gives `ampsMaxAll` (S5.10).
    - A name, a color or a body changes no word.
 
 ## Consequences

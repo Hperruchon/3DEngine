@@ -101,27 +101,23 @@ internal sealed class SessionComponents
     private WiringTool.State StateOf(WindowTexts texts)
     {
         var known = _known;
-        var words = new WiringWords(texts, Name, PinName);
+        var words = Words(texts);
         var used = (known?.Nets.Connections ?? []).SelectMany(wire => new[] { (wire.ComponentA, wire.PinA), (wire.ComponentB, wire.PinB) }).ToHashSet();
         var parts = (known?.Parts ?? []).Select(PartOf).ToList();
         var wires = (known?.Nets.Connections ?? []).Select(WireOf).ToList();
         var (guide, first) = Guide();
-        return new(!_ended, _ended && _answers is null, !_ended && _answered, guide, first, parts, wires, Choices(kind => kind is not ("wire" or "cable")), Choices(kind => kind == "wire"));
+        return new(!_ended, _ended && _answers is null, !_ended && _answered, guide, first, parts, wires, Choices(kind => kind is not ("wire" or "cable")), Choices(kind => kind == "wire"), Choices(kind => kind == "cable"));
 
-        string? Name(Guid id) => known?.Parts.FirstOrDefault(part => part.Component.Id == id)?.Component.Name ?? (known?.Nets.Connections.FirstOrDefault(wire => wire.Id == id) is { } wire ? Label(wire) : null);
-
-        string Label(ConnectionRecord wire) => FitCard.With(texts.Get("wiring.wire"), Name(wire.ComponentA), PinName(wire.ComponentA, wire.PinA), Name(wire.ComponentB), PinName(wire.ComponentB, wire.PinB));
-
-        string PinName(Guid part, string pin) => known?.Parts.FirstOrDefault(entry => entry.Component.Id == part)?.Parts.Pins.FirstOrDefault(line => line.Id == pin) is { } found ? NameOf(found) : pin;
+        string? Name(Guid id) => words.NameOf(id);
 
         WiringTool.Part PartOf(ComponentEntry entry)
         {
             var id = entry.Component.Id;
             var lines = Lines(id);
             var pins = entry.Parts.Pins.Select(pin => new WiringTool.Pin(pin.Id, NameOf(pin), pin.Role, words.Role(pin.Role), used.Contains((id, pin.Id)),
-                !used.Contains((id, pin.Id)) && (pin.Role is "plus" or "minus" || lines.Any(line => line.Kind == "pin-not-connected" && line.Pin == pin.Id)))).ToList();
+                !used.Contains((id, pin.Id)) && (pin.Role is "plus" or "minus" || lines.Any(line => line.Kind == "pin-not-connected" && line.Pin == pin.Id)), pin.ConnectorId)).ToList();
             var reasons = Sorted([.. lines.Select(line => words.Of(line, about: id)), .. (_answers?.Plugs ?? []).Where(plug => plug.Part == id).Select(plug => words.Plug(plug.Check, plug.Connector))]);
-            return new(id, entry.Component.Name, words.Kind(entry.Kind), entry.MotorId is not null || entry.Kind is "motor" or "servo" or "stepper", entry.LiveBodyId, entry.LiveBodyId is null && entry.Parts.Shape.Count > 0,
+            return new(id, entry.Component.Name, words.Kind(entry.Kind), IsMotor(entry), entry.LiveBodyId, entry.LiveBodyId is null && entry.Parts.Shape.Count > 0,
                 Worst(reasons), pins, lines.Where(line => line.Kind == "pin-order" && line.Verdict != Verdicts.Token(Verdict.Good)).SelectMany(line => line.Inputs).Select(input => input.Key.Split(' ')).FirstOrDefault(key => key[0] == "connector")?[^1], reasons);
         }
 
@@ -135,8 +131,8 @@ internal sealed class SessionComponents
                 .. ends.SelectMany(end => Lines(end.Part).Where(line => Holds(line, end.Part, end.Pin)).Select(line => words.Of(line, Name(end.Part), end.Part))),
                 .. (_answers?.Paths ?? []).Where(path => path.Path.ConnectionIds.Contains(wire.Id)).SelectMany(path => words.Path(path.Check)),
             ]);
-            return new(wire.Id, wire.Name ?? Label(wire), wire.ComponentA, wire.ComponentB, wire.Color, wire.LengthMillimetres is { } length ? FitCard.With(texts.Get("wiring.mm"), WindowTexts.Number(length)) : null,
-                known?.Sheets.FirstOrDefault(sheet => sheet.Id == wire.WireSheetId)?.Name, Worst(reasons), reasons);
+            return new(wire.Id, wire.Name ?? words.NameOf(wire.Id) ?? string.Empty, wire.ComponentA, wire.ComponentB, wire.Color, wire.LengthMillimetres is { } length ? FitCard.With(texts.Get("wiring.mm"), WindowTexts.Number(length)) : null,
+                known?.Sheets.FirstOrDefault(sheet => sheet.Id == wire.WireSheetId)?.Name, Worst(reasons), reasons, wire.CableId);
         }
 
         // A line about another signal pin says nothing of this wire. A line about the power or about the order of the pins does.
@@ -177,7 +173,21 @@ internal sealed class SessionComponents
         }
     }
 
-    private static string KindOf(string sheet) => JsonNode.Parse(sheet)?["kind"]?.GetValue<string>() ?? string.Empty;
+    // The words of the parts and of the wires that show now. The name of a cable is the name of its first wire.
+    public WiringWords Words(WindowTexts texts)
+    {
+        var known = _known;
+        return new(texts, Name, PinName);
+
+        string? Name(Guid id) => known?.Parts.FirstOrDefault(part => part.Component.Id == id)?.Component.Name ?? (known?.Nets.Connections.FirstOrDefault(wire => wire.Id == id || wire.CableId == id) is { } wire
+            ? FitCard.With(texts.Get("wiring.wire"), Name(wire.ComponentA), PinName(wire.ComponentA, wire.PinA), Name(wire.ComponentB), PinName(wire.ComponentB, wire.PinB)) : null);
+
+        string PinName(Guid part, string pin) => known?.Parts.FirstOrDefault(entry => entry.Component.Id == part)?.Parts.Pins.FirstOrDefault(line => line.Id == pin) is { } found ? NameOf(found) : pin;
+    }
+
+    internal static bool IsMotor(ComponentEntry entry) => entry.MotorId is not null || entry.Kind is "motor" or "servo" or "stepper";
+
+    internal static string KindOf(string sheet) => JsonNode.Parse(sheet)?["kind"]?.GetValue<string>() ?? string.Empty;
 
     private IEnumerable<ElectricLine> Lines(Guid subject) => (_answers?.Report.Lines ?? []).Where(line => line.Subject == subject);
 
@@ -187,7 +197,7 @@ internal sealed class SessionComponents
 
     private static List<WiringTool.Reason> Sorted(IReadOnlyList<WiringTool.Reason> reasons) => [.. reasons.DistinctBy(reason => reason.Text).OrderBy(reason => Rank(reason.Word))];
 
-    private static int Rank(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
+    internal static int Rank(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
 
     private static string NameOf(SheetPin pin) => pin.Role switch { "plus" or "plusOut" when pin.Name is null => "+", "minus" when pin.Name is null => "-", _ => pin.Name ?? pin.Id };
 
@@ -210,18 +220,27 @@ internal sealed class SessionComponents
                 });
                 commands.Sort((a, b) => (a is ConnectPinsCommand).CompareTo(b is ConnectPinsCommand));
                 break;
+            case ConnectCableAction cable when known.Sheets.Any(sheet => sheet.Id == cable.Sheet) || cable.Sheet is null:
+                commands.Add(new ConnectPlugsCommand
+                {
+                    CommandId = cable.Id, GroupId = group, ComponentA = cable.A, ConnectorA = cable.PlugA, ComponentB = cable.B, ConnectorB = cable.PlugB, CableSheetId = SheetOf(cable.Sheet, cable.Key) ?? Guid.Empty,
+                    LengthMillimetres = cable.Length?.ToString(CultureInfo.InvariantCulture),
+                });
+                commands.Sort((a, b) => (a is ConnectPlugsCommand).CompareTo(b is ConnectPlugsCommand));
+                break;
             case WireLengthAction length when known.Nets.Connections.FirstOrDefault(wire => wire.Id == length.Wire) is { } now:
                 commands.Add(new SetConnectionCommand
                 {
-                    CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = now.Id, Carrier = now.Carrier, WireSheetId = now.WireSheetId, ConnectionName = now.Name, Color = now.Color,
+                    CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = now.CableId ?? now.Id, Carrier = now.Carrier, WireSheetId = now.WireSheetId, ConnectionName = now.Name, Color = now.Color,
                     LengthMillimetres = length.Length.ToString(CultureInfo.InvariantCulture),
                 });
                 break;
             case DisconnectAction cut:
-                commands.Add(new DisconnectPinsCommand { CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = cut.Wire });
+                commands.Add(new DisconnectPinsCommand { CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = known.Nets.Connections.FirstOrDefault(wire => wire.Id == cut.Wire)?.CableId ?? cut.Wire });
                 break;
             case RemovePartAction remove:
-                commands.AddRange(known.Nets.Connections.Where(wire => wire.ComponentA == remove.Part || wire.ComponentB == remove.Part).Select(wire => new DisconnectPinsCommand { CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = wire.Id }));
+                commands.AddRange(known.Nets.Connections.Where(wire => wire.ComponentA == remove.Part || wire.ComponentB == remove.Part).Select(wire => wire.CableId ?? wire.Id).Distinct()
+                    .Select(wire => new DisconnectPinsCommand { CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = wire }));
                 commands.Add(new RemoveComponentCommand { CommandId = Guid.NewGuid(), GroupId = group, ComponentId = remove.Part });
                 break;
             case ConfirmOrderAction seen:
