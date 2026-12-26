@@ -2133,7 +2133,7 @@ New tests: 25. New diagnostic codes: `W-STRENGTH-MEMORY`. Open findings: none. N
 
 ## v0.809 — « Languette » and its groove in one tool (B5.12, TASK-0693)
 
-`AddTongue`, `CutTongueGroove` and `SetTongue` put a tongue on one edge, on several edges or on the whole rim, and cut its groove in the other part with the gap of the function. The two follow a new size of the box. A wall under 0.8 mm is refused with its place. In the window, « Languette » takes the edge, « Tout le tour », the two sizes, the other part and « Créer »; one undo removes the two steps.
+`AddTongue`, `CutTongueGroove` and `SetTongue` put a tongue on one edge, on several edges or on the whole rim, and cut its groove in the other part with the gap of the function (ADR-0315). The two follow a new size of the box. A wall under 0.8 mm is refused with its place. In the window, « Languette » takes the edge, « Tout le tour », the two sizes, the other part and « Créer »; one undo removes the two steps.
 
 Proofs, on Windows only: `TongueTests` with the case file of a second agent, two planted faults, `TongueToolTests`, and pictures at 1440 x 900 and 384 x 823.
 

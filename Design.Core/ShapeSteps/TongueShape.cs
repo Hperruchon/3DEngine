@@ -76,6 +76,20 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
         return (new(blocks, up, rim), null, null);
     }
 
+    // The reason why a new size of the tongue is refused, in the part of the tongue or in the part of a groove, or no code.
+    public static (string? Code, string? Message) Resized(Document document, SetTongueCommand set)
+    {
+        var list = FeatureList.Of(document);
+        if (list.Step(set.TongueId)?.Edited(set) is not AddTongueCommand edited)
+            return (null, null);
+        var walk = KernelWalk.Of(document);
+        walk = walk with { Graph = walk.Graph.With(edited) };
+        var (_, code, message) = Of(walk, edited, atEnd: true);
+        foreach (var groove in list.Steps.OfType<CutTongueGrooveCommand>().Where(groove => code is null && groove.TongueId == set.TongueId))
+            (_, code, message) = GrooveShape.Of(walk, groove, atEnd: true);
+        return (code, message);
+    }
+
     // The body after the later cuts of the step, up to the first other step. Each of them keeps the frame.
     internal static Guid Last(FeatureGraph graph, Guid body)
     {

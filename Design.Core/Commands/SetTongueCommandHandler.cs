@@ -2,7 +2,6 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
-using Design.Core.Features;
 using Design.Core.Persistence;
 using Design.Core.ShapeSteps;
 
@@ -43,17 +42,9 @@ public sealed class SetTongueCommandHandler : ICommandHandler, ICommandEncoder
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var set = (SetTongueCommand)command;
-        var list = FeatureList.Of(document);
-        if (list.Step(set.TongueId)?.Edited(set) is AddTongueCommand edited)
-        {
-            var walk = KernelWalk.Of(document);
-            walk = walk with { Graph = walk.Graph.With(edited) };
-            var (_, code, message) = TongueShape.Of(walk, edited, atEnd: true);
-            foreach (var groove in list.Steps.OfType<CutTongueGrooveCommand>().Where(groove => code is null && groove.TongueId == set.TongueId))
-                (_, code, message) = GrooveShape.Of(walk, groove, atEnd: true);
-            if (code is not null)
-                return Task.FromResult(PrimitiveSize.Failure(code, message!));
-        }
+        var (code, message) = TongueShape.Resized(document, set);
+        if (code is not null)
+            return Task.FromResult(PrimitiveSize.Failure(code, message!));
 
         return Task.FromResult(PrimitiveSize.Apply(set, document, backend, set.TongueId, "AddTongue", "tongueId", new(DiagnosticCodes.FeatureIdInUse, DiagnosticCodes.TongueNotFound, DiagnosticCodes.FeatureRebuildFailed)));
     }

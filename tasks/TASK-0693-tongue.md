@@ -1,7 +1,7 @@
 ---
 id: 0693
 title: The tongue and its groove in one tool
-status: Done
+status: Active
 phase: B5.12
 opened: 2026-12-26
 depends-on: [0692]
@@ -112,3 +112,4 @@ Self-review: the author read the diff.
 - 2026-12-26: the second look found an exception and a false refusal when a part of the tongue is not under the other body. The code and three tests are
   corrected. The end of the judgement at a move or a union is in ADR item 7 and in the limits. A text test of B5.7 follows the new text.
 - 2026-12-26: the heading of the ledger and the list of the tests that read files are corrected. The task is done.
+- 2026-12-26: the judgement of a new size is in the folder of the steps, as ADR-0602 asks.
