@@ -74,8 +74,13 @@ internal sealed class MotionGround
         foreach (var id in reading.Bodies.Select(body => body.Id))
         {
             ct.ThrowIfCancellationRequested();
-            ground.bodies.Add(new(id, RealShape.InProject(document, backend, live[id]), MachineReach.BoxOf(document, backend, live[id]) is { } box ? MachineReach.Corners(box) : [],
-                reading.Contacts.First(contact => contact.BodyId == id)));
+            var (shape, contact) = (RealShape.InProject(document, backend, live[id]), reading.Contacts.First(item => item.BodyId == id));
+            Vector3D[] corners = MachineReach.BoxOf(document, backend, live[id]) is { } box ? MachineReach.Corners(box) : [];
+
+            // A ball or a wheel can be larger than the body. With no box of the body, there is no run, so the corners stay empty.
+            if (corners.Length > 0 && contact.Shape?.Radius is not null && shape.Shape is { } round)
+                corners = [.. corners, .. MachineReach.Corners(round)];
+            ground.bodies.Add(new(id, shape, corners, contact));
         }
 
         // The two bodies of a joint are always at the same place, near its axis or its rail. Bodies that no joint moves apart do not touch more than at the start.
@@ -323,10 +328,7 @@ internal sealed class FloorWalk(Document document, IGeometryBackend backend, Mac
             old.Add(body);
             return (record, null, [.. corners]);
         }
-        Vector3D[] axes = [new(1000, 0, 0), new(0, 1000, 0), new(0, 0, 1000)];
-        var low = axes.Select(round.Lowest).ToList();
-        var high = axes.Select(axis => -round.Lowest(axis * -1)).ToList();
-        return (record, round, [.. corners, .. MachineReach.Corners((new(low[0], low[1], low[2]), new(high[0], high[1], high[2])))]);
+        return (record, round, [.. corners, .. MachineReach.Corners(round).Select(corner => corner * 1000)]);
     }
 
     public ResultLine Line(string? fault) => fault is not null ? new(MotionGround.Line, Verdict.NotVerified, fault, [])

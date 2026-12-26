@@ -4,6 +4,7 @@ using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Kernel;
 using Design.Mechanics;
+using Design.Mechanics.Ground;
 
 namespace Design.Core.Mechanics;
 
@@ -41,6 +42,15 @@ internal sealed record MachineReach(Vector3D Centre, Vector3D Joint, double Arm)
 
     public static Vector3D[] Corners((Vector3D Low, Vector3D High) box)
         => [.. from x in new[] { box.Low.X, box.High.X } from y in new[] { box.Low.Y, box.High.Y } from z in new[] { box.Low.Z, box.High.Z } select new Vector3D(x, y, z)];
+
+    // The corners of the box of a ball, a wheel or a solid, in the unit of the shape.
+    public static Vector3D[] Corners(SolidShape shape)
+    {
+        Vector3D[] axes = [new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)];
+        var low = axes.Select(shape.Lowest).ToList();
+        var high = axes.Select(axis => -shape.Lowest(axis * -1)).ToList();
+        return Corners((new(low[0], low[1], low[2]), new(high[0], high[1], high[2])));
+    }
 
     private static Vector3D At(Vector3R point) => new Vector3D(point.X.ToDouble(), point.Y.ToDouble(), point.Z.ToDouble()) * 1e-3;
 

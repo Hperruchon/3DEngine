@@ -1,7 +1,7 @@
 ---
 id: 1652
 title: The ground in the check of a motion
-status: Active
+status: Done
 phase: S7.18
 opened: 2026-12-26
 depends-on: [1640, 1646, 1648]
@@ -51,7 +51,6 @@ writes:
     - docs/guides/agent-loop.md
     - docs/limits.md
     - docs/register.md
-    - docs/roadmap.md
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
@@ -83,6 +82,10 @@ writes:
 - 2026-12-26: the ground in one run (ADR-0821). The rest is the row S7.19.
 - 2026-12-26: five planted faults (friction, start height, distance of the feet, slip, place of the second body). The last one passed; a new test catches it.
 - 2026-12-26: the review found a false "good": a given ball hid the faces of a held body that went into the floor. It is corrected, with a test. Six smaller findings are corrected too.
+- 2026-12-26: the second look found no false "good". It found that a wall inside the ball of a free machine was named as too far away. The box of the ball counts now, with a test.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.779
 
 ## Method
 Mechanical: each expected number is calculated by hand: the fall, the slide, and the turn of a machine against its arm.

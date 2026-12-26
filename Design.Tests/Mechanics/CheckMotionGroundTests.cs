@@ -158,6 +158,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     [InlineData("friction", MotionGround.UnknownFriction)]
     [InlineData("below", MotionGround.StartsBelow)]
     [InlineData("near", MachineWords.CanTouch)]
+    [InlineData("in the ball", MachineWords.CanTouch)]
     [InlineData("spring", MotionGround.HasSpring)]
     [InlineData("mass", MotionGround.NoMassHere)]
     [InlineData("shape", MachineWords.OldContactShape)]
@@ -170,6 +171,17 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
             // The order says which machine the motion speaks of. The wall is 0.5 mm away.
             var (arm, _, turn) = await Arm(0, "5", "5");
             await arm.Box((0, -20.5, 0), (20, 20, 20));
+            Says(await Check(arm, turn), Verdict.NotVerified, reason);
+            return;
+        }
+
+        // The wall is 10 mm away from the box, and the ball that a person gave to the box goes 30 mm out of it.
+        if (what == "in the ball")
+        {
+            var (arm, _, turn) = await Arm(-30, "5", "5");
+            var ball = await arm.Session.Read((view, _) => SectionView.Live(view).Bodies.First().Handle.Id);
+            await arm.Do(new SetContactShapeCommand { BodyId = ball, Kind = ContactShapeRecord.Ball, CentreX = 0, CentreY = 0, CentreZ = 0, Radius = 40, Surface = "pla" });
+            await arm.Box((0, -30, 0), (20, 20, 20));
             Says(await Check(arm, turn), Verdict.NotVerified, reason);
             return;
         }
