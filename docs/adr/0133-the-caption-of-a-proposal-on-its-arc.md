@@ -7,12 +7,11 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: ['0134', '0136']
+amended-by: ['0134', '0136', '0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
-  - Client.App.Tests/ProposalCaptionTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
-enforced-by: Client.App.Tests/ProposalCaptionTests.cs
+  - Client.App/Window/ProposalPanel.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0133 — The caption of a proposal is on the band of its arc, and the command lines under the arc lie on no chip
@@ -71,3 +70,4 @@ it shows two times. The lines still have a plate over the part. No person read t
   lines too, and the block moves left of an obstacle at its height.
 - 2026-11-14 · TASK-0367 · ADR-0136 items 2 and 3 amend item 1: the caption has its middle at the middle of the arc,
   and the whole caption under the arc wraps at its spaces.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

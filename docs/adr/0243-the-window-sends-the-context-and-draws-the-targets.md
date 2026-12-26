@@ -9,12 +9,13 @@ superseded-by: []
 amends: ['0092', '0218', '0242']
 amended-by: []
 affects:
+  - Client.App/ProposalCard.cs
   - Client.App/PersonContextSender.cs
   - Client.App/TargetOverlay.cs
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.Desktop/HostedSession.cs
   - Client.App.Tests/PersonContextWindowTests.cs
   - Client.App/QueueDesk.cs
@@ -93,3 +94,4 @@ On 2026-12-15 the owner said "Start R39" and took the recommended option of four
 - 2026-12-15 · TASK-0556 · Accepted.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

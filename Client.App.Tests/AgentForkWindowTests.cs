@@ -39,38 +39,36 @@ public sealed class AgentForkWindowTests
         return data;
     }
 
-    // Item 5: the word, and no arc and no glow, while the agent works and no proposal waits. A waiting proposal takes the
+    // Item 5: the word while the agent works and no proposal waits. A waiting proposal takes the
     // place of the word; with no fork that works the word goes.
     [Fact]
     public void The_Top_Bar_Says_The_Agent_Works()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowWorking(3);
+        ui.Pieces.ProposalPanel.Working = 3;
         Frames(ui, []);
-        Assert.Equal("AGENT IS WORKING · 3 commands", ui.ProposalTexts[WindowUi.ProposalWorkingItem]);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalWorkingItem));
-        Assert.Null(ui.ItemRectangle(WindowUi.ProposalAcceptItem));
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalWaitingItem));
-        Assert.Null(ui.ProposalGlowRectangle);
+        Assert.Equal("The assistant works · 3 changes", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WorkingItem]);
+        Assert.NotNull(ui.ItemRectangle(ProposalPanel.WorkingItem));
+        Assert.Null(ui.ItemRectangle(ProposalPanel.AcceptItem));
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.PillItem));
 
-        ui.ShowWorking(1);
+        ui.Pieces.ProposalPanel.Working = 1;
         Frames(ui, []);
-        Assert.Equal("AGENT IS WORKING · 1 command", ui.ProposalTexts[WindowUi.ProposalWorkingItem]);
+        Assert.Equal("The assistant works · 1 change", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WorkingItem]);
 
         Frames(ui, [Card()]);
-        Assert.Equal(WindowUi.AgentWaitingText, ui.ProposalTexts[WindowUi.ProposalWaitingItem]);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalWorkingItem));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalAcceptItem));
+        Assert.True(ui.Pieces.ProposalPanel.Open);
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.WorkingItem));
+        Assert.NotNull(ui.ItemRectangle(ProposalPanel.AcceptItem));
 
-        ui.ShowWorking(null);
+        ui.Pieces.ProposalPanel.Working = null;
         Frames(ui, []);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalWorkingItem));
-        Assert.Null(ui.ItemRectangle(WindowUi.ProposalWorkingItem));
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.WorkingItem));
+        Assert.Null(ui.ItemRectangle(ProposalPanel.WorkingItem));
     }
 
-    // Item 5: the longest word, "AGENT IS WORKING · 256 commands", lies on no text of the top bar and on no panel, and stays
-    // inside the display, with a long folder, as WaitingWordTests checks "AGENT IS WAITING". A portrait display of 390 pixels has
-    // no room for it, so the word there is "AGENT IS WORKING · 256".
+    // Item 5: the longest word, of 256 changes, lies on no text of the top bar and on no panel, and stays
+    // inside the display, with a long folder.
     [Theory]
     [InlineData(1440, 900)]
     [InlineData(1280, 720)]
@@ -82,11 +80,11 @@ public sealed class AgentForkWindowTests
     {
         var display = new Vector2(width, height);
         using var ui = new WindowUi("http://127.0.0.1:5199", Document.Millimetre);
-        ui.ShowWorking(AgentFork.MostCommands);
+        ui.Pieces.ProposalPanel.Working = AgentFork.MostCommands;
         Frames(ui, [], display, new DocumentLine("r25.3de", null, Files: true, Folder: LongFolder));
 
-        var word = ui.ItemRectangle(WindowUi.ProposalWorkingItem) ?? throw new InvalidOperationException("The word is not shown.");
-        Assert.Equal(width < 400 ? WindowUi.AgentWorkingShortText(AgentFork.MostCommands) : WindowUi.AgentWorkingText(AgentFork.MostCommands), ui.ProposalTexts[WindowUi.ProposalWorkingItem]);
+        var word = ui.ItemRectangle(ProposalPanel.WorkingItem) ?? throw new InvalidOperationException("The word is not shown.");
+        Assert.Equal(WindowTexts.Say("proposal.working.many", AgentFork.MostCommands), ui.Pieces.ProposalPanel.Shown[ProposalPanel.WorkingItem]);
         Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
         foreach (var item in BarHand.Items.Append(CommandField.Item))
         {

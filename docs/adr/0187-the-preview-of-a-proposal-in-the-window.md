@@ -7,7 +7,7 @@ date: 2026-11-23
 supersedes: []
 superseded-by: []
 amends: ['0092', '0109', '0125', '0185']
-amended-by: ['0188', '0218', '0246', '0247', '0249']
+amended-by: ['0188', '0218', '0246', '0247', '0249', '0310']
 affects:
   - Design.Core/Preview/PreviewShape.cs
   - Design.Core/Preview/DocumentFork.cs
@@ -16,7 +16,7 @@ affects:
   - Client.Desktop/DesktopSession.cs
   - Client.Desktop/HostedSession.cs
   - Client.App/ProposalPreview.cs
-  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Window/ProposalView.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/SceneRenderer.cs
   - Client.App/SessionScreen.cs
@@ -189,3 +189,4 @@ authority diagram stays: the host projects a result of the engine into the rende
   -40° to 40°", and the limits before on a quiet line under it.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

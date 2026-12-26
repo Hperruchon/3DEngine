@@ -30,8 +30,8 @@ affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/WindowUi.Preview.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalView.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Window/WindowAction.cs
   - Design.Tests/Commands/RemoveBodyTests.cs
@@ -174,3 +174,4 @@ and the new row R50 makes a ring that turns.
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
 - 2026-12-25 · TASK-1202 · `WindowUi.Card.cs` is gone, so it left the list of the affected files (ADR-0601).
 - 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

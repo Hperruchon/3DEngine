@@ -108,7 +108,8 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 ## Travailler avec l'agent
 
 L'agent travaille sur une copie du projet. Il montre son changement, et tu acceptes ou tu refuses. Rien ne change avant ton
-accord. On peut aussi lancer l'app pour que l'agent change le projet directement : la fenêtre l'affiche alors en haut.
+accord. Sa proposition est une carte orange près de la pièce, ou en bas du téléphone. Tu vois avant, après ou les deux, puis tu acceptes, tu refuses ou tu
+demandes un changement. Tu peux continuer à dessiner pendant qu'elle attend. On peut aussi lancer l'app pour que l'agent change le projet directement : la fenêtre l'affiche alors en haut.
 
 ## Sur le téléphone
 

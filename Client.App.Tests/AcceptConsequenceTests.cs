@@ -58,7 +58,7 @@ public sealed class AcceptConsequenceTests
 
     private static void Step(WindowUi ui, Vector2 display, PreviewCard? preview, Guid? selection, Vector2? centre, params InputSample[] samples)
     {
-        ui.ShowProposalPreview(preview);
+        ui.Pieces.ProposalView.Show(preview);
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, File, proposals: [Waiting()]);
     }
@@ -78,8 +78,8 @@ public sealed class AcceptConsequenceTests
     [Fact]
     public void The_Counts_Come_From_The_Preview()
     {
-        Assert.Equal((1, 1, 0), WindowUi.Consequence(Row()));
-        Assert.Equal(["Accept", "· 1 new fault", "· 1 body goes"], WindowUi.AcceptLines(Row()));
+        Assert.Equal((1, 1, 0, 0), PreviewTexts.Consequence(Row()));
+        Assert.Equal("1 new fault · 1 part goes", PreviewTexts.Warning(Row(), 1));
 
         var checks = new List<PairChange>
         {
@@ -92,129 +92,16 @@ public sealed class AcceptConsequenceTests
             new(Back, Back, Limit, State(PairClass.Apart)),
         };
         var many = Card([Record(Back, "Back panel"), Record(Post, "Post")], checks);
-        Assert.Equal((2, 2, 1), WindowUi.Consequence(many));
-        Assert.Equal(["Accept", "· 2 new faults", "· 2 bodies go", "· 1 not checked"], WindowUi.AcceptLines(many));
-        Assert.Equal(["Accept", "· 1 not checked"], WindowUi.AcceptLines(Card([], [new PairChange(Shelf, Post, State(PairClass.Apart), Limit)])));
+        Assert.Equal((2, 2, 0, 1), PreviewTexts.Consequence(many));
+        Assert.Equal("2 new faults · 2 parts go · 1 contact with no answer", PreviewTexts.Warning(many, 1));
+        Assert.Equal("1 contact with no answer", PreviewTexts.Warning(Card([], [new PairChange(Shelf, Post, State(PairClass.Apart), Limit)]), 1));
 
         // No count with no preview, while the preview is not current, for a failed preview and for a preview that stops.
-        Assert.Equal(["Accept"], WindowUi.AcceptLines(null));
-        Assert.Equal(["Accept"], WindowUi.AcceptLines(Row(current: false)));
-        Assert.Equal(["Accept"], WindowUi.AcceptLines(Row() with { Error = "E-API-PREVIEW-FAILED" }));
-        Assert.Equal(["Accept"], WindowUi.AcceptLines(Row() with { FailedIndex = 0, FailedCode = "E-GEOM-BODY-FAULTED" }));
-        Assert.Equal(["Accept"], WindowUi.AcceptLines(Card([], [])));
-    }
-
-    // The acceptance of row R43: the proposal that removes the back panel and makes one overlap shows "Accept · 1 new fault ·
-    // 1 body goes", with the counts under the word, in the amber of a proposal; a tap on a count accepts. While the panel says
-    // "updating" Accept shows no count, and the preview of another proposal gives none.
-    [Theory]
-    [InlineData(1280, 720, false)]
-    [InlineData(1280, 720, true)]
-    [InlineData(1920, 1080, true)]
-    public void Accept_Says_The_New_Fault_And_The_Body_That_Goes(int width, int height, bool selected)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var selection = selected ? Shelf : (Guid?)null;
-        Steps(ui, display, Row(), selection);
-
-        Assert.Equal("Accept · 1 new fault · 1 body goes", ui.AcceptShown);
-        var label = Item(ui, WindowUi.ProposalAcceptWordItem);
-        var circle = Item(ui, WindowUi.ProposalAcceptItem);
-        Assert.True(label.X > circle.Z && label.Y < (circle.Y + circle.W) / 2f, $"The label {label} does not start right of Accept {circle} at its middle.");
-        var line = ui.ProposalWords[0].W - ui.ProposalWords[0].Y;
-        Assert.True(Math.Abs(label.W - label.Y - (3 * line)) < 0.5f, $"The label {label} is not three lines of {line} pixels high.");
-        // The targets of Accept are the box of the word and the box of the counts, and the label holds both.
-        var parts = ui.ProposalWords.Skip(1).ToList();
-        Assert.Equal(2, parts.Count);
-        Assert.Equal(label, new Vector4(parts.Min(part => part.X), parts.Min(part => part.Y), parts.Max(part => part.Z), parts.Max(part => part.W)));
-
-        // A tap on the last count, under the word, accepts.
-        var count = new Vector2(label.X + 20f, label.W - 4f);
-        Step(ui, display, Row(), selection, new PointerSample(DeviceKind.Touch, 1, 3UL, count.X, count.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(ui, display, Row(), selection, new PointerSample(DeviceKind.Touch, 1, 3UL, count.X, count.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Step(ui, display, Row(), selection);
-        Assert.Equal([new AcceptProposalAction(Proposal)], ui.TakeActions());
-
-        Steps(ui, display, Row(current: false), selection);
-        Assert.Equal("Accept", ui.AcceptShown);
-        Steps(ui, display, Row() with { Proposal = Guid.NewGuid() }, selection);
-        Assert.Equal("Accept", ui.AcceptShown);
-    }
-
-    // The longest label, three counts of two digits, against the rule of ADR-0136 item 1, at 11 landscape sizes, at 30 places of
-    // the ring of a body and with the ring of the part: wherever the word alone lies in the display, on no target of a tool of
-    // the ring and on no window, Accept and its label do too. The rule tests the whole label, so the arc ends earlier, down to
-    // 255 degrees, when the label needs it. At 640 by 360 with the ring of the part no angle frees the word alone.
-    [Fact]
-    public void The_Longest_Label_Lies_On_No_Tool()
-    {
-        var twelve = Enumerable.Range(0, 12).ToList();
-        var longest = Card([.. twelve.Select(i => Record(Guid.NewGuid(), $"Board {i}"))],
-            [.. twelve.Select(_ => new PairChange(Guid.NewGuid(), Guid.NewGuid(), State(PairClass.Apart), State(PairClass.Overlapping, fault: true))),
-             .. twelve.Select(_ => new PairChange(Guid.NewGuid(), Guid.NewGuid(), State(PairClass.Apart), Limit))]);
-        Assert.Equal(["Accept", "· 12 new faults", "· 12 bodies go", "· 12 not checked"], WindowUi.AcceptLines(longest));
-
-        var (places, tested) = (0, 0);
-        var over = new List<string>();
-        foreach (var (width, height) in new[] { (1920, 1080), (1440, 900), (1366, 768), (1280, 720), (1024, 640), (960, 540), (900, 600), (800, 600), (800, 480), (720, 480), (640, 360) })
-        {
-            var display = new Vector2(width, height);
-            var bars = new WindowFrame(WindowTexts.Of(System.Globalization.CultureInfo.InvariantCulture)).Reserve(Vector4.Zero, display, home: false, waits: false);
-            var centres = new[] { 0.2f, 0.35f, 0.5f, 0.65f, 0.8f }.SelectMany(x => new[] { 0.2f, 0.3f, 0.45f, 0.6f, 0.72f, 0.85f }.Select(y => (Vector2?)new Vector2(display.X * x, bars.Y + ((display.Y - bars.Y - bars.W) * y))));
-            foreach (var (selection, centre) in centres.Select(centre => ((Guid?)Shelf, centre)).Append((null, null)))
-            {
-                using var plain = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-                Steps(plain, display, null, selection, centre);
-                using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-                Steps(ui, display, longest, selection, centre);
-                Assert.Equal("Accept · 12 new faults · 12 bodies go · 12 not checked", ui.AcceptShown);
-                var label = Item(ui, WindowUi.ProposalAcceptWordItem);
-                places++;
-                if (!Free(plain) || !Inside(Item(plain, WindowUi.ProposalAcceptWordItem), display))
-                    continue;
-                tested++;
-                Assert.True(Inside(label, display), $"{width}x{height} at {centre}: the label {label} is out of the display.");
-                Assert.True(Free(ui, line: false), $"{width}x{height} at {centre}: the label {label} lies on a tool or a window.");
-                if (!Free(ui))
-                    over.Add($"{width}x{height} {centre}");
-            }
-        }
-
-        // Row B2.7: the bar of the top puts the command line lower. With the middle of the ring high at the right, the counts can lie on the command
-        // line, and on nothing else. Rows B2.9 and B2.13 replace the two.
-        Assert.True(over.Count <= 20, $"{over.Count} of {tested}: {string.Join("; ", over)}");
-        Assert.Equal(11 * 31, places);
-        Assert.True(tested >= places / 2, $"The word alone lies on a tool or a window at {places - tested} of {places} places.");
-    }
-
-    private static bool Inside(Vector4 box, Vector2 display) => box.X >= 0f && box.Z <= display.X && box.Y >= 0f && box.W <= display.Y;
-
-    // True when the circle of Accept and each part of its label lie on no window but the preview panel, which
-    // lies under the arc.
-    private static bool Free(WindowUi ui, bool line = true)
-    {
-        var parts = ui.ProposalWords.Skip(1).Append(Item(ui, WindowUi.ProposalAcceptItem)).ToList();
-        var windows = ui.PanelRectangles.Concat(ui.FixedRectangles).Where(panel => (ui.PreviewRectangle is not { } preview || panel != preview) && (line || panel.Y is not (80f or 68f))).ToList();
-        return !parts.Any(part => windows.Any(window => Meets(window, part)));
-    }
-
-    // Item 2: the header of the panel says what the preview never checks, wrapped under the title and above the switch.
-    [Fact]
-    public void The_Header_Of_The_Panel_Says_What_The_Preview_Never_Checks()
-    {
-        var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Steps(ui, display, Row());
-
-        var lines = ui.PreviewTexts.Where(entry => entry.Key == WindowUi.PreviewNeverItem || entry.Key.StartsWith(WindowUi.PreviewNeverItem + ":", StringComparison.Ordinal))
-            .OrderBy(entry => entry.Key.Length).ThenBy(entry => entry.Key, StringComparer.Ordinal).Select(entry => entry.Value).ToList();
-        Assert.Equal(WindowUi.PreviewNeverText, string.Join(' ', lines));
-        Assert.True(lines.Count >= 2, "The header is one line, so the test does not see the wrap.");
-        var (title, first, last) = (Item(ui, WindowUi.PreviewTitleItem), Item(ui, WindowUi.PreviewNeverItem), Item(ui, $"{WindowUi.PreviewNeverItem}:{lines.Count - 1}"));
-        Assert.True(first.Y > title.Y && last.W <= Item(ui, WindowUi.PreviewSwitchItem(PreviewMode.Before)).Y, $"The header {first} to {last} is not between the title {title} and the switch.");
-        var panel = ui.PreviewRectangle ?? throw new InvalidOperationException("No panel.");
-        Assert.True(last.Z <= panel.Z, $"The header {last} passes the panel {panel}.");
+        Assert.Equal("The result is not calculated yet.", PreviewTexts.Warning(null, 1));
+        Assert.Equal("The new result is being calculated…", PreviewTexts.Warning(Row(current: false), 1));
+        Assert.StartsWith("Unknown result: the preview failed.", PreviewTexts.Warning(Row() with { Error = "E-API-PREVIEW-FAILED" }, 1), StringComparison.Ordinal);
+        Assert.StartsWith("Not possible now: step 1 of 3 stops, and nothing will change.", PreviewTexts.Warning(Row() with { FailedIndex = 0, FailedCode = "E-GEOM-BODY-FAULTED" }, 3), StringComparison.Ordinal);
+        Assert.Null(PreviewTexts.Warning(Card([], []), 1));
     }
 
     // Item 3: in "Both" each body that goes has the word "goes" 6 pixels above the top of its box on the screen; "Before" and "After" have none, and
@@ -225,24 +112,23 @@ public sealed class AcceptConsequenceTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var at = new Vector2(400, 380);
-        ui.ShowGoing([(Back, at), (Shelf, new Vector2(500, 380))]);
+        ui.Pieces.ProposalView.ShowGoing([(Back, at), (Shelf, new Vector2(500, 380))]);
         Steps(ui, display, Row());
 
-        Assert.Equal(PreviewMode.Both, ui.PreviewMode);
-        var word = Item(ui, WindowUi.PreviewGoesItem(Back));
-        Assert.Equal(WindowUi.PreviewGoesText, ui.PreviewTexts[WindowUi.PreviewGoesItem(Back)]);
+        Assert.Equal(PreviewMode.Both, ui.Pieces.ProposalView.Mode);
+        var word = Item(ui, ProposalView.GoesItem(Back));
         Assert.True(Math.Abs(((word.X + word.Z) / 2f) - at.X) < 0.5f && Math.Abs(word.W - (at.Y - 6f)) < 0.5f, $"The word {word} does not end 6 pixels above {at}.");
-        Assert.Null(ui.ItemRectangle(WindowUi.PreviewGoesItem(Shelf)));
+        Assert.Null(ui.ItemRectangle(ProposalView.GoesItem(Shelf)));
 
         foreach (var mode in new[] { PreviewMode.After, PreviewMode.Before, PreviewMode.Both })
         {
-            var tap = Item(ui, WindowUi.PreviewSwitchItem(mode));
+            var tap = Item(ui, ProposalPanel.SwitchItem(mode));
             var middle = new Vector2((tap.X + tap.Z) / 2f, (tap.Y + tap.W) / 2f);
             Step(ui, display, Row(), null, new PointerSample(DeviceKind.Mouse, 1, 0, middle.X, middle.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
             Step(ui, display, Row(), null, new PointerSample(DeviceKind.Mouse, 1, 0, middle.X, middle.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 1_000_000));
             Steps(ui, display, Row());
-            Assert.Equal(mode, ui.PreviewMode);
-            Assert.Equal(mode == PreviewMode.Both, ui.ItemRectangle(WindowUi.PreviewGoesItem(Back)) is not null);
+            Assert.Equal(mode, ui.Pieces.ProposalView.Mode);
+            Assert.Equal(mode == PreviewMode.Both, ui.ItemRectangle(ProposalView.GoesItem(Back)) is not null);
         }
     }
 
@@ -259,17 +145,17 @@ public sealed class AcceptConsequenceTests
         List<Vector4> Texts() => [.. ui.ItemRectangles.Where(entry => entry.Key.StartsWith("Proposal:", StringComparison.Ordinal)).Select(entry => entry.Value)];
         var caption = Texts().OrderBy(rectangle => rectangle.Y).First();
         var at = new Vector2((caption.X + caption.Z) / 2f, caption.Y + 8f);
-        ui.ShowGoing([(Back, at)]);
+        ui.Pieces.ProposalView.ShowGoing([(Back, at)]);
         Steps(ui, display, Row());
 
-        var word = Item(ui, WindowUi.PreviewGoesItem(Back));
+        var word = Item(ui, ProposalView.GoesItem(Back));
         var plate = new Vector4(word.X - 6f, word.Y - 2f, word.Z + 6f, word.W + 2f);
         Assert.All(Texts(), text => Assert.False(Meets(plate, text), $"The word {word} meets {text}."));
         Assert.True(word.Y >= 0f && word.W <= display.Y, $"The word {word} is outside the display {display}.");
 
-        Assert.Equal(100f, WindowUi.FreeHeight(new Vector2(50, 100), new Vector2(30, 14), [new Vector4(0, 0, 200, 40)]));
-        Assert.Equal(40f - 6f - 14f - 2f, WindowUi.FreeHeight(new Vector2(50, 30), new Vector2(30, 14), [new Vector4(0, 40, 200, 60)]));
-        Assert.Equal(60f + 6f + 2f, WindowUi.FreeHeight(new Vector2(50, 10), new Vector2(30, 14), [new Vector4(0, 10, 200, 60)]));
+        Assert.Equal(100f, Theme.FreeHeight(new Vector2(50, 100), new Vector2(30, 14), [new Vector4(0, 0, 200, 40)]));
+        Assert.Equal(40f - 6f - 14f - 2f, Theme.FreeHeight(new Vector2(50, 30), new Vector2(30, 14), [new Vector4(0, 40, 200, 60)]));
+        Assert.Equal(60f + 6f + 2f, Theme.FreeHeight(new Vector2(50, 10), new Vector2(30, 14), [new Vector4(0, 10, 200, 60)]));
     }
 
     private static Guid Out(CommandResult result, string name)
@@ -300,7 +186,7 @@ public sealed class AcceptConsequenceTests
             var desk = new HostedSession(surface.Host);
             var preview = desk.Preview(id) ?? throw new InvalidOperationException("No preview.");
             Assert.Equal([post], preview.Bodies?.Removed.Select(body => body.Handle.Id));
-            Assert.Equal((1, 1, 0), WindowUi.Consequence(preview));
+            Assert.Equal((1, 1, 0, 0), PreviewTexts.Consequence(preview));
 
             using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
             var scene = SessionScene.Create();
@@ -335,17 +221,17 @@ public sealed class AcceptConsequenceTests
                 var at = new Vector2((corners.Min(corner => corner.X) + corners.Max(corner => corner.X)) / 2f, corners.Min(corner => corner.Y));
                 var cards = ProposedValues.Named(desk.Waiting(), [], renderer.LiveBodies, null);
                 var data = UiDrawData.Empty;
-                ui.ShowGoing([(post, at)]);
+                ui.Pieces.ProposalView.ShowGoing([(post, at)]);
                 for (var frame = 0; frame < 3; frame++)
                 {
-                    ui.ShowProposalPreview(preview);
+                    ui.Pieces.ProposalView.Show(preview);
                     ui.Route([]);
                     data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, null, File, proposals: cards);
                 }
 
-                Assert.Equal("Accept · 1 new fault · 1 body goes", ui.AcceptShown);
-                Assert.NotNull(ui.ItemRectangle(WindowUi.PreviewGoesItem(post)));
-                renderer.ProposalPreview = new PreviewDraw(preview, ui.PreviewMode);
+                Assert.Equal("1 new fault · 1 part goes", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WarningItem]);
+                Assert.NotNull(ui.ItemRectangle(ProposalView.GoesItem(post)));
+                renderer.ProposalPreview = new PreviewDraw(preview, ui.Pieces.ProposalView.Mode);
                 pictures["window"] = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
                     overlay => panelRenderer.Record(overlay, extent, data, 0)));
             }
@@ -426,7 +312,7 @@ public sealed class AcceptConsequenceTests
             var id = await PostProposal(surface, $"{{\"summary\":\"Remove the back\",\"commands\":[{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{back}\"}}}}]}}");
             var preview = new HostedSession(surface.Host).Preview(id) ?? throw new InvalidOperationException("No preview.");
             Assert.Equal(joint, Assert.Single(preview.Dependants).Id);
-            Assert.Equal(["Accept", "· 1 body goes", "· 1 becomes unresolved"], WindowUi.AcceptLines(preview));
+            Assert.Equal("1 part goes · 1 thing loses its part", PreviewTexts.Warning(preview, 1));
         });
     }
 

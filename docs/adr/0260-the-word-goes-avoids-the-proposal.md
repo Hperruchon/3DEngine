@@ -9,7 +9,7 @@ superseded-by: []
 amends: ['0218']
 amended-by: []
 affects:
-  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Window/ProposalView.cs
   - Client.App.Tests/AcceptConsequenceTests.cs
 enforced-by: Client.App.Tests/AcceptConsequenceTests.cs
 notes: Phase P0.224, TASK-0576. Closes register entry R-0102. The session took the recommended option in the loop of the owner of 2026-12-18.
@@ -49,3 +49,4 @@ example 4 of R45 on v0.546, the word over the target "Fond" covered a part of th
 ## History
 
 - 2026-12-18 · TASK-0576 · Accepted. Amends ADR-0218 item 3. Closes R-0102.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

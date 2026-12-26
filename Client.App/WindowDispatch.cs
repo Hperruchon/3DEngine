@@ -513,13 +513,16 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     AcceptedCommands = Cards?.FirstOrDefault(card => card.Id == accept.Proposal)?.CommandIds;
                     // ADR-0188 items 6 and 9: the version of the preview that the last frame showed, so the accept compares with the
                     // result that the person saw; null when the frame showed no preview of this proposal. The frame draws the shapes
-                    // of "Both" also when no panel shows (a portrait display, under 1024 by 600, the sheet page), and the shapes count
+                    // of "Both" also when no panel shows (a folded card, the sheet page), and the shapes count
                     // (finding V237 of the codebase review of 2026-11-25, TASK-0473).
                     var seen = ShownPreview is { } shown && shown.Proposal == accept.Proposal ? shown.Version : (long?)null;
                     ProposalAccept = Task.Run(() => desk.Accept(accept.Proposal, seen));
                     break;
                 case RejectProposalAction reject when _proposalDesk is { } desk && ProposalAccept is null:
-                    _ui.ShowProposalOutcome(desk.Reject(reject.Proposal, reject.Reason, reject.Text).Text);
+                    var refusal = desk.Reject(reject.Proposal, reject.Reason, reject.Text);
+                    // Row B2.13 (TASK-0680): a refusal with a reason or with words asks the assistant for a change.
+                    var asked = refusal.State == "rejected" && (reject.Text is not null || reject.Reason is not null and not "later");
+                    _ui.Pieces.ProposalPanel.Say(asked ? WindowTexts.Say("proposal.asked") : refusal.Text);
                     break;
                 case OrderAction order:
                     Orders.Run(order.Text, live);

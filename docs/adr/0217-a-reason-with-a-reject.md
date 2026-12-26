@@ -1,27 +1,26 @@
 ---
 id: 0217
 title: A reason with a reject - six reasons after Reject, a text from the command line, and the answer of a closed proposal
-status: Accepted
+status: Amended
 topic: Agent, window
 date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: []
+amended-by: ['0310']
 affects:
   - Design.Core/Proposing/Proposals.cs
   - Client.Desktop/HostedSession.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.cs
   - Design.Tests/Http/ProposalsEndpointTests.cs
   - Design.Tests/Guides/AgentGuideExamplesTests.cs
-  - Client.App.Tests/RejectReasonTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
   - Client.App.Tests/ProposedSheetTests.cs
   - Client.App/QueueDesk.cs
-enforced-by: Client.App.Tests/RejectReasonTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 notes: Phase P26, TASK-0526. The owner took Q2 A of R-0094 on 2026-12-05 (ADR-0214 item 3). Items 2 and 3 hold choices of the session about the place of the list and the text that the owner can change.
 ---
 
@@ -97,3 +96,4 @@ the two lists.
   v0.509.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

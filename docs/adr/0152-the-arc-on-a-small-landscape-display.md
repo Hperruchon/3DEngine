@@ -1,18 +1,18 @@
 ---
 id: 0152
 title: On a small landscape display the arc of a proposal is right of the rows on a smaller ring, and each part of a proposal hides the tools under it
-status: Accepted
+status: Amended
 topic: Clients, rendering
 date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0134', '0139']
-amended-by: []
+amended-by: ['0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App.Tests/ProposalPlaceTests.cs
-enforced-by: Client.App.Tests/ProposalPlaceTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0152 — On a small landscape display the arc of a proposal is right of the rows on a smaller ring, and each part of a proposal hides the tools under it
@@ -54,3 +54,4 @@ tool shows under the proposal.
 - 2026-11-14 · TASK-0388 · The record, from register entry R-0066 and the pictures at 800 by 600 and 900 by 600, under the order
   of the owner of 2026-11-14.
 - 2026-11-14 · TASK-0388 · Shipped at v0.373.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

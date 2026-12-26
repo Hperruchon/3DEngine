@@ -9,6 +9,7 @@ superseded-by: []
 amends: ['0015', '0031', '0092', '0130', '0182', '0185', '0187']
 amended-by: ['0190', '0206', '0229']
 affects:
+  - Client.App/ProposalCard.cs
   - Design.Contracts/Command.cs
   - Design.Core/Persistence/EntryCodec.cs
   - Design.Core/StepHistory.cs
@@ -28,15 +29,15 @@ affects:
   - Client.App/ProposalPreview.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
-  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Window/ProposalPanel.cs
+  - Client.App/Window/ProposalView.cs
   - Design.Tests/History/GroupHistoryTests.cs
   - Design.Tests/Http/ProposalAcceptTests.cs
   - Design.Tests/Http/ProposalPreviewTests.cs
   - Design.Tests/Http/ProposalsEndpointTests.cs
   - Design.Tests/Guides/AgentGuideExamplesTests.cs
   - Client.App.Tests/FixedStatusTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
   - Client.App.Tests/ProposalPreviewWindowTests.cs
   - Client.App.Tests/ProposedSheetTests.cs
   - Client.App/QueueDesk.cs
@@ -216,3 +217,4 @@ bytes, so each older file opens and replays as before.
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

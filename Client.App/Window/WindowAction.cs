@@ -456,3 +456,12 @@ internal sealed record JointShown(
 internal enum StartExample { Axis, Arm }
 
 internal sealed record ExampleAction(StartExample Example) : WindowAction;
+
+// Reject and Accept of the waiting proposal. The host applies them; no route of the surface does.
+internal sealed record AcceptProposalAction(Guid Proposal) : WindowAction;
+
+// A reject carries the value of its reason and its text, or null for each.
+internal sealed record RejectProposalAction(Guid Proposal, string? Reason = null, string? Text = null) : WindowAction;
+
+// Row B2.13 (TASK-0680): what the old window gives for the proposal of a frame. The panel says each value (ProposalPanel.Around).
+internal sealed record ProposalFrame(Vector2 Display, Vector4 Inset, Vector4 Free, IReadOnlyList<Vector4> Windows, IReadOnlyList<LiveBody> Bodies, string Unit, Guid? Page, bool Away, bool Sketching, bool Held, int? Log);

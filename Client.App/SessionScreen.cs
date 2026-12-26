@@ -1003,14 +1003,14 @@ public sealed class SessionScreen : IDisposable
         // with no read of the session.
         if (_dispatch?.ProposalAccept is { IsCompleted: true } accepted)
         {
-            // ADR-0130 item 4: an applied proposal gives "Applied · Bracket rebuilt" and the button Undo. Finding V178 (TASK-0362):
+            // ADR-0130 item 4: an applied proposal says the part that changed and gives « Annuler ». Finding V178 (TASK-0362):
             // the button holds the count of the log at the end of the accept. Finding V182 (TASK-0367): that count is the count
             // right after the last command of the proposal, from its events, not the count of this frame.
             // ADR-0243 item 3 (phase R39, TASK-0556): the accept of a question applied nothing, so its line has no button Undo.
             if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted", Count: > 0 } done)
-                _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
+                _ui.Pieces.ProposalPanel.Say(done.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
             else
-                _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : WindowTexts.Say("accept.failed", accepted.Exception?.GetBaseException().Message));
+                _ui.Pieces.ProposalPanel.Say(accepted.IsCompletedSuccessfully ? accepted.Result.Text : WindowTexts.Say("accept.failed", accepted.Exception?.GetBaseException().Message));
             _dispatch!.ProposalAccept = null;
             _steps.Forget();
         }
@@ -1055,16 +1055,19 @@ public sealed class SessionScreen : IDisposable
         var preview = proposals is [{ } previewed, ..] && _proposalDesk?.Preview(previewed.Id) is { } kept
             ? kept with { SketchNames = (_sketches?.Live ?? []).Where(sketch => sketch.Name is not null).ToDictionary(sketch => sketch.SketchId, sketch => sketch.Name!) }
             : null;
-        _ui.ShowProposalPreview(preview);
-        // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
-        _ui.ShowWorking(_proposalDesk?.Working());
+        _ui.Pieces.ProposalView.Show(preview);
+        // Row B2.13 (TASK-0680): the box on the screen of the parts that the proposal changes or names, or of the selected part.
+        _ui.Pieces.ProposalPanel.Part = PartOf(proposals is [{ } waiting, ..] ? waiting : null, preview);
+        _ui.Pieces.ProposalPanel.Listeners = _host.Listeners;
+        // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent.
+        _ui.Pieces.ProposalPanel.Working = _proposalDesk?.Working();
         // ADR-0223 item 4 (phase P17b, TASK-0533): a run in which the commands of an agent change the Document directly.
-        _ui.ShowDirect(_proposalDesk?.AgentDirect == true);
+        _ui.Pieces.ProposalPanel.Direct = _proposalDesk?.AgentDirect == true;
         _dispatch!.ShownPreview = preview;
         // ADR-0218 item 3 (phase R43, TASK-0527): for each body that the proposal removes, the middle of the top edge of its box on
         // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
         // of the eye has no place.
-        _ui.ShowGoing(preview?.Bodies?.Removed
+        _ui.Pieces.ProposalView.ShowGoing(preview?.Bodies?.Removed
             .Select(record => (record.Handle.Id, Box: ScreenBox(record.Handle.Id)))
             .Where(gone => gone.Box is not null)
             .Select(gone => (gone.Id, new Vector2((gone.Box!.Value.X + gone.Box.Value.Z) / 2f, gone.Box.Value.Y)))
@@ -1175,7 +1178,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0101 item 2: a focus that an action of this frame started or ended shows in this frame.
         _renderer.Focus = _actions?.Focus;
         // ADR-0187 items 4 and 5: the scene draws the preview in the mode of the switch; the sheet page has no scene.
-        _renderer.ProposalPreview = preview is null || pageShown ? null : new PreviewDraw(preview, _ui.PreviewMode);
+        _renderer.ProposalPreview = preview is null || pageShown ? null : new PreviewDraw(preview, _ui.Pieces.ProposalView.Mode);
 
         var ui = _uiRenderer;
         var selected = Selection;
@@ -1198,6 +1201,19 @@ public sealed class SessionScreen : IDisposable
     }
 
     private Vector4? ScreenBox(Guid body) => _renderer?.BoxOf(body) is { } box ? ScreenBox(Camera, _window.Extent.width, _window.Extent.height, box) : null;
+
+    // The parts of a proposal on the window: the boxes that change, or the parts that a question names; else the selected part.
+    private Vector4? PartOf(ProposalCard? card, PreviewCard? preview)
+    {
+        if (card is null)
+            return null;
+        var boxes = (preview?.Measures ?? []).Select(measure => measure.After.Box ?? measure.Before?.Box).OfType<Design.Contracts.Geometry.Aabb>()
+            .Select(box => ScreenBox(Camera, _window.Extent.width, _window.Extent.height, ((box.MinX, box.MinY, box.MinZ), (box.MaxX, box.MaxY, box.MaxZ))))
+            .Concat((card.Targets ?? []).Select(target => ScreenBox(target.BodyId))).OfType<Vector4>().ToList();
+        if (boxes.Count == 0)
+            return Selection is { } selected ? ScreenBox(selected) : null;
+        return new Vector4(boxes.Min(box => box.X), boxes.Min(box => box.Y), boxes.Max(box => box.Z), boxes.Max(box => box.W));
+    }
 
     // A box on the window (left, top, right, bottom), from its corners in front of the eye, or null when no corner is there.
     internal static Vector4? ScreenBox(Camera camera, uint width, uint height, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box)

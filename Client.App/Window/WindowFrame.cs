@@ -69,6 +69,11 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row B2.8 (TASK-0673): the joint of the selected part, what places it, and the question before a part goes.
     public JointControls JointControls { get; } = new();
 
+    // Row B2.13 (TASK-0680): the proposal of the assistant, and what it says and shows of the change.
+    public ProposalView ProposalView { get; } = new(texts);
+
+    public ProposalPanel ProposalPanel { get; } = new(texts);
+
     // Row B2.12 (TASK-0678): the sizes on the edges.
     public SizeLabels SizeLabels { get; } = new(texts);
 
@@ -127,13 +132,11 @@ internal sealed class WindowFrame(WindowTexts texts)
         return safe + new Vector4(!small && PartsList.Open ? PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
-    // A phone has no room for the bars over an open number pad, and a short phone or a phone on its side has none beside a waiting proposal. The bars wait then, and
-    // they come back after the answer.
-    public static bool Waits(Vector2 display, bool pad, bool proposal)
-        => Theme.Small(display) && (pad || (proposal && (Theme.Low(display) || (display.X < display.Y && display.Y < 696f))));
+    // A phone has no room for the bars over an open number pad. The bars wait then, and they come back after the answer.
+    public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
+    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
@@ -154,6 +157,13 @@ internal sealed class WindowFrame(WindowTexts texts)
             // One press closes one thing: the parts stay under a menu.
             if (sheet && !list)
                 PartsList.Restore(false);
+            return true;
+        }
+
+        // The reasons of a refusal close before the work under them.
+        if (ProposalPanel.Asking)
+        {
+            ProposalPanel.StopAsking();
             return true;
         }
 
@@ -290,12 +300,13 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     // The command field of the frame, after the bars. A PC has it in each space, for Ctrl K. A phone has it in the three spaces of screens.md 2.4, while
     // nothing else waits for an answer. True when the field gives the keys back.
-    public bool DrawField(Vector2 display, Vector4 inset, float safe, FieldReason? reason, bool proposals, bool waits, Func<string, IReadOnlyList<FieldCommand>> values, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    public bool DrawField(Vector2 display, Vector4 inset, float safe, bool waits, Func<string, IReadOnlyList<FieldCommand>> values, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         var phone = CommandField.OnPhone(display);
+        var asking = ProposalPanel.Asking;
         var hides = phone
-            ? InField is null || proposals || waits || PartsList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make
-            : display.X < display.Y || Theme.Low(display) || (proposals && reason is null && !CommandField.Asked && !ImGui.GetIO().WantTextInput);
+            ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
+            : display.X < display.Y || Theme.Low(display);
         if (hides)
         {
             CommandField.Hide();
@@ -303,9 +314,27 @@ internal sealed class WindowFrame(WindowTexts texts)
             return false;
         }
 
-        var drop = CommandField.Draw(new FieldState(display, inset, safe + Bars(display), reason, InField ?? [], values, text => !_sketching && ClearOrder.Reads(text)), actions, items);
+        var drop = CommandField.Draw(new FieldState(display, inset, safe + Bars(display), asking ? new(Texts.Get("field.reason"), Texts.Get("field.reason-short"), (4 * ProposalPanel.MostRejectText) + 1) : null, InField ?? [], values, text => !_sketching && ClearOrder.Reads(text)), actions, items);
         FieldKeys.Give(CommandField.Writes);
         return drop;
+    }
+
+    // Row B2.13: the proposal of the assistant. It takes the place of the answer of the part, which folds, and the words of the command field
+    // go with a refusal.
+    public void DrawProposal(ProposalFrame frame, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        var (display, inset, small) = (frame.Display, frame.Inset, Theme.Small(frame.Display));
+        var used = ProposalPanel.Draw(new(display, inset, frame.Free, CheckList.Rectangle is { } checks ? [.. frame.Windows, checks] : frame.Windows, display.Y - inset.W, frame.Bodies, frame.Unit, frame.Page,
+            frame.Away || FileMessages.Waits || RemoveCard.Shown is not null, small && (frame.Sketching || FunctionTool.Shown), frame.Held, HiddenChip.Shown is not null, CommandField.Text, frame.Log, CommandField.Panel, ProposalView.Card, ProposalView.Mode), actions, items);
+        if (ProposalPanel.Chosen is { } mode)
+            ProposalView.Mode = mode;
+        ProposalView.Open = ProposalPanel.Open && frame.Page is null;
+        if (used)
+            CommandField.Clear();
+        if (ProposalPanel.Open)
+            AnswerCard.Show(null, null);
+        if (ProposalPanel.Cards.Count > 0 && frame.Page is null)
+            ProposalView.DrawGoing(ProposalPanel.Rectangle is { } card ? [.. frame.Windows, card] : frame.Windows, items);
     }
 
     // A letter runs its tool in the space of that tool, and says what the tool waits for. C shows the parts, I shows one part alone, and Delete removes the part in the hand.

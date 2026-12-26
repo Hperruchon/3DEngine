@@ -12,7 +12,7 @@ affects:
   - Client.App/Ui/WindowUi.Rows.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App.Tests/BodyRowsTests.cs
   - Client.App.Tests/JoinHoleTests.cs
@@ -101,3 +101,4 @@ No person used the change on a tablet or on the S23.
   560 and at 360 by 640.
 - 2026-12-16 · TASK-0559 · ADR-0246 item 8 amends item 1: on a portrait display "Remove" takes the place of "Dimensions" on
   the ring of a selected body, so the net of the views turns the dimensions on.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

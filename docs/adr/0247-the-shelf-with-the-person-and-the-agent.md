@@ -13,7 +13,7 @@ affects:
   - Design.Core/Preview/PreviewDifferences.cs
   - Design.Api.Http/PreviewContent.cs
   - Client.App/DependantTexts.cs
-  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Window/ProposalView.cs
   - Client.App.Tests/ShelfLoopWindowTests.cs
   - Client.App.Tests/ProposalPreviewWindowTests.cs
   - Design.Tests/Commands/RemoveBodyTests.cs
@@ -100,3 +100,4 @@ The first run of the four tests found two gaps:
   ADR-0185 item 9, ADR-0187 item 6 and ADR-0246 item 3.
 - 2026-12-17 · TASK-0563 · Item 4 done: a session did the run on the order of the owner (v0.544 for examples 1 to 3, v0.546
   for example 4), each example passes, and the owner accepted the table. R45 is Done at v0.547.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

@@ -511,16 +511,16 @@ public sealed class ProposedSheetTests
 
             Frame();
             Frame();
-            Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalLineItem(0)));
+            Assert.NotNull(ui.ItemRectangle(ProposalPanel.LineItem(0)));
             ui.OpenPage();
             Frame();
             Frame();
             Assert.True(ui.PageProposedNew);
-            Assert.Null(ui.ItemRectangle(WindowUi.ProposalLineItem(0)));
-            Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalCountItem));
+            Assert.Null(ui.ItemRectangle(ProposalPanel.LineItem(0)));
+            Assert.NotNull(ui.ItemRectangle(ProposalPanel.SummaryItem));
 
             ui.TakeActions();
-            var at = Middle(ui.ItemRectangle(accept ? WindowUi.ProposalAcceptItem : WindowUi.ProposalRejectItem) ?? throw new InvalidOperationException("No end of the arc."));
+            var at = Middle(ui.ItemRectangle(accept ? ProposalPanel.AcceptItem : ProposalPanel.RejectItem) ?? throw new InvalidOperationException("No end of the arc."));
             Assert.NotNull(ui.PagePaper);
             void Click(Vector2 point)
             {
@@ -531,13 +531,7 @@ public sealed class ProposedSheetTests
             }
 
             Click(at);
-            // ADR-0217 item 2 (phase P26, TASK-0526): Reject opens the reasons over the page, and a reason rejects.
-            if (!accept)
-            {
-                Assert.Empty(ui.TakeActions());
-                Click(Middle(ui.ItemRectangle(WindowUi.ProposalReasonItem("No reason")) ?? throw new InvalidOperationException("No reasons.")));
-            }
-
+            // screens.md 2.4 (row B2.13): one tap refuses, over the page too.
             Assert.Equal(accept ? [new AcceptProposalAction(proposal.Proposal)] : [new RejectProposalAction(proposal.Proposal)], ui.TakeActions());
             Assert.True(ui.PageOpen);
         }
@@ -547,7 +541,7 @@ public sealed class ProposedSheetTests
     // command that the page does not show, and only the lines of the sheet items of the sheet of the page go. Until TASK-0426 the
     // arc showed no command line on the page, so a SetExtrudeDistance of the same proposal showed nowhere.
     [Fact]
-    public void On_The_Page_The_Arc_Keeps_The_Line_Of_Each_Command_That_The_Page_Does_Not_Show()
+    public void On_The_Page_The_Card_Keeps_The_Line_Of_Each_Command_That_The_Page_Does_Not_Show()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var proposal = NewSheetProposal(Guid.NewGuid());
@@ -564,16 +558,16 @@ public sealed class ProposedSheetTests
 
         Frame();
         Frame();
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalLineItem(0)));
+        Assert.NotNull(ui.ItemRectangle(ProposalPanel.LineItem(0)));
         ui.OpenPage();
         Frame();
         Frame();
         Assert.True(ui.ProposalOnPage(card));
-        Assert.Null(ui.ItemRectangle(WindowUi.ProposalLineItem(0)));
-        Assert.Null(ui.ItemRectangle(WindowUi.ProposalLineItem(1)));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalLineItem(2)));
-        Assert.Equal("SetExtrudeDistance 7d000000 12", ui.ProposalTexts[WindowUi.ProposalLineItem(2)]);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalCountItem));
+        Assert.Null(ui.ItemRectangle(ProposalPanel.LineItem(0)));
+        Assert.Null(ui.ItemRectangle(ProposalPanel.LineItem(1)));
+        Assert.NotNull(ui.ItemRectangle(ProposalPanel.LineItem(2)));
+        Assert.Equal("Set extrude distance", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(2)]);
+        Assert.NotNull(ui.ItemRectangle(ProposalPanel.SummaryItem));
     }
 
     // Finding V221 of the codebase review of 2026-11-20 (TASK-0426): on the page the arc of a proposal draws after the paper, so the
@@ -583,7 +577,7 @@ public sealed class ProposedSheetTests
     [Theory]
     [MemberData(nameof(ResponsiveLayoutTests.Sizes), MemberType = typeof(ResponsiveLayoutTests))]
     [InlineData(2560, 1440)]
-    public void On_The_Page_The_Arc_Is_Over_The_Paper_And_Accept_Takes_The_Tap(int width, int height)
+    public void On_The_Page_The_Card_Is_Over_The_Paper_And_Accept_Takes_The_Tap(int width, int height)
     {
         var display = new Vector2(width, height);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
@@ -609,14 +603,13 @@ public sealed class ProposedSheetTests
         Frame();
         Assert.NotNull(ui.PagePaper);
         var vertices = drawn.Vertices;
-        var band = (WindowUi.DimensionColour & 0x00FFFFFFu) | (0x48u << 24);
         var lastPaper = Array.FindLastIndex(vertices, vertex => vertex.Colour == Theme.Paper);
-        var firstBand = Array.FindIndex(vertices, vertex => vertex.Colour == band);
-        Assert.True(lastPaper >= 0 && firstBand >= 0, $"{width}x{height}: no paper ({lastPaper}) or no band ({firstBand}).");
-        Assert.True(firstBand > lastPaper, $"{width}x{height}: the band of the arc draws at {firstBand}, under the paper at {lastPaper}.");
+        var accept = Array.FindLastIndex(vertices, vertex => vertex.Colour == Theme.Accent);
+        Assert.True(lastPaper >= 0 && accept >= 0, $"{width}x{height}: no paper ({lastPaper}) or no Accept ({accept}).");
+        Assert.True(accept > lastPaper, $"{width}x{height}: the button draws at {accept}, under the paper at {lastPaper}.");
 
         ui.TakeActions();
-        var at = Middle(ui.ItemRectangle(WindowUi.ProposalAcceptItem) ?? throw new InvalidOperationException($"{width}x{height}: no Accept."));
+        var at = Middle(ui.ItemRectangle(ProposalPanel.AcceptItem) ?? throw new InvalidOperationException($"{width}x{height}: no Accept."));
         Frame(Pointer(at, PointerButtons.None, PointerPhase.Move, 0));
         Frame(Pointer(at, PointerButtons.Left, PointerPhase.Down, 50_000_000));
         Frame(Pointer(at, PointerButtons.Left, PointerPhase.Up, 100_000_000));

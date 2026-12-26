@@ -9,10 +9,11 @@ superseded-by: []
 amends: ['0092', '0168']
 amended-by: []
 affects:
+  - Client.App/ProposalCard.cs
   - Client.App/ProposedSheet.cs
   - Client.Desktop/HostedSession.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Sheet.cs
   - Client.App/Ui/WindowUi.SheetPage.cs
   - Client.App.Tests/ProposedSheetTests.cs
@@ -110,3 +111,4 @@ preview of a proposal on a fork (R25).
   last change (R-0071, the correction of finding V222, by the standing order of the owner of 2026-11-20).
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

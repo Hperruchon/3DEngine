@@ -188,7 +188,7 @@ internal sealed unsafe partial class WindowUi
     // take the colour of its edges in the scene then, the accent (SceneRenderer.PreviewSelectedEdgeColour), apart from the
     // amber of a proposal.
     internal const uint PreviewSelectionDimensionColour = Theme.Accent;
-    internal uint SelectionInk => _preview is null ? SelectionDimensionColour : PreviewSelectionDimensionColour;
+    internal uint SelectionInk => Pieces.ProposalView.Card is null ? SelectionDimensionColour : PreviewSelectionDimensionColour;
 
     // ADR-0125 item 2: the widest name of the selected body on a plate, in pixels. ADR-0234 item 1 (phase R40, TASK-0546): the
     // word "Overall" left the plates of the whole; their kind word "Outside" and their grey colour mark them.
@@ -228,7 +228,10 @@ internal sealed unsafe partial class WindowUi
         if (measured.Mark == DimensionOverlay.Mark.Overall || selected is null)
             return measured.Text;
         var name = selected.Name ?? $"{selected.ShownKind} {selected.ShownId.ToString()[..8]}";
-        return $"{FitWith(_monoFont, FontSize, name, DimensionNameWidth)} · {measured.Text}";
+        ImGui.PushFont(_monoFont);
+        name = Theme.Fit(name, DimensionNameWidth);
+        ImGui.PopFont();
+        return $"{name} · {measured.Text}";
     }
 
     // ADR-0125 item 4: the controls that a plate must not go under: the fixed controls with the status line, the panels,
@@ -242,11 +245,7 @@ internal sealed unsafe partial class WindowUi
         covers.AddRange(_lastFixed);
         covers.AddRange(_panels);
         covers.AddRange(_lastPanels);
-        if (_rowsArea is { } rows)
-            covers.Add(rows);
-        // Finding V179 of the codebase review of 2026-11-14 (b) (TASK-0362): the arc of a proposal on a landscape display is no
-        // window, so its targets, its caption and the plate of its lines of the last frame are covers too.
-        covers.AddRange(_lastProposalCovers);
+        covers.AddRange(new[] { _rowsArea, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>());
         return covers;
     }
 

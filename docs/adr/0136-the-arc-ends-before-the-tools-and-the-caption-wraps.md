@@ -7,12 +7,11 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0092', '0133']
-amended-by: ['0139', '0218']
+amended-by: ['0139', '0218', '0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
-  - Client.App.Tests/ProposalArcTests.cs
-  - Client.App.Tests/ProposalCaptionTests.cs
-enforced-by: Client.App.Tests/ProposalCaptionTests.cs
+  - Client.App/Window/ProposalPanel.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0136 — The arc of a proposal ends before each tool of the ring, and the whole caption under it wraps
@@ -66,3 +65,4 @@ summary takes several lines over the part.
   lines of the counts, against the targets and against each window except the sheet page, and the arc also ends earlier when
   a part passes the right edge of the safe area less 16 pixels; with no such angle, a second pass puts the counts under the
   circle.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

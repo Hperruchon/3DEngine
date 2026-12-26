@@ -473,12 +473,7 @@ internal sealed unsafe partial class WindowUi
             }
         }
 
-        // Finding V221 of the codebase review of 2026-11-20 (TASK-0426): a tap whose press or release is on Reject or Accept of the
-        // arc of the last frame is the tap of the arc only. Until TASK-0426 a tap on Accept over the paper also selected a view,
-        // set the place of a tap, or placed a section.
-        if (ImGui.IsItemDeactivated() && (OverLastProposal(mouse) || OverLastProposal(ImGui.GetIO().MouseClickedPos[0])))
-            (_pageDrag, _pageDragLost) = (null, false);
-        else if (ImGui.IsItemDeactivated() && _pageSection is { } open && sheet.Views.FirstOrDefault(view => view.ViewId == open.View) is { } cutView)
+        if (ImGui.IsItemDeactivated() && _pageSection is { } open && sheet.Views.FirstOrDefault(view => view.ViewId == open.View) is { } cutView)
         {
             // ADR-0171 items 3 and 4: a tap on the view sets the cut; with a cut, a tap on the free paper places the section.
             var at = paper.Millimetres(mouse);

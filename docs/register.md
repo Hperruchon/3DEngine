@@ -209,6 +209,16 @@ pin in the base is "not verified, hold not calculated". Along +x, the same pair 
 of the lid also becomes "undecided". So a good object can be refused, and no bad object becomes good. The cause is not known. The good file draws along -x.
 Exit: the two files give the same words, with a test that turns the round steps.
 
+### R-0501 · A new size of a part that is removed is accepted and changes nothing
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Core/Commands/SetBoxSizeCommandHandler.cs`, ADR-0245, TASK-0680
+`SetBoxSize` accepts a live part and a consumed part. It also accepts a part that the person removed, and nothing that a person sees changes. So a waiting
+proposal with this order is not said "not possible now" after the removal. A move of a removed part is refused.
+Exit: the order is refused on a removed part, or the preview says that nothing changes, with a test.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

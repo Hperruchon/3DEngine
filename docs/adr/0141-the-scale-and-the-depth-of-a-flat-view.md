@@ -14,10 +14,10 @@ affects:
   - Client.Core/Gizmo/TranslateGizmo.cs
   - Client.App/SketchOverlay.cs
   - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.Core.Tests/FlatViewTests.cs
   - Client.App.Tests/FlatViewWindowTests.cs
-  - Client.App.Tests/ProposalPortraitTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
 enforced-by: Client.Core.Tests/FlatViewTests.cs
 ---
 
@@ -68,3 +68,4 @@ view; the pull is computed.
 - 2026-11-14 · TASK-0374 · The record, from the findings V188 to V190 of the codebase review of 2026-11-14 (d), under the
   order of the owner of 2026-11-14.
 - 2026-11-14 · TASK-0374 · Shipped at v0.359.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.
