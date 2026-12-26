@@ -1,11 +1,11 @@
 ---
 id: 0677
 title: The start sheet with Rectangle and Cercle in one gesture
-status: Active
+status: Done
 phase: B2.10
 opened: 2026-12-26
 depends-on: [0676]
-governed-by: [0016, 0102, 0224, 0308, 0800, 0802]
+governed-by: [0102, 0224, 0308, 0800, 0802]
 writes:
   create:
     - Client.App.Tests/FileMessagesTests.cs
@@ -116,7 +116,7 @@ Row B2.10 of `docs/design/order.md`. The app opened on a page of file actions, a
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.743
 
 ## Method
 
@@ -131,3 +131,4 @@ No calculation, no gap and no form of a saved project changes, so there is no re
 ## Progress
 
 - 2026-12-26: opened on the branch `b2-10-start`, from main at v0.737. The sheet, the gesture, the examples, their tests and the documents.
+- 2026-12-26: rebased on v0.742. The row is closed at v0.743.
