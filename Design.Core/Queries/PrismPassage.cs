@@ -19,17 +19,18 @@ internal static class PrismPassage
     // that Reach gives stops at the distance 0, as the sweep of the order also finds.
     internal sealed record Passage(bool[] Blocked, bool Overlap);
 
-    // The prism of the solid along the first axis that fits, or null.
-    internal static Prism? PrismOf(KernelSolid solid)
+    // The prisms of the solid, one for each axis that fits: a box is a prism along each of the three (TASK-1650).
+    internal static IReadOnlyList<Prism> PrismsOf(KernelSolid solid)
     {
         ArgumentNullException.ThrowIfNull(solid);
         var vertices = solid.Polygons.SelectMany(polygon => polygon.Vertices).Distinct().ToList();
         foreach (var polygon in solid.Polygons)
         {
             if (vertices.Any(w => polygon.Plane.Side(w) > 0))
-                return null;
+                return [];
         }
 
+        var prisms = new List<Prism>();
         for (var axis = 0; axis < 3; axis++)
         {
             var low = vertices.Min(w => Get(w, axis));
@@ -38,10 +39,10 @@ internal static class PrismPassage
                 continue;
             if (!solid.Polygons.All(polygon => Parallel(polygon.Plane.Normal, axis) || Get(polygon.Plane.Normal, axis).IsZero))
                 continue;
-            return new Prism(axis, low, high, Hull([.. vertices.Select(w => Section(w, axis)).Distinct()]));
+            prisms.Add(new Prism(axis, low, high, Hull([.. vertices.Select(w => Section(w, axis)).Distinct()])));
         }
 
-        return null;
+        return prisms;
     }
 
     // The rule for the prism p of the body a and the other body q, or null when it does not apply. It applies when the section of

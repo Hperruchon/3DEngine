@@ -27,9 +27,9 @@ the features.
 ## Decision
 
 1. A body is a prism when its solid is convex (no vertex is in front of the plane of a face), each face is parallel or
-   perpendicular to one axis of the Document, and each vertex is on one of the two ends along that axis. The axis is the first
-   that fits, in the order x, y, z. The section is the convex hull of the vertices across the axis. A cylinder of `CreateCylinder`
-   is a prism along its axis; a box is a prism along x.
+   perpendicular to one axis of the Document, and each vertex is on one of the two ends along that axis. Each axis
+   that fits counts, in the order x, y, z. The second and the third axis have a count of work of their own, and above it the rule leaves them out. The section is the convex hull of the vertices across the axis. A cylinder of `CreateCylinder`
+   is a prism along its axis; a box is a prism along x, y and z.
 2. For each pair of a prism p and another body q in different parts, the rule comes before the sweeps. The column is the
    section of p, extended along the axis over the ends of p and of q. When the column shares no volume with q, q is a passage
    of p: q never stops p along the axis of p. In each other direction, q stops p when the volume that p sweeps up to the end of
@@ -66,3 +66,4 @@ result of the order: it gives the same stops as the sweeps, with fewer tests.
 - 2026-12-24 · TASK-0645 · The test of the round pin is gone (ADR-0290 item 3). Small tests hold the direction, the refusal and the five intersections.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends the decision: a layer that only the rounding makes is no shared volume.
 - 2026-12-25 · TASK-1217 · ADR-0611 amends item 5: the rule has its own count, and it stops before an intersection when it cannot apply.
+- 2026-12-26 · TASK-1650 · Item 1: the rule tries each axis that fits, and not the first one only (R-0107).
