@@ -16,7 +16,7 @@ public sealed record CheckStrengthQuery : Query
 public static class StrengthWords
 {
     // The lines: how far the part bends, if it breaks, and what stops the calculation or its word.
-    public const string Bend = "bend", Strength = "strength", Part = "part", Material = "material", Held = "held", Load = "load", Motion = "motion";
+    public const string Bend = "bend", Strength = "strength", Stress = "stress", Part = "part", Material = "material", Held = "held", Load = "load", Motion = "motion";
 
     // The part of an answer while a run works.
     public const string NotEnded = "not-ended";
@@ -24,7 +24,7 @@ public static class StrengthWords
     // The word is "not verified" because nobody gives the largest bend that is permitted.
     public const string NoLimit = "no-limit";
 
-    // The highest stress has no known error yet at a corner (row S8.6).
+    // The line that says if the part breaks. The highest stress is not known: a part has places with no number beside a support, and a motion has instants that nobody calculated.
     public const string StressNotVerified = "stress-not-verified";
     public const string StrengthMissing = "strength-missing";
 
@@ -35,6 +35,9 @@ public static class StrengthWords
 
     // A force acts on a face that is held: what holds the face takes this force, and the bend shows nothing of it.
     public const string ForceOnHeldFace = "force-on-held-face";
+
+    // A motion has many instants, and the stress is calculated at one of them: the one that bends the part the most. Another one can have more stress.
+    public const string OneInstant = "one-instant";
 
     // Why a motion gives no forces for this part.
     public const string FreeMachine = "free-machine", NotInTheMotion = "not-in-the-motion", MovesAndIsHeld = "moves-and-is-held", MassMissing = "mass-missing", JointWithNoFace = "joint-with-no-face",
@@ -48,6 +51,10 @@ public static class StrengthWords
         PlaceX = "place-x", PlaceY = "place-y", PlaceZ = "place-z", Force = "force", Weight = "weight", Instant = "instant", Instants = "instants", GridsDone = "grids-done", GridsInAll = "grids-in-all",
         InPlane = "strength-in-plane", Across = "strength-across", Slip = "strength-slip";
 
+    // The highest stress of the places that have a number, how far it can be from the one with no grid error, and their sum. It is no limit for the part: beside a support, up to NotReadUpTo
+    // along each axis, nobody reads a stress, and it is often the highest one.
+    public const string StressWhereKnown = "stress-where-known", StressError = "stress-error", StressHigh = "stress-high", NotReadUpTo = "not-read-up-to";
+
     // The self check: the forces of the supports against the forces of the question and the weight of the drawn volume.
     public const string SupportsBalance = "supports-balance";
 
@@ -56,5 +63,5 @@ public static class StrengthWords
     public static IReadOnlyList<string> NotCounted { get; } = [.. BendingWords.NotCounted, "layer-direction", "other-way-up", "motor-lag", "low-masses", "between-instants", "fold-sideways"];
 
     // The number of the method is the same for each device, so this name is the same too.
-    internal static string Of(Enum fault) => string.Concat(fault.ToString().Select((letter, at) => char.IsUpper(letter) ? $"{(at > 0 ? "-" : "")}{char.ToLowerInvariant(letter)}" : $"{letter}"));
+    public static string Of(Enum fault) => string.Concat(fault.ToString().Select((letter, at) => char.IsUpper(letter) ? $"{(at > 0 ? "-" : "")}{char.ToLowerInvariant(letter)}" : $"{letter}"));
 }

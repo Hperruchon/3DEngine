@@ -13,7 +13,7 @@ internal sealed class CatchTool
 
     public const string TiltItem = "CatchTool tilt", FullItem = "CatchTool full", FillingItem = "CatchTool filling";
 
-    private const float Wide = 600f, Beside = 12f;
+    private const float Wide = 600f;
 
     private Band? _band;
 
@@ -40,15 +40,7 @@ internal sealed class CatchTool
         if (!shown || _band is not { } band || (band.Angle is null && !band.Asks))
             return;
         var height = least + 38f;
-        if (card is { } box && box.Z - box.X > (free.Z - free.X) / 2f && box.Y > (free.Y + free.W) / 2f)
-            free.W = free.Y + height + 8f;
-        else if (card is { } side && side.X < free.Z && side.Z > free.X && side.W > free.W - height && side.Y < free.W)
-        {
-            if (side.X + side.Z > free.X + free.Z)
-                free.Z = side.X - Beside;
-            else
-                free.X = side.Z + Beside;
-        }
+        free = Theme.Room(free, card, height);
 
         var width = Math.Min(Wide, free.Z - free.X - 8f);
         ImGui.SetNextWindowPos(new((free.X + free.Z) / 2f, free.W - 4f), ImGuiCond.Always, new(0.5f, 1f));

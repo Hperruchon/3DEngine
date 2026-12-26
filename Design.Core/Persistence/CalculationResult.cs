@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Design.Mechanics.Solid;
 using Design.Values;
 
 namespace Design.Core.Persistence;
@@ -24,6 +25,9 @@ public sealed record CalculationAnswer(IReadOnlyList<ResultLine> Lines)
     public int? PointsPerSecond { get; init; }
 
     public IReadOnlyList<ResultCurve> Curves { get; init => field = [.. value]; } = [];
+
+    // The drawing of a bent part, for the window only. ResultText does not write it, so no file and no client on the network has it (row S8.11).
+    public BentPart? Picture { get; init; }
 
     // A self check that fails comes first: a result that is not valid cannot refuse either.
     public Verdict Verdict => IsPartial || SelfChecks.Any(check => !check.Passed) ? Verdict.NotVerified : Verdicts.Worst([.. Lines.Select(line => line.Verdict)]);

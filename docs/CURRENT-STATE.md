@@ -2229,3 +2229,12 @@ One gap is on the four sides. With an opening of 100 x 60, « Entrer facilement 
 The card of the lid has « Emboîté ». `catch` = `arms` is only a word until B5.10: the card says that the force is not verified. In each card that scrolls, the bar no longer covers a button.
 A second agent wrote the volumes and the gap first. A reviewer found one false "good": a plate that left a wall when the rim moved to one side. It is corrected, with its two sizes as tests.
 New tests: 8. New diagnostic codes: none. Open findings: none.
+
+## v0.832 — The window shows how a whole part bends and where it is loaded most (S8.11, TASK-1691)
+
+`CheckStrength` gives the highest stress with its error and its place, or the reason that there is none. It never says "good". For a motion, it says that it looked at ten instants only.
+"Toute la pièce" on the card "Ça tient ?" shows the bend, five colours and the bent shape with a slider. The colours compare places of one part, not a limit of the material.
+The drawing is in the answer in memory only. A project and a kept answer do not have it. A part that is too large for the device is "pas vérifié".
+Proofs, on Windows only: the formula of a bar, one reviewer for the stress, pictures at 1440 x 900, 384 x 823 and 360 x 640. Not tried on the real phone.
+Not done: a section does not cut the bent shape, and a sharp corner has no button that shows it.
+New tests: 2. New diagnostic codes: none. Open findings: none.

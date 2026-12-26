@@ -265,6 +265,15 @@ internal sealed record SnapBodyAction(Guid Body) : WindowAction;
 // ADR-0803 item 10 (row S4.1, TASK-1617): "does it hold" for the body and a force in N. The next two taps give the place of the force and the held face.
 internal sealed record AskBendingAction(Guid Body, double ForceN) : WindowAction;
 
+// Row S8.11 (TASK-1691): « Toute la pièce » or « Voir le calcul », on the card of « Ça tient ? ».
+internal sealed record AskStrengthAction(Guid Body) : WindowAction;
+
+// Row S8.11: how many times the bent shape is drawn larger than it is, 1 to 50.
+internal sealed record ExaggerateAction(double Factor) : WindowAction;
+
+// Row S8.11: the three calculations of the card, or back to its answer.
+internal sealed record StrengthDetailAction : WindowAction;
+
 // Annex 4, "Window" (row B1.6, TASK-0669): the steps of the function of a gap. The start takes the selected face, or arms a tap.
 internal sealed record StartFunctionAction(Guid Body) : WindowAction;
 

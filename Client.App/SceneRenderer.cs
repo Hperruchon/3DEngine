@@ -87,6 +87,13 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
     private readonly PreviewMeshes _preview = new();
     private readonly DrawList _previewList = new();
+
+    // Row S8.11 (TASK-1691): the bent shape of a calculated part, in the place of the part, or null.
+    public BentDrawing? Bent { get; set; }
+
+    private readonly BentMeshes _bent = new();
+    private readonly DrawList _bentList = new();
+    private bool _bentShows;
     internal static readonly System.Numerics.Vector4 PreviewColour = new(
         (Ui.Theme.Amber & 0xFF) / 255f, ((Ui.Theme.Amber >> 8) & 0xFF) / 255f, ((Ui.Theme.Amber >> 16) & 0xFF) / 255f, 1f);
     internal const float PreviewHalfWidth = 1.0f;
@@ -255,6 +262,7 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         // ADR-0187 item 5: the shapes of the preview, after the meshes of this frame. The far plane holds them too, so a new
         // shape far from the bodies shows whole; the camera does not frame them.
         _preview.Follow(ProposalPreview?.Card, _meshes, _device);
+        _bent.Follow(Bent, _meshes, _device);
         var bodies = ProposalPreview is { Mode: not PreviewMode.Before } && _preview.Bounds is { } shapes
             ? Client.Core.Measuring.Dimensions.Union(_bodies.Bounds is { } known ? [known, shapes] : [shapes])
             : _bodies.Bounds;
@@ -308,13 +316,16 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
         var projection = camera.Projection((float)extent.width / extent.height);
         Sort(selected);
+        _bentList.Clear();
+        if (_bentShows)
+            SceneWalker.Fill(_bent.Scene, camera, _bentList);
         // ADR-0838: the depths that the sun sees, before the pass of the picture. With no visible body nothing has a light.
         var time = _clock.Start(commandBuffer);
         var share = Pace?.Share(State(projection), time, _clock.CanMeasure) ?? 1;
         var box = Focus is { } alone ? _bodies.BoxOf(alone) : _bodies.Bounds;
         var light = box is { } lit ? Light.Fit(lit, camera, share) : default;
         if (light.Values.Sun.W > 0)
-            _sun.Cast(commandBuffer, light.Values, _meshes, _others, _gone, _caps, _selected);
+            _sun.Cast(commandBuffer, light.Values, _meshes, _others, _gone, _caps, _selected, _bentList.Records);
         else
             _sun.Cast(commandBuffer, light.Values, _meshes);
 
@@ -353,6 +364,9 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         // ADR-0184 item 5: each cap is opaque with the shading of a body, also the cap of the selected body, and its hatch is in
         // the accent colour.
         _sun.DrawParts(commandBuffer, extent, _caps, _meshes, projection);
+        _sun.DrawParts(commandBuffer, extent, _bentList.Records, _meshes, projection);
+        foreach (var (mesh, colour) in _bentList.Records.Count > 0 ? BentMeshes.Fills : [])
+            _highlighter.Execute(commandBuffer, extent, [.. _bentList.Records.Where(record => record.MeshId == mesh)], _meshes, projection, colour);
         if (images is { Count: > 0 })
             _images.Record(commandBuffer, extent, images.Select(quad => (quad.ImageId, quad.ModelView(camera))), projection);
         _edges.Execute(commandBuffer, extent, _others, _meshes, projection, EdgeColour, EdgeHalfWidth, 0f);
@@ -409,8 +423,17 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         var going = ProposalPreview is { Mode: PreviewMode.Both, Card.Bodies.Removed: { Count: > 0 } removed }
             ? removed.Select(body => body.Handle.Id.ToString()).ToHashSet(StringComparer.Ordinal)
             : null;
+        var bent = _bent.Body?.ToString();
+        _bentShows = false;
         foreach (var record in _drawList.Records)
         {
+            // Row S8.11: the bent shape takes the place of its part. A part that is hidden has no record, and its bent shape does not show either.
+            if (record.MeshId == bent)
+            {
+                _bentShows = true;
+                continue;
+            }
+
             if (replaced is { Count: > 0 } && Guid.TryParse(record.MeshId, out var gone) && replaced.Contains(gone))
                 continue;
             var list = record.MeshId == selectedMesh ? _selected : going is not null && going.Contains(record.MeshId) ? _gone : _others;
@@ -436,6 +459,7 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         state.Add(projection);
         foreach (var record in _drawList.Records)
             state.Add(record);
+        state.Add(_bent.Version);
         return state.ToHashCode();
     }
 

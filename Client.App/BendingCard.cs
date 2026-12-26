@@ -93,9 +93,9 @@ internal static class BendingCard
         _ => "strength.why-other",
     };
 
-    private static string Down(double value, int digits) => Rounded(value, digits, Math.Floor);
+    internal static string Down(double value, int digits) => Rounded(value, digits, Math.Floor);
 
-    private static string Up(double value, int digits) => Rounded(value, digits, Math.Ceiling);
+    internal static string Up(double value, int digits) => Rounded(value, digits, Math.Ceiling);
 
     private static string Rounded(double value, int digits, Func<double, double> round)
     {
@@ -116,7 +116,7 @@ internal static class BendingCard
         return Number(Math.Floor(value * scale) / scale, "0.######");
     }
 
-    private static string Number(double value, string form) => WindowTexts.Number(value.ToString(form, CultureInfo.InvariantCulture));
+    internal static string Number(double value, string form) => WindowTexts.Number(value.ToString(form, CultureInfo.InvariantCulture));
 
-    private static string With(string text, params object?[] values) => string.Format(CultureInfo.CurrentUICulture, text, values);
+    internal static string With(string text, params object?[] values) => string.Format(CultureInfo.CurrentUICulture, text, values);
 }

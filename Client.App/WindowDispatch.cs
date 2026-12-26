@@ -290,7 +290,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
         if (Bending.Take(intent, out var bendingTap))
         {
-            _line.Text = bendingTap is null ? null : Bending.Tap(Pick(bendingTap.X, bendingTap.Y), _actions.FaceAt);
+            _line.Text = bendingTap is null ? null : TapBending(bendingTap);
             return true;
         }
 
@@ -792,6 +792,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 // next tap.
                 case TurnBodyAction turnBody:
                     _ui.Pieces.NumberPad.End(TurnBody(turnBody));
+                    break;
+                case AskStrengthAction whole:
+                    AskStrength(whole.Body);
+                    break;
+                case ExaggerateAction exaggerate:
+                    Bending.Whole.Exaggerate(exaggerate.Factor);
+                    break;
+                case StrengthDetailAction:
+                    Bending.Whole.Turn();
                     break;
                 case AskBendingAction ask:
                     var valid = ask.ForceN is > 0 and <= 1e6;

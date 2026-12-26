@@ -311,6 +311,23 @@ internal static partial class Theme
         return corner.Y;
     }
 
+    // The free place of a band of this height beside the card, or over a card that takes the bottom of a narrow window.
+    internal static Vector4 Room(Vector4 free, Vector4? card, float height)
+    {
+        const float gap = 12f;
+        if (card is { } box && box.Z - box.X > (free.Z - free.X) / 2f && box.Y > (free.Y + free.W) / 2f)
+            free.W = free.Y + height + 8f;
+        else if (card is { } side && side.X < free.Z && side.Z > free.X && side.W > free.W - height && side.Y < free.W)
+        {
+            if (side.X + side.Z > free.X + free.Z)
+                free.Z = side.X - gap;
+            else
+                free.X = side.Z + gap;
+        }
+
+        return free;
+    }
+
     internal static bool Within(Vector4 box, double x, double y) => x >= box.X && x < box.Z && y >= box.Y && y < box.W;
 
     // A control of a bar: a press on its box. The ground shows the pointer over it.

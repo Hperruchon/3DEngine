@@ -14,7 +14,7 @@ namespace Client.App;
 // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold" of a person, a state of the client (ADR-0007). It starts with a force. The
 // next tap gives the place that the force pushes, and the tap after it gives the face that holds the part. Then CheckBending runs off the thread
 // of the frame, and again after each change of the document. The card never keeps an answer of an older document.
-internal sealed class BendingChecks
+internal sealed partial class BendingChecks
 {
     private (Guid Body, BodyPlacement Place)? _asked;
     private double _forceN = 10;
@@ -43,7 +43,14 @@ internal sealed class BendingChecks
         (_asked, _forceN) = ((body, place), forceN);
     }
 
-    public void End() => (_asked, _pushed, _held, _face, _key, _reading, _pushAgain, _heldAgain) = (null, null, null, null, null, null, false, false);
+    public void End()
+    {
+        (_asked, _pushed, _held, _face, _key, _reading, _pushAgain, _heldAgain) = (null, null, null, null, null, null, false, false);
+        Whole.End();
+    }
+
+    // The next tap on the part is for the question. The arrows that move the part do not show then: one of them would take the tap.
+    public bool WaitsForATap => _asked is not null && (Whole.Check is null ? _face is null || _pushAgain || _heldAgain : Whole.Drawing is not null);
 
     // True when the question takes the intent: a tap to select gives the tap. The key Escape gives null and ends the question.
     public bool Take(Intent intent, out SelectIntent? tap)
@@ -56,7 +63,7 @@ internal sealed class BendingChecks
             return true;
         }
 
-        return tap is not null && _asked is not null && (_face is null || _pushAgain || _heldAgain);
+        return tap is not null && WaitsForATap;
     }
 
     // One of the two places, or the text of the message for a tap that gives none.
@@ -83,6 +90,7 @@ internal sealed class BendingChecks
         if (_asked is { } asked && (body?.Id != asked.Body || place != asked.Place || (pieces.BendingTool.Body == asked.Body && pieces.AnswerCard.Body != asked.Body)))
             End();
         pieces.CheckList.Asked = null;
+        pieces.StrengthTool.Show(null);
         if (_asked is null || body is null)
         {
             // The card of this question closes with it.
@@ -95,10 +103,22 @@ internal sealed class BendingChecks
 
         if (pieces.AnswerCard.Body != body.Id)
             pieces.AnswerCard.Toggle(body.Id);
+        // Row S8.11 (TASK-1691): the whole part takes the card.
+        if (Whole.Check is not null)
+        {
+            Card = Whole.Show(pieces, session, version, body);
+            pieces.AnswerCard.Show(Card, part);
+            pieces.CheckList.Asked = new(CheckList.Sign.NotVerified, $"{Card.Title}. {Card.Sentence}", null);
+            pieces.BendingTool.Show(body.Id, _forceN, null);
+            return;
+        }
+
         var answer = Read(session, version, body.Id);
         var reason = BendingCard.First(answer?.Result);
         (_pushAgain, _heldAgain) = (reason is BendingWords.OffPart or BendingWords.AlongBar, reason is BendingWords.RoundFace or BendingWords.NotOnFace);
         Card = BendingCard.Of(body, _pushed is not null, _face is not null, _forceN, answer, pieces.Texts);
+        if (Card is { } first)
+            Card = WithWhole(first, session, version, body.Id, answer?.Result is not null);
         pieces.AnswerCard.Show(Card, part);
         // Row B2.9 (TASK-0676): an open answer is a line of the list of the checks too, so « Bilan » never says more than the card.
         if (Card is { } card && _face is not null)

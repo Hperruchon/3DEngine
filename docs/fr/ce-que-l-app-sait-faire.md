@@ -124,7 +124,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Liste des parties plates et minces (parois, fond, languettes), avec les bords qui les tiennent et, quand le calcul est connu, combien elles plient | Agent |
-| De combien une pièce entière plie sous son poids, sous des forces, ou pendant un mouvement. L'app ne dit pas encore si elle casse : la réponse est « pas vérifié » | Agent |
+| De combien une pièce entière plie sous son poids, sous des forces, ou pendant un mouvement. La fenêtre montre où elle est le plus chargée, en cinq couleurs, et sa forme pliée. L'app ne dit pas encore si elle casse : la réponse est « pas vérifié » | Fenêtre et agent |
 | Taille du plateau, porte-à-faux, casse d'une pièce entière | Non |
 
 **À savoir avant d'imprimer.** La fenêtre compte les jeux et les parois : bon, refusé, pas vérifié. Pour les parois, il faut une

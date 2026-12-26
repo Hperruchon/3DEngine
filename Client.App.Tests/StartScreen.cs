@@ -230,6 +230,21 @@ internal sealed class StartScreen : IDisposable
         Frames(2);
     }
 
+    // Row S8.11 (TASK-1691): draws until the calculation of the whole part has its answer.
+    internal BendingChecks Bending => _dispatch.Bending;
+
+    public void SettleStrength()
+    {
+        Frames(2);
+        while (Bending.Whole is { Check: not null, Settled: false })
+        {
+            Thread.Sleep(5);
+            Frame();
+        }
+
+        Frames(3);
+    }
+
     public void SettleRepeat()
     {
         Frames(2);
@@ -334,6 +349,9 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowCameraLight(Steps.LogCount ?? 0);
         // Row B5.7: the card of the catch and the angle of the box.
         Tilted = _dispatch.ShowCatch(Ui.Pieces, Steps.LogCount ?? 0, Camera, Width, Height, body => _bodies.BoxOf(body) is null ? null : Around(body));
+        // Rows S4.1 and S8.11: the question « Ça tient ? ».
+        if (_bodies.LiveBodies.FirstOrDefault(one => one.Id == Actions.Selection) is { } asked)
+            _dispatch.Bending.Show(Ui.Pieces, _host.Session, Steps.LogCount, asked, Placement(asked.Id), Camera, Width, Height, Around(asked.Id));
         // Row B7.7: the words of « Fabriquer ».
         _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
         // Row S5.8: the tool « Câbler ».
@@ -503,6 +521,7 @@ internal sealed class StartScreen : IDisposable
         var (atlasWidth, atlasHeight, rgba) = Ui.FontAtlas();
         Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
         renderer.Light = Ui.Pieces.CameraAndLight.Light;
+        renderer.Bent = Bending.Whole.Drawing;
         renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
         if (Camera.NoPerspective && renderer.Bounds is { } box)
             Camera.FarPlane = Camera.FarPlaneFor(box.Min, box.Max);

@@ -102,7 +102,7 @@ internal sealed class AppWindow : IDisposable
     public bool OverPanel(double x, double y)
         => Pieces.Covers(x, y) || Pieces.CameraAndLight.Covers(x, y)
             || PanelRectangles.Concat(FixedRectangles).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
-            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y) || Pieces.CatchTool.Covers(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y) || Pieces.CatchTool.Covers(x, y) || Pieces.StrengthTool.Covers(x, y);
 
     // Gives the samples of a window to the library, and returns the samples for the scene. An open pad, a page, a menu and a field keep the
     // keys for the whole frame in which they show, so an Escape that closes one of them reaches nothing else.
