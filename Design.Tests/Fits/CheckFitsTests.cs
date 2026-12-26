@@ -4,6 +4,7 @@ using Design.Contracts.Fits;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Queries;
+using Design.Kernel;
 using Design.Tests.Geometry;
 using Design.Tests.Governance;
 using Design.Tests.Queries.PlantedFaults;
@@ -287,6 +288,22 @@ public sealed class CheckFitsTests
         var line = (await Check(objects)).Lines[0];
 
         Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
+    }
+
+    // One flat face can have two polygons on an edge of a round face. The true surface stops there only when they cover the edge, and a polygon on another plane does not (TASK-1663).
+    [Theory]
+    [InlineData(10, false)]
+    [InlineData(15, true)]
+    public void A_Face_On_Another_Plane_Does_Not_Cover_The_Edge_Of_A_Round_Side(int height, bool meets)
+    {
+        FaceTag end = new(Guid.NewGuid(), "+z");
+        FlatGap.Face End(int x, int z) => FlatGap.Face.Of([new([new(x, 0, z), new(x + 1, 0, z), new(x + 1, 1, z), new(x, 1, z)], new PlaneR(new Vector3R(0, 0, 1), z), end)]);
+        KernelPolygon side = new([new(-1, 0, 0), new(1, 0, 0), new(1, 0, 10), new(-1, 0, 10)], new PlaneR(new Vector3R(0, -1, 0), 0), end with { Element = "side" });
+        var above = Rational.FromDouble(10.05);
+
+        var space = new TrueRoundSpace(side, 0.1, [End(-1, 10), End(0, height)]);
+
+        Assert.Equal(meets, space.Meets([new(-1, -1, above), new(1, -1, above), new(1, 1, above), new(-1, 1, above)], new(new(0, 0, 1), 0, 0)));
     }
 
     // Two round sides of 50 face each other with their flat parts. The drawing has 0.07 between them, but the true sides overlap by 0.05 (TASK-1650).
