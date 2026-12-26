@@ -8,6 +8,9 @@ namespace Client.App.Ui;
 // with no perspective. The light has its three ready lights, its force, its shadow, and a sun that the person pulls around the part.
 internal sealed class CameraAndLight
 {
+    // The part to follow, or the followed part when On. No Body: no part is chosen. No Name: the part left the project.
+    internal sealed record FollowLine(Guid? Body, string? Name, bool On);
+
     public const string CameraItem = "CameraLight camera", LightItem = "CameraLight light", CloseItem = "CameraLight close", NameItem = "CameraLight name", KeepItem = "CameraLight keep",
         RenameItem = "CameraLight rename", RemoveItem = "CameraLight remove", LensItem = "CameraLight lens", FlatItem = "CameraLight flat", ForceItem = "CameraLight force",
         ShadowItem = "CameraLight shadow", SunItem = "CameraLight sun", FollowItem = "CameraLight follow";
@@ -327,6 +330,3 @@ internal sealed class CameraAndLight
         items[item] = new(from.X, from.Y, to.X, to.Y);
     }
 }
-
-// The part to follow, or the followed part when On. No Body: no part is chosen. No Name: the part left the project.
-internal sealed record FollowLine(Guid? Body, string? Name, bool On);

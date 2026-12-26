@@ -19,6 +19,7 @@ writes:
     - Design.Tests/View/SavedViewCommandTests.cs
     - docs/**
     - eng/test-floor.txt
+    - tasks/TASK-1695-see-and-correct-a-motion.md
   forbid:
     - CLAUDE.md
     - Design.Core/Mechanics/**
@@ -41,6 +42,7 @@ A camera that turns with the part, and a part that a hand pulls.
 ## Progress
 - 2026-12-26: the field of the record, the line « Suivre » and the follow of the camera (ADR-0852).
 - 2026-12-26: the review accepted ADR-0852 with two low findings, both corrected: a part that comes back after it left on its way, and a view that is replaced without its part.
+- 2026-12-26: a view that is kept while the motion plays stopped the motion, because the motion is read again. The motion now goes on.
 
 ## Outcome
 Status: Active

@@ -69,7 +69,7 @@ internal sealed partial class WindowDispatch
     }
 
     // Only the space Animer has parts that move.
-    private FollowLine? PartToFollow()
+    private CameraAndLight.FollowLine? PartToFollow()
     {
         if (_ui.Pieces.SpaceBar.Current != Space.Animate)
             return null;

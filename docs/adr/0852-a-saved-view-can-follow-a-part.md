@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: [0317]
 amended-by: []
-enforced-by: Design.Tests/View/SavedViewCommandTests.cs, Client.App.Tests/CameraAndLightTests.cs
+enforced-by: Client.App.Tests/CameraAndLightTests.cs
 notes: Row B7.14, TASK-0698.
 ---
 

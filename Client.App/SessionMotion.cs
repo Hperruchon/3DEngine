@@ -58,11 +58,15 @@ internal sealed class SessionMotion
         var record = known.Motions.Count == 0 ? null : known.Motions[(at + (next ? 1 : 0)) % known.Motions.Count];
         if (_shownKey == (known, record?.Id, CultureInfo.CurrentUICulture.Name))
             return;
+        var sameWords = _shownKey?.Item3 == CultureInfo.CurrentUICulture.Name;
         _shownKey = (known, record?.Id, CultureInfo.CurrentUICulture.Name);
         var joints = Joints(known.Joints, name);
         var orders = OrderWords.Parse(record?.Orders);
         var rows = OrderWords.Rows(orders, joints);
-        var course = MotionCourse.Of(orders, rows, joints);
+        // A change that is not of the motion, such as a view that the person keeps, keeps the course: a new course stops the motion that plays.
+        var course = sameWords && Motion is { } old && old.Id == record?.Id && old.Orders == (record?.Orders ?? "[]") && old.Joints.SequenceEqual(joints)
+            ? old.Course
+            : MotionCourse.Of(orders, rows, joints);
         Motion = new(record?.Id, record?.Name ?? string.Empty, known.Motions.Count, record?.Orders ?? "[]", rows, course, joints, Return(course, joints));
     }
 

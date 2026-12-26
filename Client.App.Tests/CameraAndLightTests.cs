@@ -93,9 +93,10 @@ public sealed class CameraAndLightTests : IDisposable
         var rest = Place(screen, body);
         Assert.InRange(Plays(screen, body, rest), 0f, 2f);
 
-        // A view that is kept in the middle of the way is for the part at rest, as the first one.
+        // A view that is kept in the middle of the way is for the part at rest, as the first one, and it does not stop the motion.
         Halfway(screen, body);
-        screen.Do(new KeepViewAction(null, "Milieu"));
+        Change(screen, () => screen.Do(new KeepViewAction(null, "Milieu")));
+        Assert.InRange(screen.Posed![body].Shift.Length(), 20f, 89f);
         var views = Views(screen);
         Assert.Equal([body, body], views.Select(view => view.FollowsBodyId));
         Assert.InRange(Vector3.Distance(Of(views[0].Target), Of(views[1].Target)), 0f, 0.01f);
@@ -116,15 +117,14 @@ public sealed class CameraAndLightTests : IDisposable
         // The part leaves in the middle of its way: one sentence, and the view stays where it is. The part that an undo brings back is at its place again.
         Halfway(screen, body);
         var target = screen.Camera.Target;
-        screen.Send(new RemoveBodyCommand { BodyId = body });
+        Change(screen, () => screen.Send(new RemoveBodyCommand { BodyId = body }));
         screen.Frames(3);
         Assert.Equal("La pièce suivie n’est plus dans le projet. La vue reste en place.", screen.Line.Text);
         Assert.Equal(target, screen.Camera.Target);
         screen.Line.Text = "";
         screen.Frames(3);
         Assert.Equal("", screen.Line.Text);
-        screen.Do(new UndoAction());
-        OrdersToolTests.Settle(screen);
+        Change(screen, () => screen.Do(new UndoAction()));
         bar.Go(0);
         screen.Frames(3);
         Assert.InRange(Vector3.Distance(Of(views[0].Target), new Vector3((float)screen.Camera.Target.X, (float)screen.Camera.Target.Y, (float)screen.Camera.Target.Z)), 0f, 0.01f);
@@ -132,7 +132,7 @@ public sealed class CameraAndLightTests : IDisposable
         Assert.InRange(Vector2.Distance(middle, Place(screen, body)), 0f, 2f);
 
         // A view that is replaced after its part left follows no part, and the window says it.
-        screen.Send(new RemoveBodyCommand { BodyId = body });
+        Change(screen, () => screen.Send(new RemoveBodyCommand { BodyId = body }));
         screen.Frames(3);
         screen.Do(new KeepViewAction(views[0].Id, "Seule"));
         Assert.Null(Views(screen)[0].FollowsBodyId);
@@ -189,12 +189,13 @@ public sealed class CameraAndLightTests : IDisposable
     {
         var screen = OrdersToolTests.Open(width, height, phone, out _, out body);
         OrdersToolTests.Type(screen, "Chariot va à 90 mm en 0,3 s");
+        Until(screen, () => screen.Ui.Pieces.OrdersTool.Motion?.Rows.Count > 0);
         OrdersToolTests.Press(screen, OrdersTool.CloseItem);
         screen.Actions.Select(body);
         OpenTool(screen, phone);
         screen.Frames(2);
         screen.Press(CameraAndLight.FollowItem);
-        screen.Press(CameraAndLight.KeepItem);
+        Change(screen, () => screen.Press(CameraAndLight.KeepItem));
         return screen;
     }
 
@@ -212,6 +213,25 @@ public sealed class CameraAndLightTests : IDisposable
 
         Assert.InRange(screen.Posed![body].Shift.Length(), 80f, 100f);
         return far;
+    }
+
+    // A change of the project reads the motion again beside the window. On a loaded PC that takes more than some frames.
+    private static void Change(StartScreen screen, Action change)
+    {
+        var before = screen.Ui.Pieces.OrdersTool.Motion;
+        change();
+        Until(screen, () => !ReferenceEquals(before, screen.Ui.Pieces.OrdersTool.Motion));
+    }
+
+    private static void Until(StartScreen screen, Func<bool> ready)
+    {
+        for (var i = 0; i < 2000 && !ready(); i++)
+        {
+            Thread.Sleep(5);
+            screen.Frame();
+        }
+
+        Assert.True(ready());
     }
 
     private static void Halfway(StartScreen screen, Guid body)
