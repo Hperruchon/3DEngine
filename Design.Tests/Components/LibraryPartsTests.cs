@@ -145,4 +145,20 @@ public sealed partial class LibraryPartsTests
         Assert.Equal(0.9 * cold / 1000, double.Parse(numbers["ohmCold low"], CultureInfo.InvariantCulture), 1e-5);
         Assert.Equal(1.1 * millivolts / amps / 1000, double.Parse(numbers["ohmCold high"], CultureInfo.InvariantCulture), 1e-5);
     }
+
+    // Two readers of a weak order do not make it a sure one.
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("unconfirmed")]
+    [InlineData("supposed")]
+    public async Task A_Weak_Order_Of_A_Plug_Is_Not_Good(string state)
+    {
+        const string Plug = "\"removable\":true}";
+        Assert.Contains(Plug, Text("xl330-m288"), StringComparison.Ordinal);
+        WiringProject project = new();
+        async Task<Guid> Part(string text) => await project.Applied(new AddComponentCommand { ComponentName = "Part", SheetId = await project.Sheet(text) }, "componentId");
+        var (supply, servo) = (await Part(Text("supply-5v-gst25e05")), await Part(Text("xl330-m288").Replace(Plug, $"\"removable\":true,\"state\":\"{state}\",\"source\":\"Test.\"}}", StringComparison.Ordinal)));
+        await project.Wire(supply, "plus", servo, "vdd");
+        Assert.Equal(("good", "not-verified"), ((await project.Line("pin-order", supply)).Verdict, (await project.Line("pin-order", servo)).Verdict));
+    }
 }

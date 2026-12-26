@@ -1,11 +1,11 @@
 ---
 id: 0824
 title: The library has the data sheets of the first electric parts, and two agents read each number
-status: Active
+status: Done
 phase: S5.7
 opened: 2026-12-26
 depends-on: [1634, 1635]
-governed-by: [0004, 0013, 0015, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0114, 0153, 0155, 0158, 0166, 0179, 0188, 0193, 0195, 0197, 0198, 0200, 0201, 0211, 0215, 0220, 0223, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0247, 0252, 0254, 0255, 0259, 0262, 0265, 0275, 0288, 0289, 0290, 0291, 0298, 0301, 0604, 0614, 0807, 0812, 0813]
+governed-by: [0004, 0275, 0289, 0290, 0291, 0295, 0604, 0610, 0813]
 writes:
   create:
     - tasks/TASK-0824-the-first-sheets-of-electric-parts.md
@@ -27,9 +27,9 @@ writes:
     - docs/design/lane/done.json
     - docs/design/registry.md
     - docs/fr/ce-que-l-app-sait-faire.md
+    - docs/limits.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
-    - docs/register.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
@@ -63,12 +63,30 @@ A person takes the first real parts from the library, with their pins. Each numb
 
 ## Acceptance criteria
 
-- [ ] Each sheet enters a project, and each number has its source and its date.
-- [ ] The two readings have zero difference, or the value is "unknown".
-- [ ] A small machine made only with parts of the library has the correct lines in `CheckElectric`.
+- [x] Each sheet enters a project, and each number has its source and its date.
+- [x] The two readings have zero difference, or the value is "unknown".
+- [x] A small machine made only with parts of the library has the correct lines in `CheckElectric`.
 
 ## Progress
 
 - 2026-12-26: The row is open.
 - 2026-12-26: The first sheets show a fault of `CheckElectric`: it reads 420 mA as 420 A, and 85 % as 85. A sheet of a person with an efficiency in % can get a false
   "good". The repair is in this task, because no sheet of the library works without it. So `Design.Core/Wiring/ElectricSheet.cs` is in the write set.
+- 2026-12-26: Two agents read 21 parts alone. Each printed number agrees. AWG 22 has no printed resistance, AWG 28 has no document, and the cable of the servo has no
+  printed wire, so these three sheets are not in the library. The limit of the row is "fewer sheets".
+- 2026-12-26: The review found two false "good" (a servo with no exact model, and two servos that share the 5 A of the adapter). They are corrected with a test each.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.772
+
+## Method
+
+- Mechanical: the test that compares the two readings, and the quick check.
+- Judgement: the role of each pin, and which number is only typical. A typical number has the state "supposed", so it never gives "good".
+- Weakest: the same program made the two lists from the two readings. A wrong role in this program is in the two lists. The review read the roles.
+- Planted faults: the unit of the sheet in place of the unit of the key, one digit of a pin, two pins of a plug exchanged, and a limit of a link. A test catches each one.
+
+Self-review: another agent read the row. Its first look found two false "good", one contradiction of a maker that was hidden, a contact that wears and two weak tests.
+It also withdrew one finding: the spread of the current of a motor was already there. Its second look found no critical or high finding, and it accepts the rules of ADR-0813. Its two
+last points are corrected: a connector with the state "unconfirmed" or "supposed", and the lowest voltage of the C046, which is now "unknown".

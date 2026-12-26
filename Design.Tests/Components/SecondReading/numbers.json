@@ -488,7 +488,6 @@
     "torquePerAmp unit": "N.m/A",
     "voltsHigh value": "8.4",
     "voltsHigh unit": "V",
-    "voltsLow value": "6",
     "voltsLow unit": "V",
     "windingOhms unit": "ohm",
     "pin gnd role": "minus",

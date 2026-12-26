@@ -88,7 +88,7 @@ no program can calculate a circuit of the project.
    - A part with no usable sheet, or of a kind with no model, is closed: the program does not know what is in it. Each line of its circuit is "not-verified" at best.
    - Two makers or two readers that do not agree on a value make "not-verified".
    - A connector with an order of pins that nobody confirmed is "not-verified", with its name. This is the reversed pair of ADR-0812 item 5.
-     Two readers confirm it, but not when the connector has the state `unknown`: its maker then gives no order, or two orders.
+     Two readers confirm it, but not when the connector has the state `unknown`, `unconfirmed` or `supposed`. A maker can print no order, or two orders.
    - A look at a ready-made cable is valid while the wires of the cable agree with the map of its present sheet. After a change, the line is "not-verified".
    - A pin with no connection has a line. A pin that the part needs is "not-verified", and another free pin is "depends". A part that
      gets no power is refused.
@@ -125,4 +125,4 @@ no program can calculate a circuit of the project.
 ## History
 
 - 2026-12-26 · TASK-1635 · Written during the run (ADR-0289), and accepted by another agent. Its look found that nine cases gave no line or a wrong word; item 9 has their rules.
-- 2026-12-26 · TASK-0824 · The first real sheets showed a false "good". Item 9 gets the rules of the unit, of the exact model and of the connector with the state `unknown`. Another agent accepted them.
+- 2026-12-26 · TASK-0824 · The first real sheets showed a false "good". Item 9 gets the rules of the unit, of the exact model and of the connector with a weak state. Another agent accepted them.

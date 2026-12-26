@@ -31,8 +31,8 @@
     {"key":"protectionPart","value":"80","unit":"%","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Of the blocked effort. The user of the servo can change this limit.","date":"2026-12-26"},
     {"key":"protectionTime","value":"2","unit":"s","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. The user of the servo can change this limit.","date":"2026-12-26"},
     {"key":"torquePerAmp","value":"0.4276","unit":"N.m/A","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 4.36 kg.cm/A; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-26"},
-    {"key":"voltsHigh","value":"8.4","unit":"V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 5 V to 8.4 V, and 6 V to 9 V in the circuit drawing. The part that the two permit is here.","date":"2026-12-26"},
-    {"key":"voltsLow","value":"6","unit":"V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 5 V to 8.4 V, and 6 V to 9 V in the circuit drawing. The part that the two permit is here.","date":"2026-12-26"},
+    {"key":"voltsHigh","value":"8.4","unit":"V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 5 V to 8.4 V, and 6 V to 9 V in the circuit drawing. The smaller number is here.","date":"2026-12-26"},
+    {"key":"voltsLow","unit":"V","state":"unknown","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 5 V in the text and 6 V in the circuit drawing.","date":"2026-12-26"},
     {"key":"windingOhms","unit":"ohm","state":"unknown","source":"Specification ST-3215-C046, A/0, 2025-04-15. Not printed.","date":"2026-12-26"}
   ],
   "connectors": [

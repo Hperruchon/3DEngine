@@ -103,8 +103,8 @@ internal static class ElectricCheck
             // The drawing of the maker says nothing about a battery that another maker sells with the other order.
             var drawingCounts = first.Part.Kind != "battery" || connector.Family?.Contains(TwoOrders, StringComparison.OrdinalIgnoreCase) != true;
             var isSeen = orders.TryGetValue((component.Id, connector.Id), out var look) && look.SheetId == component.SheetId && (look.Method != PinOrderRecord.Sheet || drawingCounts);
-            // The two readers do not help when the maker contradicts himself, or when a motor has no exact model.
-            var isRead = drawingCounts && connector.State != "unknown" && (!first.Part.IsMotor || first.Part.Sheet.HasExactModel) && DataSheetText.HasTwoReaders(DataSheetResults.Find(document, component.SheetId)!.Text);
+            // The two readers do not help when nobody is sure of the order, such as a maker who prints two orders, or when a motor has no exact model.
+            var isRead = drawingCounts && connector.State is not ("unknown" or "unconfirmed" or "supposed") && (!first.Part.IsMotor || first.Part.Sheet.HasExactModel) && DataSheetText.HasTwoReaders(DataSheetResults.Find(document, component.SheetId)!.Text);
             lines.OfPart("pin-order", isSeen || isRead ? Verdict.Good : Verdict.NotVerified, first.Part, first, default, isSeen || isRead ? [] : [new("connector " + connector.Id, component.Id)]);
         }
     }
