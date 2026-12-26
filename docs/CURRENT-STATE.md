@@ -1307,3 +1307,17 @@ No reviewer, because no calculation, no gap and no form of a saved project chang
 
 Not verified: a finger on a real phone, a real agent that sends the proposal, and the two other systems. On a phone the open list of reasons covers the parts. New diagnostic codes: none.
 Open entries: R-0501, a new size of a removed part is accepted and changes nothing. Open findings: none.
+
+## v0.753 — A kept project holds each kind of record (P0.515, TASK-1643)
+
+`testdata/projects/machine-and-electrics.3de` is new. The commands of v0.751 wrote it. It holds a lid with its catch, a motor, a spring, a
+transmission, a motion, the floor, a contact shape, a mirror, a fit, two electric parts, their connections, the order of the pins and the electric
+conditions. The test of the old projects opens it and compares its design. No existing project and no saved form changed.
+
+A new test fails when a kind of record of `RecordKinds` is in no kept project. A new kind gets its member in `OldProjectContent` and its line in
+the test, or its line in the list of exceptions with a reason. The list is empty. This corrects finding E289.
+
+Proofs, on Windows only: a changed height of the floor in the project made the open fail, and a design with no floor made the new test fail.
+The mirror and the lid are features of a body and no kind of record, so no test requires them.
+
+New tests: 2. New diagnostic codes: none. Open entries: none. Open findings: none.
