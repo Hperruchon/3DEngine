@@ -2202,3 +2202,30 @@ New tests: 41. New diagnostic codes: none. Open findings: none.
 - REP-9, REP-17 and REP-23 pass. An old project does not change: the new fields can be absent.
 - One review by another agent: five findings, all corrected. A second tap on the same face no longer leaves the card with "Pas vérifié".
 - Open: a round hole and the other sections. On a phone of 360 x 640 the card hides about half of the part.
+
+## v0.829 — The tool « Caméra et lumière », with views that the project keeps (B7.13, TASK-0695)
+
+The person keeps a view with a name, a lens in millimetres or no perspective, and a light with its force and its shadow. The view comes back the same after save and open, on a computer and on a phone.
+The agent does the same with `AddSavedView`, `SetSavedView`, `RemoveSavedView` and `GetSavedViews`. No check and no calculation reads a view, and a test holds it (ADR-0317).
+A lens counts on the short side of the picture. Thus a long part framed on the PC can go over the edge on an upright phone.
+Proofs, on Windows only: the kept project `saved-views`, pictures in three sizes, and one review of the saved form. It found a light too short for the window, now refused. Not tried on the real phone.
+ADR-0817 gave the picture of the sheet to B7.13. The row B7.8 does it, and the line is corrected.
+New tests: 7. New diagnostic codes: 3. Open findings: none.
+
+## v0.830 — Draw the path of a wire by hand (S5.15, TASK-1690)
+
+The tool « Câbler » has the page « Dessiner le chemin ». A touch on a hole gives a point before it and one behind it, and a touch on a part gives one point above its side. A drag moves a point, and a long press opens its ring: move, clip, delete. The two ends come from the plugs. The page shows the length to cut and the word of `CheckWirePath`.
+
+A path of a cable now gets its word in the window. Before, the window looked for it with the wrong id. `CheckPlugAccess` gives the place of the plug.
+
+Proofs, on Windows only: a path through two holes by touch only, in the test window at three sizes, with pictures. Not tried on the real phone. With no plug place, there is no drawing.
+
+New tests: 4. New diagnostic codes: none. Open findings: none.
+
+## v0.831 — A lid that is put on: a plate, and a rim that goes into the opening (B5.13, TASK-0696)
+
+`CutForLid` and `SetLid` have the kind `rim` (ADR-0318), with the added fields `rimDepth`, `rimThickness` and `gap`. The walls go up by the depth of the rim, so the space under it does not change.
+One gap is on the four sides. With an opening of 100 x 60, « Entrer facilement » permits 0.17 to 0.52. A gap of 0.35 is "good", and 0 is "refused". The lid comes off straight up.
+The card of the lid has « Emboîté ». `catch` = `arms` is only a word until B5.10: the card says that the force is not verified. In each card that scrolls, the bar no longer covers a button.
+A second agent wrote the volumes and the gap first. A reviewer found one false "good": a plate that left a wall when the rim moved to one side. It is corrected, with its two sizes as tests.
+New tests: 8. New diagnostic codes: none. Open findings: none.

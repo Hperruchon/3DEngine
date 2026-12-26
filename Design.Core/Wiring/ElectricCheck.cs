@@ -50,7 +50,7 @@ internal static class ElectricCheck
         return new(nets, lines, record => runs[record.Id], wireSheets, ElectricSheet.Real(conditions?.AmbientCelsius ?? ElectricNets.UsualAir)!.Value, ElectricSheet.Real(conditions?.WantedMinutes));
     }
 
-    private static Dictionary<Guid, ElectricSheet> WireSheets(Document document, ElectricNets nets)
+    internal static Dictionary<Guid, ElectricSheet> WireSheets(Document document, ElectricNets nets)
     {
         Dictionary<Guid, ElectricSheet> wireSheets = [];
         foreach (var record in nets.Records.Where(record => record.WireSheetId is not null))

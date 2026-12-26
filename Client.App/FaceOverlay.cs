@@ -17,7 +17,7 @@ internal static class FaceOverlay
         if (face.Normal is not { } normal)
             return true;
         var (eye, forward) = (camera.Eye(), camera.Axes().Forward);
-        var way = camera.Flat is null ? (X: eye.X - face.Point.X, Y: eye.Y - face.Point.Y, Z: eye.Z - face.Point.Z) : (X: -forward.X, Y: -forward.Y, Z: -forward.Z);
+        var way = !camera.NoPerspective ? (X: eye.X - face.Point.X, Y: eye.Y - face.Point.Y, Z: eye.Z - face.Point.Z) : (X: -forward.X, Y: -forward.Y, Z: -forward.Z);
         return (normal.X * way.X) + (normal.Y * way.Y) + (normal.Z * way.Z) > 0;
     }
 

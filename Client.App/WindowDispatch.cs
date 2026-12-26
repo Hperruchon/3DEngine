@@ -643,6 +643,28 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case CatchAction question:
                     AskCatch(question.Body);
                     break;
+                // Row B7.13 (TASK-0695): the tool « Caméra et lumière ».
+                case CameraLightAction when CameraLight.Open:
+                    CameraLight.Open = false;
+                    break;
+                case CameraLightAction:
+                    OpenCameraLight();
+                    break;
+                case ShowViewAction recalled:
+                    ShowView(recalled.View);
+                    break;
+                case KeepViewAction kept:
+                    _line.Text = KeepView(kept.View, kept.Name);
+                    break;
+                case RenameViewAction renamed:
+                    _line.Text = RenameView(renamed.View, renamed.Name);
+                    break;
+                case RemoveViewAction gone:
+                    _line.Text = RemoveView(gone.View);
+                    break;
+                case LensAction lens:
+                    SetLens(lens.Lens);
+                    break;
                 case TiltBoxAction tilt:
                     Catch.Turn(tilt.Degrees);
                     break;

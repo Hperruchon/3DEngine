@@ -35,6 +35,7 @@ internal sealed class RecordKinds
         new WirePathKind(),
         new ElectricConditionsKind(),
         new StrengthCheckKind(),
+        new SavedViewKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

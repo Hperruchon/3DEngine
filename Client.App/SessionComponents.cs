@@ -132,11 +132,16 @@ internal sealed class SessionComponents
             [
                 .. Lines(wire.Id).Concat(wire.CableId is { } cable ? Lines(cable) : []).Select(line => words.Of(line, about: wire.Id)),
                 .. ends.SelectMany(end => Lines(end.Part).Where(line => Holds(line, end.Part, end.Pin)).Select(line => words.Of(line, Name(end.Part), end.Part))),
-                .. (_answers?.Paths ?? []).Where(path => path.Path.ConnectionIds.Contains(wire.Id)).SelectMany(path => words.Path(path.Check)),
+                .. (_answers?.Paths ?? []).Where(path => path.Path.ConnectionIds.Contains(wire.CableId ?? wire.Id)).SelectMany(path => words.Path(path.Check)).Select(reason => reason with { OnPath = true }),
             ]);
             return new(wire.Id, wire.Name ?? words.NameOf(wire.Id) ?? string.Empty, wire.ComponentA, wire.ComponentB, wire.Color, wire.LengthMillimetres is { } length ? FitCard.With(texts.Get("wiring.mm"), WindowTexts.Number(length)) : null,
-                known?.Sheets.FirstOrDefault(sheet => sheet.Id == wire.WireSheetId)?.Name, Worst(reasons), reasons, wire.CableId);
+                known?.Sheets.FirstOrDefault(sheet => sheet.Id == wire.WireSheetId)?.Name, Worst(reasons), reasons, wire.CableId, wire.WireSheetId,
+                _answers is null ? null : [.. ends.Select(PlugOf)]);
         }
+
+        PlugSpot? PlugOf((Guid Part, string Pin) end)
+            => known?.Parts.FirstOrDefault(entry => entry.Component.Id == end.Part)?.Parts.Pins.FirstOrDefault(pin => pin.Id == end.Pin)?.ConnectorId is { } plug
+                ? _answers!.Plugs.FirstOrDefault(entry => entry.Part == end.Part && entry.Connector == plug).Check?.Place : null;
 
         // A line about another signal pin says nothing of this wire. A line about the power or about the order of the pins does.
         bool Holds(ElectricLine line, Guid part, string pin) => line.Kind is not ("battery-time" or "motion" or "regulator-heat")
@@ -237,6 +242,18 @@ internal sealed class SessionComponents
                     CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = now.CableId ?? now.Id, Carrier = now.Carrier, WireSheetId = now.WireSheetId, ConnectionName = now.Name, Color = now.Color,
                     LengthMillimetres = length.Length.ToString(CultureInfo.InvariantCulture),
                 });
+                break;
+            case WirePathAction path when known.Nets.Connections.FirstOrDefault(wire => wire.Id == path.Wire) is { } drawn:
+                var name = drawn.CableId ?? drawn.Id;
+                var old = Task.Run(() => session.Query<WirePathsInfo>(new GetWirePathsQuery())).GetAwaiter().GetResult().Result?.Paths.FirstOrDefault(line => line.ConnectionIds.Contains(name));
+                if (path.Points.Length > 0)
+                    commands.Add(new SetWirePathCommand
+                    {
+                        CommandId = Guid.NewGuid(), GroupId = group, ConnectionIds = string.Join(',', old?.ConnectionIds ?? [name]), Points = path.Points,
+                        BendRadius = old?.BendRadiusFrom == "typed" ? old.BendRadius?.ToString(CultureInfo.InvariantCulture) : null, Slack = old?.Slack.ToString(CultureInfo.InvariantCulture),
+                    });
+                else if (old is not null)
+                    commands.Add(new RemoveWirePathCommand { CommandId = Guid.NewGuid(), GroupId = group, WirePathId = old.WirePathId });
                 break;
             case DisconnectAction cut:
                 commands.Add(new DisconnectPinsCommand { CommandId = Guid.NewGuid(), GroupId = group, ConnectionId = known.Nets.Connections.FirstOrDefault(wire => wire.Id == cut.Wire)?.CableId ?? cut.Wire });

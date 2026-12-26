@@ -24,10 +24,10 @@ public sealed class LidCardTests
 
         // The card opens on the slide, whole on the display, and nothing is in the document before « Créer ».
         AssertCard(screen);
-        Assert.Equal(["Glissière", "Charnière", "Longueur\n104,8 mm", "Largeur\n62,87 mm", "Épaisseur\n2,4 mm", "Hauteur du rebord\n2,4 mm", "Rainure, de chaque côté\n1,6 mm", "Libre", "Tenu par un cran", "Créer"], Labels(screen));
+        Assert.Equal(["Glissière", "Emboîté", "Charnière", "Longueur\n104,8 mm", "Largeur\n62,87 mm", "Épaisseur\n2,4 mm", "Hauteur du rebord\n2,4 mm", "Rainure, de chaque côté\n1,6 mm", "Libre", "Tenu par un cran", "Créer"], Labels(screen));
         Tap(screen, "Tenu par un cran");
         Tap(screen, "Charnière");
-        Assert.Equal(["Glissière", "Charnière", "Longueur", "Largeur", "Épaisseur", "S'ouvre jusqu'à", "Créer"], Labels(screen).Select(label => label.Split('\n')[0].Replace('’', '\'')));
+        Assert.Equal(["Glissière", "Emboîté", "Charnière", "Longueur", "Largeur", "Épaisseur", "S'ouvre jusqu'à", "Créer"], Labels(screen).Select(label => label.Split('\n')[0].Replace('’', '\'')));
         AssertCard(screen);
         Tap(screen, "Glissière");
         Tap(screen, "Libre");
@@ -178,7 +178,7 @@ public sealed class LidCardTests
         Assert.StartsWith("Ferme le couvercle pour lire", Fit(screen, 2), StringComparison.Ordinal);
     });
 
-    private static void HollowBox(StartScreen screen)
+    internal static void HollowBox(StartScreen screen)
     {
         var box = screen.Sent(new CreateBoxCommand { SizeX = 100, SizeY = 60, SizeZ = 30 }, "bodyId");
         screen.Actions.Select(screen.Sent(new HollowBodyCommand { BodyId = box, Thickness = 2.4, OpenFaces = "+z", Keep = HollowBodyCommand.Inside }, "bodyId"));
@@ -187,12 +187,12 @@ public sealed class LidCardTests
 
     // The card reads the box and the gaps off the frame thread.
     // The words of the gaps come later and move the choices of the card, so a finger waits for them.
-    private static void Settle(StartScreen screen)
+    internal static void Settle(StartScreen screen)
     {
         screen.SettleLid();
         if (screen.Ui.Pieces.FunctionTool.Rectangle is null || screen.Actions.Selection is not { } body || LidPlan.Read(screen.Session, body) is not { Lid: not null } plan)
             return;
-        var (lines, wait) = plan is { Opened: false, Loaded.Kind: CutForLidCommand.Slide } ? (3, 200) : (2, 30);
+        var (lines, wait) = plan is { Opened: false, Loaded.Kind: not CutForLidCommand.Hinge } ? (3, 200) : (2, 30);
         for (var i = 0; i < wait && screen.Ui.Pieces.FunctionTool.Lines.Count < lines; i++)
         {
             Thread.Sleep(1);
@@ -202,9 +202,9 @@ public sealed class LidCardTests
         screen.Frames(3);
     }
 
-    private static IReadOnlyList<string> Labels(StartScreen screen) => screen.Ui.Pieces.FunctionTool.Choices;
+    internal static IReadOnlyList<string> Labels(StartScreen screen) => screen.Ui.Pieces.FunctionTool.Choices;
 
-    private static string Fit(StartScreen screen, int lines = 3)
+    internal static string Fit(StartScreen screen, int lines = 3)
     {
         for (var i = 0; i < 100 && screen.Ui.Pieces.FunctionTool.Lines.Count < lines; i++)
         {
@@ -215,10 +215,10 @@ public sealed class LidCardTests
         return string.Join('\n', screen.Ui.Pieces.FunctionTool.Lines);
     }
 
-    private static LidPlan Plan(StartScreen screen) => LidPlan.Read(screen.Session, screen.Actions.Selection!.Value)!;
+    internal static LidPlan Plan(StartScreen screen) => LidPlan.Read(screen.Session, screen.Actions.Selection!.Value)!;
 
     // A tap on the choice that starts with this text. A new line of the card moves its choices, so the card is drawn first.
-    private static void Tap(StartScreen screen, string label)
+    internal static void Tap(StartScreen screen, string label)
     {
         screen.Frames(3);
         var index = Labels(screen).Select((text, i) => (text, i)).First(one => one.text.Replace('\n', ' ').StartsWith(label, StringComparison.Ordinal)).i;
@@ -226,14 +226,14 @@ public sealed class LidCardTests
         Settle(screen);
     }
 
-    private static void Make(StartScreen screen)
+    internal static void Make(StartScreen screen)
     {
         Settle(screen);
         Tap(screen, WindowTexts.Say("lid.create"));
         Assert.Null(screen.Line.Text);
     }
 
-    private static void Number(StartScreen screen, LidField field, string value)
+    internal static void Number(StartScreen screen, LidField field, string value)
     {
         Tap(screen, LidArm.Name(field));
         screen.Press(NumberPad.Item("Clear"));
@@ -244,7 +244,7 @@ public sealed class LidCardTests
     }
 
     // The whole card is on the display, and each choice is a place for a finger.
-    private static void AssertCard(StartScreen screen)
+    internal static void AssertCard(StartScreen screen)
     {
         var card = screen.Ui.Pieces.FunctionTool.Rectangle!.Value;
         Assert.True(card.X >= 0 && card.Y >= 0 && card.Z <= screen.Width && card.W <= screen.Height, card.ToString());

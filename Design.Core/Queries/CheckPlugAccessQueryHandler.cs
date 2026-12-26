@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Sketch;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
@@ -27,7 +28,7 @@ public sealed class CheckPlugAccessQueryHandler : IQueryHandler, ISplitQueryHand
 
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema>
     {
-        ["verdict"] = new("string"), ["way"] = new("object"), ["hole"] = new("object"), ["inputs"] = new("array"),
+        ["verdict"] = new("string"), ["way"] = new("object"), ["hole"] = new("object"), ["inputs"] = new("array"), ["place"] = new("object"),
     };
 
     public Query Create(QueryInput input) => new CheckPlugAccessQuery
@@ -66,15 +67,18 @@ public sealed class CheckPlugAccessQueryHandler : IQueryHandler, ISplitQueryHand
         inputs.UnionWith(part.Sheet.Supposed);
         inputs.UnionWith(RoughShapes(document, nets.Parts, away));
         var isSupposed = inputs.Count > 0;
+        PlugSpot? spot = place is null ? null : new(Spot(place.Point(0)), Spot(place.Point(place.Length)));
         return token =>
         {
             // A number that a person supposed is not enough for "good".
             var way = Capped(travel.Way(token), isSupposed);
             Verdict[] words = [Verdicts.Of(way.Verdict), .. passage is null ? [] : new[] { Verdicts.Of(passage.Verdict) }];
             var word = Verdicts.Worst(words);
-            return QueryHandlerResult.Success(new PlugAccessInfo(Verdicts.Token(word == Verdict.Good && isSupposed ? Verdict.Depends : word), way, passage, [.. inputs]));
+            return QueryHandlerResult.Success(new PlugAccessInfo(Verdicts.Token(word == Verdict.Good && isSupposed ? Verdict.Depends : word), way, passage, [.. inputs], spot));
         };
     }
+
+    private static DatumPoint Spot((double X, double Y, double Z) at) => new(at.X, at.Y, at.Z);
 
     private static PlugWay Capped(PlugWay way, bool isSupposed) => isSupposed && way.Verdict == Verdicts.Token(Verdict.Good) ? way with { Verdict = Verdicts.Token(Verdict.Depends) } : way;
 

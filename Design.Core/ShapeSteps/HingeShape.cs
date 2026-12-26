@@ -52,7 +52,7 @@ internal sealed class HingeShape : ILidPair
             return Invalid($"The function '{cut.GapFunction}' is not the gap of a lid that turns; the functions are '{FitRecord.TurnFine}' and '{FitRecord.TurnWide}'.");
         if ((cut.Catch ?? CutForLidCommand.NoCatch) != CutForLidCommand.NoCatch)
             return Invalid($"The catch '{cut.Catch}' is not made for a lid of the kind '{cut.Kind}'.");
-        if (LidPair.SizeFault(cut, LidPair.HingeSizes(cut), LidPair.SlideSizes(cut).Concat(LidPair.CatchSizes(cut))) is { } fault)
+        if (LidPair.SizeFault(cut, LidPair.HingeSizes(cut), LidPair.SlideSizes(cut).Concat(LidPair.CatchSizes(cut)).Concat(LidPair.RimSizes(cut))) is { } fault)
             return Invalid(fault);
         if (cut.KnuckleCount is < 3 or > 99 || cut.KnuckleCount % 2 == 0)
             return Invalid($"A hinge has 3 knuckles or more, and the box has one more than the lid. {cut.KnuckleCount} is not an odd number from 3 to 99.");
@@ -87,7 +87,7 @@ internal sealed class HingeShape : ILidPair
         var own = Rational.FromDouble(cut.KnuckleWidth!.Value);
         var (boxes, lids) = ((count + 1) / 2, (count - 1) / 2);
         var slot = (length - (own * Rational.FromDouble(boxes))) / Rational.FromDouble(lids);
-        if (Small(slot) || FitTable.Range(FitResults.ClassOf(cut.GapFunction)!, slot.ToDouble()) is not { } range || Middle(range) is var gap && Small(slot - gap))
+        if (Small(slot) || FitTable.Range(FitResults.ClassOf(cut.GapFunction)!, slot.ToDouble()) is not { } range || LidPair.Middle(range) is var gap && Small(slot - gap))
             return NoRoom(Invariant($"The {boxes} knuckles of {cut.KnuckleWidth} mm leave no place for the {lids} of the lid on a pin of {cut.PinLength} mm."));
         var lidEnd = end + (Rational.FromDouble(cut.LidWidthExtra ?? 0) / 2);
         if (length / 2 > end || length / 2 > lidEnd)
@@ -160,50 +160,16 @@ internal sealed class HingeShape : ILidPair
 
     // The last solid is the hole, and the step keeps that boolean.
     public KernelSolid? Box(Guid document, CutForLidCommand cut)
-        => Made(_box.Value.SkipLast(1)) is { } knuckles && KernelProjection.Boolean(document, cut, knuckles, _box.Value[^1].Solid) is { } result
+        => LidPair.Made(_box.Value.SkipLast(1)) is { } knuckles && KernelProjection.Boolean(document, cut, knuckles, _box.Value[^1].Solid) is { } result
             ? HollowShape.Moved(result.Retagged(_names), _placed)
             : null;
 
     public KernelSolid? Plate(Guid lid)
-        => Made(_lid.Value) is { } made ? HollowShape.Moved(made.Retagged(tag => new(lid, tag.Feature == RoomKey ? "room" + tag.Element : tag.Element)), _placed) : null;
+        => LidPair.Made(_lid.Value) is { } made ? HollowShape.Moved(made.Retagged(tag => new(lid, tag.Feature == RoomKey ? "room" + tag.Element : tag.Element)), _placed) : null;
 
-    public (Action<Guid>? Run, string? Missing) Calls(IGeometryBackend backend) => Calls(backend, _box.Value);
+    public (Action<Guid>? Run, string? Missing) Calls(IGeometryBackend backend) => LidPair.Calls(backend, _box.Value, _placed);
 
-    public (Action<Guid>? Run, string? Missing) PlateCalls(IGeometryBackend backend) => Calls(backend, _lid.Value);
-
-    private static KernelSolid? Made(IEnumerable<(KernelSolid Solid, bool Adds)> steps)
-        => steps.Skip(1).Aggregate((KernelSolid?)steps.First().Solid, (left, step) => left is null ? null
-            : (step.Adds ? PlanarBoolean.Union(left, step.Solid) : PlanarBoolean.Subtract(left, step.Solid))?.JoinedTiles(CancellationToken.None));
-
-    // The same steps in the backend. The solid before the step i and the solid of the step have their own keys, from the key of the result.
-    private (Action<Guid>? Run, string? Missing) Calls(IGeometryBackend backend, List<(KernelSolid Solid, bool Adds)> steps)
-    {
-        ArgumentNullException.ThrowIfNull(backend);
-        if (backend.TryGet<IBooleanOps>() is not { } boolean || backend.TryGet<ISolidMeshOps>() is not { } mesh)
-            return (null, "the active backend does not implement ISolidMeshOps and IBooleanOps");
-        return (result =>
-        {
-            BodyHandle Key(string part, int index) => new(GeometryKeys.Derive(result, new Guid($"a4c61c0e-5a0b-4a52-9d0e-51f7a3d2{part}{index:d3}")));
-            void Create(BodyHandle handle, KernelSolid solid)
-            {
-                var (positions, triangles) = HollowShape.Mesh(HollowShape.Moved(solid, _placed));
-                mesh.CreateSolid(handle, positions, triangles);
-            }
-
-            Create(Key("d", 0), steps[0].Solid);
-            for (var i = 1; i < steps.Count; i++)
-            {
-                var (before, tool, after) = (Key("d", i - 1), Key("e", i), i + 1 == steps.Count ? new BodyHandle(result) : Key("d", i));
-                Create(tool, steps[i].Solid);
-                if (steps[i].Adds)
-                    boolean.Union(after, before, tool);
-                else
-                    boolean.Subtract(after, before, tool);
-            }
-        }, null);
-    }
-
-    private static Rational Middle(FitRange range) => (Rational.FromDouble(range.Minimum) + Rational.FromDouble(range.Maximum)) / 2;
+    public (Action<Guid>? Run, string? Missing) PlateCalls(IGeometryBackend backend) => LidPair.Calls(backend, _lid.Value, _placed);
 
     // Item 5: the hole in the middle of the range of the function for the middle of a pin of the class h8. The two limits of the pin must also be
     // in the range for the size of the hole, because the check of the functions reads the table there. Null when one of them is not.

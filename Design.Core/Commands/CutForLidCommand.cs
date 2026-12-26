@@ -14,6 +14,7 @@ public sealed record CutForLidCommand : Command
 {
     public const string Slide = "slide";
     public const string Hinge = "hinge";
+    public const string Rim = "rim";
     public const string NoCatch = "none";
     public const string Arms = "arms";
 
@@ -50,4 +51,10 @@ public sealed record CutForLidCommand : Command
     public long? KnuckleCount { get; init; }
     public double? LidHeight { get; init; }
     public double? Wall { get; init; }
+
+    // Kind rim (ADR-0318): how deep the rim goes into the box, how thick it is, and the total gap of two opposite sides. An absent gap is
+    // the middle of the range of the function.
+    public double? RimDepth { get; init; }
+    public double? RimThickness { get; init; }
+    public double? Gap { get; init; }
 }

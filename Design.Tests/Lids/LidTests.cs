@@ -42,7 +42,7 @@ public sealed class LidTests
         Catch = cut.Catch, ArmLength = cut.ArmLength, ArmWidth = cut.ArmWidth, SlitWidth = cut.SlitWidth, HookLength = cut.HookLength,
         NotchLength = cut.NotchLength, NotchDepth = cut.NotchDepth, BumpHeight = cut.BumpHeight, BumpCrest = cut.BumpCrest,
         PinDiameter = cut.PinDiameter, PinLength = cut.PinLength, KnuckleDiameter = cut.KnuckleDiameter, KnuckleWidth = cut.KnuckleWidth, KnuckleCount = cut.KnuckleCount,
-        LidHeight = cut.LidHeight, Wall = cut.Wall,
+        LidHeight = cut.LidHeight, Wall = cut.Wall, RimDepth = cut.RimDepth, RimThickness = cut.RimThickness, Gap = cut.Gap,
     };
 
     internal static HollowBodyCommand Hollow(Guid box, string keep = "inside", string open = "+z") => new() { CommandId = Guid.NewGuid(), BodyId = box, Thickness = 2.4, OpenFaces = open, Keep = keep };

@@ -81,8 +81,9 @@ internal sealed partial record LidPlan
             Gap = choices.GetValueOrDefault("gapFunction"),
             WallExtra = At("wallSide") - At("grooveDepth"),
             HeightExtra = hinge ? At("lidHeight") - At("wall") : At("grooveHeight") - At("lidThickness"),
-            Loaded = hinge
-                ? new LidChoice(CutForLidCommand.Hinge, Thickness: At("wall"), LengthExtra: At("lidWidthExtra"), WidthExtra: At("lidLengthExtra"))
+            Loaded = hinge ? new LidChoice(CutForLidCommand.Hinge, Thickness: At("wall"), LengthExtra: At("lidWidthExtra"), WidthExtra: At("lidLengthExtra"))
+                : choices["kind"] == CutForLidCommand.Rim ? new LidChoice(CutForLidCommand.Rim, choices.GetValueOrDefault("catch") == CutForLidCommand.Arms, At("lidThickness"),
+                    LengthExtra: At("lidLengthExtra"), WidthExtra: At("lidWidthExtra"), RimDepth: At("rimDepth"), RimGap: values.TryGetValue("gap", out var gap) ? gap : null)
                 : new LidChoice(CutForLidCommand.Slide, choices.GetValueOrDefault("catch") == CutForLidCommand.Arms, At("lidThickness"), At("lipThickness"), At("grooveDepth"),
                     LengthExtra: At("lidLengthExtra"), WidthExtra: At("lidWidthExtra")),
         };

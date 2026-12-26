@@ -489,6 +489,9 @@ public sealed class SessionScreen : IDisposable
         _shapeShown = _dispatch?.ShapeTarget();
         if (_shapeShown is not null)
             _intents.HitTest = (_, _) => GizmoHandle.Draw;
+        // Row S5.15 (TASK-1690): a point of the wire that the person draws wins over the handles of a body.
+        if (_dispatch?.WireHit is { } wireHit)
+            _intents.HitTest = wireHit;
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
@@ -503,6 +506,8 @@ public sealed class SessionScreen : IDisposable
             if (hold)
                 _line.Text = AcceptHold.Text;
             if (passed is not { } intent)
+                continue;
+            if (_dispatch?.TakeWire(intent, held) == true)
                 continue;
 
             // Row B2.10 (TASK-0677): the end of the drag draws the shape.
@@ -866,6 +871,8 @@ public sealed class SessionScreen : IDisposable
 
         // ADR-0184 items 1 and 4 (phase R26, TASK-0447): the plane of the section of the last frame of the window.
         _renderer.Section = _ui.Pieces.SectionControls.Section?.Cut;
+        // ADR-0317 item 5: the light in the hand of the person.
+        _renderer.Light = _ui.Pieces.CameraAndLight.Light;
         // Finding V86 of the codebase review of 2026-11-05 (b) (TASK-0191): the far plane holds the live images too.
         _renderer.Update(scene, Camera, (float)extent.width / extent.height, images);
 
@@ -1184,6 +1191,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowRound(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowTongue(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
+        _dispatch.ShowCameraLight(version);
         _renderer.PreviewTilt(_dispatch.ShowCatch(_ui.Pieces, version, Camera, window.width, window.height, ScreenBox), _joints?.Live);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
         var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);

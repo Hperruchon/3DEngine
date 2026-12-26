@@ -193,6 +193,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.StrengthNotFound, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
         new(DiagnosticCodes.StrengthMemory, "Warning", "STRENGTH"), // ADR-0837 item 4, TASK-1673
         new(DiagnosticCodes.StrengthIdInUse, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
+        new(DiagnosticCodes.SavedViewInvalid, "Error", "SAVEDVIEW"), // ADR-0317 item 3, TASK-0695
+        new(DiagnosticCodes.SavedViewNotFound, "Error", "SAVEDVIEW"), // ADR-0317 item 3, TASK-0695
+        new(DiagnosticCodes.SavedViewIdInUse, "Error", "SAVEDVIEW"), // ADR-0317 item 3, TASK-0695
         new(DiagnosticCodes.WiringPinNotFound, "Error", "WIRING"), // ADR-0813 items 2, 4 and 5, TASK-1635
         new(DiagnosticCodes.WiringSamePin, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
         new(DiagnosticCodes.WiringExists, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635

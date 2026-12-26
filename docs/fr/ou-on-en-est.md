@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.828.
+Mis à jour le 26 décembre 2026, à la version v0.831.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -64,9 +64,9 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Composants électriques de la bibliothèque | 19 vraies pièces ont leur fiche et leurs broches : servos STS3215 et XL330, carte Pico, adaptateurs, fusibles, un fil. Deux agents ont lu chaque notice, chacun de son côté. Le plus souvent, la réponse reste « pas vérifié », car les fabricants ne donnent pas tout. |
 | Courant des moteurs pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
 | Fusible, chaleur des fils et durée de la pile pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
-| La lumière et l'ombre | Fait : un soleil donne une ombre douce sur les pièces et sur le sol. Les faces au soleil et les signes gardent leur couleur. Sur un appareil lent, l'ombre attend que la vue s'arrête. Le temps sur le téléphone reste à mesurer |
+| La lumière et l'ombre | Fait : un soleil donne une ombre douce sur les pièces et sur le sol. Les faces au soleil et les signes gardent leur couleur. Sur un appareil lent, l'ombre attend que la vue s'arrête. « Caméra et lumière » garde des vues avec un nom, un objectif et leur lumière dans le projet. Le temps sur le téléphone reste à mesurer |
 | Moteur pas à pas | Calculé (agent) : avec la courbe de sa fiche, l'app dit s'il garde sa place pendant un mouvement. Pas encore sur le sol, ni pour son courant |
-| Câbler dans la fenêtre | Fait, sur le PC et au téléphone : ajouter une pièce électrique, relier deux broches en cinq touches, et lire pourquoi un fil est faux. Pas essayé sur le téléphone. Un câble tout fait relie deux prises d'un coup, si sa fiche dit quelle broche va où. « Corriger » essaie un fil plus épais, un fil par moteur ou un autre fusible, et montre les mots avant et après. La notice de câblage donne un fil à la fois, la source en dernier, avec le dessin de chaque prise vue du côté du fil, en PDF, en image et en tableau |
+| Câbler dans la fenêtre | Fait, sur le PC et au téléphone : ajouter une pièce électrique, relier deux broches en cinq touches, et lire pourquoi un fil est faux. Pas essayé sur le téléphone. Un câble tout fait relie deux prises d'un coup, si sa fiche dit quelle broche va où. « Corriger » essaie un fil plus épais, un fil par moteur ou un autre fusible, et montre les mots avant et après. La notice de câblage donne un fil à la fois, la source en dernier, avec le dessin de chaque prise vue du côté du fil, en PDF, en image et en tableau. Le chemin d'un fil se dessine au doigt, à travers les trous, et l'app dit s'il passe |
 | Moteur, ressort et transmission dans la fenêtre | Fait, sur le PC et à la taille du téléphone : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, ajouter un ressort, et lire ce qui manque. Pas essayé sur le vrai téléphone. Jouer le mouvement vient avec S3.8 et S3.9 |
 | Le sol et l'équilibre dans la fenêtre | Fait, sur le PC et à la taille du téléphone : ajouter un sol, sa pente et sa surface, voir où la machine le touche, et lire si elle tient avec sa marge. Une pièce imprimée reste « ça dépend » tant que son poids n'est pas mesuré. Pas essayé sur le vrai téléphone. |
 | Programmer un mouvement dans la fenêtre | Fait : dans « Animer », on écrit un ordre, on attend ou on tire une pièce, et tout va dans la même liste « Ordres », comme les ordres de l'agent. La barre de lecture montre le mouvement sans rien changer au projet. L'app ne dit pas encore si le mouvement est bon : c'est la tâche S3.9 |

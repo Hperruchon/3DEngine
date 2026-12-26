@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 131 commandes, qui changent le dessin, et 64 questions, qui le lisent ou le vérifient. La fenêtre utilise 100
-commandes et 42 questions. Le reste passe par l'agent.
+L'app compte 134 commandes, qui changent le dessin, et 65 questions, qui le lisent ou le vérifient. La fenêtre utilise 105
+commandes et 44 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -19,6 +19,8 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas vérifié » ou « Contrôles en cours ». Une touche dessus ouvre la liste. Il dit « Bon » seulement si chaque contrôle de la liste a tourné et a répondu « bon ».
 Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
 Un **soleil** donne aux pièces une ombre douce, sur elles et sur le sol. Les couleurs des signes et les cotes ne sont jamais dans l'ombre.
+
+« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue.
 À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
 la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».
@@ -57,6 +59,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
+| Couvercle emboîté : une plaque, et un rebord qui entre dans l'ouverture. L'app calcule un seul jeu pour les quatre côtés, et le couvercle se retire tout droit | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |
 | Languette sur un bord ou sur tout le tour, avec sa rainure dans l'autre pièce. Tu touches l'arête, puis l'autre pièce. Les deux suivent quand la boîte change, et le jeu reste | Fenêtre |
 
@@ -87,6 +90,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Câbler (espace Assembler) : ajouter une pièce électrique, toucher une broche, puis l'autre pièce et sa broche, et « Créer ». La réponse vient tout de suite, avec la raison en mots simples. Au téléphone, cinq touches suffisent | Fenêtre |
 | La liste des connexions, avec le nombre de refus, et un câble tout fait entre deux prises | Fenêtre |
 | La notice de câblage : une étape par fil, à cocher, avec la broche, la couleur, la longueur et le contrôle à faire. Elle s'enregistre en PDF, en image et en tableau, avec la liste à suivre avant d'allumer | Fenêtre |
+| Dessiner le chemin d'un fil dans la scène : toucher les trous et les pièces, glisser un point, l'attacher ou le supprimer. L'app donne la longueur à couper et dit si le fil passe. Il faut que la place des deux prises soit connue | Fenêtre |
 | « Corriger » un branchement : au plus trois propositions, avec les mots avant et après. L'app dit quand elle n'en a aucune | Fenêtre |
 | Le câblage complet : vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
