@@ -347,6 +347,7 @@ names. Do not read all of them.
 | [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Accepted | Contracts, calculation | 0812 | — |
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Accepted | Contracts, calculation | — | — |
+| [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Accepted | Calculation, queries | — | — |
 
 ## Topics
 

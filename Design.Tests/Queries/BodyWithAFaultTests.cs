@@ -7,6 +7,7 @@ using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Export;
 using Design.Core.Hosting;
+using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Tests.Fits;
 using Design.Tests.Geometry;
@@ -175,6 +176,11 @@ public sealed class BodyWithAFaultTests : IDisposable
 
         const string Answer = "an answer";
         var question = await _objects.Made(new AddStrengthCheckCommand { CheckName = "Lid", Kind = "catch", BodyId = part.Body, OtherBodyId = plate }, "strengthCheckId");
+        var motion = await _objects.Made(new AddMotionCommand
+        {
+            MotionName = "Slide", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1,
+            Orders = $$"""[{"do":"moveTo","axis":"joint:{{joint}}","to":"8","unit":"mm","in":"3"}]""",
+        }, "motionId");
         var checks = new Dictionary<string, (Func<Task<string>> Ask, string Expected)>
         {
             ["CheckAssemblyOrder"] = (() => Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
@@ -184,6 +190,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ["CheckFits"] = (() => Asked<FitsCheckInfo>(new CheckFitsQuery(), info => info.Lines[0].Reason ?? Answer), FitReason.BodyFault),
             ["CheckInterference"] = (() => Asked<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckMaking"] = (() => Asked<MakingCheckInfo>(new CheckMakingQuery(), info => info.Lines[0].Verdict + info.Lines[0].DrawnReason), "not-verified" + FitReason.BodyFault),
+            ["CheckMotion"] = (() => Asked<CalculationAnswer>(new CheckMotionQuery { MotionId = motion }, answer => answer.Lines.Where(line => line.Name == "contact").Select(line => $"{line.Verdict}: {line.Reason}").Single()), $"NotVerified: The body '{part.Body}'"),
             ["CheckPoses"] = (() => Asked<PosesInfo>(new CheckPosesQuery { Poses = $"{joint}:6", BodyIds = $"{child},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckScrews"] = (() => Asked<ScrewChecksInfo>(new CheckScrewsQuery(), info => info.Screws[0].Outcome + info.Screws[0].Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckToolAccess"] = (() => Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 }, info => info.Outcome + info.Fault), CheckScrewsQueryHandler.Undecided),

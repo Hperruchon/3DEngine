@@ -74,7 +74,7 @@ The hand, the typed line and the agent can write the same text.
 
 Bad: a list with an unknown code is refused. So a row that adds an order must also change `OrderText`.
 
-Next: S3.4 turns the orders into numbers. S3.6 gives the word. S6.2 adds the order that waits for a component. S7.5 adds the floor.
+`CheckMotion` turns the orders into numbers and gives the word (ADR-0815). Next: S6.2 adds the order that waits for a component.
 
 ## History
 

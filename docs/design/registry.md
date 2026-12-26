@@ -449,8 +449,8 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetMotors`, `GetSprings`, `GetTransmissions` | the records with their values in effect | S3.2 |
 | `GetMotions` | the motions with their orders, and what is missing | S3.3 |
 | `GetMotionConditions`, `GetMotionTrials` | the records; a trial whose key has no result is « périmé ». The battery stays in `ElectricConditionsRecord` | S6.1 |
-| `GetRequiredEffort` | the effort for a wanted motion | S3.6 |
-| `GetMotionResult` | reads a saved result, with `stale` | S3.6 |
+| `GetRequiredEffort` | the effort for a wanted motion. No query of its own: the lines of `CheckMotion` give it (ADR-0815) | — |
+| `GetMotionResult` | reads a saved result, with `stale` | S3.9 |
 | `CheckMotion` | one motion. With a floor it uses the ground solver, and the fields of contact are full | S3.6; floor fields S7.12 |
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the answer at rest on the floor | S7.12 |

@@ -1,4 +1,5 @@
 using Design.Mechanics.Motion;
+using Design.Values;
 
 namespace Design.Mechanics.Motors;
 
@@ -41,4 +42,9 @@ public readonly record struct Transmission(double Ratio, double Forward = 1, dou
         var size = Math.Abs(Ratio);
         return (new(rotorInertia / (Ratio * Ratio), friction / size, Forward, Back), line.Times(1 / size, size));
     }
+
+    // A limit of the effort of the motor, as a limit at the joint. The efforts of MotorLoad already have the loss of the transmission.
+    public LowHigh AtJoint(LowHigh effort) => effort.Times(LowHigh.Exact(1 / Math.Abs(Ratio)));
+
+    public TimedLimit AtJoint(TimedLimit limit) => limit with { Effort = AtJoint(limit.Effort) };
 }

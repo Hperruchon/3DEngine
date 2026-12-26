@@ -17,7 +17,7 @@ internal static class MotionInputs
 {
     // Method is the number of the method of the calculation: another number makes each kept result out of date.
     public static CalculationPlan Plan(string query, int method, MachineReading reading, Func<Machine, CalculationProgress, CancellationToken, CalculationAnswer> work)
-        => new(Of(query, method, reading), $"motion-{reading.Motion.Id:N}", (progress, ct) => work(reading.Machine(ct), progress, ct));
+        => new(Of(query, method, reading), $"motion-{reading.Motion.Id:N}", (progress, ct) => work(reading.Machine(ct), progress, ct)) { NotSavedCode = DiagnosticCodes.MotionResultNotSaved };
 
     public static CalculationInputs Of(string query, int method, MachineReading reading)
     {
@@ -60,6 +60,7 @@ internal static class MotionInputs
             Add(motor.Id);
             key.Add(motor.Joint);
             Flag(motor.Reverse);
+            Flag(motor.IsStepper);
             List(motor.Points, point =>
             {
                 key.Add(point.Volts);

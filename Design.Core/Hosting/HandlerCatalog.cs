@@ -206,6 +206,7 @@ public static class HandlerCatalog
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627
+        new CheckMotionQueryHandler(), // ADR-0815, TASK-1640
         new GetFloorQueryHandler(), // ADR-0810 item 5, TASK-1632
         new GetContactShapesQueryHandler(), // ADR-0810 item 5, TASK-1632
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634

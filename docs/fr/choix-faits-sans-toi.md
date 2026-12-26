@@ -18,6 +18,9 @@ rendez-vous.
 | 25 décembre 2026 | B1.0 | Deux faces à peine de travers donnent « pas vérifié », même si l'écart est seulement de 0,005 mm d'un bout à l'autre. | Le plan ne donne pas de seuil. Un seuil plus large dirait plus souvent « bon » sans calcul. | Changer le cas `FIT-33` dans `Design.Tests/Fits/Cases/not-verified.json`. |
 | 25 décembre 2026 | B1.0 | Le premier « bon » d'un jeu vaut pour la place dessinée, pas pour tout le trajet. L'app doit le dire à côté du mot. | Le plan dit « bon » pour ces couvercles, mais le contrôle du trajet arrive plus tard (B5). | Dis si tu préfères « pas vérifié » jusque-là. |
 | 25 décembre 2026 | B1.0 | Pour la boîte à charnière, une goupille achetée du type m6 donne « ça dépend », pas « refusé ». | Le plan se contredit : la fiche dit « ça dépend », une règle générale dit « refusé ». Aucune des deux ne dit « bon ». | Changer le cas `FIT-107` dans `Design.Tests/Fits/Cases/table.json`. |
+| 26 décembre 2026 | S3.6 | Quand la fiche d’un moteur ne donne pas de marge, l’app essaie aussi ce moteur 10 % plus faible et 10 % plus fort. S’il échoue une fois, elle dit « ça dépend ». | Deux moteurs du même modèle ne sont jamais égaux. | Écrire les valeurs basses et hautes dans la fiche. |
+| 26 décembre 2026 | S3.6 | L’app dit « pas vérifié » pour un moteur pas à pas, pour un moteur qui entraîne une autre liaison, et quand la fiche ne dit pas quel effort il tient longtemps. | Un « bon » sans ces valeurs serait faux. | Compléter la fiche. Les autres cas attendent leur tâche. |
+| 26 décembre 2026 | S3.6 | Si un moteur ne suit pas son ordre, l’app ne dit pas que le chemin est libre, même si elle n’a vu aucun contact. | La machine n’est peut-être pas à la place calculée. | Rien à faire : change le moteur, puis relance. |
 
 ## Autres choix
 

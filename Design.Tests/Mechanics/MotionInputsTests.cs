@@ -89,7 +89,7 @@ public sealed class MotionInputsTests
             [new(Id(3), false, true, new(Id(4), new(Id(3), null!, null, null, 1), new("E-TEST", "A text."), new(known, false, true, known, "full", 12), new(1, 0, 0, 0, 4, 5, 6)))],
             [new(Id(5), new("joint", JointKind.Pivot, 0, 1, frame, frame), 0.1, -1, 1)],
             new(0, 0, -9.81),
-            [new(Id(6), 0, false, [new(7.4, Range(1), Range(2), Range(3), Range(4), Range(5), Range(6), Range(7), Range(8), Range(9), limits)])],
+            [new(Id(6), 0, false, false, [new(7.4, Range(1), Range(2), Range(3), Range(4), Range(5), Range(6), Range(7), Range(8), Range(9), limits)])],
             [new(Id(7), 0, 0.5, Range(1), Range(2), Range(3))],
             [new(Id(8), 0, 0, 0.001, Range(1), Range(2), Range(3))],
             new(12, 0, 0.1, 1, "steel"),
