@@ -122,7 +122,12 @@ public sealed class CheckScrewsTests
 
     // A plate of 5 with a through hole of the diameter on the z axis, and a screw of 5 on its face +z for each head. A countersink above 0 is the radius
     // on the face +z of a cone of 90 degrees that is cut around the hole. The result is the check of each screw in the order of the heads.
-    private static async Task<IReadOnlyList<ScrewCheck>> Heads(IGeometryBackend backend, double diameter, bool cap, double countersink, string size, params string[] heads)
+    private static Task<IReadOnlyList<ScrewCheck>> Heads(IGeometryBackend backend, double diameter, bool cap, double countersink, string size, params string[] heads)
+        => Heads(backend, diameter, cap, countersink, 0, _ => Task.CompletedTask, size, heads);
+
+    // The same with the axis of the countersink beside the axis of the hole, and with one more step before the screws.
+    private static async Task<IReadOnlyList<ScrewCheck>> Heads(
+        IGeometryBackend backend, double diameter, bool cap, double countersink, double beside, Func<DocumentSession, Task> more, string size, params string[] heads)
     {
         var session = NewSession(backend);
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 5 }));
@@ -131,7 +136,7 @@ public sealed class CheckScrewsTests
         if (countersink > 0)
         {
             var cone = Output(await Applied(session, new CreateConeCommand { Radius = countersink, Height = countersink }));
-            await Applied(session, new PlaceBodyCommand { BodyId = cone, Qw = 0, Qx = 1, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 2.5 - (countersink / 2) });
+            await Applied(session, new PlaceBodyCommand { BodyId = cone, Qw = 0, Qx = 1, Qy = 0, Qz = 0, Dx = beside, Dy = 0, Dz = 2.5 - (countersink / 2) });
             body = Output(await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = cone }));
         }
 
@@ -141,6 +146,7 @@ public sealed class CheckScrewsTests
             await Applied(session, new PlaceBodyCommand { BodyId = above, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 7.5 });
         }
 
+        await more(session);
         foreach (var head in heads)
         {
             await Applied(session, new AddScrewCommand
@@ -188,6 +194,50 @@ public sealed class CheckScrewsTests
         using var backend = new ManifoldGeometryBackend();
         var check = Assert.Single(await Heads(backend, hole, cap: false, countersink, size, ScrewRecord.Countersunk));
         Assert.Equal((word, word != CheckScrewsQueryHandler.Fail, word == CheckScrewsQueryHandler.Undecided), (check.Outcome, check.HeadSeated, check.Fault is not null));
+    }
+
+    // R-0111: a cone of 5.8 lets the head go 0.2 lower. A block 0.1 below the tip then stops the screw before its head holds.
+    [NativeManifoldTheory]
+    [InlineData(5.6, CheckScrewsQueryHandler.Pass)]
+    [InlineData(5.8, CheckScrewsQueryHandler.Undecided)]
+    public async Task A_Head_That_Goes_Lower_Needs_Room_Below_Its_Tip(double countersink, string word)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var check = Assert.Single(await Heads(backend, 4.2, cap: false, countersink, 0, Below, "M5", ScrewRecord.Countersunk));
+        Assert.Equal(word, check.Outcome);
+
+        static async Task Below(DocumentSession session)
+        {
+            var block = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 2 }));
+            await Applied(session, new PlaceBodyCommand { BodyId = block, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = -3.6 });
+        }
+    }
+
+    // R-0111: a countersink of 7 that is 1.35 beside the axis touches the head on one side only. A large round bar enters the cone by 0.06, and its flat
+    // pieces do not. A hole of 5.5 starts on one side of the head only, so its wall does not hold the head.
+    // No thread holds the screw in that hole, so its word is fail, and its reason names the head.
+    [NativeManifoldTheory]
+    [InlineData(4.2, 7, 1.35, false)]
+    [InlineData(5.5, 7, 1.35, false)]
+    [InlineData(5.5, 6.5, 0.85, false)]
+    [InlineData(4.2, 5.6, 0, true)]
+    public async Task A_Head_With_A_Face_Beside_Its_Axis_Has_No_Word(double hole, double countersink, double beside, bool bar)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var check = Assert.Single(await Heads(backend, hole, cap: false, countersink, beside, Bar, "M5", ScrewRecord.Countersunk));
+        Assert.Equal((hole > 5 ? CheckScrewsQueryHandler.Fail : CheckScrewsQueryHandler.Undecided, true), (check.Outcome, check.Fault is not null));
+
+        async Task Bar(DocumentSession session)
+        {
+            if (!bar)
+                return;
+            // The middle of a flat piece of the bar, one of 64, is the nearest to the axis: 50 + 5.541 along the direction of 180 / 64 degrees.
+            var round = Output(await Applied(session, new CreateCylinderCommand { Radius = 50, Height = 20 }));
+            await Applied(session, new PlaceBodyCommand
+            {
+                BodyId = round, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 55.541 * 0.9987954562051724, Dy = 55.541 * 0.049067674327418015, Dz = 0,
+            });
+        }
     }
 
     // The room of the cone against many points of a triangle. No point has less room, and the points come near to the least one.

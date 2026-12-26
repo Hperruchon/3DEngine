@@ -124,7 +124,8 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
 - `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).
 - The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. For a
-  countersunk head it asks a countersink that fits: one that is wider by more than half a pitch around the head is "undecided".
+  countersunk head it asks a countersink that fits: one that is wider by more than half a pitch around the head,
+  or that is beside the axis, is "undecided".
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).

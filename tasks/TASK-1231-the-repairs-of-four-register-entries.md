@@ -37,6 +37,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/limits.md
     - docs/register.md
+    - docs/roadmap.md
     - eng/test-floor.txt
   forbid:
     - Client.App/Window/**
@@ -82,6 +83,7 @@ Self-review: the diff was read before the review. A method of `SketchRebuild` th
 ## Progress
 
 - 2026-12-26 · The four repairs, their tests, the lines of the decisions and the register.
+- 2026-12-26 · The corrections of the review: the way below the tip, a wall on one side of the head, and a large round bar beside it.
 
 ## Outcome
 
