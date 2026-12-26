@@ -1539,3 +1539,18 @@ larger than itself stays stuck, also when it can leave on the other side (`docs/
 The review found one false "complete": a head that is 0.5 % larger than its pin left through the hole. It is corrected, and the second look accepts the change.
 
 New tests: 30. New diagnostic codes: none. Open entries: R-0200. Open findings: none.
+
+## v0.766 — The third codebase review of 2026-12-26 is a record (P0.518, TASK-1649)
+
+`docs/reviews/2026-12-26-c-codebase-review.md` examines `8f4c46ff` (v0.764). No finding is critical or high. 8 medium and 16 low findings are open.
+
+- **Fixed:** E289 (v0.753 and v0.755), E295 and E300 to E303 (v0.756), V254 (v0.752) and V262 (v0.764).
+- **New:** V263, low. A typed name of a part that is not applied is lost with no word.
+- The old window left, and each of its commands has a place in the new one. No old project opens with another design.
+- S7.12 must correct E296 first. S5.10 must correct E294 first.
+- The register has 13 open entries, and its limit is 15.
+
+The app does not change.
+
+Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.
