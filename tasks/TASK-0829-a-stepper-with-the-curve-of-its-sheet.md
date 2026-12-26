@@ -1,7 +1,7 @@
 ---
 id: 0829
 title: CheckMotion judges a stepper with the curve of its sheet
-status: Done
+status: Active
 phase: S6.9
 opened: 2026-12-26
 depends-on: [0828]
@@ -35,6 +35,7 @@ writes:
     - Design.Tests/Mechanics/CheckMotionSupplyTests.cs
     - Design.Tests/Mechanics/CheckMotionTests.cs
     - Design.Tests/Mechanics/MachineReaderTests.cs
+    - Design.Tests/Mechanics/MotionInputsTests.cs
     - Design.Tests/Mechanics/MotorWordTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -92,7 +93,7 @@ A person knows if a stepper keeps its place during the motion.
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.804
+Status: Active
 
 ## Method
 

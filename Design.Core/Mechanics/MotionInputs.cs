@@ -73,16 +73,11 @@ internal static class MotionInputs
                 Range(point.GearRatio);
                 Range(point.HoldFriction);
                 Range(point.SlideFriction);
-                // Only a stepper has this part, so the key of each other machine stays.
-                if (motor.IsStepper)
+                Maybe(point.Curve, curve => List(curve!.Points, at =>
                 {
-                    Maybe(point.Curve, curve => List(curve!.Points, at =>
-                    {
-                        key.Add(at.Speed);
-                        key.Add(at.Effort);
-                    }));
-                }
-
+                    key.Add(at.Speed);
+                    key.Add(at.Effort);
+                }));
                 List([.. point.Limits.OrderBy(limit => limit.Key, StringComparer.Ordinal)], limit =>
                 {
                     key.Add(limit.Key);
