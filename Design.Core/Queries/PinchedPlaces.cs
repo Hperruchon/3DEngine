@@ -8,7 +8,7 @@ namespace Design.Core.Queries;
 // takes a "good" away and never gives one.
 internal static class PinchedPlaces
 {
-    // Two points at most this length apart, in mm, are one point. A piece thinner than ten times this length has no fan of its own.
+    // Two points at most this length apart, in mm, are one point. A piece thinner than ten times this length, or a speck, has no fan of its own.
     private const double Near = 1e-9;
 
     // Two directions whose unit vectors differ by at most this value are one edge.
@@ -96,7 +96,7 @@ internal static class PinchedPlaces
         var longest = 0.0;
         for (var i = 0; i < corners.Length; i++)
             longest = Math.Max(longest, (corners[(i + 1) % corners.Length] - corners[i]).Length);
-        return size <= longest * Near * 10 ? null : new Face(corners, normal * (1 / size), new Box(Of(piece.Low), Of(piece.High)));
+        return longest <= Near || size <= longest * Near * 10 ? null : new Face(corners, normal * (1 / size), new Box(Of(piece.Low), Of(piece.High)));
     }
 
     private static List<Face>? Touching(NearestPoints.Tree tree, Face?[] faces, Box[] nodes, Box box, NearestPoints.WorkCount work)

@@ -1719,3 +1719,19 @@ The review found one false "good" (a given ball hid a held body in the floor) an
 Local on Windows. Not verified: Linux, Arm, Android.
 
 New tests: 29. New diagnostic codes: none. Open entries: R-0703. Open findings: none.
+
+## v0.780 — Five known faults of the register are corrected (P0.519, TASK-1650)
+
+The register had 13 open entries of 15. Five leave it, and no word of a bad object becomes good.
+
+- R-0200: between two flat faces, a round face stops `CheckFits` only in the direction of the function, or when its true surface goes into the other body (`TrueRoundSpace.cs`, ADR-0299
+  item 6.2). The ends of the knuckles and the ten bits of the hinge box have a word now.
+- R-0114: slivers of about 5e-15 mm changed the word of a pressed pin with the direction of the drawing. They have no area, so they do not count.
+- R-0110: the STEP file keeps the facets of a round face when its true circle crosses another edge (ADR-0304 item 8).
+- R-0107: the quick rule of the order tries each axis of a box, so a square bar in a round hole gets its answer (ADR-0283 item 1).
+- R-0501: a new size of a removed part is refused. An old project with such an order still opens with the same design (ADR-0246 item 5).
+
+Another agent reviewed the check of the gaps. It found no critical and no high fault. Two medium ones are corrected: two true round sides could overlap in a line that says "good", and a
+pin that is not in the middle got no word. No agent read these two corrections. Each repair has a test that fails without it. Proofs, on Windows only.
+
+New tests: 13. New diagnostic codes: none. Open findings: none.

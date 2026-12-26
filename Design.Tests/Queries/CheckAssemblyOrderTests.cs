@@ -188,12 +188,13 @@ public sealed class CheckAssemblyOrderTests
 
     // A square peg of the size in a through hole of the command Hole of the diameter 6 in a small plate. The hole has 64 facets, so the
     // sweeps of the pair pass the bound of work. The peg is turned about z, so it is a prism along z only.
-    private static async Task<(Guid Plate, Guid Peg)> PegInRoundHole(DocumentSession session, double size)
+    private static async Task<(Guid Plate, Guid Peg)> PegInRoundHole(DocumentSession session, double size, bool turned = true)
     {
         var box = await Box(session, 10, 10, 2, 0, 0, 0);
         var plate = Output(await Applied(session, new HoleCommand { BodyId = box, FeatureId = box, Element = "+z", X = 0, Y = 0, Z = 1, Diameter = 6 }));
         var peg = await Box(session, size, size, 6, 0, 0, 0);
-        await Applied(session, new PlaceBodyCommand { BodyId = peg, Qw = 2, Qx = 0, Qy = 0, Qz = 1, Dx = 0, Dy = 0, Dz = 0 });
+        if (turned)
+            await Applied(session, new PlaceBodyCommand { BodyId = peg, Qw = 2, Qx = 0, Qy = 0, Qz = 1, Dx = 0, Dy = 0, Dz = 0 });
         return (plate, peg);
     }
 
@@ -211,6 +212,24 @@ public sealed class CheckAssemblyOrderTests
 
         Assert.True(order.Complete);
         Assert.Equal([new OrderStep([plate], "+z"), new OrderStep([peg], null)], order.Steps, new StepComparer());
+    }
+
+    // R-0107: a bar that is not turned is a prism along x too, and only its axis z goes through the hole.
+    [NativeManifoldFact]
+    public async Task A_Square_Bar_In_A_Round_Hole_Leaves_Along_The_Hole()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var (plate, bar) = await PegInRoundHole(session, 3, turned: false);
+
+        // The rule gives the answer alone: the sweeps and the intersections have no work left.
+        var handler = new CheckAssemblyOrderQueryHandler { Limits = (100_000, 0, 0) };
+        var result = await session.Read((document, _) => handler.Handle(new CheckAssemblyOrderQuery(), SectionView.Live(document), null!, CancellationToken.None)).Unwrap();
+        Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
+        var order = (AssemblyOrderInfo)result.Result!;
+
+        Assert.True(order.Complete);
+        Assert.Equal([new OrderStep([plate], "+z"), new OrderStep([bar], null)], order.Steps, new StepComparer());
     }
 
     // ADR-0283 item 2: the rule needs at most five intersections, one for the column of the prism and one for each direction across its
@@ -282,10 +301,10 @@ public sealed class CheckAssemblyOrderTests
             part.Blocks.Select(block => (block.Direction, block.BodyId, block.Distance)));
     }
 
-    // ADR-0283 item 1: a box is a prism along x, the first axis that fits; a cylinder is a prism along its axis; a plate with a
+    // ADR-0283 item 1: a box is a prism along each axis; a cylinder is a prism along its axis; a plate with a
     // hole is not convex, so it is no prism.
     [NativeManifoldFact]
-    public async Task A_Convex_Prism_Is_Found_Along_The_First_Axis_That_Fits()
+    public async Task A_Convex_Prism_Is_Found_Along_Each_Axis_That_Fits()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
@@ -294,10 +313,12 @@ public sealed class CheckAssemblyOrderTests
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 }));
         plate = Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 6 }));
 
-        var boxPrism = PrismPassage.PrismOf((await Part(session, box)).Solid)!;
+        var boxPrisms = PrismPassage.PrismsOf((await Part(session, box)).Solid);
+        var boxPrism = boxPrisms[0];
+        Assert.Equal([0, 1, 2], boxPrisms.Select(prism => prism.Axis));
         Assert.Equal((0, -1.0, 1.0, 4), (boxPrism.Axis, boxPrism.Low.ToDouble(), boxPrism.High.ToDouble(), boxPrism.Section.Count));
-        Assert.Equal(2, PrismPassage.PrismOf((await Part(session, cylinder)).Solid)!.Axis);
-        Assert.Null(PrismPassage.PrismOf((await Part(session, plate)).Solid));
+        Assert.Equal([2], PrismPassage.PrismsOf((await Part(session, cylinder)).Solid).Select(prism => prism.Axis));
+        Assert.Empty(PrismPassage.PrismsOf((await Part(session, plate)).Solid));
     }
 
     // Two steps are equal when they have the same bodies in the same order and the same direction.

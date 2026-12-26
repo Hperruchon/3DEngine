@@ -155,7 +155,9 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         // pair that the rule decides has no sweep. The key of a passage is the pair (prism, other body).
         // ADR-0611 item 4: the rule of the prism, the sweeps and the intersections have each one their own work.
         var (rule, sweeps, shares) = (new Work(Limits.Rule), new Work(Limits.Sweeps), new Work(Limits.Shares));
-        var prisms = parts.Select(part => PrismPassage.PrismOf(part.Tiles)).ToArray();
+        // The second and the third axis of a box have a count of their own: at its limit the rule uses the first axis only, and the sweeps give the answer.
+        var more = new Work(Limits.Rule);
+        var prisms = parts.Select(part => PrismPassage.PrismsOf(part.Tiles)).ToArray();
         var passages = new Dictionary<(int Prism, int Other), PrismPassage.Passage>();
         for (var a = 0; a < parts.Count; a++)
         {
@@ -163,13 +165,13 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             {
                 if (unitOf[a] == unitOf[q] || catches.Exists(item => item.Lid == a || item.Lid == q) || pressed.Keys.Any(key => (key.Hole, key.Pin) == (a, q) || (key.Hole, key.Pin) == (q, a)) || !Directions.Any(direction => Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null))
                     continue;
-                foreach (var (p, o) in new[] { (a, q), (q, a) })
+                foreach (var (p, o, at) in new[] { (a, q, 0), (q, a, 0), (a, q, 1), (q, a, 1), (a, q, 2), (q, a, 2) })
                 {
-                    if (prisms[p] is not { } prism)
+                    if (at >= prisms[p].Count || (at > 0 && more.Passed))
                         continue;
                     ct.ThrowIfCancellationRequested();
-                    var (passage, within) = PrismPassage.Of(prism, parts[o], d => Reach(parts[p], parts[o], Directions[d].Axis, Directions[d].Sign), rule, ct);
-                    if (!within)
+                    var (passage, within) = PrismPassage.Of(prisms[p][at], parts[o], d => Reach(parts[p], parts[o], Directions[d].Axis, Directions[d].Sign), at == 0 ? rule : more, ct);
+                    if (!within && at == 0)
                         return Failure(Limit("The rule of a prism in a passage needs", "products of the polygons of the bodies", rule));
                     if (passage is not null)
                     {

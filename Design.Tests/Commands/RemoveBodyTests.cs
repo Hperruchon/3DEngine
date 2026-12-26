@@ -227,18 +227,27 @@ public sealed class RemoveBodyTests
         Assert.Null(await session.Read((document, _) => document.Datums.Single(record => record.Id == datum).Fault));
     }
 
-    // Item 5: an edit of the chain of a removed body rebuilds nothing and gives no warning, as no body is at its end.
-    [Fact]
-    public async Task An_Edit_Of_A_Removed_Box_Rebuilds_Nothing()
+    // Item 5 (R-0501, TASK-1650): an edit that only a removed body would show is refused, also when a move consumed the box first. An undo of the
+    // removal permits it again.
+    [NativeManifoldFact]
+    public async Task An_Edit_Of_A_Removed_Body_Is_Refused()
     {
-        var session = NewSession(new InProcessMeshBackend());
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
         var box = await Made(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }, "bodyId");
-        await Applied(session, new RemoveBodyCommand { BodyId = box });
+        var moved = await Made(session, new TranslateCommand { BodyId = box, Dx = 20, Dy = 0, Dz = 0 }, "bodyId");
+        var pin = await Made(session, new CreateCylinderCommand { Radius = 2, Height = 10 }, "bodyId");
+        await Applied(session, new RemoveBodyCommand { BodyId = pin });
+        await Applied(session, new RemoveBodyCommand { BodyId = moved });
+        var before = await session.Read((document, _) => document.Log.Count);
 
-        var set = await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = 5, SizeY = 5, SizeZ = 5 });
+        var set = await session.Apply(new SetBoxSizeCommand { BoxId = box, SizeX = 5, SizeY = 5, SizeZ = 5 });
+        var round = await session.Apply(new SetCylinderSizeCommand { CylinderId = pin, Radius = 3, Height = 10 });
 
-        Assert.Empty(set.Diagnostics);
-        Assert.False(await Live(session, box));
+        Assert.Equal((DiagnosticCodes.GeomBodyNotFound, DiagnosticCodes.GeomBodyNotFound), (set.Error?.Code, round.Error?.Code));
+        Assert.Equal(before, await session.Read((document, _) => document.Log.Count));
+        await Applied(session, new UndoCommand());
+        Assert.Equal(CommandStatus.Applied, (await session.Apply(new SetBoxSizeCommand { BoxId = box, SizeX = 5, SizeY = 5, SizeZ = 5 })).Status);
     }
 
     // Item 7: a saved file keeps the removal and the faults; the open replays the log.

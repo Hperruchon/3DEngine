@@ -142,7 +142,7 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 
 With the kind `hinge`, `CutForLid` makes a lid that turns on a bought pin (ADR-0620). The person adds the pin, its functions and its joint. The hole of the box cannot be the
 parent of a joint, so the pin is the parent. The two holes are for a pin of the class h8. No check says that the weight keeps the lid closed, or that the parts in an
-open box fall (row B11.15). The check of the functions says "not verified" when a round face is near the pair, also for the ends of the knuckles (R-0200).
+open box fall (row B11.15). The check of the functions says "not verified" when a round face is near the pair in the direction of the function (ADR-0299 item 6.2).
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
 the lid first. The lid goes out along one of the four sides. The rim and the clip wait for the rows B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two

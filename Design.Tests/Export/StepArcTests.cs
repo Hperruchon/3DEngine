@@ -154,6 +154,53 @@ public sealed class StepArcTests
         return await Output(session, new ExtrudeCommand { SketchId = sketch, Distance = 4 }, "bodyId");
     }
 
+    // R-0110: the true circle of a hole goes past its facets by 0.0036 mm at a radius of 3 mm. A slope of the plate nearer than that keeps the facets,
+    // because the circle would cross the line of the slope in the file.
+    [NativeManifoldTheory]
+    [InlineData(0.002, 0)]
+    [InlineData(0.01, 1)]
+    public async Task A_Hole_Beside_A_Slope_Keeps_Its_Facets_When_Its_Circle_Crosses_The_Slope(double gap, int round)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var sketch = await Output(session, new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
+        var (cos, sin) = (Math.Cos(Math.PI / 64), Math.Sin(Math.PI / 64));
+        async Task<Guid> Point(double along, double beside) => await Output(session, new AddSketchPointCommand { SketchId = sketch, X = (along * cos) - (beside * sin), Y = (along * sin) + (beside * cos) }, "pointId");
+        var side = (3 * cos) + gap;
+        Guid[] corners = [await Point(side, -10), await Point(side, 10), await Point(-10, 10), await Point(-10, -10)];
+        for (var i = 0; i < 4; i++)
+            await Output(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = corners[i], EndPointId = corners[(i + 1) % 4] }, "lineId");
+        var plate = await Output(session, new ExtrudeCommand { SketchId = sketch, Distance = 6 }, "bodyId");
+        var pin = await Output(session, new CreateCylinderCommand { Radius = 3, Height = 20 }, "bodyId");
+        await Output(session, new SubtractCommand { MinuendBodyId = plate, SubtrahendBodyId = pin }, "bodyId");
+
+        var file = await Written(session);
+
+        Assert.Equal(round, file.Count("CYLINDRICAL_SURFACE"));
+        EachEdgeIsUsedTwiceOneEachWay(file);
+    }
+
+    // R-0110: a hole beside a round bite. The gap of the facets is 0.004 mm, and the two true circles cross, so the two rounds keep their facets.
+    [NativeManifoldTheory]
+    [InlineData(0.004, 0)]
+    [InlineData(0.02, 2)]
+    public async Task A_Hole_Beside_A_Bite_Keeps_The_Facets_Of_The_Two_When_Their_Circles_Cross(double gap, int round)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var plate = await ArcExtrude(session, bite: true);
+        var (cos, sin) = (Math.Cos(Math.PI / 64), Math.Sin(Math.PI / 64));
+        var between = (6 * cos) + gap;
+        var pin = await Output(session, new CreateCylinderCommand { Radius = 1, Height = 20 }, "bodyId");
+        pin = await Output(session, new TranslateCommand { BodyId = pin, Dx = 10 - (between * cos), Dy = 5 + (between * sin), Dz = 0 }, "bodyId");
+        await Output(session, new SubtractCommand { MinuendBodyId = plate, SubtrahendBodyId = pin }, "bodyId");
+
+        var file = await Written(session);
+
+        Assert.Equal(round, file.Count("CYLINDRICAL_SURFACE"));
+        EachEdgeIsUsedTwiceOneEachWay(file);
+    }
+
     // Item 3: an arc that goes the way of its circle (.T.) turns counter-clockwise about the axis of the circle from its first
     // vertex to its last, and an arc of .F. turns clockwise.
     private static int EachArcGoesTheWayOfItsCircle(StepReader file)

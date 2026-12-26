@@ -5,12 +5,8 @@
       { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null }
     ],
     "hinge-box": [
-      { "line": "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
-      { "line": "fit | bit on the floor of its pocket | not-verified | round face near the other body | 0 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
-      { "line": "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
-      { "line": "fit | knuckle in its slot | not-verified | round face near the other body | 0.205", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
       { "line": "fit | pin in the base | not-verified | hold not calculated | -0.011", "why": "the tightening is in its range, and nobody calculates how strongly the pin holds", "removedBy": "B11.16" },
-      { "line": "fit | no function | not-verified | contact with no function | 2 contacts", "why": "two edges of the arms touch the other part, and an edge can have no function \"rest\" (ADR-0303)", "removedBy": "B5.9" },
+      { "line": "fit | no function | not-verified | contact with no function | 2 contacts", "why": "two edges of the arms touch the other part, and an edge can have no function \"rest\" (ADR-0303). No row removes this line", "removedBy": null },
       { "line": "gap | base and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
       { "line": "gap | base and pin | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
       { "line": "gap | base and bits | undecided | 0 | 10 times", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null }
@@ -64,30 +60,27 @@
         "fit | bit in its pocket | refused | too tight | 0 | 10 times",
         "fit | no function | not-verified | contact with no function | 52 contacts"
       ], "gone": [
-        "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times",
         "fit | no function | not-verified | contact with no function | 2 contacts"
       ], "later": {} },
       "2-B": { "lines": [
         "fit | bit below the roof | refused | overlap | -2 | 10 times"
-      ], "gone": [
-        "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times"
-      ], "later": {} },
+      ], "gone": [], "later": {} },
       "2-C": { "lines": [
         "travel | contact at 5.0371 degrees"
       ], "later": {} },
       "2-D": { "lines": [
         "fit | knuckle in its slot | refused | overlap | 0.205",
         "fit | rim | refused | overlap | 0",
+        "fit | no function | not-verified | contact with no function | 1 contacts",
         "travel | contact at 0 degrees"
       ], "gone": [
-        "fit | knuckle in its slot | not-verified | round face near the other body | 0.205",
         "fit | no function | not-verified | contact with no function | 2 contacts"
       ], "later": {} },
       "2-E": { "lines": [
         "fit | pin in the lid | refused | too tight | 0"
       ], "later": {} },
       "2-F": { "lines": [
-        "fit | no function | not-verified | contact with no function | 3 contacts",
+        "fit | no function | not-verified | contact with no function | 5 contacts",
         "wall | base | fail | 1",
         "order | fail | base | +x pin 0, -x pin 0, +y pin 0, -y pin 0, +z lid 0, -z pin 0",
         "order | fail | lid | +x base 0.1025, -x base 0.1025, +y pin 0.0565, -y pin 0.0565, +z pin 0.0565, -z base 0",

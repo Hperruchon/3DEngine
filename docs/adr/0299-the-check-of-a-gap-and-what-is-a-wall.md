@@ -56,7 +56,10 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
       the fault of that function only.
    2. No round face that turns outward can be nearer than what decides: the largest side gap, or the minimum of `never-touch`. Its facets
       are inside its true surface, so the test adds their depth (ADR-0403 item 1). The design says which face is round, because a cut
-      can leave one flat facet.
+      can leave one flat facet. Between two flat faces, the gap of each side counts along its own direction only, as in item 6.3. The true
+      surface over a facet stays within the depth of the facet, and it stops at a flat face that meets a whole edge of the facet and turns away
+      from it. Beside the direction, this surface must not go into the true surface of the other body: the largest depth of its
+      round faces is added. For `never-touch`, the minimum counts in each direction too.
    3. No other place in the direction of the function has a smaller gap. A place with its own function counts too, because it also stops the
       movement. For `never-touch`, no place of the two bodies is nearer than the minimum.
 
@@ -92,8 +95,8 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 
 **Good:** the ten lids of the annex have their answers. The good box, the good lid and a pin have a complete answer.
 
-**Bad:** a hole with a slot along its whole length is "not a whole turn", also when it holds the shaft. A round pin near a flat face, and not on the axis of a hole with its shaft, stops the word "good", also when
-the pin has room. A part that a step puts inside the true circle of a hole stops the word "good" too, also when a later step takes it away.
+**Bad:** a hole with a slot along its whole length is "not a whole turn", also when it holds the shaft. A round face that is near in the direction of the function,
+and not on the axis of a hole with its shaft, stops the word "good", also when it has room. A part that a step puts inside the true circle of a hole stops the word "good" too, also when a later step takes it away.
 
 ## History
 
@@ -102,3 +105,4 @@ the pin has room. A part that a step puts inside the true circle of a hole stops
 - 2026-12-25 · TASK-0663 · `GetWallRange` asks the rule of item 2 too (ADR-0302). No change of a decision.
 - 2026-12-25 · TASK-0664 · Amended by ADR-0303: item 7.
 - 2026-12-25 · TASK-0811 · Amended by ADR-0403: the two depths of item 6.2.
+- 2026-12-26 · TASK-1650 · Item 6.2: between flat faces, a round face counts along the direction of the function, and its true surface stops at the flat faces beside it (R-0200).

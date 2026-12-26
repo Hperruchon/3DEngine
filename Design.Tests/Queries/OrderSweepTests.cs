@@ -306,8 +306,8 @@ public sealed class OrderSweepTests
         Assert.Equal((Rational)3, Stop(pin, plate, 5));
     }
 
-    // Item 4: each of the three works has its own limit. Above it there is no answer, and the message names the work. The pin in its plate is free, and
-    // the angle in its box is closed in, so the first limit does not hide the others.
+    // Item 4: each of the three works has its own limit. Above it there is no answer, and the message names the work. The pin in its plate is free and has a notch,
+    // so it is no prism. The block above it is one. The angle in its box is closed in, so the first limit does not hide the others.
     [NativeManifoldTheory]
     [InlineData(1, 0, 0, "The rule of a prism in a passage needs")]
     [InlineData(0, 1, 0, "The sweeps of the order need")]
@@ -316,7 +316,8 @@ public sealed class OrderSweepTests
     {
         using var objects = new PlantedObjects();
         await objects.Cut(await objects.Block(30, 50, 0, 20, 0, 4), await objects.Block(36, 44, 6, 14, -1, 5));
-        await objects.Block(37, 43, 7, 13, -5, 9);
+        await objects.Cut(await objects.Block(37, 43, 7, 13, -5, 9), await objects.Block(41, 44, 6, 14, -6, 0));
+        await objects.Block(37, 43, 7, 13, 12, 14);
         await objects.Cut(await objects.Block(0, 20, 0, 20, 0, 20), await objects.Block(4, 16, 4, 16, 4, 16));
         await objects.Cut(await objects.Block(5, 15, 5, 15, 5, 15), await objects.Block(10, 16, 10, 16, 0, 16));
         Task<QueryHandlerResult> With(Order handler) => objects.Session.Read((document, _) => handler.Handle(new CheckAssemblyOrderQuery(), SectionView.Live(document), null!, CancellationToken.None)).Unwrap();
