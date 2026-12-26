@@ -45,7 +45,7 @@ public static class FuseCheck
     private const double LimitedVoltAmps = 100;
 
     // From the plus pin of the source to its fuse, in mm. The wire has no protection there. The second limit is for a closed box or a sleeve.
-    private const double NearSource = 175;
+    public const double NearSource = 175;
     private const double NearSourceInABox = 1000;
 
     // A supply has a largest current in its sheet. A battery has a resistance, and it gives the most power at half of its voltage. A source with
@@ -122,17 +122,19 @@ public static class FuseCheck
         => !(lowestAmps >= 0 && double.IsFinite(lowestAmps) && CircuitChecks.AtMost(lowestAmps, highestAmps)) ? throw new ArgumentException("The lowest current is below 0, has no limit, or is above the highest one.") : EachModel(models, fuse =>
         {
             var (isGood, isRefused) = (true, true);
+            // Rounding can put the highest current below the lowest one.
+            var most = Math.Max(lowestAmps, highestAmps);
             for (var i = -1; i < fuse.Rows.Count; i++)
             {
                 // Below the first row, the fuse never opens.
                 var from = Math.Max(lowestAmps, i < 0 ? 0 : fuse.Rows[i].Percent / 100 * fuse.Amps);
                 var next = i + 1 < fuse.Rows.Count ? fuse.Rows[i + 1].Percent / 100 * fuse.Amps : double.PositiveInfinity;
                 // A current that is equal to the next row belongs to it, also when rounding makes one of them larger.
-                if (!CircuitChecks.AtMost(from, highestAmps) || CircuitChecks.AtMost(next, from))
+                if (!CircuitChecks.AtMost(from, most) || CircuitChecks.AtMost(next, from))
                     continue;
                 // The wire supports less time when the current is larger, so the end of the interval decides for "good".
-                var to = Math.Min(highestAmps, next);
-                isGood &= secondsOfWire(to) >= (i < 0 ? double.PositiveInfinity : fuse.Rows[i].LongestSeconds) || supportsLong(to) == Verdict.Good;
+                var to = Math.Min(most, next);
+                isGood &= secondsOfWire(to) >= fuse.LongestSeconds(from) || supportsLong(to) == Verdict.Good;
                 // The time of the fuse is between the two rows. So only a wire that is damaged before the time of the next row has no protection, and the
                 // start of the interval decides. Above 5 s, the wire loses heat, so its time alone proves nothing.
                 var ofWire = secondsOfWire(from);

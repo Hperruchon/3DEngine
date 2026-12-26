@@ -45,7 +45,45 @@ internal sealed class SignalCheck
             else
                 Signal(net.Key, pins);
         }
+
+        foreach (var part in _nets.Parts)
+            PinCurrents(part);
     }
+
+    // A part that takes its power from an output of a card. What the outputs give together has a limit too, and an output with another thing on it has a current that no
+    // sheet gives, so the word is then not good.
+    private void PinCurrents(ElectricPart part)
+    {
+        List<double> known = [];
+        List<ElectricInput> missing = [];
+        var words = new List<Verdict>();
+        List<PartPin> outputs = [.. _nets.PinsOf(part).Where(pin => Outputs.Contains(pin.Pin.Role) && _nets.ConnectedPins.Contains(pin.Index))];
+        if (!outputs.Any(output => Fed(output).Any()))
+            return;
+        foreach (var output in outputs)
+        {
+            var amps = Fed(output).Sum(taker => taker.Sheet.Number("amps").High ?? 0);
+            known.Add(amps);
+            if (part.Sheet.OfPin(output.Pin, output.Pin.AmpsMax) is { } limit)
+                words.Add(global::Design.Electric.Signals.PinCurrents([amps], limit, limit));
+            else
+                missing.Add(Input(output));
+            missing.AddRange(Fed(output).Where(taker => taker.Sheet.Number("amps").High is null).Select(taker => taker.Sheet.Input("amps")));
+            if (_nets.Pins.Any(pin => pin != output && _nets.Net(pin.Index) == _nets.Net(output.Index) && pin.Pin.Role != "plus"))
+                missing.Add(Input(output));
+        }
+
+        var all = outputs.Select(output => part.Sheet.OfPin(output.Pin, output.Pin.AmpsMaxAll)).Min();
+        words.Add(all is { } most ? global::Design.Electric.Signals.PinCurrents(known, most, most) : Verdict.NotVerified);
+        if (all is null)
+            missing.Add(part.Sheet.Input("ampsMaxAll"));
+        var word = words.Contains(Verdict.Refused) ? Verdict.Refused : missing.Count > 0 ? Verdict.NotVerified : Verdicts.Worst(words);
+        _lines.OfPart("pin-currents", word, part, null, new("A", known.Sum(), High: all), missing);
+    }
+
+    // The parts whose plus is on this output.
+    private IEnumerable<ElectricPart> Fed(PartPin output)
+        => _nets.Pins.Where(pin => pin.Pin.Role == "plus" && _nets.Net(pin.Index) == _nets.Net(output.Index)).Select(pin => pin.Part).DistinctBy(part => part.Id);
 
     private static bool IsOutput(PartPin pin) => Outputs.Contains(pin.Pin.Role) || pin.Pin.Role == "digitalBoth";
 

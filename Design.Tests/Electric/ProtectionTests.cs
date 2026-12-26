@@ -242,6 +242,7 @@ public class ProtectionTests
             (Burns([Atof(3)], 4.8, 4.8, _ => 0.1), Verdict.Refused),
             (Burns([Atof(5)], 3.4475 / 0.197, 3.4475 / 0.197, _ => 0.2), Verdict.Depends),
             (Burns([Atof(5)], 12.000000000000002, 12, _ => 0.1), Verdict.Refused),
+            (Burns([Atof(1)], 1.09999999945, 1.0999999989, _ => 0), Verdict.Refused),
         ];
         Assert.Equal(rows.Select(row => row.Right), rows.Select(row => row.Wrong));
         Assert.Throws<ArgumentException>(() => FuseCheck.ShortCircuit(fuse, -30, -20, _ => 0, _ => Verdict.Refused));

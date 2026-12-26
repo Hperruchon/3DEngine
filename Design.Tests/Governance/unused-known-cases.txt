@@ -99,6 +99,9 @@ Design.Electric.Signals.PinCurrents(System.Collections.Generic.IReadOnlyCollecti
 Design.Electric.WireHeat.HeatFactor : used by row S5.10
 Design.Electric.WireHeat.SecondsOfShortCircuit(double, double) : used by row S5.10
 Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.10
+Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.7
+Design.Mechanics.Bars.Catch.RoundedDown(double, int) : used by row B5.7
+Design.Mechanics.Bars.SideArms.WordOfRepeatedShake : used by row B5.7
 Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Ground.SolidStep.ForceOf(Design.Mechanics.Ground.GroundState, int) : used by row S7.22
 Design.Mechanics.Ground.SolidStep.GroupCount : used by row S7.22

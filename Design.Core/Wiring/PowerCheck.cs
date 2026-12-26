@@ -13,7 +13,7 @@ internal sealed class PowerCheck
 {
     // What a wire touches: the plastic of a print, for a long time and at the most. A wire with a weaker insulation has its own limit.
     public const double PrintKeeps = ClosedBoxHeat.PlaKeeps;
-    private const double PrintBends = ClosedBoxHeat.PlaBends;
+    public const double PrintBends = ClosedBoxHeat.PlaBends;
 
     private readonly ElectricNets _nets;
     private readonly PowerParts _parts;
@@ -122,6 +122,7 @@ internal sealed class PowerCheck
     {
         var fits = true;
         var loops = new PinSets(_nets.Pins.Count);
+        var alone = CircuitChecks.PlusNets(new(_nets.Pins.Count, [], [.. sources.Select(source => new Source(_nets.Net(source.Plus.Index), _nets.Net(source.Minus.Index), 0, 0))], []));
         foreach (var source in sources)
         {
             var (plus, minus) = (_nets.Net(source.Plus.Index), _nets.Net(source.Minus.Index));
@@ -130,7 +131,7 @@ internal sealed class PowerCheck
             var others = sources.Where(other => !ReferenceEquals(other, source) && _nets.Net(other.Plus.Index) == plus).ToList();
             var isFirst = others.All(other => sources.IndexOf(other) > sources.IndexOf(source));
             var isLoop = !isShort && !loops.Join(plus, minus) && others.Count == 0;
-            if (others.Count > 0 && isFirst || isLoop)
+            if (alone[sources.IndexOf(source)] == Verdict.Refused && isFirst || isLoop)
                 _lines.OfPart("two-sources", Verdict.Refused, source.Part, source.Plus, new("A", others.Count > 0 ? Between([source, .. others]) : null), others.Select(other => new ElectricInput("voltage", other.Part.Id)));
             var isChain = !isShort && sources.Any(other => !ReferenceEquals(other, source) && _nets.Net(other.Minus.Index) == plus);
             if (isChain)
@@ -421,7 +422,7 @@ internal sealed class PowerCheck
             check._lines.OfPart("switch-low-current", judged.Word, part, null, new("A", amps, Low: least), judged.Inputs);
         }
 
-        // Without a fuse, the wires must hold the largest current of the source. A fuse that is there gets its words with the row that sizes it (S5.10).
+        // Without a fuse, the wires must hold the largest current of the source. With one, FuseWires compares it with each wire.
         private void Protection(PowerSource source)
         {
             if (source.IsOutput)
@@ -448,8 +449,22 @@ internal sealed class PowerCheck
                 foreach (var link in check._nets.Links.Where(link => link.Part.Kind != "fuse"))
                     before.Join(link.A.Index, link.B.Index);
                 var hasNone = island.Loads.Any(load => before.Root((load.Bridge?.Plus ?? load.Plus).Index) == before.Root(source.Plus.Index));
-                check._lines.OfPart("protection", hasNone ? Verdict.Refused : Verdict.NotVerified, source.Part, source.Plus, numbers with { Situation = hasNone ? "no-fuse" : "fuse" },
-                    hasNone ? [] : [new("fuse", null)]);
+                if (hasNone || state.Low is null)
+                {
+                    check._lines.OfPart("protection", hasNone ? Verdict.Refused : Verdict.NotVerified, source.Part, source.Plus, numbers with { Situation = hasNone ? "no-fuse" : "fuse-far" });
+                    return;
+                }
+
+                FuseWires fuses = new(island, state, source, check._air);
+                var (place, near) = fuses.AtSource();
+                place = Capped(place);
+                check._lines.OfPart("protection", place.Word, source.Part, source.Plus, near, place.Inputs);
+                foreach (var (wire, behind, amps) in fuses.Wires())
+                {
+                    var late = Capped(behind);
+                    check._lines.OfWire("wire-fuse", late.Word, wire.Id, amps, late.Inputs);
+                }
+
                 return;
             }
 
