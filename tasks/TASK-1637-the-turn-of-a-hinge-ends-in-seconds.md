@@ -1,7 +1,7 @@
 ---
 id: 1637
 title: The travel of a hinge ends in seconds
-status: Active
+status: Done
 phase: B5.11
 opened: 2026-12-26
 depends-on: [1229]
@@ -70,7 +70,7 @@ Row B5.11 of `docs/design/order.md`. The travel of a hinge took steps as long as
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.748
 
 ## Method
 
