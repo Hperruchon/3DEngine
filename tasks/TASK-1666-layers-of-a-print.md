@@ -1,7 +1,7 @@
 ---
 id: 1666
 title: The layers of a print in the calculation of a whole part
-status: Active
+status: Done
 phase: S8.7
 opened: 2026-12-26
 depends-on: [0816, 0819]
@@ -44,16 +44,16 @@ of this task, because both change the same lines.
 - The numbers of the library, the word and the card: S8.10.
 
 ## Acceptance criteria
-- [ ] The case 35 holds: along the layers, across them, and the ratio of the two.
-- [ ] An unknown direction gives at least the answer of each direction.
-- [ ] An unknown or unconfirmed strength gives no number.
+- [x] The case 35 holds: along the layers, across them, and the ratio of the two.
+- [x] An unknown direction gives at least the answer of each direction.
+- [x] An unknown or unconfirmed strength gives no number.
 
 ## Progress
 - 2026-12-26: the code and its tests.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.795
 
 ## Method
 Mechanical: the case 35, the formula of an oblique pull, 30 print directions for the movement and 1500 for each of 20 stresses.
-Self-review: not done yet.
+Self-review: two planted faults for the two rows, each caught. Another agent calculated SOL-35, an oblique print and 300 stresses again, and found no fault.
