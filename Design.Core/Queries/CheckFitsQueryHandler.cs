@@ -617,7 +617,12 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 return Unknown(FitReason.HiddenPart);
             if (round?.Nearer(decides, fit.Function == FitRecord.NeverTouch, _work, ct) == true)
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.NearerPlace);
-            if (RoundNear(first, _b!, false, decides, anywhere) || RoundNear(second, _a!, false, decides, anywhere))
+
+            // Between flat faces, only the direction of the function counts, as for the flat places of `Nearer`. "never-touch" also has its minimum in each direction.
+            FlatGap.Point? way = round is null ? FaceOf((first.Solid.Polygons.Any(polygon => polygon.Tag == Tag(fit.FaceA)) ? first : second).Solid, Tag(fit.FaceA)).Normal : null;
+            if (RoundNear(first, _b!, false, decides, anywhere, way) || RoundNear(second, _a!, false, decides, anywhere, way)
+                || (way is not null && fit.Function == FitRecord.NeverTouch
+                    && (RoundNear(first, _b!, false, fit.Minimum!.Value, true) || RoundNear(second, _a!, false, fit.Minimum!.Value, true))))
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.RoundFaceNear);
             if (round is null && Nearer(fit, line))
                 return Unknown(FitReason.NearerPlace);
@@ -702,9 +707,11 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             return new FitLine(Verdicts.Token(depth > FitTable.OnLimit ? Verdict.Refused : Verdict.NotVerified), FitReason.Overlap) { OverlapPlace = place, OverlapVolume = volume };
         }
 
-        // True when a round face can be nearer to the other body than a length, or when the work passed its limit.
-        private bool RoundNear(Shape body, CheckInterferenceQueryHandler.Body other, bool holes, double length, bool anywhere)
+        // True when a round face can be nearer to the other body than a length, or when the work passed its limit. With a direction, the length counts
+        // along it only, and beside it the true surface must not go into the other body.
+        private bool RoundNear(Shape body, CheckInterferenceQueryHandler.Body other, bool holes, double length, bool anywhere, FlatGap.Point? way = null)
         {
+            var flats = way is null ? [] : body.Solid.Polygons.Where(polygon => !body.IsRound(polygon.Tag)).ToList();
             // Item 8: a round face on the axis of a hole with its shaft has its true radius in the test of this gap.
             var proved = rounds.Where(round => (length <= 0 || round.Total / 2 >= length - FitTable.OnLimit) && round.Clean && !round.Nearer(length, anywhere, _work, ct)).ToList();
             foreach (var face in body.Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => body.IsRound(group.Key) && !proved.Any(round => round.OnAxis(body.Solid, group.Key))))
@@ -714,14 +721,19 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
                 if (!holes && !body.Outward.ContainsKey(face.Key))
                     continue;
-                var reach = Rational.FromDouble(length + Math.Max(RoundGap.FacetDepth(curve, pieces), body.Reach(face.Key)));
-                foreach (var piece in pieces)
+                var depth = Math.Max(RoundGap.FacetDepth(curve, pieces), body.Reach(face.Key));
+                var reach = Rational.FromDouble(length + depth);
+                foreach (var (piece, facet) in pieces.Zip(face))
                 {
+                    TrueRoundSpace? space = null;
                     foreach (var near in other.Tree.Pieces)
                     {
                         if (NearestPoints.BoxGap(piece, near) > reach * reach)
                             continue;
-                        if (_work.Add((long)piece.Vertices.Count * near.Vertices.Count) || NearestPoints.Between(piece, near).Squared <= reach * reach)
+                        if (_work.Add((long)piece.Vertices.Count * near.Vertices.Count))
+                            return true;
+                        if (NearestPoints.Between(piece, near).Squared <= reach * reach
+                            && (way is not { } along || (space ??= new TrueRoundSpace(facet, depth, flats)).Meets(near.Vertices, along, length)))
                             return true;
                     }
                 }

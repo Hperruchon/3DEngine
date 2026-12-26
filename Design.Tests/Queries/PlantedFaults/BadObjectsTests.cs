@@ -131,6 +131,20 @@ public sealed class BadObjectsTests
         Assert.Equal(pinched, PinchedPlaces.Any(new NearestPoints.Tree(pieces), new NearestPoints.WorkCount(long.MaxValue)));
     }
 
+    // R-0114: a face of the rounding only, whose three corners are one point in doubles. It is beside an edge and it holds no other place.
+    [Fact]
+    public void A_Speck_Of_The_Rounding_Is_No_Pinched_Place()
+    {
+        var (speck, small) = (Vector3R.FromDoubles(5, 4, 2), Rational.FromDouble(1e-30));
+        NearestPoints.Piece[] pieces =
+        [
+            new([Vector3R.FromDoubles(-5, 0, 0), Vector3R.FromDoubles(5, 0, 0), Vector3R.FromDoubles(5, 9, 5), Vector3R.FromDoubles(-5, 9, 5)]),
+            new([speck, speck + (Vector3R.FromDoubles(0, 1, 0) * small), speck + (Vector3R.FromDoubles(0, 0, 1) * small)]),
+        ];
+
+        Assert.False(PinchedPlaces.Any(new NearestPoints.Tree(pieces), new NearestPoints.WorkCount(long.MaxValue)));
+    }
+
     // W3: a notch whose two walls pass beside each other along the bottom. The bottom goes through under both walls only from 4 to 8, between two corners of
     // the walls. The two ends of that part and the middle of each whole edge look sound.
     [Theory]

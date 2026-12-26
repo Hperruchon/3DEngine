@@ -252,7 +252,13 @@ public sealed class CheckFitsTests
         else if (what is "rib" or "declared")
             block = await objects.Joined(block, await objects.Block(8, 10, 9, 11, 4, 6.001));
         else if (what == "pin")
-            await objects.Joined(bar, await objects.Bar(2, 10, 10, 5.001, 7));
+        {
+            // Above the bar, a facet of the pin is at 0.1005 from the wall, and its true surface at 0.097.
+            var half = Math.PI / 128;
+            var pin = await objects.Made(new CreateCylinderCommand { Radius = 3, Height = 2.9 });
+            pin = await objects.Made(new RotateCommand { BodyId = pin, Qw = Math.Cos(half), Qx = 0, Qy = 0, Qz = Math.Sin(half) });
+            await objects.Joined(bar, await objects.Moved(pin, 10, 5.1005 + (3 * Math.Cos(Math.PI / 64)), 7));
+        }
         else if (what == "copy")
             await objects.Made(new AddInstanceCommand { SourceId = bar, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 50 });
         if (what == "declared")
@@ -262,6 +268,23 @@ public sealed class CheckFitsTests
 
         Assert.Equal((what == "rib" ? "refused" : "not-verified", reason), (info.Lines[0].Verdict, info.Lines[0].Reason));
         Assert.NotEqual("good", info.Verdict);
+    }
+
+    // A pin of 4 has 0.1 at its two ends. Its round side does not go past its ends, so it does not change this gap (TASK-1650). Beside a wall at 0.001,
+    // the true surface can be in the wall.
+    [NativeManifoldTheory]
+    [InlineData(0.05, "good", null)]
+    [InlineData(0.001, "not-verified", FitReason.RoundFaceNear)]
+    public async Task The_Round_Side_Of_A_Pin_Does_Not_Stop_The_Gap_Of_Its_Ends(double beside, string verdict, string? reason)
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Cut(await objects.Block(0, 20, 0, 20, 0, 20), await objects.Block(10 - beside, 21, -1, 21, 5, 15));
+        var pin = await objects.Bar(4, 12, 10, 5.1, 14.9);
+        await Fit(objects, FitRecord.SlideWide, await Face(objects, pin, 'z', -1, 5.1), await Face(objects, block, 'z', 1, 5), await Face(objects, pin, 'z', 1, 14.9), await Face(objects, block, 'z', -1, 15));
+
+        var line = (await Check(objects)).Lines[0];
+
+        Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
     }
 
     // Two bumps of the block touch the bar, and each touch has its function "rest". The bar cannot slide by 0.2.

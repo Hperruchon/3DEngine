@@ -460,24 +460,30 @@ internal sealed class RoundGap
             var cut = Cut(Cut(_points, low, 1), high, -1);
             if (cut.Count == 0)
                 return All;
-            var (inside, least, most) = (cut.Count > 2, double.PositiveInfinity, 0.0);
-            var sign = 0;
+            // The axis is inside the piece when the piece turns one way round it. An edge that is only the rounding of a double says nothing of this,
+            // and a sliver of two edges has no inside (R-0114).
+            var (inside, least, most) = (true, double.PositiveInfinity, 0.0);
+            var (sign, edges) = (0, 0);
             for (var i = 0; i < cut.Count; i++)
             {
                 var (p, q) = (cut[i], cut[(i + 1) % cut.Count]);
                 var (ds, dt) = (q.S - p.S, q.T - p.T);
                 var length = (ds * ds) + (dt * dt);
-                if (length < 1e-18 && cut.Count > 1 && double.IsFinite(least))
+                var none = length < 1e-18;
+                if (none && cut.Count > 1 && double.IsFinite(least))
                     continue;
                 var part = length == 0 ? 0 : Math.Clamp(-((p.S * ds) + (p.T * dt)) / length, 0, 1);
                 least = Math.Min(least, RoundFace.Length((p.S + (ds * part), p.T + (dt * part)), (0, 0)));
                 most = Math.Max(most, RoundFace.Length((p.S, p.T), (0, 0)));
+                if (none)
+                    continue;
+                edges++;
                 var side = Math.Sign((p.S * dt) - (p.T * ds));
                 inside &= side != 0 && (sign == 0 || side == sign);
                 sign = side;
             }
 
-            return (inside ? 0 : Math.Max(0, least - Depth), most + Depth);
+            return (inside && edges > 2 ? 0 : Math.Max(0, least - Depth), most + Depth);
         }
 
         // The part of a convex polygon above a height (side 1) or below it (side -1).

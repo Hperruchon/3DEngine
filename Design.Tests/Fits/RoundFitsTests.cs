@@ -229,6 +229,31 @@ public sealed class RoundFitsTests
         Is(await Line(objects, shaft, block, function, low, function == "lock-turn" ? 0.05 : null), verdict, reason);
     }
 
+    // R-0114: the arm of a hinge whose round steps are drawn along +x and along -x. The two solids are the same, so the pressed pin gets the same words.
+    // Along +x the overlap has a face of 5E-15 mm between two facets, and its rounding said that the axis is inside it.
+    [NativeManifoldTheory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public async Task The_Way_Of_The_Round_Steps_Does_Not_Change_The_Word_Of_A_Pressed_Pin(double way)
+    {
+        using var objects = new PlantedObjects();
+        async Task<Guid> Rod(double diameter, double low, double high)
+        {
+            var rod = await Turned(objects, await objects.Made(new CreateCylinderCommand { Radius = diameter / 2, Height = high - low }), 1, 0, way, 0);
+            return await objects.Moved(rod, (low + high) / 2, 40, 15);
+        }
+
+        var arm = await objects.Moved(await objects.Profile(Datums.YZ, 8, (36, 6.0503), (42.4749, 12.5251), (40, 15), (36, 15)), 25, 0, 0);
+        var side = await Rod(7, 25, 33);
+        var outside = await Round(objects, side);
+        arm = await objects.Cut(await objects.Joined(arm, side), await Rod(2.989, 20, 60));
+        var pin = await Rod(3, 25, 55);
+        var hole = Assert.Single((await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = arm })).Faces.Where(face => face.Normal is null).Select(face => Name(face.Reference)), name => name != outside);
+        await Fit(objects, FitRecord.Press, await Round(objects, pin), hole);
+
+        Is(Assert.Single((await Check(objects)).Lines), "not-verified", FitReason.HoldNotCalculated);
+    }
+
     // A pin turns in its hole, and its head rests on the block. The round faces do not stop the word of the head, also with a pressed pin. A head
     // that is in the material is the fault of its own function. With no function it is the fault of the pin.
     [NativeManifoldTheory]
