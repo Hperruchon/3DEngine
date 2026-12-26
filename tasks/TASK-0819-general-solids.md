@@ -1,0 +1,86 @@
+---
+id: 0819
+title: Any closed solid cuts the bricks, and three grids give its error
+status: Active
+phase: S8.5
+opened: 2026-12-26
+depends-on: [0818]
+governed-by: [0007, 0019, 0029, 0072, 0275, 0288, 0289, 0290, 0291, 0292, 0402, 0404, 0405, 0614, 0800, 0801]
+writes:
+  create:
+    - tasks/TASK-0819-general-solids.md
+    - docs/adr/0406-any-closed-solid-in-bricks.md
+    - Design.Mechanics/Solid/**
+    - Design.Tests/Mechanics/Solids/**
+  modify:
+    - tasks/TASK-0819-general-solids.md
+    - docs/adr/0404-the-error-of-three-grids.md
+    - docs/adr/0405-a-brick-that-a-solid-cuts.md
+    - docs/adr/0406-any-closed-solid-in-bricks.md
+    - docs/adr/README.md
+    - docs/design/sheets/resistance.md
+    - docs/design/lane/packages-s.js
+    - docs/design/order.md
+    - Design.Mechanics/Solid/**
+    - Design.Tests/Mechanics/Solids/**
+    - Client.App/Texts/SolidTexts.cs
+    - Client.App/Texts/fr.json
+    - Client.App/Texts/en.json
+    - Client.App.Tests/SolidTextsTests.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/roadmap.md
+    - docs/design/lane/done.json
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/limits.md
+    - docs/register.md
+    - eng/long-cases/**
+    - eng/quick-check/readers.txt
+    - eng/quick-check/slow-tests.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Core/**
+    - Design.Tests/Mechanics/Cases/**
+---
+
+# TASK-0819 — Any closed solid cuts the bricks, and three grids give its error
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row S8.5 of `docs/design/order.md`, sections B3, B6 and B7 of `docs/design/sheets/resistance.md`. The answers are the files `SOL-29` and `SOL-30` of row S8.0.
+
+## Goal
+
+`Design.Mechanics/Solid/` calculates each closed solid with flat faces, with any turn in the grid. The calculation chooses its first grid, and three grids give the error of a cut solid. A thin detail that the bricks do not see gives a reason and no number.
+
+## Scope
+
+In: the solid as triangles, the cut of its bricks, the error of three grids, the choice of the first grid, the thin details, and a limit for the size of the calculation.
+
+Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first program that uses the code (S8.10).
+
+## Acceptance criteria
+
+- [ ] 50 turned solids have their volume and their first moments to 1e-10.
+- [ ] The case 29 with the turn in three directions and the case 30 pass. The cases of row S8.4 pass on the new solid.
+- [ ] A judge on random solids counts the errors of three grids that are too small.
+- [ ] The fin and the neck of ADR-0405 have the right movement or no number. The count of false refusals is known.
+- [ ] A calculation that is too large has a reason and does not start.
+- [ ] Planted faults each make a test fail.
+
+## Progress
+
+- 2026-12-26: opened.
+
+## Outcome
+
+Status: Active
+
+## Method
+
+Self-review: not done yet.
