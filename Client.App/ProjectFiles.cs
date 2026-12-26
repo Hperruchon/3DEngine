@@ -20,6 +20,9 @@ internal enum DialogPurpose
 
     // ADR-0268 item 1 (phase K6c, TASK-0584): the STEP export of the live bodies.
     ExportStep = 7,
+
+    // ADR-0817 (row B7.6, TASK-1647): the files to make the parts.
+    ExportMake = 8,
 }
 
 // The dialogs of the system, apart from the window so that a test gives the results as samples.
@@ -31,6 +34,9 @@ internal interface IFileDialogs
     // Opens the save dialog with the filter at the default location, or where the system chooses with null; false when a
     // dialog is open already.
     bool Save(string filterName, string pattern, DialogPurpose purpose, string? location);
+
+    // Opens the dialog for one folder; false when a dialog is open already, and where the system has no such dialog, as on the phone.
+    bool Folder(DialogPurpose purpose, string? location) => false;
 }
 
 // The dialogs of SDL in the window (ADR-0102 item 2).
@@ -39,6 +45,8 @@ internal sealed class WindowDialogs(Window window) : IFileDialogs
     public bool Open(IReadOnlyList<(string Name, string Pattern)> filters, DialogPurpose purpose) => window.OpenFile(filters, (int)purpose);
 
     public bool Save(string filterName, string pattern, DialogPurpose purpose, string? location) => window.SaveFile(filterName, pattern, (int)purpose, location);
+
+    public bool Folder(DialogPurpose purpose, string? location) => window.OpenFolder((int)purpose, location);
 }
 
 // The result of a step of the project path: the line of the document, or null to keep it, and a refusal that the home screen
@@ -70,7 +78,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     public static IReadOnlyList<(string Name, string Pattern)> ImportFilters => [(StlFilter, StlPattern)];
     public static string Busy => WindowTexts.Say("file.busy");
 
-    private static FileOutcome BusyOutcome => new(Busy, (string.Empty, Busy));
+    internal static FileOutcome BusyOutcome => new(Busy, (string.Empty, Busy));
 
     // Item 5 (Q3 A): the change of project that waits for the answer, or null.
     private Func<FileOutcome>? _waiting;
@@ -166,7 +174,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         => dialogs.Save(StepFilter, StepPattern, DialogPurpose.ExportStep, Project() is { } project ? Path.ChangeExtension(project, ".step") : null) ? default : BusyOutcome;
 
     // The path of the file of the project, or null for a document with no file.
-    private string? Project() => host.FileName is not null ? host.Session.FilePath : null;
+    internal string? Project() => host.FileName is not null ? host.Session.FilePath : null;
 
     // Row P0.502 (TASK-0665): the work that the phone keeps opens in the next session. A file that does not open stays.
     public FileOutcome OpenKept(string path)
@@ -331,7 +339,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
             => Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(path)}-{part.File}");
     }
 
-    private FileOutcome AskReplace(IEnumerable<string> files, Func<FileOutcome> write, Func<FileOutcome> other)
+    internal FileOutcome AskReplace(IEnumerable<string> files, Func<FileOutcome> write, Func<FileOutcome> other)
     {
         (_replace, Asking) = (([.. files.Select(NameOf)], write, other), true);
         return default;
@@ -412,7 +420,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     // ADR-0205 item 6 (phase R34, TASK-0508): the bytes of an export go to a file, or through SDL to a content address of the
     // phone, as for the export of a sheet (ADR-0170 item 3); null when the write is complete.
-    private static FileOutcome? WriteBytes(string path, byte[] content)
+    internal static FileOutcome? WriteBytes(string path, byte[] content)
     {
         string? failure = null;
         if (IsContent(path))

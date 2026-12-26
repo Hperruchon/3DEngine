@@ -9,6 +9,10 @@ superseded-by: []
 amends: ['0197', '0401']
 amended-by: []
 affects:
+  - Client.App.Tests/MakingDialogsTests.cs
+  - Client.App/MakingDialogs.cs
+  - Client.App/ProjectFiles.cs
+  - Client.Vulkan/Window.FileDialog.cs
   - Design.Core/Export/MakingFiles.cs
   - Design.Core/Export/MakingSheetExport.cs
   - Design.Core/Export/PrintPosition.cs

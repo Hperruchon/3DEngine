@@ -73,7 +73,7 @@ internal static class ExportEndpoint
                 ? Results.File(zip, "application/zip", made.Folder + ".zip")
                 : Refusal(new(DiagnosticCodes.ExportTooLarge, "The files to make the parts do not fit one ZIP file. Ask for one part at a time with bodyId."));
 
-        if (made.Pieces.FirstOrDefault(piece => piece.Bodies.Contains(bodyId)) is not { } found)
+        if (made.Pieces.FirstOrDefault(piece => piece.Bodies.Any(body => body == bodyId)) is not { } found)
             return Refusal(new(DiagnosticCodes.GeomBodyNotFound, $"No part to make has the body '{bodyId:D}'."));
         return found.Stl is { } name ? Results.File(made.Files.Single(file => file.Name == name).Content, "model/stl", name) : Refusal(found.Error!);
     }

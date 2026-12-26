@@ -5,7 +5,7 @@ status: Active
 phase: B7.6
 opened: 2026-12-26
 depends-on: [1644]
-governed-by: [0002, 0016, 0018, 0028, 0033, 0048, 0070, 0102, 0197, 0224, 0268, 0288, 0289, 0292, 0401, 0613, 0615, 0816, 0817]
+governed-by: [0002, 0004, 0007, 0016, 0017, 0018, 0019, 0023, 0025, 0029, 0030, 0048, 0070, 0072, 0083, 0092, 0102, 0106, 0159, 0160, 0161, 0170, 0185, 0191, 0197, 0204, 0205, 0211, 0220, 0224, 0239, 0240, 0242, 0247, 0259, 0268, 0269, 0270, 0271, 0272, 0275, 0279, 0288, 0289, 0291, 0292, 0294, 0296, 0304, 0401, 0604, 0605, 0610, 0800, 0817]
 writes:
   create:
     - Client.App/MakingDialogs.cs
@@ -72,11 +72,12 @@ A person gets one STL for each part as it lies on the plate, its STEP, and a she
 - [x] The cases M7-17, M7-19, M7-21, M7-26 and the second part of M7-27.
 - [x] Each STL, read again, has the volume of its part.
 - [x] No line with a missing value says "bon".
-- [ ] The case M7-18 in the client: a new name is up to date, a new size is stale, and its undo is up to date.
+- [x] The case M7-18 in the client: a new name is up to date, a new size is stale, and its undo is up to date.
 
 ## Progress
 
 - 2026-12-26 — The files, the command line and the route are written.
+- 2026-12-26 — The client writes the folder on the PC and the ZIP file on the phone, and it keeps the list of the files.
 
 ## Method
 

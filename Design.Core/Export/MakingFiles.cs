@@ -16,6 +16,9 @@ public sealed record MadeFile(string Name, byte[] Content);
 // Error then says why. Shape is the key of its shape and Values the values of its making that can change the file. Hash is the SHA-256 of its triangles.
 public sealed record MadePiece(IReadOnlyList<Guid> Bodies, string? Stl, string? Step, ErrorDetail? Error, bool Refused, Guid Shape, string Values, string? Hash);
 
+// What the triangles of the file of a part come from. The values are those of MadePiece.
+public sealed record MadeKey(Guid Body, Guid Shape, string Values);
+
 // The files to make the parts of one project. Folder is the name of the project and of its version, without the end of a file name.
 public sealed record MadeFiles(string Folder, IReadOnlyList<MadeFile> Files, IReadOnlyList<MadePiece> Pieces);
 
@@ -92,13 +95,25 @@ public static class MakingFiles
                 if (part.Step is not null)
                     files.Add(new MadeFile(file + ".step", part.Step));
                 pieces.Add((new MadePiece(ids, stl is null ? null : file + ".stl", part.Step is null ? null : file + ".step", error, refused, part.Bodies[0].GeometryKey,
-                    $"{part.Making?.Down}|{sheet.HashOf(part.Making?.ProcessId)}", hash), part, lying.Plate));
+                    ValuesOf(part.Making, sheet), hash), part, lying.Plate));
             }
 
             files.Add(new MadeFile(folder + "_fiche.txt", Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sheet.Text(project, version, pieces, info, answer.Error))).ToArray()));
             return new MadeFiles(folder, files, [.. pieces.Select(piece => piece.Piece)]);
         };
     }
+
+    // The parts that Begin makes, without their triangles. It is fast.
+    public static IReadOnlyList<MadeKey> Keys(IDocumentView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        var document = SectionView.Live(view);
+        var sheet = new MakingSheetExport(document, French, []);
+        return [.. LogOrder.Bodies(document).Where(body => body.RoleOrPrint == BodyRecord.Print && !MadePart.Of(document, body, null).Bought)
+            .Select(body => new MadeKey(body.Handle.Id, body.GeometryKey, ValuesOf(MakingResults.Of(document, body).Making, sheet)))];
+    }
+
+    private static string ValuesOf(MakingRecord? making, MakingSheetExport sheet) => $"{making?.Down}|{sheet.HashOf(making?.ProcessId)}";
 
     // An accent that is a sign of its own goes away. A name with letters, digits, spaces and "-" and "_" of ASCII only, so it cannot leave its folder and it is one name on each platform.
     internal static string SimpleName(string? name, string empty)
