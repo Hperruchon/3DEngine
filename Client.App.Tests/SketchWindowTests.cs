@@ -12,7 +12,7 @@ namespace Client.App.Tests;
 // no GPU: the controls of each state, the buttons that fit a selection, the pads that start with
 // the current value, and a tap and a click that give the same actions.
 [Collection(DearImGui.Collection)]
-public sealed class SketchWindowUiTests
+public sealed class SketchWindowTests
 {
     private static readonly Vector2 Display = new(1280, 720);
 
@@ -34,28 +34,28 @@ public sealed class SketchWindowUiTests
 
     private static SketchPanel Panel(params Guid[] selection) => new([Sketch], Sketch, SketchToolKind.Select, false, selection, null);
 
-    private static void Step(WindowUi ui, SketchPanel? panel, params InputSample[] frame)
+    private static void Step(AppWindow ui, SketchPanel? panel, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, null, panel);
     }
 
-    private static WindowUi Opened(SketchPanel? panel)
+    private static AppWindow Opened(SketchPanel? panel)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui, panel);
         Step(ui, panel);
         Step(ui, panel);
         return ui;
     }
 
-    private static (double X, double Y) Centre(WindowUi ui, string item)
+    private static (double X, double Y) Centre(AppWindow ui, string item)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The user interface has no control {item}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, string item, SketchPanel? panel)
+    private static void Tap(AppWindow ui, DeviceKind kind, string item, SketchPanel? panel)
     {
         var at = Centre(ui, item);
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
@@ -126,14 +126,14 @@ public sealed class SketchWindowUiTests
         foreach (var control in new[] { SketchControls.Item("C1"), SpaceBar.ToolItem("line"), SpaceBar.ToolItem("constraint"), SpaceBar.ToolItem("extrude"), SpaceBar.ToolItem("finish") })
         {
             var rectangle = line.ItemRectangle(control);
-            Assert.True(rectangle is { } r && r.W - r.Y >= WindowUi.MinimumControlHeight - 0.5f, $"The control {control} is absent or lower than 44 pixels.");
+            Assert.True(rectangle is { } r && r.W - r.Y >= AppWindow.LeastHeight - 0.5f, $"The control {control} is absent or lower than 44 pixels.");
         }
 
         foreach (var item in new[] { "O", "P1", "P2", "L1" })
             Assert.Null(line.ItemRectangle(SketchControls.Item(item)));
         string[] contour = ["End line", "Close contour"];
-        Assert.Equal(contour, line.Commands([], null).Select(command => command.Name).Intersect(contour));
-        Assert.Empty(select.Commands([], null).Select(command => command.Name).Intersect(contour));
+        Assert.Equal(contour, line.Commands.Of([], null).Select(command => command.Name).Intersect(contour));
+        Assert.Empty(select.Commands.Of([], null).Select(command => command.Name).Intersect(contour));
     }
 
     // ADR-0034 item 8: the buttons of the kinds that fit the selection, and nothing else.

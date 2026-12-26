@@ -121,7 +121,7 @@ public class MixImageTests
         var info = (await host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = sketch })).Result!;
         var features = (await host.Session.Query<FeaturesInfo>(new GetFeaturesQuery())).Result;
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         var display = new Vector2(frameWidth, frameHeight);
@@ -142,7 +142,7 @@ public class MixImageTests
             camera.Frame(bounds.Min, bounds.Max, (float)frameWidth / frameHeight);
             if (flat is { } view)
                 camera.ShowFlat(view);
-            ui.ShowView(camera.Flat);
+            ui.Commands.View = camera.Flat;
             renderer.Update(scene, camera, (float)frameWidth / frameHeight);
 
             var extent = renderer.BoxOf(body) ?? throw new InvalidOperationException("The body has no mesh.");

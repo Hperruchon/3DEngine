@@ -247,13 +247,13 @@ public sealed class SheetAddTests
         Assert.Null(Assert.Single(sheets.Live).TitleBlock);
     }
 
-    private static void Frame(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
 
-    private static void Tap(WindowUi ui, Vector2 display, Vector4 target)
+    private static void Tap(AppWindow ui, Vector2 display, Vector4 target)
     {
         var at = new Vector2((target.X + target.Z) / 2f, (target.Y + target.W) / 2f);
         Frame(ui, display, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
@@ -263,14 +263,14 @@ public sealed class SheetAddTests
         Frame(ui, display);
     }
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     // Item 2: the message of an add wraps inside the display of a phone; until TASK-0407 a long message went past the right edge.
     [Fact]
     public void A_Long_Message_Wraps_Inside_The_Display()
     {
         var display = new Vector2(384, 823);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", "Added."));
         var one = Item(ui, TopBar.MessageItem);
@@ -288,16 +288,16 @@ public sealed class SheetAddTests
     [Fact]
     public void The_Command_Line_Has_The_Commands_Of_A_Sheet()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        IReadOnlyList<string> Names() => [.. ui.Commands([Body], null).Select(command => command.Name)];
+        using var ui = new AppWindow(Document.Millimetre);
+        IReadOnlyList<string> Names() => [.. ui.Commands.Of([Body], null).Select(command => command.Name)];
 
         Assert.DoesNotContain(DrawingPage.AddViewToSheetLabel, Names());
         Assert.Contains(DrawingPage.StandardViewsLabel, Names());
         Assert.DoesNotContain(DrawingPage.ScaleSheetLabel, Names());
 
-        ui.ShowView(FlatView.Top);
+        ui.Commands.View = FlatView.Top;
         ui.Pieces.DrawingPage.ShowSheets([SheetWith(ViewOf(FlatView.Front, 100, 100))]);
-        var commands = ui.Commands([Body], null);
+        var commands = ui.Commands.Of([Body], null);
         ui.TakeActions();
         commands.Single(command => command.Name == DrawingPage.AddViewToSheetLabel).Run();
         Assert.Equal([new AddToSheetAction([FlatView.Top])], ui.TakeActions());
@@ -313,7 +313,7 @@ public sealed class SheetAddTests
     public void The_Pad_Of_A_New_Sheet_Gives_The_Paper_And_The_Scale()
     {
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display);
         ui.Pieces.DrawingPage.OpenSheetPad([FlatView.Front], new SheetPlacement.Box((0, 0, 0), (200, 100, 50)));
         Frame(ui, display);

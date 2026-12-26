@@ -55,7 +55,7 @@ internal sealed record WindowParts(
     ISessionHost Host,
     IWindowScene Scene,
     IWindowPort Port,
-    WindowUi Ui,
+    AppWindow Ui,
     BodyActions Actions,
     MessageLine Line,
     StepTexts Steps,
@@ -81,7 +81,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     private readonly ISessionHost _host = parts.Host;
     private readonly IWindowScene _scene = parts.Scene;
     private readonly IWindowPort _port = parts.Port;
-    private readonly WindowUi _ui = parts.Ui;
+    private readonly AppWindow _ui = parts.Ui;
     private readonly BodyActions _actions = parts.Actions;
     private readonly MessageLine _line = parts.Line;
     private readonly StepTexts _steps = parts.Steps;
@@ -1014,7 +1014,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         switch (action)
         {
             case SketchOnFaceAction:
-                // The panel applied the action to the arm (WindowUi.TakeActions).
+                // The panel applied the action to the arm (AppWindow.TakeActions).
                 break;
             case NewSketchAction create:
                 if (sketch.Create(create.Datum) is not null)

@@ -44,7 +44,7 @@ public class EdgeValueImageTests
         var faces = (await host.Session.Query<FacesInfo>(new GetFacesQuery { BodyId = body })).Result ?? throw new InvalidOperationException("No faces.");
         var info = (await host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = sketch })).Result!;
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         var values = EdgeValues.Of(body, 10, faces.Edges, [info], camera, Width, Height, "mm");

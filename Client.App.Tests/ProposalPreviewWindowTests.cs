@@ -230,7 +230,7 @@ public sealed class ProposalPreviewWindowTests
             var sketches = new[] { (await surface.Host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = bracket.Sketch })).Result! };
             var preview = (desk.Preview(id) ?? throw new InvalidOperationException("No preview.")) with { SketchNames = new Dictionary<Guid, string> { [bracket.Sketch] = "Plate" } };
 
-            using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+            using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
             var scene = SessionScene.Create();
             var camera = scene.Cameras[0];
             var display = new Vector2(width, height);
@@ -297,7 +297,7 @@ public sealed class ProposalPreviewWindowTests
 
     private static ProposalCard Waiting(Guid id) => new(id, "Widen the plate", ["SetSketchConstraintValue a b 75"]);
 
-    private static void Step(WindowUi ui, Vector2 display, Guid proposal, PreviewCard? card, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, Guid proposal, PreviewCard? card, params InputSample[] frame)
     {
         ui.Pieces.ProposalView.Show(card);
         ui.Route(frame);
@@ -318,7 +318,7 @@ public sealed class ProposalPreviewWindowTests
     public void The_Switch_Sets_The_Mode_Of_The_Scene_And_Sends_Nothing(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var proposal = Guid.NewGuid();
         for (var i = 0; i < 3; i++)
             Step(ui, display, proposal, Card(proposal));
@@ -429,7 +429,7 @@ public sealed class ProposalPreviewWindowTests
         Assert.All(changes, line => Assert.True(line.Amber));
         Assert.Equal("and 1 more", Assert.Single(lines, line => line.Item == "Preview:limits:more").Text);
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var i = 0; i < 3; i++)
             Step(ui, new Vector2(1280, 720), proposal, card);
         Assert.Equal("Joint Plate: no limit → 0 to 1\u00A0250 mm", ui.Pieces.ProposalPanel.Shown["Preview:limits:3"]);
@@ -561,7 +561,7 @@ public sealed class ProposalPreviewWindowTests
             var sketches = new[] { (await surface.Host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = bracket.Sketch })).Result! };
             var preview = (desk.Preview(id) ?? throw new InvalidOperationException("No preview.")) with { SketchNames = new Dictionary<Guid, string> { [bracket.Sketch] = "Plate" } };
 
-            using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+            using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
             var scene = SessionScene.Create();
             var camera = scene.Cameras[0];
             var display = new Vector2(width, height);

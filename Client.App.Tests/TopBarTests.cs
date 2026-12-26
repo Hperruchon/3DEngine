@@ -23,7 +23,7 @@ public sealed class TopBarTests
     public void A_Long_Name_Touches_No_Other_Control(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.ShowStatus(new SessionStatus(1, false, 2));
         for (var i = 0; i < 3; i++)
             Step(ui, display);
@@ -43,7 +43,7 @@ public sealed class TopBarTests
     [Fact]
     public void The_State_Says_What_Does_Not_Hold_And_What_Is_Not_Known()
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Assert.Equal("Pas encore enregistré", State(new SessionStatus(1, false, 0)));
         Assert.Equal("Refusé (1) · Pas encore enregistré", State(new SessionStatus(1, false, 2)));
         Assert.StartsWith("Pas vérifié (1)", State(new SessionStatus(1, true, null)));
@@ -72,7 +72,7 @@ public sealed class TopBarTests
     public void The_Controls_Give_Their_Actions(int width, int height, DeviceKind kind)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, display);
         foreach (var (item, action) in new (string, WindowAction)[] { (TopBar.UndoItem, new UndoAction()), (TopBar.RedoItem, new RedoAction()), (TopBar.BackItem, new HomeAction()) })
         {
@@ -87,7 +87,7 @@ public sealed class TopBarTests
         Assert.False(ui.Pieces.TopBar.MenuOpen);
     }
 
-    private static void Step(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Step(AppWindow ui, Vector2 display, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [new LiveBody(new Guid(1, 0, 0, new byte[8]), "Box", "Planche", true)], null, new DocumentLine(Long, null));

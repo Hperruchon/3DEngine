@@ -110,7 +110,7 @@ public sealed class ChainReferenceTests
             new(EdgeValues.ConstraintKey(width), "60.000 mm", new Vector2(700, 600), 60, plate, sketch, width, "Width"),
             new(EdgeValues.ReferenceKey(line), "(20.000 mm)", new Vector2(900, 400), 20, plate, sketch, null, "Reference", Reference: true),
         ];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.PartFold.Open = true;
         void Frame(params InputSample[] samples)
         {

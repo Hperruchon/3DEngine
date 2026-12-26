@@ -24,13 +24,13 @@ public class FieldKeysTests
     public void What_The_Person_Types_First_Is_In_The_Field()
     {
         var display = new Vector2(1440, 900);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame();
         Frame(new KeySample(InputKey.Space, true, KeyModifiers.None, 0), new TextSample(" ", 0), new TextSample("sho", 0));
-        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.ShowAllLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowCommands.ShowAllLabel)));
         for (var frame = 0; frame < 4; frame++)
             Frame();
-        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.ShowAllLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowCommands.ShowAllLabel)));
 
         void Frame(params InputSample[] samples)
         {

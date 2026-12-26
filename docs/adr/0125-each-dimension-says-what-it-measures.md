@@ -12,10 +12,10 @@ affects:
   - Client.App/DimensionOverlay.cs
   - Client.App/Ui/WindowUi.Overlay.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App.Tests/DimensionLabelsTests.cs
+  - Client.App.Tests/OuterSizesTests.cs
   - Client.App.Tests/DimensionOverlayTests.cs
   - Client.App.Tests/DimensionImageTests.cs
-enforced-by: Client.App.Tests/DimensionLabelsTests.cs
+enforced-by: Client.App.Tests/OuterSizesTests.cs
 ---
 
 # ADR-0125 — Each dimension says what it measures, on a plate outside its box, and no control covers it

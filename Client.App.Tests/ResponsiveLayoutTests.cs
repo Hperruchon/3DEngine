@@ -70,7 +70,7 @@ public sealed class ResponsiveLayoutTests
         { 360, 640 }, { 360, 780 }, { 384, 824 }, { 390, 844 }, { 393, 873 }, { 412, 915 },
         { 640, 360 }, { 844, 390 }, { 915, 412 },
         { 768, 1024 }, { 1024, 768 }, { 1280, 720 }, { 1440, 900 },
-        { WindowUi.MinimumWindowWidth, WindowUi.MinimumWindowHeight },
+        { AppWindow.MinimumWidth, AppWindow.MinimumHeight },
     };
 
     [Theory]
@@ -97,7 +97,7 @@ public sealed class ResponsiveLayoutTests
     internal static IReadOnlyList<(int Width, int Height)> ResizeSizes()
     {
         const int Step = 8;
-        int minimumWidth = WindowUi.MinimumWindowWidth, minimumHeight = WindowUi.MinimumWindowHeight;
+        int minimumWidth = AppWindow.MinimumWidth, minimumHeight = AppWindow.MinimumHeight;
         var sizes = new List<(int Width, int Height)>();
         for (var width = minimumWidth; width <= 2560; width += Step)
             sizes.Add((width, minimumHeight));
@@ -140,7 +140,7 @@ public sealed class ResponsiveLayoutTests
     [InlineData(360, 640)]
     public void The_Images_Stay_In_The_Display_Until_Close(int width, int height)
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var images = new ImagePanel([], null, 0, null);
         var display = new Vector2(width, height);
         void Step(params InputSample[] samples)
@@ -188,14 +188,14 @@ public sealed class ResponsiveLayoutTests
     [InlineData(900, 560, 3)]
     public void Each_Field_And_Key_Of_The_Pad_Shows_With_No_Scroll(int width, int height, int fields)
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var display = new Vector2(width, height);
         for (var i = 0; i < 3; i++)
         {
             if (i == 1 && fields == 1)
                 ui.Pieces.SizeLabels.Distance(A, "10", "mm");
             if (i == 1 && fields == 3)
-                ui.OpenNew(WindowUi.NewBoxLabel);
+                ui.Commands.OpenNew(WindowCommands.NewBoxLabel);
             ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], fields == 1 ? A : null, Shelf);
         }
 
@@ -217,7 +217,7 @@ public sealed class ResponsiveLayoutTests
     [InlineData(412, 915)]
     public void Each_Key_Of_A_Pad_Of_A_Sketch_Shows_On_A_Phone(int width, int height)
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var display = new Vector2(width, height);
         var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Design.Contracts.Sketch.Datums.XY.Id, "Plate", [], [], [], [], [], true, 0);
         var panel = new SketchPanel([sketch], sketch, Client.Core.Sketching.SketchToolKind.Line, false, [], null);
@@ -241,10 +241,10 @@ public sealed class ResponsiveLayoutTests
 
     // The faults of the layout at one size in one state, after three frames. ADR-0221 item 2 (phase R47, TASK-0531): phone gives
     // the interface of a phone, and inspect reads the interface after the frames.
-    internal static IReadOnlyList<string> Faults(int width, int height, State state, bool phone = false, Action<WindowUi>? inspect = null)
+    internal static IReadOnlyList<string> Faults(int width, int height, State state, bool phone = false, Action<AppWindow>? inspect = null)
     {
         Interlocked.Increment(ref _layouts);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
+        using var ui = new AppWindow(Document.Millimetre, phone);
         var display = new Vector2(width, height);
         Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.FileMenu or State.ViewsOpen or State.Section ? null : A;
         var face = state == State.Face ? new FaceLine("Face +z: 100 square mm", true, [], null, null, "Face +z", null) : null;
@@ -363,7 +363,7 @@ public sealed class ResponsiveLayoutTests
         {
             foreach (var proposal in new[] { false, true })
             {
-                using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+                using var ui = new AppWindow(Document.Millimetre);
                 var scene = SessionScene.Create();
                 var camera = scene.Cameras[0];
                 var display = new Vector2(width, height);

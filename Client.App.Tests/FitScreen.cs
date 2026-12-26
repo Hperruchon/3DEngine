@@ -98,7 +98,7 @@ internal sealed class FitScreen : IDisposable
 
     public Guid? Selection => _actions.Selection;
 
-    public WindowUi Ui { get; private set; } = null!;
+    public AppWindow Ui { get; private set; } = null!;
 
     public Camera Camera { get; } = new() { ZUp = true, FarPlane = 20000f };
 
@@ -170,7 +170,7 @@ internal sealed class FitScreen : IDisposable
 
         var session = _host.Session;
         _actions = new BodyActions(session);
-        Ui = Own(new WindowUi(string.Empty, Document.Millimetre, _phone));
+        Ui = Own(new AppWindow(Document.Millimetre, _phone));
         _dispatch = new WindowDispatch(new WindowParts(_host, _parts, new Port(Camera, _width, _height), Ui, _actions, Line, Steps,
             new TurnActions(session), Own(new SessionSketches(_host)), new SketchActions(session), Own(new SessionSheets(_host)), new SheetActions(session),
             new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null)));
@@ -277,7 +277,7 @@ internal sealed class FitScreen : IDisposable
         Vector4? Part(Guid body) => _parts.BoxOf(body) is { } solid ? SessionScreen.ScreenBox(Camera, _width, _height, solid) : null;
         Fits.Show(Ui.Pieces, _host.Session, _changes.Count, _parts.LiveBodies, Selection, Camera, _width, _height, Part);
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
-        Ui.Focus = _actions.Focus;
+        Ui.Commands.Focus = _actions.Focus;
         _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
         _dispatch.Orders.Refresh();

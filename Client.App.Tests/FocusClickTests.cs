@@ -26,9 +26,9 @@ public class FocusClickTests
         new(Guid.Parse("11111111-0000-0000-0000-000000000000"), "Box", null, true),
     ];
 
-    private static WindowUi Opened()
+    private static AppWindow Opened()
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         ui.Pieces.PartsList.Open = true;
         ui.Route([]);
         ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
@@ -104,7 +104,7 @@ public class FocusClickTests
     private static readonly (float X, float Y) Viewport = (1050, 600);
 
     // The list « Pièces » of a wide window is beside the part and it does not move.
-    private static Vector4 PartsBox(WindowUi ui)
+    private static Vector4 PartsBox(AppWindow ui)
     {
         Assert.NotNull(ui.ItemRectangle(PartsList.CloseItem));
         return new Vector4(0f, TopBar.WideRoom, PartsList.Room, Display.Y - SpaceBar.WideTools);

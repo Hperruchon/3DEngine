@@ -65,15 +65,15 @@ public sealed class SketchValueTests
 
     private static SketchPanel Panel(params Guid[] selection) => new([Plate], Plate, SketchToolKind.Select, false, selection, null);
 
-    private static UiDrawData Step(WindowUi ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, IReadOnlyList<EdgeValues.Value>? edgeValues = null, Guid? selection = null, params InputSample[] samples)
+    private static UiDrawData Step(AppWindow ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, IReadOnlyList<EdgeValues.Value>? edgeValues = null, Guid? selection = null, params InputSample[] samples)
     {
         ui.Route(samples);
         return ui.Frame(1f / 60f, Display, Vector2.One, [], selection, null, sketchPanel: panel, values: edgeValues, sketchValues: values);
     }
 
-    private static WindowUi Opened(SketchPanel panel, IReadOnlyList<EdgeValues.Value> values)
+    private static AppWindow Opened(SketchPanel panel, IReadOnlyList<EdgeValues.Value> values)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         Step(ui, panel, values);
         Step(ui, panel, values);
         return ui;
@@ -81,10 +81,10 @@ public sealed class SketchValueTests
 
     private static Vector2 Middle(Vector4 rectangle) => new((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     // A press and a release at the middle of an item; it gives the samples that reach the scene.
-    private static List<InputSample> Tap(WindowUi ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, string item, DeviceKind kind)
+    private static List<InputSample> Tap(AppWindow ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, string item, DeviceKind kind)
     {
         var at = Middle(Item(ui, item));
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
@@ -199,7 +199,7 @@ public sealed class SketchValueTests
             new EdgeValues.Value(EdgeValues.DistanceKey(body), "10.000 mm", new Vector2(300, 700), 10, body, null, null, "Distance"),
             new EdgeValues.Value(EdgeValues.ConstraintKey(C1), "60.000 mm", new Vector2(900, 700), 60, body, Sketch, C1, "Length"),
         ];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Panel(), values, edgeValues, body);
         Step(ui, Panel(), values, edgeValues, body);
 

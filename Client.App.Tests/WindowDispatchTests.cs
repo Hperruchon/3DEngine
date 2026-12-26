@@ -86,7 +86,7 @@ public sealed class WindowDispatchTests
         {
             Host = new LocalSessionHost(new ManifoldGeometryBackend());
             Bodies = Own(new SessionBodies(Host));
-            Ui = Own(new WindowUi("http://127.0.0.1:5180", Document.Millimetre));
+            Ui = Own(new AppWindow(Document.Millimetre));
             Camera = new Camera { ZUp = true, YawDegrees = 30, PitchDegrees = 55, FarPlane = 5000f };
             Port = new Port(Camera);
             Actions = new BodyActions(Host.Session);
@@ -108,7 +108,7 @@ public sealed class WindowDispatchTests
 
         public SessionBodies Bodies { get; }
 
-        public WindowUi Ui { get; }
+        public AppWindow Ui { get; }
 
         public Camera Camera { get; }
 

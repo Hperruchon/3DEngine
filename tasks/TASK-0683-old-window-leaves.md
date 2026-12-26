@@ -8,10 +8,20 @@ depends-on: [0682]
 governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0073, 0075, 0076, 0077, 0078, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0089, 0091, 0092, 0093, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0116, 0117, 0119, 0120, 0123, 0124, 0125, 0127, 0129, 0130, 0131, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0190, 0199, 0202, 0205, 0212, 0217, 0218, 0219, 0220, 0221, 0222, 0223, 0224, 0228, 0229, 0232, 0233, 0234, 0235, 0237, 0238, 0240, 0241, 0243, 0245, 0246, 0257, 0266, 0268, 0275, 0288, 0289, 0291, 0292, 0307, 0308, 0309, 0601, 0800, 0802, 0803]
 writes:
   create:
+    - Client.App.Tests/AppWindowTests.cs
     - Client.App.Tests/EdgeValueNamesTests.cs
+    - Client.App.Tests/LinePaperTests.cs
     - Client.App.Tests/NumberPadTests.cs
     - Client.App.Tests/OldProjectWindowTests.cs
+    - Client.App.Tests/OuterSizesTests.cs
     - Client.App.Tests/PartFoldTests.cs
+    - Client.App.Tests/SceneMarksTests.cs
+    - Client.App.Tests/SketchWindowTests.cs
+    - Client.App.Tests/WindowCommandsTests.cs
+    - Client.App.Tests/WindowMeasures.cs
+    - Client.App/Ui/AppWindow.cs
+    - Client.App/Ui/LibraryContext.cs
+    - Client.App/Ui/WindowCommands.cs
     - Client.App/Window/LinePaper.cs
     - Client.App/Window/NumberPad.cs
     - Client.App/Window/OuterSizes.cs
@@ -19,54 +29,93 @@ writes:
     - Client.App/Window/SceneMarks.cs
     - tasks/TASK-0683-old-window-leaves.md
   modify:
+    - Client.App.Tests/AcceptConsequenceTests.cs
+    - Client.App.Tests/AgentForkWindowTests.cs
+    - Client.App.Tests/AgentRouteWindowTests.cs
+    - Client.App.Tests/AnswerCardTests.cs
+    - Client.App.Tests/AssemblyMarksTests.cs
+    - Client.App.Tests/BarHand.cs
     - Client.App.Tests/BendingToolTests.cs
+    - Client.App.Tests/BodyFocusTests.cs
     - Client.App.Tests/BodyPlaceTests.cs
     - Client.App.Tests/ChainReferenceTests.cs
     - Client.App.Tests/CheckListTests.cs
     - Client.App.Tests/CommandLineTests.cs
+    - Client.App.Tests/CommandRun.cs
+    - Client.App.Tests/ConstraintViewTests.cs
     - Client.App.Tests/ContourImageTests.cs
     - Client.App.Tests/CurveImageTests.cs
+    - Client.App.Tests/DesktopDocumentTests.cs
     - Client.App.Tests/DesktopFormsTests.cs
     - Client.App.Tests/DimensionImageTests.cs
     - Client.App.Tests/DimensionKindTests.cs
-    - Client.App.Tests/DimensionLabelsTests.cs
+    - Client.App.Tests/DimensionLineTests.cs
     - Client.App.Tests/DimensionOverlayTests.cs
+    - Client.App.Tests/DrawingPageTests.cs
     - Client.App.Tests/EdgeSelectionTests.cs
+    - Client.App.Tests/EdgeValueImageTests.cs
     - Client.App.Tests/EdgeValueTests.cs
+    - Client.App.Tests/FaceArmTests.cs
     - Client.App.Tests/FaceSelectionTests.cs
+    - Client.App.Tests/FieldKeysTests.cs
+    - Client.App.Tests/FileMessagesTests.cs
     - Client.App.Tests/FitScreen.cs
-    - Client.App.Tests/FlatViewLinesTests.cs
+    - Client.App.Tests/FixedStatusTests.cs
+    - Client.App.Tests/FlatViewWindowTests.cs
+    - Client.App.Tests/FocusClickTests.cs
+    - Client.App.Tests/FontTests.cs
     - Client.App.Tests/FrameFreePartWindowTests.cs
     - Client.App.Tests/FreeSizeTests.cs
+    - Client.App.Tests/GroupRowTests.cs
+    - Client.App.Tests/HiddenChipTests.cs
     - Client.App.Tests/HistoryArcTests.cs
     - Client.App.Tests/ImageControlsTests.cs
     - Client.App.Tests/JoinHoleTests.cs
     - Client.App.Tests/JointTurnTests.cs
+    - Client.App.Tests/KeptWorkTests.cs
+    - Client.App.Tests/MeshToolTests.cs
     - Client.App.Tests/MessageLanguageTests.cs
     - Client.App.Tests/MixImageTests.cs
     - Client.App.Tests/PanelImageTests.cs
+    - Client.App.Tests/PartsListTests.cs
     - Client.App.Tests/PendingChipTests.cs
     - Client.App.Tests/PersonContextWindowTests.cs
     - Client.App.Tests/PhoneTargetTests.cs
     - Client.App.Tests/PrimitiveSizeUiTests.cs
+    - Client.App.Tests/ProjectPathTests.cs
+    - Client.App.Tests/ProposalPanelTests.cs
+    - Client.App.Tests/ProposalPreviewWindowTests.cs
+    - Client.App.Tests/ProposedSheetTests.cs
+    - Client.App.Tests/QuestionLanguageTests.cs
+    - Client.App.Tests/RemoveCardTests.cs
     - Client.App.Tests/ResponsiveLayoutTests.cs
+    - Client.App.Tests/RingToolsTests.cs
     - Client.App.Tests/SectionControlsTests.cs
     - Client.App.Tests/SectionViewTests.cs
     - Client.App.Tests/SheetAddTests.cs
+    - Client.App.Tests/SheetExportTests.cs
     - Client.App.Tests/SheetPageTests.cs
+    - Client.App.Tests/SheetSectionPageTests.cs
+    - Client.App.Tests/SheetTitlePageTests.cs
     - Client.App.Tests/SheetValueTests.cs
+    - Client.App.Tests/ShelfLoopWindowTests.cs
     - Client.App.Tests/SizeLabelsTests.cs
     - Client.App.Tests/SketchControlsTests.cs
     - Client.App.Tests/SketchGapUiTests.cs
+    - Client.App.Tests/SketchLiftImageTests.cs
     - Client.App.Tests/SketchOverlayTests.cs
     - Client.App.Tests/SketchRenderTests.cs
     - Client.App.Tests/SketchValueTests.cs
-    - Client.App.Tests/SketchWindowUiTests.cs
     - Client.App.Tests/SpaceToolsTests.cs
+    - Client.App.Tests/StartAndHomeViewTests.cs
+    - Client.App.Tests/StartScreen.cs
+    - Client.App.Tests/StlOpenTests.cs
     - Client.App.Tests/ThemeTests.cs
+    - Client.App.Tests/ToolRingTests.cs
+    - Client.App.Tests/TopBarTests.cs
     - Client.App.Tests/TypedValueTests.cs
+    - Client.App.Tests/ViewControlsTests.cs
     - Client.App.Tests/WindowDispatchTests.cs
-    - Client.App.Tests/WindowUiTests.cs
     - Client.App/BodyActions.cs
     - Client.App/HistorySteps.cs
     - Client.App/OrderRun.cs
@@ -76,12 +125,7 @@ writes:
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
     - Client.App/Ui/Theme.cs
-    - Client.App/Ui/WindowUi.Command.cs
-    - Client.App/Ui/WindowUi.Panel.cs
-    - Client.App/Ui/WindowUi.Ring.cs
-    - Client.App/Ui/WindowUi.Rows.cs
-    - Client.App/Ui/WindowUi.Views.cs
-    - Client.App/Ui/WindowUi.cs
+    - Client.App/Window/AnswerCard.cs
     - Client.App/Window/HistoryList.cs
     - Client.App/Window/PartsList.cs
     - Client.App/Window/SectionControls.cs
@@ -91,20 +135,37 @@ writes:
     - Client.App/Window/WindowFrame.cs
     - Client.App/WindowDispatch.Sheet.cs
     - Client.App/WindowDispatch.cs
+    - Client.Desktop/DesktopHost.cs
     - Design.Tests/Governance/UnusedGateTests.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md
+    - docs/adr/0125-each-dimension-says-what-it-measures.md
+    - docs/adr/0129-the-findings-of-the-review-of-2026-11-14.md
+    - docs/adr/0166-the-lines-of-the-sheet-in-a-flat-view.md
+    - docs/adr/0234-the-kind-of-each-dimension.md
     - docs/design/lane/done.json
     - docs/fr/ou-on-en-est.md
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   delete:
     - Client.App.Tests/BodyRowsImageTests.cs
     - Client.App.Tests/BodyRowsRenderTests.cs
     - Client.App.Tests/BodyRowsTests.cs
+    - Client.App.Tests/DimensionLabelsTests.cs
+    - Client.App.Tests/FlatViewLinesTests.cs
     - Client.App.Tests/NumericPadUiTests.cs
+    - Client.App.Tests/SketchWindowUiTests.cs
+    - Client.App.Tests/WindowUiTests.cs
+    - Client.App/Ui/WindowUi.Command.cs
     - Client.App/Ui/WindowUi.Density.cs
+    - Client.App/Ui/WindowUi.Fixed.cs
     - Client.App/Ui/WindowUi.Overlay.cs
     - Client.App/Ui/WindowUi.Pad.cs
+    - Client.App/Ui/WindowUi.Panel.cs
+    - Client.App/Ui/WindowUi.Ring.cs
+    - Client.App/Ui/WindowUi.Rows.cs
+    - Client.App/Ui/WindowUi.Views.cs
+    - Client.App/Ui/WindowUi.cs
   forbid:
     - testdata/**
 ---

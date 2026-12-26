@@ -12,9 +12,9 @@ public sealed class FrameFreePartWindowTests
 {
     private static readonly LiveBody Body = new(Guid.Parse("7b000000-0000-0000-0000-000000000001"), "Box", "Block", true);
 
-    private static WindowUi Shown(Vector2 display, Guid? selection, SketchPanel? sketches = null)
+    private static AppWindow Shown(Vector2 display, Guid? selection, SketchPanel? sketches = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);

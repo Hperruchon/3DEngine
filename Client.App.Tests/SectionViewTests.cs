@@ -30,7 +30,7 @@ public sealed class SectionViewTests
     // The box of the visible bodies that the host gives: the middle of y is 15, of x is 5 and of z is 4.
     private static readonly ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) Box = ((-20, 0, 0), (30, 30, 8));
 
-    private static void Step(WindowUi ui, Vector2 display, Guid? selection = null, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, Guid? selection = null, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, File);
@@ -42,7 +42,7 @@ public sealed class SectionViewTests
     private static Vector2 Mid(Vector4 box) => new((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
 
     // A tap on the middle of an item, and a frame after it; the actions of the tap.
-    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, string item)
+    private static IReadOnlyList<WindowAction> Tap(AppWindow ui, Vector2 display, string item)
     {
         ui.TakeActions();
         var at = Mid(ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item} at {display}."));
@@ -55,9 +55,9 @@ public sealed class SectionViewTests
     private static KeySample Key(InputKey key) => new(key, true, KeyModifiers.None, 0);
 
     // The first frames size the structure view, so the ring of the part takes its place from the third frame.
-    private static WindowUi Started(Vector2 display)
+    private static AppWindow Started(Vector2 display)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.SectionControls.SectionBox = Box;
         for (var i = 0; i < 3; i++)
             Step(ui, display);
@@ -65,7 +65,7 @@ public sealed class SectionViewTests
     }
 
     // Started, and a section of the menu of the views.
-    private static WindowUi Sectioned(Vector2 display)
+    private static AppWindow Sectioned(Vector2 display)
     {
         var ui = Started(display);
         ui.Pieces.SectionControls.StartSection();
@@ -76,7 +76,7 @@ public sealed class SectionViewTests
     }
 
     // A tool of the section, as its button of the bar of the views does.
-    private static IReadOnlyList<WindowAction> Use(WindowUi ui, Vector2 display, string label)
+    private static IReadOnlyList<WindowAction> Use(AppWindow ui, Vector2 display, string label)
     {
         Assert.True(ui.Pieces.SectionControls.UseSection(label));
         Step(ui, display);
@@ -657,7 +657,7 @@ public sealed class SectionViewTests
 
         foreach (var (width, height) in new[] { (1280u, 720u), (390u, 844u) })
         {
-            using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+            using var ui = new AppWindow(Document.Millimetre);
             var scene = SessionScene.Create();
             var camera = scene.Cameras[0];
             var display = new Vector2(width, height);

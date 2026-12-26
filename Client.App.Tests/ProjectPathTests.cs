@@ -94,7 +94,7 @@ public sealed class ProjectPathTests : IDisposable
         using var session = Started(Settings());
         var host = new HostedSession(session.Host);
         Assert.Null(host.FileName);
-        using (var ui = new WindowUi(string.Empty, Document.Millimetre))
+        using (var ui = new AppWindow(Document.Millimetre))
         await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
         var dialogs = new Dialogs();
         var projects = new ProjectFiles(host, session.Document, dialogs);
@@ -421,7 +421,7 @@ public sealed class ProjectPathTests : IDisposable
     [Fact]
     public void A_Host_With_No_Files_Shows_No_Project_On_The_Home_Screen()
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.StartSheet.Show([], projects: false);
         for (var frame = 0; frame < 2; frame++)
         {
@@ -442,7 +442,7 @@ public sealed class ProjectPathTests : IDisposable
     [Fact]
     public void The_Command_Line_And_The_Question_Give_Their_Actions()
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.FileMessages.Ask(true);
         for (var frame = 0; frame < 2; frame++)
         {
@@ -450,12 +450,12 @@ public sealed class ProjectPathTests : IDisposable
             ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, new DocumentLine(null, null));
         }
 
-        var names = ui.Commands([], null).Select(command => command.Name).ToList();
-        Assert.Contains(WindowUi.OpenProjectLabel, names);
-        Assert.Contains(WindowUi.SaveAsLabel, names);
-        Assert.Contains(WindowUi.ExportStlLabel, names);
-        Assert.Contains(WindowUi.ExportStepLabel, names);
-        Assert.Contains(WindowUi.ImportStlLabel, names);
+        var names = ui.Commands.Of([], null).Select(command => command.Name).ToList();
+        Assert.Contains(WindowCommands.OpenProjectLabel, names);
+        Assert.Contains(WindowCommands.SaveAsLabel, names);
+        Assert.Contains(WindowCommands.ExportStlLabel, names);
+        Assert.Contains(WindowCommands.ExportStepLabel, names);
+        Assert.Contains(WindowCommands.ImportStlLabel, names);
 
         var discard = ui.ItemRectangle(FileMessages.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
         var (x, y) = ((discard.X + discard.Z) / 2, (discard.Y + discard.W) / 2);

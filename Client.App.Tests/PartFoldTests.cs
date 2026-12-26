@@ -30,7 +30,7 @@ public sealed class PartFoldTests
 
     private sealed class Window(Vector2 display, LiveBody? body, Vector4 inset = default) : IDisposable
     {
-        public WindowUi Ui { get; } = new(string.Empty, Document.Millimetre, phone: display.X < 500);
+        public AppWindow Ui { get; } = new(Document.Millimetre, phone: display.X < 500);
 
         public PartFold Fold => Ui.Pieces.PartFold;
 
@@ -192,11 +192,11 @@ public sealed class PartFoldTests
         using var window = Shown(Wide, open: true);
         window.Face = new FaceLine("Face +z of Plate", true, [], "Edge 3 of Plate");
         window.Step().Step();
-        Assert.Null(window.Ui.ItemRectangle(WindowUi.SizeLabel));
-        window.Ui.ShowDimensionsOn();
+        Assert.Null(window.Ui.ItemRectangle(WindowCommands.SizeLabel));
+        window.Ui.Commands.Dimensions = true;
         window.Step().Step();
         var below = window.Item(PartFold.RowItem(Values[1].Key)).W;
-        foreach (var item in new[] { PartFold.HiddenTooItem, WindowUi.FaceLabel, WindowUi.EdgeLabel, WindowUi.SizeLabel })
+        foreach (var item in new[] { PartFold.HiddenTooItem, WindowCommands.FaceLabel, WindowCommands.EdgeLabel, WindowCommands.SizeLabel })
         {
             Assert.True(window.Item(item).Y >= below - 0.5f, $"The line {item} is not under {below}.");
             below = window.Item(item).W;

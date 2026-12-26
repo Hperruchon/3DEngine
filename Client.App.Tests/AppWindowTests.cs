@@ -13,7 +13,7 @@ namespace Client.App.Tests;
 // Dear ImGui spreads a press and a release of one frame over later frames, so a tap here is a
 // frame with the press, a frame with the release, and two frames with no sample.
 [Collection(DearImGui.Collection)]
-public class WindowUiTests
+public class AppWindowTests
 {
     // ADR-0131 item 1 (phase R18k, TASK-0360): on this portrait display the panel shows with no selected body, and the rows of
     // a selected body show under the part, with the ring of the body under them. Until TASK-0360 the panel kept the controls
@@ -27,13 +27,13 @@ public class WindowUiTests
         .. Enumerable.Range(1, 6).Select(i => new LiveBody(Guid.Parse($"cccccccc-0000-0000-0000-{i:D12}"), "Cone", null, true)),
     ];
 
-    private static IReadOnlyList<InputSample> Step(WindowUi ui, params InputSample[] frame) => StepWith(ui, null, frame);
+    private static IReadOnlyList<InputSample> Step(AppWindow ui, params InputSample[] frame) => StepWith(ui, null, frame);
 
     // One frame with this selection (ADR-0029 item 7).
-    private static IReadOnlyList<InputSample> StepWith(WindowUi ui, Guid? selection, params InputSample[] frame)
+    private static IReadOnlyList<InputSample> StepWith(AppWindow ui, Guid? selection, params InputSample[] frame)
         => StepOf(ui, Bodies, selection, frame);
 
-    private static IReadOnlyList<InputSample> StepOf(WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection, params InputSample[] frame)
+    private static IReadOnlyList<InputSample> StepOf(AppWindow ui, IReadOnlyList<LiveBody> bodies, Guid? selection, params InputSample[] frame)
     {
         var intents = ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection);
@@ -44,9 +44,9 @@ public class WindowUiTests
     private static LiveBody[] FirstHidden => [Bodies[0] with { Visible = false }, .. Bodies[1..]];
 
     // Three frames, so that the window has its layout and its rectangles.
-    private static WindowUi Opened()
+    private static AppWindow Opened()
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui);
         Step(ui);
         Step(ui);
@@ -57,13 +57,13 @@ public class WindowUiTests
         => new(kind, 1, kind == DeviceKind.Mouse ? 0UL : 3UL, at.X, at.Y, 1,
             kind == DeviceKind.Mouse ? PointerButtons.Left : PointerButtons.None, KeyModifiers.None, phase, 0);
 
-    private static (double X, double Y) Centre(WindowUi ui, string label)
+    private static (double X, double Y) Centre(AppWindow ui, string label)
     {
         var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, (double X, double Y) at, Guid? selection = null)
+    private static void Tap(AppWindow ui, DeviceKind kind, (double X, double Y) at, Guid? selection = null)
     {
         StepWith(ui, selection, Pointer(kind, at, PointerPhase.Down));
         StepWith(ui, selection, Pointer(kind, at, PointerPhase.Up));
@@ -84,7 +84,7 @@ public class WindowUiTests
         Assert.NotEmpty(Drag(ui, kind, outside).OfType<OrbitIntent>());
     }
 
-    private static List<Intent> Drag(WindowUi ui, DeviceKind kind, (double X, double Y) from)
+    private static List<Intent> Drag(AppWindow ui, DeviceKind kind, (double X, double Y) from)
     {
         var machine = new IntentMachine();
         var intents = new List<Intent>();
@@ -124,8 +124,8 @@ public class WindowUiTests
 
         LiveBody[] faulty = [new(id, "Extrude", "Plate", true, fault)];
         LiveBody[] sound = [new(id, "Extrude", "Plate", true)];
-        using var withFault = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        using var withNone = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var withFault = new AppWindow(Design.Contracts.Document.Millimetre);
+        using var withNone = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var frame = 0; frame < 2; frame++)
         {
             withFault.Frame(1f / 60f, Display, Vector2.One, faulty, id);
@@ -151,8 +151,8 @@ public class WindowUiTests
         StepWith(ui, selected);
 
         Rename(ui, "Plate", selected);
-        ui.Run(Bodies, selected, WindowUi.HideLabel);
-        ui.Commands(FirstHidden, null).Single(command => command.Name == WindowUi.ShowAllLabel).Run();
+        ui.Run(Bodies, selected, WindowCommands.HideLabel);
+        ui.Commands.Of(FirstHidden, null).Single(command => command.Name == WindowCommands.ShowAllLabel).Run();
 
         Assert.Equal(
             [new RenameBodyAction(selected, "Plate"), new SetVisibleAction(selected, false), new ShowAllAction()],
@@ -162,7 +162,7 @@ public class WindowUiTests
 
     // ADR-0099 item 2: a tap on the first row of the rows opens the name field; the text and Enter rename the body. The focus
     // of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
-    private static void Rename(WindowUi ui, string text, Guid selection)
+    private static void Rename(AppWindow ui, string text, Guid selection)
     {
         Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), selection);
         StepWith(ui, selection);
@@ -185,7 +185,7 @@ public class WindowUiTests
         foreach (var (label, rectangle) in new[] { (PartFold.TitleItem, ui.ItemRectangle(PartFold.TitleItem)) })
         {
             var shown = rectangle ?? throw new InvalidOperationException($"The window has no control {label}.");
-            Assert.True(shown.W - shown.Y >= WindowUi.MinimumControlHeight, $"{label} is {shown.W - shown.Y} pixels high.");
+            Assert.True(shown.W - shown.Y >= AppWindow.LeastHeight, $"{label} is {shown.W - shown.Y} pixels high.");
         }
     }
 

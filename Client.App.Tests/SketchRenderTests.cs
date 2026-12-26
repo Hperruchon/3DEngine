@@ -49,13 +49,13 @@ public sealed class SketchRenderTests
     private static SketchPanel Panel(SketchToolKind tool = SketchToolKind.Select, IReadOnlyList<HistoryStep>? makes = null)
         => new([Plate], Plate, tool, false, [], null, makes ?? Makes);
 
-    private static void Step(WindowUi ui, SketchPanel panel, bool ring = false, SketchOverlay.Strokes? strokes = null, params InputSample[] frame)
+    private static void Step(AppWindow ui, SketchPanel panel, bool ring = false, SketchOverlay.Strokes? strokes = null, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes, panel);
     }
 
-    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, SketchPanel panel, string item, bool ring = false)
+    private static IReadOnlyList<WindowAction> Tap(AppWindow ui, SketchPanel panel, string item, bool ring = false)
     {
         ui.TakeActions();
         var at = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
@@ -75,7 +75,7 @@ public sealed class SketchRenderTests
     {
         Assert.Equal("solved · 2 free", SketchControls.State(Plate));
         Assert.Equal("not solved", SketchControls.State(Plate with { Solved = false }));
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var names = SketchText.Labels(Plate);
         var rows = Plate.Constraints.Select(constraint => ui.Pieces.SketchControls.ConstraintRow(Plate, constraint, names, "mm")).ToList();
         Assert.Equal(("C1 horizontal L1", "r 0"), rows[0]);
@@ -88,7 +88,7 @@ public sealed class SketchRenderTests
     [Fact]
     public void The_Rows_Are_The_Constraints_And_Makes()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Panel());
         Step(ui, Panel());
         foreach (var constraint in Plate.Constraints)
@@ -97,7 +97,7 @@ public sealed class SketchRenderTests
             Assert.Null(ui.ItemRectangle(SketchControls.Item(item)));
         var last = ui.ItemRectangle(SketchControls.ConstraintRowItem(Angle))!.Value;
         var makes = ui.ItemRectangle(SketchControls.MakesItem) ?? throw new InvalidOperationException("No row Makes.");
-        Assert.True(makes.Y >= last.W - 0.5f && makes.W - makes.Y >= WindowUi.MinimumControlHeight - 0.5f, $"The row Makes at {makes} is not a row under the last constraint at {last}.");
+        Assert.True(makes.Y >= last.W - 0.5f && makes.W - makes.Y >= AppWindow.LeastHeight - 0.5f, $"The row Makes at {makes} is not a row under the last constraint at {last}.");
 
         Assert.Equal([new ToggleSketchItemAction(Length)], Tap(ui, Panel(), SketchControls.ConstraintRowItem(Length)));
         Assert.Equal([new FinishSketchAction(), new SelectBodyAction(Bracket)], Tap(ui, Panel(), SketchControls.MakesItem));
@@ -134,9 +134,9 @@ public sealed class SketchRenderTests
     [Fact]
     public void Extrude_Is_A_Command_Of_An_Active_Sketch()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Panel());
-        var extrude = Assert.Single(ui.Commands([], null), command => command.Name == "Extrude");
+        var extrude = Assert.Single(ui.Commands.Of([], null), command => command.Name == "Extrude");
         extrude.Run();
         Step(ui, Panel());
         Assert.Equal("Extrude", ui.Pieces.NumberPad.Pad?.Title);
@@ -159,7 +159,7 @@ public sealed class SketchRenderTests
 
         Assert.Null(SketchOverlay.Of([Plate], Facing, Display.X, Display.Y).Plate);
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Panel(), strokes: strokes);
         Step(ui, Panel(), strokes: strokes);
         var label = ui.ItemRectangle(SceneMarks.PlateLabelItem) ?? throw new InvalidOperationException("No label of the plate.");

@@ -17,7 +17,7 @@ affects:
   - Client.Core.Tests/DimensionsTests.cs
   - Client.Core.Tests/GapsTests.cs
   - Client.App.Tests/DimensionKindTests.cs
-  - Client.App.Tests/DimensionLabelsTests.cs
+  - Client.App.Tests/OuterSizesTests.cs
   - Client.App.Tests/DimensionOverlayTests.cs
 enforced-by: Client.App.Tests/DimensionKindTests.cs
 notes: R40. The review of the owner on the PC, item 8, and ADR-0213 give the row; G12 item 4 A of 2026-12-06 keeps the kind out of the Document; the owner took the recommended option of three questions on 2026-12-11.
@@ -73,7 +73,7 @@ On 2026-12-11 the owner took the recommended option of three questions:
 - **The faces of `GetFaces` in place of the boxes.** They hold the faces of a turned body too, but each frame must wait for a
   read of each body. A later task can read the faces.
 - **Keep "Overall".** "Overall · Outside 3400 mm" says the same thing two times, and its plate went under the window of the live
-  sketches in `DimensionLabelsTests`.
+  sketches in `OuterSizesTests`.
 
 ## Consequences
 

@@ -25,7 +25,7 @@ public sealed class ViewControlsTests
     public void Each_Control_Gives_Its_Action(int width, int height, DeviceKind kind)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         void Go(InputSample[] samples) => Step(ui, display, null, samples);
         Go([]);
         ui.TakeActions();
@@ -61,14 +61,14 @@ public sealed class ViewControlsTests
     public void Isoler_Waits_For_A_Part_And_Ends_A_Focus(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         void Go(InputSample[] samples) => Step(ui, display, null, samples);
         Go([]);
         BarHand.View(ui, "Focus", Go);
         Assert.True(ui.Pieces.ViewControls.HintShown);
         Assert.DoesNotContain(ui.TakeActions(), action => action is FocusAction or EndFocusAction);
 
-        ui.Focus = Plank.Id;
+        ui.Commands.Focus = Plank.Id;
         Go([]);
         BarHand.View(ui, "Focus", Go);
         Assert.Equal([new EndFocusAction()], ui.TakeActions());
@@ -79,7 +79,7 @@ public sealed class ViewControlsTests
     public void A_Press_Beside_The_Menu_Closes_It()
     {
         var display = new Vector2(384, 823);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         void Go(InputSample[] samples) => Step(ui, display, null, samples);
         Go([]);
         BarHand.Press(ui, ViewControls.MoreItem, Go, DeviceKind.Touch);
@@ -91,7 +91,7 @@ public sealed class ViewControlsTests
         Assert.Empty(ui.TakeActions());
     }
 
-    private static void Step(WindowUi ui, Vector2 display, Guid? selection, params InputSample[] samples)
+    private static void Step(AppWindow ui, Vector2 display, Guid? selection, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Plank], selection, new DocumentLine("boite.3de", null));

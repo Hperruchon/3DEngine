@@ -18,13 +18,13 @@ public sealed class SectionControlsTests : IDisposable
 
     public void Dispose() => CultureInfo.CurrentUICulture = _culture;
 
-    private static void Frame(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Plate], null, new DocumentLine("plaque.3de", null));
     }
 
-    private static void Press(WindowUi ui, Vector2 display, string item)
+    private static void Press(AppWindow ui, Vector2 display, string item)
     {
         var box = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item} at {display}.");
         var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
@@ -35,7 +35,7 @@ public sealed class SectionControlsTests : IDisposable
     }
 
     // A line of the menu of the views. On a phone the menu of the bar holds the menu of the views.
-    private static void Choose(WindowUi ui, Vector2 display, bool phone, string command)
+    private static void Choose(AppWindow ui, Vector2 display, bool phone, string command)
     {
         if (ui.ItemRectangle(ViewControls.LineItem(command)) is null)
         {
@@ -54,7 +54,7 @@ public sealed class SectionControlsTests : IDisposable
     public void Each_Line_Of_The_Section_Does_Its_Work(int width, int height, bool phone)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var section = ui.Pieces.SectionControls;
         section.SectionBox = ((-20, 0, 0), (30, 30, 8));
         for (var i = 0; i < 3; i++)

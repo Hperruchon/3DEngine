@@ -58,7 +58,7 @@ public sealed class ContourImageTests : IDisposable
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var store = new AssetStore(Path.Combine(_folder, "store"));
         var actions = new ImageActions(host.Session, store);
         using var images = new SessionImages(new HostedSession(host), store);

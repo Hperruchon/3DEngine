@@ -26,29 +26,29 @@ public sealed class NumberPadTests
     // other test draws the panel of one body (ADR-0049 item 8).
     private static readonly LiveBody Extruded = new(Guid.Parse("44444444-0000-0000-0000-000000000000"), "Extrude", null, true);
 
-    private static IReadOnlyList<InputSample> Step(WindowUi ui, Guid? selection, params InputSample[] frame)
+    private static IReadOnlyList<InputSample> Step(AppWindow ui, Guid? selection, params InputSample[] frame)
     {
         var intents = ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, selection == Extruded.Id ? [Body, Extruded] : [Body], selection);
         return intents;
     }
 
-    private static WindowUi Opened(Guid? selection = null, string unit = Design.Contracts.Document.Millimetre)
+    private static AppWindow Opened(Guid? selection = null, string unit = Design.Contracts.Document.Millimetre)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", unit);
+        var ui = new AppWindow(unit);
         Step(ui, selection);
         Step(ui, selection);
         Step(ui, selection);
         return ui;
     }
 
-    private static (double X, double Y) Centre(WindowUi ui, string item)
+    private static (double X, double Y) Centre(AppWindow ui, string item)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The panel has no control {item}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, string item, Guid? selection = null)
+    private static void Tap(AppWindow ui, DeviceKind kind, string item, Guid? selection = null)
     {
         var at = Centre(ui, item);
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
@@ -60,17 +60,17 @@ public sealed class NumberPadTests
 
     // Phase K5b (ADR-0076 item 7, TASK-0244): a tap on the list "New", and then a tap on its entry. ADR-0174 item 2 (TASK-0419):
     // a tap on "New" of the ring of the part, and then on the kind of its second level.
-    private static void OpenFromNew(WindowUi ui, string entry, Guid? selection = null)
+    private static void OpenFromNew(AppWindow ui, string entry, Guid? selection = null)
     {
-        ui.OpenNew(entry);
+        ui.Commands.OpenNew(entry);
         Step(ui, selection);
         Step(ui, selection);
     }
 
-    private static WindowUi WithNewBoxPad()
+    private static AppWindow WithNewBoxPad()
     {
         var ui = Opened();
-        OpenFromNew(ui, WindowUi.NewBoxLabel);
+        OpenFromNew(ui, WindowCommands.NewBoxLabel);
         Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Step(ui, null);
         return ui;
@@ -98,18 +98,18 @@ public sealed class NumberPadTests
     {
         using var ui = Opened(null, "in");
 
-        OpenFromNew(ui, WindowUi.NewBoxLabel);
-        Assert.Equal(WindowUi.NewBoxLabel, ui.Pieces.NumberPad.Pad?.Title);
+        OpenFromNew(ui, WindowCommands.NewBoxLabel);
+        Assert.Equal(WindowTexts.Say("tool.new-box"), ui.Pieces.NumberPad.Pad?.Title);
         Assert.Equal("in", ui.Pieces.NumberPad.Pad!.Unit);
         Tap(ui, DeviceKind.Mouse, NumberPad.Item("Cancel"));
         Assert.Null(ui.Pieces.NumberPad.Pad);
 
         Step(ui, Body.Id);
         Step(ui, Body.Id);
-        ui.Run([Body], Body.Id, WindowUi.MoveLabel);
+        ui.Run([Body], Body.Id, WindowCommands.MoveLabel);
         Step(ui, Body.Id);
         Step(ui, Body.Id);
-        Assert.Equal(WindowUi.MoveLabel, ui.Pieces.NumberPad.Pad?.Title);
+        Assert.Equal(WindowTexts.Say("tool.move"), ui.Pieces.NumberPad.Pad?.Title);
         Assert.Equal("in", ui.Pieces.NumberPad.Pad!.Unit);
     }
 
@@ -159,10 +159,10 @@ public sealed class NumberPadTests
     public void Move_Shows_Only_With_A_Selection_And_Gives_The_Offsets_Of_The_Selected_Body()
     {
         using var none = Opened();
-        Assert.DoesNotContain(WindowUi.MoveLabel, none.Names([Body], null));
+        Assert.DoesNotContain(WindowCommands.MoveLabel, none.Names([Body], null));
 
         using var ui = Opened(Body.Id);
-        ui.Run([Body], Body.Id, WindowUi.MoveLabel);
+        ui.Run([Body], Body.Id, WindowCommands.MoveLabel);
         Assert.Equal(["dx", "dy", "dz"], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
         Step(ui, Body.Id);
         foreach (var label in new[] { "Clear", "5", "Next", "Next", "Clear", "-", "2", "Apply" })
@@ -178,10 +178,10 @@ public sealed class NumberPadTests
     public void Set_Distance_Shows_Only_For_An_Extrude_And_Gives_The_New_Distance()
     {
         using var box = Opened(Body.Id);
-        Assert.DoesNotContain(WindowUi.SetDistanceLabel, box.Names([Body], Body.Id));
+        Assert.DoesNotContain(WindowCommands.SetDistanceLabel, box.Names([Body], Body.Id));
 
         using var ui = Opened(Extruded.Id);
-        ui.Run([Extruded], Extruded.Id, WindowUi.SetDistanceLabel);
+        ui.Run([Extruded], Extruded.Id, WindowCommands.SetDistanceLabel);
         Assert.Equal([new EditDistanceAction(Extruded.Id)], ui.TakeActions());
 
         ui.Pieces.SizeLabels.Distance(Extruded.Id, "5", "mm");
@@ -221,7 +221,7 @@ public sealed class NumberPadTests
     public void The_Pad_Stays_Inside_The_Display(float width, float height, bool bySketch)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         // The pad of a sketch opens while a sketch is active and the tool Line has an open
         // chain, and it closes when that state changes (finding V40, TASK-0106).
         var id = Guid.Parse("50000000-0000-0000-0000-000000000000");
@@ -234,7 +234,7 @@ public sealed class NumberPadTests
         if (bySketch)
             ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         else
-            ui.OpenNew(WindowUi.NewBoxLabel);
+            ui.Commands.OpenNew(WindowCommands.NewBoxLabel);
 
         Draw();
         Draw();
@@ -255,11 +255,11 @@ public sealed class NumberPadTests
     public void The_Move_Pad_Closes_When_The_Selection_Changes()
     {
         var other = new LiveBody(Guid.Parse("33333333-0000-0000-0000-000000000000"), "Box", null, true);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         void Draw(Guid? selection, params LiveBody[] bodies) => ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection);
         Draw(Body.Id, Body, other);
         Draw(Body.Id, Body, other);
-        ui.Run([Body, other], Body.Id, WindowUi.MoveLabel);
+        ui.Run([Body, other], Body.Id, WindowCommands.MoveLabel);
         Draw(Body.Id, Body, other);
         Assert.NotNull(ui.Pieces.NumberPad.Pad);
 
@@ -271,7 +271,7 @@ public sealed class NumberPadTests
 
         // A body that leaves the list ends the pad too, also when the host keeps its selection.
         Draw(other.Id, Body, other);
-        ui.Run([Body, other], other.Id, WindowUi.MoveLabel);
+        ui.Run([Body, other], other.Id, WindowCommands.MoveLabel);
         Draw(other.Id, Body, other);
         Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Draw(other.Id, Body);
@@ -280,7 +280,7 @@ public sealed class NumberPadTests
         // New box names no selection, so it stays open when a body is selected.
         Step(ui, null);
         Step(ui, null);
-        OpenFromNew(ui, WindowUi.NewBoxLabel);
+        OpenFromNew(ui, WindowCommands.NewBoxLabel);
         Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Step(ui, Body.Id);
         Assert.NotNull(ui.Pieces.NumberPad.Pad);
@@ -309,7 +309,7 @@ public sealed class NumberPadTests
     [Fact]
     public void The_Text_Fields_Are_Disabled_While_The_Pad_Is_Open()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var line = new DocumentLine("plate.3de", null);
         void Draw(params InputSample[] frame)
         {
@@ -320,7 +320,7 @@ public sealed class NumberPadTests
         Draw();
         Draw();
         Draw();
-        ui.OpenNew(WindowUi.NewBoxLabel);
+        ui.Commands.OpenNew(WindowCommands.NewBoxLabel);
         Draw();
         Assert.NotNull(ui.Pieces.NumberPad.Pad);
 
@@ -342,16 +342,16 @@ public sealed class NumberPadTests
     public void New_Cylinder_Opens_A_Pad_Of_Two_Values_And_An_Apply_Gives_Them(DeviceKind kind)
     {
         using var ui = Opened();
-        ui.OpenNew(WindowUi.NewCylinderLabel);
+        ui.Commands.OpenNew(WindowCommands.NewCylinderLabel);
         Step(ui, null);
-        Assert.Equal(WindowUi.NewCylinderLabel, ui.Pieces.NumberPad.Pad?.Title);
+        Assert.Equal(WindowTexts.Say("tool.new-cylinder"), ui.Pieces.NumberPad.Pad?.Title);
         Step(ui, null);
 
         foreach (var label in new[] { "Clear", "3", "Next", "Clear", "2", "*", "pi", "Apply" })
             Tap(ui, kind, NumberPad.Item(label));
 
         Assert.Equal([new CreateCylinderAction(3, 2 * Math.PI)], ui.TakeActions());
-        Assert.Equal(["radius", "height"], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
+        Assert.Equal([WindowTexts.Say("value.radius"), WindowTexts.Say("value.height")], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
         ui.Pieces.NumberPad.End(null);
         Assert.Null(ui.Pieces.NumberPad.Pad);
     }
@@ -363,18 +363,18 @@ public sealed class NumberPadTests
     [InlineData(DeviceKind.Mouse)]
     public void New_Cone_Sphere_And_Torus_Open_Their_Pads(DeviceKind kind)
     {
-        var cases = new (string Entry, string[] Fields, WindowAction Action)[]
+        var cases = new (string Entry, string Title, string[] Fields, WindowAction Action)[]
         {
-            (WindowUi.NewConeLabel, ["radius", "height"], new CreateConeAction(5, 10)),
-            (WindowUi.NewSphereLabel, ["radius"], new CreateSphereAction(5)),
-            (WindowUi.NewTorusLabel, ["radius", "tube radius"], new CreateTorusAction(10, 3)),
+            (WindowCommands.NewConeLabel, WindowTexts.Say("tool.new-cone"), [WindowTexts.Say("value.radius"), WindowTexts.Say("value.height")], new CreateConeAction(5, 10)),
+            (WindowCommands.NewSphereLabel, WindowTexts.Say("tool.new-sphere"), [WindowTexts.Say("value.radius")], new CreateSphereAction(5)),
+            (WindowCommands.NewTorusLabel, WindowTexts.Say("tool.new-torus"), [WindowTexts.Say("value.radius"), WindowTexts.Say("value.tube-radius")], new CreateTorusAction(10, 3)),
         };
-        foreach (var (entry, fields, action) in cases)
+        foreach (var (entry, title, fields, action) in cases)
         {
             using var ui = Opened();
-            ui.OpenNew(entry);
+            ui.Commands.OpenNew(entry);
             Step(ui, null);
-            Assert.Equal(entry, ui.Pieces.NumberPad.Pad?.Title);
+            Assert.Equal(title, ui.Pieces.NumberPad.Pad?.Title);
             Assert.Equal(fields, ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
             Step(ui, null);
             Tap(ui, kind, NumberPad.Item("Apply"));
@@ -396,7 +396,7 @@ public sealed class NumberPadTests
         foreach (var item in items)
         {
             var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The pad has no control {item}.");
-            Assert.True(rectangle.W - rectangle.Y >= WindowUi.MinimumControlHeight, $"{item} is {rectangle.W - rectangle.Y} pixels high.");
+            Assert.True(rectangle.W - rectangle.Y >= AppWindow.LeastHeight, $"{item} is {rectangle.W - rectangle.Y} pixels high.");
         }
     }
 }

@@ -149,7 +149,7 @@ public sealed class DimensionKindTests
         var camera = Seen();
         var (board, gaps) = GapsOf(Middle.Id, Bodies());
         var strokes = DimensionOverlay.Of(((0, 0, 0), (600, 300, 800)), Boxes[Middle.Id], camera, Display.X, Display.Y, "mm", board, gaps);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, Display, Vector2.One, Bodies(), Middle.Id, dimensions: strokes);
         var texts = ui.Pieces.OuterSizes.Plates.Select(plate => plate.Text).ToList();

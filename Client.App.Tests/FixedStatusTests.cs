@@ -19,7 +19,7 @@ public sealed class FixedStatusTests
     private static readonly Vector2 Desktop = new(1280, 720);
     private const string Address = "http://127.0.0.1:5180";
 
-    private static void Step(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody>? bodies = null, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, IReadOnlyList<LiveBody>? bodies = null, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, bodies ?? [], null, null);
@@ -119,7 +119,7 @@ public sealed class FixedStatusTests
     [Fact]
     public void The_Key_F_Frames_Unless_A_Field_Takes_The_Keys()
     {
-        using var ui = new WindowUi(Address, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Desktop);
         ui.TakeActions();
 

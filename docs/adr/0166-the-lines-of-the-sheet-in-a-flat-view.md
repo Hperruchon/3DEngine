@@ -23,9 +23,9 @@ affects:
   - Client.Vulkan/SdlInput.cs
   - Client.Core/Models/Camera.cs
   - Design.Tests/Drawing/ViewLinesTests.cs
-  - Client.App.Tests/FlatViewLinesTests.cs
+  - Client.App.Tests/LinePaperTests.cs
   - Client.Core.Tests/FrameFreePartTests.cs
-enforced-by: Client.App.Tests/FlatViewLinesTests.cs
+enforced-by: Client.App.Tests/LinePaperTests.cs
 ---
 
 # ADR-0166 — A flat view of the window shows the lines of the sheet on a light paper, with the switch "Lines" and the key L, and Frame fills the free part

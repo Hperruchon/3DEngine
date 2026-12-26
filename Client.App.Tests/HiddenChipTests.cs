@@ -51,16 +51,16 @@ public sealed class HiddenChipTests
         screen.Isolate(screen.Box);
         Assert.Contains("Boîte", chip.Shown, StringComparison.Ordinal);
         screen.Press(HiddenChip.BackItem);
-        Assert.Null(screen.Ui.Focus);
+        Assert.Null(screen.Ui.Commands.Focus);
         Assert.Null(chip.Shown);
 
         // Two taps on the same part, and two taps beside each part, give the others back too.
         foreach (var second in new Guid?[] { screen.Box, null })
         {
             screen.Isolate(screen.Box);
-            Assert.Equal(screen.Box, screen.Ui.Focus);
+            Assert.Equal(screen.Box, screen.Ui.Commands.Focus);
             screen.Isolate(second);
-            Assert.Null(screen.Ui.Focus);
+            Assert.Null(screen.Ui.Commands.Focus);
         }
     }
 }

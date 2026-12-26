@@ -53,23 +53,23 @@ public sealed class AcceptConsequenceTests
     private static ProposalCard Waiting() => new(Proposal, "Remove the back panel", ["Subtract a b"]);
 
     // The ring of the selected body has its centre at the middle across, at 0.72 of the height, or at the place that a test gives.
-    private static void Step(WindowUi ui, Vector2 display, PreviewCard? preview, Guid? selection = null, params InputSample[] samples)
+    private static void Step(AppWindow ui, Vector2 display, PreviewCard? preview, Guid? selection = null, params InputSample[] samples)
         => Step(ui, display, preview, selection, null, samples);
 
-    private static void Step(WindowUi ui, Vector2 display, PreviewCard? preview, Guid? selection, Vector2? centre, params InputSample[] samples)
+    private static void Step(AppWindow ui, Vector2 display, PreviewCard? preview, Guid? selection, Vector2? centre, params InputSample[] samples)
     {
         ui.Pieces.ProposalView.Show(preview);
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, File, proposals: [Waiting()]);
     }
 
-    private static void Steps(WindowUi ui, Vector2 display, PreviewCard? preview, Guid? selection = null, Vector2? centre = null)
+    private static void Steps(AppWindow ui, Vector2 display, PreviewCard? preview, Guid? selection = null, Vector2? centre = null)
     {
         for (var i = 0; i < 3; i++)
             Step(ui, display, preview, selection, centre);
     }
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
 
@@ -110,7 +110,7 @@ public sealed class AcceptConsequenceTests
     public void In_Both_A_Body_That_Goes_Has_The_Word_Goes()
     {
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var at = new Vector2(400, 380);
         ui.Pieces.ProposalView.ShowGoing([(Back, at), (Shelf, new Vector2(500, 380))]);
         Steps(ui, display, Row());
@@ -140,7 +140,7 @@ public sealed class AcceptConsequenceTests
     public void The_Word_Goes_Does_Not_Cover_The_Proposal(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Steps(ui, display, Row());
         List<Vector4> Texts() => [.. ui.ItemRectangles.Where(entry => entry.Key.StartsWith("Proposal:", StringComparison.Ordinal)).Select(entry => entry.Value)];
         var caption = Texts().OrderBy(rectangle => rectangle.Y).First();
@@ -188,7 +188,7 @@ public sealed class AcceptConsequenceTests
             Assert.Equal([post], preview.Bodies?.Removed.Select(body => body.Handle.Id));
             Assert.Equal((1, 1, 0, 0), PreviewTexts.Consequence(preview));
 
-            using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+            using var ui = new AppWindow(Document.Millimetre);
             var scene = SessionScene.Create();
             var camera = scene.Cameras[0];
             var display = new Vector2(width, height);

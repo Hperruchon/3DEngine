@@ -34,15 +34,15 @@ public sealed class SketchGapUiTests
         return new SketchPanel([Sketch(SketchId), Sketch(OtherId)], sketch, SketchToolKind.Line, chainOpen, [], null);
     }
 
-    private static void Step(WindowUi ui, SketchPanel? panel, Vector2? display = null, params InputSample[] frame)
+    private static void Step(AppWindow ui, SketchPanel? panel, Vector2? display = null, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display ?? Display, Vector2.One, [], null, null, null, panel);
     }
 
-    private static WindowUi Opened(SketchPanel? panel, Vector2? display = null)
+    private static AppWindow Opened(SketchPanel? panel, Vector2? display = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui, panel, display);
         Step(ui, panel, display);
         return ui;

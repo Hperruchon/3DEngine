@@ -32,17 +32,17 @@ public class DimensionOverlayTests
 
     private const string Size = "Size 1200 x 18 x 370 mm\nThickness 18 mm";
 
-    private static void Step(WindowUi ui, params InputSample[] frame) => StepWith(ui, Selected, frame);
+    private static void Step(AppWindow ui, params InputSample[] frame) => StepWith(ui, Selected, frame);
 
-    private static void StepWith(WindowUi ui, Guid? selection, params InputSample[] frame)
+    private static void StepWith(AppWindow ui, Guid? selection, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Portrait, Vector2.One, Bodies, selection, size: Size);
     }
 
-    private static WindowUi Opened(Guid? selection = null)
+    private static AppWindow Opened(Guid? selection = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         ui.Pieces.PartFold.Open = true;
         StepWith(ui, selection ?? Selected);
         StepWith(ui, selection ?? Selected);
@@ -55,12 +55,12 @@ public class DimensionOverlayTests
 
     // ADR-0246 item 8 (phase P25, TASK-0559): on this portrait display "Remove" takes the place of "Dimensions" on the ring, so the
     // net of the views turns the dimensions on and off with a selected body. Until TASK-0559 the segment of the ring did.
-    private static void ToggleDimensions(WindowUi ui, DeviceKind kind)
+    private static void ToggleDimensions(AppWindow ui, DeviceKind kind)
     {
-        BarHand.View(ui, WindowUi.DimensionsLabel, samples => StepWith(ui, null, samples), kind);
+        BarHand.View(ui, WindowCommands.DimensionsLabel, samples => StepWith(ui, null, samples), kind);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, string label, Guid? selection = null)
+    private static void Tap(AppWindow ui, DeviceKind kind, string label, Guid? selection = null)
     {
         var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The window has no control {label}.");
         var at = ((rectangle.X + rectangle.Z) / 2.0, (rectangle.Y + rectangle.W) / 2.0);
@@ -80,25 +80,25 @@ public class DimensionOverlayTests
     public void The_Toggles_Are_Off_At_The_Start_And_Take_A_Tap_And_A_Click(DeviceKind kind)
     {
         using var ui = Opened(NoBody);
-        Assert.False(ui.ShowDimensions);
-        Assert.False(ui.HiddenToo);
+        Assert.False(ui.Commands.Dimensions);
+        Assert.False(ui.Commands.HiddenToo);
 
         ToggleDimensions(ui, kind);
-        Assert.True(ui.ShowDimensions);
+        Assert.True(ui.Commands.Dimensions);
         ToggleDimensions(ui, kind);
-        Assert.False(ui.ShowDimensions);
+        Assert.False(ui.Commands.Dimensions);
 
         Step(ui);
         Step(ui);
         Assert.Null(ui.ItemRectangle(PartFold.HiddenTooItem));
         ToggleDimensions(ui, kind);
-        Assert.True(ui.ShowDimensions);
+        Assert.True(ui.Commands.Dimensions);
         Step(ui);
         Step(ui);
         Tap(ui, kind, PartFold.HiddenTooItem);
-        Assert.True(ui.HiddenToo);
+        Assert.True(ui.Commands.HiddenToo);
         ToggleDimensions(ui, kind);
-        Assert.False(ui.ShowDimensions);
+        Assert.False(ui.Commands.Dimensions);
         Assert.Null(ui.ItemRectangle(PartFold.HiddenTooItem));
     }
 
@@ -109,12 +109,12 @@ public class DimensionOverlayTests
     public void The_Row_Hidden_Too_Is_At_Least_44_Pixels_High_And_Inside_The_Rows()
     {
         using var ui = Opened();
-        ui.ShowDimensionsOn();
+        ui.Commands.Dimensions = true;
         Step(ui);
         Step(ui);
         var row = ui.ItemRectangle(PartFold.HiddenTooItem) ?? throw new InvalidOperationException("The rows have no row Hidden too.");
         var rows = ui.Pieces.PartFold.Box ?? throw new InvalidOperationException("No rows.");
-        Assert.True(row.W - row.Y >= WindowUi.MinimumControlHeight, $"The row Hidden too is {row.W - row.Y} pixels high.");
+        Assert.True(row.W - row.Y >= AppWindow.LeastHeight, $"The row Hidden too is {row.W - row.Y} pixels high.");
         Assert.True(row.X >= rows.X && row.Z <= rows.Z && row.Y >= rows.Y && row.W <= rows.W, $"The row Hidden too at {row} is not inside the rows {rows}.");
         Assert.True(row.X >= 0 && row.Z <= Portrait.X && row.W <= Portrait.Y, $"The row Hidden too at {row} leaves the display.");
     }
@@ -125,12 +125,12 @@ public class DimensionOverlayTests
     public void The_Size_Of_The_Selected_Body_Shows_With_The_Dimensions_Only()
     {
         using var ui = Opened();
-        Assert.Null(ui.ItemRectangle(WindowUi.SizeLabel));
+        Assert.Null(ui.ItemRectangle(WindowCommands.SizeLabel));
 
         ToggleDimensions(ui, DeviceKind.Mouse);
         Step(ui);
 
-        Assert.NotNull(ui.ItemRectangle(WindowUi.SizeLabel));
+        Assert.NotNull(ui.ItemRectangle(WindowCommands.SizeLabel));
     }
 
     // Items 4 and 6: the overall box gives three dimensions with the unit, and the selected body gives the same set with its

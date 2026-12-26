@@ -39,11 +39,10 @@ public sealed class SessionScreen : IDisposable
 
     // ADR-0102 (phase P9g, TASK-0316): the project path of the window, for a host with files.
     private readonly ProjectFiles? _projects;
-    private readonly string _address;
     private GraphicsDevice? _graphicsDevice;
     private SceneRenderer? _renderer;
     private UiRenderer? _uiRenderer;
-    private WindowUi? _ui;
+    private AppWindow? _ui;
 
     // ADR-0038: the drag of the translate gizmo, and the overlay pipeline that draws it.
     private readonly GizmoActions _gizmo = new();
@@ -114,7 +113,7 @@ public sealed class SessionScreen : IDisposable
     // ADR-0601 item 4 (row B2.3, TASK-1202): the settings that this device keeps.
     private readonly DeviceSettings? _device;
 
-    internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, string address = "", IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null, DeviceSettings? device = null)
+    internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null, DeviceSettings? device = null)
     {
         _window = window;
         _document = document;
@@ -125,7 +124,6 @@ public sealed class SessionScreen : IDisposable
         // ADR-0092 item 8 (TASK-0326): the host of the desktop gives the queue of the proposals with its session; the phone has
         // no HTTP surface, so it gives none.
         _proposalDesk = host as IProposalDesk;
-        _address = address;
         _intents = new IntentMachine(settings);
         _synchronizationValidation = synchronizationValidation;
     }
@@ -227,7 +225,7 @@ public sealed class SessionScreen : IDisposable
         _overlay = new OverlayRenderer(_graphicsDevice, _graphicsDevice.Presenter.RenderPass);
         // ADR-0221 items 1 and 2 (phase R47, TASK-0531): a phone gets the controls of a phone and letters at the pixels of its
         // display.
-        _ui = new WindowUi(_address, _host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
+        _ui = new AppWindow(_host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
         _ui.Pieces.SizeLabels.OnPart = (x, y) => _dispatch?.Pick(x, y) is not null;
         if (_device is { } device)
         {
@@ -280,7 +278,7 @@ public sealed class SessionScreen : IDisposable
 
     // Row B2.10 (TASK-0677): the start at the beginning of an engine: the sheet over an empty document, or the page over another one.
     // Row P0.502 (TASK-0665): the start screen also offers the work that is not saved.
-    internal static void ShowStartHome(WindowUi ui, IDocumentFiles files)
+    internal static void ShowStartHome(AppWindow ui, IDocumentFiles files)
     {
         ui.Pieces.KeptWork.Show(files.Kept());
         ui.Pieces.StartSheet.Show(files.Recent(RecentCount), files.HasFolder);
@@ -299,7 +297,8 @@ public sealed class SessionScreen : IDisposable
         if (body is { } imported)
         {
             _actions?.Select(imported);
-            _ui?.ShowDimensionsOn();
+            if (_ui is { } window)
+                window.Commands.Dimensions = true;
             _line.Text = WindowTexts.Say("file.opened", import.Name);
         }
         else
@@ -871,7 +870,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0101 item 2 (phase R17b, TASK-0315): the renderer draws and picks the body of the focus only, and the window shows
         // the focus on the ring, in the command line and in the path line.
         _renderer.Focus = _actions?.Focus;
-        _ui.Focus = _actions?.Focus;
+        _ui.Commands.Focus = _actions?.Focus;
         // ADR-0184 item 2: the box of the visible bodies for the offset of a new section, and the named datums while a section
         // lasts.
         _ui.Pieces.SectionControls.SectionBox = _renderer.Union(hiddenToo: false);
@@ -943,7 +942,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0056 items 3 to 6 (phase R13): the dimension overlay while its toggle in the panel is on.
         DimensionOverlay.Strokes? dimensions = null;
         string? size = null;
-        if (_ui.ShowDimensions)
+        if (_ui.Commands.Dimensions)
         {
             var unit = _host.Session.LengthUnit;
             var selectedBox = Selection is { } body ? _renderer.BoxOf(body) : null;
@@ -952,8 +951,8 @@ public sealed class SessionScreen : IDisposable
                 ? $"{unit} (assumed)"
                 : unit;
             // ADR-0234 (phase R40, TASK-0546): the kind of each line, and the openings and the spacings of the selected body.
-            var (board, gaps) = Selection is { } measured && selectedBox is { } measuredBox ? GapsOf(measured, measuredBox, _ui.HiddenToo) : (false, null);
-            dimensions = DimensionOverlay.Of(_renderer.Union(_ui.HiddenToo), selectedBox, Camera, window.width, window.height, unit, board, gaps);
+            var (board, gaps) = Selection is { } measured && selectedBox is { } measuredBox ? GapsOf(measured, measuredBox, _ui.Commands.HiddenToo) : (false, null);
+            dimensions = DimensionOverlay.Of(_renderer.Union(_ui.Commands.HiddenToo), selectedBox, Camera, window.width, window.height, unit, board, gaps);
             if (Selection is { } chosen && selectedBox is { } box && _renderer.RestBoxOf(chosen) is { } rest && _actions is { } actions)
             {
                 _sizeOf = SizeOf(_sizeOf, chosen, rest, actions.Distance);
@@ -1089,7 +1088,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0127 items 1 to 3 (phase R18g, TASK-0354): the log, the agent, the step of Undo, and "saved" when the document has
         // its own file; a host with no folder of documents says nothing of a save.
         // ADR-0138 (phase R21b, TASK-0370): the view of the camera, for the cell of the net that has the colour of a tool in use.
-        _ui.ShowView(Camera.Flat);
+        _ui.Commands.View = Camera.Flat;
         // ADR-0167 item 2 (TASK-0407): the first live sheet, for the commands of a sheet.
         _sheets?.Apply();
         _ui.Pieces.DrawingPage.ShowSheets(_sheets?.Live ?? []);

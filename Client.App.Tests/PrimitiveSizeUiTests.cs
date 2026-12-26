@@ -20,21 +20,21 @@ public sealed class PrimitiveSizeUiTests
     private static readonly FaceLine Plain = new("Face +y of Knob", true, [], Name: "Face +y");
     private static readonly FaceLine OfCollar = Plain with { Primitive = new FacePrimitive(Collar, PartSizes.Cylinder) };
 
-    private static void Step(WindowUi ui, FaceLine? face, params InputSample[] frame)
+    private static void Step(AppWindow ui, FaceLine? face, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [Knob], Knob.Id, new DocumentLine("lamp.3de", null), face: face);
     }
 
-    private static WindowUi Opened(FaceLine? face)
+    private static AppWindow Opened(FaceLine? face)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         for (var i = 0; i < 3; i++)
             Step(ui, face);
         return ui;
     }
 
-    private static void Tap(WindowUi ui, FaceLine? face, string item)
+    private static void Tap(AppWindow ui, FaceLine? face, string item)
     {
         var box = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The window has no control {item}.");
         var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
@@ -50,11 +50,11 @@ public sealed class PrimitiveSizeUiTests
     {
         using var plain = Opened(Plain);
         using var none = Opened(null);
-        Assert.DoesNotContain(WindowUi.SetSizeLabel, none.Names([Knob], Knob.Id));
+        Assert.DoesNotContain(WindowCommands.SetSizeLabel, none.Names([Knob], Knob.Id));
 
         using var ui = Opened(OfCollar);
-        Assert.DoesNotContain(plain.Commands([Knob], Knob.Id), command => command.Name == WindowUi.SetSizeLabel);
-        var (_, run) = Assert.Single(ui.Commands([Knob], Knob.Id), command => command.Name == WindowUi.SetSizeLabel);
+        Assert.DoesNotContain(plain.Commands.Of([Knob], Knob.Id), command => command.Name == WindowCommands.SetSizeLabel);
+        var (_, run) = Assert.Single(ui.Commands.Of([Knob], Knob.Id), command => command.Name == WindowCommands.SetSizeLabel);
         run();
         Assert.Equal([new EditSizeAction(Collar)], ui.TakeActions());
     }

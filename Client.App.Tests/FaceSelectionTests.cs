@@ -63,7 +63,7 @@ public sealed class FaceSelectionTests
     public void The_Panel_Shows_The_Face()
     {
         LiveBody[] bodies = [new(A, "Box", "Plate", true)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.PartFold.Open = true;
         void Step(FaceLine? face, params InputSample[] frame)
         {
@@ -74,14 +74,14 @@ public sealed class FaceSelectionTests
         var curved = new FaceLine("Face side: 314 square mm", false, []);
         Step(curved);
         Step(curved);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.FaceLabel));
+        Assert.NotNull(ui.ItemRectangle(WindowCommands.FaceLabel));
 
         var flat = new FaceLine("Face +z: 1 square mm", true, [(new Vector2(500, 300), new Vector2(600, 300))]);
         Step(flat);
         Step(flat);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.FaceLabel));
+        Assert.NotNull(ui.ItemRectangle(WindowCommands.FaceLabel));
         Step(null);
-        Assert.Null(ui.ItemRectangle(WindowUi.FaceLabel));
+        Assert.Null(ui.ItemRectangle(WindowCommands.FaceLabel));
     }
 
     // The outline in pixels: an edge in front of the eye gives one line, and the text names the element and the area.

@@ -32,21 +32,21 @@ public sealed class DesktopFormsTests
     private static SketchPanel Selected(double ax, double ay, SketchToolKind tool = SketchToolKind.Select)
         => new([Sketch(ax, ay)], Sketch(ax, ay), tool, false, [A], null);
 
-    private static void Step(WindowUi ui, SketchPanel? panel, params InputSample[] frame)
+    private static void Step(AppWindow ui, SketchPanel? panel, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, null, panel);
     }
 
-    private static WindowUi Opened(SketchPanel panel)
+    private static AppWindow Opened(SketchPanel panel)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui, panel);
         Step(ui, panel);
         return ui;
     }
 
-    private static void Tap(WindowUi ui, string item, SketchPanel panel)
+    private static void Tap(AppWindow ui, string item, SketchPanel panel)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The user interface has no control {item}.");
         var (x, y) = ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
@@ -153,7 +153,7 @@ public sealed class DesktopFormsTests
         var small = new Vector2(768, 1024);
         var fault = new BodyFault("W-SKETCH-REBUILD-FAILED", "The body '0fe4ab0b-8d7a-5381-a0e5-152a7ab115b6' keeps its last solid: the point 'a0000000-0000-0000-0000-000000000000' is the end of 1 line, and a closed profile has 2 lines at each point.");
         LiveBody[] bodies = [new(Guid.NewGuid(), "Extrude", "Plate", true, fault), new(Guid.NewGuid(), "Box", null, true)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
@@ -161,7 +161,7 @@ public sealed class DesktopFormsTests
         }
 
         var line = ui.ItemRectangle(PartFold.TitleItem)!.Value;
-        Assert.True(line.W - line.Y < 2 * ui.ControlHeight, $"The name and the fault take {line.W - line.Y} pixels.");
+        Assert.True(line.W - line.Y < 2 * AppWindow.LeastHeight, $"The name and the fault take {line.W - line.Y} pixels.");
         Assert.Contains(ui.Pieces.PartFold.State(bodies[0]), part => part.Colour == Theme.Wrong && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
     }
 

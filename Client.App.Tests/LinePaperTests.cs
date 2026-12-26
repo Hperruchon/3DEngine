@@ -19,7 +19,7 @@ namespace Client.App.Tests;
 // the views and on the key L. ADR-0166 names this file in its enforced-by field. The tests with no GPU check the frame, the
 // strokes, the dashes, the read off the frame thread and the switch; the picture checks the paper, the ink and the dashes.
 [Collection(DearImGui.Collection)]
-public sealed class FlatViewLinesTests
+public sealed class LinePaperTests
 {
     private const uint Width = 1280;
     private const uint Height = 720;
@@ -107,13 +107,13 @@ public sealed class FlatViewLinesTests
         Assert.Equal(2, cache.Computed);
     }
 
-    private static void Frame(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
 
-    private static void Tap(WindowUi ui, Vector2 display, Vector4 target)
+    private static void Tap(AppWindow ui, Vector2 display, Vector4 target)
     {
         var at = new Vector2((target.X + target.Z) / 2f, (target.Y + target.W) / 2f);
         Frame(ui, display, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
@@ -131,11 +131,11 @@ public sealed class FlatViewLinesTests
     public void The_Menu_Of_The_Views_Has_The_Switch_Lines(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display);
         Frame(ui, display);
         Assert.False(ui.Pieces.LinePaper.On);
-        ui.ShowView(FlatView.Front);
+        ui.Commands.View = FlatView.Front;
         Frame(ui, display);
 
         foreach (var expected in new[] { true, false })
@@ -153,7 +153,7 @@ public sealed class FlatViewLinesTests
         }
     }
 
-    private static Vector4 Shown(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No control {item}.");
+    private static Vector4 Shown(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No control {item}.");
 
     // Item 3: with lines, the paper lies on the free part of the scene of the last frame, right of the panel and above the
     // anchors, and the outline of a sketch does not show; with no lines there is no paper and the sketch shows. ADR-0174 item 3
@@ -162,7 +162,7 @@ public sealed class FlatViewLinesTests
     public void The_Paper_Lies_On_The_Free_Part_And_Hides_The_Sketch()
     {
         var display = new Vector2(Width, Height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var sketch = new SketchOverlay.Strokes([new(new Vector2(700, 300), new Vector2(900, 300), SketchOverlay.Mark.Active)], [], [], []);
         bool SketchShows() => ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch).Vertices.Any(vertex => vertex.Colour == SceneMarks.SketchColour);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch);
@@ -219,7 +219,7 @@ public sealed class FlatViewLinesTests
         using var host = new DesignHost(new ManifoldGeometryBackend());
         await Plate(host);
         var display = new Vector2(Width, Height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         byte[] lined, shaded;
@@ -422,7 +422,7 @@ public sealed class FlatViewLinesTests
         Assert.Equal(["Scan gives no lines: a mesh body has no faces of the kernel", "A body gives no lines: a fault"], notes);
 
         var display = new Vector2(Width, Height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.LinePaper.Show(strokes, notes: notes);
         Frame(ui, display);
         Assert.Equal(notes, ui.Pieces.LinePaper.Notes);

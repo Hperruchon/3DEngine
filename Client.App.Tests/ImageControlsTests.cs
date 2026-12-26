@@ -21,13 +21,13 @@ public sealed class ImageControlsTests : IDisposable
 
     public void Dispose() => CultureInfo.CurrentUICulture = _culture;
 
-    private static void Frame(WindowUi ui, Vector2 display, ImagePanel panel, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, ImagePanel panel, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [], null, new DocumentLine("photo", null), imagePanel: panel);
     }
 
-    private static IReadOnlyList<WindowAction> Press(WindowUi ui, Vector2 display, ImagePanel panel, string item)
+    private static IReadOnlyList<WindowAction> Press(AppWindow ui, Vector2 display, ImagePanel panel, string item)
     {
         ui.TakeActions();
         var box = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item} at {display}.");
@@ -44,7 +44,7 @@ public sealed class ImageControlsTests : IDisposable
     public void Each_Control_Of_The_Images_Gives_Its_Action(int width, int height, bool phone)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
+        using var ui = new AppWindow(Document.Millimetre, phone);
         var panel = new ImagePanel([Photo], null, 0, null);
         void Frames(ImagePanel shown)
         {
@@ -94,7 +94,7 @@ public sealed class ImageControlsTests : IDisposable
     public void A_Pad_Hides_The_Images_And_They_Come_Back()
     {
         var display = new Vector2(1440, 900);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var panel = new ImagePanel([Photo], null, 0, null);
         ui.Pieces.ImageControls.OpenImages();
         Frame(ui, display, panel);

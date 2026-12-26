@@ -190,13 +190,13 @@ public sealed class SheetValueTests
     }
 
     // The window part: one frame of the UI with the chips of the body.
-    private static void Step(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
+    private static void Step(AppWindow ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values);
     }
 
-    private static void Tap(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, string item)
+    private static void Tap(AppWindow ui, IReadOnlyList<EdgeValues.Value> values, Guid body, string item)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
         var (x, y) = ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
@@ -220,8 +220,8 @@ public sealed class SheetValueTests
     {
         var (body, sketch, constraint) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.ConstraintKey(constraint), "10.000 mm", new Vector2(700, 300), 10, body, sketch, constraint, Model: Edge)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowView(FlatView.Front);
+        using var ui = new AppWindow(Document.Millimetre);
+        ui.Commands.View = FlatView.Front;
         ui.Pieces.DrawingPage.ShowSheets([SheetWith(ViewOf(FlatView.Top), ViewOf(FlatView.Front))]);
         Step(ui, values, body);
         Step(ui, values, body);
@@ -248,8 +248,8 @@ public sealed class SheetValueTests
         var (body, sketch, constraint) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.ConstraintKey(constraint), "10.000 mm", new Vector2(700, 300), 10, body, sketch, constraint,
             Model: condition == "no edge" ? null : Edge)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowView(condition == "no flat view" ? null : FlatView.Front);
+        using var ui = new AppWindow(Document.Millimetre);
+        ui.Commands.View = condition == "no flat view" ? null : FlatView.Front;
         var front = ViewOf(FlatView.Front);
         ui.Pieces.DrawingPage.ShowSheets([condition switch
         {
@@ -281,8 +281,8 @@ public sealed class SheetValueTests
         var body = Guid.NewGuid();
         var display = new Vector2(width, height);
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.DistanceKey(body), "3.000 mm", display / 3f, 3, body, null, null, Model: Edge)];
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        ui.ShowView(FlatView.Front);
+        using var ui = new AppWindow(Document.Millimetre);
+        ui.Commands.View = FlatView.Front;
         ui.Pieces.DrawingPage.ShowSheets([SheetWith(ViewOf(FlatView.Front))]);
         for (var i = 0; i < 3; i++)
         {

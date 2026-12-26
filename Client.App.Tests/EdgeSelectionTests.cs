@@ -107,16 +107,16 @@ public sealed class EdgeSelectionTests
     public void The_Panel_Shows_The_Selected_Edge()
     {
         LiveBody[] bodies = [new(A, "Box", "Plate", true)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var face = new FaceLine("Face +z: 1 square mm", true, [], "Edge +x | +z: 1 mm", []);
         ui.Pieces.PartFold.Open = true;
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
 
-        var edge = ui.ItemRectangle(WindowUi.EdgeLabel);
+        var edge = ui.ItemRectangle(WindowCommands.EdgeLabel);
         Assert.NotNull(edge);
-        Assert.True(edge.Value.Y >= ui.ItemRectangle(WindowUi.FaceLabel)!.Value.W, "The line of the edge is not under the line of the face.");
+        Assert.True(edge.Value.Y >= ui.ItemRectangle(WindowCommands.FaceLabel)!.Value.W, "The line of the edge is not under the line of the face.");
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face with { EdgeText = null });
-        Assert.Null(ui.ItemRectangle(WindowUi.EdgeLabel));
+        Assert.Null(ui.ItemRectangle(WindowCommands.EdgeLabel));
     }
 }

@@ -347,15 +347,15 @@ public sealed class MeshToolTests
     private static readonly LiveBody Scan = new(Guid.Parse("86000000-0000-0000-0000-000000000012"), ImportStlCommandHandler.MeshKind, "Scan", true);
     private static readonly IReadOnlyList<LiveBody> Bodies = [Base, Scan];
 
-    private static void Step(WindowUi ui, Vector2 display, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, Bodies, Scan.Id, new DocumentLine("robot.3de", null));
     }
 
-    private static WindowUi Selected(Vector2 display, JointShown? joint = null, Guid? choice = null)
+    private static AppWindow Selected(Vector2 display, JointShown? joint = null, Guid? choice = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.JointControls.Show(joint);
         ui.Pieces.PlaceControls.Show(2, choice);
         for (var i = 0; i < 3; i++)
@@ -363,7 +363,7 @@ public sealed class MeshToolTests
         return ui;
     }
 
-    private static IReadOnlyList<string> CommandNames(WindowUi ui) => [.. ui.Commands(Bodies, Scan.Id).Select(command => command.Name)];
+    private static IReadOnlyList<string> CommandNames(AppWindow ui) => [.. ui.Commands.Of(Bodies, Scan.Id).Select(command => command.Name)];
 
     // Item 1: a free mesh body has "Turn", "Snap" with no selected face and "Joint", and no "Move".
     // A mesh body that a pivot holds has the "Turn" of its joint only.
@@ -377,13 +377,13 @@ public sealed class MeshToolTests
             Assert.Contains(CommandRun.Named(JointControls.TurnLabel), names);
             Assert.Contains(CommandRun.Named(PlaceControls.SnapLabel), names);
             Assert.Contains(CommandRun.Named(PlaceControls.JointLabel), names);
-            Assert.DoesNotContain(WindowUi.MoveLabel, names);
+            Assert.DoesNotContain(WindowCommands.MoveLabel, names);
         }
 
         using (var ui = Selected(landscape, new JointShown(Scan.Id, Guid.NewGuid(), JointRecord.Pivot, new JointValue(1, 0, 0))))
         {
             Assert.Contains(CommandRun.Named(JointControls.TurnLabel), CommandNames(ui));
-            foreach (var label in new[] { CommandRun.Named(PlaceControls.SnapLabel), CommandRun.Named(PlaceControls.JointLabel), WindowUi.MoveLabel })
+            foreach (var label in new[] { CommandRun.Named(PlaceControls.SnapLabel), CommandRun.Named(PlaceControls.JointLabel), WindowCommands.MoveLabel })
                 Assert.DoesNotContain(label, CommandNames(ui));
         }
     }
@@ -409,7 +409,7 @@ public sealed class MeshToolTests
             ui.TakeActions();
             ui.Run(Bodies, Scan.Id, CommandRun.Named(PlaceControls.PivotLabel));
             Assert.Equal([new JointKindAction(JointRecord.Pivot)], ui.TakeActions());
-            ui.Commands(Bodies, Scan.Id).Single(command => command.Name == CommandRun.Named(PlaceControls.SliderLabel)).Run();
+            ui.Commands.Of(Bodies, Scan.Id).Single(command => command.Name == CommandRun.Named(PlaceControls.SliderLabel)).Run();
             Assert.Equal([new JointKindAction(JointRecord.Slider)], ui.TakeActions());
         }
 
@@ -515,21 +515,21 @@ public sealed class MeshToolTests
     public void A_Free_Native_Body_Has_Joint()
     {
         var display = new Vector2(1440, 900);
-        using (var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
+        using (var ui = new AppWindow(Document.Millimetre))
         {
             for (var i = 0; i < 3; i++)
                 ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null));
             ui.TakeActions();
-            ui.Commands(Bodies, Base.Id).Single(command => command.Name == CommandRun.Named(PlaceControls.JointLabel)).Run();
+            ui.Commands.Of(Bodies, Base.Id).Single(command => command.Name == CommandRun.Named(PlaceControls.JointLabel)).Run();
             Assert.Equal([new JointArmAction(Base.Id)], ui.TakeActions());
         }
 
-        using (var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
+        using (var ui = new AppWindow(Document.Millimetre))
         {
             ui.Pieces.JointControls.Show(new JointShown(Base.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None));
             for (var i = 0; i < 3; i++)
                 ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null));
-            Assert.DoesNotContain(CommandRun.Named(PlaceControls.JointLabel), ui.Commands(Bodies, Base.Id).Select(command => command.Name));
+            Assert.DoesNotContain(CommandRun.Named(PlaceControls.JointLabel), ui.Commands.Of(Bodies, Base.Id).Select(command => command.Name));
         }
     }
 }

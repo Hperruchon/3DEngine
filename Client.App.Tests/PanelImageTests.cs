@@ -31,7 +31,7 @@ public class PanelImageTests
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         byte[] pixels;
@@ -104,7 +104,7 @@ public class PanelImageTests
         const uint PadWidth = 1280, PadHeight = 720;
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         var display = new Vector2(PadWidth, PadHeight);
@@ -122,7 +122,7 @@ public class PanelImageTests
 
             for (var frame = 0; frame < 3; frame++)
                 ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-            ui.OpenNew(WindowUi.NewBoxLabel);
+            ui.Commands.OpenNew(WindowCommands.NewBoxLabel);
 
             // A new window of Dear ImGui is hidden for its first frame.
             var data = UiDrawData.Empty;

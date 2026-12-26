@@ -168,7 +168,7 @@ public sealed class SheetExportTests : IDisposable
         Assert.False(string.IsNullOrEmpty(Window.WriteFile(Path.Combine(_folder, "no", "such", "folder", "x.pdf"), content)));
     }
 
-    private static void Frame(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, params InputSample[] samples)
     {
         ui.Pieces.DrawingPage.ShowSheets([record]);
         ui.Pieces.DrawingPage.ShowPage(sheet, false);
@@ -176,7 +176,7 @@ public sealed class SheetExportTests : IDisposable
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
 
-    private static void Tap(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector4 target)
+    private static void Tap(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector4 target)
     {
         var at = new Vector2((target.X + target.Z) / 2f, (target.Y + target.W) / 2f);
         Frame(ui, display, sheet, record, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
@@ -186,7 +186,7 @@ public sealed class SheetExportTests : IDisposable
         Frame(ui, display, sheet, record);
     }
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     // Item 1: "Export" on the page opens the row of the formats, PDF first, each 44 pixels high; a format gives its action and
     // closes the row; Escape closes the row before the page. On a phone the row fits the display.
@@ -199,7 +199,7 @@ public sealed class SheetExportTests : IDisposable
         using var _ = host;
         var sheet = (await host.Session.Query<SheetInfo>(new GetSheetQuery { SheetId = record.Id })).Result!;
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -209,7 +209,7 @@ public sealed class SheetExportTests : IDisposable
         Tap(ui, display, sheet, record, Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
         Assert.True(ui.Pieces.DrawingPage.ExportOpen);
         var boxes = SheetExports.Formats.Select(format => Item(ui, DrawingPage.PageItem(DrawingPage.ExportLabel(format)))).ToList();
-        Assert.All(boxes, box => Assert.True(box.X >= 0 && box.Z <= width && box.W - box.Y >= WindowUi.MinimumControlHeight - 0.5f, $"{width}x{height}: {box} is out of the display or low."));
+        Assert.All(boxes, box => Assert.True(box.X >= 0 && box.Z <= width && box.W - box.Y >= AppWindow.LeastHeight - 0.5f, $"{width}x{height}: {box} is out of the display or low."));
         Assert.True(boxes[0].X < boxes[1].X || boxes[0].Y < boxes[1].Y, "PDF is not first.");
 
         Tap(ui, display, sheet, record, boxes[1]);
@@ -228,11 +228,11 @@ public sealed class SheetExportTests : IDisposable
     {
         var (host, record) = await Setup();
         using var _ = host;
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Assert.DoesNotContain(ui.Commands([Body], null), command => command.Name.StartsWith("Export ", StringComparison.Ordinal) && command.Name != WindowUi.ExportStlLabel && command.Name != WindowUi.ExportStepLabel);
+        using var ui = new AppWindow(Document.Millimetre);
+        Assert.DoesNotContain(ui.Commands.Of([Body], null), command => command.Name.StartsWith("Export ", StringComparison.Ordinal) && command.Name != WindowCommands.ExportStlLabel && command.Name != WindowCommands.ExportStepLabel);
 
         ui.Pieces.DrawingPage.ShowSheets([record]);
-        var commands = ui.Commands([Body], null);
+        var commands = ui.Commands.Of([Body], null);
         ui.TakeActions();
         foreach (var format in SheetExports.Formats)
             commands.Single(command => command.Name == DrawingPage.ExportLabel(format)).Run();

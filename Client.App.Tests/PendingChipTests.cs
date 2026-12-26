@@ -57,7 +57,7 @@ public sealed class PendingChipTests
         return ProposedValues.Named([card], [PlateSketch], [BracketBody], values)![0];
     }
 
-    private static void Frame(WindowUi ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, IReadOnlyList<EdgeValues.Value>? values = null,
+    private static void Frame(AppWindow ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, IReadOnlyList<EdgeValues.Value>? values = null,
         SketchPanel? sketchPanel = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null, params InputSample[] samples)
     {
         ui.Route(samples);
@@ -65,14 +65,14 @@ public sealed class PendingChipTests
             values: values ?? BodyChips, proposals: cards, sketchValues: sketchValues);
     }
 
-    private static void Frames(WindowUi ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, IReadOnlyList<EdgeValues.Value>? values = null,
+    private static void Frames(AppWindow ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, IReadOnlyList<EdgeValues.Value>? values = null,
         SketchPanel? sketchPanel = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null)
     {
         Frame(ui, cards, display, values, sketchPanel, sketchValues);
         Frame(ui, cards, display, values, sketchPanel, sketchValues);
     }
 
-    private static (string Key, string Text, bool Pending) Chip(WindowUi ui, string key) => ui.Pieces.SizeLabels.Shown.Single(chip => chip.Key == key);
+    private static (string Key, string Text, bool Pending) Chip(AppWindow ui, string key) => ui.Pieces.SizeLabels.Shown.Single(chip => chip.Key == key);
 
     // Item 1: SetSketchConstraintValue gives the value of its constraint, and SetExtrudeDistance the distance of its extrude.
     // A number as a text binds, as the binder of the handlers reads it. Another command gives no value.
@@ -173,7 +173,7 @@ public sealed class PendingChipTests
     [Fact]
     public void A_Body_Constraint_Chip_Shows_The_Change_And_Is_Pending()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, [Card(BodyChips, SetValue(Width, "75"))]);
 
         Assert.Equal((EdgeValues.ConstraintKey(Width), "60.000 → 75.000 mm", true), Chip(ui, EdgeValues.ConstraintKey(Width)));
@@ -187,7 +187,7 @@ public sealed class PendingChipTests
     [Fact]
     public void The_Distance_Chip_Shows_The_Change_And_Is_Pending()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, [Card(BodyChips, SetDistance(Bracket, "12.5"))]);
 
         Assert.Equal((EdgeValues.DistanceKey(Bracket), "10.000 → 12.500 mm", true), Chip(ui, EdgeValues.DistanceKey(Bracket)));
@@ -204,7 +204,7 @@ public sealed class PendingChipTests
             new(SketchValues.Key(Depth), "C2  40.000 mm", new Vector2(1100, 760), 40, Guid.Empty, Plate, Depth, "Length"),
         ];
         var panel = new SketchPanel([PlateSketch], PlateSketch, Client.Core.Sketching.SketchToolKind.Select, false, [], null);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, [Card(BodyChips, SetValue(Width, "75"))], sketchPanel: panel, sketchValues: sketchChips);
 
         Assert.Equal((SketchValues.Key(Width), "C1  60.000 → 75.000 mm", true), Chip(ui, SketchValues.Key(Width)));
@@ -216,7 +216,7 @@ public sealed class PendingChipTests
     [Fact]
     public void A_Tap_On_A_Pending_Chip_Opens_The_Pad_Of_The_Value_Now()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         IReadOnlyList<ProposalCard> cards = [Card(BodyChips, SetValue(Width, "75"))];
         Frames(ui, cards);
         var chip = ui.ItemRectangle(EdgeValues.ConstraintKey(Width)) ?? throw new InvalidOperationException("No chip.");
@@ -236,7 +236,7 @@ public sealed class PendingChipTests
     [InlineData(390, 844)]
     public void The_Lines_Name_Each_Value_And_Its_Change(int width, int height)
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, [Card(BodyChips, SetValue(Width, "75"), SetDistance(Bracket, "12"))], new Vector2(width, height));
 
         Assert.Equal("Plate · C1 : 60 → 75 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
@@ -248,7 +248,7 @@ public sealed class PendingChipTests
     [Fact]
     public void A_Value_With_No_Value_Now_Shows_The_Proposed_Value()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, [Card(null, SetDistance(Bracket, "12"))], values: []);
 
         Assert.Equal("Bracket · distance : 12 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
@@ -260,7 +260,7 @@ public sealed class PendingChipTests
     public void The_Lines_Of_Other_Commands_Give_Their_Names()
     {
         var unknown = Guid.Parse("9e8d7c6b-0000-0000-0000-000000000002");
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, [Card(BodyChips, Box(), SetValue(unknown, "75"))]);
 
         Assert.Equal("Create box", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);

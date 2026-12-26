@@ -12,7 +12,7 @@ namespace Client.App.Tests;
 // panel "Cote gauche" of 18 by 400 by 800 at the left of a whole of 3400 by 400 by 2350, with the z axis up, at 1280 by 720.
 // ADR-0125 names this file in its enforced-by field.
 [Collection(DearImGui.Collection)]
-public sealed class DimensionLabelsTests
+public sealed class OuterSizesTests
 {
     private static readonly Vector2 Display = new(1280, 720);
 
@@ -43,13 +43,13 @@ public sealed class DimensionLabelsTests
         => Pixel(camera, ((box.Min.X + box.Max.X) / 2, (box.Min.Y + box.Max.Y) / 2, (box.Min.Z + box.Max.Z) / 2))!.Value;
 
     // The frame of the window with the dimensions on, the panel selected, its ring and its history arc.
-    private static (WindowUi Ui, DimensionOverlay.Strokes Strokes, Camera Camera) Shown(LiveBody selected, Vector2? display = null)
+    private static (AppWindow Ui, DimensionOverlay.Strokes Strokes, Camera Camera) Shown(LiveBody selected, Vector2? display = null)
     {
         var size = display ?? Display;
         var camera = Camera();
         // ADR-0234 item 1 (TASK-0546): the side is a board, so the line of its thin axis says "Thickness".
         var strokes = DimensionOverlay.Of(Whole, Board, camera, size.X, size.Y, "mm", board: true);
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         ui.Pieces.PartFold.Open = true;
         LiveBody[] bodies = [selected, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
         for (var frame = 0; frame < 3; frame++)
@@ -104,7 +104,7 @@ public sealed class DimensionLabelsTests
         {
             var camera = Camera();
             var strokes = DimensionOverlay.Of(Whole, Board, camera, Display.X, Display.Y, "mm");
-            using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+            using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
             LiveBody[] bodies = [Panel, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
@@ -224,7 +224,7 @@ public sealed class DimensionLabelsTests
                 var camera = new Camera { ZUp = true, YawDegrees = yaw, PitchDegrees = pitch, FarPlane = 50000f };
                 camera.Frame(whole.Min, whole.Max, Display.X / Display.Y);
                 var strokes = DimensionOverlay.Of(whole, null, camera, Display.X, Display.Y, "mm");
-                using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+                using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
                 for (var frame = 0; frame < 3; frame++)
                 {
                     ui.Route([]);

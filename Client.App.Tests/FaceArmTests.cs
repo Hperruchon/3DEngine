@@ -15,30 +15,30 @@ public class FaceArmTests
 
     private static readonly System.Numerics.Vector2 Display = new(1280, 720);
 
-    private static void Step(WindowUi ui, params InputSample[] frame)
+    private static void Step(AppWindow ui, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, System.Numerics.Vector2.One, []);
     }
 
-    private static void Run(WindowUi ui, string name) => ui.Commands([], null).Single(command => command.Name == name).Run();
+    private static void Run(AppWindow ui, string name) => ui.Commands.Of([], null).Single(command => command.Name == name).Run();
 
     // V84: a press of Face arms the arm of the panel and gives its message, and a press of "Sketch XY" ends it. ADR-0174 item 2
     // (TASK-0419): "Sketch" of the ring of the part opens Face and XY.
     [Fact]
     public void The_Tools_Of_The_Sketch_Drive_The_Arm()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui);
         Step(ui);
         Step(ui);
 
-        Run(ui, WindowUi.SketchOnFaceLabel);
+        Run(ui, WindowCommands.SketchOnFaceLabel);
         Assert.Contains(ui.TakeActions(), action => action is SketchOnFaceAction);
         Assert.True(ui.FaceArm.Armed);
         Assert.Equal(FaceArm.ArmedMessage, ui.ArmMessage);
 
-        Run(ui, WindowUi.NewSketchButtons[0].Label);
+        Run(ui, WindowCommands.NewSketchButtons[0].Label);
         Assert.Contains(ui.TakeActions(), action => action is NewSketchAction);
         Assert.False(ui.FaceArm.Armed);
         Assert.Null(ui.ArmMessage);

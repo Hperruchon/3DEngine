@@ -17,11 +17,11 @@ public sealed class FlatViewWindowTests
     [Fact]
     public void The_Command_Line_Has_The_Flat_Views()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         foreach (var selection in new Guid?[] { null, Body.Id })
         {
-            var commands = ui.Commands([Body], selection);
-            foreach (var (label, view) in WindowUi.FlatViews)
+            var commands = ui.Commands.Of([Body], selection);
+            foreach (var (label, view) in WindowCommands.FlatViews)
             {
                 var (_, run) = Assert.Single(commands, command => command.Name == label);
                 ui.TakeActions();
@@ -30,7 +30,7 @@ public sealed class FlatViewWindowTests
             }
         }
 
-        Assert.Equal(["Front view", "Back view", "Left view", "Right view", "Top view", "Bottom view", "3D view"], WindowUi.FlatViews.Select(view => view.Label));
+        Assert.Equal(["Front view", "Back view", "Left view", "Right view", "Top view", "Bottom view", "3D view"], WindowCommands.FlatViews.Select(view => view.Label));
     }
 
     // Item 3: in a flat view the overlay of the window projects with no perspective: an edge along the view is one point, and

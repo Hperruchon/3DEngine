@@ -209,7 +209,7 @@ public sealed class SheetPageTests
         Assert.Equal(3, (await Read(host)).Record.Views.Count);
     }
 
-    private static void Frame(WindowUi ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, params InputSample[] samples)
     {
         ui.Pieces.DrawingPage.ShowSheets(record is null ? [] : [record]);
         ui.Pieces.DrawingPage.ShowPage(sheet, false);
@@ -219,7 +219,7 @@ public sealed class SheetPageTests
 
     // Finding V206 (TASK-0416): the host gives a pending read while a command waits, then the read of its version. The page keeps
     // the values that it sent until then.
-    private static void ReadComes(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record)
+    private static void ReadComes(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record)
     {
         ui.Pieces.DrawingPage.ShowSheets([record]);
         ui.Pieces.DrawingPage.ShowPage(sheet, true);
@@ -231,7 +231,7 @@ public sealed class SheetPageTests
     private static PointerSample Pointer(Vector2 at, PointerButtons buttons, PointerPhase phase, ulong time, KeyModifiers modifiers = KeyModifiers.None)
         => new(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, buttons, modifiers, phase, time);
 
-    private static void Tap(WindowUi ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, Vector2 at)
+    private static void Tap(AppWindow ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, Vector2 at)
     {
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.None, PointerPhase.Move, 0));
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.Left, PointerPhase.Down, 50_000_000));
@@ -240,7 +240,7 @@ public sealed class SheetPageTests
         Frame(ui, display, sheet, record);
     }
 
-    private static void Drag(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector2 from, Vector2 to, KeyModifiers modifiers = KeyModifiers.None)
+    private static void Drag(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector2 from, Vector2 to, KeyModifiers modifiers = KeyModifiers.None)
     {
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.None, PointerPhase.Move, 0, modifiers));
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.Left, PointerPhase.Down, 10_000_000, modifiers));
@@ -250,7 +250,7 @@ public sealed class SheetPageTests
         Frame(ui, display, sheet, record);
     }
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     private static Vector2 Middle(Vector4 box) => new((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
 
@@ -261,7 +261,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, null, null);
         Frame(ui, display, null, null);
         Assert.Null(ui.ItemRectangle(SpaceBar.ToolItem("sheet-page")));
@@ -286,7 +286,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -323,7 +323,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -355,7 +355,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -398,7 +398,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -436,7 +436,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -472,7 +472,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -512,7 +512,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -556,7 +556,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -613,7 +613,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -663,7 +663,7 @@ public sealed class SheetPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(390, 844);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
@@ -677,7 +677,7 @@ public sealed class SheetPageTests
         foreach (var label in new[] { DrawingPage.PageCloseLabel, DrawingPage.GoToLabel, DrawingPage.ScaleViewLabel, DrawingPage.RemoveViewLabel })
         {
             var box = Item(ui, DrawingPage.PageItem(label));
-            Assert.True(box.X >= 0 && box.Z <= 390 && box.W <= 844 && box.W - box.Y >= WindowUi.MinimumControlHeight - 0.5f, $"{label} {box} is out of the display or lower than 44 pixels.");
+            Assert.True(box.X >= 0 && box.Z <= 390 && box.W <= 844 && box.W - box.Y >= AppWindow.LeastHeight - 0.5f, $"{label} {box} is out of the display or lower than 44 pixels.");
             Assert.True(box.W <= paper.Y, $"{label} {box} is on the paper {paper}.");
         }
     }

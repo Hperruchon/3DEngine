@@ -44,7 +44,7 @@ public sealed class SpaceToolsTests
         // Row B2.9: the command field shows a command only with a text.
         Assert.All(seen.Where(command => command != "Circle here"), command => Assert.True(WindowFrame.TextOf(tools.KeyOf(command)) is not null, $"{command} has no text."));
 
-        void See() => seen.UnionWith(screen.Ui.Commands([new LiveBody(screen.Lid, "Extrude", "Couvercle", true), new LiveBody(screen.Box, "Extrude", "Boîte", true)], screen.Selection).Select(command => command.Name));
+        void See() => seen.UnionWith(screen.Ui.Commands.Of([new LiveBody(screen.Lid, "Extrude", "Couvercle", true), new LiveBody(screen.Box, "Extrude", "Boîte", true)], screen.Selection).Select(command => command.Name));
     }
 
     // Each tool of a sketch is in « Dessiner », so a phone has them all in the bar and in "Plus".
