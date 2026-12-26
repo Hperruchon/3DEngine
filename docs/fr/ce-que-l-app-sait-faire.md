@@ -71,6 +71,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
+| Dire si le fusible tient pendant le mouvement, si un fil chauffe trop, et combien de temps la pile tient | Agent |
 | Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Un seul essai pour l'instant, donc au mieux « ça dépend » | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |

@@ -1,3 +1,4 @@
+using Design.Electric;
 using Design.Mechanics;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
@@ -13,30 +14,35 @@ public class MotorWordTests
     private const double Degree = SineCosine.Degree;
     private const double OneKilogramCentimetre = 0.0980665;
 
-    private static readonly MotorRow Servo = new(7.4, 2.5, 0.15, 1.9123, 312.5 * Degree, 5 * OneKilogramCentimetre);
-    private static readonly MotorRow ServoAt6 = new(6, 2, 0.13, 1.6181, 252.1 * Degree, 4 * OneKilogramCentimetre);
+    private static readonly MotorRow Servo = new(7.4, 2.5, 1.9123, 0.15, 312.5 * Degree), ServoAt6 = new(6, 2, 1.6181, 0.13, 252.1 * Degree);
+
+    // The rated effort of the servo at each voltage.
+    private static double RatedOf(MotorRow row) => (row == Servo ? 5 : 4) * OneKilogramCentimetre;
+
+    // The usual spread of an effort, when the sheet has no tolerance.
+    internal static LowHigh WithSpread(double least, double? most = null) => new(0.9 * least, null, 1.1 * (most ?? least), ValueState.Sheet);
 
     // The two protections of the servo: above 80 % of its blocked effort, or above 2 A, for 2 s. The sheet prints 8 kg.cm for each ampere.
-    private static TimedLimit[] Protections(MotorRow row) => [TimedLimit.PartOfBlocked(row, 0.8, 2), TimedLimit.Current(row, 2, 8 * OneKilogramCentimetre, 2)];
+    private static TimedLimit[] Protections(MotorRow row) => [new(WithSpread(0.8 * row.StallTorque), 2), new(WithSpread((2 - row.FreeAmps) * 8 * OneKilogramCentimetre, (2 - row.FreeAmps) * row.TorquePerAmp), 2)];
 
     private static string Word(Verdict? word) => word is { } known ? Verdicts.Token(known) : "does not act";
 
     [Fact]
     public void The_Row_Of_A_Servo_Gives_The_Numbers_Of_Case_DAT_101()
     {
-        var at6 = Servo.At(6);
+        // The line of the row of 7.4 V at 6 V.
+        var amps = 6 / Servo.Ohm;
+        var (stall, free) = (Servo.TorquePerAmp * (amps - Servo.FreeAmps), (6 - Servo.FreeAmps * Servo.Ohm) / Servo.VoltsPerSpeed);
         MotionCase.Judge("DAT-101.json", new()
         {
-            ["resistance"] = Servo.Resistance,
-            ["effort for each ampere"] = Servo.EffortForEachAmpere,
-            ["voltage for each speed"] = Servo.VoltsForEachSpeed,
-            ["6 V: blocked current"] = at6.BlockedCurrent,
-            ["6 V: blocked effort"] = at6.BlockedEffort,
-            ["6 V: free speed"] = at6.FreeSpeed / Degree,
+            ["resistance"] = Servo.Ohm,
+            ["effort for each ampere"] = Servo.TorquePerAmp,
+            ["voltage for each speed"] = Servo.VoltsPerSpeed,
+            ["6 V: blocked current"] = amps,
+            ["6 V: blocked effort"] = stall,
+            ["6 V: free speed"] = free / Degree,
         });
-        Assert.True(at6.Line.Stall < ServoAt6.Line.Stall && at6.Line.LastSpeed < ServoAt6.Line.LastSpeed);
-        var sheet = new MotorSheet([Servo, ServoAt6]);
-        Assert.Equal((Servo, ServoAt6, null), (sheet.RowOf(7.4), sheet.RowOf(6), sheet.RowOf(12)));
+        Assert.True(stall < ServoAt6.StallTorque && free < ServoAt6.FreeSpeed);
     }
 
     // Case DAT-102: the rule of 2 A for 2 s, with an effort of 3 s.
@@ -49,13 +55,13 @@ public class MotorWordTests
         Assert.Null(rule.Word((1.52, 1)));
         // The last instant of the rule counts, also as a sum of small times.
         Assert.Equal(Verdict.Refused, rule.Word([.. Enumerable.Repeat((1.7, 0.1), 20)]));
-        Assert.Equal((1.3769, 1.6828), (Math.Round(0.9 * 0.8 * Servo.BlockedEffort, 4), Math.Round(Protections(Servo)[0].Effort.High!.Value, 4)));
+        Assert.Equal((1.3769, 1.6828), (Math.Round(0.9 * 0.8 * Servo.StallTorque, 4), Math.Round(Protections(Servo)[0].Effort.High!.Value, 4)));
     }
 
     [Fact]
     public void The_Rated_Effort_Of_A_Servo_Has_The_Words_Of_Case_DAT_103()
     {
-        LowHigh Rated(MotorRow row) => TimedLimit.WithSpread(row.RatedEffort!.Value);
+        LowHigh Rated(MotorRow row) => WithSpread(RatedOf(row));
         string WordOf(double effort, MotorRow row) => Word(EffortInTime.Word([(effort, 1)], ValueState.Typed, Rated(row), [], noEnd: true));
         MotionCase.Judge("DAT-103.json", new()
         {
@@ -72,7 +78,7 @@ public class MotorWordTests
 
     // The word of an effort that a function holds. The list of a hold with no duration has no known time, so no rule of 2 s acts.
     private static string Held(double effort, bool noEnd, MotorRow row) =>
-        Word(EffortInTime.Word([(effort, 0)], ValueState.Typed, TimedLimit.WithSpread(row.RatedEffort!.Value), Protections(row), noEnd));
+        Word(EffortInTime.Word([(effort, 0)], ValueState.Typed, WithSpread(RatedOf(row)), Protections(row), noEnd));
 
     [Fact]
     public void A_Held_Mass_Has_The_Words_Of_Case_MOT_35()
@@ -87,8 +93,8 @@ public class MotorWordTests
             ["0.2 kg: effort"] = Effort(0.2),
             ["6 V: low limit for 2 s"] = Low(ServoAt6),
             ["6 V: high limit for 2 s"] = High(ServoAt6),
-            ["6 V: low limit with no end"] = TimedLimit.WithSpread(ServoAt6.RatedEffort!.Value).Low!.Value,
-            ["6 V: high limit with no end"] = TimedLimit.WithSpread(ServoAt6.RatedEffort!.Value).High!.Value,
+            ["6 V: low limit with no end"] = WithSpread(RatedOf(ServoAt6)).Low!.Value,
+            ["6 V: high limit with no end"] = WithSpread(RatedOf(ServoAt6)).High!.Value,
         }, new Dictionary<string, string>
         {
             ["1.2 kg: word"] = Held(Effort(1.2), true, Servo),
@@ -101,7 +107,7 @@ public class MotorWordTests
     private static readonly LinkedParts Arm = Row(new(0, -9.81, 0), (JointKind.Pivot, At(0),
         new(new BodyMass(0.0992, new(0.1, 0, 0), new(0, 0, 0.0992 * (0.2 * 0.2 + 0.02 * 0.02) / 12, 0, 0, 0)) + new BodyMass(0.5, new(0.2, 0, 0), default), ValueState.Typed)));
 
-    private static JointMotor Motor(JointOrder order, int joint = 0) => new(joint, new(0.024, 0.05), Servo.Line, order, ValueState.Typed);
+    private static JointMotor Motor(JointOrder order, int joint = 0) => new(joint, new(0.024, 0.05), SpeedLine.Of(Servo.StallTorque, Servo.FreeSpeed), order, ValueState.Typed);
 
     [Fact]
     public void An_Arm_That_Comes_To_Level_Has_The_Words_Of_Case_MOT_36()
@@ -110,7 +116,7 @@ public class MotorWordTests
         var order = JointOrder.Hold(Math.PI / 2).GoTo(0, 60).Wait(1);
         var load = MotorLoad.Of(new MotionStep(Arm, [], [], motors: [Motor(order)]), OutsideTimes.None, 61, out _)![0]!;
         var effort = Math.Abs(load.Efforts[^1].Effort);
-        MotionCase.Judge("MOT-36.json", new() { ["effort, level"] = effort, ["part of the rated effort"] = effort / Servo.RatedEffort!.Value },
+        MotionCase.Judge("MOT-36.json", new() { ["effort, level"] = effort, ["part of the rated effort"] = effort / RatedOf(Servo) },
             new Dictionary<string, string> { ["no duration: word"] = Held(effort, false, Servo), ["with no end: word"] = Held(effort, true, Servo) });
         // At « relâche » the arm falls.
         var motion = new MotionStep(Arm, [], [], motors: [Motor(JointOrder.Hold(0).Release(1))]);
@@ -121,7 +127,7 @@ public class MotorWordTests
     public void A_Short_Effort_Has_The_Words_Of_Case_MOT_37()
     {
         (double, double)[] efforts = [(1, 1), (0.2, 9)];
-        var rated = TimedLimit.WithSpread(0.4903);
+        var rated = WithSpread(0.4903);
         var squares = efforts.Sum(part => part.Item1 * part.Item1 * part.Item2) / efforts.Sum(part => part.Item2);
         MotionCase.Judge("MOT-37.json", new() { ["mean"] = Math.Sqrt(squares) }, new Dictionary<string, string>
         {

@@ -29,10 +29,6 @@ public readonly record struct MotorRow(double Volts, double StallAmps, double St
     // The driver switches the voltage on for the part of the time that the motion needs. So the supply gives the current of the motor times this part.
     public double SupplyAmps(double torque, double speed, double volts) => AmpsFor(torque) * Math.Min(1, VoltsFor(torque, speed) / volts);
 
-    // The motor that turns behind its driver, as the circuit sees it. The driver switches the voltage on for the part "duty" of the time, so the
-    // current of the circuit is the current of the motor times duty.
-    public Load Turning(int plus, int minus, double duty, double speed)
-        => new(plus, minus, LoadKind.Ohm, Ohm / (duty * duty), VoltsPerSpeed * Math.Abs(speed) / duty);
 }
 
 // The rows of one sheet, for each voltage of the motor. Between two rows, each number of the row changes in a straight line (docs/design/sheets/electronique.md,
@@ -63,6 +59,18 @@ public sealed class MotorRows
         var row = next < 0 ? rows[^1] : next == 0 ? rows[0] : Between(rows[next - 1], rows[next], volts);
         return knowsFreeAmps ? row : row with { FreeAmps = freePart * row.FreeAmpsLimit };
     }
+
+    // The most that the motor takes from the circuit for a torque, at each voltage from low to high. Between two rows, the free current and the torque for each ampere change in one direction,
+    // so the ends and the rows between them are enough.
+    public double MostAmps(double low, double high, double torque, double freePart)
+    {
+        var all = Between(low, high, freePart);
+        return all.Max(row => row.FreeAmps) + Math.Abs(torque) / all.Min(row => row.TorquePerAmp);
+    }
+
+    // The rows for each voltage from low to high: the ends, and what is between them.
+    public MotorRow[] Between(double low, double high, double freePart)
+        => [At(low, freePart), At(high, freePart), .. rows.Where(row => row.Volts > low && row.Volts < high).Select(row => At(row.Volts, freePart))];
 
     private static MotorRow Between(MotorRow low, MotorRow high, double volts)
     {
@@ -100,6 +108,11 @@ public sealed class MotorEnds
     // The highest voltage that a motor between the two needs. The weak one is the worst when it drives. A motor that brakes is worse with less friction, with more speed or with more torque, so
     // each choice counts.
     public double Need(double volts, double torque, double speed) => Each(volts).Max(row => row.VoltsFor(torque, speed));
+
+    // The least that a motor which drives and follows its order takes, at each voltage from low to high. Its driver takes only what the motion needs. With a small torque, the weak one can take
+    // less than the strong one, so each choice counts.
+    public double LeastAmps(double low, double high, double torque, double speed)
+        => needs.SelectMany(rows => rows.Between(low, high, 0).Concat(rows.Between(low, high, 1))).Min(row => row.SupplyAmps(torque, speed, high));
 
     // If a motor between the two can send current back. It brakes with more than its friction, and it turns so fast that it makes more voltage than its current needs. Least and most are the two
     // ends of the size of its torque. One choice can have the first and another choice the second: a motor between them then has the two.

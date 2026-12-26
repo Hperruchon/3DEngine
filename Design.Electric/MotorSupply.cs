@@ -13,8 +13,8 @@ public readonly record struct MotorVoltage(double Volts, double Needed, double A
     public double Margin => Volts - Needed;
 }
 
-// The voltages at one instant, and the current that leaves each source.
-public sealed record SupplyInstant(IReadOnlyList<MotorVoltage> Motors, IReadOnlyList<double> SourceAmps);
+// The voltages at one instant, and the current that leaves each source. Amps holds what each motor takes, then each load of constant power.
+public sealed record SupplyInstant(IReadOnlyList<MotorVoltage> Motors, IReadOnlyList<double> SourceAmps, IReadOnlyList<double> Amps);
 
 // The voltage of motors that move together (docs/design/sheets/electronique.md, section 4.14). The circuit is solved one time for each load whose current changes with
 // its voltage: 1 mA in this load lowers each voltage by a known part. Each instant of a motion then needs no matrix.
@@ -32,6 +32,8 @@ public sealed class MotorSupply
     private readonly double[] openAmps;
     private readonly double[,] drops;
     private readonly double[,] shares;
+    private readonly double[] openWires;
+    private readonly double[,] wireShares;
 
     private MotorSupply(int motors, double[] watts, CircuitSolution open, CircuitSolution[] each, int[] changing)
     {
@@ -45,6 +47,15 @@ public sealed class MotorSupply
                 drops[at, by] = (openVolts[at] - each[by].LoadVolts[changing[at]]!.Value) / SmallAmps;
             for (var source = 0; source < openAmps.Length; source++)
                 shares[source, by] = (each[by].SourceAmps[source]!.Value - openAmps[source]) / SmallAmps;
+        }
+
+        // A conductor whose current nobody knows gives NaN, and no limit holds it.
+        openWires = [.. open.ConductorAmps.Select(amps => amps ?? double.NaN)];
+        wireShares = new double[openWires.Length, changing.Length];
+        for (var wire = 0; wire < openWires.Length; wire++)
+        {
+            for (var by = 0; by < changing.Length; by++)
+                wireShares[wire, by] = ((each[by].ConductorAmps[wire] ?? double.NaN) - openWires[wire]) / SmallAmps;
         }
     }
 
@@ -64,6 +75,13 @@ public sealed class MotorSupply
 
     // The voltage of a motor when no motor turns and no load of constant power is on.
     public double OpenVolts(int motor) => openVolts[motor];
+
+    // A motor sends its current through this conductor.
+    public bool HasMotor(int conductor) => Enumerable.Range(0, motors).Any(motor => !(Math.Abs(wireShares[conductor, motor]) < 1e-6));
+
+    // The size of the current of each conductor at an instant, when the motors take these currents.
+    public double[] ConductorAmps(SupplyInstant at, IReadOnlyList<double> motorAmps)
+        => [.. openWires.Select((open, wire) => Math.Abs(open + Enumerable.Range(0, at.Amps.Count).Sum(by => wireShares[wire, by] * (by < motors ? motorAmps[by] : at.Amps[by]))))];
 
     // One instant, with the motors in the order of Of. It starts at the voltages with no current, so it comes to the highest solution, as CircuitSolver does. Null: a voltage
     // falls, or the voltages do not settle. This proves nothing. A motor that is null takes no current and gets no answer.
@@ -89,7 +107,7 @@ public sealed class MotorSupply
             }
             if (change < SettledVolts)
                 return new([.. turning.Select((one, i) => one is { } motor ? new MotorVoltage(volts[i], RowOf(motor, volts[i]).VoltsFor(motor.Torque, motor.Speed), amps[i], motor.Rows.Knows(volts[i])) : default)],
-                    [.. openAmps.Select((open, source) => open + Enumerable.Range(0, amps.Length).Sum(by => shares[source, by] * amps[by]))]);
+                    [.. openAmps.Select((open, source) => open + Enumerable.Range(0, amps.Length).Sum(by => shares[source, by] * amps[by]))], amps);
         }
         return null;
     }

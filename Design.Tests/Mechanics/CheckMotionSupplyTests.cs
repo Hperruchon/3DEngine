@@ -23,9 +23,13 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         Value("slideFriction", friction, "N.m"), Value("gearLimit", "100", "N.m"), Value("play", "0.001", "deg"), Value("voltsLow", "4", "V"), Value("voltsHigh", "8.4", "V"),
     ]), "\"reference\":\"ST-1\",\"pins\":[{\"id\":\"p\",\"role\":\"plus\",\"state\":\"sheet\",\"source\":\"test\"},{\"id\":\"m\",\"role\":\"minus\",\"state\":\"sheet\",\"source\":\"test\"}],");
 
+    // A fuse that holds two times its rating for 2 s, and that is open after 3 s.
+    private const string Times = "\"tables\":[{\"key\":\"rows\",\"columns\":[{\"key\":\"percent\",\"unit\":\"%\"},{\"key\":\"shortestSeconds\",\"unit\":\"s\"},{\"key\":\"longestSeconds\",\"unit\":\"s\"}],"
+        + "\"rows\":[[\"200\",\"2\",\"3\"],[\"900\",\"0.05\",\"0.1\"]],\"state\":\"sheet\",\"source\":\"test\"}],";
+
     // An arm of 100 mm and 100 g that a servo lifts from level to vertical, with a source and two wires.
     private async Task<(CalculationAnswer Answer, ResultLine? Supply)> Check(string source = "supply", string values = "voltsLow 7.1 V, voltsHigh 7.2 V, ampsRated 5 A, ampsLimitMax 5 A, takesCurrentBack yes", string seconds = "1",
-        string? length = "300", string ohm = "0.05", bool wired = true, string? sheet = null, Func<WiringProject, Guid, Guid, Guid, Task>? change = null)
+        string? length = "300", string ohm = "0.05", bool wired = true, string? sheet = null, Func<WiringProject, Guid, Guid, Guid, Task>? change = null, string? fuse = null, string first = "0", string wait = "", string core = "coreMm2 0.33 mm2, coreDiameter 0.8 mm, outerDiameter 1.6 mm")
     {
         var project = new MachineReaderTests.Project();
         var trunk = await project.Box((-10, -10, -10), (20, 20, 20));
@@ -37,8 +41,15 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         {
             part = await wiring.Applied(new AddComponentCommand { ComponentName = "Servo", SheetId = servo }, "componentId");
             var power = await wiring.Part(source, "p plus, m minus", values);
-            var wire = await wiring.Sheet(WiringProject.Text("wire", values: $"ohmPerMetre20 {ohm} ohm/m, coreMm2 0.33 mm2, coreDiameter 0.8 mm, outerDiameter 1.6 mm, insulationCelsius 200 C"));
-            await wiring.Wire(power, "p", part.Value, "p", wire, length);
+            var wire = await wiring.Sheet(WiringProject.Text("wire", values: $"ohmPerMetre20 {ohm} ohm/m, {core}, insulationCelsius 200 C"));
+            var (from, pin) = (power, "p");
+            if (fuse is not null)
+            {
+                (from, pin) = (await wiring.Applied(new AddComponentCommand { ComponentName = "Fuse", SheetId = await wiring.Sheet(WiringProject.Text("fuse", "a none, b none", $"amps {fuse} A, voltsMax 32 V, breakingAmps 1000 A, ohmCold 0.01 ohm", more: Times)) }, "componentId"), "b");
+                await wiring.Wire(power, "p", from, "a", wire, "10");
+            }
+
+            await wiring.Wire(from, pin, part.Value, "p", wire, length);
             await wiring.Wire(part.Value, "m", power, "m", wire, length);
             await (change?.Invoke(wiring, power, part.Value, wire) ?? Task.CompletedTask);
         }
@@ -47,7 +58,7 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         var motion = await project.Do(new AddMotionCommand
         {
             MotionName = "Lift", HeldBodyIds = trunk.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1, AllowedTurn = "1",
-            Orders = $$"""[{"do":"start","axis":"joint:{{pivot}}","at":"0","unit":"deg"},{"do":"moveTo","axis":"joint:{{pivot}}","to":"-90","unit":"deg","in":"{{seconds}}"}]""",
+            Orders = $$"""[{"do":"start","axis":"joint:{{pivot}}","at":"{{first}}","unit":"deg"},{"do":"moveTo","axis":"joint:{{pivot}}","to":"-90","unit":"deg","in":"{{seconds}}"}{{wait}}]""",
         }, "motionId");
         var answer = (await project.Session.Query<CalculationAnswer>(new CheckMotionQuery { MotionId = motion, Volts = 7.4 })).Result!;
         foreach (var line in answer.Lines)
@@ -74,6 +85,56 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         Assert.StartsWith(reason ?? string.Empty, supply.Reason ?? string.Empty, StringComparison.Ordinal);
         Assert.Equal(word == "good", answer.Lines.All(line => line.Verdict == Verdict.Good));
         Assert.Contains(MotorSupplyCheck.NotInMotion, answer.NotCounted);
+    }
+
+    private static ResultLine Line(CalculationAnswer answer, string name) => answer.Lines.First(line => line.Name.StartsWith(name, StringComparison.Ordinal));
+
+    // ADR-0411: the arm goes from its lowest place through level to its highest place, then it waits. Level needs 0.34 A, and the two ends need the free current only.
+    [Theory]
+    // A peak above the rating that the fuse holds, and the same peak six times longer.
+    [InlineData("0.25", "90", "1.6", "8", "good", null)]
+    [InlineData("0.25", "90", "10", "50", "depends", MotionCurrents.FuseCanOpen)]
+    // More than two times the rating for more than 3 s.
+    [InlineData("0.01", "90", "10", "50", "refused", MotionCurrents.FuseOpens)]
+    // The arm can stay level before the motion, and 0.34 A are more than 75 % of the rating.
+    [InlineData("0.36", "0", "1", "1", "depends", MotionCurrents.FuseInHold)]
+    public async Task Each_Word_Of_The_Fuse(string rating, string from, string seconds, string wait, string word, string? reason)
+    {
+        var (answer, supply) = await Check(fuse: rating, first: from, seconds: seconds, wait: $$""",{"do":"wait","for":"{{wait}}"}""");
+        var fuse = Line(answer, "fuse");
+        Assert.Equal((word, reason), (Verdicts.Token(fuse.Verdict), fuse.Reason));
+        // The fuse is in series with the motor, and a current can be 1 % higher between two instants.
+        Assert.Equal(1.01 * Number(supply!, "highest current"), Number(fuse, "highest current"), 1e-9);
+        // A fuse that opens stops the motor.
+        Assert.Equal((word == "good", word == "good"), (supply!.Verdict == Verdict.Good, Line(answer, "motor").Verdict == Verdict.Good));
+    }
+
+    // A thin wire. Its heat does not change the word of the motor.
+    [Theory]
+    [InlineData("5", "good", null)]
+    [InlineData("11", "depends", MotionCurrents.WireInHold)]
+    [InlineData("20", "depends", MotionCurrents.WireIsHot)]
+    public async Task Each_Word_Of_The_Heat_Of_A_Wire(string ohm, string word, string? reason)
+    {
+        var (answer, supply) = await Check(ohm: ohm, length: "30");
+        Assert.Equal(Verdict.Good, supply!.Verdict);
+        Assert.All(answer.Lines.Where(line => line.Name.StartsWith("heat", StringComparison.Ordinal)), line => Assert.Equal((word, reason), (Verdicts.Token(line.Verdict), line.Reason)));
+        Assert.Equal(word != "depends", Number(Line(answer, "heat"), "highest temperature of the wire") < 40);
+    }
+
+    // A battery of 1 Ah: an old one gives 0.72 Ah for the highest mean current, and a new one 1 Ah for the lowest one.
+    [Theory]
+    [InlineData("100", "depends", MotionCurrents.OldBattery)]
+    [InlineData("300", "depends", MotionCurrents.BatteryCanBeEmpty)]
+    [InlineData("1000", "refused", MotionCurrents.BatteryIsEmpty)]
+    public async Task The_Time_Of_The_Battery_Uses_The_Mean_Current_Of_The_Motion(string minutes, string word, string reason)
+    {
+        var (answer, supply) = await Check("battery", "voltsFull 7.4 V, voltsEmpty 7.1 V, ohmLow 0.01 ohm, ohmHigh 0.01 ohm, ampsLong 5 A, capacityAh 1 Ah",
+            change: async (wiring, _, _, _) => await wiring.Applied(new SetElectricConditionsCommand { AmbientCelsius = "25", WantedMinutes = minutes }));
+        var time = Line(answer, "time of the battery");
+        Assert.Equal((Verdict.Good, word, reason), (supply!.Verdict, Verdicts.Token(time.Verdict), time.Reason));
+        Assert.Equal(60 * 0.72 / (1.01 * Number(supply, "mean current from the source, at most")), Number(time, "time of the battery, at least"), 1e-6);
+        Assert.Equal(60 * 1.01 / Number(supply, "mean current from the source, at least"), Number(time, "time of the battery, at most"), 1e-6);
     }
 
     // The voltage by hand: 7.1 V less the current of the weak motor through its two wires. The battery gives the voltage where the motion starts to work.

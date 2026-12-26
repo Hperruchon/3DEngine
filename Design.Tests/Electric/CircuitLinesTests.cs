@@ -79,7 +79,8 @@ public class CircuitLinesTests
                 }
                 return motor;
             case "ELE-07":
-                Circuit turning = new(3, [new(1, 2, 0.3)], [new(1, 0, 7.4, 0)], [Servo.Turning(2, 0, 0.8, 3)]);
+                // The driver switches the voltage on for 0.8 of the time, and the motor turns at 3 rad/s.
+                Circuit turning = new(3, [new(1, 2, 0.3)], [new(1, 0, 7.4, 0)], [new(2, 0, LoadKind.Ohm, Servo.Ohm / (0.8 * 0.8), Servo.VoltsPerSpeed * 3 / 0.8)]);
                 var amps = CircuitSolver.Solve(turning).SourceAmps[0]!.Value;
                 return new() { ["voltage at the driver"] = CircuitSolver.Solve(turning).LoadVolts[0]!.Value, ["current in the motor"] = amps / 0.8, ["current from the source"] = amps };
             case "ELE-09":
@@ -188,7 +189,6 @@ public class CircuitLinesTests
         Assert.Equal(Servo.VoltsFor(0, 3), Servo.VoltsFor(0, -3));
         // The friction of the motor helps it to brake: the case ELE-41 has this need.
         Assert.Equal(3 * Servo.VoltsPerSpeed - (1 / Servo.TorquePerAmp - Servo.FreeAmps) * Servo.Ohm, Servo.VoltsFor(1, -3), 1e-9);
-        Assert.Equal(Servo.Turning(1, 0, 0.8, 3), Servo.Turning(1, 0, 0.8, -3));
         Assert.Contains("StallAmps", Servo.ToString());
         Assert.Equal(Verdict.Refused, CircuitChecks.SourceVoltage(-48));
     }

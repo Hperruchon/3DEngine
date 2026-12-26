@@ -245,6 +245,8 @@ refused, or an answer does not have its shape, the test fails.
 - **Check the voltage of a motor in its motion.** Give `componentId` to `AddMotor`, connect the wires, then use `CheckMotion`. Each such motor has a line `supply of the motor`, with its voltage, the voltage that it needs and
   the instant of the worst moment (ADR-0410). `refused`: the strongest motor of this sheet is also late. `depends`: read the reason. With a battery, the line can give the lowest voltage that works. With no wire, `notCounted`
   says that the voltage of the sheet counts.
+  The parts that get the current of a motor have their lines too (ADR-0411): `fuse`, `heat of the wire`, and `time of the battery` when the project wants a time (`SetElectricConditions`, `wantedMinutes`).
+  They are for a motion that starts again with no pause, and for a machine that stays at its first or its last place. Say it when you say the word.
 - **Check if a machine stands.** `CheckStance` takes the `bodyId` of one body. The machine is this body and all that joints hold to it, at its present place. Give the floor and the material of
   the feet first. The first line is the answer for the person: it stands, it falls, it depends or not known, then how much more the floor can lean and the push that moves it, then the
   reason. Say this sentence. The other lines have the numbers: the friction that it needs, the load on each place that touches, the hold of each joint, and the range of the risk when a small

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Design.Electric;
 using Design.Mechanics;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
@@ -50,7 +51,8 @@ public class MotorTests
     }
 
     // Case MOT-08: a small motor of 12 V, 2 ohms and 0.02 N.m for each ampere.
-    private static readonly MotorRow Small = new(12, 6, 0, 0.12, 600, null);
+    private static readonly MotorRow Small = new(12, 6, 0.12, 0, 600);
+    private static readonly SpeedLine SmallLine = SpeedLine.Of(Small.StallTorque, Small.FreeSpeed);
     private const double SmallRotor = 1e-5;
 
     internal static LinkedParts Wheel(double inertia) => Row(default, (JointKind.Pivot, At(0), new(new(1, default, new(0, 0, inertia, 0, 0, 0)), ValueState.Typed)));
@@ -58,14 +60,14 @@ public class MotorTests
     [Fact]
     public void A_Motor_Alone_Speeds_Up_As_In_Case_MOT_08()
     {
-        var motion = With(Wheel(0), Motor(new(1), Small.Line, SmallRotor, Turning(Fast)));
+        var motion = With(Wheel(0), Motor(new(1), SmallLine, SmallRotor, Turning(Fast)));
         MotionCase.Judge("MOT-08.json", new()
         {
-            ["stall effort"] = Small.Line.Stall,
+            ["stall effort"] = SmallLine.Stall,
             ["speed with no load"] = Settle(motion, Start([0], [599.99]), 0.6, 1e-2, step => [step.End.Speeds[0]])[0],
             ["speed after 0.05 s"] = Settle(motion, Start([0]), 0.05, 1e-2, step => [step.End.Speeds[0]])[0],
         });
-        Assert.Equal((2, 0.02, 0.02), (Small.Resistance, Small.EffortForEachAmpere, Small.VoltsForEachSpeed));
+        Assert.Equal((2, 0.02, 0.02), (Small.Ohm, Small.TorquePerAmp, Small.VoltsPerSpeed));
     }
 
     // Cases MOT-09 and MOT-10: 5 kg on a drum with a radius of 20 mm, and a ratio of 30.
@@ -83,8 +85,8 @@ public class MotorTests
         MotionCase.Judge("MOT-09.json", new()
         {
             ["effort to hold"] = hold,
-            ["current"] = hold / Small.EffortForEachAmpere,
-            ["steady speed up"] = Settle(With(load, Motor(Drum(1), Small.Line, SmallRotor, Turning(Fast))), Start([0]), 3, 2e-9, step => [step.End.Speeds[0]])[0],
+            ["current"] = hold / Small.TorquePerAmp,
+            ["steady speed up"] = Settle(With(load, Motor(Drum(1), SmallLine, SmallRotor, Turning(Fast))), Start([0]), 3, 2e-9, step => [step.End.Speeds[0]])[0],
             ["acceleration at stall effort"] = Of(0.12),
         });
     }
@@ -359,7 +361,7 @@ public class MotorTests
         var steady = Limit(effort => Acceleration(Of(1e-6, effort), 0.001) > 0);
         Assert.Null(Of(5e-7, 0.03).Next(Start([0], [0.001]), 1e-5, out var fault));
         Assert.Equal(MotionFault.Jams, fault);
-        var (follow, reason) = FollowedOrder.Of(With(Sliding(5, Gravity), Motor(screw, Small.Line, 5e-7, JointOrder.Hold(0).GoTo(0.01, 1))), OutsideTimes.None, Start([0]), 1, 1e-4);
+        var (follow, reason) = FollowedOrder.Of(With(Sliding(5, Gravity), Motor(screw, SmallLine, 5e-7, JointOrder.Hold(0).GoTo(0.01, 1))), OutsideTimes.None, Start([0]), 1, 1e-4);
         Assert.Equal((null, MotionFault.Jams), (follow, reason));
         MotionCase.Judge("MOT-40.json", new()
         {
@@ -457,7 +459,7 @@ public class MotorTests
     }
 
     // The limits of the effort with no end, and with the smaller of the two rules for 2 s.
-    private static readonly LowHigh NoEnd = TimedLimit.WithSpread(0.4903325);
+    private static readonly LowHigh NoEnd = MotorWordTests.WithSpread(0.4903325);
     private static readonly TimedLimit[] Timed = [new(new(1.306, null, 1.656, ValueState.Sheet), 2)];
 
     // The word of the leg in one run: the worst of the two motors, for the order and for the effort.
@@ -533,9 +535,9 @@ public class MotorTests
             (JointKind.Slider, At(0), Point(5, default)), (JointKind.Pivot, At(0), Point(0.3, new(0.2, 0, 0.1))), (JointKind.Pivot, At(0.2), Point(0.2, new(0.1, 0.05, 0))));
         MotionStep Of(JointOrder second) => new(linked, [], [], motors:
         [
-            Motor(Transmission.ScrewWithFriction(2e-3, 7e-3, 0.2), Small.Line, 1e-5, JointOrder.Hold(0).GoTo(0.01, 0.1).GoTo(0, 0.1), 1e-3),
+            Motor(Transmission.ScrewWithFriction(2e-3, 7e-3, 0.2), SmallLine, 1e-5, JointOrder.Hold(0).GoTo(0.01, 0.1).GoTo(0, 0.1), 1e-3),
             Servo(second, joint: 1),
-            Motor(new Transmission(1 / 30.0, 0.8, 0.7), Small.Line, SmallRotor, JointOrder.Hold(0.1).GoTo(0.5, 0.07).Wait(0.1), 1e-3, 2),
+            Motor(new Transmission(1 / 30.0, 0.8, 0.7), SmallLine, SmallRotor, JointOrder.Hold(0.1).GoTo(0.5, 0.07).Wait(0.1), 1e-3, 2),
         ]);
         var motion = Of(JointOrder.Hold(0).Turn(1, 0.1).Release(0.1));
         var numbers = new List<double>();

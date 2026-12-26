@@ -1,13 +1,13 @@
 ---
 id: 0410
 title: CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor
-status: Accepted
+status: Amended
 topic: Calculation, electricity
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0815']
-amended-by: []
+amended-by: ['0411']
 enforced-by: Design.Tests/Mechanics/CheckMotionSupplyTests.cs
 notes: Row S6.5, TASK-0826. MotorSupplyTests holds the cases ELE-41 to ELE-44, ELE-46 and ELE-50. Another agent reviews it, because it can say "good" (ADR-0824).
 ---
@@ -56,8 +56,9 @@ Good: an agent finds a wire that is too thin, with its instant, in the same answ
 
 Bad: a real driver takes less current than this calculation, so "depends" comes a little too early. The heat of the wires is the one of blocked motors, which is more than the real one.
 
-Next: S6.6 shows the line. S6.9 adds the fuse, the heat and the battery time with the motion.
+Next: S6.6 shows the line. ADR-0411 adds the fuse, the heat and the battery time with the motion.
 
 ## History
 
 - 2026-12-26 · TASK-0826 · Written.
+- 2026-12-26 · TASK-0828 · Item 2: when one motor of a circuit is late or a fuse can open, no other motor of the circuit is "good" (ADR-0411). Item 1: the least current of a motor uses each choice of its sheet.

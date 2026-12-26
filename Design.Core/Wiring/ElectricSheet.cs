@@ -1,6 +1,7 @@
 using Design.Contracts.Data;
 using Design.Core.Data;
 using Design.Core.Queries;
+using Design.Electric;
 using Design.Values;
 
 namespace Design.Core.Wiring;
@@ -79,6 +80,27 @@ internal sealed class ElectricSheet
         if (IsSupposed(value?.State))
             Supposed.Add(Input(key));
         return value?.Text;
+    }
+
+    // The times of a fuse at each part of its rating. A row with no shortest time can open at once. A sheet with no table that a person confirmed gives no row.
+    public IReadOnlyList<FuseRow> FuseRows()
+    {
+        if (Parts.Tables.FirstOrDefault(table => Usable(table.State)) is not { } table)
+            return [];
+        if (IsSupposed(table.State))
+            Supposed.Add(Input(table.Key));
+        int Place(string key) => table.Columns.ToList().FindIndex(column => column.Key == key);
+        var (percent, shortest, longest) = (Place("percent"), Place("shortestSeconds"), Place("longestSeconds"));
+        return [.. table.Rows.Select(row => new FuseRow(Real(row[percent])!.Value, shortest < 0 ? 0 : Real(row[shortest]) ?? 0, Real(row[longest])!.Value))];
+    }
+
+    // The models that the sheet of a fuse can be: one for each end of its rating. Null: nobody knows the rating.
+    public IReadOnlyList<FuseModel>? FuseModels()
+    {
+        if (Number("amps") is not { Low: { } low, High: { } high })
+            return null;
+        FuseModel Model(double rating) => new(rating, Number("voltsMax").Low ?? 0, Number("breakingAmps").Low ?? 0, FuseRows(), []);
+        return [Model(low), Model(high)];
     }
 
     // A number of a pin, or null when nobody knows it.

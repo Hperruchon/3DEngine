@@ -12,7 +12,7 @@ internal sealed record SolvedIsland(PowerIsland Island, Func<Judged, Judged> Cap
 internal sealed class PowerCheck
 {
     // What a wire touches: the plastic of a print, for a long time and at the most. A wire with a weaker insulation has its own limit.
-    private const double PrintKeeps = 54;
+    public const double PrintKeeps = 54;
     private const double PrintBends = 57;
 
     private readonly ElectricNets _nets;
@@ -34,6 +34,10 @@ internal sealed class PowerCheck
     public List<SolvedIsland> Islands { get; } = [];
 
     public PowerParts Parts => _parts;
+
+    public double Air => _air;
+
+    public double? WantedMinutes => _wantedMinutes;
 
     // The circuits only, with no line: a motion asks other questions than the blocked motors.
     public IReadOnlyList<SolvedIsland> Circuits()
@@ -383,20 +387,19 @@ internal sealed class PowerCheck
 
         private void FuseLine(int i, ElectricPart part)
         {
-            var (amps, volts, breaking) = (part.Sheet.Number("amps"), part.Sheet.Number("voltsMax").Low, part.Sheet.Number("breakingAmps").Low);
-            if (amps is not { Low: { } low, High: { } high } || state.Careful[i] is not { } careful)
+            var models = part.Sheet.FuseModels();
+            if (models is null || state.Careful[i] is not { } careful)
             {
-                check._lines.OfPart("fuse-current", Verdict.NotVerified, part, null, new("A"), amps is { Low: not null, High: not null } ? [] : [part.Sheet.Input("amps")]);
+                check._lines.OfPart("fuse-current", Verdict.NotVerified, part, null, new("A"), models is null ? [part.Sheet.Input("amps")] : []);
                 return;
             }
 
-            FuseModel Model(double rating) => new(rating, volts ?? 0, breaking ?? 0, [], []);
-            Verdict Word(double current) => FuseCheck.NormalCurrent([Model(low), Model(high)], current, check._air);
+            Verdict Word(double current) => FuseCheck.NormalCurrent(models, current, check._air);
             var word = Word(careful);
             if (word == Verdict.Refused)
                 word = island.HasMotor ? Verdict.Depends : state.Low!.Current(i, double.MaxValue).Together is { } solved && Word(Math.Abs(solved)) == Verdict.Refused ? Verdict.Refused : Verdict.NotVerified;
             var judged = Capped(island.Unknown(new(word, []), at => at.Careful[i] is { } one ? Word(one) >= word ? 1 : -1 : null));
-            check._lines.OfPart("fuse-current", judged.Word, part, null, new("A", careful, High: amps.Low) { Limit = judged.Limit, LimitOf = judged.LimitOf }, judged.Inputs);
+            check._lines.OfPart("fuse-current", judged.Word, part, null, new("A", careful, High: models[0].Amps) { Limit = judged.Limit, LimitOf = judged.LimitOf }, judged.Inputs);
         }
 
         // The highest voltage of the sources of the circuit is across an open switch or an open fuse.
