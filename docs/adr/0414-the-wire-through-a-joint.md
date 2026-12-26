@@ -40,7 +40,7 @@ Sheet `electronique`, 4.15, gives the rules for the length, the bend and the tub
 
 Good: a word "good" covers each angle of the travel.
 
-Bad: the rule is careful. Approximately one good travel in eight gets "depends" for its bend. A robot with several joints never gets "good".
+Bad: the rule of the bend looks at each angle alone. It supposes that a wire can keep its gentle shape from one angle to the next. A search on 2,717 travels found no wire that bends below the limit, and this is not a proof. The rule is careful. Approximately one good travel in eight gets "depends" for its bend. A robot with several joints never gets "good".
 
 ## History
 

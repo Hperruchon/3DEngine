@@ -61,6 +61,7 @@ A person knows if a wire between two parts of a joint is too short, bends too mu
 ## Progress
 
 - 2026-12-26: The query, its calculation blocks and its tests exist.
+- 2026-12-26: The two findings of the review are corrected.
 
 ## Outcome
 
@@ -73,4 +74,4 @@ Status: Active
 - Weakest: the rule of the bend is a rule in one plane, and it is careful.
 - Planted faults: two, the turn of the held clamp and the direction of the clamp that turns. The second one passed at first, so the scene "clamp turned back" is new. A test fails now for each.
 
-Self-review: the author read the diff. Another agent reviews it, because it can say "good".
+Self-review: the author read the diff. Another agent reviewed it: no false "good". It found a joint with equal stops that counted as a full turn, and a very large length that stopped the query. Both are corrected, with a test case.

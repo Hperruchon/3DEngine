@@ -188,7 +188,11 @@ internal sealed class WireMotion
         var (first, last) = (Clamp(section.First, section.First - 1), Clamp(section.Last, section.Last + 1));
         var (stay, move) = isFirst ? (last, first) : (first, last);
         var (lower, upper, now) = (Turn(joint.Limits!.Lower), Turn(joint.Limits.Upper), Turn(joint.Value));
-        var range = Turns.Divide(upper, lower) is var turn && turn.S == 0 && turn.C > 0 ? 2 * Math.PI : PlaneAngle.Of(turn.C, turn.S);
+        var turn = Turns.Divide(upper, lower);
+        var range = PlaneAngle.Of(turn.C, turn.S);
+        // The order of two near stops is exact, as in JointTree.InLimits: equal stops lock the joint, and an upper stop just below the lower one gives a full turn.
+        if (turn.C > 0 && Math.Abs(turn.S) < 1e-12)
+            range = Exact(joint.Limits.Upper.Sin, joint.Limits.Lower.Cos) < Exact(joint.Limits.Upper.Cos, joint.Limits.Lower.Sin) ? 2 * Math.PI : 0;
         var degrees = PlaneAngle.Of(lower.C, lower.S) / SineCosine.Degree;
         PlaneClamps? clamps = null;
         string? fault = null;
@@ -200,6 +204,7 @@ internal sealed class WireMotion
             clamps = new(stay.At.X, stay.At.Y, PlaneAngle.Of(from.X, from.Y), move.At.X, move.At.Y, PlaneAngle.Of(-to.X, -to.Y));
         return new(section, freeLength ?? drawn, freeLength is null, axis, stay.At, move.At, PlaneAngle.Of(lower.C, lower.S) - PlaneAngle.Of(now.C, now.S), range, degrees > 180 ? degrees - 360 : degrees, clamps, fault, []);
 
+        static Rational Exact(double a, double b) => Rational.FromDouble(a) * Rational.FromDouble(b);
         static (double C, double S) Turn(JointValue value) => Turns.Unit((value.Cos, value.Sin));
 
         // A clamp holds the wire along the line that the person drew to it on the same body. Out: the unit direction of the wire from the clamp into the section.

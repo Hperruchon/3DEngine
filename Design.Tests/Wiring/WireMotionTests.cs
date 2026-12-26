@@ -59,6 +59,8 @@ public sealed class WireMotionTests
     [InlineData("drawn too short", 0, "depends depends short", "-60 -60 26.8")]
     [InlineData("bend 40", 205, "depends depends bend", "0 60 36.1")]
     [InlineData("clamp turned back", 205, "good", "")]
+    [InlineData("locked", 170, "good", "")]
+    [InlineData("full circle", 170, "refused refused short", "270 270 30")]
     [InlineData("wall", 205, "depends depends tube", "10.3 60 ")]
     [InlineData("wall that turns", 205, "depends depends tube", "10.3 60 ")]
     [InlineData("wall far", 205, "good", "")]
@@ -77,11 +79,12 @@ public sealed class WireMotionTests
             "out of the plane" => [[-110, 0, 0], [-100, 0, 0], [100, 0, 20], [110, 0, 20]],
             "no direction" => [[-110, 0, 0], [-100, 0, 0], [100, 0, 0]],
             "drawn too short" => [[-110, 0, 0], [-100, 0, 0], [50, 86.6, 0], [55, 95.3, 0]],
+            "locked" or "full circle" => [[-110, 0, 0], [-100, 0, 0], [0, 100, 0], [0, 110, 0]],
             "clamp turned back" => [[-110, 0, 0], [-100, 0, 0], [100, 0, 0], [108.7, -5, 0]],
             _ => Line,
         };
-        var isBack = scene == "drawn too short";
-        var arm = await Arm.Of(points, 2, isBack ? -60 : 0, isBack ? 0 : 60, values: scene switch { "no diameter" => "", "out of the plane" => Known + ", twistMax 100 deg/m", _ => Known }, radius: scene == "bend 40" ? "40" : null,
+        var (lower, upper) = scene switch { "drawn too short" => (-60, 0), "locked" => (0, 0), "full circle" => (-180, 180), _ => (0, 60) };
+        var arm = await Arm.Of(points, 2, lower, upper, values: scene switch { "no diameter" => "", "out of the plane" => Known + ", twistMax 100 deg/m", _ => Known }, radius: scene == "bend 40" ? "40" : null,
             kind: scene == "slider" ? JointRecord.Slider : JointRecord.Pivot, isTurningFirst: scene == "turning clamp first");
         var project = arm.Project;
         Guid? named = null;
@@ -110,7 +113,7 @@ public sealed class WireMotionTests
     public async Task A_Question_With_No_Answer_Is_Refused_And_A_Wire_That_No_Joint_Moves_Is_Not_Verified()
     {
         var arm = await Arm.Of(Line, 2);
-        foreach (var (length, first) in new (double?, long?)[] { (0, null), (-5, null), (double.NaN, null), (null, 2), (null, 7) })
+        foreach (var (length, first) in new (double?, long?)[] { (0, null), (-5, null), (double.NaN, null), (1e200, null), (null, 2), (null, 7) })
         {
             var asked = await arm.Project.Session.Query<WireMotionInfo>(new CheckWireMotionQuery { WirePathId = arm.Path, FreeLength = length, FirstPoint = first });
             Assert.Equal("E-WIRING-PATH-INVALID", asked.Error?.Code);

@@ -43,8 +43,8 @@ public sealed class CheckWireMotionQueryHandler : IQueryHandler, ISplitQueryHand
         var asked = (CheckWireMotionQuery)query;
         if (WirePathResults.Paths(document).FirstOrDefault(path => path.Id == asked.WirePathId) is not { } path)
             return SplitQuery.Done(QueryHandlerResult.Failure(WirePathResults.NotFound(asked.WirePathId).Error!));
-        if (asked.FreeLength is { } length && !(length > 0 && double.IsFinite(length)))
-            return Invalid("The free length of a wire must be a number above zero.");
+        if (asked.FreeLength is { } length && !(length > 0 && length <= WiringResults.LongestMillimetres))
+            return Invalid($"The free length of a wire is a number above 0 and at most {WiringResults.LongestMillimetres}, in millimetres.");
         var sections = WireSection.Moving(document, path, asked.FirstPoint);
         if (asked.FirstPoint is not null && sections.Count == 0)
             return Invalid("No joint moves the wire after this clamp.");
