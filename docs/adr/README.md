@@ -319,15 +319,16 @@ names. Do not read all of them.
 | [0310](0310-the-proposal-is-a-card-near-the-part.md) | The proposal of the assistant is a card near the part, and the work goes on while it waits | Accepted | Window | 0107, 0111, 0130, 0133, 0134, 0135, 0136, 0139, 0152, 0187, 0217 | — |
 | [0311](0311-a-lock-on-turning-is-judged-side-by-side-and-an-open-joint-has-no-word.md) | A lock on turning is judged side by side, and an open joint has no word | Accepted | Fits | — | — |
 | [0313](0313-the-size-of-a-cone-and-of-a-sphere.md) | The size of a cone and of a sphere | Accepted | Feature graph, window | 0245 | — |
+| [0314](0314-the-change-of-a-hollow.md) | The change of a hollow | Accepted | Geometry, commands | 0607, 0609 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
 | [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805, 0807, 0812 |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
 | [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
-| [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608 |
+| [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608, 0314 |
 | [0608](0608-a-hollow-contour-with-its-rounds.md) | A hollow contour with its rounds | Accepted | Geometry, commands | 0607 | — |
-| [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245, 0265 | — |
+| [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Amended | Geometry, commands | 0054, 0245, 0265 | 0314 |
 | [0610](0610-the-process-of-a-body.md) | A body has a process and a direction down, and the data sheets of the processes come with the app | Accepted | Contracts, calculation | 0604, 0805 | — |
 | [0611](0611-the-order-looks-for-the-first-shared-volume.md) | The order of assembly looks for the first shared volume of a move | Accepted | Kernel, queries, assembly | 0196, 0200, 0206, 0283 | — |
 | [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Amended | Contracts, calculation | — | 0816, 0827 |

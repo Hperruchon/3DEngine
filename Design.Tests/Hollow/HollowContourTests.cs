@@ -648,4 +648,16 @@ public sealed class HollowContourTests
 
         return parts;
     }
+
+    // Row B4.4 (ADR-0314): the inside radius follows the new wall.
+    [NativeManifoldFact]
+    public async Task A_New_Wall_Changes_The_Inside_Radius()
+    {
+        using var objects = new PlantedObjects();
+        var given = Case("hollow.json", "changes", "HOL-C04");
+        var body = await objects.Made(Command(await First(objects, "HOL-H09"), Case("hollow.json", "cases", "HOL-H09")));
+        await EdgeCases.Applied(objects.Session, new SetHollowCommand { HollowId = body, Thickness = 3, OpenFaces = "+z", Keep = HollowBodyCommand.Outside });
+        Assert.Equal((double)given["volumeTrue"]!, (await objects.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = body })).Volume, NearArc);
+        Assert.Equal((double)given["volumeFacets"]!, (await objects.Solid(body)).Volume().ToDouble(), NearArc);
+    }
 }

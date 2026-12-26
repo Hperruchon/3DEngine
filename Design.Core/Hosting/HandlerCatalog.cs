@@ -46,6 +46,7 @@ public static class HandlerCatalog
         new MirrorBodyCommandHandler(), // row B6.6, TASK-1227
         new SetMirrorCommandHandler(), // row B6.6, TASK-1227
         new HollowBodyCommandHandler(), // ADR-0607, row B4.1, TASK-1210
+        new SetHollowCommandHandler(), // ADR-0314, row B4.4, TASK-0690
         new CutForLidCommandHandler(), // ADR-0616, row B5.2, TASK-1225
         new CreateLidCommandHandler(), // ADR-0616 item 4, row B5.2, TASK-1225
         new SetLidCommandHandler(), // ADR-0616 item 6, row B5.2, TASK-1225

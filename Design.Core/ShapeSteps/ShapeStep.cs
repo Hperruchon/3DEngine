@@ -66,8 +66,8 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 2: the edges in effect of a chamfer or a round, or null for each other step.
     public string? EdgeText => (this as EdgeStep)?.EdgeNames;
 
-    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row of a cut for a lid or of a mirror (ADR-0617 item 9), or null for each other step.
-    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words
+    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row, of a cut for a lid, of a hollow (ADR-0314) or of a mirror (ADR-0617 item 9), or null for each other step.
+    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words ?? (this as HollowStep)?.Words
         ?? (Command is MirrorBodyCommand mirror ? MirrorCopyStep.Words(mirror) : null);
 
     // ADR-0616 item 4: the values in effect of a cut for a lid, or null for each other step.

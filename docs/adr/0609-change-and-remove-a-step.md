@@ -1,13 +1,13 @@
 ---
 id: 0609
 title: Change a chamfer or a round, and remove a step
-status: Accepted
+status: Amended
 topic: Geometry, commands
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0054', '0245', '0265']
-amended-by: []
+amended-by: ['0314']
 enforced-by: Design.Tests/Rounds/EditTests.cs
 notes: Row B3.5, TASK-1214. Three new commands, so no old project changes. No change of Design.Contracts.
 ---
@@ -73,3 +73,4 @@ The list of the steps in the window of today shows a removed step as each other 
 
 - 2026-12-25 · TASK-1214 · Written.
 - 2026-12-25 · TASK-1219 · ADR-0606 item 11 uses the rule of item 4 for a face that a new row of ribs takes out. No item changes.
+- 2026-12-26 · TASK-0690 · ADR-0314 uses the rule of item 4 for a hollow, and also for a new `keep`.

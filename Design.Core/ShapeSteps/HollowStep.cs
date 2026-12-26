@@ -21,9 +21,13 @@ internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
     // The open faces are elements of the first command of the body, which no RemoveFeature takes out.
     public override IReadOnlyList<Guid> Names => [];
 
-    public override IReadOnlyDictionary<string, double>? Sizes => null;
+    // ADR-0314 item 2: the values in effect, with the names of the parameters of SetHollow.
+    public override IReadOnlyDictionary<string, double>? Sizes => new Dictionary<string, double> { ["thickness"] = hollow.Thickness };
 
-    public override Command? Resized(Command size) => null;
+    public IReadOnlyDictionary<string, string> Words => new Dictionary<string, string> { ["openFaces"] = hollow.OpenFaces, ["keep"] = hollow.Keep };
+
+    public override Command? Resized(Command size)
+        => size is not SetHollowCommand set ? null : hollow with { Thickness = set.Thickness, OpenFaces = set.OpenFaces, Keep = set.Keep };
 
     public override IEnumerable<Guid> Copies => [];
 
@@ -48,7 +52,7 @@ internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
         var (_, changed, failure) = run.Evaluate(hollow.BodyId);
         if (failure is not null)
             return (handle, false, failure);
-        if (!changed)
+        if (!changed && !run.HasNewSize(handle))
             return (handle, false, null);
         var (shape, _, message) = HollowShape.Of(hollow, run.After);
         if (shape is null)

@@ -1055,6 +1055,7 @@
   "step.set-extrude-distance": "Changer l’épaisseur",
   "step.set-fit": "Changer la fonction du jeu",
   "step.set-floor": "Donner le sol",
+  "step.set-hollow": "Changer le creux",
   "step.set-joint-limits": "Changer les limites",
   "step.set-joint-state": "Changer la liaison",
   "step.set-joint-value": "Bouger la liaison",
