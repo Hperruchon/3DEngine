@@ -1,13 +1,13 @@
 ---
 id: 0854
 title: A project keeps the conditions and the trials of its motions, and an order can wait for a part
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0808']
-amended-by: []
+amended-by: ['0855']
 enforced-by: Design.Tests/Mechanics/MotionConditionsTests.cs
 notes: Row S6.1, TASK-1700. Two new records and two new order forms, all optional. Another agent reviews the saved form (ADR-0289).
 ---
@@ -46,3 +46,4 @@ ADR-0808 keeps the orders of a motion. S7.15 keeps two results of a walk in file
 ## History
 
 - 2026-12-26 · TASK-1700 · Written.
+- 2026-12-26 · TASK-1701 · Amended by ADR-0855: the calculation counts a wait for a sensor.

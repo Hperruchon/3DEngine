@@ -85,7 +85,7 @@ An absent value is not known, never 0. Keys for each kind (unit fixed by the key
 | regulator | type (linear, switching), voltsOutLow, voltsOutHigh, ampsOutMax, dropVolts, efficiencyLow, ownAmps |
 | card, sensor | amps or watts, low and high |
 
-**2.2 `ComponentRecord`**: `Id`, `Name`, `SheetId`, `BodyId?`, `Settings`. Keys of `Settings`: `address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen` (closed or open).
+**2.2 `ComponentRecord`**: `Id`, `Name`, `SheetId`, `BodyId?`, `Settings`. Keys of `Settings`: `address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen` (closed or open), `touchAt` (ADR-0855).
 
 **2.3 `ConnectionRecord`**: `Id`, `ComponentA`, `PinA`, `ComponentB`, `PinB`, `Name?`, `Carrier`, `WireSheetId?`, `CableId?`, `LengthMillimetres?`, `Color?`. `Carrier`: `wire`, `cable`, `plug`. The value `board` is reserved and refused now.
 

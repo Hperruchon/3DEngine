@@ -163,9 +163,9 @@ public sealed class MotionConditionsTests
 
     // An order that the calculation does not count takes the word "good" away, in each check that follows the orders.
     [Theory]
-    [InlineData("{'do':'wait','component':'component:@','atMost':'2'}")]
-    [InlineData("{'do':'switch','component':'component:@','state':'on'}")]
-    public async Task A_Wait_For_A_Sensor_Or_A_Switch_Is_Never_Good(string order)
+    [InlineData("{'do':'wait','component':'component:@','atMost':'2'}", "sensor ", Verdict.Refused)]
+    [InlineData("{'do':'switch','component':'component:@','state':'on'}", "orders", Verdict.Depends)]
+    public async Task A_Wait_For_A_Part_That_Is_No_Sensor_Or_A_Switch_Is_Never_Good(string order, string name, Verdict word)
     {
         var carriage = await CheckMotionTests.Build();
         Assert.Equal(Verdict.Good, (await Check(carriage)).Verdict);
@@ -179,7 +179,7 @@ public sealed class MotionConditionsTests
         };
         var answer = await Check(With(await carriage.Project.Do(Motion(part), "motionId")));
         Assert.NotEqual(Verdict.Good, answer.Verdict);
-        Assert.Contains(answer.Lines, line => line.Name.StartsWith("orders", StringComparison.Ordinal) && line.Verdict == Verdict.Depends);
+        Assert.Contains(answer.Lines, line => line.Name.StartsWith(name, StringComparison.Ordinal) && line.Verdict == word);
         Assert.DoesNotContain(answer.Lines, line => line.Name == "contact" && line.Verdict == Verdict.Good);
         Assert.Equal(DiagnosticCodes.MotionOrderInvalid, (await carriage.Project.Session.Apply(Motion(Guid.NewGuid()))).Error?.Code);
     }

@@ -667,6 +667,9 @@ internal sealed record SetConditionsAction(Design.Contracts.Mechanics.MotionCond
 
 internal sealed record RemoveTrialAction(Guid Id) : ProgramAction;
 
+// Row S6.2 (ADR-0855): the seconds when a sensor touches. Null takes them away.
+internal sealed record SetSensorAction(Guid Component, string? Seconds) : ProgramAction;
+
 // Row S7.15: « Garder l'essai » of a motion on the floor.
 internal sealed record KeepRunAction : WindowAction;
 

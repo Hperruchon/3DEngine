@@ -2360,3 +2360,11 @@ A wait for a component and an output give « Ça dépend » until S6.2. A turn o
 The schema test of the event payloads failed since B7.14, because `FollowsBodyId` was absent. It is corrected here.
 Local result on Windows, with pictures at the sizes of the window, but not at 800 x 1280 with the hand. Not tried on the real phone. New tests: 6.
 New diagnostic codes: `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND`. The review of this row is made with the one of S6.2.
+
+## v0.844 — An order waits for a sensor that has a name (S6.2, TASK-1701)
+
+« Attends Butée au plus 2 s » ends when the sensor touches. With no touch in time, the word is "refused" and the whole list stops at the maximum (ADR-0855).
+A sensor is a component with four settings: `watchJoint`, `watchBody`, `activeWhen` and `touchAt`. There is no new record, and a motion with no wait keeps the key of its result.
+Only `touchAt`, the instant that the person gives, can give "good", and the answer says so. A sensor on a joint or on a body stays "it depends". A sensor that is not connected is "refused".
+The line « Capteurs » shows each sensor of the motion, and the pad sets its instant. The pad now accepts an empty field where a value can be absent: before, a condition of S6.1 could not lose its value.
+Local result on Windows. Not tried on the real phone. New tests: 6. New diagnostic codes: none. Open finding: R-0714, two other tools have the same fault of the empty field.

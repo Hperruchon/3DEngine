@@ -40,6 +40,9 @@ internal sealed class SessionProgram
         },
     ];
 
+    public static IReadOnlyList<Command> Sensor(Guid component, string? seconds, Guid group)
+        => [new SetComponentSettingCommand { CommandId = Guid.NewGuid(), GroupId = group, ComponentId = component, Key = "touchAt", Value = seconds }];
+
     public static IReadOnlyList<Command> Remove(Guid trial, Guid group) => [new RemoveMotionTrialCommand { CommandId = Guid.NewGuid(), GroupId = group, TrialId = trial }];
 
     // The trial that the person keeps, and the one whose numbers it replaced.

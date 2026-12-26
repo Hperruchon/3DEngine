@@ -69,6 +69,12 @@ internal static partial class MotionCard
         ("no run of 60", "motion.why-fall-unsure"),
         ("a small change of the start", "motion.why-fall-unsure"),
         ("the machine falls", "motion.why-fall"),
+        ("the list waits for a sensor that is not", "motion.why-not-wired"),
+        ("the list waits for a sensor", "motion.why-no-touch-time"),
+        ("the sensor does not touch", "motion.why-never-touched"),
+        ("the sensor touches at a place", "motion.why-sensor-joint"),
+        ("the sensor touches a body", "motion.why-sensor-body"),
+        ("the sensor watches a joint", "motion.why-sensor-place"),
         ("a body of the machine has no mass", "motion.why-mass"),
         ("the fuse opens", "motion.why-fuse"),
         ("the motor gets less voltage", "motion.why-volts-low"),
@@ -89,7 +95,7 @@ internal static partial class MotionCard
     private static readonly (string Start, string Text)[] Names =
     [
         ("motor ", "motion.of-motor"), ("joint ", "motion.of-joint"), ("contact", "motion.of-contact"), ("floor", "motion.of-floor"), ("motion", "motion.of-machine"),
-        ("orders", "motion.of-orders"), ("supply of the motor ", "motion.of-supply"), ("force of a shock", "motion.of-shock"),
+        ("orders", "motion.of-orders"), ("sensor ", "motion.of-sensor"), ("supply of the motor ", "motion.of-supply"), ("force of a shock", "motion.of-shock"),
     ];
 
     // What each calculation of a motion leaves out, and the text of the card says it.
@@ -100,6 +106,7 @@ internal static partial class MotionCard
     [
         ("the wires", "motion.left-wires"), ("the plugs", "motion.left-wires"), ("the contact of the floor", "motion.left-floor"), ("a pause between two motions", "motion.left-pause"),
         ("the air (its high estimate", "motion.left-air-small"), ("the air", "motion.left-air"),
+        ("the instant of a sensor", "motion.left-sensor"),
     ];
 
     internal static string Title(SessionMotion motion, WindowTexts texts)

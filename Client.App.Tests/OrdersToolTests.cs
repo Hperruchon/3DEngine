@@ -153,6 +153,40 @@ public sealed class OrdersToolTests
         }
     }
 
+    // Row S6.2: the instant when a sensor touches. An empty last field keeps it touched, and an empty first field takes the instant away.
+    [Fact]
+    public void A_Sensor_Gets_Its_Instant_From_The_Pad() => TestLanguage.In("fr", () =>
+    {
+        using var screen = Open(1440, 900, false, out _, out _);
+        var stop = screen.Sent(new AddComponentCommand { ComponentName = "Butée", SheetId = screen.Sent(new AddDataSheetCommand { Sheet = WiringToolTests.Sheet("sensor", "p plus, m minus", string.Empty) }, "sheetId") }, "componentId");
+        Type(screen, "Chariot va à 90 mm");
+        Enter(screen, "Attends Butée au plus 2 s");
+        Press(screen, ProgramLines.SensorsItem);
+        Assert.Equal("Touche quand ?", Beside());
+        foreach (var (first, last, beside, kept) in new (string, string, string, string?)[]
+        {
+            ("0.8", "", "Touche à 0,8 s", "0.8"), ("0.5", "1.5", "Touche à 0,5 s", "0.5 to 1.5"), ("", "1", "Touche quand ?", null),
+        })
+        {
+            Press(screen, ProgramLines.SensorItem(stop));
+            Fill(first);
+            Press(screen, NumberPad.Item("Next"));
+            Fill(last);
+            Press(screen, NumberPad.Item("Apply"));
+            Settle(screen);
+            Assert.Equal((beside, kept), (Beside(), screen.Query<ComponentsInfo>(new GetComponentsQuery()).Components.Single().Component.Settings.SingleOrDefault(one => one.Key == "touchAt")?.Value));
+        }
+
+        string Beside() => screen.Ui.Pieces.OrdersTool.Program.Lines(screen.Ui.Pieces.OrdersTool.Motion, (_, _) => { }, []).Single(line => line.Says == "Butée").Beside;
+
+        void Fill(string text)
+        {
+            Press(screen, NumberPad.Item("Clear"));
+            foreach (var sign in text)
+                Press(screen, NumberPad.Item(sign.ToString()));
+        }
+    });
+
     [Fact]
     public void A_Line_Changes_By_Its_Buttons() => TestLanguage.In("fr", () =>
     {

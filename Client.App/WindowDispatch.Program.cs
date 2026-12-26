@@ -29,6 +29,7 @@ internal sealed partial class WindowDispatch
     {
         SetConditionsAction set => SessionProgram.Conditions(set.Conditions, group),
         RemoveTrialAction remove => SessionProgram.Remove(remove.Id, group),
+        SetSensorAction sensor => SessionProgram.Sensor(sensor.Component, sensor.Seconds, group),
         _ => [],
     });
 

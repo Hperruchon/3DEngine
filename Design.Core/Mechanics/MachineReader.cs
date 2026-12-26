@@ -19,7 +19,7 @@ internal static class MachineReader
 {
     // The part that reads the project, in its section. The result holds what the long part needs, with the conditions of the project (ADR-0854).
     public static MachineReading Begin(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
-        => MotionConditions.On(Read(document, backend, motion, ct), MotionConditions.Of(document));
+        => MotionConditions.On(Read(document, backend, motion, ct), MotionConditions.Of(document)) with { Sensors = MachineSensor.Of(document, motion.Orders) };
 
     private static MachineReading Read(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
     {

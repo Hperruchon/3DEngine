@@ -55,7 +55,7 @@ public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
             return new(null, MotionResults.NotFound(check.MotionId).Error);
 
         var reading = MachineReader.Begin(document, backend, motion, ct);
-        var orders = MotionOrders.Of(motion.Orders, reading.Joints);
+        var orders = MotionOrders.Of(motion.Orders, reading.Joints, reading.Sensors);
         var contact = MotionContact.Begin(document, backend, reading, orders, check.IntendedPairs, ct);
         var ground = MotionGround.Begin(document, backend, reading, check.IntendedPairs, ct);
         var wiring = MotionWiring.Begin(document);

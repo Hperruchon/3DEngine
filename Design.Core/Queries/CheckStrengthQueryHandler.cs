@@ -115,7 +115,7 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
 
         if (reading is null)
             return Start((tell, stop) => Static(solid, matter, missing, weighed, faces, tell, stop));
-        var orders = MotionOrders.Of(reading.Motion.Orders, reading.Joints);
+        var orders = MotionOrders.Of(reading.Motion.Orders, reading.Joints, reading.Sensors);
         var part = 1 + reading.Bodies.ToList().FindIndex(one => one.Id == body.Handle.Id);
         var isHeld = reading.Held.Contains(body.Handle.Id);
         var (joints, other) = JointFaces(document, reading, part, faces);

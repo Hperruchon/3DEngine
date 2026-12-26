@@ -1,7 +1,7 @@
 namespace Client.Core.Numeric;
 
 // One field of the pad: its name, for example "dx", and the text of its expression.
-public sealed record PadField(string Name, string Text);
+public sealed record PadField(string Name, string Text, bool MayBeEmpty = false);
 
 // The state machine of the numeric pad (ADR-0032 item 3, TASK-0094). It holds one, two or three
 // fields (ADR-0034 item 7) and the active field. A button appends the text of its label, and a typed character appends the
@@ -16,6 +16,7 @@ public sealed class NumericPad
 
     private readonly string[] _texts;
     private readonly string[] _names;
+    private readonly bool[] _mayBeEmpty;
     private string[]? _first;
 
     public NumericPad(string title, string unit, params PadField[] fields)
@@ -28,6 +29,7 @@ public sealed class NumericPad
         Title = title;
         Unit = unit;
         _names = fields.Select(field => field.Name).ToArray();
+        _mayBeEmpty = fields.Select(field => field.MayBeEmpty).ToArray();
         _texts = fields.Select(field => field.Text).ToArray();
     }
 
@@ -36,7 +38,7 @@ public sealed class NumericPad
     // The length unit of the document, which the pad shows beside each field (ADR-0032 item 7).
     public string Unit { get; }
 
-    public IReadOnlyList<PadField> Fields => _names.Select((name, index) => new PadField(name, _texts[index])).ToArray();
+    public IReadOnlyList<PadField> Fields => _names.Select((name, index) => new PadField(name, _texts[index], _mayBeEmpty[index])).ToArray();
 
     // The index of the field that the next text goes to.
     public int Active { get; private set; }
@@ -94,6 +96,9 @@ public sealed class NumericPad
         var values = new double[_texts.Length];
         for (var index = 0; index < _texts.Length; index++)
         {
+            // The host reads in Fields that such a field is empty. Its number is 0 and says nothing.
+            if (_mayBeEmpty[index] && string.IsNullOrWhiteSpace(_texts[index]))
+                continue;
             var result = Expression.Evaluate(_texts[index]);
             if (!result.IsValue)
             {

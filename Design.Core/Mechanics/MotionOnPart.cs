@@ -23,6 +23,8 @@ internal sealed record MotionOnPart(IReadOnlyList<PartLoad> Loads, double MassKg
             return None(fault);
         if (orders.Switches)
             return None(MotionOrders.Switched);
+        if (orders.Notes.Where(note => note.Word != Verdict.Good).Select(note => note.Reason).FirstOrDefault() is { } unsure)
+            return None(unsure);
         if (machine.Parts[part].High is not { Mass: > 0 } mass || machine.Linked(its => its.High) is not { } linked)
             return None(StrengthWords.MassMissing);
 

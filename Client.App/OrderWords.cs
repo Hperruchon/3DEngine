@@ -24,7 +24,8 @@ internal sealed record OrderJoint(Guid Id, string Name, bool Turns, double Now, 
 
 // One line of the list. The order is List[At]. In an « En même temps », List holds the lines, and an item is a list of orders.
 // A component that an order names: a sensor that a list waits for, or a part of the circuit that it switches (ADR-0854).
-internal sealed record OrderPart(Guid Id, string Name);
+// Touch is the instant that the person gave to a sensor, and Follows says that it watches a joint (ADR-0855).
+internal sealed record OrderPart(Guid Id, string Name, string? Touch = null, bool Follows = false);
 
 internal sealed record OrderRow(string Text, int Depth, JsonArray List, int At, bool Line);
 

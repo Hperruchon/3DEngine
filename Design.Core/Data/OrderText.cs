@@ -83,6 +83,13 @@ internal static partial class OrderText
     public static IReadOnlyList<Guid> Components(string orders)
         => [.. ComponentForm().Matches(orders).Select(match => Guid.Parse(match.Groups[1].Value)).Distinct()];
 
+    // The ones that an order waits for. Only such an order has a longest time, and no order that holds another has a component.
+    public static IReadOnlyList<Guid> WaitedComponents(string orders)
+        => [.. WaitForm().Matches(orders).Select(match => Guid.Parse(match.Groups[1].Value)).Distinct()];
+
+    [GeneratedRegex("\\{(?=[^{}]*\"atMost\":)[^{}]*\"component\":\"component:([0-9a-f-]{36})\"")]
+    private static partial Regex WaitForm();
+
     [GeneratedRegex("\"component\":\"component:([0-9a-f-]{36})\"")]
     private static partial Regex ComponentForm();
 

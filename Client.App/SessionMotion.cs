@@ -29,11 +29,11 @@ internal sealed class SessionMotion
 
     public Shown? Motion { get; private set; }
 
-    // The name of the part that a motor or a joint moves, or null.
+    // The name of the part that a motor or a joint moves, or of the sensor that an order waits for, or null.
     public string? PartOf(Guid id)
     {
         var joint = _known?.Motors.FirstOrDefault(motor => motor.Id == id)?.JointId ?? id;
-        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name;
+        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name ?? Motion?.Parts.FirstOrDefault(part => part.Id == id)?.Name;
     }
 
     // One time in each frame. Name gives the name of a part, and next asks for the next motion of the project.
@@ -63,7 +63,8 @@ internal sealed class SessionMotion
         _shownKey = (known, record?.Id, CultureInfo.CurrentUICulture.Name);
         var joints = Joints(known.Joints, name);
         var names = OrderWords.Names([.. known.Components.Select(part => part.Name)]);
-        IReadOnlyList<OrderPart> parts = [.. known.Components.Select((part, index) => new OrderPart(part.Id, names[index]))];
+        IReadOnlyList<OrderPart> parts = [.. known.Components.Select((part, index) => new OrderPart(part.Id, names[index],
+            part.Settings.FirstOrDefault(one => one.Key == "touchAt")?.Value, part.Settings.Any(one => one.Key == "watchJoint")))];
         var orders = OrderWords.Parse(record?.Orders);
         var rows = OrderWords.Rows(orders, joints, parts);
         // A change that is not of the motion, such as a view that the person keeps, keeps the course: a new course stops the motion that plays.

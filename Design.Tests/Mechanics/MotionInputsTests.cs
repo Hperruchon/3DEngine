@@ -100,7 +100,10 @@ public sealed class MotionInputsTests
             [new(Id(8), 0, 0, 0.001, Range(1), Range(2), Range(3))],
             new(12, 0, 0.1, 1, "steel"),
             [new(Id(10), new(Id(10), ContactShapeRecord.Wheel, new(1, 2, 3), new(0, 1, 0), 20, 8, "pla", Id(11)), true, "pla", "pla+steel", Range(1), Range(2), Range(3))],
-            [new("a joint is loose", Verdict.Depends, [Id(9)], ["a reason"])]);
+            [new("a joint is loose", Verdict.Depends, [Id(9)], ["a reason"])])
+        {
+            Sensors = [new(Id(12), true, Id(5), 0, 1, false, 0.5, 2)],
+        };
     }
 
     // Each copy of a value with one thing changed, from the fields of its type. So a member that a later row adds is in the walk with no change here.

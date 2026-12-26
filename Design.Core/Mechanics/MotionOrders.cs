@@ -11,14 +11,26 @@ namespace Design.Core.Mechanics;
 // Joints  the orders by the place of the joint in the list of the machine. A joint with no order is not in it.
 // End     the time of the whole motion. A motion that only holds takes 1 s.
 // Fault   why the orders give no motion, with the joint of it. FaultWord is Refused when the project shows that the order is impossible, else NotVerified.
+// Notes   what each sensor does that the list waits for: when it touches, the word is not worse for it.
 // Switches  an order puts a part of the circuit on or off. The calculation of the motion counts no such part.
 internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints, double End, string? Fault = null, Guid? FaultJoint = null, Verdict FaultWord = Verdict.NotVerified, bool Switches = false)
 {
+    // One for each sensor, with the worst word of its waits (ADR-0855). FaultPart is the sensor of the fault.
+    public IReadOnlyList<(Guid Part, Verdict Word, string Reason)> Notes { get; init; } = [];
+    public Guid? FaultPart { get; init; }
+
     public const string TooMany = "the motion has more orders than the calculation reads";
     public const string Twice = "two lines that start together give orders to one joint";
     public const string NoTime = "an order has no time and no speed";
     public const string FreeTurn = "an order asks for a speed with no end, or releases the motor, and the calculation does not do it yet";
-    public const string Waits = "the list waits for a sensor, and the calculation of the motion does not count a sensor";
+    public const string Waits = "the list waits for a sensor, and nothing says when it touches";
+    public const string NotWired = "the list waits for a sensor that is not connected";
+    public const string NeverTouched = "the sensor does not touch before the longest time of the wait, and the list stops";
+    public const string TouchesInTime = "the sensor touches at the instant that the person gave";
+    public const string OnJoint = "the sensor touches at a place of the ordered motion, and the real part arrives at another time";
+    public const string OnBody = "the sensor touches a body, and the calculation does not look for this contact";
+    public const string NoWatched = "the sensor watches a joint, and the calculation does not know where this joint is";
+    public const string TouchGiven = "the instant of a sensor: the person gives it, or it is the instant of the ordered motion";
     public const string Switched = "the list puts a part of the circuit on or off, and the calculation of the motion does not count that part";
     public const string OutOfStops = "an order asks for a place that is not between the stops of the joint";
     public const string NoJoint = "an order is for a joint that is not calculated";
@@ -32,26 +44,51 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
     private const double SameTime = 1e-12;
     private const double SamePlace = 1e-9;
 
-    private sealed class FaultException(string reason, Guid? joint, Verdict word = Verdict.NotVerified) : Exception(reason)
+    private sealed class FaultException(string reason, Guid? joint, Verdict word = Verdict.NotVerified, Guid? part = null) : Exception(reason)
     {
+        public Guid? Part => part;
         public Guid? Joint => joint;
         public Verdict Word => word;
     }
 
+    // A sensor that never touches: the whole list stops at this second.
+    private sealed class StopException(double time) : Exception
+    {
+        public double Time => time;
+    }
+
     // The text of a record is already in its one form (OrderText), so a member that is there can be read.
-    public static MotionOrders Of(string text, IReadOnlyList<MachineJoint> joints)
+    public static MotionOrders Of(string text, IReadOnlyList<MachineJoint> joints, IReadOnlyList<MachineSensor>? sensors = null)
     {
         var found = new Dictionary<int, (JointOrder Order, double End, double Place)>();
         var (count, switches) = (0, false);
+        var notes = new List<(double Start, Guid Part, Verdict Word, string Reason)>();
+        // The joints of the lines that start together and are not read yet: their places are not known.
+        var later = new HashSet<Guid>();
         try
         {
             using var parsed = JsonDocument.Parse(text);
-            var end = List(parsed.RootElement, 0);
-            return new(found.ToDictionary(item => item.Key, item => item.Value.Order), end > 0 ? end : 1, Switches: switches);
+            double end;
+            try
+            {
+                end = List(parsed.RootElement, 0);
+            }
+            catch (StopException stop)
+            {
+                end = stop.Time;
+                // A wait of another line that starts later does not come.
+                notes.RemoveAll(note => note.Start >= end);
+            }
+
+            return new(found.ToDictionary(item => item.Key, item => item.Value.Order), end > 0 ? end : 1, Switches: switches)
+            {
+                // Refused is before Depends, and Depends is before Good.
+                Notes = [.. notes.GroupBy(note => note.Part).Select(part => part.MinBy(note => note.Word)).Select(note => (note.Part, note.Word, note.Reason))],
+            };
         }
         catch (FaultException fault)
         {
-            return new(new Dictionary<int, JointOrder>(), 0, fault.Message, fault.Joint, fault.Word);
+            return new(new Dictionary<int, JointOrder>(), 0, fault.Message, fault.Joint, fault.Word) { FaultPart = fault.Part };
         }
 
         double List(JsonElement orders, double time)
@@ -71,7 +108,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
             switch (Text(order, "do"))
             {
                 case "wait" when Text(order, "component") is not null:
-                    throw new FaultException(Waits, null, Verdict.Depends);
+                    return Wait(order, time);
                 case "switch":
                     switches = true;
                     return time;
@@ -86,18 +123,31 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
                 case "together":
                     var last = time;
                     var used = new HashSet<Guid>();
-                    foreach (var line in order.GetProperty("lines").EnumerateArray())
+                    // The lines that wait for nothing come first: a sensor can watch a joint of them.
+                    var lines = order.GetProperty("lines").EnumerateArray().Select(line => (Orders: line, Text: line.GetRawText())).Select(line => (line.Orders, line.Text, Joints: OrderText.Joints(line.Text)))
+                        .OrderBy(line => OrderText.WaitedComponents(line.Text).Count > 0).ToList();
+                    foreach (var id in lines.SelectMany(line => line.Joints))
                     {
-                        foreach (var id in OrderText.Joints(line.GetRawText()).Distinct())
-                        {
-                            if (!used.Add(id))
-                                throw new FaultException(Twice, id);
-                        }
-
-                        last = Math.Max(last, List(line, time));
+                        if (!used.Add(id))
+                            throw new FaultException(Twice, id);
+                        later.Add(id);
                     }
 
-                    return last;
+                    StopException? first = null;
+                    foreach (var line in lines)
+                    {
+                        later.ExceptWith(line.Joints);
+                        try
+                        {
+                            last = Math.Max(last, List(line.Orders, time));
+                        }
+                        catch (StopException stop)
+                        {
+                            first = first is null || stop.Time < first.Time ? stop : first;
+                        }
+                    }
+
+                    return first is null ? last : throw new StopException(first.Time);
             }
 
             var jointId = OrderText.Joints($"[{order.GetRawText()}]").Single();
@@ -135,6 +185,62 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
                     throw new FaultException(FreeTurn, jointId);
             }
         }
+
+        // ADR-0855 item 3: the second when the wait ends.
+        double Wait(JsonElement order, double start)
+        {
+            var id = OrderText.WaitedComponents(order.GetRawText()).Single();
+            var limit = start + Number(order, "atMost")!.Value;
+            if (sensors?.FirstOrDefault(sensor => sensor.Id == id) is not { IsConnected: true } sensor)
+                throw new FaultException(NotWired, null, Verdict.Refused, id);
+
+            double? touch;
+            var (word, reason) = (Verdict.Depends, OnJoint);
+            if (sensor.Joint is { } watched)
+            {
+                if (later.Contains(watched) || !found.TryGetValue(joints.ToList().FindIndex(joint => joint.JointId == watched), out var path))
+                    throw new FaultException(NoWatched, null, Verdict.Depends, id);
+                touch = FirstTouch(path.Order, sensor, start, limit);
+            }
+            else if (sensor is { Touches: { } touches, Leaves: { } leaves })
+            {
+                // A touch at the last instant of the wait is not sure.
+                touch = touches < limit - SameTime * Math.Max(1, limit) && leaves > start ? Math.Max(touches, start) : null;
+                (word, reason) = sensor.WatchesBody ? (Verdict.Depends, OnBody) : (Verdict.Good, TouchesInTime);
+            }
+            else
+            {
+                throw new FaultException(sensor.WatchesBody ? OnBody : Waits, null, Verdict.Depends, id);
+            }
+
+            notes.Add(touch is null ? (start, id, Verdict.Refused, NeverTouched) : (start, id, word, reason));
+            return touch ?? throw new StopException(limit);
+        }
+    }
+
+    // The first second from start to limit where the ordered place is in the range of the sensor. Between two instants of an order the place goes one way,
+    // and the range has one end, so the end of each part says if the sensor touches in it.
+    private static double? FirstTouch(JointOrder order, MachineSensor sensor, double start, double limit)
+    {
+        bool IsIn(double time) => order.Wanted(time, time)!.Value.Value is var place && place >= sensor.From - SamePlace && place <= sensor.To + SamePlace;
+        if (IsIn(start))
+            return start;
+        var before = start;
+        foreach (var instant in order.Instants.Where(time => time > start && time < limit).Order().Append(limit))
+        {
+            if (!IsIn(instant))
+            {
+                before = instant;
+                continue;
+            }
+
+            var after = instant;
+            for (var half = (before + after) / 2; half > before && half < after; half = (before + after) / 2)
+                (before, after) = IsIn(half) ? (before, half) : (half, after);
+            return after;
+        }
+
+        return null;
     }
 
     private static double Unit(MachineJoint joint) => joint.Link.Kind == JointKind.Pivot ? SineCosine.Degree : 0.001;

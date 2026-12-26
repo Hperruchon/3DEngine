@@ -31,6 +31,7 @@ internal sealed class ProgramLines(WindowTexts texts)
     public bool MayKeep { get; set; }
 
     public static string TrialItem(int index) => $"Program trial {index}";
+    public static string SensorItem(Guid id) => $"Program sensor {id:N}";
 
     // The floor has its own tool, « Équilibre ». The frame opens it.
     public bool TakeFloor()
@@ -63,7 +64,7 @@ internal sealed class ProgramLines(WindowTexts texts)
         if (_open.Contains(SensorsItem))
         {
             foreach (var sensor in sensors)
-                yield return new(null, sensor, string.Empty, 1);
+                yield return Sensor(sensor);
             if (sensors.Count == 0)
                 yield return new(null, texts.Get("program.no-sensor"), string.Empty, 1, Quiet: true);
         }
@@ -104,25 +105,43 @@ internal sealed class ProgramLines(WindowTexts texts)
                 _open.Add(item);
         });
 
+        // A sensor on a joint takes its instant from the motion. An empty first field takes the instant away, and an empty last field keeps the sensor touched.
+        Line Sensor(OrderPart sensor)
+        {
+            if (sensor.Id == Guid.Empty || sensor.Follows)
+                return new(null, sensor.Name, sensor.Follows ? texts.Get("program.sensor-follows") : string.Empty, 1);
+            // One number, or "0.2 to 0.3": the second number is the third word.
+            var given = sensor.Touch?.Split(' ') ?? [];
+            return new(SensorItem(sensor.Id), sensor.Name, given.Length == 0 ? texts.Get("program.sensor-when") : BendingCard.With(texts.Get("program.sensor-at"), WindowTexts.Number(given[0])), 1, () =>
+            {
+                var pad = new NumericPad(sensor.Name, "s", new PadField(texts.Get("program.sensor-from"), Field(0), true), new PadField(texts.Get("program.sensor-until"), Field(1), true));
+                ask(pad, values => new SetSensorAction(sensor.Id, IsEmpty(0) ? null : IsEmpty(1) ? Second(values[0]) : $"{Second(values[0])} to {Second(values[1])}"));
+                bool IsEmpty(int at) => string.IsNullOrWhiteSpace(pad.Fields[at].Text);
+            });
+            string Field(int at) => given.Length > 2 * at && double.TryParse(given[2 * at], System.Globalization.CultureInfo.InvariantCulture, out var number) ? SketchText.Number(number) : string.Empty;
+        }
+
         // An empty field gives the usual value back.
         Line Number(string item, string name, string unit, double? value, Func<double?, MotionConditionsRecord> make)
             => new(item, texts.Get(name), value is { } number ? $"{DriveWords.Number(number)} {unit}" : texts.Get("drive.no-value"), 1, () =>
             {
-                var pad = new NumericPad(texts.Get(name), unit, new PadField(texts.Get(name), value is { } old ? SketchText.Number(old) : string.Empty));
+                var pad = new NumericPad(texts.Get(name), unit, new PadField(texts.Get(name), value is { } old ? SketchText.Number(old) : string.Empty, true));
                 ask(pad, values => new SetConditionsAction(make(string.IsNullOrWhiteSpace(pad.Fields[0].Text) ? null : values[0])));
             });
     }
 
     // The components that the orders wait for, one time each.
-    private static List<string> Sensors(SessionMotion.Shown motion)
+    private static List<OrderPart> Sensors(SessionMotion.Shown motion)
     {
         var waited = motion.Rows.Where(row => row.At < row.List.Count).Select(row => row.List[row.At]).OfType<System.Text.Json.Nodes.JsonObject>()
             .Where(order => (string?)order["do"] == "wait").Select(OrderWords.PartOf).OfType<Guid>().ToHashSet();
-        List<string> names = [.. motion.Parts.Where(part => waited.Contains(part.Id)).Select(part => part.Name)];
-        if (names.Count < waited.Count)
-            names.Add(WindowTexts.Say("orders.gone"));
-        return names;
+        List<OrderPart> parts = [.. motion.Parts.Where(part => waited.Contains(part.Id))];
+        if (parts.Count < waited.Count)
+            parts.Add(new(Guid.Empty, WindowTexts.Say("orders.gone")));
+        return parts;
     }
+
+    private static string Second(double value) => value.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
 
     private int Changed() => State.Conditions is not { } now ? 0
         : new[] { now.Gravity != Usual.Gravity, now.FrictionLow != 1 || now.FrictionHigh != 1, now.AcceptedDelay is not null }.Count(changed => changed);
