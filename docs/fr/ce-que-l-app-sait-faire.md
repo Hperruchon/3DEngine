@@ -71,7 +71,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
-| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois | Agent |
+| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois avec des masses connues sans fourchette et sans moteur | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |

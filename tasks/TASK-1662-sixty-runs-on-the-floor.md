@@ -35,7 +35,7 @@ writes:
 60 runs with small changes say if the machine falls, and a held machine can touch the floor.
 
 ## Scope (out)
-The stops, the losses of a transmission, the springs, the rotors, the force of a shock and "good": the new row S7.20.
+The stops, the losses of a transmission, the springs, the rotors, the ranges of the masses and motors, the force of a shock and "good": the new row S7.20.
 
 ## Acceptance criteria
 - [x] K24 for the query: 0 of 60 is "depends" with 4.87 %, 60 of 60 is "refused".
@@ -43,6 +43,7 @@ The stops, the losses of a transmission, the springs, the rotors, the force of a
 
 ## Progress
 - 2026-12-26: the runs and the held machine (ADR-0829). Two planted faults (each run falls, no change of the start) made tests fail.
+- 2026-12-26: the review. No false "good". Corrected, each with its test: a false "refused" with a range of mass, a weak motor above the floor, the motors when the ground has no numbers, a limb that its motor lowers.
 
 ## Outcome
 

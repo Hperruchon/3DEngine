@@ -62,7 +62,7 @@ The voltage of a motor in its motion is `not-verified` behind a regulator, on a 
 not use the motion yet (S6.9).
 Its answer is not in the window yet (S3.7).
 On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The masses, the places and the motors keep their middle. A flat foot that
-turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). "Good" is row S7.20. It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
+turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). "Good" is row S7.20, and also "refusé" for a machine with a motor or with a range of mass. It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
 the machine and a hit with no known bounce. The two bodies of one joint do not touch in this calculation.
 It does not judge the rated effort of a motor on the floor. A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 

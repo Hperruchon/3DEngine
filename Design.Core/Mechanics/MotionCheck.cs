@@ -117,19 +117,26 @@ internal sealed class MotionCheck
             var check = new MotionCheck(machine, motion, orders, query.Volts, stop);
             var onGround = check.OnGround();
 
-            // A held machine that the ground does not calculate keeps the check of its motors.
+            // A held machine keeps the check of its motors: the ground can give no numbers, and it does not know that a motor is too weak above the floor.
             missing = contact.IsAtFloor ? ground?.Missing(machine, onGround) : null;
-            if (ground is not null && (contact.Floor is null || contact.IsAtFloor && missing is null))
+            var isCalculated = ground is not null && (contact.Floor is null || contact.IsAtFloor && missing is null);
+            var part = !isCalculated ? 60 : contact.IsAtFloor ? 30 : 0;
+            var motors = part > 0 ? check.Motors(done => tell(part * done)) : [];
+            var alone = !contact.IsAtFloor ? motors : [.. motors.Select(line => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = MotionGround.WithNoFloor } : line)];
+            if (isCalculated)
             {
-                lines.AddRange(ground.Judge(machine, orders, onGround, done => tell(60 * done), stop, slice, workers ?? Environment.ProcessorCount));
+                var found = ground!.Judge(machine, orders, onGround, done => tell(part + (60 - part) * done), stop, slice, workers ?? Environment.ProcessorCount);
+                if (contact.IsAtFloor)
+                    found = found[0].Numbers.Count == 0 ? [found[0], .. alone]
+                        : [.. found.Select(line => contact.CanLeanOnFloor ? line : motors.FirstOrDefault(own => own.Name == line.Name && own.Verdict == Verdict.Refused) ?? line)];
+                lines.AddRange(found);
                 notCounted.AddRange(ground.NotCounted);
                 lines.AddRange(machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, [])));
                 isOnGround = true;
             }
             else
             {
-                var motors = check.Motors(done => tell(60 * done));
-                lines.AddRange(motors);
+                lines.AddRange(alone);
                 lines.AddRange(check.Springs(motors));
                 if (wiring is not null)
                 {

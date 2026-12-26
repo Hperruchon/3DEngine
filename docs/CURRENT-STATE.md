@@ -1800,8 +1800,8 @@ New tests: 19. New diagnostic codes: none. Open entries: R-0503 is new (a joint 
 ## v0.782 — Sixty runs say if a machine falls on its floor (S7.19, TASK-1662)
 
 `CheckMotion` makes 60 runs, with other starts, frictions and bounces, when a body can come down to the floor. The line "floor" gives the count of falls, the range of the risk and the first start that falls (ADR-0829).
-Each run falls: "refused". All else: "depends", never "good". 1 and 8 workers give the same bytes. A held machine that touches the floor is calculated too.
-The result is smaller than the row: the stops, the losses, the springs, the rotors and "good" are the new row S7.20. A flat foot often has no answer, because the order of its shock is not known.
-An own calculation of a ball that rolls agrees with 28 of 28 random cases. Local on Windows. Not verified: Linux, Arm, Android, the time on the phone.
+Each run falls, and no mass and no motor has a range: "refused". All else: "depends", never "good". 1 and 8 workers give the same bytes. A held machine that touches the floor is calculated too.
+The result is smaller than the row: the stops, the losses, the springs, the rotors, the ranges of the masses and "good" are the new row S7.20. A flat foot often has no answer, because the order of its shock is not known.
+An own calculation of a ball that rolls agrees with 28 of 28 random cases. The review found no false "good" and four faults, for example a false "refused" with a range of mass; each one is corrected and has its test. Local on Windows. Not verified: Linux, Arm, Android, the time on the phone.
 
-New tests: 8. New diagnostic codes: none. Open entries: none new. Open findings: none.
+New tests: 13. New diagnostic codes: none. Open entries: none new. Open findings: none.

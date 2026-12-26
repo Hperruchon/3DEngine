@@ -43,6 +43,8 @@ internal sealed class MotionGround
     public const string StartDecides = "a small change of the start decides if the machine falls";
     public const string EachFalls = "the machine falls in each of 60 runs: a body that does not stand on the floor comes down to it";
     public const string EachFallsSupposed = EachFalls + "; but a value is supposed";
+    public const string EachFallsMiddle = EachFalls + "; but a mass or a motor has a range, and the runs have only its middle";
+    public const string WithNoFloor = "this word is for a machine with no floor, and what the floor does is not calculated";
     public const string RunNotVerified = "one or more of the 60 runs have no numbers that a person can use";
     public const string MiddleInRuns = "the ranges of the masses, of the places and of the motors: each of the 60 runs has their middle";
     public const string RotorOnGround = "the inertia of the rotors and the play of the gears, for a machine that moves on the floor";
@@ -154,8 +156,10 @@ internal sealed class MotionGround
         var (word, reason) = (Verdict.Depends, run.Numbers is null ? HasShock : OneRun);
         if (scene.CanFall)
         {
+            // The end of a range can give another motion than its middle, so the middle alone refuses nothing.
             var (state, ready) = (scene.StateOf(middle.Status), 0);
-            var runs = RepeatedRuns.Of(Seed, scene.Numbers, state, workers, numbers =>
+            var isMiddle = state > ValueState.Supposed && (moved.Count > 0 || machine.Parts.Skip(1).Any(part => !HasOneMass(part)));
+            var runs = RepeatedRuns.Of(Seed, scene.Numbers, isMiddle ? ValueState.Supposed : state, workers, numbers =>
             {
                 var one = scene.Word(numbers, stop, slice);
                 lock (scene)
@@ -164,7 +168,7 @@ internal sealed class MotionGround
             });
             var falls = runs.Refused;
             (word, reason) = (runs.Word, runs.Word == Verdict.NotVerified ? RunNotVerified : falls.Count == 0 ? NoFall : runs.Words.Contains(Verdict.Good) ? StartDecides : falls.Count < runs.Words.Count ? SomeFall
-                : runs.Word == Verdict.Refused ? EachFalls : EachFallsSupposed);
+                : runs.Word == Verdict.Refused ? EachFalls : isMiddle ? EachFallsMiddle : EachFallsSupposed);
             shown.AddRange([new("runs", runs.Words.Count, "1"), new("falls", falls.Count, "1"), new("runs with no answer", runs.WithoutAnswer.Count, "1"), new("lowest risk", runs.LowestRisk * 100, "%"),
                 new("highest risk", runs.HighestRisk * 100, "%"), new("seed of the runs", runs.Seed, "1")]);
             if (falls.Count > 0)
@@ -185,6 +189,8 @@ internal sealed class MotionGround
         List<ResultLine> Without(Verdict word, string reason) => [new(Line, word, reason, []),
             .. drives.Where(drive => !drive.IsFree).Select(drive => new ResultLine(drive.Name, drive.Fault is null ? word : Verdict.NotVerified, drive.Fault ?? NoNumbers, []))];
     }
+
+    private static bool HasOneMass(MachinePart part) => part is { Low: { } low, Value: { } value, High: { } high } && low == value && value == high;
 
     // What this calculation needs and does not have, or does not calculate.
     public string? Missing(Machine machine, IReadOnlyList<GroundDrive> drives)
@@ -212,13 +218,14 @@ internal sealed class FloorWalk(Document document, IGeometryBackend backend, Mac
     private readonly Dictionary<Guid, (BodyRecord Record, SolidShape? Round, Vector3D[] Corners)> looks = [];
     private readonly Dictionary<Guid, SolidShape?> faces = [];
     private readonly HashSet<Guid> near = [];
+    private readonly HashSet<Guid> touching = [];
     private readonly HashSet<Guid> old = [];
 
     // corners  the corners of the box of the body, in mm, at the place of the project.
     // moved    where the point of a body is at this place of the motion, in mm.
     public void Look(Guid body, IReadOnlyList<Vector3D> corners, Func<Guid, Vector3D, Vector3D> moved)
     {
-        if (near.Contains(body) || old.Contains(body))
+        if (touching.Contains(body) || old.Contains(body))
             return;
         if (!looks.TryGetValue(body, out var look))
             looks[body] = look = Read(body, corners);
@@ -234,10 +241,16 @@ internal sealed class FloorWalk(Document document, IGeometryBackend backend, Mac
             faces[body] = own = RealShape.FacesInProject(document, backend, look.Record).Shape;
         var middle = Height(moved(body, default));
         var way = new Vector3D(Height(moved(body, new(1, 0, 0))) - middle, Height(moved(body, new(0, 1, 0))) - middle, Height(moved(body, new(0, 0, 1))) - middle);
-        if (!(own is not null && IsAbove(own) && (look.Round is null || IsAbove(look.Round))))
+        if (!IsAbove(need))
             near.Add(body);
 
-        bool IsAbove(SolidShape shape) => shape.Lowest(way) * 1000 + middle > need;
+        // Between two places, a point is at most half of the way from one of them.
+        if (!IsAbove(Step / 2))
+            touching.Add(body);
+
+        bool IsAbove(double room) => own is not null && Lowest(own) > room && (look.Round is null || Lowest(look.Round) > room);
+
+        double Lowest(SolidShape shape) => shape.Lowest(way) * 1000 + middle;
     }
 
     // A ball or a wheel can be larger than the body, so the corners of its own box are added to the ones of the body, in mm.
@@ -256,6 +269,9 @@ internal sealed class FloorWalk(Document document, IGeometryBackend backend, Mac
 
     // A moving body is at the floor, and the walk knows its shape.
     public bool IsNear => near.Count > 0 && old.Count == 0;
+
+    // A moving body can touch the floor when each joint is exactly at its order.
+    public bool IsTouching => touching.Count > 0 || old.Count > 0;
 
     public ResultLine Line(string? fault) => fault is not null ? new(MotionGround.Line, Verdict.NotVerified, fault, [])
         : old.Count > 0 ? new(MotionGround.Line, Verdict.NotVerified, $"{MachineWords.OldContactShape}: {string.Join(", ", old)}", [])

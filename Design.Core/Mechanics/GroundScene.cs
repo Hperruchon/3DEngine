@@ -40,6 +40,7 @@ internal sealed class GroundScene
     private const double AtFloor = 1e-4;
     private const double LargestStop = 10 * 9.81;
     private const int MostLooks = 8;
+    private const int Looks = 16;
     private const double LongestLook = 0.01;
 
     // In m: a start that is lower than this is in the floor. A stop that a joint passes by this, in m or rad, is passed. Two boxes nearer than Near can touch.
@@ -73,6 +74,9 @@ internal sealed class GroundScene
     private readonly BodyMotion[] places;
     private readonly double[] heights;
 
+    // A body that does not stand on the floor at the start, and that the orders of its motors do not bring down to it. Only such a body can fall.
+    private readonly bool[] hangs;
+
     public GroundScene(Machine machine, bool isFree, MotionOrders orders, IReadOnlyList<GroundBody> bodies, IReadOnlyList<(int First, int Second, LowHigh Friction)> between, IReadOnlyList<GroundDrive> moved,
         IReadOnlyList<(Guid Id, (Vector3D Low, Vector3D High)? Box)> others, Vector3D point, Vector3D normal)
     {
@@ -103,10 +107,12 @@ internal sealed class GroundScene
         var step = StepOf(Middles, new(centres[1], new(1, 0, 0, 0)));
         var at = step.Bodies(StartOf(step))[0];
         (places, heights) = ([.. at.Skip(first)], Heights(at));
+        var lowest = LowestOfOrders(step);
+        hangs = [.. heights.Select((height, body) => height > Clear && lowest[body] > Clear)];
     }
 
     // A body of a machine that nobody holds stands on the floor, and another one can come to it.
-    public bool CanFall => isFree && heights.Any(height => height <= Stands) && heights.Any(height => height > Stands);
+    public bool CanFall => isFree && heights.Any(height => height <= Stands) && heights.Where((height, body) => hangs[body] || height is > Stands and <= Clear).Any();
 
     public bool HasUnknownFriction => pairs.Any(pair => !IsKnown(pair.Friction));
 
@@ -178,7 +184,23 @@ internal sealed class GroundScene
     private SolidStep StepOf(TouchingPair[] values, (Vector3D Position, UnitQuaternion Turn) place)
         => new([new(new([.. masses], [.. links], 0, isFree ? new(place.Position, place.Turn) : new(default, new(1, 0, 0, 0)), machine.Gravity), isFree)], parts, values, joints);
 
-    private GroundState StartOf(SolidStep step) => step.Start([[.. machine.Joints.Skip(1 - first).Select((_, index) => WantedAt(index + 1 - first, 0))]]);
+    private GroundState StartOf(SolidStep step, double time = 0) => step.Start([[.. machine.Joints.Skip(1 - first).Select((_, index) => WantedAt(index + 1 - first, time))]]);
+
+    // How low the orders bring each body, in m, when the first body stays at its start. The largest change between two looks is taken off, for the way that nobody sees.
+    private double[] LowestOfOrders(SolidStep step)
+    {
+        double[] times = [.. orders.Joints.Values.SelectMany(order => order.Instants).Append(0).Append(orders.End).Distinct().Order()];
+        var (lowest, change, before) = (heights.ToArray(), new double[heights.Length], heights);
+        foreach (var time in times.Zip(times.Skip(1)).SelectMany(pair => Enumerable.Range(1, Looks).Select(look => pair.First + (pair.Second - pair.First) * look / Looks)))
+        {
+            var now = Heights(step.Bodies(StartOf(step, time))[0]);
+            for (var body = 0; body < now.Length; body++)
+                (lowest[body], change[body]) = (Math.Min(lowest[body], now[body]), Math.Max(change[body], Math.Abs(now[body] - before[body])));
+            before = now;
+        }
+
+        return [.. lowest.Zip(change, (low, most) => low - most)];
+    }
 
     private double WantedAt(int joint, double time) => orders.Joints.TryGetValue(joint, out var order) ? order.Wanted(time, time)!.Value.Value : machine.Joints[joint].Now;
 
@@ -222,7 +244,7 @@ internal sealed class GroundScene
                 if (pair.First != 0)
                     continue;
                 var body = pair.Second - 1;
-                if (heights[body] > Clear)
+                if (hangs[body])
                     all[^1] = 1;
                 else
                     otherSide |= heights[body] > Stands || bodies[body].Contact.Shape?.Radius is null && HeightAtStart(body, after[body], contact.Place) > OtherPlace;
@@ -251,7 +273,7 @@ internal sealed class GroundScene
         {
             last = null;
             foreach (var (body, (then, gap)) in Heights(before).Zip(Heights(after)).Index())
-                if (heights[body] > Clear && gap > 0 && then > gap && (last is not { } other || gap * other.Speed < other.Gap * (then - gap) / time))
+                if (hangs[body] && gap > 0 && then > gap && (last is not { } other || gap * other.Speed < other.Gap * (then - gap) / time))
                     last = (at, gap, (then - gap) / time);
         }
 
