@@ -370,7 +370,7 @@ internal sealed class SpaceBar(WindowTexts texts)
     private static bool Found(string name, string word)
         => System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(name, word, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
 
-    private string Name(Space space) => texts.Get(space switch
+    public string Name(Space space) => texts.Get(space switch
     {
         Space.Draw => "space.draw",
         Space.Assemble => "space.assemble",

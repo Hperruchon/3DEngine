@@ -175,6 +175,10 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.MotionInvalid, "Error", "MOTION"), // ADR-0808 item 1, TASK-1627
         new(DiagnosticCodes.MotionOrderInvalid, "Error", "MOTION"), // ADR-0808 item 2, TASK-1627
         new(DiagnosticCodes.MotionNoHolder, "Error", "MOTION"), // ADR-0808 item 3, TASK-1627
+        new(DiagnosticCodes.FloorInvalid, "Error", "FLOOR"), // ADR-0810 item 1, TASK-1632
+        new(DiagnosticCodes.FloorNotFound, "Error", "FLOOR"), // ADR-0810 item 1, TASK-1632
+        new(DiagnosticCodes.FloorFrictionUnknown, "Warning", "FLOOR"), // ADR-0810 item 4, TASK-1632
+        new(DiagnosticCodes.ContactShapeInvalid, "Error", "CONTACT"), // ADR-0810 item 2, TASK-1632
         new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206

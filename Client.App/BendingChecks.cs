@@ -7,6 +7,7 @@ using Design.Contracts;
 using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Queries;
+using Design.Values;
 
 namespace Client.App;
 
@@ -81,6 +82,7 @@ internal sealed class BendingChecks
         ArgumentNullException.ThrowIfNull(session);
         if (_asked is { } asked && (body?.Id != asked.Body || place != asked.Place || (pieces.BendingTool.Body == asked.Body && pieces.AnswerCard.Body != asked.Body)))
             End();
+        pieces.CheckList.Asked = null;
         if (_asked is null || body is null)
         {
             // The card of this question closes with it.
@@ -98,6 +100,9 @@ internal sealed class BendingChecks
         (_pushAgain, _heldAgain) = (reason is BendingWords.OffPart or BendingWords.AlongBar, reason is BendingWords.RoundFace or BendingWords.NotOnFace);
         Card = BendingCard.Of(body, _pushed is not null, _face is not null, _forceN, answer, pieces.Texts);
         pieces.AnswerCard.Show(Card, part);
+        // Row B2.9 (TASK-0676): an open answer is a line of the list of the checks too, so « Bilan » never says more than the card.
+        if (Card is { } card && _face is not null)
+            pieces.CheckList.Asked = new(answer?.Result?.Verdict == Verdicts.Token(Verdict.Good) ? CheckList.Sign.Good : answer?.Result?.Verdict == Verdicts.Token(Verdict.Refused) ? CheckList.Sign.Refused : CheckList.Sign.NotVerified, $"{card.Title}. {card.Sentence}", null);
         pieces.BendingTool.Show(body.Id, _forceN, MarksOf(answer?.Result?.Bar, camera, width, height));
     }
 

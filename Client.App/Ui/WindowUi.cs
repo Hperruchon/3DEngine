@@ -701,7 +701,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             Pieces.DrawBars(null, _actions, _items);
             // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): the home screen has no command line, so a request
             // of its focus does not wait for the document. Until TASK-0324 the field took the keys after the home screen.
-            _focusCommand = false;
+            Pieces.CommandField.Hide();
             _chips = [];
             (_rows, _rowsArea) = ([], null);
         }
@@ -739,7 +739,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null, _proposals.Count > 0) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, TreeRows(bodies), selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
             _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
-            CommandLine(displaySize, bodies, selection);
+            _dropFocus |= Pieces.DrawField(displaySize, _inset, safeInsets.W, ReasonsOpen ? new(_texts.Get("field.reason"), _texts.Get("field.reason-short"), (4 * MostRejectText) + 1) : null, _proposals.Count > 0, _pad is not null || _sheetPad is not null || page || _imagesShown || _message is not null || _question, ValueCommands, _actions, _items); if (Pieces.CommandField.Panel is { } field) _fixed.Add(field);
             // ADR-0084 (TASK-0267): the rows of the selected body come first, so that the ring and the chips read them.
             PlaceRows(displaySize, selectedBody, selection is null ? null : values, bodies, document, history);
             // ADR-0125 item 4: the dimensions on the first channel, with the rectangles of the controls drawn so far.

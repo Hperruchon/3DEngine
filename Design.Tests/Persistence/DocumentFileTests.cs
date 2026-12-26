@@ -127,6 +127,10 @@ public sealed class DocumentFileTests : IDisposable
         ["AddMotion"] = new AddMotionCommand { MotionName = "Walk", Orders = "[{\"do\":\"wait\",\"for\":\"1.50\"}]", HeldBodyIds = Guid.NewGuid().ToString(), WeightX = 0, WeightY = 0.5, WeightZ = -1, AcceptedDelay = 0.25, AllowedGap = 0.1, AllowedTurn = "0.50" },
         ["SetMotion"] = new SetMotionCommand { MotionId = Guid.NewGuid(), MotionName = "Marche", Orders = "[]", HeldBodyIds = "a,b", WeightX = 1, WeightY = 0, WeightZ = 0 },
         ["RemoveMotion"] = new RemoveMotionCommand { MotionId = Guid.NewGuid() },
+        ["SetFloor"] = new SetFloorCommand { Height = -0.1 - 0.2, NormalX = 0.5, NormalY = 0, NormalZ = 1, Surface = "steel" }, // ADR-0810, TASK-1632
+        ["RemoveFloor"] = new RemoveFloorCommand(),
+        ["SetContactShape"] = new SetContactShapeCommand { BodyId = Guid.NewGuid(), Kind = "wheel", CentreX = 0.1 + 0.2, CentreY = 1, CentreZ = 2, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 20.5, Width = 8, Surface = "rubber" },
+        ["RemoveContactShape"] = new RemoveContactShapeCommand { BodyId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).

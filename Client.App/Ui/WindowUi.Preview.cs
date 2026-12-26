@@ -245,7 +245,7 @@ internal sealed unsafe partial class WindowUi
         const float pad = 12f;
         const float size = ProposalTextSize;
         const float step = size + 6f;
-        var width = CommandLineWidth(displaySize);
+        var width = CommandField.WidthOf(displaySize);
         var right = displaySize.X - 16f - _inset.Z;
         var bottom = displaySize.Y - 22f - _inset.W;
         // ADR-0188 item 9 (phase P16, TASK-0463): the line of the outcome of an accept or a reject draws first in the frame, above

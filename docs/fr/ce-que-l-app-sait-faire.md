@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 104 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
+L'app compte 108 commandes, qui changent le dessin, et 48 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -16,6 +16,9 @@ Chaque espace a sa barre d'outils. « Plus » montre ses autres outils, et son c
 Un appui long, ou un clic droit, ouvre un **anneau** d'outils sous le doigt. Chaque outil y garde toujours la même direction.
 Deux tapes montrent une pièce seule. Une pièce cachée laisse un signe, et chaque ligne de la liste des pièces a un œil.
 Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il attend quand tu le touches. Animer est encore vide.
+Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas vérifié » ou « Contrôles en cours ». Une touche dessus ouvre la liste. Il dit « Bon » seulement si chaque contrôle de la liste a tourné et a répondu « bon ».
+Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».
+Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demande laquelle. « Un peu moins », « Un peu plus » et « Annuler » restent sous la réponse.
 « Vérifier » ouvre la liste des contrôles, et « Fabriquer » la liste des pièces. Si tu fermes une liste, l'appareil s'en souvient.
 
 ## Dessiner
@@ -54,6 +57,7 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Masse pesée d'une pièce, et sa masse, son centre et son inertie calculés | Agent |
 | Moteur, ressort et transmission d'une liaison, avec leur fiche ; liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids. L'app ne le calcule pas encore | Agent |
+| Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). Aucun calcul ne s'en sert encore | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
 | Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |

@@ -40,6 +40,11 @@ internal sealed class OverlapCheck
 
     public IReadOnlyList<OverlapPair>? Pairs { get; private set; } = [];
 
+    // Row B2.9 (TASK-0676): true when the last check read the present bodies and ended, and true when it stopped with a fault or gave no answer.
+    public bool Current => _reading is null;
+
+    public bool Stopped { get; private set; }
+
     // ADR-0245 item 8: the pairs whose overlap is a fault, from the answer of a check, each with the lower identifier first; null
     // when the check failed.
     public static IReadOnlyList<OverlapPair>? FaultPairs(QueryResult<InterferenceInfo> result)
@@ -89,6 +94,7 @@ internal sealed class OverlapCheck
             if (done.IsCompletedSuccessfully)
                 (_last, Pairs) = _answer!();
             _ = done.Exception;
+            Stopped = !done.IsCompletedSuccessfully || Pairs is null;
             (_reading, _answer) = (null, null);
             Ended = _readingOrdinal;
         }

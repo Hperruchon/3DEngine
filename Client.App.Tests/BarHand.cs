@@ -10,7 +10,7 @@ namespace Client.App.Tests;
 internal static class BarHand
 {
     // True for a control of a piece of the window, false for a control of an old part.
-    public static bool Holds(string item) => Items.Contains(item) || new[] { "Tool", "Menu ", "File ", "Part ", "Parts ", "Document message" }.Any(start => item.StartsWith(start, StringComparison.Ordinal));
+    public static bool Holds(string item) => Items.Contains(item) || new[] { "Tool", "Menu ", "File ", "Part ", "Parts ", "Document message", "Command" }.Any(start => item.StartsWith(start, StringComparison.Ordinal));
 
     // The controls of the bars that lie on the scene.
     public static readonly string[] Items =

@@ -27,14 +27,15 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 104 commands and 17 of the 46 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 53 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 108 commands and 17 of the 48 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 57 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
-  `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`;
+  `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
+  `RemoveContactShape`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
@@ -52,7 +53,15 @@ Animer has no tool yet.
 On a PC, one STL file for each printed part goes beside the chosen name, and it replaces a file of the same name with no question. No test ran the dialogs of a phone.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
 
-A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.9 to B2.15 replace them.
+« Bilan », the line under the name of the project, counts the lines of the list of the checks: the gaps, the walls, the overlaps, the parts that failed and an answer that is open. An answer
+that the person closed does not count, and « ça dépend » counts as « pas vérifié ». The checks that nobody started have no line, and the list says so.
+
+The command field reads an order of one size of one part, in French or English, with no assistant. Each other text says that no assistant is there. It changes a size at once only when that size
+is the one of the whole part. A part that is made of pieces, a part with a hole and a size of a sketch often give the question « Laquelle ? ». A length without a unit is in millimetres.
+An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. A size of a sketch that has two equal sides, an angle or a similar link asks first too, and so does a number with no unit just after the name of the part, as « socle 3 plus large ». The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
+Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
+
+A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.10 to B2.15 replace them.
 
 "Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
 window does not show the steps of a body until row B2.18. Nobody has tried the ring and its times on a phone.

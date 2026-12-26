@@ -90,6 +90,8 @@ internal static class OldProjectContent
             Springs = document.Records<SpringRecord>().OrderBy(spring => spring.Id).ToList(),
             Transmissions = document.Records<TransmissionRecord>().OrderBy(transmission => transmission.Id).ToList(),
             Motions = document.Records<MotionRecord>().OrderBy(motion => motion.Id).ToList(),
+            Floor = document.Records<FloorRecord>().SingleOrDefault(),
+            ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();

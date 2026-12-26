@@ -1,13 +1,13 @@
 ---
 id: 0808
 title: A project keeps its motions, and an angle of an order is a decimal text with its full turns
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0810']
 affects:
   - CLAUDE.md
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
@@ -79,3 +79,4 @@ Next: S3.4 turns the orders into numbers. S3.6 gives the word. S6.2 adds the ord
 ## History
 
 - 2026-12-25 · TASK-1627 · Accepted during the run (ADR-0289), after the review of another agent.
+- 2026-12-26 · TASK-1632 · Amended by ADR-0810: item 3 permits an empty list of held bodies when the project has a floor.

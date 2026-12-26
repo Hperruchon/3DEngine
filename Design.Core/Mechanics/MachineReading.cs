@@ -19,6 +19,8 @@ internal sealed record MachineReading(
     IReadOnlyList<MachineMotor> Motors,
     IReadOnlyList<MachineSpring> Springs,
     IReadOnlyList<MachineTransmission> Transmissions,
+    FloorRecord? Floor,
+    IReadOnlyList<FloorContact> Contacts,
     IReadOnlyList<MachineFinding> Findings)
 {
     public const string NoTypicalMass = "the mass has its sides and no typical value";

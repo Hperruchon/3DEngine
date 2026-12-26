@@ -10,7 +10,7 @@ public static class SheetLibrary
         "component/sts3215-12v", "component/sts3215-7v4",
         "material/6082-t6", "material/c24", "material/other", "material/petg-basic", "material/petg-hf", "material/pla-basic", "material/s235jr",
         "process/bought", "process/common-machining", "process/desktop-print", "process/measured-print", "process/other-process",
-        "process/precise-machining", "spring/other-spring", "surface-pair/pla+pla", "transmission/other-transmission",
+        "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "transmission/other-transmission",
     ];
 
     // A file has other line ends on another system, and the text goes into the log, so the text has one form here.

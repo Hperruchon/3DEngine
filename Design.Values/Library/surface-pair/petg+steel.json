@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "family": "surface-pair",
+  "key": "petg+steel",
+  "version": 1,
+  "name": "PETG + steel",
+  "values": [
+    {"key":"friction","low":"0.18","high":"0.26","unit":"1","condition":"slide, printed part on smooth steel, dry, 30 to 70 N","state":"published","source":"Tribology in Industry 46/1, 2024, figures 7 to 10: https://tribology.rs/journals/2024/2024-1/9-1546.pdf","date":"2026-12-24"},
+    {"key":"friction","low":"0.24","high":"0.30","unit":"1","condition":"start of the slip, printed part on smooth steel, dry, 30 to 70 N","state":"published","source":"Tribology in Industry 46/1, 2024, figures 7 to 10: https://tribology.rs/journals/2024/2024-1/9-1546.pdf","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"Tribology in Industry 46/1, 2024: friction of printed plastics on steel","link":"https://tribology.rs/journals/2024/2024-1/9-1546.pdf","date":"2026-12-24"}
+  ]
+}

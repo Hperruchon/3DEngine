@@ -32,7 +32,7 @@ internal sealed unsafe partial class WindowUi
         // the safe area, 8 pixels under the field of the command line when the field shows, else at the top. The frame sets
         // its place in each frame, as the other windows of the mix, and its height ends above the row of the anchors. Until
         // TASK-0324 its first frame put it at the upper right, over the command line, and the field took no click.
-        var top = ItemRectangle(CommandItem) is { } field ? field.W + 8f : 16f + _inset.Y;
+        var top = Pieces.CommandField.Panel is { } field ? field.W + 8f : 16f + _inset.Y;
         ImGui.SetNextWindowPos(new Vector2(displaySize.X - 16f - _inset.Z, top), ImGuiCond.Always, new Vector2(1f, 0f));
         // Finding T176 of the codebase review of 2026-11-08 (TASK-0296): the window is at most as wide as the display less
         // its margins. Until TASK-0296 it was 480 wide on a display of 390, and Arc was outside the display.

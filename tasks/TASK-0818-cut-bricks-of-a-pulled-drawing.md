@@ -74,6 +74,7 @@ Out: a solid that is not one pulled drawing (S8.5), the bar of case 29 with a tu
   The two others are a fin and a neck that are thinner than a brick. ADR-0405 item 8 and `docs/limits.md` say it, and row S8.5 must find them. A false refusal of a ring in one brick is corrected too.
 - 2026-12-26: the second look accepted ADR-0405. It found that the first repair of the lost side could count a wall inside the part as surface. The repair is gone.
   The calculation now adds up the surface and the volume before and after the cuts, and it gives no number when they differ. Three points alone on a drawing are refused.
+- 2026-12-26: `main` taken in at v0.737. The test floor had a conflict, and the counts of both sides are added.
 
 ## Outcome
 

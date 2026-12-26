@@ -32,7 +32,8 @@ public sealed class CollisionTests
         await screen.Wait();
         var pieces = screen.Ui.Pieces;
         Assert.Equal(new[] { screen.Box, screen.Lid }.Order(), screen.Fits.Collided(screen.Bodies).Select(target => target.BodyId).Order());
-        var refused = pieces.CheckList.Refused;
+        int Refused() => pieces.CheckList.Summary is { Word: SummaryWord.Refused } summary ? summary.Count : 0;
+        var refused = Refused();
         Assert.True(refused > 0);
         Assert.Contains("Refusé", OpenRow("Collisions"), StringComparison.Ordinal);
         if (pictures is not null)
@@ -43,7 +44,7 @@ public sealed class CollisionTests
         Assert.IsType<AddIntendedContactCommand>(Assert.Single(screen.Log().Skip(before)));
 
         // The pair is not good now: it is not verified, it stays in the list, and it has no red outline.
-        Assert.Equal(refused - 1, pieces.CheckList.Refused);
+        Assert.Equal(refused - 1, Refused());
         Assert.Empty(screen.Fits.Collided(screen.Bodies));
         screen.Escape();
         var kept = OpenRow("Emboîtement voulu");
@@ -54,7 +55,7 @@ public sealed class CollisionTests
         screen.PressCard(AnswerCard.DoesButton);
         await screen.Wait();
         Assert.IsType<RemoveIntendedContactCommand>(Assert.Single(screen.Log().Skip(before + 1)));
-        Assert.Equal(refused, pieces.CheckList.Refused);
+        Assert.Equal(refused, Refused());
 
         string OpenRow(string start)
         {

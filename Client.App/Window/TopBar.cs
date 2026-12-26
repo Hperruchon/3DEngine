@@ -17,16 +17,24 @@ internal sealed class TopBar(WindowTexts texts)
     public const string UndoItem = "Undo";
     public const string RedoItem = "Redo";
 
-    // The lines of the menu of the name: the command, its icon and its text.
-    private static readonly (string Command, string Icon)[] FileLines = [("open-project", "open"), ("save", "save"), ("save-as", "save")];
+    // The room of the sign of « Bilan ».
+    private const float MarkRoom = 15f;
 
     private readonly List<Vector4> _boxes = [];
-    private bool _open, _fresh;
+    private bool _open, _fresh, _summary;
 
     public bool MenuOpen => _open;
 
     // For a test: the name and the state as they drew last.
     public (string Name, string State) Shown { get; private set; }
+
+    // Row B2.9: true one time after a press on « Bilan », which opens the list of the checks.
+    public bool TakeSummary()
+    {
+        var pressed = _summary;
+        _summary = false;
+        return pressed;
+    }
 
     public static string LineItem(string command) => $"File {command}";
 
@@ -103,46 +111,46 @@ internal sealed class TopBar(WindowTexts texts)
 
     private string NameOf(BarsState state) => state.Document?.FileName ?? texts.Get("bar.no-name");
 
-    // The state of the design in few words. First what does not hold, then what is not known. No word says that a design is good.
-    private List<(string Text, bool Red)> States(BarsState state)
+    // « Bilan », then what the file waits for. « Bon » is only for checks that all ran and that all gave "good".
+    private List<(string Text, uint Colour)> States(BarsState state)
     {
-        var states = new List<(string Text, bool Red)>();
-        void Count(int count, string one, string more)
+        var states = new List<(string Text, uint Colour)>();
+        if (state.Summary is { } summary)
         {
-            if (count > 0)
-                states.Add((count == 1 ? texts.Get(one) : WindowTexts.Say(more, count), true));
+            var text = summary.Word switch
+            {
+                SummaryWord.Refused => WindowTexts.Say("summary.refused", summary.Count),
+                SummaryWord.Running => texts.Get("summary.running"),
+                SummaryWord.Good => summary.Count == 1 ? texts.Get("summary.good-one") : texts.Get("summary.good").Replace("{0}", $"{summary.Count}", StringComparison.Ordinal),
+                _ => summary.Count == 0 ? texts.Get("summary.not-verified-none") : WindowTexts.Say("summary.not-verified", summary.Count),
+            };
+            states.Add((text, summary.Word switch { SummaryWord.Refused => Theme.BarRed, SummaryWord.Good => Theme.BarGreen, _ => Theme.BarText }));
         }
 
-        Count(state.Bodies.Count(body => body.Fault is not null), "state.failed-one", "state.failed");
-        Count(state.Status.Overlaps ?? 0, "state.overlap-one", "state.overlaps");
-        Count(state.Refused, "state.refused-one", "state.refused");
-        if (state.Status.Overlaps is null)
-            states.Add((texts.Get("state.not-checked"), false));
-        if (state.NotVerified > 0)
-            states.Add((state.NotVerified == 1 ? texts.Get("state.not-verified-one") : WindowTexts.Say("state.not-verified", state.NotVerified), false));
         if (state.Status.Saved == false)
-            states.Add((texts.Get("state.not-saved"), false));
+            states.Add((texts.Get("state.not-saved"), Theme.BarQuiet));
         if (state.Status.Change is { } change)
-            states.Add((change, false));
+            states.Add((change, Theme.BarQuiet));
         return states;
     }
 
-    private float NameWidth(BarsState state, List<(string Text, bool Red)> states)
+    private float NameWidth(BarsState state, List<(string Text, uint Colour)> states)
     {
         ImGui.PushFont(Theme.BarFont);
         var name = ImGui.CalcTextSize(NameOf(state)).X;
         ImGui.PopFont();
         ImGui.PushFont(Theme.LabelFont);
-        var line = ImGui.CalcTextSize(string.Join(" · ", states.Select(part => part.Text))).X;
+        var line = ImGui.CalcTextSize(string.Join(" · ", states.Select(part => part.Text))).X + (state.Summary is null ? 0f : MarkRoom);
         ImGui.PopFont();
         return MathF.Max(MathF.Max(name, line) + 20f, 90f);
     }
 
-    // The name of the file, and under it the state: first what does not hold, in red.
-    private void Name(BarsState state, List<(string Text, bool Red)> states, Vector2 at, float width, float side, IReadOnlyDictionary<string, Action> run, IDictionary<string, Vector4> items)
+    // The name of the file, and under it « Bilan » with its sign, then the state of the file. With « Bilan » a press opens the list of the
+    // checks, and the commands of the file are in "Autres commandes" or in "Réglages". Without it a press opens the menu of the file.
+    private void Name(BarsState state, List<(string Text, uint Colour)> states, Vector2 at, float width, float side, IReadOnlyDictionary<string, Action> run, IDictionary<string, Vector4> items)
     {
-        if (Theme.Press(NameItem, at, new Vector2(width, side), items) && FileLines.Any(line => run.ContainsKey(line.Command)))
-            (_open, _fresh) = (true, true);
+        if (Theme.Press(NameItem, at, new Vector2(width, side), items))
+            (_summary, _open, _fresh) = state.Summary is not null ? (true, false, false) : (false, FileCommands.Lines.Any(line => run.ContainsKey(line.Command)), true);
         var list = ImGui.GetWindowDrawList();
         var two = states.Count > 0;
         ImGui.PushFont(Theme.BarFont);
@@ -153,14 +161,20 @@ internal sealed class TopBar(WindowTexts texts)
         ImGui.PopFont();
         ImGui.PushFont(Theme.LabelFont);
         var (x, shown) = (at.X + 8f, new List<string>());
-        foreach (var (part, red) in states)
+        if (state.Summary is { } summary)
+        {
+            Theme.Mark(list, summary.Word switch { SummaryWord.Good => true, SummaryWord.Refused => false, _ => null }, new Vector2(x, top + height + 2f), Theme.LabelSize - 4f, states[0].Colour);
+            x += MarkRoom;
+        }
+
+        foreach (var (part, colour) in states)
         {
             var text = shown.Count == 0 ? part : " · " + part;
             var fit = Theme.Fit(text, at.X + width - 8f - x);
             // A part after the first one shows complete, or not at all.
             if (shown.Count > 0 && fit != text)
                 break;
-            list.AddText(new Vector2(x, top + height - 1f), red ? Theme.BarRed : Theme.BarQuiet, fit);
+            list.AddText(new Vector2(x, top + height - 1f), colour, fit);
             x += ImGui.CalcTextSize(fit).X;
             shown.Add(fit);
         }
@@ -171,13 +185,13 @@ internal sealed class TopBar(WindowTexts texts)
 
     private void Menu(BarsState state, bool small, IReadOnlyDictionary<string, Action> run, IDictionary<string, Vector4> items)
     {
-        var lines = FileLines.Where(line => run.ContainsKey(line.Command)).ToList();
+        var lines = FileCommands.Lines.Where(line => run.ContainsKey(line.Command)).ToList();
         var name = items[NameItem];
         var fresh = _fresh;
         _fresh = false;
         var top = small ? state.Safe.Y + 54f : state.Safe.Y + 58f;
         var chosen = Theme.Menu("###FileMenu", new Vector2(name.X, top), 260f, state.Display.Y - top - 8f, small ? Theme.Finger : 36f,
-            [.. lines.Select(line => new Theme.MenuLine(LineItem(line.Command), line.Icon, texts.Get(line.Command switch { "open-project" => "bar.open", "save" => "bar.save", _ => "bar.save-as" }), false))], state.Display, fresh, items);
+            [.. lines.Select(line => new Theme.MenuLine(LineItem(line.Command), line.Icon, texts.Get(FileCommands.TextOf(line.Command)!), false))], state.Display, fresh, items);
         if (chosen == -1)
             return;
         _open = false;

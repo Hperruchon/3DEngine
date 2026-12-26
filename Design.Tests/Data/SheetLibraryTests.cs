@@ -156,7 +156,7 @@ public sealed partial class SheetLibraryTests
     public async Task The_Friction_Of_PLA_On_PLA_Is_No_Material()
     {
         var session = Session();
-        var sheet = (await Library(session)).Single(item => item.Family == DataSheetRecord.SurfacePair);
+        var sheet = (await Library(session)).Single(item => item.Family == DataSheetRecord.SurfacePair && item.Key == "pla+pla");
         var friction = Assert.Single(sheet.Values);
         Assert.Equal(("friction", "0.12", null, "0.38", "published"), (friction.Key, friction.Low, friction.Value, friction.High, friction.State));
         var id = await Applied(session, new AddDataSheetCommand { Sheet = sheet.Text }, "sheetId");

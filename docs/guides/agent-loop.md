@@ -196,6 +196,10 @@ refused, or an answer does not have its shape, the test fails.
   `{"do":"turnAt","axis":"joint:<id>","speed":"60","speedUnit":"1/min"}`, until `{"do":"stop","axis":"joint:<id>"}`, with `"then":"release"` to free the motor;
   `{"do":"wait","for":"1"}`; `{"do":"together","lines":[[...],[...]]}`; `{"do":"repeat","times":"3","orders":[...]}`.
   `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone. The app does not calculate a motion yet: say it (ADR-0808).
+- **Give the floor and the feet.** `SetFloor` takes `height`, `normalX`, `normalY`, `normalZ` and `surface`, such as "steel", or "unknown" when nobody chose it. With a
+  floor, a motion can have no held body. `SetContactShape` takes `bodyId`, `kind` ("faces", "ball" or "wheel"), the numbers in the frame of the shape, and an optional `surface`.
+  A ball has `centreX`, `centreY`, `centreZ` and `radius`. A wheel also has `axisX`, `axisY`, `axisZ` and `width`. `GetFloor` gives the friction of each body. With no data sheet for the exact
+  pair, it is 0 to 1.0 and "unknown": say it, and do not use a near pair. `GetContactShapes` says if the numbers are of an old shape (ADR-0810).
 - **Keep a joint that closes a loop, such as a connecting rod.** Send `AddJoint` with `state` "waiting". It places nothing. `CheckTravel`, `CheckPoses` and
   `CheckEnvelope` ignore it and name it in `waitingJoints`. They do not follow a transmission to another joint, and they name it in `transmissions`. An absent
   `free` is not a free travel. Say this to the person (ADR-0807). To check linked joints, give the value of each one in `CheckPoses`.

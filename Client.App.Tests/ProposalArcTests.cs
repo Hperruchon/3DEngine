@@ -346,11 +346,11 @@ public sealed class ProposalArcTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, [], Bracket);
         Assert.Null(ui.ItemRectangle(WindowUi.ProposalWaitingItem));
-        var command = Item(ui, WindowUi.CommandItem);
+        var command = Item(ui, CommandField.Item);
 
         // Row B2.7: the command line waits for its keys while a proposal waits, and the word keeps its place.
         Frames(ui, [Card()], Bracket);
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandItem));
+        Assert.Null(ui.ItemRectangle(CommandField.Item));
         var waiting = Item(ui, WindowUi.ProposalWaitingItem);
         Assert.Equal(WindowUi.AgentWaitingText, ui.ProposalTexts[WindowUi.ProposalWaitingItem]);
         // ADR-0108 item 6 (phase R18a, TASK-0332): the word ends 12 pixels left of the command line, in the middle of its height.

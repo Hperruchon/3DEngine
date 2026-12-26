@@ -162,7 +162,7 @@ public sealed class SpaceBarTests
         screen.Frame();
         if (!phone)
         {
-            screen.Press(WindowUi.CommandItem);
+            screen.Press(CommandField.Item);
             screen.Frame(new Client.Core.Input.TextSample("pla", 0));
             screen.Frame();
             Back();
@@ -186,9 +186,9 @@ public sealed class SpaceBarTests
     {
         using var screen = await FitScreen.Open(1440, 900, false);
         await screen.Wait();
-        var (count, texts) = (screen.Ui.Pieces.CheckList.NotVerified, screen.Ui.Pieces.Texts);
+        var count = screen.Ui.Pieces.CheckList.Summary?.Count;
         Assert.True(count > 0, $"{count} lines.");
-        Assert.Contains(count == 1 ? texts.Get("state.not-verified-one") : WindowTexts.Say("state.not-verified", count), screen.Ui.Pieces.TopBar.Shown.State);
+        Assert.Contains(WindowTexts.Say("summary.not-verified", count), screen.Ui.Pieces.TopBar.Shown.State);
     }
 
     // A control of the view that cannot act is quiet and says what it waits for.

@@ -1000,3 +1000,50 @@ point, two equal runs, and a motion of 40 s now give no false number.
 Nobody opened the app.
 
 New tests: 14. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.735 — A project keeps its floor and the shape of each contact (S7.5, TASK-1632)
+
+What exists now (ADR-0810):
+
+- `SetFloor` and `RemoveFloor` keep one floor: a height, a normal and the name of a surface. `SetContactShape` and `RemoveContactShape` keep the faces, the ball or the
+  wheel of a body, and its surface. A copy uses the record of its source. When a step changes the shape, the answer says that the numbers are old.
+- `GetFloor` gives the friction of each body on the floor. It comes only from the data sheet of the exact pair of surfaces. With no such sheet it is 0 to 1.0
+  and "unknown", so a check says "not verified". The library has three new pairs: PETG on PETG, PLA on steel and PETG on steel.
+- With a floor, a motion can have no held body. The key of a kept motion reads the floor and the contacts, so a changed floor makes the result out of date.
+
+What stays: no calculation of a motion uses the floor of the project yet, so each such answer is "not verified". No list of the names of the surfaces exists. The
+window shows no floor.
+
+Proofs, on Windows only: case DAT-113, and a test that changes each member of the floor and of a contact in the key. Each kept old project opens with the same
+design. Another agent reviewed the change with its own program. It found one critical fault, a project that did not open again, one medium and two low faults. All
+are corrected, and it read the correction. Nobody opened the original papers of the frictions again.
+
+New tests: 15. New diagnostic codes: four. Open entries: none. Open findings: none.
+
+## v0.736 — The codebase review of 2026-12-26 is a record (P0.511, TASK-1230)
+
+`docs/reviews/2026-12-26-codebase-review.md` examines `3ae97981` (v0.735). No finding is critical or high. 14 medium and 19 low findings are open.
+
+- **Fixed:** E305 and E288.
+- **New:** V262 (low): the export of several parts replaces files that the person did not name. `docs/limits.md` already says it.
+- E300 to E303 wait for S3.6. No program gives a word from the stored floor before S7.12.
+- The register has 15 open entries, and its limit is 15.
+
+The app does not change.
+
+Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.737 — The line « Bilan » and the command field that runs an order alone (B2.9, TASK-0676)
+
+The line under the name of the project says « Bon » only when each check of the list ran on the present state and gave "bon". Else it says « Refusé », « Pas vérifié » or
+that the checks run. A touch opens the list. This corrects V260.
+
+The command field runs a tool, or an order of one size of one part, with no assistant: « socle plus large », « de 100 à 140 mm ». One undo takes the order back. An order
+that fits two parts or two sizes, that changes a copy too, that moves a linked size of a sketch, or that has a sign with no known meaning changes nothing before an answer.
+The old command line of the window left. `docs/limits.md` gives the limits.
+
+Another agent reviewed the word and the orders, and looked again at the corrections. It found no false "bon", one high fault (a lost sign), four medium and one low fault. All are
+corrected. Nobody read the last correction again. No test covers the known overlap of an imported mesh in « Bilan ».
+
+Not verified: the keyboard of a real phone, and the two other systems. New diagnostic codes: none. Open entries: none. Open findings: V254 stays open, the proposal waits for B16.2.
