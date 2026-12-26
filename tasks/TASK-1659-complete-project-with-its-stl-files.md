@@ -1,7 +1,7 @@
 ---
 id: 1659
 title: Complete project with its STL files
-status: Active
+status: Done
 phase: B11.21
 opened: 2026-12-26
 depends-on: []
@@ -72,7 +72,7 @@ One ZIP file holds the project and its STL files, and it opens on a PC and on a 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.782
 
 ## Method
 

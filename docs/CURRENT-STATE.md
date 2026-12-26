@@ -1817,3 +1817,15 @@ correction had no third look.
 What is missing: the page of the window. No real part was printed and measured. Proofs, on Windows only.
 
 New tests: 23. New diagnostic codes: none. Open entries: R-0504. Open findings: none.
+
+## v0.782 — One ZIP file holds the project and its STL files (B11.21, TASK-1659)
+
+"Complete project..." writes one ZIP file with the project and each STL file and image that it names. "Open..." takes it on a PC and on a phone (ADR-0826).
+
+- `CompleteProject.cs` uses the ZIP writer of B7.6. The form of the `.3de` file does not change. An asset that the store does not have refuses the export.
+- The reader accepts only the bytes that the app writes. Case C35 holds: a compressed file, 1001 files, a double name, a false size or a wrong hash is refused with `E-IO-COMPLETE-REFUSED`, and no file is written.
+- On a PC, the new project is beside the ZIP file. On a phone, it is work with no address. A ZIP file that another program packed again does not open.
+
+Two planted faults of two made a test fail. Proofs, on Windows only. No person opened a complete project on a real phone, and no test ran its dialogs.
+
+New tests: 25. New diagnostic codes: `E-IO-COMPLETE-REFUSED`. Open findings: none.
