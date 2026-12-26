@@ -5,17 +5,25 @@ status: Active
 phase: B2.17
 opened: 2026-12-26
 depends-on: [0683]
-governed-by: [0007, 0137]
+governed-by: [0007, 0009, 0019, 0023, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0163, 0275, 0289, 0291, 0292, 0802]
 writes:
   create:
+    - Client.App.Tests/FrameAxesTests.cs
+    - Client.App/AxesPlace.cs
+    - Client.App/Window/FrameAxes.cs
     - tasks/TASK-0684-frame-x-y-z.md
   modify:
     - Client.App.Tests/AppWindowTests.cs
     - Client.App.Tests/NumberPadTests.cs
     - Client.App.Tests/PartFoldTests.cs
+    - Client.App/SessionScreen.cs
+    - Client.App/Texts/en.json
+    - Client.App/Texts/fr.json
     - Client.App/Ui/AppWindow.cs
+    - Client.App/Window/HiddenChip.cs
     - Client.App/Window/NumberPad.cs
     - Client.App/Window/PartFold.cs
+    - Client.App/Window/WindowFrame.cs
     - Client.Core/Numeric/NumericPad.cs
     - Design.Tests/Governance/UnusedGateTests.cs
     - Design.Tests/Governance/unused-known-cases.txt

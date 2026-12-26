@@ -1038,6 +1038,15 @@ public sealed class SessionScreen : IDisposable
             ? TargetOverlay.Of(shownTargets, _targetFaces.Of, _renderer.BoxOf, Camera, window.width, window.height)
             : null;
 
+        // Row B2.17: the axes X, Y, Z of the corner, and the origin of the view.
+        var whole = _renderer.Union(false);
+        _ui.Pieces.FrameAxes.Follow(new(Camera, new(window.width, window.height), _host.Session.LengthUnit, _renderer.LiveBodies,
+            whole is { } all ? Math.Max(all.Max.X - all.Min.X, Math.Max(all.Max.Y - all.Min.Y, all.Max.Z - all.Min.Z)) : 0, _targetFaces.Of, _renderer.PlacementOf,
+            Selection, Selection is { } inHand ? _actions?.SelectedFace(_renderer.KeyOf(inHand)) : null,
+            Selection is { } edgeBody ? _actions?.SelectedEdge(_renderer.KeyOf(edgeBody))?.Segments : null,
+            Selection is { } partInHand && _renderer.BoxOf(partInHand) is { } partBox
+                ? new((partBox.Min.X + partBox.Max.X) / 2, (partBox.Min.Y + partBox.Max.Y) / 2, (partBox.Min.Z + partBox.Max.Z) / 2) : null));
+
         // ADR-0243 item 1: the context of the person, sent on each change and at the end of an orbit, never once for each frame.
         if (_proposalDesk is { } contextDesk && _actions is { } contextActions)
         {

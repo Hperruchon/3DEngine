@@ -103,6 +103,8 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public PartFold PartFold { get; } = new(texts);
 
+    public FrameAxes FrameAxes { get; } = new(texts);
+
     public NumberPad NumberPad { get; } = new(texts);
 
     // ADR-0176 item 2: the value of the open pad that can go on a sheet: a value of the selected body with an edge, while a sheet has a
@@ -204,14 +206,14 @@ internal sealed class WindowFrame(WindowTexts texts)
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
+    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
     public bool TakeEscape(IEnumerable<InputSample> samples, Vector2 display)
     {
         var sheet = Theme.Small(display) && (PartsList.Open || HistoryList.Open);
-        var list = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen;
+        var list = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen || FrameAxes.MenuOpen;
         var menu = list || sheet;
         if (!samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
             return menu;
@@ -222,6 +224,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             SpaceBar.Close();
             TopBar.Close();
             ViewControls.Close();
+            FrameAxes.Close();
             // One press closes one thing: the parts and the steps stay under a menu.
             if (sheet && !list)
             {
@@ -489,6 +492,16 @@ internal sealed class WindowFrame(WindowTexts texts)
     }
 
     // Free is the part of the display that no control covers, or null for a display with no scene. The list goes under a panel that is in it.
+    // Row B2.17: the axes X, Y, Z keep out of each size and each plate. An open sheet, list or answer of a phone takes their place.
+    public void DrawAxes(Vector2 display, Vector4 inset, IEnumerable<Vector4> taken, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        if (Theme.Small(display) && (PartsList.Open || HistoryList.Open || PartFold.Open || AnswerCard.Rectangle is not null || NumberPad.Pad is not null
+            || CommandField.Answer is not null || CommandField.Writes || ProposalPanel.Open || StartSheet.Shown))
+            FrameAxes.Hide();
+        else
+            FrameAxes.Draw(new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), [.. taken, .. HiddenChip.Box is { } chip ? [chip] : Array.Empty<Vector4>()], actions, items);
+    }
+
     public void DrawFits(bool scene, Vector4? free, IReadOnlyList<Vector4> panels, Vector2 display, Vector4 inset, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         var bottom = display.Y - inset.W - 8f;

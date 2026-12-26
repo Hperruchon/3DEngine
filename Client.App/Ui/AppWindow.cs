@@ -215,6 +215,7 @@ internal sealed class AppWindow : IDisposable
             Pieces.CommandField.Hide();
             Pieces.SizeLabels.Hide();
             Pieces.PartFold.Hide(_actions);
+            Pieces.FrameAxes.Hide();
         }
         else
         {
@@ -250,6 +251,14 @@ internal sealed class AppWindow : IDisposable
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) ItemRectangles[$"{nameof(AnswerCard)} {item}"] = box;
             if (Pieces.RemoveCard.Draw(Pieces.AnswerCard.Body is null ? selectedBody : null, displaySize, _inset, _actions, ItemRectangles) is { } question)
                 FixedRectangles.Add(question);
+            if (page)
+                Pieces.FrameAxes.Hide();
+            else
+            {
+                Pieces.FrameAxes.DrawOrigin(background);
+                Pieces.DrawAxes(displaySize, _inset, [.. FixedRectangles, .. PanelRectangles, .. ItemRectangles.Values, .. Pieces.SizeLabels.Places,
+                    .. dimensions is null ? [] : Pieces.OuterSizes.Plates.Select(plate => plate.Plate), .. new[] { Pieces.PartFold.Box, Pieces.AnswerCard.Rectangle, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()], _actions, ItemRectangles);
+            }
         }
 
         FixedRectangles.AddRange(Pieces.DrawStart(displaySize, _inset, LeastControlHeight, _actions, ItemRectangles));
