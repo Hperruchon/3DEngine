@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 91 of the 128 commands and 37 of the 61 queries
+**Promise 8, the same commands for all.** The window sends 91 of the 128 commands and 37 of the 62 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
@@ -237,9 +237,10 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
   read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
-- The layers of a print and the forces of a motion on a part (S8.7, S8.8) are calculated, and no program uses them before S8.10. An unknown print direction makes the part 2 to 5 % softer than its
-  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force, and
-  the weight of a part that is held is not counted yet.
+- `CheckStrength` gives how far a whole part bends (ADR-0837). It never says "good": no answer gives the highest stress yet, and nobody gives the largest permitted bend. It uses the softest material of the
+  sheet in all directions. The model with layers (S8.7) is calculated, and no program uses it before S8.14. An unknown print direction makes the part 2 to 5 % softer than its
+  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force.
+  Each joint follows its order exactly: `CheckMotion` tells if a motor cannot.
 - The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
   assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 

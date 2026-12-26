@@ -9,6 +9,7 @@ using Design.Core.Data;
 using Design.Core.Features;
 using Design.Kernel;
 using Design.Mechanics.Bars;
+using Design.Mechanics.Solid;
 using Design.Values;
 
 namespace Design.Core.Queries;
@@ -81,7 +82,11 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
         => SplitQuery.Whole(this, query, document, backend, ct);
 
     // The values of the material that the calculation uses.
-    internal sealed record Matter(LowHigh Density, LowHigh Stiffness, LowHigh SideContraction, LowHigh StretchLimit, bool FillingIsKnown, string? Condition);
+    internal sealed record Matter(LowHigh Density, LowHigh Stiffness, LowHigh SideContraction, LowHigh StretchLimit, bool FillingIsKnown, string? Condition)
+    {
+        // ADR-0837 item 3: what breaks a print, or null when one of the three numbers is missing or not sure.
+        public LayerStrength? Strength { get; init; }
+    }
 
     public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
@@ -142,7 +147,12 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
             || density is not { High: not null, State: > ValueState.Unconfirmed } || contraction is not { Low: >= 0, High: <= 0.5, State: > ValueState.Unconfirmed })
             return (null, BendingWords.MissingValue);
         var limit = new LowHigh(least, null, breaks?.High >= least && breaks.State > ValueState.Supposed ? breaks.High : null, many.State);
-        return (new(density, stiffness, contraction, limit, making!.Filling is not null || condition is null, condition), null);
+        var strengths = new[] { "strengthInPlane", "strengthAcross", "strengthSlip" }.Select(key => Of(key, "MPa")).OfType<LowHigh>()
+            .Where(strength => strength is { Low: > 0, State: > ValueState.Unconfirmed }).ToList();
+        return (new(density, stiffness, contraction, limit, making!.Filling is not null || condition is null, condition)
+        {
+            Strength = strengths is [var inPlane, var acrossLayers, var slip] ? new(inPlane, acrossLayers, slip) : null,
+        }, null);
     }
 
     // ADR-0276 item 4: the part after the section. It reads no Document and no backend.

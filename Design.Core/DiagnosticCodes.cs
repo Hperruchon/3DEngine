@@ -386,6 +386,9 @@ public static class DiagnosticCodes
     // ADR-0814 item 2 (row B5.6, TASK-1639): the commands of a question about the strength.
     public const string StrengthInvalid = "E-STRENGTH-INVALID";
     public const string StrengthNotFound = "E-STRENGTH-NOT-FOUND";
+
+    // ADR-0837 item 4 (row S8.9, TASK-1673): the strength of a part needs more memory than this device gives.
+    public const string StrengthMemory = "W-STRENGTH-MEMORY";
     public const string StrengthIdInUse = "E-STRENGTH-ID-IN-USE";
 
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,

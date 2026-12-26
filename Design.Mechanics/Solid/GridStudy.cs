@@ -6,6 +6,10 @@ namespace Design.Mechanics.Solid;
 // Stress: the stress at each place, from the same three grids.
 public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, StressStudy Stress)
 {
+    // The largest movement on each of the three grids, and its place on the finest one.
+    public IReadOnlyList<double> LargestMm { get; init; } = [];
+    public Vector3D PlaceMm { get; init; }
+
     // The smallest ratio of two steps that has an error, the square root of 2: order 0.5. The end of a held face at an inside corner goes down to about 0.55. Section B6
     // caps the ratio at order 1.09, which is right for a free inside corner only. Thus the error here takes the slowest order that the study accepts.
     private const double SmallestRatio = 1.4142;
@@ -134,7 +138,8 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
 
         var (first, second, third) = (answers[0].MovementsMm, answers[1].MovementsMm, answers[2].MovementsMm);
         var grid = questions[2].Grid;
-        var largest = Enumerable.Range(0, grid.CopyCount).Where(grid.IsFull).Max(copy => grid.CornersOf(copy).Max(place => grid.MovementAt(third, copy, place).Length()));
+        double[] all = [.. questions.Zip(answers, (question, answer) => Largest(question.Grid, answer.MovementsMm).Mm)];
+        var largest = all[2];
         if (largest > 0 && questions.Zip(answers).Any(one => LetsGo(one.First, one.Second)))
         {
             fault = SolidFault.LetsGoInPart;
@@ -143,7 +148,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
         double[] works = [.. questions.Zip(answers, (question, answer) => WorkNmm(question, answer.MovementsMm))];
         var error = ErrorOf(largest, LargestStep(questions[0].Grid, first, questions[1].Grid, second), LargestStep(questions[1].Grid, second, questions[2].Grid, third), works);
         fault = error is null ? SolidFault.NotOrderly : null;
-        return error is null ? null : new(grid, answers[2], error.Value, StressOf(questions, answers));
+        return error is null ? null : new(grid, answers[2], error.Value, StressOf(questions, answers)) { LargestMm = all, PlaceMm = Largest(grid, third).PlaceMm };
     }
 
     // The push on a point is the share of each load there over its area. A point with no load has no push.
@@ -154,6 +159,20 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
         return new([.. questions.Select(question => question.Grid)], [.. answers.Select(answer => answer.MovementsMm)], finest.StiffnessMPa, finest.SideContraction,
             point => pushes[(point.Brick, point.PlaceMm, point.Outward)].Aggregate(new Vector3D(0, 0, 0), (sum, push) => sum + push), questions[0].StressFault, finest.Layers);
     }
+
+    private static (double Mm, Vector3D PlaceMm) Largest(Grid grid, double[] movements) => Enumerable.Range(0, grid.CopyCount).Where(grid.IsFull)
+        .SelectMany(copy => grid.CornersOf(copy).Select(place => (grid.MovementAt(movements, copy, place).Length(), place))).MaxBy(one => one.Item1);
+
+    // The most that a line of the material turns, as the sine of its angle or more. The calculation is for small turns only.
+    public double LargestTurn() => Enumerable.Range(0, Grid.CopyCount).Where(Grid.IsFull).Max(copy =>
+    {
+        var size = Grid.SizeMm(copy);
+        // Two corners of a cut brick can be almost one place, and their distance then says nothing.
+        var near = Math.Min(size.X, Math.Min(size.Y, size.Z)) / 4;
+        var corners = Grid.CornersOf(copy).Select(place => (Place: place, Movement: Grid.MovementAt(Finest.MovementsMm, copy, place))).ToList();
+        return corners.SelectMany((one, at) => corners.Skip(at + 1).Where(other => (other.Place - one.Place).Length() >= near)
+            .Select(other => (other.Movement - one.Movement).Length() / (other.Place - one.Place).Length())).DefaultIfEmpty(0).Max();
+    });
 
     // The place that pushes changes with the bricks, and the steps of three grids say nothing about where it ends on the next one (ADR-0404).
     private static bool LetsGo(SolidQuestion question, SolidAnswer answer)
@@ -197,7 +216,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
     // The same part, held and pushed at the same places in the same way. A place that is not on the lines of the first grid changes with the bricks.
     private static bool IsFiner(SolidQuestion coarse, SolidQuestion fine)
     {
-        if (!(fine.Grid.IsHalfOf(coarse.Grid) && fine.StiffnessMPa == coarse.StiffnessMPa && fine.SideContraction == coarse.SideContraction && fine.Layers == coarse.Layers && fine.Free == coarse.Free
+        if (!(fine.Grid.IsHalfOf(coarse.Grid) && fine.StiffnessMPa == coarse.StiffnessMPa && fine.SideContraction == coarse.SideContraction && fine.Layers == coarse.Layers && fine.Free == coarse.Free && fine.WeightNPerMm3 == coarse.WeightNPerMm3
             && fine.Supports.Select(support => support.Kind).SequenceEqual(coarse.Supports.Select(support => support.Kind)) && fine.Loads.Count == coarse.Loads.Count
             && fine.Supports.Zip(coarse.Supports).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points, fine.Grid, coarse.Grid))
             && fine.Loads.Zip(coarse.Loads).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points, fine.Grid, coarse.Grid))))

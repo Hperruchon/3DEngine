@@ -2,7 +2,7 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 128 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 91
+L'app compte 128 commandes, qui changent le dessin, et 62 questions, qui le lisent ou le vérifient. La fenêtre utilise 91
 commandes et 37 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -115,7 +115,8 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Liste des parties plates et minces (parois, fond, languettes), avec les bords qui les tiennent et, quand le calcul est connu, combien elles plient | Agent |
-| Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |
+| De combien une pièce entière plie sous son poids, sous des forces, ou pendant un mouvement. L'app ne dit pas encore si elle casse : la réponse est « pas vérifié » | Agent |
+| Taille du plateau, porte-à-faux, casse d'une pièce entière | Non |
 
 **À savoir avant d'imprimer.** La fenêtre compte les jeux et les parois : bon, refusé, pas vérifié. Pour les parois, il faut une
 épaisseur minimum, et c'est l'agent qui l'écrit dans le projet. Sans elle, la réponse est « pas vérifié ». Le vert ne dit rien sur les vis ou le

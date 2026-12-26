@@ -138,6 +138,9 @@ internal static class SchemaEventsEndpoint
     {
         ["otherBodyId"] = new FieldSchema("guid", Required: false),
         ["contentsMass"] = new FieldSchema("string", Required: false),
+        ["heldFaces"] = new FieldSchema("string", Required: false), // ADR-0837 item 1, TASK-1674
+        ["forces"] = new FieldSchema("string", Required: false),
+        ["motionId"] = new FieldSchema("guid", Required: false),
     };
 
     // ADR-0813 items 1 to 3 (row S5.6, TASK-1635): the records of a connection, of a look at the pins of a plug, and of the electric conditions.

@@ -160,6 +160,7 @@ internal static class ReasonTexts
         Codes.ComponentIdInUse => "reason.component-id-in-use",
         Codes.ComponentInvalid => "reason.component-invalid",
         Codes.StrengthInvalid => "reason.strength-invalid",
+        Codes.StrengthMemory => "reason.strength-memory",
         Codes.StrengthNotFound => "reason.strength-not-found",
         Codes.StrengthIdInUse => "reason.strength-id-in-use",
         Codes.WiringPinNotFound => "reason.wiring-pin-not-found",

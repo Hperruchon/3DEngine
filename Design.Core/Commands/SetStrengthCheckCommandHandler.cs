@@ -19,6 +19,9 @@ public sealed class SetStrengthCheckCommandHandler : ICommandHandler, ICommandEn
         ["bodyId"] = new("guid", Required: true),
         ["otherBodyId"] = new("guid"),
         ["contentsMass"] = new("string"),
+        ["heldFaces"] = new("string"),
+        ["forces"] = new("string"),
+        ["motionId"] = new("guid"),
     };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = StrengthCheckResults.Outputs;
@@ -34,6 +37,9 @@ public sealed class SetStrengthCheckCommandHandler : ICommandHandler, ICommandEn
             ["bodyId"] = check.BodyId,
             ["otherBodyId"] = check.OtherBodyId,
             ["contentsMass"] = check.ContentsMass,
+            ["heldFaces"] = check.HeldFaces,
+            ["forces"] = check.Forces,
+            ["motionId"] = check.MotionId,
         };
     }
 
@@ -47,6 +53,9 @@ public sealed class SetStrengthCheckCommandHandler : ICommandHandler, ICommandEn
         BodyId = (Guid)input.Parameters["bodyId"]!,
         OtherBodyId = input.Parameters.GetValueOrDefault("otherBodyId") as Guid?,
         ContentsMass = input.Parameters.GetValueOrDefault("contentsMass") as string,
+        HeldFaces = input.Parameters.GetValueOrDefault("heldFaces") as string,
+        Forces = input.Parameters.GetValueOrDefault("forces") as string,
+        MotionId = input.Parameters.GetValueOrDefault("motionId") as Guid?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)

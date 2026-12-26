@@ -8,7 +8,7 @@ public sealed record FreePart(double DensityKgPerMm3, Vector3D TurnRate)
     private const double MmPerM = 1000;
 
     // The integral of the curve of each node over the material, and the integral of the curve times the place. An acceleration that changes evenly over the part then has its exact loads.
-    private static (double[] Volumes, Vector3D[] Moments) Shares(Grid grid)
+    internal static (double[] Volumes, Vector3D[] Moments) Shares(Grid grid)
     {
         var (volumes, moments) = (new double[grid.NodeCount], new Vector3D[grid.NodeCount]);
         double[] whole = [1.0 / 6, 4.0 / 6, 1.0 / 6];

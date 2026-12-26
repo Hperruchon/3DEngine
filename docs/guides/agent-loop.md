@@ -99,6 +99,11 @@ refused, or an answer does not have its shape, the test fails.
   lid when the box is upside down. Leave it out if the person does not say it. `CheckCatch` takes the `strengthCheckId`. The lines are `falls`, `opens`, `breaks`, `contents` and `gap`. `reason`
   names the value that decides, or what is missing. The lid needs its material and its filling: with no filling the word is `depends` at best. `unverified` names what the check supposes:
   say it to the person (ADR-0814).
+- **Read how far a whole part bends.** `AddStrengthCheck` takes `kind` = `whole`, the part as `bodyId`, and two JSON texts. `heldFaces`: `[{"face":{"featureId":"<id>","element":"-x"},"kind":"fixed"}]`,
+  or `slides` for a face that only pushes, or `pin` for a hole on a pin. `forces`: `[{"face":{...},"x":"0","y":"0","z":"-10"}]`, in N along the axes of the project. The app adds the weight, downward.
+  With `motionId` the forces come from the motion, and `forces` gives only the faces of joints that have none: `{"face":{...},"joint":"<id>"}`. Start `CheckStrength` with the `strengthCheckId` as a run,
+  because it takes from seconds to minutes. The line `bend` has the movement, its error, the three grids and the place. The line `strength` says that the stress is not verified: say this to the person,
+  and never say that the part holds (ADR-0837).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of

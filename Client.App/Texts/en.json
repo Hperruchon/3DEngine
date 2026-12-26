@@ -836,6 +836,7 @@
   "reason.stl-too-large": "{0}",
   "reason.strength-id-in-use": "{0}",
   "reason.strength-invalid": "{0}",
+  "reason.strength-memory": "This part is too big for this device. Open the project on the PC: the calculation runs there.",
   "reason.strength-not-found": "{0}",
   "reason.transmission-invalid": "{0}",
   "reason.transmission-not-found": "{0}",
