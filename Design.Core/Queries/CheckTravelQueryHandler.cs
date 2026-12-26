@@ -338,7 +338,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var (value, first, second) = (From(touch), each[cells.Pair].Moving.Body.Handle.Id, each[cells.Pair].Still.Id);
         if (cells.Pair >= pairs.Count)
         {
-            List<(double C, double S)> clear = cells.Clear is { } before ? [lower, From(before)] : [lower];
+            List<(double C, double S)> clear = [lower, .. cells.Clear.Select(From)];
             if (FirstOverlap(clear, value, (first, second), Middle, turn => At(Value(turn)), jointPairs, travel.WorkLimit, ct) is not var (place, one, other))
                 return PastLimit();
             (value, first, second) = (place, one, other);

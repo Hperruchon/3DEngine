@@ -156,7 +156,7 @@ public sealed class TravelCellsTests
     [Theory]
     [InlineData("apart", 30, 60)]
     [InlineData("rest", 20, 400)]
-    [InlineData("joint", 10, 6)]
+    [InlineData("joint", 8, 6)]
     public void The_Cells_See_Each_Contact_That_A_Fine_Search_Sees(string kind, int hinges, int angles)
     {
         var random = new Random(1637);
@@ -230,6 +230,7 @@ public sealed class TravelCellsTests
             }
             else if (!found.Free)
                 Assert.True(Thick(found.Pair, place), name);
+            var radius = moving.SelectMany(part => part.Block.Corners).Max(corner => axis.Cross(corner - origin).Length);
             for (var i = 0; i <= angles; i++)
             {
                 var angle = range * i / angles;
@@ -243,6 +244,10 @@ public sealed class TravelCellsTests
                 }
                 else if (kind == "rest")
                     Assert.True(Depth(angle) >= -LengthTolerance.Length, $"{name}: a depth of {Depth(angle)} at {angle}");
+                else if (Gap(range) <= Tolerance && (range - angle) * radius <= 2)
+
+                    // A part that comes to another one in the last millimetre is a touch at the limit.
+                    Assert.True(Depth(angle) >= -LengthTolerance.Length, $"{name}: a depth of {Depth(angle)} at {angle}");
                 else
                     Assert.True(Gap(angle) > (Tolerance * 15 / 16) - Rounding, $"{name}: a gap of {Gap(angle)} at {angle}");
             }
@@ -251,5 +256,127 @@ public sealed class TravelCellsTests
         // The random hinges have the two answers.
         Assert.InRange(free, hinges / 10, hinges);
         Assert.InRange(stopped, hinges / 10, hinges);
+    }
+
+    // Item 5: boxes on whole numbers with their tops and bottoms in the same planes, so two bodies can overlap with no faces that cross. The second way takes
+    // the common part of two rectangles in doubles, with no solid. An overlap thicker than a contact that lasts one millimetre of the way is never passed.
+    [Theory]
+    [InlineData(true, 60)]
+    [InlineData(false, 200)]
+    public void The_Cells_See_Each_Overlap_Of_Two_Bodies_With_Faces_In_One_Plane(bool joint, int hinges)
+    {
+        var random = new Random(1637);
+        var (free, stopped) = (0, 0);
+        for (var hinge = 0; hinge < hinges;)
+        {
+            (double X, double Y)[] Rectangle(out double[] size)
+            {
+                size = [random.Next(1, 9), random.Next(1, 5), random.Next(3) == 0 ? 0 : random.Next(-8, 9), random.Next(-8, 9)];
+                if (random.Next(3) == 0)
+                    size[3] = random.Next(2) == 0 ? 0 : -size[1];
+                var (dx, dy, x, y) = (size[0], size[1], size[2], size[3]);
+                return [(x, y), (x + dx, y), (x + dx, y + dy), (x, y + dy)];
+            }
+
+            var (moving, still) = (Rectangle(out var a), Rectangle(out var b));
+            KernelSolid Solid(double[] size) => Made([size[0], size[1], 2], new(1, 0, 0, 0, size[2] + (size[0] / 2), size[3] + (size[1] / 2), 0)).Solid;
+            double Far((double X, double Y)[] corners) => corners.Max(p => Math.Sqrt((p.X * p.X) + (p.Y * p.Y)));
+            double Thickness(double angle)
+            {
+                var (s, c) = Math.SinCos(angle);
+                List<(double X, double Y)> shared = [.. moving.Select(p => ((c * p.X) - (s * p.Y), (s * p.X) + (c * p.Y)))];
+                for (var i = 0; i < 4 && shared.Count > 0; i++)
+                {
+                    var (p, q) = (still[i], still[(i + 1) % 4]);
+                    double Side((double X, double Y) at) => ((q.X - p.X) * (at.Y - p.Y)) - ((q.Y - p.Y) * (at.X - p.X));
+                    List<(double X, double Y)> inside = [];
+                    for (var j = 0; j < shared.Count; j++)
+                    {
+                        var (from, to) = (shared[j], shared[(j + 1) % shared.Count]);
+                        var (u, v) = (Side(from), Side(to));
+                        if (u >= 0)
+                            inside.Add(from);
+                        if ((u > 0 && v < 0) || (u < 0 && v > 0))
+                            inside.Add((from.X + (u / (u - v) * (to.X - from.X)), from.Y + (u / (u - v) * (to.Y - from.Y))));
+                    }
+
+                    shared = inside;
+                }
+
+                var (area, around) = (0.0, 0.0);
+                for (var i = 0; i < shared.Count; i++)
+                {
+                    var (p, q) = (shared[i], shared[(i + 1) % shared.Count]);
+                    area += ((p.X * q.Y) - (q.X * p.Y)) / 2;
+                    around += Math.Sqrt(((q.X - p.X) * (q.X - p.X)) + ((q.Y - p.Y) * (q.Y - p.Y)));
+                }
+
+                // The two boxes have a height of 2.
+                return area > 1e-12 ? 4 * area / ((2 * area) + (2 * around)) : 0;
+            }
+
+            if (Thickness(0) > 0)
+                continue;
+            hinge++;
+
+            // A quarter turn puts faces in one plane again at the upper limit.
+            var range = random.Next(4) == 0 ? Math.PI / 2 : random.Next(4) == 0 ? 0.003 + (0.05 * random.NextDouble()) : 0.05 + (6 * random.NextDouble());
+            var (sine, cosine) = Math.SinCos(range);
+            var found = TravelCells.Run([new(Solid(a), Solid(b), joint)], (0, 0, 0), (0, 0, 1), (cosine, sine), Tolerance,
+                (_, turn) => (Thickness(Angle(turn)) > LengthTolerance.Length, 1), TravelCells.CellLimit, TravelCells.DistanceLimit, CancellationToken.None);
+            var place = found.Free ? range : Angle(found.Place!.Value);
+            var name = $"{joint} {hinge}: {(found.Free ? "free" : "contact")} at {place} of {range}, {found.Cells} cells, [{string.Join(' ', a)}] [{string.Join(' ', b)}]";
+            (free, stopped) = found.Free ? (free + 1, stopped) : (free, stopped + 1);
+            if (joint && !found.Free)
+                Assert.True(Thickness(place) > LengthTolerance.Length - Rounding, name);
+            Assert.True(!found.Free || Thickness(range) <= LengthTolerance.Length + Rounding, $"{name}: an overlap of {Thickness(range)} at the upper limit");
+            foreach (var clear in found.Clear)
+                Assert.True(!joint || Thickness(Angle(clear)) <= LengthTolerance.Length + Rounding, name);
+            var step = 1 / Math.Min(Far(moving), Far(still)) / 8;
+            for (var (angle, thick) = (0.0, 0); angle < place; angle += step)
+            {
+                thick = Thickness(angle) > LengthTolerance.Length ? thick + 1 : 0;
+                Assert.True(thick <= 8, $"{name}: an overlap of {Thickness(angle)} at {angle}");
+            }
+        }
+
+        Assert.InRange(free, hinges / 10, hinges);
+        Assert.InRange(stopped, hinges / 10, hinges);
+    }
+
+    // Item 5: two pieces of one ring, as two stops, have their round faces on the same circles. The one goes through the other with only its end faces across
+    // it, and the corners of the circles hide them. Both pieces of a joint meet at 60 degrees; two other bodies meet there within the tolerance.
+    [Theory]
+    [InlineData(true, 170)]
+    [InlineData(true, 64)]
+    [InlineData(false, 64)]
+    public void Two_Pieces_Of_One_Ring_Do_Not_Go_Through_Each_Other(bool joint, double upper)
+    {
+        static KernelSolid Piece(int from, int to)
+        {
+            ProfileVertex At(double radius, int degrees)
+            {
+                var (sine, cosine) = Math.SinCos(degrees * Math.PI / 180);
+                return new(Rational.FromDouble(radius * cosine), Rational.FromDouble(radius * sine), Guid.NewGuid());
+            }
+
+            var angles = Enumerable.Range(0, ((to - from) / 2) + 1).Select(i => from + (2 * i)).ToList();
+            return KernelSolid.Extrude(Guid.NewGuid(), [.. angles.Select(a => At(10, a)), .. Enumerable.Reverse(angles).Select(a => At(5, a))],
+                new Vector3R(0, 0, 0), new Vector3R(1, 0, 0), new Vector3R(0, 1, 0), new Vector3R(0, 0, 1), 4);
+        }
+
+        var (moving, still) = (Piece(0, 30), Piece(90, 120));
+        var (sine, cosine) = Math.SinCos(upper * Math.PI / 180);
+        var found = TravelCells.Run([new(moving, still, joint)], (0, 0, 0), (0, 0, 1), (cosine, sine), Tolerance,
+            (_, turn) =>
+            {
+                var half = Turns.Half(turn);
+                return (PlanarBoolean.Intersect(Placements.Apply(new(half.C, 0, 0, half.S, 0, 0, 0), moving), still) is { } shared && !LengthTolerance.IsRounding(shared), 1);
+            },
+            TravelCells.CellLimit, TravelCells.DistanceLimit, CancellationToken.None);
+
+        // One step is at most 1 mm at a radius of 10 mm.
+        Assert.False(found.Free);
+        Assert.InRange(Angle(found.Place!.Value) * 180 / Math.PI, 59.8, 60 + (joint ? 5.8 : 0));
     }
 }

@@ -27,7 +27,7 @@ public sealed record CheckTravelQuery : Query
 // ADR-0195 item 4: the answer of a travel. Free is true when no body that turns comes within the tolerance of a body that does
 // not turn, from the lower to the upper limit. Else Contact is the first value of the joint found with a gap of at most the tolerance; no
 // contact comes before it. MovingBodyId and FixedBodyId are the pair there, and Gap its gap in millimetres. A body that lies on another
-// one at a limit of a pivot, and that goes away from it at once, may touch it there (ADR-0619 item 5). Samples is the count of the
+// one at a limit of a pivot, and that goes away from it in at most 1 mm of travel, may touch it there (ADR-0619 item 5). Samples is the count of the
 // places that the travel looked at: of a pivot its cells plus one (ADR-0619). Radius is the largest distance in millimetres of a point that
 // turns from the axis, and Tolerance the tolerance of the travel. Lower and Upper are the limits of the joint as directions of a
 // length of one.

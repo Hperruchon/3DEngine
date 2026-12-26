@@ -16,9 +16,12 @@ internal sealed class TravelCells
     // The rounding of the doubles in millimetres, far above the error of a place under 100 m.
     private const double Rounding = 1e-9;
 
-    // Item 5: the depth at which two tiles that may touch are more than a touch. The faces of two solids cross less deep than the solids do, so it is a quarter
-    // of the global length value.
+    // Item 5: the depth at which two tiles that may touch are more than a touch. Two solids with faces in one plane can overlap with no tiles so deep, so
+    // the exact overlap test has the last word there.
     internal const double Deep = LengthTolerance.Length / 4;
+
+    // Item 5: the most that a point goes between two exact overlap tests of two bodies that touch, in millimetres.
+    private const double Step = CheckTravelQueryHandler.JointStep;
 
     // A half of the turn has no more bits after this count of cuts.
     private const int DepthLimit = 48;
@@ -27,12 +30,12 @@ internal sealed class TravelCells
     internal sealed record BodyPair(KernelSolid Moving, KernelSolid Still, bool Joint);
 
     // Item 3: a travel that is Free; a contact of the pair at the turn Place; or neither, when a limit was reached. Done is the end of the range that
-    // is proved from the lower limit. Refused is true when one exact overlap test passed its own limit. Clear is a place before the contact where the pair of a
-    // joint does not cross, or null.
+    // is proved from the lower limit. Refused is true when one exact overlap test passed its own limit. Clear is the last places before the contact, two at
+    // most, where no pair of a joint overlaps more than a contact.
     internal sealed record Outcome(
-        bool Free, (double C, double S)? Place, int Pair, double Gap, (double C, double S) Done, bool Refused, (double C, double S)? Clear, int Cells, long Distances);
+        bool Free, (double C, double S)? Place, int Pair, double Gap, (double C, double S) Done, bool Refused, IReadOnlyList<(double C, double S)> Clear, int Cells, long Distances);
 
-    // The exact overlap of the pair of a joint at a turn: thicker than a contact or not, and the count of its tests; null when it passes its limit.
+    // The exact overlap of a pair at a turn: thicker than a contact or not, and the count of its tests; null when it passes its limit.
     internal delegate (bool Thick, long Tests)? OverlapTest(int pair, (double C, double S) turn);
 
     private enum Mode
@@ -42,11 +45,15 @@ internal sealed class TravelCells
 
         // The two bodies of a joint: they may touch, and the exact overlap test judges what is deeper than a contact.
         Joint,
+
+        // Two tiles of a joint whose rings share no more than a contact, as two faces in one plane: they never cross, but their solids can overlap.
+        Touch,
     }
 
     private readonly record struct TilePair(Tile Moving, Tile Still, int Pair, Mode Mode);
 
-    private sealed record Cell((double C, double S) Start, double At, int Depth, List<TilePair> Tiles);
+    // Tested is the pairs of a joint that have their exact overlap test in this cell, or in a cell around it, that is at most one step long.
+    private sealed record Cell((double C, double S) Start, double At, int Depth, List<TilePair> Tiles, HashSet<int> Tested);
 
     // The range at one end of the turn in which a pair that lies on another at that end may touch: up to At from the lower limit, or from At to the upper.
     private readonly record struct Rest(double Until, double From);
@@ -62,6 +69,7 @@ internal sealed class TravelCells
     private readonly (double C, double S)[] _turns = new (double, double)[DepthLimit + 2];
     private int _cells;
     private long _distances;
+    private bool _refused;
 
     private TravelCells(IReadOnlyList<BodyPair> pairs, (double C, double S) range, double tolerance, OverlapTest overlap, int cellLimit, long distanceLimit, CancellationToken cancel)
     {
@@ -71,7 +79,7 @@ internal sealed class TravelCells
             _turns[k] = Turns.Half(_turns[k - 1]);
     }
 
-    private bool Over => _cells > _cellLimit || _distances > _distanceLimit;
+    private bool Over => _refused || _cells > _cellLimit || _distances > _distanceLimit;
 
     // The bodies do not overlap at the lower limit: the exact test before the cells sees that, because a body inside another one has no face that meets.
     public static Outcome Run(
@@ -92,7 +100,7 @@ internal sealed class TravelCells
             if (start <= _tolerance)
             {
                 if (Opens(own, start, fromUpper: false) is not { } opened)
-                    return Over ? Limit((1, 0)) : new(false, (1, 0), group.Key, Math.Max(0, start), (1, 0), false, null, _cells, _distances);
+                    return Over ? Limit((1, 0)) : new(false, (1, 0), group.Key, Math.Max(0, start), (1, 0), false, [], _cells, _distances);
                 until = opened;
             }
 
@@ -100,9 +108,24 @@ internal sealed class TravelCells
             rests[group.Key] = new(until, end <= _tolerance && Opens(own, end, fromUpper: true) is { } closes ? 1 - closes : 1);
         }
 
+        // Limits of one direction: the exact test before the cells is the whole travel.
+        if (_turns[0] == (1, 0))
+            return new(true, null, -1, 0, _turns[0], false, [], _cells, _distances);
         var stack = new Stack<Cell>();
-        stack.Push(new((1, 0), 0, 0, tiles));
+        stack.Push(new((1, 0), 0, 0, tiles, []));
         (double At, (double C, double S) Place, int Pair, double Gap)? found = null;
+
+        // Item 5: the most distance to the axis at which the two bodies of a joint can meet, and their exact overlap at the upper limit.
+        var reach = new double[_pairs.Count];
+        foreach (var group in tiles.Where(tile => tile.Mode != Mode.Apart).GroupBy(tile => tile.Pair))
+        {
+            reach[group.Key] = group.Max(tile => Math.Min(tile.Moving.Far, tile.Still.Far));
+            if (found is null && Thick(group.Key, _turns[0]))
+                found = (1, _turns[0], group.Key, 0);
+        }
+
+        if (_refused)
+            return Limit((1, 0));
         List<(double At, (double C, double S) Place)> clear = [];
         while (stack.TryPop(out var cell))
         {
@@ -111,7 +134,7 @@ internal sealed class TravelCells
                 continue;
             _cells++;
             if (Over || cell.Depth > DepthLimit)
-                return found is { } known ? new(false, known.Place, known.Pair, known.Gap, cell.Start, false, null, _cells, _distances) : Limit(cell.Start);
+                return found is { } known ? new(false, known.Place, known.Pair, known.Gap, cell.Start, false, Clear(known.At), _cells, _distances) : Limit(cell.Start);
             var half = _turns[cell.Depth + 1];
             var middle = Turns.Unit(Turns.Multiply(cell.Start, half));
             var (at, size) = (cell.At + Size(cell.Depth + 1), Size(cell.Depth));
@@ -119,11 +142,19 @@ internal sealed class TravelCells
             List<TilePair> open = [];
             (int Pair, double Gap)? block = null;
             Dictionary<int, bool> thick = [];
-            var crosses = false;
+            var (tested, touching) = (new HashSet<int>(cell.Tested), new HashSet<int>(cell.Tested));
             foreach (var tile in cell.Tiles)
             {
+                if (tile.Mode != Mode.Apart)
+                {
+                    Joint(tile);
+                    if (_refused)
+                        return Limit(cell.Start);
+                    continue;
+                }
+
                 var rest = rests[tile.Pair];
-                var mayTouch = tile.Mode == Mode.Joint || (rest.Until > 0 && cell.At + size <= rest.Until) || (rest.From < 1 && cell.At >= rest.From);
+                var mayTouch = (rest.Until > 0 && cell.At + size <= rest.Until) || (rest.From < 1 && cell.At >= rest.From);
 
                 // Item 5: a cell that is only partly in the range of a rest is cut, so each cell has one rule.
                 if (!mayTouch && ((rest.Until > 0 && cell.At < rest.Until) || (rest.From < 1 && cell.At + size > rest.From)))
@@ -141,29 +172,9 @@ internal sealed class TravelCells
                 if (gap > least)
                 {
                     // Item 4: a small rest of the limit is left, so the cells end. A tile that stays apart is still at 15 / 16 of the tolerance.
-                    crosses |= gap < 0;
                     if (move - Rounding > (mayTouch ? LengthTolerance.Length : _tolerance) / 16)
                         open.Add(tile);
                     continue;
-                }
-
-                if (tile.Mode == Mode.Joint)
-                {
-                    crosses = true;
-                    if (!thick.TryGetValue(tile.Pair, out var isThick))
-                    {
-                        if (_overlap(tile.Pair, middle) is not var (deep, tests))
-                            return new(false, null, tile.Pair, 0, cell.Start, true, null, _cells, _distances);
-                        _distances += tests;
-                        thick[tile.Pair] = isThick = deep;
-                    }
-
-                    if (!isThick)
-                    {
-                        if (move > LengthTolerance.Length)
-                            open.Add(tile);
-                        continue;
-                    }
                 }
 
                 open.Add(tile);
@@ -171,7 +182,7 @@ internal sealed class TravelCells
                     block = (tile.Pair, Math.Max(0, gap));
             }
 
-            if (!crosses)
+            if (touching.All(pair => thick.TryGetValue(pair, out var deep) && !deep))
                 clear.Add((at, middle));
             if (block is { } blocked)
             {
@@ -180,23 +191,60 @@ internal sealed class TravelCells
                 stack.Clear();
             }
             else
-                stack.Push(new(middle, at, cell.Depth + 1, open));
-            stack.Push(new(cell.Start, cell.At, cell.Depth + 1, open));
+                stack.Push(new(middle, at, cell.Depth + 1, open, tested));
+            stack.Push(new(cell.Start, cell.At, cell.Depth + 1, open, tested));
+
+            // Item 5: two bodies of a joint are free in a cell when their tiles do not meet at all. Where they touch, the cell is cut to one step and the exact
+            // overlap at its middle judges. After that test, only two tiles that cross deeper than a touch are still cut.
+            void Joint(TilePair tile)
+            {
+                if (tile.Mode == Mode.Touch && tested.Contains(tile.Pair))
+                    return;
+                var move = (Math.Min(tile.Moving.Far, tile.Still.Far) * chord) + Rounding;
+                var gap = Gap(tile, middle, move);
+                if (gap > move)
+                    return;
+                if (gap <= Deep)
+                    touching.Add(tile.Pair);
+                if (gap <= -Deep || (gap <= Deep && !tested.Contains(tile.Pair) && reach[tile.Pair] * chord <= Step / 2))
+                {
+                    if (!thick.TryGetValue(tile.Pair, out var isThick))
+                        thick[tile.Pair] = isThick = Thick(tile.Pair, middle);
+                    if (reach[tile.Pair] * chord <= Step / 2)
+                        tested.Add(tile.Pair);
+                    if (isThick)
+                        block = (tile.Pair, 0);
+                }
+
+                if (!tested.Contains(tile.Pair)
+                    || (tile.Mode == Mode.Joint && gap <= move - Deep && move - Rounding > (gap <= -Deep ? LengthTolerance.Length : LengthTolerance.Length / 16)))
+                    open.Add(tile);
+            }
         }
 
         if (found is not { } first)
-            return new(true, null, -1, 0, _turns[0], false, null, _cells, _distances);
-        var before = clear.Where(place => place.At < first.At).OrderBy(place => place.At).Select(place => ((double, double)?)place.Place).LastOrDefault();
-        return new(false, first.Place, first.Pair, first.Gap, first.Place, false, before, _cells, _distances);
+            return new(true, null, -1, 0, _turns[0], false, [], _cells, _distances);
+        return new(false, first.Place, first.Pair, first.Gap, first.Place, false, Clear(first.At), _cells, _distances);
+
+        List<(double C, double S)> Clear(double end) => [.. clear.Where(place => place.At < end).OrderBy(place => place.At).TakeLast(2).Select(place => place.Place)];
     }
 
-    private Outcome Limit((double C, double S) done) => new(false, null, -1, 0, done, false, null, _cells, _distances);
+    // The exact overlap of a pair at a turn is thicker than a contact.
+    private bool Thick(int pair, (double C, double S) turn)
+    {
+        if (_overlap(pair, turn) is not var (thick, tests))
+            return _refused = true;
+        _distances += tests;
+        return thick;
+    }
+
+    private Outcome Limit((double C, double S) done) => new(false, null, -1, 0, done, _refused, [], _cells, _distances);
 
     // The part of the whole turn of a cell at a depth.
     private static double Size(int depth) => 1.0 / (1L << depth);
 
     // Item 2: the pairs of tiles whose rings about the axis come near enough. A turn keeps the ring of a tile, so two rings that stay apart never meet. The
-    // two bodies of a joint may touch, so their rings must share more than a contact in the two directions. Null when there are more than the limit of
+    // two bodies of a joint may touch, so a pair whose rings share no more than a contact has a mode of its own. Null when there are more than the limit of
     // the distances.
     private List<TilePair>? Kept(Frame frame)
     {
@@ -205,15 +253,16 @@ internal sealed class TravelCells
         {
             var (moving, still, joint) = _pairs[i];
             var (tiles, others) = (frame.Tiles(moving), frame.Tiles(still));
-            var limit = joint ? -Deep : _tolerance + Rounding;
+            var limit = (joint ? 0 : _tolerance) + Rounding;
             foreach (var tile in tiles)
             {
                 _cancel.ThrowIfCancellationRequested();
                 foreach (var other in others)
                 {
-                    if (Math.Max(Math.Max(tile.Low - other.High, other.Low - tile.High), Math.Max(tile.Near - other.Far, other.Near - tile.Far)) >= limit)
+                    var apart = Math.Max(Math.Max(tile.Low - other.High, other.Low - tile.High), Math.Max(tile.Near - other.Far, other.Near - tile.Far));
+                    if (apart >= limit)
                         continue;
-                    kept.Add(new(tile, other, i, joint ? Mode.Joint : Mode.Apart));
+                    kept.Add(new(tile, other, i, !joint ? Mode.Apart : apart < -Deep ? Mode.Joint : Mode.Touch));
                     if (kept.Count > _distanceLimit)
                         return null;
                 }
@@ -224,19 +273,30 @@ internal sealed class TravelCells
     }
 
     // Item 5: a body can lie on another one at a limit of the joint, as a closed lid on its box. The answer is the first part of the turn, from that limit, at
-    // whose end the two are apart: the range divided by a power of two. Null when the pair is deeper than a contact, or does not open.
+    // whose end the two are apart: the range divided by a power of two. No point goes more than one step in it, and the exact overlap at the limit and at
+    // each half of that part is no more than a contact. Null in each other case.
     private double? Opens(List<TilePair> tiles, double gap, bool fromUpper)
     {
+        (double C, double S) Place(int k) => fromUpper ? Turns.Unit(Turns.Divide(_turns[0], _turns[k])) : _turns[k];
         if (gap > LengthTolerance.Length || gap < -Deep)
             return null;
-        var far = tiles.Max(tile => tile.Moving.Far);
-        for (var k = DepthLimit; k >= 0 && !Over; k--)
+        var (far, pair) = (tiles.Max(tile => tile.Moving.Far), tiles[0].Pair);
+        for (var k = DepthLimit; k >= 0 && !Over && Turns.Chord(_turns[k]) * far <= Step; k--)
         {
             // A part so small cannot open the gap.
-            if (Turns.Chord(_turns[k]) * far <= _tolerance - Math.Max(0, gap))
+            if (Turns.Chord(_turns[k]) * far <= _tolerance - Math.Max(0, gap) || GapAt(tiles, Place(k)) <= _tolerance)
                 continue;
-            if (GapAt(tiles, fromUpper ? Turns.Unit(Turns.Divide(_turns[0], _turns[k])) : _turns[k]) > _tolerance)
-                return Size(k);
+
+            // The exact test before the cells judges the lower limit.
+            if (fromUpper && Thick(pair, _turns[0]))
+                return null;
+            for (var i = k + 1; i <= DepthLimit && Turns.Chord(_turns[i]) * far > LengthTolerance.Length; i++)
+            {
+                if (Thick(pair, Place(i)))
+                    return null;
+            }
+
+            return Over ? null : Size(k);
         }
 
         return null;

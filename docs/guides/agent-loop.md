@@ -126,7 +126,7 @@ refused, or an answer does not have its shape, the test fails.
   child and the bodies under it from the lower to the upper limit with no change of the Document, and gives `free`, or the first
   `contact` with the pair and its gap; no contact comes before it (ADR-0195). When a limit of the calculation stops the turn, `free` is
   absent and `verifiedTo` gives the value up to which the turn is proved: this is no "free" (ADR-0619). A body that lies on another one at a
-  limit of the pivot, as a closed lid, and goes away at once is no contact. For a slider it gives the exact distance of the
+  limit of the pivot, as a closed lid, and goes away in at most 1 mm of travel is no contact. For a slider it gives the exact distance of the
   first contact (ADR-0196). The contact of the two bodies of a joint does not stop the travel. Their overlap does, with
   the gap 0. For a slider, no point moves more than 1 mm between two samples (ADR-0239). The place of the overlap is right to 0.001 mm (ADR-0616 item 7).
 - **Check the envelope.** `CheckEnvelope` takes a plane face (`bodyId`, `featureId`, `element`, optional `itemId`) and an

@@ -84,3 +84,5 @@ Self-review: I read the diff of each file. The unused step `JointStep` left the 
 - 2026-12-26: opened on the branch `b5-11-turn`. The cells, the answer and the tests are written. A fine search of angles on 7,000 random lids at rest, 400 random
   pairs and 1,500 random joints found no contact that the cells miss. Five planted faults on the calculation:
   four made a test fail at once. The rest that lasts for the whole turn did not, so a new test of a second touch now holds it.
+- 2026-12-26: the review found that two bodies with faces in one plane can overlap with no word: the two bodies of a joint, and a lid at a limit. The exact
+  overlap now also decides there (ADR-0619 items 1 and 5). 32,000 random hinges with such faces, 5,500 other pairs and 300 joints have no contact that the cells miss.

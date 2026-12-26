@@ -132,8 +132,8 @@ public sealed class CheckTravelTests
     }
 
     // Item 2: the child touches its parent at each turn. ADR-0239 item 2 (phase P11e, TASK-0552): the contact of a joint pair does not
-    // stop the travel, so a travel with no other body near is free, from the lower to the upper limit. ADR-0619 item 2: the ring of no
-    // face comes near the ring of a face of the other bodies, so the answer needs no cell.
+    // stop the travel, so a travel with no other body near is free, from the lower to the upper limit. ADR-0619 item 5: the
+    // two bodies of the joint touch, so their exact overlap is tested at each millimetre of the way.
     [Fact]
     public async Task The_Contact_Of_The_Joint_Pair_Does_Not_Stop_The_Travel_And_A_Travel_With_No_Obstacle_Is_Free()
     {
@@ -144,7 +144,7 @@ public sealed class CheckTravelTests
 
         Assert.True(travel.Free);
         Assert.Null(travel.Contact);
-        Assert.Equal(1, travel.Samples);
+        Assert.InRange(travel.Samples, 19, 100);
         Assert.Null(travel.VerifiedTo);
         Assert.Equal(new JointValue(1, 0, 0), travel.Lower);
         Assert.Equal(new JointValue(0, 1, 0), travel.Upper);
@@ -251,7 +251,7 @@ public sealed class CheckTravelTests
     // more cells that value is further. The block is between the start and the end of the corners of the child, 0.05 mm from it at each limit.
     [Theory]
     [InlineData(10, 1_000_000)]
-    [InlineData(100_000, 200)]
+    [InlineData(100_000, 500)]
     public async Task A_Travel_Above_A_Limit_Is_Not_Verified(int cells, int distances)
     {
         var (session, _, _, joint) = await Scene();
@@ -352,5 +352,37 @@ public sealed class CheckTravelTests
         var after = await session.Read((document, _) => (document.Version, document.Bodies.OrderBy(body => body.Handle.Id).ToList()));
         Assert.Equal(before.Version, after.Version);
         Assert.Equal(before.Item2, after.Item2);
+    }
+
+    // ADR-0619 item 5: two bodies with faces in the same planes overlap with no faces that cross deep, so the exact overlap finds the contact. The bodies are
+    // boxes as least and most along x, y and z, and the pivot turns the first about +y through the origin. In the order: a lid that turns 0.7 mm into its box,
+    // of a joint and of no joint; a block that turns from outside into a box and ends inside it; and a plate that rubs on another one for a part of the way.
+    [Theory]
+    [InlineData(new double[] { 0, 100, -20, 20, 0, 3 }, new double[] { 0, 100, -20, 20, -20, 0 }, true, 0.4, 0, 0.001)]
+    [InlineData(new double[] { 0, 100, -20, 20, 0, 3 }, new double[] { 0, 100, -20, 20, -20, 0 }, false, 0.4, 0, 0)]
+    [InlineData(new double[] { 30, 40, -10, 10, -5, 5 }, new double[] { 10, 60, -10, 10, -60, -20 }, false, 60, 22.603, 22.609)]
+    [InlineData(new double[] { 5, 20, 3, 6, -4, 4 }, new double[] { 3, 20, 0, 3, -4, 4 }, false, 170, 0, 0)]
+    public async Task Two_Bodies_With_Faces_In_One_Plane_Have_Their_Contact(double[] turning, double[] fixedBody, bool joint, double upper, double least, double most)
+    {
+        var session = NewSession();
+        Task<Guid> Made(double[] b) => Box(session, b[1] - b[0], b[3] - b[2], b[5] - b[4], (b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2);
+
+        var (child, still) = (await Made(turning), await Made(fixedBody));
+
+        // The axis in the frame of the parent, which has its zero at the centre of its box.
+        var parent = joint ? still : await Made([-1, 1, 60, 62, -1, 1]);
+        var (x, y, z) = joint ? ((fixedBody[0] + fixedBody[1]) / 2, (fixedBody[2] + fixedBody[3]) / 2, (fixedBody[4] + fixedBody[5]) / 2) : (0, 61, 0);
+        var (sine, cosine) = Math.SinCos(upper * Math.PI / 180);
+        var id = Output(await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Pivot, ParentBodyId = parent, ParentMesh = "frame", ParentX1 = -x, ParentY1 = -y, ParentZ1 = -z, ParentX2 = 0, ParentY2 = 1,
+            ParentZ2 = 0, ParentX3 = 1, ParentY3 = 0, ParentZ3 = 0, ChildBodyId = child, AsPlaced = true, LowerCos = 1, LowerSin = 0, UpperCos = cosine, UpperSin = sine,
+        }), "jointId");
+
+        var travel = await Travel(session, id);
+
+        Assert.Equal((false, still), (travel.Free, travel.FixedBodyId!.Value));
+        Assert.InRange(Math.Atan2(travel.Contact!.Sin, travel.Contact.Cos) * 180 / Math.PI, least, most);
+        Assert.Null(travel.VerifiedTo);
     }
 }
