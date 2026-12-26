@@ -31,7 +31,10 @@ internal sealed record RealShape(SolidShape? Shape, string? Word = null, string?
                 return new(new SolidShape([], [], [new(given.Kind, middle, radius * 1e-3)]));
             var along = new Vector3D(axle.X, axle.Y, axle.Z).Unit();
             var half = along * (width * 0.5e-3);
-            return new(new SolidShape([], [], [new(given.Kind, middle - half, radius * 1e-3, along), new(given.Kind, middle + half, radius * 1e-3, along)]));
+
+            // The side between the two rims is a curved face too: a rail or another round part can touch it.
+            return new(new SolidShape([], [], [new(given.Kind, middle - half, radius * 1e-3, along), new(given.Kind, middle + half, radius * 1e-3, along)],
+                [new(given.Kind, middle, new Vector3D(width * 0.5e-3, radius * 1e-3, 0).Length() + OnCircle)]));
         }
 
         if (body.OwnFault() is not null || CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is not { } part)

@@ -34,6 +34,8 @@ public sealed class SolidShape
             throw new ArgumentException("A normal has the length 1, and a loop has three corners or more of the list.", nameof(faces));
         if (!Rounds.All(round => round.Radius > 0 && double.IsFinite(round.Radius) && (round.Axis is not { } axis || Math.Abs(axis.Length() - 1) < 1e-9)))
             throw new ArgumentException("A round has a radius above 0, and its axis has the length 1.", nameof(rounds));
+        if (Curves.Length == 0 && Rounds.Any(round => round.Axis is not null))
+            throw new ArgumentException("A circle is at the end of a curved face, and the list of the curved faces is empty.", nameof(curves));
 
         var sides = new Dictionary<(int From, int To), int>();
         for (var tile = 0; tile < faces.Count; tile++)

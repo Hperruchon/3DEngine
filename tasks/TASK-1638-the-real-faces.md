@@ -76,6 +76,10 @@ A part touches the floor with its real faces, edges and corners, or it has a rea
   sample had 204 random parts with 20 directions each: no place was lower than the shape. Four of the five planted faults are caught: one circle only, no
   question for a round file, no look at the pieces of a step, and no look at an overlap. The fifth one, a cut ball that is read as a ball, cannot occur now.
 - 2026-12-26: a stop in `CalculationRunnerTests` counts the steps that begin after it. The clock of 0.5 s measured the load of the PC. At most one step can begin after a stop.
+- 2026-12-26: the reviewer found one critical fault. A typed wheel had two rims and no side, so it went through a rail, a ball or another wheel and got a
+  number. It has its side now, as the real cylinder has. A circle with no side is refused when the shape is made. A ball that is wholly inside a block, far from
+  each face, had no look: it gives no number now. Of 6,000 random typed wheels and 3,000 balls on boxes, no number has a depth above 0.2 micrometre. The three
+  low findings are two limits in the sheet and one line in the ledger.
 
 ## Outcome
 Status: Active

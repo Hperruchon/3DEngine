@@ -70,6 +70,15 @@ public class SolidStepTests
         Assert.NotNull(fault);
     }
 
+    // A ball in the middle of a block is far from each face and from each edge.
+    [Fact]
+    public void A_Ball_That_Is_Wholly_Inside_A_Block_Gives_No_Number()
+    {
+        var motion = OnPlate(0, Block(new(1, 1, 1)), Solid(0.1, new(Side, Side, Side)), new([], [], [new("ball", default, 0.01)]), new(0, 0, 0.005), 0);
+        Assert.Null(motion.Next(Start(motion), 0.01, out var fault));
+        Assert.NotNull(fault);
+    }
+
     [Fact]
     public void An_Stl_Wheel_Gives_No_Word_Until_A_Person_Says_What_It_Is()
     {

@@ -248,10 +248,12 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
 8. Point on point with no normal: use the direction of the last positive gap.
 
 Limits of the row S7.7. Each one gives no number and a reason, not a word:
-- A round face that is not a whole cylinder, cone or ball: a part of a round, or a ball with a cut. The reason names the body.
+- A round face that is not a whole cylinder, cone or ball: a part of a round, a ball with a cut, or an end that is not one
+  whole circle (a cut end, a pin or a hole out of the middle, a shaft of two joined cylinders, a cone with no tip after a cut). The reason names the face.
 - Two round faces near each other, or a round face near a border (`MotionFault.UnknownShape`). The reason names the face.
 - A file with more than one piece. A file whose faces turn by less than 15 degrees asks the person (`MotionFault.LooksRound`).
-- A part that starts more than 5e-6 m inside another part.
+- A part that starts more than 5e-6 m inside another part. The look measures the middle of each edge piece that is inside, so the deepest place can be two times
+  deeper. In 24,400 random runs with a number, the largest depth was 2.75e-6 m.
 The side of a round hole keeps its flat faces: they are inside the true hole. A mesh with many tiles has no time limit now.
 
 Rules 2, 4 and 6 come from faults that the prototype showed: a cube that vibrates at rest, a side that catches at 4 mm depth, a pair that opens when one point leaves.

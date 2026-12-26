@@ -81,7 +81,8 @@ internal static class SolidScenes
 
         // The axis z of the shape goes to -y.
         var lie = new UnitQuaternion(Math.Sqrt(0.5), Math.Sqrt(0.5), 0, 0);
-        var shape = isWheel ? new SolidShape([], [], [new("rim 1", new(0, 0, -width / 2), radius, new(0, 0, 1)), new("rim 2", new(0, 0, width / 2), radius, new(0, 0, 1))])
+        var shape = isWheel ? new SolidShape([], [], [new("rim 1", new(0, 0, -width / 2), radius, new(0, 0, 1)), new("rim 2", new(0, 0, width / 2), radius, new(0, 0, 1))],
+            [new("side", default, 0.021)])
             : Prism([Circle(0, 0, radius, false)], width, asksRound);
         return new(
             [new(GroundScenes.Alone(new(mass, default, new(across, across, mass * radius * radius / 2, 0, 0, 0)), normal * (isWheel ? radius : -shape.Lowest(new(0, -1, 0))), turn * lie), true)],

@@ -388,6 +388,10 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
             return false;
         if (of.Shape.Rounds.Any(ball => ball.Axis is null && on.Shape.DistanceTo(on.Own(of.World(ball.Centre))) < ball.Radius - Overlap))
             return true;
+
+        // A ball or a circle that is wholly inside is near no face.
+        if (of.Shape.Rounds.Select(round => on.Own(of.World(round.Centre))).Any(centre => on.Shape.IsIn(centre) && on.Shape.DistanceTo(centre) > Overlap))
+            return true;
         Vector3D[] there = [.. of.Shape.Corners.Select(corner => on.Own(of.World(corner)))];
         double[][] heights = [.. on.Shape.Faces.Select((_, face) => there.Select(at => on.Height(face, at)).ToArray())];
         foreach (var edge in of.Shape.Edges)

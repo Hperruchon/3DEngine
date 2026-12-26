@@ -125,6 +125,31 @@ public sealed class RealShapeTests
         Assert.Equal(typed.Move, real.Move, 1e-9);
     }
 
+    // The side of a roller lies on a rail, 0.1 mm over it: its two rims are in the air. A ball or another wheel can be there in place of the rail.
+    [Theory]
+    [InlineData("rail")]
+    [InlineData("ball")]
+    [InlineData("wheel")]
+    public async Task The_Side_Of_A_Typed_Wheel_Does_Not_Go_Through_A_Part(string under)
+    {
+        var roller = await Cylinder(5, 40);
+        var over = 0.0151;
+        var real = await Read(roller);
+        await Typed(roller, ContactShapeRecord.Wheel, 5, 40);
+        var fixedPart = under == "rail" ? await Box(100, 20, 20) : await Cylinder(10, 20);
+        if (under != "rail")
+            await Typed(fixedPart, under == "ball" ? ContactShapeRecord.Ball : ContactShapeRecord.Wheel, 10, under == "ball" ? null : 20);
+        var root = Math.Sqrt(0.5);
+        foreach (var shape in new[] { real, await Read(roller) })
+        {
+            var step = new SolidStep(
+                [new(Alone(Solid(1, new(0.1, 0.02, 0.02)), default, new(1, 0, 0, 0)), false), new(Alone(Solid(0.1, new(0.01, 0.01, 0.04)), new(0, 0, over), new(root, root, 0, 0)), true)],
+                [new(new(0, 0), (await Read(fixedPart)).Shape!), new(new(1, 0), shape.Shape!)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
+            Assert.Null(step.Next(step.Start([[], []]), 0.01, out var fault));
+            Assert.Equal(MotionFault.UnknownShape, fault);
+        }
+    }
+
     [Theory]
     [InlineData(5, Verdict.Refused)]
     [InlineData(0, Verdict.Good)]
