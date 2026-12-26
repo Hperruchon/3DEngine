@@ -1,7 +1,7 @@
 ---
 id: 1702
 title: Boxes stop 1, the second set of the two boxes
-status: Active
+status: Done
 phase: B5.9
 opened: 2026-12-26
 depends-on: []
@@ -56,4 +56,4 @@ Self-review: the diff has no product code. The four numbers that differ with `--
 
 ## Outcome
 
-Status: Active.
+Status: Done · the commit that closes this task · v0.852
