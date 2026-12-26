@@ -1,7 +1,7 @@
 ---
 id: 0831
 title: The expected answers of the board with two layers and of the robot board exist before their code
-status: Active
+status: Done
 phase: S10.0
 opened: 2026-12-26
 depends-on: [0830]
@@ -57,7 +57,7 @@ The cases 15 to 18, 20 and 27 to 32 have one file each, with the inputs, the ans
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.818
 
 ## Method
 
