@@ -136,26 +136,27 @@ public sealed class CommandFieldTests
     }
 
     // The pictures of the row: the line under the name of the project, the open list of the checks, and the field with an order.
-    [Theory]
-    [InlineData(1440, 900, false)]
-    [InlineData(384, 823, true)]
-    public async Task The_Pictures_Of_The_Row(uint width, uint height, bool phone)
+    [VulkanImageFact]
+    public async Task The_Field_And_The_List_Have_Their_Pictures()
     {
         using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        var (screen, _) = await Open(width, height, phone);
-        using (screen)
+        foreach (var (width, height, phone) in ((uint, uint, bool)[])[(1440, 900, false), (384, 823, true)])
         {
-            await screen.Wait();
-            screen.Picture(device, "bilan");
-            screen.Write("socle plus large");
-            screen.Picture(device, "order");
-            screen.Press(CommandField.ListItem(CommandField.OrderName));
-            screen.Picture(device, "changed");
-            screen.Do(new OrderAction("socle plus long"));
-            screen.Picture(device, "which");
-            screen.Press(CommandField.CloseItem);
-            screen.Press(TopBar.NameItem);
-            screen.Picture(device, "checks");
+            var (screen, _) = await Open(width, height, phone);
+            using (screen)
+            {
+                await screen.Wait();
+                screen.Picture(device, "bilan");
+                screen.Write("socle plus large");
+                screen.Picture(device, "order");
+                screen.Press(CommandField.ListItem(CommandField.OrderName));
+                screen.Picture(device, "changed");
+                screen.Do(new OrderAction("socle plus long"));
+                screen.Picture(device, "which");
+                screen.Press(CommandField.CloseItem);
+                screen.Press(TopBar.NameItem);
+                screen.Picture(device, "checks");
+            }
         }
     }
 }

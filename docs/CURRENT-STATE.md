@@ -1105,3 +1105,12 @@ Proofs, on Windows only. The room of the cone has a test with a second way. Anot
 corrected, each with a test. No agent read the correction. No test has a screw that loses its face.
 
 New tests: 20. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.741 — The pictures of the command field are for Linux only, as each other picture test (P0.513, TASK-1636)
+
+The picture test of B2.9 had the ordinary mark `Theory`, so it ran on the Windows and the macOS runners, which have no Vulkan driver. The runs 51872136880
+and 51873532775 of main failed for this cause only. The test now has `VulkanImageFact` (ADR-0025 item 4), and it is one test for the two screens.
+
+Proofs: the test passes on Windows with Vulkan. The run of main after the merge is the proof on the other systems.
+
+New tests: none, one less. New diagnostic codes: none. Open entries: none. Open findings: none.
