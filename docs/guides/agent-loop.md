@@ -217,7 +217,7 @@ refused, or an answer does not have its shape, the test fails.
   degrees or in mm. `AddTransmission` takes `sheetId`, `driverJointId` and `drivenJointId`, with `lead` in mm for each turn for a slider, or `ratioTop` and
   `ratioBottom` for a pivot. `GetMotors`, `GetSprings` and `GetTransmissions` give a `word`, never `good`, and `reasons` (ADR-0807).
 - **Say what an electric part is.** Add its sheet with `AddDataSheet`: the family is `component`, and the kind is one of `motor`, `servo`, `stepper`, `battery`, `supply`, `regulator`,
-  `driver`, `card`, `sensor`, `switch`, `fuse`, `wire`, `cable` or `connector`. The sheet can have `connectors`, `pins`, `links`, and for a fuse `tables`. Each number needs its `state` and its
+  `driver`, `card`, `sensor`, `switch`, `fuse`, `wire`, `cable` or `connector`. The sheet can have `connectors`, `pins`, `links`, and `tables` for a fuse or a stepper. Each number needs its `state` and its
   `source`. Leave out a number that you do not know: do not write a typical one. `AddComponent` takes `name` and `sheetId`. Leave out its `bodyId`: a body that it gets there keeps its role, so it can be printed. Use `GetComponentBodySteps` for the body. `SetComponentSetting` takes `key` ("address",
   "rowVolts" or "jumper") and `value`. For a motor, give the `componentId` in `AddMotor`: the two have one sheet. `SetMotor` keeps this part, and `SetComponentSheet` changes the sheet of the two. `GetComponents` says if a body is absent. A copy of a body has no part (ADR-0812).
 - **Give an electric part its body.** Ask `GetComponentBodySteps` with `componentId`, and put its `steps` in one proposal as they are, before each other command. The body comes from the list
@@ -248,7 +248,10 @@ refused, or an answer does not have its shape, the test fails.
   highest effort and the largest lag. The worst line is first. The line of a motor has the instant of its worst moment, and the first instant at which it is too weak for its speed. A motor that only passes
   the limit of its gears or its effort with no end does not have this second instant (ADR-0408). A motor that is too weak is `refused`, and its two efforts are in the line. For a word, the sheet of the motor needs `stallTorque`, `stallAmps`,
   `freeSpeed`, `freeAmps`, `ratedTorque` or `ratedAmps`, `rotorInertia`, `gearRatio`, `holdFriction`, `slideFriction` and `play`, with `low` and `high` when they are known. A slider needs a
-  transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
+  transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing.
+  A stepper needs the table `curve` in place of `stallTorque`, `stallAmps`, `freeSpeed` and `freeAmps`, and also its `step` in degrees (ADR-0412):
+  `{"key":"curve","condition":"24 V","columns":[{"key":"speed","unit":"1/min"},{"key":"torque","unit":"N.m"}],"rows":[["0","0.4"],["600","0.25"]],"state":"sheet","source":"..."}`. Read the points on the
+  curve of the maker for the voltage of the project. `refused` means that the stepper loses its place. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
   the word is `depends` or `not-verified`: say the reason.
   With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most. When a body can come down to the

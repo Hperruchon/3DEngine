@@ -71,6 +71,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Moteur, ressort et transmission d'une liaison, avec leur fiche ; liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
+| Dire si un moteur pas à pas garde sa place pendant un mouvement, avec la courbe de sa fiche | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
 | Dire si le fusible tient pendant le mouvement, si un fil chauffe trop, et combien de temps la pile tient | Agent |
 | Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois avec des valeurs sûres. Les fourchettes des masses et des moteurs, les butées, les ressorts et les pertes des engrenages comptent | Agent |

@@ -87,6 +87,23 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         Assert.Contains(MotorSupplyCheck.NotInMotion, answer.NotCounted);
     }
 
+    // ADR-0412 item 8: the driver of a stepper takes a current that nobody calculates, so the servo beside it is not good. The stepper has no motor in the project here.
+    [Fact]
+    public async Task A_Stepper_On_A_Driver_In_The_Circuit_Gives_No_Good()
+    {
+        var (answer, supply) = await Check(change: async (wiring, power, _, wire) =>
+        {
+            var driver = await wiring.Part("driver", "v plus voltsMin=4 voltsMax=12, m minus, a motorOut, b motorOut", "ohmPath 0.5 ohm, ampsLong 1 A, logicAmps 0 A");
+            var stepper = await wiring.Part("stepper", "a none, b none", "ratedAmps 2 A");
+            await wiring.Wire(power, "p", driver, "v", wire, "100");
+            await wiring.Wire(driver, "m", power, "m", wire, "100");
+            await wiring.Wire(driver, "a", stepper, "a", wire, "100");
+            await wiring.Wire(stepper, "b", driver, "b", wire, "100");
+        });
+        Assert.Equal(Verdict.NotVerified, supply!.Verdict);
+        Assert.DoesNotContain(answer.Lines, line => line.Verdict == Verdict.Good);
+    }
+
     private static ResultLine Line(CalculationAnswer answer, string name) => answer.Lines.First(line => line.Name.StartsWith(name, StringComparison.Ordinal));
 
     // ADR-0411: the arm goes from its lowest place through level to its highest place, then it waits. Level needs 0.34 A, and the two ends need the free current only.
