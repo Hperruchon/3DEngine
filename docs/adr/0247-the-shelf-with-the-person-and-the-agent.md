@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0185', '0187', '0246']
 amended-by: []
-affects:
-  - Design.Core/Features/Dependants.cs
-  - Design.Core/Preview/PreviewDifferences.cs
-  - Design.Api.Http/PreviewContent.cs
-  - Client.App/DependantTexts.cs
-  - Client.App/Window/ProposalView.cs
-  - Client.App.Tests/ShelfLoopWindowTests.cs
-  - Client.App.Tests/ProposalPreviewWindowTests.cs
-  - Design.Tests/Commands/RemoveBodyTests.cs
-  - Design.Tests/Http/ProposalPreviewTests.cs
-  - Design.Tests/Http/ProposalAcceptTests.cs
-  - docs/guides/agent-loop.md
-  - docs/guides/r45-the-shelf-with-the-agent.md
 enforced-by: Client.App.Tests/ShelfLoopWindowTests.cs
 notes: R45. The owner answered three questions on 2026-12-16, each with the recommended option, and chose the form of the size in the preview.
 ---

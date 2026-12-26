@@ -8,27 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/Fasteners/ScrewRecord.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/Fasteners/ScrewTable.cs
-  - Design.Core/Fasteners/ScrewPlace.cs
-  - Design.Core/Commands/AddScrewCommand.cs
-  - Design.Core/Commands/AddScrewCommandHandler.cs
-  - Design.Core/Commands/RemoveScrewCommand.cs
-  - Design.Core/Commands/RemoveScrewCommandHandler.cs
-  - Design.Core/Queries/GetScrewsQuery.cs
-  - Design.Core/Queries/GetScrewsQueryHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/ScrewTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/HistoryKinds/ScrewKind.cs
 enforced-by: Design.Tests/Commands/ScrewTests.cs
 notes: Row P19, TASK-0571. The owner took the recommended option A of Q3, Q4 and Q5 on 2026-12-18 ("All a"); ADR-0254 gives the questions.
 ---

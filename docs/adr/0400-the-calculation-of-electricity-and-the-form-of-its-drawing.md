@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0118']
 amended-by: []
-affects:
-  - Design.Electric/**
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 notes: Phase S5.1, TASK-0802. DeterminismCallGateTests holds the operations of item 1.
 ---

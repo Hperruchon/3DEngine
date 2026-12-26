@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0206', '0283', '0305', '0611', '0618', '0620']
-affects:
-  - Design.Core/Queries/CheckAssemblyOrderQuery.cs
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Design.Core/Queries/ExactSweep.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Queries/CheckAssemblyOrderTests.cs
 enforced-by: Design.Tests/Queries/CheckAssemblyOrderTests.cs
 notes: Phase K19, TASK-0499. No change of Design.Contracts. The standing order of 2026-11-28 answered the open choices with the recommended option; the coordinating session gave the rule of a touch (item 4) as its recommendation.
 ---

@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.Core/Rendering/ImageQuad.cs
-  - Client.Vulkan/ImageRenderer.cs
-  - Client.Vulkan/Shaders/image.*
-  - Client.App/SceneRenderer.cs
 enforced-by: Client.Core.Tests/ImageQuadTests.cs
 ---
 

@@ -8,20 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Cli/Cli.cs
-  - Design.Cli/Usage.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Api.Http/Endpoints/CommandsEndpoint.cs
-  - Design.Api.Http.Server/ServerDesign.cs
-  - Design.Api.Http.Server/Program.cs
-  - Design.Geometry.Manifold/BackendChoice.cs
-  - Client.Desktop/DesktopSession.cs
-  - Client.Android/PhoneHost.cs
-  - Design.Tests/Cli/CliDocumentFileTests.cs
-  - Design.Tests/Hosting/UnknownCommandBusTests.cs
-  - Design.Tests/Hosting/BackendSelectionTests.cs
 enforced-by: Design.Tests/Cli/CliDocumentFileTests.cs
 notes: Phase P0.206, TASK-0507. The owner answered "Work on a file" (E6 (c), (e)) and "One shared function" (E39) on 2026-11-30 (P0.205). No change of Design.Contracts, of a command or of an event kind.
 ---

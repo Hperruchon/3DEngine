@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0214']
 amended-by: ['0239', '0807']
-affects:
-  - Design.Core/Queries/CheckPosesQuery.cs
-  - Design.Core/Queries/CheckPosesQueryHandler.cs
-  - Design.Core/Queries/MeasureTarget.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
 enforced-by: Design.Tests/Queries/CheckPosesTests.cs
 notes: Phase K28 step 2, TASK-0524. ADR-0207 item 6 allows step 2 when the measure of step 1 shows that it is too slow. Items 1 to 5 hold choices of the session that the owner can change. Item 6 records the answer "Finish now" of the owner on 2026-12-06.
 ---

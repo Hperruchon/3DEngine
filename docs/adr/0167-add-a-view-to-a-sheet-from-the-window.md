@@ -8,24 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0138', '0155']
 amended-by: ['0168']
-affects:
-  - Design.Core/Commands/ScaleSheetViewCommand.cs
-  - Design.Core/Commands/ScaleSheetViewCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Client.App/SheetPlacement.cs
-  - Client.App/SheetActions.cs
-  - Client.App/SessionSheets.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Window/DrawingPage.cs
-  - Client.App/Ui/WindowUi.Views.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/WindowUi.Pad.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Window/WindowAction.cs
-  - Design.Tests/Drawing/SheetScaleTests.cs
-  - Client.App.Tests/SheetAddTests.cs
 enforced-by: Client.App.Tests/SheetAddTests.cs
 ---
 

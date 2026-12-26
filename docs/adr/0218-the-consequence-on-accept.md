@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092', '0136', '0187']
 amended-by: ['0243', '0246', '0260']
-affects:
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Window/ProposalView.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SceneRenderer.cs
-  - Client.App/SessionScreen.cs
-  - Client.App.Tests/AcceptConsequenceTests.cs
 enforced-by: Client.App.Tests/AcceptConsequenceTests.cs
 notes: Phase R43, TASK-0527. The owner took Q3 A of R-0094, corrected by the second check, on 2026-12-05 (ADR-0214 item 4). Items 1 to 3 hold choices of the session about the place of the counts, the text of the header and the look of a body that goes; the owner can change them.
 ---

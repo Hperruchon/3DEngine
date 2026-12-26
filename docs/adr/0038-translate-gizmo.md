@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0026']
 amended-by: ['0199', '0240', '0241']
-affects:
-  - Client.Core/Input/**
-  - Client.Core/Gizmo/**
-  - Client.App/GizmoActions.cs
-  - Client.Vulkan/OverlayRenderer.cs
 enforced-by: Client.Core.Tests/GizmoTests.cs (TASK-0113 creates it)
 ---
 

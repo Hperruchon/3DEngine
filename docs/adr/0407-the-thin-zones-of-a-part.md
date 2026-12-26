@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Queries/GetThinZones*
-  - Design.Core/Queries/ThinZones.cs
-  - Design.Mechanics/Bars/Plate.cs
 enforced-by: Design.Tests/Queries/GetThinZonesTests.cs
 notes: Phase S4.2, TASK-0820. PlateTests holds items 5 to 8.
 ---

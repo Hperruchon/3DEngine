@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/**
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

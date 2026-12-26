@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.App/SheetValuePlace.cs
-  - Client.App/EdgeValues.cs
-  - Client.App/SheetActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Window/WindowFrame.cs
-  - Client.App/Window/DrawingPage.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App.Tests/SheetValueTests.cs
 enforced-by: Client.App.Tests/SheetValueTests.cs
 ---
 

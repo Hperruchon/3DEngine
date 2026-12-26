@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.App/WindowDispatch.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/SceneRenderer.cs
-  - Client.App/SessionBodies.cs
-  - Client.App.Tests/WindowDispatchTests.cs
-  - Client.App.Tests/SheetAddTests.cs
 enforced-by: Client.App.Tests/WindowDispatchTests.cs
 notes: P0.221. Finding V246 (medium) of the codebase review of 2026-12-13; the owner took the recommended scope and seam on 2026-12-13.
 ---

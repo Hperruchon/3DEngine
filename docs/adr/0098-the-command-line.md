@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0032']
 amended-by: ['0101', '0108', '0113', '0119', '0120', '0127', '0128', '0308']
-affects:
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.Core/Input/InputSamples.cs
-  - Client.Vulkan/SdlInput.cs
-  - Client.Core.Tests/SdlInputTests.cs
-  - Client.App.Tests/CommandLineTests.cs
-  - Client.App.Tests/BodyRowsTests.cs
 enforced-by: Client.App.Tests/CommandLineTests.cs
 ---
 

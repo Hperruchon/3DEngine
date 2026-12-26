@@ -8,25 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0102']
 amended-by: ['0605']
-affects:
-  - Client.App/PhoneFiles.cs
-  - Client.App/ISessionHost.cs
-  - Client.App/LocalSessionHost.cs
-  - Client.App/ProjectFiles.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Window/KeptWork.cs
-  - Client.App/Window/SaveNotice.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.Android/PhoneHost.cs
-  - Client.Android/MainActivity.cs
-  - Client.App/StlOpening.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App.Tests/PhoneFilesTests.cs
-  - Client.App.Tests/KeptWorkTests.cs
-  - Client.App.Tests/SaveNoticeTests.cs
-  - Client.App.Tests/DesktopDocumentTests.cs
 enforced-by: Client.App.Tests/PhoneFilesTests.cs
 notes: Phase R34, TASK-0508. The owner answered Q1 A, Q2 A, Q3 A and Q4 A on 2026-12-04 ("a a a a"). No change of Design.Contracts, of Design.Core, of a command or of an event kind.
 ---

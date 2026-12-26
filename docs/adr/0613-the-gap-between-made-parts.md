@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0816']
-affects:
-  - Design.Making/**
-  - Design.Values/FitTable.cs
-  - Design.Core/Queries/CheckMakingQuery.cs
-  - Design.Core/Queries/CheckMakingQueryHandler.cs
-  - Design.Core/Queries/MadePart.cs
-  - Design.Core/Queries/MeasuredGap.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Making/CheckMakingTests.cs
-  - Design.Tests/Making/MadeGapTests.cs
 enforced-by: Design.Tests/Making/MadeGapTests.cs
 notes: Row B7.2, TASK-1221. It adds one query and one calculation block. It changes no saved file.
 ---

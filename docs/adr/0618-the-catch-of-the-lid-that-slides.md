@@ -8,23 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0200', '0239']
 amended-by: []
-affects:
-  - Design.Core/Commands/CutForLidCommand.cs
-  - Design.Core/Commands/CutForLidCommandHandler.cs
-  - Design.Core/Commands/SetLidCommand.cs
-  - Design.Core/Commands/SetLidCommandHandler.cs
-  - Design.Core/ShapeSteps/LidArms.cs
-  - Design.Core/ShapeSteps/LidShape.cs
-  - Design.Core/ShapeSteps/LidCutStep.cs
-  - Design.Core/ShapeSteps/LidStep.cs
-  - Design.Core/ShapeSteps/ShapeStep.cs
-  - Design.Core/Queries/LidCatch.cs
-  - Design.Core/Queries/CheckTravelQuery.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Queries/CheckAssemblyOrderQuery.cs
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Client.App/Texts/LidTexts.cs
-  - Design.Tests/Lids/LidCatchTests.cs
 enforced-by: Design.Tests/Lids/LidCatchTests.cs
 notes: Row B5.5, TASK-1229. It adds nine optional fields to two commands and one optional field to two answers. No old project changes.
 ---

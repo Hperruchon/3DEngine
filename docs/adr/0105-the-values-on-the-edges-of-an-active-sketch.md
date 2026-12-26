@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0115']
-affects:
-  - Client.App/SketchValues.cs
-  - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SessionScreen.cs
-  - Client.App.Tests/SketchValueTests.cs
 enforced-by: Client.App.Tests/SketchValueTests.cs
 ---
 

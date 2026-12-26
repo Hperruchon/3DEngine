@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0118', '0157']
 amended-by: []
-affects:
-  - docs/adr/0162-the-workflow-of-the-2d-views.md
 enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Governance only. Each slice R30a to R30i opens its own ADR, and the ADR of R30g, R30h or R30i states the exact shape of its contract change.
 ---

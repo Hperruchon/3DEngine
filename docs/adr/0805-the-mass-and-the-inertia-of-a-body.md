@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0604']
 amended-by: ['0610']
-affects:
-  - Design.Contracts/Making/MakingRecord.cs
-  - Design.Core/Commands/SetBodyMassCommand.cs
-  - Design.Core/Commands/SetBodyMassCommandHandler.cs
-  - Design.Core/Commands/SetBodyMaterialCommandHandler.cs
-  - Design.Core/Commands/MakingResults.cs
-  - Design.Core/Data/DataValues.cs
-  - Design.Core/HistoryKinds/MakingFollow.cs
-  - Design.Core/HistoryKinds/MakingKind.cs
-  - Design.Core/Queries/GetInertiaQuery.cs
-  - Design.Core/Queries/GetInertiaQueryHandler.cs
-  - Design.Core/Queries/GetMakingQuery.cs
-  - Design.Core/Queries/GetMakingQueryHandler.cs
-  - Design.Core/Queries/ShapeMoments.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Tests/Making/BodyMassTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Design.Tests/Making/BodyMassTests.cs
 notes: Row S3.1, TASK-1622. It adds two optional fields to MakingRecord, so another agent reviewed and accepted it (ADR-0289).
 ---

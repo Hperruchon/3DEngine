@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0030', '0031']
 amended-by: ['0308']
-affects:
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SessionScreen.cs
-  - Client.Vulkan/Window.cs
 enforced-by: Client.App.Tests/TopBarTests.cs
 ---
 

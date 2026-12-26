@@ -8,51 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0044', '0045', '0048']
 amended-by: ['0102', '0127', '0182', '0209', '0222']
-affects:
-  - Design.Contracts/Geometry/IMeshImportOps.cs
-  - Design.Core/Commands/ImportStlCommand.cs
-  - Design.Core/Commands/ImportStlCommandHandler.cs
-  - Design.Core/Import/StlReader.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Design.Core/Geometry/InProcessMeshBackend.cs
-  - Client.Vulkan/Window.FileDialog.cs
-  - Client.App/StlOpening.cs
-  - Client.App/Window/FileMessages.cs
-  - Client.Desktop/DesktopDocument.cs
-  - Client.Desktop/DesktopSession.cs
-  - Client.Android/PhoneHost.cs
-  - Client.App/ISessionHost.cs
-  - Client.App/LocalSessionHost.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/PhoneFiles.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Window/WindowAction.cs
-  - eng/android/check-apk.sh
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http.Server/ServerDesign.cs
-  - Design.Cli/Cli.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Assets/IAssetSource.cs
-  - Design.Core/Commands/AddSketchReferenceCommandHandler.cs
-  - Design.Core/Commands/CreateDatumCommandHandler.cs
-  - Design.Core/Commands/SubtractCommandHandler.cs
-  - Design.Core/Commands/TranslateCommandHandler.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Hosting/DesignHosting.cs
-  - Design.Core/Persistence/DocumentFile.cs
-  - Design.Core/Queries/GetFaceAtQueryHandler.cs
-  - Design.Core/Queries/GetFacesQueryHandler.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Import/StlImportTests.cs (TASK-0258 creates it)
 ---
 

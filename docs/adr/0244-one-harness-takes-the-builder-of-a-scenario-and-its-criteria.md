@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Tests/Scenarios/ScenarioHarness.cs
-  - Design.Tests/Scenarios/ScenarioFixtures.cs
-  - Design.Tests/Scenarios/ScenarioReport.cs
-  - Design.Tests/Scenarios/ScenarioHarnessTests.cs
-  - Design.Tests/Assembly/SixpackCase.cs
-  - Design.Tests/Assembly/BookcaseCaseTests.cs
-  - Design.Tests/Assembly/LidCase.cs
-  - Design.Tests/Governance/DependencyDirectionGateTests.cs
-  - Design.Tests/Hosting/DispatchSurfaceGateTests.cs
-  - Design.Tests/EventSinkContractTests.cs
-  - eng/scenario-run/Program.cs
-  - eng/scenario-run/ScenarioRun.csproj
 enforced-by: Design.Tests/Scenarios/ScenarioHarnessTests.cs
 notes: P28. G12 item 5 A of 2026-12-06 (ADR-0213 item 14). The owner answered four questions on 2026-12-15.
 ---

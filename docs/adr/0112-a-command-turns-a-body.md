@@ -8,25 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0039', '0051', '0058', '0059', '0060']
 amended-by: ['0114', '0191']
-affects:
-  - Design.Contracts/Geometry/Rotation.cs
-  - Design.Contracts/Geometry/ITransformOps.cs
-  - Design.Contracts/Schema/FieldSchema.cs
-  - Design.Core/Commands/RotateCommand.cs
-  - Design.Core/Commands/RotateCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Kernel/Polygon.cs
-  - Design.Tests/Commands/RotateCommandTests.cs
-  - Design.Tests/Http/SchemaEndpointGateTests.cs
-  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/RotateCommandTests.cs
 ---
 

@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0108']
 amended-by: []
-affects:
-  - Client.Vulkan/GroundPipeline.cs
-  - Client.Vulkan/Shaders/ground.vert
-  - Client.Vulkan/Shaders/ground.frag
-  - Client.App/SceneRenderer.cs
-  - Client.App/Ui/Theme.cs
-  - Client.App.Tests/GroundImageTests.cs
-  - Client.App.Tests/GroundPixels.cs
-  - Client.App.Tests/ThemeTests.cs
-  - Client.App.Tests/BodyFocusTests.cs
-  - Client.App.Tests/FirstDemonstrationImageTests.cs
-  - Client.App.Tests/ImageQuadImageTests.cs
-  - Client.App.Tests/PlacedImageImageTests.cs
 enforced-by: Client.App.Tests/GroundImageTests.cs
 ---
 

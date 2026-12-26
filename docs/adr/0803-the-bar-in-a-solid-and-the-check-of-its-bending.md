@@ -8,21 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.App/BendingCard.cs
-  - Client.App/BendingChecks.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Window/BendingTool.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/WindowDispatch.cs
-  - Design.Core/Queries/CheckBending*
-  - Design.Core/Queries/GetThinZones*
-  - Design.Core/Queries/HeldArm.cs
-  - Design.Core/Queries/SolidSlices.cs
-  - Design.Core/Queries/ThinZones.cs
-  - Design.Mechanics/Bars/HeldBar.cs
-  - Design.Mechanics/Bars/Section.cs
 enforced-by: Design.Tests/Queries/CheckBendingTests.cs
 notes: Phase S4.1, TASK-1617. SectionTests holds item 2, CheckBendingTests holds items 1 to 5 and 9, HeldBarTests holds items 6 to 8, and BendingToolTests holds item 10.
 ---

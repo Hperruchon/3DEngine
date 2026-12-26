@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0009', '0017']
 amended-by: ['0025']
-affects:
-  - Client.Vulkan/Shaders/**
-  - Client.Core.Tests/**
 enforced-by: Client.Core.Tests/ShaderSourceTests.cs (TASK-0069 creates it)
 ---
 

@@ -8,37 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0808']
 amended-by: []
-affects:
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Contracts/Mechanics/ContactShapeRecord.cs
-  - Design.Contracts/Mechanics/FloorRecord.cs
-  - Design.Core/Commands/ContactShapeResults.cs
-  - Design.Core/Commands/FloorResults.cs
-  - Design.Core/Commands/MotionResults.cs
-  - Design.Core/Commands/RemoveContactShapeCommand.cs
-  - Design.Core/Commands/RemoveContactShapeCommandHandler.cs
-  - Design.Core/Commands/RemoveFloorCommand.cs
-  - Design.Core/Commands/RemoveFloorCommandHandler.cs
-  - Design.Core/Commands/SetContactShapeCommand.cs
-  - Design.Core/Commands/SetContactShapeCommandHandler.cs
-  - Design.Core/Commands/SetFloorCommand.cs
-  - Design.Core/Commands/SetFloorCommandHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/HistoryKinds/ContactShapeFollow.cs
-  - Design.Core/HistoryKinds/ContactShapeKind.cs
-  - Design.Core/HistoryKinds/FloorKind.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Mechanics/MachineReader.cs
-  - Design.Core/Mechanics/MotionInputs.cs
-  - Design.Core/Mechanics/SurfaceFriction.cs
-  - Design.Core/Queries/GetContactShapesQuery.cs
-  - Design.Core/Queries/GetContactShapesQueryHandler.cs
-  - Design.Core/Queries/GetFloorQuery.cs
-  - Design.Core/Queries/GetFloorQueryHandler.cs
-  - Design.Tests/Mechanics/FloorRecordTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Design.Tests/Mechanics/FloorRecordTests.cs
 notes: Row S7.5, TASK-1632. It adds two records to Design.Contracts, so another agent reviews it (ADR-0289).
 ---

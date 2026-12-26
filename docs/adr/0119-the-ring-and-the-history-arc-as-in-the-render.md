@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0081', '0098', '0104']
 amended-by: ['0122', '0123', '0261']
-affects:
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App.Tests/RingToolsTests.cs
 enforced-by: Client.App.Tests/RingToolsTests.cs
 ---
 

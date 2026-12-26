@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092']
 amended-by: []
-affects:
-  - Design.Core/Proposing/**
-  - Design.Api.Http/PersonContext.cs
-  - Design.Api.Http/DesignHost.cs
-  - Client.App/QueueDesk.cs
-  - Client.App/LocalSessionHost.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.Android/PhoneHost.cs
-  - Client.App.Tests/PhoneProposalTests.cs
 enforced-by: Client.App.Tests/PhoneProposalTests.cs
 notes: Row P29, TASK-0567 (G12 item 6 A of 2026-12-06). The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here.
 ---

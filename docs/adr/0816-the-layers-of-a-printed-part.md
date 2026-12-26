@@ -8,21 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0613', '0615', '0814']
 amended-by: []
-affects:
-  - Design.Making/LayerHeight.cs
-  - Design.Making/LayeredGap.cs
-  - Design.Making/StartFace.cs
-  - Design.Making/SurfaceInAir.cs
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Core/Queries/CatchAnswer.cs
-  - Design.Core/Queries/CheckMakingQuery.cs
-  - Design.Core/Queries/CheckMakingQueryHandler.cs
-  - Design.Core/Queries/MadeCatches.cs
-  - Design.Core/Queries/MadePart.cs
-  - Design.Core/Queries/PartChecks.cs
-  - Design.Core/Queries/PlateFaces.cs
-  - Design.Core/Queries/PrintedHeights.cs
-  - Design.Tests/Making/LayersTests.cs
 enforced-by: Design.Tests/Making/LayersTests.cs
 notes: Row B7.3, TASK-1644. It adds fields to the answer of `CheckMaking`. It changes no saved file.
 ---

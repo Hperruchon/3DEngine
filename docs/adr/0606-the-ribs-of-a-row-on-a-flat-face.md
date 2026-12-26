@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Commands/RepeatShapeCommand.cs
-  - Design.Core/Commands/RepeatShapeCommandHandler.cs
-  - Design.Core/Commands/SetRepeatCommand.cs
-  - Design.Core/Commands/SetRepeatCommandHandler.cs
-  - Design.Core/Queries/GetFeaturesQuery.cs
-  - Design.Core/Queries/GetFeaturesQueryHandler.cs
-  - Design.Core/ShapeSteps/RepeatStep.cs
-  - Design.Core/ShapeSteps/ShapeStep.cs
-  - Design.Core/ShapeSteps/RaisedRibs.cs
-  - Design.Core/ShapeSteps/ShapeStepList.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Kernel/Brep.cs
-  - Design.Kernel/Geometry.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Tests/Repeat/RepeatShapeTests.cs
-  - Design.Tests/Repeat/RepeatShapeJudgeTests.cs
-  - Design.Tests/Repeat/SetRepeatTests.cs
 enforced-by: Design.Tests/Repeat/RepeatShapeTests.cs
 notes: Rows B6.2 (TASK-1209) and B6.3 (TASK-1219). It adds two commands and changes no old project. No change of Design.Contracts.
 ---

@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Api.Http/Endpoints/RunsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Mechanics/MotionCheck.cs
-  - Design.Core/Persistence/ResultComparison.cs
-  - Design.Mechanics/Motors/MotorLoad.cs
 enforced-by: Design.Tests/Mechanics/SeveralMotorsTests.cs
 notes: Row S4.3, TASK-0823. ResultComparisonTests and RunsEndpointTests hold item 4. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---

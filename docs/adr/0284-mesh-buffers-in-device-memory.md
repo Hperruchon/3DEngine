@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Client.Vulkan/GpuBuffer.cs
-  - Client.Vulkan/GpuMesh.cs
-  - Client.Desktop/DesktopSurface.cs
-  - Client.Desktop/DesktopHost.cs
-  - Client.App.Tests/DeviceMemoryTests.cs
 enforced-by: Client.App.Tests/DeviceMemoryTests.cs
 notes: Phase P0.264, TASK-0632. Finding V15 of the codebase review of 2026-10-13; the owner, 2026-12-20, answer 9 A.
 ---

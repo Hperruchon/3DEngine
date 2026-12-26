@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0056']
 amended-by: ['0129', '0187', '0234']
-affects:
-  - Client.App/DimensionOverlay.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App.Tests/OuterSizesTests.cs
-  - Client.App.Tests/DimensionOverlayTests.cs
-  - Client.App.Tests/DimensionImageTests.cs
 enforced-by: Client.App.Tests/OuterSizesTests.cs
 ---
 

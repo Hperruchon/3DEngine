@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Tests/Diagnostics/CodeFlow.cs
-  - Design.Tests/Diagnostics/CodeFlowTests.cs
-  - Design.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs
-  - Design.Tests/Governance/ConstantStrings.cs
-  - eng/repo-gates/RepoGates.csproj
-  - eng/repo-gates/DiscardedTasks.cs
 enforced-by: Design.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs
 notes: Phase P0.265, TASK-0633. Finding T143 of the codebase review of 2026-12-13; the owner, 2026-12-20, answer 5 B.
 ---

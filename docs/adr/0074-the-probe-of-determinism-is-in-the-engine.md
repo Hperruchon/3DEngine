@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0290']
-affects:
-  - Design.Core/Determinism/**
-  - eng/compare-determinism.js
-  - eng/android/smoke-emulator.sh
 enforced-by: Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
 ---
 

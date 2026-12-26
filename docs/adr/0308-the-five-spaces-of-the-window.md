@@ -8,20 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0080', '0098', '0100', '0124', '0127', '0138', '0174', '0229', '0307']
 amended-by: []
-affects:
-  - Client.App/Window/SpaceBar.cs
-  - Client.App/Window/SpaceTools.cs
-  - Client.App/Window/TopBar.cs
-  - Client.App/Window/PartsList.cs
-  - Client.App/Window/ViewControls.cs
-  - Client.App/Window/WindowFrame.cs
-  - Client.App/Window/CheckList.cs
-  - Client.App/Ui/Theme.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/DeviceSettings.cs
-  - Client.App/SessionScreen.cs
-  - Client.Vulkan/SdlInput.cs
-  - Client.Android/PhoneHost.cs
 enforced-by: Client.App.Tests/SpaceBarTests.cs
 notes: Phase B2.7, TASK-0672. SpaceBarTests holds items 1, 2 and 8, SpaceToolsTests holds items 3 and 4, WindowFrameTests holds items 5 to 7, and TopBarTests, ViewControlsTests and PartsListTests hold item 6.
 ---

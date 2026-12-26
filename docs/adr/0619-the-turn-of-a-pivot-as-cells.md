@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0195', '0206', '0239']
 amended-by: []
-affects:
-  - Design.Core/Queries/TravelCells.cs
-  - Design.Core/Queries/CheckTravelQuery.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Client.App/TurnHandle.cs
-  - Client.App.Tests/JointTurnTests.cs
-  - Design.Tests/Queries/TravelCellsTests.cs
-  - Design.Tests/Queries/CheckTravelTests.cs
 enforced-by: Design.Tests/Queries/TravelCellsTests.cs
 notes: Row B5.11, TASK-1637. It adds one optional field to one answer. No command, no saved project and no diagnostic code changes.
 ---

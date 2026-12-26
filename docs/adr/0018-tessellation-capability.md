@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012']
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/**
-  - Design.Core/Queries/**
-  - Design.Geometry.Manifold/**
-  - Design.Cli/Cli.cs
-  - Design.Api.Http/Endpoints/QueriesEndpoint.cs
 enforced-by: Design.Tests/Queries/GetTessellationQueryTests.cs
 ---
 

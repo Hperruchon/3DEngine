@@ -8,39 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0015', '0031', '0092', '0130', '0182', '0185', '0187']
 amended-by: ['0190', '0206', '0229']
-affects:
-  - Client.App/ProposalCard.cs
-  - Design.Contracts/Command.cs
-  - Design.Core/Persistence/EntryCodec.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Sketch/SketchRebuild.cs
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Preview/**
-  - Design.Core/Proposing/Proposals.cs
-  - Design.Core/Proposing/Proposals.Preview.cs
-  - Design.Core/Proposing/PreviewContent.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/StepTexts.cs
-  - Client.App/ProposalPreview.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Window/ProposalView.cs
-  - Design.Tests/History/GroupHistoryTests.cs
-  - Design.Tests/Http/ProposalAcceptTests.cs
-  - Design.Tests/Http/ProposalPreviewTests.cs
-  - Design.Tests/Http/ProposalsEndpointTests.cs
-  - Design.Tests/Guides/AgentGuideExamplesTests.cs
-  - Client.App.Tests/FixedStatusTests.cs
-  - Client.App.Tests/ProposalPanelTests.cs
-  - Client.App.Tests/ProposalPreviewWindowTests.cs
-  - Client.App.Tests/ProposedSheetTests.cs
-  - Client.App/QueueDesk.cs
 enforced-by: Design.Tests/Http/ProposalAcceptTests.cs
 notes: P16 (TASK-0463). ADR-0157 items 9 and 10 give the row; the owner answered Q2, Q3, Q4 and Q6 of the codebase review of 2026-11-23 with option A on 2026-11-23, and ordered "Start P16" on 2026-11-24.
 ---

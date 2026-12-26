@@ -8,32 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0262']
 amended-by: []
-affects:
-  - Design.Contracts/BodyRecord.cs
-  - Design.Kernel/Geometry.cs
-  - Design.Kernel/Polygon.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Core/Commands/MirrorBodyCommand.cs
-  - Design.Core/Commands/MirrorBodyCommandHandler.cs
-  - Design.Core/Commands/MirrorPlane.cs
-  - Design.Core/Commands/Mirrors.cs
-  - Design.Core/Commands/SetMirrorCommand.cs
-  - Design.Core/Commands/SetMirrorCommandHandler.cs
-  - Design.Core/ShapeSteps/JoinedMirror.cs
-  - Design.Core/ShapeSteps/JoinedMirrorStep.cs
-  - Design.Core/ShapeSteps/SharedShapeStep.cs
-  - Design.Core/Commands/InstanceFollow.cs
-  - Design.Core/Commands/MakingResults.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/StepPlace.cs
-  - Design.Core/Queries/GetBodyInfoQuery.cs
-  - Design.Core/Queries/HiddenParts.cs
-  - Design.Core/ShapeSteps/IndependentStep.cs
-  - Design.Core/ShapeSteps/ShapeStep.cs
-  - Design.Core/Sketch/FeatureGraph.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
-  - Design.Core/HistoryKinds/MakingFollow.cs
-  - Design.Tests/Repeat/MirrorBodyTests.cs
 enforced-by: Design.Tests/Repeat/MirrorBodyTests.cs
 notes: Row B6.6, TASK-1227. It adds one optional field to BodyRecord, so another agent reviews it (ADR-0289).
 ---

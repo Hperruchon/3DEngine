@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0290']
-affects:
-  - .github/workflows/ci.yml
-  - Design.Tests/OneSystem.cs
-  - Design.Tests/Governance/OneSystemListTests.cs
-  - Design.Tests/Pipeline/TestStepTests.cs
-  - eng/test-floor.txt
 enforced-by: Design.Tests/Governance/OneSystemListTests.cs
 notes: Phase P0.247, TASK-0614. The owner, 2026-12-20, Q1 A.
 ---

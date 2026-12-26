@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0108']
 amended-by: []
-affects:
-  - Client.Vulkan/SdlInput.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.Core.Tests/SdlInputTests.cs
-  - Client.App.Tests/CommandKeyTests.cs
 enforced-by: Client.App.Tests/CommandKeyTests.cs
 ---
 

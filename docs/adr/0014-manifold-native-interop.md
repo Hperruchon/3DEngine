@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Geometry.Manifold/**
 enforced-by: Design.Tests/Geometry/ManifoldGeometryBackendTests.cs
 ---
 

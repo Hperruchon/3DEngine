@@ -1,16 +1,16 @@
 namespace Design.Tests.Governance;
 
 // The gate for three task fields in docs/templates.md. The field governed-by
-// must equal the set of ADRs in force whose affects patterns intersect the
-// write set of the task, so that an absent ADR is an error and not an
-// assumption. The field depends-on must name a task that exists. The field
-// status must come from the set, and the identifier must match the file name;
-// until TASK-0043 a status such as "ready" turned two checks off (codebase
+// names only ADRs in force. The field depends-on must name a task that exists.
+// The field status must come from the set, and the identifier must match the file
+// name; until TASK-0043 a status such as "ready" turned two checks off (codebase
 // review of 2026-09-30, finding T5).
 //
+// Until ADR-0823 each ADR listed its files, and governed-by was equal to the ADRs
+// whose files met the write set of the task.
+//
 // Only a Ready or Active task is checked for governed-by. A closed task is a
-// record. The rules review of 2026-09-25 found nine closed tasks that differ
-// from the rule, because ADR-0018 to ADR-0021 arrived after those tasks closed.
+// record.
 public class TaskGovernanceGateTests
 {
     private static readonly string[] NotInForce = ["Proposed", "Withdrawn", "Rejected"];
@@ -18,8 +18,6 @@ public class TaskGovernanceGateTests
     private static readonly string[] OpenStatuses = ["Ready", "Active"];
 
     private static readonly string[] Statuses = ["Ready", "Active", "Done", "Deferred"];
-
-    private sealed record Adr(string Id, IReadOnlyList<string> Affects);
 
     [Fact]
     public void Each_Task_Has_A_Status_From_The_Set_And_An_Identifier_That_Matches_Its_File_Name()
@@ -45,54 +43,18 @@ public class TaskGovernanceGateTests
     }
 
     [Fact]
-    public void Each_Open_Task_Lists_Exactly_The_Adrs_Whose_Affects_Intersect_Its_Write_Set()
+    public void Each_Open_Task_Names_Only_Adrs_In_Force()
     {
-        var problems = GovernedByProblems(task => OpenStatuses.Contains(task.Status));
+        var inForce = AdrsInForce();
 
-        Assert.True(
-            problems.Count == 0,
-            "governed-by must equal the ADRs in force whose affects intersect writes. See docs/templates.md, "
-            + "section 2. Correct the field, the write set, or the affects field of the ADR.\n  "
-            + string.Join("\n  ", problems));
-    }
+        var problems = RepositoryFiles.Tasks()
+            .Where(task => OpenStatuses.Contains(task.Status))
+            .SelectMany(task => RepositoryFiles.ParseInlineList(task.Fields.GetValueOrDefault("governed-by"))
+                .Where(id => !inForce.Contains(id))
+                .Select(id => $"{task.Id}: governed-by names {id}, which is not an ADR in force"))
+            .ToArray();
 
-    // The work of the gate for each task that the filter keeps. TASK-0461: PathPatternWorkTests also gives the newest tasks of
-    // each status, because when no task is open the gate gives no pattern to PathPattern, and an empty count is not evidence.
-    //
-    // Finding T199 of the codebase review of 2026-11-25 (TASK-0473): when texts is not null, the gate adds each text that it can
-    // give to PathPattern, from the same objects and with no second read of a file: each pattern of the field affects of an ADR
-    // in force and each path that a kept task writes. PatternsIntersect asks for the expression of both texts of a pair.
-    internal static List<string> GovernedByProblems(Func<WriteSetCheck.TaskRecord, bool> keep, HashSet<string>? texts = null)
-    {
-        var adrs = AdrsInForce();
-        var problems = new List<string>();
-        texts?.UnionWith(adrs.SelectMany(adr => adr.Affects));
-
-        foreach (var task in RepositoryFiles.Tasks().Where(keep))
-        {
-            var written = task.Written.ToArray();
-            texts?.UnionWith(written);
-            var expected = adrs
-                .Where(a => a.Affects.Any(pattern => written.Any(path => RepositoryFiles.PatternsIntersect(pattern, path))))
-                .Select(a => a.Id)
-                .OrderBy(id => id, StringComparer.Ordinal)
-                .ToArray();
-
-            var declared = RepositoryFiles.ParseInlineList(task.Fields.GetValueOrDefault("governed-by"))
-                .OrderBy(id => id, StringComparer.Ordinal)
-                .ToArray();
-
-            var missing = expected.Except(declared, StringComparer.Ordinal).ToArray();
-            var extra = declared.Except(expected, StringComparer.Ordinal).ToArray();
-
-            if (missing.Length > 0)
-                problems.Add($"{task.Id}: governed-by lacks {string.Join(", ", missing)}, whose affects intersect the write set");
-
-            if (extra.Length > 0)
-                problems.Add($"{task.Id}: governed-by names {string.Join(", ", extra)}, which affect no path in the write set or are not in force");
-        }
-
-        return problems;
+        Assert.True(problems.Length == 0, "docs/templates.md, section 2.\n  " + string.Join("\n  ", problems));
     }
 
     // ADR-0293: a cleaning removes old Done tasks, so a closed task can depend on a task that left. A closed task is a record.
@@ -112,20 +74,15 @@ public class TaskGovernanceGateTests
         Assert.True(problems.Length == 0, string.Join("\n  ", problems));
     }
 
-    private static List<Adr> AdrsInForce()
+    private static HashSet<string> AdrsInForce()
     {
-        var adrs = new List<Adr>();
+        var adrs = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var file in Directory.EnumerateFiles(RepositoryFiles.Path("docs", "adr"), "0*.md"))
         {
             var fields = RepositoryFiles.ReadFrontMatter(File.ReadAllText(file));
-            if (fields is null || NotInForce.Contains(fields.GetValueOrDefault("status", string.Empty)))
-                continue;
-
-            // Finding T5 of the codebase review of 2026-09-30 (R-0031, TASK-0320): one reader for the patterns of each form.
-            var affects = RepositoryFiles.AffectsPatterns(fields.GetValueOrDefault("affects"), Path.GetFileName(file));
-
-            adrs.Add(new Adr(fields.GetValueOrDefault("id", Path.GetFileName(file)[..4]), affects));
+            if (fields is not null && !NotInForce.Contains(fields.GetValueOrDefault("status", string.Empty)))
+                adrs.Add(fields.GetValueOrDefault("id", Path.GetFileName(file)[..4]));
         }
 
         return adrs;

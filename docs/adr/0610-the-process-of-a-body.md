@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0604', '0805']
 amended-by: []
-affects:
-  - Design.Contracts/Making/BodyDirection.cs
-  - Design.Contracts/Making/MakingRecord.cs
-  - Design.Contracts/Data/DataSheetRecord.cs
-  - Design.Values/Library/**
-  - Design.Core/Commands/SetBodyProcessCommand.cs
-  - Design.Core/Commands/SetBodyProcessCommandHandler.cs
-  - Design.Core/Commands/SetBodyMaterialCommandHandler.cs
-  - Design.Core/Data/DataKeys.cs
-  - Design.Core/Data/DataSheetText.cs
-  - Design.Core/Data/SizeError.cs
-  - Design.Core/HistoryKinds/MakingFollow.cs
-  - Design.Core/HistoryKinds/MakingKind.cs
-  - Design.Core/Queries/GetMakingQuery.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Tests/Making/BodyProcessTests.cs
-  - Design.Tests/Data/ProcessSheetTests.cs
 enforced-by: Design.Tests/Making/BodyProcessTests.cs
 notes: Row B7.1, TASK-1216. It adds two optional fields to MakingRecord, so another agent reviewed and accepted it (ADR-0289).
 ---

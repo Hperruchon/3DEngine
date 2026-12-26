@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0119', '0122', '0202']
 amended-by: ['0309']
-affects:
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App.Tests/ToolRingTests.cs
-  - Client.App/Window/ToolRing.cs
 enforced-by: Client.App.Tests/ToolRingTests.cs
 notes: Row R50, TASK-0577. The owner asked for the row on 2026-12-16 (ADR-0246 item 8). The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

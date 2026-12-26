@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0401', '0305']
-affects:
-  - Design.Core/Queries/CheckScrewsQuery.cs
-  - Design.Core/Queries/CheckScrewsQueryHandler.cs
-  - Design.Core/Fasteners/ScrewTable.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Queries/CheckScrewsTests.cs
 enforced-by: Design.Tests/Queries/CheckScrewsTests.cs
 notes: Row K18, TASK-0572. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/Geometry/WallRange.cs
-  - Design.Core/Queries/GetWallRangeQuery.cs
-  - Design.Core/Queries/GetWallRangeQueryHandler.cs
-  - Design.Core/Queries/FlatWalls.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Hollow/WallRangeTests.cs
 enforced-by: Design.Tests/Hollow/WallRangeTests.cs
 notes: Row B4.3, TASK-0663. Another agent reviewed it (ADR-0289).
 ---

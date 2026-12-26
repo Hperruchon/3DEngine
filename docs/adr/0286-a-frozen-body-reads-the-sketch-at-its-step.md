@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: [0265]
 amended-by: []
-affects:
-  - Design.Core/CommandBus.cs
-  - Design.Core/Features/FrozenState.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Sketch/FeatureGraph.cs
-  - Design.Tests/Commands/MakeIndependentTests.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Phase P0.266, TASK-0634. Register entry R-0103.
 ---

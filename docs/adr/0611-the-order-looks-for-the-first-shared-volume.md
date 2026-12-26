@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0196', '0200', '0206', '0283']
 amended-by: []
-affects:
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Design.Core/Queries/ExactSweep.cs
-  - Design.Core/Queries/PrismPassage.cs
-  - Design.Tests/Queries/OrderSweepTests.cs
-  - Design.Tests/Queries/CheckAssemblyOrderTests.cs
-  - Design.Tests/Queries/PlantedFaults/CalculationLimitTests.cs
 enforced-by: Design.Tests/Queries/OrderSweepTests.cs
 notes: Row B5.1, TASK-1217. No change of Design.Contracts, of a record or of an old project. The travel of a slider does not change.
 ---

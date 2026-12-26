@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0113']
 amended-by: ['0172']
-affects:
-  - Client.Desktop/DesktopHost.cs
-  - Client.Vulkan/Window.cs
-  - Client.Vulkan/Presenter.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/AppWindow.cs
-  - Client.App/Window/ImageControls.cs
-  - Client.App.Tests/ResponsiveLayoutTests.cs
 enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
 ---
 

@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0182', '0189']
 amended-by: []
-affects:
-  - Design.Core/LogOrder.cs
-  - Design.Api.Http/WebSockets/WireMessage.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/GetBodiesQueryHandler.cs
-  - Design.Tests/Queries/BodyLogOrderTests.cs
 enforced-by: Design.Tests/Queries/BodyLogOrderTests.cs
 notes: Phase K25, TASK-0478. Register entry R-0080; the owner answered "task fixes" on 2026-11-26 (TASK-0472).
 ---

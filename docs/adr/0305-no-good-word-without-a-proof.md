@@ -8,28 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0200', '0250', '0252', '0256', '0264', '0283', '0401']
 amended-by: []
-affects:
-  - Design.Core/Exact/LengthTolerance.cs
-  - Design.Core/Queries/AxisCylinder.cs
-  - Design.Core/Queries/CheckAssemblyOrderQuery.cs
-  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Design.Core/Queries/CheckScrewsQuery.cs
-  - Design.Core/Queries/CheckScrewsQueryHandler.cs
-  - Design.Core/Queries/CheckToolAccessQuery.cs
-  - Design.Core/Queries/CheckToolAccessQueryHandler.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Core/Queries/PinchedPlaces.cs
-  - Design.Core/Queries/PinchedSlide.cs
-  - Design.Core/Queries/PrismPassage.cs
-  - Design.Core/Queries/ScrewWay.cs
-  - Design.Core/Queries/ToolWay.cs
-  - Design.Core/Queries/UnreadBodies.cs
-  - Design.Tests/Queries/PlantedFaults/BadObjectsTests.cs
-  - Design.Tests/Queries/PlantedFaults/RightWordJudgeTests.cs
-  - Design.Tests/Queries/CheckAssemblyOrderTests.cs
-  - Design.Tests/Queries/CheckScrewsTests.cs
-  - Design.Tests/Queries/CheckWallsAndGapsTests.cs
-  - Design.Tests/Queries/WallAndGapLimitsTests.cs
 enforced-by: Design.Tests/Queries/PlantedFaults/BadObjectsTests.cs
 notes: Row B1.5, TASK-0667. RightWordJudgeTests compares each rule with a second method. Another agent reviewed it (ADR-0289).
 ---

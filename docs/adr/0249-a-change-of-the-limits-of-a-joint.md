@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0185', '0187', '0193']
 amended-by: []
-affects:
-  - Design.Core/Commands/SetJointLimitsCommand.cs
-  - Design.Core/Commands/SetJointLimitsCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Preview/PreviewDifferences.cs
-  - Design.Core/Preview/DocumentFork.cs
-  - Design.Core/Proposing/Proposals.Preview.cs
-  - Design.Core/Proposing/PreviewContent.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/ProposalPreview.cs
-  - Client.App/Window/ProposalView.cs
-  - Design.Tests/Commands/JointLimitsTests.cs
-  - Design.Tests/Http/ProposalAcceptTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Client.App.Tests/ProposalPreviewWindowTests.cs
-  - Client.App/QueueDesk.cs
 enforced-by: Design.Tests/Commands/JointLimitsTests.cs
 notes: Phase K31, TASK-0564. The owner took the recommended option for each of the four questions on 2026-12-17.
 ---

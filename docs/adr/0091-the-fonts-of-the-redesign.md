@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0027', '0078']
 amended-by: ['0800']
-affects:
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Client.App.csproj
 enforced-by: Client.App.Tests/FontTests.cs
 ---
 

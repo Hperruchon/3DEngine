@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0057']
 amended-by: ['0059', '0112', '0181', '0288', '0295']
-affects:
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Queries/GetFacesQuery.cs
-  - Design.Core/Queries/GetFacesQueryHandler.cs
-  - Design.Core/Sketch/SketchProfile.cs
-  - Design.Kernel/Brep.cs
 enforced-by: Design.Tests/Features/GetFacesTests.cs (TASK-0184 creates it)
 ---
 

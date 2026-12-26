@@ -8,23 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0197', '0401']
 amended-by: []
-affects:
-  - Client.App.Tests/MakingDialogsTests.cs
-  - Client.App/MakingDialogs.cs
-  - Client.App/ProjectFiles.cs
-  - Client.Vulkan/Window.FileDialog.cs
-  - Design.Core/Export/MakingFiles.cs
-  - Design.Core/Export/MakingSheetExport.cs
-  - Design.Core/Export/PrintPosition.cs
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Export/StlExport.cs
-  - Design.Core/Export/StoredZip.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Api.Http/Endpoints/ExportEndpoint.cs
-  - Design.Cli/Cli.cs
-  - Design.Cli/Usage.cs
-  - Design.Tests/Export/PrintExportTests.cs
-  - Design.Tests/Making/MakingFilesTests.cs
 enforced-by: Design.Tests/Making/MakingFilesTests.cs
 notes: Row B7.6, TASK-1647. It changes no saved file. The exports of the whole project stay as they are.
 ---

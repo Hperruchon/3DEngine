@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0196', '0206', '0239', '0619', '0807']
-affects:
-  - Design.Core/Queries/CheckTravelQuery.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Queries/CheckTravelTests.cs
 enforced-by: Design.Tests/Queries/CheckTravelTests.cs
 notes: Phase K12a, TASK-0490. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts.
 ---

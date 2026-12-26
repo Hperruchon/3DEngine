@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0025']
 amended-by: []
-affects:
-  - Client.Core/Models/Camera.cs
-  - Client.App/SessionScene.cs
 enforced-by: Client.Core.Tests/CameraTests.cs
 ---
 

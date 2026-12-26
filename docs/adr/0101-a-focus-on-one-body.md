@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0081', '0098', '0100']
 amended-by: []
-affects:
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/SceneRenderer.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App.Tests/BodyFocusTests.cs
 enforced-by: Client.App.Tests/BodyFocusTests.cs
 ---
 

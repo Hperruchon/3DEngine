@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0143', '0144', '0154', '0155', '0156', '0159', '0160']
 amended-by: ['0173']
-affects:
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Core/Drawing/SheetLayout.cs
-  - Design.Core/Sketch/SketchSolver.cs
-  - Design.Core/Export/DxfExport.cs
-  - Design.Core/Export/SvgExport.cs
-  - Design.Tests/Drawing/SheetViewTests.cs
-  - Design.Tests/Sketch/FixedLengthsTests.cs
-  - Design.Tests/Export/DxfExportTests.cs
-  - Design.Tests/Export/SvgExportTests.cs
 enforced-by: Design.Tests/Drawing/SheetViewTests.cs
 ---
 

@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0026']
 amended-by: ['0029', '0061', '0072', '0091', '0802']
-affects:
-  - Client.App/Ui/**
-  - Client.App/Window/**
-  - Client.App/Client.App.csproj
-  - Client.Vulkan/Ui/**
 enforced-by: Design.Tests/Governance/UiLibraryGateTests.cs (TASK-0084 creates it)
 ---
 

@@ -8,10 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0042']
 amended-by: []
-affects:
-  - Client.Core/Vision/**
-  - Client.App/ImageActions.cs
-  - Client.App/ImagePlacement.cs
 enforced-by: Client.App.Tests/ContourAcceptTests.cs
 ---
 

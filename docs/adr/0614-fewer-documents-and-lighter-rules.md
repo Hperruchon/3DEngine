@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0288', '0290']
 amended-by: []
-affects:
-  - CLAUDE.md
-  - docs/INDEX.md
-  - docs/design/lane/order.template.md
-  - Design.Tests/Governance/CodebaseReviewGateTests.cs
 enforced-by: Design.Tests/Governance/CodebaseReviewGateTests.cs
 ---
 

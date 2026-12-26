@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0214']
 amended-by: ['0615']
-affects:
-  - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md
 enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Phase P0.217, TASK-0523. The owner answered "All A" to Q1 to Q7 of the first proposal, kept the joint at the current place (research question Q9 A, then "Yes, confirm J1"), and answered "All A" to C1 to C6 of the constraint proposal, all on 2026-12-05. Governance only. Each row opens its own ADR when it changes the Document, the contract or the surface, and that ADR amends the earlier ADRs that item 12 names. On 2026-12-06 the owner answered "All A" to G1 to G12 of the review of the roadmap; item 14 records them and amends ADR-0214 items 1 and 5.
 ---

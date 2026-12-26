@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0058', '0181']
-affects:
-  - Design.Kernel/**
 enforced-by: Design.Tests/Kernel/PlanarSubtractTests.cs (TASK-0183 creates it)
 ---
 

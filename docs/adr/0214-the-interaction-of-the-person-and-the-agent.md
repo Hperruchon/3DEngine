@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0213', '0215', '0223']
-affects:
-  - docs/adr/0214-the-interaction-of-the-person-and-the-agent.md
 enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Phase P0.216, TASK-0522. The owner took A for Q1 to Q4 on 2026-12-05 and A for Q5 on 2026-12-06. Governance only. Each row opens its own ADR when it changes the surface or the window.
 ---

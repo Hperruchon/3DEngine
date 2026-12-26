@@ -1656,3 +1656,9 @@ What is missing (smaller result, "fewer sheets"): the wires AWG 22 and AWG 28 an
 the makers do not print the resistance of the contacts of their plugs. The phone was not tried. The window comes with S5.8.
 
 New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.773 — A review follows thirty milestones, and a record lists no files (P0.522, TASK-1654)
+
+A codebase review is due after thirty product milestones, not fifteen (ADR-0823, the owner). The plan starts it at 23 counted rows.
+
+A record has no list of files: the field `affects` left 333 records, the template and the gates, and the front matter gate refuses it. `governed-by` of an open task must name records in force. `AffectsCitationGateTests` is now `AdrCitationGateTests`, and holds only that a cited record exists. `CLAUDE.md` has the new limit and rule 7 of determinism.

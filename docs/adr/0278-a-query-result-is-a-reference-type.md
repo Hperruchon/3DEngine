@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/QueryResult.cs
-  - Design.Core/QueryBus.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Core/Preview/PreviewDifferences.cs
-  - Design.Cli/JsonRenderer.cs
 enforced-by: Design.Tests/Queries/QueryResultShapeTests.cs
 notes: Phase P0.250, TASK-0618. Finding E13 of the codebase review of 2026-10-04 (R-0028). The owner, 2026-12-20, Q4 A.
 ---

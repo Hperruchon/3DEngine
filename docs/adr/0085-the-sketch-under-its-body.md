@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0034']
 amended-by: ['0120']
-affects:
-  - Client.App/SketchLift.cs
-  - Client.App/SketchActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
 enforced-by: Client.App.Tests/SketchLiftTests.cs
 ---
 

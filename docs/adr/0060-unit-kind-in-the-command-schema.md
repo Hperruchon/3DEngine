@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0013']
 amended-by: ['0071', '0112', '0226', '0287', '0604']
-affects:
-  - Design.Contracts/Schema/**
-  - Design.Core/Commands/**
-  - Design.Core/Queries/**
-  - Design.Api.Http/Schema/**
 enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 ---
 

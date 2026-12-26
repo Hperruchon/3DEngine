@@ -8,22 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/IDocumentView.cs
-  - Design.Contracts/Document.cs
-  - Design.Core/IEventSink.cs
-  - Design.Core/SectionView.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Export/DxfExport.cs
-  - Design.Core/Export/PdfExport.cs
-  - Design.Core/Export/StepExport.cs
-  - Design.Core/Export/StlExport.cs
-  - Design.Core/Export/SvgExport.cs
-  - Design.Core/Export/UrdfExport.cs
-  - Design.Core/Proposing/Proposals.cs
-  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
-  - Design.Api.Http/WebSockets/EventBroadcaster.cs
 enforced-by: Design.Tests/DocumentSessionViewTests.cs
 notes: Phase P0.251, TASK-0619. Finding E19 of the codebase review of 2026-10-04 (R-0033). The owner, 2026-12-20, Q5 A.
 ---

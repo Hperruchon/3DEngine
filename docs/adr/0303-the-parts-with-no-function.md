@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0253', '0299']
 amended-by: ['0403']
-affects:
-  - Design.Core/Queries/CheckFitsQuery.cs
-  - Design.Core/Queries/CheckFitsQueryHandler.cs
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/ContactPlaces.cs
-  - Design.Core/Queries/DrawnPieces.cs
-  - Design.Values/FitTable.cs
-  - Design.Tests/Fits/NoFunctionTests.cs
 enforced-by: Design.Tests/Fits/NoFunctionTests.cs
 notes: Row B1.4, TASK-0664. GapRuleTests holds item 5. Another agent reviewed it (ADR-0289).
 ---

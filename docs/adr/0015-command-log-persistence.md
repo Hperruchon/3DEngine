@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0010', '0012']
 amended-by: ['0071', '0188', '0296']
-affects:
-  - Design.Contracts/Document.cs
-  - Design.Contracts/LogEntry.cs
-  - Design.Contracts/Geometry/IGeometryBackend.cs
-  - Design.Contracts/Geometry/BackendIdentity.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Core/Replay.cs
-  - Design.Core/Persistence/**
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http.Server/Program.cs
 enforced-by: Design.Tests/Persistence/DocumentFileTests.cs (TASK-0091 creates it)
 notes: Written again by TASK-0091 (P8a) after decisions KD3 and KD4 of 2026-10-27 and Q1 to Q8 of 2026-10-28. The first text (2026-05-27) planned one log for each design-api-http process; git holds it.
 ---

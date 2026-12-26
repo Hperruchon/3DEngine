@@ -8,32 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0182', '0226']
 amended-by: []
-affects:
-  - Design.Contracts/Requirements/RequirementRecord.cs
-  - Design.Contracts/Requirements/IntendedContactRecord.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/Commands/AddRequirementCommand.cs
-  - Design.Core/Commands/AddRequirementCommandHandler.cs
-  - Design.Core/Commands/AddIntendedContactCommand.cs
-  - Design.Core/Commands/AddIntendedContactCommandHandler.cs
-  - Design.Core/Commands/RemoveIntendedContactCommand.cs
-  - Design.Core/Commands/RemoveIntendedContactCommandHandler.cs
-  - Design.Core/Commands/ContactResults.cs
-  - Design.Core/Queries/GetIntendedContactsQuery.cs
-  - Design.Core/Queries/GetIntendedContactsQueryHandler.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/IntendedContactTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/HistoryKinds/ContactKind.cs
-  - Design.Core/HistoryKinds/RequirementKind.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
 enforced-by: Design.Tests/Commands/IntendedContactTests.cs
 notes: Row P13b, TASK-0570. The owner took the recommended option A of Q1 to Q5 on 2026-12-18 ("All a"); Q3 to Q5 are for row P19 and this record keeps them for it.
 ---

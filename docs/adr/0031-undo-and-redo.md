@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0006', '0021']
 amended-by: ['0032', '0033', '0037', '0045', '0051', '0071', '0080', '0188']
-affects:
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/**
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Client.App/SessionBodies.cs
 enforced-by: Design.Tests/Commands/UndoRedoTests.cs (TASK-0093 creates it)
 ---
 

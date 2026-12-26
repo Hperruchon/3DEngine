@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0229']
 amended-by: ['0307']
-affects:
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/FitChecks.cs
-  - Client.App/FitCard.cs
-  - Client.App/WallChecks.cs
-  - Client.App/Window/CheckList.cs
-  - Client.App/Window/FunctionTool.cs
-  - Client.App.Tests/CommandLineTests.cs
-  - Client.App.Tests/OverlapStatusTests.cs
 enforced-by: Client.App.Tests/FunctionToolTests.cs
 notes: Phase B1.6, TASK-0669. CheckListTests holds items 1 to 3, FitCardTests holds items 4 and 5, FunctionToolTests holds items 6 and 7, and ToolRingTests holds item 8.
 ---

@@ -8,23 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0250', '0252']
 amended-by: ['0303', '0403']
-affects:
-  - Design.Core/Queries/GapLimit.cs
-  - Design.Core/Queries/CheckFitsQuery.cs
-  - Design.Core/Queries/CheckFitsQueryHandler.cs
-  - Design.Core/Queries/FlatGap.cs
-  - Design.Core/Queries/RoundGap.cs
-  - Design.Core/Queries/HiddenParts.cs
-  - Design.Core/Queries/FlatWalls.cs
-  - Design.Core/Queries/NearestPlaces.cs
-  - Design.Core/Queries/CheckWallsAndGapsQuery.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Values/Verdict.cs
-  - Design.Tests/Fits/CheckFitsTests.cs
-  - Design.Tests/Fits/RoundFitsTests.cs
-  - Design.Tests/Fits/WallCaseTests.cs
-  - Design.Core/Commands/FitResults.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
 enforced-by: Design.Tests/Fits/CheckFitsTests.cs
 notes: Row B1.2, TASK-0660. WallCaseTests holds item 2, WallAndGapLimitsTests holds item 1, and RoundFitsTests holds item 8 (row B1.3, TASK-0661). Another agent reviewed it (ADR-0289).
 ---

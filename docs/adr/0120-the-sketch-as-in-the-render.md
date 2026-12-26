@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0085', '0086', '0098']
 amended-by: []
-affects:
-  - Client.App/HistorySteps.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/SketchOverlay.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Sketch.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App.Tests/SketchRenderTests.cs
 enforced-by: Client.App.Tests/SketchRenderTests.cs
 ---
 

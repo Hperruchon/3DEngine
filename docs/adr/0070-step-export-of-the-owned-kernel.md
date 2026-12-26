@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Export/StepExport.cs
 enforced-by: Design.Tests/Export/StepExportTests.cs
 ---
 

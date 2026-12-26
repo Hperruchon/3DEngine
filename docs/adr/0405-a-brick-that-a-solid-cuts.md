@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: [0406]
-affects:
-  - Design.Mechanics/Solid/CutCell.cs
-  - Design.Mechanics/Solid/Grid.cs
-  - Design.Mechanics/Solid/Pieces.cs
-  - docs/design/sheets/resistance.md
 enforced-by: Design.Tests/Mechanics/Solids/CutBricksTests.cs
 notes: Phase S8.4, TASK-0818.
 ---

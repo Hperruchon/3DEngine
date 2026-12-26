@@ -8,20 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0038']
 amended-by: ['0240', '0241']
-affects:
-  - Client.App/SessionJoints.cs
-  - Client.App/TurnHandle.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/SceneRenderer.cs
-  - Client.App/SessionBodies.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App.Tests/JointTurnTests.cs
-  - Client.App.Tests/JointTurnImageTests.cs
-  - Client.App/Window/JointControls.cs
 enforced-by: Client.App.Tests/JointTurnTests.cs
 notes: Phase R23, TASK-0497. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts or of Design.Core.
 ---

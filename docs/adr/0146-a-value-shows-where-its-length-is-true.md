@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0082']
 amended-by: ['0148', '0149']
-affects:
-  - Client.App/EdgeValues.cs
-  - Client.App.Tests/FlatViewValuesTests.cs
 enforced-by: Client.App.Tests/FlatViewValuesTests.cs
 ---
 

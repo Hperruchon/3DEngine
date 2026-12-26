@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0182']
 amended-by: ['0303', '0401', '0403']
-affects:
-  - Design.Core/Queries/CheckInterferenceQuery.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Tests/Queries/GapRuleTests.cs
 enforced-by: Design.Tests/Queries/GapRuleTests.cs
 notes: Row P13b, step 1, TASK-0569. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here. The other parts of P13b change Design.Contracts and wait for the owner.
 ---

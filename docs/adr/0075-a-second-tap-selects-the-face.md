@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0029']
 amended-by: ['0077', '0100']
-affects:
-  - Design.Core/Queries/GetFacesQuery.cs
-  - Design.Core/Queries/GetFacesQueryHandler.cs
-  - Client.App/BodyActions.cs
-  - Client.App/FaceOverlay.cs
-  - Client.Core/Input/IntentMachine.cs
-  - Client.App/FaceArm.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.App/Window/WindowAction.cs
 enforced-by: Client.App.Tests/FaceSelectionTests.cs
 ---
 

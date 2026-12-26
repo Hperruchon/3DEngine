@@ -8,20 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0153', '0155', '0159', '0160', '0161', '0165']
 amended-by: ['0171']
-affects:
-  - Design.Contracts/Drawing/SheetRecord.cs
-  - Design.Core/Commands/AddSheetSectionCommand.cs
-  - Design.Core/Commands/AddSheetSectionCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Drawing/ViewEdges.cs
-  - Design.Core/Drawing/SheetLayout.cs
-  - Design.Core/Drawing/SectionCut.cs
-  - Design.Core/Queries/GetSheetQuery.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Design.Core/Export/SvgExport.cs
-  - Design.Core/Export/DxfExport.cs
-  - Design.Core/Export/PdfExport.cs
-  - Design.Tests/Drawing/SheetSectionTests.cs
 enforced-by: Design.Tests/Drawing/SheetSectionTests.cs
 ---
 

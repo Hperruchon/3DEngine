@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0027']
 amended-by: []
-affects:
-  - Client.App/**
-  - Client.Desktop/HostedSession.cs
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

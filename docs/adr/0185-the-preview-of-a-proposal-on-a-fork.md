@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092']
 amended-by: ['0187', '0188', '0220', '0247', '0249']
-affects:
-  - Design.Core/Preview/**
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Proposing/Proposals.cs
-  - Design.Core/Proposing/Proposals.Preview.cs
-  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Api.Http.Server/ServerDesign.cs
-  - Client.Desktop/DesktopSession.cs
-  - Design.Tests/Http/ProposalPreviewTests.cs
 enforced-by: Design.Tests/Http/ProposalPreviewTests.cs
 notes: P15 (P15a, P15b). ADR-0157 item 8 gives the row; the owner answered Q1 to Q5 of the third codebase review of 2026-11-21 with option A on 2026-11-22.
 ---

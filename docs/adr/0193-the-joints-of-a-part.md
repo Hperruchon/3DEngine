@@ -8,34 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
 amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259', '0807']
-affects:
-  - Design.Contracts/Joints/JointRecord.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Commands/AddJointCommand.cs
-  - Design.Core/Commands/AddJointCommandHandler.cs
-  - Design.Core/Commands/SetJointValueCommand.cs
-  - Design.Core/Commands/SetJointValueCommandHandler.cs
-  - Design.Core/Commands/RemoveJointCommand.cs
-  - Design.Core/Commands/RemoveJointCommandHandler.cs
-  - Design.Core/Commands/JointResults.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Commands/PlaceBodyCommandHandler.cs
-  - Design.Core/Queries/GetJointsQuery.cs
-  - Design.Core/Queries/GetJointsQueryHandler.cs
-  - Design.Core/Queries/GetConnectorsQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Tests/Commands/JointTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-  - Design.Core/HistoryKinds/JointKind.cs
-  - Design.Core/HistoryKinds/StepFollow.cs
 enforced-by: Design.Tests/Commands/JointTests.cs
 notes: Phase P11a, TASK-0479. The owner answered "Yes, all A" for Q1 to Q7 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md).
 ---

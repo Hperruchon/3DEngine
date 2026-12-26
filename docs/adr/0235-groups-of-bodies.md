@@ -8,37 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0193', '0232']
 amended-by: ['0237', '0297']
-affects:
-  - Design.Contracts/Groups/GroupRecord.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Commands/AddGroupCommand.cs
-  - Design.Core/Commands/AddGroupCommandHandler.cs
-  - Design.Core/Commands/RemoveGroupCommand.cs
-  - Design.Core/Commands/RemoveGroupCommandHandler.cs
-  - Design.Core/Commands/GroupResults.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Commands/JointFollow.cs
-  - Design.Core/Queries/GetGroupsQuery.cs
-  - Design.Core/Queries/GetGroupsQueryHandler.cs
-  - Design.Core/Queries/GetJointsQueryHandler.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Tests/Commands/GroupTests.cs
-  - Design.Tests/Http/EventPayloadSchemaTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Client.App/SessionJoints.cs
-  - Client.App/ConstraintTree.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Window/AssemblyMarks.cs
-  - Client.App/Window/PartsList.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App.Tests/GroupRowTests.cs
-  - Design.Core/HistoryKinds/GroupKind.cs
 enforced-by: Design.Tests/Commands/GroupTests.cs
 notes: P18. ADR-0157 item 1 makes a group rigid by default; G9 A of 2026-12-06 (ADR-0213) makes the rigidity a fixed joint as placed from each member to the first member; the owner took the recommended option of four questions on 2026-12-12.
 ---

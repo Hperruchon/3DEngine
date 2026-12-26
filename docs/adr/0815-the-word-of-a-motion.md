@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Mechanics/MotionCheck.cs
-  - Design.Core/Mechanics/MotionContact.cs
-  - Design.Core/Mechanics/MotionInputs.cs
-  - Design.Core/Mechanics/MotionOrders.cs
-  - Design.Core/Queries/CheckMotionQuery.cs
-  - Design.Core/Queries/CheckMotionQueryHandler.cs
-  - Design.Tests/Http/RunsEndpointTests.cs
 enforced-by: Design.Tests/Mechanics/CheckMotionTests.cs
 notes: Row S3.6, TASK-1640. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---

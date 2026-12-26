@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0029', '0034', '0051']
 amended-by: ['0059']
-affects:
-  - Design.Core/Queries/GetFaceAtQuery.cs
-  - Design.Core/Queries/GetFaceAtQueryHandler.cs
-  - Design.Core/Sketch/FaceFinder.cs
-  - Client.App/SketchOverlay.cs
 enforced-by: Design.Tests/Sketch/FaceFinderTests.cs (TASK-0171 creates it)
 ---
 

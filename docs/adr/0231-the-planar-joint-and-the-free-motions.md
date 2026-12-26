@@ -8,30 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0193']
 amended-by: []
-affects:
-  - Design.Contracts/Joints/JointRecord.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Commands/AddJointCommand.cs
-  - Design.Core/Commands/AddJointCommandHandler.cs
-  - Design.Core/Commands/SetJointValueCommand.cs
-  - Design.Core/Commands/SetJointValueCommandHandler.cs
-  - Design.Core/Commands/JointResults.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Export/UrdfExport.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
-  - Design.Core/Queries/CheckPosesQueryHandler.cs
-  - Design.Core/Queries/GetFreeMotionsQuery.cs
-  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Client.App/SessionJoints.cs
-  - Design.Tests/Commands/PlanarJointTests.cs
-  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-  - Design.Core/HistoryKinds/JointKind.cs
 enforced-by: Design.Tests/Commands/PlanarJointTests.cs
 notes: P11c2. C1 A of 2026-12-05, G5 A and G6 A of 2026-12-06 and ADR-0213 item 3 give the row; the owner took the recommended option of four questions on 2026-12-10.
 ---

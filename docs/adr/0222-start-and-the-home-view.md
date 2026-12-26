@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0083', '0127', '0138']
 amended-by: []
-affects:
-  - Client.App/Window/StartSheet.cs
-  - Client.App/Ui/WindowUi.Views.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/SessionScene.cs
-  - Client.App/ISessionHost.cs
-  - Client.App/PhoneFiles.cs
-  - Client.Desktop/DesktopDocument.cs
 enforced-by: Client.App.Tests/StartAndHomeViewTests.cs
 ---
 

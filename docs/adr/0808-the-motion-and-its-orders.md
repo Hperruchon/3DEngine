@@ -8,24 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0810']
-affects:
-  - CLAUDE.md
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Contracts/Mechanics/MotionRecord.cs
-  - Design.Core/Commands/AddMotionCommand.cs
-  - Design.Core/Commands/AddMotionCommandHandler.cs
-  - Design.Core/Commands/MotionResults.cs
-  - Design.Core/Commands/RemoveMotionCommand.cs
-  - Design.Core/Commands/RemoveMotionCommandHandler.cs
-  - Design.Core/Commands/SetMotionCommand.cs
-  - Design.Core/Commands/SetMotionCommandHandler.cs
-  - Design.Core/Data/OrderText.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/HistoryKinds/MotionKind.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/GetMotionsQuery.cs
-  - Design.Core/Queries/GetMotionsQueryHandler.cs
 enforced-by: Design.Tests/Mechanics/MotionRecordTests.cs
 notes: Row S3.3, TASK-1627. It adds a record and an exception to a rule of determinism, so another agent reviewed and accepted it (ADR-0289).
 ---

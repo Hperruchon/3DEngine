@@ -8,17 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0174']
 amended-by: []
-affects:
-  - Client.App/SectionMesh.cs
-  - Client.App/SectionView.cs
-  - Client.App/SceneRenderer.cs
-  - Client.App/SessionBodies.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Window/SectionControls.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Pad.cs
-  - Client.App.Tests/SectionViewTests.cs
 enforced-by: Client.App.Tests/SectionViewTests.cs
 notes: R26. ADR-0157 item 15 and card N7 give the row; this record gives the choices that the row leaves open, by the standing order of the owner of 2026-11-20.
 ---

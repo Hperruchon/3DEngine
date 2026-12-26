@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Contracts/Handlers/**
-  - Design.Core/Hosting/**
-  - Design.Core/Commands/**
-  - Design.Core/Queries/**
-  - Design.Cli/**
-  - Design.Api.Http/Endpoints/**
 enforced-by: Design.Tests/Hosting/DispatchSurfaceGateTests.cs
 ---
 

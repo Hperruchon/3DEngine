@@ -360,7 +360,7 @@ That a board works, that a battery is safe, that a maker accepts the files, that
 11. `Design.Contracts/Document.cs`: new optional collections.
 12. `docs/diagnostics.md`: the ten codes, in the same change.
 13. `docs/CURRENT-STATE.md:9768-9769` repeats the old statement. Correct it with a new entry.
-14. A codebase review is due after 15 product milestones (`CodebaseReviewGateTests.cs:273`). Plan one after PCB10 and one before PCB20.
+14. A codebase review is due after more than 30 product milestones (`CodebaseReviewGateTests.cs`, ADR-0823). Plan one before PCB20.
 
 ## 14. Choices for the next big stop
 1. Name "Circuit", with the views "Schéma", "Tracé", "Dans la boîte".

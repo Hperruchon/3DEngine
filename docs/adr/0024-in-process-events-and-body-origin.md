@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0019', '0023']
 amended-by: []
-affects:
-  - Design.Api.Http/DesignHost.cs
-  - Design.Api.Http/WebSockets/EventBroadcaster.cs
-  - Client.Core/Models/Entity.cs
-  - Client.Core/Rendering/**
 enforced-by: Design.Tests/Http/DesignHostSubscriptionTests.cs (TASK-0071 creates it)
 ---
 

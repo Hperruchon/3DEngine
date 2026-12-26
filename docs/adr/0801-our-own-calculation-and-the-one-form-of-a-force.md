@@ -8,8 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Mechanics/**
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 notes: Phase S1.1, TASK-1612. DeterminismCallGateTests holds the operations of item 1. ForceSourceTests shows item 7.
 ---

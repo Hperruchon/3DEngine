@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/ShapeSteps/**
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/FeatureGraph.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Queries/CutMass.cs
-  - Design.Core/Queries/MeasureCurve.cs
-  - Design.Tests/Features/ShapeStepTests.cs
 enforced-by: Design.Tests/Features/ShapeStepTests.cs
 notes: Phase P0.288, TASK-1203. It moves code and changes no answer, no event and no saved form.
 ---

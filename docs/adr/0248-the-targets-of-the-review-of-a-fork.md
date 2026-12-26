@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0220', '0242']
 amended-by: []
-affects:
-  - Design.Api.Http/AgentFork.cs
-  - Design.Api.Http/Endpoints/AgentForkEndpoint.cs
-  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Design.Tests/Http/AgentForkTests.cs
 enforced-by: Design.Tests/Http/AgentForkTests.cs
 notes: R-0099. The owner chose "Fork review targets" on 2026-12-17.
 ---

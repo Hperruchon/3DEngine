@@ -8,26 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0193', '0209', '0212', '0227']
 amended-by: ['0232', '0233']
-affects:
-  - Design.Core/CommandBus.cs
-  - Design.Core/Commands/AddJointCommand.cs
-  - Design.Core/Commands/AddJointCommandHandler.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Commands/JointResults.cs
-  - Design.Core/Commands/JointFollow.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Client.App/JointArm.cs
-  - Client.App/BodyActions.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Design.Tests/Commands/JointAsPlacedTests.cs
-  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-  - Design.Tests/Commands/MeshConnectorTests.cs
-  - Client.App.Tests/MeshToolTests.cs
-  - Client.App.Tests/RingToolsTests.cs
-  - Client.App.Tests/ProposalPanelTests.cs
 enforced-by: Design.Tests/Commands/JointAsPlacedTests.cs
 notes: P11c1. Q2 A and C1 A of 2026-12-05, G5 A of 2026-12-06 and Q6 A of the review of the phone give the row; the owner took the recommended option of four questions on 2026-12-10.
 ---

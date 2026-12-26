@@ -8,30 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0816']
-affects:
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Contracts/Strength/StrengthCheckRecord.cs
-  - Design.Core/Commands/AddStrengthCheckCommand.cs
-  - Design.Core/Commands/RemoveStrengthCheckCommand.cs
-  - Design.Core/Commands/SetStrengthCheckCommand.cs
-  - Design.Core/Commands/StrengthCheckResults.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/HistoryKinds/StrengthCheckKind.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Mechanics/SurfaceFriction.cs
-  - Design.Core/Queries/CatchAnswer.cs
-  - Design.Core/Queries/CatchReading.cs
-  - Design.Core/Queries/CatchShape.cs
-  - Design.Core/Queries/CheckCatchQuery.cs
-  - Design.Core/Queries/CheckCatchQueryHandler.cs
-  - Design.Core/Queries/GetStrengthChecksQuery.cs
-  - Design.Core/Queries/GetStrengthChecksQueryHandler.cs
-  - Design.Core/Queries/LidCatch.cs
-  - Design.Tests/Http/EventPayloadSchemaTests.cs
-  - Design.Tests/Lids/CatchInputsTests.cs
-  - Design.Tests/Lids/CheckCatchTests.cs
-  - Design.Tests/Lids/StrengthCheckCommandTests.cs
 enforced-by: Design.Tests/Lids/CheckCatchTests.cs
 notes: Row B5.6, TASK-1639. It adds one record to Design.Contracts, so another agent reviews it (ADR-0289).
 ---

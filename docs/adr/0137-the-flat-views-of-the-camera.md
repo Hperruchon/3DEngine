@@ -8,18 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0023']
 amended-by: ['0138', '0139', '0140', '0141']
-affects:
-  - Client.Core/Models/Camera.cs
-  - Client.Core/Picking/Picker.cs
-  - Client.Core/Gizmo/TranslateGizmo.cs
-  - Client.App/SketchOverlay.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.Core.Tests/FlatViewTests.cs
-  - Client.App.Tests/FlatViewWindowTests.cs
-  - Client.App.Tests/MixImageTests.cs
 enforced-by: Client.Core.Tests/FlatViewTests.cs
 ---
 

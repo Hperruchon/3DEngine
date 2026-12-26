@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Mechanics/Ground/**
-  - Design.Tests/Mechanics/Cases/Ground/**
-  - Design.Tests/Mechanics/GroundCaseTests.cs
-  - Design.Tests/Governance/DependencyDirectionGateTests.cs
-  - eng/long-cases/**
 enforced-by: Design.Tests/Mechanics/GroundCaseTests.cs
 notes: Phase S7.0, TASK-0808. The rows S7.1 to S7.10 write the code, and the cases hold it.
 ---

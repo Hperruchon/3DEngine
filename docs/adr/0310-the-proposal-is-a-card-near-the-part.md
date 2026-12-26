@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0107', '0111', '0130', '0133', '0134', '0135', '0136', '0139', '0152', '0187', '0217']
 amended-by: []
-affects:
-  - Client.App/PreviewTexts.cs
-  - Client.App/ProposalCard.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App/Window/ProposalView.cs
 enforced-by: Client.App.Tests/ProposalPanelTests.cs
 notes: Phase B2.13, TASK-0680. ProposalPanelTests holds items 1 to 4, and ProposalViewTests holds item 5.
 ---

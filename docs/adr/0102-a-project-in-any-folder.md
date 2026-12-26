@@ -8,29 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0030', '0083']
 amended-by: ['0100', '0106', '0174', '0205', '0800']
-affects:
-  - Client.App/ProjectFiles.cs
-  - Client.App/ISessionHost.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/PhoneFiles.cs
-  - Client.App/Window/WindowAction.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Window/FileMessages.cs
-  - Client.App/Ui/WindowUi.Panel.cs
-  - Client.Vulkan/Window.FileDialog.cs
-  - Client.Desktop/DesktopDocument.cs
-  - Client.Desktop/DesktopSession.cs
-  - Client.Desktop/DesktopSurface.cs
-  - Client.Desktop/RecentProjects.cs
-  - Client.App.Tests/ProjectPathTests.cs
-  - Client.App.Tests/DesktopDocumentTests.cs
-  - Client.App.Tests/FileDialogStateTests.cs
-  - Client.App.Tests/NumericPadUiTests.cs
-  - Client.App.Tests/StlNameTests.cs
-  - Client.App.Tests/StlOpenTests.cs
 enforced-by: Client.App.Tests/ProjectPathTests.cs
 ---
 

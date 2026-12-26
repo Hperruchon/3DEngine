@@ -8,46 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0812']
 amended-by: []
-affects:
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Contracts/Wiring/ConnectionRecord.cs
-  - Design.Contracts/Wiring/ElectricConditionsRecord.cs
-  - Design.Contracts/Wiring/PinOrderRecord.cs
-  - Design.Core/Commands/CableWires.cs
-  - Design.Core/Commands/ConfirmPinOrderCommand.cs
-  - Design.Core/Commands/ConfirmPinOrderCommandHandler.cs
-  - Design.Core/Commands/ConnectPinsCommand.cs
-  - Design.Core/Commands/ConnectPinsCommandHandler.cs
-  - Design.Core/Commands/ConnectPlugsCommand.cs
-  - Design.Core/Commands/ConnectPlugsCommandHandler.cs
-  - Design.Core/Commands/DisconnectPinsCommand.cs
-  - Design.Core/Commands/DisconnectPinsCommandHandler.cs
-  - Design.Core/Commands/PinOrders.cs
-  - Design.Core/Commands/RemoveComponentCommandHandler.cs
-  - Design.Core/Commands/SetConnectionCommand.cs
-  - Design.Core/Commands/SetConnectionCommandHandler.cs
-  - Design.Core/Commands/SetElectricConditionsCommand.cs
-  - Design.Core/Commands/SetElectricConditionsCommandHandler.cs
-  - Design.Core/Commands/WiringResults.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/HistoryKinds/ConnectionKind.cs
-  - Design.Core/HistoryKinds/ElectricConditionsKind.cs
-  - Design.Core/HistoryKinds/PinOrderKind.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/CheckElectricQuery.cs
-  - Design.Core/Queries/CheckElectricQueryHandler.cs
-  - Design.Core/Queries/GetElectricNetsQuery.cs
-  - Design.Core/Queries/GetElectricNetsQueryHandler.cs
-  - Design.Core/Wiring/ElectricCheck.cs
-  - Design.Core/Wiring/ElectricNets.cs
-  - Design.Core/Wiring/ElectricSheet.cs
-  - Design.Core/Wiring/PowerIsland.cs
-  - Design.Core/Wiring/PowerParts.cs
-  - Design.Tests/Http/EventPayloadSchemaTests.cs
-  - Design.Tests/Wiring/CheckElectricTests.cs
-  - Design.Tests/Wiring/ElectricJudgeTests.cs
-  - Design.Tests/Wiring/WiringCommandTests.cs
 enforced-by: Design.Tests/Wiring/CheckElectricTests.cs
 notes: Row S5.6, TASK-1635. It adds three records to Design.Contracts, so another agent reviews it (ADR-0289).
 ---

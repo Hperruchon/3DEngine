@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Mechanics/ParallelRuns.cs
-  - Design.Tests/Governance/DeterminismCallGateTests.cs
 enforced-by: Design.Tests/Governance/DeterminismCallGateTests.cs
 notes: Row S7.10, TASK-1646. The plan of the owner asks for this rule (docs/design/sheets/sol-chocs-marche.md, section 11).
 ---

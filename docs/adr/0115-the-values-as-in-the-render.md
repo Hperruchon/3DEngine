@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0082', '0105', '0110']
 amended-by: []
-affects:
-  - Client.App/EdgeValues.cs
-  - Client.App/SketchValues.cs
-  - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Window/ProposalPanel.cs
-  - Client.App.Tests/DimensionLineTests.cs
 enforced-by: Client.App.Tests/DimensionLineTests.cs
 ---
 

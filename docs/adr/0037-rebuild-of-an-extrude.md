@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0021', '0028', '0031', '0036']
 amended-by: ['0039', '0049', '0055', '0191', '0401']
-affects:
-  - Design.Contracts/BodyRecord.cs
-  - Design.Core/Sketch/**
-  - Design.Core/Commands/**
-  - Design.Core/Queries/**
-  - Design.Core/CommandBus.cs
-  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Design.Api.Http/WebSockets/WireMessage.cs
 enforced-by: Design.Tests/Sketch/RebuildTests.cs (TASK-0108 creates it)
 ---
 

@@ -8,12 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0028', '0037', '0039']
 amended-by: []
-affects:
-  - Design.Core/Commands/SetExtrudeDistanceCommand.cs
-  - Design.Core/Commands/SetExtrudeDistanceCommandHandler.cs
-  - Design.Core/Sketch/SketchRebuild.cs
-  - Design.Core/Queries/GetBodyInfoQuery.cs
-  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
 enforced-by: Design.Tests/Sketch/ExtrudeDistanceTests.cs (TASK-0163 creates it)
 ---
 

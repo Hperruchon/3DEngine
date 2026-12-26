@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0401', '0305']
-affects:
-  - Design.Core/Queries/AxisCylinder.cs
-  - Design.Core/Queries/CheckToolAccessQuery.cs
-  - Design.Core/Queries/CheckToolAccessQueryHandler.cs
-  - Design.Core/Queries/CheckPosesQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Hosting/DocumentWriteGateTests.cs
-  - Design.Tests/Queries/CheckToolAccessTests.cs
 enforced-by: Design.Tests/Queries/CheckToolAccessTests.cs
 notes: Row K20, TASK-0580. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

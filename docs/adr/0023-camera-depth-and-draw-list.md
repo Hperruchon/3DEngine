@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0024', '0026', '0096', '0137', '0140']
-affects:
-  - Client.Core/**
-  - Client.Vulkan/**
 enforced-by: Client.Core.Tests/CameraTests.cs (TASK-0070 creates it)
 ---
 

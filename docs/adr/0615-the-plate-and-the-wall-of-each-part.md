@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0213', '0250']
 amended-by: ['0816']
-affects:
-  - Design.Making/PlatePosition.cs
-  - Design.Making/PrinterPlate.cs
-  - Design.Core/Data/DataKeys.cs
-  - Design.Core/Queries/CheckMakingQuery.cs
-  - Design.Core/Queries/CheckMakingQueryHandler.cs
-  - Design.Core/Queries/MadePart.cs
-  - Design.Core/Queries/PartChecks.cs
-  - Design.Tests/Making/PlateAndWallTests.cs
-  - Design.Tests/Making/PrinterPlateTests.cs
 enforced-by: Design.Tests/Making/PrinterPlateTests.cs
 notes: Row B7.4, TASK-1224. It adds the list `parts` to the answer of `CheckMaking`. It changes no saved file.
 ---

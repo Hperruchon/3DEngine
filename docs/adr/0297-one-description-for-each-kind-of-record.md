@@ -8,19 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0012', '0021', '0028', '0033', '0045', '0051', '0071', '0153', '0235', '0281']
 amended-by: ['0604']
-affects:
-  - Design.Contracts/IDesignRecord.cs
-  - Design.Contracts/IDocumentView.cs
-  - Design.Contracts/Document.cs
-  - Design.Contracts/BodyRecord.cs
-  - Design.Contracts/Handlers/ICommandHandler.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Core/Hosting/DesignHosting.cs
-  - Design.Core/HistoryKinds/**
-  - Design.Core/Preview/DocumentFork.cs
-  - Design.Tests/History/RecordKindsTests.cs
 enforced-by: Design.Tests/History/RecordKindsTests.cs
 notes: Phase P0.287, TASK-0657. It changes ICommandHandler.cs, so another agent reviewed and accepted it (ADR-0289, CLAUDE.md section "Stop and ask").
 ---

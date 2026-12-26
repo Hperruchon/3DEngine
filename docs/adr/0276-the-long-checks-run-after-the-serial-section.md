@@ -8,20 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/DocumentSession.cs
-  - Design.Core/QueryBus.cs
-  - Design.Core/Queries/ISplitQueryHandler.cs
-  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Core/Queries/CheckPosesQueryHandler.cs
-  - Design.Core/Commands/JointTree.cs
-  - Design.Core/Queries/CheckFitsQueryHandler.cs
-  - Design.Core/Analysis/ICalculationHandler.cs
-  - Design.Core/Queries/GetWallRangeQueryHandler.cs
-  - Design.Core/Queries/CheckBendingQueryHandler.cs
-  - Design.Core/Queries/GetThinZonesQueryHandler.cs
 enforced-by: Design.Tests/Queries/SplitQueryTests.cs
 notes: Phase P0.248, TASK-0616. Finding E275 of the codebase review of 2026-12-18. The owner, 2026-12-20, Q2 A.
 ---

@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0125', '0174', '0234']
-affects:
-  - Client.Core/Measuring/**
-  - Client.App/DimensionOverlay.cs
 enforced-by: Client.Core.Tests/DimensionsTests.cs (TASK-0178 creates it)
 ---
 

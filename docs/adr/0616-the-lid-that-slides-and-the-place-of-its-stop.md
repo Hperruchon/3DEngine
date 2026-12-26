@@ -8,27 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0239']
 amended-by: ['0620']
-affects:
-  - Design.Core/Commands/CutForLidCommand.cs
-  - Design.Core/Commands/RemoveFeatureCommandHandler.cs
-  - Design.Core/Commands/CutForLidCommandHandler.cs
-  - Design.Core/Commands/CreateLidCommand.cs
-  - Design.Core/Commands/CreateLidCommandHandler.cs
-  - Design.Core/Commands/SetLidCommand.cs
-  - Design.Core/Commands/SetLidCommandHandler.cs
-  - Design.Core/ShapeSteps/LidShape.cs
-  - Design.Core/ShapeSteps/LidPair.cs
-  - Design.Core/ShapeSteps/LidCutStep.cs
-  - Design.Core/ShapeSteps/LidStep.cs
-  - Design.Core/Queries/CheckTravelQueryHandler.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Queries/GetFeaturesQuery.cs
-  - Design.Core/ShapeSteps/HollowShape.cs
-  - Design.Core/ShapeSteps/ShapeStep.cs
-  - Design.Tests/Lids/LidTests.cs
 enforced-by: Design.Tests/Lids/LidTests.cs
 notes: Row B5.2, TASK-1225. It adds three commands. No old project changes.
 ---

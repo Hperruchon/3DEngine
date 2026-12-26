@@ -8,25 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0083', '0098']
 amended-by: ['0129', '0138', '0222', '0229', '0308']
-affects:
-  - Client.App/StepTexts.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/WindowDispatch.cs
-  - Client.App/ISessionHost.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Window/StartSheet.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.Core/Input/InputSamples.cs
-  - Client.Vulkan/SdlInput.cs
-  - Design.Api.Http/DesignHost.cs
-  - Client.App.Tests/FixedStatusTests.cs
-  - Client.App.Tests/FixedControlsTests.cs
-  - Client.App.Tests/HiddenBodiesTests.cs
-  - Client.App.Tests/StlOpenTests.cs
-  - Client.Core.Tests/SdlInputTests.cs
-  - Design.Tests/Http/DesignHostListenersTests.cs
 enforced-by: Client.App.Tests/FixedStatusTests.cs
 ---
 

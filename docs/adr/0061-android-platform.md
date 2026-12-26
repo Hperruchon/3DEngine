@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0017', '0027', '0030']
 amended-by: ['0208']
-affects:
-  - Client.Android/**
-  - Client.Desktop/DesktopSession.cs
-  - Client.Desktop/DesktopHost.cs
-  - Client.Vulkan/Client.Vulkan.csproj
-  - eng/cimgui-native/**
-  - .github/workflows/build-manifold-native.yml
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

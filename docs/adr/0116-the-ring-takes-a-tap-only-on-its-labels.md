@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0081', '0104']
 amended-by: ['0309']
-affects:
-  - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/GestureFadeTimer.cs
-  - Client.App.Tests/ToolRingTests.cs
-  - Client.App/Window/ToolRing.cs
 enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 

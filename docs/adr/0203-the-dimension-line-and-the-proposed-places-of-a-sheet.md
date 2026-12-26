@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0159']
 amended-by: ['0258']
-affects:
-  - Design.Core/Drawing/DimensionLines.cs
-  - Design.Core/Queries/GetSheetQuery.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Design.Core/Queries/ProposeSheetDimensionsQuery.cs
-  - Design.Core/Queries/ProposeSheetDimensionsQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Export/SvgExport.cs
-  - Design.Tests/Drawing/SheetDimensionLineTests.cs
 enforced-by: Design.Tests/Drawing/SheetDimensionLineTests.cs
 notes: Phase R22d, TASK-0504. The owner told the window lane to start R22d on 2026-11-29; the choices take the recommended option. No change of Design.Contracts, of a command or of an event kind.
 ---

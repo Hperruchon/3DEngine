@@ -8,24 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Commands/HoleCommand.cs
-  - Design.Core/Commands/HoleCommandHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Features/KernelProjection.cs
-  - Design.Core/Features/Regeneration.cs
-  - Design.Core/Sketch/DatumResolver.cs
-  - Design.Core/Sketch/FaceGone.cs
-  - Design.Core/Queries/CutMass.cs
-  - Design.Core/Determinism/CrossPlatformProbe.cs
-  - Design.Kernel/KernelSolid.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Commands/HoleCommandTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
-  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/HoleCommandTests.cs
 notes: Phase K23, TASK-0496. No change of Design.Contracts. The open choices were answered by the standing order of 2026-11-28 with the recommended option.
 ---

@@ -8,14 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/Mechanics/MotionCheck.cs
-  - Design.Core/Mechanics/StanceCheck.cs
-  - Design.Core/Mechanics/StanceReader.cs
-  - Design.Core/Queries/CheckStanceQuery.cs
-  - Design.Core/Queries/CheckStanceQueryHandler.cs
-  - Design.Mechanics/Ground/StandPlaces.cs
 enforced-by: Design.Tests/Mechanics/CheckStanceTests.cs
 notes: Row S7.12, TASK-1648. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---

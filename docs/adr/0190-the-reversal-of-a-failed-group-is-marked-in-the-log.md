@@ -8,15 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0188']
 amended-by: []
-affects:
-  - Design.Contracts/Command.cs
-  - Design.Core/CommandBus.cs
-  - Design.Core/StepHistory.cs
-  - Design.Core/DocumentSession.cs
-  - Design.Core/Features/FeatureList.cs
-  - Design.Core/Sketch/SketchRebuild.cs
-  - Client.App/StepTexts.cs
-  - Design.Tests/History/GroupHistoryTests.cs
 enforced-by: Design.Tests/History/GroupHistoryTests.cs
 notes: Finding E242 of the codebase review of 2026-11-25. The owner answered Q2 A on 2026-11-26 and R-0081 A on 2026-11-27 ("All A"), TASK-0473.
 ---

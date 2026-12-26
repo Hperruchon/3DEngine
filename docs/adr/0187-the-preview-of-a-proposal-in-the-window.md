@@ -8,25 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0092', '0109', '0125', '0185']
 amended-by: ['0188', '0218', '0246', '0247', '0249', '0310']
-affects:
-  - Design.Core/Preview/PreviewShape.cs
-  - Design.Core/Preview/DocumentFork.cs
-  - Design.Core/Proposing/Proposals.cs
-  - Design.Core/Proposing/Proposals.Preview.cs
-  - Client.Desktop/DesktopSession.cs
-  - Client.Desktop/HostedSession.cs
-  - Client.App/ProposalPreview.cs
-  - Client.App/Window/ProposalView.cs
-  - Client.App/Ui/WindowUi.cs
-  - Client.App/SceneRenderer.cs
-  - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Overlay.cs
-  - Client.Vulkan/RenderPipeline.cs
-  - Client.Vulkan/DrawListExecutor.cs
-  - Client.Vulkan/Shaders/highlight.frag
-  - Design.Tests/Http/ProposalPreviewTests.cs
-  - Client.App.Tests/ProposalPreviewWindowTests.cs
-  - Client.App/QueueDesk.cs
 enforced-by: Client.App.Tests/ProposalPreviewWindowTests.cs
 notes: R25 (TASK-0462). ADR-0157 item 8 and gap G12 of e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md give the row; the owner ordered "Start R25" on 2026-11-23.
 ---

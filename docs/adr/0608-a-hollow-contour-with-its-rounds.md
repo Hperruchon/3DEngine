@@ -8,16 +8,6 @@ supersedes: []
 superseded-by: []
 amends: [0607]
 amended-by: []
-affects:
-  - Design.Core/Commands/HollowBodyCommandHandler.cs
-  - Design.Core/ShapeSteps/HollowContour.cs
-  - Design.Core/ShapeSteps/HollowPart.cs
-  - Design.Core/ShapeSteps/HollowShape.cs
-  - Design.Core/ShapeSteps/HollowStep.cs
-  - Design.Core/Queries/CutMass.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Hollow/HollowContourTests.cs
 enforced-by: Design.Tests/Hollow/HollowContourTests.cs
 notes: Row B4.2, TASK-1211. The record of the command does not change, and no old project changes. No change of Design.Contracts.
 ---

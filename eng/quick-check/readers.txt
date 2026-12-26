@@ -32,8 +32,6 @@ Design.Tests.Repeat.RepeatLayoutTests | Design.Tests/Repeat/Cases
 Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
 Design.Tests.Governance.NativeCrashPatternTests | eng/android
 Design.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
-# It reads the patterns of the task files too, but no text of a task changes its answer.
-Design.Tests.Governance.PathPatternWorkTests | Design.Tests/Governance
 Design.Tests.Guides.AgentGuideExamplesTests | docs/guides/agent-loop.md
 Design.Tests.Hosting.BackendSelectionTests | **.cs **.csproj
 Design.Tests.Hosting.DispatchSurfaceGateTests | Client.Desktop Client.Android Client.App eng **.csproj

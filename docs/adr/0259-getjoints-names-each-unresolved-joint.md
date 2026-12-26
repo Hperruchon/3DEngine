@@ -8,11 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0193']
 amended-by: []
-affects:
-  - Design.Core/Queries/GetJointsQuery.cs
-  - Design.Core/Queries/GetJointsQueryHandler.cs
-  - Design.Tests/Commands/RemoveBodyTests.cs
-  - docs/guides/agent-loop.md
 enforced-by: Design.Tests/Commands/RemoveBodyTests.cs
 notes: Phase P0.223, TASK-0575. Closes register entry R-0101. The session took the recommended option in the loop of the owner of 2026-12-18.
 ---

@@ -8,13 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-affects:
-  - Design.Core/Export/UrdfExport.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/ExportEndpoint.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Api.Http/DesignSurface.cs
-  - Design.Cli/Cli.cs
 enforced-by: Design.Tests/Export/UrdfExportTests.cs
 notes: Phase P22a, TASK-0518. The owner answered the four questions of P22a with the recommended option on 2026-12-05. Items 4, 5 and 7 hold choices of the session that the owner can change.
 ---

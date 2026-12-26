@@ -8,9 +8,6 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0022', '0025', '0061']
-affects:
-  - Client.Vulkan/**
-  - Client.Desktop/Client.Desktop.csproj
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

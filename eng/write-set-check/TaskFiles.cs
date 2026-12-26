@@ -171,9 +171,9 @@ public static class TaskFiles
     }
 
     // The expression of each pattern, built once (TASK-0442, R-0074). Until TASK-0442 each
-    // call compiled a new expression, and PatternsIntersect compiled two for each pair. The
-    // gate of governed-by compiled tens of thousands of expressions and took 38 to 100
-    // seconds, near the hang limit of 2 minutes of the step "Test". The text of a pattern
+    // call compiled a new expression, and PatternsIntersect compiled two for each pair. A
+    // gate compiled tens of thousands of expressions and took 38 to 100 seconds, near the
+    // hang limit of 2 minutes of the step "Test". The text of a pattern
     // gives its expression, so a kept expression gives the same result. The patterns come
     // from the files of the repository, so the number of kept expressions has a limit.
     private static readonly ConcurrentDictionary<string, Regex> Patterns = new(StringComparer.Ordinal);
@@ -185,31 +185,10 @@ public static class TaskFiles
     // with it, and not its time.
     public static int PatternsBuiltOnThisThread => built;
 
-    // The number of patterns that the cache keeps. The cache never removes a pattern, so a
-    // thread that builds an expression for a pattern adds one to this number before its call
-    // returns. A test bounds the expressions of a thread by the growth of this number, and
-    // reads no file for the bound (TASK-0455).
-    public static int PatternsKept => Patterns.Count;
-
-    // TASK-0461 (finding T195 of the codebase review of 2026-11-23): while a test sets this
-    // set, it receives each pattern that this thread gives to PathPattern, so the test counts
-    // the distinct patterns of a gate in the same run and reads no file a second time.
-    [ThreadStatic]
-    private static HashSet<string>? asked;
-
-    public static HashSet<string>? PatternsAskedOnThisThread
-    {
-        get => asked;
-        set => asked = value;
-    }
-
     // A path pattern, in the form that docs/templates.md uses. Two stars match
     // each character. One star matches each character except the separator.
     public static Regex PathPattern(string pattern)
-    {
-        asked?.Add(pattern);
-        return Patterns.GetOrAdd(pattern, Build);
-    }
+        => Patterns.GetOrAdd(pattern, Build);
 
     private static Regex Build(string pattern)
     {
@@ -241,7 +220,7 @@ public static class TaskFiles
 
     // Two patterns intersect when one of them matches a sample path of the
     // other. A sample replaces each star with a name. This is enough for the
-    // shapes that a write set and an affects field use.
+    // shapes that a write set uses.
     public static bool PatternsIntersect(string first, string second)
         => PathPattern(first).IsMatch(Sample(second)) || PathPattern(second).IsMatch(Sample(first));
 

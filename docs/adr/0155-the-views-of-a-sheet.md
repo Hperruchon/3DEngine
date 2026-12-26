@@ -8,23 +8,6 @@ supersedes: []
 superseded-by: []
 amends: ['0153']
 amended-by: ['0164', '0165', '0167', '0168', '0169', '0171', '0179']
-affects:
-  - Design.Core/Commands/AddSheetViewCommand.cs
-  - Design.Core/Commands/AddSheetViewCommandHandler.cs
-  - Design.Core/Commands/MoveSheetViewCommand.cs
-  - Design.Core/Commands/MoveSheetViewCommandHandler.cs
-  - Design.Core/Commands/RemoveSheetViewCommand.cs
-  - Design.Core/Commands/RemoveSheetViewCommandHandler.cs
-  - Design.Core/Commands/SheetResults.cs
-  - Design.Core/Drawing/SheetLayout.cs
-  - Design.Core/Drawing/ViewBreps.cs
-  - Design.Core/Queries/GetSheetQuery.cs
-  - Design.Core/Queries/GetSheetQueryHandler.cs
-  - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Core/DiagnosticCodes.cs
-  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Drawing/SheetViewTests.cs
-  - Design.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Design.Tests/Drawing/SheetViewTests.cs
 ---
 
