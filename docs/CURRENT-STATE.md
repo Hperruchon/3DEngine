@@ -1959,3 +1959,12 @@ New tests: 6. New diagnostic codes: `E-WIRING-PATH-INVALID`. Open findings: none
 Proofs, on Windows only: case 34, the hole of case 29, the scenes of the words, and 60 random boxes against points on the true arc. What is missing: the window (S5.8). `docs/limits.md` gives the other limits.
 
 New tests: 27. New diagnostic codes: none. Open findings: none.
+
+## v0.803 — Light and shadow in the drawing (B7.12, TASK-1675)
+
+One sun gives a soft shadow on the parts and on a round floor of light, and the sky gives a soft light to the faces in the shadow (ADR-0838).
+A face in the sun, a mark, an edge and a dimension keep their colour. `SunLight.Work` holds the direction, the force and the softness, for the row B7.13.
+Over 16 ms for one frame, the shadow waits until the view stops. Three frames over 100 ms, one after the other, end it.
+
+Proofs, on Windows only: a block of 20 has a shadow of 20 within 2 pixels, and an agent looked at 16 pictures. A frame needs 0.1 to 1.9 ms on the PC. The phone was not tried (R-0127).
+New tests: 8. New diagnostic codes: none. Open entries: R-0127.

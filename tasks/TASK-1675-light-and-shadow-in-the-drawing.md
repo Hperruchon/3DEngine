@@ -1,7 +1,7 @@
 ---
 id: 1675
 title: Light and shadow in the drawing
-status: Active
+status: Done
 phase: B7.12
 opened: 2026-12-26
 depends-on: []
@@ -55,7 +55,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.803
 
 ## Method
 

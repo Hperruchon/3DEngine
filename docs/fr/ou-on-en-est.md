@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.802.
+Mis à jour le 26 décembre 2026, à la version v0.803.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -64,6 +64,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Composants électriques de la bibliothèque | 19 vraies pièces ont leur fiche et leurs broches : servos STS3215 et XL330, carte Pico, adaptateurs, fusibles, un fil. Deux agents ont lu chaque notice, chacun de son côté. Le plus souvent, la réponse reste « pas vérifié », car les fabricants ne donnent pas tout. |
 | Courant des moteurs pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
 | Fusible, chaleur des fils et durée de la pile pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
+| La lumière et l'ombre | Fait : un soleil donne une ombre douce sur les pièces et sur le sol. Les faces au soleil et les signes gardent leur couleur. Sur un appareil lent, l'ombre attend que la vue s'arrête. Le temps sur le téléphone reste à mesurer |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
