@@ -62,8 +62,8 @@ public sealed class DesktopFormsTests
     public void A_Pad_Closes_When_A_Value_That_It_Shows_Changes()
     {
         using var ui = Opened(Selected(3, 4));
-        Tap(ui, WindowUi.SketchItem(WindowUi.MovePointLabel), Selected(3, 4));
-        Assert.Equal(WindowUi.MovePointLabel, ui.Pad?.Title);
+        Tap(ui, SketchControls.Item(SketchControls.MovePointLabel), Selected(3, 4));
+        Assert.Equal(SketchControls.MovePointLabel, ui.Pad?.Title);
 
         Step(ui, Selected(3, 4));
         Assert.NotNull(ui.Pad);

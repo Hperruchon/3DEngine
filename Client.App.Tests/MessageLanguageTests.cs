@@ -71,7 +71,7 @@ public sealed class MessageLanguageTests
         // The keys of the pad are under a message with its lines, and the last one is on the display.
         using var pad = new WindowUi(string.Empty, Document.Millimetre, phone);
         Frames(pad, Pad, width, height);
-        var (field, first, apply) = (Place(pad, "distance"), Place(pad, "7"), Place(pad, "Apply"));
+        var (field, first, apply) = (Place(pad, WindowTexts.Say("value.length")), Place(pad, "7"), Place(pad, "Apply"));
         var textLines = MathF.Ceiling(pad.TextWidths(Text(Pad)).Sans / (field.Z - field.X));
         Assert.True(first.Y - field.W >= (textLines + 1f) * 14f && apply.W <= height, $"{language}: the pad has {field}, {first} and {apply} for {textLines} lines at {width} x {height}.");
     });

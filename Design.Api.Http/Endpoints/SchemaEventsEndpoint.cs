@@ -132,6 +132,30 @@ internal static class SchemaEventsEndpoint
         ["bodyId"] = new FieldSchema("guid", Required: false),
     };
 
+    // ADR-0813 items 1 to 3 (row S5.6, TASK-1635): the records of a connection, of a look at the pins of a plug, and of the electric conditions.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> ConnectionFields = new Dictionary<string, FieldSchema>(Fields(
+        ("connectionId", "guid"), ("componentA", "guid"), ("pinA", "string"), ("componentB", "guid"), ("pinB", "string"), ("carrier", "string")), StringComparer.Ordinal)
+    {
+        ["name"] = new FieldSchema("string", Required: false),
+        ["wireSheetId"] = new FieldSchema("guid", Required: false),
+        ["cableId"] = new FieldSchema("guid", Required: false),
+        ["lengthMillimetres"] = new FieldSchema("string", Required: false),
+        ["color"] = new FieldSchema("string", Required: false),
+    };
+
+    private static readonly IReadOnlyDictionary<string, FieldSchema> PinOrderFields = new Dictionary<string, FieldSchema>(Fields(
+        ("pinOrderId", "guid"), ("ownerId", "guid"), ("sheetId", "guid"), ("method", "string"), ("date", "string")), StringComparer.Ordinal)
+    {
+        ["connectorId"] = new FieldSchema("string", Required: false),
+        ["note"] = new FieldSchema("string", Required: false),
+    };
+
+    private static readonly IReadOnlyDictionary<string, FieldSchema> ElectricConditionsFields = new Dictionary<string, FieldSchema>(Fields(
+        ("conditionsId", "guid"), ("ambientCelsius", "string")), StringComparer.Ordinal)
+    {
+        ["wantedMinutes"] = new FieldSchema("string", Required: false),
+    };
+
     private static readonly IReadOnlyDictionary<string, FieldSchema> SpringFields = Fields(
         ("springId", "guid"), ("sheetId", "guid"), ("jointId", "guid"), ("freePlace", "string"));
 
@@ -247,6 +271,15 @@ internal static class SchemaEventsEndpoint
         new("component.created", ComponentFields), // ADR-0812 item 1, TASK-1634
         new("component.changed", ComponentFields), // ADR-0812 item 1, TASK-1634
         new("component.removed", Fields(("componentId", "guid"))), // ADR-0812 item 1, TASK-1634
+        new("connection.created", ConnectionFields), // ADR-0813 item 1, TASK-1635
+        new("connection.changed", ConnectionFields), // ADR-0813 item 1, TASK-1635
+        new("connection.removed", Fields(("connectionId", "guid"))), // ADR-0813 item 1, TASK-1635
+        new("pin-order.created", PinOrderFields), // ADR-0813 item 2, TASK-1635
+        new("pin-order.changed", PinOrderFields), // ADR-0813 item 2, TASK-1635
+        new("pin-order.removed", Fields(("pinOrderId", "guid"))), // ADR-0813 item 2, TASK-1635
+        new("electric-conditions.created", ElectricConditionsFields), // ADR-0813 item 3, TASK-1635
+        new("electric-conditions.changed", ElectricConditionsFields), // ADR-0813 item 3, TASK-1635
+        new("electric-conditions.removed", Fields(("conditionsId", "guid"))), // ADR-0813 item 3, TASK-1635
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

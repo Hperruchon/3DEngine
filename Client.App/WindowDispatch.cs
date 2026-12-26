@@ -1066,6 +1066,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             case DeleteSketchItemsAction delete:
                 sketch.Delete(delete.Items);
                 break;
+            case DrillCircleAction drill:
+                var drilled = sketch.Drill(drill.Circle, (commands, group) => _steps.ExpectGroup(commands, group, WindowTexts.Say("step.hole")));
+                if (drilled is { } part)
+                    _actions.Select(part);
+                else
+                    _steps.Forget();
+                if (sketch.Active is null)
+                    Lifted = null;
+                break;
             case ExtrudeAction extrude:
                 // ADR-0036 item 9: a success ends the mode, and the new body becomes the selection.
                 var (extrudeRejection, body) = sketch.Extrude(extrude.Distance);

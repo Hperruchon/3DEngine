@@ -169,7 +169,7 @@ public sealed class CommandLineTests
         Step();
         Step();
         var field = ui.ItemRectangle(CommandField.Item) ?? throw new InvalidOperationException("No command line.");
-        var window = ui.SketchWindowRectangle ?? throw new InvalidOperationException("No window of the live sketches.");
+        var window = ui.Pieces.SketchControls.Box ?? throw new InvalidOperationException("No window of the live sketches.");
         Assert.True(window.Y >= field.W, $"The window of the live sketches at {window} covers the command line at {field}.");
         Assert.True(window.Z <= Display.X - 16f + 0.5f && window.W <= Display.Y - 16f - SpaceBar.WideTools + 0.5f, $"The window at {window} is outside its room in {Display}.");
 

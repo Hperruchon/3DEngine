@@ -225,6 +225,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0221 items 1 and 2 (phase R47, TASK-0531): a phone gets the controls of a phone and letters at the pixels of its
         // display.
         _ui = new WindowUi(_address, _host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
+        _ui.Pieces.SizeLabels.OnPart = (x, y) => _dispatch?.Pick(x, y) is not null;
         if (_device is { } device)
         {
             _ui.Pieces.AnswerCard.Restore(device.AnswerCard);
@@ -414,6 +415,8 @@ public sealed class SessionScreen : IDisposable
                     return true;
                 if (_intents.Mode == IntentMode.Scene)
                     _actions?.TakeForRing(Pick(ring.X, ring.Y)?.Id);
+                else
+                    _sketchActions?.TakeForRing(Camera, ring.X, ring.Y, _window.Extent.width, _window.Extent.height);
                 pieces.ToolRing.Open(ring.X, ring.Y);
                 return true;
             case RingAimIntent aim:
@@ -791,6 +794,15 @@ public sealed class SessionScreen : IDisposable
     // ADR-0219 item 4 (phase R46, TASK-0528): the test of the emulator opens the picker of "Import STL..." as a tap does.
     internal void OpenStlPicker() => _dispatch?.OpenStlPicker();
 
+    // ADR-0082: the sizes of the selected extrude, or null for another body.
+    internal static IReadOnlyList<EdgeValues.Value>? EdgeValuesOf(BodyActions? actions, IReadOnlyList<LiveBody> bodies, Func<Guid, Guid?> keyOf, IReadOnlyCollection<Design.Core.Queries.SketchInfo> live, Camera camera, double width, double height, string unit)
+    {
+        if (actions?.Selection is not { } body || bodies.FirstOrDefault(one => one.Id == body) is not { Kind: "Extrude", Fault: null })
+            return null;
+        var key = keyOf(body);
+        return EdgeValues.Of(body, actions.DistanceOf(body, key), actions.Edges(key), live, camera, width, height, unit);
+    }
+
     // ADR-0105 item 1 (TASK-0327): the values of the active sketch, as the person sees it: with the move under its body of
     // ADR-0085 item 2, as the overlay draws it. The record comes from the live sketches of the frame, so the frame reads no
     // state of the session. With no active sketch, there is no value.
@@ -972,14 +984,7 @@ public sealed class SessionScreen : IDisposable
         }
 
         // ADR-0082 (TASK-0254): the values of the selected extrude on its edges, with no drag of the gizmo and no fault.
-        IReadOnlyList<EdgeValues.Value>? values = null;
-        if (_actions is not null && _gizmo.Active is null && Selection is { } valueBody
-            && _renderer.LiveBodies.FirstOrDefault(body => body.Id == valueBody) is { Kind: "Extrude", Fault: null })
-        {
-            var key = _renderer.KeyOf(valueBody);
-            values = EdgeValues.Of(valueBody, _actions.DistanceOf(valueBody, key), _actions.Edges(key), _sketches?.Live ?? [],
-                Camera, window.width, window.height, _host.Session.LengthUnit);
-        }
+        var values = _gizmo.Active is null ? EdgeValuesOf(_actions, _renderer.LiveBodies, _renderer.KeyOf, _sketches?.Live ?? [], Camera, window.width, window.height, _host.Session.LengthUnit) : null;
 
         // ADR-0105 item 1 (TASK-0327): the values of the active sketch on its lines and its curves, from the sketches of the frame.
         var sketchValues = SketchValuesOf(_sketchActions, _sketches?.Live ?? [], Camera, window.width, window.height, _host.Session.LengthUnit);

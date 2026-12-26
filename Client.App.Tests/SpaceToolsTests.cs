@@ -51,9 +51,26 @@ public sealed class SpaceToolsTests
     [Fact]
     public void Each_Tool_Of_A_Sketch_Is_In_Dessiner()
     {
-        var tools = new SpaceTools(WindowTexts.Of(CultureInfo.CurrentUICulture));
-        var all = tools.Of([.. WindowUi.SketchRingTools.Select(tool => (tool.Label, new Action(() => { })))], [], sketching: true);
-        Assert.Equal(WindowUi.SketchRingTools.Count(), all.Count(tool => tool.Run is not null && tool.Space == Space.Draw));
+        var texts = WindowTexts.Of(CultureInfo.CurrentUICulture);
+        var controls = new SketchControls(texts);
+        var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Guid.NewGuid(), null, [], [], [new(Guid.NewGuid(), Guid.NewGuid(), 4)], [], [], true, 0);
+        controls.Take(new SketchPanel([sketch], sketch, Client.Core.Sketching.SketchToolKind.Line, true, [], null), small: true);
+        var commands = controls.Commands([], "mm", _ => { }).ToList();
+        Assert.Equal(["Rectangle", "Line", "Select", "Circle", "Arc", "Finish", "Next point", "End line", "Close contour", "Constraint", "Extrude", "Drill circle"], commands.Select(command => command.Name));
+
+        foreach (var (small, contour, bar) in new[]
+        {
+            (false, false, "rectangle circle line arc constraint extrude finish"),
+            (false, true, "rectangle circle line arc constraint extrude finish"),
+            (true, false, "extrude constraint rectangle finish"),
+            (true, true, "line arc constraint finish"),
+        })
+        {
+            var all = new SpaceTools(texts).Of(commands, [], sketching: true, parts: true, small, contour).Where(tool => tool.Space == Space.Draw).ToList();
+            Assert.Equal(commands.Count, all.Count(tool => tool.Run is not null));
+            Assert.Equal(bar, string.Join(' ', all.Where(tool => tool.Slot > 0).OrderBy(tool => tool.Slot).Select(tool => tool.Key)));
+            Assert.Equal("constraint drill-circle extrude", string.Join(' ', all.Where(tool => tool.Ring is not null).Select(tool => tool.Key).Order()));
+        }
     }
 
     // A tool of a bar that cannot act stays in its place and says what it waits for. A tool of "Plus" that cannot act does not show.

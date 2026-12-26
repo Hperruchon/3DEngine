@@ -73,11 +73,11 @@ Client.App.SketchOverlay.Normal((double X, double Y, double Z))
 Client.App.StepTexts.Seed(System.Collections.Generic.IReadOnlyList<string>)
 Client.App.TargetLines.IsEmpty
 Client.App.TurnActions.Axis
-Client.App.Ui.WindowUi.Chips
+Client.App.Ui.SizeLabels.Shown
 Client.App.Ui.WindowUi.ConstraintMarksOn
 Client.App.Ui.WindowUi.ControlHeight
 Client.App.Ui.WindowUi.Density
-Client.App.Ui.WindowUi.DimensionLines
+Client.App.Ui.SizeLabels.Lines
 Client.App.Ui.WindowUi.DimensionPlates
 Client.App.Ui.WindowUi.ExportOpen
 Client.App.Ui.WindowUi.FixedRectangles
@@ -92,7 +92,6 @@ Client.App.Ui.WindowUi.PagePlace
 Client.App.Ui.WindowUi.PageSection
 Client.App.Ui.WindowUi.PageView
 Client.App.Ui.WindowUi.PanelRectangles
-Client.App.Ui.WindowUi.PendingValue
 Client.App.Ui.WindowUi.PreviewTexts
 Client.App.Ui.WindowUi.ProposalCovers
 Client.App.Ui.WindowUi.ProposalTexts
@@ -103,8 +102,6 @@ Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)
 Client.App.Ui.WindowUi.RowsArea
 Client.App.Ui.WindowUi.SheetPadShown
 Client.App.Ui.WindowUi.ShowSheet(Design.Contracts.Drawing.SheetRecord)
-Client.App.Ui.WindowUi.SketchStatus(Design.Core.Queries.SketchInfo)
-Client.App.Ui.WindowUi.SketchWindowRectangle
 Client.App.Ui.WindowUi.StyleColour(ImGuiCol)
 Client.App.Ui.WindowUi.StyleSizes()
 Client.App.Ui.WindowUi.TextSize(string)
@@ -115,45 +112,31 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
-Design.Electric.Battery : used by row S5.6
-Design.Electric.BatteryMinutes : used by row S5.6
-Design.Electric.CarefulVoltages : used by row S5.6
-Design.Electric.Circuit : used by row S5.6
-Design.Electric.CircuitChecks : used by row S5.6
-Design.Electric.CircuitExtremes : used by row S5.6
-Design.Electric.CircuitGraph : used by row S5.6
-Design.Electric.CircuitIsland : used by row S5.6
-Design.Electric.CircuitLines : used by row S5.6
-Design.Electric.CircuitPaths : used by row S5.6
-Design.Electric.CircuitRange : used by row S5.6
-Design.Electric.CircuitSolution : used by row S5.6
-Design.Electric.CircuitSolver : used by row S5.6
-Design.Electric.CircuitState : used by row S5.6
-Design.Electric.Conductor : used by row S5.6
-Design.Electric.ConductorRange : used by row S5.6
-Design.Electric.CurrentLine : used by row S5.6
-Design.Electric.CurrentCycle : used by row S5.6
-Design.Electric.CurrentPart : used by row S5.6
-Design.Electric.FuseCheck : used by row S5.6
-Design.Electric.FuseInAir : used by row S5.6
-Design.Electric.FuseModel : used by row S5.6
-Design.Electric.FuseRow : used by row S5.6
-Design.Electric.Load : used by row S5.6
-Design.Electric.LoadKind : used by row S5.6
-Design.Electric.LoadRange : used by row S5.6
-Design.Electric.LoadVoltage : used by row S5.6
-Design.Electric.MissingNumber : used by row S5.6
-Design.Electric.MotorRow : used by row S5.6
-Design.Electric.Motors : used by row S5.6
-Design.Electric.ShortCircuitAmps : used by row S5.6
-Design.Electric.Signals : used by row S5.6
-Design.Electric.Source : used by row S5.6
-Design.Electric.SourceRange : used by row S5.6
-Design.Electric.VoltageLine : used by row S5.6
-Design.Electric.Wire : used by row S5.6
-Design.Electric.WireHeat : used by row S5.6
-Design.Electric.WireKind : used by row S5.6
-Design.Electric.WireTemperature : used by row S5.6
+Design.Electric.MotorRow : used by row S6.5
+Design.Electric.ShortCircuitAmps : used by row S5.10
+Design.Electric.CircuitChecks.PlusNets(Design.Electric.Circuit) : used by row S5.10
+Design.Electric.CircuitExtremes.HasOrder(int) : used by row S5.10
+Design.Electric.CircuitExtremes.LeastAmpsOfFault(int, int) : used by row S5.10
+Design.Electric.CircuitLines.ShortCircuit(int, int, int, int[]) : used by row S5.10
+Design.Electric.CircuitLines.TouchOhm : used by row S5.10
+Design.Electric.CurrentCycle.Mean(System.Collections.Generic.IReadOnlyCollection<Design.Electric.CurrentPart>) : used by row S6.5
+Design.Electric.FuseCheck.DistanceToSource(double, bool) : used by row S5.10
+Design.Electric.FuseCheck.HeatStays : used by row S5.10
+Design.Electric.FuseCheck.LongOverload : used by row S5.10
+Design.Electric.FuseCheck.NearSource : used by row S5.10
+Design.Electric.FuseCheck.NearSourceInABox : used by row S5.10
+Design.Electric.FuseCheck.Opens(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, double, double) : used by row S5.10
+Design.Electric.FuseCheck.Peaks(Design.Electric.CurrentPart[], System.Func<double, bool>) : used by row S6.5
+Design.Electric.FuseCheck.Peaks(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, System.Collections.Generic.IReadOnlyList<Design.Electric.CurrentPart>, double) : used by row S6.5
+Design.Electric.FuseCheck.ShortCircuit(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, double, double, System.Func<double, double>, System.Func<double, Design.Values.Verdict>) : used by row S5.10
+Design.Electric.FuseCheck.StaysCold(Design.Electric.FuseModel, Design.Electric.CurrentPart[], double) : used by row S5.10
+Design.Electric.FuseModel.ForEver : used by row S5.10
+Design.Electric.FuseModel.LastRow(double) : used by row S5.10
+Design.Electric.FuseModel.LongestSeconds(double) : used by row S5.10
+Design.Electric.FuseModel.SafeAmps(double) : used by row S5.10
+Design.Electric.Signals.PinCurrents(System.Collections.Generic.IReadOnlyCollection<double>, double?, double?) : used by row S5.10
+Design.Electric.WireHeat.HeatFactor : used by row S5.10
+Design.Electric.WireHeat.SecondsOfShortCircuit(double, double) : used by row S5.10
 Design.Mechanics.Bars.Bar.Lengthening(Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh) : used by row S4.2
 Design.Mechanics.Bars.Catch : used by row B5.6
 Design.Mechanics.Bars.Clip : used by row B5.10

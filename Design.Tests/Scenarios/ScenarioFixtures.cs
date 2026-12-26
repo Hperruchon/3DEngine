@@ -180,5 +180,12 @@ internal static class ScenarioFixtures
         context => LidCase.Hollow(context.Session),
         [new BodiesAre([LidCase.Box], DocumentNames: true), new BoxIs(LidCase.Box, new Aabb(0, 0, 0, 104, 64, 32)), new SaveAndOpen()]);
 
-    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction, HollowBox];
+    // Row B2.12: SketchControlsTests of Client.App.Tests does the same drill with a finger and a mouse in the window.
+    internal static readonly Scenario DrilledPlate = new(
+        "circle-drilled",
+        "B2.12",
+        context => LidCase.Drilled(context.Session),
+        [new BodiesAre([LidCase.Box], DocumentNames: true), new BoxIs(LidCase.Box, new Aabb(0, 0, 0, 60, 40, 10)), new SaveAndOpen()]);
+
+    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction, HollowBox, DrilledPlate];
 }

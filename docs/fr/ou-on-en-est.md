@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.746.
+Mis à jour le 26 décembre 2026, à la version v0.747.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -19,7 +19,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les noms dans le code | Faits : chaque projet et chaque classe a un nom qui dit ce qu'il fait. Un contrôle refuse un ancien nom |
 | Les étapes qui font une forme | Rangées : chacune a une seule place dans le code. Un oubli dans une nouvelle étape, comme le chanfrein, est refusé tout de suite. Rien ne change à l'écran |
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Le contrôle des jeux entre faces plates est le premier à lire ses mots et ses limites. Un contrôle refuse une commande dont le nom n'est pas dans le plan |
-| Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Il donne un avis pour chaque moteur et chaque fil, avec la batterie pleine ou vide et un ou plusieurs moteurs bloqués. Il vérifie aussi le fusible, la chaleur d'un fil, la durée de la batterie et les signaux. Un projet garde maintenant ses composants et leurs fiches : moteur, batterie, carte, câble. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
+| Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Il donne un avis pour chaque moteur et chaque fil, avec la batterie pleine ou vide et un ou plusieurs moteurs bloqués. Il vérifie aussi le fusible, la chaleur d'un fil, la durée de la batterie et les signaux. Un projet garde maintenant ses composants et leurs fiches : moteur, batterie, carte, câble. Il garde aussi les fils entre eux, et l'app donne un avis sur chaque question du montage. Rien ne se voit encore dans la fenêtre. Tu relieras les composants dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Le sol, les chocs et la marche | Les réponses justes sont écrites avant le programme : tenir debout, glisser, basculer, rebondir et marcher à six pattes. Deux agents les ont calculées chacun de son côté, et ils sont d'accord. Le calcul fait maintenant bouger une machine sur le sol, avec des coins, des boules, des roues et des pieds ronds. Il trouve l'instant où une pièce touche le sol, même si elle tourne très vite. Il dit quand il n'a pas de réponse. Il dit aussi si une machine immobile tient, et le frottement qu'il lui faut. Un projet peut garder son sol et ses pieds, par l'agent, mais le calcul ne s'en sert pas encore. Les chocs sont calculés : une machine qui tombe rebondit, glisse ou s'arrête, et le calcul donne la force du choc entre un minimum et un maximum. Quand plusieurs résultats sont possibles, il dit « ça dépend ». Rien ne se voit encore dans l'app |
 | Prêt à fabriquer | Les réponses justes sont écrites avant le programme : le jeu après l'impression, la place sur le plateau, ce qui pend dans le vide, le cran du couvercle et les fichiers à imprimer. Deux morceaux sont prêts : par l'agent, l'app dit si deux pièces iront ensemble une fois fabriquées, et quelle cote décide. Elle dit aussi si chaque pièce tient sur le plateau de son imprimante, droite ou de biais, et si sa paroi la plus fine est assez épaisse. Elle donne aussi les faces qui pendent dans le vide, avec leur aire : c'est une information, jamais un refus. Les hauteurs d'une impression attendent la prochaine tâche. Rien ne se voit encore dans la fenêtre |
 | Tirer la forme | Les réponses justes sont écrites avant le programme : tirer un côté de la boîte, garder la rainure exacte, voir une paroi trop fine, faire une boule, un anneau ou un bras. Rien ne se voit encore dans l'app |
@@ -53,6 +53,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Bilan et champ « Écris ce que tu veux » | fait, sauf l’essai avec le clavier d’un vrai téléphone |
 | Le cran du couvercle | Fait, par l'agent : la boîte reçoit deux petites bosses et le couvercle deux petits bras qui passent dessus. L'app vérifie que le couvercle passe, et elle montre toute autre pièce qui le bloque. Elle ne dit pas encore si le cran tient : c'est le calcul de la tâche B5.6. Sans cran, la fiche dit que le couvercle peut tomber |
 | Feuille de départ : tracer d’un geste, deux exemples | fait, sauf l’essai au doigt sur un vrai téléphone ; « Boîte à couvercle » attend B5.3 |
+| Cotes sur la pièce, dessin et « Percer » dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone ; les lignes de détail d’une pièce attendent B2.11 et B2.15 |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

@@ -70,7 +70,7 @@ internal static class SketchValues
                 number, Guid.Empty, sketch.SketchId, constraint.Id, label, line));
         }
 
-        return values;
+        return EdgeValues.Around(values, outline);
 
         // A distance of one line, or of two points (the two ends of a line are two points), measures between two points.
         (SketchPoint A, SketchPoint B)? Ends(IReadOnlyList<Guid> items) => items switch

@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 114 commands and 17 of the 49 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 63 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 120 commands and 17 of the 51 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 69 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
@@ -36,7 +36,8 @@ adds it.
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
-- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`;
+- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
+  `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
@@ -46,6 +47,10 @@ adds it.
 Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges`,
 `RoundEdges`), B4.4 (`HollowBody`), B5.3 (`CutForLid`, `CreateLid`, `SetLid`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
+
+`CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
+It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
+The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 
@@ -62,7 +67,9 @@ is the one of the whole part. A part that is made of pieces, a part with a hole 
 An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. A size of a sketch that has two equal sides, an angle or a similar link asks first too, and so does a number with no unit just after the name of the part, as « socle 3 plus large ». The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
 Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
 
-A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.12 to B2.15 replace them.
+The rows of a selected body, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.11 and B2.13 to B2.15 replace them.
+« Percer » makes a hole through the whole part, for one circle at a time. It refuses a circle of a drawing that already makes a part. On a phone, the rows of the details still cover a part of the drawing.
+Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mirror follow the part that they come from.
 
 The start sheet has two examples: a linear axis and an arm of two pivots. The box with a lid waits for row B5.3. The examples have no motor, and only their joints place their parts.
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still

@@ -101,5 +101,6 @@ when you can.
 ## 5 Known limits of this test
 
 - The screen stays in portrait, until a slice of the pre-rotation (ADR-0073 item 4).
-- A selected body, a sketch and a sheet still show the older parts of the window, in English, until rows B2.8 to B2.15.
+- With a sketch in hand the bar has Extruder, Contrainte, Rectangle, Terminé and Plus. « Percer » and « Point » are in « Plus ». An open pad hides the bar.
+- The rows of a selected body and a sheet still show the older parts of the window, in English, until rows B2.11 and B2.15.
 - The keyboard of the screen can show at the start, because the window starts the text input of SDL.

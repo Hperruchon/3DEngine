@@ -178,12 +178,20 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         var component = await Added(new AddComponentCommand { ComponentName = "M", SheetId = motorSheet }, "componentId");
         var spring = await Added(new AddSpringCommand { JointId = joint, SheetId = springSheet, FreePlace = "3" }, "springId");
         var transmission = await Added(new AddTransmissionCommand { DriverJointId = joint, DrivenJointId = joint, SheetId = transmissionSheet, Lead = "8" }, "transmissionId");
+        // Two parts whose pins touch, the wire that replaces this contact, and the looks at a plug (ADR-0813, TASK-1635).
+        var pins = await Added(new AddDataSheetCommand { Sheet = Design.Tests.Wiring.WiringProject.Text("sensor", "p plus, m minus", "", "a p m") }, "sheetId");
+        var (left, right) = (await Added(new AddComponentCommand { ComponentName = "L", SheetId = pins }, "componentId"), await Added(new AddComponentCommand { ComponentName = "R", SheetId = pins }, "componentId"));
+        var wire = await Added(new ConnectPinsCommand { ComponentA = left, PinA = "p", ComponentB = right, PinB = "p", Carrier = "plug" }, "connectionId");
         // A motion, its change and its removal (ADR-0808, TASK-1627).
         var motion = await Added(new AddMotionCommand { MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1 }, "motionId");
         foreach (var step in new Command[]
         {
             new SetMotionCommand { MotionId = motion, MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 1, WeightY = 0, WeightZ = 0, AcceptedDelay = 1, AllowedGap = 1, AllowedTurn = "1" },
             new RemoveMotionCommand { MotionId = motion },
+            new SetConnectionCommand { ConnectionId = wire, Carrier = "wire", LengthMillimetres = "100", ConnectionName = "W", Color = "red" }, new DisconnectPinsCommand { ConnectionId = wire },
+            new ConfirmPinOrderCommand { OwnerId = left, ConnectorId = "a", Method = "marking", Date = "2026-12-26" },
+            new ConfirmPinOrderCommand { OwnerId = left, ConnectorId = "a", Method = "meter", Date = "2026-12-27", Note = "N" }, new RemoveComponentCommand { ComponentId = left },
+            new SetElectricConditionsCommand { AmbientCelsius = "30", WantedMinutes = "10" }, new SetElectricConditionsCommand { AmbientCelsius = "25" },
             new SetFloorCommand { Height = 0, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" }, new RemoveFloorCommand(),
             new SetContactShapeCommand { BodyId = parent, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 1, Width = 1, Surface = "pla" }, new RemoveContactShapeCommand { BodyId = parent },
             new SetComponentBodyCommand { ComponentId = component, BodyId = parent }, new SetComponentSettingCommand { ComponentId = component, Key = "address", Value = "1" },
@@ -200,9 +208,9 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
         Assert.Equal(
-            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
-                "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
-                "making.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
+            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "connection.changed", "connection.created", "connection.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
+                "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
+                "making.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "pin-order.changed", "pin-order.created", "pin-order.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
                 "sketch.removed", "spring.changed", "spring.created", "spring.removed", "transmission.changed", "transmission.created", "transmission.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();

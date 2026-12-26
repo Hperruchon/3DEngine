@@ -118,7 +118,7 @@ internal sealed unsafe partial class WindowUi
                 if (measure.After.Box is { } box)
                 {
                     var (sizeBefore, sizeAfter) = (measure.Before?.Box is { } old ? Size(old) : null, Size(box));
-                    lines.Add(new($"Preview:size:{index}", sizeBefore is null || sizeBefore == sizeAfter ? $"Size {sizeAfter}" : $"Size {sizeBefore} {Arrow} {sizeAfter}",
+                    lines.Add(new($"Preview:size:{index}", sizeBefore is null || sizeBefore == sizeAfter ? $"Size {sizeAfter}" : $"Size {sizeBefore} {Theme.Arrow} {sizeAfter}",
                         Amber: sizeBefore is not null && sizeBefore != sizeAfter));
                 }
             }
@@ -183,7 +183,7 @@ internal sealed unsafe partial class WindowUi
             foreach (var (pair, index) in card.Checks.Take(PreviewRows).Select((pair, index) => (pair, index)))
             {
                 var (before, after) = (pair.Before?.State ?? PairStates.Apart, pair.After?.State ?? PairStates.Apart);
-                lines.Add(new($"Preview:check:{index}", $"{Name(pair.BodyIdA)} · {Name(pair.BodyIdB)}: {before} {Arrow} {after}",
+                lines.Add(new($"Preview:check:{index}", $"{Name(pair.BodyIdA)} · {Name(pair.BodyIdB)}: {before} {Theme.Arrow} {after}",
                     Amber: after is PairStates.Overlapping or PairStates.Limit or PairStates.Refused));
             }
 
@@ -288,8 +288,8 @@ internal sealed unsafe partial class WindowUi
 
             void Put(string item, string shown, Vector2 at, uint colour)
             {
-                ArrowText(list, font, size, at, colour, shown);
-                _items[item] = new Vector4(at.X, at.Y, at.X + ArrowTextWidth(font, size, shown), at.Y + size);
+                Theme.ArrowText(list, font, size, at, colour, shown);
+                _items[item] = new Vector4(at.X, at.Y, at.X + Theme.ArrowTextWidth(font, size, shown), at.Y + size);
                 _previewTexts[item] = shown;
             }
 
@@ -340,7 +340,7 @@ internal sealed unsafe partial class WindowUi
                     {
                         var shown = FitTo(cell, (inner * 0.29f) - 6f);
                         var cellColour = line.Quiet ? quiet : key == ":after" && line.Amber ? DimensionColour : text;
-                        Put(line.Item + key, shown, new Vector2(end - ArrowTextWidth(font, size, shown), y), cellColour);
+                        Put(line.Item + key, shown, new Vector2(end - Theme.ArrowTextWidth(font, size, shown), y), cellColour);
                     }
                 }
                 else

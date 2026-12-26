@@ -126,7 +126,7 @@ internal sealed unsafe partial class WindowUi
         var middle = (corners.Min(point => point.X) + corners.Max(point => point.X)) / 2f;
         var left = 16f + _inset.X;
 
-        var label = $"{SketchTitle(active).ToUpperInvariant()} · {SketchState(active).ToUpperInvariant()}";
+        var label = $"{Pieces.SketchControls.Title(active)}{(Theme.Small(ImGui.GetIO().DisplaySize) ? "\n" : " · ")}{SketchControls.State(active)}".ToUpperInvariant();
         var size = ImGui.CalcTextSize(label);
         var at = new Vector2(Math.Max(left, middle - size.X), bottom + 12f);
         list.AddRectFilled(at - new Vector2(6f, 3f), at + size + new Vector2(6f, 3f), Theme.Plate(0.85f), 4f);
@@ -172,7 +172,7 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0056 item 4: the dimension lines on the background list, under each window of the panel.
     // DimensionColour stays the colour of a pending value and of a proposal (ADR-0125 item 1).
-    internal const uint DimensionColour = 0xFF40A0FF;
+    internal const uint DimensionColour = Theme.Amber;
     private const float DimensionLineWidth = 1.5f;
     private const float ArrowLength = 12f;
     private const float ArrowHalfWidth = 5f;
@@ -214,7 +214,7 @@ internal sealed unsafe partial class WindowUi
     internal Vector2 PlateSize(string text)
     {
         ImGui.SetCurrentContext(_context);
-        return _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, text) + (PillPadding * 2f);
+        return _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, text) + (SizeLabels.Padding * 2f);
     }
 
     // ADR-0125 item 2: the text of a plate: the name of the selected body, or its kind and a short identifier as its row, before
@@ -265,7 +265,7 @@ internal sealed unsafe partial class WindowUi
         {
             var line = measures[i].Line;
             var plate = PlateSize(texts[i]);
-            labels.Add(new DimensionOverlay.Label(EdgeValues.Placed(line) + (line.Normal * Half(plate, line.Normal)) - (plate / 2f), texts[i], measures[i].Mark));
+            labels.Add(new DimensionOverlay.Label(EdgeValues.Placed(line) + (line.Normal * SizeLabels.Half(plate, line.Normal)) - (plate / 2f), texts[i], measures[i].Mark));
         }
 
         // Finding V79 of the codebase review of 2026-11-05: the labels go apart, with the size of their plates.
@@ -291,15 +291,15 @@ internal sealed unsafe partial class WindowUi
             Vector2 from, to;
             if (line.Leader)
             {
-                (from, to) = (line.A + (line.Normal * ExtensionGap), middle);
+                (from, to) = (line.A + (line.Normal * SizeLabels.Gap), middle);
                 Theme.Cased(list, from, to, colour, DimensionLineWidth);
             }
             else
             {
                 var shift = Vector2.Dot(middle - ((line.A + line.B) / 2f), line.Normal);
                 (from, to) = (line.A + (line.Normal * shift), line.B + (line.Normal * shift));
-                Theme.Cased(list, line.A + (line.Normal * ExtensionGap), from + (line.Normal * ExtensionPast), colour, DimensionLineWidth);
-                Theme.Cased(list, line.B + (line.Normal * ExtensionGap), to + (line.Normal * ExtensionPast), colour, DimensionLineWidth);
+                Theme.Cased(list, line.A + (line.Normal * SizeLabels.Gap), from + (line.Normal * SizeLabels.Past), colour, DimensionLineWidth);
+                Theme.Cased(list, line.B + (line.Normal * SizeLabels.Gap), to + (line.Normal * SizeLabels.Past), colour, DimensionLineWidth);
                 Theme.Cased(list, from, to, colour, DimensionLineWidth);
                 var along = to - from;
                 if (along.Length() > 2 * ArrowLength)
@@ -323,7 +323,7 @@ internal sealed unsafe partial class WindowUi
             var round = (max.Y - min.Y) / 2f;
             list.AddRectFilled(min, max, Theme.Plate(0.85f), round);
             list.AddRect(min, max, Ink(mark), round, ImDrawFlags.None, 1.5f);
-            list.AddText(_monoFont, FontSize, min + PillPadding, Ink(mark), text);
+            list.AddText(_monoFont, FontSize, min + SizeLabels.Padding, Ink(mark), text);
         }
 
         // ADR-0234 items 2 and 3: a gap has the colour of the selection.

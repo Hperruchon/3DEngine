@@ -363,6 +363,15 @@ public static class DiagnosticCodes
     public const string ComponentIdInUse = "E-COMPONENT-ID-IN-USE";
     public const string ComponentInvalid = "E-COMPONENT-INVALID";
 
+    // ADR-0813 (row S5.6, TASK-1635): the commands of the wiring.
+    public const string WiringPinNotFound = "E-WIRING-PIN-NOT-FOUND";
+    public const string WiringSamePin = "E-WIRING-SAME-PIN";
+    public const string WiringExists = "E-WIRING-EXISTS";
+    public const string WiringNotFound = "E-WIRING-NOT-FOUND";
+    public const string WiringCarrier = "E-WIRING-CARRIER";
+    public const string WiringLimit = "E-WIRING-LIMIT";
+    public const string WiringInvalid = "E-WIRING-INVALID";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

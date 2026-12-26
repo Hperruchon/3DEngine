@@ -1,13 +1,13 @@
 ---
 id: 0812
 title: A project keeps its electric parts, and a motor and its electric part have one data sheet
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0604', '0807']
-amended-by: []
+amended-by: ['0813']
 affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
@@ -94,3 +94,4 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
 ## History
 
 - 2026-12-26 · TASK-1634 · Written during the run (ADR-0289), and accepted by another agent. Its review changed item 3 (`SetMotor` keeps the part) and item 5 (`pinMap`, the addresses).
+- 2026-12-26 · TASK-1635 · ADR-0813 amends item 1: `RemoveComponent` also removes the connections of the part and names them.

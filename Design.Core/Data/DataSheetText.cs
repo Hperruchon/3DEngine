@@ -156,6 +156,13 @@ internal static class DataSheetText
         return values;
     }
 
+    // Two persons read one source of this sheet. The text is the one of a sheet that was read before.
+    public static bool HasTwoReaders(string text)
+    {
+        using var json = JsonDocument.Parse(text);
+        return (List(json.RootElement, "sources") ?? []).Any(source => Text(source, "readerA", "A source") is { } one && Text(source, "readerB", "A source") is { } two && one != two);
+    }
+
     private static void Sources(JsonElement root)
     {
         foreach (var source in List(root, "sources") ?? [])

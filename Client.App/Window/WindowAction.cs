@@ -224,6 +224,9 @@ internal sealed record FinishSketchAction : WindowAction;
 // pad, and a row that selects an item.
 internal sealed record SketchToolAction(SketchToolKind Kind) : WindowAction;
 
+// Row B2.12 (TASK-0678): « Percer »: a circle of the active sketch becomes a hole of the part that has the face of the sketch.
+internal sealed record DrillCircleAction(Guid Circle) : WindowAction;
+
 internal sealed record EndChainAction : WindowAction;
 
 internal sealed record CloseChainAction : WindowAction;

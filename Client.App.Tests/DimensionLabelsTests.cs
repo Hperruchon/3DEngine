@@ -165,7 +165,7 @@ public sealed class DimensionLabelsTests
                 under += strokes.Measures.Where((measured, i) =>
                 {
                     var plate = ui.PlateSize(ui.DimensionPlates[i].Text);
-                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * WindowUi.Half(plate, measured.Line.Normal)) - (plate / 2f);
+                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * SizeLabels.Half(plate, measured.Line.Normal)) - (plate / 2f);
                     return covers.Any(cover => Overlap(new Vector4(at.X, at.Y, at.X + plate.X, at.Y + plate.Y), cover));
                 }).Count();
                 foreach (var (text, _, _, _, plate) in ui.DimensionPlates)

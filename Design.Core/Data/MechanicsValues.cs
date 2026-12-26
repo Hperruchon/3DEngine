@@ -14,7 +14,7 @@ internal static class MechanicsValues
     public static IReadOnlyList<string> Voltages(IReadOnlyList<DataValue> values)
         => [.. values.Where(value => value.Key == AtEachVoltage[0] && Volts(value.Condition) is not null && AtEachVoltage.All(key => At(values, key, value.Condition) is not null))
             .Select(value => value.Condition!)
-            .OrderBy(condition => Units.Read(null, Volts(condition), null, ValueState.Standard, "V", "V").Value)];
+            .OrderBy(condition => VoltsOf(condition))];
 
     // The values that the word of a motor reads: those of each voltage of the list.
     public static IReadOnlyList<DataValue> OfMotor(IReadOnlyList<DataValue> values, IReadOnlyList<string> voltages)
@@ -38,6 +38,9 @@ internal static class MechanicsValues
 
     public static DataValue? At(IReadOnlyList<DataValue> values, string key, string? condition)
         => values.FirstOrDefault(value => value.Key == key && value.Condition == condition && IsKnown(value));
+
+    // The number of a condition such as "7.4 V", or null.
+    public static double? VoltsOf(string? condition) => Volts(condition) is { } volts ? Units.Read(null, volts, null, ValueState.Standard, "V", "V").Value : null;
 
     // "7.4 V" is a voltage. Another text of a condition is none, and its values are for no voltage.
     private static DecimalText? Volts(string? condition)

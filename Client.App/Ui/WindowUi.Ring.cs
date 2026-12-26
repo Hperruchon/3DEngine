@@ -38,31 +38,8 @@ internal sealed unsafe partial class WindowUi
     // ADR-0116 item 2: true while the host turns, pans or zooms the view (GestureFadeTimer); the host sets it before each frame.
     public bool CameraGesture { get; set; }
 
-    // ADR-0086 (the redesign, slice f, TASK-0275): the tools of the active sketch, in the order of the window of the sketch,
-    // and the kind of each one; Finish ends the sketch.
-    internal static readonly IReadOnlyList<(string Label, SketchToolKind? Kind)> SketchRingTools =
-    [
-        ("Rectangle", SketchToolKind.Rectangle), (LineToolLabel, SketchToolKind.Line),
-        (SelectToolLabel, SketchToolKind.Select),
-        (CircleToolLabel, SketchToolKind.Circle),
-        (ArcToolLabel, SketchToolKind.Arc),
-        (FinishLabel, null),
-    ];
-
-    // The tool of the active sketch in this frame, or null with no active sketch.
-    private SketchToolKind? _sketchTool;
-
-    // The panel of the sketch of this frame, and the window of the sketch of the last frame.
+    // The panel of the sketch of this frame.
     private SketchPanel? _sketchPanel;
-    private Vector4? _sketchWindow;
-
-    // ADR-0086 item 2: a tool of the sketch, as its button of the window of the sketch does.
-    private void UseSketchTool(string label)
-    {
-        if (SketchRingTools.FirstOrDefault(tool => tool.Label == label) is not ({ } _, var kind))
-            return;
-        _actions.Add(kind is { } tool ? new SketchToolAction(tool) : new FinishSketchAction());
-    }
 
     // A tool of the selected body, by its label.
     private void Use(string label, LiveBody body)

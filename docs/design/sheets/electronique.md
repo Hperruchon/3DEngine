@@ -110,13 +110,13 @@ An absent value is not known, never 0. Keys for each kind (unit fixed by the key
 
 **Queries:** `GetLibrary` and `GetDataSheets` (made by B2.1), `GetComponents`, `GetElectricNets`, `CheckElectric`, `GetWirePaths`, `CheckWireMotion`, `CheckPlugAccess`, `GetWiringSteps`.
 
-`CheckElectric` gives `lines[]`: `code`, `subject`, `verdict`, `situation`, `value`, `low`, `high`, `limit`, `limitOf` (the missing value and its limit), `unit`, `textKey`, `args`. It writes nothing to the log.
+`CheckElectric` gives `lines[]`: `kind`, the subject, `verdict`, `situation`, `value`, `low`, `high`, `limit`, `limitOf`, `unit` and the missing inputs (ADR-0813). The window makes its text from `kind` (S5.8). It writes nothing to the log.
 
 **Library.** One JSON file for each sheet, embedded in `Design.Values` (`Design.Values/Library/component/<key>.json`), so each host has the same. The material sheets are beside it, in their own family. Text and numbers only, no picture of a maker.
 
 **Unit kinds:** voltage, current, resistance, charge, power, temperature, time. B2.1 adds them all, one time (registry.md 10.1).
 
-**Codes** (tokens `COMPONENT`, `WIRING`; a bad or a used sheet gives `E-DATA-SHEET-INVALID` or `E-DATA-IN-USE` of B2.1): `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE`, `E-WIRING-PIN-NOT-FOUND`, `E-WIRING-SAME-PIN`, `E-WIRING-EXISTS`, `E-WIRING-NOT-FOUND`, `E-WIRING-CARRIER`, `E-WIRING-PATH-INVALID`, `E-WIRING-LIMIT`. A source above 30 V is a "refusé" of the check, not an error.
+**Codes** (tokens `COMPONENT`, `WIRING`; a bad or a used sheet gives `E-DATA-SHEET-INVALID` or `E-DATA-IN-USE` of B2.1): `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE`, `E-WIRING-PIN-NOT-FOUND`, `E-WIRING-SAME-PIN`, `E-WIRING-EXISTS`, `E-WIRING-NOT-FOUND`, `E-WIRING-CARRIER`, `E-WIRING-PATH-INVALID`, `E-WIRING-LIMIT`, `E-WIRING-INVALID`. A source above 30 V is a "refusé" of the check, not an error.
 
 ## 3. THE MILESTONES
 
