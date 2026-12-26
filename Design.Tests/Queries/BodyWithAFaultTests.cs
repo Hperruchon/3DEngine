@@ -13,6 +13,7 @@ using Design.Core.Queries;
 using Design.Tests.Fits;
 using Design.Tests.Geometry;
 using Design.Tests.Queries.PlantedFaults;
+using Design.Tests.Wiring;
 
 namespace Design.Tests.Queries;
 
@@ -182,16 +183,23 @@ public sealed class BodyWithAFaultTests : IDisposable
             MotionName = "Slide", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1,
             Orders = $$"""[{"do":"moveTo","axis":"joint:{{joint}}","to":"8","unit":"mm","in":"3"}]""",
         }, "motionId");
+        WiringProject wiring = new(_objects.Session);
+        const string Shape = "\"shape\":[{\"form\":\"box\",\"x\":\"85\",\"y\":\"5\",\"z\":\"5\",\"sizeX\":\"10\",\"sizeY\":\"10\",\"sizeZ\":\"10\",\"state\":\"published\",\"source\":\"test\"}],";
+        var plug = await wiring.Sheet(WiringProject.Text("card", "a plus, b minus, c none", connectors: "j a b c plugX=90 plugY=5 plugZ=5 plugOut=+x plugUp=+z plugLength=10 plugWidth=5 plugHeight=5", more: Shape));
+        var card = await _objects.Made(new AddComponentCommand { ComponentName = "Card", SheetId = plug }, "componentId");
+        await _objects.Session.Apply(new SetComponentBodyCommand { ComponentId = card, BodyId = await _objects.Block(80, 90, 0, 10, 0, 10) });
         var checks = new Dictionary<string, (Func<Task<string>> Ask, string Expected)>
         {
             ["CheckAssemblyOrder"] = (() => Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckBending"] = (() => Asked<BendingInfo>(new CheckBendingQuery { BodyId = part.Body, HeldFeatureId = part.Body, HeldElement = "end", X = 105, Y = 5, Z = 0, Dx = 1, Dy = 0, Dz = 0, ForceLow = 1, ForceHigh = 2 }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckBoxHeat"] = (() => Asked<BoxHeatInfo>(new CheckBoxHeatQuery { BodyIds = $"{part.Body}", Watts = 1 }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckCatch"] = (() => Asked<CatchCheckInfo>(new CheckCatchQuery { StrengthCheckId = question }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckEnvelope"] = (async () => { var face = await First(plate); return await Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = face, Element = "+x" }, _ => Answer); }, DiagnosticCodes.GeomBodyFaulted),
             ["CheckFits"] = (() => Asked<FitsCheckInfo>(new CheckFitsQuery(), info => info.Lines[0].Reason ?? Answer), FitReason.BodyFault),
             ["CheckInterference"] = (() => Asked<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckMaking"] = (() => Asked<MakingCheckInfo>(new CheckMakingQuery(), info => info.Lines[0].Verdict + info.Lines[0].DrawnReason), "not-verified" + FitReason.BodyFault),
             ["CheckMotion"] = (() => Asked<CalculationAnswer>(new CheckMotionQuery { MotionId = motion }, answer => answer.Lines.Where(line => line.Name == "contact").Select(line => $"{line.Verdict}: {line.Reason}").Single()), $"NotVerified: The body '{part.Body}'"),
+            ["CheckPlugAccess"] = (() => Asked<PlugAccessInfo>(new CheckPlugAccessQuery { ComponentId = card, ConnectorId = "j" }, info => info.Way.Reason), "body-unread"),
             ["CheckPoses"] = (() => Asked<PosesInfo>(new CheckPosesQuery { Poses = $"{joint}:6", BodyIds = $"{child},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckScrews"] = (() => Asked<ScrewChecksInfo>(new CheckScrewsQuery(), info => info.Screws[0].Outcome + info.Screws[0].Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckStance"] = (() => Asked<CalculationAnswer>(new CheckStanceQuery { BodyId = part.Body }, answer => answer.Lines.Select(line => line.Name).FirstOrDefault(name => name.StartsWith(MachineWords.ShapeFault, StringComparison.Ordinal)) ?? Answer), $"{MachineWords.ShapeFault}: {part.Body}"),

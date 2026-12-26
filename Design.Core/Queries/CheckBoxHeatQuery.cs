@@ -29,7 +29,8 @@ public sealed record BoxHeatInfo(string Verdict, string Reason, double RoomCelsi
 
     public double? ThickestWall { get; init; }
 
-    public double? SmallArea { get; init; }
-
-    public double? LargeArea { get; init; }
+    public BoxHeatAreas? Areas { get; init; }
 }
+
+// The areas that give the heat away: Small without the side on the table, and Large with it.
+public sealed record BoxHeatAreas(double Small, double Large);

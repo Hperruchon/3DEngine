@@ -24,13 +24,13 @@ public sealed class CheckBoxHeatQueryHandler : IQueryHandler, ISplitQueryHandler
     public string QueryName => "CheckBoxHeat";
     public int SchemaVersion => 1;
 
-    public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema> { ["bodyIds"] = new("string", Required: true), ["watts"] = new("number") };
+    public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema> { ["bodyIds"] = new("string", Required: true), ["watts"] = new("number", Unit: UnitKinds.Power) };
 
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema>
     {
-        ["verdict"] = new("string"), ["reason"] = new("string"), ["roomCelsius"] = new("number"), ["roomIsDefault"] = new("boolean"), ["airLow"] = new("number"), ["airHigh"] = new("number"),
-        ["goodWatts"] = new("number"), ["refusedWatts"] = new("number"), ["thinnestWall"] = new("number", Unit: UnitKinds.Length), ["thickestWall"] = new("number", Unit: UnitKinds.Length),
-        ["smallArea"] = new("number"), ["largeArea"] = new("number"),
+        ["verdict"] = new("string"), ["reason"] = new("string"), ["roomCelsius"] = new("number", Unit: UnitKinds.Temperature), ["roomIsDefault"] = new("boolean"), ["airLow"] = new("number", Unit: UnitKinds.Temperature), ["airHigh"] = new("number", Unit: UnitKinds.Temperature),
+        ["goodWatts"] = new("number", Unit: UnitKinds.Power), ["refusedWatts"] = new("number", Unit: UnitKinds.Power), ["thinnestWall"] = new("number", Unit: UnitKinds.Length), ["thickestWall"] = new("number", Unit: UnitKinds.Length),
+        ["areas"] = new("object"),
     };
 
     public Query Create(QueryInput input) => new CheckBoxHeatQuery
@@ -110,7 +110,7 @@ public sealed class CheckBoxHeatQueryHandler : IQueryHandler, ISplitQueryHandler
         var (small, large) = (walls.SmallArea / SquareMetre, walls.LargeArea / SquareMetre);
         var cooling = ClosedBoxHeat.Cooling(thick, small, thin, large);
         var limits = ClosedBoxHeat.Watts(room, cooling);
-        var info = Unknown("no-watts") with { GoodWatts = limits.Good, RefusedWatts = walls.IsClosed ? limits.Refused : null, ThinnestWall = thin, ThickestWall = thick, SmallArea = small, LargeArea = large };
+        var info = Unknown("no-watts") with { GoodWatts = limits.Good, RefusedWatts = walls.IsClosed ? limits.Refused : null, ThinnestWall = thin, ThickestWall = thick, Areas = new(small, large) };
         if (watts is not { } heat)
             return info;
         var air = ClosedBoxHeat.Air(heat, room, cooling);

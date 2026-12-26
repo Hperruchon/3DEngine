@@ -37,17 +37,17 @@ public sealed class BoxHeatTests
         var (one, two, five) = (await Ask(project, box, 1), await Ask(project, box, 2), await Ask(project, thick, 1));
         Dictionary<string, object> results = new()
         {
-            ["area for the high side"] = one.SmallArea!.Value,
-            ["area for the low side"] = one.LargeArea!.Value,
-            ["U for the high side"] = 1 / (one.AirHigh!.Value - 25) / one.SmallArea.Value,
-            ["U for the low side"] = 1 / (one.AirLow!.Value - 25) / one.LargeArea.Value,
+            ["area for the high side"] = one.Areas!.Small,
+            ["area for the low side"] = one.Areas!.Large,
+            ["U for the high side"] = 1 / (one.AirHigh!.Value - 25) / one.Areas!.Small,
+            ["U for the low side"] = 1 / (one.AirLow!.Value - 25) / one.Areas!.Large,
             ["1 W: low rise"] = one.AirLow.Value - 25,
             ["1 W: high rise"] = one.AirHigh.Value - 25,
             ["2 W: low rise"] = two.AirLow!.Value - 25,
             ["2 W: high rise"] = two.AirHigh!.Value - 25,
             ["largest heat that is good for PLA"] = one.GoodWatts!.Value,
             ["smallest heat that is refused for PLA"] = one.RefusedWatts!.Value,
-            ["31b, one wall of 5 mm: U for the high side"] = 1 / (five.AirHigh!.Value - 25) / five.SmallArea!.Value,
+            ["31b, one wall of 5 mm: U for the high side"] = 1 / (five.AirHigh!.Value - 25) / five.Areas!.Small,
             ["31b, one wall of 5 mm: 1 W, high rise"] = five.AirHigh.Value - 25,
             ["31b, one wall of 5 mm: 1 W, low rise"] = five.AirLow!.Value - 25,
         };
