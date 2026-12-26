@@ -29,6 +29,9 @@ public sealed record CalculationRun(
     ErrorDetail? Error)
 {
     public bool? Stale { get; init; }
+
+    // The word to show, or null before the end. The word inside Result can be the one of a design that changed after it.
+    public string? Word => Result is null ? null : Verdicts.Token(new KeptResult(Result, Stale != false).Verdict);
 }
 
 // The last kept result of a question, and if the design changed after it.
@@ -307,7 +310,7 @@ public sealed class CalculationRunner
 
         lock (_lock)
         {
-            (run.Saved, run.NotSaved) = (saved, notSaved);
+            (run.Saved, run.NotSaved) = (saved, notSaved is not null && plan.NotSavedCode is { } code ? $"{code}: {notSaved}" : notSaved);
             run.Error = error;
             run.Result = error is null ? result : null;
             run.Percent = error is null ? 100 : run.Percent;

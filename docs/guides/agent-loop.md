@@ -213,7 +213,14 @@ refused, or an answer does not have its shape, the test fails.
   `{"do":"moveBy","axis":"joint:<id>","by":"10","unit":"mm"}`, from the last wanted place, and with no duration in the shortest time;
   `{"do":"turnAt","axis":"joint:<id>","speed":"60","speedUnit":"1/min"}`, until `{"do":"stop","axis":"joint:<id>"}`, with `"then":"release"` to free the motor;
   `{"do":"wait","for":"1"}`; `{"do":"together","lines":[[...],[...]]}`; `{"do":"repeat","times":"3","orders":[...]}`.
-  `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone. The app does not calculate a motion yet: say it (ADR-0808).
+  `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone (ADR-0808).
+- **Check a motion.** `CheckMotion` takes `motionId`, and `volts` when the sheet of a motor has several voltages. Start it with `POST /runs`: a motor that is really late can take half a
+  minute. The answer has one line for each motor, for each joint with no motor, for each spring, and one line `contact`. Each line has its `verdict`, its `reason` and its numbers, such as the
+  highest effort and the largest lag. A motor that is too weak is `refused`, and its two efforts are in the line. For a word, the sheet of the motor needs `stallTorque`, `stallAmps`,
+  `freeSpeed`, `freeAmps`, `ratedTorque` or `ratedAmps`, `rotorInertia`, `gearRatio`, `holdFriction`, `slideFriction` and `play`, with `low` and `high` when they are known. A slider needs a
+  transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
+  has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
+  the word is `depends` or `not-verified`: say the reason. The floor is not in the calculation yet, and the line says it (ADR-0815).
 - **Give the floor and the feet.** `SetFloor` takes `height`, `normalX`, `normalY`, `normalZ` and `surface`, such as "steel", or "unknown" when nobody chose it. With a
   floor, a motion can have no held body. `SetContactShape` takes `bodyId`, `kind` ("faces", "ball" or "wheel"), the numbers in the frame of the shape, and an optional `surface`.
   A ball has `centreX`, `centreY`, `centreZ` and `radius`. A wheel also has `axisX`, `axisY`, `axisZ` and `width`. `GetFloor` gives the friction of each body. With no data sheet for the exact
@@ -240,7 +247,7 @@ refused, or an answer does not have its shape, the test fails.
   the force, and do not guess it. `notCounted` names what the word leaves out (ADR-0803).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
-  result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).
+  result, and start the calculation again. `verdict` is the word of the kept answer. `CheckMotion` has this long form. A query with no long form gives `E-RUN-QUERY` (ADR-0605, ADR-0815).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

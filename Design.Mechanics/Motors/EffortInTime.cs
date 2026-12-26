@@ -52,24 +52,30 @@ public readonly record struct ShortEffort(double Effort, double Seconds);
 // that stands still. A mean effort never gives a word: it hides the highest one.
 public static class EffortInTime
 {
-    // rated  the effort that the motor gives with no end. Null: nobody knows it.
-    // timed  the limits that need a time. A short effort above the rated one, and below them all, has no known time.
-    // noEnd  the program says that this effort has no end.
-    public static Verdict Word(IReadOnlyList<(double Effort, double Seconds)> efforts, LowHigh? rated, IReadOnlyList<TimedLimit> timed, bool noEnd, ShortEffort? shortEffort = null)
+    // efforts  a part with 0 s is a hold with no known time: it can end at once, or never.
+    // status   the weakest state of the efforts. A supposed effort never gives "good".
+    // rated    the effort that the motor gives with no end. Null: nobody knows it.
+    // timed    the limits that need a time. A setting of a protection can also be below the rated effort. A short effort above the rated one, and below them
+    //          all, has no known time.
+    // noEnd    the program says that this effort has no end.
+    public static Verdict Word(IReadOnlyList<(double Effort, double Seconds)> efforts, ValueState status, LowHigh? rated, IReadOnlyList<TimedLimit> timed, bool noEnd,
+        ShortEffort? shortEffort = null)
     {
-        if (efforts.Count == 0 || rated is null || !efforts.All(part => double.IsFinite(part.Effort) && part.Seconds >= 0))
+        if (efforts.Count == 0 || status <= ValueState.Unconfirmed || rated is null || !efforts.All(part => double.IsFinite(part.Effort) && part.Seconds >= 0))
             return Verdict.NotVerified;
         var highest = efforts.Max(part => Math.Abs(part.Effort));
+        double? held = efforts.Where(part => part.Seconds == 0).Max(part => (double?)Math.Abs(part.Effort));
+        var most = status == ValueState.Supposed ? Verdict.Depends : Verdict.Good;
         var word = TimedLimit.WordOf(highest, rated);
-        if (word is Verdict.Good or Verdict.NotVerified || noEnd)
-            return word;
-        var words = timed.Select(limit => limit.Word(efforts)).OfType<Verdict>().ToList();
-        if (words.Contains(Verdict.NotVerified))
-            return Verdict.NotVerified;
-        if (words.Contains(Verdict.Refused))
-            return Verdict.Refused;
-        return shortEffort is { } typed && !words.Contains(Verdict.Depends) && highest <= typed.Effort
-            && efforts.Sum(part => part.Effort * part.Effort * part.Seconds) <= typed.Effort * typed.Effort * typed.Seconds ? Verdict.Good : Verdict.Depends;
+        if (word is (Verdict.Refused or Verdict.Depends) && !noEnd)
+        {
+            word = shortEffort is { } typed && !(held > rated.Low) && highest <= typed.Effort
+                && efforts.Sum(part => part.Effort * part.Effort * part.Seconds) <= typed.Effort * typed.Effort * typed.Seconds ? Verdict.Good : Verdict.Depends;
+        }
+        // A limit that does not act in the motion can act in the hold.
+        Verdict[] words = [most, word, .. timed.Select(limit => noEnd ? TimedLimit.WordOf(highest, limit.Effort)
+            : (limit.Word(efforts) ?? Verdict.Good) is var acts && acts == Verdict.Good && held is { } hold && TimedLimit.WordOf(hold, limit.Effort) != Verdict.Good ? Verdict.Depends : acts)];
+        return words.Contains(Verdict.NotVerified) ? Verdict.NotVerified : Verdicts.Worst(words);
     }
 
     // The longest time in which the effort stays above a limit.

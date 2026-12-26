@@ -1,0 +1,536 @@
+using Design.Contracts.Mechanics;
+using Design.Core.Analysis;
+using Design.Core.Data;
+using Design.Core.Persistence;
+using Design.Core.Queries;
+using Design.Mechanics;
+using Design.Mechanics.Motion;
+using Design.Mechanics.Motors;
+using Design.Values;
+
+namespace Design.Core.Mechanics;
+
+// ADR-0815 (row S3.6, TASK-1640; docs/design/sheets/pieces-reliees.md, section 4): the lines of the answer of CheckMotion. Each motor has its line, and so has each joint that
+// moves with no motor, each spring, the contact and each thing that the reader found.
+//
+// A line is never "good" when a value is missing, when a limit stopped a calculation, or when a value is only supposed.
+internal sealed class MotionCheck
+{
+    public const string MovesAnother = "a motor that moves another joint through a transmission is not calculated yet";
+    public const string NoVoltage = "the sheet of the motor has no complete row for one voltage";
+    public const string ChooseVoltage = "the sheet of the motor has several voltages: give the one to use";
+    public const string OtherVoltage = "the sheet of the motor has no row for this voltage, or does not permit it";
+    public const string SeveralMotors = "several motors are on one joint";
+    public const string SeveralTransmissions = "several transmissions are on one joint";
+    public const string NoTransmission = "a motor turns, and no transmission changes its turns into the travel of the slider";
+    public const string NoFrictionValue = "the friction is needed for the word";
+    public const string NoInertiaValue = "the inertia of the rotor and the gear ratio are needed for the word";
+    public const string NoRatedEffort = "the sheet does not say which effort the motor can give with no end";
+    public const string NoCurve = "a stepper loses its place above its curve, and its sheet cannot give this curve yet";
+    public const string NearLimit = DiagnosticCodes.MotionNearLimit + ": the numbers are too near to a limit";
+    public const string NoMotor = "no motor moves or holds this joint";
+    public const string DoesNotFollow = "the motor does not follow its order";
+    public const string IsLate = "the motor is late on the way, and the motion does not say which delay or which gap it permits";
+    public const string TooMuchEffort = "the motor gives more than its sheet permits for this time";
+    public const string OthersNotGood = "another part of the machine is not good";
+    public const string Supposed = "a value is only supposed or has no sides";
+    public const string HasPlay = "the play of the gears is not known, or it uses the gap that is permitted";
+    public const string TooManyValues = "too many values are not exact";
+    public const string TooMuchSpring = "the spring gets more than its largest effort";
+    public const string CannotCalculate = "the machine cannot be calculated: see the other lines";
+
+    // The usual spread of a motor whose sheet has no tolerance (docs/design/registry.md, section 11.3).
+    private const double Spread = 0.1;
+
+    // MotorLoad is exact to 1e-5. A motor that uses more than this part of its effort gets the calculation with time steps.
+    private const double NearTheEnd = 1e-4;
+
+    private const int MostNumbers = 10;
+
+    // Two sides that differ less than this are one number with its rounding.
+    private const double Same = 1e-9;
+
+    // The gap that the calculation makes exact when the motion permits none, in m or rad.
+    private const double SmallGap = 1e-4;
+
+    // For a joint with no motor: it gives what the order needs, and the number says how much. It is above each real motor.
+    private const double AnyEffort = 1e9;
+
+    private static readonly string[] AlwaysNotCounted =
+    [
+        "the setting of the motor",
+        "the turning effect of a rotor on the part that holds it",
+        "the friction of the guides and the bearings that no sheet of the project gives",
+        "wear, heat and the bending of the parts",
+        "the numbers are calculated and not measured",
+    ];
+
+    private readonly Machine machine;
+    private readonly MotionRecord motion;
+    private readonly MotionOrders orders;
+    private readonly CancellationToken stop;
+    private readonly JointRange[] ranges;
+    private readonly MotionState start;
+    private readonly Drive?[] drives;
+    private readonly List<SelfCheck> checks = [];
+    private FollowedOrder?[]? followed;
+    private MotionFault? followFault;
+
+    private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop)
+    {
+        (this.machine, this.motion, this.orders, this.stop) = (machine, motion, orders, stop);
+        ranges = [.. machine.Joints.Select((joint, index) => (joint, index)).Where(item => IsMoving(item.index) && !(double.IsInfinity(item.joint.Low) && double.IsInfinity(item.joint.High)))
+            .Select(item => new JointRange(item.index, item.joint.Low, item.joint.High, ValueState.Standard))];
+        start = new(0, [.. machine.Joints.Select((_, joint) => OrderOf(joint).Wanted(0, 0)!.Value.Value)], new double[machine.Joints.Count], []);
+        drives = [.. machine.Joints.Select((_, joint) => IsMoving(joint) ? new Drive(machine, joint, volts) : null)];
+    }
+
+    private bool IsMoving(int joint) => machine.Joints[joint].Link.Kind != JointKind.Fixed;
+
+    private bool IsPivot(int joint) => machine.Joints[joint].Link.Kind == JointKind.Pivot;
+
+    private JointOrder OrderOf(int joint) => orders.Joints.TryGetValue(joint, out var order) ? order : JointOrder.Hold(machine.Joints[joint].Now);
+
+    // tell gets the percent and the lines that are ready. The contact is not ready before its check ends.
+    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, CalculationProgress tell, CancellationToken stop)
+    {
+        List<ResultLine> lines = [.. machine.Findings.Where(finding => finding.Best != Verdict.Good).Select(LineOf)];
+        string[] notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
+            .. query.IntendedPairs is { Length: > 0 } pairs ? [$"the contact of the pairs that the caller gave: {pairs}"] : Array.Empty<string>(), .. AlwaysNotCounted];
+        IReadOnlyList<SelfCheck> checks = [];
+        if (orders.Fault is { } fault)
+        {
+            lines.Add(new($"orders{(orders.FaultJoint is { } joint ? " of the joint " + joint : string.Empty)}", orders.FaultWord, fault, []));
+        }
+        else if (machine.Linked(part => part.Value ?? part.High ?? part.Low) is null)
+        {
+            lines.Add(new("motion", Verdict.NotVerified, CannotCalculate, []));
+        }
+        else
+        {
+            var check = new MotionCheck(machine, motion, orders, query.Volts, stop);
+            var motors = check.Motors(done => tell(60 * done));
+            lines.AddRange(motors);
+            lines.AddRange(check.Springs(motors));
+            checks = check.checks;
+        }
+
+        // The places of the contact are the ones of the orders. A motor that is late or that nobody checked does not have them.
+        var follows = lines.Count == 0 ? Verdict.Good : lines.Any(line => line.Verdict is Verdict.NotVerified or Verdict.Refused) ? Verdict.NotVerified : Verdicts.Worst([.. lines.Select(line => line.Verdict)]);
+        tell(60, Of([.. lines, new(MotionContact.Line, Verdict.NotVerified, MotionContact.NotFinished, [])]));
+        var place = contact.Check(done => tell(60 + 40 * done), stop);
+        if (place.Verdict == Verdict.Good && follows != Verdict.Good)
+            place = place with { Verdict = follows, Reason = "the bodies are free at the places of the orders, and it is not sure that the machine is there" };
+        return Of([.. lines, place]);
+
+        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new(all) { NotCounted = notCounted, SelfChecks = checks };
+    }
+
+    private static ResultLine LineOf(MachineFinding finding) => new(finding.Kind + Names(finding.Ids), finding.Best, finding.Reasons.Count > 0 ? string.Join("; ", finding.Reasons) : finding.Kind, []);
+
+    private static string Names(IReadOnlyList<Guid> ids) => ids.Count == 0 ? string.Empty : ": " + string.Join(", ", ids);
+
+    private List<ResultLine> Motors(Action<double> tell)
+    {
+        var moving = drives.OfType<Drive>().ToList();
+        List<ResultLine> lines = [];
+        for (var at = 0; at < moving.Count; at++)
+        {
+            tell((double)at / moving.Count);
+            lines.Add(Judge(moving[at], done => tell((at + done) / moving.Count)));
+        }
+
+        // Each word is for a machine whose other parts do what their orders say.
+        var bad = lines.Count(line => line.Verdict != Verdict.Good);
+        var machineIsBad = machine.Best != Verdict.Good;
+        return [.. lines.Select(line => line.Verdict == Verdict.Good && (bad > 0 || machineIsBad) ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line)];
+    }
+
+    // One value with its two sides. The runs give -1 for its low side, 0 for its middle and 1 for its high side.
+    private sealed record Number(string Name, ValueState State);
+
+    private ResultLine Judge(Drive drive, Action<double> tell)
+    {
+        var joint = drive.Joint;
+        List<Number> numbers = [];
+        int? Add(string name, bool isRange, ValueState state)
+        {
+            if (!isRange)
+                return null;
+            numbers.Add(new(name, state));
+            return numbers.Count - 1;
+        }
+
+        // Only the parts that the joint carries act on its motor.
+        var carried = Carried(joint);
+        int?[] masses = [.. machine.Parts.Select((part, index) => carried.Contains(index) && part is { Low.Mass: > 0, High: not null } && part.High.Value.Mass > part.Low.Value.Mass * (1 + Same)
+            ? Add("mass of the body " + part.BodyId, true, part.Status) : null)];
+        var spring = machine.Springs.Where(item => item.Joint == joint).ToList();
+        (int? Stiffness, int? Damping)[] springs = [.. spring.Select(item => (Add("stiffness of the spring " + item.Id, IsRange(item.Stiffness), StateOf(item.Stiffness)),
+            Add("damping of the spring " + item.Id, IsRange(item.Damping), StateOf(item.Damping))))];
+        var own = drive.Values is { } values
+            ? (Stall: Add("stall torque", true, values.Stall.State), Free: Add("free speed", true, values.Free.State), Friction: Add("friction", values.MostFriction > 0, values.FrictionState),
+                Rotor: Add("inertia of the rotor", IsRange(values.Rotor), values.Rotor.State), Forward: Add("efficiency", IsRange(values.Forward), values.Forward.State),
+                Back: Add("efficiency when the load drives", IsRange(values.Back), values.Back.State))
+            : default;
+
+        var name = drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[joint].JointId}";
+        var (highest, middle, topSpeed) = (0.0, (Load: (MotorLoad?)null, Word: Verdict.NotVerified), TopSpeed(joint));
+        MotionFault? fault = null;
+        var (someFail, someFollow, someLate, late, heavy, done) = (false, false, false, false, false, 0);
+        // A drive with a missing value gets one run, for the effort that the joint needs.
+        var tooMany = numbers.Count > MostNumbers;
+        var all = 1 + 2 * numbers.Count + (1 << Math.Min(numbers.Count, MostNumbers));
+        var runs = drive.Values is null || tooMany ? new LowAndHighRuns(Verdict.NotVerified, null, [Run(new double[numbers.Count])])
+            : LowAndHighRuns.Of([.. numbers.Select(number => new LowHigh(-1, 0, 1, number.State))], Run);
+
+        var (word, reason) = (runs.Word, (string?)null);
+        if (word == Verdict.NotVerified)
+            reason = drive.Fault ?? (tooMany ? TooManyValues : fault is { } why ? TextOf(why) : drive.Values?.Rated is null ? NoRatedEffort : followFault is { } later ? TextOf(later) : Supposed);
+        else if (word == Verdict.Refused)
+            reason = late ? DoesNotFollow : TooMuchEffort;
+        else if (word == Verdict.Depends)
+            reason = someFail && runs.Decides is { } decides ? $"it depends on the {numbers[decides].Name}" : (drive.Values!.IsNotSure || numbers.Any(number => number.State <= ValueState.Supposed)) ? Supposed
+                : heavy ? TooMuchEffort : late ? motion.AcceptedDelay is null || GapOf(joint) is null ? IsLate : DoesNotFollow : NearLimit;
+        else if (drive.Values!.IsNotSure || spring.Any(item => item.Stiffness is null || item.Damping is null))
+            (word, reason) = (Verdict.Depends, Supposed);
+        else if (HasGapForPlay(drive) is false)
+            (word, reason) = (Verdict.Depends, HasPlay);
+
+        var size = drive.Values is { } known ? Math.Abs(known.Ratio) : 1;
+        var unit = drive.Values is not null || IsPivot(joint) ? "N.m" : "N";
+        List<ResultNumber> found = [];
+        if (middle.Load is { } load)
+        {
+            found.Add(new(drive.Values is null ? "highest effort of the joint" : "highest effort of the motor", load.Highest * size, unit));
+            if (drive.Values is { } sheet)
+            {
+                found.Add(new("highest effort of the motor with the values that are not exact", highest * size, unit));
+                found.Add(new("effort that the weakest motor gives at the top speed", SpeedLine.Of(sheet.Stall.Low!.Value, sheet.Free.Low!.Value).At(topSpeed / size).Effort, unit));
+                if (load.Share is { } share && double.IsFinite(share))
+                    found.Add(new("part of the motor that the motion uses", share, "1"));
+            }
+        }
+
+        if (drive.Values is not null && followed?[joint] is { } lag && double.IsFinite(lag.LargestLag + lag.LagAtEnds))
+        {
+            var (factor, place) = IsPivot(joint) ? (1 / SineCosine.Degree, "deg") : (1000, "mm");
+            found.Add(new("largest lag", lag.LargestLag * factor, place));
+            found.Add(new("lag at the end", lag.LagAtEnds * factor, place));
+        }
+
+        return new(name, word, reason, found);
+
+        RunWord Run(double[] sides)
+        {
+            stop.ThrowIfCancellationRequested();
+            tell((double)done++ / all);
+            var isMiddle = sides.All(side => side == 0);
+            var step = Step(sides);
+            if (step is null)
+                return new(Verdict.NotVerified, double.NaN);
+            var loads = MotorLoad.Of(step, OutsideTimes.None, orders.End, out var why, stop);
+            stop.ThrowIfCancellationRequested();
+            if (loads?[joint] is not { } load)
+            {
+                fault ??= why;
+                return new(Verdict.NotVerified, double.NaN);
+            }
+
+            highest = Math.Max(highest, load.Highest);
+            if (isMiddle)
+                middle.Load = load;
+            if (drive.Values is not { } values || load.Share is not { } share)
+                return new(Verdict.NotVerified, double.NaN);
+            var time = values.TimeWord(load, Side(sides, own.Stall));
+            var follow = Follow(step, share, isMiddle);
+            (late, someLate) = (late || follow != Verdict.Good, someLate || follow == Verdict.Depends);
+            heavy |= time != Verdict.Good;
+            Verdict[] words = [time, follow];
+            var word = words.Contains(Verdict.NotVerified) ? Verdict.NotVerified : Verdicts.Worst(words);
+            (someFail, someFollow) = (someFail || word == Verdict.Refused, someFollow || word is Verdict.Good or Verdict.Depends);
+            return new(word, Math.Max(share, load.Highest / values.RatedAtJoint));
+        }
+
+        // The machine of this run, or null when a part has no mass.
+        MotionStep? Step(double[] sides)
+        {
+            var linked = machine.Linked(part => masses[IndexOf(part)] is { } number ? sides[number] < 0 ? part.Low : sides[number] > 0 ? part.High : part.Value ?? Middle(part) : part.Value ?? part.High ?? part.Low);
+            if (linked is null)
+                return null;
+            var held = machine.Springs.Select(item =>
+            {
+                var at = spring.IndexOf(item);
+                return new JointSpring(item.Joint, Of(item.Stiffness, at < 0 ? 0 : Side(sides, springs[at].Stiffness)), item.FreePlace, Of(item.Damping, at < 0 ? 0 : Side(sides, springs[at].Damping)),
+                    Weakest(StateOf(item.Stiffness), StateOf(item.Damping)));
+            });
+            var motors = drives.OfType<Drive>().Select(item => item == drive && drive.Values is not null
+                ? item.Motor(OrderOf(item.Joint), Side(sides, own.Stall), Side(sides, own.Free), Side(sides, own.Friction), Side(sides, own.Rotor), Side(sides, own.Forward), Side(sides, own.Back))
+                : item.Motor(OrderOf(item.Joint)));
+            return new(linked, [.. held], [], null, null, ranges, [.. motors]);
+        }
+
+        // The word of the motion with its time steps. A motor that gives more than each effort of the motion follows its order, so only the middle run of such a motor is
+        // calculated, as a check of the program.
+        Verdict Follow(MotionStep step, double share, bool isMiddle)
+        {
+            var hasRoom = share < 1 - NearTheEnd;
+            if (!isMiddle && hasRoom)
+                return Verdict.Good;
+            // One run fails and one does not, or one run is late: the word is "depends" already.
+            if (!isMiddle && ((someFail && someFollow) || someLate))
+                return Verdict.Depends;
+            var gap = GapOf(joint);
+            FollowedOrder? found;
+            if (isMiddle)
+            {
+                if (followed is null && followFault is null)
+                {
+                    (var list, followFault) = FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
+                    followed = list?.ToArray();
+                }
+
+                found = followed?[joint];
+            }
+            else
+            {
+                (var list, var why) = FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
+                found = list?[joint];
+                fault ??= why;
+            }
+
+            stop.ThrowIfCancellationRequested();
+            if (found is null)
+                return Verdict.NotVerified;
+            // A joint that only holds is at the end of its order at each instant.
+            var word = found.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);
+            if (!hasRoom)
+                return word;
+            var agrees = found.Word(null, null) == Verdict.Good || found.Status <= ValueState.Supposed;
+            checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
+            return agrees ? Verdict.Good : Verdict.NotVerified;
+        }
+    }
+
+    private int IndexOf(MachinePart part) => machine.Parts.ToList().FindIndex(other => ReferenceEquals(other, part));
+
+    private static BodyMass? Middle(MachinePart part) => part is { Low: { } low, High: { } high }
+        ? new((low.Mass + high.Mass) / 2, high.Centre, (low.Inertia + high.Inertia) * 0.5) : null;
+
+    private HashSet<int> Carried(int joint)
+    {
+        HashSet<int> found = [machine.Joints[joint].Link.Child];
+        // A joint can be in the list before the one that carries it.
+        while (machine.Joints.Count(item => found.Contains(item.Link.Parent) && found.Add(item.Link.Child)) > 0)
+        {
+        }
+
+        return found;
+    }
+
+    private double TopSpeed(int joint) => OrderOf(joint) is var order ? order.Instants.Select(time => Math.Abs(order.Wanted(time, time)!.Value.Speed)).DefaultIfEmpty(0).Max() : 0;
+
+    // In m or rad.
+    private double? GapOf(int joint) => IsPivot(joint) ? motion.AllowedTurn is { } turn ? MachineDrives.Number(turn, "deg", "deg") * SineCosine.Degree : null : motion.AllowedGap / 1000;
+
+    private double SmallestGap() => new[] { GapOf(machine.Joints.ToList().FindIndex(joint => joint.Link.Kind == JointKind.Pivot) is var pivot and >= 0 ? pivot : 0), motion.AllowedGap / 1000 }
+        .Where(gap => gap > 0).Append(SmallGap).Min()!.Value;
+
+    // The joint can be anywhere in the play. With a play and no gap that the motion permits, nobody knows if it is too much.
+    private bool? HasGapForPlay(Drive drive)
+    {
+        if (drive.Values!.Play is not { } play)
+            return false;
+        return play == 0 || (GapOf(drive.Joint) is { } gap && play < gap);
+    }
+
+    private IEnumerable<ResultLine> Springs(IReadOnlyList<ResultLine> motors)
+    {
+        foreach (var spring in machine.Springs.Where(spring => IsMoving(spring.Joint)))
+        {
+            var name = $"spring {spring.Id}";
+            if (spring is not { Stiffness: { Low: not null, High: not null } stiffness, Largest: { Low: not null, High: not null } largest })
+            {
+                yield return new(name, Verdict.NotVerified, Supposed, []);
+                continue;
+            }
+
+            var order = OrderOf(spring.Joint);
+            var travel = order.Instants.Append(0).Max(time => Math.Abs(order.Wanted(time, time)!.Value.Value - spring.FreePlace));
+            var speed = TopSpeed(spring.Joint);
+            var (low, high) = (stiffness.Low.Value * travel, stiffness.High.Value * travel + (spring.Damping?.High ?? spring.Damping?.Value ?? 0) * speed);
+            var isSure = stiffness.State > ValueState.Supposed && largest.State > ValueState.Supposed && (speed == 0 || spring.Damping is { High: not null, State: > ValueState.Supposed });
+            var word = stiffness.State <= ValueState.Unconfirmed || largest.State <= ValueState.Unconfirmed ? Verdict.NotVerified
+                : low > largest.High ? Verdict.Refused
+                : high > largest.Low || !isSure || motors.Any(line => line.Verdict != Verdict.Good) ? Verdict.Depends : Verdict.Good;
+            yield return new(name, word, word switch { Verdict.Good => null, Verdict.Refused => TooMuchSpring, Verdict.NotVerified => Supposed, _ => high > largest.Low ? TooMuchSpring : isSure ? OthersNotGood : Supposed },
+                [new("highest effort of the spring", high, IsPivot(spring.Joint) ? "N.m" : "N")]);
+        }
+    }
+
+    private static string TextOf(MotionFault fault) => fault switch
+    {
+        MotionFault.NotSettled => $"{DiagnosticCodes.MotionStep}: two sizes of the time step do not give the same numbers",
+        MotionFault.TooFast or MotionFault.TooLarge => $"{DiagnosticCodes.MotionOutOfRange}: a speed or a place is above what the calculation can do",
+        MotionFault.UnknownValue => Supposed,
+        _ => $"{DiagnosticCodes.MotionNotSolved}: the calculation of the motion has no result ({fault})",
+    };
+
+    private static bool IsRange(LowHigh? value) => value is { Low: { } low, High: { } high } && high - low > Same * Math.Max(Math.Abs(low), Math.Abs(high));
+
+    private static ValueState StateOf(LowHigh? value) => value?.State ?? ValueState.Unknown;
+
+    private static ValueState Weakest(ValueState one, ValueState two) => one < two ? one : two;
+
+    private static double Side(double[] sides, int? number) => number is { } at ? sides[at] : 0;
+
+    // The value at a side: -1, 0 or 1. A value that is absent is 0, and the caller does not say "good".
+    private static double Of(LowHigh? value, double side) => value is null ? 0
+        : (side < 0 ? value.Low : side > 0 ? value.High : value.Value) ?? value.Value ?? (value.Low + value.High) / 2 ?? value.High ?? value.Low ?? 0;
+
+    // The motor of one joint with its transmission, or what stands for it.
+    private sealed class Drive
+    {
+        public Drive(Machine machine, int joint, double? volts)
+        {
+            Joint = joint;
+            var motors = machine.Motors.Where(motor => motor.Joint == joint).ToList();
+            MotorId = motors.Count == 1 ? motors[0].Id : null;
+            (Values, Fault) = Read(machine, joint, motors, volts);
+        }
+
+        public int Joint { get; }
+
+        public Guid? MotorId { get; }
+
+        public Sheet? Values { get; }
+
+        public string? Fault { get; }
+
+        public JointMotor Motor(JointOrder order, double stall = 0, double free = 0, double friction = 0, double rotor = 0, double forward = 0, double back = 0)
+        {
+            if (Values is not { } sheet)
+                return new(Joint, new(0, 0), SpeedLine.Of(AnyEffort, AnyEffort), order, ValueState.Standard);
+            var (side, line) = new Transmission(sheet.Ratio, Of(sheet.Forward, forward), Of(sheet.Back, back))
+                .AtJoint(SpeedLine.Of(Of(sheet.Stall, stall), Of(sheet.Free, free)), Of(sheet.Rotor, rotor), friction < 0 ? 0 : friction > 0 ? sheet.MostFriction : sheet.Friction);
+            return new(Joint, side, line, order, sheet.State);
+        }
+
+        private static (Sheet? Values, string? Fault) Read(Machine machine, int joint, List<MachineMotor> motors, double? volts)
+        {
+            var transmissions = machine.Transmissions.Where(item => item.Driver == joint || item.Driven == joint).ToList();
+            if (transmissions.Any(item => item.Driver != item.Driven))
+                return (null, MovesAnother);
+            if (motors.Count != 1)
+                return (null, motors.Count == 0 ? NoMotor : SeveralMotors);
+            if (transmissions.Count > 1)
+                return (null, SeveralTransmissions);
+            if (motors[0].IsStepper)
+                return (null, NoCurve);
+            var points = motors[0].Points;
+            if (points.Count == 0)
+                return (null, NoVoltage);
+            if (volts is null && points.Count > 1)
+                return (null, ChooseVoltage);
+            if (points.FirstOrDefault(point => volts is null || point.Volts == volts) is not { } point
+                || point.Volts < point.Limits.GetValueOrDefault("voltsLow")?.Value * (1 - Same) || point.Volts > point.Limits.GetValueOrDefault("voltsHigh")?.Value * (1 + Same))
+                return (null, OtherVoltage);
+            var transmission = transmissions.SingleOrDefault();
+            if (transmission is null && machine.Joints[joint].Link.Kind == JointKind.Slider)
+                return (null, NoTransmission);
+            if (transmission is { Forward: null } or { Back: null })
+                return (null, MechanicsWords.NoEfficiency);
+            if (point.RotorInertia is null || point.GearRatio is null)
+                return (null, NoInertiaValue);
+            return point.HoldFriction is null || point.SlideFriction is null ? (null, NoFrictionValue) : (new Sheet(point, transmission), null);
+        }
+    }
+
+    // The values of a motor for one joint, at the shaft of the motor.
+    private sealed class Sheet
+    {
+        private readonly IReadOnlyList<(LowHigh Effort, bool PartOfStall, double Seconds)> limits;
+        private readonly ShortEffort? shortEffort;
+
+        public Sheet(MotorPoint point, MachineTransmission? transmission)
+        {
+            (Ratio, Forward, Back) = (transmission?.Ratio ?? 1, transmission?.Forward ?? LowHigh.Exact(1), transmission?.Back ?? LowHigh.Exact(1));
+            (Stall, Free) = (WithSpread(point.StallTorque), WithSpread(point.FreeSpeed));
+            // The inertia of the sheet is before the gears.
+            Rotor = Product(Product(point.GearRatio!, point.GearRatio!), point.RotorInertia!);
+            MostFriction = Math.Max(Of(point.HoldFriction, 1), Of(point.SlideFriction, 1));
+            Friction = Of(point.SlideFriction, 0);
+            FrictionState = Weakest(point.HoldFriction!.State, point.SlideFriction!.State);
+
+            // In N.m for each A. The free current gives no effort.
+            var all = point.Limits;
+            var free = Of(point.FreeAmps, 0);
+            var forEachAmpere = Of(point.StallTorque, 0) / (Of(point.StallAmps, 0) - free);
+            LowHigh Effort(LowHigh current) => WithSpread(new(null, (Of(current, 0) - free) * forEachAmpere, null,
+                Weakest(current.State, Weakest(point.StallAmps.State, point.FreeAmps.State))));
+            var amperes = all.TryGetValue("ratedAmps", out var rated) ? Effort(rated) : null;
+            var torque = point.RatedTorque is { } typed ? new LowHigh(Of(typed, -1), Of(typed, 0), Of(typed, 1), typed.State) : null;
+            Rated = torque is null ? amperes : amperes is null ? torque
+                : new(Math.Min(torque.Low!.Value, amperes.Low!.Value), null, Math.Min(torque.High!.Value, amperes.High!.Value), Weakest(torque.State, amperes.State));
+
+            // A limit with no time acts at once.
+            List<(LowHigh, bool, double)> found = [];
+            if (all.TryGetValue("gearLimit", out var gears))
+                found.Add((new(Of(gears, -1), Of(gears, 0), Of(gears, 1), gears.State), false, 0));
+            if (all.TryGetValue("protectionPart", out var part))
+                found.Add((part, true, all.TryGetValue("protectionTime", out var seconds) ? Of(seconds, -1) : 0));
+            if (all.TryGetValue("protectionAmps", out var cut))
+                found.Add((Effort(cut), false, all.TryGetValue("protectionAmpsTime", out var seconds) ? Of(seconds, -1) : 0));
+            limits = found;
+            if (all.TryGetValue("shortTorque", out var most) && all.TryGetValue("shortTime", out var time) && Weakest(most.State, time.State) > ValueState.Supposed)
+                shortEffort = new(Of(most, -1), Of(time, -1));
+
+            Play = Slack(transmission is null ? LowHigh.Exact(0) : transmission.Play) + Slack(all.GetValueOrDefault("play")) * Math.Abs(Ratio);
+            State = new[] { Stall, Free, Rotor, Forward, Back }.Min(value => value.State);
+            State = Weakest(State, FrictionState);
+            LowHigh?[] used = [Rotor, Forward, Back, point.HoldFriction, point.SlideFriction, point.RatedTorque, .. all.Values];
+            IsNotSure = State <= ValueState.Supposed || used.OfType<LowHigh>().Any(value => value.Low is null || value.High is null || value.State <= ValueState.Supposed);
+        }
+
+        public double Ratio { get; }
+        public LowHigh Forward { get; }
+        public LowHigh Back { get; }
+        public LowHigh Stall { get; }
+        public LowHigh Free { get; }
+        public LowHigh Rotor { get; }
+        public double Friction { get; }
+
+        // The friction helps a motor that holds a load, and it is against one that lifts it. It changes with the heat and the grease, so its low side is 0.
+        public double MostFriction { get; }
+
+        public ValueState FrictionState { get; }
+        public LowHigh? Rated { get; }
+        public double? Play { get; }
+        public ValueState State { get; }
+        public bool IsNotSure { get; }
+
+        public double RatedAtJoint => (Rated is null ? 1 : Of(Rated, 0)) / Math.Abs(Ratio);
+
+        // The word for the efforts in time. The protection that cuts at a part of the blocked effort has the blocked effort of the run.
+        public Verdict TimeWord(MotorLoad load, double stall)
+        {
+            var gear = new Transmission(Ratio);
+            var forShort = shortEffort is { } effort ? effort with { Effort = effort.Effort / Math.Abs(Ratio) } : (ShortEffort?)null;
+            var timed = limits.Select(limit => gear.AtJoint(new TimedLimit(limit.PartOfStall ? WithSpread(new(null, Of(limit.Effort, 0) * Of(Stall, stall), null, Weakest(limit.Effort.State, Stall.State)))
+                : limit.Effort, limit.Seconds))).ToList();
+            // A limit with no time is for the highest effort, also when it is there for one instant.
+            Verdict[] words = [EffortInTime.Word(load.Efforts, load.Status, Rated is null ? null : gear.AtJoint(Rated), [.. timed.Where(limit => limit.Seconds > 0)], false, forShort),
+                .. timed.Where(limit => !(limit.Seconds > 0)).Select(limit => EffortInTime.Word(load.Efforts, load.Status, limit.Effort, [], true))];
+            return words.Contains(Verdict.NotVerified) ? Verdict.NotVerified : Verdicts.Worst(words);
+        }
+
+        private static double? Slack(LowHigh? value) => value is null || value.State <= ValueState.Supposed ? null : value.High ?? value.Value;
+
+        // The sides of the sheet, or the usual spread. The state stays: a supposed value stays supposed.
+        private static LowHigh WithSpread(LowHigh value) => IsRange(value) ? value
+            : new((1 - Spread) * Of(value, 0), Of(value, 0), (1 + Spread) * Of(value, 0), value.State);
+
+        // The product keeps an absent side absent.
+        private static LowHigh Product(LowHigh one, LowHigh two) => one.Times(two);
+    }
+}

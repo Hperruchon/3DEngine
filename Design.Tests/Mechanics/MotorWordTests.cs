@@ -56,7 +56,7 @@ public class MotorWordTests
     public void The_Rated_Effort_Of_A_Servo_Has_The_Words_Of_Case_DAT_103()
     {
         LowHigh Rated(MotorRow row) => TimedLimit.WithSpread(row.RatedEffort!.Value);
-        string WordOf(double effort, MotorRow row) => Word(EffortInTime.Word([(effort, 1)], Rated(row), [], noEnd: true));
+        string WordOf(double effort, MotorRow row) => Word(EffortInTime.Word([(effort, 1)], ValueState.Typed, Rated(row), [], noEnd: true));
         MotionCase.Judge("DAT-103.json", new()
         {
             ["7.4 V: low limit"] = Rated(Servo).Low!.Value,
@@ -72,7 +72,7 @@ public class MotorWordTests
 
     // The word of an effort that a function holds. The list of a hold with no duration has no known time, so no rule of 2 s acts.
     private static string Held(double effort, bool noEnd, MotorRow row) =>
-        Word(EffortInTime.Word([(effort, 0)], TimedLimit.WithSpread(row.RatedEffort!.Value), Protections(row), noEnd));
+        Word(EffortInTime.Word([(effort, 0)], ValueState.Typed, TimedLimit.WithSpread(row.RatedEffort!.Value), Protections(row), noEnd));
 
     [Fact]
     public void A_Held_Mass_Has_The_Words_Of_Case_MOT_35()
@@ -125,11 +125,11 @@ public class MotorWordTests
         var squares = efforts.Sum(part => part.Item1 * part.Item1 * part.Item2) / efforts.Sum(part => part.Item2);
         MotionCase.Judge("MOT-37.json", new() { ["mean"] = Math.Sqrt(squares) }, new Dictionary<string, string>
         {
-            ["word"] = Word(EffortInTime.Word(efforts, rated, Protections(Servo), noEnd: false)),
-            ["1 N.m for 2 s is typed: word for the effort"] = Word(EffortInTime.Word(efforts, rated, Protections(Servo), noEnd: false, new ShortEffort(1, 2))),
+            ["word"] = Word(EffortInTime.Word(efforts, ValueState.Typed, rated, Protections(Servo), noEnd: false)),
+            ["1 N.m for 2 s is typed: word for the effort"] = Word(EffortInTime.Word(efforts, ValueState.Typed, rated, Protections(Servo), noEnd: false, new ShortEffort(1, 2))),
         });
         // The store of 1 N.m for 1 s is too small: the 0.2 N.m of the 9 s take a part of it.
-        Assert.Equal(Verdict.Depends, EffortInTime.Word(efforts, rated, Protections(Servo), noEnd: false, new ShortEffort(1, 1)));
+        Assert.Equal(Verdict.Depends, EffortInTime.Word(efforts, ValueState.Typed, rated, Protections(Servo), noEnd: false, new ShortEffort(1, 1)));
     }
 
     [Fact]
@@ -174,24 +174,36 @@ public class MotorWordTests
             double[] slots = [.. Enumerable.Range(0, 1 + random.Next(6)).Select(_ => (double)(random.Next(2) == 0 ? 1 : -1) * random.Next(12))];
             LowHigh Limit(int least) => new(least + 0.5, null, least + 0.5 + random.Next(3), random.Next(12) == 0 ? ValueState.Supposed : ValueState.Sheet);
             var rated = Limit(1 + random.Next(3));
-            TimedLimit[] timed = [.. Enumerable.Range(0, random.Next(3)).Select(_ => new TimedLimit(Limit(5 + random.Next(4)), 1 + random.Next(4)))];
+            // A setting of a protection can be below the effort with no end.
+            TimedLimit[] timed = [.. Enumerable.Range(0, random.Next(3)).Select(_ => new TimedLimit(Limit(random.Next(9)), 1 + random.Next(4)))];
             var noEnd = random.Next(4) == 0;
             var typed = random.Next(2) == 0 ? new ShortEffort(4 + random.Next(8), 1 + random.Next(4)) : (ShortEffort?)null;
+            var status = random.Next(9) == 0 ? ValueState.Supposed : ValueState.Typed;
+            double[] first = random.Next(3) == 0 ? [random.Next(12)] : [], last = random.Next(3) == 0 ? [random.Next(12)] : [];
 
-            // For each limit, the smallest effort of the worst window. A limit that is longer than the motion has no window.
-            double? Worst(int seconds) => slots.Length < seconds ? null : Enumerable.Range(0, slots.Length - seconds + 1).Max(at => slots.Skip(at).Take(seconds).Min(Math.Abs));
-            var highest = slots.Max(Math.Abs);
-            var overs = timed.Select(limit => (Limit: limit.Effort, Worst: Worst((int)limit.Seconds))).Where(limit => limit.Worst is not null).ToList();
-            var expected = highest <= rated.Low && rated.State != ValueState.Supposed ? Verdict.Good
-                : noEnd ? highest <= rated.High ? Verdict.Depends : Verdict.Refused
-                : overs.Any(limit => limit.Worst > limit.Limit.High) ? Verdict.Refused
-                : typed is { } store && highest <= store.Effort && slots.Sum(slot => slot * slot) <= store.Effort * store.Effort * store.Seconds
-                    && overs.All(limit => limit.Worst <= limit.Limit.Low && limit.Limit.State != ValueState.Supposed) ? Verdict.Good
+            // For each limit, the smallest effort of the worst window. A limit that is longer than the motion has no window. A hold is no slot, or many.
+            Verdict Judge(TimedLimit limit, int held)
+            {
+                double[] all = [.. Enumerable.Repeat(first, held).SelectMany(hold => hold), .. slots, .. Enumerable.Repeat(last, held).SelectMany(hold => hold)];
+                var worst = all.Length < limit.Seconds ? -1 : Enumerable.Range(0, all.Length - (int)limit.Seconds + 1).Max(at => all.Skip(at).Take((int)limit.Seconds).Min(Math.Abs));
+                return worst > limit.Effort.High ? Verdict.Refused : worst > limit.Effort.Low || worst >= 0 && limit.Effort.State == ValueState.Supposed ? Verdict.Depends : Verdict.Good;
+            }
+            double[] holds = [.. first, .. last];
+            var highest = slots.Concat(holds).Max(Math.Abs);
+            var always = highest <= rated.Low && rated.State != ValueState.Supposed;
+            var stored = typed is { } store && highest <= store.Effort && slots.Sum(slot => slot * slot) <= store.Effort * store.Effort * store.Seconds && holds.All(hold => hold <= rated.Low);
+            var expected = noEnd
+                ? timed.Select(limit => limit.Effort).Append(rated).Any(limit => highest > limit.High) ? Verdict.Refused
+                    : always && timed.All(limit => highest <= limit.Effort.Low && limit.Effort.State != ValueState.Supposed) ? Verdict.Good : Verdict.Depends
+                : timed.Any(limit => Judge(limit, 0) == Verdict.Refused) ? Verdict.Refused
+                : (always || stored) && timed.All(limit => Judge(limit, 0) == Verdict.Good && Judge(limit, holds.Length > 0 ? 9 : 0) == Verdict.Good) ? Verdict.Good
                 : Verdict.Depends;
+            if (expected == Verdict.Good && status == ValueState.Supposed)
+                expected = Verdict.Depends;
 
             // The same efforts with slots that are cut in two.
-            var word = EffortInTime.Word([.. slots.SelectMany(slot => new[] { (slot, 0.25), (slot, 0.75) })], rated, timed, noEnd, typed);
-            Assert.Equal(expected, word);
+            var word = EffortInTime.Word([.. first.Select(hold => (hold, 0.0)), .. slots.SelectMany(slot => new[] { (slot, 0.25), (slot, 0.75) }), .. last.Select(hold => (hold, 0.0))], status, rated, timed, noEnd, typed);
+            Assert.True(expected == word, $"{expected}, not {word}: {string.Join(' ', slots)} held {string.Join(' ', holds)}, no end {noEnd}");
             seen[word] = seen.GetValueOrDefault(word) + 1;
         }
         Assert.All([Verdict.Good, Verdict.Depends, Verdict.Refused], word => Assert.True(seen[word] > 1000, $"{word}: {seen[word]}"));

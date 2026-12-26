@@ -29,6 +29,11 @@ public sealed class MachineReaderTests
     {
         private readonly IGeometryBackend backend;
 
+        public IGeometryBackend Backend => backend;
+
+        // The project of a host.
+        public Project(DocumentSession session, IGeometryBackend given) => (Session, backend) = (session, given);
+
         public Project(IQueryHandler? calculation = null, IGeometryBackend? own = null)
         {
             backend = own ?? new InProcessMeshBackend();

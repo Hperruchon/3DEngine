@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 53 queries
+**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 54 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 72 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -47,6 +47,10 @@ adds it.
 Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges`,
 `RoundEdges`), B4.4 (`HollowBody`), B5.3 (`CutForLid`, `CreateLid`, `SetLid`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
+
+`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper, a machine on a floor (S7.12) and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
+friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
+Its answer is not in the window yet (S3.7).
 
 `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
 It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.

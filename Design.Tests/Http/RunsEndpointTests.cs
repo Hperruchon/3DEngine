@@ -8,6 +8,7 @@ using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Geometry;
 using Design.Tests.Analysis;
+using Design.Tests.Mechanics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +36,7 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         Directory.Delete(_folder, recursive: true);
     }
 
-    private async Task Serve(bool toFork = false)
+    private async Task Serve(bool toFork = false, bool isEmpty = false)
     {
         _host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(Path.Combine(_folder, "box.3de")), forks: () => new InProcessMeshBackend()) { CommandsToFork = toFork };
         _host.QueryRegistry.Register(_calculation);
@@ -47,7 +48,8 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         _app.MapDesignSurface();
         await _app.StartAsync();
         _http = _app.GetTestClient();
-        Assert.Equal(CommandStatus.Applied, (await _host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 })).Status);
+        if (!isEmpty)
+            Assert.Equal(CommandStatus.Applied, (await _host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 })).Status);
     }
 
     private async Task<(HttpStatusCode Status, JsonElement Body)> Send(HttpMethod method, string route, string? json = null)
@@ -161,5 +163,32 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         var done = await Until((await Send(HttpMethod.Post, "/runs", Question)).Body.GetProperty("id").GetString()!, "done");
         Assert.Equal(JsonValueKind.Null, done.GetProperty("saved").ValueKind);
         Assert.Equal("the result of the person", File.ReadAllText(kept));
+    }
+
+    // ADR-0815 (row S3.6, TASK-1640): what an agent does with a motor that is too weak. It reads the word of the run, changes the sheet of the motor and asks again.
+    [Fact]
+    public async Task An_Agent_Finds_A_Weak_Motor()
+    {
+        await Serve(isEmpty: true);
+        var carriage = await CheckMotionTests.Build("0.02", given: new MachineReaderTests.Project(_host.Session, _host.Backend));
+        var question = $"{{\"query\":\"CheckMotion\",\"schemaVersion\":1,\"parameters\":{{\"motionId\":\"{carriage.Motion}\"}}}}";
+        async Task<JsonElement> Ask()
+        {
+            var (status, run) = await Send(HttpMethod.Post, "/runs", question);
+            Assert.True(status == HttpStatusCode.Created, run.ToString());
+            return await Until(run.GetProperty("id").GetString()!, "done");
+        }
+
+        static JsonElement MotorOf(JsonElement run) => run.GetProperty("result").GetProperty("lines").EnumerateArray().Single(line => line.GetProperty("name").GetString()!.StartsWith("motor", StringComparison.Ordinal));
+
+        var weak = await Ask();
+        Assert.Equal(("refused", "refused"), (weak.GetProperty("verdict").GetString(), MotorOf(weak).GetProperty("verdict").GetString()));
+
+        await carriage.Project.Do(new SetMotorCommand { MotorId = carriage.Motor, JointId = carriage.Slider, SheetId = await carriage.Project.Sheet("component", CheckMotionTests.Motor("0.4", "750", "1/min", "0.2")) });
+        var old = (await Send(HttpMethod.Get, $"/runs/{weak.GetProperty("id").GetString()}")).Body;
+        Assert.Equal((true, "not-verified"), (old.GetProperty("stale").GetBoolean(), old.GetProperty("verdict").GetString()));
+
+        var strong = await Ask();
+        Assert.Equal(("good", true), (strong.GetProperty("verdict").GetString(), strong.GetProperty("saved").GetBoolean()));
     }
 }
