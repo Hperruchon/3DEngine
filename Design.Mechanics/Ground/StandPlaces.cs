@@ -78,6 +78,8 @@ public sealed class StandPlaces
         foreach (var (_, point, _) in kept)
         {
             var shapes = new GroundShapes([point]);
+            if (point.Radius > 0)
+                HighestRound = Math.Max(HighestRound ?? double.NegativeInfinity, up.Dot(point.Centre));
             if (point.Axis is not null && shapes.Spread(0, 0, still) <= Touch)
                 spots.AddRange(Enumerable.Range(0, GroundShapes.SpotCount).Select(spot => shapes.At(0, spot, 0, still).Place));
             else
@@ -102,6 +104,9 @@ public sealed class StandPlaces
 
     // The solid whose flat faces on the floor can be the drawing of a round face, or null.
     public int? LooksRound { get; }
+
+    // The highest centre of a round face that touches, along the normal of the floor, or null. A machine with a lower mass centre can roll back on this face and stay.
+    public double? HighestRound { get; }
 
     // False: the places that touch are on one line or at one point.
     public bool HasArea => sides.Count > 2;

@@ -9,12 +9,12 @@ using Design.Values;
 namespace Design.Core.Mechanics;
 
 // One body of the machine. With no shape, Word says why, and Corners are the corners of its box, when it has one. Friction is the one before a slip.
-internal sealed record StanceBody(Guid Id, bool IsExcluded, bool CountsInTheMass, SolidShape? Shape, string? Word, IReadOnlyList<Vector3D> Corners, UnitQuaternion Turn, Vector3D Position,
+internal sealed record StanceBody(Guid Id, bool CountsInTheMass, SolidShape? Shape, string? Word, IReadOnlyList<Vector3D> Corners, UnitQuaternion Turn, Vector3D Position,
     string? Pair, string? Surface, LowHigh? Friction);
 
 // ADR-0818 (row S7.12): what the check of a machine at rest reads from the project, in the section of the session. The machine is the one of a motion that holds the body and
-// has no order. Near names the other bodies that can touch the machine.
-internal sealed record StanceReading(MachineReading Machine, IReadOnlyList<StanceBody> Bodies, IReadOnlyList<Guid> Near, IReadOnlyList<string> FrictionConditions);
+// has no order. Near names the other bodies that can touch the machine, and Excluded the ones among them that a person took out with the role "excluded".
+internal sealed record StanceReading(MachineReading Machine, IReadOnlyList<StanceBody> Bodies, IReadOnlyList<Guid> Near, IReadOnlyList<Guid> Excluded, IReadOnlyList<string> FrictionConditions);
 
 internal static class StanceReader
 {
@@ -50,19 +50,17 @@ internal static class StanceReader
             var place = Placements.Of(one);
             var length = Math.Sqrt(place.Qw * place.Qw + place.Qx * place.Qx + place.Qy * place.Qy + place.Qz * place.Qz);
             var box = MachineReach.BoxOf(document, backend, one);
-            var isExcluded = one.RoleOrPrint == BodyRecord.Excluded;
-            if (!isExcluded)
-                boxes.Add(box);
-            var shape = isExcluded || machine.Floor is null ? new(null) : RealShape.Of(document, backend, one, default);
+            boxes.Add(box);
+            var shape = machine.Floor is null ? new(null) : RealShape.Of(document, backend, one, default);
             var contact = machine.Contacts.FirstOrDefault(contact => contact.BodyId == one.Handle.Id);
-            bodies.Add(new(one.Handle.Id, isExcluded, one.RoleOrPrint == BodyRecord.Print, shape.Shape, shape.Face is null ? shape.Word : $"{shape.Word} ({shape.Face})",
+            bodies.Add(new(one.Handle.Id, one.RoleOrPrint == BodyRecord.Print, shape.Shape, shape.Face is null ? shape.Word : $"{shape.Word} ({shape.Face})",
                 box is { } known ? Corners(known) : [], new(place.Qw / length, place.Qx / length, place.Qy / length, place.Qz / length), new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3,
                 contact?.Pair, contact?.Surface, contact?.Start));
         }
 
-        var near = document.Bodies.Where(body => !own.Contains(body.Handle.Id) && body.RoleOrPrint != BodyRecord.Excluded)
-            .Where(body => MachineReach.BoxOf(document, backend, body) is not { } box || boxes.Any(mine => mine is not { } known || AreNear(known, box))).Select(body => body.Handle.Id);
-        return new(machine, bodies, [.. near], [.. bodies.Select(body => body.Pair).Distinct().SelectMany(pair => SurfaceFriction.Conditions(document, pair)).Distinct()]);
+        var near = document.Bodies.Where(body => !own.Contains(body.Handle.Id))
+            .Where(body => MachineReach.BoxOf(document, backend, body) is not { } box || boxes.Any(mine => mine is not { } known || AreNear(known, box))).ToLookup(body => body.RoleOrPrint == BodyRecord.Excluded, body => body.Handle.Id);
+        return new(machine, bodies, [.. near[false]], [.. near[true]], [.. bodies.Select(body => body.Pair).Distinct().SelectMany(pair => SurfaceFriction.Conditions(document, pair)).Distinct()]);
     }
 
     private static Vector3D[] Corners((Vector3D Low, Vector3D High) box)

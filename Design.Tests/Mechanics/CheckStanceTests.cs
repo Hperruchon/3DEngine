@@ -72,6 +72,8 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
 
         // The side is at 10 mm from the mass centre, and the mass centre is 30 mm high: atan(1/3), and one third of the weight.
         Assert.Equal((18.4, 10, 0.32), (Number(answer, StanceCheck.Limits, "the floor can lean"), Number(answer, StanceCheck.Limits, "the margin"), Number(answer, StanceCheck.Limits, "the push at the mass centre that tips")));
+        // The lowest friction of the sheet is 0.2.
+        Assert.Equal(0.19, Number(answer, StanceCheck.Limits, "the push at the mass centre that makes it slide"));
         Assert.Equal(0.01, Number(answer, StanceCheck.Grip, "the friction that it needs"));
         Assert.NotEmpty(answer.SelfChecks);
     }
@@ -137,6 +139,68 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
 
         // Each body of the machine gives the same answer.
         Assert.Equal(answer.Lines[0].Reason, (await Check(project, beam)).Lines[0].Reason);
+    }
+
+    // Each thing here can change the word of the numbers, so the check names it. The arm needs 1.0784 N.m, and its load is over (210 to 230, 40 to 60).
+    [Fact]
+    public async Task What_Can_Change_The_Word_Of_A_Joint_Is_Never_Forgotten()
+    {
+        async Task<(MachineReaderTests.Project Project, Guid Base, Guid Beam)> Arm(string? rated)
+        {
+            var project = await Floor();
+            var (ground, beam) = (await Box(project, (0, 0, 0), (40, 40, 200), rated is null ? "100" : "20000"), await Box(project, (20, 40, 90), (200, 20, 20), rated is null ? "500" : "99.2"));
+            var pivot = await project.Join(JointRecord.Pivot, ground, "+y", beam);
+            if (rated is null)
+                return (project, ground, beam);
+            await project.Join(JointRecord.Fixed, beam, "+x", await Box(project, (210, 40, 90), (20, 20, 20), "500"));
+            await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", CheckMotionTests.Motor("3", "60", "1/min", rated)), JointId = pivot }, "motorId");
+            return (project, ground, beam);
+        }
+
+        // The arm falls when it is alone, and a joint with no motor can still be stiff.
+        var (loose, foot, _) = await Arm(null);
+        Says(await Check(loose, foot), Verdict.NotVerified, "Not known: " + MotionCheck.NoMotor);
+
+        // The motor is too weak, and a body under the load can carry it.
+        var (weak, stand, _) = await Arm("0.8");
+        Says(await Check(weak, stand), Verdict.Refused, "It does not hold: ");
+        var support = await Box(weak, (210, 40, 0), (20, 20, 90));
+        Says(await Check(weak, stand), Verdict.NotVerified, "Not known: " + StanceCheck.Neighbour);
+
+        // A person took this body out: the check answers with no regard to it, and says so.
+        await weak.Do(new SetBodyRoleCommand { BodyId = support, Role = "excluded" });
+        var without = await Check(weak, stand);
+        Says(without, Verdict.Refused, "It does not hold: ");
+        Assert.Contains($"{StanceCheck.LeftOut}: {support}", without.NotCounted);
+
+        // A joined body with this role has a mass, and the mass does not count.
+        var (heavy, root, beam) = await Arm("1.2");
+        Says(await Check(heavy, root), Verdict.Good, "It stands: ");
+        var block = await Box(heavy, (0, -40, 100), (40, 40, 40), "90000");
+        await heavy.Join(JointRecord.Fixed, root, "-y", block);
+        await heavy.Do(new SetBodyRoleCommand { BodyId = block, Role = "excluded" });
+        foreach (var body in new[] { root, beam })
+            Says(await Check(heavy, body), Verdict.Depends, "It depends: " + StanceCheck.NoRole);
+    }
+
+    // The mass centre is 40 mm below the centre of the ball and 1 mm beside it: the body turns by atan(1/40) and stays. Over the centre of the ball, it falls.
+    [Theory]
+    [InlineData(40, 50, Verdict.Depends, "It depends: it can roll on its round face")]
+    [InlineData(-10, 5, Verdict.Refused, "It falls: ")]
+    public async Task A_Ball_With_A_Low_Mass_Centre_Rolls_Back(double centre, double radius, Verdict word, string start)
+    {
+        var project = await Floor();
+        var body = await Box(project, (-10, -10, radius - centre - 10), (20, 20, 20));
+        await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "ball", CentreX = 1, CentreY = 0, CentreZ = centre, Radius = radius, Surface = "pla" });
+        Says(await Check(project, body), word, start);
+    }
+
+    [Fact]
+    public async Task A_Supposed_Mass_Gives_The_Numbers_And_The_Word_It_Depends()
+    {
+        var project = await Floor();
+        Says(await Check(project, await Pla(project, await project.Box((-10, -20, 0), (20, 40, 60), "100", "supposed"))), Verdict.Depends,
+            "It depends: one of the values is only supposed. With it, it tips when the floor leans 18.4 deg more");
     }
 
     // The second box is beside the first one and does not touch the floor. The mass centre goes over the edge when it is heavier than the first one.

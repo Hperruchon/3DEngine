@@ -71,6 +71,8 @@ One query gives the answer for a machine at rest: the word, the limit and the re
 - 2026-12-26: five planted faults on the words, each caught: an unknown that a fall hides, no change of the start, a supposed friction that counts as measured, a
   near body that is forgotten, and one mass only for the effort of a joint. The third one passed first, so a test was added.
 - 2026-12-26: the ground in `CheckMotion` is too large for the same row. It is the row S7.18, and S7.15 and S8.8 now need S7.18.
+- 2026-12-26: the reviewer calculated the box and the arm again: the same numbers. It found one false "it stands" (a joined body with the role "excluded", 90 kg) and three
+  false "it falls" or "it does not hold" (a support beside a weak motor, a joint with no motor, a ball with a low mass centre). They are corrected, and each input is a test.
 
 ## Outcome
 Status: Active

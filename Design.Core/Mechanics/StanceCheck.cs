@@ -28,6 +28,7 @@ internal sealed class StanceCheck
     public const string SeemsRound = "a body seems round, and its file has only flat faces: say if it is a wheel, a ball or really flat";
     public const string UnknownShape = "nobody knows with which shape a body near the floor touches it";
     public const string Neighbour = "another body is near and is not joined: it can carry the machine or push it";
+    public const string LeftOut = "a body near the machine with the role excluded";
     public const string NoHighMass = "the highest mass of a body is not known";
     public const string NoRole = "the mass of a body that does not count can change the balance";
     public const string HasSpring = "a spring acts on a joint, and this check does not calculate it yet";
@@ -74,7 +75,7 @@ internal sealed class StanceCheck
     {
         var check = new StanceCheck(machine, reading, stop);
         var first = check.First();
-        return new([first, .. check.lines]) { NotCounted = [.. reading.FrictionConditions.Select(condition => "a floor that is not as in its sheet: " + condition), .. AlwaysNotCounted], SelfChecks = check.checks };
+        return new([first, .. check.lines]) { NotCounted = [.. reading.Excluded.Select(id => Names(LeftOut, [id])), .. reading.FrictionConditions.Select(condition => "a floor that is not as in its sheet: " + condition), .. AlwaysNotCounted], SelfChecks = check.checks };
     }
 
     private void Add(string name, Verdict word, string reason, params IReadOnlyList<ResultNumber> numbers) => lines.Add(new(name, word, reason, numbers));
@@ -83,11 +84,11 @@ internal sealed class StanceCheck
 
     private ResultLine First()
     {
-        foreach (var finding in machine.Findings)
+        // The role of a body has one line of its own, so the answer is the same from each body of the machine.
+        foreach (var finding in machine.Findings.Where(finding => finding.Kind != MachineWords.NotCounted))
             Add(Names(finding.Kind, finding.Ids), finding.Best, finding.Reasons.Count > 0 ? $"{finding.Kind}: {string.Join("; ", finding.Reasons)}" : finding.Kind);
-        foreach (var body in reading.Bodies.Where(body => !body.CountsInTheMass && !body.IsExcluded && !machine.Findings.Any(finding => finding.Kind == MachineWords.NotCounted
-            && finding.Best == Verdict.Depends && finding.Ids.Contains(body.Id))))
-            Add(Names(MachineWords.NotCounted, [body.Id]) + " (at rest)", Verdict.Depends, NoRole);
+        foreach (var body in reading.Bodies.Where(body => !body.CountsInTheMass))
+            Add(Names(MachineWords.NotCounted, [body.Id]), Verdict.Depends, NoRole);
         if (machine.Parts.Where(part => part.High is null).Select(part => part.BodyId).OfType<Guid>().ToList() is { Count: > 0 } heavy)
             Add(Names(NoHighMass, heavy), Verdict.Depends, NoHighMass);
         if (reading.Near.Count > 0)
@@ -123,7 +124,7 @@ internal sealed class StanceCheck
 
         // The shapes that can touch the floor.
         var (solids, others, hidden) = (new List<StandSolid>(), new List<Vector3D>(), new List<StanceBody>());
-        foreach (var body in reading.Bodies.Where(body => !body.IsExcluded))
+        foreach (var body in reading.Bodies)
         {
             var grip = body.Friction!;
             if (body.Shape is { } shape)
@@ -215,7 +216,12 @@ internal sealed class StanceCheck
         Vector3D[] centres = manyMasses ? [] : [.. Enumerable.Range(0, 1 << unsure.Length).Select(corner => Centre(Corner(corner)))];
         double[] arms = [.. sides.Select(side => manyMasses ? places.Arm(side, centre) + shift : centres.Max(one => places.Arm(side, one)))], slack = [.. arms.Select(arm => Both * (Turn * arm + Move))];
         var stands = places.HasArea && sides.All(side => worst[side].Inside > slack[side]);
-        var falls = sides.Length == 0 ? unsure.Length == 0 : sides.Any(side => End(side, -1).Inside < (places.HasArea ? -slack[side] : 0));
+        var outside = sides.Length == 0 ? unsure.Length == 0 : sides.Any(side => End(side, -1).Inside < (places.HasArea ? -slack[side] : 0));
+
+        // On a round face, a machine with a mass centre lower than the centre of this face rolls until it is over the place that touches.
+        var lowest = manyMasses ? up.Dot(centre) - shift : centres.Min(up.Dot);
+        var settles = places.HighestRound is { } top && lowest < top - StandPlaces.Touch;
+        var falls = outside && !settles;
 
         // The joints: what holds each one.
         var motors = new List<StandMotor>();
@@ -261,7 +267,7 @@ internal sealed class StanceCheck
         }
 
         // A thing that nobody knows, or a body whose mass does not count, can also be what holds the machine.
-        var unknown = lines.Any(line => line.Verdict == Verdict.NotVerified && !line.Name.StartsWith("the hold of a joint", StringComparison.Ordinal));
+        var unknown = lines.Any(line => line.Verdict == Verdict.NotVerified);
         var unsaid = lines.Any(line => line.Verdict == Verdict.Depends);
         Verdict Said(Verdict word) => word != Verdict.Refused ? word : unknown ? Verdict.NotVerified : unsaid ? Verdict.Depends : word;
 
@@ -277,7 +283,7 @@ internal sealed class StanceCheck
         var tips = Common(item => item.Limit == StandLimit.Tips) ?? Verdict.NotVerified;
         var rocks = tips == Verdict.Refused && places.RocksBy(centre, weight) is { } tangent && tangent < Rocks ? tangent : (double?)null;
         RepeatedRuns? runs = null;
-        if (places.HasArea && tips != Verdict.NotVerified && !stands && !falls)
+        if (places.HasArea && tips != Verdict.NotVerified && !stands && !outside)
         {
             runs = Repeat(places, weight, up, low, high, middle, unsure);
             var (fallen, all) = (runs.Refused.Count, runs.Words.Count);
@@ -288,6 +294,9 @@ internal sealed class StanceCheck
         }
         else if (rocks is not null || tips == Verdict.Refused && !falls || tips == Verdict.Good && !stands)
             tips = Verdict.Depends;
+        if (settles && tips == Verdict.Refused)
+            tips = Verdict.Depends;
+        var isOutside = tips == Verdict.Refused;
         tips = Said(tips);
 
         var typicalAnswer = answers[0];
@@ -299,7 +308,7 @@ internal sealed class StanceCheck
         var numbers = new List<ResultNumber> { new("the slope of the floor", Round(slope, 2), "deg") };
         var (grip, most, isKnown) = Friction(places, solids);
         string? limit = null;
-        if (stands && tips == Verdict.Good)
+        if (stands && tips is Verdict.Good or Verdict.Depends)
         {
             var sine = sides.Min(side => manyMasses ? worst[side].Inside / arms[side] : centres.Min(one => places.Inside(side, one, weight) / places.Arm(side, one)));
             var lean = Angle(Math.Sqrt(1 - sine * sine), sine);
@@ -330,15 +339,17 @@ internal sealed class StanceCheck
             Verdict.NotVerified => ("Not known", unknown ? "a thing that is not known can hold it: see the other lines" : MachineWords.NoMass),
             _ => ("It depends", rocks is { } by ? $"it rocks by {Text(Angle(1, by), 1, true)} deg onto another place"
                 : runs is not null ? "a small change of its place or of its masses can make it fall"
+                : settles && outside ? "it can roll on its round face and stay in another place"
+                : limit is not null ? $"one of the values is only supposed. With it, {limit}"
                 : !places.HasArea ? "it touches the floor on one line or at one point, so a small push makes it tip or roll"
-                : unsaid ? "its mass centre is outside of the places that touch, and another line can change this" : "its mass centre is too near to the edge of the places that touch"),
+                : isOutside ? "its mass centre is outside of the places that touch, and another line can change this" : "its mass centre is too near to the edge of the places that touch"),
         };
         Add(Limits, tips, sentence, numbers);
         var slips = Said(Common(item => item.Limit == StandLimit.Slips) ?? Verdict.NotVerified);
         Slides(typicalAnswer, slips, grip, most, isKnown);
         foreach (var (joint, name) in held)
             Joint(joint, name, motors.Single(motor => motor.Joint == joint).Rated, answers[0], answers[cases.Count..], manyMasses,
-                Common(item => item.Limit == StandLimit.Motor && item.Place == joint));
+                Common(item => item.Limit == StandLimit.Motor && item.Place == joint) is { } hold ? Said(hold) : null);
         if (typicalAnswer.Feet.Count is > 0 and <= MostLoads)
             Add(Loads, tips, Loads, [.. places.Points.Select((point, i) => (point, Load: typicalAnswer.Feet[i])).Where(one => one.point.IsFoot).SelectMany(one => new ResultNumber[]
             {
@@ -398,6 +409,7 @@ internal sealed class StanceCheck
         {
             Verdict.Good => $"the motor holds the joint: it needs {Text(need, 4, true)} {unit} at most, and it can give {Text(rated.Low!.Value, 4)} {unit} with no end",
             Verdict.Refused => $"the motor cannot hold the joint: it needs up to {Text(need, 4, true)} {unit}, and it can give {Text(rated.High!.Value, 4)} {unit} with no end",
+            Verdict.NotVerified => $"it needs up to {Text(need, 4, true)} {unit}, and a thing that is not known can change this",
             _ => $"the motor holds the joint in some cases only: it needs up to {Text(need, 4, true)} {unit}",
         }, numbers);
     }
