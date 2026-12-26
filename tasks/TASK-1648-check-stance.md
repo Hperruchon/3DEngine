@@ -1,7 +1,7 @@
 ---
 id: 1648
 title: The word of a machine at rest on the floor
-status: Active
+status: Done
 phase: S7.12
 opened: 2026-12-26
 depends-on: [1640, 1646]
@@ -64,7 +64,7 @@ One query gives the answer for a machine at rest: the word, the limit and the re
 - [x] A floor that nobody knows gives "it depends" with the friction that the machine needs (K46).
 - [x] A thing that is not known gives "not verified", also when the numbers say that the machine falls.
 - [x] The first line is a sentence for a person, and each run with no number is named.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range.
 
 ## Progress
 - 2026-12-26: the code exists. A judge pushes 24 random machines with its own calculation and finds the same words: 6 stand, 16 fall and 2 depend.
@@ -77,10 +77,10 @@ One query gives the answer for a machine at rest: the word, the limit and the re
   wheels falls, and the line of a weak motor says that another line can change it.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.770
 
 ## Method
 Mechanical: the documents, the line of the catalog and the list of the code that waits.
 Judgement:  the start changes by 0.1 mm and 0.1 degree. A body within 1 mm that no joint holds stops the word.
 Weakest:    the push is at the mass centre only. The query says so in `notCounted`.
-Self-review: the diff was read before the review.
+Self-review: the diff was read before the review. No agent read the last correction (the wheels and one sentence); its two inputs are tests.
