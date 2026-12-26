@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 65 of the 125 commands and 27 of the 59 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 60 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 65 of the 127 commands and 27 of the 60 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 62 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -38,7 +38,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
 - electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
-  `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
+  `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
@@ -73,7 +73,7 @@ The faces of a body outside its given ball or wheel must be more than 1 mm over 
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
 It gives the heat of a linear regulator but does not judge it, and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
-`CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. No sheet of the library gives the place of a plug, so a person or the agent must write it.
+`CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. The path of a wire is a line: no part shows it in the scene, in a drawing or in an export. No sheet of the library gives the place of a plug, so a person or the agent must write it.
 `CheckBoxHeat` knows a box of PLA with flat sides at right angles and one space. A round, slanted or divided box gives "pas vérifié", and so does a post or a rib that goes more than 5 mm into the space. The warmer air of a narrow channel at a wall, or of a pocket smaller than 2 % of a side, is not calculated. The high end counts only the heat that goes straight through the walls behind the space, so a small box with thick walls gets "ça dépend" more often than necessary. A box with an opening or a round edge never gets "refusé". It gives the air of the box, and not the heat of one part. `CheckElectric` does not take this air by itself.
 The body of an electric part from its sheet is the outside block that the maker prints. The source of each form says what is not in it, such as a cable, a plug or an ear. A clearance with it does not see these things. Its role is `context`, so its mass is not in the mass of a machine, and the stance then says at best "depends". A part of the library whose maker prints no size has no body.
 The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.

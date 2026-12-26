@@ -1,13 +1,13 @@
 ---
 id: 0813
 title: A project keeps its connections, and the check of the electricity gives a word to each line
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0812']
-amended-by: []
+amended-by: ['0834']
 enforced-by: Design.Tests/Wiring/CheckElectricTests.cs
 notes: Row S5.6, TASK-1635. It adds three records to Design.Contracts, so another agent reviews it (ADR-0289).
 ---

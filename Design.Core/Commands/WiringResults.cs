@@ -17,7 +17,7 @@ internal static class WiringResults
 
     // The law of the heat of a wire knows the air from 0 to 70 degrees.
     private const int WarmestAir = 70;
-    private const int LongestMillimetres = 100_000;
+    public const int LongestMillimetres = 100_000;
     private const int MostMinutes = 1_000_000;
 
     public static IReadOnlyDictionary<string, FieldSchema> ConnectionOutputs { get; } = Output("connectionId");
@@ -30,7 +30,7 @@ internal static class WiringResults
         ["connectionIds"] = new("array"),
     };
 
-    public static IReadOnlyDictionary<string, FieldSchema> RemovedOutputs { get; } = new Dictionary<string, FieldSchema> { ["connectionIds"] = new("array") };
+    public static IReadOnlyDictionary<string, FieldSchema> RemovedOutputs { get; } = new Dictionary<string, FieldSchema> { ["connectionIds"] = new("array"), ["wirePathIds"] = new("array") };
 
     public static CommandHandlerResult Connect(ConnectPinsCommand connect, Document document)
     {
@@ -61,6 +61,8 @@ internal static class WiringResults
                 return CarrierRefused($"The connection is a wire of the cable '{wire.CableId}', so its carrier is '{ConnectionRecord.Cable}' and its sheet stays. Disconnect the cable and connect another one");
             if ((wire.CableId is null ? CarrierFault(document, after) : null) is { } carrier)
                 return carrier;
+            if (after.Carrier == ConnectionRecord.Plug && WirePathResults.Of(document, wire) is { } path)
+                return CarrierRefused($"The wire has the drawn path '{path.Id}', and the carrier 'plug' has no wire. Remove the path first");
             if (TextFault(after) is { } text)
                 return text;
             if (after != wire)
@@ -75,14 +77,19 @@ internal static class WiringResults
     public static CommandHandlerResult Disconnect(DisconnectPinsCommand disconnect, Document document)
     {
         var wires = Wires(document, disconnect.ConnectionId);
-        return wires.Count == 0 ? NotFound(document, disconnect.ConnectionId) : CommandHandlerResult.Success(RemovedNames(wires), changes: Removal(document, wires, null));
+        if (wires.Count == 0)
+            return NotFound(document, disconnect.ConnectionId);
+        var (paths, changes) = Removal(document, wires, null);
+        return CommandHandlerResult.Success(
+            new Outputs(new Dictionary<string, object?> { ["connectionIds"] = wires.Select(wire => wire.Id).ToList(), ["wirePathIds"] = paths }), changes: changes);
     }
 
-    // Item 7: a component leaves with its connections, and the answer names each one.
-    public static (IReadOnlyList<ConnectionRecord> Wires, IReadOnlyList<RecordChange> Changes) OfRemovedComponent(Document document, Guid componentId)
+    // Item 7, and ADR-0834 item 2: a component leaves with its connections and their paths, and the answer names each one.
+    public static (IReadOnlyList<ConnectionRecord> Wires, IReadOnlyList<Guid> Paths, IReadOnlyList<RecordChange> Changes) OfRemovedComponent(Document document, Guid componentId)
     {
         List<ConnectionRecord> wires = [.. Connections(document).Where(wire => wire.ComponentA == componentId || wire.ComponentB == componentId)];
-        return (wires, Removal(document, wires, componentId));
+        var (paths, changes) = Removal(document, wires, componentId);
+        return (wires, paths, changes);
     }
 
     public static CommandHandlerResult SetConditions(SetElectricConditionsCommand set, Document document)
@@ -176,27 +183,25 @@ internal static class WiringResults
     private static bool SamePins(ConnectionRecord a, ConnectionRecord b)
         => (a.ComponentA, a.PinA, a.ComponentB, a.PinB) == (b.ComponentA, b.PinA, b.ComponentB, b.PinB) || (a.ComponentA, a.PinA, a.ComponentB, a.PinB) == (b.ComponentB, b.PinB, b.ComponentA, b.PinA);
 
-    // The looks at the pins of the component and of each cable that leaves go with them.
-    private static List<RecordChange> Removal(Document document, IReadOnlyList<ConnectionRecord> wires, Guid? componentId)
+    // The looks at the pins of the component and of each cable that leaves go with them. A path with no wire goes too, and Paths names it.
+    private static (IReadOnlyList<Guid> Paths, IReadOnlyList<RecordChange> Changes) Removal(Document document, IReadOnlyList<ConnectionRecord> wires, Guid? componentId)
     {
         var gone = wires.Select(wire => wire.Id).ToHashSet();
         var kept = Connections(document).Where(wire => !gone.Contains(wire.Id)).Select(wire => wire.CableId).ToHashSet();
         var owners = wires.Select(wire => wire.CableId).Where(cable => cable is not null && !kept.Contains(cable)).Append(componentId).ToHashSet();
-        return [.. wires.Select(wire => RecordChange.Removed<ConnectionRecord>(wire.Id)),
-            .. ((IDocumentView)document).Records<PinOrderRecord>().Where(order => owners.Contains(order.OwnerId)).OrderBy(order => order.Id).Select(order => RecordChange.Removed<PinOrderRecord>(order.Id))];
+        var paths = WirePathResults.Without(document, wires);
+        return ([.. paths.Where(change => change.Action == RecordAction.Removed).Select(change => change.Id)], [.. paths, .. wires.Select(wire => RecordChange.Removed<ConnectionRecord>(wire.Id)),
+            .. ((IDocumentView)document).Records<PinOrderRecord>().Where(order => owners.Contains(order.OwnerId)).OrderBy(order => order.Id).Select(order => RecordChange.Removed<PinOrderRecord>(order.Id))]);
     }
 
-    private static Outputs RemovedNames(IReadOnlyList<ConnectionRecord> wires)
-        => new(new Dictionary<string, object?> { ["connectionIds"] = wires.Select(wire => wire.Id).ToList() });
-
-    private static CommandHandlerResult NotFound(Document document, Guid id)
+    public static CommandHandlerResult NotFound(Document document, Guid id)
         => MechanicsResults.Failure(DiagnosticCodes.WiringNotFound, Connections(document).FirstOrDefault(wire => wire.Id == id)?.CableId is { } cable
             ? $"The connection '{id}' is a wire of the cable '{cable}'. Name the cable (ADR-0813 item 6)."
             : $"The project has no connection and no cable with the id '{id}' (ADR-0813 item 6).");
 
-    private static bool IsAboveZero(string text, int most) => DecimalText.Read(text) is { } number && number.IsAbove(Read("0")) && !number.IsAbove(Read($"{most}"));
+    public static bool IsAboveZero(string text, int most) => DecimalText.Read(text) is { } number && number.IsAbove(Read("0")) && !number.IsAbove(Read($"{most}"));
 
     private static DecimalText Read(string text) => DecimalText.Read(text)!;
 
-    private static Dictionary<string, FieldSchema> Output(string name) => new() { [name] = new("guid") };
+    public static Dictionary<string, FieldSchema> Output(string name) => new() { [name] = new("guid") };
 }

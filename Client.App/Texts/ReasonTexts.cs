@@ -169,6 +169,7 @@ internal static class ReasonTexts
         Codes.WiringCarrier => "reason.wiring-carrier",
         Codes.WiringLimit => "reason.wiring-limit",
         Codes.WiringInvalid => "reason.wiring-invalid",
+        Codes.WiringPathInvalid => "reason.wiring-path-invalid",
         Codes.RunNotFound => "reason.run-not-found",
         Codes.RunQuery => "reason.run-query",
         Codes.RunBusy => "reason.run-busy",

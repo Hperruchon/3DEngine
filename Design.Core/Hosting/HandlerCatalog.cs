@@ -155,6 +155,8 @@ public static class HandlerCatalog
         new DisconnectPinsCommandHandler(), // ADR-0813 item 6, TASK-1635
         new ConfirmPinOrderCommandHandler(), // ADR-0813 item 2, TASK-1635
         new SetElectricConditionsCommandHandler(), // ADR-0813 item 3, TASK-1635
+        new SetWirePathCommandHandler(), // ADR-0834 item 2, TASK-1669
+        new RemoveWirePathCommandHandler(), // ADR-0834 item 2, TASK-1669
         new AddStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
         new SetStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
         new RemoveStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
@@ -218,6 +220,7 @@ public static class HandlerCatalog
         new CheckPlugAccessQueryHandler(), // ADR-0828, TASK-1661
         new CheckBoxHeatQueryHandler(), // ADR-0828 item 6, TASK-1661
         new GetElectricNetsQueryHandler(), // ADR-0813 item 8, TASK-1635
+        new GetWirePathsQueryHandler(), // ADR-0834 item 4, TASK-1669
         new CheckElectricQueryHandler(), // ADR-0813 item 9, TASK-1635
         new GetStrengthChecksQueryHandler(), // ADR-0814 item 3, TASK-1639
         new CheckCatchQueryHandler(), // ADR-0814 item 4, TASK-1639

@@ -381,6 +381,7 @@ public static class DiagnosticCodes
     public const string WiringCarrier = "E-WIRING-CARRIER";
     public const string WiringLimit = "E-WIRING-LIMIT";
     public const string WiringInvalid = "E-WIRING-INVALID";
+    public const string WiringPathInvalid = "E-WIRING-PATH-INVALID";
 
     // ADR-0814 item 2 (row B5.6, TASK-1639): the commands of a question about the strength.
     public const string StrengthInvalid = "E-STRENGTH-INVALID";
