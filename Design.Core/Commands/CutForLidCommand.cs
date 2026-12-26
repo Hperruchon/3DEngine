@@ -52,7 +52,7 @@ public sealed record CutForLidCommand : Command
     public double? LidHeight { get; init; }
     public double? Wall { get; init; }
 
-    // Kind rim (ADR-0318): how deep the rim goes into the box, how thick it is, and the gap on each side. An absent gap is
+    // Kind rim (ADR-0318): how deep the rim goes into the box, how thick it is, and the total gap of two opposite sides. An absent gap is
     // the middle of the range of the function.
     public double? RimDepth { get; init; }
     public double? RimThickness { get; init; }

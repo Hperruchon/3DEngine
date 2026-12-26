@@ -62,7 +62,7 @@ public sealed class RimCardTests
         var rim = plan.Loaded! with { Kind = CutForLidCommand.Rim };
         foreach (var (field, value, sentence) in new[]
         {
-            (LidField.Length, 100, "Longueur du couvercle : de 100,01 à 164,8 mm, pour couvrir une ouverture de 100 mm."),
+            (LidField.Length, 100, "Longueur du couvercle : de 100,36 à 164,8 mm, pour couvrir une ouverture de 100 mm."),
             (LidField.RimDepth, 31, "Le rebord dans la boîte va de 0,4 à 30 mm."),
             (LidField.Gap, 2, "Le jeu du rebord va de 0 à 1,5 mm."),
         })

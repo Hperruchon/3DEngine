@@ -93,7 +93,9 @@ public sealed class RimTests
             (LidTests.Cut(hollow) with { Gap = 0.35 }, DiagnosticCodes.LidInvalid),
             // The rim is 59.655 wide, so two walls of 29.8275 leave nothing.
             (good with { RimThickness = 29.8275 }, DiagnosticCodes.LidNoRoom),
-            // The opening is 60 and the plate is 64.8, so 4.8 less does not rest on the walls.
+            // The opening is 60 and its gap 0.345: a rim that moves to one side takes a plate of 60.1 or 60.01 off the other wall.
+            (good with { LidWidthExtra = -4.7 }, DiagnosticCodes.LidNoRoom),
+            (good with { LidWidthExtra = -4.79 }, DiagnosticCodes.LidNoRoom),
             (good with { LidWidthExtra = -4.8 }, DiagnosticCodes.LidNoRoom),
             // The table of the gaps ends at 500.
             (good with { BodyId = large }, DiagnosticCodes.LidNoRoom),
@@ -103,6 +105,6 @@ public sealed class RimTests
             Assert.True(result.Error?.Code == code, $"{command}: {result.Error?.Code} {result.Error?.Message}");
         }
 
-        Assert.Null((await objects.Session.Apply(good with { RimThickness = 29.8, LidWidthExtra = -4.7, Catch = CutForLidCommand.Arms })).Error);
+        Assert.Null((await objects.Session.Apply(good with { RimThickness = 29.8, LidWidthExtra = -4.4, Catch = CutForLidCommand.Arms })).Error);
     }
 }

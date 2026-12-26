@@ -30,7 +30,7 @@ into the opening. `docs/design/registry.md` gives its sizes and the field `gap`.
    absent `gap` is the exact middle of the common range, and it follows the size of the box. A typed `gap` stays. The command accepts a gap out of the range, also 0,
    and `CheckFits` gives its word. A gap below 0 is `E-LID-INVALID`. Two ranges with nothing in common and no typed gap are `E-LID-NO-ROOM`.
 4. **The plate is as large as the outside of the box**, plus `lidLengthExtra` and `lidWidthExtra`, in the middle. The two fields do not change the rim. The plate must be
-   larger than the opening, so that it rests on the walls. A rim with no space in its middle is refused.
+   larger than the opening and the gap together, because the rim can move to one side. Then it rests on each wall. A rim with no space in its middle is refused.
 5. **The catch is a choice with no shape yet.** `catch: "arms"` is stored. No hook is made, a size of a hook is refused, and the card says that the force is not verified.
    The force comes with row B5.10.
 

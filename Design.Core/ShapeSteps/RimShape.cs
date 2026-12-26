@@ -81,7 +81,7 @@ internal sealed class RimShape : ILidPair
 
         // Item 4: the plate is as large as the box, with the differences of the person in its middle. It must rest on the walls.
         var (lidSide, lidEnd) = (side + (Rational.FromDouble(cut.LidLengthExtra ?? 0) / 2), end + (Rational.FromDouble(cut.LidWidthExtra ?? 0) / 2));
-        if (Small(lidSide - roomSide) || Small(lidEnd - roomEnd))
+        if (Small(lidSide - (gap / 2) - roomSide) || Small(lidEnd - (gap / 2) - roomEnd))
             return NoRoom(Invariant($"A plate of {(lidSide * 2).ToDouble():0.######} mm by {(lidEnd * 2).ToDouble():0.######} mm does not rest on the walls of the box."));
         var plate = Rational.FromDouble(cut.LidThickness!.Value);
         if (Small(top - rim) || Small(thick) || Small(plate))

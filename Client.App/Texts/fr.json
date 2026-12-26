@@ -557,7 +557,7 @@
   "lid.narrow": "Le dedans est trop étroit pour une rainure : il faut au moins 12 mm.",
   "lid.narrow-rim": "Le dedans est trop étroit pour un rebord : il faut au moins {0} mm.",
   "lid.no-catch": "Le dedans est trop étroit pour un cran : il faut au moins 20 mm.",
-  "lid.no-gap": "Aucun jeu ne convient aux deux côtés à la fois : l’un est bien plus long que l’autre.",
+  "lid.no-gap": "Aucun jeu ne convient aux deux côtés à la fois : l’un est bien plus long que l’autre, ou l’un dépasse 500 mm.",
   "lid.no-hinge": "Il faut un côté d’au moins 30 mm et une hauteur d’au moins 9 mm pour une charnière.",
   "lid.not-box": "Touche d’abord une boîte.",
   "lid.open": "Ouvrir le couvercle",

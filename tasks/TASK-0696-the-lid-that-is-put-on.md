@@ -56,3 +56,7 @@ Row B5.13 of `docs/design/order.md`. The card of the lid had a lid that slides a
 
 - 2026-12-26: a second agent calculated the volumes, the gap and the word of four lids before the code. The code gave the same numbers at the first run.
 - 2026-12-26: the pictures on 360 x 640 showed buttons under the scroll bar of the card. `FunctionTool` now gives the bar its own room, for each card that scrolls.
+- 2026-12-26: two planted faults, each caught by `RimTests`: the whole gap on one side of the rim (3 failures), and the larger of the two high limits (1 failure).
+- 2026-12-26: another agent reviewed the change one time and accepted ADR-0318. It found one false "good": a plate of 60.1 mm on an opening of 60 mm rested on the walls,
+  but the rim can move by half of its gap, and the plate then leaves one wall. The plate must now be larger than the opening and the gap. Two low findings are corrected: the
+  reason for a side of more than 500 mm, and a comment on the gap.

@@ -152,10 +152,10 @@ internal sealed partial record LidPlan
             LidField.Groove => (held ? Up(Arms.Bump + 0.1) : 0.4, 10),
             LidField.Opening => (LeastAngle, MostAngle),
             LidField.RimDepth => (0.4, 30),
-            LidField.Gap => (0, MostRimGap),
+            LidField.Gap => (0, Math.Min(MostRimGap, Down(Math.Min(given.Length + choice.LengthExtra - Inside[Along], given.Width + choice.WidthExtra - Inside[Across]) - 0.01))),
             LidField.Length or LidField.Width when rim => field == LidField.Length
-                ? (Up(Inside[Along] + 0.01), Down(given.Length + 60))
-                : (Up(Inside[Across] + 0.01), Down(given.Width + 60)),
+                ? (Up(Inside[Along] + (RimGapOf(choice) ?? 0) + 0.01), Down(given.Length + 60))
+                : (Up(Inside[Across] + (RimGapOf(choice) ?? 0) + 0.01), Down(given.Width + 60)),
             LidField.Width when hinge => (Up(Inside[Across]), Down(given.Width + 60)),
             LidField.Width => (Math.Max(Up(Inside[Across] + 0.01), held ? HeldWidth : 0), Down(Slot(choice) - 0.01)),
             _ when hinge => (Up(Math.Max(Inside[Along], Pinned("pinLength", PinLength))), Down(given.Length + 60)),

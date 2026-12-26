@@ -557,7 +557,7 @@
   "lid.narrow": "The inside is too narrow for a groove: it needs 12 mm or more.",
   "lid.narrow-rim": "The inside is too narrow for a rim: it needs {0} mm or more.",
   "lid.no-catch": "The inside is too narrow for a catch: it needs 20 mm or more.",
-  "lid.no-gap": "No gap is right for the two sides at the same time: one is much longer than the other.",
+  "lid.no-gap": "No gap is right for the two sides at the same time: one is much longer than the other, or one is more than 500 mm.",
   "lid.no-hinge": "A hinge needs a side of 30 mm or more and a height of 9 mm or more.",
   "lid.not-box": "First touch a box.",
   "lid.open": "Open the lid",
