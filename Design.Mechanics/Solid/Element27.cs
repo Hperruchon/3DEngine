@@ -13,9 +13,10 @@ internal static class Element27
     private static readonly double[] Slopes = [7, -8, 1, -8, 16, -8, 1, -8, 7];
 
     // The force on each movement of the brick when one movement is 1 and each other is 0. Row and column: 3 x node + direction. The material is the same
-    // in each direction. The matrix is symmetric to the last bit, because each pair of numbers is calculated one time.
-    public static void Stiffness(Vector3D sizeMm, double stiffnessMPa, double sideContraction, double[] matrix)
+    // in each direction. The matrix is symmetric to the last bit, because each pair of numbers is calculated one time. weights: see CutCell, or null for a whole brick.
+    public static void Stiffness(Vector3D sizeMm, double[]? weights, double stiffnessMPa, double sideContraction, double[] matrix)
     {
+        var slopes = weights is null ? [] : SlopesAtPoints(sizeMm);
         var shear = stiffnessMPa / (2 * (1 + sideContraction));
         var side = stiffnessMPa * sideContraction / ((1 + sideContraction) * (1 - 2 * sideContraction));
         ReadOnlySpan<double> size = [sizeMm.X, sizeMm.Y, sizeMm.Z];
@@ -23,7 +24,17 @@ internal static class Element27
         for (var a = 0; a < Nodes; a++)
             for (var b = a; b < Nodes; b++)
             {
-                SlopeProducts(a, b, size, products);
+                if (weights is null)
+                    SlopeProducts(a, b, size, products);
+                else
+                    for (var i = 0; i < 3; i++)
+                        for (var j = 0; j < 3; j++)
+                        {
+                            var (first, second, sum) = (slopes[3 * a + i], slopes[3 * b + j], 0.0);
+                            for (var point = 0; point < weights.Length; point++)
+                                sum += weights[point] * first[point] * second[point];
+                            products[3 * i + j] = sum;
+                        }
                 var all = products[0] + products[4] + products[8];
                 for (var i = 0; i < 3; i++)
                     for (var j = 0; j < 3; j++)
@@ -38,10 +49,28 @@ internal static class Element27
     // The part of the movement of each node in the movement of one place of the brick. place: 0 to 1 along each direction.
     public static double[] Parts(Vector3D place)
     {
-        double[] x = Along(place.X), y = Along(place.Y), z = Along(place.Z);
+        double[] x = Curves(place.X), y = Curves(place.Y), z = Curves(place.Z);
         return [.. Enumerable.Range(0, Nodes).Select(node => x[node % 3] * y[node / 3 % 3] * z[node / 9])];
+    }
 
-        static double[] Along(double at) => [(2 * at - 1) * (at - 1), 4 * at * (1 - at), at * (2 * at - 1)];
+    private static double[] Curves(double at) => [(2 * at - 1) * (at - 1), 4 * at * (1 - at), at * (2 * at - 1)];
+
+    // At 3 x node + direction: the slope of the node along the direction, at each point of CutCell.
+    private static double[][] SlopesAtPoints(Vector3D sizeMm)
+    {
+        double[] size = [sizeMm.X, sizeMm.Y, sizeMm.Z];
+        var values = Array.ConvertAll(CutCell.Places, Curves);
+        var slopes = Array.ConvertAll(CutCell.Places, at => new[] { 4 * at - 3, 4 - 8 * at, 4 * at - 1 });
+        return [.. Enumerable.Range(0, Movements).Select(number =>
+        {
+            var (node, direction) = (number / 3, number % 3);
+            int[] curves = [node % 3, node / 3 % 3, node / 9];
+            return Enumerable.Range(0, CutCell.Along * CutCell.Along * CutCell.Along).Select(point =>
+            {
+                int[] places = [point % CutCell.Along, point / CutCell.Along % CutCell.Along, point / CutCell.Along / CutCell.Along];
+                return Enumerable.Range(0, 3).Aggregate(1 / size[direction], (product, along) => product * (along == direction ? slopes : values)[places[along]][curves[along]]);
+            }).ToArray();
+        })];
     }
 
     // At 3 x i + j: the integral over the brick of the slope of node a along i, times the slope of node b along j.

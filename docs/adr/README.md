@@ -313,6 +313,7 @@ names. Do not read all of them.
 | [0402](0402-the-method-of-the-ground.md) | The ground is a hard contact, and it says when it has no answer | Accepted | Calculation, motion | — | — |
 | [0403](0403-the-word-of-a-gap-beside-a-round-face.md) | The word of a gap holds for the true round faces, and one function gives it | Amended | Geometry, assembly, calculation | 0253, 0299, 0303, 0401 | 0307 |
 | [0404](0404-the-error-of-three-grids.md) | The error of three grids comes from the whole part and the slowest order | Accepted | Calculation, strength | — | — |
+| [0405](0405-a-brick-that-a-solid-cuts.md) | A brick that a solid cuts has one copy for each piece of its material | Accepted | Calculation, strength | — | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
 | [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Amended | Window, assembly | 0229 | 0307 |

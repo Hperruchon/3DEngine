@@ -70,8 +70,6 @@ public sealed class HeldSolidTests
 
             var solid = its.Solid(out var fault, 1 + part % 4);
             var second = its.Dense();
-            if (fault == SolidFault.TouchesAtAnEdgeOnly)
-                continue;
             if (solid is null)
             {
                 // The second way has no refusal: the movements of a loose part are larger than the ones of a held part by many powers of ten.
@@ -193,11 +191,19 @@ public sealed class HeldSolidTests
     [InlineData(0b1001, 1)]
     [InlineData(0b0110, 1)]
     [InlineData(0b10000001, 2)]
-    public void Bricks_that_touch_at_an_edge_or_a_corner_only_are_refused(int full, int layers)
+    public void Bricks_that_touch_at_an_edge_or_a_corner_only_do_not_hold_each_other(int full, int layers)
     {
-        var part = new BrickPart([0, 1, 2], [0, 1, 2], BrickPart.Lines(layers, layers), 1000, 0.3, (i, j, k) => (full >> i + 2 * j + 4 * k & 1) == 1).Hold(_ => true);
+        var part = new BrickPart([0, 1, 2], [0, 1, 2], BrickPart.Lines(layers, layers), 1000, 0.3, (i, j, k) => (full >> i + 2 * j + 4 * k & 1) == 1);
+        var low = full & 1 | (full & 2) >> 1;
+        part.Hold(place => place.Y == 0);
         Assert.Null(part.Solid(out var fault));
-        Assert.Equal(SolidFault.TouchesAtAnEdgeOnly, fault);
+        Assert.Equal((SolidFault.CanStillMove, 1), (fault!.Value, low));
+
+        part.Hold(place => place.Y == 2).Press(1, true, new(100, 0, 0));
+        var movements = part.Move().MovementsMm;
+        var ofLow = part.Grid.NodesOf(full % 2 == 1 ? 0 : 1);
+        Assert.All(ofLow, node => Assert.Equal(0, movements[3 * node]));
+        Assert.Contains(Enumerable.Range(0, part.Grid.NodeCount).Except(ofLow), node => movements[3 * node] > 1e-6);
     }
 
     // Each bar is held. The first one has a pivot that is too small, the second one leaves too much of its moment, and the third one has too large a correction.

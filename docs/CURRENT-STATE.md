@@ -1047,3 +1047,23 @@ Another agent reviewed the word and the orders, and looked again at the correcti
 corrected. Nobody read the last correction again. No test covers the known overlap of an imported mesh in « Bilan ».
 
 Not verified: the keyboard of a real phone, and the two other systems. New diagnostic codes: none. Open entries: none. Open findings: V254 stays open, the proposal waits for B16.2.
+
+## v0.738 — Slanted and round faces cut the bricks of the strength calculation (S8.4, TASK-0818)
+
+What exists now:
+
+- `PulledDrawing` is a closed drawing that is pulled along the direction across it, with holes, several parts and any turn in the grid. `CutCell` gives its exact integrals in each brick.
+- `Pieces` gives one copy of a brick for each piece of its material. Two pieces that touch at an edge or a corner only do not hold each other, also for whole bricks.
+- A brick below 0.2 of its volume follows a fuller one beside it (ADR-0405). A wall with no fuller brick beside it gives the reason `TooThinForTheGrid`, in place of a number.
+- The surface and the volume are added up before and after the cuts. If a face near a line of the grid is lost, the reason is `TooNearALine`.
+
+Cases, on Windows only: SOL-25 (stress exact in a turned bar), SOL-26 (tongue 2.04 for 2.081, limit 2 %), SOL-28 (two leaves), SOL-29 in the plane (spread 0.18 % for 0.2 %),
+and SOL-31 (tube, 98.5 to 101.8 MPa for 100). Judges with random shapes: about 2,500 solids with an even stress, and 350 pairs of
+walls with a gap down to 1e-9 mm. No wrong number.
+
+What stays: a wall or a neck thinner than a brick gives a movement that is far too small, up to 6,800 times, with no reason. So nothing may show the movement of a cut solid before
+S8.5 finds such places. Also a solid that is not one pulled drawing, the error from three grids for a cut solid, and the choice of the first grid (S8.5). No outside program
+checked it (S8.13), and no program uses it yet (S8.10).
+Another agent reviewed the code three times: six high faults, four corrected and two stated above.
+
+New tests: 25. New diagnostic codes: none. Open entries: none. Open findings: the two stated above, for S8.5.

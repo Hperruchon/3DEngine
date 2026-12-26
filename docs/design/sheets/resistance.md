@@ -164,6 +164,7 @@ Cut bricks, in this order:
 6. Small bricks (less than 30 % filled): a node that belongs to no brick above 30 % is not free. It has ONE owner: the linked copy with the most material, lowest number if equal. Its value follows the polynomial of the root of that owner. The root is the fullest linked brick above 30 %. All bricks that share the node use the same owner.
 7. A piece with no root: use the next finer grid. If there is still none: "pas vérifié", "Paroi trop mince pour cette grille".
 The 0.3 is a choice. The cases must give the same answer with 0.2 and 0.4, within the shown error.
+Changed by ADR-0405 (S8.4): the limit is 0.2 in place of 0.3, and the root can be more than one link away, if its brick touches the small one.
 
 Solver: direct, by blocks that follow the grid (multifrontal Cholesky, cut across the longest direction). Reasons: an iterative solver needed 3425 to 4107 steps for a thin beam of 2205 unknowns; the direct one finds a part that is not held; it knows its memory before the start.
 Same result on each device: fixed order, sums in fixed blocks of 4 numbers, + - x / sqrt only, no fused multiply-add, result independent of the number of threads.

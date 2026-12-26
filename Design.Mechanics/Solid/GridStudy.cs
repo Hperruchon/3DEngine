@@ -76,15 +76,22 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
     private static double WorkNmm(SolidQuestion question, double[] movements) => question.Loads.Sum(load => load.Points.Zip(load.SharesN()).Sum(one =>
         question.Grid.NodesOf(one.First.Brick).Zip(question.Grid.Parts(one.First)).Sum(node => node.Second * At(movements, node.First).Dot(one.Second))));
 
-    // The node (i, j, k) of a grid is the node (2i, 2j, 2k) of its half.
+    // Each corner of a brick of the fine grid is a node of the coarse brick around it. Where bricks touch at an edge only, one place has more than one node, so the look goes brick by brick.
     private static double LargestStep(Grid coarse, double[] before, Grid fine, double[] after)
     {
         var largest = 0.0;
-        for (var k = 0; k < coarse.Nodes(2); k++)
-            for (var j = 0; j < coarse.Nodes(1); j++)
-                for (var i = 0; i < coarse.Nodes(0); i++)
-                    if (coarse.Node(i, j, k) is var node && coarse.HasMaterial(node))
-                        largest = Math.Max(largest, (At(after, fine.Node(2 * i, 2 * j, 2 * k)) - At(before, node)).Length());
+        for (var brick = 0; brick < fine.CopyCount; brick++)
+        {
+            if (!fine.IsFull(brick))
+                continue;
+            var (i, j, k) = fine.PlaceOfBrick(brick);
+            var (nodes, nodesBefore) = (fine.NodesOf(brick), coarse.NodesOf(fine.BrickBefore(brick, coarse)));
+            for (var corner = 0; corner < 8; corner++)
+            {
+                var (a, b, c) = (corner & 1, corner >> 1 & 1, corner >> 2);
+                largest = Math.Max(largest, (At(after, nodes[2 * a + 6 * b + 18 * c]) - At(before, nodesBefore[i % 2 + a + 3 * (j % 2 + b) + 9 * (k % 2 + c)])).Length());
+            }
+        }
         return largest;
     }
 
