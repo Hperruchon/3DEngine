@@ -857,7 +857,7 @@ public sealed class SessionScreen : IDisposable
         var version = Interlocked.Read(ref _changes);
 
         // ADR-0184 items 1 and 4 (phase R26, TASK-0447): the plane of the section of the last frame of the window.
-        _renderer.Section = _ui.Section?.Cut;
+        _renderer.Section = _ui.Pieces.SectionControls.Section?.Cut;
         // Finding V86 of the codebase review of 2026-11-05 (b) (TASK-0191): the far plane holds the live images too.
         _renderer.Update(scene, Camera, (float)extent.width / extent.height, images);
 
@@ -874,11 +874,11 @@ public sealed class SessionScreen : IDisposable
         _ui.Focus = _actions?.Focus;
         // ADR-0184 item 2: the box of the visible bodies for the offset of a new section, and the named datums while a section
         // lasts.
-        _ui.SectionBox = _renderer.Union(hiddenToo: false);
-        if (_ui.Section is not null)
+        _ui.Pieces.SectionControls.SectionBox = _renderer.Union(hiddenToo: false);
+        if (_ui.Pieces.SectionControls.Section is not null)
         {
             var host = _host;
-            _ui.ShowSectionDatums(_sectionDatums.Planes(version, () => Task.Run(() => host.Session.Read((document, _) => SectionDatums.Of(document.Datums), CancellationToken.None))));
+            _ui.Pieces.SectionControls.ShowSectionDatums(_sectionDatums.Planes(version, () => Task.Run(() => host.Session.Read((document, _) => SectionDatums.Of(document.Datums), CancellationToken.None))));
         }
         _sketches?.Apply();
         var imagePanel = _images is not null && _imageActions is { } imageActions
@@ -1059,7 +1059,7 @@ public sealed class SessionScreen : IDisposable
                     async body => (await _host.Session.Query<Design.Core.Queries.BodyInfo>(new Design.Core.Queries.GetBodyInfoQuery { BodyId = body }).ConfigureAwait(false)).Result?.Distance));
             });
         }
-        _ui.ShowSheetProposal(sheetProposal);
+        _ui.Pieces.DrawingPage.ShowSheetProposal(sheetProposal);
         // ADR-0187 items 3 and 6 (phase R25, TASK-0462): the last preview of the shown proposal, with the names of the sketches
         // of this frame for the state of the solver.
         var preview = proposals is [{ } previewed, ..] && _proposalDesk?.Preview(previewed.Id) is { } kept
@@ -1092,17 +1092,17 @@ public sealed class SessionScreen : IDisposable
         _ui.ShowView(Camera.Flat);
         // ADR-0167 item 2 (TASK-0407): the first live sheet, for the commands of a sheet.
         _sheets?.Apply();
-        _ui.ShowSheets(_sheets?.Live ?? []);
+        _ui.Pieces.DrawingPage.ShowSheets(_sheets?.Live ?? []);
         // ADR-0168 items 1 and 4 (TASK-0408): the texts of the ended commands of the page, and the read of the sheet of the page.
         foreach (var text in _sheetQueue.Poll())
             _line.Text = text;
-        var pageShown = _ui.PageOpen;
+        var pageShown = _ui.Pieces.PageOpen;
         // ADR-0177 item 4 (TASK-0422): the new sheet of a proposal is not in the Document, so the page reads no GetSheet for it.
-        if (pageShown && _ui.PageSheetId is { } pageSheet && !_ui.PageProposedNew)
+        if (pageShown && _ui.Pieces.DrawingPage.PageSheetId is { } pageSheet && !_ui.Pieces.DrawingPage.PageProposedNew)
         {
             var (pageInfo, pagePending) = _sheetRead.Read(version, pageSheet, () => Task.Run(async () =>
                 (await _host.Session.Query<Design.Core.Queries.SheetInfo>(new Design.Core.Queries.GetSheetQuery { SheetId = pageSheet }).ConfigureAwait(false)).Result));
-            _ui.ShowPage(pageInfo, pagePending || _sheetQueue.Busy);
+            _ui.Pieces.DrawingPage.ShowPage(pageInfo, pagePending || _sheetQueue.Busy);
         }
         // ADR-0166 items 2 and 3 (phase R30a, TASK-0406): with the switch "Lines" on in a flat view, the lines of its exact frame
         // from GetViewLines, read on the thread pool; the frame does not wait, and keeps the last lines until the new ones come.

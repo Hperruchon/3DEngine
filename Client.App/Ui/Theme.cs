@@ -342,6 +342,23 @@ internal static class Theme
         ImGui.GetWindowDrawList().AddRectFilled(at, at + size, Bar, 12f, corners == 0 ? ImDrawFlags.RoundCornersNone : corners);
     }
 
+    // The width of a button with this label.
+    internal static float ButtonWidth(string label) => ImGui.CalcTextSize(label, true).X + (2f * ImGui.GetStyle().FramePadding.X);
+
+    // The width of a check box with this label: the box, the inner spacing and the text.
+    internal static float CheckboxWidth(string label) => ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X + ImGui.CalcTextSize(label, true).X;
+
+    // The next item stays on the line when it fits, else it starts a new line, so no item goes past the right edge.
+    internal static void SameLineIfFits(float width)
+    {
+        ImGui.SameLine();
+        if (ImGui.GetContentRegionAvail().X < width)
+            ImGui.NewLine();
+    }
+
+    // The widths in pixels of a visible and of a hidden line, and the dash of a hidden line (ADR-0166, item 3).
+    internal const float VisibleLineWidth = 2f, HiddenLineWidth = 1f, HiddenDashOn = 6f, HiddenDashOff = 4f;
+
     // A finger moves the lines of a list as it moves a page. True while it moved them: the release then opens no line.
     internal static bool Scroll()
     {

@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.756.
+Mis à jour le 26 décembre 2026, à la version v0.757.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -56,6 +56,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Cotes sur la pièce, dessin et « Percer » dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone ; les lignes de détail d’une pièce attendent B2.15 |
 | La proposition de l’assistant dans la nouvelle fenêtre : accepter, refuser, demander un changement | fait, sauf l’essai au doigt sur un vrai téléphone |
 | L’histoire du projet dans la nouvelle fenêtre, et les marques des liaisons, des vis et des contraintes | fait, sauf l’essai au doigt sur un vrai téléphone |
+| Le plan coté, la coupe et les images dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone |
 | Le tour d'une charnière | Fait : l'app dit en quelques secondes si le couvercle tourne librement d'une limite à l'autre, ou à quel angle il touche une pièce. Si le calcul est trop long, elle dit « pas vérifié » avec l'angle déjà vérifié, jamais « libre ». La forme de la charnière elle-même est la tâche B5.8 |
 | Vérifier un mouvement | Fait pour l'agent et la ligne de commande : l'app dit si chaque moteur a assez de force et si une pièce en touche une autre en route, avec l'endroit et l'instant. S'il manque une valeur, elle dit « pas vérifié », jamais « bon ». Dans la fenêtre, c'est la tâche S3.7 |
 

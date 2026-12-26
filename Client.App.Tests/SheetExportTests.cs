@@ -51,7 +51,7 @@ public sealed class SheetExportTests : IDisposable
             Assert.Equal(format, SheetExports.FormatOf(SheetExports.Purpose(format)));
         foreach (var other in new[] { DialogPurpose.ImportStl, DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl, DialogPurpose.ExportStep })
             Assert.Null(SheetExports.FormatOf(other));
-        Assert.Equal(["Export PDF", "Export SVG", "Export DXF"], SheetExports.Formats.Select(WindowUi.ExportLabel));
+        Assert.Equal(["Export PDF", "Export SVG", "Export DXF"], SheetExports.Formats.Select(DrawingPage.ExportLabel));
     }
 
     // Item 2: the dialog starts beside the project at "<project> <sheet>.<format>", with "_" for a character that a file name does
@@ -170,8 +170,8 @@ public sealed class SheetExportTests : IDisposable
 
     private static void Frame(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record, params InputSample[] samples)
     {
-        ui.ShowSheets([record]);
-        ui.ShowPage(sheet, false);
+        ui.Pieces.DrawingPage.ShowSheets([record]);
+        ui.Pieces.DrawingPage.ShowPage(sheet, false);
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
@@ -201,25 +201,25 @@ public sealed class SheetExportTests : IDisposable
         var display = new Vector2(width, height);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
 
-        Tap(ui, display, sheet, record, Item(ui, WindowUi.PageItem(WindowUi.ExportSheetLabel)));
-        Assert.True(ui.ExportOpen);
-        var boxes = SheetExports.Formats.Select(format => Item(ui, WindowUi.PageItem(WindowUi.ExportLabel(format)))).ToList();
+        Tap(ui, display, sheet, record, Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
+        Assert.True(ui.Pieces.DrawingPage.ExportOpen);
+        var boxes = SheetExports.Formats.Select(format => Item(ui, DrawingPage.PageItem(DrawingPage.ExportLabel(format)))).ToList();
         Assert.All(boxes, box => Assert.True(box.X >= 0 && box.Z <= width && box.W - box.Y >= WindowUi.MinimumControlHeight - 0.5f, $"{width}x{height}: {box} is out of the display or low."));
         Assert.True(boxes[0].X < boxes[1].X || boxes[0].Y < boxes[1].Y, "PDF is not first.");
 
         Tap(ui, display, sheet, record, boxes[1]);
         Assert.Equal([new SheetExportAction(record.Id, SheetFormat.Svg)], ui.TakeActions());
-        Assert.False(ui.ExportOpen);
+        Assert.False(ui.Pieces.DrawingPage.ExportOpen);
 
-        Tap(ui, display, sheet, record, Item(ui, WindowUi.PageItem(WindowUi.ExportSheetLabel)));
+        Tap(ui, display, sheet, record, Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
         Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, true, KeyModifiers.None, 0));
-        Assert.False(ui.ExportOpen);
-        Assert.True(ui.PageOpen);
+        Assert.False(ui.Pieces.DrawingPage.ExportOpen);
+        Assert.True(ui.Pieces.PageOpen);
     }
 
     // Item 1: the command line has "Export PDF", "Export SVG" and "Export DXF" with a live sheet, and none with no sheet.
@@ -231,11 +231,11 @@ public sealed class SheetExportTests : IDisposable
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Assert.DoesNotContain(ui.Commands([Body], null), command => command.Name.StartsWith("Export ", StringComparison.Ordinal) && command.Name != WindowUi.ExportStlLabel && command.Name != WindowUi.ExportStepLabel);
 
-        ui.ShowSheets([record]);
+        ui.Pieces.DrawingPage.ShowSheets([record]);
         var commands = ui.Commands([Body], null);
         ui.TakeActions();
         foreach (var format in SheetExports.Formats)
-            commands.Single(command => command.Name == WindowUi.ExportLabel(format)).Run();
+            commands.Single(command => command.Name == DrawingPage.ExportLabel(format)).Run();
         Assert.Equal(SheetExports.Formats.Select(format => (WindowAction)new SheetExportAction(record.Id, format)), ui.TakeActions());
     }
 }

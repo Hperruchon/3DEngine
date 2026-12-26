@@ -82,6 +82,16 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public SketchControls SketchControls { get; } = new(texts);
 
+    // Row B2.14 (TASK-0682): the page « Plan coté », the section and the images.
+    public DrawingPage DrawingPage { get; } = new(texts);
+
+    public SectionControls SectionControls { get; } = new(texts);
+
+    public ImageControls ImageControls { get; } = new(texts);
+
+    // The page takes the place of the 3D view. The start has no page.
+    public bool PageOpen => DrawingPage.PageOpen && !StartSheet.Page;
+
     public PlaceControls PlaceControls { get; } = new(texts);
 
     public RemoveCard RemoveCard { get; } = new(texts);
@@ -139,7 +149,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y);
+    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.

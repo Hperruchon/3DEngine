@@ -16,7 +16,7 @@ affects:
   - Client.App/SheetActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App/Window/DrawingPage.cs
   - Client.App/Window/WindowAction.cs
   - Client.App.Tests/SheetSectionPageTests.cs
 enforced-by: Client.App.Tests/SheetSectionPageTests.cs
@@ -86,3 +86,4 @@ no place of the projection is proposed.
 - 2026-11-20 · TASK-0416 · Item 2: "Section" for a flat frame (V208), and the end of a section (V204, V205) (P0.167).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-26 · TASK-0682 · No decision changes. The affects field names the piece of row B2.14.

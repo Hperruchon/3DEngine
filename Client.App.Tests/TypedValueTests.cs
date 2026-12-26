@@ -88,9 +88,9 @@ public sealed class TypedValueTests
         Frame(ui, state);
 
         Assert.Equal(["Distance = 12.500 mm", "C3 = 12.500 mm"], ui.ValueCommands("12,5").Select(command => command.Key));
-        Assert.Equal(12.5, WindowUi.CalibrationDistance(" 12,5 "));
-        Assert.Equal(12.5, WindowUi.CalibrationDistance("12.5"));
-        Assert.True(double.IsNaN(WindowUi.CalibrationDistance("12 mm")));
+        Assert.Equal(12.5, ImageControls.CalibrationDistance(" 12,5 "));
+        Assert.Equal(12.5, ImageControls.CalibrationDistance("12.5"));
+        Assert.True(double.IsNaN(ImageControls.CalibrationDistance("12 mm")));
     }
 
     // Item 1: the arrows choose the second value, and its pad changes the constraint of the sketch of the extrude.

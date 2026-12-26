@@ -118,17 +118,17 @@ internal sealed unsafe partial class WindowUi
             if (stroke.Centre)
             {
                 foreach (var (a, b) in ViewLines.Dashes(stroke.Points, CentreChain))
-                    list.AddLine(a, b, Theme.Ink, HiddenLineWidth);
+                    list.AddLine(a, b, Theme.Ink, Theme.HiddenLineWidth);
             }
             else if (stroke.Visible)
             {
                 var points = stroke.Points.ToArray();
-                list.AddPolyline(ref points[0], points.Length, Theme.Ink, ImDrawFlags.None, VisibleLineWidth);
+                list.AddPolyline(ref points[0], points.Length, Theme.Ink, ImDrawFlags.None, Theme.VisibleLineWidth);
             }
             else
             {
-                foreach (var (a, b) in ViewLines.Dashes(stroke.Points, HiddenDashOn, HiddenDashOff))
-                    list.AddLine(a, b, Theme.Ink, HiddenLineWidth);
+                foreach (var (a, b) in ViewLines.Dashes(stroke.Points, Theme.HiddenDashOn, Theme.HiddenDashOff))
+                    list.AddLine(a, b, Theme.Ink, Theme.HiddenLineWidth);
             }
         }
 
@@ -141,14 +141,7 @@ internal sealed unsafe partial class WindowUi
         list.PopClipRect();
     }
 
-    // ADR-0166 item 3: the widths in pixels of a visible and of a hidden line, the dash of a hidden line, and the corner of the
-    // paper.
-    internal const float VisibleLineWidth = 2f;
-    internal const float HiddenLineWidth = 1f;
-    internal const float HiddenDashOn = 6f;
-    internal const float HiddenDashOff = 4f;
-
-    // Finding E220 (TASK-0410): the chain of a centre line in pixels: a long dash, a gap, a short dash and a gap.
+// Finding E220 (TASK-0410): the chain of a centre line in pixels: a long dash, a gap, a short dash and a gap.
     internal static readonly IReadOnlyList<float> CentreChain = [12f, 3f, 2f, 3f];
     private const float PaperRounding = 6f;
 }

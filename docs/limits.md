@@ -71,7 +71,8 @@ is the one of the whole part. A part that is made of pieces, a part with a hole 
 An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. A size of a sketch that has two equal sides, an angle or a similar link asks first too, and so does a number with no unit just after the name of the part, as « socle 3 plus large ». The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
 Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
 
-The rows of a selected body, a sheet, a section and an image still show the older parts of the window, in English. Rows B2.14 and B2.15 replace them.
+The rows of a selected body and the number pad still show the older parts of the window, in English. Row B2.15 replaces them.
+The plane of a section moves by a number, not by hand. The words that the title block and the lost values print on a sheet stay in English.
 A proposal shows "before" and "after" and accepts, refuses or asks a change. Nobody tried its card with a finger on a real phone.
 « Percer » makes a hole through the whole part, for one circle at a time. It refuses a circle of a drawing that already makes a part. On a phone, the rows of the details still cover a part of the drawing.
 Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mirror follow the part that they come from.

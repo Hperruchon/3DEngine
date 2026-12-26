@@ -92,33 +92,33 @@ public sealed class SheetSectionPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         var top = sheet.Views[1];
         ui.TakeActions();
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X, top.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Assert.Equal((top.ViewId, "up", (double?)null), ui.PageSection);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SectionLookItem("Left"))));
-        Assert.Equal("left", ui.PageSection!.Value.Look);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SectionLookItem("Down"))));
-        Assert.Equal("down", ui.PageSection!.Value.Look);
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X, top.Y));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Assert.Equal((top.ViewId, "up", (double?)null), ui.Pieces.DrawingPage.PageSection);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.SectionLookItem("Left"))));
+        Assert.Equal("left", ui.Pieces.DrawingPage.PageSection!.Value.Look);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.SectionLookItem("Down"))));
+        Assert.Equal("down", ui.Pieces.DrawingPage.PageSection!.Value.Look);
 
         var free = (X: 40.0, Y: 260.0);
         Assert.Null(SheetPage.Hit(sheet, free));
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(free.X, free.Y));
-        Assert.Null(ui.PageSection!.Value.Cut);
-        Assert.False(Drag(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X, top.Y), ui.PagePaper!.Value.Pixel(free.X, free.Y)));
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(free.X, free.Y));
+        Assert.Null(ui.Pieces.DrawingPage.PageSection!.Value.Cut);
+        Assert.False(Drag(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X, top.Y), ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(free.X, free.Y)));
         Assert.Empty(ui.TakeActions());
-        Assert.Null(ui.PageSection!.Value.Cut);
+        Assert.Null(ui.Pieces.DrawingPage.PageSection!.Value.Cut);
 
         // The pointer goes through whole pixels, so a place on the paper is within one pixel, less than 1 mm here.
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X + 3, top.Y + 6));
-        var cut = ui.PageSection!.Value.Cut!.Value;
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X + 3, top.Y + 6));
+        var cut = ui.Pieces.DrawingPage.PageSection!.Value.Cut!.Value;
         Assert.InRange(cut, top.Y + 5, top.Y + 7);
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(free.X, free.Y));
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(free.X, free.Y));
 
         var action = Assert.IsType<SheetSectionAction>(Assert.Single(ui.TakeActions()));
         var point = SheetPage.DesignPoint(top, (top.X, cut));
@@ -126,8 +126,8 @@ public sealed class SheetSectionPageTests
         Assert.Equal((30.0, 20 + ((cut - top.Y) / 2), 0.0), (action.PointX, action.PointY, action.PointZ));
         Assert.InRange(action.X, free.X - 1, free.X + 1);
         Assert.InRange(action.Y, free.Y - 1, free.Y + 1);
-        Assert.Null(ui.PageSection);
-        Assert.Null(ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PageSection);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
     }
 
     // Item 2: Escape ends an open section first, then the selection; "Cancel section" ends it too.
@@ -139,23 +139,23 @@ public sealed class SheetSectionPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         var front = sheet.Views[0];
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(front.X, front.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Assert.NotNull(ui.PageSection);
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(front.X, front.Y));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Assert.NotNull(ui.Pieces.DrawingPage.PageSection);
         Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, true, KeyModifiers.None, 1));
         Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, false, KeyModifiers.None, 2));
-        Assert.Null(ui.PageSection);
-        Assert.Equal(front.ViewId, ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PageSection);
+        Assert.Equal(front.ViewId, ui.Pieces.DrawingPage.PageView);
 
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionCancelLabel))));
-        Assert.Null(ui.PageSection);
-        Assert.True(ui.PageOpen);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionCancelLabel))));
+        Assert.Null(ui.Pieces.DrawingPage.PageSection);
+        Assert.True(ui.Pieces.PageOpen);
     }
 
     // Item 4: the action of the page gives one AddSheetSection with the first free letter, off the frame thread in the host,
@@ -187,29 +187,29 @@ public sealed class SheetSectionPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         var (front, top) = (sheet.Views[0], sheet.Views[1]);
         ui.TakeActions();
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X, top.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Assert.Equal(top.ViewId, ui.PageSection?.View);
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X, top.Y));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.PageSection?.View);
         Assert.Equal("Removed the view. Undo gives it back.", new SheetActions(host.Session).Remove(record.Id, top.ViewId));
         var (removed, removedRecord) = await Read(host);
         Frame(ui, display, removed, removedRecord);
-        Assert.Null(ui.PageSection);
-        Assert.Null(ui.PageView);
-        Assert.True(Drag(ui, display, removed, removedRecord, ui.PagePaper!.Value.Pixel(front.X, front.Y), ui.PagePaper!.Value.Pixel(front.X + 10, front.Y)));
+        Assert.Null(ui.Pieces.DrawingPage.PageSection);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
+        Assert.True(Drag(ui, display, removed, removedRecord, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(front.X, front.Y), ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(front.X + 10, front.Y)));
         Assert.Single(ui.TakeActions().OfType<SheetMoveAction>());
 
         new SheetActions(host.Session).Create("Sheet 2", "A3", true, (2, 1), SheetPlacement.Standard, Plate);
         var records = await host.Session.Read((document, _) => document.Sheets.ToList());
         void Both(params InputSample[] samples)
         {
-            ui.ShowSheets(records);
-            ui.ShowPage(removed, false);
+            ui.Pieces.DrawingPage.ShowSheets(records);
+            ui.Pieces.DrawingPage.ShowPage(removed, false);
             ui.Route(samples);
             ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
         }
@@ -226,17 +226,17 @@ public sealed class SheetSectionPageTests
         Both();
         Both();
         // The drag selected the front view.
-        Assert.Equal(front.ViewId, ui.PageView);
-        TapBoth(Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Assert.NotNull(ui.PageSection);
-        TapBoth(Middle(Item(ui, WindowUi.PageItem($"Sheet {records[1].Id:N}"))));
-        Assert.Equal(records[1].Id, ui.PageSheetId);
-        Assert.Null(ui.PageSection);
-        TapBoth(Middle(Item(ui, WindowUi.PageItem($"Sheet {records[0].Id:N}"))));
-        TapBoth(Middle(Item(ui, WindowUi.PageItem(WindowUi.ExportSheetLabel))));
-        Assert.True(ui.ExportOpen);
-        TapBoth(Middle(Item(ui, WindowUi.PageItem($"Sheet {records[1].Id:N}"))));
-        Assert.False(ui.ExportOpen);
+        Assert.Equal(front.ViewId, ui.Pieces.DrawingPage.PageView);
+        TapBoth(Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Assert.NotNull(ui.Pieces.DrawingPage.PageSection);
+        TapBoth(Middle(Item(ui, DrawingPage.PageItem($"Sheet {records[1].Id:N}"))));
+        Assert.Equal(records[1].Id, ui.Pieces.DrawingPage.PageSheetId);
+        Assert.Null(ui.Pieces.DrawingPage.PageSection);
+        TapBoth(Middle(Item(ui, DrawingPage.PageItem($"Sheet {records[0].Id:N}"))));
+        TapBoth(Middle(Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel))));
+        Assert.True(ui.Pieces.DrawingPage.ExportOpen);
+        TapBoth(Middle(Item(ui, DrawingPage.PageItem($"Sheet {records[1].Id:N}"))));
+        Assert.False(ui.Pieces.DrawingPage.ExportOpen);
     }
 
     // Finding V205 of the codebase review of 2026-11-18 (b) (TASK-0416): only one of the row of the formats and a section is
@@ -249,22 +249,22 @@ public sealed class SheetSectionPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         var front = sheet.Views[0];
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(front.X, front.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Assert.NotNull(ui.PageSection);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.ExportSheetLabel))));
-        Assert.True(ui.ExportOpen);
-        Assert.Null(ui.PageSection);
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(front.X, front.Y));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Assert.NotNull(ui.Pieces.DrawingPage.PageSection);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel))));
+        Assert.True(ui.Pieces.DrawingPage.ExportOpen);
+        Assert.Null(ui.Pieces.DrawingPage.PageSection);
 
         Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, true, KeyModifiers.None, 1));
         Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, false, KeyModifiers.None, 2));
-        Assert.False(ui.ExportOpen);
-        Assert.True(ui.PageOpen);
+        Assert.False(ui.Pieces.DrawingPage.ExportOpen);
+        Assert.True(ui.Pieces.PageOpen);
     }
 
     // Finding V208 of the codebase review of 2026-11-18 (b) (TASK-0416): "Section" shows for a view whose frame is a flat view,
@@ -284,24 +284,24 @@ public sealed class SheetSectionPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, withSlant);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, withSlant);
         Frame(ui, display, sheet, withSlant);
         var (front, pictorial) = (sheet.Views[0], sheet.Views[^1]);
 
-        Tap(ui, display, sheet, withSlant, ui.PagePaper!.Value.Pixel(pictorial.X, pictorial.Y));
-        Assert.Equal(pictorial.ViewId, ui.PageView);
-        Assert.Null(ui.ItemRectangle(WindowUi.PageItem(WindowUi.SectionLabel)));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.PageItem(WindowUi.ScaleViewLabel)));
-        Tap(ui, display, sheet, withSlant, ui.PagePaper!.Value.Pixel(front.X, front.Y));
-        Assert.Equal(front.ViewId, ui.PageView);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.PageItem(WindowUi.SectionLabel)));
+        Tap(ui, display, sheet, withSlant, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(pictorial.X, pictorial.Y));
+        Assert.Equal(pictorial.ViewId, ui.Pieces.DrawingPage.PageView);
+        Assert.Null(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.SectionLabel)));
+        Assert.NotNull(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.ScaleViewLabel)));
+        Tap(ui, display, sheet, withSlant, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(front.X, front.Y));
+        Assert.Equal(front.ViewId, ui.Pieces.DrawingPage.PageView);
+        Assert.NotNull(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.SectionLabel)));
     }
 
     private static void Frame(WindowUi ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, params InputSample[] samples)
     {
-        ui.ShowSheets(record is null ? [] : [record]);
-        ui.ShowPage(sheet, false);
+        ui.Pieces.DrawingPage.ShowSheets(record is null ? [] : [record]);
+        ui.Pieces.DrawingPage.ShowPage(sheet, false);
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
@@ -327,7 +327,7 @@ public sealed class SheetSectionPageTests
         for (var i = 1; i <= 5; i++)
         {
             Frame(ui, display, sheet, record, Pointer(Vector2.Lerp(from, to, i / 5f), PointerButtons.Left, PointerPhase.Move, (ulong)(10_000_000 * (i + 1))));
-            moved |= ui.PageDragging;
+            moved |= ui.Pieces.DrawingPage.PageDragging;
         }
 
         Frame(ui, display, sheet, record, Pointer(to, PointerButtons.Left, PointerPhase.Up, 100_000_000));

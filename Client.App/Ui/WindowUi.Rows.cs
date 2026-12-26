@@ -63,7 +63,7 @@ internal sealed unsafe partial class WindowUi
     // TASK-0360): on a portrait display too, under the part.
     // ADR-0172 items 2 and 4 (TASK-0418): an open pad and open images take the place of the rows.
     private bool RowsShow(Vector2 displaySize, LiveBody? body)
-        => body is not null && !_sketchActive && _pad is null && !_imagesShown;
+        => body is not null && !_sketchActive && _pad is null && !Pieces.ImageControls.Shown;
 
     // ADR-0131 item 1: true when the rows of this frame are under the part, on a portrait display.
     private bool _rowsUnder;

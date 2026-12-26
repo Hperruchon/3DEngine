@@ -222,7 +222,7 @@ public sealed class SheetValueTests
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.ConstraintKey(constraint), "10.000 mm", new Vector2(700, 300), 10, body, sketch, constraint, Model: Edge)];
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         ui.ShowView(FlatView.Front);
-        ui.ShowSheets([SheetWith(ViewOf(FlatView.Top), ViewOf(FlatView.Front))]);
+        ui.Pieces.DrawingPage.ShowSheets([SheetWith(ViewOf(FlatView.Top), ViewOf(FlatView.Front))]);
         Step(ui, values, body);
         Step(ui, values, body);
 
@@ -251,7 +251,7 @@ public sealed class SheetValueTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         ui.ShowView(condition == "no flat view" ? null : FlatView.Front);
         var front = ViewOf(FlatView.Front);
-        ui.ShowSheets([condition switch
+        ui.Pieces.DrawingPage.ShowSheets([condition switch
         {
             "no view of the frame" => SheetWith(ViewOf(FlatView.Top)),
             "a section only" => SheetWith(ViewOf(FlatView.Front, new SheetSection(front.Id, [0, 0, 0], "A"))),
@@ -283,7 +283,7 @@ public sealed class SheetValueTests
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.DistanceKey(body), "3.000 mm", display / 3f, 3, body, null, null, Model: Edge)];
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
         ui.ShowView(FlatView.Front);
-        ui.ShowSheets([SheetWith(ViewOf(FlatView.Front))]);
+        ui.Pieces.DrawingPage.ShowSheets([SheetWith(ViewOf(FlatView.Front))]);
         for (var i = 0; i < 3; i++)
         {
             if (i == 1)

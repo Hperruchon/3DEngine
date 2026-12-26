@@ -1,3 +1,4 @@
+using Client.Core.Models;
 using System.Globalization;
 using System.Text.Json;
 using Design.Contracts.Drawing;
@@ -127,14 +128,6 @@ internal sealed record ProposedSheet(Guid SheetId, ProposedNewSheet? New, IReadO
         return (view.X + (factor * (u0 - cu)), view.Y + (factor * (v0 - cv)), view.X + (factor * (u1 - cu)), view.Y + (factor * (v1 - cv)));
     }
 
-    // ADR-0177 item 3: the name of a proposed view: the name of its flat view, or "View" for each other frame, and its scale.
-    public static string Name(ProposedView view)
-    {
-        ArgumentNullException.ThrowIfNull(view);
-        var flat = SheetPage.FlatOf(view.Direction);
-        return $"{(flat is { } named ? named.ToString() : "View")} {view.ScaleNumerator}:{view.ScaleDenominator}";
-    }
-
     // ADR-0177 item 2: the text of a proposed dimension, as the sheet page prints the value of a dimension (SvgExport.Value), from
     // the design now: a constraint of a live sketch, or the distance of an extrude. A radius on a whole circle of its sketch is a
     // diameter, as GetSheet gives it. A source that the design does not hold gives "?". R-0071 (TASK-0453): when the changes of
@@ -145,7 +138,7 @@ internal sealed record ProposedSheet(Guid SheetId, ProposedNewSheet? New, IReadO
         ArgumentNullException.ThrowIfNull(dimension);
         ArgumentNullException.ThrowIfNull(sketches);
         ArgumentNullException.ThrowIfNull(changes);
-        (string Label, double Value)? value = null;
+        (string Sign, double Value)? value = null;
         if (dimension.SourceKind == "constraint")
         {
             var proposed = changes.FirstOrDefault(change => change.Constraint == dimension.Source)?.Number;
@@ -156,19 +149,19 @@ internal sealed record ProposedSheet(Guid SheetId, ProposedNewSheet? New, IReadO
                 var number = proposed ?? constraint.Values[0];
                 value = constraint.Kind switch
                 {
-                    "distance" => ("length", number),
-                    "radius" when constraint.Items.Count == 1 && sketch.Circles.Any(circle => circle.Id == constraint.Items[0]) => ("diameter", 2 * number),
-                    "radius" => ("radius", number),
+                    "distance" => (string.Empty, number),
+                    "radius" when constraint.Items.Count == 1 && sketch.Circles.Any(circle => circle.Id == constraint.Items[0]) => ("Ø", 2 * number),
+                    "radius" => ("R", number),
                     _ => null,
                 };
                 break;
             }
         }
         else if (dimension.SourceKind == "distance" && distance is { } length)
-            value = ("distance", changes.FirstOrDefault(change => change.Extrude == dimension.Source)?.Number ?? length);
+            value = (string.Empty, changes.FirstOrDefault(change => change.Extrude == dimension.Source)?.Number ?? length);
 
         return value is { } known
-            ? SvgExport.Value(new SheetDimensionInfo(dimension.Id, dimension.View, dimension.Source, dimension.SourceKind, dimension.X, dimension.Y, false, known.Label, known.Value), "Ø")
+            ? known.Sign + SvgExport.Value(new SheetDimensionInfo(dimension.Id, dimension.View, dimension.Source, dimension.SourceKind, dimension.X, dimension.Y, false, string.Empty, known.Value))
             : "?";
     }
 
@@ -216,7 +209,7 @@ internal sealed record ProposedSheet(Guid SheetId, ProposedNewSheet? New, IReadO
 // box, the name and the place of each view, and the text and the place of each value.
 internal sealed record SheetProposal(Guid Proposal, Guid SheetId, SheetInfo? NewSheet, IReadOnlyList<SheetProposal.Box> Boxes, IReadOnlyList<SheetProposal.Value> Values)
 {
-    public sealed record Box(Guid View, string Name, double X0, double Y0, double X1, double Y1);
+    public sealed record Box(Guid View, FlatView? Flat, string Scale, double X0, double Y0, double X1, double Y1);
 
     public sealed record Value(Guid Dimension, string Text, double X, double Y);
 
@@ -245,7 +238,7 @@ internal sealed record SheetProposal(Guid Proposal, Guid SheetId, SheetInfo? New
             }
 
             var (x0, y0, x1, y1) = ProposedSheet.Box(view, read);
-            boxes.Add(new Box(view.Id, ProposedSheet.Name(view), x0, y0, x1, y1));
+            boxes.Add(new Box(view.Id, SheetPage.FlatOf(view.Direction), $"{view.ScaleNumerator}:{view.ScaleDenominator}", x0, y0, x1, y1));
         }
 
         var distances = new Dictionary<Guid, double?>();
