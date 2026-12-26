@@ -17,7 +17,6 @@ namespace Client.App.Tests;
 public sealed class FixedStatusTests
 {
     private static readonly Vector2 Desktop = new(1280, 720);
-    private const string Address = "http://127.0.0.1:5180";
 
     private static void Step(AppWindow ui, Vector2 display, IReadOnlyList<LiveBody>? bodies = null, params InputSample[] frame)
     {

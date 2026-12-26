@@ -16,6 +16,7 @@ writes:
     - Client.App.Tests/OuterSizesTests.cs
     - Client.App.Tests/PartFoldTests.cs
     - Client.App.Tests/SceneMarksTests.cs
+    - Client.App.Tests/SizeLabelsSeen.cs
     - Client.App.Tests/SketchWindowTests.cs
     - Client.App.Tests/WindowCommandsTests.cs
     - Client.App.Tests/WindowMeasures.cs
@@ -66,6 +67,8 @@ writes:
     - Client.App.Tests/FontTests.cs
     - Client.App.Tests/FrameFreePartWindowTests.cs
     - Client.App.Tests/FreeSizeTests.cs
+    - Client.App.Tests/GroundImageTests.cs
+    - Client.App.Tests/GroundPixels.cs
     - Client.App.Tests/GroupRowTests.cs
     - Client.App.Tests/HiddenChipTests.cs
     - Client.App.Tests/HistoryArcTests.cs
@@ -117,6 +120,9 @@ writes:
     - Client.App.Tests/ViewControlsTests.cs
     - Client.App.Tests/WindowDispatchTests.cs
     - Client.App/BodyActions.cs
+    - Client.App/DimensionOverlay.cs
+    - Client.App/FaceDrag.cs
+    - Client.App/FaceOverlay.cs
     - Client.App/HistorySteps.cs
     - Client.App/OrderRun.cs
     - Client.App/PartSizes.cs
@@ -127,6 +133,7 @@ writes:
     - Client.App/Texts/fr.json
     - Client.App/Ui/Theme.cs
     - Client.App/Window/AnswerCard.cs
+    - Client.App/Window/DrawingPage.cs
     - Client.App/Window/FileMessages.cs
     - Client.App/Window/HistoryList.cs
     - Client.App/Window/PartsList.cs
@@ -137,9 +144,14 @@ writes:
     - Client.App/Window/WindowFrame.cs
     - Client.App/WindowDispatch.Sheet.cs
     - Client.App/WindowDispatch.cs
+    - Client.Core.Tests/DimensionsTests.cs
+    - Client.Core/Measuring/Dimensions.cs
     - Client.Desktop/DesktopHost.cs
+    - Design.Tests/Governance/UiLibraryGateTests.cs
     - Design.Tests/Governance/UnusedGateTests.cs
+    - Design.Tests/Governance/WindowPiecesGateTests.cs
     - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Governance/window-text-known-places.txt
     - docs/CURRENT-STATE.md
     - docs/adr/0125-each-dimension-says-what-it-measures.md
     - docs/adr/0129-the-findings-of-the-review-of-2026-11-14.md
@@ -168,6 +180,7 @@ writes:
     - Client.App/Ui/WindowUi.Rows.cs
     - Client.App/Ui/WindowUi.Views.cs
     - Client.App/Ui/WindowUi.cs
+    - Design.Tests/Governance/window-old-files.txt
   forbid:
     - testdata/**
 ---

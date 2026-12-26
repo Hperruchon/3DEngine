@@ -689,7 +689,7 @@ public sealed class ProposalPreviewWindowTests
             foreach (var (column, row) in points)
             {
                 var i = ((row * (int)width) + column) * 4;
-                var ground = Client.App.Ui.Theme.GroundAt(column, row, (int)width, (int)height);
+                var ground = GroundPixels.At(column, row, (int)width, (int)height);
                 int Blend(int fill, byte under) => (int)MathF.Round((fill * alpha) + (under * (1 - alpha)));
                 var (r, g, b) = (Blend(amber.R, ground.R), Blend(amber.G, ground.G), Blend(amber.B, ground.B));
                 var after = pictures["after"];

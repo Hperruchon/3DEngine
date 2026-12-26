@@ -72,7 +72,7 @@ public sealed class PendingChipTests
         Frame(ui, cards, display, values, sketchPanel, sketchValues);
     }
 
-    private static (string Key, string Text, bool Pending) Chip(AppWindow ui, string key) => ui.Pieces.SizeLabels.Shown.Single(chip => chip.Key == key);
+    private static (string Key, string Text, bool Pending) Chip(AppWindow ui, string key) => ui.Pieces.SizeLabels.Shown().Single(chip => chip.Key == key);
 
     // Item 1: SetSketchConstraintValue gives the value of its constraint, and SetExtrudeDistance the distance of its extrude.
     // A number as a text binds, as the binder of the handlers reads it. Another command gives no value.
@@ -265,7 +265,7 @@ public sealed class PendingChipTests
 
         Assert.Equal("Create box", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
         Assert.Equal("Set sketch constraint value", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(1)]);
-        Assert.All(ui.Pieces.SizeLabels.Shown, chip => Assert.False(chip.Pending, $"The chip {chip.Key} is pending."));
+        Assert.All(ui.Pieces.SizeLabels.Shown(), chip => Assert.False(chip.Pending, $"The chip {chip.Key} is pending."));
     }
 
     // Item 1: a proposal that an agent posts to the desktop reaches the window through HostedSession with the proposed value

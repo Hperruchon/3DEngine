@@ -230,7 +230,7 @@ public class MixImageTests
             if (pending)
             {
                 // TASK-0334: the chip of the width is pending with the change, and the line names the value.
-                Assert.Contains((EdgeValues.ConstraintKey(width), "60.000 → 75.000 mm", true), ui.Pieces.SizeLabels.Shown);
+                Assert.Contains((EdgeValues.ConstraintKey(width), "60.000 → 75.000 mm", true), ui.Pieces.SizeLabels.Shown());
                 Assert.Equal("Plate · C1 : 60 → 75 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
 
                 // ADR-0135 item 4 (phase R18o, TASK-0368): on a portrait display the chip of the width lies on no window and

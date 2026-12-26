@@ -165,7 +165,7 @@ public sealed class OuterSizesTests
                 under += strokes.Measures.Where((measured, i) =>
                 {
                     var plate = new Vector2(ui.Pieces.OuterSizes.Plates[i].Plate.Z - ui.Pieces.OuterSizes.Plates[i].Plate.X, ui.Pieces.OuterSizes.Plates[i].Plate.W - ui.Pieces.OuterSizes.Plates[i].Plate.Y);
-                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * SizeLabels.Half(plate, measured.Line.Normal)) - (plate / 2f);
+                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * Theme.HalfPill(plate, measured.Line.Normal)) - (plate / 2f);
                     return covers.Any(cover => Overlap(new Vector4(at.X, at.Y, at.X + plate.X, at.Y + plate.Y), cover));
                 }).Count();
                 foreach (var (text, _, _, _, plate) in ui.Pieces.OuterSizes.Plates)

@@ -948,7 +948,7 @@ public sealed class SessionScreen : IDisposable
             var selectedBox = Selection is { } body ? _renderer.BoxOf(body) : null;
             // ADR-0083 D4 (TASK-0259): STL has no unit, so the size of a mesh body says that millimetres are assumed.
             var sizeUnit = Selection is { } meshBody && _renderer.LiveBodies.FirstOrDefault(live => live.Id == meshBody)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind
-                ? $"{unit} (assumed)"
+                ? WindowTexts.Say("body.assumed-unit", unit)
                 : unit;
             // ADR-0234 (phase R40, TASK-0546): the kind of each line, and the openings and the spacings of the selected body.
             var (board, gaps) = Selection is { } measured && selectedBox is { } measuredBox ? GapsOf(measured, measuredBox, _ui.Commands.HiddenToo) : (false, null);
@@ -971,7 +971,7 @@ public sealed class SessionScreen : IDisposable
                 drag = (dragged.Normal.X * _faceDrag.Offset, dragged.Normal.Y * _faceDrag.Offset, dragged.Normal.Z * _faceDrag.Offset);
             var arrowShown = _faceDrag.Active ?? _faceShown;
             var faceArrow = arrowShown is null ? null : FaceDrag.Arrow(arrowShown, Camera, window.width, window.height, _faceDrag.Active is null ? 0 : _faceDrag.Offset);
-            var arrowText = _faceDrag.Active is { } moving ? FaceDrag.Text(moving, FaceDrag.Next(moving, _faceDrag.Offset) ?? 0, _host.Session.LengthUnit) : null;
+            var arrowText = _faceDrag.Active is { } moving ? FaceDrag.Text(FaceDrag.Next(moving, _faceDrag.Offset) ?? 0, _host.Session.LengthUnit) : null;
             var selectedEdge = _actions.SelectedEdge(_renderer.KeyOf(faceBody));
             faceLine = new FaceLine(FaceOverlay.Text(selectedFace, _host.Session.LengthUnit), selectedFace.Normal is not null,
                 FaceOverlay.Of(selectedFace.Outline, Camera, window.width, window.height, drag),

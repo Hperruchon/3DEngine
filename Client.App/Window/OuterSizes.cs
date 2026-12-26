@@ -10,7 +10,7 @@ internal sealed class OuterSizes
     public List<(string Text, DimensionOverlay.Mark Mark, Vector2 From, Vector2 To, Vector4 Plate)> Plates { get; } = [];
 
     // The size of a plate: the text in the font of a value, and the padding of a pill.
-    private static Vector2 PlateSize(string text, ImFontPtr font) => font.CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, text) + (SizeLabels.Padding * 2f);
+    private static Vector2 PlateSize(string text, ImFontPtr font) => font.CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, text) + (Theme.PillPadding * 2f);
 
     private const float DimensionLineWidth = 1.5f;
     private const float ArrowLength = 12f;
@@ -62,7 +62,7 @@ internal sealed class OuterSizes
         {
             var line = measures[i].Line;
             var plate = PlateSize(texts[i], font);
-            labels.Add(new DimensionOverlay.Label(EdgeValues.Placed(line) + (line.Normal * SizeLabels.Half(plate, line.Normal)) - (plate / 2f), texts[i], measures[i].Mark));
+            labels.Add(new DimensionOverlay.Label(EdgeValues.Placed(line) + (line.Normal * Theme.HalfPill(plate, line.Normal)) - (plate / 2f), texts[i], measures[i].Mark));
         }
 
         // Finding V79 of the codebase review of 2026-11-05: the labels go apart, with the size of their plates.
@@ -87,15 +87,15 @@ internal sealed class OuterSizes
             Vector2 from, to;
             if (line.Leader)
             {
-                (from, to) = (line.A + (line.Normal * SizeLabels.Gap), middle);
+                (from, to) = (line.A + (line.Normal * Theme.LineGap), middle);
                 Theme.Cased(list, from, to, colour, DimensionLineWidth);
             }
             else
             {
                 var shift = Vector2.Dot(middle - ((line.A + line.B) / 2f), line.Normal);
                 (from, to) = (line.A + (line.Normal * shift), line.B + (line.Normal * shift));
-                Theme.Cased(list, line.A + (line.Normal * SizeLabels.Gap), from + (line.Normal * SizeLabels.Past), colour, DimensionLineWidth);
-                Theme.Cased(list, line.B + (line.Normal * SizeLabels.Gap), to + (line.Normal * SizeLabels.Past), colour, DimensionLineWidth);
+                Theme.Cased(list, line.A + (line.Normal * Theme.LineGap), from + (line.Normal * Theme.LinePast), colour, DimensionLineWidth);
+                Theme.Cased(list, line.B + (line.Normal * Theme.LineGap), to + (line.Normal * Theme.LinePast), colour, DimensionLineWidth);
                 Theme.Cased(list, from, to, colour, DimensionLineWidth);
                 var along = to - from;
                 if (along.Length() > 2 * ArrowLength)
@@ -119,7 +119,7 @@ internal sealed class OuterSizes
             var round = (max.Y - min.Y) / 2f;
             list.AddRectFilled(min, max, Theme.Plate(0.85f), round);
             list.AddRect(min, max, Ink(mark), round, ImDrawFlags.None, 1.5f);
-            list.AddText(font, Theme.FontSize, min + SizeLabels.Padding, Ink(mark), text);
+            list.AddText(font, Theme.FontSize, min + Theme.PillPadding, Ink(mark), text);
         }
 
         // A gap has the colour of the selection.

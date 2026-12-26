@@ -13,7 +13,7 @@ namespace Client.App.Tests;
 
 // ADR-0186 (phase R18p, TASK-0458): the ground of the scene has the soft light of the render "mix", from the colour of a
 // corner to a lighter colour at the middle, and each body lies over it. The test reads each pixel of a picture against
-// Theme.GroundAt, with no reference picture. ADR-0186 names this file in its enforced-by field.
+// GroundPixels.At, with no reference picture. ADR-0186 names this file in its enforced-by field.
 // The class creates a Vulkan device, so it runs in the collection of the devices (R-0062).
 [Collection(DearImGui.Collection)]
 public sealed class GroundImageTests
@@ -25,18 +25,18 @@ public sealed class GroundImageTests
     {
         foreach (var (width, height) in new[] { (1280, 720), (360, 780) })
         {
-            Assert.Equal(Theme.GroundMiddle, Theme.GroundAt(width / 2, height / 2, width, height));
+            Assert.Equal(Theme.GroundMiddle, GroundPixels.At(width / 2, height / 2, width, height));
             foreach (var (column, row) in new[] { (0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1) })
-                Near(Theme.GroundCorner, Theme.GroundAt(column, row, width, height), 1, $"the corner ({column}, {row}) of {width} x {height}");
+                Near(Theme.GroundCorner, GroundPixels.At(column, row, width, height), 1, $"the corner ({column}, {row}) of {width} x {height}");
 
             // Step 0 is the corner (0, 0) and step 64 is the middle.
             for (var step = 0; step <= 64; step++)
             {
                 var (column, row) = (width / 2 * step / 64, height / 2 * step / 64);
-                Assert.Equal(Theme.GroundAt(column, row, width, height), Theme.GroundAt(width - 1 - column, height - 1 - row, width, height));
+                Assert.Equal(GroundPixels.At(column, row, width, height), GroundPixels.At(width - 1 - column, height - 1 - row, width, height));
                 if (step == 0)
                     continue;
-                var (inner, outer) = (Theme.GroundAt(column, row, width, height), Theme.GroundAt(width / 2 * (step - 1) / 64, height / 2 * (step - 1) / 64, width, height));
+                var (inner, outer) = (GroundPixels.At(column, row, width, height), GroundPixels.At(width / 2 * (step - 1) / 64, height / 2 * (step - 1) / 64, width, height));
                 Assert.True(outer.R <= inner.R && outer.G <= inner.G && outer.B <= inner.B, $"The ground at ({column}, {row}) of {width} x {height} is darker than nearer the corner.");
             }
         }

@@ -96,6 +96,6 @@ public sealed class FaceSelectionTests
 
         var (a, b) = Assert.Single(lines);
         Assert.True(a.X < b.X && Math.Abs(a.Y - Display.Y / 2) < 1 && Math.Abs(b.Y - Display.Y / 2) < 1, $"{a} {b}");
-        Assert.Equal("Face +z: 60 square mm", FaceOverlay.Text(entry, "mm"));
+        Assert.Equal("Face: 60 square mm", FaceOverlay.Text(entry, "mm"));
     }
 }

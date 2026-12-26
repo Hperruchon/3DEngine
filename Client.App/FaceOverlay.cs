@@ -59,20 +59,19 @@ internal static class FaceOverlay
         return Vector2.DistanceSquared(p, nearest);
     }
 
-    // ADR-0077 item 4: the line of the edge in the panel: the elements of its two names and its length.
+    // ADR-0077 item 4: the line of the edge in the details of the part: its length.
     public static string EdgeText(EdgeEntry edge, string unit)
     {
         ArgumentNullException.ThrowIfNull(edge);
         ArgumentNullException.ThrowIfNull(unit);
-        return $"Edge {edge.First.Element} | {edge.Second.Element}: {Dimensions.Format(edge.Length)} {unit}";
+        return WindowTexts.Say("edge.length", WindowTexts.Number(Dimensions.Format(edge.Length)), unit);
     }
 
-    // The line of the face in the panel: the element of its name and its area. The font of the panel has no sign of a
-    // square, so the unit is in words.
+    // The line of the face in the details of the part: its area.
     public static string Text(FaceEntry face, string unit)
     {
         ArgumentNullException.ThrowIfNull(face);
         ArgumentNullException.ThrowIfNull(unit);
-        return $"Face {face.Reference.Element}: {Dimensions.Format(face.Area)} square {unit}";
+        return WindowTexts.Say("face.area", WindowTexts.Number(Dimensions.Format(face.Area)), unit);
     }
 }

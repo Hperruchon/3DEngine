@@ -1,5 +1,6 @@
 using System.Numerics;
 using Client.Core.Input;
+using Client.Core.Measuring;
 using Client.Core.Models;
 using Client.App;
 using Client.App.Ui;
@@ -241,4 +242,12 @@ public class DimensionOverlayTests
         Assert.Equal((new Vector2(0, 10), new Vector2(100, 10)), DimensionOverlay.Inside(new Vector2(-100, 10), new Vector2(100, 10), 1280, 720));
         Assert.Null(DimensionOverlay.Inside(new Vector2(-100, -10), new Vector2(-50, -20), 1280, 720));
     }
+
+    // ADR-0234 item 1: the word of the kind first, and no axis letter.
+    [Fact]
+    public void The_Text_Of_A_Dimension_Gives_The_Kind_The_Value_And_The_Unit()
+        => Assert.Equal(
+            ["Outside 1200 mm", "Thickness 18 mm", "Opening 562.5 mm", "Spacing 318 mm"],
+            new[] { (Dimensions.Kind.Outside, 1200.0), (Dimensions.Kind.Thickness, 18.0), (Dimensions.Kind.Opening, 562.5), (Dimensions.Kind.Spacing, 318.0) }
+                .Select(part => DimensionOverlay.Words(part.Item1, part.Item2, "mm")));
 }
