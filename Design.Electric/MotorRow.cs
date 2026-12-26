@@ -67,13 +67,14 @@ public sealed class MotorRows
     // direction between two rows, so the ends and the rows between them are enough.
     public double MostAmps(double low, double high, double torque, double freePart)
     {
-        MotorRow[] all = [.. Between(low, high, freePart), .. Enumerable.Range(1, knowsFreeAmps ? 0 : Inside).Select(k => At(low + (high - low) * k / (Inside + 1), freePart))];
+        var all = Between(low, high, freePart);
         return all.Max(row => row.FreeAmps) + Math.Abs(torque) / all.Min(row => row.TorquePerAmp);
     }
 
     // The rows for each voltage from low to high: the ends, and what is between them.
     public MotorRow[] Between(double low, double high, double freePart)
-        => [At(low, freePart), At(high, freePart), .. rows.Where(row => row.Volts > low && row.Volts < high).Select(row => At(row.Volts, freePart))];
+        => [At(low, freePart), At(high, freePart), .. rows.Where(row => row.Volts > low && row.Volts < high).Select(row => At(row.Volts, freePart)),
+            .. Enumerable.Range(1, knowsFreeAmps ? 0 : Inside).Select(k => At(low + (high - low) * k / (Inside + 1), freePart))];
 
     private static MotorRow Between(MotorRow low, MotorRow high, double volts)
     {

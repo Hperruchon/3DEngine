@@ -1874,3 +1874,16 @@ In a loop of joints, one open joint takes the word away, also when the two bodie
 The review found one false "good", with an excluded body: corrected. Two planted faults of two made a test fail. Proofs, on Windows only, with the tests of the fits and of the making.
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
+
+## v0.794 — The fuses, the wires and the battery in a motion (S6.10, TASK-0828)
+
+`CheckMotion` has a line for each fuse and each wire that gets the current of a motor. It has a line for the battery when the project wants a time (ADR-0411). The motion starts again with no pause, and the
+machine can also stay at its first or last place. A peak above the rating can be "good". A fuse that opens in one motion is "refused", and a battery only when pauses do not help. A hot wire is "depends".
+
+A correction of S6.5: the least current of a motor came from the strong motor only. With a small torque, the weak one can take less. Each choice of the sheet counts now. When one motor of a circuit is late,
+the other motors of this circuit are not "good" any more.
+
+The row S6.9 is cut. The stepper stays in S6.9, because its curve needs a new table in the saved sheets. `MotorSheet.cs` and three functions of the limits of a motor leave: no program used them.
+
+New tests: 11 cases. New diagnostic codes: none. Android: not verified yet. The proof on GitHub comes with the next run of `main`.
+The review found a false "good" for a motion that starts after a long stop, and four smaller faults. All are corrected.

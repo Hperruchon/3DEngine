@@ -1,7 +1,7 @@
 ---
 id: 0828
 title: CheckMotion judges the fuses, the heat of the wires and the time of the battery
-status: Active
+status: Done
 phase: S6.10
 opened: 2026-12-26
 depends-on: [0826]
@@ -86,7 +86,7 @@ A person knows if the fuse holds during the motion, if a wire becomes too hot, a
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.794
 
 ## Method
 
@@ -95,4 +95,6 @@ Status: Active
 - Weakest: the time of the battery is never "good", because no sheet gives the capacity at a current.
 - Planted faults: two. The peaks of the fuse left out, and the stop at the last place left out. A test failed for each.
 
-Self-review: waits for the review.
+Self-review: another agent read the row. It found one high, two medium and two low findings: a false "good" for a motion after a long stop, a battery time that changed other lines, a false "refused"
+for a battery with pauses, the friction at rest, and a free current between two rows. Each one is corrected and has a case. The second look at the correction found no false "good", with 1302 fuse cycles and
+600 wire cycles, and two low findings, which are corrected too. The same agent accepted ADR-0411. No agent read the last two lines.

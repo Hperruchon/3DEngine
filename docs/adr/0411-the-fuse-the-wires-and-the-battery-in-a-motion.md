@@ -33,7 +33,8 @@ say how many times it runs, or how long the machine waits after it.
    alone stays above a row of the table for longer than its longest time.
 5. **The wire.** "Good": the highest temperature of the cycle is at most the one that the insulation and the plastic of a print permit. A hot wire is "depends", because a pause can cool it.
 6. **The battery.** The highest mean current and an old battery give the least time. The lowest mean current and a new battery give the most time. The least time is supposed, so the best word is "depends".
-   "Refused": the most time is shorter than the time that the project wants, also when the machine makes pauses at the place with the least current.
+   "Refused": the most time is shorter than the time that the project wants, also when the machine makes pauses at the place with the least current
+   and when this time ends inside a motion.
 7. **The least current** of a motor that can brake is 0. At rest, the friction can help to hold. When a motor sends current back, the least current of each conductor of the circuit is 0.
 8. **One circuit, one word.** A motor that is late takes another current than the one of its order. So when one motor of a circuit is late or a fuse can open, no motor and no fuse of this circuit is
    "good". A hot wire and a battery change no other line.

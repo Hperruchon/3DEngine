@@ -97,7 +97,8 @@ internal sealed class MotionCurrents(SolvedIsland solved, PowerCheck power, IRea
         if (least > 0 && Battery.Minutes(full, null, least) is var longest)
         {
             numbers.Add(new("time of the battery, at most", longest.High, "min"));
-            if (longest.Word(wanted) == Verdict.Refused)
+            // The wanted time can end inside a motion that starts with a small current.
+            if (longest.Word(wanted - Most(branch).Sum(part => part.Seconds) / 60) == Verdict.Refused)
                 return Line(name, Verdict.Refused, BatteryIsEmpty, numbers);
         }
 
