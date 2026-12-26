@@ -34,12 +34,9 @@ internal sealed class CatchTool
 
     // The band stands at the bottom of the free part of the view, beside the card. A wide card at the bottom of a phone sends it to the
     // top, so that the box shows between them.
-    public void Draw(bool shown, Vector4 free, Vector4? card, float least, WindowTexts texts, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    // The free place of a band of this height beside the card, or over a card that takes the bottom of a narrow window.
+    internal static Vector4 Room(Vector4 free, Vector4? card, float height)
     {
-        Rectangle = null;
-        if (!shown || _band is not { } band || (band.Angle is null && !band.Asks))
-            return;
-        var height = least + 38f;
         if (card is { } box && box.Z - box.X > (free.Z - free.X) / 2f && box.Y > (free.Y + free.W) / 2f)
             free.W = free.Y + height + 8f;
         else if (card is { } side && side.X < free.Z && side.Z > free.X && side.W > free.W - height && side.Y < free.W)
@@ -49,6 +46,17 @@ internal sealed class CatchTool
             else
                 free.X = side.Z + Beside;
         }
+
+        return free;
+    }
+
+    public void Draw(bool shown, Vector4 free, Vector4? card, float least, WindowTexts texts, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        Rectangle = null;
+        if (!shown || _band is not { } band || (band.Angle is null && !band.Asks))
+            return;
+        var height = least + 38f;
+        free = Room(free, card, height);
 
         var width = Math.Min(Wide, free.Z - free.X - 8f);
         ImGui.SetNextWindowPos(new((free.X + free.Z) / 2f, free.W - 4f), ImGuiCond.Always, new(0.5f, 1f));

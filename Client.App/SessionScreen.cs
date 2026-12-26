@@ -611,7 +611,7 @@ public sealed class SessionScreen : IDisposable
     private FaceDrag.Target? FaceShown()
     {
         var window = _window.Extent;
-        if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || _dispatch?.Bending.WaitsForATap == true || Selection is not { } body
             || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
         if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || !Design.Core.ExactSolid.HasExactSolid(live.Kind))
@@ -648,7 +648,7 @@ public sealed class SessionScreen : IDisposable
     private GizmoLayout? GizmoLayout()
     {
         var window = _window.Extent;
-        if (_renderer is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || _dispatch?.Bending.WaitsForATap == true || Selection is not { } body
             || window.width == 0 || window.height == 0)
             return null;
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): no gizmo behind the home screen, and none on a
@@ -681,7 +681,7 @@ public sealed class SessionScreen : IDisposable
     private Guid? HandleBody()
     {
         var window = _window.Extent;
-        if (_renderer is null || _joints is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _joints is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || _dispatch?.Bending.WaitsForATap == true || Selection is not { } body
             || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera)
             || _renderer.Pivot(body) is null)
             return null;
@@ -1170,6 +1170,7 @@ public sealed class SessionScreen : IDisposable
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
         _dispatch!.Bending.Show(_ui.Pieces, _host.Session, _steps.LogCount, askedBody, askedBody is null ? Design.Contracts.BodyPlacement.Identity : _renderer.PlacementOf(askedBody.Id),
             Camera, window.width, window.height, askedBody is null ? null : ScreenBox(askedBody.Id));
+        _renderer.Bent = _dispatch!.Bending.Whole.Drawing;
         _dispatch!.Orders.Refresh();
         if (OperatingSystem.IsAndroid() && (_ui.Pieces.CommandField.Writes || _ui.Pieces.OrdersTool.Writes) && !_writes)
             _window.ShowKeys();

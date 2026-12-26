@@ -34,6 +34,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     public CatchTool CatchTool { get; } = new();
     public CameraAndLight CameraAndLight { get; } = new();
 
+    // Row S8.11: the colours and the bent shape of a whole part.
+    public StrengthTool StrengthTool { get; } = new();
+
     // ADR-0601 (row B2.3, TASK-1202).
     public AnswerCard AnswerCard { get; } = new(texts);
 
@@ -645,6 +648,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         var bottom = display.Y - inset.W - 8f;
         CatchTool.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), AnswerCard.Rectangle, least, Texts, actions, items);
         CameraAndLight.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), least, Texts, actions, items);
+        StrengthTool.Draw(scene, AnswerCard.Font, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), AnswerCard.Rectangle, least, Texts, actions, items);
         if (free is { } room)
         {
             foreach (var panel in panels.Where(panel => panel.X < room.Z && panel.Z > room.X).OrderBy(panel => panel.Y).Where(panel => panel.Y < room.Y + CheckList.LeastHeight && panel.W > room.Y))

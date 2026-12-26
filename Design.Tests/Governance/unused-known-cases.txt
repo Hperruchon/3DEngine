@@ -34,7 +34,6 @@ Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
-Client.App.SolidTexts : used by row S8.11
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, string, System.Threading.CancellationToken)
@@ -119,7 +118,7 @@ Design.Mechanics.Solid.HeldSolid.Holds(Design.Mechanics.Solid.Grid, Design.Mecha
 Design.Mechanics.Solid.SolidQuestion.Springs() : used by row S8.14
 Design.Mechanics.Solid.HighestStress : used by row S8.11
 Design.Core.Mechanics.MachineInstant.Of(Design.Mechanics.Motion.LinkedParts, Design.Mechanics.Motion.StepResult, System.Collections.Generic.IEnumerable<Design.Mechanics.ForceRecord>) : used by row S8.14
-Design.Mechanics.Solid.Grid.Node(int, int, int) : used by row S8.11
+Design.Mechanics.Solid.Grid.Node(int, int, int) : used by row S8.14
 Design.Mechanics.Solid.GridStudy.Of(System.Collections.Generic.IReadOnlyList<Design.Mechanics.Solid.SolidQuestion>, int, Design.Mechanics.Solid.SolidFault?) : used by row S8.14
 Design.Mechanics.Solid.LayerNumbers.Softest() : used by row S8.14
 Design.Mechanics.Solid.LayerStrength.Ends(Design.Mechanics.SymmetricMatrix) : used by row S8.14

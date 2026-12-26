@@ -63,5 +63,5 @@ public static class StrengthWords
     public static IReadOnlyList<string> NotCounted { get; } = [.. BendingWords.NotCounted, "layer-direction", "other-way-up", "motor-lag", "low-masses", "between-instants", "fold-sideways"];
 
     // The number of the method is the same for each device, so this name is the same too.
-    internal static string Of(Enum fault) => string.Concat(fault.ToString().Select((letter, at) => char.IsUpper(letter) ? $"{(at > 0 ? "-" : "")}{char.ToLowerInvariant(letter)}" : $"{letter}"));
+    public static string Of(Enum fault) => string.Concat(fault.ToString().Select((letter, at) => char.IsUpper(letter) ? $"{(at > 0 ? "-" : "")}{char.ToLowerInvariant(letter)}" : $"{letter}"));
 }

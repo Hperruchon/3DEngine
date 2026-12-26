@@ -30,7 +30,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     internal const float TextSize = 17f;
     private const float NearWidth = 340f, RightWidth = 320f, RowsHeight = 318f, PlainHeight = 260f;
     private const float Left = 14f, Right = 12f, Gap = 6f, EdgeWidth = 3f, SignWidth = 20f;
-    private const int MostRows = 4;
+    internal const int MostRows = 4;
 
     // screens.md 5.3 and 5.4: the distance to the part, the room at an edge where a release docks, and the move that frees a docked card.
     private const float FromPart = 12f, DockRoom = 48f, FreeMove = 24f, DragStart = 4f;
@@ -41,6 +41,9 @@ internal sealed class AnswerCard(WindowTexts texts)
 
     private readonly Dictionary<string, Vector4> _items = new(StringComparer.Ordinal);
     private ImFontPtr _font;
+
+    // The band of a bent part has the letters of the card.
+    public ImFontPtr Font => _font;
     private Answer? _answer;
     private Vector4? _part;
 
