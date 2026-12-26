@@ -14,17 +14,15 @@ public sealed class KernelWalkTests
     // The stack of a thread of .NET, in bytes. On Linux a thread takes the limit of the system, which is 8 MB as a rule.
     private static readonly long ThreadStack = OperatingSystem.IsLinux() ? 8 * 1024 * 1024 : 1536 * 1024;
 
-    // A long history of one body fits in the stack of a thread: 450 steps, as 150 turns about a hinge give (register entry
-    // R-0070). Each turn is a Translate, a Rotate and a Translate. The walk runs on a thread with a larger stack, so a walk that
-    // is too deep fails the test and does not stop the test program. The extrude at the start of the history asks for its sketch
-    // at the deepest point of the walk, and the test reads the address of a local there. The walk reads the log only, so the test
-    // needs no backend and no sketch.
+    // R-0106 (TASK-1653): DeepWalk gives the walk a new stack after each 32 steps, so 30 steps are on one stack and take a small part of it. The
+    // extrude at the start of the history asks for its sketch at the deepest point of the walk, and the test reads the address of a local there.
+    // The walk reads the log only, so the test needs no backend and no sketch. LongChainTests holds the long chains.
     [Fact]
-    public void The_Walk_Of_450_Steps_Fits_In_The_Stack()
+    public void The_Steps_On_One_Stack_Take_A_Small_Part_Of_It()
     {
         Command step = new ExtrudeCommand { SketchId = Guid.NewGuid(), Distance = 1 };
         var log = new List<LogEntry> { new(step, new BackendIdentity("None", "1")) };
-        for (var i = 0; i < 450; i++)
+        for (var i = 0; i < 30; i++)
         {
             step = i % 3 == 1
                 ? new RotateCommand { BodyId = step.CommandId, Qw = 1, Qx = 1, Qy = 0, Qz = 0 }
@@ -49,7 +47,7 @@ public sealed class KernelWalkTests
         walk.Join();
 
         Assert.Null(error);
-        Assert.True(used > 0 && used < ThreadStack, $"The walk of 450 steps takes {used} bytes of the stack, and a thread has {ThreadStack}. Put the new case of the member Solid of a step in a method of its own.");
+        Assert.True(used > 0 && used < ThreadStack / 8, $"The walk of 30 steps takes {used} bytes of the stack, and a thread has {ThreadStack}. Put the new case of the member Solid of a step in a method of its own.");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

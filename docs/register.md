@@ -85,17 +85,6 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
-### R-0106 · A body with about 550 steps in one chain can stop the program
-- class: debt
-- opened: 2026-12-24
-- due: 2027-06-22
-- extended: no
-- refs: `Design.Core/Features/KernelProjection.cs` (the method `Solid`), TASK-0647
-The exact solid of a body comes from a method that calls itself one time for each step of the body. An agent measured about 3 KB of
-the stack for each step on 2026-12-24, so about 550 steps fill it, and .NET then stops the program. No design has so many steps in
-one body now. The measurement was not repeated.
-Exit: the walk uses a list in place of calls, or the engine refuses the step with a message before the limit.
-
 ### R-0107 · A square bar in a round hole along another axis than X gets no answer from the check of the order
 - class: debt
 - opened: 2026-12-24
@@ -449,3 +438,8 @@ Closed 2026-12-26 (Resolve): TASK-1651.
 ### R-0108 · A Union that holds an independent copy cannot rebuild when its other part changes
 Closed 2026-12-26 (Resolve): TASK-1653.
 The commit b546fbb1 of 2026-12-25 (ADR-0609, item 7) corrected the rebuild. `MakeIndependentTests` now holds a Union, a Cut and a common part.
+
+### R-0106 · A body with about 550 steps in one chain can stop the program
+Closed 2026-12-26 (Resolve): TASK-1653.
+`Design.Core/Features/DeepWalk.cs` continues each walk over the steps of a body on a new stack after 32 steps, so there is no list and no refusal.
+`LongChainTests` holds a chain of 3000 moves with a new size, and the walks of the log with 12000. The rebuild had the same fault.
