@@ -1,0 +1,40 @@
+{
+  "case": "PCB-29",
+  "title": "Heat map against exact answers",
+  "source": "circuit-imprime, case 29; section 6, heat map",
+  "rows": ["S10.3", "S10.6"],
+  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "plate", "value": "1.6 mm, 0.3 W/mK", "unit": "mm" },
+    { "name": "board, a", "value": "30 x 25 mm, 1 W spread evenly, 8 or 25 W/m2K on each face" },
+    { "name": "strip, b", "value": "100 x 5 mm, copper of 0.035 on both faces, 390 W/mK, 0.5 W at one end, half on each face, 8 W/m2K on each face" },
+    { "name": "disc, c", "value": "copper as in b on a very large plate, 1 W spread evenly in a disc of 5 mm radius, half on each face, 8 W/m2K on each face" },
+    { "name": "edges", "value": "no heat leaves by an edge" }
+  ],
+  "answers": [
+    { "name": "a, 8 W/m2K", "unit": "K", "value": 83.3333333333, "tolerance": 0.01, "sheet": "83.33", "how": "P / (2 h A)" },
+    { "name": "a, 25 W/m2K", "unit": "K", "value": 26.6666666667, "tolerance": 0.01, "sheet": "26.67", "how": "P / (2 h A)" },
+    { "name": "b, hot end, exact", "unit": "K", "value": 152.483794062, "tolerance": 0.01, "sheet": "152.48", "how": "P / (K w m tanh(m L)), K = 2 x copper + plate, m^2 = 16 / K" },
+    { "name": "b, far end, exact", "unit": "K", "value": 27.4428006498, "tolerance": 0.01, "sheet": "27.44", "how": "P / (K w m sinh(m L))" },
+    { "name": "b, map at step 1, first square", "unit": "K", "value": 150.695204799, "tolerance": 0.1, "sheet": "150.7", "how": "the program of this file" },
+    { "name": "b, map at step 0.5, first square", "unit": "K", "value": 151.586682814, "tolerance": 0.1, "sheet": "151.6", "how": "the same" },
+    { "name": "b, map at step 0.25, first square", "unit": "K", "value": 152.034534253, "tolerance": 0.1, "sheet": "152.0", "how": "the same" },
+    { "name": "c, centre, exact", "unit": "K", "value": 15.7121906969, "tolerance": 0.01, "sheet": "15.71", "how": "q (1 - m R K1(m R)), q = P / (pi R^2 16)" },
+    { "name": "c, at 20 mm, exact", "unit": "K", "value": 5.50097450153, "tolerance": 0.01, "sheet": "5.50", "how": "q m R I1(m R) K0(m r)" },
+    { "name": "c, map at step 0.5, centre", "unit": "K", "value": 15.7087, "tolerance": 0.23568286045386702, "sheet": "15.70", "how": "plate of 300 x 300 mm" },
+    { "name": "c, map at step 0.5, at 20 mm", "unit": "K", "value": 5.51, "tolerance": 0.08251461752288898, "sheet": "5.45", "how": "plate of 300 x 300 mm" },
+    { "name": "heat out / heat in - 1", "property": "at most 1e-6", "how": "each map" }
+  ],
+  "plantedErrors": [
+    { "error": "One face is forgotten.", "name": "a, 8 W/m2K", "unit": "K", "value": 166.666666667 },
+    { "error": "The edges of the board lose heat.", "name": "a, 8 W/m2K", "unit": "K", "value": 74.5823389021 },
+    { "error": "The plate carries no heat.", "name": "b, hot end, exact", "unit": "K", "value": 153.714316129 },
+    { "error": "Copper on one face only.", "name": "c, centre, exact", "unit": "K", "value": 27.138363 },
+    { "error": "A plate of 200 x 200 mm is called very large.", "name": "c, at 20 mm, exact", "unit": "K", "value": 5.627169 }
+  ],
+  "readings": [
+    "The map gives the mean of a square, so its first square is a little cooler than the end of the strip.",
+    "A map must be inside 1.5 % of the exact answer at step 0.5. The 0.1 K of the strip holds for the arrangement of this file: the heat enters in the first squares.",
+    "Exact formulas with K0, K1 and I1 are for the tests only. The block uses + - * / and square roots."
+  ]
+}

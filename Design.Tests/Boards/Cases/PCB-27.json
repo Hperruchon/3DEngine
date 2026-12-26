@@ -1,0 +1,49 @@
+{
+  "case": "PCB-27",
+  "title": "Layout of the motor driver board",
+  "source": "circuit-imprime, case 27; section 11, P2",
+  "rows": ["S10.1", "S10.6"],
+  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "board", "value": "30 x 25 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads of U1", "value": "U1.1 GND (12.3, 14.905) 1.55 x 0.6; U1.2 IN2 (12.3, 13.635) 1.55 x 0.6; U1.3 IN1 (12.3, 12.365) 1.55 x 0.6; U1.4 ILIM (12.3, 11.095) 1.55 x 0.6; U1.5 +12V (17.7, 11.095) 1.55 x 0.6; U1.6 OUT1 (17.7, 12.365) 1.55 x 0.6; U1.7 GND (17.7, 13.635) 1.55 x 0.6; U1.8 OUT2 (17.7, 14.905) 1.55 x 0.6; U1.EP GND (15, 13) 2.95 x 4.9", "unit": "mm" },
+    { "name": "pads of J1", "value": "J1.1 GND (12, 4.5) round 2.4 hole 1.2; J1.2 +12V (17.08, 4.5) round 2.4 hole 1.2", "unit": "mm" },
+    { "name": "pads of J2", "value": "J2.1 OUT1 (25, 10.46) round 2.4 hole 1.2; J2.2 OUT2 (25, 15.54) round 2.4 hole 1.2", "unit": "mm" },
+    { "name": "pads of J3", "value": "J3.1 IN2 (2.5, 15.54) round 1.7 hole 1.1; J3.2 IN1 (2.5, 13) round 1.7 hole 1.1; J3.3 GND (2.5, 10.46) round 1.7 hole 1.1", "unit": "mm" },
+    { "name": "pads of C2", "value": "C2.1 +12V (23.75, 3.8) round 1.4 hole 0.8; C2.2 GND (26.25, 3.8) round 1.4 hole 0.8", "unit": "mm" },
+    { "name": "pads of C1", "value": "C1.1 +12V (18.7, 9.65) 1 x 1.3; C1.2 GND (16.8, 9.65) 1 x 1.3", "unit": "mm" },
+    { "name": "pads of R1", "value": "R1.1 ILIM (11.15, 9.65) 1 x 1.3; R1.2 GND (9.25, 9.65) 1 x 1.3", "unit": "mm" },
+    { "name": "vias, GND, hole 0.3, pad 0.7", "value": "(14.35 and 15.65; 11.7, 13 and 14.3), (7.8, 9.65), (15.1, 9.65)", "unit": "mm" },
+    { "name": "tracks above, round ends", "value": "+12V 1.5 wide (17.08, 4.5) (17.78, 3.8) (23.75, 3.8); +12V 1.5 wide (17.08, 4.5) (18.7, 6.12) (18.7, 9.65); +12V 0.6 wide (18.7, 9.65) (18.7, 10.095) (17.7, 11.095); OUT1 0.6 wide (17.7, 12.365) (20.5, 12.365); OUT1 1.5 wide (20.5, 12.365) (22.405, 10.46) (25, 10.46); OUT2 0.6 wide (17.7, 14.905) (20.5, 14.905); OUT2 1.5 wide (20.5, 14.905) (21.135, 15.54) (25, 15.54); GND 0.6 wide (17.7, 13.635) (15, 13.635); GND 0.6 wide (12.3, 14.905) (15, 14.905); GND 0.5 wide (9.25, 9.65) (7.8, 9.65); GND 0.5 wide (16.8, 9.65) (15.1, 9.65); ILIM 0.3 wide (12.3, 11.095) (11.15, 9.945) (11.15, 9.65); IN1 0.3 wide (12.3, 12.365) (9, 12.365) (8.365, 13) (2.5, 13); IN2 0.3 wide (12.3, 13.635) (9, 13.635) (7.095, 15.54) (2.5, 15.54)", "unit": "mm" },
+    { "name": "bare holes 3.2", "value": "(3.5, 3.5), (3.5, 21.5), (26.5, 21.5)", "unit": "mm" },
+    { "name": "ground plane below", "value": "0.30 from the edge and from other nets", "unit": "mm" },
+    { "name": "screw head", "value": 5.5, "unit": "mm" },
+    { "name": "bodies", "value": "U1 3.9 x 4.9 at (15, 13); C1 2.0 x 1.25 at (17.75, 9.65); R1 2.0 x 1.25 at (10.2, 9.65)", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "nets", "unit": "count", "value": 7, "tolerance": 0, "sheet": "7", "how": "GND, +12V, OUT1, OUT2, ILIM, IN1, IN2" },
+    { "name": "pads", "unit": "count", "value": 22, "tolerance": 0, "sheet": "22", "how": "9 + 2 + 2 + 3 + 2 + 2 + 2" },
+    { "name": "connections", "unit": "count", "value": 15, "tolerance": 0, "sheet": "15", "how": "22 pads - 7 nets" },
+    { "name": "missing connections", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "joint rule of section 3" },
+    { "name": "short circuits", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "no two nets touch" },
+    { "name": "smallest gap", "unit": "mm", "value": 0.45, "tolerance": 0.001, "sheet": "0.450", "how": "signal pad to heat pad: 13.525 - 13.075" },
+    { "name": "next gap", "unit": "mm", "value": 0.495, "tolerance": 0.001, "sheet": "0.495", "how": "pin 5 to C1: 10.795 - 10.3" },
+    { "name": "copper to edge, without the plane", "unit": "mm", "value": 1.65, "tolerance": 0.001, "sheet": "1.65", "how": "J3: 2.5 - 0.85" },
+    { "name": "plated holes", "unit": "count", "value": 17, "tolerance": 0, "sheet": "17", "how": "8 of 0.3, 2 of 0.8, 3 of 1.1, 4 of 1.2" },
+    { "name": "bare holes", "unit": "count", "value": 3, "tolerance": 0, "sheet": "3", "how": "3 of 3.2" },
+    { "name": "nearest holes", "unit": "mm", "value": 1, "tolerance": 0.001, "sheet": "1.0", "how": "two vias: 1.3 - 0.3" },
+    { "name": "copper above to screw heads", "unit": "mm", "value": 2.19586039542, "tolerance": 0.001, "sheet": "2.20", "how": "J2.2 to (26.5, 21.5): 6.146 - 1.2 - 2.75" },
+    { "name": "nearest bodies", "unit": "mm", "value": 0.275, "tolerance": 0.001, "sheet": "0.275", "how": "C1 to U1: 10.55 - 10.275" },
+    { "name": "without the ground plane: missing connections", "unit": "count", "value": 5, "tolerance": 0, "sheet": "5", "how": "GND is in 6 pieces" }
+  ],
+  "plantedErrors": [
+    { "error": "The plane joins a pad of another net.", "name": "short circuits", "unit": "count", "value": 1 },
+    { "error": "The vias do not join the two sides.", "name": "missing connections", "unit": "count", "value": 5 },
+    { "error": "A radius is used as a diameter.", "name": "copper to edge, without the plane", "unit": "mm", "value": 0.8 }
+  ],
+  "readings": [
+    "The plane is 0.30 from the edge, so the smallest distance of all copper to the edge is 0.30, exactly the limit.",
+    "The screw heads are above, on the side of the parts. Below are posts of PLA. So the plane needs only 0.25 round a bare hole, and no distance to a head.",
+    "The bodies of J1, J2, J3 and C2 have no size in the sheet, and this file does not judge them."
+  ]
+}

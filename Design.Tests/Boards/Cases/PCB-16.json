@@ -1,0 +1,62 @@
+{
+  "case": "PCB-16",
+  "title": "Heat of the chip",
+  "source": "circuit-imprime, case 16; section 6, heat map",
+  "rows": ["S10.3", "S10.6"],
+  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "example of the maker", "value": "0.8 A, 0.72 ohm, 48 K/W, air 58 degrees C" },
+    { "name": "driver", "value": "SLVSCY9B, read again: constant 59 / 64 / 69 kV, smallest resistor 15 kohm, junction to bottom 2.7 K/W, stop of the chip from 150 degrees C" },
+    { "name": "air", "value": 40, "unit": "C" },
+    { "name": "limit of the chip", "value": 150, "unit": "C" },
+    { "name": "board", "value": "the layout of PCB-27, with the ground plane of PCB-28: pads joined directly, no spokes" },
+    { "name": "step", "value": "0.5 mm, squares from the corner (0, 0)" },
+    { "name": "copper on one face", "value": "390 W/mK; hot: 0.030 mm, only in squares that are full; cool: 0.040 mm, in each square that is touched" },
+    { "name": "plate", "value": "1.6 mm; hot 0.3 W/mK; cool 0.9 along and 0.3 through; each face carries half of the plate" },
+    { "name": "air exchange, each face", "value": "hot 8, cool 25", "unit": "W/m2K" },
+    { "name": "vias", "value": "the 8 vias of 0.3: 1/228 W/K each, in the square of the centre. The holes of the parts do not count" },
+    { "name": "cool case only", "value": "0.005 W/K at each of the 7 pads of J1, J2 and J3 (wires); 0.01 W/K at the centre of each hole of 3.2 (screws); 25 W/m2K on the top and the four sides of each body, shared by the squares under it" },
+    { "name": "bodies, supposed: centre, size x, y, height", "value": "U1 (15, 13) 3.9 x 4.9 x 1.7; J1 (14.54, 4.5) 10.16 x 8 x 10; J2 (25, 13) 8 x 10.16 x 10; J3 (2.5, 13) 2.54 x 7.62 x 8.5; C2 (25, 3.8) 6.3 x 6.3 x 11; C1 (17.75, 9.65) 2 x 1.25 x 1.25; R1 (10.2, 9.65) 2 x 1.25 x 0.5", "unit": "mm" },
+    { "name": "heat of the chip", "value": "enters evenly in the rectangle of the heat pad, on the top face; chip = mean of the map there + 2.7 K/W x P" },
+    { "name": "power", "value": "hot: 1.11 I^2 + 0.01 x 12.6 + 0.08 I; cool: 0.565 I^2; I is an exact RMS value", "unit": "W" },
+    { "name": "zone above", "value": "the ground also fills the top face, 0.30 from other copper and from the edge, 0.25 from the bare holes" }
+  ],
+  "answers": [
+    { "name": "example of the maker: power", "unit": "W", "value": 0.4608, "tolerance": 0.001, "sheet": "0.461", "how": "0.8^2 x 0.72" },
+    { "name": "example of the maker: chip", "unit": "C", "value": 80.1184, "tolerance": 0.5, "sheet": "80.1", "how": "58 + 48 P" },
+    { "name": "board: resistance, low", "unit": "K/W", "value": 35.7420770043, "tolerance": 2.86, "sheet": "35.5", "how": "cool case, one watt" },
+    { "name": "board: resistance, high", "unit": "K/W", "value": 144.998322441, "tolerance": 11.6, "sheet": "141.0", "how": "hot case, one watt" },
+    { "name": "0.65 A: power, high", "unit": "W", "value": 0.646975, "tolerance": 0.001, "added": true, "how": "0.469 + 0.126 + 0.052" },
+    { "name": "0.65 A: chip, low", "unit": "C", "value": 48.5320805569, "tolerance": 0.683, "sheet": "48", "how": "40 + cool power x cool resistance" },
+    { "name": "0.65 A: chip, high", "unit": "C", "value": 133.810289662, "tolerance": 7.5, "sheet": "131", "how": "40 + hot power x hot resistance" },
+    { "name": "0.65 A: answer", "verdict": "good", "how": "high <= 150" },
+    { "name": "1 A: chip, low", "unit": "C", "value": 60.1942735074, "tolerance": 1.62, "sheet": "60", "how": "40 + cool power x cool resistance" },
+    { "name": "1 A: chip, high", "unit": "C", "value": 230.817792333, "tolerance": 15.3, "sheet": "226", "how": "40 + hot power x hot resistance" },
+    { "name": "1 A: answer", "verdict": "depends", "how": "low <= 150 < high" },
+    { "name": "2.13 A: chip, low", "unit": "C", "value": 131.619399476, "tolerance": 7.33, "sheet": "131", "how": "40 + cool power x cool resistance" },
+    { "name": "2.13 A: chip, high, on the screen", "property": "plus de 150 °C", "how": "the chip stops itself; the number is 813" },
+    { "name": "2.13 A: answer", "verdict": "depends", "how": "low <= 150 < high" },
+    { "name": "last current that is good", "unit": "A", "value": 0.719764898217, "tolerance": 0.05, "sheet": "0.73", "how": "hot power x resistance = 110" },
+    { "name": "first current that is refused", "unit": "A", "value": 2.33389990106, "tolerance": 0.1, "sheet": "2.34", "how": "cool power x resistance = 110" },
+    { "name": "3 A: answer", "verdict": "refused", "added": true, "how": "low > 150: 222" },
+    { "name": "zone above: resistance, low", "unit": "K/W", "value": 23.699794244, "tolerance": 1.9, "sheet": "23.3", "how": "cool case, one watt" },
+    { "name": "zone above: resistance, high", "unit": "K/W", "value": 110.270208844, "tolerance": 8.82, "sheet": "110.2", "how": "hot case, one watt" },
+    { "name": "zone above: last current that is good", "unit": "A", "value": 0.850800134548, "tolerance": 0.05, "sheet": "0.85", "how": "hot power x resistance = 110" },
+    { "name": "zone above: first current that is refused", "unit": "A", "value": 2.86615604133, "tolerance": 0.12, "sheet": "2.89", "how": "cool power x resistance = 110" },
+    { "name": "board: resistance, high, from step 0.5 to 0.25", "property": "does not rise", "how": "145.0, then 137.7" },
+    { "name": "heat out / heat in - 1", "property": "at most 1e-6", "how": "sum of the exchange with the air" }
+  ],
+  "plantedErrors": [
+    { "error": "41.1 K/W of the maker alone is used.", "name": "1 A: answer", "verdict": "good" },
+    { "error": "41.1 K/W of the maker alone is used.", "name": "1 A: chip, high", "unit": "C", "value": 94.0876 },
+    { "error": "The idle current is forgotten.", "name": "0.65 A: power, high", "unit": "W", "value": 0.520975 },
+    { "error": "The typical resistance is used on the hot side.", "name": "0.65 A: power, high", "unit": "W", "value": 0.4167125 },
+    { "error": "One face gives no heat to the air.", "name": "board: resistance, high", "unit": "K/W", "value": 231.608 }
+  ],
+  "readings": [
+    "At step 1 the high resistance is 143.0, lower than at 0.5. So a \"good\" at step 1 is only a first look: step 0.5 gives the word.",
+    "The low resistance rises when the step becomes finer: 30.6, 35.7, 42.5 at 1, 0.5 and 0.25. A coarse step is on the safe side for \"refused\".",
+    "The sheet gives no size for the bodies. The sizes here are supposed. Without the bodies the low resistance is 41.4.",
+    "With the hot value of 1.11 ohm, 41.1 K/W gives 152 degrees C at 1.5 A and no false \"good\". At 1 A it gives 94 and a false \"good\"."
+  ]
+}

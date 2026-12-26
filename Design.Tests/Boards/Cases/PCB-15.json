@@ -1,0 +1,37 @@
+{
+  "case": "PCB-15",
+  "title": "Current limit of the driver",
+  "source": "circuit-imprime, case 15; DRV8871 sheet",
+  "rows": ["S10.4", "S10.6"],
+  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "driver", "value": "SLVSCY9B, read again: constant 59 / 64 / 69 kV, smallest resistor 15 kohm, junction to bottom 2.7 K/W, stop of the chip from 150 degrees C" },
+    { "name": "resistor", "value": "30 and 33, each ±1 %", "unit": "kohm" },
+    { "name": "tracks of the motor", "value": "1.5 wide, copper of 0.035", "unit": "mm" },
+    { "name": "limit of the track heat", "value": 10, "unit": "K" }
+  ],
+  "answers": [
+    { "name": "30 kohm: current limit", "unit": "A", "value": 2.13333333333, "tolerance": 0.01, "sheet": "2.13", "how": "64 / R, R in kohm" },
+    { "name": "30 kohm: low", "unit": "A", "value": 1.94719471947, "tolerance": 0.01, "sheet": "1.95", "how": "59 / 30.3" },
+    { "name": "30 kohm: high", "unit": "A", "value": 2.32323232323, "tolerance": 0.01, "sheet": "2.32", "how": "69 / 29.7" },
+    { "name": "33 kohm: current limit", "unit": "A", "value": 1.93939393939, "tolerance": 0.01, "sheet": "1.94", "how": "64 / 33" },
+    { "name": "33 kohm: low", "unit": "A", "value": 1.7701770177, "tolerance": 0.01, "sheet": "1.77", "how": "59 / 33.33" },
+    { "name": "33 kohm: high", "unit": "A", "value": 2.11202938476, "tolerance": 0.01, "sheet": "2.11", "how": "69 / 32.67" },
+    { "name": "resistor of 14 kohm ±1 %", "verdict": "refused", "how": "14.14 at most, below 15" },
+    { "name": "resistor of 30 kohm ±1 %: smallest resistor", "verdict": "good", "added": true, "how": "29.7 at least, above 15" },
+    { "name": "resistor of 15 kohm ±1 %", "verdict": "depends", "added": true, "how": "from 14.85 to 15.15" },
+    { "name": "motor blocked at 2.32 A, track of 1.5: low", "unit": "K", "value": 2.04835055449, "tolerance": 0.01, "added": true, "how": "track heat of PCB-12, wide track, 0.040 mm" },
+    { "name": "motor blocked at 2.32 A, track of 1.5: high", "unit": "K", "value": 13.8101925168, "tolerance": 0.01, "sheet": "13.81", "how": "track heat of PCB-12, narrow track, 0.030 mm" },
+    { "name": "motor blocked at 2.32 A, track of 1.5: answer", "verdict": "depends", "place": "moteur bloqué", "how": "low <= 10 < high" }
+  ],
+  "plantedErrors": [
+    { "error": "The resistor is in ohm in place of kohm.", "name": "30 kohm: current limit", "unit": "A", "value": 0.00213333333333 },
+    { "error": "The tolerance of the constant is forgotten.", "name": "30 kohm: high", "unit": "A", "value": 2.15488215488 },
+    { "error": "The typical limit is used for the blocked motor.", "name": "motor blocked at 2.32 A, track of 1.5: high", "unit": "K", "value": 11.6772667602 },
+    { "error": "The tolerance of the resistor is forgotten.", "name": "resistor of 15 kohm ±1 %", "verdict": "good" }
+  ],
+  "readings": [
+    "The track heat uses 2.32 A, the rounded high side, as the sheet does. The value 69 / 29.7 gives 13.85 K and the same word.",
+    "The sheet says only \"below 15 kohm: refusé\". With a tolerance on the resistor, the word needs the whole interval on one side."
+  ]
+}

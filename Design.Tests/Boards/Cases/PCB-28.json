@@ -1,0 +1,35 @@
+{
+  "case": "PCB-28",
+  "title": "Ground plane of the motor driver board",
+  "source": "circuit-imprime, case 28; section 6, plane",
+  "rows": ["S10.2", "S10.6"],
+  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "board", "value": "the layout of PCB-27" },
+    { "name": "plane", "value": "whole board, 0.30 from the edge, 0.30 from other nets, 0.25 from the bare holes of 3.2" },
+    { "name": "GND pads and vias", "value": "joined directly, no spokes. \"Spokes\" in a name: J1.1, J3.3 and C2.2 have a gap of 0.30 and four spokes of 0.5" },
+    { "name": "holes", "value": "not taken from the area" },
+    { "name": "smallest neck", "value": 0.25, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "strip between J3.1 and J3.2", "unit": "mm", "value": 0.24, "tolerance": 0.000001, "sheet": "0.24", "how": "2.54 - 1.7 - 2 x 0.30" },
+    { "name": "strip between J3.1 and J3.2: joined", "property": "cut", "how": "0.24 is below 0.25" },
+    { "name": "pieces of the plane, step 0.1", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "painted at this step" },
+    { "name": "pieces of the plane, step 0.05", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "painted at this step" },
+    { "name": "each GND hole, with the smallest neck", "property": "joined", "how": "proof of PCB-17 at step 0.05, from J1.1 to the ten other holes" },
+    { "name": "spokes: each GND hole, with the smallest neck", "property": "joined", "added": true, "how": "the same" },
+    { "name": "area of the plane", "unit": "mm2", "value": 652.5, "tolerance": 0.5, "sheet": "652.5", "how": "converged: 653.0, 652.4, 652.5 at steps 0.1, 0.05, 0.02" },
+    { "name": "all copper below", "unit": "mm2", "value": 672.1, "tolerance": 0.5, "sheet": "672.1", "how": "the plane and the pads of other nets" },
+    { "name": "all copper above", "unit": "mm2", "value": 93, "tolerance": 0.5, "sheet": "92.9", "how": "pads, vias and tracks" },
+    { "name": "spokes: area of the plane", "unit": "mm2", "value": 648.3, "tolerance": 0.5, "added": true, "how": "at step 0.02" }
+  ],
+  "plantedErrors": [
+    { "error": "The whole plane is cut because one strip is cut.", "name": "each GND hole, with the smallest neck", "property": "cut" },
+    { "error": "The gap round other nets is forgotten.", "name": "all copper below", "unit": "mm2", "value": 685.103697429 },
+    { "error": "The strip counts as joined.", "name": "strip between J3.1 and J3.2: joined", "property": "joined" }
+  ],
+  "readings": [
+    "The numbers of the sheet are for pads that are joined directly. Section 6 asks for spokes at a pad that a person solders, so the last answer has them.",
+    "The three places of the screws keep 0.25, not the 0.30 from a head: the heads are above (PCB-27)."
+  ]
+}

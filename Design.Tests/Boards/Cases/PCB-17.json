@@ -1,0 +1,46 @@
+{
+  "case": "PCB-17",
+  "title": "Neck of the ground plane",
+  "source": "circuit-imprime, case 17; section 6, plane",
+  "rows": ["S10.2", "S10.6"],
+  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "plane", "value": "0 to 20 by 0 to 10; its copper stays 0.30 from the edge", "unit": "mm" },
+    { "name": "track of another net", "value": "0.5 wide, round ends, on x = 10, from below the plane to y = 9.2 - n", "unit": "mm" },
+    { "name": "gap", "value": 0.25, "unit": "mm" },
+    { "name": "neck n", "value": "what stays between the gap and the upper side of the plane, y = 9.7" },
+    { "name": "smallest neck", "value": 0.25, "unit": "mm" },
+    { "name": "joined", "value": "a path of 4-neighbours, each centre at least 0.125 + h/2 from each border" },
+    { "name": "cut", "value": "no path of 8-neighbours with 0.125 - h sqrt(2)/2" },
+    { "name": "steps h", "value": "0.05, then 0.0125, then 0.0025; centres at (i + 1/2) h from the corner (0, 0)", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "neck of 0", "property": "cut", "step": 0.05, "how": "decided at step 0.05" },
+    { "name": "neck of 0.1", "property": "cut", "step": 0.05, "how": "decided at step 0.05" },
+    { "name": "neck of 0.2", "property": "cut", "step": 0.05, "how": "decided at step 0.05" },
+    { "name": "neck of 0.24", "property": "cut", "step": 0.0025, "how": "decided at step 0.0025" },
+    { "name": "neck of 0.245", "property": "cut", "step": 0.0025, "how": "decided at step 0.0025" },
+    { "name": "neck of 0.249", "property": "undecided", "how": "neither proof at 0.05, 0.0125 or 0.0025" },
+    { "name": "neck of 0.25", "property": "undecided", "how": "neither proof at 0.05, 0.0125 or 0.0025" },
+    { "name": "neck of 0.251", "property": "undecided", "how": "neither proof at 0.05, 0.0125 or 0.0025" },
+    { "name": "neck of 0.255", "property": "joined", "step": 0.0025, "how": "decided at step 0.0025" },
+    { "name": "neck of 0.26", "property": "joined", "step": 0.0025, "how": "decided at step 0.0025" },
+    { "name": "neck of 0.3", "property": "joined", "step": 0.0125, "how": "decided at step 0.0125" },
+    { "name": "neck of 0.35", "property": "joined", "step": 0.05, "how": "decided at step 0.05" },
+    { "name": "neck of 0.4", "property": "joined", "step": 0.05, "how": "decided at step 0.05" },
+    { "name": "undecided: answer", "verdict": "depends", "how": "\"Ça dépend. Ce passage fait 0,25 mm à 0,005 près.\"" },
+    { "name": "copper before the gaps", "unit": "mm2", "value": 182.36, "tolerance": 0.000001, "sheet": "182.36", "how": "19.4 x 9.4" },
+    { "name": "copper of the track after the painting", "property": "present", "how": "order: plane, gaps, then tracks" }
+  ],
+  "plantedErrors": [
+    { "error": "h/2 is removed from the proof.", "name": "neck of 0.25", "property": "joined" },
+    { "error": "h sqrt(2)/2 is removed from the test of a cut.", "name": "neck of 0.25", "property": "cut" },
+    { "error": "The gaps are painted after the tracks.", "name": "copper of the track after the painting", "property": "absent" },
+    { "error": "The smallest neck is forgotten.", "name": "neck of 0.2", "property": "joined" }
+  ],
+  "readings": [
+    "The word is the answer. The step depends on the place of the squares: with other centres, a neck of 0.2 or 0.24 can need another step, and the word is the same.",
+    "A neck of 0.255 and one of 0.35 are exactly at the limit of the proof. Use whole numbers there.",
+    "\"Joined\" below 0.25 and \"cut\" above 0.25 are faults. \"Undecided\" is never a fault, but it must not come for the ten other necks."
+  ]
+}
