@@ -224,6 +224,10 @@ public class MotorSupplyTests
         var small = MotorEnds.Of([.. SmallServo.Select(row => (row.Weak(), row.Strong()))], false)!;
         Assert.True(small.Weak.At(4, 1).VoltsFor(-0.5, 1) < 4 && small.Need(4, -0.5, 1) > 4);
 
+        // The review of S6.10: a motor that stands still has its friction as a help, and a free current that is not in the sheet can be highest between two rows.
+        Assert.InRange(MotorEnds.Of([(new(12, 10, 1, 0.5, 5), new(12, 10, 1, 0.5, 5))], true)!.LeastAmps(12, 12, 0.5, 0), 0, 1.8063);
+        Assert.InRange(MotorRows.Of([new(1, 1, 0.25, 0, 2), new(4, 1, 0.5, 0, 4)], false)!.MostAmps(1, 4, 0, 1) * 1.01, 0.333, 0.36);
+
         // A motor between the two sends current back, when the weak one and the strong one do not. At the voltage of a full battery, a sheet with a flat torque can fail alone.
         Assert.True(small.CanGiveBack(4.904, 0.156, 0.156, 2.8));
         Assert.False(MotorEnds.Of([(At7.Weak(), At7.Strong())], true)!.CanGiveBack(7.4, 1, 1, 0.1));

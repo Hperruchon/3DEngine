@@ -103,6 +103,8 @@ internal sealed class MotionCheck
         List<string> notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
             .. query.IntendedPairs is { Length: > 0 } pairs ? [$"the contact of the pairs that the caller gave: {pairs}"] : Array.Empty<string>(), .. AlwaysNotCounted];
         IReadOnlyList<SelfCheck> checks = [];
+        // A hot wire and a short time of the battery do not change this motion, so they change no other line.
+        List<ResultLine> others = [];
         if (orders.Fault is { } fault)
         {
             lines.Add(new($"orders{(orders.FaultJoint is { } joint ? " of the joint " + joint : string.Empty)}", orders.FaultWord, fault, []));
@@ -127,12 +129,11 @@ internal sealed class MotionCheck
                 lines.AddRange(check.Springs(motors));
                 if (wiring is not null)
                 {
-                    var (supplies, others) = check.Supplies(wiring);
+                    (var supplies, others) = check.Supplies(wiring);
                     var bad = lines.Any(line => line.Verdict != Verdict.Good);
                     lines = supplies.Any(line => line.Verdict != Verdict.Good) ? [.. lines.Select(NotAlone)] : lines;
                     lines.AddRange(bad ? supplies.Select(NotAlone) : supplies);
-                    // A hot wire and a short time of the battery do not change this motion, so they change no other line.
-                    lines.AddRange(lines.Any(line => line.Verdict != Verdict.Good) ? others.Select(NotAlone) : others);
+                    others = lines.Any(line => line.Verdict != Verdict.Good) ? [.. others.Select(NotAlone)] : others;
                 }
                 checks = check.checks;
             }
@@ -143,6 +144,7 @@ internal sealed class MotionCheck
 
         // The places of the contact are the ones of the orders. A motor that is late or that nobody checked does not have them.
         var follows = lines.Count == 0 ? Verdict.Good : lines.Any(line => line.Verdict is Verdict.NotVerified or Verdict.Refused) ? Verdict.NotVerified : Verdicts.Worst([.. lines.Select(line => line.Verdict)]);
+        lines.AddRange(others);
         if (contact.Floor is { } floor)
         {
             notCounted.Add(FloorWalk.StillOnFloor);

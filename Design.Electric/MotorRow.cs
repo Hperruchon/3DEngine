@@ -60,11 +60,14 @@ public sealed class MotorRows
         return knowsFreeAmps ? row : row with { FreeAmps = freePart * row.FreeAmpsLimit };
     }
 
-    // The most that the motor takes from the circuit for a torque, at each voltage from low to high. Between two rows, the free current and the torque for each ampere change in one direction,
-    // so the ends and the rows between them are enough.
+    // For a free current that is not in the sheet: its limit can be highest between two rows. So the search has this number of voltages more.
+    private const int Inside = 16;
+
+    // The most that the motor takes from the circuit for a torque, at each voltage from low to high. When the sheet gives the free current, it and the torque for each ampere change in one
+    // direction between two rows, so the ends and the rows between them are enough.
     public double MostAmps(double low, double high, double torque, double freePart)
     {
-        var all = Between(low, high, freePart);
+        MotorRow[] all = [.. Between(low, high, freePart), .. Enumerable.Range(1, knowsFreeAmps ? 0 : Inside).Select(k => At(low + (high - low) * k / (Inside + 1), freePart))];
         return all.Max(row => row.FreeAmps) + Math.Abs(torque) / all.Min(row => row.TorquePerAmp);
     }
 
@@ -110,9 +113,10 @@ public sealed class MotorEnds
     public double Need(double volts, double torque, double speed) => Each(volts).Max(row => row.VoltsFor(torque, speed));
 
     // The least that a motor which drives and follows its order takes, at each voltage from low to high. Its driver takes only what the motion needs. With a small torque, the weak one can take
-    // less than the strong one, so each choice counts.
+    // less than the strong one, so each choice counts. At rest, the friction can help to hold.
     public double LeastAmps(double low, double high, double torque, double speed)
-        => needs.SelectMany(rows => rows.Between(low, high, 0).Concat(rows.Between(low, high, 1))).Min(row => row.SupplyAmps(torque, speed, high));
+        => needs.SelectMany(rows => rows.Between(low, high, 0).Concat(rows.Between(low, high, 1))).Min(row => speed != 0 ? row.SupplyAmps(torque, speed, high)
+            : Math.Max(0, Math.Abs(torque) / row.TorquePerAmp - row.FreeAmps) is var amps ? amps * Math.Min(1, amps * row.Ohm / high) : 0);
 
     // If a motor between the two can send current back. It brakes with more than its friction, and it turns so fast that it makes more voltage than its current needs. Least and most are the two
     // ends of the size of its torque. One choice can have the first and another choice the second: a motor between them then has the two.

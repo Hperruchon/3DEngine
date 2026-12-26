@@ -98,6 +98,8 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
     [InlineData("0.01", "90", "10", "50", "refused", MotionCurrents.FuseOpens)]
     // The arm can stay level before the motion, and 0.34 A are more than 75 % of the rating.
     [InlineData("0.36", "0", "1", "1", "depends", MotionCurrents.FuseInHold)]
+    // The review of S6.10: the hold alone is good, and the motion alone too. The motion after a long hold is not.
+    [InlineData("0.295", "60", "1.4", "8", "depends", MotionCurrents.FuseInHold)]
     public async Task Each_Word_Of_The_Fuse(string rating, string from, string seconds, string wait, string word, string? reason)
     {
         var (answer, supply) = await Check(fuse: rating, first: from, seconds: seconds, wait: $$""",{"do":"wait","for":"{{wait}}"}""");
@@ -122,19 +124,30 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         Assert.Equal(word != "depends", Number(Line(answer, "heat"), "highest temperature of the wire") < 40);
     }
 
-    // A battery of 1 Ah: an old one gives 0.72 Ah for the highest mean current, and a new one 1 Ah for the lowest one.
+    // A battery of 1 Ah: an old one gives 0.72 Ah for the highest mean current. A new one gives 1 Ah for the current that stays in a pause: the 0.2 A of a card, or nothing. So only the card is a proof.
     [Theory]
-    [InlineData("100", "depends", MotionCurrents.OldBattery)]
-    [InlineData("300", "depends", MotionCurrents.BatteryCanBeEmpty)]
-    [InlineData("1000", "refused", MotionCurrents.BatteryIsEmpty)]
-    public async Task The_Time_Of_The_Battery_Uses_The_Mean_Current_Of_The_Motion(string minutes, string word, string reason)
+    [InlineData("100", false, "depends", MotionCurrents.OldBattery)]
+    [InlineData("1000", false, "depends", MotionCurrents.BatteryCanBeEmpty)]
+    [InlineData("1000", true, "refused", MotionCurrents.BatteryIsEmpty)]
+    public async Task The_Time_Of_The_Battery_Uses_The_Mean_Current_Of_The_Motion(string minutes, bool hasCard, string word, string reason)
     {
         var (answer, supply) = await Check("battery", "voltsFull 7.4 V, voltsEmpty 7.1 V, ohmLow 0.01 ohm, ohmHigh 0.01 ohm, ampsLong 5 A, capacityAh 1 Ah",
-            change: async (wiring, _, _, _) => await wiring.Applied(new SetElectricConditionsCommand { AmbientCelsius = "25", WantedMinutes = minutes }));
+            change: async (wiring, power, _, wire) =>
+            {
+                await wiring.Applied(new SetElectricConditionsCommand { AmbientCelsius = "25", WantedMinutes = minutes });
+                if (!hasCard)
+                    return;
+                var card = await wiring.Part("card", "p plus voltsMin=4 voltsMax=12, m minus", "amps 0.2 A");
+                await wiring.Wire(power, "p", card, "p", wire, "300");
+                await wiring.Wire(card, "m", power, "m", wire, "300");
+            });
         var time = Line(answer, "time of the battery");
         Assert.Equal((Verdict.Good, word, reason), (supply!.Verdict, Verdicts.Token(time.Verdict), time.Reason));
-        Assert.Equal(60 * 0.72 / (1.01 * Number(supply, "mean current from the source, at most")), Number(time, "time of the battery, at least"), 1e-6);
-        Assert.Equal(60 * 1.01 / Number(supply, "mean current from the source, at least"), Number(time, "time of the battery, at most"), 1e-6);
+        Assert.Equal(60 * 0.72 / (1.01 * (Number(supply, "mean current from the source, at most") + (hasCard ? 0.2 : 0))), Number(time, "time of the battery, at least"), 1e-6);
+        if (hasCard)
+            Assert.Equal(60 * 1.01 / 0.2, Number(time, "time of the battery, at most"), 1e-6);
+        // The time of the battery changes no other line.
+        Assert.All(answer.Lines.Where(line => line != time), line => Assert.Equal(Verdict.Good, line.Verdict));
     }
 
     // The voltage by hand: 7.1 V less the current of the weak motor through its two wires. The battery gives the voltage where the motion starts to work.

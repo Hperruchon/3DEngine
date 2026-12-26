@@ -25,15 +25,16 @@ say how many times it runs, or how long the machine waits after it.
 
 1. **The lines.** `CheckMotion` gives the line `fuse` and the line `heat of the wire` for each fuse and each wire that gets the current of a motor. It gives the line `time of the battery` when the project
    wants a time (`WantedMinutes`).
-2. **The cycle.** The motion starts again at once, for ever. The machine can also stay at its first place or at its last place for ever. "Good" needs each of them.
+2. **The cycle.** The motion starts again at once, for ever. The machine can also stay at its first place or at its last place for any time, before a motion or after it. So each instant of
+   the cycle has at least the highest current of these two places. "Good" needs this cycle, which is above each case.
 3. **The most.** Each conductor has the sum of the highest currents of its loads: weak motors with their whole currents, and an empty battery for a load of constant power. Between two instants, the
    larger current counts, with 1 % more.
 4. **The fuse.** "Good": the constant current with the same heat is at most 75 % of the rating, and the peaks do not open the fuse (`FuseCheck.Peaks`). "Refused": the least current of one motion
    alone stays above a row of the table for longer than its longest time.
 5. **The wire.** "Good": the highest temperature of the cycle is at most the one that the insulation and the plastic of a print permit. A hot wire is "depends", because a pause can cool it.
 6. **The battery.** The highest mean current and an old battery give the least time. The lowest mean current and a new battery give the most time. The least time is supposed, so the best word is "depends".
-   "Refused": the most time is shorter than the time that the project wants.
-7. **The least current** of a motor that can brake is 0. When a motor sends current back, the least current of each conductor of the circuit is 0.
+   "Refused": the most time is shorter than the time that the project wants, also when the machine makes pauses at the place with the least current.
+7. **The least current** of a motor that can brake is 0. At rest, the friction can help to hold. When a motor sends current back, the least current of each conductor of the circuit is 0.
 8. **One circuit, one word.** A motor that is late takes another current than the one of its order. So when one motor of a circuit is late or a fuse can open, no motor and no fuse of this circuit is
    "good". A hot wire and a battery change no other line.
 9. **A number that nobody knows** gives "not verified", and a supposed number or a circuit with no order gives "depends", as in ADR-0410.
