@@ -179,6 +179,8 @@ public static class DesignSurface
         app.MapGet("/export/dxf", ExportEndpoint.Dxf);
         // ADR-0161 item 8: one sheet as one PDF file.
         app.MapGet("/export/pdf", ExportEndpoint.Pdf);
+        // ADR-0817: the files to make the parts, as one ZIP file.
+        app.MapGet("/export/make", ExportEndpoint.Make);
         // ADR-0211 item 6: the joints of the part as one URDF file.
         app.MapGet("/export/urdf", ExportEndpoint.Urdf);
 

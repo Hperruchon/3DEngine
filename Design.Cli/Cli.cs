@@ -148,6 +148,9 @@ public static class Cli
     //   design export stl <document.3de> <file.stl>     { file, triangles, warnings }
     //   design export step <document.3de> <file.step>   { file, bodies, warnings }
     //   design export print <document.3de> <folder>     { folder, files, refused, warnings }
+    //   design export make <document.3de> <folder>      { folder, files, parts, warnings }
+    // ADR-0817 (row B7.6, TASK-1647): the files to make the parts: the STL of each part in its print position, its STEP and the sheet. A part that a check
+    // refuses keeps its files, with "refused" true. The exit code is 1 when a part gives no STL file.
     // ADR-0197 items 3 to 5 (phase P14, TASK-0494, the answers Q3 A and Q4 A): one STL file for each body with the role print,
     // in the folder; a part whose mesh fails the check is in "refused", the other parts are written, and the exit code is 1.
     // True when the two paths name one file: the full paths after the link of each of their parts, with no case on
@@ -210,9 +213,17 @@ public static class Cli
         // (TASK-0398): a DXF export too, and ADR-0161 item 8 (TASK-0401) a PDF export.
         var folder = AssetStore.Default;
         Guid? sheet = null;
-        while (args.Length >= 5 && args[3] is "--folder" or "--sheet")
+        // ADR-0817 (row B7.6, TASK-1647): the language of the sheet of the export make.
+        string? language = null;
+        while (args.Length >= 5 && args[3] is "--folder" or "--sheet" or "--language")
         {
-            if (args[3] == "--folder")
+            if (args[3] == "--language")
+            {
+                if (args[4] is not (Design.Core.Export.MakingFiles.French or Design.Core.Export.MakingFiles.English))
+                    return InvalidUsage(stderr, $"--language requires 'fr' or 'en'; '{args[4]}' is not one.");
+                language = args[4];
+            }
+            else if (args[3] == "--folder")
             {
                 if (ValidFolder(args[4]) is not { } valid)
                     return InvalidUsage(stderr, $"--folder requires a valid path; '{args[4]}' is not one.");
@@ -227,14 +238,15 @@ public static class Cli
             args = [.. args[..3], .. args[5..]];
         }
 
-        if (args is not [var format and ("stl" or "step" or "svg" or "dxf" or "pdf" or "print" or "urdf"), var document, var file] || (format is "svg" or "dxf" or "pdf") != sheet.HasValue)
-            return InvalidUsage(stderr, "export requires 'stl <document.3de> <file.stl>', 'step <document.3de> <file.step>', 'svg <document.3de> <file.svg> --sheet <id>', 'dxf <document.3de> <file.dxf> --sheet <id>', 'pdf <document.3de> <file.pdf> --sheet <id>', 'print <document.3de> <folder>' or 'urdf <document.3de> <folder>', and then '--folder <path>' or nothing.");
+        if (args is not [var format and ("stl" or "step" or "svg" or "dxf" or "pdf" or "print" or "make" or "urdf"), var document, var file] || (format is "svg" or "dxf" or "pdf") != sheet.HasValue || (language is not null && format != "make"))
+            return InvalidUsage(stderr, "export requires 'stl <document.3de> <file.stl>', 'step <document.3de> <file.step>', 'svg <document.3de> <file.svg> --sheet <id>', 'dxf <document.3de> <file.dxf> --sheet <id>', 'pdf <document.3de> <file.pdf> --sheet <id>', 'print <document.3de> <folder>', 'make <document.3de> <folder>', with '--language en' for an English sheet, or 'urdf <document.3de> <folder>', and then '--folder <path>' or nothing.");
         var step = format == "step";
         var print = format == "print";
         // ADR-0211 item 6 (phase P22a, TASK-0518, the answer 1 of the owner): the URDF file and the mesh of each link to print, in
         // one folder.
         var urdf = format == "urdf";
-        var label = print ? "print" : format.ToUpperInvariant();
+        var make = format == "make";
+        var label = print || make ? format : format.ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(document))
             return ExportFailure(stdout, new ErrorDetail(DiagnosticCodes.IoLoadFailed, "The path of the document file is empty."));
@@ -281,11 +293,23 @@ public static class Cli
         IReadOnlyList<Design.Core.Queries.SheetSkippedBody> skipped = [];
         IReadOnlyList<Diagnostic> warnings = [];
         IReadOnlyList<Design.Core.Export.StlExport.PrintPart> parts = [];
+        Design.Core.Export.MadeFiles? made = null;
         var writing = false;
         try
         {
             warnings = await Design.Core.Persistence.DocumentFile.Read(session, document, ct).ConfigureAwait(false);
-            if (urdf)
+            if (make)
+            {
+                var work = await session.ReadGeometry((read, geometry) => Design.Core.Export.MakingFiles.Begin(
+                    read, geometry, Path.GetFileNameWithoutExtension(document), language ?? Design.Core.Export.MakingFiles.French, ct), ct).ConfigureAwait(false);
+                made = work(ct);
+                writing = true;
+                Directory.CreateDirectory(file);
+                foreach (var one in made.Files)
+                    await File.WriteAllBytesAsync(Path.Combine(file, one.Name), one.Content, ct).ConfigureAwait(false);
+                error = null;
+            }
+            else if (urdf)
             {
                 (content, error, parts) = await session.ReadGeometry((read, geometry) =>
                 {
@@ -374,6 +398,25 @@ public static class Cli
                 warnings = written,
             }, stdout);
             return parts.Any(part => part.Error is not null) ? ExitRejected : ExitApplied;
+        }
+
+        if (made is not null)
+        {
+            JsonRenderer.WriteValue(new
+            {
+                folder = file,
+                files = made.Files.Select(one => one.Name).ToArray(),
+                parts = made.Pieces.Select(piece => new
+                {
+                    bodies = piece.Bodies,
+                    stl = piece.Stl,
+                    step = piece.Step,
+                    refused = piece.Refused,
+                    error = piece.Error is null ? null : new { code = piece.Error.Code, message = piece.Error.Message },
+                }).ToArray(),
+                warnings = written,
+            }, stdout);
+            return made.Pieces.Any(piece => piece.Stl is null) ? ExitRejected : ExitApplied;
         }
 
         if (print)

@@ -31,9 +31,15 @@ public static class StepExport
         ArgumentNullException.ThrowIfNull(view);
         // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
         var document = SectionView.Live(view);
+        return Write(document, document.Bodies.OrderBy(body => body.Handle.Id));
+    }
+
+    // ADR-0817 item 2 (row B7.6, TASK-1647): the file of some bodies, for the file of each part to make.
+    internal static (byte[]? Content, ErrorDetail? Error) Write(Document document, IEnumerable<BodyRecord> bodies)
+    {
         var solids = new List<(Guid Body, string? Name, Brep Brep)>();
         var curves = new Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>>();
-        foreach (var record in document.Bodies.OrderBy(body => body.Handle.Id))
+        foreach (var record in bodies)
         {
             // ADR-0083 item 4 (TASK-0258): a mesh body is exported as STL only.
             if (record.Kind == Commands.ImportStlCommandHandler.MeshKind)

@@ -35,7 +35,11 @@ internal static class ExportEndpoint
                 return Results.File(content!, "model/stl", "document.stl");
         }
 
-        return Results.Json(new ApiErrorEnvelope(new ApiErrorBody(error!.Code, error.Message)), ApiJson.Options, statusCode: error.Code switch
+        return Refusal(error!);
+    }
+
+    private static IResult Refusal(Design.Contracts.ErrorDetail error)
+        => Results.Json(new ApiErrorEnvelope(new ApiErrorBody(error.Code, error.Message)), ApiJson.Options, statusCode: error.Code switch
         {
             DiagnosticCodes.GeomCapMissing => StatusCodes.Status501NotImplemented,
             // Finding E121 (TASK-0160): the bodies of the document do not fit the form of an STL file.
@@ -45,6 +49,33 @@ internal static class ExportEndpoint
             DiagnosticCodes.GeomBodyNotFound => StatusCodes.Status404NotFound,
             _ => StatusCodes.Status500InternalServerError,
         });
+
+    // ADR-0817 (row B7.6, TASK-1647): the files to make the parts.
+    //
+    //   GET /export/make                 one ZIP file with the STL in its print position and the STEP of each part, and the sheet
+    //   GET /export/make?bodyId=<id>     the STL of the part of one body, model/stl
+    //   language=fr or language=en       the language of the sheet
+    public static async Task<IResult> Make(HttpRequest request, DesignHost host, CancellationToken ct)
+    {
+        var (part, language) = (request.Query["bodyId"].ToString(), request.Query["language"].ToString());
+        var bodyId = Guid.Empty;
+        if (part.Length > 0 && !Guid.TryParse(part, out bodyId))
+            return ApiErrorEnvelope.BadRequest("The query parameter bodyId of /export/make is the id of a body.");
+        if (language is not ("" or MakingFiles.French or MakingFiles.English))
+            return ApiErrorEnvelope.BadRequest("The query parameter language of /export/make is 'fr' or 'en'.");
+
+        var project = Path.GetFileNameWithoutExtension(host.FileName);
+        var work = await host.Session.ReadGeometry((document, backend) => MakingFiles.Begin(document, backend, project, language.Length == 0 ? MakingFiles.French : language, ct), ct);
+        // The checks can be long, so they run after the read of the session and not in it.
+        var made = await Task.Run(() => work(ct), ct);
+        if (part.Length == 0)
+            return StoredZip.Write([.. made.Files.Select(file => (file.Name, file.Content))]) is { } zip
+                ? Results.File(zip, "application/zip", made.Folder + ".zip")
+                : Refusal(new(DiagnosticCodes.ExportTooLarge, "The files to make the parts do not fit one ZIP file. Ask for one part at a time with bodyId."));
+
+        if (made.Pieces.FirstOrDefault(piece => piece.Bodies.Contains(bodyId)) is not { } found)
+            return Refusal(new(DiagnosticCodes.GeomBodyNotFound, $"No part to make has the body '{bodyId:D}'."));
+        return found.Stl is { } name ? Results.File(made.Files.Single(file => file.Name == name).Content, "model/stl", name) : Refusal(found.Error!);
     }
 
     // ADR-0211 item 6 (phase P22a, TASK-0518, the answer 1 of the owner): the joints of the part as one URDF file. A client takes

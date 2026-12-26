@@ -48,7 +48,7 @@ public sealed class BodyProcessTests
 
     private static JsonElement Answers() => JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Making", "Cases", "M7-27.json")).RootElement.GetProperty("answers");
 
-    // M7-27, first part. The copy with a mirror is the work of B7.6.
+    // M7-27, first part. MakingFilesTests has the copy with a mirror.
     [NativeManifoldFact]
     public async Task The_Process_Of_M7_27_Follows_The_Part()
     {

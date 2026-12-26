@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0048']
-amended-by: ['0401']
+amended-by: ['0401', '0817']
 affects:
   - Design.Contracts/BodyRecord.cs
   - Design.Core/Commands/SetBodyRoleCommand.cs
@@ -100,3 +100,4 @@ answered "P14, all A" on 2026-11-28.
   review with A, so a union or an intersection of two bodies with two roles takes the role of the first operand, as it takes its
   name, with no message.
 - 2026-12-25 · TASK-0807 · ADR-0401 amends item 4: a part with a fault is refused.
+- 2026-12-26 · TASK-1647 · Amended by ADR-0817: the files to make the parts give the STL of a body with a fault, with `_refuse` in its name.
