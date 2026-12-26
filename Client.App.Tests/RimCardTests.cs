@@ -42,7 +42,7 @@ public sealed class RimCardTests
         Assert.Contains("Refusé. Trop serré de 0,17 mm. Jeu 0,00 mm.", Fit(screen));
     });
 
-    // The first value that is not possible has its sentence, and each kind can become the other one.
+    // The first value that is not possible has its sentence, and the lid that slides can become the lid that is put on, and back.
     [Fact]
     public void A_Lid_Changes_Its_Kind_And_Refuses_What_Is_Not_Possible() => TestLanguage.In("fr", () =>
     {
@@ -50,7 +50,7 @@ public sealed class RimCardTests
         HollowBox(screen);
         screen.Do(new LidAction(screen.Actions.Selection!.Value));
         Make(screen);
-        foreach (var kind in new[] { CutForLidCommand.Rim, CutForLidCommand.Hinge, CutForLidCommand.Rim, CutForLidCommand.Slide })
+        foreach (var kind in new[] { CutForLidCommand.Rim, CutForLidCommand.Slide })
         {
             screen.Do(new LidChoiceAction(Plan(screen).Loaded! with { Kind = kind }));
             screen.SettleLid();

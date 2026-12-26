@@ -106,7 +106,7 @@ A proposal shows "before" and "after" and accepts, refuses or asks a change. Nob
 Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mirror follow the part that they come from.
 
 The start sheet has three examples: a linear axis, an arm of two pivots and a box with a lid that slides. The examples have no motor, and only their joints place their parts.
-The card of a lid has the slide and the hinge. The lid that is pushed on comes with row B5.13. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
+The card of a lid has the slide, the hinge and the lid that is put on. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
 While a lid is open, its card shows no gap, and its functions are « Pas vérifié »: close it to read its gaps (ADR-0311). An open joint counts through each chain of joints. In a loop of joints, one open joint is enough for « Pas vérifié », also when it does not move the two bodies. A planar joint made from two faces has almost always a value, so it counts as open, also when nobody moved it.
 The numbers of « Bloquer la rotation » come through the assistant: the window has no field for them. The free turn in degrees is not shown. Sides that are not the same number on the two parts are « Pas vérifié ».
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
@@ -160,8 +160,12 @@ With the kind `hinge`, `CutForLid` makes a lid that turns on a bought pin (ADR-0
 parent of a joint, so the pin is the parent. The two holes are for a pin of the class h8. No check says that the weight keeps the lid closed, or that the parts in an
 open box fall (row B11.15). The check of the functions says "not verified" when a round face is near the pair in the direction of the function (ADR-0299 item 6.2).
 
+With the kind `rim`, `CutForLid` makes a lid that is put on: a plate, and a rim that goes into the opening (ADR-0318). One gap is on the four sides. An opening with a side of more than
+500 mm, or much longer than wide, has no such gap: type one. Its function is then not "good". `catch` = `arms` is only a word until row B5.10: no hook is made, and the force is not verified. The card adds
+20 mm of travel above the rim. No check says that the lid stays on the box when it turns over.
+
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. The rim and the clip wait for the rows B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
+the lid first. The lid goes out along one of the four sides. The clip waits for the row B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
 arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm

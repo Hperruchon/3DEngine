@@ -2221,3 +2221,11 @@ A path of a cable now gets its word in the window. Before, the window looked for
 Proofs, on Windows only: a path through two holes by touch only, in the test window at three sizes, with pictures. Not tried on the real phone. With no plug place, there is no drawing.
 
 New tests: 4. New diagnostic codes: none. Open findings: none.
+
+## v0.831 — A lid that is put on: a plate, and a rim that goes into the opening (B5.13, TASK-0696)
+
+`CutForLid` and `SetLid` have the kind `rim` (ADR-0318), with the added fields `rimDepth`, `rimThickness` and `gap`. The walls go up by the depth of the rim, so the space under it does not change.
+One gap is on the four sides. With an opening of 100 x 60, « Entrer facilement » permits 0.17 to 0.52. A gap of 0.35 is "good", and 0 is "refused". The lid comes off straight up.
+The card of the lid has « Emboîté ». `catch` = `arms` is only a word until B5.10: the card says that the force is not verified. In each card that scrolls, the bar no longer covers a button.
+A second agent wrote the volumes and the gap first. A reviewer found one false "good": a plate that left a wall when the rim moved to one side. It is corrected, with its two sizes as tests.
+New tests: 8. New diagnostic codes: none. Open findings: none.
