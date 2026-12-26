@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 91 of the 128 commands and 37 of the 62 queries
+**Promise 8, the same commands for all.** The window sends 94 of the 131 commands and 37 of the 62 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
@@ -166,7 +166,12 @@ that starts and ends in less than 1 mm of travel is not found. Two wide round fa
 place can be up to 1 mm late or 0.05 mm early. A pivot whose travel needs more than 100,000 cells or 1,000,000 distances is "not verified", with the value up to which it is proved. A body that
 lies on another one at a limit of the pivot, as a closed lid on its box, and that goes away from it in at most 1 mm of travel, is free there.
 `CheckCatch` says if the arms hold the lid (ADR-0814). It knows only two equal arms at the two edges of a flat lid, 6.25 to 17.2 times as long as they are wide, 3.2 to 6.4 mm wide, with bumps of 45 degrees.
-Each other form is "pas vérifié". The word is for a slow push and one stop. A repeated shake, a warm or old plastic and a worn hook are not in it. No printed lid was measured. The window does not show the answer (B5.7).
+Each other form is "pas vérifié". The word is for a slow push and one stop. A repeated shake, a warm or old plastic and a worn hook are not in it. No printed lid was measured. « Pencher la boîte » is for an empty box (B5.7).
+
+`AddTongue` and `CutTongueGroove` work on edges that are outer, square and along an axis of the body (ADR-0315). An edge that is round or drawn on a slope is refused. The least wall is 0.8 mm
+under the tongue, beside the groove and above it, along the axes only: the thickness across a corner of the groove is not measured. A side where the groove is open to the outside is permitted.
+The two parts must touch in the closed place, turned in quarters. The gap has the middle of the range of its function, so a longer box can take the gap of the next range. The tongue has no catch
+and no lead-in, and no check says that it holds. `RemoveFeature` does not remove a tongue: use the undo. No printed tongue was measured.
 
 **Promise 9, nothing in silence.**
 

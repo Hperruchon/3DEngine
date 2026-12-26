@@ -177,10 +177,12 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
     }
 
     // The body at the end of the steps after the cut that keep its frame, before the place, or null after a move, a removal or another step.
-    public static Guid? BoxOf(FeatureList list, Guid cut, int place)
+    public static Guid? BoxOf(FeatureList list, Guid cut, int place) => BoxOf(handle => list.ConsumerBefore(handle, place), cut);
+
+    public static Guid? BoxOf(Func<Guid, Command?> consumerOf, Guid cut)
     {
         var body = cut;
-        while (list.ConsumerBefore(body, place) is { } consumer)
+        while (consumerOf(body) is { } consumer)
         {
             if (ShapeStepList.Of(consumer) is not { Chain: ChainPart.Cuts } step || step.Operands[0] != body)
                 return null;

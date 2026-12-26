@@ -23,7 +23,7 @@ internal sealed partial class WindowDispatch
         pieces.HollowTool.Show(HollowArm.Trial?.Faces ?? [], width < height ? null : HollowArm.Label(unit), camera, width, height);
         if (HollowArm.Place is { } place && pieces.NumberPad.Pad is null)
             pieces.FunctionTool.Show(place.Body, HollowArm.Sheet(unit), []);
-        ClearOfCard(RoundArm.Body ?? HollowArm.Place?.Body ?? RepeatArm.Place?.Body, RoundArm.Body is not null ? RoundArm.Settled : HollowArm.Place is null ? RepeatArm.Settled : HollowArm.Settled, camera, width, height);
+        ClearOfCard(TongueArm.Body ?? RoundArm.Body ?? HollowArm.Place?.Body ?? RepeatArm.Place?.Body, TongueArm.Body is not null ? TongueArm.Settled : RoundArm.Body is not null ? RoundArm.Settled : HollowArm.Place is null ? RepeatArm.Settled : HollowArm.Settled, camera, width, height);
     }
 
     // The top of the card that the part already left, or null, and the top in the last frame: a new card takes two frames to have its size.

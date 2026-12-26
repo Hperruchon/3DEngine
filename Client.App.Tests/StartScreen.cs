@@ -118,6 +118,8 @@ internal sealed class StartScreen : IDisposable
     private bool _lid;
     private readonly WindowDispatch _dispatch;
     internal RoundArm Rounds => _dispatch.RoundArm;
+
+    internal TongueArm Tongue => _dispatch.TongueArm;
     private readonly SessionSketches _sketches;
     private readonly ShapeDrag _shape = new();
     private readonly IntentMachine _intents = new();
@@ -231,7 +233,7 @@ internal sealed class StartScreen : IDisposable
     public void SettleRepeat()
     {
         Frames(2);
-        while (_dispatch.RepeatArm is { Place: not null, Settled: false } || _dispatch.HollowArm is { Active: true, Settled: false } || _dispatch.RoundArm is { Body: not null, Settled: false })
+        while (_dispatch.RepeatArm is { Place: not null, Settled: false } || _dispatch.HollowArm is { Active: true, Settled: false } || _dispatch.RoundArm is { Body: not null, Settled: false } || _dispatch.TongueArm is { Body: not null, Settled: false })
         {
             Thread.Sleep(1);
             Frame();
@@ -319,12 +321,13 @@ internal sealed class StartScreen : IDisposable
         Start.Drawing = Preview is not null;
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         // Row B5.3: the card of a lid reads the gaps of its parts.
-        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active || _dispatch.HollowArm.Active || _dispatch.RoundArm.Body is not null;
+        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active || _dispatch.HollowArm.Active || _dispatch.RoundArm.Body is not null || _dispatch.TongueArm.Body is not null;
         if (_lid)
             _dispatch.Fits.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, Camera, Width, Height, _ => null);
         _dispatch.ShowLid(Ui.Pieces.FunctionTool, Steps.LogCount ?? 0);
         _dispatch.ShowRepeat(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowRound(Ui.Pieces, Camera, Width, Height);
+        _dispatch.ShowTongue(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
         // Row B5.7: the card of the catch and the angle of the box.
         Tilted = _dispatch.ShowCatch(Ui.Pieces, Steps.LogCount ?? 0, Camera, Width, Height, body => _bodies.BoxOf(body) is null ? null : Around(body));

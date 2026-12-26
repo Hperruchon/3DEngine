@@ -43,6 +43,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("hole", Space.Draw, "drill", 6, "tool.hole", 3, InputKey.T),
         new("repeat", Space.Draw, "repeat", 7, "tool.repeat", 6, InputKey.G),
         new("join", Space.Draw, "join", 0, "tool.join"),
+        new("tongue", Space.Draw, "tongue", 0, "tool.tongue"),
         new("round", Space.Draw, "round", 4, "tool.round", 1, InputKey.A),
         new("hollow", Space.Draw, "hollow", 5, "tool.hollow", 5, InputKey.V),
         new(LidInDraw, Space.Draw, "lid", 5, "tool.lid", 5),
@@ -101,7 +102,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private int _left;
 
     // The commands of the placing and joint pieces have the words of the person too.
-    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid", "hollow", "round", "wire", "motor", "spring", "transmission"];
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid", "hollow", "round", "tongue", "wire", "motor", "spring", "transmission"];
 
     // The text of a tool for the person, or null for a command that is not a tool.
     public static string? TextOf(string key)

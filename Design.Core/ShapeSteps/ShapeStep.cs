@@ -35,7 +35,7 @@ internal abstract class ShapeStep(Command command)
     // ADR-0314 item 3: each face that the command of the step names, with its element. A copy of a mirror names one with no body consumed.
     public IEnumerable<FaceTag> NamedFaces => (this, Command) switch
     {
-        (EdgeStep edges, _) => EdgeName.Read(edges.EdgeNames).Edges.SelectMany(edge => new[] { edge.First, edge.Second }),
+        (EdgeStep or TongueStep, _) => EdgeName.Read(EdgeText ?? Tongue!.Edges).Edges.SelectMany(edge => new[] { edge.First, edge.Second }),
         (_, HoleCommand hole) => [new FaceTag(hole.FeatureId, hole.Element, hole.ItemId)],
         (_, RepeatShapeCommand repeat) => [new FaceTag(repeat.FeatureId, repeat.Element, repeat.ItemId)],
         (_, MirrorBodyCommand { FeatureId: { } face, Element: { } element } mirror) => [new FaceTag(face, element, mirror.ItemId)],
@@ -43,7 +43,7 @@ internal abstract class ShapeStep(Command command)
     };
 
     // ADR-0314 item 4: true when the step names an edge. The edge of a side that opens stays on the rim, and the rebuild judges it.
-    public bool OnEdges => this is EdgeStep;
+    public bool OnEdges => this is EdgeStep or TongueStep;
 
     // The extrude whose sketch and distance give the shape, or null for a step that reads no sketch.
     public abstract ExtrudeCommand? Profile { get; }
@@ -52,7 +52,7 @@ internal abstract class ShapeStep(Command command)
     public abstract IEnumerable<Guid> Copies { get; }
 
     // ADR-0616 item 5: the step whose numbers the result reads with no body of it consumed, or null. A change of that step makes the result again.
-    public Guid? Reads => (this as LidStep)?.Cut;
+    public Guid? Reads => (this as LidStep)?.Cut ?? (this as GrooveStep)?.TongueId;
 
     // ADR-0262 item 1: the body whose shape the result shows without consuming it, or null.
     public abstract Guid? Source { get; }
@@ -85,6 +85,9 @@ internal abstract class ShapeStep(Command command)
 
     // ADR-0616 item 4: the values in effect of a cut for a lid, or null for each other step.
     public CutForLidCommand? LidCut => (this as LidCutStep)?.Values;
+
+    // ADR-0315 (row B5.12): the tongue in effect, or null for each other step.
+    public AddTongueCommand? Tongue => (this as TongueStep)?.Values;
 
     // Row B5.3 (TASK-0685): the command of a hollow, or null for each other step.
     public HollowBodyCommand? Hollow => (this as HollowStep)?.Values;

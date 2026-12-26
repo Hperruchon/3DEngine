@@ -88,6 +88,9 @@ refused, or an answer does not have its shape, the test fails.
   the gap for the pin and the face `hole` of the lid, the same function for the sides of a knuckle (`knuckle2-` with `knuckle1+`, `knuckle2+` with `knuckle3-`), and `rest` for the
   two rims. For the `pivot`, the pin is the parent and the lid is the child, with `asPlaced`. The hole of the box cannot be the parent. `CheckAssemblyOrder` lets a pin with
   `press` leave along its axis only (ADR-0620).
+- **Put a tongue and its groove with `AddTongue` and `CutTongueGroove`.** `AddTongue` takes `bodyId`, `edges` in the form of `ChamferEdges`, `thickness` and `height`. Put the other part in
+  its closed place first. Then `CutTongueGroove` takes `tongueId`, the `bodyId` of the other part, and `gapFunction` (`drop-in`, `slide-wide` or `slide-fine`). Send the two in one undo unit.
+  `SetTongue` changes the two sizes, and the groove follows. A message of `E-TONGUE-NO-ROOM` gives the place in millimetres (ADR-0315).
 - **Make a mirrored part with `MirrorBody`.** It takes `bodyId`, `mode` and one plane: `plane` (`xy`, `xz` or `yz` of the project), `datumId`, or a flat face of the body
   (`featureId`, `element`, `itemId`). `new` gives a second part that follows its source, as an instance does. The output `notTaken` names what it does not have: `joints`,
   `fits`, `screws` or `mass`. `joined` completes a half and gives one body, and the half must touch the plane with a face. `SetMirror` takes `mirrorId` and another

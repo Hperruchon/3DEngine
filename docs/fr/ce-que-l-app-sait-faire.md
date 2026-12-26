@@ -2,7 +2,7 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 128 commandes, qui changent le dessin, et 62 questions, qui le lisent ou le vérifient. La fenêtre utilise 91
+L'app compte 131 commandes, qui changent le dessin, et 62 questions, qui le lisent ou le vérifient. La fenêtre utilise 94
 commandes et 37 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -56,6 +56,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |
+| Languette sur un bord ou sur tout le tour, avec sa rainure dans l'autre pièce. Tu touches l'arête, puis l'autre pièce. Les deux suivent quand la boîte change, et le jeu reste | Fenêtre |
 
 ## Assembler
 

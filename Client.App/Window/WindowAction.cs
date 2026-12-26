@@ -137,6 +137,22 @@ internal enum RoundButton
     Done,
 }
 
+// Row B5.12 (TASK-0693): the card « Languette ». Step is the tongue of the list that the person pressed, or null.
+internal sealed record TongueAction(Guid Body, Guid? Step = null) : WindowAction;
+internal sealed record TongueFunctionAction(string Function) : WindowAction;
+internal sealed record TongueNumberAction(bool Height, double Value) : WindowAction;
+internal sealed record TongueButtonAction(TongueButton Button) : WindowAction;
+
+internal enum TongueButton
+{
+    Thickness,
+    Height,
+    Outline,
+    Stop,
+    Make,
+    Close,
+}
+
 // Row B4.4 (TASK-0690): the card « Vider ». Step is the step of the list that the person pressed, or null.
 internal sealed record HollowAction(Guid Body, Guid? Step = null) : WindowAction;
 internal sealed record HollowFieldAction(HollowField Field) : WindowAction;

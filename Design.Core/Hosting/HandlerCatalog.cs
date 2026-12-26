@@ -50,6 +50,9 @@ public static class HandlerCatalog
         new CutForLidCommandHandler(), // ADR-0616, row B5.2, TASK-1225
         new CreateLidCommandHandler(), // ADR-0616 item 4, row B5.2, TASK-1225
         new SetLidCommandHandler(), // ADR-0616 item 6, row B5.2, TASK-1225
+        new AddTongueCommandHandler(), // ADR-0315, row B5.12, TASK-0693
+        new CutTongueGrooveCommandHandler(), // ADR-0315, row B5.12, TASK-0693
+        new SetTongueCommandHandler(), // ADR-0315, row B5.12, TASK-0693
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494
