@@ -1,7 +1,7 @@
 ---
 id: 1647
 title: The files to make the parts
-status: Active
+status: Done
 phase: B7.6
 opened: 2026-12-26
 depends-on: [1644]
@@ -41,6 +41,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
@@ -78,6 +79,10 @@ A person gets one STL for each part as it lies on the plate, its STEP, and a she
 
 - 2026-12-26 — The files, the command line and the route are written.
 - 2026-12-26 — The client writes the folder on the PC and the ZIP file on the phone, and it keeps the list of the files.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.769
 
 ## Method
 

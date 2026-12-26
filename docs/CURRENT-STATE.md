@@ -1596,3 +1596,20 @@ Five planted faults in the calculation: each one made a test fail. The author re
 Not verified: a finger on a real phone, and Linux and macOS.
 
 New diagnostic codes: none. Open entries: none. Open findings: none new.
+
+## v0.769 — The files to make the parts: one STL as it lies on the plate, its STEP and a sheet (B7.6, TASK-1647)
+
+`design export make` and `GET /export/make` give the files (ADR-0817). Equal parts have one file, and the sheet gives the number to make.
+`PrintPosition` lays each part on its face, with its lowest point at 0. The sheet says each word of `CheckMaking`, and "pas vérifié" for a line that nobody
+calculated. A refused part keeps its files, with `_refuse` in their names. `StoredZip` is the one ZIP writer of the app, with no component.
+
+An older shape gives an STL here. This changes ADR-0197 and ADR-0401 item 3 for these files only.
+
+In the client, `MakingDialogs` writes a folder on the PC and one ZIP file on the phone. The device keeps the list of the files, so a part says if its file is up
+to date. No button calls it before the row B7.7.
+
+A second reader in the tests reads each STL, and its volume is the volume of the part. .NET reads the ZIP file.
+
+Not verified: the real dialog of a folder, a phone, Linux and macOS. No slicer opened a file.
+
+New tests: 14. New diagnostic codes: none. Open entries: none. Open findings: none.
