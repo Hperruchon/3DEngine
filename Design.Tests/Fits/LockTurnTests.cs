@@ -1,6 +1,8 @@
 using Design.Contracts;
 using Design.Contracts.Fits;
 using Design.Contracts.Joints;
+using Design.Contracts.Making;
+using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Tests.Geometry;
@@ -135,5 +137,74 @@ public sealed class LockTurnTests
         var line = (await CheckFitsTests.Check(objects)).Lines.Single(line => line.FitId is not null);
 
         Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
+    }
+
+    // R-0503: the lid enters its box by 3 mm at the start of the joints, and it is on the box when they are open by 3 mm. Each joint is
+    // "parent>child:open", with b the box, l the lid and r, s two rails beside them. The judge follows each body to its first parent.
+    [NativeManifoldTheory]
+    [InlineData("r>l:3", true)]
+    [InlineData("r>b:0 r>l:3", true)]
+    [InlineData("r>b:0 r>s:3 s>l:0", true)]
+    [InlineData("r>b:-3 r>l:0", true)]
+    [InlineData("r>b:0 r>l:0", false)]
+    [InlineData("r>b:3 b>l:0", false)]
+    [InlineData("b>l:0 l>s:3", false)]
+    [InlineData("b>l:0 r>s:3", false)]
+    public async Task An_Open_Joint_Counts_Through_Each_Chain(string joints, bool moved)
+    {
+        using var objects = new PlantedObjects();
+        var links = joints.Split(' ').Select(text => (Parent: text[0], Child: text[2], Open: double.Parse(text[4..], System.Globalization.CultureInfo.InvariantCulture))).ToList();
+        double Height(char body) => links.Where(link => link.Child == body).Select(link => link.Open + Height(link.Parent)).FirstOrDefault();
+        double Top(char body) => (body == 'l' ? 14 : 10) - Height(body);
+        Assert.Equal(moved, Height('l') != Height('b'));
+
+        var bodies = new Dictionary<char, Guid>();
+        foreach (var (body, x) in new[] { ('b', 0), ('l', 0), ('r', 40), ('s', 80) })
+            bodies[body] = await objects.Block(x, x + 20, 0, 20, body == 'l' ? Top(body) - 4 : Top(body) - 10, Top(body));
+        await CheckFitsTests.Fit(objects, FitRecord.Rest, await CheckFitsTests.Face(objects, bodies['l'], 'z', -1, Top('l') - 4), await CheckFitsTests.Face(objects, bodies['b'], 'z', 1, Top('b')));
+        await CheckMakingTests.Material(objects, bodies['b'], bodies['l']);
+        var own = await CheckMakingTests.Own(objects, CheckMakingTests.Grades(6, 6, 6, 6));
+        var made = new List<Guid>();
+        foreach (var (parent, child, _) in links)
+        {
+            var top = (await CheckFitsTests.Face(objects, bodies[parent], 'z', 1, Top(parent))).Split(':');
+            made.Add(await objects.Made(new AddJointCommand { Kind = JointRecord.Slider, ParentBodyId = bodies[parent], ParentFeatureId = Guid.Parse(top[1]), ParentElement = top[2], ChildBodyId = bodies[child], AsPlaced = true }, "jointId"));
+        }
+
+        foreach (var (joint, link) in made.Zip(links).Where(pair => pair.Second.Open != 0))
+            Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetJointValueCommand { JointId = joint, Distance = link.Open })).Status);
+
+        var line = (await CheckFitsTests.Check(objects)).Lines.Single(line => line.FitId is not null);
+        Assert.Equal(moved ? ("not-verified", FitReason.JointOpen) : ("good", null), (line.Verdict, line.Reason));
+        var making = Assert.Single((await objects.Asked<MakingCheckInfo>(new CheckMakingQuery { ProcessId = own })).Lines);
+        Assert.True(moved ? making.Verdict != "good" : making.DrawnVerdict == "good", $"{making.Verdict} {making.Reason} {making.DrawnVerdict}");
+    }
+
+    // The judge of the loops: it follows each way between two bodies, link by link, on small random designs with tight and waiting joints.
+    [Fact]
+    public void An_Open_Joint_Counts_On_Each_Way_Of_A_Loop()
+    {
+        var random = new Random(529);
+        var counted = 0;
+        for (var round = 0; round < 400; round++)
+        {
+            var bodies = Enumerable.Range(0, 6).Select(_ => Guid.NewGuid()).ToList();
+            var at = new JointConnector(null, null, new DatumFrame(new DatumPoint(0, 0, 0), new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1)));
+            var joints = Enumerable.Range(0, random.Next(1, 8)).Select(_ => (Parent: random.Next(5), Child: random.Next(1, 6))).Where(pair => pair.Parent < pair.Child)
+                .Select(pair => new JointRecord(Guid.NewGuid(), JointRecord.Slider, bodies[pair.Parent], at, bodies[pair.Child], at, JointValue.None with { Distance = random.Next(4) == 0 ? 3 : 0 }, null, random.Next(3) == 0 ? JointRecord.Waiting : JointRecord.Tight)).ToList();
+            List<(Guid A, Guid B, bool Open)> links = [.. joints.Select(joint => (joint.ParentBodyId, joint.ChildBodyId, joint.Value.Distance > 0)),
+                .. bodies.Where(body => !joints.Any(joint => joint.ChildBodyId == body && joint.State == JointRecord.Tight)).Select(body => (Guid.Empty, body, false))];
+            bool Opens(Guid from, Guid to, bool open, Guid[] seen) => from == to ? open : links.Where(link => link.A == from || link.B == from)
+                .Select(link => (Next: link.A == from ? link.B : link.A, link.Open)).Any(link => !seen.Contains(link.Next) && Opens(link.Next, to, open || link.Open, [.. seen, link.Next]));
+
+            var made = new OpenJoints(joints, bodies);
+            foreach (var (a, b) in bodies.SelectMany(a => bodies.Where(b => a != b).Select(b => (a, b))))
+            {
+                Assert.Equal(Opens(a, b, false, [a]), made.Between(a, b));
+                counted += made.Between(a, b) ? 1 : 0;
+            }
+        }
+
+        Assert.InRange(counted, 1000, 11000);
     }
 }

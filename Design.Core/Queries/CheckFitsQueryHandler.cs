@@ -177,7 +177,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         var declared = ContactResults.Pairs(document, [.. parts.Keys]);
-        var open = document.Joints.Where(joint => joint.Value != JointValue.None).Select(joint => CheckInterferenceQueryHandler.Key(joint.ParentBodyId, joint.ChildBodyId)).ToHashSet();
+        var open = new OpenJoints(document.Joints, live);
         return token => Rest(jobs, parts, declared, open, live, twice, token);
     }
 
@@ -248,7 +248,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     private static FaceTag Tag(DatumReference face) => new(face.FeatureId, face.Element, face.ItemId);
 
     // ADR-0276 item 4: the part after the section. It reads no Document and no backend.
-    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, HashSet<(Guid, Guid)> open, List<Guid> live, HashSet<FaceTag> twice, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, OpenJoints open, List<Guid> live, HashSet<FaceTag> twice, CancellationToken ct)
     {
         var (others, contacts) = (new List<FitLine>(), new List<FitContact>());
         var work = 0L;
@@ -290,7 +290,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
             // R-0502: a lid that is open leaves its faces, and this says nothing of the design, good or bad. An overlap stays refused: it is in the place that
             // the person sees.
-            foreach (var i in pair.Where(i => open.Contains(pair.Key) && (lines[i].Verdict == good || lines[i].Reason is FitReason.TooWide or FitReason.TooTight)))
+            foreach (var i in pair.Where(i => open.Between(pair.Key.Item1, pair.Key.Item2) && (lines[i].Verdict == good || lines[i].Reason is FitReason.TooWide or FitReason.TooTight)))
                 lines[i] = lines[i] with { Verdict = Verdicts.Token(Verdict.NotVerified), Reason = FitReason.JointOpen, TooTightBy = null, TooWideBy = null };
         }
 
