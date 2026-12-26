@@ -48,7 +48,8 @@ public enum MotionFault
     // Two or more points hit the ground at one instant, and the order of their shocks decides. Nobody knows this order.
     Shock,
 
-    // A flat round end turns while it slides, or it is near that. Its friction then depends on how the load goes around its rim, and nobody knows this.
+    // A flat round end turns while it slides, or it is near that. Its friction then depends on how the load goes around its rim, and nobody knows this. Or a shock
+    // hits it: nobody knows which place of the rim comes first.
     Twist,
 
     // Nobody knows a mass, a spring, a friction, a stop or an outside force.

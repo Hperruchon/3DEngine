@@ -197,14 +197,19 @@ The way itself has an error, and more steps make it smaller. A point that passes
 
 Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact that still closes, at up to 7.9 m/s. With it: 0, and the energy never grows. The common law of one factor for each contact adds energy in 4,338 of these 30,000 shocks.
 
-- A shock slower than 0.01 m/s has no bounce. Such a bounce is 5 micrometres high.
+- A shock slower than 0.01 m/s has no bounce. Such a bounce is 5 micrometres high. With no weight that presses, the forgotten bounce grows with time: a block at
+  0.0099 m/s that leaves a wall. When such a shock occurs, `GroundRun` does the motion again with a limit of 1e-6 m/s. When a number moves over its margin, there is no number.
+- A flat round face that gets a push in a shock has no number. The method gives the push to all its places together, and the real face hits with one place
+  first. The turn after the shock is then wrong.
 - Several shocks at one instant have no single answer. Calculate all together, one after the other, and in reverse order. If the word changes: "ça dépend". `GroundRun` does the whole motion in each order. When an order can move a number over its margin, there is no number, and the word is "ça dépend" (`MotionFault.Shock`). An order with no number of its own gives the word of its reason. Two contacts that arrive with a gap above 1e-7 m between them have an order. Example, a flat box 40 x 20 at 1 m/s with bounce 0.5: it goes up at 0.5 m/s with no turn, or at 0.375 m/s with 6.27 rad/s.
 
 - A point that a shock throws away is open again. It counts as an arrival only when it comes nearer. More than 1,000 shocks at one instant in one order, or more than 200 landings in one step, give no number.
+- The three orders do not show each possible answer (S7.9). With four contacts that hit together, 13 of 20,000 random shocks have another order with another
+  answer. With high friction, the press of two contacts can also have two answers: 24 of 20,000 random shocks, and in 1 of 258 the three orders do not show it.
 - `GroundRun` compares the points of each shock, in their order, between its runs. When they differ, the two runs did not see the same motion, and their numbers do not count as settled.
 - A shock of 0.01 m/s or more at a contact with no known bounce has no number. `BounceRuns` runs the two ends of the bounce, and the word is then at most "ça dépend" (6.7).
 
-**Shock force.** Give a low and a high value: F = m g + sqrt((m g)² + k m v²), with m = 1 / Wnn. The low k comes from the bending of the parts behind the contact. The high limit is Hertz, a ball on a rigid floor: F⁵ = K² (1.25 m v²)³, with K = 4/3 E' sqrt(R) and E' = E / (1 - nu²). The weight is not counted there: for the 1.5 kg of K36 it would add about 4 %. The module calculates the fifth root of a number a with Newton steps, x = (4 x + a / x⁴) / 5. They use only `+ - * /`, so the determinism gate accepts them. Start at the larger of a and 1. Stop when x does not become smaller. For 1.5 kg at 0.2 m/s: 31 N (k = 1e3 N/m), 260 N (1e6), 507 to 565 N (Hertz: R 6 mm; E 2360 with nu 0.37, and E 2910 with nu 0.43, S7.0). Give both ends to the strength check. Text: « Ça dépend de la souplesse de la patte. »
+**Shock force.** Give a low and a high value: F = m g + sqrt((m g)² + k m v²), with m = 1 / Wnn. The low k comes from the bending of the parts behind the contact. The high limit is Hertz, a ball on a rigid floor: F⁵ = K² (1.25 m v²)³, with K = 4/3 E' sqrt(R) and E' = E / (1 - nu²). The weight is not counted there. The high end of the module is Hertz + 2.5 m g: the force is 2.5 m g + 2.5 E / d with the energy E of the shock and the depth d, and the weight only makes d larger. For the 1.5 kg of K36 the weight adds about 4 %, and at 0.02 m/s it adds much more. The module calculates the fifth root of a number a with Newton steps, x = (4 x + a / x⁴) / 5. They use only `+ - * /`, so the determinism gate accepts them. Start at the larger of a and 1. Stop when x does not become smaller. For 1.5 kg at 0.2 m/s: 31 N (k = 1e3 N/m), 260 N (1e6), 507 to 565 N (Hertz: R 6 mm; E 2360 with nu 0.37, and E 2910 with nu 0.43, S7.0). Give both ends to the strength check. Text: « Ça dépend de la souplesse de la patte. »
 
 ### 6.6 Shapes
 

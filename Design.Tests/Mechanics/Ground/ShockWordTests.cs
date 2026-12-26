@@ -31,7 +31,17 @@ public class ShockWordTests
         var pla = new LowHigh(2360e6, null, 2910e6, ValueState.Published);
         LowHigh Force(double speed, LowHigh young) => ShockForce.Of(1.5, speed, 9.81, 1000, 0.006, young, new(0.37, null, 0.43, ValueState.Typed));
         var force = Force(0.2, pla);
-        Holds(answers["Hertz, high side of PLA: force"], force.High!.Value);
+        foreach (var speed in new[] { 0.02, 0.05, 0.2 })
+        {
+            // The true force with the weight, from small steps of m x'' = m g - K x^1.5.
+            var (stiffness, depth, down, most) = (4.0 / 3 * 2910e6 / (1 - 0.43 * 0.43) * Math.Sqrt(0.006), 0.0, speed, 0.0);
+            for (; down > 0; depth += down * 1e-8)
+            {
+                most = stiffness * depth * Math.Sqrt(depth);
+                down += (9.81 - most / 1.5) * 1e-8;
+            }
+            Assert.InRange(Force(speed, pla).High!.Value, most, most + 2 * 1.5 * 9.81);
+        }
         Holds(answers["k 1000: force"], force.Low!.Value);
         Assert.Equal(Verdict.Depends, Bar.Word(force, LowHigh.Exact(500)));
 

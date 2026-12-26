@@ -78,6 +78,9 @@ A machine that hits the ground has a number, or a reason with no number. The ene
 - 2026-12-26: the code and the judge exist. 24,000 random machines had 17,753 shocks, 15,052 of them with joints. The energy never rose. `ShockLaw` found no
   shock against the law. The five planted faults are caught: a closed contact that is forgotten, a return that is not made smaller, a friction from the larger
   pushes, one end of the bounce only, and one order only.
+- 2026-12-26: the reviewer found three grave faults, and they are corrected with a test for each one. A flat round face took a shock with all its places
+  together: it has no number now. The high end of the force had no weight and was too low for a slow shock: 2.5 m g is added. A bounce below 0.01 m/s was
+  forgotten where no weight presses: the motion is done again with these bounces. The sheet, section 6.5, holds its three low findings as limits.
 
 ## Outcome
 Status: Active
@@ -85,6 +88,6 @@ Status: Active
 ## Method
 Mechanical: the cases, the lists, the ledger.
 Judgement:  the friction of the return is calculated after the return is made smaller. The shocks of one instant change the whole run, and not one shock.
-Weakest:    a press with more than three contacts can have more than one answer. Only the three orders show it.
+Weakest:    a press with high friction can have more than one answer, already with two contacts. The three orders show it in 257 of 258 cases.
 Self-review: the diff was read before the review. The first form of two planted faults failed no test. The bounce got two new tests, and the first
              fault got a form that the wheel of GND-16 sees.

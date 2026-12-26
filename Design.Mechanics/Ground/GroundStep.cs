@@ -58,11 +58,12 @@ public sealed class GroundStep
     private readonly GroundPush[] pushes;
     private readonly GroundShapes shapes;
     private readonly ShockOrder order;
+    private readonly double slow;
 
     public GroundStep(IReadOnlyList<GroundGroup> groups, IReadOnlyList<GroundPoint> points, IReadOnlyList<GroundJoint> joints, IReadOnlyList<GroundPush>? pushes = null,
-        ShockOrder order = ShockOrder.Together)
+        ShockOrder order = ShockOrder.Together, double slow = GroundShock.Slow)
     {
-        this.order = order;
+        (this.order, this.slow) = (order, slow);
         (this.groups, this.points, this.joints, this.pushes) = ([.. groups], [.. points], [.. joints], [.. pushes ?? []]);
         if (!this.pushes.All(push => Exists(new(push.Group, push.Force.Body)) && (push.Force.Against is not { } against || Exists(new(push.Group, against)))
             && push.Force is { Stiffness: null, Damping: null, TurnDamping: null }))
@@ -100,7 +101,10 @@ public sealed class GroundStep
     private bool Exists(GroundPart part) => part.Group >= 0 && part.Group < groups.Length && part.Part >= 0 && part.Part < groups[part.Group].Linked.PartCount;
 
     // The same machine, with another order of the shocks of one instant.
-    public GroundStep InOrder(ShockOrder other) => new(groups, points, joints, pushes, other);
+    public GroundStep InOrder(ShockOrder other) => new(groups, points, joints, pushes, other, slow);
+
+    // The same machine, with a bounce in slower shocks too.
+    internal GroundStep WithSlowBounces() => new(groups, points, joints, pushes, order, GroundShock.Slowest);
 
     // The state at the start. Each group has its held part at the place of its LinkedParts. Speeds null: at rest.
     public GroundState Start(IReadOnlyList<double[]> values, IReadOnlyList<double[]>? speeds = null) => new(
@@ -508,12 +512,13 @@ public sealed class GroundStep
         bodies = Bodies(groups);
         var contacts = state.Contacts.Select((contact, i) =>
         {
-            var leaves = closed.Closed[i] && Slowest(i, closed, state.Time, bodies) > GroundShock.Slow;
+            var leaves = closed.Closed[i] && Slowest(i, closed, state.Time, bodies) > slow;
             return contact with { IsClosed = closed.Closed[i] && !leaves, IsFlat = closed.Flat[i] && !leaves, IsLeaving = leaves || contact.IsLeaving && !closed.Closed[i] };
         });
         return new(state, state with { Groups = groups, Contacts = [.. contacts] }, true, new(0, 0, found.Work, 0), Kinetic(bodies), found.HasUnknownTwist, HasSlip: true)
         {
             DependsOnOrder = depends,
+            HasSlowShock = found.HasSlow,
         };
     }
 
@@ -523,14 +528,14 @@ public sealed class GroundStep
 
     private static GroupState[] With(GroundState state, double[][] speeds) => [.. state.Groups.Zip(speeds, (group, own) => group with { Speeds = own })];
 
-    private readonly record struct ShockEnd(double[][] Speeds, double Work, bool HasUnknownTwist);
+    private readonly record struct ShockEnd(double[][] Speeds, double Work, bool HasUnknownTwist, bool HasSlow);
 
     // The shocks of one instant. One after the other: each point that comes nearer gets its own shock, in the order of the list, until none does.
     private ShockEnd? Shocks(GroundState state, Touching closed, BodyMotion[][] bodies, SymmetricSolver[] masses, ShockOrder order, out MotionFault? fault)
     {
         fault = null;
         int[] touching = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i])];
-        var end = new ShockEnd([.. state.Groups.Select(group => group.Speeds)], 0, false);
+        var end = new ShockEnd([.. state.Groups.Select(group => group.Speeds)], 0, false, false);
         if (order == ShockOrder.Together)
             return Shock(state, closed, touching, bodies, masses, end, out fault);
         if (order == ShockOrder.LastToFirst)
@@ -559,7 +564,7 @@ public sealed class GroundStep
     private ShockEnd? Shock(GroundState state, Touching closed, int[] hit, BodyMotion[][] bodies, SymmetricSolver[] masses, ShockEnd start, out MotionFault? fault)
     {
         List<Spot>[] spots = [.. FirstOf(state, closed, bodies).Select((own, i) => hit.Contains(i) ? own : [])];
-        var (rows, answer, pushes, tries) = (new List<Row>(), default(Answer), default(ShockPushes), 0);
+        var (rows, answer, pushes, tries, hasSlow) = (new List<Row>(), default(Answer), default(ShockPushes), 0, false);
         BodyMotion[][] pressed, thrown;
         do
         {
@@ -582,21 +587,21 @@ public sealed class GroundStep
             pushes = null;
             why = MotionFault.UnknownValue;
             // A slow shock has no bounce, so nobody needs to give one.
-            if (normals.Any(row => points[all[row].Point!.Value].Bounce is null) && normals.Min(row => speeds[row]) <= -GroundShock.Slow)
+            var closing = -normals.Min(row => speeds[row]);
+            if (closing >= slow && normals.Any(row => points[all[row].Point!.Value].Bounce is null))
                 return (all, null);
-            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => points[all[row].Point!.Value].Bounce ?? 0)]);
+            hasSlow = closing < slow && closing >= GroundShock.Slowest && normals.Any(row => points[all[row].Point!.Value].Bounce is null or > 0);
+            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => points[all[row].Point!.Value].Bounce ?? 0)], slow: slow);
             why = pushes is null ? MotionFault.NotSolved : null;
             return (all, pushes is null ? null : new(Changed(start.Speeds, pushes.All, own, other, all), pushes.Press, matrix, own, other));
         }
 
         var mean = Mean(start.Speeds, answer.Speeds);
-        var twist = hit.Any(i => closed.Flat[i]) && new[] { pushes!.Press, pushes.Return, pushes.Last }.Any(phase =>
-        {
-            ContactState[] contacts = [.. points.Select((_, i) => new ContactState(closed.Closed[i], default, closed.Closed[i] ? LoadPlace(i, rows, phase, state.Time, bodies) : default))];
-            var none = 1e-9 * rows.Select((row, i) => row.IsNormal ? Math.Abs(pushes.Press[i]) : 0).Sum();
-            return hit.Any(i => closed.Flat[i] && HasUnknownTwist(i, closed, rows, phase, contacts, state.Time, bodies, none));
-        });
-        return new(answer.Speeds, start.Work + pushes!.All.Select((push, i) => push * rows[i].Speed(mean)).Sum(), start.HasUnknownTwist || twist);
+
+        // Nobody knows which place of a flat rim hits first: a tilt that nobody sees decides if it goes straight up or if it turns. The orders of the points do not show
+        // it, because a rim is one point.
+        var twist = rows.Select((row, i) => row.IsNormal && closed.Flat[row.Point!.Value] && pushes!.All[i] > 0).Any(isHit => isHit);
+        return new(answer.Speeds, start.Work + pushes!.All.Select((push, i) => push * rows[i].Speed(mean)).Sum(), start.HasUnknownTwist || twist, start.HasSlow || hasSlow);
     }
 
     // One push: how it acts on the speeds of one group or of two, and the speed that it wants along its axis. A point has three rows: along the normal, and

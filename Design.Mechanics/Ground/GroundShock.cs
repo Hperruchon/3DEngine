@@ -17,8 +17,10 @@ public sealed record ShockPushes(double[] Press, double[] Return, double[] Last)
 // - The last pushes are a press again.
 public static class GroundShock
 {
-    // A slower shock has no bounce, in m/s: it would be 5 micrometres high.
+    // A slower shock has no bounce, in m/s: against the weight, it would be 5 micrometres high. Where no weight brings the point back, the bounce goes on.
+    // GroundRun then does the motion again with the second limit: 1 micrometre in one second.
     public const double Slow = 0.01;
+    public const double Slowest = 1e-6;
 
     // A contact that closes faster than this after the return gets the last pushes, in m/s.
     private const double Closing = 1e-9;
@@ -31,8 +33,9 @@ public static class GroundShock
     // contacts  each one is a contact, with its friction.
     // bounces   the push of the return for the push of the press, from 0 to 1, for each contact.
     // start     where the search of the press starts, or null.
+    // slow      a slower shock has no bounce, in m/s.
     // Null: the shock has no solution, and the caller has no number.
-    public static ShockPushes? Of(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces, double[]? start = null)
+    public static ShockPushes? Of(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces, double[]? start = null, double slow = Slow)
     {
         if (contacts.Any(push => push.Kind != PushKind.Contact) || bounces.Count != contacts.Count || !bounces.All(bounce => bounce is >= 0 and <= 1))
             throw new ArgumentException("A shock has contacts only, and each one has a bounce from 0 to 1.");
@@ -42,7 +45,7 @@ public static class GroundShock
 
         var none = new double[speeds.Length];
         var found = new ShockPushes(press.Pushes, none, none);
-        if (contacts.Select((_, i) => -speeds[3 * i]).DefaultIfEmpty(0).Max() >= Slow && bounces.Any(bounce => bounce > 0))
+        if (contacts.Select((_, i) => -speeds[3 * i]).DefaultIfEmpty(0).Max() >= slow && bounces.Any(bounce => bounce > 0))
         {
             var after = After(answers, speeds, press.Pushes);
             if (Return(answers, after, press.Pushes, contacts, bounces) is not { } back)

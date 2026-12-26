@@ -50,7 +50,7 @@ public static class GroundRun
             Array.Fill(lowest, double.PositiveInfinity);
             var (lastChanges, lastHits) = (changes, hits);
             hits = [];
-            var fault = Run(motion, start, duration, first, times, result, lowest, hits, read, stop, out var dependsOnOrder);
+            var fault = Run(motion, start, duration, first, times, result, lowest, hits, read, stop, out var dependsOnOrder, out var hasSlowShock);
             double[] settling = [.. result, .. lowest];
 
             // Two runs whose shocks are at other points, or in another order, did not see the same motion. Their numbers can agree by accident.
@@ -65,7 +65,9 @@ public static class GroundRun
             if (fault is null && changes.Length > 0 && lastChanges.Length > 0 && margins.Concat(lowest).Select((margin, i) => SettledMotion.HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
             {
                 var settled = new SettledMotion(result, changes[..count], first * times, motion.Status, null);
-                return dependsOnOrder ? InEachOrder(motion, start, duration, shortest, margins, read, stop, settled) : settled;
+                if (dependsOnOrder)
+                    settled = InOther(settled, MotionFault.Shock, motion.InOrder(ShockOrder.FirstToLast), motion.InOrder(ShockOrder.LastToFirst));
+                return hasSlowShock && settled.Numbers is not null ? InOther(settled, MotionFault.NotSettled, motion.WithSlowBounces()) : settled;
             }
             if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Twist || times == MostTimes)
                 return new(null, [.. changes.Take(count)], first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
@@ -74,33 +76,32 @@ public static class GroundRun
             else
                 (before, changes) = (null, []);
         }
+
+        // The same motion with other shocks. The numbers stay only when none of them can move one over its limit.
+        SettledMotion InOther(SettledMotion settled, MotionFault fault, params GroundStep[] others)
+        {
+            var most = settled.Changes;
+            foreach (var one in others)
+            {
+                var other = Of(one, start, duration, shortest, margins, read, stop);
+                if (other.Numbers is not { } numbers)
+                    return other;
+                most = [.. most.Select((change, i) => Math.Max(change, Math.Abs(numbers[i] - settled.Numbers![i]) + other.Changes[i]))];
+            }
+            return most.Zip(margins).All(pair => pair.First == 0 || pair.First < pair.Second)
+                ? settled with { Changes = most }
+                : new(null, most, settled.Steps, ValueState.Unknown, fault);
+        }
     }
 
     // The word of a motion that has no numbers. When only the order of its shocks decides, the word is "it depends" (section 6.5).
     public static Verdict WordWithout(MotionFault fault) => fault == MotionFault.Shock ? Verdict.Depends : Verdict.NotVerified;
 
-    // The same motion with the shocks of one instant in each other order. The numbers stay only when no order can move one of them over its limit.
-    private static SettledMotion InEachOrder(GroundStep motion, GroundState start, double duration, double shortest, IReadOnlyList<double> margins,
-        Action<GroundPiece, double[]> read, CancellationToken stop, SettledMotion together)
-    {
-        var changes = together.Changes;
-        foreach (var order in new[] { ShockOrder.FirstToLast, ShockOrder.LastToFirst })
-        {
-            var other = Of(motion.InOrder(order), start, duration, shortest, margins, read, stop);
-            if (other.Numbers is not { } numbers)
-                return other;
-            changes = [.. changes.Select((change, i) => Math.Max(change, Math.Abs(numbers[i] - together.Numbers![i]) + other.Changes[i]))];
-        }
-        return changes.Zip(margins).All(pair => pair.First == 0 || pair.First < pair.Second)
-            ? together with { Changes = changes }
-            : new(null, changes, together.Steps, ValueState.Unknown, MotionFault.Shock);
-    }
-
     // Hits: the points of each shock, in their order, with -1 after each shock.
     private static MotionFault? Run(GroundStep motion, GroundState start, double duration, long first, int times, double[] numbers, double[] lowest, List<int> hits,
-        Action<GroundPiece, double[]> read, CancellationToken stop, out bool dependsOnOrder)
+        Action<GroundPiece, double[]> read, CancellationToken stop, out bool dependsOnOrder, out bool hasSlowShock)
     {
-        dependsOnOrder = false;
+        (dependsOnOrder, hasSlowShock) = (false, false);
         var (steps, points) = (first * times, motion.PointCount);
         var halved = (MotionFault?)null;
 
@@ -129,6 +130,7 @@ public static class GroundRun
                 read(piece, numbers);
                 halved ??= piece.Halved;
                 dependsOnOrder |= piece.DependsOnOrder;
+                hasSlowShock |= piece.HasSlowShock;
                 var at = (i - 1) / times * points;
                 for (var point = 0; point < points; point++)
                     if (piece.HasTouched(point))

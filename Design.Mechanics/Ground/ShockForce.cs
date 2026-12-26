@@ -13,12 +13,14 @@ public static class ShockForce
     // radius     the radius of the point, in m.
     // young      the stiffness of the material, in Pa. poisson: its Poisson number.
     //
-    // The high end does not count the weight. When it is not above the low end, the weight decides and there is no high end.
+    // The formula of Hertz does not count the weight. With it, the largest depth d has 0.4 K d^2.5 = m g d + m v²/2, so the force is 2.5 m g + 1.25 m v²/d, and d is
+    // not smaller than with no weight. So the force of Hertz and 2.5 weights are never below the true force. When Hertz alone is not above the low end, the weight
+    // decides and there is no high end.
     public static LowHigh Of(double mass, double speed, double gravity, double softest, double radius, LowHigh young, LowHigh poisson)
     {
         var low = OnSpring(mass, speed, gravity, softest);
         var high = young.High is { } most && poisson.High is { } wide ? OnBall(mass, speed, radius, most, wide) : (double?)null;
-        return new(low, null, high > low ? high : null, high > low ? (ValueState)Math.Min((int)young.State, (int)poisson.State) : ValueState.Unknown);
+        return new(low, null, high > low ? high + 2.5 * mass * gravity : null, high > low ? (ValueState)Math.Min((int)young.State, (int)poisson.State) : ValueState.Unknown);
     }
 
     // The parts behind the contact bend like one spring.

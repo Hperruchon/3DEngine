@@ -70,6 +70,48 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0.02 + speed * left - 9.81 * left * left / 2, run.Numbers![0], 1e-6);
     }
 
+    // The weight ends the bounces, and the slow ones change nothing: the ball that lies still has a number.
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(0.8)]
+    [InlineData(0.9)]
+    public void A_Ball_That_Came_To_Rest_Has_A_Number(double bounce)
+    {
+        var ball = new GroundStep([new(Alone(Solid(0.1, new(0.02, 0.02, 0.02)), new(0, 0, 0.022), NoTurn), true)],
+            [new("ball", new(0, 0), default, 0.02, Floor, 0.3, ValueState.Measured, Bounce: bounce)], []);
+        var run = GroundRun.Of(ball, ball.Start([[]]), 0.5, 0.5, [1e-3], (piece, numbers) => numbers[0] = Place(piece.End).Z);
+        Assert.True(run.Numbers is [var height] && Math.Abs(height - 0.02) < 1e-6, $"{run.Numbers?[0]} {run.Fault}");
+    }
+
+    // Nothing brings the block back to the wall, so also a bounce of a slow shock changes its place: the word cannot forget it.
+    [Theory]
+    [InlineData(0.0099)]
+    [InlineData(0.0101)]
+    public void A_Slow_Bounce_From_A_Wall_Is_Not_Forgotten(double speed)
+    {
+        var size = new Vector3D(0.04, 0.04, 0.04);
+        GroundStep Block(double? bounce) => new([new(Alone(Solid(1, size), default, NoTurn, new Vector3D(0, 0, 0)), true)],
+            [new("front", new(0, 0), new(0.02, 0, 0), 0, new(null, new(0.022, 0, 0), new(-1, 0, 0)), 0, ValueState.Measured, Bounce: bounce)], []);
+        SettledMotion Way(double? bounce) => GroundRun.Of(Block(bounce), Block(bounce).Start([[]], [[speed, 0, 0, 0, 0, 0]]), 0.3, 0.3, [1e-4], (piece, numbers) => numbers[0] = Place(piece.End).X);
+        var exact = 0.002 - 0.9 * speed * (0.3 - 0.002 / speed);
+        var run = Way(0.9);
+        Assert.True(run.Numbers is null ? speed < GroundShock.Slow : Math.Abs(run.Numbers[0] - exact) < 1e-6, $"{run.Numbers?[0]} for {exact}");
+        Assert.Null(Way(null).Numbers);
+    }
+
+    // A round foot that is almost flat falls on its end. Two of its places that hit one after the other make it turn, and all of them together do not.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2e-4)]
+    public void A_Round_End_That_Falls_Flat_Has_No_Number(double tilt)
+    {
+        var size = new Vector3D(0.04, 0.04, 0.04);
+        var foot = new GroundStep([new(Alone(Solid(0.1, size), new(0, 0, 0.04), new UnitQuaternion(Math.Cos(tilt / 2), 0, Math.Sin(tilt / 2), 0)), true)],
+            [new("end", new(0, 0), new(0, 0, -0.02), 0.02, Floor, 0.3, ValueState.Measured, Axis: new(0, 0, 1), Bounce: 0.5)], []);
+        var run = GroundRun.Of(foot, foot.Start([[]]), 0.09, 0.09, [5e-4], (piece, numbers) => numbers[0] = Place(piece.End).Z);
+        Assert.Equal((null, MotionFault.Twist), (run.Numbers, run.Fault));
+    }
+
     // A block tips back from one edge, and comes to stand on its foot.
     [Fact]
     public void A_Block_Tips_Back_On_Its_Foot()

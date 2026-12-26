@@ -81,6 +81,9 @@ public sealed record GroundPiece(
     // Other orders of the shocks of this landing give other speeds, or no answer.
     public bool DependsOnOrder { get; init; }
 
+    // A shock of this landing was too slow for a bounce, and one of its points has a bounce, or nobody knows it.
+    public bool HasSlowShock { get; init; }
+
     // The point was open at the start and came to its plane, or a rim fell flat.
     internal bool HasTouched(int point)
     {
