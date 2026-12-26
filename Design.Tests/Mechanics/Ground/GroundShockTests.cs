@@ -140,12 +140,41 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
                 double[] from = [.. speeds.Select((_, row) => row % 3 == 0 ? size * (row / 3 == start / 2 ? 3 : start % 2) : 0)];
                 return ContactSolver.Solve(answers, speeds, contacts, ValueState.Typed, from) is { IsSolved: true } found && After(found.Pushes).Zip(after, (one, two) => Math.Abs(one - two)).Max() > 1e-4;
             });
-            var none = new double[speeds.Length];
-            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, new(first.Pushes, hasBounce ? first.Pushes : none, none), [.. contacts.Select((_, i) => isOnFace ? 0 : i)], ValueState.Typed);
+            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, [.. contacts.Select(_ => hasBounce ? 0.5 : 0)], first.Pushes, [.. contacts.Select((_, i) => isOnFace ? 0 : i)], ValueState.Typed, 0);
             Assert.False(isProved && hasOther, $"shock {i}");
             (proved, open, others) = (proved + (isProved ? 1 : 0), open + (isProved ? 0 : 1), others + (hasOther ? 1 : 0));
         }
         Assert.True(proved > 50 && open > 50 && others > 0, $"{proved} {open} {others}");
+    }
+
+    // A block of 0.1 kg lands flat and slides, and one corner bounces. The press can go around this corner, so its push is 0 in one answer and not in another one: the
+    // return then differs. A slower shock has no bounce, and its speeds are the only ones.
+    [Theory]
+    [InlineData(0.5, false)]
+    [InlineData(0.005, true)]
+    public void A_Corner_That_Bounces_Has_No_Proof_When_Its_Push_Is_Zero(double speed, bool isProved)
+    {
+        (double X, double Y)[] corners = [(-0.03, 0.02), (0.03, 0.02), (0.03, -0.02), (-0.03, -0.02)];
+        double[][] rows = [.. corners.SelectMany(at => new[] { new Vector3D(0, 0, 1), new(1, 0, 0), new(0, 1, 0) }.Select(axis =>
+        {
+            var turn = new Vector3D(at.X, at.Y, -0.01).Cross(axis);
+            return new[] { axis.X, axis.Y, axis.Z, turn.X, turn.Y, turn.Z };
+        }))];
+        double[] one = [10, 10, 10, 60000, 30000, 23000];
+        var answers = new double[12, 12];
+        for (var row = 0; row < 12; row++)
+            for (var column = 0; column < 12; column++)
+                answers[row, column] = Enumerable.Range(0, 6).Sum(at => rows[row][at] * one[at] * rows[column][at]);
+        double[] speeds = [.. rows.Select(row => 0.3 * row[0] - speed * row[2])];
+        Push[] contacts = [.. corners.Select(_ => new Push(PushKind.Contact, 0.05))];
+
+        var even = ContactSolver.Solve(answers, speeds, contacts, ValueState.Typed);
+        Assert.True(even.IsSolved);
+        // The load that goes from corner to corner takes the push of the first corner away. The four corners slide in the same way, so the friction goes with it.
+        double[] press = [.. even.Pushes.Select((push, row) => push - (row / 3 % 2 == 0 ? 1 : -1) * even.Pushes[row % 3])];
+        Assert.True(press[0] == 0 && new[] { 3, 6, 9 }.All(row => press[row] > 0));
+        Assert.Equal(isProved, GroundShock.HasOneAnswer(answers, speeds, contacts, [0.5, 0, 0, 0], press, [0, 0, 0, 0], ValueState.Typed));
+        Assert.True(GroundShock.HasOneAnswer(answers, speeds, contacts, [0, 0, 0, 0], press, [0, 0, 0, 0], ValueState.Typed));
     }
 
     // Nothing brings the block back to the wall, so also a bounce of a slow shock changes its place: the word cannot forget it.

@@ -605,6 +605,7 @@ public sealed partial class GroundStep : GroundMotion
     {
         List<Spot>[] spots = [.. FirstOf(state, closed, bodies).Select((own, i) => hit.Contains(i) ? own : [])];
         var (rows, answer, pushes, tries, closing) = (new List<Row>(), default(Answer), default(ShockPushes), 0, 0.0);
+        double[] bounces = [];
         BodyMotion[][] pressed, thrown;
         do
         {
@@ -630,7 +631,8 @@ public sealed partial class GroundStep : GroundMotion
             closing = -normals.Min(row => speeds[row]);
             if (closing >= slow && normals.Any(row => all[row].Point is { } point && points[point].Bounce is null))
                 return (all, null);
-            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => all[row].Point is { } point ? points[point].Bounce ?? 0 : 0)], Status, slow: slow);
+            bounces = [.. normals.Select(row => all[row].Point is { } point ? points[point].Bounce ?? 0 : 0)];
+            pushes = GroundShock.Of(matrix, speeds, Pushes(all), bounces, Status, slow: slow);
             why = pushes is null ? MotionFault.NotSolved : null;
             return (all, pushes is null ? null : new(Changed(start.Speeds, pushes.All, own, other, all), pushes.Press, matrix, own, other));
         }
@@ -643,7 +645,7 @@ public sealed partial class GroundStep : GroundMotion
         var hasSlow = closing < slow && closing >= GroundShock.Slowest && rows.Any(row => row.IsNormal && points[row.Point!.Value].Bounce is null or > 0);
         Row[] normals = [.. rows.Where(row => row.Push is not null)];
         int[] faces = [.. normals.Select(row => Array.FindIndex(normals, first => first.Group == row.Group && first.OtherGroup == row.OtherGroup && first.Axis == row.Axis))];
-        var hasOther = hit.Length > 1 && !GroundShock.HasOneAnswer(answer.Rows, Speeds(rows, start.Speeds), Pushes(rows), pushes!, faces, Status);
+        var hasOther = hit.Length > 1 && !GroundShock.HasOneAnswer(answer.Rows, Speeds(rows, start.Speeds), Pushes(rows), bounces, pushes!.Press, faces, Status, slow);
         return new(answer.Speeds, start.Work + pushes!.All.Select((push, i) => push * rows[i].Speed(mean)).Sum(),
             start.HasUnknownTwist || twist, start.HasOther || hasOther, start.HasSlow || hasSlow, start.IsFast || closing >= GroundShock.Slow);
     }

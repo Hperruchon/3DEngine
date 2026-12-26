@@ -1,7 +1,7 @@
 ---
 id: 1677
 title: The usual landings and each step of the walk get a number
-status: Active
+status: Done
 phase: P0.530
 opened: 2026-12-26
 depends-on: [1665, 1672]
@@ -53,8 +53,13 @@ The motion on the floor stopped with no number in usual cases. The walk of a rob
 
 - 2026-12-26: five corrections in `Design.Mechanics/Ground`. The walk with point feet goes 84.1600 mm in 1.1 s at each step.
 
+## Outcome
+
+Status: Done · the commit that closes this task · v0.813
+
 ## Method
 
 Mechanical: three new cases against MuJoCo, the closed formula of a sliding landing, and a search for a second answer from other starts.
 Planted: no friction in the proof (the search finds shock 15), and no difference between the middle and the end (5 tests fail).
 Self-review: the first proof took its answer only for contacts that slip; a block on four corners that stick needed the shared friction.
+Review: one finding, corrected with its test. A corner with a bounce and no push in the found answer had a false proof, because another split loads it.

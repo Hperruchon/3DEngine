@@ -2052,3 +2052,12 @@ A review in two looks found false numbers at shallow grooves inside one brick. T
 Proofs, on Windows only: `CatchToolTests`, `MakingDialogsTests`, pictures at 1440 x 900, 384 x 823 and 360 x 640. The state of a stopped calculation has a test and no picture.
 
 New tests: 10. New diagnostic codes: none. Open findings: none.
+
+## v0.813 — The usual landings and the walk get a number (P0.530, TASK-1677)
+
+A box that lands on a corner and sticks, a box that lands flat and slides, and a high box that rocks now have a number.
+The walk of the test robot has the same distance with steps from 0.1 to 10 ms. The law of a contact holds at the end of the step.
+The solver lets the contacts come in one at a time when its loop fails, and a third proof counts the corners of one face together.
+Proofs, on Windows only: 19 motions against MuJoCo inside 5 %, 150 throws (GND-41), and a search for second answers.
+Open: a flat face that slides and turns (R-0709), and two stops in turn (R-0702), which has another cause.
+New tests: 11. New diagnostic codes: none. Open entries: R-0709. Open findings: none.

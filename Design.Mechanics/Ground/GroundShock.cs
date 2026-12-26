@@ -58,7 +58,7 @@ public static class GroundShock
 
         var none = new double[speeds.Length];
         var found = new ShockPushes(press.Pushes, none, none);
-        if (contacts.Select((_, i) => -speeds[3 * i]).DefaultIfEmpty(0).Max() >= slow && bounces.Any(bounce => bounce > 0))
+        if (HasBounce(speeds, bounces, slow))
         {
             var after = After(answers, speeds, press.Pushes);
             if (Return(answers, after, press.Pushes, contacts, bounces, status) is not { } back)
@@ -80,14 +80,19 @@ public static class GroundShock
         return change <= Rounding * Work(answers, press.Pushes) + Closing * press.Pushes.Sum(Math.Abs) ? found : null;
     }
 
+    private static bool HasBounce(double[] speeds, IReadOnlyList<double> bounces, double slow) =>
+        bounces.Select((_, i) => -speeds[3 * i]).DefaultIfEmpty(0).Max() >= slow && bounces.Any(bounce => bounce > 0);
+
     // The proof of section 6.5: no other pushes of the press follow the law of the contacts, so the speeds after the shock are the only ones. False: nobody knows,
-    // because the condition is enough, but a shock without it can also have one answer. The arguments are those of Of, with its answer. Faces: contacts with the same
-    // number are between the same two rigid parts, on one plane.
-    public static bool HasOneAnswer(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, ShockPushes found, IReadOnlyList<int> faces, ValueState status)
+    // because the condition is enough, but a shock without it can also have one answer. The arguments are those of Of, with the press that it found. Faces: contacts
+    // with the same number are between the same two rigid parts, on one plane.
+    public static bool HasOneAnswer(
+        double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces, double[] press, IReadOnlyList<int> faces, ValueState status, double slow = Slow)
     {
-        // The return depends on the push of each contact, and not only on the speeds after the press. This needs the proof for all ways.
-        var hasBounce = found.Return.Any(push => push > 0);
-        var ways = hasBounce ? null : Ways(answers, speeds, contacts, found.Press, faces);
+        // The return depends on the push of each contact, and not only on the speeds after the press. This needs the proof for all ways,
+        // also when the press that was found has no push at a contact with a bounce: another split of the load can push there.
+        var hasBounce = HasBounce(speeds, bounces, slow);
+        var ways = hasBounce ? null : Ways(answers, speeds, contacts, press, faces);
 
         // Pushes along the normals alone that leave no slip are an answer with any friction, and then the only one. With a bounce, how the load goes around counts too.
         double[]? straight = null;

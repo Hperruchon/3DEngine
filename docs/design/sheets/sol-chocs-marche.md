@@ -208,7 +208,7 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
   of two or more linked contacts needs a proof that it has one answer (S7.9). Without a proof there is no number, and the word is "ça dépend".
 - The proof has three ways. First: with no bounce, a press with no friction that leaves no slip is the only answer. Second: the matrix of the contacts, with the friction
   at each corner of an octagon around each disc, is positive definite. The second way takes at most four contacts.
-  Third, with no bounce (P0.530): the same matrix, with one way of the friction for each contact. This is the way of the answer that was found: against its slip, or its friction divided by the largest one when it sticks.
+  "With no bounce" means that no contact of the shock has one, also a contact with no push in the answer that was found: another split can load it. Third, with no bounce (P0.530): the same matrix, with one way of the friction for each contact. This is the way of the answer that was found: against its slip, or its friction divided by the largest one when it sticks.
   Contacts of one rigid face that stick share their friction in proportion to their loads, when this changes no speed. Of 867 shocks of two contacts with two answers, none got this proof. 5,000 random shocks were solved from 40 starts
   each: no shock with a proof had a second answer.
 - The cost of the proof: a rigid part with a bounce that lands on four corners while it slides has no number. Its load on each corner is not known. The same part has a number with no

@@ -306,6 +306,7 @@ public class GroundShapeTests(Xunit.Abstractions.ITestOutputHelper output)
             var motion = new GroundStep([new(Alone(mass, normal * 0.045, NoTurn), true)], rims, []);
             var (push, turn) = inPlane ? (down * Next(-0.3, 0.3), normal.Cross(down) * Next(-5, 5)) : (Any(0.3), Any(8));
             var start = motion.Start([[]], [[push.X, push.Y, push.Z, turn.X, turn.Y, turn.Z]]);
+            // A step of 1 ms gives machine 1 a gain of 4e-5 J in one piece, and half of the step 20 times less: its rim turns fast, and the law holds at the end of the step.
             Run(motion, start, 0.3, 600, piece =>
             {
                 var (from, to) = (piece.Start.Groups[0], piece.End.Groups[0]);
