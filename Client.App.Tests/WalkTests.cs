@@ -109,7 +109,7 @@ public sealed class WalkTests
         if (device is not null)
             return;
         Change(0.42);
-        Keep("Garder, à la place du plus ancien", 2);
+        Keep("Remplacer le plus ancien", 2);
 
         // The two runs are files beside the project, so they are there after an open.
         var folder = Directory.CreateTempSubdirectory("walk-").FullName;

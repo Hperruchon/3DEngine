@@ -1,7 +1,7 @@
 ---
-id: TASK-1695
+id: 1695
 title: « Voir » and « Corriger » on the card of a motion
-status: Active
+status: Done
 phase: S3.10
 opened: 2026-12-26
 depends-on: [1693]
@@ -47,10 +47,11 @@ When a motion does not pass, the person sees the instant of the fault and gets a
 ## Progress
 
 - 2026-12-26: code, table of two cases, and pictures at three sizes.
+- 2026-12-26: closed at v0.842.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.842
 
 ## Method
 

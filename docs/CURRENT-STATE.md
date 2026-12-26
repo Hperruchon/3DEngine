@@ -2324,3 +2324,13 @@ New tests: none, and one double test left. New diagnostic codes: none. Open find
 `WindowTextGateTests` already refuses a missing text, so there is no new test. T226 is closed: `@design` has `Design.Values`.
 Three comments no longer speak of the old window, and `docs/design/objects.md` gives 2.23 for case 4-C.
 T228 stays open: the phone build adds 76 seconds on a first build, over the limit of one minute. V258 stays open: it is more than ten lines.
+
+## v0.838 — « Voir » and « Corriger » on the card of a motion (S3.10, TASK-1695)
+
+The card of a motion has two buttons. « Voir » goes to the instant of the first fault and takes the view to its place.
+« Corriger » gives at most two changes: the same motion slower, at most 8 times, or another motor of the library.
+The program calculates each change on a copy of the project. It shows only a change that gives « Bon ».
+Nothing changes before « Appliquer ». One undo takes the change back.
+Another ratio and a spring are not proposed. No motor of the library passes today, because its sheets do not give each value.
+Local result on Windows, with pictures at three sizes. Not tried on the real phone. New tests: 3 (one is a picture).
+New diagnostic codes: none. Open findings: none.

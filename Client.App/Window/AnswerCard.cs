@@ -202,12 +202,16 @@ internal sealed class AnswerCard(WindowTexts texts)
             {
                 var foot = answer.Buttons.Count == 0 ? 0f : FootHeight(around);
                 Evidence(box with { W = box.W - foot }, answer, around, actions);
-                var wide = (box.Z - box.X - Left - Right - (Gap * (answer.Buttons.Count - 1))) / Math.Max(1, answer.Buttons.Count);
+                // The place that the labels leave is shared, so a long label beside two short ones stays complete.
+                var free = box.Z - box.X - Left - Right - (Gap * (answer.Buttons.Count - 1)) - answer.Buttons.Sum(button => ImGui.CalcTextSize(button.Label).X);
+                var left = box.X + Left;
                 for (var i = 0; i < answer.Buttons.Count; i++)
                 {
-                    ImGui.SetCursorScreenPos(new Vector2(box.X + Left + (i * (wide + Gap)), box.W - foot));
+                    var wide = ImGui.CalcTextSize(answer.Buttons[i].Label).X + (free / answer.Buttons.Count);
+                    ImGui.SetCursorScreenPos(new Vector2(left, box.W - foot));
                     if (ImGui.Button(answer.Buttons[i].Label, new Vector2(wide, foot - 10f)))
                         actions.Add(answer.Buttons[i].Action);
+                    left += wide + Gap;
                     Keep(answer.Does is null ? FootItem(i) : DoesButton);
                 }
             }
