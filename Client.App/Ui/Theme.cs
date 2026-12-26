@@ -437,6 +437,7 @@ internal static partial class Theme
     // The icons of the mock-up on a grid of 24: lines of points, and "o" for a circle with its centre and its radius.
     private static readonly Dictionary<string, string> Icons = new()
     {
+        ["light"] = "o12,12,4|12,2 12,5|12,19 12,22|2,12 5,12|19,12 22,12|5,5 7,7|17,17 19,19|5,19 7,17|17,7 19,5",
         ["plug"] = "9,3 9,8|15,3 15,8|6,8 18,8 18,12 16,15 8,15 6,12 6,8|12,15 12,21",
         ["back"] = "15,5 8,12 15,19",
         ["motor"] = "4,7 15,7 15,17 4,17 4,7|15,12 21,12|7,17 7,20|12,17 12,20",

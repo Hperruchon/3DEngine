@@ -342,7 +342,11 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         _ground.Execute(commandBuffer, extent, Ui.Theme.GroundVector(Ui.Theme.GroundMiddle), Ui.Theme.GroundVector(Ui.Theme.GroundCorner));
         // ADR-0838: the floor over the ground, when the eye is over it. A part draws over it, so it needs no depth.
         if (box is { } parts && camera.Eye().Z > parts.Min.Z)
-            _sun.DrawFloor(commandBuffer, extent, projection, light.Centre, light.Right, light.Up);
+        {
+            // The far plane stands just behind the parts and would cut the floor in a hard line, so the floor has one depth.
+            var open = projection with { M13 = projection.M14 / 2, M23 = projection.M24 / 2, M33 = projection.M34 / 2, M43 = projection.M44 / 2 };
+            _sun.DrawFloor(commandBuffer, extent, open, light.Centre, light.Right, light.Up);
+        }
 
         _sun.DrawParts(commandBuffer, extent, _others, _meshes, projection);
         _sun.DrawParts(commandBuffer, extent, _gone, _meshes, projection);

@@ -200,6 +200,7 @@ public class DocumentWriteGateTests
         }, "jointId");
         var strength = await Applied(session, new AddStrengthCheckCommand { CheckName = "Lid", Kind = StrengthCheckRecord.Catch, BodyId = child, OtherBodyId = parent }, "strengthCheckId");
         var whole = await Applied(session, new AddStrengthCheckCommand { CheckName = "Whole", Kind = StrengthCheckRecord.Whole, BodyId = child }, "strengthCheckId");
+        var savedView = await Applied(session, new AddSavedViewCommand { View = new(Guid.Empty, "V", new(300, -400, 200), new(0, 0, 0), new(0, 0, 1), 50, null, new(1, -1, 2), 0.8, 0.5) }, "savedViewId");
         var motion = await Applied(session, new AddMotionCommand
         {
             MotionName = "Lid", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1,
@@ -250,6 +251,7 @@ public class DocumentWriteGateTests
             ["jointId"] = joint,
             ["strengthCheckId"] = strength,
             ["CheckStrength.strengthCheckId"] = whole,
+            ["savedViewId"] = savedView,
             ["motionId"] = motion,
             ["poses"] = $"|{joint}:50:1",
             ["datumId"] = datum,

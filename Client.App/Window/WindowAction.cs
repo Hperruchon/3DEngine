@@ -103,6 +103,20 @@ internal sealed record CatchAction(Guid Body) : WindowAction;
 internal sealed record AddCatchAction : WindowAction;
 internal sealed record ChooseCatchMaterialAction(Guid Body) : WindowAction;
 internal sealed record TiltBoxAction(float Degrees) : WindowAction;
+
+// Row B7.13 (TASK-0695): the tool « Caméra et lumière » opens or closes, a saved view shows, a view is kept (null for a new one), gets a name or goes away.
+internal sealed record CameraLightAction : WindowAction;
+
+internal sealed record ShowViewAction(Guid View) : WindowAction;
+
+internal sealed record KeepViewAction(Guid? View, string Name) : WindowAction;
+
+internal sealed record RenameViewAction(Guid View, string Name) : WindowAction;
+
+internal sealed record RemoveViewAction(Guid View) : WindowAction;
+
+// The lens in mm; null is the picture with no perspective.
+internal sealed record LensAction(double? Lens) : WindowAction;
 internal sealed record FillingAction(bool Full, double? Percent = null) : WindowAction;
 internal sealed record HoleAction(Guid Body) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;

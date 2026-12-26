@@ -7,7 +7,7 @@ date: 2026-10-12
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0024', '0026', '0096', '0137', '0140']
+amended-by: ['0024', '0026', '0096', '0137', '0140', '0317']
 enforced-by: Client.Core.Tests/CameraTests.cs (TASK-0070 creates it)
 ---
 

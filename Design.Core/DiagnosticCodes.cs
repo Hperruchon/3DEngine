@@ -391,6 +391,11 @@ public static class DiagnosticCodes
     public const string StrengthMemory = "W-STRENGTH-MEMORY";
     public const string StrengthIdInUse = "E-STRENGTH-ID-IN-USE";
 
+    // ADR-0317 item 3 (row B7.13, TASK-0695): the commands of a saved view.
+    public const string SavedViewInvalid = "E-SAVEDVIEW-INVALID";
+    public const string SavedViewNotFound = "E-SAVEDVIEW-NOT-FOUND";
+    public const string SavedViewIdInUse = "E-SAVEDVIEW-ID-IN-USE";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

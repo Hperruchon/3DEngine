@@ -329,6 +329,7 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowRound(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowTongue(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
+        _dispatch.ShowCameraLight(Steps.LogCount ?? 0);
         // Row B5.7: the card of the catch and the angle of the box.
         Tilted = _dispatch.ShowCatch(Ui.Pieces, Steps.LogCount ?? 0, Camera, Width, Height, body => _bodies.BoxOf(body) is null ? null : Around(body));
         // Row B7.7: the words of « Fabriquer ».
@@ -499,7 +500,10 @@ internal sealed class StartScreen : IDisposable
         using var panel = new UiRenderer(device, target.RenderPass);
         var (atlasWidth, atlasHeight, rgba) = Ui.FontAtlas();
         Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
+        renderer.Light = Ui.Pieces.CameraAndLight.Light;
         renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
+        if (Camera.NoPerspective && renderer.Bounds is { } box)
+            Camera.FarPlane = Camera.FarPlaneFor(box.Min, box.Max);
         Frame();
         renderer.PreviewTilt(Tilted, Query<JointsInfo>(new GetJointsQuery()).Joints);
         renderer.PreviewMotion(Posed);

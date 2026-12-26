@@ -14,6 +14,7 @@ using Design.Contracts.Mechanics;
 using Design.Contracts.Requirements;
 using Design.Contracts.Sketch;
 using Design.Contracts.Strength;
+using Design.Contracts.View;
 using Design.Contracts.Wiring;
 using Design.Core;
 using Design.Core.Assets;
@@ -67,6 +68,7 @@ public sealed class OldProjectTests : IDisposable
         [typeof(MotionRecord)] = "Motions", [typeof(FloorRecord)] = "Floor", [typeof(ContactShapeRecord)] = "ContactShapes",
         [typeof(ComponentRecord)] = "Components", [typeof(ConnectionRecord)] = "Connections", [typeof(PinOrderRecord)] = "PinOrders",
         [typeof(ElectricConditionsRecord)] = "ElectricConditions", [typeof(StrengthCheckRecord)] = "StrengthChecks", [typeof(WirePathRecord)] = "WirePaths",
+        [typeof(SavedViewRecord)] = "SavedViews",
     };
 
     // The kinds that no kept project holds yet, each with its reason. A kind leaves this list when a project holds it.

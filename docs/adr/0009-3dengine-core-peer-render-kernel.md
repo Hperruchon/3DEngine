@@ -7,7 +7,7 @@ date: 2026-05-11
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0022', '0025']
+amended-by: ['0022', '0025', '0317']
 enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 

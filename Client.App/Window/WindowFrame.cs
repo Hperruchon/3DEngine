@@ -32,6 +32,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     public BendingTool BendingTool { get; } = new();
 
     public CatchTool CatchTool { get; } = new();
+    public CameraAndLight CameraAndLight { get; } = new();
 
     // ADR-0601 (row B2.3, TASK-1202).
     public AnswerCard AnswerCard { get; } = new(texts);
@@ -633,7 +634,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     public void DrawAxes(Vector2 display, Vector4 inset, IEnumerable<Vector4> taken, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         if (Theme.Small(display) && (PartsList.Open || HistoryList.Open || PartFold.Open || AnswerCard.Rectangle is not null || NumberPad.Pad is not null
-            || CommandField.Answer is not null || CommandField.Writes || ProposalPanel.Open || StartSheet.Shown))
+            || CommandField.Answer is not null || CommandField.Writes || ProposalPanel.Open || StartSheet.Shown || CameraAndLight.Open))
             FrameAxes.Hide();
         else
             FrameAxes.Draw(new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), [.. taken, .. HiddenChip.Box is { } chip ? [chip] : Array.Empty<Vector4>()], actions, items);
@@ -643,6 +644,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     {
         var bottom = display.Y - inset.W - 8f;
         CatchTool.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), AnswerCard.Rectangle, least, Texts, actions, items);
+        CameraAndLight.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), least, Texts, actions, items);
         if (free is { } room)
         {
             foreach (var panel in panels.Where(panel => panel.X < room.Z && panel.Z > room.X).OrderBy(panel => panel.Y).Where(panel => panel.Y < room.Y + CheckList.LeastHeight && panel.W > room.Y))

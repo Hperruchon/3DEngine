@@ -243,7 +243,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `LookRecord` | BodyId (origin, or the id of an instance), Colour? (`#rrggbb`), Texture? (`stripes`, `dots`, `checks`, `grid`, `wood`, `brushed`) | `look` | step-couleur-liaisons 1.3 | B18.1 |
 | `SketchRecord` [REPO] | gains Construction? (list of ids), then the item `curve` | as today | plus-de-formes A3, D5 | B17.19, B17.14 |
 | `DatumReference` [REPO] | gains Offset? | as today | plus-de-formes C3 | B17.11 |
-| `SavedViewRecord` | Id, Name, Eye, Target, Up, Lens? (mm; empty = no perspective, with Height), LightDirection, LightForce, Shadow, FollowsBodyId? (origin). Each direction is three numbers, never an angle | `saved-view` | `screens.md` 2.2 | B7.13 |
+| `SavedViewRecord` | Id, Name, Eye, Target, Up, Lens? (mm; empty = no perspective, with Height), LightDirection, LightForce, Shadow. The row B7.14 adds FollowsBodyId? (origin). Each direction is three numbers, never an angle | `saved-view` | `screens.md` 2.2 | B7.13 |
 | `RequirementRecord` [REPO] | gains Measure? (`wall`; a gap has its function, ADR-0307), Source? | `requirement` | annex §6 | B2.4 |
 | `DataSheetRecord` | 3.3 | `data-sheet` | this file | B2.1 |
 | `MakingRecord` | BodyId (origin), MaterialId?, Filling? (`full`, or the percent that he typed: a decimal text from 0 to 100. `100` is not `full`), ProcessId?, Down? (direction), Mass? (`DataValue`), StockId?, Grain? (direction) | `making` | this file | B2.1 makes it with MaterialId and Filling. S3.1 adds Mass and MassGeometry (the geometry key of the body that had this mass). B7.1 adds ProcessId and Down. B15.1 adds StockId and Grain |
@@ -309,7 +309,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `RemoveFit` | fitId | B1.1 |
 | `AddRequirement` [REPO] | gains measure?, source? | B2.4 |
 | `SetConeSize`, `SetSphereSize` | the fields of `SetCylinderSize` [REPO] with the sizes of `CreateCone` and of `CreateSphere` | B2.16 |
-| `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; viewId | B7.13 |
+| `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; savedViewId | B7.13 |
 | `ChamferEdges` | bodyId, edges, size | B3.1 |
 | `RoundEdges` | bodyId, edges, radius | B3.2 |
 | `SetChamfer` | chamferId, edges, size | B3.5 |

@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 131 commandes, qui changent le dessin, et 64 questions, qui le lisent ou le vérifient. La fenêtre utilise 100
-commandes et 42 questions. Le reste passe par l'agent.
+L'app compte 134 commandes, qui changent le dessin, et 65 questions, qui le lisent ou le vérifient. La fenêtre utilise 103
+commandes et 43 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -19,6 +19,8 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas vérifié » ou « Contrôles en cours ». Une touche dessus ouvre la liste. Il dit « Bon » seulement si chaque contrôle de la liste a tourné et a répondu « bon ».
 Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
 Un **soleil** donne aux pièces une ombre douce, sur elles et sur le sol. Les couleurs des signes et les cotes ne sont jamais dans l'ombre.
+
+« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue.
 À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
 la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».

@@ -148,6 +148,9 @@ public sealed class DocumentFileTests : IDisposable
         ["AddStrengthCheck"] = new AddStrengthCheckCommand { CheckName = "Couvercle", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "12.50" },
         ["SetStrengthCheck"] = new SetStrengthCheckCommand { StrengthCheckId = Guid.NewGuid(), CheckName = "Lid", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "0" },
         ["RemoveStrengthCheck"] = new RemoveStrengthCheckCommand { StrengthCheckId = Guid.NewGuid() },
+        ["AddSavedView"] = new AddSavedViewCommand { View = new(Guid.Empty, "Côté", new(0.1, -400, 200), new(0, 0, 0), new(0, 0, 1), 50, null, new(1, -1, 2), 0.8, 0.5) },
+        ["SetSavedView"] = new SetSavedViewCommand { View = new(Guid.NewGuid(), "Top", new(0, 0, 200), new(0, 0, 0), new(0, 1, 0), null, 80.5, new(1, -1, 2), 0, 1) },
+        ["RemoveSavedView"] = new RemoveSavedViewCommand { SavedViewId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).

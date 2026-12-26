@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 100 of the 131 commands and 43 of the 64 queries
+**Promise 8, the same commands for all.** The window sends 103 of the 134 commands and 44 of the 65 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
@@ -86,7 +86,7 @@ The current of a motion is not in it (S6.5). Its texts are not in the window yet
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
 
 A complete project has at most 1000 files and 256 MiB, and 64 MiB of document. Only a ZIP file that the app wrote opens (ADR-0826). No test opened one on a phone.
-The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.13. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
+The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.8. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
 The shadow of the scene is a picture and no check: the floor under the parts is not the ground of a motion. On a card that needs more than 16 ms, it waits until the view stops (ADR-0838). Nobody measured it on a phone (R-0127).
 
@@ -264,7 +264,7 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
 | No edit of a value before the accept, and no list of the steps of undo (ADR-0214 item 7). | No row asks for them. | When the owner asks |
 | The URDF export writes no inertia of a link. | No person needs that file in another program now. | When a person needs it |
 | No record of a run of an external program. | No run needs one now. | When a real run needs a record |
-| Saved views | No object needs them before the instructions for the assembly. | At the milestone of the instructions |
+| Saved views | Opened by the go of 2026-12-24: a view that the person saves goes into the project, with its light (ADR-0317). A view does not follow a part yet. | Row B7.14 |
 | Turned shapes: the revolve of a sketch | The estimate is 40 to 65 evenings (row K7). No box and no tool needs it now. | At the end of the boxes and the tools |
 | STEP import | An imported file is often not valid, and an exact import needs shape healing. Shape healing is 93,110 lines in OCCT. | At the start of the machines |
 | Calculation of air | No printed box needs it. The design takes it into account: a force from the air must be able to enter later with no rewrite. | At the start of the drones |
@@ -311,7 +311,7 @@ column gives the record of a rule, and the test with the part that the test hold
 
 | Rule | Held by |
 |---|---|
-| The two kernels, `Design.*` and `Client.Core`, never reference each other. A host that draws projects the events from one to the other. A camera and a light never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
+| The two kernels, `Design.*` and `Client.Core`, never reference each other. A host that draws projects the events from one to the other. Opened by the go of 2026-12-24: a view that the person saves enters the design with its light, and no calculation reads it (ADR-0317). The camera and the light in hand never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
 | Engine code knows nothing about HTTP or processes, and it starts no external program. | `DependencyDirectionGateTests` for the references; ADR-0207 item 1 and judgement for the rest |
 | The HTTP surface binds to localhost only. | `HostGuardTests`, ADR-0019 |
 | A query changes no state, writes nothing to the log, never replays and never streams. | `DocumentWriteGateTests` for the state and the log; judgement for the rest |

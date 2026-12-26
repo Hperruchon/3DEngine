@@ -116,7 +116,7 @@ internal sealed record HollowPlace(Guid Body, Guid? Hollow, Guid First, string K
         if (Hollow is not null && Of(session, Body) is { Choice: var now })
         {
             var (eye, forward) = (camera.Eye(), camera.Axes().Forward);
-            var way = camera.Flat is null ? (X: eye.X - hit.Point.X, Y: eye.Y - hit.Point.Y, Z: eye.Z - hit.Point.Z) : (X: -forward.X, Y: -forward.Y, Z: -forward.Z);
+            var way = !camera.NoPerspective ? (X: eye.X - hit.Point.X, Y: eye.Y - hit.Point.Y, Z: eye.Z - hit.Point.Z) : (X: -forward.X, Y: -forward.Y, Z: -forward.Z);
             foreach (var rim in faces.Where(face => face.Normal is not null && now.Sides.Contains(face.Reference.Element)))
             {
                 var n = rim.Normal!;

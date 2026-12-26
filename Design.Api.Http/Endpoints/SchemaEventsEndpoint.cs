@@ -1,6 +1,7 @@
 using Design.Api.Http.Json;
 using Design.Api.Http.Schema;
 using Design.Contracts.Schema;
+using Design.Core.Commands;
 using Microsoft.AspNetCore.Http;
 
 namespace Design.Api.Http.Endpoints;
@@ -142,6 +143,15 @@ internal static class SchemaEventsEndpoint
         ["forces"] = new FieldSchema("string", Required: false),
         ["motionId"] = new FieldSchema("guid", Required: false),
     };
+
+    // ADR-0317 item 1 (row B7.13, TASK-0695): the record of a saved view has the fields of its command.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> SavedViewFields =
+        new Dictionary<string, FieldSchema>(new AddSavedViewCommandHandler().Parameters, StringComparer.Ordinal)
+        {
+            ["savedViewId"] = new FieldSchema("guid", Required: true),
+            ["lens"] = new FieldSchema("number", Required: false),
+            ["height"] = new FieldSchema("number", Required: false),
+        };
 
     // ADR-0813 items 1 to 3 (row S5.6, TASK-1635): the records of a connection, of a look at the pins of a plug, and of the electric conditions.
     private static readonly IReadOnlyDictionary<string, FieldSchema> ConnectionFields = new Dictionary<string, FieldSchema>(Fields(
@@ -304,6 +314,9 @@ internal static class SchemaEventsEndpoint
         new("strength-check.created", StrengthCheckFields), // ADR-0814 item 1, TASK-1639
         new("strength-check.changed", StrengthCheckFields), // ADR-0814 item 1, TASK-1639
         new("strength-check.removed", Fields(("strengthCheckId", "guid"))), // ADR-0814 item 1, TASK-1639
+        new("saved-view.created", SavedViewFields), // ADR-0317 item 1, TASK-0695
+        new("saved-view.changed", SavedViewFields), // ADR-0317 item 1, TASK-0695
+        new("saved-view.removed", Fields(("savedViewId", "guid"))), // ADR-0317 item 1, TASK-0695
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

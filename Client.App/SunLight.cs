@@ -13,6 +13,10 @@ internal sealed record SunLight(Vector3 Toward, float Force, float Softness)
 {
     public static readonly SunLight Work = new(new Vector3(0.17f, 0.68f, 0.71f), 0.8f, 0.09f);
 
+    // ADR-0317 item 5: two more ready lights. Photo is a low side light with a clear shadow; Against comes from behind the part.
+    public static readonly SunLight Photo = new(new Vector3(-0.62f, -0.45f, 0.64f), 0.9f, 0.04f);
+    public static readonly SunLight Against = new(new Vector3(0.35f, 0.85f, 0.4f), 1f, 0.06f);
+
     // The values of one frame, and the square of the floor in the space of the view. The box holds each part that draws, in the
     // world. The floor lies on its lowest height. share is the part of the force that shows now, 0 while the shadow waits.
     public (SunValues Values, Vector3 Centre, Vector3 Right, Vector3 Up) Fit(
@@ -23,7 +27,8 @@ internal sealed record SunLight(Vector3 Toward, float Force, float Softness)
         var toward = Vector3.Normalize(Toward);
         var sun = Vector3.TransformNormal(toward, view);
         var (right, up) = (Vector3.TransformNormal(Vector3.UnitX, view), Vector3.TransformNormal(Vector3.UnitZ, view));
-        var side = Vector3.Normalize(Vector3.Cross(up, sun));
+        // A sun straight above has no side of its own, so the right of the world gives it.
+        var side = Vector3.Normalize(MathF.Abs(toward.Z) > 0.9999f ? right : Vector3.Cross(up, sun));
         var top = Vector3.Cross(sun, side);
 
         // The box as the sun sees it, with the place on the floor where the shadow of each corner falls.

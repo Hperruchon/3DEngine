@@ -51,7 +51,7 @@ public static class Picker
 
         // A flat view has no perspective: each ray goes along the forward direction, from the point of the plane of the eye
         // under the pixel, at the scale of the target.
-        if (camera.Flat is not null)
+        if (camera.NoPerspective)
         {
             var (sx, sy) = (nx * camera.ScaleDistance, ny * camera.ScaleDistance);
             return new Ray((eye.X + right.X * sx + up.X * sy, eye.Y + right.Y * sx + up.Y * sy, eye.Z + right.Z * sx + up.Z * sy), forward);

@@ -164,6 +164,9 @@ public static class HandlerCatalog
         new AddStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
         new SetStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
         new RemoveStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
+        new AddSavedViewCommandHandler(), // ADR-0317 item 2, TASK-0695
+        new SetSavedViewCommandHandler(), // ADR-0317 item 2, TASK-0695
+        new RemoveSavedViewCommandHandler(), // ADR-0317 item 2, TASK-0695
     ];
 
     public static IReadOnlyList<IQueryHandler> QueryHandlers() =>
@@ -233,6 +236,7 @@ public static class HandlerCatalog
         new CheckCatchQueryHandler(), // ADR-0814 item 4, TASK-1639
         new CheckStrengthQueryHandler(), // ADR-0837, TASK-1674
         new GetMeasuredErrorsQueryHandler(), // ADR-0827 item 3, TASK-1660
+        new GetSavedViewsQueryHandler(), // ADR-0317 item 2, TASK-0695
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)
