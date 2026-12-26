@@ -73,8 +73,8 @@ and the new row R50 makes a ring that turns.
    a removed face is refused with `E-DATUM-REFERENCE-INVALID`. A body built on the datum keeps its solid until an edit needs
    the datum.
 5. **The rebuild and the undo.** The regeneration of ADR-0055 stops at a removed body: the body has no solid to rebuild, and
-   its removal is not a fault (`Regeneration.End`). So an edit of a size or of a distance of a removed chain changes the record
-   and builds no solid. An undo of the removal gives the body and its solid back, and the next resolution clears each fault.
+   its removal is not a fault (`Regeneration.End`). So an edit of a size or of a distance builds no solid for a
+   removed body. When no live body shows the edit, it is refused with `E-GEOM-BODY-NOT-FOUND`. A saved file with such an edit still opens. An undo of the removal gives the body and its solid back, and the next resolution clears each fault.
 6. **The preview (amends ADR-0187 item 6 and ADR-0218 item 1).** `DocumentFork` reads the dependants of each body that a
    removal of the commands removed, from the fork after the commands. The preview of a proposal gains the field `dependants`,
    an array of the entries of item 3, null for a failed preview. The comparison of two previews at an accept compares it. In
@@ -140,3 +140,4 @@ and the new row R50 makes a ring that turns.
 - 2026-12-25 · TASK-1202 · `WindowUi.Card.cs` is gone, so it left the list of the affected files (ADR-0601).
 - 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
 - 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.
+- 2026-12-26 · TASK-1650 · Item 5: an edit that only a removed body would show is refused (R-0501).

@@ -55,6 +55,10 @@ internal static class PrimitiveSize
         });
         if (outcome.Refusal is { } refusal)
             return CommandHandlerResult.Failure(refusal);
+
+        // ADR-0246 item 5 (TASK-1650): an edit that only a removed part would show is refused, as a move of this part is. A log that holds one opens.
+        if (!SketchResults.ApplyingEntry.Value && outcome.Bodies.Count == 0 && Dependants.Removed(list.Consumer, target) is { } removed)
+            return Failure(DiagnosticCodes.GeomBodyNotFound, $"The body '{removed}' is removed, so the edit of '{target}' changes no part.");
         return CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { [output] = target }),
             diagnostics: outcome.Diagnostics,
