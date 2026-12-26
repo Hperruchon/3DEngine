@@ -82,11 +82,12 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Dire si une prise peut sortir tout droit, ou quelle pièce la bloque et après combien de mm. Dire aussi si elle passe dans un trou rond, ou si seuls ses fils passent. La place pour ta main n'est pas comptée | Agent |
 | Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
-| Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
-| Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |
-| Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Agent |
+| Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
+| Sens de pose d'une pièce vers le bas, et erreurs de taille d'un procédé | Agent |
+| Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Fenêtre |
+| Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Fenêtre |
 | Pièce de mesure, jamais obligatoire : tu l'imprimes, tu mesures cinq fentes et cinq languettes au pied à coulisse, et l'app calcule les jeux avec les erreurs de ton imprimante | Agent |
-| Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Agent |
+| Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Fenêtre |
 | Jeu en hauteur d'une pièce imprimée, couche par couche, avec les épaisseurs qui marchent, et la face posée sur le plateau | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 

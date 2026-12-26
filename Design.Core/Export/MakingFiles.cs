@@ -103,6 +103,10 @@ public static class MakingFiles
         };
     }
 
+    // The words of the sheet for one reason or one missing value, for a page that shows the same check. A word that it does not know comes back as it is.
+    public static string WordOf(string word, string language)
+        => !MakingSheetExport.Words.TryGetValue(word, out var texts) ? word : language == English ? texts.English : texts.French;
+
     // The parts that Begin makes, without their triangles. It is fast.
     public static IReadOnlyList<MadeKey> Keys(IDocumentView view)
     {

@@ -43,6 +43,14 @@ internal sealed record SaveAction : WindowAction;
 
 internal sealed record ExportStlAction : WindowAction;
 
+// Row B7.7 (TASK-0687): the files to make each part, the answer of one part in the card, and the process or the material of one part. Sheet is null for a
+// sheet of the library that the project does not have.
+internal sealed record MakeFilesAction : WindowAction;
+
+internal sealed record ShowMakingAction(Guid Body) : WindowAction;
+
+internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;
+
 // ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.
 internal sealed record ExportStepAction : WindowAction;
 

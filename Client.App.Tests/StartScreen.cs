@@ -35,6 +35,8 @@ internal sealed class StartScreen : IDisposable
         }
 
         public bool Save(string filterName, string pattern, DialogPurpose purpose, string? location) => Open([], purpose);
+
+        public bool Folder(DialogPurpose purpose, string? location) => Open([], purpose);
     }
 
     private sealed class Files : IDocumentFiles
@@ -120,6 +122,8 @@ internal sealed class StartScreen : IDisposable
     private readonly IntentMachine _intents = new();
     private readonly Files _files = new();
     private readonly ProjectFiles _projects;
+    private readonly MakingDialogs _making;
+    private readonly string _made = Path.Combine(Path.GetTempPath(), $"3de-made-{Guid.NewGuid():N}.json");
     private UiDrawData _data = UiDrawData.Empty;
     private ulong _time;
 
@@ -151,9 +155,10 @@ internal sealed class StartScreen : IDisposable
         Actions = new BodyActions(session);
         var port = new Port(this);
         _projects = new ProjectFiles(_host, _files, port);
+        _making = new MakingDialogs(_host, port, _projects, new MadeList(_made), phone);
         _dispatch = new WindowDispatch(new WindowParts(_host, _bodies, port, Ui, Actions, Line, Steps, new TurnActions(session), _sketches, Sketch,
             Own(new SessionSheets(_host)), new SheetActions(session), new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null),
-            Projects: _projects, Document: _files, Desk: _host));
+            Projects: _projects, Document: _files, Desk: _host, Making: _making));
         Ui.Pieces.SizeLabels.OnPart = (x, y) => Under(x, y) is not null;
         if (open is null)
         {
@@ -245,7 +250,14 @@ internal sealed class StartScreen : IDisposable
     public IReadOnlyList<StlExport.PrintPart> Print() => _host.Session.Read((document, _) => StlExport.Print(document, _geometry)).GetAwaiter().GetResult();
 
     // What the dialog of a save gives back, as the window takes it.
-    public FileOutcome Chosen(string path, DialogPurpose purpose) => _projects.Take(path, null, purpose);
+    public FileOutcome Chosen(string path, DialogPurpose purpose) => purpose == DialogPurpose.ExportMake ? _making.Take(path, null) : _projects.Take(path, null, purpose);
+
+    public FileOutcome NextFiles() => _making.Next();
+
+    // The page « Fabriquer » and the card of one of its parts, as they drew last.
+    public MakingPage.State Page => Ui.Pieces.MakingPage.Shown!;
+
+    public AnswerCard.Answer? Card => _dispatch.Making.Card;
 
     // One frame, in the order of SessionScreen.
     public void Frame(params InputSample[] samples)
@@ -281,6 +293,8 @@ internal sealed class StartScreen : IDisposable
         if (_lid)
             _dispatch.Fits.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, Camera, Width, Height, _ => null);
         _dispatch.ShowLid(Ui.Pieces.FunctionTool, Steps.LogCount ?? 0);
+        // Row B7.7: the words of « Fabriquer ».
+        _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -395,7 +409,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && item.StartsWith("Pr", StringComparison.Ordinal) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
@@ -433,6 +447,7 @@ internal sealed class StartScreen : IDisposable
 
     public void Dispose()
     {
+        File.Delete(_made);
         _owned.ForEach(one => one.Dispose());
         _host.Dispose();
     }

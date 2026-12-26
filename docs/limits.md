@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 59 of the 123 commands and 22 of the 59 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 64 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 62 of the 123 commands and 27 of the 59 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 61 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -41,7 +41,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
   `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
-- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
+- data: `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
@@ -49,10 +49,10 @@ These rows of `docs/design/order.md` give them a place:
 
 - B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.4: `SetRepeat`; B6.6: `MirrorBody`, `SetMirror`;
 - S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B7.7: `SetBodyMaterial`, `SetBodyProcess`; B11.18: the screws.
+- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
-`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, the data sheets and their values,
+`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, the values of the data sheets,
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
@@ -184,6 +184,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   arc along the plate that a cut took a part of, and an upright round part that is inside the body and has a slanted cut.
 - `CheckMaking` says if a part goes on the plate of its printer, and if its thinnest wall is thick enough (ADR-0615). The person types the plate, because the library
   gives one for each printer. The word is about the size only: it counts no border, no support, and not how the part holds on the plate. A torus that is larger than the plate is "not-verified" and not "refused".
+- The page « Fabriquer » chooses the making and the material of a part. The face on the plate and the filling stay with the agent.
 - The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.
 - `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).

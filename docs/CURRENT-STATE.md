@@ -1847,3 +1847,12 @@ Proofs, on Windows only: cases 29 to 31, two independent judges on random boxes,
 What is missing: the window (S5.8), and a sheet of the library with the place of its plug. The formula of section 4.9 gives a temperature that is too low for a small box with thick walls. `docs/limits.md` gives the other limits.
 
 New tests: 16. New diagnostic codes: none. Open findings: none.
+
+## v0.783 — The page « Fabriquer » (B7.7, TASK-0687)
+
+In the space « Fabriquer », the list of the parts is the page of the making. Each part has its word, its making and its material. A choice is one step of Undo, and
+it brings the sheet of the library one time. The card says each reason of `CheckMaking`. The page makes the files of B7.6, and it says when a file is old.
+The page calculates nothing: `MakingChecks` asks the queries off the thread of the frame. Without a making, the part is "not verified".
+
+Proofs, on Windows only: one test with the mouse on a PC and by touch on a phone size, and pictures in both sizes. The real phone was not tried. What is missing: the face on the plate, the filling and a swipe on the phone.
+New tests: 2. New diagnostic codes: none. Open entries: none new.

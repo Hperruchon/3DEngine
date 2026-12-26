@@ -70,7 +70,8 @@ internal sealed record WindowParts(
     IProposalDesk? Desk = null,
     ProjectFiles? Projects = null,
     IDocumentFiles? Document = null,
-    DeviceSettings? Device = null);
+    DeviceSettings? Device = null,
+    MakingDialogs? Making = null);
 
 // ADR-0238 (phase P0.221, TASK-0551, finding V246 of the codebase review of 2026-12-13, the answer "Actions and taps"): the dispatch
 // of the actions of the panel and the flow of the armed taps of the window. Until P0.221 this code was in SessionScreen,
@@ -117,6 +118,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
 
     // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check of the gaps.
     public FitChecks Fits { get; } = new();
+
+    // Row B7.7 (TASK-0687): what « Fabriquer » says of each part.
+    public MakingChecks Making { get; } = new();
 
     // ADR-0092 item 6 (TASK-0326): the accept that runs, or null. The frame shows its outcome and sets it to null.
     public Task<ProposalOutcome>? ProposalAccept { get; set; }
@@ -169,6 +173,17 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         HoleArm.End();
         LidArm.End();
         _line.Text = null;
+    }
+
+    // One step for the person: the sheet of the library and the choice of the part.
+    private void Choose(ChooseMakingAction choice)
+    {
+        var group = Guid.NewGuid();
+        var commands = Making.Choose(choice, group);
+        if (commands.Count == 0)
+            return;
+        _steps.ExpectGroup([.. commands.Select(command => command.CommandId)], group, WindowTexts.Say(choice.Family == Design.Contracts.Data.DataSheetRecord.Process ? "making.step-process" : "making.step-material"));
+        _line.Text = _actions.SendGroup(commands);
     }
 
     private string? ReportAgain(ReportAgainAction pair)
@@ -385,6 +400,16 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 // ADR-0205 item 2 (phase R34, TASK-0508): the phone writes the document to its content address.
                 case SaveAction when _projects is not null:
                     Report(_projects.Save());
+                    break;
+                case MakeFilesAction when parts.Making is not null:
+                    Report(parts.Making.Make());
+                    break;
+                case ShowMakingAction why:
+                    EndArms();
+                    Making.Ask(why.Body);
+                    break;
+                case ChooseMakingAction choice:
+                    Choose(choice);
                     break;
                 case ExportStlAction when _projects is not null:
                     Report(_projects.Export());
