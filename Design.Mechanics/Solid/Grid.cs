@@ -115,6 +115,8 @@ public sealed class Grid
 
     private int BrickCount => Bricks(0) * Bricks(1) * Bricks(2);
 
+    internal bool IsCut => solid is not null;
+
     // The bricks, and then the other copies of those that a gap goes through.
     internal int CopyCount => brickOf.Length;
 

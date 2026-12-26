@@ -145,7 +145,7 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
 - The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.4) gives movements, their error and the forces of the supports only, and no program uses it. The error comes from three
   grids (ADR-0404). It is an estimate and not a proof, and no outside program checked it. A part that lifts from a piece of its support has no error, and a
   support or a load that does not end on the lines of the grid has none. A part with slanted or round faces must be one drawing that is pulled along one direction. It has a
-  movement and no error yet (ADR-0405). A wall that is too thin for the bricks has no number. The calculation refuses a force or a support on points or
+  movement and no error yet, and this movement can be far too small when a wall or a neck is thinner than a brick (ADR-0405). A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
   read beside a support. No phone and no emulator ran it.
 - The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the

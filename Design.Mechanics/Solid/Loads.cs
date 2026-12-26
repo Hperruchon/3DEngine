@@ -98,7 +98,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         var stops = Stops();
         fault = Grid.IsTooThin ? SolidFault.TooThinForTheGrid
             : HeldSolid.FreeMovements(Grid, [.. stops.Select(stop => stop.Spring)]) > 0 ? stops.Length == 0 ? SolidFault.NotHeld : SolidFault.CanStillMove
-            : Supports.Select(support => support.Points).Concat(Loads.Select(load => load.Points)).Any(IsOnePointOrLine) ? SolidFault.OnOnePoint
+            : Supports.Select(support => support.Points).Concat(Loads.Select(load => load.Points)).Any(points => IsOnePointOrLine(points, Grid.IsCut)) ? SolidFault.OnOnePoint
             : Supports.Any(support => support.Kind == SupportKind.Axis && !IsRound(support.Points)) ? SolidFault.NotRound
             : null;
         if (fault is not null)
@@ -206,11 +206,12 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         return loads;
     }
 
-    private static bool IsOnePointOrLine(IReadOnlyList<SurfacePoint> points)
+    // In a brick that a solid cuts, a face can be a ring or some strips, and then its spread says nothing. The points of such a face come from Grid.Surface.
+    private static bool IsOnePointOrLine(IReadOnlyList<SurfacePoint> points, bool isCut)
     {
         if (points.Count == 0)
             return true;
-        foreach (var brick in points.GroupBy(point => point.Brick))
+        foreach (var brick in isCut ? [] : points.GroupBy(point => point.Brick))
         {
             // The points that look the same way, within about 45 degrees, are one face. A round face has one group for each of its directions.
             var all = brick.ToList();

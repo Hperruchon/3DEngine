@@ -289,6 +289,35 @@ public sealed class CutBricksTests
         }
     }
 
+    // End faces with a hole and with an inside corner, on some bricks and in one brick. Each one holds the part, and the supports take the load.
+    [Fact]
+    public void An_end_face_of_any_shape_holds_a_part()
+    {
+        foreach (var (loops, area) in new (IEnumerable<(double, double)>[], double)[] { ([Box(0, 10, 0, 10), Box(3, 7, 3, 7)], 84), ([[(0, 0), (10, 0), (10, 4), (4, 4), (4, 10), (0, 10)]], 64),
+            ([Arc(5, 5, 5, 16, 0, 2 * Math.PI).SkipLast(1), Arc(5, 5, 4, 16, 0, 2 * Math.PI).SkipLast(1)], 9 * 8 * Math.Sin(Math.PI / 8)) })
+            foreach (var bricks in new[] { 1, 3 })
+            {
+                var grid = new Grid(BrickPart.Lines(10, bricks), BrickPart.Lines(10, bricks), BrickPart.Lines(10, bricks), new PulledDrawing(loops, 10, None, Axes[0], Axes[1]));
+                SurfacePoint[] low = grid.Surface((_, outward) => outward.Z < -0.99), high = grid.Surface((_, outward) => outward.Z > 0.99);
+                Assert.Equal(area, low.Sum(point => point.AreaMm2), 1e-9);
+                var answer = new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, low)], [new SpreadLoad(high, new(1, 2, 3), None, new(5, 5, 10))]).Answer(1, out var fault);
+                Assert.Null(fault);
+                Assert.True((answer!.SupportsN[0].Aggregate(None, (sum, force) => sum + force) + new Vector3D(1, 2, 3)).Length() < 1e-6);
+            }
+    }
+
+    // One side leans by less than the rounding of the places across a line of the grid. The review of S8.4 found a half of this side lost.
+    [Fact]
+    public void A_side_that_leans_across_a_line_keeps_its_area()
+    {
+        foreach (var lean in new[] { 2e-11, 4.5e-11, 7e-11 })
+        {
+            var solid = new PulledDrawing([[(3 + 4e-12, -4), (30, -4), (30, 4), (3 + 4e-12 - lean, 4)]], 4, None, Axes[0], Axes[1]);
+            var grid = new Grid(BrickPart.Lines(30, 10), [-4, 0, 4], [0, 4], solid);
+            Assert.Equal(32, grid.Surface((_, outward) => outward.X < -0.99).Sum(point => point.AreaMm2), 1e-6);
+        }
+    }
+
     [Fact]
     public void A_wall_that_is_too_thin_for_the_bricks_has_no_number()
     {

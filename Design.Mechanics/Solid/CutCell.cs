@@ -133,7 +133,10 @@ internal static class CutCell
         for (var at = 1; at + 1 < corners.Length; at++)
         {
             var (a, b, c) = (corners[0], corners[at], corners[at + 1]);
+            // Three corners can be on one line, where a hole of the drawing cuts the blocks beside it.
             var twice = (b - a).Cross(c - a).Length();
+            if (!(twice > 0))
+                continue;
             for (var one = 0; one < Along; one++)
                 for (var two = 0; two < Along; two++)
                     yield return (a + ((b - a) + (c - b) * Places[two]) * Places[one], twice * Places[one] * (FiveWeights[one] * FiveWeights[two]));

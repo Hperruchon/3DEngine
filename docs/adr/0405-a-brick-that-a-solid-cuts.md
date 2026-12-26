@@ -45,12 +45,16 @@ A judge compared the limits of a small brick, before the first commit. The bars 
 3. **A brick is small below 0.2 of its volume.** The sheet has 0.3. The limit 0.2 is not worse in any column of the table, and the cases give the same answer with 0.4.
 4. **The root of a small brick is beside it.** It is the nearest one by the count of links, then the fullest one, then the one with the lowest number. Each brick on the way touches the small brick, at least at a corner.
    A corner of a turned part needs more than one link. A longer way lets the polynomial of a thick region decide the bend of a thin wall far from it.
-5. **No root gives no number.** The reason is `TooThinForTheGrid`. Smaller bricks can give an answer.
+5. **No root gives no number.** The reason is `TooThinForTheGrid`. Smaller bricks can give an answer. This rule does not find each thin wall: see item 7.
 6. **Two places that are nearer than 1e-12 of the largest coordinate are one place.** A piece that touches nothing and fills less than 1e-9 of a brick is left out.
+7. **The movement on one grid is not an answer for a person.** A detail that is thinner than a brick can be hidden in it, and the movement is then far too small, with no reason. No program shows the
+   movement of a cut solid before row S8.5 finds these details. `GridStudy` refuses each cut solid until then.
 
 ## Consequences
 
-- An even stress is exact to 1e-11 in 646 of 650 random solids, also with places that are almost on a line of the grid. The four others are too thin for their bricks.
+- The review measured item 7 on bricks of 5 mm. A fin of 0.5 mm that is 5 mm long moves 85 times too little. A bar with a neck of 0.1 mm between two thin notches moves 6800 times too little.
+  Three grids alone cannot find a neck that is thinner than the smallest brick. Row S8.5 must look at the thickness of the material in each brick too.
+- An even stress is exact to 1e-11 in random solids, also with places that are almost on a line of the grid. The few others are too thin for their bricks.
 - Two walls with a gap of 1e-9 mm to 1 mm move as each one does alone, in 149 of 150 random pairs. The last pair is too thin for its bricks.
 - A round side is many straight sides. The person who makes the drawing chooses their count.
 - `GridStudy` refuses a cut solid with `GridsDoNotMatch`. Nobody looked yet if ADR-0404 holds there. Row S8.5 does it, and it chooses the first grid.
