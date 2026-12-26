@@ -1788,7 +1788,7 @@ Another agent reviewed the calculation and found no false "good" on a real machi
 
 New tests: 11. New diagnostic codes: none. Open entries: R-0704. Open findings: none.
 
-## v0.782 — « Bloquer la rotation » has a word, and an open lid is not a fault (B7.5, TASK-0686)
+## v0.785 — « Bloquer la rotation » has a word, and an open lid is not a fault (B7.5, TASK-0686)
 
 `CheckFits` and `CheckMaking` judge the function `lock-turn` for each two opposite flat sides (ADR-0311). The bit handle of M7-22 has its answers: good, depends and refused.
 A shaft that can turn in the widest permitted pocket is never "good". Another number of sides, a round face or a part that is not straight is "not verified".

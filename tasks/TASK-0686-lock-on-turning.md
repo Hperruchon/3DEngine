@@ -1,7 +1,7 @@
 ---
 id: 0686
 title: The lock on turning, and the open lid
-status: Active
+status: Done
 phase: B7.5
 opened: 2026-12-26
 depends-on: [0685]
@@ -59,7 +59,7 @@ writes:
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.785
 
 ## Method
 
