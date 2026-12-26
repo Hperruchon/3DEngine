@@ -23,6 +23,9 @@ there, that commit has it. A citation that starts with `e4ded768:` is the name t
 The commit `c22b41cf` (v0.702) holds what the third review of 2026-12-25 removed (TASK-1218): the ledger from v0.598 to v0.681, the tasks of these
 entries, two codebase reviews, one closed entry of the register and the old rows of the roadmap. The same commands open them.
 
+The commit `19c18f5a` (v0.846) holds what TASK-1708 removed: the ledger from v0.682 to v0.835, the closed tasks of these entries, seven
+codebase reviews and the run sheet r45 of the folder `docs/guides/`. The same commands open them.
+
 The commit `be2cb798` (v0.712) holds five documents that left with ADR-0614: the roadmap, the French plan of the run, the review of the
 plan, the table of the old numbers of the charter and the run sheet of the STL demonstration. Each file is
 `git show be2cb798:<path>`, for example `git show be2cb798:docs/roadmap.md`.
