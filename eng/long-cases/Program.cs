@@ -34,8 +34,13 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-42"] = CylinderStands,
     ["GND-48"] = SameBytes,
     ["GND-51"] = CompleteMachine,
+    ["SOL-27"] = () => StressCases.Tongue(Text("SOL-27.json")),
     ["SOL-29"] = BarBends,
+    ["SOL-30"] = () => StressCases.Ball(Text("SOL-30.json")),
+    ["SOL-32"] = () => StressCases.Strip(Text("SOL-32.json")),
     ["SOL-36"] = BoxMoves,
+    ["SOL-37"] = () => StressCases.Shaft(Text("SOL-37.json")),
+    ["SOL-38"] = () => StressCases.Ellipse(Text("SOL-38.json")),
 };
 
 var unknown = args.Where(name => !cases.ContainsKey(name)).ToArray();

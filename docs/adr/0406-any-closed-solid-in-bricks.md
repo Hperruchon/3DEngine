@@ -1,13 +1,13 @@
 ---
 id: 0406
 title: Any closed solid cuts the bricks, and the calculation chooses its grids
-status: Accepted
+status: Amended
 topic: Calculation, strength
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: [0405]
-amended-by: []
+amended-by: [0835]
 enforced-by: Design.Tests/Mechanics/Solids/SolidStudyTests.cs
 notes: Phase S8.5, TASK-0819.
 ---

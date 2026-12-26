@@ -352,7 +352,6 @@ public sealed class CutBricksTests
             var question = new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.X < -0.99))], []);
             Assert.Equal(expected is null, question.Answer(1, out var fault) is not null);
             Assert.Equal(expected, fault);
-            Assert.Equal(SolidFault.StressAtOnePoint, question.StressFault(0));
         }
     }
 

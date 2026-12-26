@@ -136,6 +136,18 @@ public sealed class Grid
     // False for a node with only empty bricks around it. It has no movement.
     public bool HasMaterial(int node) => copiesWith[node].Count > 0;
 
+    // The part of its brick that a copy fills, and its material beside others that it touches by an area. A small copy follows a fuller one.
+    internal double Filled(int copy) => solid is null ? 1 : pieces[copy]!.Filled;
+
+    internal List<int> CopiesBeside(int copy) => links[copy];
+
+    internal bool HasOwnMovement(int copy) => !IsSmall(copy);
+
+    internal Vector3D MiddleMm(int copy) => PlaceMm(NodesOf(copy)[13]);
+
+    internal bool IsIn(int copy, Vector3D placeMm) => solid is null || pieces[copy]!.Weights is null
+        || pieces[copy]!.Blocks.Exists(block => block.Faces.All(face => (placeMm - block.Corners[face.Corners[0]]).Dot(face.Outward) <= 0));
+
     internal int Bricks(int direction) => lines[direction].Length - 1;
 
     private int BrickCount => Bricks(0) * Bricks(1) * Bricks(2);

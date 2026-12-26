@@ -24,7 +24,8 @@ internal static class SolidTexts
         SolidFault.NotOrderly => "strength.solid-not-steady",
         SolidFault.LetsGoInPart => "strength.solid-lets-go",
         SolidFault.TooLarge => "strength.solid-too-large",
-        SolidFault.StressAtOnePoint => "strength.solid-point-stress",
+        SolidFault.SharpCorner => "strength.solid-sharp-corner",
+        SolidFault.StressNotAccurate => "strength.solid-stress-not-accurate",
         _ => throw new ArgumentOutOfRangeException(nameof(fault)),
     });
 }

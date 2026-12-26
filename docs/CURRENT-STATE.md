@@ -2034,3 +2034,13 @@ Fixed: E296, V257, V263. New, both low: the last calculation of a motion can hav
 S8.10 must show that the worst stress is at an instant that `PartForces` keeps. S5.10 corrects E294 first. The register has 11 open entries. The app does not change.
 
 Not verified: no example, no app and no phone ran. No run of `main` was read. New tests: 0. New diagnostic codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.801 — The stress at one place has an error, and a sharp corner has no number (S8.6, TASK-1671)
+
+`StressStudy` in `Design.Mechanics/Solid/Corner.cs` gives the stress at a place of a solid part with its error, and the highest stress of the part. A sharp inside corner, and a round form smaller than a brick, have a reason and no number. ADR-0835 gives the rules.
+
+Proofs, on Windows only: cases 27, 30, 32, 33, 37 and 38, a judge at about 33000 places of balls and shafts, two planted faults.
+
+What is missing: no program uses it before S8.10. That row decides what the app says beside a support, and if a small hole gets smaller bricks. The law of B6 for a sharp corner of printed PLA is not done.
+
+New tests: 6. New diagnostic codes: none. Open findings: none.

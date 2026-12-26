@@ -238,8 +238,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
-  read beside a support. In a part with slanted or round faces, the stress at one point is not known before row S8.6: in a thick ball it was up to 10 % off, although
-  its growth and its mean stress hold 2 % (ADR-0406). No phone and no emulator ran it.
+  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
 - The layers of a print and the forces of a motion on a part (S8.7, S8.8) are calculated, and no program uses them before S8.10. An unknown print direction makes the part 2 to 5 % softer than its
   worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force, and
   the weight of a part that is held is not counted yet.

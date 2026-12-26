@@ -1,0 +1,47 @@
+---
+id: 0835
+title: The stress at one place has an error, and an uncertain place has a reason and no number
+status: Accepted
+topic: Calculation, strength
+date: 2026-12-26
+supersedes: []
+superseded-by: []
+amends: [0406]
+amended-by: []
+enforced-by: Design.Tests/Mechanics/Solids/CornerTests.cs
+notes: Phase S8.6, TASK-1671. The long cases are in eng/long-cases/StressCases.cs.
+---
+
+# ADR-0835 — The stress at one place has an error, and an uncertain place has a reason and no number
+
+This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+In a cut brick, the stress of the brick itself was up to 10 % off at one point, and the three grids did not see it (ADR-0406). At a sharp inside corner the stress grows with each grid. It has no limit value.
+
+## Decision
+
+1. The stress of a place is a smooth curve of the second order through the brick and the bricks around it that its material reaches. A print with its layers has the stress of its layers (ADR-0831).
+2. Its error has three parts: the steps between the three grids, the distance from the curve to the stress of the brick itself, and the push on the surface that the stress does not hold.
+3. The ratio of the two steps must be 1.4142 or more. The error uses at most 2.5. When both steps are below 5 % of the highest stress, the error takes the ratio 1.4142 and no order is necessary.
+4. Two faces that see each other through the air, nearer than one brick, make a sharp corner when their directions differ by more than about 41 degrees. The place has the reason `SharpCorner`.
+   With a face between the two directions, the place is round and too small for the bricks: the reason is `StressNotAccurate`, and nobody has to round it.
+5. A stress that grows by more than 20 % at the last step, or an error above one third of the highest stress, gives `StressNotAccurate`.
+6. The highest stress of a part comes with the list `NotKnown`. While this list has a line, nobody says "good" from the number. A place where only the grids do not agree leaves the list when its largest error keeps it below the highest stress.
+7. `StressAtOnePoint` leaves.
+
+## Consequences
+
+- The five long cases hold: `SOL-27`, `SOL-30` at each point of the inside face, `SOL-32`, `SOL-37` and `SOL-38`. At about 33000 places of four balls and two shafts, the true error was at most 0.36 of the error of the calculation.
+- The error is an estimate and not a proof. The numbers 2.5, 5 %, 41 degrees and one third are choices.
+- A corner of 15 to 40 degrees had no number in each measure. When its largest error keeps it below the highest stress, the list does not name it.
+- A place beside a support has no number (`BesideASupport`), thus each held part has a line in the list. Row S8.10 decides what the app does there.
+- The movement chooses the three grids. A hole of 4 to 6 mm radius in a plate with bricks of 3.5 mm then has no stress. Row S8.10 can ask for smaller bricks.
+- Section B6 has a law for printed PLA: the stress 1.2 mm inside a sharp corner, in a wall of 4.8 mm or more. No code does this. Such a part gets "round this corner".
+- The law of the tongue, with its factor 1.7, is for row S8.13. The calculated factors are below it.
+
+## Alternatives considered
+
+- A number at a sharp corner with a wide error: refused. The value has no limit, thus no error holds it.
+- The stress of the brick itself with a larger error: refused. The three grids can agree on a wrong stress in a cut brick.
