@@ -1,7 +1,7 @@
 ---
 id: 1660
 title: A person can measure his own parts, and the measures give the errors of his process
-status: Active
+status: Done
 phase: B7.9
 opened: 2026-12-26
 depends-on: [1221]
@@ -38,6 +38,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - docs/register.md
     - eng/test-floor.txt
   forbid:
     - Client.App/**
@@ -60,12 +61,13 @@ A few measured parts give the errors of a process, and `CheckMaking` says "good"
 - [x] M7-13, M7-14 and M7-15 have their numbers.
 - [x] With no measure, each answer is as before.
 - [x] A size that is longer than the measured parts is never "good".
-- [ ] The reviewer accepts the calculation.
+- [x] The reviewer accepts the calculation.
 
 ## Progress
 
 - 2026-12-26: the calculation, the query, the words for a long part and the documents are written.
 - 2026-12-26: the review found four false "good" and one false "refused" with long measures. The limits of all lengths are joined now, and each input is a test.
+- 2026-12-26: the second look found that a limit with one side stopped `CheckMaking`, and two more ways to a false "good". Both are corrected, and each input is in one table test.
 
 ## Method
 
@@ -73,3 +75,7 @@ Mechanical: the move of `StepList` to its own file, the documents and the lists.
 Judgement:  a long part needs its own five measures, because no table gives its shrink.
 Weakest:    the error of the calliper has no source, and round holes take the limits of the slots.
 Self-review: I read the diff. A test found that the same measures again gave commands that the app refuses, and the query now leaves them out.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.787

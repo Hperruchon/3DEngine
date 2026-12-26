@@ -18,34 +18,28 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The table of a desktop printer has wide errors, so `CheckMaking` often says `depends` (ADR-0613). A few measures of the parts of one person say more.
-`docs/design/sheets/nervures-fabrication.md`, section 7.10, gives the calculation. No answer can demand a measure.
+The table of a desktop printer has wide errors, so `CheckMaking` often says `depends` (ADR-0613). Section 7.10 of `nervures-fabrication.md` calculates with a few measures.
 
 ## Decision
 
 1. **The limits.** `MeasuredSizes` takes 5 to 20 measured lengths of one drawn size. The limits are the mean error, plus and minus k times the spread, plus and minus the error
    of the calliper. The factor k comes from the table of the section. A number of parts between two lines takes the line with fewer parts, because its factor is larger.
 2. **The calliper.** Its error is 0.03 mm. This number is a choice with no source, so the person can give his own.
-3. **The query.** `GetMeasuredErrors` takes the process and the lengths, and changes nothing. With no length it gives the commands that draw the measuring piece: five slots and
-   seven tongues of 10 mm, in two directions. With lengths it gives the `SetDataValue` commands for `insideLow`, `insideHigh`, `outsideLow` and `outsideHigh`, with the
-   state `measured`. Each limit is rounded to the outside. The person accepts the commands. Fewer than five lengths give no limit, and the answer says how many are missing.
-4. **A longer part.** A part also shrinks along its length, and a size of 10 mm does not show it. Limits from parts longer than 10 mm have the condition `up to N mm`. This is the
-   only condition that `CheckMaking` reads. The error of a part is between the ones of a shorter and of a longer part. So a size above 10 mm takes the widest of these limits: the ones
-   with no condition, each shorter length, and each longer length to the first one with its two limits. A limit with one side only counts too.
-   - Above 50 mm with no such longer length, the limits are supposed, so the word is `depends`. One measured limit is enough for this rule.
-   - Joined limits have no middle that a person measured. They refuse a gap only when all of its interval is outside the range.
-5. **The reasons.** `longer than the measured parts` names the case above 50 mm. `measured errors larger than the range` says that no drawn gap is good with these limits. The member
-   `more` of `GetMeasuredErrors` says if more parts can give a smaller k.
+3. **The query.** `GetMeasuredErrors` changes nothing. With no length it gives the commands that draw the measuring piece: five slots and seven tongues of 10 mm. With lengths it
+   gives the `SetDataValue` commands of the four limits, with the state `measured`, rounded to the outside. The person accepts them. A size below 10 mm is refused.
+4. **A longer part.** A size of 10 mm does not show the shrink of a long part. Limits from longer parts have the condition `up to N mm`, the only one that `CheckMaking` reads.
+   A size above 10 mm takes the widest of these limits, with each state: the ones with no condition, each shorter length, and each longer length to the first one with its two
+   limits. The weakest state goes to the answer. When one limit is a measure, only a measured length ends the list. New limits of 10 mm take no long limit away.
+   Above 50 mm with no such longer length, the word is `depends`, also with one measured limit. Joined limits refuse a gap only when all of its interval is outside the range.
+5. **The reasons.** `longer than the measured parts` names the case above 50 mm. `measured errors larger than the range` says that no drawn gap is good with these limits.
 
 ## Options
 
 1. The commands come from a query, and the limits are typed values. Selected: undo, the source text and the saved form exist already.
-2. A new command that keeps each measured length. Refused: it is a new saved form, and no answer reads the lengths again.
-3. A new key for the shrink of a long part. Refused: the condition of a value says it, and the sheets keep one list of keys.
-4. A sign for each long part that measured limits are uncertain, with the word `good`. Refused: a check never says "good" when an unknown decides.
+2. A new command that keeps each measured length, or a new key for the shrink. Refused: a new saved form that the condition of a value makes unnecessary.
+3. A sign that measured limits are uncertain for a long part, with the word `good`. Refused: a check never says "good" when an unknown decides.
 
 ## Consequences
 
-A project that has typed measured limits and a gap above 50 mm goes from `good` or `refused` to `depends`. Its saved file does not change. A long measure can make the word of a size
-below 50 mm weaker: a measure near this size makes it sure again. Long measures alone give `not-verified`, because the limits of a short part are missing. The long parts need five lengths also, which is
-stricter than the section. A round hole takes the limits of the slots, as in ADR-0613. The page of the window waits.
+A project that has typed measured limits and a gap above 50 mm goes from `good` or `refused` to `depends`. Its saved file does not change. A long measure can make the word of a
+size below 50 mm weaker: a measure near this size makes it sure again. Long measures alone give `not-verified`. A round hole takes the limits of the slots.

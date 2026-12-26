@@ -171,10 +171,11 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
             : Word(made.Word(), IsGuessed(made), line.DrawnVerdict!);
 
         // ADR-0827 items 4 and 5.
-        var measured = new[] { own.Error, other.Error }.Where(error => error?.Kind is ErrorKind.Measured or ErrorKind.Joined).ToList();
-        if (word == Verdict.Depends && measured.Exists(error => error is { Kind: ErrorKind.Joined, Worst.State: ValueState.Supposed }))
+        PartError?[] errors = [own.Error, other.Error];
+        if (word == Verdict.Depends && errors.Any(error => error is { Kind: ErrorKind.Joined, Worst.State: ValueState.Supposed }))
             reason = MakingReason.LongSize;
-        else if (reason == MakingReason.PartsDecide && heights is null && measured.Count > 0 && made!.PermittedDrawn() is null)
+        else if (reason == MakingReason.PartsDecide && heights is null && errors.Any(error => error!.Kind is ErrorKind.Measured or ErrorKind.Joined)
+            && errors.All(error => error is not { Kind: ErrorKind.Joined, Worst.State: not ValueState.Measured }) && made!.PermittedDrawn() is null)
             reason = MakingReason.MeasuredErrors;
 
         var decides = made is not null && word is Verdict.Depends or Verdict.Refused ? Math.Max(Spread(own.Error!), Spread(other.Error!)) : double.PositiveInfinity;

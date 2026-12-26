@@ -1805,3 +1805,15 @@ The result is smaller than the row: the stops, the losses, the springs, the roto
 An own calculation of a ball that rolls agrees with 28 of 28 random cases. The review found no false "good" and four faults, for example a false "refused" with a range of mass; each one is corrected and has its test. Local on Windows. Not verified: Linux, Arm, Android, the time on the phone.
 
 New tests: 13. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.787 — A person can measure his own parts (B7.9, TASK-1660)
+
+By the agent, `GetMeasuredErrors` draws a measuring piece, or turns 5 to 20 measured lengths into the commands of the errors of a process. No answer asks for it (ADR-0827).
+`CheckMaking` reads the measured limits. A part above 50 mm needs its own measures: without them, the word is "depends" and not "good".
+
+Another agent reviewed the calculation. It found false "good" words for long parts in two looks: each input is now a test. The last
+correction had no third look.
+
+What is missing: the page of the window. No real part was printed and measured. Proofs, on Windows only.
+
+New tests: 23. New diagnostic codes: none. Open entries: R-0504. Open findings: none.

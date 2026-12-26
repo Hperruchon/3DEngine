@@ -55,8 +55,8 @@ public sealed class GetMeasuredErrorsQueryHandler : IQueryHandler
         if (sheet.Family != DataSheetRecord.Process)
             return Refused(DiagnosticCodes.DataSheetInvalid, $"The data sheet '{sheet.Name}' has the family '{sheet.Family}', and the errors of a process need the family 'process'.");
         var (size, calliper) = (asked.Size ?? PieceSize, asked.Calliper ?? MeasuredSizes.Calliper);
-        if (!IsLength(size) || !IsLength(calliper))
-            return Refused(DiagnosticCodes.DataValueInvalid, "'size' and 'calliper' are lengths above 0 mm.");
+        if (!IsLength(size) || size < PieceSize || !IsLength(calliper))
+            return Refused(DiagnosticCodes.DataValueInvalid, "'size' is a length of 10 mm or more, and 'calliper' is a length above 0 mm.");
 
         var (sides, steps, piece) = (new List<MeasuredSide>(), new StepList(asked.QueryId), new StepList(GeometryKeys.Derive(asked.QueryId, asked.ProcessId)));
         foreach (var (feature, text, name) in new[] { (MadePart.Inside, asked.Slots, "slots"), (MadePart.Outside, asked.Tongues, "tongues") })

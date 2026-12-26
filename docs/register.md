@@ -160,6 +160,16 @@ Exit: a function has no word "good" when an open joint moves one of its bodies a
 ### R-0502 · A lid that is open makes the state of the project « Refusé »
 Closed 2026-12-26 (Resolve): TASK-0686.
 A function between the two sides of an open joint is « Pas vérifié » (ADR-0311). A fault at the start of the joint stays refused.
+### R-0504 · A gap can be « refusé » when one short limit is measured and the other one is typed
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Making/MadeGap.cs`, `Design.Core/Queries/MadePart.cs`, TASK-1660, ADR-0613, ADR-0827
+With `outsideLow` -0.5 measured and `outsideHigh` 0.5 typed, a lid of 20 mm is refused. The same two limits, both measured, give « ça dépend ». The code reads the pair as the limits of
+a seller. No bad object becomes good.
+Exit: a pair with one measured limit refuses a gap only when its whole interval is outside the range.
+
 ### R-0704 · Two corners at one place in double stop the reading of a shape
 - class: debt
 - opened: 2026-12-26

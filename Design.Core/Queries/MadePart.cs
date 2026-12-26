@@ -49,16 +49,19 @@ internal sealed class MadePart
         foreach (var value in values.Where(value => value.Condition is null))
             _values.TryAdd(value.Key, value);
         _limits.UnionWith(values.Where(IsLimit).Select(value => value.Key));
-        foreach (var value in values.Where(value => IsLimit(value) && ValueStates.Read(value.State) == ValueState.Measured))
+
+        // A new value with no condition does not take away a long limit of the text: only a value of the same length does.
+        var text = DataSheetText.Read(sheet.Text).Sheet!;
+        foreach (var value in sheet.Changes.Concat(text.Values.Where(value => !sheet.Changes.Any(change => DataValues.SamePlace(change, value)))).Where(IsLimit))
         {
             if (SizeOf(value.Condition) is { } upTo)
                 _long.Add((value.Key, upTo, DataValues.Numbers(value, "mm")));
         }
 
-        _errors = DataSheetText.Read(sheet.Text).Sheet!.Errors;
+        _errors = text.Errors;
     }
 
-    // ADR-0827 item 4: the condition of a measured limit that comes from parts longer than the measuring piece.
+    // ADR-0827 item 4: the condition of a limit that comes from parts longer than the measuring piece.
     public static string UpTo(double size) => string.Create(CultureInfo.InvariantCulture, $"up to {size:0.####} mm");
 
     private static double? SizeOf(string? condition)
@@ -173,17 +176,23 @@ internal sealed class MadePart
                 && DataSheetText.Read(sheet.Text).Sheet!.Errors.Count == 0);
 
     // The error of a part is between the one of a shorter part and the one of a longer part, so it is inside the limits of all of them. The shorter ones count,
-    // and the longer ones until the first length with its two limits. With no such length above ShortUpTo the app supposes the rest, and a guess never gives "good".
+    // and the longer ones until the first length with its two limits. When one limit is a measure, only measures end this list: with none of them above ShortUpTo
+    // the app supposes the rest, and a guess never gives "good".
     private PartError OfLengths((double Low, double High, ValueState State) own, (ValueState Low, ValueState High) states, string lowKey, string highKey, double band)
     {
         var all = _long.Where(item => item.Key == lowKey || item.Key == highKey).ToList();
-        var (isShort, isMeasured) = (band <= MeasuredSizes.ShortUpTo + FitTable.OnLimit, states.Low == ValueState.Measured || states.High == ValueState.Measured);
-        if (band <= MeasuredSizes.Piece + FitTable.OnLimit || (all.Count == 0 && (isShort || !isMeasured)))
+        var isMeasured = states.Low == ValueState.Measured || states.High == ValueState.Measured || all.Exists(item => item.Limit.State == ValueState.Measured);
+        if (band <= MeasuredSizes.Piece + FitTable.OnLimit || (all.Count == 0 && (band <= MeasuredSizes.ShortUpTo + FitTable.OnLimit || !isMeasured)))
             return PartError.OfLimits(own.Low, own.High, own.State, states is (ValueState.Measured, ValueState.Measured));
 
-        var complete = all.Where(item => item.UpTo >= band - FitTable.OnLimit).GroupBy(item => item.UpTo).Where(group => group.DistinctBy(item => item.Key).Count() == 2).Min(group => (double?)group.Key);
-        var ends = all.Where(item => complete is not { } most || item.UpTo <= most).SelectMany(item => new[] { item.Limit.Low ?? item.Limit.Value!.Value, item.Limit.High ?? item.Limit.Value!.Value }).ToList();
-        return PartError.OfJoined(ends.Append(own.Low).Min(), ends.Append(own.High).Max(), complete is null && !isShort ? Weaker(own.State, ValueState.Supposed) : own.State);
+        var complete = all.Where(item => item.UpTo >= band - FitTable.OnLimit && (!isMeasured || item.Limit.State == ValueState.Measured)
+                && ((item.Key == lowKey ? item.Limit.Low : item.Limit.High) ?? item.Limit.Value) is not null)
+            .GroupBy(item => item.UpTo).Where(group => group.DistinctBy(item => item.Key).Count() == 2).Min(group => (double?)group.Key);
+        var joined = all.Where(item => complete is not { } most || item.UpTo <= most).Select(item => item.Limit).ToList();
+        var ends = joined.SelectMany(limit => new[] { limit.Low, limit.Value, limit.High }).OfType<double>().ToList();
+        var state = joined.Aggregate(own.State, (weakest, limit) => Weaker(weakest, limit.State));
+        var isSupposed = isMeasured && complete is null && band > MeasuredSizes.ShortUpTo + FitTable.OnLimit;
+        return PartError.OfJoined(ends.Append(own.Low).Min(), ends.Append(own.High).Max(), isSupposed ? Weaker(state, ValueState.Supposed) : state);
     }
 
     // A limit that the sheet knows, with a condition or not.

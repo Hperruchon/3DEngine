@@ -18,6 +18,7 @@ namespace Design.Tests.Making;
 public sealed class MeasuringPieceTests
 {
     private const string Five = "10.04, 10.06, 10.05, 10.07, 10.03", FiveSlots = "9.94, 9.96, 9.95, 9.93, 9.97";
+    private const string FineTo200 = "insideLow value -0.03 measured 200;insideHigh value 0.03 measured 200;outsideLow value -0.03 measured 200;outsideHigh value 0.03 measured 200";
     private static readonly FitRange Slide = new(0.14, 0.52);
 
     private static MeasuredSizes Of(string lengths) => new(10, [.. lengths.Split(',').Select(length => double.Parse(length, CultureInfo.InvariantCulture))]);
@@ -144,21 +145,31 @@ public sealed class MeasuringPieceTests
         Assert.Equal((word, reason), await gap.Word());
     }
 
-    // One measured limit is enough for the rule, and a limit with no other side counts too.
+    // The sheet has the four measured limits of 0.03 mm. "Text" adds limits to it, and "given" adds them by commands: key, side of the value, number, state
+    // and length. "Again" gives new measures of 10 mm after them. Each long limit counts, with one side, with each state, and also after the new measures.
     [NativeManifoldTheory]
-    [InlineData(200, "typed", null, MakingReason.LongSize)]
-    [InlineData(70, "measured", "-0.6", MakingReason.MeasuredErrors)]
-    public async Task A_Limit_With_No_Other_Side_Counts(double size, string high, string? upTo75, string reason)
+    [InlineData("insideHigh value 0.03 typed;outsideHigh value 0.03 typed", "", false, 200, "depends", MakingReason.LongSize)]
+    [InlineData("outsideLow value -0.6 measured 75;" + FineTo200, "", false, 70, "depends", MakingReason.MeasuredErrors)]
+    [InlineData("outsideLow value -0.6 typed 75;" + FineTo200, "", false, 70, "depends", MakingReason.PartsDecide)]
+    [InlineData("outsideLow value -0.8 typed 100;outsideHigh value -0.7 typed 100", "", false, 45, "depends", MakingReason.PartsDecide)]
+    [InlineData("outsideLow value -0.8 measured 100;outsideHigh value -0.7 measured 100", "", true, 45, "depends", MakingReason.MeasuredErrors)]
+    [InlineData("", "outsideLow low -0.03 measured 100", false, 20, "good", null)]
+    [InlineData("", "outsideLow low -0.03 measured 100", false, 80, "depends", MakingReason.LongSize)]
+    [InlineData("", "outsideHigh high 0.03 measured 100", false, 80, "depends", MakingReason.LongSize)]
+    [InlineData("insideLow value -0.03 typed 100;insideHigh value 0.03 typed 100;outsideLow value -0.03 typed 100;outsideHigh value 0.03 typed 100", "", false, 80, "depends", MakingReason.LongSize)]
+    public async Task Each_Long_Limit_Counts(string text, string given, bool again, double size, string word, string? reason)
     {
-        var values = new[] { "inside", "outside" }.SelectMany(side => new[] { CheckMakingTests.Value($"{side}Low", "-0.03", "mm", "measured"), CheckMakingTests.Value($"{side}High", "0.03", "mm", high) }).ToList();
-        if (upTo75 is not null)
-        {
-            values.Add(CheckMakingTests.Value("outsideLow", upTo75, "mm", "measured", "up to 75 mm"));
-            values.AddRange(new[] { "insideLow", "insideHigh", "outsideLow", "outsideHigh" }.Select(key => CheckMakingTests.Value(key, key.EndsWith("Low", StringComparison.Ordinal) ? "-0.03" : "0.03", "mm", "measured", "up to 200 mm")));
-        }
-
+        static List<string[]> Read(string limits) => [.. limits.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(limit => limit.Split(' '))];
+        static string? UpTo(string[] limit) => limit.Length > 4 ? $"up to {limit[4]} mm" : null;
+        var added = Read(text);
+        var values = Read("insideLow value -0.03 measured;insideHigh value 0.03 measured;outsideLow value -0.03 measured;outsideHigh value 0.03 measured")
+            .Where(limit => !added.Exists(other => other[0] == limit[0] && other.Length == 4)).Concat(added).Select(limit => CheckMakingTests.Value(limit[0], limit[2], "mm", limit[3], UpTo(limit)));
         using var gap = new MadeSlide(await Start(size, 0.33, [.. values]));
-        Assert.Equal(("depends", reason), await gap.Word());
+        foreach (var limit in Read(given))
+            await gap.Given(new SetDataValueCommand { SheetId = gap.Process, Key = limit[0], Low = limit[1] == "low" ? limit[2] : null, High = limit[1] == "high" ? limit[2] : null, Unit = "mm", State = limit[3], Condition = UpTo(limit), Source = "Test." });
+        if (again)
+            await gap.Measured("10.01, 10.01, 10.01, 10.01, 10.01", "10.02, 10.02, 10.02, 10.02, 10.02");
+        Assert.Equal((word, reason), await gap.Word());
     }
 
     private static async Task<(PlantedObjects Objects, Guid Process, Guid Box, Guid Lid)> Start(double size, double drawn = 0.43, params string[] values)
@@ -174,6 +185,10 @@ public sealed class MeasuringPieceTests
 
     private sealed class MadeSlide((PlantedObjects Objects, Guid Process, Guid Box, Guid Lid) made) : IDisposable
     {
+        public Guid Process => made.Process;
+
+        public async Task Given(Command command) => Assert.Equal(CommandStatus.Applied, (await made.Objects.Session.Apply(command)).Status);
+
         public async Task<(string, string?)> Word()
         {
             var line = Assert.Single((await made.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery { BodyIds = $"{made.Box},{made.Lid}" })).Lines);
@@ -201,7 +216,7 @@ public sealed class MeasuringPieceTests
 
         foreach (var wrong in new[] { "9,94;9,96", "9.94,", "0, 1", "-9.9", "NaN", "1e3", string.Join(',', Enumerable.Repeat("10", 21)) })
             Assert.Equal("E-DATA-VALUE-INVALID", await Code(wrong));
-        Assert.Equal(("E-DATA-VALUE-INVALID", "E-DATA-VALUE-INVALID", "E-DATA-NOT-FOUND"), (await Code("10", 0), await Code("10", null, double.NaN), await Code("10", null, null, Guid.NewGuid())));
+        Assert.Equal(("E-DATA-VALUE-INVALID", "E-DATA-VALUE-INVALID", "E-DATA-NOT-FOUND"), (await Code("5.01", 5), await Code("10", null, double.NaN), await Code("10", null, null, Guid.NewGuid())));
 
         var steps = (await objects.Asked<MeasuredErrorsInfo>(new GetMeasuredErrorsQuery { ProcessId = process, Slots = FiveSlots, Tongues = "10.1" })).Steps;
         Assert.Equal([("insideLow", "-0.1606"), ("insideHigh", "0.0606")], steps.Select(step => ((string)step.Parameters["key"]!, (string)step.Parameters["value"]!)));
