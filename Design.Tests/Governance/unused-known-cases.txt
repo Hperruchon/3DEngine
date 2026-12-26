@@ -14,7 +14,7 @@ Design.Core.Drawing.ViewBreps.BuiltOf(System.Guid, System.Guid)
 Design.Core.Drawing.ViewBreps.KeptOf(System.Guid)
 Design.Core.Drawing.ViewEdges.Of(Design.Contracts.Document, Design.Core.Drawing.ViewFrame)
 Design.Core.Drawing.ViewFrame.Of(Design.Core.Drawing.StandardView)
-Design.Core.Mechanics.MotionInstant : used by row S8.10
+Design.Core.Mechanics.MachineInstant : used by row S8.10
 Design.Core.Mechanics.PartForce : used by row S8.10
 Design.Core.Mechanics.PartForces : used by row S8.10
 Design.Core.Mechanics.PartInstant : used by row S8.10

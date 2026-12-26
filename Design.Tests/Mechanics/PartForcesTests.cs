@@ -71,7 +71,7 @@ public sealed class PartForcesTests
         var machine = new LinkedParts([Part(1), Part(2)], [new("hinge", JointKind.Pivot, 0, 1, new(X * 0.2, Straight), new(None, Straight))], 0, new(None, Straight), None);
         StepResult Step(params JointShock[] shocks) => new(new(0, [1.4], [3], []), new(0.1, [1.7], [3], []), machine.Forces([new(1.55, 3, 0)], []), [0], [0], shocks, default, 0, ValueState.Unconfirmed);
 
-        var instant = MotionInstant.Of(machine, Step(), [])!;
+        var instant = MachineInstant.Of(machine, Step(), [])!;
         var child = PartForces.Of(1, X * 0.5, [instant])!.Instants.Single();
         var force = Assert.Single(child.Forces);
         Near(None, force.PlaceMm);
@@ -83,7 +83,7 @@ public sealed class PartForcesTests
 
         // The state of a spring, a motor or a friction is only in the step.
         Assert.Equal(ValueState.Unconfirmed, PartForces.Of(1, None, [instant])!.Status);
-        Assert.Null(MotionInstant.Of(machine, Step(new JointShock(0, 0.1, 3, 1, 1)), []));
+        Assert.Null(MachineInstant.Of(machine, Step(new JointShock(0, 0.1, 3, 1, 1)), []));
     }
 
     private static void Near(Vector3D expected, Vector3D number) => Assert.InRange((expected - number).Length(), 0, 1e-9);
@@ -92,9 +92,9 @@ public sealed class PartForcesTests
     [Fact]
     public void The_worst_instants_stay_and_an_unknown_force_gives_none()
     {
-        MotionInstant At(double time, Vector3D force, double turn = 0, ValueState status = ValueState.Typed, int against = 1)
+        MachineInstant At(double time, Vector3D force, double turn = 0, ValueState status = ValueState.Typed, int against = 1)
             => new(time, [new(None, Straight, None, Z * turn), new(None, Straight, None, None)], [new(0, against, None, force, None, null, null, null, "one", status), new(0, null, None, X, None, null, null, null, "two", ValueState.Sheet)], ValueState.Sheet);
-        double[]? Times(params MotionInstant[] motion) => PartForces.Of(0, None, motion)?.Instants.Select(instant => instant.Time).ToArray();
+        double[]? Times(params MachineInstant[] motion) => PartForces.Of(0, None, motion)?.Instants.Select(instant => instant.Time).ToArray();
 
         // 1 is the first one of all that nothing changes, 3 pulls against the other force, 4 leaves the most, 6 turns.
         Assert.Equal([1, 3, 4, 6], Times(At(1, None), At(2, X), At(3, X * -5), At(4, X * 4.5), At(5, X * -5), At(6, None, 2), At(7, None, -2))!);

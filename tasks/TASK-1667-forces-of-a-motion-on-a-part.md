@@ -48,6 +48,7 @@ A strength check can read the forces of a motion on one part, and calculate the 
 ## Progress
 - 2026-12-26: the code and its tests.
 - 2026-12-26: the review found that the state of a spring or a friction did not reach the answer. It is corrected, with a test case.
+- 2026-12-26: `MachineInstant` has this name because row S6.5 brought a `MotionInstant` for the motors.
 
 ## Outcome
 Status: Active

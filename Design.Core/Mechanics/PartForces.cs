@@ -6,10 +6,10 @@ namespace Design.Core.Mechanics;
 
 // One instant of a motion, in s: where the bodies are and what pushes them. Forces has the joints, the contacts, the air and the springs. The weight is not in it: a free part turns and
 // flies with it, and it gives no stress there. Status: the weakest state of all that moves the machine, such as a spring or a friction. A joint force does not have that state itself.
-public sealed record MotionInstant(double Time, IReadOnlyList<BodyMotion> Bodies, IReadOnlyList<ForceRecord> Forces, ValueState Status)
+public sealed record MachineInstant(double Time, IReadOnlyList<BodyMotion> Bodies, IReadOnlyList<ForceRecord> Forces, ValueState Status)
 {
     // The middle of a step of a machine, where its forces are. outside: what is not a joint, at this instant. Null when a joint came to its stop: nobody calculates the force of a shock.
-    public static MotionInstant? Of(LinkedParts machine, StepResult step, IEnumerable<ForceRecord> outside)
+    public static MachineInstant? Of(LinkedParts machine, StepResult step, IEnumerable<ForceRecord> outside)
     {
         if (step.Shocks.Length > 0)
             return null;
@@ -32,7 +32,7 @@ public sealed record PartForces(IReadOnlyList<PartInstant> Instants, ValueState 
 
     // centre: the centre of mass of the part, in m in its frame. For each measure of an instant, the first instant with the largest number stays: at most ten instants. The operations have
     // one result on each device, so the instants are the same there. Null when nobody knows one force at one instant, since this instant can be the worst one.
-    public static PartForces? Of(int part, Vector3D centre, IReadOnlyList<MotionInstant> motion)
+    public static PartForces? Of(int part, Vector3D centre, IReadOnlyList<MachineInstant> motion)
     {
         var status = ValueState.Standard;
         var instants = new List<PartInstant>();
