@@ -1,7 +1,7 @@
 ---
 id: 0685
 title: The lid in the window
-status: Active
+status: Done
 phase: B5.3
 opened: 2026-12-26
 depends-on: [0684]
@@ -94,7 +94,7 @@ The engine makes a lid that slides and a lid that turns, and a person cannot ask
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · 2026-12-26
 
 ## Method
 

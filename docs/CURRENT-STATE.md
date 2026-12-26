@@ -1736,9 +1736,7 @@ pin that is not in the middle got no word. No agent read these two corrections. 
 
 New tests: 13. New diagnostic codes: none. Open findings: none.
 
-## v0.775 — The lid in the window (B5.3, TASK-0685)
-
-## v0.780 — The lid in the window (B5.3, TASK-0685)
+## v0.781 — The lid in the window (B5.3, TASK-0685)
 
 « Couvercle » is in Assembler, and in Dessiner at the place of « Vider » when the part in hand is a hollow box with one open face. The card has « Glissière » and « Charnière »,
 the sizes, the rim and the groove or the angle, and « Libre » or « Tenu par un cran ». A sentence gives the groove, the gap, the new walls and the new height before « Créer ».
@@ -1752,6 +1750,6 @@ The start sheet has « Boîte à couvercle ». A part with no name shows « Piè
 Proofs, on Windows only: the engine makes the lid of random boxes and of the ends of each range, and its triangles give the sizes of the card. Five planted faults: each one made
 tests fail. The tests of the window run at the size of a computer and of a phone. The author read the pictures at three window sizes.
 
-What is missing: the sizes on the lid itself (they are typed in the card); « Emboîté » (row B5.13). While a lid is open, the title can say « Refusé » (R-0502). A hinge that turned its round step still has R-0114. A finger on a real phone was not tried.
+What is missing: the sizes on the lid itself (they are typed in the card); « Emboîté » (row B5.13). While a lid is open, the title can say « Refusé » (R-0502). A finger on a real phone was not tried.
 
 New tests: 26. New diagnostic codes: none. Open entries: R-0502. Open findings: none new.
