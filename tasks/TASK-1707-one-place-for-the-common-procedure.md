@@ -1,7 +1,7 @@
 ---
 id: 1707
 title: One place for the common procedure
-status: Active
+status: Done
 phase: P0.538
 opened: 2026-12-26
 depends-on: []
@@ -43,7 +43,7 @@ The owner asks on 2026-12-26 for a lower cost of the development. The common pro
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.849
 
 ## Method
 

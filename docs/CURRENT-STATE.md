@@ -2384,3 +2384,11 @@ The job of Linux on GitHub was red two times. A repetition of the test under loa
 On a small display, the answer of a motion opened over the card « Caméra et lumière », and a tap on « Suivre » went to the answer. The answer now waits until that card closes (`Client.App/WindowDispatch.Motion.cs`).
 The helper of the tests of the orders waited a fixed time for a reading beside the window. It now waits for the end of the reading.
 The lost tap came back 51 times in 815 runs with the old code, and no time in three runs of 30 seconds with the new code. The proof on Linux is the next run of GitHub.
+
+## v0.849 — One place for the common procedure, and a lower cost of the development (P0.538, TASK-1707)
+
+The owner asked on 2026-12-26 for a lower cost of the development with the same quality. `docs/design/order.md`, section 2, holds the common procedure alone. `CLAUDE.md` keeps the invariants, the decisions of the owner and a short start for each role.
+A scheduled session runs `lane.js due` one time, never `take`, and does one row. An agent verifies the lane with the number that its prompt gives before each commit. With no number, the coordinator commits.
+There is one sequence of checks (step 10). One person closes with `close.js`, with no `lane.js done` after it (step 14). The coordinator chooses the model and the effort for each agent.
+Five finished lines left the plan: the old rule on the order of the tasks, the corrected rule on a new command, and three lines on the checks of the plan before the go.
+The profiles of the agents, the scheduled instructions and the measuring tools are local files. Git does not hold them.
