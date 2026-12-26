@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.838.
+Mis à jour le 26 décembre 2026, à la version v0.839.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -71,6 +71,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le sol et l'équilibre dans la fenêtre | Fait, sur le PC et à la taille du téléphone : ajouter un sol, sa pente et sa surface, voir où la machine le touche, et lire si elle tient avec sa marge. Une pièce imprimée reste « ça dépend » tant que son poids n'est pas mesuré. Pas essayé sur le vrai téléphone. |
 | Programmer un mouvement dans la fenêtre | Fait : dans « Animer », on écrit un ordre, on attend ou on tire une pièce, et tout va dans la même liste « Ordres », comme les ordres de l'agent. La barre de lecture montre le mouvement sans rien changer au projet. L'app ne dit pas encore si le mouvement est bon : c'est la tâche S3.9 |
 | Un fil qui passe par une articulation : assez long, pas trop plié, et libre sur toute la course | Fait, dans la page « Dessiner le chemin » |
+| Une machine qui marche, dans la fenêtre | Fait, sur le PC et à la taille du téléphone : pour une machine posée sur le sol, « Jouer » montre le mouvement calculé, avec un rond sous chaque pied (plein : il touche, vide : en l'air, flèche et mm : il glisse). La carte donne la distance, la glissade, l'angle, l'effort du moteur le plus chargé et les 60 essais. Tu gardes deux essais pour les comparer. Une marche reste « ça dépend », jamais « bon ». Pas essayé sur le vrai téléphone |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
