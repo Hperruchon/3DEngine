@@ -813,6 +813,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case KeepRunAction:
                     MotionChecks.KeepRun();
                     break;
+                case SeeMotionAction see:
+                    _ui.Pieces.PlayBar.Go(see.Time);
+                    break;
+                case FixMotionAction:
+                    MotionChecks.Fix();
+                    break;
+                case ApplyMotionFixAction take:
+                    TakeFix(take.Number);
+                    break;
                 case StrengthDetailAction:
                     Bending.Whole.Turn();
                     break;

@@ -17,7 +17,18 @@ internal sealed class AnswerCard(WindowTexts texts)
     {
         // The one thing that the person can do with this answer, or null (ADR-0309 item 5).
         public (string Label, WindowAction Action)? Does { get; init; }
+
+        // The buttons under the answer, side by side, when there is more than one thing to do: « Voir », « Corriger » (row S3.10).
+        public IReadOnlyList<(string Label, WindowAction Action)> Foot { get; init; } = [];
+
+        // The proposals of « Corriger ». They have the place of the evidence.
+        public IReadOnlyList<Offer> Offers { get; init; } = [];
+
+        internal IReadOnlyList<(string Label, WindowAction Action)> Buttons => Does is { } does ? [does, .. Foot] : Foot;
     }
+
+    // One proposal: its name, then before, after and its cost, then the button that takes it.
+    public sealed record Offer(string Title, IReadOnlyList<string> Lines, string Label, WindowAction Action);
 
     // What the window gives in each frame: the display and its safe insets, the free part of the scene, the boxes of the tools around the
     // part, the boxes of the windows, true on a phone, and true while the camera moves.
@@ -26,11 +37,18 @@ internal sealed class AnswerCard(WindowTexts texts)
     // The keys of ItemRectangles.
     public const string Bar = "bar", PlaceButton = "place", FoldButton = "fold", CloseButton = "close", DoesButton = "does", SentenceItem = "sentence";
 
+    public static string FootItem(int index) => "foot " + index;
+
+    public static string OfferItem(int index) => "offer " + index;
+
     // screens.md 5.2: the sizes.
     internal const float TextSize = 17f;
     private const float NearWidth = 340f, RightWidth = 320f, RowsHeight = 318f, PlainHeight = 260f;
     private const float Left = 14f, Right = 12f, Gap = 6f, EdgeWidth = 3f, SignWidth = 20f;
     internal const int MostRows = 4;
+
+    // screens.md 5.2: the heights while « Corriger » shows its proposals.
+    private const float OffersHeight = 420f, OffersPart = 0.62f, OffersBottom = 276f, PhoneOffers = 320f, PhonePart = 0.54f;
 
     // screens.md 5.3 and 5.4: the distance to the part, the room at an edge where a release docks, and the move that frees a docked card.
     private const float FromPart = 12f, DockRoom = 48f, FreeMove = 24f, DragStart = 4f;
@@ -182,14 +200,15 @@ internal sealed class AnswerCard(WindowTexts texts)
                 Menu(box, around, actions);
             else if (!_folded)
             {
-                var foot = answer.Does is null ? 0f : FootHeight(around);
-                Evidence(box with { W = box.W - foot }, answer, BarHeight(around));
-                if (answer.Does is { } does)
+                var foot = answer.Buttons.Count == 0 ? 0f : FootHeight(around);
+                Evidence(box with { W = box.W - foot }, answer, around, actions);
+                var wide = (box.Z - box.X - Left - Right - (Gap * (answer.Buttons.Count - 1))) / Math.Max(1, answer.Buttons.Count);
+                for (var i = 0; i < answer.Buttons.Count; i++)
                 {
-                    ImGui.SetCursorScreenPos(new Vector2(box.X + Left, box.W - foot));
-                    if (ImGui.Button(does.Label, new Vector2(box.Z - box.X - Left - Right, foot - 10f)))
-                        actions.Add(does.Action);
-                    Keep(DoesButton);
+                    ImGui.SetCursorScreenPos(new Vector2(box.X + Left + (i * (wide + Gap)), box.W - foot));
+                    if (ImGui.Button(answer.Buttons[i].Label, new Vector2(wide, foot - 10f)))
+                        actions.Add(answer.Buttons[i].Action);
+                    Keep(answer.Does is null ? FootItem(i) : DoesButton);
                 }
             }
         }
@@ -204,6 +223,8 @@ internal sealed class AnswerCard(WindowTexts texts)
     }
 
     private static float BarHeight(Around around) => around.Phone ? 48f : 34f;
+
+    private static float ButtonHeight(Around around) => FootHeight(around) - 10f;
 
     private static float ButtonSize(Around around) => around.Phone ? 48f : 30f;
 
@@ -247,9 +268,12 @@ internal sealed class AnswerCard(WindowTexts texts)
             return new Vector2(width, around.Phone ? 48f : 32f);
         if (place == AnswerPlace.Right)
             return new Vector2(width, Math.Max(_bottom - 8f - RightTop(around), BarHeight(around)));
-        var foot = answer.Does is null ? 0f : FootHeight(around);
-        var most = place == AnswerPlace.Bottom ? around.Phone ? 260f : 226f : answer.Rows.Count > 0 ? RowsHeight : PlainHeight;
-        return new Vector2(width, Math.Min(BarHeight(around) + ContentHeight(answer, width) + foot, most));
+        var foot = answer.Buttons.Count == 0 ? 0f : FootHeight(around);
+        var most = answer.Offers.Count > 0
+            ? around.Phone ? Offered(AnswerPlace.Bottom, around) ? Math.Min(PhoneOffers, PhonePart * around.Display.Y) : around.Display.Y
+                : place == AnswerPlace.Bottom ? OffersBottom : Math.Min(OffersHeight, OffersPart * around.Display.Y)
+            : place == AnswerPlace.Bottom ? around.Phone ? 260f : 226f : answer.Rows.Count > 0 ? RowsHeight : PlainHeight;
+        return new Vector2(width, Math.Min(BarHeight(around) + ContentHeight(answer, width, around) + foot, most));
     }
 
     // The top of the card at the right: under the windows of the upper band that reach its column.
@@ -257,9 +281,11 @@ internal sealed class AnswerCard(WindowTexts texts)
         => around.Windows.Where(box => box.Z > around.Display.X - around.Inset.Z - RightWidth && box.W < around.Display.Y / 3f)
             .Select(box => box.W + 8f).Append(around.Inset.Y + 8f).Max();
 
-    private float ContentHeight(Answer answer, float width)
+    private float ContentHeight(Answer answer, float width, Around around)
     {
-        var height = Tall(answer.Sentence, width - Left - Right) + Lines(answer).Sum(row => Gap + Tall(row.Text, width - Left - Right - SignWidth));
+        var room = width - Left - Right;
+        var height = Tall(answer.Sentence, room) + Lines(answer).Sum(row => Gap + Tall(row.Text, room - SignWidth))
+            + answer.Offers.Sum(offer => (Gap * (offer.Lines.Count + 5)) + Tall(offer.Title, room) + offer.Lines.Sum(line => Tall(line, room)) + ButtonHeight(around));
         return height + 14f;
 
         static float Tall(string text, float room) => ImGui.CalcTextSize(Theme.Lines(text, room), false, room).Y;
@@ -513,15 +539,16 @@ internal sealed class AnswerCard(WindowTexts texts)
 
     public static string PlaceItem(AnswerPlace place) => $"place {(int)place}";
 
-    private void Evidence(Vector4 box, Answer answer, float bar)
+    private void Evidence(Vector4 box, Answer answer, Around around, ICollection<WindowAction> actions)
     {
+        var bar = BarHeight(around);
         ImGui.SetCursorScreenPos(new Vector2(box.X, box.Y + bar));
         if (ImGui.BeginChild("##answer", new Vector2(box.Z - box.X, box.W - box.Y - bar)))
         {
             var width = box.Z - box.X;
             // The text does not go under the scroll bar of a long answer (row B7.7). The height of the answer decides, not the bar of
             // the last frame: that bar makes the text narrower, and the narrower text keeps the bar (row S3.9).
-            var edge = width - (ContentHeight(answer, width) > box.W - box.Y - bar + 1f ? ImGui.GetStyle().ScrollbarSize + 4f : Right);
+            var edge = width - (ContentHeight(answer, width, around) > box.W - box.Y - bar + 1f ? ImGui.GetStyle().ScrollbarSize + 4f : Right);
             ImGui.PushTextWrapPos(edge);
             ImGui.SetCursorPosX(Left);
             ImGui.TextUnformatted(Theme.Lines(answer.Sentence, edge - Left));
@@ -537,6 +564,28 @@ internal sealed class AnswerCard(WindowTexts texts)
                 ImGui.SetCursorPosX(Left + SignWidth);
                 ImGui.TextUnformatted(Theme.Lines(row.Text, edge - Left - SignWidth));
                 Keep(RowItem(index++));
+            }
+
+            for (var i = 0; i < answer.Offers.Count; i++)
+            {
+                var offer = answer.Offers[i];
+                ImGui.SetCursorPosY(ImGui.GetCursorPosY() + Gap);
+                var line = ImGui.GetCursorScreenPos();
+                ImGui.GetWindowDrawList().AddLine(line + new Vector2(Left, 0f), line + new Vector2(edge, 0f), Theme.Quiet);
+                ImGui.SetCursorPos(new Vector2(Left, ImGui.GetCursorPosY() + Gap));
+                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Theme.Accent), Theme.Lines(offer.Title, edge - Left));
+                foreach (var text in offer.Lines)
+                {
+                    ImGui.SetCursorPosX(Left);
+                    ImGui.TextUnformatted(Theme.Lines(text, edge - Left));
+                }
+
+                ImGui.SetCursorPosX(Left);
+                ImGui.PushID(i);
+                if (ImGui.Button(offer.Label, new Vector2(edge - Left, ButtonHeight(around))))
+                    actions.Add(offer.Action);
+                ImGui.PopID();
+                Keep(OfferItem(i));
             }
 
             ImGui.PopTextWrapPos();

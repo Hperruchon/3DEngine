@@ -659,3 +659,11 @@ internal sealed record StopMotionAction : WindowAction;
 
 // Row S7.15: « Garder l'essai » of a motion on the floor.
 internal sealed record KeepRunAction : WindowAction;
+
+// Row S3.10: « Voir » of the card of the motion puts the drawing at the instant at which the motion fails.
+internal sealed record SeeMotionAction(double Time) : WindowAction;
+
+// « Corriger » opens the proposals of the card, and « Revenir » closes them.
+internal sealed record FixMotionAction : WindowAction;
+
+internal sealed record ApplyMotionFixAction(int Number) : WindowAction;

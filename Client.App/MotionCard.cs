@@ -100,9 +100,12 @@ internal static partial class MotionCard
         ("the wires", "motion.left-wires"), ("the plugs", "motion.left-wires"), ("the contact of the floor", "motion.left-floor"), ("a pause between two motions", "motion.left-pause"),
     ];
 
+    internal static string Title(SessionMotion motion, WindowTexts texts)
+        => motion.Motion is { Name.Length: > 0 } shown ? BendingCard.With(texts.Get("motion.title"), shown.Name) : texts.Get("orders.motion");
+
     public static AnswerCard.Answer Of(SessionMotion motion, bool starts, CalculationRun? run, ErrorDetail? refusal, KeptResult? fresh, IReadOnlyList<CalculationResult> kept, WindowTexts texts)
     {
-        var title = motion.Motion is { Name.Length: > 0 } shown ? BendingCard.With(texts.Get("motion.title"), shown.Name) : texts.Get("orders.motion");
+        var title = Title(motion, texts);
         AnswerCard.Answer Not(string text) => new(title, BendingCard.With(texts.Get("strength.not-verified"), texts.Get(text)), []);
 
         if (starts || run is { State: RunState.Waiting or RunState.Running })
@@ -119,17 +122,41 @@ internal static partial class MotionCard
             return Not("motion.stopped");
         if (fresh is null)
             return new(title, texts.Get("motion.old"), []);
-        var card = Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts, kept);
-        return !WalkCard.Has(fresh.Result.Answer) || kept.Any(one => one.Inputs == fresh.Result.Inputs) ? card
-            : card with { Does = (texts.Get(kept.Count < MotionChecks.MostKept ? "walk.keep" : "walk.replace"), new KeepRunAction()) };
+        List<(string Label, WindowAction Action)> foot = Buttons(fresh.Verdict, fresh.Result.Answer, texts);
+        if (WalkCard.Has(fresh.Result.Answer) && !kept.Any(one => one.Inputs == fresh.Result.Inputs))
+            foot.Add((texts.Get(kept.Count < MotionChecks.MostKept ? "walk.keep" : "walk.replace"), new KeepRunAction()));
+        return Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts, kept) with { Foot = foot };
     }
+
+    // « Voir » goes to the instant of the line that gives the word, and « Corriger » looks for a change that passes. A good motion needs neither.
+    private static List<(string Label, WindowAction Action)> Buttons(Verdict word, CalculationAnswer answer, WindowTexts texts)
+    {
+        List<(string Label, WindowAction Action)> buttons = [];
+        if (!Fails(word))
+            return buttons;
+        if (Worst(word, answer) is { } worst && (Value(worst, FirstWeak) ?? Value(worst, "instant") ?? Value(worst, "instant of the worst moment")) is { } instant)
+            buttons.Add((texts.Get("motion.see"), new SeeMotionAction(instant)));
+        buttons.Add((texts.Get("wiring.fix"), new FixMotionAction()));
+        return buttons;
+    }
+
+    internal static bool Fails(Verdict word) => word is Verdict.Refused or Verdict.Depends;
+
+    // The line that gives the word comes first. A line that only sends to another line comes after it.
+    private static IEnumerable<ResultLine> Sorted(Verdict word, CalculationAnswer answer) => answer.Lines.OrderBy(line => line.Verdict != word).ThenBy(Sends);
+
+    internal static ResultLine? Worst(Verdict word, CalculationAnswer answer) => word == Verdict.Good ? null : Sorted(word, answer).FirstOrDefault();
+
+    // The motor or the joint that a line speaks of.
+    internal static Guid? IdOf(ResultLine line) => Id().Match(line.Name) is { Success: true } found ? Guid.Parse(found.Value) : null;
+
+    internal static string WordOf(Verdict word) => word switch { Verdict.Good => "motion.word-good", Verdict.Refused => "motion.word-refused", Verdict.Depends => "motion.word-depends", _ => "motion.word-not-verified" };
 
     // PartOf gives the name of the part that a motor or a joint moves.
     internal static AnswerCard.Answer Of(string title, Verdict word, CalculationAnswer answer, Func<Guid, string?> partOf, WindowTexts texts, IReadOnlyList<CalculationResult>? kept = null)
     {
-        // The line that gives the word comes first. A line that only sends to another line comes after it.
-        var lines = answer.Lines.OrderBy(line => line.Verdict != word).ThenBy(Sends).ToList();
-        var worst = word == Verdict.Good ? null : lines.FirstOrDefault();
+        var lines = Sorted(word, answer).ToList();
+        var worst = Worst(word, answer);
         var why = worst is null ? texts.Get("motion.why-other") : Why(worst, partOf, texts);
         var sentence = word switch
         {
@@ -162,14 +189,14 @@ internal static partial class MotionCard
         return text == "motion.why-slip" && WalkCard.Friction(line) is { } need ? BendingCard.With(texts.Get("walk.friction"), need) : BendingCard.With(texts.Get(text), Who(line, partOf, texts));
     }
 
-    private static string Who(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)
-        => Id().Match(line.Name) is { Success: true } found && partOf(Guid.Parse(found.Value)) is { Length: > 0 } name ? name : texts.Get("motion.a-part");
+    internal static string Who(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)
+        => IdOf(line) is { } found && partOf(found) is { Length: > 0 } name ? name : texts.Get("motion.a-part");
 
     private static string Line(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)
     {
         string kind = Known(Names, line.Name) ?? "motion.of-other";
         var name = BendingCard.With(texts.Get(kind), Who(line, partOf, texts));
-        var word = texts.Get(line.Verdict switch { Verdict.Good => "motion.word-good", Verdict.Refused => "motion.word-refused", Verdict.Depends => "motion.word-depends", _ => "motion.word-not-verified" });
+        var word = texts.Get(WordOf(line.Verdict));
         return line.Verdict == Verdict.Good && Value(line, Part) is { } part ? BendingCard.With(texts.Get("motion.line-part"), name, word, BendingCard.Number(Math.Ceiling(part * 100), "0"))
             : BendingCard.With(texts.Get("motion.line"), name, word);
     }

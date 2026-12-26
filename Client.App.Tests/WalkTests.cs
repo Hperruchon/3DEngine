@@ -130,12 +130,13 @@ public sealed class WalkTests
 
         void Keep(string label, int count)
         {
-            Assert.True(label == screen.Motion.Card!.Does?.Label, $"{label}: {screen.Motion.Card.Does?.Label}, {screen.Motion.Card.Sentence} {string.Join(" / ", screen.Motion.Card.Rows.Select(row => row.Text))}");
+            var foot = screen.Motion.Card!.Foot;
+            Assert.True(foot.Count > 0 && foot[^1].Label == label, $"{label}: {string.Join(", ", foot.Select(button => button.Label))}, {screen.Motion.Card.Sentence} {string.Join(" / ", screen.Motion.Card.Rows.Select(row => row.Text))}");
             // A low window shows the card folded.
-            if (!pieces.AnswerCard.ItemRectangles.ContainsKey(AnswerCard.DoesButton))
+            if (!pieces.AnswerCard.ItemRectangles.ContainsKey(AnswerCard.FootItem(foot.Count - 1)))
                 Tap(AnswerCard.FoldButton);
-            Tap(AnswerCard.DoesButton);
-            Assert.Null(screen.Motion.Card!.Does);
+            Tap(AnswerCard.FootItem(foot.Count - 1));
+            Assert.DoesNotContain(screen.Motion.Card!.Foot, button => button.Action is KeepRunAction);
             Assert.Equal(count, screen.Motion.Card.Rows[1].Text.Split('\n').Count(line => line.StartsWith("Essai gardé", StringComparison.Ordinal)));
         }
 

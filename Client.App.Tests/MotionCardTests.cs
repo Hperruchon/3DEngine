@@ -111,7 +111,7 @@ public sealed class MotionCardTests
         $$"""{"key":"{{value[0]}}","low":"{{value[1]}}","value":"{{value[1]}}","high":"{{value[1]}}","unit":"{{value[2]}}",{{(value.Length > 3 ? "\"condition\":\"7.4 V\"," : "")}}"state":"sheet","source":"Written for the test."}"""));
 
     // A wheel on a held block. Its motor turns it by 30 degrees, and the axis is upright: the weight asks nothing of the motor.
-    private static StartScreen Machine(uint width, uint height, bool phone, out Guid wheel, out SetMotionCommand orders)
+    internal static StartScreen Machine(uint width, uint height, bool phone, out Guid wheel, out SetMotionCommand orders)
     {
         var screen = new StartScreen(phone);
         screen.Size(width, height);
@@ -121,7 +121,7 @@ public sealed class MotionCardTests
         screen.Send(new AddMotorCommand
         {
             JointId = pivot,
-            SheetId = screen.Sent(new AddDataSheetCommand { Sheet = Servo }, "sheetId"),
+            SheetId = screen.Sent(new AddDataSheetCommand { Sheet = Sheet("k-test", "Test", "0.4", "0.3") }, "sheetId"),
         });
         var motion = new AddMotionCommand
         {
@@ -148,6 +148,14 @@ public sealed class MotionCardTests
             screen.Send(new SetBodyMassCommand { BodyId = body, Mass = "10", MassLow = "10", MassHigh = "10", State = "measured", Source = "Written for the test." });
             return body;
         }
+    }
+
+    internal static string Sheet(string key, string name, string stall, string rated)
+    {
+        var values = string.Join(',', new[] { $"stallTorque|{stall}|N.m|V", "stallAmps|3|A|V", "freeSpeed|750|1/min|V", "freeAmps|0.000001|A|V", $"ratedTorque|{rated}|N.m|V", "rotorInertia|0.000001|kg.m2", "gearRatio|1|1",
+            "holdFriction|0.000000001|N.m", "slideFriction|0.000000001|N.m", "gearLimit|100|N.m", "play|0.001|deg" }.Select(text => text.Split('|')).Select(value =>
+            $$"""{"key":"{{value[0]}}","low":"{{value[1]}}","value":"{{value[1]}}","high":"{{value[1]}}","unit":"{{value[2]}}",{{(value.Length > 3 ? "\"condition\":\"7.4 V\"," : "")}}"state":"sheet","source":"Written for the test."}"""));
+        return $$"""{"format":1,"family":"component","kind":"servo","key":"{{key}}","version":1,"name":"{{name}}","reference":"ST-3215-C046","values":[{{values}}]}""";
     }
 
     internal static bool Crosses(Vector4 one, Vector4 other) => one.X < other.Z && other.X < one.Z && one.Y < other.W && other.Y < one.W;
