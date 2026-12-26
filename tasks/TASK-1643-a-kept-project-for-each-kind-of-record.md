@@ -1,7 +1,7 @@
 ---
 id: 1643
 title: A kept project holds each kind of record
-status: Active
+status: Done
 phase: P0.515
 opened: 2026-12-26
 depends-on: [800]
@@ -56,7 +56,7 @@ A change of the saved form of a kind of record shows on a kept project.
 - 2026-12-26: the project was written by a temporary test that is not in the repository, then the two tests were proved by two planted faults.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.753
 
 ## Method
 Mechanical: the project file, its design, the lines of the README and the floor.
