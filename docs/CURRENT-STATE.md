@@ -2114,9 +2114,17 @@ Corrected in the sheet: cases 16, 18, 28, 30 and 31, and two rules of section 6.
 Not verified: no measure confirms the heat map. The sizes of the part bodies are supposed; they change only the low side. The high side of the chip leaves out about 3 K at 0.72 A (tracks, holes, spokes), and `PCB-16` says so for S10.3. No path with two layers and a via has a number.
 New tests: 0. New diagnostic codes: none. Open findings: none.
 
-## v0.818 — The calculation of a whole part has a memory limit, a progress and a stop (S8.9, TASK-1673)
+## v0.819 — The calculation of a whole part has a memory limit, a progress and a stop (S8.9, TASK-1673)
 
 `Front.cs` stores less and works on several threads. The forecast of the memory holds 5 %: 739 and 711 MB in use for a forecast of 737 MB, 430 and 440 MB for 445 and 457 MB.
 A study stops at most 0.27 s after the order, and it tells how many of its three grids have an answer.
 
 The large cases SOL-36, SOL-39 and SOL-58 pass in `eng/long-cases`. The phone did not run it ("pas essayé sur le téléphone"): the next stop row measures its memory. New tests: 1. New diagnostic codes: none. Open findings: none.
+
+## v0.820 — The app answers how far a whole part bends, and a person and an agent get the same file (S8.10, TASK-1674)
+
+The query `CheckStrength` reads a saved question of the kind `whole`: the held faces, and the forces or a motion (ADR-0837). It gives the bend with its error and one line for each unknown.
+With a motion, a coarse grid compares each different instant and three grids study the worst one. No line says "good": the stress waits for S8.6, and the word for S8.14. The window comes in S8.11.
+
+The review found a wrong bend (0.05 mm for 0.53 mm), a stop that was up to 5 s late, and two missing lines. Its second look found a long comparison with no progress, and no false "good". All are corrected.
+New tests: 25. New diagnostic codes: `W-STRENGTH-MEMORY`. Open findings: none. Not verified: the phone.

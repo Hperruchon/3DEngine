@@ -1,7 +1,7 @@
 ---
 id: 1674
 title: The strength of a whole part is a question of the app
-status: Active
+status: Done
 phase: S8.10
 opened: 2026-12-26
 depends-on: [1673]
@@ -55,11 +55,13 @@ A person or an agent asks how far a whole part bends and if it breaks, and both 
 ## Progress
 - 2026-12-26: the question, the query, its tests and the documents.
 - 2026-12-26: the review found four faults. The bend uses the worst of all instants, a stop ends the reading of the part, and two new lines tell a joint with no motor and a force on a held face.
-
 - 2026-12-26: the second look found no false "good". Instants with the same loads are compared one time, and the comparison shows its progress.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.820
 
 ## Method
 Mechanical: `CheckStrengthTests`.
+Judgement: the coarse grid only picks the worst instant. The bend and its error come from three grids at that instant.
+Self-review: another agent found one grave, three medium and three low faults. All are corrected, and its second look found no false "good".
+Weakest: the coarse grid can pick an instant that is near the worst one. No phone ran it.
