@@ -62,7 +62,9 @@ internal static class WirePathResults
 
     public static CommandHandlerResult Remove(RemoveWirePathCommand remove, Document document)
         => Paths(document).Any(path => path.Id == remove.WirePathId) ? MechanicsResults.Success("wirePathId", RecordChange.Removed<WirePathRecord>(remove.WirePathId))
-            : Invalid($"The project has no path with the id '{remove.WirePathId}'");
+            : NotFound(remove.WirePathId);
+
+    public static CommandHandlerResult NotFound(Guid id) => Invalid($"The project has no path with the id '{id}'");
 
     // The path of a wire or of its cable.
     public static WirePathRecord? Of(IDocumentView document, ConnectionRecord wire)

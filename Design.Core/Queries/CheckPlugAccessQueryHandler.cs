@@ -64,13 +64,7 @@ public sealed class CheckPlugAccessQueryHandler : IQueryHandler, ISplitQueryHand
         HashSet<ElectricInput> inputs = [.. Missing(part.Sheet, connector, body)];
         var passage = asked.HoleDiameter is { } diameter ? Hole(document, nets, part, connector, diameter, inputs) : null;
         inputs.UnionWith(part.Sheet.Supposed);
-        // The size of each drawn part decides if the way is free.
-        foreach (var sheet in nets.Parts.Where(one => one.Component.BodyId is { } id && MotionResults.BodyOf(document, id) is { } drawn && !away.Contains(drawn)).Select(one => one.Sheet))
-        {
-            if (sheet.Parts.Shape.Count(form => !sheet.HasForm(form)) > 0)
-                inputs.Add(sheet.Input("shape"));
-            inputs.UnionWith(sheet.Supposed.Where(input => input.Key == "shape"));
-        }
+        inputs.UnionWith(RoughShapes(document, nets.Parts, away));
         var isSupposed = inputs.Count > 0;
         return token =>
         {
@@ -84,8 +78,20 @@ public sealed class CheckPlugAccessQueryHandler : IQueryHandler, ISplitQueryHand
 
     private static PlugWay Capped(PlugWay way, bool isSupposed) => isSupposed && way.Verdict == Verdicts.Token(Verdict.Good) ? way with { Verdict = Verdicts.Token(Verdict.Depends) } : way;
 
+    // The size of each drawn part decides if a way is free: the shapes with a number that is missing or supposed.
+    internal static IEnumerable<ElectricInput> RoughShapes(Document document, IReadOnlyList<ElectricPart> parts, IReadOnlyCollection<BodyRecord> away)
+    {
+        foreach (var sheet in parts.Where(one => one.Component.BodyId is { } id && MotionResults.BodyOf(document, id) is { } drawn && !away.Contains(drawn)).Select(one => one.Sheet))
+        {
+            if (sheet.Parts.Shape.Any(form => !sheet.HasForm(form)))
+                yield return sheet.Input("shape");
+            foreach (var input in sheet.Supposed.Where(input => input.Key == "shape"))
+                yield return input;
+        }
+    }
+
     // Each number of the place that nobody gave. The body is missing when the part has none, or when it is not the shape of the sheet.
-    private static IEnumerable<ElectricInput> Missing(ElectricSheet sheet, SheetConnector connector, BodyRecord? body)
+    internal static IEnumerable<ElectricInput> Missing(ElectricSheet sheet, SheetConnector connector, BodyRecord? body)
     {
         var plug = connector.Plug;
         (string Name, string? Text)[] members =

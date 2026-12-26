@@ -218,6 +218,7 @@ public static class HandlerCatalog
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634
         new GetComponentBodyStepsQueryHandler(), // ADR-0409 item 2, TASK-0825
         new CheckPlugAccessQueryHandler(), // ADR-0828, TASK-1661
+        new CheckWirePathQueryHandler(), // ADR-0834, TASK-1670
         new CheckBoxHeatQueryHandler(), // ADR-0828 item 6, TASK-1661
         new GetElectricNetsQueryHandler(), // ADR-0813 item 8, TASK-1635
         new GetWirePathsQueryHandler(), // ADR-0834 item 4, TASK-1669

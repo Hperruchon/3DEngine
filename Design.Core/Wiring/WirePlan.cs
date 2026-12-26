@@ -52,7 +52,7 @@ internal sealed record WirePlan(
             ? new ElectricSheet(id, DataSheetText.Read(record.Text).Sheet!, DataValues.InEffect(record)) : null)];
 
     // The largest radius that one of the wires needs. One wire with no known size gives no radius.
-    private static (double? Radius, string? From) SheetRadius(Document document, WirePathRecord path)
+    internal static (double? Radius, string? From) SheetRadius(Document document, WirePathRecord path)
     {
         List<(double? Radius, string From)> each = [.. Sheets(document, path).Select(sheet => sheet?.Number("bendRadius").High is { } own ? (own, "sheet")
             : ((double?)(DiametersOfBend * sheet?.Number("outerDiameter").High), "diameter"))];
