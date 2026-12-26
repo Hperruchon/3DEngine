@@ -1,7 +1,7 @@
 ---
 id: 1681
 title: The list of connections, the ready-made cable and « Corriger »
-status: Active
+status: Done
 phase: S5.10
 opened: 2026-12-26
 depends-on: [1679]
@@ -56,10 +56,16 @@ Row S5.10 of `docs/design/order.md`. The tool « Câbler » lists the connection
 - 2026-12-26: The second look found no false "good". Its three false "refused" (a second plus pin, a wire with a missing length) are corrected, with two more inputs.
 - 2026-12-26: The window has the list with its count of refused connections, the ready-made cable, and « Corriger » with a thicker wire, one wire for each motor and another fuse.
 
+- 2026-12-26: The documents say what the window does now.
+
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.816
 
 ## Method
 
 - Mechanical: one table holds the inputs of E294 and the same numbers in order. One planted fault: the direction of a current is forgotten, and the table fails.
+- Pictures: 18, at three sizes. The list, a wire that depends and the corrections were looked at.
+- Weakest: « Corriger » knows three kinds of correction. Case 9 has none of them, and the page says so. The library has no sheet of a ready-made cable.
+- Not verified: the real phone.
+Self-review: read the whole diff. The window calculates no word: each word of a correction comes from `CheckElectric` on a copy. The line of a short circuit now says "no wire joins plus and minus directly", so it does not disagree with the line of the fuse.

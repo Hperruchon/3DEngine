@@ -2083,3 +2083,13 @@ The card of a joint has its transmission, its motor and its springs. The window 
 Proofs, on Windows only: `DriveToolTests` presses each target at three sizes, and 30 pictures. Not tried on the real phone. The window has no field for the direction of a spring, a second motor of a joint, or a chain of transmissions.
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
+
+## v0.815 — The list of connections, the ready-made cable and « Corriger » (S5.10, TASK-1681)
+
+The tool « Câbler » counts the refused connections, joins two plugs with one cable, and tries at most three corrections on a copy of the project. Each one shows its words before and after. None adds a refusal or a "not verified".
+
+The check compares a fuse with each wire behind it, and adds the currents of the pins of a card. E294 is corrected: exchanged sides or a negative current never give "good".
+
+Proofs, on Windows only: cases 9, 13, 20 and 27 in the test window, 18 pictures. Two reviews found five false "good"; each input is a test. Case 9 has no simple correction, and the page says so. Not tried on the real phone.
+
+New tests: 37. New diagnostic codes: none. Open findings: none.
