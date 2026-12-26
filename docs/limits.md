@@ -183,7 +183,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   thickness of the wall in one example (E299).
 - `SetJointValue` does not move the joint that a transmission drives, and no message says so (E306).
 - The order of assembly supposes that no part bends, with two exceptions: the arms of `CutForLid` (ADR-0618), and a pin with the function `press` along its axis (ADR-0620). So it says that a drawn clip is stuck.
-  A pressed pin is also stuck when it has no function, or when its axis is not an axis of the project.
+  A pressed pin is also stuck when it has no function, when its axis is not an axis of the project, or when it has a head less than about 1 % larger than itself.
   A body in the place of an arm at the start keeps the arm straight, also when this body can leave first. Then the lid can be "stuck".
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).

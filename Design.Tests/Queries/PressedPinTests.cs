@@ -62,6 +62,23 @@ public sealed class PressedPinTests
         Assert.Equal(!atEachEnd, (await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Complete);
     }
 
+    // The heads that are a little larger than the pin, as the review of the row found them: the ring for the pin must not let them pass.
+    [NativeManifoldTheory]
+    [InlineData(3, 2.989, 3.002)]
+    [InlineData(3, 2.989, 3.014)]
+    [InlineData(60, 59.96, 60.07)]
+    [InlineData(60, 59.96, 60.2)]
+    [InlineData(60, 59.96, 60.4)]
+    public async Task A_Head_A_Little_Larger_Than_The_Pin_Does_Not_Go_Through(double pin, double hole, double head)
+    {
+        using var objects = new PlantedObjects();
+        var knuckle = await objects.Cut(await objects.Bar(pin * 2, 0, 0, 0, 8), await objects.Bar(hole, 0, 0, -1, 9));
+        var bar = await objects.Joined(await objects.Bar(pin, 0, 0, -8, 22), await objects.Bar(head, 0, 0, 20, 22), await objects.Bar(head, 0, 0, -8, -6));
+        await CheckFitsTests.Fit(objects, FitRecord.Press, await Round(objects, knuckle, hole / 2, 0.001), await Round(objects, bar, pin / 2, 0.0005));
+
+        Assert.False((await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Complete);
+    }
+
     private static async Task<Guid> Knuckle(PlantedObjects objects, double hole)
         => await objects.Cut(await objects.Bar(7, 0, 0, 0, 8), await objects.Bar(hole, 0, 0, -1, 9));
 
@@ -72,10 +89,10 @@ public sealed class PressedPinTests
     }
 
     // The name of the face around the z axis with a radius.
-    private static async Task<string> Round(PlantedObjects objects, Guid body, double radius)
+    private static async Task<string> Round(PlantedObjects objects, Guid body, double radius, double within = 0.02)
     {
         var tag = (await objects.Solid(body)).Polygons.First(polygon => polygon.Plane.Normal.Z.IsZero
-            && polygon.Vertices.All(point => Math.Abs(Math.Sqrt((point.X.ToDouble() * point.X.ToDouble()) + (point.Y.ToDouble() * point.Y.ToDouble())) - radius) < 0.02)).Tag;
+            && polygon.Vertices.All(point => Math.Abs(Math.Sqrt((point.X.ToDouble() * point.X.ToDouble()) + (point.Y.ToDouble() * point.Y.ToDouble())) - radius) < within)).Tag;
         return $"face:{tag.Feature}:{tag.Element}";
     }
 }

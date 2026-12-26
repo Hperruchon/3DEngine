@@ -16,6 +16,9 @@ internal static class PressedPins
     // The facets of a full turn are at 0.9988 of the radius, so a ring to this part of the radius of the pin holds the whole pin with a gap.
     private const double Past = 1.005;
 
+    // Two lengths that differ by less are one length.
+    private const double Same = 1e-6;
+
     // The rule of a direct angle, as for the way of a lid.
     private const double Turned = 1e-9;
 
@@ -36,6 +39,8 @@ internal static class PressedPins
             if (index < 0 || along.Where((_, i) => i != index).Any(part => Math.Abs(part) > Turned))
                 continue;
             var key = (holeId, pinId, index);
+            if (HasAStopInTheRing(gap, index, solidOf(holeId)!, solidOf(pinId)!))
+                continue;
             var solid = open.GetValueOrDefault(key) ?? solidOf(holeId)!;
             foreach (var ring in Rings(gap, index))
                 solid = PlanarBoolean.Subtract(solid, ring, ct) ?? solid;
@@ -48,7 +53,7 @@ internal static class PressedPins
     // A ring from the facets of the hole to a little past the pin, one for each wall of the hole. A chamfer at the end of the wall is also in it.
     private static IEnumerable<KernelSolid> Rings(RoundGap gap, int index)
     {
-        var (inner, outer) = (gap.Hole.Facet * 0.9999, Math.Max(gap.Shaft.Radius, gap.Hole.Radius) * Past);
+        var (inner, outer) = Limits(gap);
         var past = Rational.FromDouble(outer - inner);
         double[] centre = [gap.Hole.Curve.Base.X.ToDouble(), gap.Hole.Curve.Base.Y.ToDouble(), gap.Hole.Curve.Base.Z.ToDouble()];
         var frame = new LidFrame(((index + 1) % 3, 1), (index, 1));
@@ -60,6 +65,32 @@ internal static class PressedPins
             if (PlanarBoolean.Subtract(Bar(outer, (from, to)), Bar(inner, (from - 1, to + 1))) is { } ring)
                 yield return ring;
         }
+    }
+
+    private static (double Inner, double Outer) Limits(RoundGap gap) => (gap.Hole.Facet * 0.9999, Math.Max(gap.Shaft.Radius, gap.Hole.Radius) * Past);
+
+    // The ring is a little larger than the pin. A head that is only so much larger than the pin, or a smaller edge just after the hole, would go through
+    // with it. Then the hole stays closed and the pin is stuck. A face of the pin counts by its largest radius: a cut of the kernel puts points in the
+    // middle of the face of a large head, and no edge is there.
+    private static bool HasAStopInTheRing(RoundGap gap, int index, KernelSolid hole, KernelSolid pin)
+    {
+        var (inner, outer) = Limits(gap);
+        IEnumerable<(FaceTag Face, double Along, double Radius)> Of(KernelSolid solid, RoundFace round)
+        {
+            double[] centre = [round.Curve.Base.X.ToDouble(), round.Curve.Base.Y.ToDouble(), round.Curve.Base.Z.ToDouble()];
+            return solid.Polygons.SelectMany(polygon => polygon.Vertices, (polygon, point) =>
+            {
+                double[] at = [point.X.ToDouble(), point.Y.ToDouble(), point.Z.ToDouble()];
+                var (one, two) = (at[(index + 1) % 3] - centre[(index + 1) % 3], at[(index + 2) % 3] - centre[(index + 2) % 3]);
+                return (polygon.Tag, at[index], Math.Sqrt((one * one) + (two * two)));
+            });
+        }
+
+        var walls = Walls(gap.Hole, index);
+        var past = outer - inner + Same;
+        bool After(double at) => walls.Exists(wall => (at > wall.High + Same && at < wall.High + past) || (at < wall.Low - Same && at > wall.Low - past));
+        return Of(pin, gap.Shaft).GroupBy(point => point.Face, point => point.Radius).Select(face => face.Max()).Any(radius => radius > gap.Shaft.Radius + Same && radius < outer * Past)
+            || Of(hole, gap.Hole).Any(point => point.Radius > inner * 0.999 && point.Radius < gap.Hole.Radius - Same && After(point.Along));
     }
 
     // The lengths of the wall along the axis. One hole through two knuckles has two walls, and the material between them stays.

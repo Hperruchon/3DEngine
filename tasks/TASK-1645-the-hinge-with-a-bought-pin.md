@@ -92,3 +92,5 @@ Self-review: I read the diff of each file. The read found that two sizes of the 
 - 2026-12-26: opened on the branch `b5-8-hinge`. A judge with its own solids and formulas compares the hinge with random sizes and directions. Four planted faults
   on the word are caught. The tests did not see two of them first, so a head of 3.1 mm and a pin of 3.01 mm hold them now. A fifth one, one ring through two knuckles,
   changes no word: it opens only what is within 0.01 mm of the pin.
+- 2026-12-26: the review found one high fault. The ring for the pin is 0.5 % larger than the pin, so a head of 60.2 mm on a pin of 60 mm left. Now such a head keeps
+  the hole closed and the pin is stuck. Five heads of the review are a test.

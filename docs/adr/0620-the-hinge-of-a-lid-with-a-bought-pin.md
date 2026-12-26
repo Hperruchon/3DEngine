@@ -44,7 +44,8 @@ pressed into the box. The pin is larger than its hole, so the two solids overlap
    the drawn tightening as in its range. The axis must be an axis of the Document. The pair stops each other move. A pair with no function, with another function or with
    a wrong tightening keeps its overlap, and it stops each move.
 2. **The pin at the size of the hole.** For this move the hole gets the size of the pin, and only on the length of its own wall. A head, a closed end, the material
-   between two knuckles and each other hole keep their size.
+   between two knuckles and each other hole keep their size. The facets of a round face need a space of 0.5 % around the pin. When the pin has a head, or the hole a smaller
+   edge, inside this space, the hole stays closed and the pin is stuck.
 3. **The kind `hinge` (amends ADR-0616 item 1).** `CutForLid` and `SetLid` take `pinDiameter`, `pinLength`, `knuckleDiameter`, `knuckleWidth`, `knuckleCount`, `lidHeight` and
    `wall`. The five sizes of the slide become optional. Each kind needs its own sizes, and a size of the other kind is refused. The body is a whole box, hollow or not. The box
    keeps its outside. The direction gives the side of the hinge. The lid is a cap of the same outside, and its difference of length goes to the side with no hinge.
@@ -77,6 +78,7 @@ Bad:
 
 - The hole of the box cannot be the parent of a joint, because the kernel gives no axis to a round face that a later step makes. The pin is the parent.
 - The check does not say how strong the pin holds, and no check says that the weight keeps the lid closed (row B11.15).
+- A pin with a head less than about 1 % larger than itself is stuck, also when it can leave on the other side.
 - A pin whose axis is not an axis of the Document keeps its overlap, and it is "stuck".
 
 ## History
