@@ -49,7 +49,8 @@ public readonly record struct PointStress(Vector3D PlaceMm, SymmetricMatrix Stre
 // Highest: the place where the stress can be the highest, of the places that have a number. NotKnown: each reason that takes the number away, and the place where the finest grid
 // shows the most there. A place that cannot be the highest
 // one is not there. While NotKnown has a line, Highest is not the highest stress of the part, and nobody says "good" from it.
-public sealed record HighestStress(PointStress? Highest, IReadOnlyList<(SolidFault Why, Vector3D PlaceMm)> NotKnown);
+// NotReadMm: nobody reads a stress up to this distance from a support, along each axis. It is two times the largest brick of the first grid there, or 0 with no support.
+public sealed record HighestStress(PointStress? Highest, IReadOnlyList<(SolidFault Why, Vector3D PlaceMm)> NotKnown, double NotReadMm);
 
 // Reads the stress of one part on three grids, the coarsest first (docs/design/sheets/resistance.md, section B6, and ADR-0835).
 // pushMPa: the force on each mm2 of a surface point of the finest grid, or null where nobody knows it, as on a support. nearSupport: the reason of a brick of the first grid. layers: as in SolidQuestion.
@@ -141,18 +142,27 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
     public PointStress? At(SurfacePoint point, out SolidFault? fault)
     {
         fault = PlaceFault(point);
-        return fault is null && Read(point) is var reading ? Judge(point, reading, scale ??= Highest().Scale, out fault) : null;
+        return fault is null && Read(point) is var reading ? Judge(point, reading, scale ??= Highest(default).Scale, out fault) : null;
     }
 
-    // Looks at the point of each face in each brick where the finest grid shows the most, and at the middle of each brick, thus also under a push on a small place.
-    public HighestStress HighestOfPart() => Highest().Answer;
+    // The stress at the point of the grid nearest to a place on the surface of its brick: the push is known at the points of the grid only.
+    internal PointStress? Near(int brick, Vector3D placeMm, Vector3D outward, out SolidFault? fault) => At(faces.Value[brick].Where(face => face.Outward.Dot(outward) >= SameDirection)
+        .SelectMany(face => face.Points).DefaultIfEmpty(new(brick, placeMm, outward, 0)).MinBy(point => (point.PlaceMm - placeMm).Length()), out fault);
 
-    private (HighestStress Answer, double Scale) Highest()
+    // Looks at the point of each face in each brick where the finest grid shows the most, and at the middle of each brick, thus also under a push on a small place.
+    public HighestStress HighestOfPart(CancellationToken stop = default)
+    {
+        (var answer, scale) = Highest(stop);
+        return answer;
+    }
+
+    private (HighestStress Answer, double Scale) Highest(CancellationToken stop)
     {
         var grid = grids[2];
         var middles = Enumerable.Range(0, grid.CopyCount).Where(grid.IsFull).Select(copy => new[] { new SurfacePoint(copy, grid.MiddleMm(copy), default, 0) }).Where(point => grid.IsIn(point[0].Brick, point[0].PlaceMm));
         var read = faces.Value.SelectMany(brick => brick.Select(face => face.Points)).Concat(middles).Select(points =>
         {
+            stop.ThrowIfCancellationRequested();
             var most = points.MaxBy(point => new PointStress(default, fields[2].Smooth(point.Brick, point.PlaceMm), 0).SizeMPa);
             return (Point: most, Fault: points.Select(PlaceFault).FirstOrDefault(fault => fault is not null), Reading: Read(most));
         }).ToList();
@@ -171,7 +181,9 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
         // A place where only the grids do not agree takes nothing away when its largest error leaves it under the highest stress. A value that is not a number is not under it.
         var notKnown = noNumber.Where(one => !(one.IsOfTheGrids && new PointStress(default, one.Reading.Third, one.Reading.SlowestErrorMPa).AtMostMPa <= highest?.AtMostMPa))
             .GroupBy(one => one.Why).OrderBy(same => same.Key).Select(same => (same.Key, same.MaxBy(one => one.Reading.SizeMPa).Point.PlaceMm));
-        return (new(highest, [.. notKnown]), largest);
+        var notRead = nearSupport is null ? 0 : 2 * Enumerable.Range(0, grids[0].CopyCount).Where(copy => grids[0].IsFull(copy) && nearSupport(copy) is not null)
+            .Select(copy => grids[0].SizeMm(copy)).Select(size => Math.Max(size.X, Math.Max(size.Y, size.Z))).DefaultIfEmpty(0).Max();
+        return (new(highest, [.. notKnown], notRead), largest);
     }
 
     private Reading Read(SurfacePoint point)

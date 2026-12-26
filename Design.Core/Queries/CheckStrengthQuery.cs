@@ -24,8 +24,8 @@ public static class StrengthWords
     // The word is "not verified" because nobody gives the largest bend that is permitted.
     public const string NoLimit = "no-limit";
 
-    // The line that says if the part breaks. The highest stress is not known, or it is known and nothing judges it yet: the fold of a thin part and the tested list are missing (row S8.14).
-    public const string StressNotVerified = "stress-not-verified", StressNotJudged = "stress-not-judged";
+    // The line that says if the part breaks. The highest stress is not known: a part has places with no number beside a support, and a motion has instants that nobody calculated.
+    public const string StressNotVerified = "stress-not-verified";
     public const string StrengthMissing = "strength-missing";
 
     public const string NoBody = "no-body", NotClosed = "not-closed", FaceGone = "face-gone", FaceNotFound = "face-not-found", LargeBend = "large-bend";
@@ -51,9 +51,9 @@ public static class StrengthWords
         PlaceX = "place-x", PlaceY = "place-y", PlaceZ = "place-z", Force = "force", Weight = "weight", Instant = "instant", Instants = "instants", GridsDone = "grids-done", GridsInAll = "grids-in-all",
         InPlane = "strength-in-plane", Across = "strength-across", Slip = "strength-slip";
 
-    // The highest stress of the part, how far it can be from the one with no grid error, and the most that it can be. StressWhereKnown takes the place of Highest when a place has no number:
-    // it is the highest one of the other places only.
-    public const string Highest = "highest-stress", StressWhereKnown = "stress-where-known", StressError = "stress-error", StressHigh = "stress-high";
+    // The highest stress of the places that have a number, how far it can be from the one with no grid error, and their sum. It is no limit for the part: beside a support, up to NotReadUpTo
+    // along each axis, nobody reads a stress, and it is often the highest one.
+    public const string StressWhereKnown = "stress-where-known", StressError = "stress-error", StressHigh = "stress-high", NotReadUpTo = "not-read-up-to";
 
     // The self check: the forces of the supports against the forces of the question and the weight of the drawn volume.
     public const string SupportsBalance = "supports-balance";

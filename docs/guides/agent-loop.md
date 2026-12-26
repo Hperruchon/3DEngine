@@ -107,7 +107,7 @@ refused, or an answer does not have its shape, the test fails.
   or `slides` for a face that only pushes, or `pin` for a hole on a pin. `forces`: `[{"face":{...},"x":"0","y":"0","z":"-10"}]`, in N along the axes of the project. The app adds the weight, downward.
   With `motionId` the forces come from the motion, and `forces` gives only the faces of joints that have none: `{"face":{...},"joint":"<id>"}`. Start `CheckStrength` with the `strengthCheckId` as a run,
   because it takes from seconds to minutes. The line `bend` has the movement, its error, the three grids and the place. The line `strength` has the largest stress that is known, its error and its place, and each
-  line `stress` says where the stress is not known, and why. No line judges the stress: never say that the part holds (ADR-0837).
+  line `stress` says where the stress is not known, and why. `stress-high` is no limit for the part: `not-read-up-to` gives the distance from a support where nobody reads a stress. No line judges the stress: never say that the part holds (ADR-0837).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of

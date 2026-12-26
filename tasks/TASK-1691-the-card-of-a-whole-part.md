@@ -46,6 +46,7 @@ A person sees how far a whole part bends, where it is loaded most, and what the 
 
 ## Progress
 - 2026-12-26: the stress is in the answer.
+- 2026-12-26: the answer in memory has the picture of the bent part, and the four findings of the review are corrected.
 
 ## Method
 Self-review: the stress is compared with the formula of a bar at the place that the answer names.

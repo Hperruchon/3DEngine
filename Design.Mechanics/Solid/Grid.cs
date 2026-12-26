@@ -151,6 +151,14 @@ public sealed class Grid
     internal bool IsIn(int copy, Vector3D placeMm) => solid is null || pieces[copy]!.Weights is null
         || pieces[copy]!.Blocks.Exists(block => block.Faces.All(face => (placeMm - block.Corners[face.Corners[0]]).Dot(face.Outward) <= 0));
 
+    // The copies whose material has this place.
+    internal IEnumerable<int> CopiesAt(Vector3D placeMm)
+    {
+        return copiesOf[Brick(Along(0, placeMm.X), Along(1, placeMm.Y), Along(2, placeMm.Z))].Where(copy => IsIn(copy, placeMm));
+
+        int Along(int direction, double at) => Array.BinarySearch(lines[direction], at) is var found && found >= 0 ? Math.Min(found, Bricks(direction) - 1) : Math.Clamp(~found - 1, 0, Bricks(direction) - 1);
+    }
+
     internal int Bricks(int direction) => lines[direction].Length - 1;
 
     private int BrickCount => Bricks(0) * Bricks(1) * Bricks(2);

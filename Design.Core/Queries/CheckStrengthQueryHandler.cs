@@ -216,29 +216,29 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
     }
 
     private static CalculationAnswer Answer(IReadOnlyList<ResultLine> lines, CheckBendingQueryHandler.Matter? matter, WholePart.Bend? bend = null)
-        => new([.. lines, .. Unknown(bend), Strength(matter?.Strength, bend)]) { NotCounted = StrengthWords.NotCounted, SelfChecks = bend?.Check is { } check ? [check] : [] };
+        => new([.. lines, .. Unknown(bend), Strength(matter?.Strength, bend)]) { NotCounted = StrengthWords.NotCounted, SelfChecks = bend?.Check is { } check ? [check] : [], Picture = bend?.Picture };
 
     // One line for each thing that takes the highest stress away, with the most loaded place that has it.
     private static IEnumerable<ResultLine> Unknown(WholePart.Bend? bend)
     {
         foreach (var (why, place) in bend?.Stress?.NotKnown ?? [])
-            yield return new(StrengthWords.Stress, Verdict.NotVerified, StrengthWords.Of(why), Place(place));
+            yield return new(StrengthWords.Stress, Verdict.NotVerified, StrengthWords.Of(why),
+                why == SolidFault.BesideASupport ? [.. Place(place), new(StrengthWords.NotReadUpTo, bend!.Stress!.NotReadMm, "mm")] : Place(place));
         if (bend?.AtInstant is var (seconds, compared))
             yield return new(StrengthWords.Stress, Verdict.NotVerified, StrengthWords.OneInstant, [new(StrengthWords.Instant, seconds, "s"), new(StrengthWords.Instants, compared, "1")]);
     }
 
-    // Does the part break? The line gives the highest stress and the low side of what the print holds, and it compares nothing. "Good" also needs the fold of a thin part and the tested
+    // Does the part break? The line gives the highest stress that has a number and the low side of what the print holds, and it compares nothing. "Good" also needs the fold of a thin part and the tested
     // list (row S8.14).
     private static ResultLine Strength(LayerStrength? holds, WholePart.Bend? bend)
     {
-        var isKnown = bend is { AtInstant: null, Stress: { Highest: not null, NotKnown.Count: 0 } };
         List<ResultNumber> numbers = [];
         if (holds is not null)
             numbers.AddRange([new(StrengthWords.InPlane, holds.InPlane.Low!.Value, "MPa"), new(StrengthWords.Across, holds.Across.Low!.Value, "MPa"), new(StrengthWords.Slip, holds.Slip.Low!.Value, "MPa")]);
         if (bend?.Stress?.Highest is { } most)
-            numbers.AddRange([new(isKnown ? StrengthWords.Highest : StrengthWords.StressWhereKnown, most.SizeMPa, "MPa"), new(StrengthWords.StressError, most.AtMostMPa - most.SizeMPa, "MPa"),
+            numbers.AddRange([new(StrengthWords.StressWhereKnown, most.SizeMPa, "MPa"), new(StrengthWords.StressError, most.AtMostMPa - most.SizeMPa, "MPa"),
                 new(StrengthWords.StressHigh, most.AtMostMPa, "MPa"), .. Place(most.PlaceMm)]);
-        return new(StrengthWords.Strength, Verdict.NotVerified, holds is null ? StrengthWords.StrengthMissing : isKnown ? StrengthWords.StressNotJudged : StrengthWords.StressNotVerified, numbers);
+        return new(StrengthWords.Strength, Verdict.NotVerified, holds is null ? StrengthWords.StrengthMissing : StrengthWords.StressNotVerified, numbers);
     }
 
     private static ResultNumber[] Place(Vector3D place) => [new(StrengthWords.PlaceX, place.X, "mm"), new(StrengthWords.PlaceY, place.Y, "mm"), new(StrengthWords.PlaceZ, place.Z, "mm")];
