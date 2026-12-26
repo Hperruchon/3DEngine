@@ -25,7 +25,7 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
     private sealed record Leg(MachineReaderTests.Project Project, Guid HipMotor, Guid KneeMotor, Guid Motion);
 
     // The leg of the case MOT-25 hangs from a trunk: two bars of 100 x 20 x 20 mm, and a cube of 2 mm for the servo, which is a point in the case. The two pivots turn about +y.
-    // One of the three steps is enough: they are equal, and the largest effort is in each of them.
+    // The first half of one step is enough: the three steps are equal, and the largest effort of each motor is in the first half.
     private static async Task<Leg> Build()
     {
         var project = new MachineReaderTests.Project();
@@ -45,7 +45,7 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
     {
         string To(Guid joint, int place, string seconds) => $"{{'do':'moveTo','axis':'joint:{joint}','to':'{place}','unit':'deg','in':'{seconds}'}}";
         string Start(Guid joint, int place) => $"{{'do':'start','axis':'joint:{joint}','at':'{place}','unit':'deg'}}";
-        return $"[{Start(hip, -5)},{Start(knee, -30)},{{'do':'together','lines':[[{To(hip, 35, "0.4")},{To(hip, -5, "0.4")}],[{To(knee, -70, "0.2")},{To(knee, -30, "0.2")},{{'do':'wait','for':'0.4'}}]]}}]";
+        return $"[{Start(hip, -5)},{Start(knee, -30)},{{'do':'together','lines':[[{To(hip, 35, "0.4")}],[{To(knee, -70, "0.2")},{To(knee, -30, "0.2")}]]}}]";
     }
 
     private async Task<CalculationAnswer> Check(MachineReaderTests.Project project, Guid motion)

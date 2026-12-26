@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Design.Contracts;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Contracts.Sketch;
@@ -21,6 +22,7 @@ internal sealed class ObjectFile : IDisposable
     private readonly Dictionary<string, List<Guid>> _bodies = [];
     private readonly Dictionary<Guid, string> _fits = [];
     private readonly Dictionary<string, double> _volumes = [];
+    private readonly Dictionary<string, object> _answers = [];
     private readonly bool _family;
 
     private ObjectFile(string name, string? fault)
@@ -72,8 +74,17 @@ internal sealed class ObjectFile : IDisposable
 
     public string FunctionOf(FitLine line) => line.FitId is { } id ? _fits[id] : "no function";
 
+    // The answer to a question. The same question on the same version of the Document has the same answer, so the calculation runs one time.
+    public async Task<T> Asked<T>(Query query) where T : class
+    {
+        var question = $"{await _objects.Session.Read((document, _) => document.Version)} {JsonSerializer.Serialize(query with { QueryId = Guid.Empty }, query.GetType())}";
+        if (!_answers.TryGetValue(question, out var answer))
+            _answers.Add(question, answer = await _objects.Asked<T>(query));
+        return (T)answer;
+    }
+
     // The lines of CheckFits below the name of their function in the file.
-    public async Task<ILookup<string, FitLine>> Fits() => (await _objects.Asked<FitsCheckInfo>(new CheckFitsQuery())).Lines.ToLookup(FunctionOf);
+    public async Task<ILookup<string, FitLine>> Fits() => (await Asked<FitsCheckInfo>(new CheckFitsQuery())).Lines.ToLookup(FunctionOf);
 
     // The face of a part at a point, with its normal outside the part.
     public async Task<DatumReference> FaceAt(string part, double x, double y, double z, double nx, double ny, double nz)
@@ -285,8 +296,18 @@ internal sealed class ObjectFile : IDisposable
         return fit;
     }
 
-    // What CheckFits says about the first place of a function when one of its two parts has another size. The new body is in the same place, and the drawn one stays.
-    public async Task<FitLine> WithSize(string function, string part, string step, string shape, double size)
+    // What CheckFits says about the first place of each function when one of its two parts has another size. The new body is in the same place, and the drawn one
+    // stays. One check answers for all the sizes, as each new body has its own function.
+    public async Task<List<FitLine>> WithSizes(IEnumerable<(string Function, string Part, string Step, string Shape, double Size)> sizes)
+    {
+        List<Guid> fits = [];
+        foreach (var (function, part, step, shape, size) in sizes)
+            fits.Add(await WithSize(function, part, step, shape, size));
+        var lines = fits.Count == 0 ? [] : (await Asked<FitsCheckInfo>(new CheckFitsQuery())).Lines;
+        return [.. fits.Select(fit => lines.Single(line => line.FitId == fit))];
+    }
+
+    private async Task<Guid> WithSize(string function, string part, string step, string shape, double size)
     {
         var changed = JsonNode.Parse(_steps[step].GetRawText())!;
         changed[shape]![0] = size;
@@ -294,8 +315,7 @@ internal sealed class ObjectFile : IDisposable
         var (x, y) = Places(element)[0];
         var body = await Shape(element);
         body = (x, y) == (0, 0) ? body : await _objects.Moved(body, x, y, 0);
-        var fit = await Function(Lines("functions")[function], 0, name => name == part ? body : _bodies[name][0]);
-        return (await _objects.Asked<FitsCheckInfo>(new CheckFitsQuery())).Lines.Single(line => line.FitId == fit);
+        return await Function(Lines("functions")[function], 0, name => name == part ? body : _bodies[name][0]);
     }
 
     private async Task<Guid> Added(string name, AddFitCommand command)

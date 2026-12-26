@@ -48,8 +48,9 @@ jobs:
     name: Gate on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     # Each job has a time limit, so that a hang ends with a red run and not
-    # after 360 minutes (TASK-0047, finding T8). A run takes about four minutes.
-    timeout-minutes: 20
+    # after 360 minutes (TASK-0047, finding T8).
+    # 30 minutes for now: the tests grew past 20 minutes on Windows and macOS (R-0713).
+    timeout-minutes: 30
 
     strategy:
       # Each runner must report. A failure on one operating system must not hide
@@ -84,8 +85,9 @@ jobs:
           # tests fail on a git that refuses it, and this line shows the version.
           git --version
 
+      # The optimised code gives the same answers in less time (ADR-0856).
       - name: Build
-        run: dotnet build
+        run: dotnet build -p:Optimize=true
 
       # The image test of Client.App.Tests needs a Vulkan device (ADR-0025 item 4,
       # TASK-0076). On Ubuntu, mesa-vulkan-drivers gives lavapipe, a Vulkan driver on

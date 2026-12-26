@@ -375,6 +375,7 @@ names. Do not read all of them.
 | [0837](0837-the-question-about-a-whole-part.md) | The question about a whole part keeps its faces and forces as text, and it never says "good" by itself | Accepted | Contracts, calculation, strength | 0814, 0832 | — |
 | [0846](0846-the-marks-of-the-floor-come-from-a-query.md) | The marks of the floor in the window come from a query | Accepted | Clients, queries | — | — |
 | [0849](0849-a-rigid-machine-that-slides-can-be-good.md) | A rigid machine that slides on the floor can be "good", when each friction, bounce and order of the shocks gives the same answer | Accepted | Calculation, queries | 0843 | — |
+| [0856](0856-github-tests-the-optimised-code.md) | GitHub tests the optimised code | Accepted | Process, tests | — | — |
 
 ## Topics
 

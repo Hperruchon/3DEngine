@@ -42,6 +42,7 @@ public sealed class TestStepTests
     public void The_Test_Step_Collects_A_Crash_Dump_On_Each_System()
     {
         var test = Step("Test");
+        Assert.Contains("run: dotnet build -p:Optimize=true", Step("Build"), StringComparison.Ordinal); // ADR-0856
         Assert.Contains("--blame-hang-timeout 2m --blame-hang-dump-type none --blame-crash --blame-crash-dump-type mini \\", test, StringComparison.Ordinal);
         // TASK-0614 (the owner, 2026-12-20, Q1 A): the one use of the system is the filter of the tests of one system; the one call
         // of dotnet test, with its flags of the dumps, runs on each system.

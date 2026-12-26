@@ -2306,3 +2306,14 @@ Local result on Windows, with pictures at 1440 x 900, 384 x 823 and 360 x 640, o
 The last run of `main`, 51994251393, has no failed test: its Windows job stopped at its limit of 20 minutes. The run before it needed 17 minutes, so the tests are near the limit.
 
 New tests: 10. New diagnostic codes: none. Open findings: none.
+
+## v0.840 — The tests are faster, and GitHub tests the optimised code (P0.534, TASK-1699)
+
+The jobs "Gate" of Windows and macOS stopped at 20 minutes since v0.834, with no failed test. The limit is 30 minutes for now (R-0713).
+`Design.Tests` needs 1,231 s in place of 2,188 s, and 983 s with the optimised code (4 threads, without the governance tests). A part of this gain comes from a quieter PC. The processor time is 1,818 s, 1,250 s and 828 s.
+GitHub builds with `-p:Optimize=true` (ADR-0856). The local builds do not change.
+Changed classes: `ObjectFileTests`, `SeveralMotorsTests`, `CheckMotionGroundTests`, `SolidStudyTests`, `HingeTests`. Nothing moved to `eng/long-cases/`.
+Less is proved in two places: the motion of the leg stops at half of its step, and the grids are counted on a bar with no load.
+Local result on Windows. The time on GitHub is not measured yet: read the next run of `main`.
+
+New tests: none, and one double test left. New diagnostic codes: none. Open findings: none.

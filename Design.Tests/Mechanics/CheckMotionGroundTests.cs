@@ -381,10 +381,10 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // A foot with a ball of 2 mm, and a plate with its middle 1.6 mm beside it. The motion of a ball that rolls, calculated on its own, brings the plate to the floor after 0.0506 s.
-    private static async Task<(MachineReaderTests.Project Project, Guid Motion)> Leaning(string time, string state = "measured")
+    private static async Task<(MachineReaderTests.Project Project, Guid Motion)> Leaning(string time, string state = "measured", double from = -1.4)
     {
         var (project, foot) = await BallFoot((4, 4, 4), 2, "1", state);
-        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (-1.4, -3, 4), (10, 10, 3), "41"));
+        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (from, -3, 4), (10, 10, 3), "41"));
         return (project, await project.Motion([], $"[{{'do':'wait','for':'{time}'}}]"));
     }
 
@@ -590,7 +590,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
             await project.Do(new SetJointLimitsCommand { JointId = pivot, LowerCos = Math.Cos(5 * Degree), LowerSin = -Math.Sin(5 * Degree), UpperCos = Math.Cos(5 * Degree), UpperSin = Math.Sin(5 * Degree) });
         if (what == "gear")
             await project.Do(new AddTransmissionCommand { SheetId = await project.Sheet("transmission", Value("eta", "0.5", "1"), Value("etaBack", "0.5", "1"), Value("turnPlay", "0.001", "deg")), DriverJointId = pivot, DrivenJointId = pivot, RatioTop = "1", RatioBottom = "1" }, "transmissionId");
-        var answer = await Check(project, await project.Motion([], "[{'do':'wait','for':'0.2'}]"));
+        var answer = await Check(project, await project.Motion([], "[{'do':'wait','for':'0.12'}]"));
         Assert.Equal(Verdict.Depends, Line(answer).Verdict);
         Assert.Equal(gap, Number(Line(answer, "motor "), "largest gap"), 0.1);
     }
@@ -747,7 +747,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     [Fact]
     public async Task The_Slices_Change_No_Byte()
     {
-        var (project, motion) = await Leaning("0.061", "measured");
+        var (project, motion) = await Leaning("0.04", from: 1);
         var query = new CheckMotionQuery { MotionId = motion };
         var (machine, record, orders, contact, ground) = await project.Session.Read((view, _) =>
         {

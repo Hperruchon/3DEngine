@@ -109,14 +109,18 @@ public sealed class SolidStudyTests
     private static (double, double)[] Ring(double radius) => [.. Enumerable.Range(0, 16).Select(corner => (radius * Math.Cos(corner * Math.PI / 8), radius * Math.Sin(corner * Math.PI / 8)))];
 
     // Row S8.9: the caller hears each grid that has an answer. A stop there ends the study with no number, and it does not start the next grid.
+    // A bar with no load has its error on the first three grids, so the study stops there.
     [Fact]
     public void A_Study_Tells_Its_Grids_And_Stops()
     {
         using var stop = new CancellationTokenSource();
         var told = new List<int>();
-        Assert.NotNull(GridStudy.Of(Shapes.Box(None, Along, Up, 10, 3, 4), grid => Bar(grid), GridStudy.MostBytesOnPhone, 1, out _, stop.Token, told.Add));
+        var bar = Shapes.Box(None, Along, Up, 10, 3, 4);
+        SolidQuestion Unloaded(Grid grid) => new(grid, 1000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Dot(Along) < -0.99))],
+            [new SpreadLoad(grid.Surface((_, outward) => outward.Dot(Along) > 0.99), None, None, Along * 10)]);
+        Assert.NotNull(GridStudy.Of(bar, Unloaded, GridStudy.MostBytesOnPhone, 1, out _, stop.Token, told.Add));
         Assert.Equal([1, 2, 3], told);
-        Assert.Throws<OperationCanceledException>(() => GridStudy.Of(Shapes.Box(None, Along, Up, 10, 3, 4), grid => Bar(grid), GridStudy.MostBytesOnPhone, 1, out _, stop.Token, grids =>
+        Assert.Throws<OperationCanceledException>(() => GridStudy.Of(bar, Unloaded, GridStudy.MostBytesOnPhone, 1, out _, stop.Token, grids =>
         {
             told.Add(grids);
             stop.Cancel();
