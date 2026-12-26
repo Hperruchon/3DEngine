@@ -3,7 +3,7 @@
   "title": "Copper near a metal screw head",
   "source": "circuit-imprime, case 33; section 6",
   "rows": ["S9.7"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "head of an M3 screw", "value": "5.5 across, centre (3.5, 3.5)", "unit": "mm" },
     { "name": "track", "value": "0.5 wide, straight", "unit": "mm" },

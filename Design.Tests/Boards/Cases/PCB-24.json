@@ -3,7 +3,7 @@
   "title": "Limits of the whole numbers",
   "source": "circuit-imprime, case 24; section 3, numbers",
   "rows": ["S9.2"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "board", "value": "200 x 200", "unit": "mm" },
     { "name": "unit", "value": "half a nanometre, in a long" }

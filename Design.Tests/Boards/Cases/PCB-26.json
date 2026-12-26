@@ -3,7 +3,7 @@
   "title": "Gap for a voltage",
   "source": "circuit-imprime, case 26; section 6, gap between nets",
   "rows": ["S9.7", "S10.4"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "table of the gaps", "value": "0.13 up to 15 V; 0.25 above 15 V, up to 30 V", "unit": "mm" },
     { "name": "state of the table", "value": "unconfirmed: one copy" },
@@ -33,6 +33,7 @@
   "readings": [
     "The sheet gives \"to 15 V\" and \"from 16 to 30 V\". Between 15 and 16 V the larger gap counts, because it gives fewer \"good\".",
     "These lines are the line `voltage` of the check. The gap that the board asks (0.30 mm if nothing is chosen) is another line, and it also decides.",
+    "A gap below the one of the maker is refused at each voltage: the maker sheet has the state \"sheet\". The table of the voltage can only make the word worse.",
     "The voltage is the highest one between the two nets, with the high side of the supply."
   ]
 }

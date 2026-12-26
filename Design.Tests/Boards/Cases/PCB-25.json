@@ -3,7 +3,7 @@
   "title": "When two pieces of copper are joined",
   "source": "circuit-imprime, case 25; section 3, joint rule",
   "rows": ["S9.2", "S9.7"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "pad", "value": "round, radius 1.0", "unit": "mm" },
     { "name": "track", "value": "0.5 wide, of the same net; its end stops before the centre of the pad, and it goes away from the pad", "unit": "mm" }
@@ -17,11 +17,16 @@
     { "name": "distance 1.250000: answer", "verdict": "refused", "sentence": "Refusé. Ce joint est trop mince. Prolonge la piste jusque dans la pastille.", "how": "the joint is too thin" },
     { "name": "distance 1.250001", "property": "apart", "how": "distance > 1.0 + 0.25" },
     { "name": "distance 1.250001: missing connections", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "the two pieces do not touch" },
+    { "name": "distance 1.250001: answer", "notVerdict": "good", "how": "the connection is missing" },
     { "name": "distance 1.250000, two nets", "property": "short circuit", "how": "two shapes of different nets that touch" }
   ],
   "plantedErrors": [
     { "error": "Two shapes that touch are joined.", "name": "distance 1.000001", "property": "joined" },
     { "error": "Two shapes that touch are joined.", "name": "distance 1.250000: answer", "verdict": "good" },
     { "error": "Copper of two nets that only touches is a gap.", "name": "distance 1.250000, two nets", "property": "apart" }
+  ],
+  "readings": [
+    "The exact rule of PCB-01 counts here too: a miss of 0.000001 mm or less is refused.",
+    "The sheet gives no word for a missing connection, so this file only refuses \"good\"."
   ]
 }

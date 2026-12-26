@@ -3,7 +3,7 @@
   "title": "Ring of copper round a hole",
   "source": "circuit-imprime, case 9; section 6, maker values",
   "rows": ["S9.2", "S9.7"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "hole / pad", "value": "1.1 / 2.0; 1.0 / 1.9; 0.8 / 1.7", "unit": "mm" },
     { "name": "smallest ring, sheet \"Prudent\"", "value": "bare hole 0.45, plated part 0.30", "unit": "mm" }
@@ -18,5 +18,8 @@
   "plantedErrors": [
     { "error": "A board with one layer gets the limit of a plated hole.", "name": "pad of 1.999998, hole of 1.1, bare", "verdict": "good" },
     { "error": "The ring is the difference of the diameters.", "name": "ring of each of the three pads", "unit": "mm", "value": 0.9 }
+  ],
+  "readings": [
+    "The exact rule of PCB-01 counts here too: a miss of 0.000001 mm or less is refused."
   ]
 }

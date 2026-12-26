@@ -3,7 +3,7 @@
   "title": "Go to KiCad and return",
   "source": "circuit-imprime, case 21; section 9",
   "rows": ["S9.14", "S10.7"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
     { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },

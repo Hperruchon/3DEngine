@@ -677,7 +677,7 @@ A limit that is the same for each object (wear, dust, a load of days, a fall, vi
 
 | Value | Use |
 |---|---|
-| 0.000001 mm | a length on a limit counts as inside |
+| 0.000001 mm | a length on a limit counts as inside. Exception: a gap or a ring in copper is exact, in whole numbers (`PCB-01`) |
 | 1e-9 relative | a calculated number on a limit |
 | 0.01 mm | only the word "touch", and the score of a big stop |
 | exact fractions | a plane that must pass through points, a mirror, a lid that must close |

@@ -3,7 +3,7 @@
   "title": "KiCad as judge",
   "source": "circuit-imprime, case 22; section 9",
   "rows": ["S9.15", "S10.7", "S10.8"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "command", "value": "kicad-cli pcb drc --format json --severity-all --exit-code-violations --refill-zones" },
     { "name": "gap of the board, in the class of the nets", "value": 0.3, "unit": "mm" },
@@ -20,7 +20,8 @@
     { "name": "copper at 0.05 from the edge", "property": "copper_edge_clearance", "how": "0.05 < 0.30" },
     { "name": "holes at 0.1", "property": "hole_to_hole", "how": "0.1 < 0.45" },
     { "name": "open outline", "property": "invalid_outline", "how": "the outline has a gap" },
-    { "name": "largest difference between our gap and the gap of KiCad", "unit": "mm", "value": 0, "tolerance": 0.001, "added": true, "how": "the same place, and the gap agrees" },
+    { "name": "largest difference between our gap and the gap of KiCad", "unit": "mm", "value": 0, "tolerance": 0.001, "sheet": "0.001", "how": "the tolerance of the sheet" },
+    { "name": "place of each planted fault in our own check", "property": "the place that KiCad names", "how": "the two programs agree" },
     { "name": "KiCad absent", "property": "the script fails", "how": "an absent judge is not a judge that agrees" },
     { "name": "any other exit code", "property": "the script fails", "how": "the judge did not run" }
   ],
@@ -29,6 +30,7 @@
     { "error": "The option for the exit code is forgotten.", "name": "one planted fault: exit code", "unit": "", "value": 0 }
   ],
   "readings": [
+    "The sheet gives no line for \"any other exit code\". It comes from faits-a-confirmer, section 1.6.",
     "The gap of 0.18 mm is a fault only because the board asks for 0.30 mm (section 10 has this sentence). The limit of the maker is 0.15 mm. So the file for KiCad must carry the gap of the board, not the limit of the maker.",
     "The names of the faults come from the sheet. No KiCad ran in this row: the first run of S9.15 confirms them.",
     "The ring is planted on a plated hole. It is not known here if KiCad checks the ring of a bare hole. The board of level 1 has bare holes only, so S9.15 looks at this first. If KiCad does not, only our check judges this ring."

@@ -3,7 +3,7 @@
   "title": "Order of the pins",
   "source": "circuit-imprime, case 11; section 5, pin order; section 8, refused points",
   "rows": ["S9.3", "S9.7", "S9.19"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "footprint of J1", "value": "its two pins are exchanged" },
     { "name": "proof of the pin order", "value": "none, then present" }

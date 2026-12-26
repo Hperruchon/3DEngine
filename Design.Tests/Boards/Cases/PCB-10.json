@@ -3,7 +3,7 @@
   "title": "Height of the board in the box",
   "source": "circuit-imprime, case 10; section 6, height",
   "rows": ["S9.13"],
-  "checked": "one calculation",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "height inside the box", "value": 20, "unit": "mm" },
     { "name": "posts", "value": 5, "unit": "mm" },
