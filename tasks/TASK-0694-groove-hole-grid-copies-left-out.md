@@ -1,7 +1,7 @@
 ---
 id: 0694
 title: Groove, hole, grid and copies left out in a repeat
-status: Done
+status: Active
 phase: B6.5
 opened: 2026-12-26
 depends-on: [0689]
@@ -51,4 +51,4 @@ Status: Done · the commit that closes this task · v0.819
 
 - Another agent reviewed the range one time: no false "good". Its five findings are corrected, and it accepted ADR-0316.
 
-Self-review: the author read the diff.
+Self-review: the author read the diff. The full window tests found plain spaces in twelve new French texts: corrected.
