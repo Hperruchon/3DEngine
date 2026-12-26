@@ -48,6 +48,9 @@ internal sealed record ExportStlAction : WindowAction;
 // sheet of the library that the project does not have.
 internal sealed record MakeFilesAction : WindowAction;
 
+// Row B7.8 (TASK-0697): the picture of the view.
+internal sealed record MakePictureAction : WindowAction;
+
 internal sealed record ShowMakingAction(Guid Body) : WindowAction;
 
 internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;

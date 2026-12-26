@@ -264,7 +264,8 @@ public sealed class SessionScreen : IDisposable
         _images = new SessionImages(_host, _assets);
         _imageActions = new ImageActions(_host.Session, _assets);
         _dispatch = new WindowDispatch(new WindowParts(_host, _renderer, new WindowPort(this), _ui, _actions, _line, _steps, _turn, _sketches,
-            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device, _making));
+            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device, _making,
+            view => ViewPicture.Make(_graphicsDevice, _host, _images, view)));
         _sizeNote = new SizeNote(_overlaps);
         _dispatch.SizeNote = _sizeNote;
 

@@ -331,9 +331,15 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Empty(Directory.GetFiles(Projects));
         Assert.Equal("The file dialog did not open: no portal", projects.Take(null, "no portal", DialogPurpose.OpenProject).Line);
 
+        projects.ExportPicture([7], "open");
         dialogs.Busy = true;
         Assert.Equal(ProjectFiles.Busy, projects.OpenProject().Line);
         Assert.Equal(ProjectFiles.Busy, projects.SaveAs().Line);
+        // TASK-0697: the refused picture does not go into the file of the open dialog.
+        Assert.Equal(ProjectFiles.Busy, projects.ExportPicture([8], "refused").Line);
+        var picture = Path.Combine(Projects, "view.png");
+        projects.Take(picture, null, DialogPurpose.ExportPicture);
+        Assert.Equal([7], File.ReadAllBytes(picture));
     }
 
     // Steps 9 and 10: a text file and an STL file with the extension .3de each give the code of an open that fails, and the

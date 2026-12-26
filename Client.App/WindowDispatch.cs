@@ -1,4 +1,5 @@
 using Design.Contracts.Sketch;
+using Design.Contracts.View;
 using Client.Core.Input;
 using Client.Core.Models;
 using Client.Core.Numeric;
@@ -74,7 +75,8 @@ internal sealed record WindowParts(
     ProjectFiles? Projects = null,
     IDocumentFiles? Document = null,
     DeviceSettings? Device = null,
-    MakingDialogs? Making = null);
+    MakingDialogs? Making = null,
+    Func<SavedViewRecord, byte[]>? Picture = null);
 
 // ADR-0238 (phase P0.221, TASK-0551, finding V246 of the codebase review of 2026-12-13, the answer "Actions and taps"): the dispatch
 // of the actions of the panel and the flow of the armed taps of the window. Until P0.221 this code was in SessionScreen,
@@ -423,6 +425,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case MakeFilesAction when parts.Making is not null:
                     Report(parts.Making.Make());
+                    break;
+                case MakePictureAction when _projects is not null && parts.Picture is { } picture:
+                    Report(MakePicture(_projects, picture));
                     break;
                 case ShowMakingAction why:
                     EndArms();

@@ -67,6 +67,16 @@ internal sealed class SessionImages : IDisposable
         => _live.Values.Where(image => _uploaded.Contains(image.Asset))
             .Select(ImagePlacement.Quad).OfType<ImageQuad>().ToList();
 
+    // The pictures of these quads, for a second renderer.
+    public void Each(Action<string, PngPicture> upload)
+    {
+        foreach (var asset in _live.Values.Select(image => image.Asset).Where(_uploaded.Contains).Distinct())
+        {
+            if (Picture(asset) is { } picture)
+                upload(asset, picture);
+        }
+    }
+
     // On the render loop. An asset that the store does not give, or whose bytes are not a PNG file
     // that the reader takes, is written as a warning one time, and its image is not drawn.
     public void Apply(Action<string, PngPicture> upload)

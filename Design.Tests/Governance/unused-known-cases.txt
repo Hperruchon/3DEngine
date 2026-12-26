@@ -74,7 +74,6 @@ Client.App.TurnActions.Axis
 Client.Vulkan.FileDialogState.Waiting
 Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
-Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
 Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.10
 Design.Mechanics.Bars.Clip : used by row B5.10

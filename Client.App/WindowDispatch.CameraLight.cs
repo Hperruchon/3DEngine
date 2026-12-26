@@ -101,6 +101,14 @@ internal sealed partial class WindowDispatch
 
     private SavedViewRecord? ViewOf(Guid id) => _views?.Views.FirstOrDefault(view => view.Id == id);
 
+    // Row B7.8 (TASK-0697): the saved view that the person chose last, as the Document has it now. With no such view, the view and the light of now.
+    private FileOutcome MakePicture(ProjectFiles projects, Func<SavedViewRecord, byte[]> picture)
+    {
+        var views = _host.Session.Query<SavedViewsInfo>(new GetSavedViewsQuery()).GetAwaiter().GetResult().Result?.Views ?? [];
+        var view = views.FirstOrDefault(view => view.Id == CameraLight.Chosen) ?? InHand(Guid.Empty, WindowTexts.Say("making.picture.now"));
+        return projects.ExportPicture(picture(view), view.Name);
+    }
+
     private SavedViewRecord InHand(Guid id, string name)
     {
         var (eye, target, light) = (Camera.Eye(), Camera.Target, CameraLight.Light);
@@ -122,9 +130,8 @@ internal sealed partial class WindowDispatch
 
     private void Place(SavedViewRecord view)
     {
-        Camera.Place((view.Eye.X, view.Eye.Y, view.Eye.Z), (view.Target.X, view.Target.Y, view.Target.Z), (view.Up.X, view.Up.Y, view.Up.Z),
-            view.Lens, view.Height ?? 0, Aspect, FreeMiddle());
-        CameraLight.Light = new SunLight(new Vector3((float)view.LightDirection.X, (float)view.LightDirection.Y, (float)view.LightDirection.Z), (float)view.LightForce, (float)view.Shadow);
+        ViewPicture.Place(Camera, view, Aspect, FreeMiddle());
+        CameraLight.Light = ViewPicture.LightOf(view);
         CameraLight.Choose(view.Id, view.Name);
     }
 }

@@ -34,6 +34,12 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
     public ShadowPace? Pace { get; set; }
 
+    // One picture alone has no later frame that takes the edge lines of a large body, so it searches them at the upload.
+    public bool LinesAtOnce
+    {
+        init => _bodies.MostTrianglesAtUpload = value ? int.MaxValue : _bodies.MostTrianglesAtUpload;
+    }
+
     // The highlight of the selected body (ADR-0029 item 2).
     private readonly RenderPipeline _highlight;
     private readonly DrawListExecutor _highlighter;
