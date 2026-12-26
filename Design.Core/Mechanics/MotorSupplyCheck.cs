@@ -62,6 +62,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
     public const string BelowLowest = "the motor gets less than the lowest voltage of its sheet";
     public const string GivesBack = "a motor brakes and sends current back, and the source does not take it: the voltage can rise";
     public const string AboveLimit = "the source can come to its largest current";
+    public const string NoOrder = "the circuit has a loop, or two sources share a wire, so the worst case is not one case";
     public const string NoLimit = "the sheet of the source does not give its largest current";
 
     private const int MostInstants = 4000;
@@ -74,8 +75,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
     // How much higher a current can be between two instants.
     private const double BetweenInstants = 1.01;
 
-    // The two motors of each sheet: Weak takes more current for less, and Strong is the opposite.
-    private sealed record Turning(SuppliedMotor Motor, int Load, double? Lowest, MotorRows Weak, MotorRows Strong);
+    private sealed record Turning(SuppliedMotor Motor, int Load, PowerLoad Part, MotorEnds Ends);
 
     // The efforts of one motor at one instant, at its shaft, in N.m and rad/s: the two ends of what the values of its sheet and of the masses permit.
     private readonly record struct Effort(double Low, double High, double Speed)
@@ -84,8 +84,6 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
 
         // The effort that is nearest to 0, or 0.
         public double Least => Low * High <= 0 ? 0 : Math.Abs(Low) < Math.Abs(High) ? Low : High;
-
-        public double Need(MotorRow row) => Math.Max(row.VoltsFor(Low, Speed), row.VoltsFor(High, Speed));
 
         public bool CanGiveBack(MotorRow row)
         {
@@ -104,7 +102,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
         foreach (var solved in wiring.Power.Circuits())
         {
             var island = solved.Island;
-            var here = left.Where(motor => LoadOf(island, motor) >= 0).ToList();
+            var here = left.Where(motor => LoadOf(island, motor) >= 0).OrderBy(motor => LoadOf(island, motor)).ToList();
             left = [.. left.Except(here)];
             if (here.Count > 0)
                 lines.AddRange(Circuit(solved, here));
@@ -135,9 +133,10 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
             return All(BehindRegulator);
 
         var sure = solved.Capped(new(Verdict.Good, [])).AtMost(Verdict.NotVerified, island.Missing);
+        var hasOrder = island.At(0).Low is { } solvedLines && Enumerable.Range(0, island.Branches.Count).All(solvedLines.HasOrder);
         int[] loads = [.. turning.Select(motor => motor.Load)];
         MotorSupply? Supply(bool careful, double charge) => MotorSupply.Of(island.ForMotion(careful, charge), loads);
-        if (Supply(true, 0) is not { } empty || Supply(true, 1) is not { } full || Supply(false, 0) is not { } best)
+        if (Supply(true, 0) is not { } empty || Supply(true, 1) is not { } full || Supply(false, 0) is not { } best || Supply(false, 1) is not { } bestFull)
             return All(NoCircuit);
         if (MotorMoments.Instants(turning[0].Motor.Runs[0], OutsideTimes.None, end, MostInstants) is not { } parts)
             return All(TooManyInstants);
@@ -151,7 +150,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
 
         Look(turning, empty, all);
         List<Instant> instants = [.. all.SelectMany(part => part)];
-        return [.. turning.Select((motor, i) => Judge(turning, i, island, island.Sources[sources[i]], sources[i], sure, instants, (empty, full, best), charge => Supply(true, charge)))];
+        return [.. turning.Select((motor, i) => Judge(turning, i, island, island.Sources[sources[i]], sources[i], sure, instants, (empty, full, best, bestFull), hasOrder, charge => Supply(true, charge)))];
     }
 
     private static int SourceOf(PowerIsland island, PowerLoad load)
@@ -177,8 +176,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
             rows.Add((new MotorRow(volts, mostAmps, leastTorque, free.High ?? 0, slow * SineCosine.Degree).Weak(), new MotorRow(volts, leastAmps, mostTorque, free.Low ?? 0, fast * SineCosine.Degree).Strong()));
         }
 
-        return MotorRows.Of(rows.Select(row => row.Weak), knowsFree) is { } weak && MotorRows.Of(rows.Select(row => row.Strong), knowsFree) is { } strong
-            ? new(motor, place, island.Loads[place].Needed, weak, strong) : null;
+        return MotorEnds.Of(rows, knowsFree) is { } ends ? new(motor, place, island.Loads[place], ends) : null;
     }
 
     private Instant? At(List<Turning> turning, MotionInstant at)
@@ -201,12 +199,12 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
         return new(at, efforts);
     }
 
-    // All motors at one instant, each one weak, with its highest effort and with the highest free current. This gives the lowest voltages, and with them the fault of a motor comes first:
-    // at one voltage, a free current changes the need, but not if the need is above the voltage.
+    // All motors at one instant, each one weak, with its highest effort and with the highest free current: in a circuit with an order, this gives the lowest voltages.
     private static SupplyInstant? Worst(List<Turning> turning, MotorSupply supply, Instant instant)
-        => supply.At([.. turning.Select((motor, i) => (TurningMotor?)new TurningMotor(motor.Weak, instant.Efforts[i].Most, instant.Efforts[i].Speed, 1))]);
+        => supply.At([.. turning.Select((motor, i) => (TurningMotor?)new TurningMotor(motor.Ends.Weak, instant.Efforts[i].Most, instant.Efforts[i].Speed, 1))]);
 
-    private static double Need(Turning motor, Effort effort, double volts) => effort.Need(motor.Weak.At(volts, 1));
+    private static double Need(Turning motor, Effort effort, double volts) 
+        => Math.Max(motor.Ends.Need(volts, effort.Low, effort.Speed), motor.Ends.Need(volts, effort.High, effort.Speed));
 
     // More instants near each low margin.
     private void Look(List<Turning> turning, MotorSupply supply, List<List<Instant>> all)
@@ -238,13 +236,13 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
         }
     }
 
-    private ResultLine Judge(List<Turning> turning, int i, PowerIsland island, PowerSource source, int place, Judged sure, List<Instant> instants, (MotorSupply Empty, MotorSupply Full, MotorSupply Best) supply, Func<double, MotorSupply?> atCharge)
+    private ResultLine Judge(List<Turning> turning, int i, PowerIsland island, PowerSource source, int place, Judged sure, List<Instant> instants, (MotorSupply Empty, MotorSupply Full, MotorSupply Best, MotorSupply BestFull) supply, bool hasOrder, Func<double, MotorSupply?> atCharge)
     {
         var motor = turning[i];
         var (least, voltsThere, worst, lowest) = (double.PositiveInfinity, 0.0, instants[0], double.PositiveInfinity);
         var (falls, isKnown, fullWorks, givesBack, sourceAmps) = (false, true, true, false, 0.0);
         List<(double Time, double Most, double Least)> amps = [];
-        var open = supply.Best.OpenVolts(i);
+        var (open, openFull) = (supply.Best.OpenVolts(i), supply.BestFull.OpenVolts(i));
         foreach (var instant in instants)
         {
             var effort = instant.Efforts[i];
@@ -263,7 +261,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
             isKnown &= volts.IsKnown && high.IsKnown;
             givesBack |= SomeGiveBack(turning, instant, empty);
             sourceAmps = new[] { sourceAmps, Math.Abs(empty.SourceAmps[place]), Math.Abs(full.SourceAmps[place]) }.Max();
-            amps.Add((instant.At.Time, Math.Max(volts.Amps, high.Amps), motor.Strong.At(open, 0).SupplyAmps(effort.Least, effort.Speed, open)));
+            amps.Add((instant.At.Time, Math.Max(volts.Amps, high.Amps), motor.Ends.Strong.At(openFull, 0).SupplyAmps(effort.Least, effort.Speed, openFull)));
         }
 
         List<ResultNumber> numbers = [];
@@ -288,7 +286,9 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
             return Line(Verdict.NotVerified, names);
         if (falls)
             return Line(Verdict.NotVerified, Falls);
-        var isExact = sure.Word == Verdict.Good && turning.All(one => one.Motor.IsSure);
+        if (motor.Part.NoLimit.FirstOrDefault(input => input.Key == "voltsLow") is { } absent)
+            return Line(Verdict.NotVerified, NotSure + absent.Key);
+        var isExact = hasOrder && sure.Word == Verdict.Good && turning.All(one => one.Motor.IsSure);
         if (isExact && !works && StrongFails())
             return Line(Verdict.Refused, IsLate);
         if (source.LimitAmps is not { } limit)
@@ -296,7 +296,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
         var takesBack = source.Part.Kind == "battery" || source.Part.Sheet.Word("takesCurrentBack") == "yes";
         (bool Is, string Reason)[] reasons =
         [
-            (!isKnown, OutsideRows), (!works, Depends), (sourceAmps * BetweenInstants > Math.Min(limit, source.HighLimitAmps), AboveLimit), (lowest < motor.Lowest, BelowLowest),
+            (!hasOrder, NoOrder), (!isKnown, OutsideRows), (!works, Depends), (sourceAmps * BetweenInstants > Math.Min(limit, source.HighLimitAmps), AboveLimit), (lowest < motor.Part.Needed, BelowLowest),
             (givesBack && !takesBack, GivesBack), (sure.Word != Verdict.Good, names), (!turning.All(one => one.Motor.IsSure), MotionCheck.Supposed),
         ];
         string[] found = [.. reasons.Where(one => one.Is).Select(one => one.Reason)];
@@ -308,7 +308,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
             var effort = worst.Efforts[i];
             if (effort.Least * effort.Speed < 0 || Worst(turning, supply.Empty, worst) is not { } there || SomeGiveBack(turning, worst, there))
                 return false;
-            var alone = turning.Select((one, at) => at == i ? new TurningMotor(one.Strong, effort.Least, effort.Speed) : (TurningMotor?)null).ToList();
+            var alone = turning.Select((one, at) => at == i ? new TurningMotor(one.Ends.Strong, effort.Least, effort.Speed) : (TurningMotor?)null).ToList();
             return supply.Best.At(alone)?.Motors[i] is { IsKnown: true } best && best.Volts > open / 2 && best.Margin < -Near * best.Volts;
         }
 
@@ -333,5 +333,5 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
     }
 
     private static bool SomeGiveBack(List<Turning> turning, Instant instant, SupplyInstant there)
-        => turning.Select((motor, i) => instant.Efforts[i].CanGiveBack(motor.Weak.At(there.Motors[i].Volts, 0)) || instant.Efforts[i].CanGiveBack(motor.Strong.At(there.Motors[i].Volts, 0))).Contains(true);
+        => turning.Select((motor, i) => instant.Efforts[i].CanGiveBack(motor.Ends.Weak.At(there.Motors[i].Volts, 0)) || instant.Efforts[i].CanGiveBack(motor.Ends.Strong.At(there.Motors[i].Volts, 0))).Contains(true);
 }

@@ -216,22 +216,31 @@ public class MotorSupplyTests
     }
 
     // The claim of the word: the weak motors with their whole currents are the worst choice, and the strong one alone is the best one. Random choices between them, with drivers that take
-    // only what the motion needs, must not say something else.
+    // only what the motion needs, must not say something else. A motor that brakes has its own worst choice: a motor with less friction.
     [Fact]
     public void No_Choice_Between_The_Two_Motors_Is_Worse_Or_Better()
     {
+        // The review of S6.5: this servo cannot hold 0.5 N.m at 4 V when it has no friction, and its free current is not in its sheet.
+        var small = MotorEnds.Of([.. SmallServo.Select(row => (row.Weak(), row.Strong()))], false)!;
+        Assert.True(small.Weak.At(4, 1).VoltsFor(-0.5, 1) < 4 && small.Need(4, -0.5, 1) > 4);
+
         var random = new Random(65);
         double Between(double low, double high) => low + random.NextDouble() * (high - low);
-        var (goods, refused) = (0, 0);
+        var (goods, braking, refused) = (0, 0, 0);
         for (var round = 0; round < 400; round++)
         {
             var (volts, chain, total) = (Between(5, 8), round % 2 == 0, Between(0.3, 1.2));
             var circuit = MachineB(volts, 0.125, chain);
-            var at = Lift(total, 4)[random.Next(15)];
-            MotorRow[] sheet = round % 3 == 0 ? [At6 with { FreeAmps = 0 }, At7 with { FreeAmps = 0 }] : [At6, At7];
+            // One half of the motions lowers a heavy load, so the motors brake.
+            var isDown = round % 4 >= 2;
+            var at = Motion(total, isDown ? Between(0.2, 1.2) : 0.2, 0.15, 4)[random.Next(15)];
+            at.Torque *= isDown ? -1 : 1;
+            var free = round % 3 == 0;
+            MotorRow[] sheet = free ? [At6 with { FreeAmps = 0 }, At7 with { FreeAmps = 0 }] : [At6, At7];
             var supply = MotorSupply.Of(circuit, [0, 1, 2, 3])!;
-            var worst = supply.At([.. Enumerable.Repeat<TurningMotor?>(new(Rows("weak", sheet), at.Torque, at.Speed, 1), 4)]);
-            var best = supply.At([null, null, null, new(Rows("strong", sheet), at.Torque, at.Speed)]);
+            var ends = MotorEnds.Of([.. sheet.Select(row => (row.Weak(), row.Strong()))], !free)!;
+            var worst = supply.At([.. Enumerable.Repeat<TurningMotor?>(new(ends.Weak, at.Torque, at.Speed, 1), 4)]);
+            var best = at.Torque * at.Speed < 0 ? null : supply.At([null, null, null, new(ends.Strong, at.Torque, at.Speed)]);
 
             // Four real motors. Each driver takes its power, and the voltages come down to the highest solution.
             var rows = Enumerable.Range(0, 4).Select(_ => (Part: random.NextDouble(), Free: random.NextDouble())).ToArray();
@@ -250,9 +259,9 @@ public class MotorSupplyTests
             }
 
             var works = here.Select((now, motor) => now > 1 && now >= Real(motor, now).VoltsFor(at.Torque, at.Speed)).ToArray();
-            if (worst is not null && worst.Motors.All(motor => motor.Margin >= 0))
+            if (worst is not null && worst.Motors.All(motor => motor.Volts >= ends.Need(motor.Volts, at.Torque, at.Speed)))
             {
-                goods++;
+                (goods, braking) = (goods + 1, braking + (at.Torque * at.Speed < 0 ? 1 : 0));
                 Assert.All(works, Assert.True);
             }
 
@@ -263,6 +272,6 @@ public class MotorSupplyTests
             }
         }
 
-        Assert.True(goods > 40 && refused > 40, $"{goods} good, {refused} refused");
+        Assert.True(goods > 40 && braking > 20 && refused > 20, $"{goods} good, {braking} of them brake, {refused} refused");
     }
 }

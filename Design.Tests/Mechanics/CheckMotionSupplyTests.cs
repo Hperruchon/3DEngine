@@ -101,6 +101,22 @@ public sealed class CheckMotionSupplyTests(ITestOutputHelper output)
         Assert.Equal((Verdict.Depends, MotorSupplyCheck.Depends), (supply!.Verdict, supply.Reason));
     }
 
+    // A second way with a fuse makes a loop, and the two motors of the sheet then prove nothing. A sheet with no lowest voltage gives no "good".
+    [Fact]
+    public async Task A_Loop_And_An_Absent_Lowest_Voltage_Are_Not_Good()
+    {
+        var (_, loop) = await Check(change: async (wiring, power, servo, wire) =>
+        {
+            var fuse = await wiring.Part("fuse", "a none, b none", "amps 5 A, voltsMax 32 V, breakingAmps 1000 A, ohmCold 0.01 ohm");
+            await wiring.Wire(power, "p", fuse, "a", wire, "300");
+            await wiring.Wire(fuse, "b", servo, "p", wire, "300");
+        });
+        Assert.Equal((Verdict.Depends, MotorSupplyCheck.NoOrder), (loop!.Verdict, loop.Reason));
+
+        var (_, absent) = await Check(sheet: Servo().Replace("\"key\":\"voltsLow\"", "\"key\":\"idleAmps\"").Replace("\"unit\":\"V\",\"state\":\"sheet\",\"source\":\"Written for the test.\"},{\"key\":\"voltsHigh\"", "\"unit\":\"A\",\"state\":\"sheet\",\"source\":\"Written for the test.\"},{\"key\":\"voltsHigh\""));
+        Assert.Equal((Verdict.NotVerified, MotorSupplyCheck.NotSure + "voltsLow"), (absent!.Verdict, absent.Reason));
+    }
+
     [Fact]
     public async Task With_No_Wire_The_Voltage_Of_The_Sheet_Counts_And_The_Answer_Says_So()
     {

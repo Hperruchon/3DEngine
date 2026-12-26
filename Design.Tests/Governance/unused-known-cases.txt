@@ -77,9 +77,9 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Electric.MotorRow.Turning(int, int, double, double) : used by row S6.9
 Design.Electric.ShortCircuitAmps : used by row S5.10
 Design.Electric.CircuitChecks.PlusNets(Design.Electric.Circuit) : used by row S5.10
-Design.Electric.CircuitExtremes.HasOrder(int) : used by row S5.10
 Design.Electric.CircuitExtremes.LeastAmpsOfFault(int, int) : used by row S5.10
 Design.Electric.CircuitLines.ShortCircuit(int, int, int, int[]) : used by row S5.10
 Design.Electric.CircuitLines.TouchOhm : used by row S5.10

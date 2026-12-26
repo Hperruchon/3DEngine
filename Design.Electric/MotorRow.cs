@@ -75,3 +75,32 @@ public sealed class MotorRows
         return new(volts, Of(low.StallAmps, high.StallAmps), Of(low.StallTorque, high.StallTorque), Of(low.FreeAmps, high.FreeAmps), Of(low.FreeSpeed, high.FreeSpeed));
     }
 }
+
+// The two motors of one sheet: the weakest one takes the most current for the least torque and speed, and the strongest one is the opposite.
+public sealed class MotorEnds
+{
+    private readonly MotorRows[] needs;
+
+    private MotorEnds(MotorRows weak, MotorRows strong, MotorRows[] needs) => (Weak, Strong, this.needs) = (weak, strong, needs);
+
+    public MotorRows Weak { get; }
+
+    public MotorRows Strong { get; }
+
+    // Null: the rows contradict each other.
+    public static MotorEnds? Of(IReadOnlyList<(MotorRow Weak, MotorRow Strong)> rows, bool knowsFreeAmps)
+    {
+        bool[] sides = [false, true];
+        MotorRows?[] needs = [.. from torque in sides from speed in sides from free in sides
+            select MotorRows.Of(rows.Select(row => row.Weak with
+            {
+                StallTorque = (torque ? row.Strong : row.Weak).StallTorque, FreeSpeed = (speed ? row.Strong : row.Weak).FreeSpeed, FreeAmps = (free ? row.Strong : row.Weak).FreeAmps,
+            }), knowsFreeAmps)];
+        return MotorRows.Of(rows.Select(row => row.Weak), knowsFreeAmps) is { } weak && MotorRows.Of(rows.Select(row => row.Strong), knowsFreeAmps) is { } strong && !needs.Contains(null)
+            ? new(weak, strong, [.. needs.OfType<MotorRows>()]) : null;
+    }
+
+    // The highest voltage that a motor between the two needs. The weak one is the worst when it drives. A motor that brakes is worse with less friction, with more speed or with more torque, so
+    // each choice counts.
+    public double Need(double volts, double torque, double speed) => needs.Max(rows => Math.Max(rows.At(volts, 0).VoltsFor(torque, speed), rows.At(volts, 1).VoltsFor(torque, speed)));
+}

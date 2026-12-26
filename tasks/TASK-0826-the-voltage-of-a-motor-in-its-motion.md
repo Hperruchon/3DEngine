@@ -23,6 +23,7 @@ writes:
     - Design.Core/Wiring/PowerCheck.cs
     - Design.Core/Wiring/PowerIsland.cs
     - Design.Electric/CircuitIsland.cs
+    - Design.Electric/CircuitLines.cs
     - Design.Electric/MotorRow.cs
     - Design.Mechanics/Motors/MotorLoad.cs
     - Design.Tests/Electric/CircuitLinesTests.cs
@@ -72,13 +73,14 @@ A motor that comes late because of a thin wire or an empty battery has its line,
 
 ## Acceptance criteria
 
-- [ ] Cases ELE-41 to ELE-44, ELE-46 and ELE-50.
-- [ ] A project with a battery, wires and a motor gets the line from the commands.
-- [ ] A project with no wire keeps its words, and the answer says that the voltage of the sheet counts.
+- [x] Cases ELE-41 to ELE-44, ELE-46 and ELE-50.
+- [x] A project with a battery, wires and a motor gets the line from the commands.
+- [x] A project with no wire keeps its words, and the answer says that the voltage of the sheet counts.
 
 ## Progress
 
 - 2026-12-26: The row is open.
+- 2026-12-26: The review found a false "good" for a motor that brakes, and two circuits where the worst case is not one case. All six findings are corrected.
 
 ## Outcome
 
@@ -86,4 +88,9 @@ Status: Active
 
 ## Method
 
-- Mechanical: the cases, a comparison with random circuits and random motors, and the quick check.
+- Mechanical: the cases, a comparison with 400 random machines, and the quick check.
+- Judgement: the old test of a motor that brakes and the answer ELE-41 did not agree. The answer stays, because two agents calculated it before the code.
+- Weakest: the voltage that a motor raises when it sends current back to a battery is not calculated.
+- Planted faults: two. The lowest effort in place of the highest one, and cold wires in place of hot ones. A test failed for each.
+
+Self-review: another agent read the row. It found one critical, one high, two medium and two low findings. Each one is corrected and has a case, or a sentence of ADR-0410.

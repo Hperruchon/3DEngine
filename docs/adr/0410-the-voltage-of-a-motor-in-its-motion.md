@@ -27,25 +27,28 @@ motor late in a motion that is good at the voltage of the sheet. No program said
    instant, the highest current, and the two ends of the mean current. The key of a kept answer reads the wiring too.
 2. **Good.** All motors of the circuit are weak: 10 % less torque and speed, and 10 % more blocked current than the worst side of the sheet. Each one has its highest effort and takes its whole current.
    The wires are hot. The battery is empty, then full. A supply has its lowest voltage. Each motor must have enough voltage at each instant.
+   For its need, each choice of the least and the most torque, speed and friction counts.
 3. **Refused.** The strongest motor alone, with its lowest effort, cold wires and the highest voltage of a supply, does not have enough at one instant. A battery becomes empty, so the empty
    one is a proof. The line also gives the lowest voltage of the battery that works.
 4. **Depends.** Each other failure, and each of these: a voltage outside the rows of the sheet, a source at its largest current, a voltage below the lowest one of the motor, a motor that sends current
-   back to a source that does not take it, and a supposed number.
+   back to a source that does not take it, a supposed number, and a circuit with no order: a loop, or two sources that share a wire.
 5. **Not verified.** A motor behind a regulator, a machine on the floor, a circuit with another motor whose effort nobody knows, a wire with no sheet or no length, a source with no
-   largest current, and a voltage that falls.
+   largest current, a motor with no lowest voltage in its sheet, and a voltage that falls.
 6. **The free current helps a motor that brakes.** It is the friction of the motor, so it is against the speed. The code of S5.3 had it against the torque. The expected answer ELE-41 has this rule,
    and two agents calculated it before the code. For a motor that drives, nothing changes.
 7. **The instants** are those of the efforts of ADR-0815, with one on each side of each change of an order. A low margin gets a closer look.
 8. **Speed.** The circuit is solved one time for each motor and each load of constant power. Each instant then uses these numbers.
-9. **The order of the input.** The solver takes the wires and the loads in the order of their nets, so another order gives the same bits.
+9. **The order of the input.** The solver takes the wires and the loads in the order of their nets, so another order of the same nets gives the same bits. A project has one order: the one of its log.
 
 With no wire, the words do not change, and `notCounted` says that the voltage of the sheet counts.
 
 ## Why two motors are enough
 
-At one voltage, a motor passes when its torque divided by its blocked torque, plus its speed divided by its free speed, is at most 1. The free current is not in this sum. The two limits
-rise with the voltage, and a sheet that says something else is not used. So the worst motor is the weak one at the lowest voltage, and the voltage is lowest when each motor takes its most. 400
-random machines with motors between the two ends agree.
+This holds for a circuit with an order (section 4.5 of the sheet), where each conductor has its current in one direction. More current then never raises a voltage.
+
+A motor that drives passes at one voltage when its torque divided by its blocked torque, plus its speed divided by its free speed, is at most 1. The free current is not in this sum. The two limits
+rise with the voltage, and a sheet that says something else is not used. So the worst motor is the weak one at the lowest voltage, and the voltage is lowest when each motor takes its most. A motor that brakes is different: its friction helps it, so the one with no friction can be the
+worst. The need thus takes each choice. 400 random machines with motors between the two ends agree, and one half of them lower a load.
 
 ## Consequences
 
