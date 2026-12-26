@@ -1,4 +1,7 @@
 using System.Numerics;
+using Design.Contracts;
+using Design.Contracts.Sketch;
+using Design.Core;
 using Design.Core.Queries;
 using Client.Core.Measuring;
 using Client.Core.Models;
@@ -25,15 +28,20 @@ internal static class FaceOverlay
     // review of 2026-11-06 (d) (TASK-0243): the offset of a drag of the gizmo moves the outline with the body, as the
     // renderer moves the mesh; it is zero with no drag.
     public static IReadOnlyList<(Vector2 A, Vector2 B)> Of(IReadOnlyList<FaceSegment> outline, Camera camera, double width, double height,
-        (double X, double Y, double Z) offset = default)
+        (double X, double Y, double Z) offset = default, BodyPlacement? preview = null)
     {
         ArgumentNullException.ThrowIfNull(outline);
         ArgumentNullException.ThrowIfNull(camera);
         var (dx, dy, dz) = offset;
+        (double, double, double) Point(DatumPoint p)
+        {
+            var (x, y, z) = preview is { } change ? Placements.Apply(change, p.X, p.Y, p.Z) : (p.X, p.Y, p.Z);
+            return (x + dx, y + dy, z + dz);
+        }
         var lines = new List<(Vector2 A, Vector2 B)>();
         foreach (var segment in outline)
         {
-            if (SketchOverlay.Segment(camera, width, height, (segment.Start.X + dx, segment.Start.Y + dy, segment.Start.Z + dz), (segment.End.X + dx, segment.End.Y + dy, segment.End.Z + dz)) is { } line)
+            if (SketchOverlay.Segment(camera, width, height, Point(segment.Start), Point(segment.End)) is { } line)
                 lines.Add(line);
         }
 

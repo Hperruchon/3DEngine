@@ -247,6 +247,51 @@ public sealed class ConstraintViewTests
         Assert.Empty(picture.Outlines);
     }
 
+    [Fact]
+    public async Task Playing_A_Hip_And_Knee_Moves_The_Same_Marks_As_Setting_Their_Angles()
+    {
+        using var host = new LocalSessionHost(new ManifoldGeometryBackend());
+        var session = host.Session;
+        var root = await Box(session, 10, 10, 10);
+        var thigh = await Box(session, 30, 6, 6, 15, 0, 8);
+        var foot = await Box(session, 5, 5, 20, 30, 6, 0);
+        var hip = Output(await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Pivot, ParentBodyId = root, ParentFeatureId = root, ParentElement = "+z", ChildBodyId = thigh, AsPlaced = true,
+        }), "jointId");
+        var knee = Output(await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Pivot, ParentBodyId = thigh, ParentMesh = "frame",
+            ParentX1 = 15, ParentY1 = 3, ParentZ1 = 0, ParentX2 = 0, ParentY2 = 1, ParentZ2 = 0,
+            ParentX3 = 16, ParentY3 = 3, ParentZ3 = 0, ChildBodyId = foot, AsPlaced = true,
+        }), "jointId");
+        await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = foot, ParentFeatureId = foot, ParentElement = "-z",
+            ChildBodyId = await Box(session, 3, 3, 2, 30, 6, -11), AsPlaced = true,
+        });
+        var joints = await Joints(session);
+        var placed = await Placed(session);
+        var live = placed.Keys.Select(id => new LiveBody(id, "Box", "Part", true)).ToList();
+        var scene = await ConstraintMarks.Read(session, joints);
+        var poses = SessionMotion.Poses(joints, [], new() { [hip] = 90, [knee] = -90 }, id => placed[id]);
+        var playing = ConstraintMarks.Layout(Seen(), 1280, 720, joints, live, id => placed[id], scene, foot, poses);
+        var rest = ConstraintMarks.Layout(Seen(), 1280, 720, joints, live, id => placed[id], scene, foot);
+        Assert.NotEqual(rest.Marks.Single(m => m.Joint == knee).At, playing.Marks.Single(m => m.Joint == knee).At);
+        await Applied(session, new SetJointValueCommand { JointId = hip, Cos = 0, Sin = 1 });
+        await Applied(session, new SetJointValueCommand { JointId = knee, Cos = 0, Sin = -1 });
+        var moved = await Placed(session);
+        var after = await Joints(session);
+        var expected = ConstraintMarks.Layout(Seen(), 1280, 720, after, live, id => moved[id], await ConstraintMarks.Read(session, after), foot);
+        Assert.Equal(2, playing.Arrows.Count);
+        Assert.NotEmpty(playing.Axes);
+        Assert.NotEmpty(playing.Outlines);
+        static IEnumerable<Vector2> Points(ConstraintMarks.Picture picture) => picture.Marks.Select(mark => mark.At)
+            .Concat(picture.Axes.Concat(picture.Outlines).SelectMany(line => new[] { line.A, line.B }))
+            .Concat(picture.Arrows.SelectMany(arrow => arrow.Path));
+        Assert.Equal(Points(expected), Points(playing), (a, b) => Vector2.Distance(a, b) < 0.1f);
+    }
+
     // Item 5: the switch "Constraints" is in the fifth row of a portrait net and at the right of "Lines" in a landscape net, fits
     // its cell, starts on, and a tap turns the marks off and closes the net.
     [Theory]
