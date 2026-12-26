@@ -1818,7 +1818,7 @@ What is missing: the page of the window. No real part was printed and measured. 
 
 New tests: 23. New diagnostic codes: none. Open entries: R-0504. Open findings: none.
 
-## v0.782 — One ZIP file holds the project and its STL files (B11.21, TASK-1659)
+## v0.788 — One ZIP file holds the project and its STL files (B11.21, TASK-1659)
 
 "Complete project..." writes one ZIP file with the project and each STL file and image that it names. "Open..." takes it on a PC and on a phone (ADR-0826).
 
