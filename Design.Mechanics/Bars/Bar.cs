@@ -148,7 +148,8 @@ public static class Bar
 
     internal static ValueState Weakest(ValueState a, ValueState b) => a < b ? a : b;
 
-    // How much longer a bar gets when a force pulls it along its length. A force that can push has no law here.
+    // How much longer a bar gets when a force pulls it along its length, or how much shorter when the same force presses it and it stays straight. The
+    // force has no sign, so a negative one has no answer.
     public static LowHigh Lengthening(LowHigh forceN, LowHigh lengthMm, LowHigh stiffnessMPa, LowHigh areaMm2)
         => forceN.Low >= 0 ? forceN.Times(lengthMm).DividedBy(stiffnessMPa.Times(areaMm2)) : NotKnown;
 

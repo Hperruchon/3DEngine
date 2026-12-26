@@ -15,6 +15,7 @@ Design.Tests.Mechanics.MotorRecordTests | Design.Tests/Mechanics/Cases Design.Va
 Design.Tests.Making.BodyProcessTests | Design.Tests/Making/Cases/M7-27.json Design.Values/Library
 Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Queries.CheckBendingTests | Design.Values/Library/material/pla-basic.json
+Design.Tests.Queries.GetThinZonesTests | Design.Values/Library/material/pla-basic.json
 Design.Tests.Lids.CheckCatchTests | Design.Values/Library/material/pla-basic.json
 Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
@@ -67,6 +68,7 @@ Design.Tests.Electric.CircuitLinesTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.CircuitSolverTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.ProtectionTests | Design.Tests/Electric/Cases
 Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
+Design.Tests.Mechanics.PlateTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json Design.Tests/Mechanics/Cases/DAT-*.json Design.Tests/Mechanics/Cases/Ground/GND-44.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Mechanics.SmallMathsTests | Design.Tests/Mechanics/Cases/MOT-15.json

@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 123 commandes, qui changent le dessin, et 54 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
+L'app compte 123 commandes, qui changent le dessin, et 55 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -91,6 +91,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Ordre de montage. Les vis se mettent à la fin, sinon l'app dit « pas vérifié » | Agent |
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
+| Liste des parties plates et minces (parois, fond, languettes), avec les bords qui les tiennent et, quand le calcul est connu, combien elles plient | Agent |
 | Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |
 
 **À savoir avant d'imprimer.** La fenêtre compte les jeux et les parois : bon, refusé, pas vérifié. Pour les parois, il faut une

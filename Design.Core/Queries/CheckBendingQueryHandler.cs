@@ -81,7 +81,7 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
         => SplitQuery.Whole(this, query, document, backend, ct);
 
     // The values of the material that the calculation uses.
-    private sealed record Matter(LowHigh Density, LowHigh Stiffness, LowHigh SideContraction, LowHigh StretchLimit, bool FillingIsKnown, string? Condition);
+    internal sealed record Matter(LowHigh Density, LowHigh Stiffness, LowHigh SideContraction, LowHigh StretchLimit, bool FillingIsKnown, string? Condition);
 
     public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
@@ -104,9 +104,9 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
         return token => QueryHandlerResult.Success(Answer(check, solid, held, curves, matter, reason, token));
     }
 
-    private static Func<CancellationToken, QueryHandlerResult> Refused(string code, string message) => SplitQuery.Done(QueryHandlerResult.Failure(new ErrorDetail(code, message)));
+    internal static Func<CancellationToken, QueryHandlerResult> Refused(string code, string message) => SplitQuery.Done(QueryHandlerResult.Failure(new ErrorDetail(code, message)));
 
-    private static (Matter? Matter, string? Reason) MatterOf(Document document, BodyRecord body)
+    internal static (Matter? Matter, string? Reason) MatterOf(Document document, BodyRecord body)
     {
         var (making, _) = MakingResults.Of(document, body);
         var sheet = making?.MaterialId is { } id ? DataSheetResults.Find(document, id) : null;

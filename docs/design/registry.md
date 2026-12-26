@@ -444,7 +444,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetCutPlan` | stockId, sawWidth | B15.10 |
 | `GetInertia` | mass, centre, inertia, low and high, and the reasons (ADR-0805 item 3) | S3.1. S2.2 makes only the function of the module. Reason: S2.2 comes before B2.1, so the unit kinds do not exist yet |
 | `CheckBending` | resistance A8, with one held face and no `materialId` (ADR-0803) | S4.1 |
-| `GetThinZones` | faces, kind, sizes | S4.2 |
+| `GetThinZones` | faces, kind, held edges, sizes, bend, force along a bar, and the reasons (ADR-0407) | S4.2 |
 | `CheckStrength` | the whole part, for one saved question | S8.10 |
 | `GetMotors`, `GetSprings`, `GetTransmissions` | the records with their values in effect | S3.2 |
 | `GetMotions` | the motions with their orders, and what is missing | S3.3 |

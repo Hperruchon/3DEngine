@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 54 queries
+**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 55 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 72 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -179,6 +179,13 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are
   "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
+- `GetThinZones` lists the flat thin zones of a body (ADR-0407). It gives a bend only for a rectangle that thick material holds on two opposite sides or on
+  four, and no word. A wall of an open box, a zone with a hole, a slope, a step or a thin holder has a reason and no number. So has a
+  panel with no ring of thick material round it. The high side of a zone between two holders is an arm with one free end, so it is far above the truth when
+  both holders are stiff. For a panel, the high side is a trial and not a proof.
+  The numbers of a bridge suppose one holder that is still at its two ends. Those of a panel suppose one side of the ring that is still and does not turn.
+  The movement of the whole part is not in them, so a part that is held at one corner can move more than the high side. A round wall and a wedge are not
+  in the list.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).
 - The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.5) gives movements, their error and the forces of the supports only, and no program uses it. The error comes from three

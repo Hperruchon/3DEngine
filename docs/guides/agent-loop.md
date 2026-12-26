@@ -245,6 +245,14 @@ refused, or an answer does not have its shape, the test fails.
   changes the word, and `reasons` says why there is no word. `goodForce` is the largest force that is still good. `cornerFrom` and `cornerTo` give the radius that
   each corner at the held end needs. Only a thin bar with one held end gets a word: a plate, a tooth, a hole or a curve is `not-verified`. Ask the person for
   the force, and do not guess it. `notCounted` names what the word leaves out (ADR-0803).
+- **Read the thin zones of a body.** `GetThinZones` takes a `bodyId` and a `force` in newtons that is not required. Each zone has its `kind` (`plate`, `tongue`, `bridge`,
+  `corner`, `wall`, `panel`), `heldEdges`, its sizes, its two faces and its `middle`. `bendLow` and `bendHigh` are the bend in mm when the force is spread on the face.
+  `buckleLow` and `buckleHigh` are the force in newtons along the bar at which it goes out to the side. A null has its reason in `bendReasons` or `buckleReasons`. `loose-holder` says that no thick
+  material goes round the panel, so its holders can move one from the other. `notCounted` names what the numbers leave out: tell it to the person.
+  `holder-moves` in it says that the movement of the whole part is not in the numbers. They suppose one holder that is still at its ends, or one side of the ring that is still
+  and does not turn. If the part is held at another place, the zone can move more than `bendHigh`. The
+  answer has no word, so do not say that a zone holds. `complete` false says that a zone can be missing. An empty list with `complete` false does not say that
+  the body has no thin zone (ADR-0407).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
   result, and start the calculation again. `verdict` is the word of the kept answer. `CheckMotion` has this long form. A query with no long form gives `E-RUN-QUERY` (ADR-0605, ADR-0815).

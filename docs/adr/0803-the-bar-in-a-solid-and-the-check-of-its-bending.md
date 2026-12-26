@@ -17,8 +17,10 @@ affects:
   - Client.App/Window/WindowAction.cs
   - Client.App/WindowDispatch.cs
   - Design.Core/Queries/CheckBending*
+  - Design.Core/Queries/GetThinZones*
   - Design.Core/Queries/HeldArm.cs
   - Design.Core/Queries/SolidSlices.cs
+  - Design.Core/Queries/ThinZones.cs
   - Design.Mechanics/Bars/HeldBar.cs
   - Design.Mechanics/Bars/Section.cs
 enforced-by: Design.Tests/Queries/CheckBendingTests.cs
@@ -113,3 +115,4 @@ their own cases.
 ## History
 
 - 2026-12-25 · TASK-1617 · Accepted during the run (ADR-0289), after the review of another agent.
+- 2026-12-26 · TASK-0820 · No change of a decision. ADR-0407 gives the plates, the compression and the bar with two held ends of item 1, with numbers and no word.
