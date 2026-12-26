@@ -2247,3 +2247,12 @@ It needs the free length of the wire. Without it, the word is "depends" at best.
 Clamps out of one plane and a second joint that moves give "depends". Several joints in one section give "not verified".
 The review found no false "good". It found a locked joint that counted as a full turn, and it is corrected.
 Local result on Windows. The window comes with S6.4. New tests: 35. New diagnostic codes: none. Open findings: none.
+
+## v0.834 — « Jouer » asks for the word of a motion, and a card shows it (S3.9, TASK-1693)
+
+In « Animer », « Jouer » plays the asked motion and asks `CheckMotion` at the same time. The one card of the window shows its word.
+The card has one line for each motor, one for the contact between the parts, and what the calculation does not count.
+While it calculates, the card has « Arrêter ». A change of the project makes the answer old, and only « Jouer » calculates again.
+A reason that the window does not know is "pas vérifié". The project never changes when a motion plays.
+Not done, and permitted by the row: a curve. The calculation keeps no point of it, so the asked and the calculated motion are not side by side.
+Local result on Windows, with pictures at four sizes. Not tried on the real phone. New tests: 11, and 1 with pictures. New diagnostic codes: none. Open findings: none.

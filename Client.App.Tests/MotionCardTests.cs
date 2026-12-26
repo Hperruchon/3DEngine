@@ -70,6 +70,7 @@ public sealed class MotionCardTests
 
         screen.Send(orders with { Orders = orders.Orders.Replace("\"30\"", "\"40\"") });
         screen.SettleMotion();
+        Settle(screen);
         Look("old");
         Assert.StartsWith("Périmé.", screen.Motion.Card?.Sentence);
 
@@ -98,6 +99,7 @@ public sealed class MotionCardTests
             Assert.True(box.X >= 0 && box.Y >= 0 && box.Z <= width && box.W <= height, $"{state}: the card {box} is outside the window.");
             Assert.False(Crosses(box, screen.Around(wheel)), $"{state}: the card {box} hides the wheel.");
             Assert.False(Crosses(box, screen.Ui.ItemRectangle(PlayBar.RunItem)!.Value), $"{state}: the card {box} hides the key.");
+            Assert.False(screen.Ui.Pieces.AnswerCard.ItemRectangles.TryGetValue(AnswerCard.SentenceItem, out var sentence) && sentence.W > box.W, $"{state}: the card {box} cuts its sentence.");
         }
     }
 
