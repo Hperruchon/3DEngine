@@ -64,6 +64,12 @@ public enum MotionFault
     // The work does not agree with the change of the energy.
     Energy,
 
+    // Two round faces, or a round face and a border, come near each other. The method does not know this pair.
+    UnknownShape,
+
+    // The faces at a contact turn by less than 15 degrees from one to the next: the part can be round, and only a person knows it.
+    LooksRound,
+
     // The caller stopped the calculation.
     Stopped,
 }

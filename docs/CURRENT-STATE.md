@@ -1234,7 +1234,6 @@ hinges, no contact is missed outside the declared limits.
 
 New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: none.
 
-
 ## v0.749 — Any closed solid cuts the bricks of the strength calculation, and three grids give its error (S8.5, TASK-0819)
 
 What exists now, in `Design.Mechanics/Solid/` (ADR-0406):
@@ -1259,3 +1258,23 @@ brick with more than about 1000 faces also filled the stack. After it, 1092 bars
 Not judged by that agent: 2 of the 5 turns of SOL-29, crossed notches, holes near a face, curved walls of many triangles, walls 10 to 20 degrees aslant, and fins that are a wedge.
 
 New tests: 44. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.750 — A part touches the floor and a fixed part with its real faces, edges and corners (S7.7, TASK-1638)
+
+`RealShape` reads the shape of a body: from the engine for a body of the project, from the mesh for a file. `SolidStep` finds its contacts with the rules of section 6.6 of the sheet
+`sol-chocs-marche.md`.
+
+- A cube slides over a hole, a ball falls through a hole or stays on it, and three turned cubes stand on a slope (GND-37 to GND-40).
+- The real shape and the typed shape of one part give the same word. A typed wheel has its side now, as a real cylinder has.
+- A file that looks round asks the person before it gives a word (GND-43).
+- A face that the method does not know gives no number, with its name.
+
+Limits: section 6.6 of the sheet lists the round faces that are not known. A file with several pieces has no number. A mesh with many tiles has no time limit. No program uses this code before S7.12.
+Two of ten random falls of the older rows went from "not settled" to a number. No number that existed changed.
+
+Proofs, on Windows only: 3,000 random machines, with no number that hides a depth above 5 micrometres. A dense sample of 204 random parts: no place is lower than the shape. Four of five planted
+faults are caught, and the fifth one cannot occur now. The test of a stop in `CalculationRunnerTests` counts steps, and no clock can make it fail.
+
+The review found two critical faults: a typed wheel went through a rail, and through a thin plate, with a number. Both are corrected. No agent read the correction of the second one.
+
+New tests: 41. New diagnostic codes: none. Open entries: none. Open findings: none.

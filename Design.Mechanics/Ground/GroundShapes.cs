@@ -34,6 +34,8 @@ internal sealed class GroundShapes(GroundPoint[] points)
         var (shape, (floor, normal)) = (points[point], Plane(points[point].Plane, time, bodies));
         var body = bodies[shape.Of.Group][shape.Of.Part];
         var centre = body.Position + body.Turn * shape.Centre;
+        if (shape.Plane.Edge is { } edge)
+            return OnEdge(shape, centre, body, floor, normal, FrameOf(shape.Plane, time, bodies) is { } frame ? frame.Turn * edge : edge);
         if (shape.Axis is null)
             return new(centre - normal * shape.Radius, normal, normal.Dot(centre - floor) - shape.Radius);
         if (spot != Lowest)
@@ -46,6 +48,25 @@ internal sealed class GroundShapes(GroundPoint[] points)
         var length = up.Length();
         // An axis along the normal has no lowest point. The centre is then the place, and the gap is still the right one.
         return new(length > 0 ? centre - up * (shape.Radius / length) : centre, normal, normal.Dot(centre - floor) - shape.Radius * length);
+    }
+
+    // A ball on an edge or on a corner, or two edges that cross. The gap of two edges is below 0 when they went through each other.
+    private static ShapePlace OnEdge(GroundPoint shape, Vector3D centre, BodyMotion body, Vector3D floor, Vector3D side, Vector3D edge)
+    {
+        var arm = centre - floor;
+        if (shape.Edge is not { } own)
+        {
+            var away = arm - edge * arm.Dot(edge);
+            var up = away.Unit();
+            return new(centre - up * shape.Radius, up, away.Length() - shape.Radius);
+        }
+        var along = body.Turn * own;
+        var across = along.Cross(edge);
+        var normal = across.Unit();
+        normal = normal.Dot(side) < 0 ? -normal : normal;
+
+        // The place of the first edge that is nearest to the second one.
+        return new(centre + along * (edge.Cross(arm).Dot(across) / across.Dot(across)), normal, arm.Dot(normal));
     }
 
     // Three spots of a rim that lies flat, with a load inside of them: the two spots on each side of the load, and the one opposite to them. The last list says
@@ -119,7 +140,22 @@ internal sealed class GroundShapes(GroundPoint[] points)
         plane = plane.At(shape.Plane.Point.Length());
         var speed = part.Speed + plane.Speed;
         var distance = (Centre(point, bodies) - floor).Length() + shape.Radius + speed * time;
-        return part.Acceleration + plane.Acceleration + plane.TurnAcceleration * distance + 2 * plane.Turn * speed;
+        var limit = part.Acceleration + plane.Acceleration + plane.TurnAcceleration * distance + 2 * plane.Turn * speed;
+        if (shape.Plane.Edge is not { } edge)
+            return limit;
+
+        // Round an edge or a corner: the speed across the way to the nearest place bends the gap. The ball is still outside of the edge.
+        if (shape.Edge is not { } own)
+            return limit + (speed + plane.Turn * distance) * (speed + plane.Turn * distance) / shape.Radius;
+
+        // The gap of two edges is normal x (place - place). The normal is the unit vector of their cross product, whose size is the sine of their angle.
+        var frame = FrameOf(shape.Plane, start, bodies);
+        var turn = part.Turn + plane.Turn;
+        var sine = (bodies[shape.Of.Group][shape.Of.Part].Turn * own).Cross(frame is { } on2 ? on2.Turn * edge : edge).Length() - turn * time;
+        if (!(sine > 0))
+            return double.PositiveInfinity;
+        var (normalSpeed, normalChange) = (turn / sine, (part.TurnAcceleration + plane.TurnAcceleration + 2 * part.Turn * plane.Turn) / sine + 3 * turn * turn / (sine * sine));
+        return part.Acceleration + plane.Acceleration + 2 * normalSpeed * speed + normalChange * distance;
     }
 
     // A floor gives its motion at each time, and no limit. It changes little by little, so two times the largest change between three instants is enough.
@@ -132,8 +168,10 @@ internal sealed class GroundShapes(GroundPoint[] points)
         return new(Most(body => body.Velocity), Change(body => body.Velocity), turn, Change(body => body.TurnRate) + turn * turn);
     }
 
+    private static BodyMotion? FrameOf(GroundPlane plane, double time, BodyMotion[][] bodies) => plane.On is { } on ? bodies[on.Group][on.Part] : plane.Motion?.Invoke(time);
+
     private static (Vector3D Point, Vector3D Normal) Plane(GroundPlane plane, double time, BodyMotion[][] bodies) =>
-        (plane.On is { } on ? bodies[on.Group][on.Part] : plane.Motion?.Invoke(time)) is { } frame
+        FrameOf(plane, time, bodies) is { } frame
             ? (frame.Position + frame.Turn * plane.Point, frame.Turn * plane.Normal) : (plane.Point, plane.Normal);
 
     private static (double X, double Y)[] Spots()

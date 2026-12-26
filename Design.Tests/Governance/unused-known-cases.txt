@@ -144,6 +144,7 @@ Design.Mechanics.Bars.SideArms : used by row B5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.Ground.BounceRuns : used by row S7.12
+Design.Mechanics.Ground.ContactName : used by row S7.12
 Design.Mechanics.Ground.ContactSolver : used by row S7.12
 Design.Mechanics.Ground.ContactState : used by row S7.12
 Design.Mechanics.Ground.FrictionRun : used by row S7.12
@@ -151,6 +152,7 @@ Design.Mechanics.Ground.FrictionRuns : used by row S7.12
 Design.Mechanics.Ground.GapWalk : used by row S7.12
 Design.Mechanics.Ground.GroundGroup : used by row S7.12
 Design.Mechanics.Ground.GroundJoint : used by row S7.12
+Design.Mechanics.Ground.GroundMotion : used by row S7.12
 Design.Mechanics.Ground.GroundMotor : used by row S7.12
 Design.Mechanics.Ground.GroundPart : used by row S7.12
 Design.Mechanics.Ground.GroundPiece : used by row S7.12
@@ -170,14 +172,24 @@ Design.Mechanics.Ground.MachineStand : used by row S7.12
 Design.Mechanics.Ground.Push : used by row S7.12
 Design.Mechanics.Ground.PushAnswer : used by row S7.12
 Design.Mechanics.Ground.PushKind : used by row S7.12
+Design.Mechanics.Ground.ShapeCurve : used by row S7.12
+Design.Mechanics.Ground.ShapeEdge : used by row S7.12
+Design.Mechanics.Ground.ShapeFace : used by row S7.12
 Design.Mechanics.Ground.ShapePlace : used by row S7.12
+Design.Mechanics.Ground.ShapeRound : used by row S7.12
 Design.Mechanics.Ground.ShockForce : used by row S7.12
 Design.Mechanics.Ground.ShockOrder : used by row S7.12
 Design.Mechanics.Ground.ShockPushes : used by row S7.12
+Design.Mechanics.Ground.SolidFace : used by row S7.12
+Design.Mechanics.Ground.SolidShape : used by row S7.12
+Design.Mechanics.Ground.SolidStep : used by row S7.12
+Design.Mechanics.Ground.SolidTouch : used by row S7.12
 Design.Mechanics.Ground.StandAnswer : used by row S7.12
 Design.Mechanics.Ground.StandLimit : used by row S7.12
 Design.Mechanics.Ground.StandMotor : used by row S7.12
 Design.Mechanics.Ground.StandPoint : used by row S7.12
+Design.Mechanics.Ground.TouchingPair : used by row S7.12
+Design.Mechanics.Ground.TouchingPart : used by row S7.12
 Design.Mechanics.IForceSource : used by row S3.6
 Design.Mechanics.IMedium : used by row S3.6
 Design.Mechanics.MediumAtPoint : used by row S3.6
@@ -274,4 +286,5 @@ Design.Core.Mechanics.MachineTree : used by row S3.6
 Design.Core.Mechanics.MachineWords : used by row S3.6
 Design.Core.Mechanics.MotionInputs : used by row S3.6
 Design.Core.Mechanics.MotorPoint : used by row S3.6
+Design.Core.Mechanics.RealShape : used by row S7.12
 Client.App.LidTexts : used by row B5.3

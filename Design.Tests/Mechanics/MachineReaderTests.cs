@@ -5,6 +5,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core;
+using Design.Core.Assets;
 using Design.Core.Commands;
 using Design.Core.Data;
 using Design.Core.Geometry;
@@ -26,17 +27,20 @@ public sealed class MachineReaderTests
     // A project made by commands, with the backend that its bodies need.
     internal sealed class Project
     {
-        private readonly IGeometryBackend backend = new InProcessMeshBackend();
+        private readonly IGeometryBackend backend;
 
-        public Project(IQueryHandler? calculation = null)
+        public Project(IQueryHandler? calculation = null, IGeometryBackend? own = null)
         {
-            var kit = DesignHosting.CreateDefault(backend);
+            backend = own ?? new InProcessMeshBackend();
+            var kit = DesignHosting.CreateDefault(backend, assets: Assets);
             if (calculation is not null)
                 kit.QueryRegistry.Register(calculation);
             Session = new(kit);
         }
 
         public DocumentSession Session { get; }
+
+        public AssetBytes Assets { get; } = new();
 
         public async Task<Guid> Do(Command command, string output = "bodyId")
         {
