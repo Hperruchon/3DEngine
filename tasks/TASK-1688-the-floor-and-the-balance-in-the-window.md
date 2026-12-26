@@ -1,7 +1,7 @@
 ---
 id: 1688
 title: The floor and the balance in the window
-status: Active
+status: Done
 phase: S7.13
 opened: 2026-12-26
 depends-on: [1682]
@@ -53,7 +53,7 @@ the answer of `CheckStance`. It calculates nothing.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.826
 
 ## Method
 

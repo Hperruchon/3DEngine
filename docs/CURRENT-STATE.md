@@ -2173,3 +2173,13 @@ The window shows no change: row S8.10 uses the number (ADR-0844). `BucklingStudy
 - Half of the number is for a real form, and a pressure loses one more quarter, because it turns with its wall.
 
 Proofs, on Windows only. The review found no false "good", one number that was too large and three smaller faults; all are corrected, and no other agent read the corrections. Two planted faults made tests fail. Tests: 7 more. New diagnostic codes: 0.
+
+## v0.826 — The floor and « Équilibre » in the window (S7.13, TASK-1688)
+
+The space « Vérifier » has the tool « Équilibre »: a person sets the height, the slope and the surface of the floor, and reads the word of `CheckStance`, the margin in mm and the reason in plain words.
+The scene shows the floor, the feet that touch, the line around them, the point below the mass centre, and an arrow at each foot that slides. The query `GetStanceMarks` gives these places (ADR-0846), and it gives no word.
+One tap makes a round foot from a body, or says that the floor of the person holds enough.
+The window cannot write the mass of a body yet. So a part that has only its material shows « Ça dépend », and never « Bon ».
+The marks during the play are not made: row S7.15. S7.15 waits for S7.21 again, and S7.13 did not wait for S3.9.
+Proofs, on Windows only: pictures on the four sizes. No try on a real phone.
+New tests: 14. New diagnostic codes: none. Open entries: none new.
