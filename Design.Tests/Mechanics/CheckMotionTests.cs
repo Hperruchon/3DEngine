@@ -288,7 +288,12 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
             Assert.ThrowsAny<OperationCanceledException>(() => plan.Work((now, _) =>
             {
                 if (now >= percent && !watch.IsRunning)
-                    source.CancelAfter(percent > 0 ? 0 : 10);
+                {
+                    if (percent > 0)
+                        source.Cancel();
+                    else
+                        source.CancelAfter(10);
+                }
             }, source.Token));
             best = watch.Elapsed < best ? watch.Elapsed : best;
         }
