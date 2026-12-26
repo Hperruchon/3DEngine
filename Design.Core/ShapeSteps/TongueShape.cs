@@ -91,7 +91,7 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
         List<CutTongueGrooveCommand> grooves = [.. list.Steps.OfType<CutTongueGrooveCommand>().Where(groove => groove.TongueId == set.TongueId)];
         foreach (var groove in grooves.TakeWhile(_ => code is null))
             (_, code, message) = GrooveShape.Of(walk, groove, live);
-        return (code, message, live ? [.. grooves.Prepend<Command>(edited).Select(step => PartEnd.Of(walk.Graph, step).Stop).OfType<Command>()] : []);
+        return (code, message, live ? [.. grooves.Prepend<Command>(edited).SelectMany(step => PartEnd.Of(walk.Graph, step).Unjudged)] : []);
     }
 
     // The solid of the tongue, with the identifier of its step.

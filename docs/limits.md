@@ -183,7 +183,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
 under the tongue, beside the groove and above it, along the axes only: the thickness across a corner of the groove is not measured. A side where the groove is open to the outside is permitted.
 The two parts must touch in the closed place, turned in quarters. The gap has the middle of the range of its function, so a longer box can take the gap of the next range. The tongue has no catch
 and no lead-in, and no check says that it holds. A later cut near the tongue or the groove can leave less than 0.8 mm with no message: only `AddTongue`,
-`CutTongueGroove`, `SetTongue` and a new size of an earlier step judge the walls. `SetTongue` follows the part through later cuts, moves, unions and intersections; after another step it says "not verified". `RemoveFeature` does not remove a tongue: use the undo. No printed tongue was measured.
+`CutTongueGroove`, `SetTongue` and a new size of an earlier step judge the walls. `SetTongue` follows the part through later cuts, moves, unions and intersections; after another step, or after a joined mirror with a change after it, it says "not verified". `RemoveFeature` does not remove a tongue: use the undo. No printed tongue was measured.
 
 **Promise 9, nothing in silence.**
 

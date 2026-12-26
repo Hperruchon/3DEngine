@@ -88,6 +88,9 @@ internal sealed record GrooveShape(KernelSolid Body, IReadOnlyList<KernelSolid> 
             var (last, why) = part.Solid(walk);
             if (last is null)
                 return (null, DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body of the groove '{groove.CommandId}': {why}");
+            // A later union can put material into the groove. Then the tongue has no room, or less than its gap.
+            if (solids.Select(solid => PlanarBoolean.Intersect(solid, last)).FirstOrDefault(common => common is not null) is { } filled)
+                return (null, DiagnosticCodes.TongueNoRoom, $"Another part of the body goes into the groove {part.Place(walk.Graph, TongueBlock.Centre(filled.Polygons.SelectMany(face => face.Vertices)))}.");
             thin = Walls(tongues, cuts, up, body, last, last);
         }
 

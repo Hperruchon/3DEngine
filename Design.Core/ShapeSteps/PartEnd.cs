@@ -8,17 +8,21 @@ namespace Design.Core.ShapeSteps;
 
 // ADR-0315 item 7, finding E308 (TASK-1704): the part of a step after its later cuts, moves and unions. Map takes a point of the frame of that step
 // to the frame of the last body. Stop is the first later step that this walk cannot follow, or null when the part is judged to its end.
-internal sealed record PartEnd(Guid Body, KernelProjection.Placement Map, Command? Stop)
+internal sealed record PartEnd(Guid Body, KernelProjection.Placement Map, IReadOnlyList<Command> Unjudged)
 {
     public static PartEnd Of(FeatureGraph graph, Command step)
     {
-        var end = new PartEnd(step.CommandId, KernelProjection.Placement.At(step), null);
+        var end = new PartEnd(step.CommandId, KernelProjection.Placement.At(step), []);
+        Command? copy = null;
         // The removal of the body leaves no wall to judge.
         while (graph.Consumer(end.Body) is { } next && next is not RemoveBodyCommand)
         {
             if (After(graph, end, next) is not { } map)
-                return end with { Stop = next };
-            end = new(next.CommandId, map, null);
+                return end with { Unjudged = [.. end.Unjudged, next] };
+            var chain = ShapeStepList.Of(next);
+            // A joined mirror makes a second wall. It is the image of the first one until a later step changes one of them.
+            end = new(next.CommandId, map, copy is not null && chain is { Chain: ChainPart.Cuts } ? [.. end.Unjudged, copy] : end.Unjudged);
+            copy = chain is JoinedMirrorStep ? next : copy;
         }
 
         return end;
