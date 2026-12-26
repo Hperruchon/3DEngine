@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.849.
+Mis à jour le 26 décembre 2026, à la version v0.847.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -62,8 +62,8 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Vérifier un mouvement | Fait pour l'agent et la ligne de commande : l'app dit si chaque moteur a assez de force et si une pièce en touche une autre en route, avec l'endroit et l'instant. S'il manque une valeur, elle dit « pas vérifié », jamais « bon ». Dans la fenêtre, « Jouer » donne la réponse sur une carte ; « Voir » montre l'instant du problème, et « Corriger » propose ce qui a été recalculé et qui passe |
 | Les parois et le fond d'une pièce | Fait, par l'agent : l'app liste les parois, le fond, les ponts et les languettes d'une pièce, avec leurs tailles et leurs bords tenus. Quand une formule sûre existe, elle donne la flexion la plus petite et la plus grande, et la force qui fait plier de côté. Sinon elle dit pourquoi. Pas de chiffre pour une paroi de boîte ouverte. Pas encore dans la fenêtre |
 | Composants électriques de la bibliothèque | 19 vraies pièces ont leur fiche et leurs broches : servos STS3215 et XL330, carte Pico, adaptateurs, fusibles, un fil. Deux agents ont lu chaque notice, chacun de son côté. Le plus souvent, la réponse reste « pas vérifié », car les fabricants ne donnent pas tout. |
-| Courant des moteurs pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
-| Fusible, chaleur des fils et durée de la pile pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
+| Courant des moteurs pendant un mouvement | Dans la fenêtre, sur la carte du mouvement. Pas encore de courbe |
+| Fusible, chaleur des fils et durée de la pile pendant un mouvement | Dans la fenêtre, sur la carte du mouvement |
 | La lumière et l'ombre | Fait : un soleil donne une ombre douce sur les pièces et sur le sol. Les faces au soleil et les signes gardent leur couleur. Sur un appareil lent, l'ombre attend que la vue s'arrête. « Caméra et lumière » garde des vues avec un nom, un objectif et leur lumière dans le projet. Une vue peut suivre une pièce qui bouge. Le temps sur le téléphone reste à mesurer |
 | Moteur pas à pas | Calculé (agent) : avec la courbe de sa fiche, l'app dit s'il garde sa place pendant un mouvement. Pas encore sur le sol, ni pour son courant |
 | Câbler dans la fenêtre | Fait, sur le PC et au téléphone : ajouter une pièce électrique, relier deux broches en cinq touches, et lire pourquoi un fil est faux. Pas essayé sur le téléphone. Un câble tout fait relie deux prises d'un coup, si sa fiche dit quelle broche va où. « Corriger » essaie un fil plus épais, un fil par moteur ou un autre fusible, et montre les mots avant et après. La notice de câblage donne un fil à la fois, la source en dernier, avec le dessin de chaque prise vue du côté du fil, en PDF, en image et en tableau. Le chemin d'un fil se dessine au doigt, à travers les trous, et l'app dit s'il passe |

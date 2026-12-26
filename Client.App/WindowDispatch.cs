@@ -820,7 +820,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     KeepRun();
                     break;
                 case SeeMotionAction see:
-                    _ui.Pieces.PlayBar.Go(see.Time);
+                    if (see.Time is { } time)
+                        _ui.Pieces.PlayBar.Go(time);
+                    if (see.Body is { } ofLine)
+                        _actions.Select(ofLine);
                     break;
                 case FixMotionAction:
                     MotionChecks.Fix();

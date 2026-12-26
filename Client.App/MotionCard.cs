@@ -40,6 +40,7 @@ internal static partial class MotionCard
         ("the motor is late on the way", "motion.why-late"),
         ("the high estimate of the air", "motion.why-air"), ("the area of a moving body", "motion.why-air-area"),
         ("the motor gives more than its sheet permits", "motion.why-long"),
+        ("a value has no low side or no high side", "motion.why-sides"),
         ("a value is only supposed", "motion.why-supposed"),
         ("the play of the gears", "motion.why-play"),
         ("too many values are not exact", "motion.why-supposed"),
@@ -77,6 +78,16 @@ internal static partial class MotionCard
         ("the sensor watches a joint", "motion.why-sensor-place"),
         ("a body of the machine has no mass", "motion.why-mass"),
         ("the fuse opens", "motion.why-fuse"),
+        ("a peak or the mean current of the motion can open the fuse", "motion.why-fuse-near"),
+        ("the fuse can open when the machine stays", "motion.why-fuse-hold"),
+        ("the sheet does not give the current of the fuse", "motion.why-fuse-air"),
+        ("the wire can become too hot when the motion starts again", "motion.why-wire"),
+        ("the wire can become too hot when the machine stays", "motion.why-wire-hold"),
+        ("the sheet of the wire", "motion.why-wire-sheet"),
+        ("a new and full battery is empty", "motion.why-battery"),
+        ("an old battery can be empty", "motion.why-battery-old"),
+        ("the least time of the battery", "motion.why-battery-sheet"),
+        ("the motion needs too many instants", "motion.why-instants"),
         ("the motor gets less voltage", "motion.why-volts-low"),
         ("the motor gets less than the lowest voltage", "motion.why-volts-low"),
         ("the voltage ", "motion.why-supply"),
@@ -96,6 +107,18 @@ internal static partial class MotionCard
     [
         ("motor ", "motion.of-motor"), ("joint ", "motion.of-joint"), ("contact", "motion.of-contact"), ("floor", "motion.of-floor"), ("motion", "motion.of-machine"),
         ("orders", "motion.of-orders"), ("sensor ", "motion.of-sensor"), ("supply of the motor ", "motion.of-supply"), ("force of a shock", "motion.of-shock"),
+        ("fuse ", "motion.of-fuse"), ("heat of the wire ", "motion.of-wire"), ("time of the battery ", "motion.of-battery"),
+        ("a motor, a spring or a transmission has a value", "motion.of-values"),
+    ];
+
+    // The numbers of a line of the circuit. First is what the circuit gives, and Second is what the part needs or permits. A line without them has no such text.
+    // Each number is rounded to the side that looks worse. IsLimit says that the second number is the limit of the first one.
+    private static readonly (string Name, string Text, string First, string Second, string? More, bool IsLimit, string Form)[] Circuit =
+    [
+        ("supply of the motor ", "motion.now-supply", "lowest voltage of the motor against its need", "voltage that the motion needs at this instant", "highest current of the motor", false, "0.##"),
+        ("fuse ", "motion.now-fuse", "highest current of the fuse", "rating of the fuse", null, true, "0.##"),
+        ("heat of the wire ", "motion.now-wire", "highest temperature of the wire", "highest temperature that is permitted", null, true, "0"),
+        ("time of the battery ", "motion.now-battery", "time of the battery, at least", "time that the project wants", null, false, "0"),
     ];
 
     // What each calculation of a motion leaves out, and the text of the card says it.
@@ -131,28 +154,29 @@ internal static partial class MotionCard
             return Not("motion.stopped");
         if (fresh is null)
             return new(title, texts.Get("motion.old"), []);
-        List<(string Label, WindowAction Action)> foot = Buttons(fresh.Verdict, fresh.Result.Answer, texts);
+        List<(string Label, WindowAction Action)> foot = Buttons(fresh.Verdict, fresh.Result.Answer, motion.BodyOf, texts);
         if (WalkCard.Has(fresh.Result.Answer) && !kept.Any(one => one.Inputs == fresh.Result.Inputs))
             foot.Add((texts.Get(kept.Count < MotionChecks.MostKept ? "walk.keep" : "walk.replace"), new KeepRunAction()));
         return Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts, kept) with { Foot = foot };
     }
 
-    // « Voir » goes to the instant of the line that gives the word, and « Corriger » looks for a change that passes. A good motion needs neither.
-    private static List<(string Label, WindowAction Action)> Buttons(Verdict word, CalculationAnswer answer, WindowTexts texts)
+    // « Voir » goes to the instant and to the part of the line that gives the word, and « Corriger » looks for a change that passes. A good motion needs neither.
+    private static List<(string Label, WindowAction Action)> Buttons(Verdict word, CalculationAnswer answer, Func<Guid, Guid?> bodyOf, WindowTexts texts)
     {
         List<(string Label, WindowAction Action)> buttons = [];
         if (!Fails(word))
             return buttons;
-        if (Worst(word, answer) is { } worst && (Value(worst, FirstWeak) ?? Value(worst, "instant") ?? Value(worst, "instant of the worst moment")) is { } instant)
-            buttons.Add((texts.Get("motion.see"), new SeeMotionAction(instant)));
+        if (Worst(word, answer) is { } worst && (Value(worst, FirstWeak) ?? Value(worst, "instant") ?? Value(worst, "instant of the worst moment")) is var instant
+            && (IdOf(worst) is { } id ? bodyOf(id) : null) is var body && (instant is not null || body is not null && Use(worst) is not null))
+            buttons.Add((texts.Get("motion.see"), new SeeMotionAction(instant, body)));
         buttons.Add((texts.Get("wiring.fix"), new FixMotionAction()));
         return buttons;
     }
 
     internal static bool Fails(Verdict word) => word is Verdict.Refused or Verdict.Depends;
 
-    // The line that gives the word comes first. A line that only sends to another line comes after it.
-    private static IEnumerable<ResultLine> Sorted(Verdict word, CalculationAnswer answer) => answer.Lines.OrderBy(line => line.Verdict != word).ThenBy(Sends);
+    // The line that gives the word comes first, and a circuit that gives less than the need is before the other lines of this word. A line that only sends to another line comes last.
+    private static IEnumerable<ResultLine> Sorted(Verdict word, CalculationAnswer answer) => answer.Lines.OrderBy(line => line.Verdict != word).ThenBy(Sends).ThenBy(line => Use(line) is not > 1);
 
     internal static ResultLine? Worst(Verdict word, CalculationAnswer answer) => word == Verdict.Good ? null : Sorted(word, answer).FirstOrDefault();
 
@@ -177,7 +201,9 @@ internal static partial class MotionCard
         if (word == Verdict.Refused && worst is not null && Value(worst, FirstWeak) is { } from)
             sentence += " " + BendingCard.With(texts.Get("motion.from"), BendingCard.Number(Math.Floor(Math.Max(0, from) * 100) / 100, "0.##"));
 
-        var rows = lines.Where(line => line != worst).Select(line => new AnswerCard.Row(Line(line, partOf, texts), line.Verdict == Verdict.Refused)).Distinct().ToList();
+        // One line of the circuit always shows its numbers: the worst word first, then the line that uses the most of its limit.
+        var circuit = lines.Where(line => Use(line) is not null).OrderBy(line => line.Verdict switch { Verdict.Refused => 0, Verdict.Depends => 1, Verdict.NotVerified => 2, _ => 3 }).ThenByDescending(Use).FirstOrDefault();
+        var rows = lines.Where(line => line != worst || line == circuit).OrderBy(line => line != circuit).Select(line => new AnswerCard.Row(Line(line, partOf, texts), line.Verdict == Verdict.Refused)).Distinct().ToList();
         // The numbers of a motion on the floor come first, and the other lines keep one place or more.
         var walk = WalkCard.Rows(answer, kept ?? [], texts).ToList();
         var most = AnswerCard.MostRows - 1 - walk.Count;
@@ -195,20 +221,40 @@ internal static partial class MotionCard
         string text = line.Name.StartsWith("orders", StringComparison.Ordinal) ? "motion.why-orders"
             : reason.Contains("the numbers are too near to a limit", StringComparison.Ordinal) ? "motion.why-near"
             : Known(Reasons, reason) ?? "motion.why-other";
+        if (text is "motion.why-supply" or "motion.why-other" && Known(Names, line.Name) is "motion.of-fuse" or "motion.of-wire" or "motion.of-battery")
+            text = "motion.why-circuit";
         return text == "motion.why-slip" && WalkCard.Friction(line) is { } need ? BendingCard.With(texts.Get("walk.friction"), need) : BendingCard.With(texts.Get(text), Who(line, partOf, texts));
     }
 
     internal static string Who(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)
-        => IdOf(line) is { } found && partOf(found) is { Length: > 0 } name ? name : texts.Get("motion.a-part");
+        => IdOf(line) is { } found && partOf(found) is { Length: > 0 } name ? name : texts.Get(Known(Names, line.Name) == "motion.of-wire" ? "motion.a-wire" : "motion.a-part");
 
     private static string Line(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)
     {
         string kind = Known(Names, line.Name) ?? "motion.of-other";
         var name = BendingCard.With(texts.Get(kind), Who(line, partOf, texts));
         var word = texts.Get(WordOf(line.Verdict));
+        if (Shown(line) is { } shown)
+            return BendingCard.With(texts.Get(shown.Row.Text), name, word,
+                Rounded(shown.First, shown.Row.IsLimit, shown.Row.Form), Rounded(shown.Second, !shown.Row.IsLimit, shown.Row.Form), Value(line, shown.Row.More ?? string.Empty) is { } more ? Rounded(more, true, "0.##") : string.Empty);
         return line.Verdict == Verdict.Good && Value(line, Part) is { } part ? BendingCard.With(texts.Get("motion.line-part"), name, word, BendingCard.Number(Math.Ceiling(part * 100), "0"))
             : BendingCard.With(texts.Get("motion.line"), name, word);
     }
+
+    // The text and the two numbers of a line of the circuit, or null when the answer does not give them.
+    private static ((string Name, string Text, string First, string Second, string? More, bool IsLimit, string Form) Row, double First, double Second)? Shown(ResultLine line)
+        => Circuit.FirstOrDefault(row => line.Name.StartsWith(row.Name, StringComparison.Ordinal)) is { Name: not null } row && Value(line, row.First) is { } first && Value(line, row.Second) is { } second
+            && double.IsFinite(first) && double.IsFinite(second) && (row.More is null || Value(line, row.More) is not null) ? (row, first, second) : null;
+
+    // The small step keeps a round number as it is.
+    private static string Rounded(double value, bool isUp, string form)
+    {
+        var steps = value * (form == "0" ? 1 : 100);
+        return BendingCard.Number((isUp ? Math.Ceiling(steps - 1e-6) : Math.Floor(steps + 1e-6)) / (form == "0" ? 1 : 100), form);
+    }
+
+    // The part of its limit that a line of the circuit uses.
+    private static double? Use(ResultLine line) => Shown(line) is not { } shown ? null : shown.Row.IsLimit ? shown.First / shown.Second : shown.Second / shown.First;
 
     private static string NotCounted(IReadOnlyList<string> left, WindowTexts texts)
     {

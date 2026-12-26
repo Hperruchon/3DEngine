@@ -674,7 +674,7 @@ internal sealed record SetSensorAction(Guid Component, string? Seconds) : Progra
 internal sealed record KeepRunAction : WindowAction;
 
 // Row S3.10: « Voir » of the card of the motion puts the drawing at the instant at which the motion fails.
-internal sealed record SeeMotionAction(double Time) : WindowAction;
+internal sealed record SeeMotionAction(double? Time, Guid? Body) : WindowAction;
 
 // « Corriger » opens the proposals of the card, and « Revenir » closes them.
 internal sealed record FixMotionAction : WindowAction;
