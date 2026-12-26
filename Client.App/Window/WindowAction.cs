@@ -120,6 +120,9 @@ internal sealed record RemoveViewAction(Guid View) : WindowAction;
 
 // The lens in mm; null is the picture with no perspective.
 internal sealed record LensAction(double? Lens) : WindowAction;
+
+// Row B7.14 (ADR-0852): the camera follows this part from now on, or no part.
+internal sealed record FollowAction(Guid? Body) : WindowAction;
 internal sealed record FillingAction(bool Full, double? Percent = null) : WindowAction;
 internal sealed record HoleAction(Guid Body) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;

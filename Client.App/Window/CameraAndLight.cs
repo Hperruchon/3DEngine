@@ -10,7 +10,7 @@ internal sealed class CameraAndLight
 {
     public const string CameraItem = "CameraLight camera", LightItem = "CameraLight light", CloseItem = "CameraLight close", NameItem = "CameraLight name", KeepItem = "CameraLight keep",
         RenameItem = "CameraLight rename", RemoveItem = "CameraLight remove", LensItem = "CameraLight lens", FlatItem = "CameraLight flat", ForceItem = "CameraLight force",
-        ShadowItem = "CameraLight shadow", SunItem = "CameraLight sun";
+        ShadowItem = "CameraLight shadow", SunItem = "CameraLight sun", FollowItem = "CameraLight follow";
 
     private const float Wide = 440f, Gap = 6f, Edge = 8f, HintHeight = 24f;
     private const uint NameLength = 128;
@@ -20,6 +20,7 @@ internal sealed class CameraAndLight
     private IReadOnlyList<SavedViewRecord> _views = [];
     private double? _lens;
     private Vector3 _right = Vector3.UnitX, _up = Vector3.UnitZ, _forward = Vector3.UnitY;
+    private FollowLine? _follow;
     private bool _open, _lightTab, _behind, _past;
     private string _name = "";
 
@@ -44,10 +45,10 @@ internal sealed class CameraAndLight
 
     public bool Covers(double x, double y) => (Rectangle is { } card && Theme.Within(card, x, y)) || (Sun is { } sun && Theme.Within(sun, x, y));
 
-    // The host gives the views of the project, the lens in the hand (null for no perspective) and the axes of the picture.
-    public void Show(IReadOnlyList<SavedViewRecord> views, double? lens, Vector3 right, Vector3 up, Vector3 forward)
+    // The host gives the views of the project, the lens in the hand (null for no perspective), the axes of the picture, and the part to follow (null where nothing moves).
+    public void Show(IReadOnlyList<SavedViewRecord> views, double? lens, Vector3 right, Vector3 up, Vector3 forward, FollowLine? follow)
     {
-        (_views, _lens, _right, _up, _forward) = (views, lens, right, up, forward);
+        (_views, _lens, _right, _up, _forward, _follow) = (views, lens, right, up, forward, follow);
         if (Chosen is { } id && views.All(view => view.Id != id))
             Choose(null, "");
     }
@@ -62,9 +63,10 @@ internal sealed class CameraAndLight
         var width = Math.Min(Wide, free.Z - free.X - Edge);
         var line = least + Gap;
         // The height does not follow the number of views: the free part above the card places the picture, and it is the same after each opening.
-        var rows = Math.Clamp((int)((((free.W - free.Y) * 0.5f) - (3f * line)) / line), 1, 2);
+        var fixedLines = _follow is null ? 3f : 4f;
+        var rows = Math.Clamp((int)((((free.W - free.Y) * 0.5f) - (fixedLines * line)) / line), 1, 2);
         var list = rows * line;
-        var height = (2f * Edge) + (_lightTab ? (3f * line) + HintHeight : (3f * line) + list) - Gap;
+        var height = (2f * Edge) + (_lightTab ? (3f * line) + HintHeight : (fixedLines * line) + list) - Gap;
         ImGui.SetNextWindowPos(new((free.X + free.Z) / 2f, free.W - 4f), ImGuiCond.Always, new(0.5f, 1f));
         ImGui.SetNextWindowSize(new(width, height));
         ImGui.SetNextWindowBgAlpha(1f);
@@ -132,6 +134,20 @@ internal sealed class CameraAndLight
         ImGui.SameLine();
         if (Button(FlatItem, texts.Get("camera-light.flat"), flat, _lens is null, items))
             actions.Add(new LensAction(_lens is null ? 50.0 : null));
+        if (_follow is { } follow)
+            DrawFollow(follow, new Vector2(inner, least), texts, actions, items);
+    }
+
+    // Row B7.14: one line. The button starts and stops; with no part it says how to have one.
+    private static void DrawFollow(FollowLine follow, Vector2 size, WindowTexts texts, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        if (follow.Body is not { } body)
+        {
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((size.Y - HintHeight) / 2f));
+            Hint(texts.Get("camera-light.follow-none"), size.X);
+        }
+        else if (Named(FollowItem, follow.Name is { } name ? WindowTexts.Say(follow.On ? "camera-light.follows" : "camera-light.follow", name) : texts.Get("camera-light.follow-gone"), size, follow.On, items))
+            actions.Add(new FollowAction(follow.On ? null : body));
     }
 
     private void DrawViews(float inner, float least, float list, WindowTexts texts, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
@@ -311,3 +327,6 @@ internal sealed class CameraAndLight
         items[item] = new(from.X, from.Y, to.X, to.Y);
     }
 }
+
+// The part to follow, or the followed part when On. No Body: no part is chosen. No Name: the part left the project.
+internal sealed record FollowLine(Guid? Body, string? Name, bool On);

@@ -20,7 +20,7 @@ Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas v�
 Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
 Un **soleil** donne aux pièces une ombre douce, sur elles et sur le sol. Les couleurs des signes et les cotes ne sont jamais dans l'ombre.
 
-« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue.
+« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue. Dans Animer, choisis une pièce puis **« Suivre »** : pendant le mouvement, la pièce garde sa place à l'écran.
 À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
 la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».

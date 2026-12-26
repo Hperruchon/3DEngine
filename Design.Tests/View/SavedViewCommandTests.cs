@@ -2,6 +2,9 @@ using Design.Contracts;
 using Design.Contracts.View;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Geometry.Manifold;
+using Design.Core.Hosting;
+using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Tests.Governance;
 using Design.Tests.Lids;
@@ -49,6 +52,36 @@ public sealed class SavedViewCommandTests
         Assert.Empty(await Views());
         await CheckCatchTests.Sent(objects, new UndoCommand());
         Assert.Equal([above], await Views());
+    }
+
+    // Row B7.14 (TASK-0698, ADR-0852 item 2): the view keeps the first body of the chain, in the file too, and a part that left changes no view.
+    [Fact]
+    public async Task A_View_Keeps_The_Part_That_It_Follows()
+    {
+        using var objects = new PlantedObjects();
+        var path = Path.Combine(Directory.CreateTempSubdirectory("b714-").FullName, "view.3de");
+        DocumentFile.Create(objects.Session, path);
+        var box = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 }, "bodyId");
+        var tool = await objects.Made(new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 50 }, "bodyId");
+        var cut = await objects.Made(new SubtractCommand { MinuendBodyId = box, SubtrahendBodyId = tool }, "bodyId");
+        var id = await objects.Made(new AddSavedViewCommand { View = Lens with { FollowsBodyId = cut } }, "savedViewId");
+        var kept = Lens with { Id = id, FollowsBodyId = box };
+        async Task<SavedViewRecord> View() => Assert.Single((await objects.Asked<SavedViewsInfo>(new GetSavedViewsQuery())).Views);
+        Assert.Equal(kept, await View());
+        foreach (var command in new Command[] { new AddSavedViewCommand { View = Lens with { FollowsBodyId = Guid.NewGuid() } }, new SetSavedViewCommand { View = kept with { FollowsBodyId = id } }, new SetSavedViewCommand { View = kept with { FollowsBodyId = cut } } })
+            Assert.Equal(DiagnosticCodes.SavedViewInvalid, (await objects.Session.Apply(command)).Error?.Code);
+
+        await CheckCatchTests.Sent(objects, new RemoveBodyCommand { BodyId = cut });
+        await CheckCatchTests.Sent(objects, new SetSavedViewCommand { View = kept with { Name = "Again" } });
+        using var backend = new ManifoldGeometryBackend();
+        var opened = new DocumentSession(DesignHosting.CreateDefault(backend));
+        await DocumentFile.Read(opened, path);
+        Assert.Equal(kept with { Name = "Again" }, Assert.Single((await opened.Query<SavedViewsInfo>(new GetSavedViewsQuery())).Result!.Views));
+
+        await CheckCatchTests.Sent(objects, new SetSavedViewCommand { View = kept with { FollowsBodyId = null } });
+        Assert.Null((await View()).FollowsBodyId);
+        objects.Session.Close();
+        Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
     [Fact]

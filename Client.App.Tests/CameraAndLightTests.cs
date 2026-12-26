@@ -81,6 +81,53 @@ public sealed class CameraAndLightTests : IDisposable
     });
 
     // The sun turns with the pull, goes behind the part past the edge of its ball, and never under the floor. No project keeps the light in the hand.
+    // Row B7.14 (TASK-0698, ADR-0852): the carriage of the linear axis plays and keeps its place on the screen, from « Suivre » and again from the kept view.
+    [Theory]
+    [InlineData(false, 1440, 900)]
+    [InlineData(true, 384, 823)]
+    [InlineData(true, 360, 640)]
+    public void A_View_Follows_The_Carriage_That_Plays(bool phone, uint width, uint height) => TestLanguage.In("fr", () =>
+    {
+        using var screen = Following(width, height, phone, out var body);
+        var bar = screen.Ui.Pieces.PlayBar;
+        var rest = Place(screen, body);
+        Assert.InRange(Plays(screen, body, rest), 0f, 2f);
+
+        // A view that is kept in the middle of the way is for the part at rest, as the first one.
+        Halfway(screen, body);
+        screen.Do(new KeepViewAction(null, "Milieu"));
+        var views = Views(screen);
+        Assert.Equal([body, body], views.Select(view => view.FollowsBodyId));
+        Assert.InRange(Vector3.Distance(Of(views[0].Target), Of(views[1].Target)), 0f, 0.01f);
+
+        // With no follow the same motion takes the part away. The view that follows, opened in the middle of the way, has the part where it is at rest.
+        bar.Go(0);
+        screen.Frames(3);
+        screen.Press(CameraAndLight.FollowItem);
+        Assert.InRange(Plays(screen, body, rest), 20f, 5000f);
+        Halfway(screen, body);
+        screen.Do(new ShowViewAction(views[0].Id));
+        screen.Frames(3);
+        var middle = Place(screen, body);
+        bar.Go(0);
+        screen.Frames(3);
+        Assert.InRange(Vector2.Distance(middle, Place(screen, body)), 0f, 2f);
+
+        // The part leaves: one sentence, and the view stays where it is. The part that an undo brings back is followed again.
+        var target = screen.Camera.Target;
+        screen.Send(new RemoveBodyCommand { BodyId = body });
+        screen.Frames(3);
+        Assert.Equal("La pièce suivie n’est plus dans le projet. La vue reste en place.", screen.Line.Text);
+        Assert.Equal(target, screen.Camera.Target);
+        screen.Line.Text = "";
+        screen.Frames(3);
+        Assert.Equal("", screen.Line.Text);
+        screen.Do(new UndoAction());
+        OrdersToolTests.Settle(screen);
+        Halfway(screen, body);
+        Assert.InRange(Vector2.Distance(middle, Place(screen, body)), 0f, 2f);
+    });
+
     [VulkanImageFact]
     public void The_Tool_Shows_On_Each_Window() => TestLanguage.In("fr", () =>
     {
@@ -107,6 +154,9 @@ public sealed class CameraAndLightTests : IDisposable
             Assert.Equal(steps + 1, screen.Log().Count);
             screen.Press(CameraAndLight.CloseItem);
             Assert.Null(screen.Ui.Pieces.CameraAndLight.Rectangle);
+            using var moves = Following(width, height, phone, out var body);
+            Plays(moves, body, default);
+            moves.Picture(device, "camera-follow");
         }
     });
 
@@ -123,6 +173,51 @@ public sealed class CameraAndLightTests : IDisposable
         screen.Frames(2);
         return screen;
     }
+
+    private static StartScreen Following(uint width, uint height, bool phone, out Guid body)
+    {
+        var screen = OrdersToolTests.Open(width, height, phone, out _, out body);
+        OrdersToolTests.Type(screen, "Chariot va à 90 mm en 0,3 s");
+        OrdersToolTests.Press(screen, OrdersTool.CloseItem);
+        screen.Actions.Select(body);
+        OpenTool(screen, phone);
+        screen.Frames(2);
+        screen.Press(CameraAndLight.FollowItem);
+        screen.Press(CameraAndLight.KeepItem);
+        return screen;
+    }
+
+    // The longest way of the part from its place on the screen while the motion plays.
+    private static float Plays(StartScreen screen, Guid body, Vector2 rest)
+    {
+        var bar = screen.Ui.Pieces.PlayBar;
+        var far = 0f;
+        bar.Run();
+        for (var i = 0; i < 60 && bar.Playing; i++)
+        {
+            screen.Frame();
+            far = MathF.Max(far, Vector2.Distance(rest, Place(screen, body)));
+        }
+
+        Assert.InRange(screen.Posed![body].Shift.Length(), 80f, 100f);
+        return far;
+    }
+
+    private static void Halfway(StartScreen screen, Guid body)
+    {
+        screen.Ui.Pieces.PlayBar.Go(0.2);
+        screen.Frames(3);
+        Assert.InRange(screen.Posed![body].Shift.Length(), 20f, 89f);
+    }
+
+    private static Vector2 Place(StartScreen screen, Guid body)
+    {
+        var shift = screen.Posed?.TryGetValue(body, out var pose) == true ? pose.Shift : default;
+        var at = screen.Placement(body);
+        return screen.Place(at.Dx + shift.X, at.Dy + shift.Y, at.Dz + shift.Z);
+    }
+
+    private static Vector3 Of(Design.Contracts.Sketch.DatumPoint at) => new((float)at.X, (float)at.Y, (float)at.Z);
 
     private static void OpenTool(StartScreen screen, bool phone)
     {

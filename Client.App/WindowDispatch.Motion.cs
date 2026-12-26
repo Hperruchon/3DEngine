@@ -96,7 +96,7 @@ internal sealed partial class WindowDispatch
         MotionChecks.Show(_host, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
         if (here && _walk is { } plays)
             _ui.Pieces.FloorMarks.Play(plays, WalkPlay.At(plays, bar.Time), Camera, width, height);
-        return here && bar.Time > 0 ? PosesAt(bar.Time) : pulls ? null : WirePoses;
+        return Follow(here && bar.Time > 0 ? PosesAt(bar.Time) : pulls ? null : WirePoses);
 
         ((double, double, double), double, double, double) View() => (Camera.Target, Camera.Distance, Camera.YawDegrees, Camera.PitchDegrees);
     }

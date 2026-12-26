@@ -271,7 +271,7 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
 | No edit of a value before the accept, and no list of the steps of undo (ADR-0214 item 7). | No row asks for them. | When the owner asks |
 | The URDF export writes no inertia of a link. | No person needs that file in another program now. | When a person needs it |
 | No record of a run of an external program. | No run needs one now. | When a real run needs a record |
-| Saved views | Opened by the go of 2026-12-24: a view that the person saves goes into the project, with its light (ADR-0317). A view does not follow a part yet. | Row B7.14 |
+| Saved views | Opened by the go of 2026-12-24: a view that the person saves goes into the project, with its light (ADR-0317). A view follows one part while a motion plays or when a wire moves with it, not while a hand pulls the part (ADR-0852). | Judgement |
 | Turned shapes: the revolve of a sketch | The estimate is 40 to 65 evenings (row K7). No box and no tool needs it now. | At the end of the boxes and the tools |
 | STEP import | An imported file is often not valid, and an exact import needs shape healing. Shape healing is 93,110 lines in OCCT. | At the start of the machines |
 | Calculation of air | No printed box needs it. The design takes it into account: a force from the air must be able to enter later with no rewrite. | At the start of the drones |

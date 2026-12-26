@@ -670,6 +670,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case RemoveViewAction gone:
                     _line.Text = RemoveView(gone.View);
                     break;
+                case FollowAction follow:
+                    SetFollowed(follow.Body);
+                    break;
                 case LensAction lens:
                     SetLens(lens.Lens);
                     break;
@@ -965,7 +968,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     {
         var window = _port.Extent;
         if (_scene.Bounds is { } box && window.height > 0)
+        {
             Camera.Frame(box.Min, box.Max, (float)window.width / window.height, _ui.FreePart());
+            WithFollowed();
+        }
     }
 
     // The nearest visible body under a point of the window, or null (ADR-0029 item 1), with the point and the normal of
