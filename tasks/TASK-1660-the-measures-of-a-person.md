@@ -22,6 +22,8 @@ writes:
     - Design.Core/Queries/CheckMakingQueryHandler.cs
     - Design.Core/Queries/GetComponentBodyStepsQueryHandler.cs
     - Design.Core/Queries/MadePart.cs
+    - Design.Making/MadeGap.cs
+    - Design.Making/PartError.cs
     - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - Design.Tests/Making/CheckMakingTests.cs
     - Design.Tests/Making/MadeGapTests.cs
@@ -63,6 +65,7 @@ A few measured parts give the errors of a process, and `CheckMaking` says "good"
 ## Progress
 
 - 2026-12-26: the calculation, the query, the words for a long part and the documents are written.
+- 2026-12-26: the review found four false "good" and one false "refused" with long measures. The limits of all lengths are joined now, and each input is a test.
 
 ## Method
 

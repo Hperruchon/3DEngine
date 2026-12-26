@@ -168,7 +168,7 @@ public static class MakingReason
     public const string Catch = "see the check of the catch";
     public const string PartsDecide = "the made parts decide";
     public const string LongSize = "longer than the measured parts";
-    public const string MoreMeasures = "more measures are necessary";
+    public const string MeasuredErrors = "measured errors larger than the range";
     public const string OutOfRange = "errors larger than the range";
     public const string SurfaceInAir = "surface in the air";
 

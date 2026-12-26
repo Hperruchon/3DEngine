@@ -121,30 +121,51 @@ public sealed class MeasuringPieceTests
         using var gap = new MadeSlide(await Start(20));
         Assert.Equal(("depends", MakingReason.PartsDecide), await gap.Word());
         await gap.Measured(FiveSlots, Five);
-        Assert.Equal(("depends", MakingReason.MoreMeasures), await gap.Word());
+        Assert.Equal(("depends", MakingReason.MeasuredErrors), await gap.Word());
         await gap.Measured($"{FiveSlots},{FiveSlots}", $"{Five},{Five}");
         Assert.Equal(("good", null), await gap.Word());
     }
 
-    // The limits of 10 mm say nothing about a long part. The ones of 100 mm say it up to 100 mm, and a shrink that they show counts.
+    // Each text of measures is "size: slot / tongue", five times each. The error of a part is between the ones of shorter and of longer parts.
     [NativeManifoldTheory]
-    [InlineData(60, "100.05", "good", null)]
-    [InlineData(60, "99.85", "depends", MakingReason.MoreMeasures)]
-    [InlineData(120, "100.05", "depends", MakingReason.LongSize)]
-    public async Task A_Long_Part_Needs_Its_Own_Measures(double size, string tongue, string word, string? reason)
+    [InlineData("10:10/10", 60, 0.33, "depends", MakingReason.LongSize)]
+    [InlineData("10:10/10;100:100/100", 60, 0.33, "good", null)]
+    [InlineData("10:10/10;100:100/100", 120, 0.33, "depends", MakingReason.LongSize)]
+    [InlineData("10:10/9.92;100:100/99.2", 49.6, 0.3, "depends", MakingReason.MeasuredErrors)]
+    [InlineData("10:10/10;200:200/199.5", 51, 0.33, "depends", MakingReason.MeasuredErrors)]
+    [InlineData("45:45/44.6;10:9.99/9.95", 45, 0.33, "depends", MakingReason.MeasuredErrors)]
+    [InlineData("10:10/10;75:75/74.5;200:200/200", 76, 0.33, "depends", MakingReason.MeasuredErrors)]
+    [InlineData("10:10/10;200:200/200", 60, 3, "refused", MakingReason.OutOfRange)]
+    public async Task A_Longer_Part_Needs_Its_Own_Measures(string measures, double size, double drawn, string word, string? reason)
     {
-        using var gap = new MadeSlide(await Start(size));
-        await gap.Measured($"{FiveSlots},{FiveSlots}", $"{Five},{Five}");
-        Assert.Equal(("depends", MakingReason.LongSize), await gap.Word());
-        await gap.Measured(string.Join(',', Enumerable.Repeat("99.95", 10)), string.Join(',', Enumerable.Repeat(tongue, 10)), 100);
+        using var gap = new MadeSlide(await Start(size, drawn));
+        foreach (var item in measures.Split(';').Select(text => text.Split(':', '/')))
+            await gap.Measured(string.Join(',', Enumerable.Repeat(item[1], 5)), string.Join(',', Enumerable.Repeat(item[2], 5)), double.Parse(item[0], CultureInfo.InvariantCulture));
         Assert.Equal((word, reason), await gap.Word());
     }
 
-    private static async Task<(PlantedObjects Objects, Guid Process, Guid Box, Guid Lid)> Start(double size)
+    // One measured limit is enough for the rule, and a limit with no other side counts too.
+    [NativeManifoldTheory]
+    [InlineData(200, "typed", null, MakingReason.LongSize)]
+    [InlineData(70, "measured", "-0.6", MakingReason.MeasuredErrors)]
+    public async Task A_Limit_With_No_Other_Side_Counts(double size, string high, string? upTo75, string reason)
+    {
+        var values = new[] { "inside", "outside" }.SelectMany(side => new[] { CheckMakingTests.Value($"{side}Low", "-0.03", "mm", "measured"), CheckMakingTests.Value($"{side}High", "0.03", "mm", high) }).ToList();
+        if (upTo75 is not null)
+        {
+            values.Add(CheckMakingTests.Value("outsideLow", upTo75, "mm", "measured", "up to 75 mm"));
+            values.AddRange(new[] { "insideLow", "insideHigh", "outsideLow", "outsideHigh" }.Select(key => CheckMakingTests.Value(key, key.EndsWith("Low", StringComparison.Ordinal) ? "-0.03" : "0.03", "mm", "measured", "up to 200 mm")));
+        }
+
+        using var gap = new MadeSlide(await Start(size, 0.33, [.. values]));
+        Assert.Equal(("depends", reason), await gap.Word());
+    }
+
+    private static async Task<(PlantedObjects Objects, Guid Process, Guid Box, Guid Lid)> Start(double size, double drawn = 0.43, params string[] values)
     {
         var objects = new PlantedObjects();
-        var process = await CheckMakingTests.Own(objects, CheckMakingTests.Grades(8, 14, 8, 14));
-        var (box, lid) = await CheckMakingTests.Slide(objects, size + 0.43, size, FitRecord.SlideWide, 0.14, 0.52);
+        var process = await CheckMakingTests.Own(objects, values.Length > 0 ? values : CheckMakingTests.Grades(8, 14, 8, 14));
+        var (box, lid) = await CheckMakingTests.Slide(objects, size + drawn, size, FitRecord.SlideWide, 0.14, 0.52);
         await CheckMakingTests.Material(objects, box, lid);
         await CheckMakingTests.Way(objects, box, process);
         await CheckMakingTests.Way(objects, lid, process);

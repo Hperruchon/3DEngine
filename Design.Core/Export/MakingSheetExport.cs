@@ -251,7 +251,7 @@ internal sealed class MakingSheetExport
         [MakingReason.Catch] = ("le contrôle de la languette dit pourquoi", "the check of the catch says why"),
         [MakingReason.PartsDecide] = ("les pièces fabriquées décident", "the made parts decide"),
         [MakingReason.LongSize] = ("la pièce est plus longue que les pièces mesurées", "the size is longer than the measured parts"),
-        [MakingReason.MoreMeasures] = ("les mesures ne suffisent pas, il en faut d'autres", "the measures are not sufficient, and more are necessary"),
+        [MakingReason.MeasuredErrors] = ("les erreurs mesurées sont plus grandes que le jeu permis", "the measured errors are larger than the range"),
         [MakingReason.OutOfRange] = ("les erreurs de fabrication sont plus grandes que ce qui est permis", "the errors of the process are larger than the range"),
         [MakingReason.SurfaceInAir] = ("une surface s'imprime dans le vide", "a surface is printed in the air"),
         [MakingReason.TooHigh] = ("trop haut pour la machine", "too high for the machine"),

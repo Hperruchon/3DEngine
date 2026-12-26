@@ -58,7 +58,7 @@ internal sealed class MadePart
         _errors = DataSheetText.Read(sheet.Text).Sheet!.Errors;
     }
 
-    // ADR-0827 item 4: the condition of a measured limit that comes from parts longer than MeasuredSizes.ShortUpTo.
+    // ADR-0827 item 4: the condition of a measured limit that comes from parts longer than the measuring piece.
     public static string UpTo(double size) => string.Create(CultureInfo.InvariantCulture, $"up to {size:0.####} mm");
 
     private static double? SizeOf(string? condition)
@@ -140,9 +140,7 @@ internal sealed class MadePart
                 return default;
             }
 
-            var measured = low.State == ValueState.Measured && high.State == ValueState.Measured;
-            return (measured && band > MeasuredSizes.ShortUpTo + FitTable.OnLimit ? Longer(low.Number, high.Number, lowKey, highKey, band)
-                : PartError.OfLimits(low.Number, high.Number, Weaker(low.State, high.State), measured), null, null);
+            return (OfLengths((low.Number, high.Number, Weaker(low.State, high.State)), (low.State, high.State), lowKey, highKey, band), null, null);
         }
 
         if (_errors.Where(line => line.Error.Key == feature).ToList() is { Count: > 0 } lines)
@@ -174,21 +172,21 @@ internal sealed class MadePart
                 && limits.All(value => ValueStates.Read(value.State) is not ValueState.Measured)
                 && DataSheetText.Read(sheet.Text).Sheet!.Errors.Count == 0);
 
-    // A limit that the sheet knows, with a condition or not.
-    // The error of a long part goes from the one of a short part to the one of a longer part, so it is inside the limits of both. With no longer part the app
-    // supposes that the short one tells enough, and a guess never gives "good".
-    private PartError Longer(double low, double high, string lowKey, string highKey, double band)
+    // The error of a part is between the one of a shorter part and the one of a longer part, so it is inside the limits of all of them. The shorter ones count,
+    // and the longer ones until the first length with its two limits. With no such length above ShortUpTo the app supposes the rest, and a guess never gives "good".
+    private PartError OfLengths((double Low, double High, ValueState State) own, (ValueState Low, ValueState High) states, string lowKey, string highKey, double band)
     {
-        foreach (var ends in _long.Where(item => item.UpTo >= band - FitTable.OnLimit).GroupBy(item => item.UpTo).OrderBy(group => group.Key))
-        {
-            var (lows, highs) = (ends.Where(item => item.Key == lowKey).Select(item => item.Limit.Low ?? item.Limit.Value), ends.Where(item => item.Key == highKey).Select(item => item.Limit.High ?? item.Limit.Value));
-            if (lows.Min() is { } least && highs.Max() is { } most)
-                return PartError.OfLimits(Math.Min(Math.Min(low, least), most), Math.Max(Math.Max(high, most), least), ValueState.Measured, measured: true);
-        }
+        var all = _long.Where(item => item.Key == lowKey || item.Key == highKey).ToList();
+        var (isShort, isMeasured) = (band <= MeasuredSizes.ShortUpTo + FitTable.OnLimit, states.Low == ValueState.Measured || states.High == ValueState.Measured);
+        if (band <= MeasuredSizes.Piece + FitTable.OnLimit || (all.Count == 0 && (isShort || !isMeasured)))
+            return PartError.OfLimits(own.Low, own.High, own.State, states is (ValueState.Measured, ValueState.Measured));
 
-        return PartError.OfLimits(low, high, ValueState.Supposed, measured: true);
+        var complete = all.Where(item => item.UpTo >= band - FitTable.OnLimit).GroupBy(item => item.UpTo).Where(group => group.DistinctBy(item => item.Key).Count() == 2).Min(group => (double?)group.Key);
+        var ends = all.Where(item => complete is not { } most || item.UpTo <= most).SelectMany(item => new[] { item.Limit.Low ?? item.Limit.Value!.Value, item.Limit.High ?? item.Limit.Value!.Value }).ToList();
+        return PartError.OfJoined(ends.Append(own.Low).Min(), ends.Append(own.High).Max(), complete is null && !isShort ? Weaker(own.State, ValueState.Supposed) : own.State);
     }
 
+    // A limit that the sheet knows, with a condition or not.
     private static bool IsLimit(DataValue value) => LimitKeys.Contains(value.Key) && ValueStates.Read(value.State) is > ValueState.Unknown;
 
     private static ValueState Weaker(ValueState a, ValueState b) => a < b ? a : b;

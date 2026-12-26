@@ -29,10 +29,13 @@ The table of a desktop printer has wide errors, so `CheckMaking` often says `dep
 3. **The query.** `GetMeasuredErrors` takes the process and the lengths, and changes nothing. With no length it gives the commands that draw the measuring piece: five slots and
    seven tongues of 10 mm, in two directions. With lengths it gives the `SetDataValue` commands for `insideLow`, `insideHigh`, `outsideLow` and `outsideHigh`, with the
    state `measured`. Each limit is rounded to the outside. The person accepts the commands. Fewer than five lengths give no limit, and the answer says how many are missing.
-4. **A long part.** A part also shrinks along its length, and a size of 10 mm does not show it. For a size above 50 mm, measured limits with no condition give `depends`, never
-   `good`. Limits from longer parts have the condition `up to N mm`. They count up to N mm, together with the limits of the short parts: the wider ones win. This is the only
-   condition that `CheckMaking` reads. All others stay as ADR-0613 item 7 says.
-5. **The reasons.** `longer than the measured parts` names the case of item 4. `more measures are necessary` says that no drawn gap is good with these limits. More parts give a smaller k.
+4. **A longer part.** A part also shrinks along its length, and a size of 10 mm does not show it. Limits from parts longer than 10 mm have the condition `up to N mm`. This is the
+   only condition that `CheckMaking` reads. The error of a part is between the ones of a shorter and of a longer part. So a size above 10 mm takes the widest of these limits: the ones
+   with no condition, each shorter length, and each longer length to the first one with its two limits. A limit with one side only counts too.
+   - Above 50 mm with no such longer length, the limits are supposed, so the word is `depends`. One measured limit is enough for this rule.
+   - Joined limits have no middle that a person measured. They refuse a gap only when all of its interval is outside the range.
+5. **The reasons.** `longer than the measured parts` names the case above 50 mm. `measured errors larger than the range` says that no drawn gap is good with these limits. The member
+   `more` of `GetMeasuredErrors` says if more parts can give a smaller k.
 
 ## Options
 
@@ -43,5 +46,6 @@ The table of a desktop printer has wide errors, so `CheckMaking` often says `dep
 
 ## Consequences
 
-A project that has typed measured limits and a gap above 50 mm goes from `good` to `depends`. Its saved file does not change. The long parts need five lengths also, which is
+A project that has typed measured limits and a gap above 50 mm goes from `good` or `refused` to `depends`. Its saved file does not change. A long measure can make the word of a size
+below 50 mm weaker: a measure near this size makes it sure again. Long measures alone give `not-verified`, because the limits of a short part are missing. The long parts need five lengths also, which is
 stricter than the section. A round hole takes the limits of the slots, as in ADR-0613. The page of the window waits.

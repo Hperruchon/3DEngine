@@ -206,7 +206,8 @@ refused, or an answer does not have its shape, the test fails.
 - **Measure the parts of the person.** It is never necessary: offer it when `CheckMaking` says `depends`. `GetMeasuredErrors` with `processId` gives in `piece` the commands of a measuring
   piece with five slots and seven tongues of 10 mm. Use the fork, because the list is long. The person prints it and measures with a calliper. Then give `slots` and `tongues`, such as "9.94, 9.96", and put
   `steps` in one proposal. Never write a length that the person did not measure. `more` says how many parts to measure for a better answer, to a limit of 20. When the reason is
-  `longer than the measured parts`, ask for five long parts, and give their drawn length in `size`. `calliper` is the error of the calliper in mm (ADR-0827).
+  `longer than the measured parts`, ask for five long parts, and give their drawn length in `size`. Always measure the parts of 10 mm too. When the reason is
+  `measured errors larger than the range` and `more` is 0, no other measure helps: change the drawn gap or the process. `calliper` is the error of the calliper in mm (ADR-0827).
 - **Read a gap in height of a print.** Each layer has one thickness: `firstLayer` and `layer` in the values of the process. `printedGaps` gives the gaps that the layers can make.
   `layers` gives the word for each usual thickness, so tell the person which ones are good. `noHeightWorks` says that no other height of the groove helps with this thickness.
   `plateFaces` names the face on the plate, and `calculated` says that the app chose it: say this face to the person. For a lip in the air, `permittedDrop` is the drop in mm

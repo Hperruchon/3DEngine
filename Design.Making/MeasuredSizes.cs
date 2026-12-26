@@ -10,6 +10,9 @@ public sealed class MeasuredSizes
     // The error of a simple calliper, in mm. It is a choice with no source, so a person can give his own.
     public const double Calliper = 0.03;
 
+    // The size of the measuring piece, in mm.
+    public const double Piece = 10;
+
     // Up to this size a short measured part tells the error, in mm. A longer part also shrinks along its length.
     public const double ShortUpTo = 50;
 

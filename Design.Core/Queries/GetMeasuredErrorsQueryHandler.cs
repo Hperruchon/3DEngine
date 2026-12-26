@@ -15,7 +15,7 @@ namespace Design.Core.Queries;
 public sealed class GetMeasuredErrorsQueryHandler : IQueryHandler
 {
     // The drawn length of each slot and of each tongue of the piece, in mm.
-    private const double PieceSize = 10;
+    private const double PieceSize = MeasuredSizes.Piece;
 
     // The boxes of the piece, as x, y, width and depth in mm: two bars, four tongues along x, and three along y. Five slots are between the tongues.
     private static readonly (double X, double Y, double Width, double Depth)[] Boxes =
@@ -77,7 +77,7 @@ public sealed class GetMeasuredErrorsQueryHandler : IQueryHandler
             void Write(string end, decimal number)
             {
                 var value = new DataValue(feature + end, number.ToString("0.####", CultureInfo.InvariantCulture), null, null, null, "mm",
-                    size > MeasuredSizes.ShortUpTo ? MadePart.UpTo(size) : null, ValueStates.Words[(int)ValueState.Measured], source, null);
+                    size > PieceSize ? MadePart.UpTo(size) : null, ValueStates.Words[(int)ValueState.Measured], source, null);
                 if (!sheet.Changes.Contains(value))
                     steps.Add(new SetDataValueCommandHandler(), id => new SetDataValueCommand { CommandId = id, SheetId = sheet.Id, Key = value.Key, Value = value.Value, Unit = value.Unit, Condition = value.Condition, State = value.State, Source = source });
             }
