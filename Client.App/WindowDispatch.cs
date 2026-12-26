@@ -880,7 +880,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
 
     // ADR-0212 item 1: true for a live mesh body.
     private bool IsMesh(Guid body)
-        => _scene.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind;
+        => _scene.LiveBodies.FirstOrDefault(live => live.Id == body) is { } shown && !Design.Core.ExactSolid.HasExactSolid(shown.Kind);
 
     // ADR-0212 item 5: "Joint" arms the six taps for the selected mesh body, and ends the arm of "Snap". ADR-0228 item 4 (phase
     // P11c1, TASK-0540): and a joint as placed for each selected body.

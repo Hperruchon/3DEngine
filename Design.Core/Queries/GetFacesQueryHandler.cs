@@ -66,7 +66,7 @@ public sealed class GetFacesQueryHandler : IQueryHandler
                 DiagnosticCodes.GeomBodyNotFound, $"No live body with id '{faces.BodyId}' exists in the Document.")));
 
         // ADR-0083 item 4 (TASK-0258): a mesh body has no named faces.
-        if (record.Kind == Commands.ImportStlCommandHandler.MeshKind)
+        if (!record.HasExactSolid())
             return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{faces.BodyId}' is a mesh body of an STL file, which has no named faces (ADR-0083 item 4).")));
 

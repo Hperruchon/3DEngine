@@ -40,7 +40,7 @@ internal static class UnreadBodies
     {
         // An instance of an STL model has the triangles of its source.
         var shape = document.Bodies.FirstOrDefault(source => source.Handle.Id == body.Source) ?? body;
-        if (shape.Kind != ImportStlCommandHandler.MeshKind || body.Fault is not null || backend.TryGet<IGeometryQuery>() is not { } query)
+        if (shape.HasExactSolid() || body.Fault is not null || backend.TryGet<IGeometryQuery>() is not { } query)
             return null;
         try
         {

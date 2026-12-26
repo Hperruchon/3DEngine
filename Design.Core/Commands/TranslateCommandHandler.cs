@@ -72,7 +72,7 @@ public sealed class TranslateCommandHandler : ICommandHandler, ICommandEncoder
         }
 
         // ADR-0083 item 4 (TASK-0258): a mesh body is viewed, framed and exported as STL only.
-        if (source.Kind == ImportStlCommandHandler.MeshKind)
+        if (!source.HasExactSolid())
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{translate.BodyId}' is a mesh body of an STL file, which does not move (ADR-0083 item 4).")));
 

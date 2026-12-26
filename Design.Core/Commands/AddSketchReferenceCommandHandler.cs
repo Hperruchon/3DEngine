@@ -77,7 +77,7 @@ public sealed class AddSketchReferenceCommandHandler : ICommandHandler, ICommand
             return Task.FromResult(held);
 
         // ADR-0083 item 4 (TASK-0258): a mesh body has no edge and no vertex for a sketch.
-        if (document.Bodies.Any(body => body.Handle.Id == add.FeatureId && body.Kind == ImportStlCommandHandler.MeshKind))
+        if (document.Bodies.Any(body => body.Handle.Id == add.FeatureId && !body.HasExactSolid()))
             return Task.FromResult(SketchResults.Failure(DiagnosticCodes.MeshUnsupported,
                 $"The feature '{add.FeatureId}' is a mesh body of an STL file, which gives no reference to a sketch (ADR-0083 item 4)."));
 

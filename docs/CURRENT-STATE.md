@@ -1630,3 +1630,10 @@ The review found one false "it stands" and three false refusals. They are correc
 The push is at the mass centre only. The answer is not in the window yet (S7.13).
 
 New tests: 23. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.771 — One question for a mesh body (P0.520, TASK-1651)
+
+TASK-1651 closes R-0500. `ExactSolid.HasExactSolid` answers if a body has an exact solid. 23 files of `Design.Core` and 5 files of `Client.App` call it.
+R-0500 said eighteen files of the engine: the count was not correct. `ExactSolidGateTests` refuses the name of the kind of the import step, and its text,
+outside that step and the member. It failed with one old comparison put back. No behaviour, no word of an answer and no saved form changes. The member
+answers about the record: an instance of a mesh body answers true, as before. Checks: the quick check and the write-set check, local.

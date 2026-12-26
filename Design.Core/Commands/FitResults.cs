@@ -168,7 +168,7 @@ internal static class FitResults
         var tag = new FaceTag(face.FeatureId, face.Element, face.ItemId);
         var list = FeatureList.Of(document);
         var found = new List<Guid>();
-        foreach (var body in document.Bodies.Where(body => body.Kind != ImportStlCommandHandler.MeshKind && CanHold(list, body.Handle.Id, face.FeatureId)))
+        foreach (var body in document.Bodies.Where(body => body.HasExactSolid() && CanHold(list, body.Handle.Id, face.FeatureId)))
         {
             var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
             if (solid is null)
