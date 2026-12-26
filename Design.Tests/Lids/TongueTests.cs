@@ -38,7 +38,7 @@ public sealed class TongueTests
         return (box, centre.All(value => value == 0) ? body : await objects.Moved(body, centre[0], centre[1], centre[2]));
     }
 
-    private static string Edges(KernelSolid solid, JsonNode item)
+    private static string Edges(KernelSolid solid, JsonNode item, double rim = 16.2)
     {
         var size = Numbers(item["a"]!["size"]!);
         FaceTag At(int axis, int sign, double value) => solid.Polygons.First(face =>
@@ -48,7 +48,7 @@ public sealed class TongueTests
             var (side, loop) = ((string)edge!["side"]!, (string)edge["loop"]!);
             var (axis, sign) = ("xyz".IndexOf(side[1]), side[0] == '+' ? 1 : -1);
             var wall = loop == "outside" ? At(axis, sign, sign * size[axis] / 2) : At(axis, -sign, sign * ((size[axis] / 2) - (double)item["a"]!["wall"]!));
-            return $"face:{wall},face:{(loop == "floor" ? At(2, 1, -13) : At(2, 1, 16.2))}";
+            return $"face:{wall},face:{(loop == "floor" ? At(2, 1, -13) : At(2, 1, rim))}";
         }));
     }
 
@@ -135,6 +135,35 @@ public sealed class TongueTests
 
         if (groove != default)
             Assert.Equal((double)Case("1-one-edge")["expect"]!["volumes"]!["bAfter"]!, await LidTests.Volume(objects.Session, groove), 1e-6);
+    }
+
+    // The walls that the review of the row found (box 40 x 30 x 20 with a wall of 3.2, plate 40 x 30). A later cut that leaves enough wall is good, and
+    // a thicker tongue judges what is left. A groove needs a full roof, and a closed hole far under the roof does not make the roof thin.
+    [NativeManifoldTheory]
+    [InlineData("later cut beside", 14, 14.4, 20, 9, 11.5, 2.2, false)]
+    [InlineData("later cut beside", 14, 14.4, 20, 9, 11.5, 1.65, true)]
+    [InlineData("later cut under", 14, 5, 20, 5, 9.1, 1.6, true)]
+    [InlineData("later cut under", 14, 5, 20, 5, 9.7, 1.65, false)]
+    [InlineData("hole before", 14, 0, 13.9, 9, 15, 1.6, false)]
+    [InlineData("hole before", 16, 12, 13.2, 10.5, 11.5, 1.6, true)]
+    public async Task A_Wall_Counts_The_Cuts_Before_The_Groove_And_The_Cuts_Before_A_New_Size(string when, double top, double y0, double y1, double z0, double z1, double thickness, bool good)
+    {
+        using var objects = new PlantedObjects();
+        var a = await objects.Made(new HollowBodyCommand { BodyId = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 20 }), Thickness = 3.2, OpenFaces = "+z", Keep = "outside" });
+        var b = await objects.Block(-20, 20, -15, 15, 10, top);
+        var item = JsonNode.Parse("""{ "a": { "size": [40, 30, 20], "wall": 3.2 }, "edges": [{ "side": "+y", "loop": "opening" }] }""")!;
+        var tongue = await objects.Made(new AddTongueCommand { BodyId = a, Edges = Edges(await objects.Solid(a), item, 10), Thickness = 1.6, Height = 2 });
+        Task<Guid> Pocket() => objects.Block(-10, 10, y0, y1, z0, z1);
+        var before = when == "hole before";
+        var last = await objects.Session.Apply(new CutTongueGrooveCommand { CommandId = Guid.NewGuid(), TongueId = tongue, BodyId = before ? await objects.Cut(b, await Pocket()) : b, GapFunction = "drop-in" });
+        if (!before)
+        {
+            Assert.Null(last.Error);
+            await objects.Cut(when == "later cut under" ? tongue : last.Outputs.TryGet<Guid>("bodyId", out var groove) ? groove : default, await Pocket());
+            last = await objects.Session.Apply(new SetTongueCommand { TongueId = tongue, Thickness = thickness, Height = 2 });
+        }
+
+        Assert.Equal(good ? null : DiagnosticCodes.TongueNoRoom, last.Error?.Code);
     }
 
     // One group is one undo. The commands come back from a file with the same bodies.

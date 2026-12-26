@@ -26,13 +26,14 @@ code (`Design.Tests/Lids/Cases/tongue.json`).
 1. **Two steps.** `AddTongue` records `bodyId`, `edges`, `thickness` and `height`. `CutTongueGroove` records `tongueId`, `bodyId` and `gapFunction`, and it reads the sizes from the
    tongue. `SetTongue` records `tongueId` and the two sizes. It checks each groove of the tongue before it changes something. A tongue whose body was moved, joined or removed takes no new groove.
 2. **The edges.** Each edge is outer, straight, square and along an axis of the body. The edges have one common plane, the rim. For one edge, the rim is the narrower of its two faces.
-3. **The place.** The tongue stands on the middle of the width of the wall. Two edges that meet close the corner.
+3. **The place.** The tongue starts at the chosen edge and goes over the wall by its thickness. Two edges that meet close the corner.
 4. **The foot.** The tongue needs 0.8 mm of full material under it, and free space above the rim.
 5. **The gap.** It is the middle of the range of the function in the table of the gaps, for the size of the opening. Half goes to each side, and the top gets the larger half. The record
    holds the function and not the number, so the gap follows the size.
 6. **The other part.** It touches the tongue in its closed place and does not go into the wall under it. It can be turned in quarters.
-7. **The least wall.** 0.8 mm of material stays beside the groove and above it. A side with no material at all is an open groove, which is permitted; an open top is refused. The message of a
+7. **The least wall.** 0.8 mm of material stays beside the groove and above the whole tongue. A side with no material at all is an open groove, which is permitted; an open top is refused. The message of a
    refusal holds the place in the frame of the Document. A later size that breaks this law gives the step a fault with the same message.
+   `SetTongue` also judges the body after the later cuts of the two parts. A cut that comes after the groove or the tongue gets no judgement itself: its author is not stopped.
 8. **The shared step.** The two steps add or cut blocks with the exact kernel. The faces of the groove carry the names of the faces of the tongue that they receive.
 
 ## Alternatives considered

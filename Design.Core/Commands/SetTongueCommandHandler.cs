@@ -8,7 +8,7 @@ using Design.Core.ShapeSteps;
 
 namespace Design.Core.Commands;
 
-// ADR-0315 item 9 (row B5.12, TASK-0693): the command of the change of a tongue. A size that the tongue or one of its grooves refuses changes nothing.
+// ADR-0315 item 1 (row B5.12, TASK-0693): the command of the change of a tongue. A size that the tongue or one of its grooves refuses changes nothing.
 public sealed class SetTongueCommandHandler : ICommandHandler, ICommandEncoder
 {
     public string CommandName => "SetTongue";
@@ -48,9 +48,9 @@ public sealed class SetTongueCommandHandler : ICommandHandler, ICommandEncoder
         {
             var walk = KernelWalk.Of(document);
             walk = walk with { Graph = walk.Graph.With(edited) };
-            var (_, code, message) = TongueShape.Of(walk, edited);
+            var (_, code, message) = TongueShape.Of(walk, edited, atEnd: true);
             foreach (var groove in list.Steps.OfType<CutTongueGrooveCommand>().Where(groove => code is null && groove.TongueId == set.TongueId))
-                (_, code, message) = GrooveShape.Of(walk, groove);
+                (_, code, message) = GrooveShape.Of(walk, groove, atEnd: true);
             if (code is not null)
                 return Task.FromResult(PrimitiveSize.Failure(code, message!));
         }

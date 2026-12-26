@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Core.Commands;
 using Design.Core.Features;
+using Design.Core.Sketch;
 using Design.Kernel;
 
 namespace Design.Core.ShapeSteps;
@@ -16,7 +17,8 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
 
     private sealed record Line(SquareEdge Edge, (int Axis, int Sign) Along, (int Axis, int Sign) Inward, (int Axis, int Sign) Up);
 
-    public static (TongueShape? Shape, string? Code, string? Message) Of(KernelWalk walk, AddTongueCommand tongue)
+    // With atEnd, the foot is also judged on the body after its later cuts.
+    public static (TongueShape? Shape, string? Code, string? Message) Of(KernelWalk walk, AddTongueCommand tongue, bool atEnd = false)
     {
         static (TongueShape?, string?, string?) Invalid(string message) => (null, DiagnosticCodes.TongueInvalid, message);
         if (!(double.IsFinite(tongue.Thickness) && tongue.Thickness >= LeastWall))
@@ -54,9 +56,13 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
 
         // Item 4: the whole foot of the tongue stands on material, and the place above it is free.
         var frame = walk.Graph.Placement(tongue.BodyId, walk.Graph.Order(tongue.CommandId));
+        var (end, why) = atEnd ? KernelProjection.Solid(walk, Last(walk.Graph, tongue.CommandId)) : (solid, null);
+        if (end is null)
+            return (null, DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body of the tongue '{tongue.CommandId}': {why}");
         foreach (var block in blocks)
         {
-            if (PlanarBoolean.Subtract(block.Beside(up.Axis, -up.Sign, Foot, grid).Solid(Guid.Empty), solid) is { } open)
+            var foot = block.Beside(up.Axis, -up.Sign, Foot, grid).Solid(Guid.Empty);
+            if ((PlanarBoolean.Subtract(foot, solid) ?? PlanarBoolean.Subtract(foot, end)) is { } open)
             {
                 var centre = TongueBlock.Centre(open.Polygons.SelectMany(face => face.Vertices));
                 centre += TongueBlock.Unit(up.Axis) * (rim - TongueBlock.On(centre, up.Axis));
@@ -68,6 +74,14 @@ internal sealed record TongueShape(IReadOnlyList<TongueBlock> Blocks, (int Axis,
         }
 
         return (new(blocks, up, rim), null, null);
+    }
+
+    // The body after the later cuts of the step, up to the first other step. Each of them keeps the frame.
+    internal static Guid Last(FeatureGraph graph, Guid body)
+    {
+        while (graph.Consumer(body) is { } consumer && ShapeStepList.Of(consumer) is { Chain: ChainPart.Cuts } step && step.Operands[0] == body)
+            body = consumer.CommandId;
+        return body;
     }
 
     // The solid of the tongue, with the identifier of its step.

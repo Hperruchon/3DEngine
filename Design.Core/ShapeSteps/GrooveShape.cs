@@ -13,7 +13,8 @@ internal sealed record GrooveShape(KernelSolid Body, IReadOnlyList<KernelSolid> 
 {
     private static readonly Rational Wall = Rational.FromDouble(TongueShape.LeastWall);
 
-    public static (GrooveShape? Shape, string? Code, string? Message) Of(KernelWalk walk, CutTongueGrooveCommand groove)
+    // With atEnd, the walls are also judged on the body after its later cuts.
+    public static (GrooveShape? Shape, string? Code, string? Message) Of(KernelWalk walk, CutTongueGrooveCommand groove, bool atEnd = false)
     {
         static (GrooveShape?, string?, string?) Invalid(string message) => (null, DiagnosticCodes.TongueInvalid, message);
         if (walk.Graph.Step(groove.TongueId)?.Tongue is not { } tongue)
@@ -80,27 +81,54 @@ internal sealed record GrooveShape(KernelSolid Body, IReadOnlyList<KernelSolid> 
             after = rest;
         }
 
-        // Item 7: the wall above the groove and at each side of it. A side with no wall at all is open, and that is permitted.
-        foreach (var cut in cuts)
+        var thin = Walls(tongues, cuts, up, body, after);
+        if (thin is null && atEnd)
         {
-            var roof = cut.Beside(up.Axis, up.Sign, Wall, grid).To(up.Axis, -up.Sign, cut.Side(up.Axis, -up.Sign));
-            if (Thin(roof, body, up.Axis, up.Sign) is { } top)
-                return NoRoom("above", frame, top);
+            var (last, why) = KernelProjection.Solid(walk, TongueShape.Last(walk.Graph, groove.CommandId));
+            if (last is null)
+                return (null, DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body of the groove '{groove.CommandId}': {why}");
+            thin = Walls(tongues, cuts, up, last, last);
+        }
+
+        return thin is { } found
+            ? (null, DiagnosticCodes.TongueNoRoom, $"The wall {found.Side} the groove is thinner than {TonguePlace.Number(TongueShape.LeastWall)} mm {TonguePlace.Text(frame, found.Place)}.")
+            : (new(body, solids), null, null);
+    }
+
+    // Item 7: the wall above the tongue is full, inside the box of the body, and no part above the groove is thin. The wall at each side has its thickness or is not there: that side is open.
+    private static (string Side, Vector3R Place)? Walls(List<TongueBlock> tongues, List<TongueBlock> cuts, (int Axis, int Sign) up, KernelSolid above, KernelSolid beside)
+    {
+        var (points, grid) = (above.Polygons.SelectMany(face => face.Vertices).Select(point => new TongueBlock(point, point, Guid.Empty)), new TongueBlock.Grid(beside));
+        var box = points.Aggregate((a, b) => a.Around(b));
+        foreach (var (tongue, cut) in tongues.Zip(cuts))
+        {
+            var roof = cut.Beside(up.Axis, up.Sign, Wall, grid);
+            var slab = tongue.To(up.Axis, up.Sign, roof.Side(up.Axis, up.Sign)).To(up.Axis, -up.Sign, roof.Side(up.Axis, -up.Sign));
             for (var axis = 0; axis < 3; axis++)
             {
                 foreach (var sign in (int[])[1, -1])
                 {
-                    if (axis != up.Axis && Thin(cut.Beside(axis, sign, Wall, grid), after, axis, sign) is { } side)
-                        return NoRoom("beside", frame, side);
+                    if (axis != up.Axis && (slab.Side(axis, sign) - box.Side(axis, sign)).Sign == sign)
+                        slab = slab.To(axis, sign, box.Side(axis, sign));
+                }
+            }
+
+            if (Thin(roof, above, up.Axis, up.Sign) is { } top)
+                return ("above", top);
+            if (PlanarBoolean.Subtract(slab.Solid(Guid.Empty), above) is { } open)
+                return ("above", Thin(roof.To(up.Axis, -up.Sign, cut.Side(up.Axis, -up.Sign)), above, up.Axis, up.Sign) ?? TongueBlock.Centre(open.Polygons.SelectMany(face => face.Vertices)));
+            for (var axis = 0; axis < 3; axis++)
+            {
+                foreach (var sign in (int[])[1, -1])
+                {
+                    if (axis != up.Axis && Thin(cut.Beside(axis, sign, Wall, grid), beside, axis, sign) is { } side)
+                        return ("beside", side);
                 }
             }
         }
 
-        return (new(body, solids), null, null);
+        return null;
     }
-
-    private static (GrooveShape?, string?, string?) NoRoom(string side, BodyPlacement frame, Vector3R place)
-        => (null, DiagnosticCodes.TongueNoRoom, $"The wall {side} the groove is thinner than {TonguePlace.Number(TongueShape.LeastWall)} mm {TonguePlace.Text(frame, place)}.");
 
     // The middle of a face that ends the material before the far side of the slab, or null when the wall is thick enough.
     private static Vector3R? Thin(TongueBlock slab, KernelSolid solid, int axis, int sign)

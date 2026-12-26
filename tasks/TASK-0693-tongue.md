@@ -98,7 +98,7 @@ Status: Active
 
 ## Method
 
-- Cases: `Design.Tests/Lids/Cases/tongue.json`, by a second agent before the code. Two planted faults: 15 of 28 tests failed, then 1 of 28.
+- Cases: `Design.Tests/Lids/Cases/tongue.json`, by a second agent before the code. Two planted faults: 15 of 28 tests failed, then 1 of 28. The review gave six more tests.
 - A review by another agent, one time, because the row can say "good" for a wall.
 
 Self-review: the author read the diff.
@@ -106,3 +106,4 @@ Self-review: the author read the diff.
 ## Progress
 
 - 2026-12-26: the case file, the three commands, the tool, the tests, the pictures, ADR-0315 and the documents.
+- 2026-12-26: the review found a false "good" of `SetTongue` after a later cut, a missing roof and a false refusal. The code, six tests, ADR items 3 and 7 and the limits are corrected.

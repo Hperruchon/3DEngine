@@ -2135,4 +2135,4 @@ New tests: 25. New diagnostic codes: `W-STRENGTH-MEMORY`. Open findings: none. N
 
 Proofs, on Windows only: `TongueTests` with the case file of a second agent, two planted faults, `TongueToolTests`, and pictures at 1440 x 900 and 384 x 823.
 
-New tests: 35. New diagnostic codes: `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM`, `E-TONGUE-NOT-FOUND`. Open findings: none.
+New tests: 41. New diagnostic codes: `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM`, `E-TONGUE-NOT-FOUND`. Open findings: none.
