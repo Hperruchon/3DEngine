@@ -940,7 +940,7 @@ public sealed class SessionScreen : IDisposable
 
         // Row B2.10 (TASK-0677): the shape under the finger, with its size.
         var drawn = _shapeDrag.Preview(Camera, window.width, window.height);
-        _ui.Pieces.StartSheet.Drawing = drawn is not null;
+        _ui.Pieces.StartSheet.Drawing = drawn is not null || _ui.Pieces.WiringTool.Open;
         if (drawn is { } shape)
         {
             var strokes = sketches ?? new SketchOverlay.Strokes([], [], [], []);
@@ -1171,6 +1171,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
         // Row B7.7 (TASK-0687): the words of « Fabriquer », and its files when they are ready.
         _dispatch.Making.Show(_ui.Pieces, _host.Session, version, _renderer.LiveBodies, Selection, _making, ScreenBox);
+        _dispatch.ShowWiring(version, ScreenBox);
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);

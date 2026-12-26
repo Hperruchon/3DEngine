@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 72 of the 128 commands and 27 of the 61 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 56 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 79 of the 128 commands and 34 of the 61 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 49 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -37,8 +37,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
-- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
-  `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
+- electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
@@ -49,7 +48,7 @@ These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
 - S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
+- S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, the values of the data sheets,

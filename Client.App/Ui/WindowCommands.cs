@@ -111,6 +111,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 commands.Add((ImageControls.ImagesName, pieces.ImageControls.OpenImages));
             foreach (var (label, datum) in NewSketchButtons)
                 commands.Add((label, () => actions.Add(new NewSketchAction(datum))));
+            commands.Add((_texts.Get("tool.wire"), () => pieces.WiringTool.Toggle(selection)));
             commands.Add((SketchOnFaceLabel, () => actions.Add(new SketchOnFaceAction())));
             commands.Add((DimensionsLabel, () => Dimensions = !Dimensions));
             if (Dimensions)

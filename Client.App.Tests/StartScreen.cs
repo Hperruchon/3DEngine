@@ -312,6 +312,10 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
         // Row B7.7: the words of « Fabriquer ».
         _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
+        // Row S5.8: the tool « Câbler ».
+        _dispatch.ShowWiring(Steps.LogCount ?? 0, body => _bodies.BoxOf(body) is null ? null : Around(body));
+        if (Wiring is { } change && Ui.Pieces.WiringTool.Shown is { } wiring)
+            Ui.Pieces.WiringTool.Show(change(wiring), body => _bodies.BoxOf(body) is null ? null : Around(body));
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -380,6 +384,9 @@ internal sealed class StartScreen : IDisposable
         return new Vector4(ends.Min(at => at.X), ends.Min(at => at.Y), ends.Max(at => at.X), ends.Max(at => at.Y));
     }
 
+    // A state that the calculation gives for a short time only, for its picture.
+    public Func<WiringTool.State, WiringTool.State>? Wiring { get; set; }
+
     // The size of the shape under the finger.
     public string? Preview { get; private set; }
 
@@ -426,7 +433,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
@@ -435,6 +442,12 @@ internal sealed class StartScreen : IDisposable
     {
         Frame(new KeySample(key, true, with, _time * 1_000_000));
         Frame(new KeySample(key, false, with, _time * 1_000_000));
+        Frames(3);
+    }
+
+    public void Size(uint width, uint height)
+    {
+        (Width, Height) = (width, height);
         Frames(3);
     }
 

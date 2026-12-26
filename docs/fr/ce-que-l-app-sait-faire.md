@@ -2,8 +2,8 @@
 
 État de la version v0.795. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 128 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 72
-commandes et 27 questions. Le reste passe par l'agent.
+L'app compte 128 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 79
+commandes et 34 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -79,7 +79,8 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
-| Le câblage : relier deux broches, brancher un câble, puis vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
+| Câbler (espace Assembler) : ajouter une pièce électrique, toucher une broche, puis l'autre pièce et sa broche, et « Créer ». La réponse vient tout de suite, avec la raison en mots simples. Au téléphone, cinq touches suffisent | Fenêtre |
+| Le câblage complet : brancher un câble tout fait, et vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
 | Dessiner une pièce électrique avec les tailles de sa fiche, en une seule étape à annuler. L'app ne donne pas de fichier à imprimer pour ce dessin. Tu peux mettre une vraie forme à sa place, et les fils restent | Agent |
 | Dire si une prise peut sortir tout droit, ou quelle pièce la bloque et après combien de mm. Dire aussi si elle passe dans un trou rond, ou si seuls ses fils passent. La place pour ta main n'est pas comptée | Agent |

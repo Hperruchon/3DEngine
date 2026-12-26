@@ -258,7 +258,7 @@ internal sealed class NumberPad(WindowTexts texts)
         {
             Fields(pad, frame, items, actions);
             var preview = pad.Preview;
-            var value = preview.IsValue ? $"= {preview.Value.ToString("G15", CultureInfo.InvariantCulture)} {pad.Unit}" : preview.Error!;
+            var value = preview.IsValue ? $"= {preview.Value.ToString("G15", CultureInfo.InvariantCulture)} {pad.Unit}" : pad.Changed ? preview.Error! : string.Empty;
             ImGui.TextUnformatted(_compact ? $"{pad.Title}   {value}" : value);
             if (pad.Message is { } message)
                 ImGui.TextWrapped(message.Replace("%", "%%"));

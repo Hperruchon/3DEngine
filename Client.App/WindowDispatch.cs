@@ -421,6 +421,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     EndArms();
                     Making.Ask(why.Body);
                     break;
+                case WiringAction wiring:
+                    Wire(wiring);
+                    break;
                 case ChooseMakingAction choice:
                     Choose(choice);
                     break;
