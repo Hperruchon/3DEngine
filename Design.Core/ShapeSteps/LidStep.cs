@@ -59,21 +59,17 @@ internal sealed class LidStep(CreateLidCommand lid) : LaterStep(lid)
             : (null, $"The CreateLid '{lid.CommandId}' leaves no solid in the owned kernel.");
     }
 
-    private (LidShape? Shape, string? Message) Shape(FeatureGraph graph)
+    private (ILidPair? Shape, string? Message) Shape(FeatureGraph graph)
     {
         if (graph.Step(lid.CutId)?.LidCut is not { } cut)
             return (null, $"no CutForLid in effect has the id '{lid.CutId}'.");
-        var (shape, _, message) = LidShape.Of(cut, graph);
+        var (shape, _, message) = LidPair.Of(cut, graph);
         return (shape, message);
     }
 
-    // ADR-0618 item 2: the round end of each slit, and no curve for a lid with no catch.
+    // ADR-0618 item 2: the round end of each slit. ADR-0620 item 7: the round side and the hole of the knuckles.
     public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle)
-        => Shape(walk.Graph).Shape is { Arms: { } arms, Placed: var placed }
-            ? arms.Rounds().ToDictionary(
-                round => new FaceTag(lid.CommandId, round.Element),
-                round => round.Curve with { Base = placed.Point(round.Curve.Base), Axis = placed.Direction(round.Curve.Axis) })
-            : [];
+        => Shape(walk.Graph).Shape?.LidCurves.ToDictionary(round => new FaceTag(lid.CommandId, round.Element), round => round.Curve) ?? [];
 
     public override KernelProjection.Placement? Placed(FeatureGraph graph) => null;
 

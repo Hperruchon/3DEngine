@@ -131,8 +131,12 @@ no new warning. One face at least is open, and the side of a cylinder or of an e
 smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes
 the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
+With the kind `hinge`, `CutForLid` makes a lid that turns on a bought pin (ADR-0620). The person adds the pin, its functions and its joint. The hole of the box cannot be the
+parent of a joint, so the pin is the parent. The two holes are for a pin of the class h8. No check says that the weight keeps the lid closed, or that the parts in an
+open box fall (row B11.15). The check of the functions says "not verified" when a round face is near the pair, also for the ends of the knuckles (R-0200).
+
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
+the lid first. The lid goes out along one of the four sides. The rim and the clip wait for the rows B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
 arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
@@ -178,7 +182,8 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298). A hollow that keeps the inside moves it by three times the
   thickness of the wall in one example (E299).
 - `SetJointValue` does not move the joint that a transmission drives, and no message says so (E306).
-- The order of assembly supposes that no part bends, with one exception: the arms of `CutForLid` (ADR-0618). So it says that a drawn clip, or a pin that is pressed in, is stuck (row B5.8).
+- The order of assembly supposes that no part bends, with two exceptions: the arms of `CutForLid` (ADR-0618), and a pin with the function `press` along its axis (ADR-0620). So it says that a drawn clip is stuck.
+  A pressed pin is also stuck when it has no function, or when its axis is not an axis of the project.
   A body in the place of an arm at the start keeps the arm straight, also when this body can leave first. Then the lid can be "stuck".
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).

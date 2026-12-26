@@ -5,36 +5,24 @@
       { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null }
     ],
     "hinge-box": [
-      { "line": "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
-      { "line": "fit | bit on the floor of its pocket | not-verified | round face near the other body | 0 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
-      { "line": "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
-      { "line": "fit | knuckle in its slot | not-verified | round face near the other body | 0.205", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
+      { "line": "fit | bit on the floor of its pocket | not-verified | round face near the other body | 0 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
+      { "line": "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
+      { "line": "fit | knuckle in its slot | not-verified | round face near the other body | 0.205", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.9" },
       { "line": "fit | pin in the base | not-verified | hold not calculated | -0.011", "why": "the tightening is in its range, and nobody calculates how strongly the pin holds", "removedBy": "B11.16" },
-      { "line": "fit | no function | not-verified | contact with no function | 2 contacts", "why": "two edges of the arms touch the other part, and an edge can have no function \"rest\" (ADR-0303)", "removedBy": "B5.8" },
+      { "line": "fit | no function | not-verified | contact with no function | 2 contacts", "why": "two edges of the arms touch the other part, and an edge can have no function \"rest\" (ADR-0303)", "removedBy": "B5.9" },
       { "line": "gap | base and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
       { "line": "gap | base and pin | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
-      { "line": "gap | base and bits | undecided | 0 | 10 times", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
-      { "line": "order | fail | base | +x pin 0, -x pin 0, +y pin 0, -y pin 0, +z lid 0, -z pin 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
-      { "line": "order | fail | lid | +x base 0.1025, -x base 0.1025, +y pin 0.0565, -y pin 0.0565, +z pin 0.0565, -z base 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
-      { "line": "order | fail | pin | +x base 0, -x base 0, +y base 0, -y base 0, +z base 0, -z base 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
-      { "line": "order | fail | bits | +x base 0.07, -x base 0.07, +y base 0.0808, -y base 0.0808, +z lid 2, -z base 0 | 10 times", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" }
+      { "line": "gap | base and bits | undecided | 0 | 10 times", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null }
     ]
   },
   "later": {
     "box-1": {},
     "hinge-box": {
-      "order": "B5.8",
-      "hinge: balance of the lid": "B5.8",
-      "hinge: touches the table with no limit": "B5.8",
-      "open box: moment that holds it": "B5.8",
-      "open box: moment that tips it": "B5.8",
-      "empty open box: does not tip": "B5.8",
-      "empty open box, parts printed in two ways: does not tip": "B5.8",
-      "open box, turned over: the bits stay": "B5.8",
-      "closed box in a bag: the lid stays shut": "B5.8",
-      "bit in its pocket: total gap, sizes of the bought part": "B5.8",
-      "pin in the lid: total gap, sizes of the bought part": "B5.8",
-      "pin in the base: tightening, sizes of the bought part": "B5.8"
+      "empty open box: does not tip": "B11.15",
+      "empty open box, parts printed in two ways: does not tip": "B11.15",
+      "open box, turned over: the bits stay": "B11.15",
+      "closed box in a bag: the lid stays shut": "B11.15"
     }
   },
   "faults": {
@@ -78,7 +66,7 @@
       ], "gone": [
         "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times",
         "fit | no function | not-verified | contact with no function | 2 contacts"
-      ], "later": { "bit in its pocket: total gap, sizes of the bought part": "B5.8" } },
+      ], "later": {} },
       "2-B": { "lines": [
         "fit | bit below the roof | refused | overlap | -2 | 10 times"
       ], "gone": [
@@ -97,10 +85,14 @@
       ], "later": {} },
       "2-E": { "lines": [
         "fit | pin in the lid | refused | too tight | 0"
-      ], "later": { "pin in the lid: total gap, sizes of the bought part": "B5.8" } },
+      ], "later": {} },
       "2-F": { "lines": [
         "fit | no function | not-verified | contact with no function | 3 contacts",
-        "wall | base | fail | 1"
+        "wall | base | fail | 1",
+        "order | fail | base | +x pin 0, -x pin 0, +y pin 0, -y pin 0, +z lid 0, -z pin 0",
+        "order | fail | lid | +x base 0.1025, -x base 0.1025, +y pin 0.0565, -y pin 0.0565, +z pin 0.0565, -z base 0",
+        "order | fail | pin | +x base 0, -x base 0, +y base 0, -y base 0, +z base 0, -z base 0",
+        "order | fail | bits | +x base 0.07, -x base 0.07, +y base 0.0808, -y base 0.0808, +z lid 2, -z base 0 | 10 times"
       ], "gone": [
         "fit | no function | not-verified | contact with no function | 2 contacts"
       ], "later": {} }

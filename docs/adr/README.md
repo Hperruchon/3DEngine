@@ -194,7 +194,7 @@ names. Do not read all of them.
 | [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Amended | Contracts, export, assembly | 0048 | 0401 |
 | [0198](0198-the-hole-command.md) | The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log | Accepted | Kernel, commands | — | — |
 | [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Amended | Rendering, clients, assembly | 0038 | 0240, 0241 |
-| [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Amended | Kernel, queries, assembly | — | 0206, 0283, 0305, 0611, 0618 |
+| [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Amended | Kernel, queries, assembly | — | 0206, 0283, 0305, 0611, 0618, 0620 |
 | [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Amended | Kernel, queries, assembly | — | 0807 |
 | [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Amended | Rendering, clients, assembly | — | 0212, 0261 |
 | [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Amended | Drawing, queries, agent | 0159 | 0258 |
@@ -370,7 +370,8 @@ A withdrawn or superseded record leaves the repository (ADR-0293). Its number is
 
 Removed numbers: 0003, 0011, 0084, 0087, 0088, 0093, 0095, 0097, 0099, 0117, 0131, 0175, 0178.
 | [0614](0614-fewer-documents-and-lighter-rules.md) | The plan has fewer documents, and only a few changes need another agent or a planted fault | Accepted | Process, run | 0288, 0290 | — |
-| [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Accepted | Contracts, geometry, assembly | 0239 | — |
+| [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Amended | Contracts, geometry, assembly | 0239 | 0620 |
 | [0617](0617-the-mirror-of-a-body.md) | The mirror of a body is a new part that follows its source, or the second half of one body | Accepted | Contracts, geometry | 0262 | — |
 | [0618](0618-the-catch-of-the-lid-that-slides.md) | A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way | Accepted | Contracts, geometry, assembly | 0200, 0239 | — |
 | [0619](0619-the-turn-of-a-pivot-as-cells.md) | The travel of a pivot is cells of the turn, and a range is free only by a proof | Accepted | Kernel, queries, assembly | 0195, 0206, 0239 | — |
+| [0620](0620-the-hinge-of-a-lid-with-a-bought-pin.md) | A lid can turn on a bought pin, and a pressed pin does not stop a move along its axis | Accepted | Contracts, geometry, assembly | 0200, 0616 | — |

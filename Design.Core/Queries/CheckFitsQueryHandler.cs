@@ -191,6 +191,26 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         return one ? new Job(fit, default, default, Line(fit, FitReason.OneBody)) : new Job(fit, bodies[0], bodies[1], null);
     }
 
+    // ADR-0620 item 1: each pin with the function "press" on its hole, when the drawn tightening is in the range of the function. The pair comes from the
+    // same faces, and its word from the same rule, as the line of this check. An excluded body has no check of a gap.
+    internal static IEnumerable<(Guid Hole, Guid Pin, RoundGap Gap)> Pressed(Document document, Func<Guid, KernelSolid?> solidOf)
+    {
+        foreach (var fit in FitResults.All(document).Where(fit => fit is { Function: FitRecord.Press, OppositeA: null, OppositeB: null }))
+        {
+            var job = Find(document, fit);
+            if (job.Stopped is not null || document.Bodies.Any(body => (body.Handle.Id == job.BodyA || body.Handle.Id == job.BodyB) && body.Role == BodyRecord.Excluded)
+                || solidOf(job.BodyA) is not { } solidA || solidOf(job.BodyB) is not { } solidB)
+                continue;
+            RoundGap.Shape Of(Guid id, KernelSolid solid) => new(solid, KernelProjection.Curves(document, id), new Dictionary<FaceTag, List<HiddenParts.Meet>>());
+            var (a, b) = (Of(job.BodyA, solidA), Of(job.BodyB, solidB));
+            RoundFace? Face(RoundGap.Shape body, DatumReference face) => RoundFace.Of(body.Solid, Tag(face), body.Curves.GetValueOrDefault(Tag(face)));
+            if (RoundGap.Between(Face(a, fit.FaceA), a, Face(b, fit.FaceB), b).Gap is not { } gap
+                || OneAxis(fit, gap) is not { Reason: FitReason.HoldNotCalculated })
+                continue;
+            yield return gap.IsHole(solidA) ? (job.BodyA, job.BodyB, gap) : (job.BodyB, job.BodyA, gap);
+        }
+    }
+
     private static List<DatumReference> Faces(FitRecord fit)
         => fit is { OppositeA: { } a, OppositeB: { } b } ? [fit.FaceA, fit.FaceB, a, b] : [fit.FaceA, fit.FaceB];
 
