@@ -60,6 +60,7 @@ friction of the guides and the bending of the parts. Its contact reads at most 4
 Its answer is not in the window yet (S3.7).
 On a floor, it makes one run with the middle of each value, so the best word is "ça dépend" (S7.19). It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
 the machine and a hit with no known bounce. A held machine that comes to the floor gives "pas vérifié". The two bodies of one joint do not touch in this calculation.
+It does not judge the rated effort of a motor on the floor. A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).

@@ -23,7 +23,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     private const string Short = "[{'do':'wait','for':'0.2'}]";
 
     // A floor of steel. With no sheet, nobody knows its friction.
-    private static async Task<MachineReaderTests.Project> Floor(double height = 0, bool isKnown = true, string? bounce = null)
+    private static async Task<MachineReaderTests.Project> Floor(double height = 0, bool isKnown = true, string? bounce = null, bool isSure = true)
     {
         var project = new MachineReaderTests.Project();
         await project.Do(new SetFloorCommand { Height = height, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" });
@@ -32,6 +32,8 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var sheet = await project.Do(new AddDataSheetCommand { Sheet = (await project.Session.Query<LibraryInfo>(new GetLibraryQuery())).Result!.Sheets.Single(sheet => sheet.Key == "pla+steel").Text }, "sheetId");
         if (bounce is not null)
             await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "bounce", Value = bounce, Low = bounce, High = bounce, Unit = "1", State = "measured", Source = "Written for the test." });
+        if (!isSure)
+            await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "friction", Value = "0.3", Low = "0.3", High = "0.3", Unit = "1", State = "unconfirmed", Source = "Written for the test." });
         return project;
     }
 
@@ -214,6 +216,82 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         // The lowest face of the carriage is at 0. It needs the 1 mm between two places and the 0.1 mm that the motion permits.
         var answer = await Check(project, carriage.Motion);
         Assert.Equal(word, Line(answer).Verdict);
+    }
+
+    // The carriage of the test before, 1.2 mm above the floor, with a ball that a person gave. Its faces count still, and a ball that is larger than the body too.
+    [Theory]
+    [InlineData(5, 2, 20, FloorWalk.TooNear)]
+    [InlineData(-1.2, 2, 20, null)]
+    [InlineData(-1.2, 12, 20, FloorWalk.TooNear)]
+    [InlineData(-1.2, 2, 21, MachineWords.OldContactShape)]
+    public async Task A_Given_Ball_Does_Not_Hide_The_Body(double height, double radius, double size, string? reason)
+    {
+        var project = await Floor(height);
+        var carriage = await CheckMotionTests.Build(given: project);
+        await project.Do(new SetContactShapeCommand { BodyId = carriage.Body, Kind = ContactShapeRecord.Ball, CentreX = 0, CentreY = 0, CentreZ = 0, Radius = radius, Surface = "pla" });
+        if (size != 20)
+            await project.Do(new SetBoxSizeCommand { BoxId = carriage.Body, SizeX = 20, SizeY = 20, SizeZ = size });
+        var line = Line(await Check(project, carriage.Motion));
+        Assert.Equal(reason is null ? Verdict.Good : Verdict.NotVerified, line.Verdict);
+        Assert.StartsWith(reason ?? string.Empty, line.Reason ?? string.Empty, StringComparison.Ordinal);
+    }
+
+    // The leg turns and its long end goes about 10 mm below the floor. The ball that the person gave is at its short end.
+    [Fact]
+    public async Task A_Leg_That_Turns_Into_The_Floor_Is_Never_Good()
+    {
+        var project = await Floor(-60);
+        var hip = await project.Box((0, 0, 0), (20, 20, 20));
+        var leg = await project.Box((-90, 20, 5), (110, 10, 10), "5");
+        var joint = await project.Join(JointRecord.Pivot, hip, "+y", leg);
+        await project.Do(new SetContactShapeCommand { BodyId = leg, Kind = ContactShapeRecord.Ball, CentreX = 50, CentreY = 0, CentreZ = 0, Radius = 5, Surface = "pla" });
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Leg", HeldBodyIds = hip.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 1, AllowedTurn = "1",
+            Orders = $"[{{\"do\":\"moveTo\",\"axis\":\"joint:{joint}\",\"to\":\"-50\",\"unit\":\"deg\",\"in\":\"0.2\"}}]" }, "motionId");
+        Says(await Check(project, motion), Verdict.NotVerified, FloorWalk.TooNear);
+    }
+
+    // A flat landing: the order of its corners decides. The shock does not hide what nobody knows.
+    [Theory]
+    [InlineData("nothing", Verdict.Depends, MotionGround.HasShock)]
+    [InlineData("friction", Verdict.NotVerified, MotionGround.UnknownFriction)]
+    [InlineData("wall", Verdict.NotVerified, MachineWords.CanTouch)]
+    [InlineData("far", Verdict.Depends, MotionGround.HasShock)]
+    public async Task A_Shock_Hides_No_Unknown(string what, Verdict word, string reason)
+    {
+        var project = await Floor(-2, bounce: "0.3", isSure: what != "friction");
+        var box = await Box(project, (0, 0, 0), (20, 20, 20));
+        var orders = Short;
+        if (what is "wall" or "far")
+        {
+            // The arm says which machine moves.
+            var pivot = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (-20, 20, 5), (60, 10, 10), "5"));
+            await project.Do(new AddMotorCommand { JointId = pivot, SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("0.4", "750", "1/min", "0.2")), "\"reference\":\"ST-3215-C046\",") }, "sheetId") }, "motorId");
+            await project.Box((0, what == "wall" ? -20.5 : -200, 0), (20, 20, 20));
+            orders = $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'5','unit':'deg','in':'0.1'}}]";
+        }
+        var answer = await Check(project, await project.Motion([], orders));
+        Assert.Equal(word, Line(answer).Verdict);
+        Assert.StartsWith(reason, Line(answer).Reason!, StringComparison.Ordinal);
+        Assert.Equal(what == "far", answer.NotCounted.Any(text => text.StartsWith(MotionGround.AfterStop, StringComparison.Ordinal)));
+    }
+
+    // Two arms with no motor, and a transmission between them that the run does not have.
+    [Fact]
+    public async Task A_Transmission_With_No_Motor_Is_Not_Verified()
+    {
+        var project = await Floor();
+        var box = await Box(project, (0, 0, 0), (60, 60, 60), "2000");
+        var one = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (30, 60, 25), (60, 10, 10), "20"));
+        var other = await project.Join(JointRecord.Pivot, box, "-y", await Box(project, (30, -10, 25), (60, 10, 10), "20"));
+        await project.Do(new AddTransmissionCommand
+        {
+            SheetId = await project.Sheet("transmission", MotorRecordTests.Value("eta", "0.5", "1", null, "sheet", true), MotorRecordTests.Value("etaBack", "0.5", "1", null, "sheet", true)),
+            DriverJointId = one,
+            DrivenJointId = other,
+            RatioTop = "1",
+            RatioBottom = "1",
+        }, "transmissionId");
+        Says(await Check(project, await project.Motion([], "[{'do':'wait','for':'0.03'}]")), Verdict.NotVerified, MotionGround.HasCoupling);
     }
 
     private static Task<MachineReading> Reading(MachineReaderTests.Project project, Guid motion) => project.Session.Read((view, _) =>

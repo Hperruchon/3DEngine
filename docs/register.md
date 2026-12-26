@@ -55,7 +55,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0106 to R-0299 | B | R-0116 |
 | R-0300 to R-0499 | S | R-0301 |
 | R-0500 to R-0699 | B2 | R-0501 |
-| R-0700 to R-0899 | S2 | R-0702 |
+| R-0700 to R-0899 | S2 | R-0703 |
 
 ## Default lifetimes
 
@@ -201,6 +201,16 @@ Exit: the good hinge box has a word for each of these pairs, or a row of the pla
 `SetBoxSize` accepts a live part and a consumed part. It also accepts a part that the person removed, and nothing that a person sees changes. So a waiting
 proposal with this order is not said "not possible now" after the removal. A move of a removed part is refused.
 Exit: the order is refused on a removed part, or the preview says that nothing changes, with a test.
+
+### R-0703 · The check of the stance does not see that a body goes into the floor beside its given ball or wheel
+- class: debt
+- opened: 2026-12-26
+- due: 2027-01-26
+- extended: no
+- refs: `Design.Core/Mechanics/StanceReader.cs` (the method `Begin`), TASK-1652, ADR-0818
+`CheckStance` puts the ball or the wheel that a person gave in the place of the faces of the body. A box that is 20 mm deep in the floor, with a wheel on its top that
+touches the floor, gives "it depends", and no line names the fault. With enough of such bodies the word could be "good". `CheckMotion` had the same fault, and TASK-1652 corrected it.
+Exit: a body whose faces go into the floor gives "not verified" or "refused" in `CheckStance`, and a test shows it.
 
 ## Accepted compromises
 

@@ -33,6 +33,9 @@ internal sealed record RealShape(SolidShape? Shape, string? Word = null, string?
         return Read(document, backend, body, way => way, corner => corner, way => turn * way, at => turn * at + start);
     }
 
+    // As InProject, with the faces of the body itself. A ball or a wheel that a person gave is a part of the body, and the rest of the body can touch before it.
+    public static RealShape FacesInProject(Document document, IGeometryBackend backend, BodyRecord body) => Faces(document, backend, body, null, way => way, corner => corner);
+
     private static (UnitQuaternion Turn, Vector3D Start) PlaceOf(BodyRecord body)
     {
         var place = Placements.Of(body);
@@ -59,6 +62,11 @@ internal sealed record RealShape(SolidShape? Shape, string? Word = null, string?
                 [new(given.Kind, middle, new Vector3D(width * 0.5e-3, radius * 1e-3, 0).Length() + OnCircle)]));
         }
 
+        return Faces(document, backend, body, given, way, at);
+    }
+
+    private static RealShape Faces(Document document, IGeometryBackend backend, BodyRecord body, ContactShapeRecord? given, Func<Vector3D, Vector3D> way, Func<Vector3D, Vector3D> at)
+    {
         if (body.OwnFault() is not null || CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is not { } part)
             return new(null, MachineWords.ShapeFault);
         var file = part.Solid is null ? CheckInterferenceQueryHandler.Resolve(part).Body : null;

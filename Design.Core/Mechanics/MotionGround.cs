@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
+using Design.Core.Commands;
 using Design.Core.Persistence;
 using Design.Core.Analysis;
 using Design.Core.Data;
@@ -33,6 +34,10 @@ internal sealed class MotionGround
     public const string HasShock = "a shock decides: the order of its contacts changes the motion, and nobody knows it";
     public const string NoBounce = "a body hits another one, and their bounce is not known";
     public const string OwnJoint = "the contact between the two bodies of a joint that moves";
+    public const string HasCoupling = "a transmission on a joint with no motor is not calculated yet for a machine that moves on the floor";
+    public const string MotorLimits = "the rated effort and the protections of a motor, for a machine that moves on the floor";
+    public const string OnlyRound = "the faces of a body with a given ball or wheel: only this ball or this wheel touches";
+    public const string AfterStop = "the contact with a body that stands still, after the instant at which the calculation stops";
     public const string RotorOnGround = "the inertia of the rotors and the play of the gears, for a machine that moves on the floor";
 
     // In m: a start that is lower than this is in the floor. A stop that a joint passes by this, in m or rad, is passed.
@@ -106,12 +111,14 @@ internal sealed class MotionGround
         }
     }
 
-    // Judge adds the bodies that it proved to be far away.
-    public List<string> NotCounted { get; } = [OwnJoint, RotorOnGround];
+    // Judge writes it, with the bodies that it proved to be far away.
+    public IReadOnlyList<string> NotCounted { get; private set; } = [];
 
     // tell gets the part that is done, from 0 to 1. The size of a slice changes no number (GND-48).
     public List<ResultLine> Judge(Machine machine, MotionOrders orders, IReadOnlyList<GroundDrive> drives, Action<double> tell, CancellationToken stop, int slice)
     {
+        NotCounted = [OwnJoint, RotorOnGround, MotorLimits,
+            .. bodies.Where(body => body.Contact.Shape?.Radius is not null).Select(body => body.Id).ToList() is { Count: > 0 } round ? [$"{OnlyRound}: {string.Join(", ", round)}"] : Array.Empty<string>()];
         if (Missing(machine, drives) is { } missing)
             return Without(Verdict.NotVerified, missing);
 
@@ -144,7 +151,8 @@ internal sealed class MotionGround
 
         // What one look at the motion cannot forget: a number of a later run does not take it away.
         var (hasUnknown, isPastStop, largestStep) = (false, false, 0.0);
-        var swept = bodies.Select(_ => (Low: new Vector3D(1, 1, 1) * double.PositiveInfinity, High: new Vector3D(1, 1, 1) * double.NegativeInfinity)).ToArray();
+        var swept = bodies.Select(body => (Low: body.Corners[0], High: body.Corners[0])).ToArray();
+        Sweep(step.Bodies(start)[0], 0);
 
         // The tilt, the distance at the end, the slip of each body, and the distance of each joint to its order.
         double[] margins = [Turn, Length, .. bodies.Select(_ => Length), .. moved.Select(drive => IsPivot(drive) ? Turn : Length)];
@@ -155,19 +163,22 @@ internal sealed class MotionGround
             return Without(Verdict.NotVerified, UnknownFriction);
         if (isPastStop)
             return Without(Verdict.NotVerified, PassesStop);
+        var room = Near + 2 * largestStep;
+        if (others.Where(other => other.Box is not { } box || swept.Any(own => IsNear(own, box, room))).Select(other => other.Id).ToList() is { Count: > 0 } close)
+            return Without(Verdict.NotVerified, $"{MachineWords.CanTouch}: {string.Join(", ", close)}");
+
+        // A run that stops has proved nothing about the rest of the way.
+        if (others.Count > 0)
+            NotCounted = [.. NotCounted, $"{(run.Numbers is null ? AfterStop : MachineWords.StandsStill)}: {string.Join(", ", others.Select(other => other.Id))}"];
+        if (run.Numbers is null && unknown.Count > 0 && GroundRun.WordWithout(run.Fault!.Value) != Verdict.NotVerified)
+            return Without(Verdict.NotVerified, UnknownFriction);
         if (run.Numbers is not { } numbers)
             return run.Fault == MotionFault.UnknownValue && step.Status != ValueState.Unknown ? Without(Verdict.NotVerified, NoBounce)
                 : run.Fault == MotionFault.UnknownShape && step.Unknown is { } pair
                 ? Without(Verdict.NotVerified, $"{(pair.Face is null ? "one body is in another one" : $"{MachineWords.UnknownFace} ({pair.Face})")}: {pair.First}, {pair.Second}")
                 : Without(GroundRun.WordWithout(run.Fault!.Value), run.Fault == MotionFault.Shock ? HasShock : MotionCheck.TextOf(run.Fault.Value));
-        var room = Near + 2 * largestStep;
-        if (others.Where(other => other.Box is not { } box || swept.Any(own => IsNear(own, box, room))).Select(other => other.Id).ToList() is { Count: > 0 } close)
-            return Without(Verdict.NotVerified, $"{MachineWords.CanTouch}: {string.Join(", ", close)}");
-
-        if (others.Count > 0)
-            NotCounted.Add($"{MachineWords.StandsStill}: {string.Join(", ", others.Select(other => other.Id))}");
         var slip = numbers.Skip(2).Take(bodies.Count).Max();
-        return [new(Line, Verdict.Depends, OneRun, [new("largest tilt", numbers[0] / SineCosine.Degree, "deg"), new("distance from the start at the end", numbers[1] * 1000, "mm"),
+        return [new(Line, Verdict.Depends, OneRun, [new($"largest tilt of the body {bodies[0].Id}", numbers[0] / SineCosine.Degree, "deg"), new($"distance of the body {bodies[0].Id} from its start, at the end", numbers[1] * 1000, "mm"),
                 new("longest slip of a body on the floor", slip * 1000, "mm")]),
             .. moved.Select((drive, index) => numbers[2 + bodies.Count + index] is var gap && IsPivot(drive)
                 ? new ResultLine(drive.Name, Verdict.Depends, OneRun, [new("largest gap to the order", gap / SineCosine.Degree, "deg")])
@@ -210,8 +221,19 @@ internal sealed class MotionGround
             }
 
             for (var body = 0; body < bodies.Count; body++)
-            {
                 all[2 + body] += slips[body] * time;
+            Sweep(now, time);
+
+            for (var index = 0; index < moved.Count; index++)
+                all[2 + bodies.Count + index] = Math.Max(all[2 + bodies.Count + index], Math.Abs(end.Groups[0].Values[moved[index].Joint - 1] - WantedAt(moved[index].Joint, end.Time)));
+            isPastStop |= machine.Joints.Skip(1).Zip(end.Groups[0].Values).Any(joint => joint.First.Link.Kind != JointKind.Fixed
+                && (joint.Second < joint.First.Low - PastStop || joint.Second > joint.First.High + PastStop));
+        }
+
+        void Sweep(IReadOnlyList<BodyMotion> now, double time)
+        {
+            for (var body = 0; body < bodies.Count; body++)
+            {
                 foreach (var corner in bodies[body].Corners)
                 {
                     var place = now[body].Position + now[body].Turn * (corner - centres[body + 1]);
@@ -220,11 +242,6 @@ internal sealed class MotionGround
                     largestStep = Math.Max(largestStep, SpeedOf(now[body], place).Length() * time);
                 }
             }
-
-            for (var index = 0; index < moved.Count; index++)
-                all[2 + bodies.Count + index] = Math.Max(all[2 + bodies.Count + index], Math.Abs(end.Groups[0].Values[moved[index].Joint - 1] - WantedAt(moved[index].Joint, end.Time)));
-            isPastStop |= machine.Joints.Skip(1).Zip(end.Groups[0].Values).Any(joint => joint.First.Link.Kind != JointKind.Fixed
-                && (joint.Second < joint.First.Low - PastStop || joint.Second > joint.First.High + PastStop));
         }
 
         List<ResultLine> Without(Verdict word, string reason) => [new(Line, word, reason, []),
@@ -235,6 +252,7 @@ internal sealed class MotionGround
     private string? Missing(Machine machine, IReadOnlyList<GroundDrive> drives)
         => drives.FirstOrDefault(drive => drive is { IsFree: false, Fault: not null }) is { } bad ? $"{bad.Name}: {bad.Fault}"
             : machine.Springs.Count > 0 ? HasSpring
+            : drives.Any(drive => drive.IsFree && machine.Transmissions.Any(item => item.Driver == drive.Joint || item.Driven == drive.Joint)) ? HasCoupling
             : drives.Any(drive => drive.Motor is { } motor && (motor.Side.Forward != 1 || motor.Side.Back != 1)) ? HasLosses
             : machine.Parts.Skip(1).Any(part => part.Value is not { Mass: > 0 }) ? NoMassHere
             : bodies.FirstOrDefault(body => body.Shape.Shape is null || body.Corners.Length == 0) is { } body
@@ -263,29 +281,56 @@ internal sealed class FloorWalk(Document document, IGeometryBackend backend, Mac
 
     private readonly Vector3D point = new Vector3D(0, 0, reading.Floor!.Height);
     private readonly Vector3D normal = new Vector3D(reading.Floor.NormalX, reading.Floor.NormalY, reading.Floor.NormalZ).Unit();
-    private readonly Dictionary<Guid, RealShape> shapes = [];
+    private readonly Dictionary<Guid, (BodyRecord Record, SolidShape? Round, Vector3D[] Corners)> looks = [];
+    private readonly Dictionary<Guid, SolidShape?> faces = [];
     private readonly HashSet<Guid> near = [];
+    private readonly HashSet<Guid> old = [];
 
     // corners  the corners of the box of the body, in mm, at the place of the project.
     // moved    where the point of a body is at this place of the motion, in mm.
     public void Look(Guid body, IReadOnlyList<Vector3D> corners, Func<Guid, Vector3D, Vector3D> moved)
     {
-        if (near.Contains(body))
+        if (near.Contains(body) || old.Contains(body))
             return;
+        if (!looks.TryGetValue(body, out var look))
+            looks[body] = look = Read(body, corners);
+        if (old.Contains(body))
+            return;
+        corners = look.Corners;
         var need = Step + corners.Max(corner => Late(body, corner, moved));
         if (corners.Min(corner => Height(moved(body, corner))) > need)
             return;
 
-        // The box is larger than the body, so its true shape decides. The direction of the floor goes into the frame of the body, in m.
-        if (!shapes.TryGetValue(body, out var shape))
-            shapes[body] = shape = RealShape.InProject(document, backend, document.Bodies.First(item => item.Handle.Id == body));
+        // The box is larger than the body, so its faces decide, and the ball or the wheel that a person gave too. The direction of the floor goes into the frame of the body, in m.
+        if (!faces.TryGetValue(body, out var own))
+            faces[body] = own = RealShape.FacesInProject(document, backend, look.Record).Shape;
         var middle = Height(moved(body, default));
         var way = new Vector3D(Height(moved(body, new(1, 0, 0))) - middle, Height(moved(body, new(0, 1, 0))) - middle, Height(moved(body, new(0, 0, 1))) - middle);
-        if (!(shape.Shape is { } known && known.Lowest(way) * 1000 + middle > need))
+        if (!(own is not null && IsAbove(own) && (look.Round is null || IsAbove(look.Round))))
             near.Add(body);
+
+        bool IsAbove(SolidShape shape) => shape.Lowest(way) * 1000 + middle > need;
+    }
+
+    // A ball or a wheel can be larger than the body, so the corners of its own box are added to the ones of the body, in mm.
+    private (BodyRecord Record, SolidShape? Round, Vector3D[] Corners) Read(Guid body, IReadOnlyList<Vector3D> corners)
+    {
+        var record = document.Bodies.First(item => item.Handle.Id == body);
+        if (ContactShapeResults.Of(document, record).Shape?.Radius is null)
+            return (record, null, [.. corners]);
+        if (RealShape.InProject(document, backend, record).Shape is not { } round)
+        {
+            old.Add(body);
+            return (record, null, [.. corners]);
+        }
+        Vector3D[] axes = [new(1000, 0, 0), new(0, 1000, 0), new(0, 0, 1000)];
+        var low = axes.Select(round.Lowest).ToList();
+        var high = axes.Select(axis => -round.Lowest(axis * -1)).ToList();
+        return (record, round, [.. corners, .. MachineReach.Corners((new(low[0], low[1], low[2]), new(high[0], high[1], high[2])))]);
     }
 
     public ResultLine Line(string? fault) => fault is not null ? new(MotionGround.Line, Verdict.NotVerified, fault, [])
+        : old.Count > 0 ? new(MotionGround.Line, Verdict.NotVerified, $"{MachineWords.OldContactShape}: {string.Join(", ", old)}", [])
         : near.Count > 0 ? new(MotionGround.Line, Verdict.NotVerified, $"{TooNear}: {string.Join(", ", near)}", []) : new(MotionGround.Line, Verdict.Good, null, []);
 
     private double Height(Vector3D place) => normal.Dot(place - point);

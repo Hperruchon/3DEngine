@@ -50,6 +50,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - docs/register.md
     - docs/roadmap.md
     - eng/test-floor.txt
   forbid:
@@ -81,6 +82,7 @@ writes:
 - 2026-12-26: E296. An unknown friction could leave the solver without its state; the answer now has it.
 - 2026-12-26: the ground in one run (ADR-0821). The rest is the row S7.19.
 - 2026-12-26: five planted faults (friction, start height, distance of the feet, slip, place of the second body). The last one passed; a new test catches it.
+- 2026-12-26: the review found a false "good": a given ball hid the faces of a held body that went into the floor. It is corrected, with a test. Six smaller findings are corrected too.
 
 ## Method
 Mechanical: each expected number is calculated by hand: the fall, the slide, and the turn of a machine against its arm.
