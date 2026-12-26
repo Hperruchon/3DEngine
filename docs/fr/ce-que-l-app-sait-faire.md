@@ -1,9 +1,9 @@
 # Ce que l'app sait faire
 
-État de la version v0.768. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.775. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 123 commandes, qui changent le dessin, et 56 questions, qui le lisent ou le vérifient. La fenêtre utilise 54
-commandes et 21 questions. Le reste passe par l'agent.
+L'app compte 123 commandes, qui changent le dessin, et 56 questions, qui le lisent ou le vérifient. La fenêtre utilise 59
+commandes et 22 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -27,7 +27,7 @@ Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demand
 ## Dessiner
 
 L'app s'ouvre sur une **feuille**, avec Rectangle en main : tu traces tout de suite, d'un seul geste, au doigt ou à la souris. La taille s'affiche pendant le geste, et tu peux la taper après.
-La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis tes projets récents et « Ouvrir un fichier ». La flèche en haut à gauche y ramène.
+La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une boîte à couvercle, puis tes projets récents et « Ouvrir un fichier ». La flèche en haut à gauche y ramène.
 
 | Fonction | Où |
 |---|---|
@@ -52,9 +52,9 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
-| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change | Agent |
-| Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu | Agent |
-| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter | Agent |
+| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
+| Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
+| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » est dans la fiche du couvercle ; le calcul passe par l'agent | Fenêtre et agent |
 
 ## Assembler
 

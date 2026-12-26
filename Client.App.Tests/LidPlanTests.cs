@@ -71,7 +71,7 @@ public sealed class LidPlanTests
         Assert.Equal((104.8, 62.87, 63.2, 3.2), (plan.Value(choice, LidField.Length), Math.Round(plan.Value(choice, LidField.Width), 6), plan.Slot(choice), plan.WallOf(choice)));
         TestLanguage.In("fr", () =>
         {
-            Assert.Equal("Largeur du couvercle : de 60,01 à 63,19 mm, pour une rainure de 63,2 mm.", plan.Fault(plan.With(choice, LidField.Width, 70), LidField.Width));
+            Assert.Equal("Largeur du couvercle : de 60,01 à 63,19 mm, pour une rainure de 63,2 mm.", plan.Fault(plan.With(choice, LidField.Width, 70), LidField.Width));
             Assert.Equal("L’épaisseur va de 0,4 à 20 mm.", plan.Fault(plan.With(choice, LidField.Thickness, 0), LidField.Thickness));
         });
 

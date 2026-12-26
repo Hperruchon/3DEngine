@@ -147,6 +147,16 @@ Exit: a step can end such hits with a rule that the outside judge confirms, or t
 wrong, but the counts show "…" for no reason. A new wall limit must still start the walls again (`A_New_Limit_Starts_The_Walls_Again`).
 Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
 
+### R-0502 · A lid that is open makes the state of the project « Refusé »
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Client.App/FitChecks.cs`, `Client.App/LidArm.cs`, `Design.Core/Queries/CheckFitsQueryHandler.cs`, TASK-0685, row B5.3
+`CheckFits` reads the parts where they are. When a person opens a lid, its face leaves the rim, so the function "rest" is refused, and the title of the window says « Refusé (1) ».
+The design is good, and the word is only true for the open place. No bad object becomes good.
+Exit: a function between the two sides of a joint is judged at the start of the joint, or the title says that a joint is open.
+
 ### R-0703 · The check of the stance does not see that a body goes into the floor beside its given ball or wheel
 - class: debt
 - opened: 2026-12-26

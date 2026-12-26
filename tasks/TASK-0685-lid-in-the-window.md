@@ -17,7 +17,9 @@ writes:
     - tasks/TASK-0685-lid-in-the-window.md
   modify:
     - Client.App.Tests/BodyOriginTests.cs
+    - Client.App.Tests/CollisionTests.cs
     - Client.App.Tests/OuterSizesTests.cs
+    - Client.App.Tests/SpaceBarTests.cs
     - Client.App.Tests/SpaceToolsTests.cs
     - Client.App.Tests/StartScreen.cs
     - Client.App.Tests/ToolRingTests.cs
@@ -52,7 +54,11 @@ writes:
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md
     - docs/design/lane/done.json
+    - docs/fr/ce-que-l-app-sait-faire.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
+    - docs/limits.md
+    - docs/register.md
     - eng/quick-check/slow-tests.txt
     - eng/test-floor.txt
   delete:

@@ -341,7 +341,7 @@
   "lid.read-hinge": "It turns behind the box, up to {0}°. Two knuckles stick out.",
   "lid.read-slide": "Groove {0} mm, lid {1} mm wide. Gap {2} mm.",
   "lid.read-walls": "The four walls go from {0} to {1} mm, and the box goes up by {2} mm. The inside does not change.",
-  "lid.size": "{0}\n{1} {2}",
+  "lid.size": "{0} {1}",
   "lid.sizes": "Size of the lid, in {0}",
   "lid.slide": "Slide",
   "lid.thickness": "Thickness",

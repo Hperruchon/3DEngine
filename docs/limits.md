@@ -27,27 +27,28 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 54 of the 123 commands and 21 of the 56 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 69 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 59 of the 123 commands and 22 of the 56 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 64 commands have no place in the window.
+It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
-- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
-- joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
+- joints and groups: `SetJointState`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
 - electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
   `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
-  `RemoveScrew`, `RemoveFit`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
+  `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
 These rows of `docs/design/order.md` give them a place:
 
-- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B5.3: the three commands of a lid; B6.4: `SetRepeat`; B6.6: `MirrorBody`, `SetMirror`;
-- S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, `SetJointLimits`;
+- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.4: `SetRepeat`; B6.6: `MirrorBody`, `SetMirror`;
+- S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B7.7: `SetBodyMaterial`, `SetBodyProcess`; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
@@ -93,7 +94,9 @@ A proposal shows "before" and "after" and accepts, refuses or asks a change. Nob
 « Percer » makes a hole through the whole part, for one circle at a time. It refuses a circle of a drawing that already makes a part. On a phone, the rows of the details still cover a part of the drawing.
 Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mirror follow the part that they come from.
 
-The start sheet has two examples: a linear axis and an arm of two pivots. The box with a lid waits for row B5.3. The examples have no motor, and only their joints place their parts.
+The start sheet has three examples: a linear axis, an arm of two pivots and a box with a lid that slides. The examples have no motor, and only their joints place their parts.
+The card of a lid has the slide and the hinge. The lid that is pushed on comes with row B5.13. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
+While a lid is open, its card shows no gap, and the state of the project can say « Refusé »: the lid does not rest on the rim (R-0502).
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
 needs the choice of the plane. An end of an outline within 12 points of an edge or of the middle of the face takes this place and follows the part.
 The centre of a circle on the middle takes the place and does not follow the part: no constraint of today keeps it, and the window says it. An edge that

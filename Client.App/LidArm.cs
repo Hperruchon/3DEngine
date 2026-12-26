@@ -70,7 +70,7 @@ internal sealed class LidArm
         var made = plan.Lid is not null;
         FunctionTool.Choice Kind(string kind, string text) => new(WindowTexts.Say(text), new LidChoiceAction(choice with { Kind = kind }), choice.Kind == kind);
         FunctionTool.Choice Hold(bool held, string text) => new(WindowTexts.Say(text), new LidChoiceAction(choice with { Held = held }), choice.Held == held);
-        FunctionTool.Choice Size(LidField field) => new(WindowTexts.Say("lid.size", Name(field), LidPlan.Shown(plan.Value(choice, field)), Unit(field)), new LidFieldAction(field));
+        FunctionTool.Choice Size(LidField field) => new($"{Name(field)}\n{WindowTexts.Say("lid.size", LidPlan.Shown(plan.Value(choice, field)), Unit(field))}", new LidFieldAction(field));
         var slide = choice.Kind == CutForLidCommand.Slide;
         // An open lid has a small card, so the person sees the lid on a phone too.
         var rows = new List<FunctionTool.Row>
