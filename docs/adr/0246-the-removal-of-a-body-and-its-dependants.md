@@ -6,7 +6,7 @@ topic: Feature graph, window, agent
 date: 2026-12-16
 supersedes: []
 superseded-by: []
-amends: ['0054', '0122', '0131', '0187', '0218']
+amends: ['0054', '0122', '0187', '0218']
 amended-by: ['0247']
 affects:
   - Design.Core/Commands/RemoveBodyCommand.cs

@@ -20,8 +20,6 @@ public sealed class FaceSelectionTests
 {
     private static readonly Guid A = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");
     private static readonly Guid B = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
-    // ADR-0131 item 1 (phase R18k, TASK-0360): on this portrait display the rows of a selected body are under the part. Until
-    // TASK-0360 the panel kept the controls of the selected body on a portrait display.
     private static readonly Vector2 Display = new(768, 1024);
 
     private static PickHit? Top(double x, double y) => new PickHit(A, 1) { Point = (0, 0, 0.5), Normal = (0, 0, 1) };
@@ -57,8 +55,7 @@ public sealed class FaceSelectionTests
     }
 
     // The line of the face and its button are in the panel; a curved face has no button; a tap on the button gives a
-    // sketch on the selected face. ADR-0131 item 1 (phase R18k, TASK-0360): the line of the face is in the rows, and the
-    // button is the segment "Sketch on face" of the ring. Until TASK-0360 both were in the panel on a portrait display.
+    // sketch on the selected face.
     [Fact]
     public void The_Panel_Shows_The_Face()
     {

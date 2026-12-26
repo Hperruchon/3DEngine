@@ -121,6 +121,7 @@ writes:
     - Client.App.Tests/WindowDispatchTests.cs
     - Client.App/BodyActions.cs
     - Client.App/DimensionOverlay.cs
+    - Client.App/EdgeValues.cs
     - Client.App/FaceDrag.cs
     - Client.App/FaceOverlay.cs
     - Client.App/HistorySteps.cs
@@ -147,18 +148,53 @@ writes:
     - Client.Core.Tests/DimensionsTests.cs
     - Client.Core/Measuring/Dimensions.cs
     - Client.Desktop/DesktopHost.cs
+    - Design.Tests/Governance/AffectsCitationGateTests.cs
     - Design.Tests/Governance/UiLibraryGateTests.cs
     - Design.Tests/Governance/UnusedGateTests.cs
     - Design.Tests/Governance/WindowPiecesGateTests.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Governance/window-text-known-places.txt
     - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/adr/0027-text-and-panels.md
+    - docs/adr/0034-sketch-tools.md
+    - docs/adr/0080-the-fixed-controls-of-the-redesign.md
+    - docs/adr/0081-the-tool-ring-of-the-redesign.md
+    - docs/adr/0082-the-values-on-the-edges-of-the-redesign.md
+    - docs/adr/0086-the-tools-of-the-sketch-on-the-ring.md
+    - docs/adr/0091-the-fonts-of-the-redesign.md
+    - docs/adr/0098-the-command-line.md
+    - docs/adr/0100-a-path-line-from-the-document-to-the-selection.md
+    - docs/adr/0108-the-look-of-the-render.md
+    - docs/adr/0113-the-layout-at-each-phone-size-and-small-window.md
+    - docs/adr/0120-the-sketch-as-in-the-render.md
+    - docs/adr/0123-the-sketch-that-made-a-body-is-found-along-the-first-input.md
+    - docs/adr/0124-the-selection-after-a-hide-and-the-hidden-bodies-in-the-status-line.md
     - docs/adr/0125-each-dimension-says-what-it-measures.md
+    - docs/adr/0127-the-fixed-controls-and-the-status-as-in-the-render.md
     - docs/adr/0129-the-findings-of-the-review-of-2026-11-14.md
+    - docs/adr/0135-the-arc-of-a-proposal-on-a-portrait-display.md
+    - docs/adr/0163-the-desktop-window-resizes-and-maximizes.md
     - docs/adr/0166-the-lines-of-the-sheet-in-a-flat-view.md
+    - docs/adr/0172-the-layout-of-small-windows-and-of-each-state.md
+    - docs/adr/0174-the-tools-of-the-part-on-the-ring-and-a-structure-view.md
+    - docs/adr/0176-put-a-value-on-a-sheet-from-the-window.md
+    - docs/adr/0221-the-scale-and-the-targets-of-the-phone.md
+    - docs/adr/0229-the-status-line-counts-the-overlaps.md
     - docs/adr/0234-the-kind-of-each-dimension.md
+    - docs/adr/0246-the-removal-of-a-body-and-its-dependants.md
+    - docs/adr/0307-the-walls-in-the-one-list-of-the-checks.md
+    - docs/adr/0308-the-five-spaces-of-the-window.md
+    - docs/adr/0800-the-texts-of-the-window-are-in-language-files.md
+    - docs/adr/0802-the-pieces-of-the-window.md
+    - docs/adr/README.md
     - docs/design/lane/done.json
+    - docs/design/registry.md
+    - docs/design/screens.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
+    - docs/glossary.md
+    - docs/templates.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
   delete:
@@ -181,6 +217,17 @@ writes:
     - Client.App/Ui/WindowUi.Views.cs
     - Client.App/Ui/WindowUi.cs
     - Design.Tests/Governance/window-old-files.txt
+    - docs/adr/0084-the-rows-of-the-selected-body.md
+    - docs/adr/0087-constrain-on-the-ring-of-a-sketch.md
+    - docs/adr/0088-the-window-of-a-sketch-beside-its-ring.md
+    - docs/adr/0093-the-layout-of-the-mix-has-no-panel-chrome.md
+    - docs/adr/0095-the-look-of-the-orbit-ring.md
+    - docs/adr/0097-the-rows-of-a-sketch-take-the-place-of-the-panel.md
+    - docs/adr/0099-the-rows-of-a-selected-body-take-the-place-of-the-panel.md
+    - docs/adr/0117-the-rows-of-a-body-as-in-the-render.md
+    - docs/adr/0131-the-rows-under-the-part-on-a-portrait-display.md
+    - docs/adr/0175-compact-rows-of-the-structure-view.md
+    - docs/adr/0178-show-hidden-on-the-ring-of-the-part-and-the-path-line.md
   forbid:
     - testdata/**
 ---

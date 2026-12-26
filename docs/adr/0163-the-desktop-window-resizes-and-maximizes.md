@@ -13,7 +13,7 @@ affects:
   - Client.Vulkan/Window.cs
   - Client.Vulkan/Presenter.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/AppWindow.cs
   - Client.App/Window/ImageControls.cs
   - Client.App.Tests/ResponsiveLayoutTests.cs
 enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
@@ -49,7 +49,7 @@ A probe of TASK-0404 found four more facts:
 1. **Resize and maximize.** The desktop host makes its window with `WindowFlags.Resizable`. A person can drag each
    border, maximize, minimize and restore. The window starts at 1280 by 720, centred, as before.
 2. **The minimum size.** The window is at least 360 by 560 in the units of the window (`SDL_SetWindowMinimumSize`).
-   `WindowUi.MinimumWindowWidth` and `WindowUi.MinimumWindowHeight` hold the two numbers, and the host and the test
+   `AppWindow.MinimumWindowWidth` and `AppWindow.MinimumWindowHeight` hold the two numbers, and the host and the test
    read them. The width is the smallest width of ADR-0113 item 1, so a narrow window beside a terminal stays possible.
    Until TASK-0418 the height was 600: the edge of fact 1 (570) and a margin of 30 pixels. ADR-0172 fixed the faults
    below 570 in each state, and the owner chose 560 (ADR-0172 item 5). The other choice was 750 by 360, which keeps a

@@ -7,7 +7,7 @@ date: 2026-11-07
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0084', '0115', '0146']
+amended-by: ['0115', '0146']
 affects:
   - Client.App/EdgeValues.cs
   - Client.App/Ui/WindowUi.Values.cs

@@ -12,7 +12,7 @@ affects:
   - Client.App/Texts/**
   - Client.App/StepTexts.cs
   - Client.App/Client.App.csproj
-  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/LibraryContext.cs
   - Client.App/Window/StartSheet.cs
   - Client.Desktop/DesktopSurface.cs
 enforced-by: Design.Tests/Governance/WindowTextGateTests.cs

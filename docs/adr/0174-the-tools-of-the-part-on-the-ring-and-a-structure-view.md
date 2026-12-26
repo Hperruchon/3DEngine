@@ -6,8 +6,8 @@ topic: Clients, layout
 date: 2026-11-19
 supersedes: []
 superseded-by: []
-amends: ['0056', '0076', '0081', '0093', '0100', '0102', '0172']
-amended-by: ['0175', '0184', '0232', '0308', '0309']
+amends: ['0056', '0076', '0081', '0100', '0102', '0172']
+amended-by: ['0184', '0232', '0308', '0309']
 affects:
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.Fixed.cs

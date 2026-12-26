@@ -15,9 +15,6 @@ public class DimensionOverlayTests
 {
     private static readonly Vector2 Display = new(1280, 720);
 
-    // ADR-0131 items 1 and 3 (phase R18k, TASK-0360): on this portrait display, with a selected body, "Dimensions" is a segment
-    // of the ring and "Hidden too" is a row of the rows under the part; with no selection both are check boxes of the panel.
-    // Until TASK-0360 the panel kept the toggles with a selected body on a portrait display.
     private static readonly Vector2 Portrait = new(720, 1280);
 
     private static readonly LiveBody[] Bodies =
@@ -72,9 +69,7 @@ public class DimensionOverlayTests
     }
 
     // Item 2: the toggles are off at each start, a tap and a click change each one, and Hidden too waits for Dimensions.
-    // ADR-0131 items 1 and 3 (phase R18k, TASK-0360): with no selection the check boxes of the panel take the tap; with a
-    // selected body the segment "Dimensions" of the ring and the row "Hidden too" take it, and the row shows only while the
-    // dimensions show. ADR-0174 item 5 (TASK-0419): with no selection the two switches of the net of the views take the tap.
+    // ADR-0174 item 5 (TASK-0419): with no selection the two switches of the net of the views take the tap.
     [Theory]
     [InlineData(DeviceKind.Mouse)]
     [InlineData(DeviceKind.Touch)]
@@ -103,9 +98,8 @@ public class DimensionOverlayTests
         Assert.Null(ui.ItemRectangle(PartFold.HiddenTooItem));
     }
 
-    // Item 2 and ADR-0027 item 6: each toggle is at least 44 pixels high and inside the panel. ADR-0174 item 5 (TASK-0419): inside
-    // the net of the views, on the row of "Lines". ADR-0131 item 3 (phase R18k,
-    // TASK-0360): with a selected body, the row "Hidden too" is at least 44 pixels high and inside the rows and the display.
+    // Item 2 and ADR-0027 item 6: each toggle is at least 44 pixels high and inside the panel. ADR-0174 item 5
+    // (TASK-0419): inside the net of the views, on the row of "Lines".
     [Fact]
     public void The_Row_Hidden_Too_Is_At_Least_44_Pixels_High_And_Inside_The_Rows()
     {
@@ -120,8 +114,7 @@ public class DimensionOverlayTests
         Assert.True(row.X >= 0 && row.Z <= Portrait.X && row.W <= Portrait.Y, $"The row Hidden too at {row} leaves the display.");
     }
 
-    // Item 6: the line of the size of the selected body shows while the dimensions show, and not before. ADR-0131 item 1
-    // (phase R18k, TASK-0360): the line is in the rows, and the segment "Dimensions" of the ring turns the dimensions on.
+    // Item 6: the line of the size of the selected body shows while the dimensions show, and not before.
     [Fact]
     public void The_Size_Of_The_Selected_Body_Shows_With_The_Dimensions_Only()
     {

@@ -7,7 +7,7 @@ date: 2026-11-07
 supersedes: []
 superseded-by: []
 amends: ['0081']
-amended-by: ['0087', '0095', '0097', '0120', '0309']
+amended-by: ['0120', '0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.cs

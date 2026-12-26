@@ -6,8 +6,8 @@ topic: Clients, rendering
 date: 2026-11-12
 supersedes: []
 superseded-by: []
-amends: ['0029', '0093']
-amended-by: ['0129', '0178', '0229', '0308']
+amends: ['0029']
+amended-by: ['0129', '0229', '0308']
 affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs

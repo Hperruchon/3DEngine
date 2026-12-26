@@ -406,9 +406,8 @@ public sealed class SketchWindowTests
         Assert.Equal(10.0, Assert.IsType<ExtrudeAction>(Assert.Single(ui.TakeActions())).Distance);
     }
 
-    // ADR-0034 item 7: Next point opens a pad of x and y with no chain, and of dx and dy with a
-    // chain; a pad of the sketch does not cover the window of the sketch. ADR-0097 (TASK-0308): the rows of the active sketch
-    // take the place of the panel at the left, so the panel does not show and the pad opens to the right of the rows.
+    // ADR-0034 item 7: Next point opens a pad of x and y with no chain, and of dx and dy with a chain; a pad of the
+    // sketch does not cover the window of the sketch.
     [Fact]
     public void Next_Point_Opens_A_Pad_Beside_The_Window_Of_The_Sketch()
     {

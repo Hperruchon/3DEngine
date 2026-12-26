@@ -15,9 +15,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class NumberPadTests
 {
-    // ADR-0131 item 1 (phase R18k, TASK-0360): on this portrait display the panel, with the list "New", shows with no selected
-    // body; with a selected body, Move and Set distance are segments of the ring of the body. Until TASK-0360 the panel kept
-    // them on a portrait display.
     private static readonly Vector2 Display = new(720, 1280);
 
     private static readonly LiveBody Body = new(Guid.Parse("22222222-0000-0000-0000-000000000000"), "Box", null, true);
@@ -90,9 +87,8 @@ public sealed class NumberPadTests
         Assert.Null(ui.Pieces.NumberPad.Pad);
     }
 
-    // P8e (TASK-0119): the pad shows the length unit that the host gives, not a constant. The
-    // engine permits the millimetre only (ADR-0015 item 7), so the test gives another text. ADR-0131 item 1 (phase R18k,
-    // TASK-0360): the list "New" is in the panel with no selection, and Move is a tool of the selected body.
+    // P8e (TASK-0119): the pad shows the length unit that the host gives, not a constant. The engine permits the
+    // millimetre only (ADR-0015 item 7), so the test gives another text.
     [Fact]
     public void Each_Pad_Shows_The_Length_Unit_Of_The_Document()
     {
@@ -154,7 +150,6 @@ public sealed class NumberPadTests
         Assert.Equal([arrow, undo], Step(ui, null, arrow, undo));
     }
 
-    // ADR-0131 item 1 (phase R18k, TASK-0360): Move is a tool of the selected body.
     [Fact]
     public void Move_Shows_Only_With_A_Selection_And_Gives_The_Offsets_Of_The_Selected_Body()
     {
@@ -171,9 +166,8 @@ public sealed class NumberPadTests
         Assert.Equal([new MoveBodyAction(Body.Id, 5, 0, -2)], ui.TakeActions());
     }
 
-    // ADR-0049 item 8 (TASK-0163): Set distance shows only for a selected extrude and asks the host
-    // for the pad; the pad starts with the distance in effect, and an apply gives the new distance. ADR-0131 item 1 (phase
-    // R18k, TASK-0360): Set distance is a tool of the selected body.
+    // ADR-0049 item 8 (TASK-0163): Set distance shows only for a selected extrude and asks the host for the pad; the pad
+    // starts with the distance in effect, and an apply gives the new distance.
     [Fact]
     public void Set_Distance_Shows_Only_For_An_Extrude_And_Gives_The_New_Distance()
     {
@@ -248,9 +242,8 @@ public sealed class NumberPadTests
         }
     }
 
-    // V32 of the second codebase review of 2026-10-28: the Move pad moved the body that was
-    // selected when it opened. It closes when the selection changes or its body leaves the list. ADR-0131 item 1 (phase
-    // R18k, TASK-0360): Move is a tool of the selected body, and the list "New" is in the panel with no selection.
+    // V32 of the second codebase review of 2026-10-28: the Move pad moved the body that was selected when it opened. It
+    // closes when the selection changes or its body leaves the list.
     [Fact]
     public void The_Move_Pad_Closes_When_The_Selection_Changes()
     {

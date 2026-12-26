@@ -24,24 +24,22 @@ public sealed class ResponsiveLayoutTests
     private static readonly Guid B = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
     private static readonly LiveBody Plate = new(A, "Extrude", "Plate", true);
     private static readonly LiveBody Rib = new(B, "Extrude", "Rib", true, new BodyFault("E-KERNEL-EXTRUDE-OPEN", "The profile is not closed."));
-    // ADR-0178 item 2 (TASK-0424): a hidden body for the state Hidden.
     private static readonly LiveBody Bracket = new(A, Design.Core.Commands.ImportStlCommandHandler.MeshKind, "Bracket", true);
     private static readonly LiveBody Back = new(Guid.Parse("cccccccc-0000-0000-0000-000000000000"), "Extrude", "Back", false);
     private static readonly DocumentLine Shelf = new("entry-hall-shelf.3de", null, Kind: Document.Part);
 
-    // The states of the probe of TASK-0336. ADR-0172 item 5 (TASK-0418): and the home screen, an active sketch, an open pad,
-    // the history arc, the button "Images..." in the panel, and the open images with a selected body. ADR-0174 item 7
-    // (TASK-0419): the state Images is the ring of the part with "Images", and the open structure view and the open file menu
-    // are two more states. The state of the open structure view has a centre of the part from the host, the other states with
-    // no selection have none. The open net of the views is a state too, because it holds "Dimensions" now.
-    // ADR-0178 item 2 (TASK-0424): the state Hidden has a hidden body
-    // and no selection, so the ring of the part has "Show hidden", and on a portrait phone the path line counts the hidden body.
-    // ADR-0184 item 1 (TASK-0447): the state Section has a section and no selection, so the ring of the part holds the tools of
-    // the section, with the name of the plane and the offset on their segments. TASK-0449 (finding T189 of the third codebase
-    // review of 2026-11-21): the state SixSegments has "Images" and a hidden body and no selection, so the ring of the part has
-    // the six segments of ADR-0184 "Bad": New, Sketch, Bodies, Section, Images and Show hidden. Finding T212 of the codebase
-    // review of 2026-12-06 (phase R47, TASK-0531): the state MeshBody selects a mesh body, so the ring has no Move, and Turn, Snap and Joint
-    // when they fit (ADR-0212 item 1), and the state JointChoice shows the three kinds of a joint only (ADR-0212 item 5).
+    // The states of the probe of TASK-0336. ADR-0172 item 5 (TASK-0418): and the home screen, an active sketch, an open
+    // pad, the history arc, the button "Images..." in the panel, and the open images with a selected body. ADR-0174 item
+    // 7 (TASK-0419): the state Images is the ring of the part with "Images", and the open structure view and the open
+    // file menu are two more states. The state of the open structure view has a centre of the part from the host, the
+    // other states with no selection have none. The open net of the views is a state too, because it holds "Dimensions"
+    // now. ADR-0184 item 1 (TASK-0447): the state Section has a section and no selection, so the ring of the part holds
+    // the tools of the section, with the name of the plane and the offset on their segments. TASK-0449 (finding T189 of
+    // the third codebase review of 2026-11-21): the state SixSegments has "Images" and a hidden body and no selection, so
+    // the ring of the part has the six segments of ADR-0184 "Bad": New, Sketch, Bodies, Section, Images and Show hidden.
+    // Finding T212 of the codebase review of 2026-12-06 (phase R47, TASK-0531): the state MeshBody selects a mesh body,
+    // so the ring has no Move, and Turn, Snap and Joint when they fit (ADR-0212 item 1), and the state JointChoice shows
+    // the three kinds of a joint only (ADR-0212 item 5).
     public enum State
     {
         Nothing,

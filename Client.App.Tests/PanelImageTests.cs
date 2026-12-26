@@ -15,8 +15,7 @@ namespace Client.App.Tests;
 // of a device with no window. The picture is compared by structure, with no reference picture:
 //
 // 1. Inside the panel, some pixels are bright: the glyphs of the text. ADR-0174 item 3 (TASK-0419): the panel is the structure
-//    view, with the ground of a window, so few of its pixels have the colour of the clear. From TASK-0304 to TASK-0419 the
-//    panel had no ground (ADR-0093 item 2), and most of its pixels had the colour of the clear.
+//    view, with the ground of a window, so few of its pixels have the colour of the clear.
 // 2. Outside the panel, the pixels have the colour of the clear.
 //
 // The validation layer checks the synchronization, and each message fails the test.

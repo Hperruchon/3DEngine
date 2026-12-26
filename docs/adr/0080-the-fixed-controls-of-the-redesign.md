@@ -7,7 +7,7 @@ date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: ['0030', '0031']
-amended-by: ['0093', '0308']
+amended-by: ['0308']
 affects:
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Panel.cs

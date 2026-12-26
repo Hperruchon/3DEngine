@@ -14,7 +14,7 @@ affects:
   - Client.App/SheetActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Window/WindowFrame.cs
   - Client.App/Window/DrawingPage.cs
   - Client.App/Window/WindowAction.cs
   - Client.App.Tests/SheetValueTests.cs

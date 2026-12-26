@@ -15,9 +15,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public class AppWindowTests
 {
-    // ADR-0131 item 1 (phase R18k, TASK-0360): on this portrait display the panel shows with no selected body, and the rows of
-    // a selected body show under the part, with the ring of the body under them. Until TASK-0360 the panel kept the controls
-    // of the selected body on a portrait display.
     private static readonly Vector2 Display = new(720, 1280);
 
     private static readonly LiveBody[] Bodies =
@@ -112,10 +109,8 @@ public class AppWindowTests
         Assert.Equal(Display, data.DisplaySize);
     }
 
-    // ADR-0037 item 6 (K0c, TASK-0109): a body whose last rebuild failed has the word "fault" in
-    // its row, and the selected body gives the reason; a body with no fault gives none. ADR-0131 item 1 (phase R18k,
-    // TASK-0360): the first row of the rows of the selected body gives "failed" and the code in red, and a pointer over it
-    // gives the reason. Until TASK-0360 the panel gave a line "Fault" on a portrait display.
+    // ADR-0037 item 6 (K0c, TASK-0109): a body whose last rebuild failed has the word "fault" in its row, and the
+    // selected body gives the reason; a body with no fault gives none.
     [Fact]
     public void A_Body_With_A_Fault_Shows_The_Word_And_The_Reason()
     {
@@ -138,10 +133,7 @@ public class AppWindowTests
         Assert.Empty(withNone.Pieces.PartFold.State(sound[0]));
     }
 
-    // The controls of the selected body give a rename, a hide and a show all, and the panel
-    // changes nothing itself. ADR-0131 item 1 (phase R18k, TASK-0360): a tap on the first row of the rows opens the name
-    // field, and Hide and Show all are tools. Until TASK-0360 the panel gave
-    // the name field, Rename and Hide on a portrait display.
+    // The controls of the selected body give a rename, a hide and a show all, and the panel changes nothing itself.
     [Fact]
     public void The_Controls_Of_The_Selected_Body_Give_A_Rename_A_Hide_And_A_Show_All()
     {
@@ -160,8 +152,7 @@ public class AppWindowTests
         Assert.Empty(ui.TakeActions());
     }
 
-    // ADR-0099 item 2: a tap on the first row of the rows opens the name field; the text and Enter rename the body. The focus
-    // of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
+    // The focus of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
     private static void Rename(AppWindow ui, string text, Guid selection)
     {
         Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), selection);
@@ -173,8 +164,7 @@ public class AppWindowTests
         StepWith(ui, selection);
     }
 
-    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows
-    // is at least 44 pixels high.
+    // ADR-0027 item 6 for the controls of ADR-0029 item 7.
     [Fact]
     public void Each_Control_Of_The_Selection_Is_At_Least_44_Pixels_High()
     {
@@ -220,9 +210,8 @@ public class AppWindowTests
         Assert.Contains(key, intents);
     }
 
-    // Finding V26: a name typed for one body and a click on another body gives no rename of
-    // the second body with the typed name. ADR-0131 item 1 (phase R18k, TASK-0360): the name field is in the rows; the click
-    // on the scene closes it with no command. Until TASK-0360 the panel had the name field on a portrait display.
+    // Finding V26: a name typed for one body and a click on another body gives no rename of the second body with the
+    // typed name.
     [Fact]
     public void A_Name_Typed_For_One_Body_Does_Not_Rename_The_Body_That_A_Click_Selects()
     {

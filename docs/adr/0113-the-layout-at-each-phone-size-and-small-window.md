@@ -6,7 +6,7 @@ topic: Clients, layout
 date: 2026-11-10
 supersedes: []
 superseded-by: []
-amends: ['0081', '0092', '0093', '0098']
+amends: ['0081', '0092', '0098']
 amended-by: ['0108', '0114', '0163', '0172', '0221']
 affects:
   - Client.App/Ui/WindowUi.cs

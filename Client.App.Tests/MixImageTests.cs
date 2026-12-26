@@ -12,18 +12,15 @@ using Vortice.Vulkan;
 
 namespace Client.App.Tests;
 
-// ADR-0093 (the redesign, slice j, TASK-0304): the scene of the render "mix" of the designer brief at 1440 x 900, the size
-// at which the owner judges each slice of the redesign: a bracket of 60 x 40 x 10, selected, framed as the button Frame
-// does, with its ring and its values. The picture is kept for the owner, beside the render.
-// Phase R16q (TASK-0325): the sketch has the name "Plate", and the history arc of the bracket shows at the lower left of its
-// ring: "Bracket", then "Plate on XY".
-// Phase R16r (TASK-0326): a second picture holds one open proposal of an agent, "Widen the bracket to 75 mm", with one
-// command SetSketchConstraintValue on the distance of 60 of the sketch: the amber arc above the ring, with Reject and Accept.
-// Phase R16s (TASK-0327): a third picture holds the sketch "Plate" active, as a tap on its step of the history arc makes it:
-// under its body, with its rows at the left, its ring, and a chip on each of its two lengths.
-// Phase R16t (TASK-0334): a fourth picture holds the proposal of the second picture with the proposed value of its command,
-// as the host gives it: the chip of the width shows "60.000 → 75.000 mm" as a pending chip, and the line of the arc names the value,
-// "Plate · C1 : 60 → 75 mm"; the chip has three decimals (ADR-0115 item 1, TASK-0340), and the line keeps its form.
+// The picture is kept for the owner, beside the render. Phase R16q (TASK-0325): the sketch has the name "Plate", and the
+// history arc of the bracket shows at the lower left of its ring: "Bracket", then "Plate on XY". Phase R16r (TASK-0326):
+// a second picture holds one open proposal of an agent, "Widen the bracket to 75 mm", with one command
+// SetSketchConstraintValue on the distance of 60 of the sketch: the amber arc above the ring, with Reject and Accept.
+// Phase R16s (TASK-0327): a third picture holds the sketch "Plate" active, as a tap on its step of the history arc makes
+// it: under its body, with its rows at the left, its ring, and a chip on each of its two lengths. Phase R16t (TASK-0334):
+// a fourth picture holds the proposal of the second picture with the proposed value of its command, as the host gives it:
+// the chip of the width shows "60.000 → 75.000 mm" as a pending chip, and the line of the arc names the value, "Plate ·
+// C1 : 60 → 75 mm"; the chip has three decimals (ADR-0115 item 1, TASK-0340), and the line keeps its form.
 [Collection(DearImGui.Collection)]
 public class MixImageTests
 {

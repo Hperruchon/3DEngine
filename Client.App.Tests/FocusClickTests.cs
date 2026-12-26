@@ -112,8 +112,7 @@ public class FocusClickTests
 
     private static (float X, float Y) TitleOf(Vector4 panel) => ((panel.X + panel.Z) / 2, panel.Y + 6);
 
-    // ADR-0093 item 2 (TASK-0304): the panel has no title bar and does not move, so the press at the stale place over its top
-    // moves nothing; until TASK-0304 it moved the panel. The test of the camera below keeps a stale press that does harm.
+    // The test of the camera below keeps a stale press that does harm.
     [Fact]
     public void A_Press_At_The_Last_Place_Over_The_Top_Of_The_Panel_Moves_Nothing_And_The_Warp_Of_The_Hook_Gives_The_Viewport()
     {

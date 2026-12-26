@@ -6,7 +6,7 @@ topic: Clients, layout
 date: 2026-12-06
 supersedes: []
 superseded-by: []
-amends: ['0113', '0175']
+amends: ['0113']
 amended-by: []
 affects:
   - Client.Android/**

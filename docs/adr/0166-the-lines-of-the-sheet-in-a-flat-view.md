@@ -16,8 +16,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Client.App/ViewLines.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Views.cs
-  - Client.App/Ui/WindowUi.cs
+  - Client.App/Window/WindowFrame.cs
   - Client.App/Ui/Theme.cs
   - Client.Core/Input/InputSamples.cs
   - Client.Vulkan/SdlInput.cs

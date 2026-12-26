@@ -12,7 +12,6 @@ using Client.App.Ui;
 
 namespace Client.App.Tests;
 
-// ADR-0117: each size of a part has the name of its direction, and the name of its constraint in the drawing.
 public sealed class EdgeValueNamesTests
 {
     private static readonly Vector2 Display = new(1280, 720);

@@ -6,7 +6,7 @@ topic: Clients, rendering
 date: 2026-11-10
 supersedes: []
 superseded-by: []
-amends: ['0078', '0081', '0092', '0095', '0098', '0113']
+amends: ['0078', '0081', '0092', '0098', '0113']
 amended-by: ['0150', '0186', '0229', '0307']
 affects:
   - Client.App/Ui/Theme.cs
