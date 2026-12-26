@@ -37,27 +37,6 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0093 item 2: the top of the panel, under the top bar. ADR-0100 item 5 (phase R17a, TASK-0314): on a portrait
     // display, under the path line.
-    // ADR-0113 item 3 (phase R19, TASK-0336): and under "AGENT IS WAITING" when it is a line of its own there. Finding V235
-    // (TASK-0461): on a landscape display too.
-    private float PanelTop => 16f + _inset.Y + _waitingLine;
-
-    // The width of the open images on a display that is wide enough (V142, TASK-0302). Until TASK-0419 the panel had it too.
-    private const float PanelWidth = 460f;
-
-    // The width of a button with this label.
-    private static float ButtonWidth(string label)
-        => ImGui.CalcTextSize(label, true).X + 2f * ImGui.GetStyle().FramePadding.X;
-
-    // The width of a check box with this label: the box, the inner spacing and the text.
-    private static float CheckboxWidth(string label)
-        => ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X + ImGui.CalcTextSize(label, true).X;
-
-    // ADR-0113 item 2 (phase R19, TASK-0336): the next item stays on the line when it fits, else it starts a new line, so no
-    // item of the panel goes past its right edge on a narrow display.
-    private static void SameLineIfFits(float width)
-    {
-        ImGui.SameLine();
-        if (ImGui.GetContentRegionAvail().X < width)
-            ImGui.NewLine();
-    }
+    // Row B2.13 (TASK-0680): and on a phone, under the line of a folded proposal.
+    private float PanelTop => 16f + _inset.Y + Pieces.ProposalPanel.PillRoom;
 }

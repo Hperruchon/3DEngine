@@ -387,13 +387,13 @@ public sealed class ShelfLoopWindowTests
         var wide = await agent.MiddleShelf(1180, "A middle shelf");
         var card = Assert.Single(window.Desk.Waiting());
         var preview = await Preview(window, wide);
-        var lines = WindowUi.PreviewLinesOf(preview, card, window.Bodies.Live, "mm").Select(line => line.Text).ToList();
-        Assert.Equal((2, 0, 0), WindowUi.Consequence(preview));
-        Assert.Equal(["Accept", "· 2 new faults"], WindowUi.AcceptLines(preview));
+        var lines = PreviewTexts.LinesOf(preview, window.Bodies.Live, "mm").Select(line => line.Text).ToList();
+        Assert.Equal((2, 0, 0, 0), PreviewTexts.Consequence(preview));
+        Assert.Equal("2 new faults", PreviewTexts.Warning(preview, 1));
         // A check line names the two bodies in the order of their identifiers.
         foreach (var side in new[] { "Cote gauche", "Cote droit" })
-            Assert.Contains(lines, line => line.Contains("Milieu", StringComparison.Ordinal) && line.Contains(side, StringComparison.Ordinal) && line.EndsWith("overlapping", StringComparison.Ordinal));
-        Assert.Contains("Size 1180 x 394 x 18", lines);
+            Assert.Contains(lines, line => line.Contains("Milieu", StringComparison.Ordinal) && line.Contains(side, StringComparison.Ordinal) && line.EndsWith("overlap", StringComparison.Ordinal));
+        Assert.Contains("Size: 1180 x 394 x 18", lines);
         Assert.Equal(version, await window.Session.Read((document, _) => document.Version));
 
         window.Dispatch.Cards = window.Desk.Waiting();
@@ -407,9 +407,9 @@ public sealed class ShelfLoopWindowTests
         var right = await agent.MiddleShelf(1164, "A middle shelf at the width of the opening");
         card = Assert.Single(window.Desk.Waiting());
         preview = await Preview(window, right);
-        Assert.Equal((0, 0, 0), WindowUi.Consequence(preview));
-        Assert.Equal(["Accept"], WindowUi.AcceptLines(preview));
-        Assert.Contains("Size 1164 x 394 x 18", WindowUi.PreviewLinesOf(preview, card, window.Bodies.Live, "mm").Select(line => line.Text));
+        Assert.Equal((0, 0, 0, 0), PreviewTexts.Consequence(preview));
+        Assert.Null(PreviewTexts.Warning(preview, 1));
+        Assert.Contains("Size: 1164 x 394 x 18", PreviewTexts.LinesOf(preview, window.Bodies.Live, "mm").Select(line => line.Text));
         // The frame gives the dispatch the cards and the preview that it shows, so the accept compares with what the person saw.
         (window.Dispatch.Cards, window.Dispatch.ShownPreview) = (window.Desk.Waiting(), preview);
         window.Dispatch.Apply([new AcceptProposalAction(right)], window.Bodies.Live);
@@ -448,8 +448,8 @@ public sealed class ShelfLoopWindowTests
         Assert.Equal(named["Fond"], Assert.Single(card.Targets!).BodyId);
         var preview = await Preview(window, id);
         Assert.Equal([named["Fond"]], preview.Bodies!.Removed.Select(body => body.Handle.Id));
-        Assert.Equal(["Accept", "· 1 body goes", "· 2 become unresolved"], WindowUi.AcceptLines(preview));
-        var lines = WindowUi.PreviewLinesOf(preview, card, window.Bodies.Live, "mm").Select(line => line.Text).ToList();
+        Assert.Equal("1 part goes · 2 things lose their part", PreviewTexts.Warning(preview, 1));
+        var lines = PreviewTexts.LinesOf(preview, window.Bodies.Live, "mm").Select(line => line.Text).ToList();
         Assert.Contains("Joint fixed with Bas", lines);
         Assert.Contains("Joint fixed with Haut", lines);
         Assert.True((await window.Named()).ContainsKey("Fond"));
@@ -460,7 +460,7 @@ public sealed class ShelfLoopWindowTests
         Assert.True(outcome.State == "accepted", outcome.Text);
         // The run of R45 of 2026-12-17 (TASK-0561): the line after the accept says that the selected panel went.
         Assert.True(window.Dispatch.AcceptedBodyRemoved);
-        Assert.Equal("Applied · Fond removed", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
+        Assert.Equal("Proposal accepted: Fond is gone.", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
         Assert.False((await window.Named()).ContainsKey("Fond"));
         var rows = await Unresolved(window, 2);
         Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], rows.Select(row => DependantTexts.Of(row.Entry)));

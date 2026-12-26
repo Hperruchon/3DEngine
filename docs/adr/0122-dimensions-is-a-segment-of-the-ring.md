@@ -11,7 +11,7 @@ amended-by: ['0246', '0261', '0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App.Tests/RingToolsTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
   - Client.App.Tests/ToolRingTests.cs
 enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
@@ -67,3 +67,4 @@ order puts "Focus" before "Dimensions", so a small ring keeps "Focus", which has
   turns.
 - 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: "Dimensions" that leaves a small ring comes back when the ring turns.
 - 2026-12-25 · TASK-0673 · ADR-0309 item 1 amends it: "Dimensions" is a tool of the bar and of "Plus".
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

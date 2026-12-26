@@ -468,7 +468,7 @@ public class MotorTests
         var motion = With(Leg, LegMotors(duration, numbers[0], numbers[1], numbers[2], 1));
         var (follows, fault) = FollowedOrder.Of(motion, OutsideTimes.None, Start([-95 * Degree, -30 * Degree]), duration, margin * Degree);
         Assert.Null(fault);
-        var efforts = MotorLoad.Of(motion, OutsideTimes.None, duration, out _)!.Select(load => EffortInTime.Word(load!.Efforts, NoEnd, Timed, noEnd: false));
+        var efforts = MotorLoad.Of(motion, OutsideTimes.None, duration, out _)!.Select(load => EffortInTime.Word(load!.Efforts, load.Status, NoEnd, Timed, noEnd: false));
         return new(Verdicts.Worst([.. follows!.Select(follow => follow!.Word(null, 0.5 * Degree)), .. efforts]), follows!.Max(follow => follow!.Share!.Value));
     }
 

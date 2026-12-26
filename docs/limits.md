@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 120 commands and 17 of the 52 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 69 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 55 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 72 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
@@ -39,7 +39,7 @@ adds it.
 - electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
   `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
-  `RemoveScrew`, `RemoveFit`;
+  `RemoveScrew`, `RemoveFit`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
@@ -47,6 +47,10 @@ adds it.
 Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges`,
 `RoundEdges`), B4.4 (`HollowBody`), B5.3 (`CutForLid`, `CreateLid`, `SetLid`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
+
+`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper, a machine on a floor (S7.12) and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
+friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
+Its answer is not in the window yet (S3.7).
 
 `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
 It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
@@ -67,7 +71,9 @@ is the one of the whole part. A part that is made of pieces, a part with a hole 
 An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. A size of a sketch that has two equal sides, an angle or a similar link asks first too, and so does a number with no unit just after the name of the part, as « socle 3 plus large ». The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
 Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
 
-The rows of a selected body, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.11 and B2.13 to B2.15 replace them.
+The rows of a selected body and the number pad still show the older parts of the window, in English. Row B2.15 replaces them.
+The plane of a section moves by a number, not by hand. The words that the title block and the lost values print on a sheet stay in English.
+A proposal shows "before" and "after" and accepts, refuses or asks a change. Nobody tried its card with a finger on a real phone.
 « Percer » makes a hole through the whole part, for one circle at a time. It refuses a circle of a drawing that already makes a part. On a phone, the rows of the details still cover a part of the drawing.
 Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mirror follow the part that they come from.
 
@@ -78,8 +84,8 @@ The centre of a circle on the middle takes the place and does not follow the par
 the solver cannot hold gives an outline that does not follow, and the window says it too. A part made from an outline that sticks on all its sides has no label of its width. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
 « Ouvrir un fichier » opens a project. An STL file enters by the command field and by the command line, because the owner asked for two actions (ADR-0224).
 
-"Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
-window does not show the steps of a body until row B2.18. Nobody has tried the ring and its times on a phone.
+"Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". A step
+of a part that is gone shows its text only, and a touch on it does nothing. Nobody has tried the ring and its times on a phone.
 
 The preview of a proposal does not show a change of a material, of a filling, of a process or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.
@@ -120,13 +126,15 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
 the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
-arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks say that the shape lets the lid pass, not that the
-arms hold it (row B5.6). For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
+arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
+arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
 apart, is not found. For a pivot, the two bodies of the joint can overlap by a mean thickness of up to 0.02 mm with no word (ADR-0619). If their faces are in one plane, an overlap
 that starts and ends in less than 1 mm of travel is not found. Two wide round faces that turn on each other take long: 45 s at a radius of 200 mm on the PC. When the two bodies share a thin layer along the way, the
 place can be up to 1 mm late or 0.05 mm early. A pivot whose travel needs more than 100,000 cells or 1,000,000 distances is "not verified", with the value up to which it is proved. A body that
 lies on another one at a limit of the pivot, as a closed lid on its box, and that goes away from it in at most 1 mm of travel, is free there.
+`CheckCatch` says if the arms hold the lid (ADR-0814). It knows only two equal arms at the two edges of a flat lid, 6.25 to 17.2 times as long as they are wide, 3.2 to 6.4 mm wide, with bumps of 45 degrees.
+Each other form is "pas vérifié". The word is for a slow push and one stop. A repeated shake, a warm or old plastic and a worn hook are not in it. No printed lid was measured. The window does not show the answer (B5.7).
 
 **Promise 9, nothing in silence.**
 

@@ -57,7 +57,8 @@ public sealed class SectionViewTests
     // The first frames size the structure view, so the ring of the part takes its place from the third frame.
     private static WindowUi Started(Vector2 display)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre) { SectionBox = Box };
+        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        ui.Pieces.SectionControls.SectionBox = Box;
         for (var i = 0; i < 3; i++)
             Step(ui, display);
         return ui;
@@ -67,17 +68,17 @@ public sealed class SectionViewTests
     private static WindowUi Sectioned(Vector2 display)
     {
         var ui = Started(display);
-        ui.StartSection();
+        ui.Pieces.SectionControls.StartSection();
         Step(ui, display);
         Step(ui, display);
-        Assert.NotNull(ui.Section);
+        Assert.NotNull(ui.Pieces.SectionControls.Section);
         return ui;
     }
 
     // A tool of the section, as its button of the bar of the views does.
     private static IReadOnlyList<WindowAction> Use(WindowUi ui, Vector2 display, string label)
     {
-        Assert.True(ui.UseSection(label));
+        Assert.True(ui.Pieces.SectionControls.UseSection(label));
         Step(ui, display);
         return ui.TakeActions();
     }
@@ -91,20 +92,20 @@ public sealed class SectionViewTests
     {
         var display = new Vector2(width, height);
         using var ui = Started(display);
-        Assert.Null(ui.Section);
+        Assert.Null(ui.Pieces.SectionControls.Section);
 
-        ui.StartSection();
+        ui.Pieces.SectionControls.StartSection();
         Step(ui, display);
         Step(ui, display);
-        var section = ui.Section ?? throw new InvalidOperationException("The window started no section.");
-        Assert.Equal(new SectionState(WindowUi.DefaultSectionPlane, 15, false), section);
+        var section = ui.Pieces.SectionControls.Section ?? throw new InvalidOperationException("The window started no section.");
+        Assert.Equal(new SectionState(SectionControls.DefaultSectionPlane, 15, false), section);
         Assert.Equal("XZ", section.Plane.Name);
         Assert.Equal(new SectionCut((0, 15, 0), (0, 1, 0)), section.Cut);
 
         // With no live body a section ends.
         ui.Route([]);
         ui.Frame(1f / 60f, display, Vector2.One, [], null, File);
-        Assert.Null(ui.Section);
+        Assert.Null(ui.Pieces.SectionControls.Section);
     }
 
     // Item 3: "Offset" opens the pad of the offset with the offset in the unit of the document. An apply sets the offset and
@@ -116,27 +117,27 @@ public sealed class SectionViewTests
     {
         var display = new Vector2(width, height);
         using var ui = Sectioned(display);
-        Assert.Empty(Use(ui, display, WindowUi.SectionOffsetLabel));
+        Assert.Empty(Use(ui, display, SectionControls.SectionOffsetLabel));
         var pad = ui.Pad ?? throw new InvalidOperationException("Offset opened no pad.");
-        Assert.Equal(WindowUi.SectionOffsetLabel, pad.Title);
+        Assert.Equal("Section: distance", pad.Title);
         Assert.Equal(Document.Millimetre, pad.Unit);
-        Assert.Equal([new Client.Core.Numeric.PadField("offset", "15")], pad.Fields);
+        Assert.Equal([new Client.Core.Numeric.PadField("Section: distance", "15")], pad.Fields);
 
         Assert.Empty(Tap(ui, display, WindowUi.PadItem("Clear")));
         Step(ui, display, null, new TextSample("-42.5", 0));
         Step(ui, display, null, Key(InputKey.Enter));
         Assert.Empty(ui.TakeActions());
         Assert.Null(ui.Pad);
-        Assert.Equal(-42.5, ui.Section?.Offset);
-        Assert.Equal(new SectionCut((0, -42.5, 0), (0, 1, 0)), ui.Section?.Cut);
+        Assert.Equal(-42.5, ui.Pieces.SectionControls.Section?.Offset);
+        Assert.Equal(new SectionCut((0, -42.5, 0), (0, 1, 0)), ui.Pieces.SectionControls.Section?.Cut);
         Step(ui, display);
 
         // Escape in the pad closes the pad only: the section and its offset stay.
-        Use(ui, display, WindowUi.SectionOffsetLabel);
+        Use(ui, display, SectionControls.SectionOffsetLabel);
         Step(ui, display, null, new TextSample("7", 0));
         Step(ui, display, null, Key(InputKey.Escape));
         Assert.Null(ui.Pad);
-        Assert.Equal(-42.5, ui.Section?.Offset);
+        Assert.Equal(-42.5, ui.Pieces.SectionControls.Section?.Offset);
         Assert.Empty(ui.TakeActions());
     }
 
@@ -148,21 +149,21 @@ public sealed class SectionViewTests
         var display = new Vector2(1280, 720);
         using var ui = Sectioned(display);
         var shelf = new SectionPlane("Shelf top", (0, 0, 40), (0, 0, 1));
-        ui.ShowSectionDatums([shelf]);
-        Use(ui, display, WindowUi.SectionFlipLabel);
+        ui.Pieces.SectionControls.ShowSectionDatums([shelf]);
+        Use(ui, display, SectionControls.SectionFlipLabel);
 
         var seen = new List<(string Name, double Offset, bool Flip)>();
         for (var i = 0; i < 4; i++)
         {
-            Assert.Empty(Use(ui, display, WindowUi.SectionPlaneLabel));
-            var section = ui.Section!;
+            Assert.Empty(Use(ui, display, SectionControls.SectionPlaneLabel));
+            var section = ui.Pieces.SectionControls.Section!;
             seen.Add((section.Plane.Name, section.Offset, section.Flip));
         }
 
         Assert.Equal([("YZ", 5d, true), ("Shelf top", 0d, true), ("XY", 4d, true), ("XZ", 15d, true)], seen);
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Assert.Equal(new SectionCut((0, 0, 40), (0, 0, -1)), ui.Section!.Cut);
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Assert.Equal(new SectionCut((0, 0, 40), (0, 0, -1)), ui.Pieces.SectionControls.Section!.Cut);
     }
 
     // Item 2: the planes of the datums of a Document: each datum with a name and no fault, with its origin and its normal.
@@ -195,23 +196,23 @@ public sealed class SectionViewTests
         var (id, reference) = (Guid.NewGuid(), new DatumReference(Guid.NewGuid(), "+z", null));
         DatumRecord Shelf(string name, double z)
             => new(id, name, reference, new DatumFrame(new DatumPoint(0, 0, z), new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1)), null);
-        ui.ShowSectionDatums(SectionDatums.Of([Shelf("Shelf top", 40)]));
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Use(ui, display, WindowUi.SectionFlipLabel);
-        Assert.Equal(new SectionCut((0, 0, 40), (0, 0, -1)), ui.Section!.Cut);
+        ui.Pieces.SectionControls.ShowSectionDatums(SectionDatums.Of([Shelf("Shelf top", 40)]));
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Use(ui, display, SectionControls.SectionFlipLabel);
+        Assert.Equal(new SectionCut((0, 0, 40), (0, 0, -1)), ui.Pieces.SectionControls.Section!.Cut);
 
-        ui.ShowSectionDatums(SectionDatums.Of([Shelf("Top", 60)]));
-        Assert.Equal(("Top", new SectionCut((0, 0, 60), (0, 0, -1))), (ui.Section!.Plane.Name, ui.Section.Cut));
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Assert.Equal("XY", ui.Section!.Plane.Name);
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Use(ui, display, WindowUi.SectionPlaneLabel);
-        Assert.Equal("Top", ui.Section!.Plane.Name);
+        ui.Pieces.SectionControls.ShowSectionDatums(SectionDatums.Of([Shelf("Top", 60)]));
+        Assert.Equal(("Top", new SectionCut((0, 0, 60), (0, 0, -1))), (ui.Pieces.SectionControls.Section!.Plane.Name, ui.Pieces.SectionControls.Section.Cut));
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Assert.Equal("XY", ui.Pieces.SectionControls.Section!.Plane.Name);
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Use(ui, display, SectionControls.SectionPlaneLabel);
+        Assert.Equal("Top", ui.Pieces.SectionControls.Section!.Plane.Name);
 
-        ui.ShowSectionDatums([]);
-        Assert.Equal(new SectionState(WindowUi.DefaultSectionPlane, 15, true), ui.Section);
+        ui.Pieces.SectionControls.ShowSectionDatums([]);
+        Assert.Equal(new SectionState(SectionControls.DefaultSectionPlane, 15, true), ui.Pieces.SectionControls.Section);
     }
 
     // Item 4: "Flip" turns the side that goes and keeps the plane.
@@ -220,11 +221,11 @@ public sealed class SectionViewTests
     {
         var display = new Vector2(390, 844);
         using var ui = Sectioned(display);
-        Assert.Empty(Use(ui, display, WindowUi.SectionFlipLabel));
-        Assert.True(ui.Section!.Flip);
-        Assert.Equal(new SectionCut((0, 15, 0), (0, -1, 0)), ui.Section.Cut);
-        Use(ui, display, WindowUi.SectionFlipLabel);
-        Assert.False(ui.Section!.Flip);
+        Assert.Empty(Use(ui, display, SectionControls.SectionFlipLabel));
+        Assert.True(ui.Pieces.SectionControls.Section!.Flip);
+        Assert.Equal(new SectionCut((0, 15, 0), (0, -1, 0)), ui.Pieces.SectionControls.Section.Cut);
+        Use(ui, display, SectionControls.SectionFlipLabel);
+        Assert.False(ui.Pieces.SectionControls.Section!.Flip);
     }
 
     // Item 6: Escape ends the section at the level of the document. With a selected body Escape goes up to the document first, so
@@ -237,20 +238,20 @@ public sealed class SectionViewTests
         var display = new Vector2(width, height);
         using var ui = Sectioned(display);
         Step(ui, display, null, Key(InputKey.Escape));
-        Assert.Null(ui.Section);
+        Assert.Null(ui.Pieces.SectionControls.Section);
 
-        ui.StartSection();
+        ui.Pieces.SectionControls.StartSection();
         Step(ui, display, Plate.Id);
         Step(ui, display, Plate.Id, Key(InputKey.Escape));
-        Assert.NotNull(ui.Section);
+        Assert.NotNull(ui.Pieces.SectionControls.Section);
         Step(ui, display);
         Step(ui, display, null, Key(InputKey.Escape));
-        Assert.Null(ui.Section);
+        Assert.Null(ui.Pieces.SectionControls.Section);
 
-        ui.StartSection();
+        ui.Pieces.SectionControls.StartSection();
         Step(ui, display);
-        Assert.Empty(Use(ui, display, WindowUi.SectionLabel));
-        Assert.Null(ui.Section);
+        Assert.Empty(Use(ui, display, SectionControls.SectionLabel));
+        Assert.Null(ui.Pieces.SectionControls.Section);
     }
 
     // Item 3: a box of 40 by 24 by 10 mm cut at its middle on x keeps half of its volume, closed by one cap of 24 by 10 mm on the
@@ -672,10 +673,10 @@ public sealed class SectionViewTests
                 whole = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera));
 
                 // The window starts the section, as « Couper » of the views does.
-                ui.SectionBox = renderer.Union(hiddenToo: false);
+                ui.Pieces.SectionControls.SectionBox = renderer.Union(hiddenToo: false);
                 // The bookcase is 400 mm deep with its middle at y = 0 (each module from -200 to 200), so the middle offset of XZ
                 // is 0, from the box and not from a missing box.
-                Assert.Equal((-200d, 200d), (ui.SectionBox?.Min.Y, ui.SectionBox?.Max.Y));
+                Assert.Equal((-200d, 200d), (ui.Pieces.SectionControls.SectionBox?.Min.Y, ui.Pieces.SectionControls.SectionBox?.Max.Y));
                 var data = UiDrawData.Empty;
                 void Frame(params InputSample[] samples)
                 {
@@ -685,11 +686,11 @@ public sealed class SectionViewTests
 
                 for (var i = 0; i < 3; i++)
                     Frame();
-                ui.StartSection();
+                ui.Pieces.SectionControls.StartSection();
                 Frame();
                 Frame();
                 Assert.Empty(ui.TakeActions());
-                var section = ui.Section ?? throw new InvalidOperationException("The window started no section.");
+                var section = ui.Pieces.SectionControls.Section ?? throw new InvalidOperationException("The window started no section.");
                 Assert.Equal(("XZ", 0d), (section.Plane.Name, section.Offset));
 
                 renderer.Section = section.Cut;

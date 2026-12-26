@@ -54,7 +54,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0116 |
 | R-0300 to R-0499 | S | R-0300 |
-| R-0500 to R-0699 | B2 | R-0500 |
+| R-0500 to R-0699 | B2 | R-0501 |
 | R-0700 to R-0899 | S2 | R-0702 |
 
 ## Default lifetimes
@@ -176,6 +176,10 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
 Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
 lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
+Progress 2026-12-26: TASK-1639 calculated this point again. The factor 1.31 to 1.37 is for a given force, and the law of the arms has a given overlap with the force of a perfect
+clamp. The real end gives way, so the largest factor is 1.29 in the range of the law, and 1.3 stays. The reviewer
+calculated it in a second way, a plane calculation with a real round and a given overlap: 1.08 for box 1, 1.20 at L/t 17.2 and 0.94 at 6.25. So 1.3 is the high side.
+The smaller round and the tooth of B5.10 stay open.
 
 ### R-0702 · Two joints that hit their stops in turn often get no number
 - class: debt
@@ -208,6 +212,16 @@ The good hinge box is made two times, with the round steps drawn along -x and al
 pin in the base is "not verified, hold not calculated". Along +x, the same pair gets one more line: "refused, overlap", 0.83 mm3 at one end. The thinnest wall
 of the lid also becomes "undecided". So a good object can be refused, and no bad object becomes good. The cause is not known. The good file draws along -x.
 Exit: the two files give the same words, with a test that turns the round steps.
+
+### R-0501 · A new size of a part that is removed is accepted and changes nothing
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Core/Commands/SetBoxSizeCommandHandler.cs`, ADR-0245, TASK-0680
+`SetBoxSize` accepts a live part and a consumed part. It also accepts a part that the person removed, and nothing that a person sees changes. So a waiting
+proposal with this order is not said "not possible now" after the removal. A move of a removed part is refused.
+Exit: the order is refused on a removed part, or the preview says that nothing changes, with a test.
 
 ## Accepted compromises
 

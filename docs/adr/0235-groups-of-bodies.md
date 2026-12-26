@@ -34,7 +34,8 @@ affects:
   - Client.App/SessionJoints.cs
   - Client.App/ConstraintTree.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Constraints.cs
+  - Client.App/Window/AssemblyMarks.cs
+  - Client.App/Window/PartsList.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App.Tests/GroupRowTests.cs
   - Design.Core/HistoryKinds/GroupKind.cs
@@ -132,3 +133,4 @@ for a group.
 - 2026-12-13 · TASK-0550 · Amended by ADR-0237 item 1: a held member is refused because a joint of a group is fixed, and a
   later parent joint of a body must be planar.
 - 2026-12-25 · TASK-0657 · ADR-0297 amends item 5: the groups are in the list `CommandHandlerResult.Changes`, in place of two lists. The rule does not change.
+- 2026-12-26 · TASK-0681 · No decision changes. The marks and the tree are in `Client.App/Window`, so `affects` names their files.

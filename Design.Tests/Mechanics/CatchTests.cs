@@ -153,7 +153,7 @@ public class CatchTests
             ["hold"] = Low(Arms().HoldN),
             ["hold / weight"] = Ratio(Arms(), Weight),
             ["word"] = Falls(Arms()),
-            ["what decides"] = Decides(Arms()) == "stiffness" ? "Dis comment tu imprimes" : "",
+            ["what decides"] = Arms().Decides(changed => changed.HoldN.Low) == CatchInput.Stiffness ? "Dis comment tu imprimes" : "",
             ["formula only, stiffness 1245: hold"] = Low(Arms(1245).HoldN),
         },
         "DAT-107" => new()
@@ -200,7 +200,7 @@ public class CatchTests
             ["force on one arm"] = Low(Arms().ArmForceN),
             ["hold of one arm"] = Low(Arms().HoldN),
             ["hold / weight"] = Ratio(Arms(), Weight),
-            ["word"] = (Falls(Arms()), Decides(Arms()) == "stiffness" ? "Dis comment tu imprimes" : ""),
+            ["word"] = (Falls(Arms()), Arms().Decides(changed => changed.HoldN.Low) == CatchInput.Stiffness ? "Dis comment tu imprimes" : ""),
             ["stiffness where the word becomes good"] = Change(800, 2000, stiffness => Falls(Arms(stiffness)) == Verdict.Good),
         },
         "STR-04" => new()
@@ -486,23 +486,6 @@ public class CatchTests
             (low, high) = answer(middle) ? (low, middle) : (middle, high);
         }
         return low;
-    }
-
-    // The value that changes the hold most when it goes to its middle (docs/design/sheets/resistance.md, A4). Row B5.6 makes the one of the card.
-    private static string Decides(SideArms arms)
-    {
-        LowHigh Middle(LowHigh number) => Of((Low(number) + High(number)) / 2);
-        return new (string Name, SideArms Arms)[]
-        {
-            ("stiffness", arms with { StiffnessMPa = Middle(arms.StiffnessMPa) }),
-            ("friction", arms with { Friction = Middle(arms.Friction) }),
-            ("bump", arms with { BumpMm = Middle(arms.BumpMm) }),
-            ("side play", arms with { SidePlayMm = Middle(arms.SidePlayMm) }),
-            ("printed corners", arms with { PrintedCornersMm = Middle(arms.PrintedCornersMm) }),
-            ("length", arms with { LengthMm = Middle(arms.LengthMm) }),
-            ("size along the bend", arms with { AlongBendMm = Middle(arms.AlongBendMm) }),
-            ("size across the bend", arms with { AcrossBendMm = Middle(arms.AcrossBendMm) }),
-        }.MaxBy(changed => Low(changed.Arms.HoldN)).Name;
     }
 
     private static Verdict[] Words(Catch part) => [Falls(part), Opens(part), Breaks(part)];

@@ -9,10 +9,11 @@ superseded-by: []
 amends: ['0109', '0124', '0125', '0127']
 amended-by: []
 affects:
+  - Client.App/ProposalCard.cs
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Overlay.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/DimensionOverlay.cs
   - Client.App/StepTexts.cs
   - Client.App/SessionScreen.cs
@@ -93,3 +94,4 @@ less than 1e-9 of its length draws no line.
 - 2026-11-14 · TASK-0356 · Shipped at v0.342.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

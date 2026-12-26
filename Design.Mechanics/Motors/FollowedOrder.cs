@@ -47,7 +47,7 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
     {
         const int numbers = 3;
         var motors = motion.Motors;
-        if (MotorLoad.Of(motion, outside, end, out var fault) is not { } loads)
+        if (MotorLoad.Of(motion, outside, end, out var fault, stop) is not { } loads)
             return (null, fault);
         double[][] planned = [.. motors.Select(motor => motor is null ? [] : motor.Order.Ends.ToArray())];
         void Read(StepResult step, double[] found)

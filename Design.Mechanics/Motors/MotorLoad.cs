@@ -1,4 +1,5 @@
 using Design.Mechanics.Motion;
+using Design.Values;
 
 namespace Design.Mechanics.Motors;
 
@@ -7,8 +8,10 @@ namespace Design.Mechanics.Motors;
 //
 // Share    how much of the motor it takes at the worst instant: 1 is the limit. Null: the line does not say what the motor gives at a speed of the motion.
 // Highest  the highest effort at the joint.
-// Efforts  the efforts one after the other, with the time of each one. An effort is never too low, and at most 1/100 of the highest one too high.
-public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(double Effort, double Seconds)> Efforts)
+// Efforts  the efforts one after the other, with the time of each one. An effort is never too low, and at most 1/100 of the highest one too high. The hold of the
+//          first place and of the last one have no known time: they are here with 0 s.
+// Status   the weakest state of the numbers of the motion: the masses, the forces, the motor.
+public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(double Effort, double Seconds)> Efforts, ValueState Status)
 {
     // The smallest number of parts between two instants, and in each closer look at a highest point. A look keeps the two sides of its best point, so it becomes
     // 8 times shorter, and the error of a smooth top 64 times smaller.
@@ -43,20 +46,28 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
     private sealed record Point(double Time, (double Effort, double? Share)[] Joints);
 
     // The load of each joint for the orders of the motors, from 0 s to the end. A joint with no motor has null. Null with the reason: see MotionStep.Needed.
-    public static MotorLoad?[]? Of(MotionStep motion, OutsideTimes outside, double end, out MotionFault? fault)
+    // Stop ends the calculation from outside.
+    public static MotorLoad?[]? Of(MotionStep motion, OutsideTimes outside, double end, out MotionFault? fault, CancellationToken stop = default)
     {
         MotionFault? reason = null;
+        var status = ValueState.Standard;
         var motors = motion.Motors;
         List<Point> At(double inside, params IEnumerable<double> times)
         {
             var points = new List<Point>();
             foreach (var time in times)
             {
-                if (motion.Needed(time, inside, out var here) is not { } needed)
+                if (stop.IsCancellationRequested)
+                {
+                    reason = MotionFault.Stopped;
+                    break;
+                }
+                if (motion.Needed(time, inside, out var weakest, out var here) is not { } needed)
                 {
                     reason = here;
                     break;
                 }
+                status = weakest < status ? weakest : status;
                 points.Add(new(time, [.. needed.Select((joint, i) => (joint.Effort, motors[i]?.Share(joint.Effort, joint.Motion.Speed)))]));
             }
             return points;
@@ -136,7 +147,8 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
         return [.. motors.Select((motor, joint) => motor is null ? null : new MotorLoad(
             every.Any(point => point.Joints[joint].Share is null) ? null : every.Max(point => point.Joints[joint].Share),
             every.Max(point => Math.Abs(point.Joints[joint].Effort)),
-            [.. efforts.SelectMany(points => InTime(points, joint))]))];
+            [.. efforts.SelectMany(points => InTime(points, joint))],
+            motor.Status < status ? motor.Status : status))];
     }
 
     private static IEnumerable<double> Between(double from, double to, int count) => Enumerable.Range(0, count + 1).Select(k => from + (to - from) * k / count);

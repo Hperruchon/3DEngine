@@ -154,6 +154,9 @@ public sealed class SessionScreen : IDisposable
     // Document or a new selection.
     private readonly HistoryCache _history = new();
 
+    // Row B2.18 (TASK-0681): the steps of the project, which the window reads only while « Histoire » is open.
+    private readonly HistoryCache _projectHistory = new();
+
     // ADR-0166 item 2 (phase R30a, TASK-0406): the lines of the flat view, read off the thread of the frame.
     private readonly ViewLinesCache _viewLines = new();
 
@@ -247,7 +250,7 @@ public sealed class SessionScreen : IDisposable
         // event counts two times (DesignHost.Subscribe). A document that the host opened holds the log of its file.
         _stepsSubscription = _host.Session.Read((document, _) =>
         {
-            _steps.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId))]);
+            _steps.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]);
             return _host.Subscribe(_steps.Take);
         }).GetAwaiter().GetResult();
         _sketches = new SessionSketches(_host);
@@ -854,7 +857,7 @@ public sealed class SessionScreen : IDisposable
         var version = Interlocked.Read(ref _changes);
 
         // ADR-0184 items 1 and 4 (phase R26, TASK-0447): the plane of the section of the last frame of the window.
-        _renderer.Section = _ui.Section?.Cut;
+        _renderer.Section = _ui.Pieces.SectionControls.Section?.Cut;
         // Finding V86 of the codebase review of 2026-11-05 (b) (TASK-0191): the far plane holds the live images too.
         _renderer.Update(scene, Camera, (float)extent.width / extent.height, images);
 
@@ -871,11 +874,11 @@ public sealed class SessionScreen : IDisposable
         _ui.Focus = _actions?.Focus;
         // ADR-0184 item 2: the box of the visible bodies for the offset of a new section, and the named datums while a section
         // lasts.
-        _ui.SectionBox = _renderer.Union(hiddenToo: false);
-        if (_ui.Section is not null)
+        _ui.Pieces.SectionControls.SectionBox = _renderer.Union(hiddenToo: false);
+        if (_ui.Pieces.SectionControls.Section is not null)
         {
             var host = _host;
-            _ui.ShowSectionDatums(_sectionDatums.Planes(version, () => Task.Run(() => host.Session.Read((document, _) => SectionDatums.Of(document.Datums), CancellationToken.None))));
+            _ui.Pieces.SectionControls.ShowSectionDatums(_sectionDatums.Planes(version, () => Task.Run(() => host.Session.Read((document, _) => SectionDatums.Of(document.Datums), CancellationToken.None))));
         }
         _sketches?.Apply();
         var imagePanel = _images is not null && _imageActions is { } imageActions
@@ -998,19 +1001,26 @@ public sealed class SessionScreen : IDisposable
                 (await _host.Session.Query<Design.Core.Queries.FeaturesInfo>(new Design.Core.Queries.GetFeaturesQuery()).ConfigureAwait(false)).Result,
                 bodies, sketched, selected));
         });
+        var projectSteps = _projectHistory.Steps(version, _ui.Pieces.HistoryList.Open ? Guid.Empty : null, () =>
+        {
+            var (bodies, sketched, done) = (_renderer.LiveBodies.ToList(), (_sketches?.Live ?? []).ToList(), _steps.Done);
+            return Task.Run(async () => HistorySteps.OfProject(await HistorySteps.Project(_host.Session, done).ConfigureAwait(false),
+                (await _host.Session.Query<Design.Core.Queries.FeaturesInfo>(new Design.Core.Queries.GetFeaturesQuery()).ConfigureAwait(false)).Result, bodies, sketched));
+        });
+        _ui.Pieces.HistoryList.Show(projectSteps, _projectHistory.Waits);
 
         // ADR-0092 items 6 and 7 (TASK-0326): the outcome of a complete accept, and the waiting proposals, which the queue gives
         // with no read of the session.
         if (_dispatch?.ProposalAccept is { IsCompleted: true } accepted)
         {
-            // ADR-0130 item 4: an applied proposal gives "Applied · Bracket rebuilt" and the button Undo. Finding V178 (TASK-0362):
+            // ADR-0130 item 4: an applied proposal says the part that changed and gives « Annuler ». Finding V178 (TASK-0362):
             // the button holds the count of the log at the end of the accept. Finding V182 (TASK-0367): that count is the count
             // right after the last command of the proposal, from its events, not the count of this frame.
             // ADR-0243 item 3 (phase R39, TASK-0556): the accept of a question applied nothing, so its line has no button Undo.
             if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted", Count: > 0 } done)
-                _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
+                _ui.Pieces.ProposalPanel.Say(done.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
             else
-                _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : WindowTexts.Say("accept.failed", accepted.Exception?.GetBaseException().Message));
+                _ui.Pieces.ProposalPanel.Say(accepted.IsCompletedSuccessfully ? accepted.Result.Text : WindowTexts.Say("accept.failed", accepted.Exception?.GetBaseException().Message));
             _dispatch!.ProposalAccept = null;
             _steps.Forget();
         }
@@ -1049,22 +1059,25 @@ public sealed class SessionScreen : IDisposable
                     async body => (await _host.Session.Query<Design.Core.Queries.BodyInfo>(new Design.Core.Queries.GetBodyInfoQuery { BodyId = body }).ConfigureAwait(false)).Result?.Distance));
             });
         }
-        _ui.ShowSheetProposal(sheetProposal);
+        _ui.Pieces.DrawingPage.ShowSheetProposal(sheetProposal);
         // ADR-0187 items 3 and 6 (phase R25, TASK-0462): the last preview of the shown proposal, with the names of the sketches
         // of this frame for the state of the solver.
         var preview = proposals is [{ } previewed, ..] && _proposalDesk?.Preview(previewed.Id) is { } kept
             ? kept with { SketchNames = (_sketches?.Live ?? []).Where(sketch => sketch.Name is not null).ToDictionary(sketch => sketch.SketchId, sketch => sketch.Name!) }
             : null;
-        _ui.ShowProposalPreview(preview);
-        // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
-        _ui.ShowWorking(_proposalDesk?.Working());
+        _ui.Pieces.ProposalView.Show(preview);
+        // Row B2.13 (TASK-0680): the box on the screen of the parts that the proposal changes or names, or of the selected part.
+        _ui.Pieces.ProposalPanel.Part = PartOf(proposals is [{ } waiting, ..] ? waiting : null, preview);
+        _ui.Pieces.ProposalPanel.Listeners = _host.Listeners;
+        // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent.
+        _ui.Pieces.ProposalPanel.Working = _proposalDesk?.Working();
         // ADR-0223 item 4 (phase P17b, TASK-0533): a run in which the commands of an agent change the Document directly.
-        _ui.ShowDirect(_proposalDesk?.AgentDirect == true);
+        _ui.Pieces.ProposalPanel.Direct = _proposalDesk?.AgentDirect == true;
         _dispatch!.ShownPreview = preview;
         // ADR-0218 item 3 (phase R43, TASK-0527): for each body that the proposal removes, the middle of the top edge of its box on
         // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
         // of the eye has no place.
-        _ui.ShowGoing(preview?.Bodies?.Removed
+        _ui.Pieces.ProposalView.ShowGoing(preview?.Bodies?.Removed
             .Select(record => (record.Handle.Id, Box: ScreenBox(record.Handle.Id)))
             .Where(gone => gone.Box is not null)
             .Select(gone => (gone.Id, new Vector2((gone.Box!.Value.X + gone.Box.Value.Z) / 2f, gone.Box.Value.Y)))
@@ -1079,17 +1092,17 @@ public sealed class SessionScreen : IDisposable
         _ui.ShowView(Camera.Flat);
         // ADR-0167 item 2 (TASK-0407): the first live sheet, for the commands of a sheet.
         _sheets?.Apply();
-        _ui.ShowSheets(_sheets?.Live ?? []);
+        _ui.Pieces.DrawingPage.ShowSheets(_sheets?.Live ?? []);
         // ADR-0168 items 1 and 4 (TASK-0408): the texts of the ended commands of the page, and the read of the sheet of the page.
         foreach (var text in _sheetQueue.Poll())
             _line.Text = text;
-        var pageShown = _ui.PageOpen;
+        var pageShown = _ui.Pieces.PageOpen;
         // ADR-0177 item 4 (TASK-0422): the new sheet of a proposal is not in the Document, so the page reads no GetSheet for it.
-        if (pageShown && _ui.PageSheetId is { } pageSheet && !_ui.PageProposedNew)
+        if (pageShown && _ui.Pieces.DrawingPage.PageSheetId is { } pageSheet && !_ui.Pieces.DrawingPage.PageProposedNew)
         {
             var (pageInfo, pagePending) = _sheetRead.Read(version, pageSheet, () => Task.Run(async () =>
                 (await _host.Session.Query<Design.Core.Queries.SheetInfo>(new Design.Core.Queries.GetSheetQuery { SheetId = pageSheet }).ConfigureAwait(false)).Result));
-            _ui.ShowPage(pageInfo, pagePending || _sheetQueue.Busy);
+            _ui.Pieces.DrawingPage.ShowPage(pageInfo, pagePending || _sheetQueue.Busy);
         }
         // ADR-0166 items 2 and 3 (phase R30a, TASK-0406): with the switch "Lines" on in a flat view, the lines of its exact frame
         // from GetViewLines, read on the thread pool; the frame does not wait, and keeps the last lines until the new ones come.
@@ -1125,8 +1138,8 @@ public sealed class SessionScreen : IDisposable
             // ADR-0240 item 5 (phase R38b1, TASK-0553) and ADR-0601: the answer "Status" of the body whose card is open.
             if (_ui.Pieces.AnswerCard.Body is { } statusBody)
                 _ui.Pieces.AnswerCard.Show(ConstraintCard.Of(statusBody, joints, live, marksScene?.Motions, _host.Session.LengthUnit, _ui.Pieces.Texts), ScreenBox(statusBody));
-            _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions),
-                joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
+            _ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions));
+            _ui.Pieces.AssemblyMarks.ShowConstraints(joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
         // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold" of the selected body, after the answer "Status".
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
@@ -1175,7 +1188,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0101 item 2: a focus that an action of this frame started or ended shows in this frame.
         _renderer.Focus = _actions?.Focus;
         // ADR-0187 items 4 and 5: the scene draws the preview in the mode of the switch; the sheet page has no scene.
-        _renderer.ProposalPreview = preview is null || pageShown ? null : new PreviewDraw(preview, _ui.PreviewMode);
+        _renderer.ProposalPreview = preview is null || pageShown ? null : new PreviewDraw(preview, _ui.Pieces.ProposalView.Mode);
 
         var ui = _uiRenderer;
         var selected = Selection;
@@ -1198,6 +1211,19 @@ public sealed class SessionScreen : IDisposable
     }
 
     private Vector4? ScreenBox(Guid body) => _renderer?.BoxOf(body) is { } box ? ScreenBox(Camera, _window.Extent.width, _window.Extent.height, box) : null;
+
+    // The parts of a proposal on the window: the boxes that change, or the parts that a question names; else the selected part.
+    private Vector4? PartOf(ProposalCard? card, PreviewCard? preview)
+    {
+        if (card is null)
+            return null;
+        var boxes = (preview?.Measures ?? []).Select(measure => measure.After.Box ?? measure.Before?.Box).OfType<Design.Contracts.Geometry.Aabb>()
+            .Select(box => ScreenBox(Camera, _window.Extent.width, _window.Extent.height, ((box.MinX, box.MinY, box.MinZ), (box.MaxX, box.MaxY, box.MaxZ))))
+            .Concat((card.Targets ?? []).Select(target => ScreenBox(target.BodyId))).OfType<Vector4>().ToList();
+        if (boxes.Count == 0)
+            return Selection is { } selected ? ScreenBox(selected) : null;
+        return new Vector4(boxes.Min(box => box.X), boxes.Min(box => box.Y), boxes.Max(box => box.Z), boxes.Max(box => box.W));
+    }
 
     // A box on the window (left, top, right, bottom), from its corners in front of the eye, or null when no corner is there.
     internal static Vector4? ScreenBox(Camera camera, uint width, uint height, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box)

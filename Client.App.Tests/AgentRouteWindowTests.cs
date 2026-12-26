@@ -72,29 +72,28 @@ public sealed class AgentRouteWindowTests
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, []);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalDirectItem));
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
 
-        ui.ShowDirect(true);
+        ui.Pieces.ProposalPanel.Direct = true;
         Frames(ui, []);
-        Assert.Equal(WindowUi.AgentDirectText, ui.ProposalTexts[WindowUi.ProposalDirectItem]);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalDirectItem));
-        Assert.Null(ui.ItemRectangle(WindowUi.ProposalAcceptItem));
-        Assert.Null(ui.ProposalGlowRectangle);
+        Assert.Equal(WindowTexts.Say("proposal.direct"), ui.Pieces.ProposalPanel.Shown[ProposalPanel.DirectItem]);
+        Assert.NotNull(ui.ItemRectangle(ProposalPanel.DirectItem));
+        Assert.Null(ui.ItemRectangle(ProposalPanel.AcceptItem));
 
-        ui.ShowWorking(2);
+        ui.Pieces.ProposalPanel.Working = 2;
         Frames(ui, []);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalDirectItem));
-        Assert.Equal(WindowUi.AgentWorkingText(2), ui.ProposalTexts[WindowUi.ProposalWorkingItem]);
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
+        Assert.Equal(WindowTexts.Say("proposal.working.many", 2), ui.Pieces.ProposalPanel.Shown[ProposalPanel.WorkingItem]);
 
-        ui.ShowWorking(null);
+        ui.Pieces.ProposalPanel.Working = null;
         Frames(ui, [new ProposalCard(Guid.NewGuid(), "Widen the bracket to 75 mm", ["NoOp 1"])]);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalDirectItem));
-        Assert.Equal(WindowUi.AgentWaitingText, ui.ProposalTexts[WindowUi.ProposalWaitingItem]);
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
+        Assert.True(ui.Pieces.ProposalPanel.Open);
 
-        ui.ShowDirect(false);
+        ui.Pieces.ProposalPanel.Direct = false;
         Frames(ui, []);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalDirectItem));
-        Assert.Null(ui.ItemRectangle(WindowUi.ProposalDirectItem));
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
+        Assert.Null(ui.ItemRectangle(ProposalPanel.DirectItem));
     }
 
     // Item 4: the word lies on no text of the top bar and on no panel, and stays inside the display, with a long folder, as
@@ -110,10 +109,10 @@ public sealed class AgentRouteWindowTests
     {
         var display = new Vector2(width, height);
         using var ui = new WindowUi("http://127.0.0.1:5199", Document.Millimetre);
-        ui.ShowDirect(true);
+        ui.Pieces.ProposalPanel.Direct = true;
         Frames(ui, [], display, new DocumentLine("r25.3de", null, Files: true, Folder: LongFolder));
 
-        var word = ui.ItemRectangle(WindowUi.ProposalDirectItem) ?? throw new InvalidOperationException("The word is not shown.");
+        var word = ui.ItemRectangle(ProposalPanel.DirectItem) ?? throw new InvalidOperationException("The word is not shown.");
         Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
         foreach (var item in BarHand.Items.Append(CommandField.Item))
         {

@@ -12,7 +12,7 @@ affects:
   - Client.App/EdgeValues.cs
   - Client.App/SketchValues.cs
   - Client.App/Ui/WindowUi.Values.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App.Tests/DimensionLineTests.cs
 enforced-by: Client.App.Tests/DimensionLineTests.cs
 ---
@@ -75,3 +75,4 @@ until R18i.
 
 - 2026-11-10 · TASK-0340 · The record, with Q6 A of 2026-11-10 and the judgement of the session on items 2 to 4.
 - 2026-11-10 · TASK-0340 · Shipped at v0.325.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

@@ -1,0 +1,147 @@
+using Design.Contracts;
+using Design.Contracts.Geometry;
+using Design.Contracts.Mechanics;
+using Design.Core.Commands;
+using Design.Core.Drawing;
+using Design.Core.Features;
+using Design.Core.Queries;
+using Design.Kernel;
+using Design.Mechanics;
+using Design.Mechanics.Ground;
+
+namespace Design.Core.Mechanics;
+
+// The shape with which a body touches, in m, from its mass centre and in the axes of its shape. With no shape, Word says why (MachineWords), and Face is the name of
+// the face that the method does not know.
+internal sealed record RealShape(SolidShape? Shape, string? Word = null, string? Face = null)
+{
+    // The kernel rounds the corners of a round face. They are this near to their circle, in m.
+    private const double OnCircle = 1e-8;
+
+    // The shape that a person gave takes the place of the faces. The centre is the mass centre, in m, in the frame of the shape.
+    public static RealShape Of(Document document, IGeometryBackend backend, BodyRecord body, Vector3D centre)
+    {
+        var (given, _, isCurrent) = ContactShapeResults.Of(document, body);
+        if (!isCurrent)
+            return new(null, MachineWords.OldContactShape);
+        if (given is { Centre: { } at, Radius: { } radius })
+        {
+            var middle = new Vector3D(at.X, at.Y, at.Z) * 1e-3 - centre;
+            if (given is not { Axis: { } axle, Width: { } width })
+                return new(new SolidShape([], [], [new(given.Kind, middle, radius * 1e-3)]));
+            var along = new Vector3D(axle.X, axle.Y, axle.Z).Unit();
+            var half = along * (width * 0.5e-3);
+
+            // The side between the two rims is a curved face too: a rail or another round part can touch it.
+            return new(new SolidShape([], [], [new(given.Kind, middle - half, radius * 1e-3, along), new(given.Kind, middle + half, radius * 1e-3, along)],
+                [new(given.Kind, middle, new Vector3D(width * 0.5e-3, radius * 1e-3, 0).Length() + OnCircle)]));
+        }
+
+        if (body.OwnFault() is not null || CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is not { } part)
+            return new(null, MachineWords.ShapeFault);
+        var file = part.Solid is null ? CheckInterferenceQueryHandler.Resolve(part).Body : null;
+
+        // Two pieces of one file can go one into the other, and nobody knows then what is inside.
+        if (file?.Shells.Count > 0)
+            return new(null, MachineWords.MorePieces);
+        if ((part.Solid ?? file?.Solid) is not { } whole || Brep.Of(whole) is not { Valid: true } shape)
+            return new(null, MachineWords.ShapeFault);
+
+        // The faces are at the place of the body in the project.
+        var place = Placements.Of(body);
+        var length = Math.Sqrt(place.Qw * place.Qw + place.Qx * place.Qx + place.Qy * place.Qy + place.Qz * place.Qz);
+        var back = new UnitQuaternion(place.Qw / length, -place.Qx / length, -place.Qy / length, -place.Qz / length);
+        var start = new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3;
+        var reading = new Reading(shape, way => back * way, corner => back * (corner - start) - centre);
+        if (part.Solid is { } solid)
+        {
+            var curves = KernelProjection.Curves(document, part.Id);
+            foreach (var tag in shape.Faces.Select(face => face.Tag).Distinct())
+            {
+                if ((curves.ContainsKey(tag) || MeasureTarget.IsCurved(solid, tag)) && !reading.Add(tag, MeasureTarget.CurveOf(document, part.Id, solid, tag).Curves))
+                    return new(null, MachineWords.UnknownFace, tag.ToString());
+            }
+        }
+
+        // The faces of a file can be the drawing of a round face, if the person did not say that they are flat.
+        return new(reading.Shape(asksRound: part.Solid is null && given?.Kind != ContactShapeRecord.Faces));
+    }
+
+    private static Vector3D Metres(Vector3R of)
+    {
+        var (x, y, z) = of.ToDoubles();
+        return new Vector3D(x, y, z) * 1e-3;
+    }
+
+    // Way: a direction of the project, in the frame of the shape. At: a place, in m, from the mass centre.
+    private sealed class Reading(Brep of, Func<Vector3D, Vector3D> way, Func<Vector3D, Vector3D> at)
+    {
+        private readonly Vector3D[] corners = [.. of.Vertices.Select(corner => at(Metres(corner)))];
+        private readonly List<ShapeRound> rounds = [];
+        private readonly List<ShapeCurve> curves = [];
+        private readonly HashSet<int> onCurve = [];
+
+        // A round face becomes its two true circles, or its true ball. The side of a hole keeps its flat faces: they are inside the true hole. False: the face is not known.
+        public bool Add(FaceTag tag, IReadOnlyList<MeasureCurve.Surface>? surfaces)
+        {
+            if (surfaces is null || surfaces.Any(surface => surface.Inward != surfaces[0].Inward))
+                return false;
+            if (surfaces[0].Inward)
+                return surfaces.All(surface => surface.Kind != SideCurveKind.Sphere);
+            var name = tag.ToString();
+            if (surfaces is [{ Kind: SideCurveKind.Sphere, Arc: null } ball])
+            {
+                if (of.Faces.Any(face => face.Tag != tag))
+                    return false;
+                onCurve.UnionWith(Enumerable.Range(0, corners.Length));
+                rounds.Add(new(name, at(Metres(ball.Base)), ball.Radius.ToDouble() * 1e-3));
+                return true;
+            }
+            if (surfaces.Any(surface => surface.Arc is not null || surface.Kind == SideCurveKind.Sphere))
+                return false;
+
+            var (circles, tips) = (new List<ShapeRound>(), new List<Vector3D>());
+            foreach (var surface in surfaces)
+            {
+                var (first, axis) = (at(Metres(surface.Base)), way(Metres(surface.Axis)));
+                var radius = surface.Radius.ToDouble() * 1e-3;
+                var top = surface.Kind == SideCurveKind.Cylinder ? radius : (surface.Top?.ToDouble() ?? 0) * 1e-3;
+                circles.Add(new(name, first, radius, axis.Unit()));
+                if (top > 0)
+                    circles.Add(new(name, first + axis, top, axis.Unit()));
+                else
+                    tips.Add(first + axis);
+                curves.Add(new(name, first + axis * 0.5, new Vector3D(axis.Length() / 2, Math.Max(radius, top), 0).Length() + OnCircle));
+            }
+
+            // Each circle is whole: the sides go around it with no gap. A cut in the side leaves a corner that is on no circle, or an end.
+            var sides = of.Faces.Where(face => face.Tag == tag).SelectMany(face => face.Loops)
+                .SelectMany(loop => loop.Vertices.Select((from, i) => (From: from, To: loop.Vertices[(i + 1) % loop.Vertices.Count]))).ToArray();
+            var on = circles.Select(circle => sides.Select(side => side.From).Where(corner => IsOn(circle, corners[corner])).ToHashSet()).ToArray();
+            if (sides.Any(side => !on.Any(circle => circle.Contains(side.From)) && !tips.Any(tip => (corners[side.From] - tip).Length() < OnCircle)))
+                return false;
+            foreach (var circle in on)
+            {
+                var along = sides.Where(side => circle.Contains(side.From) && circle.Contains(side.To)).ToArray();
+                if (circle.Count < 3 || !circle.SetEquals(along.Select(side => side.From)) || !circle.SetEquals(along.Select(side => side.To)))
+                    return false;
+            }
+            rounds.AddRange(circles);
+
+            // A corner on the flat end, inside of the circle, touches no flat face before the circle does.
+            for (var corner = 0; corner < corners.Length; corner++)
+                if (circles.Any(circle => Math.Abs((corners[corner] - circle.Centre).Dot(circle.Axis!.Value)) < OnCircle && (corners[corner] - circle.Centre).Length() < circle.Radius + OnCircle))
+                    onCurve.Add(corner);
+            return true;
+        }
+
+        public SolidShape Shape(bool asksRound) => new(corners, [.. of.Faces.Select(face => new ShapeFace(face.Tag.ToString(), way(Metres(face.Plane.Normal).Unit()).Unit(),
+            [.. face.Loops.Select(loop => loop.Vertices)]))], rounds, curves, onCurve, asksRound);
+
+        private static bool IsOn(ShapeRound circle, Vector3D place)
+        {
+            var height = (place - circle.Centre).Dot(circle.Axis!.Value);
+            return Math.Abs(height) < OnCircle && Math.Abs((place - circle.Centre - circle.Axis.Value * height).Length() - circle.Radius) < OnCircle;
+        }
+    }
+}

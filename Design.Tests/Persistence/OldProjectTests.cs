@@ -1,7 +1,23 @@
 using System.Text.Json.Nodes;
 using Design.Contracts;
+using Design.Contracts.Assembly;
+using Design.Contracts.Components;
+using Design.Contracts.Data;
+using Design.Contracts.Drawing;
+using Design.Contracts.Fasteners;
+using Design.Contracts.Fits;
+using Design.Contracts.Groups;
+using Design.Contracts.Images;
+using Design.Contracts.Joints;
+using Design.Contracts.Making;
+using Design.Contracts.Mechanics;
+using Design.Contracts.Requirements;
+using Design.Contracts.Sketch;
+using Design.Contracts.Strength;
+using Design.Contracts.Wiring;
 using Design.Core;
 using Design.Core.Assets;
+using Design.Core.HistoryKinds;
 using Design.Core.Hosting;
 using Design.Core.Persistence;
 using Design.Geometry.Manifold;
@@ -37,6 +53,43 @@ public sealed class OldProjectTests : IDisposable
     {
         var fault = await Fault(Path.Combine(Repository, name), RepositoryFiles.Path("testdata", "stl"));
         Assert.True(fault is null, fault);
+    }
+
+    // Row P0.515: the member of a stored design that holds each kind of record. A new kind gets its member in
+    // OldProjectContent.Read and its line here.
+    private static readonly Dictionary<Type, string> Members = new()
+    {
+        [typeof(BodyRecord)] = "Bodies", [typeof(SketchRecord)] = "Sketches", [typeof(ImageRecord)] = "Images", [typeof(DatumRecord)] = "Datums",
+        [typeof(PartReference)] = "References", [typeof(SheetRecord)] = "Sheets", [typeof(JointRecord)] = "Joints",
+        [typeof(RequirementRecord)] = "Requirements", [typeof(GroupRecord)] = "Groups", [typeof(IntendedContactRecord)] = "IntendedContacts",
+        [typeof(ScrewRecord)] = "Screws", [typeof(FitRecord)] = "Fits", [typeof(DataSheetRecord)] = "DataSheets", [typeof(MakingRecord)] = "Makings",
+        [typeof(MotorRecord)] = "Motors", [typeof(SpringRecord)] = "Springs", [typeof(TransmissionRecord)] = "Transmissions",
+        [typeof(MotionRecord)] = "Motions", [typeof(FloorRecord)] = "Floor", [typeof(ContactShapeRecord)] = "ContactShapes",
+        [typeof(ComponentRecord)] = "Components", [typeof(ConnectionRecord)] = "Connections", [typeof(PinOrderRecord)] = "PinOrders",
+        [typeof(ElectricConditionsRecord)] = "ElectricConditions", [typeof(StrengthCheckRecord)] = "StrengthChecks",
+    };
+
+    // The kinds that no kept project holds yet, each with its reason. A kind leaves this list when a project holds it.
+    private static readonly Dictionary<Type, string> KindsWithNoProject = [];
+
+    // The kept projects hold each kind of record, so a change of the saved form of a kind shows on an old file. The test reads the
+    // stored designs, and the test above proves that the present engine reads the same from the projects.
+    [Fact]
+    public void Each_Kind_Of_Record_Is_In_A_Kept_Project()
+    {
+        var designs = Projects(Repository).Select(path => JsonNode.Parse(File.ReadAllText(Path.ChangeExtension(path, ".json")))!.AsObject()).ToList();
+        bool Held(Type kind) => designs.Any(design => design[Members[kind]] is JsonObject or JsonArray { Count: > 0 });
+
+        var kinds = RecordKinds.All.List.Select(kind => kind.Record).ToList();
+        var unknown = kinds.Where(kind => !Members.ContainsKey(kind) && !KindsWithNoProject.ContainsKey(kind)).Select(kind => kind.Name);
+        var absent = kinds.Where(kind => Members.ContainsKey(kind) && !KindsWithNoProject.ContainsKey(kind) && !Held(kind)).Select(kind => kind.Name);
+        var faults = string.Join(", ", unknown.Concat(absent));
+        Assert.True(faults.Length == 0, $"No project of testdata/projects holds these kinds of record: {faults}. Add them to a new project, as its README.md says, or to KindsWithNoProject with the reason.");
+        Assert.All(KindsWithNoProject, pair =>
+        {
+            Assert.False(Members.ContainsKey(pair.Key) && Held(pair.Key), $"A project holds {pair.Key.Name}: remove it from KindsWithNoProject.");
+            Assert.NotEmpty(pair.Value);
+        });
     }
 
     // One test for the whole folder of the setting, so the count of the tests is the same on each computer. With no setting it reads

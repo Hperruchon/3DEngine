@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 120 commandes, qui changent le dessin, et 52 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
+L'app compte 123 commandes, qui changent le dessin, et 55 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -34,6 +34,8 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Un contour dessiné sur une face se colle aux bords et au milieu, puis grandit avec la pièce | Fenêtre |
 | Percer une pièce : dessiner un cercle dessus, puis « Percer » | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
+| Voir chaque étape du projet dans « Histoire », et toucher une étape pour montrer sa pièce ou ouvrir son esquisse | Fenêtre |
+| Montrer ou cacher les marques des liaisons, des vis et des contraintes | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |
 | Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
 | Trou : une touche sur une face plate, puis le diamètre et la profondeur | Fenêtre |
@@ -48,7 +50,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change | Agent |
-| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app ne dit pas encore s'il tient assez | Agent |
+| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter | Agent |
 
 ## Assembler
 
@@ -62,7 +64,8 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Matière et remplissage d'une pièce, avec la fiche de la matière | Agent |
 | Masse pesée d'une pièce, et sa masse, son centre et son inertie calculés | Agent |
 | Moteur, ressort et transmission d'une liaison, avec leur fiche ; liaison « en attente » pour une bielle | Agent |
-| Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids. L'app ne le calcule pas encore | Agent |
+| Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
+| Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le sol ne compte pas encore | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). Aucun calcul ne s'en sert encore | Agent |
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
 | Le câblage : relier deux broches, brancher un câble, puis vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
@@ -101,6 +104,8 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 |---|---|
 | Toutes les pièces dans un seul fichier STEP | Fenêtre |
 | Plans cotés en PDF, SVG ou DXF, avec vues et coupes | Fenêtre |
+| Couper la vue pour voir dedans, puis changer la direction, la distance ou le côté | Fenêtre |
+| Poser une image sur un plan, la mettre à l’échelle et en tirer un contour | Fenêtre |
 | Ouvrir un modèle STL | Fenêtre |
 | Un fichier STL par pièce à imprimer | Fenêtre |
 | Un robot au format URDF, pour un simulateur | Agent |
@@ -109,7 +114,8 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 ## Travailler avec l'agent
 
 L'agent travaille sur une copie du projet. Il montre son changement, et tu acceptes ou tu refuses. Rien ne change avant ton
-accord. On peut aussi lancer l'app pour que l'agent change le projet directement : la fenêtre l'affiche alors en haut.
+accord. Sa proposition est une carte orange près de la pièce, ou en bas du téléphone. Tu vois avant, après ou les deux, puis tu acceptes, tu refuses ou tu
+demandes un changement. Tu peux continuer à dessiner pendant qu'elle attend. On peut aussi lancer l'app pour que l'agent change le projet directement : la fenêtre l'affiche alors en haut.
 
 ## Sur le téléphone
 

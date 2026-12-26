@@ -13,7 +13,7 @@ affects:
   - Client.App/ProjectFiles.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App/Window/DrawingPage.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Window/WindowAction.cs
   - Client.Vulkan/Window.FileDialog.cs
@@ -84,3 +84,4 @@ owner.
 - 2026-11-20 · TASK-0416 · Item 1: one open row (V204, V205); item 3: the name of a content URI (V209) (P0.167).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-26 · TASK-0682 · No decision changes. The affects field names the piece of row B2.14.

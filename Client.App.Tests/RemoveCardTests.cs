@@ -136,11 +136,10 @@ public sealed class RemoveCardTests
             Dependants = [ToLeft, Spacing],
         };
 
-        Assert.Equal(["Accept", "· 1 body goes", "· 2 become unresolved"], WindowUi.AcceptLines(card));
-        Assert.Equal(["Accept", "· 1 body goes"], WindowUi.AcceptLines(card with { Dependants = [] }));
-        Assert.Equal("· 1 becomes unresolved", WindowUi.UnresolvedCount(1));
+        Assert.Equal("1 part goes · 2 things lose their part", PreviewTexts.Warning(card, 1));
+        Assert.Equal("1 part goes", PreviewTexts.Warning(card with { Dependants = [] }, 1));
 
-        var lines = WindowUi.PreviewLinesOf(card, new ProposalCard(proposal, "Remove the back panel", ["RemoveBody"]), [Back], "mm");
+        var lines = PreviewTexts.LinesOf(card, [Back], "mm");
         Assert.Equal(WindowTexts.Say("remove.lost"), Assert.Single(lines, line => line.Item == "Preview:unresolved").Text);
         Assert.Equal(["Joint J1", "Dimension on a sheet"],
             lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)).Select(line => line.Text));

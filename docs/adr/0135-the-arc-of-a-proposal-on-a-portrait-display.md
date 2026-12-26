@@ -7,15 +7,14 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0092', '0111', '0131']
-amended-by: ['0141']
+amended-by: ['0141', '0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Values.cs
   - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App.Tests/ProposalPortraitTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
   - Client.App.Tests/MixImageTests.cs
-enforced-by: Client.App.Tests/ProposalPortraitTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0135 — On a portrait display the arc of a proposal is at the top, and a sheet of its lines is under it
@@ -76,3 +75,4 @@ and whole in the sheet. On a small display the lines scroll.
 - 2026-11-14 · TASK-0368 · Shipped at v0.352.
 - 2026-11-14 · TASK-0374 · ADR-0141 item 3 amends item 3: while a proposal waits on a portrait display, the rows do not go
   above the middle of the display, also in the first frame.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

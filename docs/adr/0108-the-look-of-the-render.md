@@ -16,11 +16,11 @@ affects:
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Values.cs
   - Client.App/Ui/WindowUi.Rows.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App.Tests/ThemeTests.cs
   - Client.App.Tests/CommandLineTests.cs
   - Client.App.Tests/EdgeValueImageTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
 enforced-by: Client.App.Tests/ThemeTests.cs
 ---
 
@@ -93,3 +93,4 @@ the scene waits.
   (phase R49).
 - 2026-12-25 · TASK-0671 · ADR-0307 item 8 amends item 5: no green "correct" after the kind of a part.
 - 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

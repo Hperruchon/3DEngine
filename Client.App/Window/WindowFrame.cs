@@ -59,6 +59,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row B2.8 (TASK-0673): the ring around the finger, and the line of the hidden parts.
     public ToolRing ToolRing { get; } = new();
 
+    // Row B2.18 (TASK-0681).
+    public HistoryList HistoryList { get; } = new(texts);
+
     public HiddenChip HiddenChip { get; } = new(texts);
 
     public FieldKeys FieldKeys { get; } = new();
@@ -69,10 +72,25 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row B2.8 (TASK-0673): the joint of the selected part, what places it, and the question before a part goes.
     public JointControls JointControls { get; } = new();
 
+    // Row B2.13 (TASK-0680): the proposal of the assistant, and what it says and shows of the change.
+    public ProposalView ProposalView { get; } = new(texts);
+
+    public ProposalPanel ProposalPanel { get; } = new(texts);
+
     // Row B2.12 (TASK-0678): the sizes on the edges.
     public SizeLabels SizeLabels { get; } = new(texts);
 
     public SketchControls SketchControls { get; } = new(texts);
+
+    // Row B2.14 (TASK-0682): the page « Plan coté », the section and the images.
+    public DrawingPage DrawingPage { get; } = new(texts);
+
+    public SectionControls SectionControls { get; } = new(texts);
+
+    public ImageControls ImageControls { get; } = new(texts);
+
+    // The page takes the place of the 3D view. The start has no page.
+    public bool PageOpen => DrawingPage.PageOpen && !StartSheet.Page;
 
     public PlaceControls PlaceControls { get; } = new(texts);
 
@@ -127,19 +145,17 @@ internal sealed class WindowFrame(WindowTexts texts)
         return safe + new Vector4(!small && PartsList.Open ? PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
-    // A phone has no room for the bars over an open number pad, and a short phone or a phone on its side has none beside a waiting proposal. The bars wait then, and
-    // they come back after the answer.
-    public static bool Waits(Vector2 display, bool pad, bool proposal)
-        => Theme.Small(display) && (pad || (proposal && (Theme.Low(display) || (display.X < display.Y && display.Y < 696f))));
+    // A phone has no room for the bars over an open number pad. The bars wait then, and they come back after the answer.
+    public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
+    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
     public bool TakeEscape(IEnumerable<InputSample> samples, Vector2 display)
     {
-        var sheet = Theme.Small(display) && PartsList.Open;
+        var sheet = Theme.Small(display) && (PartsList.Open || HistoryList.Open);
         var list = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen;
         var menu = list || sheet;
         if (!samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
@@ -151,9 +167,20 @@ internal sealed class WindowFrame(WindowTexts texts)
             SpaceBar.Close();
             TopBar.Close();
             ViewControls.Close();
-            // One press closes one thing: the parts stay under a menu.
+            // One press closes one thing: the parts and the steps stay under a menu.
             if (sheet && !list)
+            {
                 PartsList.Restore(false);
+                HistoryList.Open = false;
+            }
+
+            return true;
+        }
+
+        // The reasons of a refusal close before the work under them.
+        if (ProposalPanel.Asking)
+        {
+            ProposalPanel.StopAsking();
             return true;
         }
 
@@ -193,6 +220,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             TopBar.Hide();
             ViewControls.Hide();
             PartsList.Hide();
+            HistoryList.Hide();
             HiddenChip.Hide();
             ToolRing.Close();
             (RingMay, _key, InField) = (false, null, null);
@@ -203,9 +231,9 @@ internal sealed class WindowFrame(WindowTexts texts)
         var state = shown with
         {
             Summary = CheckList.Summary,
-            Commands = [.. shown.Commands, ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
+            Commands = [.. shown.Commands, ("History", () => Steps(shown.Display)), ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
                 .. shown.Bodies.Count > 1 ? [("Stop at contact", () => Choose(_choices with { StopAtContact = !_choices.StopAtContact }, actions))] : Array.Empty<(string, Action)>()],
-            On = [.. shown.On, .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
+            On = [.. shown.On, .. HistoryList.Open ? ["History"] : Array.Empty<string>(), .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
         };
         if (state.Sketching != _sketching || !state.RingMay)
             ToolRing.Close();
@@ -250,7 +278,12 @@ internal sealed class WindowFrame(WindowTexts texts)
         parts |= ViewControls.Draw(state, run, on, PartsList.Open, items);
         if (parts)
             PartsList.Open = !PartsList.Open;
-        PartsList.Draw(state, Bottom(state.Display), actions, items);
+        // A phone has room for one list, and on a PC the steps go with the column.
+        if (Theme.Small(state.Display) == PartsList.Open)
+            HistoryList.Open = false;
+        var bottom = Bottom(state.Display);
+        PartsList.Draw(state, bottom + (Theme.Small(state.Display) ? 0f : HistoryList.Foot(state, state.Display.Y - state.Safe.Y - state.Safe.W - bottom - 80f)), actions, items);
+        HistoryList.Draw(state, PartsList.Box, bottom, actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
         if (ViewControls.HintShown)
@@ -263,7 +296,7 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     // The text of a command, in the language file.
     public static string? TextOf(string command) => SpaceTools.TextOf(command) ?? ViewControls.TextOf(command) ?? FileCommands.TextOf(command)
-        ?? command switch { "start" => "bar.back", "undo" => "bar.undo", "redo" => "bar.redo", "3d-view" => "command.view-3d", _ => null };
+        ?? command switch { "start" => "bar.back", "undo" => "bar.undo", "redo" => "bar.redo", "3d-view" => "command.view-3d", "history" => "bar.history", _ => null };
 
     // Each command of the frame with the name that the person reads, then the tools that wait for something, the spaces, and the places of the answer card.
     private List<FieldCommand> FieldCommands(BarsState state, IReadOnlyList<SpaceTool> tools, ICollection<WindowAction> actions)
@@ -290,12 +323,13 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     // The command field of the frame, after the bars. A PC has it in each space, for Ctrl K. A phone has it in the three spaces of screens.md 2.4, while
     // nothing else waits for an answer. True when the field gives the keys back.
-    public bool DrawField(Vector2 display, Vector4 inset, float safe, FieldReason? reason, bool proposals, bool waits, Func<string, IReadOnlyList<FieldCommand>> values, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    public bool DrawField(Vector2 display, Vector4 inset, float safe, bool waits, Func<string, IReadOnlyList<FieldCommand>> values, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         var phone = CommandField.OnPhone(display);
+        var asking = ProposalPanel.Asking;
         var hides = phone
-            ? InField is null || proposals || waits || PartsList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make
-            : display.X < display.Y || Theme.Low(display) || (proposals && reason is null && !CommandField.Asked && !ImGui.GetIO().WantTextInput);
+            ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || HistoryList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
+            : display.X < display.Y || Theme.Low(display);
         if (hides)
         {
             CommandField.Hide();
@@ -303,9 +337,27 @@ internal sealed class WindowFrame(WindowTexts texts)
             return false;
         }
 
-        var drop = CommandField.Draw(new FieldState(display, inset, safe + Bars(display), reason, InField ?? [], values, text => !_sketching && ClearOrder.Reads(text)), actions, items);
+        var drop = CommandField.Draw(new FieldState(display, inset, safe + Bars(display), asking ? new(Texts.Get("field.reason"), Texts.Get("field.reason-short"), (4 * ProposalPanel.MostRejectText) + 1) : null, InField ?? [], values, text => !_sketching && ClearOrder.Reads(text)), actions, items);
         FieldKeys.Give(CommandField.Writes);
         return drop;
+    }
+
+    // Row B2.13: the proposal of the assistant. It takes the place of the answer of the part, which folds, and the words of the command field
+    // go with a refusal.
+    public void DrawProposal(ProposalFrame frame, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        var (display, inset, small) = (frame.Display, frame.Inset, Theme.Small(frame.Display));
+        var used = ProposalPanel.Draw(new(display, inset, frame.Free, CheckList.Rectangle is { } checks ? [.. frame.Windows, checks] : frame.Windows, display.Y - inset.W, frame.Bodies, frame.Unit, frame.Page,
+            frame.Away || FileMessages.Waits || RemoveCard.Shown is not null, small && (frame.Sketching || FunctionTool.Shown), frame.Held, HiddenChip.Shown is not null, CommandField.Text, frame.Log, CommandField.Panel, ProposalView.Card, ProposalView.Mode), actions, items);
+        if (ProposalPanel.Chosen is { } mode)
+            ProposalView.Mode = mode;
+        ProposalView.Open = ProposalPanel.Open && frame.Page is null;
+        if (used)
+            CommandField.Clear();
+        if (ProposalPanel.Open)
+            AnswerCard.Show(null, null);
+        if (ProposalPanel.Cards.Count > 0 && frame.Page is null)
+            ProposalView.DrawGoing(ProposalPanel.Rectangle is { } card ? [.. frame.Windows, card] : frame.Windows, items);
     }
 
     // A letter runs its tool in the space of that tool, and says what the tool waits for. C shows the parts, I shows one part alone, and Delete removes the part in the hand.
@@ -320,6 +372,20 @@ internal sealed class WindowFrame(WindowTexts texts)
         else if (!state.Page && tools.FirstOrDefault(tool => tool.Letter == key) is { } tool)
             SpaceBar.Take(tool);
         ToolRing.Close();
+    }
+
+    // Row B2.18: the steps open or fold. On a PC they are at the foot of the parts, so the parts open with them.
+    private void Steps(Vector2 display)
+    {
+        if (Theme.Small(display))
+        {
+            HistoryList.Open = !HistoryList.Open;
+            PartsList.Restore(false);
+            return;
+        }
+
+        HistoryList.Open = !HistoryList.Open || !PartsList.Open;
+        PartsList.Open |= HistoryList.Open;
     }
 
     private void Choose(WindowChoices choices, ICollection<WindowAction> actions)

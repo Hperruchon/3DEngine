@@ -7,14 +7,15 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0092', '0104', '0110']
-amended-by: ['0188']
+amended-by: ['0188', '0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/ProposalCard.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Rows.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App.Tests/ProposalWindowTests.cs
-enforced-by: Client.App.Tests/ProposalWindowTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0130 — A proposal shows its values in the rows, a pending node on the history arc, a glow on the edges and Undo after an accept
@@ -83,3 +84,4 @@ proposal waits. No person used the change in the window.
 - 2026-12-17 · TASK-0561 · Item 4: a proposal whose preview removes the selected body gives "Applied · Fond removed". The run
   of R45 of 2026-12-17 showed "Applied · Fond rebuilt" after the removal of "Fond". The owner accepted the change.
 - 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

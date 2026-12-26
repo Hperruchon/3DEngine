@@ -18,7 +18,8 @@ affects:
   - Client.App/ConstraintMarks.cs
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Constraints.cs
+  - Client.App/Window/AssemblyMarks.cs
+  - Client.App/Window/PartsList.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App.Tests/ConstraintViewTests.cs
@@ -102,3 +103,4 @@ marks of many joints can cover small bodies until the person turns them off.
 - 2026-12-14 · TASK-0553 · ADR-0240 amends item 4: the marks are read again after a change of a shape, a place or a joint
   (V242).
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-26 · TASK-0681 · No decision changes. The marks and the tree are in `Client.App/Window`, so `affects` names their files.

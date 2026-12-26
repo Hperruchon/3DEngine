@@ -95,6 +95,9 @@ public abstract record Catch
     }
 
     // The largest stretch of a fibre at the held end, as a part of 1. The low side is the soft root with no factor for the corner.
+    // An arm of the lid has one round corner, and its factor is 1.31 to 1.37 for a given force. Here the overlap is given, and the force is the one of a
+    // perfect clamp. The real end gives way by 0.354 of the size along the bend or more, so its force is smaller: 1.37 / (1 + 0.354 / 17.2)^3 = 1.29 for
+    // the longest arm that the law knows, and less for a shorter one. So 1.3 is the high side here (R-0701, TASK-1639).
     public LowHigh Stretch
     {
         get
@@ -225,6 +228,19 @@ public abstract record Catch
     }
 }
 
+// The values of a catch that can decide its word.
+public enum CatchInput
+{
+    Stiffness,
+    Friction,
+    Bump,
+    SidePlay,
+    PrintedCorners,
+    Length,
+    AlongBend,
+    AcrossBend,
+}
+
 // The two arms at the sides of a sliding lid (docs/design/objects.md, section 3.2). They bend in the plane of the lid, and each one passes a
 // bump of 45 degrees on the box.
 public sealed record SideArms : Catch
@@ -253,11 +269,32 @@ public sealed record SideArms : Catch
     {
         get
         {
-            if (!Within(LengthMm.Value / AlongBendMm.Value, 6.25, 17.2) || !Within(AlongBendMm.Value, 3.2, 6.4) || LengthMm.High is not { } longest)
+            if (!IsInRange(LengthMm.Value, AlongBendMm.Value) || LengthMm.High is not { } longest)
                 return Bar.NotKnown;
             var ratio = One.Plus(Drawn(AlongBendMm).DividedBy(LowHigh.Exact(longest)));
             return new(Friction.Low <= 0.38 ? One.DividedBy(Cube(ratio).Times(ratio).Times(ratio)).Low : 0, null, 1, ratio.State);
         }
+    }
+
+    // The drawn sizes that the law of the root knows.
+    public static bool IsInRange(double? lengthMm, double? alongBendMm) => Within(lengthMm / alongBendMm, 6.25, 17.2) && Within(alongBendMm, 3.2, 6.4);
+
+    // The value that helps a word most when it goes to the middle of its two sides (docs/design/sheets/resistance.md, A4). Margin gives how good the
+    // word is: more is better. A value with a side that nobody knows cannot go to a middle.
+    public CatchInput Decides(Func<SideArms, double?> margin)
+    {
+        static LowHigh Middle(LowHigh number) => number is { Low: { } low, High: { } high } ? new((low + high) / 2, (low + high) / 2, (low + high) / 2, number.State) : number;
+        return new (CatchInput Input, SideArms Arms)[]
+        {
+            (CatchInput.Stiffness, this with { StiffnessMPa = Middle(StiffnessMPa) }),
+            (CatchInput.Friction, this with { Friction = Middle(Friction) }),
+            (CatchInput.Bump, this with { BumpMm = Middle(BumpMm) }),
+            (CatchInput.SidePlay, this with { SidePlayMm = Middle(SidePlayMm) }),
+            (CatchInput.PrintedCorners, this with { PrintedCornersMm = Middle(PrintedCornersMm) }),
+            (CatchInput.Length, this with { LengthMm = Middle(LengthMm) }),
+            (CatchInput.AlongBend, this with { AlongBendMm = Middle(AlongBendMm) }),
+            (CatchInput.AcrossBend, this with { AcrossBendMm = Middle(AcrossBendMm) }),
+        }.MaxBy(changed => margin(changed.Arms) ?? double.NegativeInfinity).Input;
     }
 
     // The things on the lid that the catch holds for sure, at any tilt and with any friction, because the arms do not bend up or down. No low

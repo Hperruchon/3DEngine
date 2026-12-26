@@ -42,8 +42,8 @@ internal sealed record MachinePart(Guid? BodyId, BodyMass? Low, BodyMass? Value,
 // the stops. With no stop, Now is above -180 and at most 180 degrees.
 internal sealed record MachineJoint(Guid? JointId, LinkedJoint Link, double Now, double Low, double High);
 
-// The motor as its sheet gives it. Joint is the place in the list of joints.
-internal sealed record MachineMotor(Guid Id, int Joint, bool Reverse, IReadOnlyList<MotorPoint> Points);
+// The motor as its sheet gives it. Joint is the place in the list of joints. A stepper that is asked for too much loses its place, and it is not late.
+internal sealed record MachineMotor(Guid Id, int Joint, bool Reverse, bool IsStepper, IReadOnlyList<MotorPoint> Points);
 
 // The values at one voltage of the sheet, or for each voltage, in V, N.m, A, rad/s and kg.m2. A value that the sheet does not know is null, and a finding names it. Limits holds what
 // can stop the motor or break it, by the key of the sheet, in N.m, A, s and rad: a key that is absent is a limit that the sheet does not give.
@@ -77,6 +77,8 @@ internal static class MachineWords
     public const string CanTouch = "a moving part can touch a body that no tight joint holds";
     public const string NotHeld = "joined bodies that can move are not held";
     public const string ShapeFault = "the shape of a body has a fault";
+    public const string MorePieces = "the file of a body holds more than one piece";
+    public const string UnknownFace = "a round face of a body has no known form for the touch";
     public const string NoMass = "the mass of a body is not known";
     public const string MassNotSure = "the mass of a body is not sure";
     public const string NotCounted = "a body does not count in the mass because of its role";

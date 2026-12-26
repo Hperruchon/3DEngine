@@ -29,8 +29,8 @@ internal sealed class StepTexts
     internal const int ExpectedLimit = 32;
 
     private readonly Lock _lock = new();
-    private readonly List<(string Text, Guid? Group)> _done = [];
-    private readonly List<(string Text, Guid? Group)> _undone = [];
+    private readonly List<(string Text, Guid? Group, Guid Command)> _done = [];
+    private readonly List<(string Text, Guid? Group, Guid Command)> _undone = [];
     private readonly List<(Guid Command, string Text)> _expected = [];
     private readonly List<(Guid Command, Guid Group, string? Text)> _grouped = [];
 
@@ -50,6 +50,16 @@ internal sealed class StepTexts
         }
     }
 
+    // Row B2.18 (TASK-0681): the command of each step in effect, in the order of the log.
+    public IReadOnlyList<Guid> Done
+    {
+        get
+        {
+            lock (_lock)
+                return [.. _done.Select(step => step.Command)];
+        }
+    }
+
     // The text of the step that the next Undo reverses, or null when no step is left to undo.
     public string? Undo
     {
@@ -65,11 +75,11 @@ internal sealed class StepTexts
     public void Seed(IReadOnlyList<string> log)
     {
         ArgumentNullException.ThrowIfNull(log);
-        Seed([.. log.Select(name => (name, (Guid?)null))]);
+        Seed([.. log.Select(name => (name, (Guid?)null, Guid.Empty))]);
     }
 
-    // ADR-0188 item 3: the name and the group of each entry of the log.
-    public void Seed(IReadOnlyList<(string Name, Guid? Group)> log)
+    // ADR-0188 item 3: the name, the group and the command of each entry of the log.
+    public void Seed(IReadOnlyList<(string Name, Guid? Group, Guid Command)> log)
     {
         ArgumentNullException.ThrowIfNull(log);
         lock (_lock)
@@ -78,8 +88,8 @@ internal sealed class StepTexts
             _counts.Clear();
             _done.Clear();
             _undone.Clear();
-            foreach (var (name, group) in log)
-                Count(name, StepName(name), group);
+            foreach (var (name, group, command) in log)
+                Count(name, StepName(name), group, command);
         }
     }
 
@@ -187,6 +197,7 @@ internal sealed class StepTexts
         "DeleteSketchItem" => "step.delete-sketch-item",
         "Extrude" => "step.extrude",
         "Hole" => "step.hole",
+        "NoOp" => "step.no-op",
         "ImportStl" => "step.import-stl",
         "Intersect" => "step.intersect",
         "MakeIndependent" => "step.make-independent",
@@ -235,6 +246,9 @@ internal sealed class StepTexts
         "DisconnectPins" => "step.disconnect-pins",
         "ConfirmPinOrder" => "step.confirm-pin-order",
         "SetElectricConditions" => "step.set-electric-conditions",
+        "AddStrengthCheck" => "step.add-strength-check",
+        "SetStrengthCheck" => "step.set-strength-check",
+        "RemoveStrengthCheck" => "step.remove-strength-check",
         "SetBodyProcess" => "step.set-body-process",
         "RemoveGroup" => "step.remove-group",
         "RemoveIntendedContact" => "step.remove-intended-contact",
@@ -314,7 +328,7 @@ internal sealed class StepTexts
     }
 
     // The text of a new distance of an extrude: "distance = 30", with the word of the lines of a proposal.
-    internal static string DistanceText(double distance) => $"{ProposedValues.DistanceLabel} = {SketchText.Short(distance)}";
+    internal static string DistanceText(double distance) => $"{WindowTexts.Say("proposal.distance")} = {SketchText.Short(distance)}";
 
     // ADR-0245 item 7 (phase P12, TASK-0558): the text of the step of a new size, as "Size = 12 x 22 x 32" and "Diameter = 20,
     // height = 5".
@@ -360,7 +374,7 @@ internal sealed class StepTexts
                 _grouped.RemoveAt(member);
             }
 
-            Count(name, text, group);
+            Count(name, text, group, record.CauseCommandId ?? Guid.Empty);
             if (record.CauseCommandId is { } cause)
             {
                 _counts.Add((cause, _log));
@@ -376,7 +390,7 @@ internal sealed class StepTexts
 
     // ADR-0031 item 2: an applied command adds one entry to the log and moves the history. ADR-0188 item 3: an Undo and a Redo
     // move the last unit, the run of consecutive steps of one group at the end of the list, or the last step with no group.
-    private void Count(string name, string text, Guid? group)
+    private void Count(string name, string text, Guid? group, Guid command)
     {
         _log++;
         switch (name)
@@ -393,13 +407,13 @@ internal sealed class StepTexts
             case UndoName or RedoName:
                 break;
             default:
-                _done.Add((text, group));
+                _done.Add((text, group, command));
                 _undone.Clear();
                 break;
         }
     }
 
-    private static void MoveUnit(List<(string Text, Guid? Group)> from, List<(string Text, Guid? Group)> to)
+    private static void MoveUnit(List<(string Text, Guid? Group, Guid Command)> from, List<(string Text, Guid? Group, Guid Command)> to)
     {
         var count = 1;
         if (from[^1].Group is { } last)

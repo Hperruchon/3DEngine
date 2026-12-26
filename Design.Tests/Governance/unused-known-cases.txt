@@ -34,7 +34,6 @@ Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
-Client.App.ISessionHost.Listeners : used by row B2.13
 Client.App.SolidTexts : used by row S8.11
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
@@ -74,34 +73,25 @@ Client.App.StepTexts.Seed(System.Collections.Generic.IReadOnlyList<string>)
 Client.App.TargetLines.IsEmpty
 Client.App.TurnActions.Axis
 Client.App.Ui.SizeLabels.Shown
-Client.App.Ui.WindowUi.ConstraintMarksOn
 Client.App.Ui.WindowUi.ControlHeight
 Client.App.Ui.WindowUi.Density
 Client.App.Ui.SizeLabels.Lines
 Client.App.Ui.WindowUi.DimensionPlates
-Client.App.Ui.WindowUi.ExportOpen
+Client.App.Ui.DrawingPage.ExportOpen
 Client.App.Ui.WindowUi.FixedRectangles
 Client.App.Ui.WindowUi.FontCount
-Client.App.Ui.WindowUi.ImagesRectangle
 Client.App.Ui.WindowUi.ItemRectangles
 Client.App.Ui.WindowUi.LookColours()
-Client.App.Ui.WindowUi.OpenImages()
 Client.App.Ui.WindowUi.PadKeyNeed(string)
-Client.App.Ui.WindowUi.PageDragging
-Client.App.Ui.WindowUi.PagePlace
-Client.App.Ui.WindowUi.PageSection
-Client.App.Ui.WindowUi.PageView
+Client.App.Ui.DrawingPage.PageDragging
+Client.App.Ui.DrawingPage.PagePlace
+Client.App.Ui.DrawingPage.PageSection
+Client.App.Ui.DrawingPage.PageView
 Client.App.Ui.WindowUi.PanelRectangles
-Client.App.Ui.WindowUi.PreviewTexts
-Client.App.Ui.WindowUi.ProposalCovers
-Client.App.Ui.WindowUi.ProposalTexts
-Client.App.Ui.WindowUi.ProposalWords
 Client.App.Ui.WindowUi.RowHeight
 Client.App.Ui.WindowUi.RowProposals
 Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)
 Client.App.Ui.WindowUi.RowsArea
-Client.App.Ui.WindowUi.SheetPadShown
-Client.App.Ui.WindowUi.ShowSheet(Design.Contracts.Drawing.SheetRecord)
 Client.App.Ui.WindowUi.StyleColour(ImGuiCol)
 Client.App.Ui.WindowUi.StyleSizes()
 Client.App.Ui.WindowUi.TextSize(string)
@@ -137,12 +127,12 @@ Design.Electric.FuseModel.SafeAmps(double) : used by row S5.10
 Design.Electric.Signals.PinCurrents(System.Collections.Generic.IReadOnlyCollection<double>, double?, double?) : used by row S5.10
 Design.Electric.WireHeat.HeatFactor : used by row S5.10
 Design.Electric.WireHeat.SecondsOfShortCircuit(double, double) : used by row S5.10
-Design.Mechanics.Bars.Catch : used by row B5.6
+Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.7
+Design.Mechanics.Bars.Catch.RoundedDown(double, int) : used by row B5.7
+Design.Mechanics.Bars.SideArms.WordOfRepeatedShake : used by row B5.7
 Design.Mechanics.Bars.Clip : used by row B5.10
-Design.Mechanics.Bars.SideArms : used by row B5.6
-Design.Mechanics.BodyMotion : used by row S3.6
-Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.Ground.BounceRuns : used by row S7.12
+Design.Mechanics.Ground.ContactName : used by row S7.12
 Design.Mechanics.Ground.ContactSolver : used by row S7.12
 Design.Mechanics.Ground.ContactState : used by row S7.12
 Design.Mechanics.Ground.FrictionRun : used by row S7.12
@@ -150,6 +140,7 @@ Design.Mechanics.Ground.FrictionRuns : used by row S7.12
 Design.Mechanics.Ground.GapWalk : used by row S7.12
 Design.Mechanics.Ground.GroundGroup : used by row S7.12
 Design.Mechanics.Ground.GroundJoint : used by row S7.12
+Design.Mechanics.Ground.GroundMotion : used by row S7.12
 Design.Mechanics.Ground.GroundMotor : used by row S7.12
 Design.Mechanics.Ground.GroundPart : used by row S7.12
 Design.Mechanics.Ground.GroundPiece : used by row S7.12
@@ -163,63 +154,59 @@ Design.Mechanics.Ground.GroundState : used by row S7.12
 Design.Mechanics.Ground.GroundStep : used by row S7.12
 Design.Mechanics.Ground.GroundWork : used by row S7.12
 Design.Mechanics.Ground.GroupState : used by row S7.12
-Design.Mechanics.Ground.LinearSystem : used by row S7.12
 Design.Mechanics.Ground.LoadDivision : used by row S7.12
 Design.Mechanics.Ground.MachineStand : used by row S7.12
 Design.Mechanics.Ground.Push : used by row S7.12
 Design.Mechanics.Ground.PushAnswer : used by row S7.12
 Design.Mechanics.Ground.PushKind : used by row S7.12
+Design.Mechanics.Ground.ShapeCurve : used by row S7.12
+Design.Mechanics.Ground.ShapeEdge : used by row S7.12
+Design.Mechanics.Ground.ShapeFace : used by row S7.12
 Design.Mechanics.Ground.ShapePlace : used by row S7.12
+Design.Mechanics.Ground.ShapeRound : used by row S7.12
 Design.Mechanics.Ground.ShockForce : used by row S7.12
 Design.Mechanics.Ground.ShockOrder : used by row S7.12
 Design.Mechanics.Ground.ShockPushes : used by row S7.12
+Design.Mechanics.Ground.SolidFace : used by row S7.12
+Design.Mechanics.Ground.SolidShape : used by row S7.12
+Design.Mechanics.Ground.SolidStep : used by row S7.12
+Design.Mechanics.Ground.SolidTouch : used by row S7.12
 Design.Mechanics.Ground.StandAnswer : used by row S7.12
 Design.Mechanics.Ground.StandLimit : used by row S7.12
 Design.Mechanics.Ground.StandMotor : used by row S7.12
 Design.Mechanics.Ground.StandPoint : used by row S7.12
-Design.Mechanics.IForceSource : used by row S3.6
-Design.Mechanics.IMedium : used by row S3.6
-Design.Mechanics.MediumAtPoint : used by row S3.6
-Design.Mechanics.Motion.BoundedPushes : used by row S3.6
-Design.Mechanics.Motion.GearedPushes : used by row S3.6
-Design.Mechanics.Motion.GearedRow : used by row S3.6
-Design.Mechanics.Motion.JointForce : used by row S3.6
-Design.Mechanics.Motion.JointFrame : used by row S3.6
-Design.Mechanics.Motion.JointFriction : used by row S3.6
-Design.Mechanics.Motion.JointKind : used by row S3.6
-Design.Mechanics.Motion.JointLimits : used by row S3.6
-Design.Mechanics.Motion.JointMotion : used by row S3.6
-Design.Mechanics.Motion.JointRange : used by row S3.6
-Design.Mechanics.Motion.JointShock : used by row S3.6
-Design.Mechanics.Motion.JointSpring : used by row S3.6
-Design.Mechanics.Motion.LinkedJoint : used by row S3.6
-Design.Mechanics.Motion.LinkedPart : used by row S3.6
-Design.Mechanics.Motion.LinkedParts : used by row S3.6
-Design.Mechanics.Motion.MotionFault : used by row S3.6
-Design.Mechanics.Motion.MotionState : used by row S3.6
-Design.Mechanics.Motion.MotionStep : used by row S3.6
-Design.Mechanics.Motion.MotorAtJoint : used by row S3.6
+Design.Mechanics.Ground.TouchingPair : used by row S7.12
+Design.Mechanics.Ground.TouchingPart : used by row S7.12
 Design.Mechanics.Motion.PathLimit : used by row S7.12
-Design.Mechanics.Motion.PushPiece : used by row S3.6
-Design.Mechanics.Motion.PushRange : used by row S3.6
-Design.Mechanics.Motion.SettledMotion : used by row S3.6
-Design.Mechanics.Motion.StepResult : used by row S3.6
-Design.Mechanics.Motion.StepWork : used by row S3.6
-Design.Mechanics.Motors.EffortInTime : used by row S3.6
-Design.Mechanics.Motors.FollowedOrder : used by row S3.6
-Design.Mechanics.Motors.JointMotor : used by row S3.6
-Design.Mechanics.Motors.JointOrder : used by row S3.6
-Design.Mechanics.Motors.LimitSearch : used by row S3.6
-Design.Mechanics.Motors.LowAndHighRuns : used by row S3.6
-Design.Mechanics.Motors.MotorLoad : used by row S3.6
-Design.Mechanics.Motors.MotorRow : used by row S3.6
-Design.Mechanics.Motors.MotorSheet : used by row S3.6
-Design.Mechanics.Motors.OutsideTimes : used by row S3.6
-Design.Mechanics.Motors.RunWord : used by row S3.6
-Design.Mechanics.Motors.ShortEffort : used by row S3.6
-Design.Mechanics.Motors.SpeedLine : used by row S3.6
-Design.Mechanics.Motors.TimedLimit : used by row S3.6
-Design.Mechanics.Motors.Transmission : used by row S3.6
+Design.Mechanics.IMedium.At(Design.Mechanics.Vector3D, double) : used by row S3.11
+Design.Mechanics.Motion.LinkedParts.Fall(System.ReadOnlySpan<Design.Mechanics.BodyMotion>) : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.Held : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.IsPivot : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.Limits(double[], double[], double[], double, bool) : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.MassOf(int) : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.Momentum(System.ReadOnlySpan<Design.Mechanics.BodyMotion>) : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.PartCount : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.Status : used by row S7.12
+Design.Mechanics.Motion.LinkedParts.WholeWeight : used by row S7.12
+Design.Mechanics.Motors.EffortInTime.StepperWord(Design.Mechanics.Motors.SpeedLine, double, double) : used by row S6.5
+Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
+Design.Mechanics.Motors.JointOrder.Times(double) : used by row S3.10
+Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.1
+Design.Mechanics.Motors.LimitSearch : used by row S3.10
+Design.Mechanics.Motors.MotorRow.At(double) : used by row S6.5
+Design.Mechanics.Motors.MotorRow.Resistance : used by row S6.5
+Design.Mechanics.Motors.MotorRow.VoltsForEachSpeed : used by row S6.5
+Design.Mechanics.Motors.MotorSheet : used by row S6.5
+Design.Mechanics.Motors.TimedLimit.PartOfBlocked(Design.Mechanics.Motors.MotorRow, double, double) : used by row S6.5
+Design.Mechanics.Motors.TimedLimit.WithSpread(double) : used by row S6.5
+Design.Mechanics.Motors.Transmission.Belt(double, double, double, double) : used by row S3.7
+Design.Mechanics.Motors.Transmission.Gear(int, int, double, double) : used by row S3.7
+Design.Mechanics.Motors.Transmission.Rack(double, double, double) : used by row S3.7
+Design.Mechanics.Motors.Transmission.Screw(double, double, double) : used by row S3.7
+Design.Mechanics.Motors.Transmission.ScrewWithFriction(double, double, double) : used by row S3.7
+Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S3.7
+Design.Mechanics.Motors.Transmission.Turn : used by row S3.7
+Design.Mechanics.Motors.Transmission.Worm(int, int, double, double) : used by row S3.7
 Design.Mechanics.Solid.Block : used by row S8.10
 Design.Mechanics.Solid.BlockFace : used by row S8.10
 Design.Mechanics.Solid.ClosedSolid : used by row S8.10
@@ -246,31 +233,9 @@ Design.Mechanics.Solid.Spring : used by row S8.10
 Design.Mechanics.Solid.SupportKind : used by row S8.10
 Design.Mechanics.Solid.SurfacePoint : used by row S8.10
 Design.Mechanics.Solid.ThinMaterial : used by row S8.10
-Design.Mechanics.SymmetricSolver : used by row S3.6
-Design.Mechanics.UnitQuaternion.About(Design.Mechanics.Vector3D, double) : used by row S3.6
 Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.12
-Design.Mechanics.Vector3D.Unit() : used by row S3.6
-Design.Values.SineCosine : used by row B5.6
-Design.Values.LowHigh.RootAbove(double) : used by row B5.6
-Design.Values.LowHigh.RootBelow(double) : used by row B5.6
-Design.Values.LowHigh.SquareRoot() : used by row B5.6
-Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.6
-Design.Core.Analysis.KeptResult : used by row S3.6
-Design.Core.Mechanics.Find : used by row S3.6
-Design.Core.Mechanics.Machine : used by row S3.6
-Design.Core.Mechanics.MachineBody : used by row S3.6
-Design.Core.Mechanics.MachineDrives : used by row S3.6
-Design.Core.Mechanics.MachineFinding : used by row S3.6
-Design.Core.Mechanics.MachineJoint : used by row S3.6
-Design.Core.Mechanics.MachineMotor : used by row S3.6
-Design.Core.Mechanics.MachinePart : used by row S3.6
-Design.Core.Mechanics.MachineReach : used by row S3.6
-Design.Core.Mechanics.MachineReader : used by row S3.6
-Design.Core.Mechanics.MachineReading : used by row S3.6
-Design.Core.Mechanics.MachineSpring : used by row S3.6
-Design.Core.Mechanics.MachineTransmission : used by row S3.6
-Design.Core.Mechanics.MachineTree : used by row S3.6
-Design.Core.Mechanics.MachineWords : used by row S3.6
-Design.Core.Mechanics.MotionInputs : used by row S3.6
-Design.Core.Mechanics.MotorPoint : used by row S3.6
+Design.Core.Mechanics.MachineWords.MorePieces : used by row S7.12
+Design.Core.Mechanics.MachineWords.UnknownFace : used by row S7.12
+Design.Core.Mechanics.RealShape : used by row S7.12
+Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
 Client.App.LidTexts : used by row B5.3

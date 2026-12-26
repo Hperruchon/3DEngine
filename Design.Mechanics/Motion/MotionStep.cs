@@ -64,6 +64,12 @@ public enum MotionFault
     // The work does not agree with the change of the energy.
     Energy,
 
+    // Two round faces, or a round face and a border, come near each other. The method does not know this pair.
+    UnknownShape,
+
+    // The faces at a contact turn by less than 15 degrees from one to the next: the part can be round, and only a person knows it.
+    LooksRound,
+
     // The caller stopped the calculation.
     Stopped,
 }
@@ -619,9 +625,11 @@ public sealed class MotionStep
     }
 
     // The effort that each motor must give at one instant to follow its order, with no motion calculated: the load of the wanted motion. Inside is a time in the
-    // part of the order that the caller reads. Null with the reason: a joint moves with no order for its place, or a force has a memory.
-    internal (double Effort, JointMotion Motion)[]? Needed(double time, double inside, out MotionFault? fault)
+    // part of the order that the caller reads. Weakest is the weakest state of the numbers. Null with the reason: a joint moves with no order for its place, or a
+    // force has a memory.
+    internal (double Effort, JointMotion Motion)[]? Needed(double time, double inside, out ValueState weakest, out MotionFault? fault)
     {
+        weakest = ValueState.Unknown;
         fault = MotionFault.UnknownValue;
         JointMotion?[] wanted = [.. motorAt.Select((motor, joint) => linked.Moves[joint] ? motor?.Order.Wanted(time, inside) : new JointMotion(0, 0, 0))];
         if (wanted.Contains(null) || sources.Any(source => source.StateSize > 0))
@@ -631,7 +639,8 @@ public sealed class MotionStep
         var outside = new List<ForceRecord>();
         Evaluate(time, bodies, [], outside);
         var acting = Acting(motions, bodies, outside, 0);
-        if (Weakest(acting.Needed) == ValueState.Unknown)
+        weakest = Weakest(acting.Needed);
+        if (weakest == ValueState.Unknown)
             return null;
         fault = null;
         return [.. motions.Select((motion, joint) => (

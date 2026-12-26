@@ -149,7 +149,7 @@ internal static class GroundScenes
     public static Vector3D Place(GroundState state, int group = 0) => state.Groups[group].Base.Position;
 
     // Steps of one size, with no second run. Read sees each piece. The state at the end.
-    public static GroundState Run(GroundStep motion, GroundState state, double duration, int steps, Func<GroundPiece, bool>? read = null)
+    public static GroundState Run(GroundMotion motion, GroundState state, double duration, int steps, Func<GroundPiece, bool>? read = null)
     {
         var start = state.Time;
         for (var i = 1; i <= steps; i++)

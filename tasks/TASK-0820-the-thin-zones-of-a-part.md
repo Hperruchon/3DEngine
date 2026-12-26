@@ -5,7 +5,7 @@ status: Active
 phase: S4.2
 opened: 2026-12-26
 depends-on: [1617]
-governed-by: [0004, 0013, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0089, 0112, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0276, 0288, 0289, 0290, 0291, 0292, 0298, 0299, 0301, 0302, 0304, 0401, 0404, 0405, 0406, 0407, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0613, 0614, 0616, 0801, 0803, 0805, 0807, 0808, 0810, 0812, 0813]
+governed-by: [0004, 0013, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0089, 0112, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0276, 0288, 0289, 0290, 0291, 0292, 0298, 0299, 0301, 0302, 0304, 0401, 0404, 0405, 0406, 0407, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0613, 0614, 0616, 0801, 0803, 0805, 0807, 0808, 0810, 0812, 0813, 0814, 0815]
 writes:
   create:
     - tasks/TASK-0820-the-thin-zones-of-a-part.md
@@ -85,6 +85,7 @@ An agent asks for the thin zones of a body, and gets each one with its faces, it
   a contact of 0.002 mm, a search with no limit, and `notCounted` in the guide. The second look is next.
 - 2026-12-26: The second look found one high and one medium finding. The high side of a bridge is now an arm with one free end, a panel needs a ring of thick material, and a
   search that stops keeps its zones. The third look is next.
+- 2026-12-26: Main at v0.757 is in the branch. There are 123 commands and 55 queries, counted in the code.
 
 ## Outcome
 

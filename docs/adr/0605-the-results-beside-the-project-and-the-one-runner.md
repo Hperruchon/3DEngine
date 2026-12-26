@@ -14,6 +14,7 @@ affects:
   - Design.Core/DiagnosticCodes.cs
   - Design.Core/Mechanics/MotionInputs.cs
   - Design.Core/Persistence/CalculationResult.cs
+  - Design.Core/Queries/CheckMotionQueryHandler.cs
   - Design.Core/Persistence/ResultStore.cs
   - Design.Api.Http/AgentFork.cs
   - Design.Api.Http/DesignSurface.cs
@@ -70,7 +71,7 @@ construction"). The plan has six blocks that need this, and it wants one runner 
    possible gives 400 for a wrong body or a query with no long form, 409 for a refusal of the calculation or for 16 that wait, and 500 for a fault.
    An identifier that no run has gives 404.
 
-No program has a long form yet. The first one comes with S3.5 or B5.6.
+`CheckMotion` is the first query with a long form (ADR-0815). Its plan can give the code that starts `NotSaved`.
 
 ## Alternatives considered
 
@@ -97,3 +98,4 @@ measure the two. A "Save as..." writes each result again while the commands wait
 - 2026-12-25 · TASK-1206 · Written.
 - 2026-12-25 · TASK-0665 · Item 6: the start does not empty the folder of the working files any more (ADR-0205 item 4).
 - 2026-12-26 · TASK-1631 · No decision changes. The affects field names the key of the motion.
+- 2026-12-26 · TASK-1640 · No decision changes. The first query with a long form exists, and `GET /runs/{id}` gives the word of its answer.

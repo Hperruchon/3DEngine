@@ -123,7 +123,7 @@ public sealed class PendingChipTests
 
     // ADR-0114 item 2 (finding V164 of the codebase review of 2026-11-10, TASK-0339): an angle holds its cosine and its sine,
     // and the line gave "Plate C1  0.5 → 0.71 mm". The line shows an angle in degrees, and a length in the unit of the
-    // document. A tangent, a fixed point and an angle with no second value are not lengths, so they keep the line of their
+    // document. A tangent, a fixed point and an angle with no second value are not lengths, so they keep the name of their
     // command.
     [Fact]
     public void The_Line_Shows_An_Angle_In_Degrees_And_Names_No_Other_Kind_As_A_Length()
@@ -149,10 +149,10 @@ public sealed class PendingChipTests
             [.. commands.Select(command => ProposalCard.Line(command.Item1, Parameters(command.Item2)))],
             Values: [.. commands.Select(command => ProposedValues.Of(command.Item1, Parameters(command.Item2)))])], [sketch], [], null)![0];
 
-        Assert.Equal("Rib C1  60 → 45 °", WindowUi.ProposalLine(card, 0, "mm"));
+        Assert.Equal("Rib · C1 : 60 → 45 °", ProposalPanel.OrderText(card, 0, "mm"));
         foreach (var index in new[] { 1, 2, 3 })
-            Assert.Equal(card.Commands[index], WindowUi.ProposalLine(card, index, "mm"));
-        Assert.Equal("Rib C4  25 → 30 mm", WindowUi.ProposalLine(card, 4, "mm"));
+            Assert.Equal("Set sketch constraint value", ProposalPanel.OrderText(card, index, "mm"));
+        Assert.Equal("Rib · C4 : 25 → 30 mm", ProposalPanel.OrderText(card, 4, "mm"));
     }
 
     // Item 3: the frame names each value: the name of its sketch and the label of its constraint, or the name of its body and
@@ -179,8 +179,13 @@ public sealed class PendingChipTests
         Assert.Equal((EdgeValues.ConstraintKey(Width), "60.000 → 75.000 mm", true), Chip(ui, EdgeValues.ConstraintKey(Width)));
         Assert.Equal((EdgeValues.DistanceKey(Bracket), "10.000 mm", false), Chip(ui, EdgeValues.DistanceKey(Bracket)));
 
+        // The row of the details gives the same two values, and only for the value that the proposal changes.
+        Assert.Equal(("60.000 mm", "75.000 mm"), ui.RowProposals[EdgeValues.ConstraintKey(Width)]);
+        Assert.False(ui.RowProposals.ContainsKey(EdgeValues.DistanceKey(Bracket)));
+
         Frames(ui, []);
         Assert.Equal((EdgeValues.ConstraintKey(Width), "60.000 mm", false), Chip(ui, EdgeValues.ConstraintKey(Width)));
+        Assert.Empty(ui.RowProposals);
     }
 
     // Item 2: the chip of the distance of the selected extrude shows the change of SetExtrudeDistance.
@@ -239,33 +244,32 @@ public sealed class PendingChipTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, [Card(BodyChips, SetValue(Width, "75"), SetDistance(Bracket, "12"))], new Vector2(width, height));
 
-        Assert.Equal("Plate C1  60 → 75 mm", ui.ProposalTexts[WindowUi.ProposalLineItem(0)]);
-        Assert.Equal("Bracket distance  10 → 12 mm", ui.ProposalTexts[WindowUi.ProposalLineItem(1)]);
-        Assert.Equal("2 commands · 1 step of undo", ui.ProposalTexts[WindowUi.ProposalCountItem]);
+        Assert.Equal("Plate · C1 : 60 → 75 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
+        Assert.Equal("Bracket · distance : 10 → 12 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(1)]);
     }
 
-    // Item 3: a value with no value now in the frame, as the distance of an extrude that is not selected, shows the arrow and
-    // the proposed value only.
+    // Item 3: a value with no value now in the frame, as the distance of an extrude that is not selected, shows the
+    // proposed value only.
     [Fact]
-    public void A_Value_With_No_Value_Now_Shows_The_Arrow_And_The_Proposed_Value()
+    public void A_Value_With_No_Value_Now_Shows_The_Proposed_Value()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, [Card(null, SetDistance(Bracket, "12"))], values: []);
 
-        Assert.Equal("Bracket distance  → 12 mm", ui.ProposalTexts[WindowUi.ProposalLineItem(0)]);
+        Assert.Equal("Bracket · distance : 12 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
     }
 
-    // Item 3: each other command, and a value that the frame does not hold, keep the line of a command: the name and the
-    // parameters, with an identifier cut to 8 characters.
+    // Item 3: each other command, and a value that the frame does not hold, give the name of the command in words, with no
+    // identifier.
     [Fact]
-    public void The_Lines_Of_Other_Commands_Do_Not_Change()
+    public void The_Lines_Of_Other_Commands_Give_Their_Names()
     {
         var unknown = Guid.Parse("9e8d7c6b-0000-0000-0000-000000000002");
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, [Card(BodyChips, Box(), SetValue(unknown, "75"))]);
 
-        Assert.Equal("CreateBox 75 40 10", ui.ProposalTexts[WindowUi.ProposalLineItem(0)]);
-        Assert.Equal("SetSketchConstraintValue 75000000 9e8d7c6b 75", ui.ProposalTexts[WindowUi.ProposalLineItem(1)]);
+        Assert.Equal("Create box", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
+        Assert.Equal("Set sketch constraint value", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(1)]);
         Assert.All(ui.Pieces.SizeLabels.Shown, chip => Assert.False(chip.Pending, $"The chip {chip.Key} is pending."));
     }
 

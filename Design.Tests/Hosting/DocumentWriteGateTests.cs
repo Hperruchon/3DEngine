@@ -6,6 +6,7 @@ using Design.Contracts.Fasteners;
 using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
+using Design.Contracts.Strength;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Determinism;
@@ -197,6 +198,12 @@ public class DocumentWriteGateTests
             ChildBodyId = child, ChildFeatureId = child, ChildElement = "-z",
             Cos = 1, Sin = 0, LowerCos = 1, LowerSin = 0, UpperCos = 50, UpperSin = 1,
         }, "jointId");
+        var strength = await Applied(session, new AddStrengthCheckCommand { CheckName = "Lid", Kind = StrengthCheckRecord.Catch, BodyId = child, OtherBodyId = parent }, "strengthCheckId");
+        var motion = await Applied(session, new AddMotionCommand
+        {
+            MotionName = "Lid", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1,
+            Orders = $$"""[{"do":"moveTo","axis":"joint:{{joint}}","to":"1","unit":"deg","in":"1"}]""",
+        }, "motionId");
 
         var datum = await Applied(session, new CreateDatumCommand { FeatureId = parent, Element = "+z" }, "datumId");
         var sketch = await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
@@ -230,6 +237,8 @@ public class DocumentWriteGateTests
             ["featureIdB"] = child,
             ["elementB"] = "-z",
             ["jointId"] = joint,
+            ["strengthCheckId"] = strength,
+            ["motionId"] = motion,
             ["poses"] = $"|{joint}:50:1",
             ["datumId"] = datum,
             ["sketchId"] = sketch,

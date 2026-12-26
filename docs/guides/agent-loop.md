@@ -88,6 +88,10 @@ refused, or an answer does not have its shape, the test fails.
 - **Hold a lid that slides, with `catch` = `arms` in `CutForLid` or `SetLid`.** Give `armLength`, `armWidth`, `slitWidth`, `hookLength`, `notchLength`, `notchDepth`,
   `bumpHeight` and `bumpCrest`. For a lid of about 105 by 63 mm, start with 55, 5.6, 1.6, 2, 3.2, 1.4, 1 and 0.4. Leave out all nine fields for a lid that can fall. `catches` in the
   answer of `CheckTravel` and `CheckAssemblyOrder` gives the touch and the overlap of each hook. It does not say that the arms hold the lid (ADR-0618).
+- **Read if the catch of a lid holds.** `AddStrengthCheck` takes `checkName`, `kind` = `catch`, the lid as `bodyId`, the box as `otherBodyId`, and `contentsMass` in grams for the things that lie on the
+  lid when the box is upside down. Leave it out if the person does not say it. `CheckCatch` takes the `strengthCheckId`. The lines are `falls`, `opens`, `breaks`, `contents` and `gap`. `reason`
+  names the value that decides, or what is missing. The lid needs its material and its filling: with no filling the word is `depends` at best. `unverified` names what the check supposes:
+  say it to the person (ADR-0814).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
@@ -209,7 +213,14 @@ refused, or an answer does not have its shape, the test fails.
   `{"do":"moveBy","axis":"joint:<id>","by":"10","unit":"mm"}`, from the last wanted place, and with no duration in the shortest time;
   `{"do":"turnAt","axis":"joint:<id>","speed":"60","speedUnit":"1/min"}`, until `{"do":"stop","axis":"joint:<id>"}`, with `"then":"release"` to free the motor;
   `{"do":"wait","for":"1"}`; `{"do":"together","lines":[[...],[...]]}`; `{"do":"repeat","times":"3","orders":[...]}`.
-  `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone. The app does not calculate a motion yet: say it (ADR-0808).
+  `GetMotions` gives the motions, and `missing` names each joint and each held body that is gone (ADR-0808).
+- **Check a motion.** `CheckMotion` takes `motionId`, and `volts` when the sheet of a motor has several voltages. Start it with `POST /runs`: a motor that is really late can take half a
+  minute. The answer has one line for each motor, for each joint with no motor, for each spring, and one line `contact`. Each line has its `verdict`, its `reason` and its numbers, such as the
+  highest effort and the largest lag. A motor that is too weak is `refused`, and its two efforts are in the line. For a word, the sheet of the motor needs `stallTorque`, `stallAmps`,
+  `freeSpeed`, `freeAmps`, `ratedTorque` or `ratedAmps`, `rotorInertia`, `gearRatio`, `holdFriction`, `slideFriction` and `play`, with `low` and `high` when they are known. A slider needs a
+  transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
+  has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
+  the word is `depends` or `not-verified`: say the reason. The floor is not in the calculation yet, and the line says it (ADR-0815).
 - **Give the floor and the feet.** `SetFloor` takes `height`, `normalX`, `normalY`, `normalZ` and `surface`, such as "steel", or "unknown" when nobody chose it. With a
   floor, a motion can have no held body. `SetContactShape` takes `bodyId`, `kind` ("faces", "ball" or "wheel"), the numbers in the frame of the shape, and an optional `surface`.
   A ball has `centreX`, `centreY`, `centreZ` and `radius`. A wheel also has `axisX`, `axisY`, `axisZ` and `width`. `GetFloor` gives the friction of each body. With no data sheet for the exact
@@ -242,7 +253,7 @@ refused, or an answer does not have its shape, the test fails.
   the body has no thin zone (ADR-0407).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
-  result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).
+  result, and start the calculation again. `verdict` is the word of the kept answer. `CheckMotion` has this long form. A query with no long form gives `E-RUN-QUERY` (ADR-0605, ADR-0815).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

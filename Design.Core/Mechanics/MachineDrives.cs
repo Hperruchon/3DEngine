@@ -44,7 +44,7 @@ internal static class MachineDrives
             var read = new Values(entry.Values);
             if (placeOf(motor.JointId) is { } joint)
             {
-                motors.Add(new(motor.Id, joint, motor.Reverse, [.. entry.Voltages.Select(read.Point)]));
+                motors.Add(new(motor.Id, joint, motor.Reverse, DataSheetText.Read(DataSheetResults.Find(document, motor.SheetId)!.Text).Sheet!.Kind == "stepper", [.. entry.Voltages.Select(read.Point)]));
                 // With no voltage there is no point to read, and the word of the sheet says it.
                 if (entry.Voltages.Count > 0)
                     read.NameTheRest();
@@ -116,7 +116,7 @@ internal static class MachineDrives
 
     private static LowHigh Degree => LowHigh.Exact(SineCosine.Degree);
 
-    private static double Number(string text, string from, string to) => Units.Read(null, DecimalText.Read(text), null, ValueState.Chosen, from, to).Value!.Value;
+    internal static double Number(string text, string from, string to) => Units.Read(null, DecimalText.Read(text), null, ValueState.Chosen, from, to).Value!.Value;
 
     // The values of one sheet, and what the reader found while it read: a value that is absent, not confirmed, only supposed or with no side, and a value that it could not use.
     private sealed class Values(IReadOnlyList<DataValue> values)

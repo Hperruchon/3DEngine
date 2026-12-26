@@ -175,6 +175,11 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.MotionInvalid, "Error", "MOTION"), // ADR-0808 item 1, TASK-1627
         new(DiagnosticCodes.MotionOrderInvalid, "Error", "MOTION"), // ADR-0808 item 2, TASK-1627
         new(DiagnosticCodes.MotionNoHolder, "Error", "MOTION"), // ADR-0808 item 3, TASK-1627
+        new(DiagnosticCodes.MotionNotSolved, "Warning", "MOTION"), // ADR-0815 items 3 and 6, TASK-1640
+        new(DiagnosticCodes.MotionStep, "Warning", "MOTION"), // ADR-0815 items 3 and 6, TASK-1640
+        new(DiagnosticCodes.MotionOutOfRange, "Warning", "MOTION"), // ADR-0815 items 3 and 6, TASK-1640
+        new(DiagnosticCodes.MotionNearLimit, "Warning", "MOTION"), // ADR-0815 items 3 and 6, TASK-1640
+        new(DiagnosticCodes.MotionResultNotSaved, "Warning", "MOTION"), // ADR-0815 items 3 and 6, TASK-1640
         new(DiagnosticCodes.FloorInvalid, "Error", "FLOOR"), // ADR-0810 item 1, TASK-1632
         new(DiagnosticCodes.FloorNotFound, "Error", "FLOOR"), // ADR-0810 item 1, TASK-1632
         new(DiagnosticCodes.FloorFrictionUnknown, "Warning", "FLOOR"), // ADR-0810 item 4, TASK-1632
@@ -182,6 +187,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ComponentNotFound, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
         new(DiagnosticCodes.ComponentIdInUse, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
         new(DiagnosticCodes.ComponentInvalid, "Error", "COMPONENT"), // ADR-0812 items 1 and 2, TASK-1634
+        new(DiagnosticCodes.StrengthInvalid, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
+        new(DiagnosticCodes.StrengthNotFound, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
+        new(DiagnosticCodes.StrengthIdInUse, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
         new(DiagnosticCodes.WiringPinNotFound, "Error", "WIRING"), // ADR-0813 items 2, 4 and 5, TASK-1635
         new(DiagnosticCodes.WiringSamePin, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
         new(DiagnosticCodes.WiringExists, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635

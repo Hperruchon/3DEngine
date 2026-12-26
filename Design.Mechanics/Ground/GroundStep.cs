@@ -6,7 +6,7 @@ namespace Design.Mechanics.Ground;
 // The motion of free machines that touch the ground, one step at a time (docs/design/sheets/sol-chocs-marche.md, section 6.3). It takes the forces at the middle
 // of the step. All the pushes of the step come from one solve: the contacts, the frictions of the joints and the motors. A push acts on the speed at the end of
 // the step, so a part that holds has the speed 0 and does not creep.
-public sealed class GroundStep
+public sealed class GroundStep : GroundMotion
 {
     // A point touches its plane below the first gap. A point that touched in the last step stays a contact up to the second one. In m.
     private const double Touch = 1e-7;
@@ -18,6 +18,9 @@ public sealed class GroundStep
     // A point that is deeper than this went through its plane in the step, in m. The search of its instant ends when the point is this near.
     private const double Through = -1e-9;
     private const double Arrived = 1e-8;
+
+    // Two times that are this near are the same instant for this search, in s.
+    private const double SameInstant = 1e-12;
 
     // A point that comes to its plane faster than this gets a landing, in m/s.
     private const double Closing = 1e-9;
@@ -79,6 +82,8 @@ public sealed class GroundStep
             throw new ArgumentException("The axis of a rim has the length 1, and the rim is larger than the distance of a contact.", nameof(points));
         if (!points.All(point => point.Bounce is null or (>= 0 and <= 1)))
             throw new ArgumentException("A bounce is from 0 to 1.", nameof(points));
+        if (!points.All(point => point.Edge is null ? point.Plane.Edge is null || point is { Axis: null, Radius: > 0 } : point is { Axis: null, Radius: 0, Plane.Edge: not null }))
+            throw new ArgumentException("An edge touches an edge only, and a corner or a rim does not touch an edge.", nameof(points));
         shapes = new(this.points);
         if (!joints.All(joint => joint.Group >= 0 && joint.Group < groups.Count && joint.Joint >= 0 && joint.Joint < groups[joint.Group].Linked.Moves.Count
             && groups[joint.Group].Linked.Moves[joint.Joint]) || joints.DistinctBy(joint => (joint.Group, joint.Joint)).Count() != joints.Count)
@@ -94,20 +99,20 @@ public sealed class GroundStep
     }
 
     // The weakest state of the numbers of the machine.
-    public ValueState Status { get; }
+    public override ValueState Status { get; }
 
-    public int PointCount => points.Length;
+    public override int PointCount => points.Length;
 
     // The sum of the weights, in N.
-    public double WeightSize { get; }
+    public override double WeightSize { get; }
 
     private bool Exists(GroundPart part) => part.Group >= 0 && part.Group < groups.Length && part.Part >= 0 && part.Part < groups[part.Group].Linked.PartCount;
 
     // The same machine, with another order of the shocks of one instant.
-    public GroundStep InOrder(ShockOrder other) => new(groups, points, joints, pushes, other, slow);
+    public override GroundStep InOrder(ShockOrder other) => new(groups, points, joints, pushes, other, slow);
 
     // The same machine, with a bounce in slower shocks too.
-    internal GroundStep WithSlowBounces() => new(groups, points, joints, pushes, order, GroundShock.Slowest);
+    internal override GroundStep WithSlowBounces() => new(groups, points, joints, pushes, order, GroundShock.Slowest);
 
     // The state at the start. Each group has its held part at the place of its LinkedParts. Speeds null: at rest.
     public GroundState Start(IReadOnlyList<double[]> values, IReadOnlyList<double[]>? speeds = null) => new(
@@ -126,10 +131,10 @@ public sealed class GroundStep
     public BodyMotion[][] Bodies(GroundState state) => Bodies(state.Groups);
 
     // The energy of the motion, in J.
-    public double Kinetic(GroundState state) => Kinetic(Bodies(state));
+    public override double Kinetic(GroundState state) => Kinetic(Bodies(state));
 
     // The same without the speed of the whole machine: the energy that a person who moves with its mass centre sees.
-    internal double OwnKinetic(GroundState state)
+    internal override double OwnKinetic(GroundState state)
     {
         var bodies = Bodies(state);
         var (mass, momentum) = (0.0, default(Vector3D));
@@ -142,13 +147,20 @@ public sealed class GroundStep
     }
 
     // The pieces of the step that ends at the given time, in their order. Null with the reason: the step has no answer, and the word is "not verified".
-    public List<GroundPiece>? Next(GroundState state, double end, out MotionFault? fault)
+    public override List<GroundPiece>? Next(GroundState state, double end, out MotionFault? fault)
+    {
+        var pieces = Pieces(state, end, out fault);
+        return fault is null ? pieces : null;
+    }
+
+    // The pieces before a fault too. The caller knows if a place that came to its plane is a real one (SolidStep).
+    internal List<GroundPiece> Pieces(GroundState state, double end, out MotionFault? fault)
     {
         if (!(end > state.Time && double.IsFinite(end)))
             throw new ArgumentException("A step takes more than 0 s.", nameof(end));
         fault = MotionFault.UnknownValue;
         if (Status == ValueState.Unknown)
-            return null;
+            return [];
 
         var (pieces, step, tests) = (new List<GroundPiece>(), end - state.Time, 0);
         while (state.Time < end)
@@ -156,13 +168,13 @@ public sealed class GroundStep
             if (pieces.Count == MostPieces)
             {
                 fault = MotionFault.Limits;
-                return null;
+                return pieces;
             }
             var closed = Closed(state);
             var gaps = Gaps(state.Time, Bodies(state.Groups), closed);
             var piece = Land(state, closed, out fault);
             if (fault is not null)
-                return null;
+                return pieces;
             if (piece is null)
             {
                 var whole = (MotionFault?)null;
@@ -173,7 +185,7 @@ public sealed class GroundStep
                     piece = UpToLanding(state, gaps, closed, time, step, ref tests, out fault);
                 }
                 if (piece is null)
-                    return null;
+                    return pieces;
                 piece = piece with { Halved = whole };
             }
             pieces.Add(piece);
@@ -183,8 +195,9 @@ public sealed class GroundStep
         return pieces;
     }
 
-    // What touches in a piece. A rim is flat when its highest point touches too. The last list says where the lowest point of a rim is, from its centre.
-    private sealed record Touching(bool[] Closed, bool[] Flat, Vector3D[] Low)
+    // What touches in a piece. A rim is flat when its highest point touches too. Low says where the lowest point of a rim is, from its centre. Under: how far below
+    // its plane a point that goes away starts, in m. Its gap is from there, and not an arrival.
+    private sealed record Touching(bool[] Closed, bool[] Flat, Vector3D[] Low, double[] Under)
     {
         public bool IsOnEdge(int point) => Low[point] != default;
     }
@@ -192,11 +205,13 @@ public sealed class GroundStep
     private Touching Closed(GroundState state)
     {
         var (bodies, count) = (Bodies(state.Groups), points.Length);
-        var (closed, flat, low) = (new bool[count], new bool[count], new Vector3D[count]);
+        var (closed, flat, low, under) = (new bool[count], new bool[count], new Vector3D[count], new double[count]);
         for (var i = 0; i < count; i++)
         {
             var (lowest, last) = (shapes.At(i, GroundShapes.Lowest, state.Time, bodies), state.Contacts[i]);
             closed[i] = lowest.Gap <= Touch ? !last.IsLeaving || shapes.Speed(i, lowest, state.Time, bodies) <= 0 : last.IsClosed && lowest.Gap < StillTouch;
+            if (!closed[i])
+                under[i] = Math.Min(0, lowest.Gap);
             if (!closed[i] || !shapes.IsRim(i))
                 continue;
             var highest = lowest.Gap + shapes.Spread(i, state.Time, bodies);
@@ -204,7 +219,7 @@ public sealed class GroundStep
             if (!flat[i])
                 low[i] = lowest.Place - shapes.Centre(i, bodies);
         }
-        return new(closed, flat, low);
+        return new(closed, flat, low, under);
     }
 
     // A piece that ends at the given time, or at the instant when the first open point comes to its plane (section 6.4). A point can go in and come out in one
@@ -228,6 +243,14 @@ public sealed class GroundStep
         }
         fault = MotionFault.Limits;
         return null;
+    }
+
+    // Where each part is at a part of a piece from 0 to 1, without the correction at its end.
+    internal BodyMotion[][] Along(GroundPiece piece, double part)
+    {
+        double[][] first = [.. piece.Start.Groups.Select(group => group.Speeds)], last = [.. piece.End.Groups.Select(group => group.Speeds)];
+        var speeds = Mean(first, [.. first.Zip(last, (one, two) => one.Zip(two, (from, to) => from + (to - from) * part).ToArray())]);
+        return Bodies(Moved(piece.Start.Groups, speeds, part * (piece.End.Time - piece.Start.Time)));
     }
 
     // The way of a piece: each speed changes in a straight line. The correction at its end comes little by little, so its two ends have the gaps of the step.
@@ -286,7 +309,7 @@ public sealed class GroundStep
 
         // The gap is above 0 at the first time and below it at the last one. A straight line between them gives the next trial, and each third trial is the middle.
         var (low, lowGap, high, highGap) = (state.Time, gaps.Min(), end, Nearest(piece, after));
-        for (var trial = 1; trial <= MostTrials; trial++)
+        for (var trial = 1; trial <= MostTrials && high - low > SameInstant; trial++)
         {
             var time = trial % 3 == 0 ? (low + high) / 2 : low + (high - low) * (lowGap / (lowGap - highGap));
             if (!(time > low && time < high))
@@ -301,6 +324,10 @@ public sealed class GroundStep
             else
                 (high, highGap) = (time, gap);
         }
+
+        // The correction at the end of the piece can move the point away again, so no end has a gap near 0. The next piece starts just before, with no correction left.
+        if (low > state.Time && lowGap < StillTouch)
+            return Piece(state, closed, low, whole, out after, out fault);
         fault = MotionFault.Limits;
         return null;
     }
@@ -880,7 +907,7 @@ public sealed class GroundStep
 
     // How far each open point is over its plane, in m.
     private double[] Gaps(double time, BodyMotion[][] bodies, Touching closed) => [.. points.Select((_, i) =>
-        Open(i, time, bodies, closed)?.Gap - (closed.IsOnEdge(i) ? StillTouch / 2 : 0) ?? double.PositiveInfinity)];
+        Open(i, time, bodies, closed)?.Gap - (closed.IsOnEdge(i) ? StillTouch / 2 : closed.Under[i]) ?? double.PositiveInfinity)];
 
     // How fast each gap grows, in m/s.
     private double[] GapSpeeds(double time, BodyMotion[][] bodies, Touching closed) =>

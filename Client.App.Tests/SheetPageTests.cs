@@ -211,8 +211,8 @@ public sealed class SheetPageTests
 
     private static void Frame(WindowUi ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, params InputSample[] samples)
     {
-        ui.ShowSheets(record is null ? [] : [record]);
-        ui.ShowPage(sheet, false);
+        ui.Pieces.DrawingPage.ShowSheets(record is null ? [] : [record]);
+        ui.Pieces.DrawingPage.ShowPage(sheet, false);
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
@@ -221,8 +221,8 @@ public sealed class SheetPageTests
     // the values that it sent until then.
     private static void ReadComes(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record)
     {
-        ui.ShowSheets([record]);
-        ui.ShowPage(sheet, true);
+        ui.Pieces.DrawingPage.ShowSheets([record]);
+        ui.Pieces.DrawingPage.ShowPage(sheet, true);
         ui.Route([]);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
         Frame(ui, display, sheet, record);
@@ -268,14 +268,14 @@ public sealed class SheetPageTests
 
         Frame(ui, display, sheet, record);
         BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
-        Assert.True(ui.PageOpen);
-        var paper = ui.PagePaper ?? throw new InvalidOperationException("No paper.");
+        Assert.True(ui.Pieces.PageOpen);
+        var paper = ui.Pieces.DrawingPage.PagePaper ?? throw new InvalidOperationException("No paper.");
         var free = ui.FreePart();
         Assert.True(paper.Rectangle.X >= (free.X0 + 1) / 2 * display.X && paper.Rectangle.Z <= (free.X1 + 1) / 2 * display.X, $"The paper {paper.Rectangle} leaves the free part {free}.");
 
         BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
-        Assert.False(ui.PageOpen);
-        Assert.Null(ui.PagePaper);
+        Assert.False(ui.Pieces.PageOpen);
+        Assert.Null(ui.Pieces.DrawingPage.PagePaper);
     }
 
     // Item 2: a tap on a view selects it and shows its actions: "Remove" removes it, a switch of its lines sets them, "Scale" opens
@@ -288,31 +288,31 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         var top = sheet.Views[1];
         ui.TakeActions();
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X, top.Y));
-        Assert.Equal(top.ViewId, ui.PageView);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.HiddenLinesLabel))));
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X, top.Y));
+        Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.PageView);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.HiddenLinesLabel))));
         Assert.Equal([new SheetLinesAction(record.Id, top.ViewId, false, true)], ui.TakeActions());
 
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.ScaleViewLabel))));
-        Assert.Equal(top.ViewId, ui.SheetPadShown?.View);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SheetPadItem("1:1"))));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SheetPadItem(WindowUi.SheetPadApply))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.ScaleViewLabel))));
+        Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.SheetPadShown?.View);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.SheetPadItem("1:1"))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.SheetPadItem(DrawingPage.SheetPadApply))));
         Assert.Equal([new ScaleSheetAction(1, 1, record.Id, top.ViewId)], ui.TakeActions().OfType<ScaleSheetAction>());
 
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.RemoveViewLabel))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.RemoveViewLabel))));
         Assert.Equal([new SheetRemoveAction(record.Id, top.ViewId)], ui.TakeActions());
-        Assert.Null(ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X, top.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.GoToLabel))));
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X, top.Y));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.GoToLabel))));
         Assert.Equal([new FlatViewAction(FlatView.Top), new FrameAction()], ui.TakeActions());
-        Assert.False(ui.PageOpen);
+        Assert.False(ui.Pieces.PageOpen);
     }
 
     // Item 5 (D5 B): a tap on the free paper marks the place and offers the six views; a view gives the action at the millimetres
@@ -325,7 +325,7 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
@@ -333,18 +333,18 @@ public sealed class SheetPageTests
         // A pointer gives whole pixels, so the tap is on the pixel nearest to the point of 80 by 80 millimetres, and the place
         // is within half a pixel of that point. Until TASK-0420 the test tapped between two pixels and took 0.5 millimetres as
         // its limit; a paper that started 0.68 pixels from a whole pixel put the place 0.6 millimetres away.
-        var paper = ui.PagePaper!.Value;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value;
         var point = paper.Pixel(80, 80);
         var at = new Vector2(MathF.Round(point.X), MathF.Round(point.Y));
         Tap(ui, display, sheet, record, at);
-        var place = ui.PagePlace ?? throw new InvalidOperationException("No place.");
+        var place = ui.Pieces.DrawingPage.PagePlace ?? throw new InvalidOperationException("No place.");
         var (x, y) = paper.Millimetres(at);
         Assert.Equal(x, place.X, 3);
         Assert.Equal(y, place.Y, 3);
         Assert.True(Math.Abs(place.X - 80) <= 0.5 / paper.Scale && Math.Abs(place.Y - 80) <= 0.5 / paper.Scale, $"The place {place} is more than half a pixel from 80 by 80.");
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem("Place Bottom"))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem("Place Bottom"))));
         Assert.Equal([new SheetAddAtAction(record.Id, FlatView.Bottom, place.X, place.Y)], ui.TakeActions());
-        Assert.Null(ui.PagePlace);
+        Assert.Null(ui.Pieces.DrawingPage.PagePlace);
     }
 
     // Item 3 (finding V202 of the codebase review of 2026-11-18 (b), TASK-0415): a read that comes without the dragged view ends
@@ -357,36 +357,36 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
-        var paper = ui.PagePaper!.Value;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value;
         var top = sheet.Views[1];
         var from = paper.Pixel(top.X, top.Y);
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.None, PointerPhase.Move, 0));
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.Left, PointerPhase.Down, 10_000_000));
         Frame(ui, display, sheet, record, Pointer(from + new Vector2(20f, 0f), PointerButtons.Left, PointerPhase.Move, 20_000_000));
-        Assert.True(ui.PageDragging);
+        Assert.True(ui.Pieces.DrawingPage.PageDragging);
 
         Assert.Equal("Removed the view. Undo gives it back.", new SheetActions(host.Session).Remove(record.Id, top.ViewId));
         var (removed, removedRecord) = await Read(host);
         Assert.DoesNotContain(removed.Views, view => view.ViewId == top.ViewId);
         Frame(ui, display, removed, removedRecord, Pointer(from + new Vector2(40f, 0f), PointerButtons.Left, PointerPhase.Move, 30_000_000));
-        Assert.False(ui.PageDragging);
+        Assert.False(ui.Pieces.DrawingPage.PageDragging);
         Frame(ui, display, removed, removedRecord, Pointer(from + new Vector2(60f, 0f), PointerButtons.Left, PointerPhase.Move, 40_000_000));
         Frame(ui, display, removed, removedRecord, Pointer(from + new Vector2(60f, 0f), PointerButtons.Left, PointerPhase.Up, 50_000_000));
         Frame(ui, display, removed, removedRecord);
 
         Assert.Empty(ui.TakeActions().OfType<SheetMoveAction>());
-        Assert.Null(ui.PageView);
-        Assert.Null(ui.PagePlace);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PagePlace);
         Assert.Null(SheetPage.Drag(removed, top.ViewId, 1, 1, true, false));
 
         // The next tap acts again: it selects the front view.
         var front = removed.Views[0];
         Tap(ui, display, removed, removedRecord, paper.Pixel(front.X, front.Y));
-        Assert.Equal(front.ViewId, ui.PageView);
+        Assert.Equal(front.ViewId, ui.Pieces.DrawingPage.PageView);
     }
 
     // Finding V215 of the codebase review of 2026-11-20 (TASK-0426): a frame with no paper ("Reading the sheet") ends the active
@@ -400,17 +400,17 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
-        var paper = ui.PagePaper!.Value;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value;
         var top = sheet.Views[1];
         var from = paper.Pixel(top.X, top.Y);
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.None, PointerPhase.Move, 0));
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.Left, PointerPhase.Down, 10_000_000));
         Frame(ui, display, sheet, record, Pointer(from + new Vector2(20f, 0f), PointerButtons.Left, PointerPhase.Move, 20_000_000));
-        Assert.True(ui.PageDragging);
+        Assert.True(ui.Pieces.DrawingPage.PageDragging);
 
         // A frame with no read, then the read after a remove of the dragged view.
         Frame(ui, display, null, record, Pointer(from + new Vector2(40f, 0f), PointerButtons.Left, PointerPhase.Move, 30_000_000));
@@ -419,13 +419,13 @@ public sealed class SheetPageTests
         Frame(ui, display, removed, removedRecord, Pointer(from + new Vector2(60f, 0f), PointerButtons.Left, PointerPhase.Move, 40_000_000));
         Frame(ui, display, removed, removedRecord, Pointer(from + new Vector2(60f, 0f), PointerButtons.Left, PointerPhase.Up, 50_000_000));
         Frame(ui, display, removed, removedRecord);
-        Assert.False(ui.PageDragging);
+        Assert.False(ui.Pieces.DrawingPage.PageDragging);
         Assert.Empty(ui.TakeActions().OfType<SheetMoveAction>());
-        Assert.Null(ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
 
         var front = removed.Views[0];
         Tap(ui, display, removed, removedRecord, paper.Pixel(front.X, front.Y));
-        Assert.Equal(front.ViewId, ui.PageView);
+        Assert.Equal(front.ViewId, ui.Pieces.DrawingPage.PageView);
     }
 
     // Item 3: a drag of the front view gives one aligned move; a drag of the top view slides on the vertical line; with Shift the
@@ -438,11 +438,11 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
-        var paper = ui.PagePaper!.Value;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value;
         var (front, top) = (sheet.Views[0], sheet.Views[1]);
         var step = new Vector2(20f, -10f);
 
@@ -474,34 +474,34 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
         KeySample Key(InputKey key) => new(key, true, KeyModifiers.None, 0);
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(sheet.Views[0].X, sheet.Views[0].Y));
-        ui.ShowSheets([record]);
-        ui.ShowPage(sheet, false);
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(sheet.Views[0].X, sheet.Views[0].Y));
+        ui.Pieces.DrawingPage.ShowSheets([record]);
+        ui.Pieces.DrawingPage.ShowPage(sheet, false);
         Assert.DoesNotContain(ui.Route([Key(InputKey.Escape), Key(InputKey.Digit1)]), sample => sample is KeySample);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
-        Assert.Null(ui.PageView);
-        Assert.True(ui.PageOpen);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
+        Assert.True(ui.Pieces.PageOpen);
         Assert.DoesNotContain(ui.TakeActions(), action => action is FlatViewAction);
         Frame(ui, display, sheet, record, Key(InputKey.Escape));
-        Assert.False(ui.PageOpen);
+        Assert.False(ui.Pieces.PageOpen);
 
-        ui.OpenSheetPad([FlatView.Front], Plate);
+        ui.Pieces.DrawingPage.OpenSheetPad([FlatView.Front], Plate);
         Assert.DoesNotContain(ui.Route([Key(InputKey.Escape)]), sample => sample is KeySample);
-        Assert.Null(ui.SheetPadShown);
-        ui.OpenSheetPad([FlatView.Front], Plate);
-        ui.OpenPage();
+        Assert.Null(ui.Pieces.DrawingPage.SheetPadShown);
+        ui.Pieces.DrawingPage.OpenSheetPad([FlatView.Front], Plate);
+        ui.Pieces.DrawingPage.OpenPage();
         ui.Pieces.StartSheet.Show(["plate"], projects: true);
         Frame(ui, display, sheet, record, Key(InputKey.Enter));
-        Assert.Null(ui.SheetPadShown);
+        Assert.Null(ui.Pieces.DrawingPage.SheetPadShown);
         Assert.DoesNotContain(ui.TakeActions(), action => action is CreateSheetAction);
         ui.Pieces.StartSheet.Hide();
-        Assert.False(ui.PageOpen);
+        Assert.False(ui.Pieces.PageOpen);
     }
 
     // Finding V203 of the codebase review of 2026-11-18 (b) (TASK-0416): the Escape that closes the pad of a sheet or cancels a
@@ -514,7 +514,7 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         var top = sheet.Views[1];
@@ -524,27 +524,27 @@ public sealed class SheetPageTests
             Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, false, KeyModifiers.None, 2));
         }
 
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(top.X, top.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.ScaleViewLabel))));
-        Assert.NotNull(ui.SheetPadShown);
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(top.X, top.Y));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.ScaleViewLabel))));
+        Assert.NotNull(ui.Pieces.DrawingPage.SheetPadShown);
         Escape();
-        Assert.Null(ui.SheetPadShown);
-        Assert.Equal(top.ViewId, ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.SheetPadShown);
+        Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.PageView);
 
         ui.OpenDistancePad(Body.Id, 10);
         Frame(ui, display, sheet, record);
         Assert.NotNull(ui.Pad);
         Escape();
         Assert.Null(ui.Pad);
-        Assert.Equal(top.ViewId, ui.PageView);
+        Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.PageView);
 
         Escape();
-        Assert.Null(ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
         ui.OpenDistancePad(Body.Id, 10);
         Frame(ui, display, sheet, record);
         Escape();
         Assert.Null(ui.Pad);
-        Assert.True(ui.PageOpen);
+        Assert.True(ui.Pieces.PageOpen);
     }
 
     // Finding V206 of the codebase review of 2026-11-18 (b) (TASK-0416): two changes of one view before the read keep the first.
@@ -558,17 +558,17 @@ public sealed class SheetPageTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
         ui.TakeActions();
-        var paper = ui.PagePaper!.Value;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value;
         var top = sheet.Views[1];
         var (hidden, centre) = (top.HiddenLines, top.CentreLines);
 
         Tap(ui, display, sheet, record, paper.Pixel(top.X, top.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.HiddenLinesLabel))));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.CentreLinesLabel))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.HiddenLinesLabel))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.CentreLinesLabel))));
         Assert.Equal(
             [new SheetLinesAction(record.Id, top.ViewId, !hidden, centre), new SheetLinesAction(record.Id, top.ViewId, !hidden, !centre)],
             ui.TakeActions().OfType<SheetLinesAction>());
@@ -584,9 +584,9 @@ public sealed class SheetPageTests
 
         ReadComes(ui, display, sheet, record);
         Tap(ui, display, sheet, record, paper.Pixel(top.X, top.Y));
-        if (ui.PageView != top.ViewId)
+        if (ui.Pieces.DrawingPage.PageView != top.ViewId)
             Tap(ui, display, sheet, record, paper.Pixel(top.X, top.Y));
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.HiddenLinesLabel))));
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.HiddenLinesLabel))));
         Assert.Equal([new SheetLinesAction(record.Id, top.ViewId, !hidden, centre)], ui.TakeActions().OfType<SheetLinesAction>());
 
         // Finding E225 (TASK-0416): a drag that comes back to the place of the view sends no move.
@@ -594,7 +594,7 @@ public sealed class SheetPageTests
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.None, PointerPhase.Move, 0));
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.Left, PointerPhase.Down, 10_000_000));
         Frame(ui, display, sheet, record, Pointer(at + new Vector2(0f, -20f), PointerButtons.Left, PointerPhase.Move, 20_000_000));
-        Assert.True(ui.PageDragging);
+        Assert.True(ui.Pieces.DrawingPage.PageDragging);
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.Left, PointerPhase.Move, 30_000_000));
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.Left, PointerPhase.Up, 40_000_000));
         Frame(ui, display, sheet, record);
@@ -615,10 +615,10 @@ public sealed class SheetPageTests
         var display = new Vector2(width, height);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
-        var paper = ui.PagePaper!.Value;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value;
         var front = sheet.Views[0];
         void Escape()
         {
@@ -628,28 +628,28 @@ public sealed class SheetPageTests
 
         void Same(string state)
         {
-            var now = ui.PagePaper!.Value;
+            var now = ui.Pieces.DrawingPage.PagePaper!.Value;
             Assert.True(now.Rectangle == paper.Rectangle, $"{state}: the paper is at {now.Rectangle}, and it was at {paper.Rectangle}.");
         }
 
         Tap(ui, display, sheet, record, paper.Pixel(front.X, front.Y));
-        Assert.Equal(front.ViewId, ui.PageView);
+        Assert.Equal(front.ViewId, ui.Pieces.DrawingPage.PageView);
         Same("a selected view");
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.SectionLabel))));
-        Assert.NotNull(ui.PageSection);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.SectionLabel))));
+        Assert.NotNull(ui.Pieces.DrawingPage.PageSection);
         Same("a section");
         Escape();
         Escape();
         Assert.Null(SheetPage.Hit(sheet, (40, 260)));
         Tap(ui, display, sheet, record, paper.Pixel(40, 260));
-        Assert.NotNull(ui.PagePlace);
+        Assert.NotNull(ui.Pieces.DrawingPage.PagePlace);
         Same("the views to place");
         Escape();
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.PageItem(WindowUi.ExportSheetLabel))));
-        Assert.True(ui.ExportOpen);
+        Tap(ui, display, sheet, record, Middle(Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel))));
+        Assert.True(ui.Pieces.DrawingPage.ExportOpen);
         Same("the formats");
-        ui.ShowSheets([record]);
-        ui.ShowPage(sheet, true);
+        ui.Pieces.DrawingPage.ShowSheets([record]);
+        ui.Pieces.DrawingPage.ShowPage(sheet, true);
         ui.Route([]);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
         Same("a pending read");
@@ -669,14 +669,14 @@ public sealed class SheetPageTests
         BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
         Frame(ui, display, sheet, record);
 
-        Assert.True(ui.PageOpen);
+        Assert.True(ui.Pieces.PageOpen);
         Assert.Null(ui.ItemRectangle(StartSheet.OpenItem));
-        var paper = ui.PagePaper!.Value.Rectangle;
+        var paper = ui.Pieces.DrawingPage.PagePaper!.Value.Rectangle;
         Assert.True(paper.X >= 16 && paper.Z <= 390 - 16 && paper.Z - paper.X > 300, $"The paper {paper} does not fit the width.");
-        Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(sheet.Views[0].X, sheet.Views[0].Y));
-        foreach (var label in new[] { WindowUi.PageCloseLabel, WindowUi.GoToLabel, WindowUi.ScaleViewLabel, WindowUi.RemoveViewLabel })
+        Tap(ui, display, sheet, record, ui.Pieces.DrawingPage.PagePaper!.Value.Pixel(sheet.Views[0].X, sheet.Views[0].Y));
+        foreach (var label in new[] { DrawingPage.PageCloseLabel, DrawingPage.GoToLabel, DrawingPage.ScaleViewLabel, DrawingPage.RemoveViewLabel })
         {
-            var box = Item(ui, WindowUi.PageItem(label));
+            var box = Item(ui, DrawingPage.PageItem(label));
             Assert.True(box.X >= 0 && box.Z <= 390 && box.W <= 844 && box.W - box.Y >= WindowUi.MinimumControlHeight - 0.5f, $"{label} {box} is out of the display or lower than 44 pixels.");
             Assert.True(box.W <= paper.Y, $"{label} {box} is on the paper {paper}.");
         }

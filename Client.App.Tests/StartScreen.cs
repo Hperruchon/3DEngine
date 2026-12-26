@@ -121,9 +121,14 @@ internal sealed class StartScreen : IDisposable
     private UiDrawData _data = UiDrawData.Empty;
     private ulong _time;
 
-    public StartScreen(bool phone)
+    // The joints and the screws of a project that the screen opened.
+    private readonly SessionJoints? _joints;
+    private readonly ConstraintScene? _constraints;
+    private readonly ScrewsInfo? _screws;
+
+    public StartScreen(bool phone, string? open = null, Design.Core.Assets.IAssetSource? assets = null)
     {
-        _host = new LocalSessionHost(_geometry);
+        _host = new LocalSessionHost(_geometry, assets, forks: () => new ManifoldGeometryBackend(), open: open);
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
         _phone = phone;
         (Width, Height) = phone ? (384u, 823u) : (1440u, 900u);
@@ -135,7 +140,7 @@ internal sealed class StartScreen : IDisposable
         }
 
         var session = _host.Session;
-        Steps.Seed(Array.Empty<string>());
+        Steps.Seed(session.Read<IReadOnlyList<(string, Guid?, Guid)>>((document, _) => [.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]).GetAwaiter().GetResult());
         _owned.Add(_host.Subscribe(Steps.Take));
         _bodies = new Bodies(_host);
         Ui = Own(new WindowUi(string.Empty, Document.Millimetre, phone));
@@ -146,9 +151,20 @@ internal sealed class StartScreen : IDisposable
         _projects = new ProjectFiles(_host, _files, port);
         _dispatch = new WindowDispatch(new WindowParts(_host, _bodies, port, Ui, Actions, Line, Steps, new TurnActions(session), _sketches, Sketch,
             Own(new SessionSheets(_host)), new SheetActions(session), new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null),
-            Projects: _projects, Document: _files));
+            Projects: _projects, Document: _files, Desk: _host));
         Ui.Pieces.SizeLabels.OnPart = (x, y) => Under(x, y) is not null;
-        SessionScreen.ShowStartHome(Ui, _files);
+        if (open is null)
+        {
+            SessionScreen.ShowStartHome(Ui, _files);
+        }
+        else
+        {
+            _joints = Own(new SessionJoints(_host));
+            _joints.Apply();
+            _constraints = ConstraintMarks.Read(session, [.. _joints.Live]).GetAwaiter().GetResult();
+            _screws = ScrewMarks.Read(session).GetAwaiter().GetResult();
+        }
+
         Frames(4);
     }
 
@@ -245,12 +261,72 @@ internal sealed class StartScreen : IDisposable
         Preview = _shape.Preview(Camera, Width, Height)?.Labels.Single().Text;
         Start.Drawing = Preview is not null;
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
+        Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
+        // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
+        if (Ui.Pieces.HistoryList.Open)
+            Ui.Pieces.HistoryList.Show(HistorySteps.OfProject(HistorySteps.Project(_host.Session, Steps.Done).GetAwaiter().GetResult(), Query<Design.Core.Queries.FeaturesInfo>(new Design.Core.Queries.GetFeaturesQuery()), _bodies.LiveBodies, _sketches.Live), waits: false);
+        if (_joints is not null)
+        {
+            Ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(_joints.Live, _bodies.LiveBodies, _joints.Groups));
+            Ui.Pieces.AssemblyMarks.ShowConstraints(ConstraintMarks.Layout(Camera, Width, Height, _joints.Live, _bodies.LiveBodies, _bodies.PlacementOf, _constraints, Actions.Selection));
+            Ui.Pieces.AssemblyMarks.ShowScrews(ScrewMarks.Layout(Camera, Width, Height, _screws));
+        }
+
+        // Row B2.13 (TASK-0680): the proposal of the assistant, its preview, and the end of an accept.
+        var panel = Ui.Pieces.ProposalPanel;
+        if (_dispatch.ProposalAccept is { IsCompleted: true } done)
+        {
+            var outcome = done.GetAwaiter().GetResult();
+            panel.Say(outcome is { State: "accepted", Count: > 0 } ? outcome.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved) : outcome.Text, outcome.State == "accepted" ? Steps.LogCount : null);
+            _dispatch.ProposalAccept = null;
+        }
+
+        var cards = _host.Waiting();
+        var preview = cards is [{ } waiting, ..] ? _host.Preview(waiting.Id) : null;
+        (_dispatch.Cards, _dispatch.ShownPreview, panel.Listeners) = (cards, preview, 1);
+        Ui.Pieces.ProposalView.Show(preview);
+        panel.Part = Actions.Selection is { } picked && _bodies.LiveBodies.Any(body => body.Id == picked) ? Around(picked) : null;
         _data = Ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, _bodies.LiveBodies, Actions.Selection, new DocumentLine("Sans nom", Line.Text, Files: true), strokes,
             new SketchPanel(_sketches.Live, active, Sketch.Tool.Kind, Sketch.Tool.Last is not null, Sketch.Tool.Selection, Sketch.Message),
-            values: SessionScreen.EdgeValuesOf(Actions, _bodies.LiveBodies, _bodies.KeyOf, _sketches.Live, Camera, Width, Height, Document.Millimetre),
+            proposals: cards, values: SessionScreen.EdgeValuesOf(Actions, _bodies.LiveBodies, _bodies.KeyOf, _sketches.Live, Camera, Width, Height, Document.Millimetre),
             sketchValues: SessionScreen.SketchValuesOf(Sketch, _sketches.Live, Camera, Width, Height, Document.Millimetre));
         _dispatch.Apply(Ui.TakeActions(), _bodies.LiveBodies);
         _time += 16;
+    }
+
+    // The orders of an assistant, which wait for the answer of the person, with their preview.
+    public Guid Offer(string summary, params Command[] commands)
+    {
+        var names = new HashSet<string>(typeof(Command).GetProperties().Select(member => member.Name), StringComparer.Ordinal);
+        var texts = commands.Select(command => (new Design.Core.Proposing.ProposedCommand(command.Name, 1,
+            command.GetType().GetProperties().Where(member => !names.Contains(member.Name)).ToDictionary(member => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(member.Name),
+                member => System.Text.Json.JsonSerializer.SerializeToElement(member.GetValue(command))), command.CommandId, null), command)).ToList();
+        var id = _host.Session.Read((document, _) => _host.Proposals.Add(summary, texts, document)!.Id).GetAwaiter().GetResult();
+        Look(id);
+        return id;
+    }
+
+    // Waits for the preview of the version of now.
+    public void Look(Guid proposal)
+    {
+        _host.Proposals.Preview(proposal).Wait(TimeSpan.FromSeconds(20));
+        Frames(4);
+    }
+
+    // The end of the accept that a press started.
+    public void Answered()
+    {
+        _dispatch.ProposalAccept?.Wait(TimeSpan.FromSeconds(20));
+        Frames(4);
+    }
+
+    public string? ReasonOf(Guid proposal) => _host.Proposals.Find(proposal) is { } found ? $"{found.State} {found.Answer?.Reason} {found.Answer?.Text}".Trim().Replace("  ", " ") : null;
+
+    private Vector4 Around(Guid body)
+    {
+        var (min, max) = _bodies.BoxOf(body)!.Value;
+        var ends = new[] { min.X, max.X }.SelectMany(x => new[] { min.Y, max.Y }.SelectMany(y => new[] { Place(x, y, min.Z), Place(x, y, max.Z) })).ToList();
+        return new Vector4(ends.Min(at => at.X), ends.Min(at => at.Y), ends.Max(at => at.X), ends.Max(at => at.Y));
     }
 
     // The size of the shape under the finger.
@@ -299,7 +375,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && item.StartsWith("Pr", StringComparison.Ordinal) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }

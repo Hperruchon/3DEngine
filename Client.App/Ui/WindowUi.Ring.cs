@@ -6,29 +6,10 @@ using Client.Core.Sketching;
 namespace Client.App.Ui;
 
 // Row B2.8 (TASK-0673, ADR-0309): the ring of tools around a selected body, a sketch and a part (ADR-0081, ADR-0086, ADR-0174) went away.
-// Window/ToolRing.cs opens around the finger in its place. This file keeps what other places still use: the tools by their label, until the
-// commands leave the old window, and the circle that the arc of a proposal follows (ADR-0092), until row B2.13.
+// Window/ToolRing.cs opens around the finger in its place. This file keeps the tools by their label, until the
+// commands leave the old window.
 internal sealed unsafe partial class WindowUi
 {
-    // The width of the band of the arc of a proposal.
-    public const float RingBand = 68f;
-
-    // The circle of the arc of a proposal: its centre and its inner radius.
-    internal sealed record RingLayout(Vector2 Centre, float Inner)
-    {
-        public float Outer => Inner + RingBand;
-    }
-
-    // The circle on a landscape display: its inner radius is a third of the height, at least 160 pixels, and less when the height between the
-    // top and the anchors is small, but at least 100.
-    internal static RingLayout Layout(Vector2 display, float middle, Vector4 inset = default, float anchorsTop = float.MaxValue)
-    {
-        var height = Math.Min(display.Y - inset.W, anchorsTop - 8f) - inset.Y;
-        var inner = Math.Min(Math.Clamp(display.Y / 3f, 160f, 375f), Math.Max(100f, (height / 2f) - RingBand - 16f));
-        var reach = inner + RingBand + 16f;
-        return new RingLayout(new Vector2(middle, Math.Clamp(display.Y / 2f, reach, Math.Max(reach, display.Y - reach))), inner);
-    }
-
     // Finding V135 of the codebase review of 2026-11-07 (c) (TASK-0281): a release over a window belongs to the window. While an
     // item of a window is active, ImGui counts the window as not hovered unless the flag says so, so until TASK-0281 the ring,
     // the rows and the chips took a release over a row of a window too, and one tap gave two actions.

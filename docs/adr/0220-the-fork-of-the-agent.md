@@ -19,7 +19,7 @@ affects:
   - Design.Api.Http/DesignSurface.cs
   - Client.Desktop/HostedSession.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Fixed.cs
   - Design.Tests/Http/AgentForkTests.cs
   - Client.App.Tests/AgentForkWindowTests.cs
@@ -137,3 +137,4 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 - 2026-12-19 · TASK-0599 · No decision changes. Item 2 states the second backend that a replay holds until its end (finding
   E270), and `AgentForkTests` holds the count.
 - 2026-12-24 · TASK-0645 · Item 3: the test of the limit on the shelf is gone (ADR-0290 item 3).
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

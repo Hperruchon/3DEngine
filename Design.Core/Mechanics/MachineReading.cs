@@ -66,6 +66,8 @@ internal sealed record MachineReading(
 
         BodyMass? Mass(double? grams, InertiaMatrix? inertia)
             => grams is { } known && inertia is { } about && info.Centre is { } centre
+                // No body has an inertia about one line that is larger than the sum of the two others: the shape has a fault that nobody saw.
+                && 2 * Math.Max(about.Xx, Math.Max(about.Yy, about.Zz)) <= (about.Xx + about.Yy + about.Zz) * (1 + 1e-9)
                 ? new(known / 1000, new Vector3D(centre.X, centre.Y, centre.Z) * 1e-3, new(about.Xx, about.Yy, about.Zz, about.Xy, about.Xz, about.Yz)) : null;
     }
 }

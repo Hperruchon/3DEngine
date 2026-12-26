@@ -184,16 +184,13 @@ public sealed class PersonContextWindowTests
 
         Frames(ui, [Card([target])], Lines);
         Assert.Equal(4, ui.TargetStrokes);
-        Assert.Equal(WindowUi.QuestionText, ui.ProposalTexts[WindowUi.ProposalQuestionItem]);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalCountItem));
-        Assert.Equal(WindowUi.QuestionAcceptLabel, ui.AcceptShown);
-        Assert.Equal(("Wrong piece", "wrong-target"), WindowUi.RejectReasons[0]);
+        Assert.Equal("Is this the correct part?", ui.Pieces.ProposalPanel.Shown[ProposalPanel.QuestionItem]);
+        Assert.Equal("Yes, this one", ui.Pieces.ProposalPanel.Shown[ProposalPanel.AcceptItem]);
 
         Frames(ui, [Card([target], commands: 1)], Lines);
         Assert.Equal(4, ui.TargetStrokes);
-        Assert.False(ui.ProposalTexts.ContainsKey(WindowUi.ProposalQuestionItem));
-        Assert.StartsWith("1 command", ui.ProposalTexts[WindowUi.ProposalCountItem], StringComparison.Ordinal);
-        Assert.Equal(WindowUi.AcceptLabel, ui.AcceptShown);
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.QuestionItem));
+        Assert.Equal("Accept", ui.Pieces.ProposalPanel.Shown[ProposalPanel.AcceptItem]);
 
         Frames(ui, [Card([])], Lines);
         Assert.False(Card([]).IsQuestion);
@@ -204,9 +201,9 @@ public sealed class PersonContextWindowTests
     public void The_Accept_Of_A_Question_Says_It_Is_Answered()
     {
         var answered = new ProposalOutcome("accepted", 0, 0);
-        Assert.Equal(ProposalOutcome.AnsweredText, answered.Text);
-        Assert.Equal(ProposalOutcome.AnsweredText, answered.AppliedText("Panel"));
-        Assert.Equal("Applied · Panel rebuilt", new ProposalOutcome("accepted", 1, 1).AppliedText("Panel"));
+        Assert.Equal(WindowTexts.Say("proposal.answered"), answered.Text);
+        Assert.Equal(WindowTexts.Say("proposal.answered"), answered.AppliedText("Panel"));
+        Assert.Equal("Proposal accepted: Panel changed.", new ProposalOutcome("accepted", 1, 1).AppliedText("Panel"));
     }
 
     // The acceptance of row R39 (ADR-0213 item 8), with a scripted agent: the person selects the panel, the window sends the context,
@@ -285,7 +282,7 @@ public sealed class PersonContextWindowTests
                 var version = await surface.Host.Session.Read((document, _) => document.Version);
                 var answered = await desk.Accept(question, null);
                 Assert.Equal(("accepted", 0, 0), (answered.State, answered.Applied, answered.Count));
-                Assert.Equal(ProposalOutcome.AnsweredText, answered.Text);
+                Assert.Equal(WindowTexts.Say("proposal.answered"), answered.Text);
                 Assert.Equal(version, await surface.Host.Session.Read((document, _) => document.Version));
                 Assert.Empty(desk.Waiting());
             }

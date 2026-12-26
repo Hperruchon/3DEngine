@@ -33,5 +33,3 @@ Design.Tests.Objects.ObjectFileTests.A_Planted_Fault_Gets_Its_Word_Or_Waits_For_
 
 # The window.
 Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
-Client.App.Tests.DimensionLabelsTests.No_Plate_Is_Under_The_Arc_Of_A_Proposal | Client.App
-Client.App.Tests.ProposalPlaceTests.A_Block_That_Moves_Left_Stays_Inside_The_Inner_Circle | Client.App

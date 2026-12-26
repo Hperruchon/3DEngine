@@ -352,6 +352,13 @@ public static class DiagnosticCodes
     public const string MotionOrderInvalid = "E-MOTION-ORDER-INVALID";
     public const string MotionNoHolder = "E-MOTION-NO-HOLDER";
 
+    // ADR-0815 (row S3.6, TASK-1640): the codes that the lines of CheckMotion start with.
+    public const string MotionNotSolved = "W-MOTION-NOT-SOLVED";
+    public const string MotionStep = "W-MOTION-STEP";
+    public const string MotionOutOfRange = "W-MOTION-OUT-OF-RANGE";
+    public const string MotionNearLimit = "W-MOTION-NEAR-LIMIT";
+    public const string MotionResultNotSaved = "W-MOTION-RESULT-NOT-SAVED";
+
     // ADR-0810 items 1, 2 and 4 (row S7.5, TASK-1632): the floor of the project and the contact shape of a body.
     public const string FloorInvalid = "E-FLOOR-INVALID";
     public const string FloorNotFound = "E-FLOOR-NOT-FOUND";
@@ -371,6 +378,11 @@ public static class DiagnosticCodes
     public const string WiringCarrier = "E-WIRING-CARRIER";
     public const string WiringLimit = "E-WIRING-LIMIT";
     public const string WiringInvalid = "E-WIRING-INVALID";
+
+    // ADR-0814 item 2 (row B5.6, TASK-1639): the commands of a question about the strength.
+    public const string StrengthInvalid = "E-STRENGTH-INVALID";
+    public const string StrengthNotFound = "E-STRENGTH-NOT-FOUND";
+    public const string StrengthIdInUse = "E-STRENGTH-ID-IN-USE";
 
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.

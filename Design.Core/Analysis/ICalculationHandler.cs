@@ -21,7 +21,11 @@ public sealed record CalculationStart(CalculationPlan? Plan, ErrorDetail? Refusa
 }
 
 // KeepAs is the name of the file in the store of results, or null for a result that no file keeps (ADR-0605 item 5).
-public sealed record CalculationPlan(CalculationInputs Inputs, string? KeepAs, Func<CalculationProgress, CancellationToken, CalculationAnswer> Work);
+public sealed record CalculationPlan(CalculationInputs Inputs, string? KeepAs, Func<CalculationProgress, CancellationToken, CalculationAnswer> Work)
+{
+    // The code that NotSaved of the run starts with, or null for a calculation that has no code of its own.
+    public string? NotSavedCode { get; init; }
+}
 
 // What the work tells while it runs: the percent, and the part of the answer that is complete. The call throws when a client stopped
 // the run, so a work that reports often also stops fast.

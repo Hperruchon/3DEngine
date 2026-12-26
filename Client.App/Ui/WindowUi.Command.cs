@@ -60,8 +60,8 @@ internal sealed unsafe partial class WindowUi
 
             commands.Add((ImportStlLabel, () => _actions.Add(new ImportStlAction())));
             // ADR-0172 item 4 (TASK-0418): the command that opens the images, also while the rows of a body hide the panel.
-            if (_imagesAvailable)
-                commands.Add((ImagesName, () => _imagesOpen = true));
+            if (Pieces.ImageControls.Available)
+                commands.Add((ImageControls.ImagesName, Pieces.ImageControls.OpenImages));
             foreach (var (label, datum) in NewSketchButtons)
                 commands.Add((label, () => _actions.Add(new NewSketchAction(datum))));
             // ADR-0099 item 4 (the redesign, slice p, TASK-0313): the controls of the panel that the rows of a selected body
@@ -137,15 +137,15 @@ internal sealed unsafe partial class WindowUi
             commands.Add((label, () => _actions.Add(new FlatViewAction(view))));
         // ADR-0167 item 2 (phase R30b, TASK-0407): the commands of a sheet, as in the net of the views.
         if (_view is { } flat)
-            commands.Add((AddViewToSheetLabel, () => _actions.Add(new AddToSheetAction([flat]))));
-        commands.Add((StandardViewsLabel, () => _actions.Add(new AddToSheetAction(SheetPlacement.Standard))));
-        if (_sheet is { Views.Count: > 0 })
-            commands.Add((ScaleSheetLabel, OpenScalePad));
+            commands.Add((DrawingPage.AddViewToSheetLabel, () => _actions.Add(new AddToSheetAction([flat]))));
+        commands.Add((DrawingPage.StandardViewsLabel, () => _actions.Add(new AddToSheetAction(SheetPlacement.Standard))));
+        if (Pieces.DrawingPage.First is { Views.Count: > 0 })
+            commands.Add((DrawingPage.ScaleSheetLabel, () => Pieces.DrawingPage.OpenScalePad()));
         // ADR-0170 item 1 (phase R30d, TASK-0412): "Export PDF", "Export SVG" and "Export DXF" of the sheet of the page.
-        if (PageSheetId is { } exported)
+        if (Pieces.DrawingPage.PageSheetId is { } exported)
         {
             foreach (var format in SheetExports.Formats)
-                commands.Add((ExportLabel(format), () => _actions.Add(new SheetExportAction(exported, format))));
+                commands.Add((DrawingPage.ExportLabel(format), () => _actions.Add(new SheetExportAction(exported, format))));
         }
         return commands;
     }

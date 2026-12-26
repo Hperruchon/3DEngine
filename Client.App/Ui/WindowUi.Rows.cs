@@ -63,7 +63,7 @@ internal sealed unsafe partial class WindowUi
     // TASK-0360): on a portrait display too, under the part.
     // ADR-0172 items 2 and 4 (TASK-0418): an open pad and open images take the place of the rows.
     private bool RowsShow(Vector2 displaySize, LiveBody? body)
-        => body is not null && !_sketchActive && _pad is null && !_imagesShown;
+        => body is not null && !_sketchActive && _pad is null && !Pieces.ImageControls.Shown;
 
     // ADR-0131 item 1: true when the rows of this frame are under the part, on a portrait display.
     private bool _rowsUnder;
@@ -90,7 +90,7 @@ internal sealed unsafe partial class WindowUi
     private void PlaceRows(Vector2 displaySize, LiveBody? body, IReadOnlyList<EdgeValues.Value>? values, IReadOnlyList<LiveBody> bodies, DocumentLine? document, IReadOnlyList<HistoryStep>? history = null)
     {
         (_rows, _rowsArea, _rowLines, _madeFrom, _rowsUnder, _hiddenTooRow) = ([], null, [], null, false, null);
-        if (!RowsShow(displaySize, body) || body is null || (Theme.Small(displaySize) && (Pieces.AnswerCard.Body is not null || Pieces.FunctionTool.Body is not null)))
+        if (!RowsShow(displaySize, body) || body is null || (Theme.Small(displaySize) && (Pieces.AnswerCard.Body is not null || Pieces.FunctionTool.Body is not null || Pieces.ProposalPanel.Open)))
         {
             _renaming = null;
             return;
@@ -111,29 +111,10 @@ internal sealed unsafe partial class WindowUi
             right = displaySize.X - 16f - _inset.Z;
             top = displaySize.Y / 2f;
             bottom -= 8f;
-            // ADR-0135 item 3 (phase R18o, TASK-0368): the sheet of a proposal is under the arc at the top, so the rows no
-            // longer end above it.
         }
         // ADR-0117 item 1: the first row is one row when the state fits after the name, else the name and a line of the state.
         _titleHeight = RowTitle(body).OneLine ? TargetSize : TargetSize + ImGui.GetTextLineHeight();
-        // TASK-0510 (phase P0.207, register entry R-0079): while a proposal waits on a portrait display, the rows do not go above
-        // the middle of the display (finding V190), so each row, the first rows too, shows only where it has room above the ring.
-        // With no room for the first row the rows do not show; the path line keeps the name of the body, and the rows come back
-        // after the accept or the reject. Until TASK-0510 the first rows always showed, so at 360 by 560 to 512 by 560 and at
-        // 360 by 640 they covered Hide, Focus and Dimensions.
-        var limited = _rowsUnder && _proposals.Count > 0;
-        if (limited && top + _titleHeight > bottom)
-        {
-            (_rowsUnder, _renaming) = (false, null);
-            return;
-        }
-
         var y = top + _titleHeight;
-        // ADR-0172 item 1 (TASK-0418): on a landscape display the rows end 8 pixels above the highest tool of the ring of the last
-        // frame that is in their column and under the first row, so each later row has room there or does not show, as a value
-        // row with no room. Until TASK-0418 the rows went on under Move in a window less than about 600 pixels wide.
-        if (!_rowsUnder && RingTopInColumn(left, right, y) is { } ringTop)
-            bottom = Math.Min(bottom, ringTop - 8f);
         // The review of Codex of v0.252 (TASK-0271): the rows end 16 pixels above the anchors, as the panel does; a value
         // that has no room keeps its chip only. Until TASK-0271 a long list went past the bottom of the display.
 
@@ -141,7 +122,7 @@ internal sealed unsafe partial class WindowUi
         // command line hold no cut, so the row of a cut and the row of "Hidden too" come right after the first row and always
         // show, as the first row does; a value row that has no room keeps its chip. The review of the branch found that the
         // cut had no room on a phone with a ring and a value.
-        if (_rowsUnder && _dimensions && (!limited || y + TargetSize <= bottom))
+        if (_rowsUnder && _dimensions)
         {
             _hiddenTooRow = new Vector4(left, y, right, y + TargetSize);
             y += TargetSize;
@@ -177,7 +158,7 @@ internal sealed unsafe partial class WindowUi
         // selected edge, the size while the dimensions show (ADR-0056 item 6), and the message of the document.
         foreach (var (item, text) in new[] { (FaceLabel, _face?.Text), (EdgeLabel, _face?.EdgeText), (SizeLabel, _dimensions ? _size : null), (DocumentMessageLabel, document?.Message) })
         {
-            var (step, last) = (ImGui.GetTextLineHeight() + 12f, _rowsUnder && !limited && item == DocumentMessageLabel ? float.MaxValue : bottom); // TASK-1204: on a phone the rows go up for a complete message
+            var (step, last) = (ImGui.GetTextLineHeight() + 12f, _rowsUnder && item == DocumentMessageLabel ? float.MaxValue : bottom); // TASK-1204: on a phone the rows go up for a complete message
             if (text is null || y + step > last) continue;
             step = ImGui.CalcTextSize(text, false, right - left).Y + 12f is var all && y + all <= last ? all : step;
             _rowLines.Add((item, text, new Vector4(left, y, right, y + step)));
@@ -188,32 +169,11 @@ internal sealed unsafe partial class WindowUi
 
         // ADR-0131 item 1: the rows under the part move down, so their last row is on the bottom of their room. The first rows
         // always show, so when the room is lower than it, it moves up above the bottom of the room, and not above the top of
-        // the panel. Thus it covers no tool of the ring and no part of the sheet of a proposal.
-        // ADR-0135 item 3 (phase R18o, TASK-0368): while a proposal waits on a portrait display, they do not go above the arc of
-        // the last frame either, which is at the top.
-        // Finding V190 of the codebase review of 2026-11-14 (d) (TASK-0374): the sheet of a portrait display ends at most 8 pixels
-        // above the middle of the display (ADR-0135 item 3), so the rows do not go above the middle, also in the first frame of
-        // a proposal. Until TASK-0374 the floor came from the sheet of the last frame, which the first frame does not have.
-        var floor = _rowsUnder && _proposals.Count > 0 ? Math.Max(PanelTop, displaySize.Y / 2f) : PanelTop;
+        // the panel.
         if (_rowsUnder && y != bottom)
-            Shift(Math.Max(bottom - y, floor - top));
+            Shift(Math.Max(bottom - y, PanelTop - top));
         if (_renaming != body.Id)
             _renaming = null;
-    }
-
-    // ADR-0172 item 1 (TASK-0418): the top of the highest target of a tool of the ring of the last frame, or of an end of the arc
-    // of a proposal and its word, that starts left of the right edge of a column and ends under a height, or null.
-    private float? RingTopInColumn(float left, float right, float under)
-    {
-        float? top = null;
-        var half = ProposalButton / 2f;
-        var ends = _lastProposalTargets.SelectMany(end => new[] { new Vector4(end.Centre.X - half, end.Centre.Y - half, end.Centre.X + half, end.Centre.Y + half), end.Word });
-        foreach (var target in ends)
-        {
-            if (target.X < right + 8f && target.Z > left && target.W > under)
-                top = Math.Min(top ?? float.MaxValue, target.Y);
-        }
-        return top;
     }
 
     // ADR-0099 item 2: a tap on the first row, or the command Rename, opens the name field with the name of the body.
@@ -353,7 +313,7 @@ internal sealed unsafe partial class WindowUi
 
         // ADR-0130 item 1 (phase R18i, TASK-0358): while the window shows a proposal, a row whose value the proposal changes
         // gives the value now crossed out in the quiet colour and the proposed value in amber at the right, as the render.
-        var proposed = _proposals.Count > 0 && _proposals[0].Values is { } commands ? ProposedValues.Of(commands) : [];
+        var proposed = Pieces.ProposalPanel.Cards.FirstOrDefault()?.Values is { } commands ? ProposedValues.Of(commands) : [];
         _rowProposals.Clear();
         foreach (var (value, rectangle) in _rows)
         {

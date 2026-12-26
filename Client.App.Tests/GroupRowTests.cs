@@ -129,7 +129,7 @@ public sealed class GroupRowTests
         var (joints, groups) = await Records(scene.Host.Session);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         ui.Pieces.PartsList.Restore(true);
-        ui.ShowConstraints(ConstraintTree.Of(joints, scene.Live, groups), null);
+        ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(joints, scene.Live, groups));
         for (var i = 0; i < 3; i++)
             ui.Frame(1f / 60f, Display, Vector2.One, scene.Live, null, null);
         Assert.Equal([scene.Bookcase, scene.Side, scene.Shelves, scene.Lower, scene.Block, scene.Upper], ui.Pieces.PartsList.Shown.Select(row => row.Id));

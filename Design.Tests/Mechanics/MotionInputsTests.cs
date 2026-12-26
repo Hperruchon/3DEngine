@@ -28,6 +28,15 @@ public sealed class MotionInputsTests
     {
         ["MotionRecord.Name"] = "a name changes no number",
         ["Known.Source"] = "the text that says who gave a mass changes no number",
+        ["StrengthCheckRecord.Name"] = "a name changes no number",
+        ["FitRecord.Source"] = "the text that says where the limits of a gap come from changes no number",
+        ["DataSheetRecord.Family"] = "the text of the sheet says it",
+        ["DataSheetRecord.Key"] = "the text of the sheet says it",
+        ["DataSheetRecord.Version"] = "the text of the sheet says it",
+        ["DataSheetRecord.Name"] = "the text of the sheet says it",
+        ["DataSheetRecord.Hash"] = "it comes from the text of the sheet",
+        ["DataValue.Source"] = "the text that says who gave a value changes no number",
+        ["DataValue.Date"] = "a date changes no number",
         ["Inputs.Error"] = "the machine reads if there is a shape, and not why there is none",
         ["Inputs.Part"] = "the key of the geometry names the shape. Only a shape that is not there is another machine",
     };
@@ -80,7 +89,7 @@ public sealed class MotionInputsTests
             [new(Id(3), false, true, new(Id(4), new(Id(3), null!, null, null, 1), new("E-TEST", "A text."), new(known, false, true, known, "full", 12), new(1, 0, 0, 0, 4, 5, 6)))],
             [new(Id(5), new("joint", JointKind.Pivot, 0, 1, frame, frame), 0.1, -1, 1)],
             new(0, 0, -9.81),
-            [new(Id(6), 0, false, [new(7.4, Range(1), Range(2), Range(3), Range(4), Range(5), Range(6), Range(7), Range(8), Range(9), limits)])],
+            [new(Id(6), 0, false, false, [new(7.4, Range(1), Range(2), Range(3), Range(4), Range(5), Range(6), Range(7), Range(8), Range(9), limits)])],
             [new(Id(7), 0, 0.5, Range(1), Range(2), Range(3))],
             [new(Id(8), 0, 0, 0.001, Range(1), Range(2), Range(3))],
             new(12, 0, 0.1, 1, "steel"),
@@ -89,7 +98,7 @@ public sealed class MotionInputsTests
     }
 
     // Each copy of a value with one thing changed, from the fields of its type. So a member that a later row adds is in the walk with no change here.
-    private static IEnumerable<(string Path, object? Value)> Changes(object value, Type type, string path)
+    internal static IEnumerable<(string Path, object? Value)> Changes(object value, Type type, string path)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
         if (type.IsEnum)

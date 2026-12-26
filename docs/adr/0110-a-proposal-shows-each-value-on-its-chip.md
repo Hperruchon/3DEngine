@@ -9,7 +9,8 @@ superseded-by: []
 amends: ['0092']
 amended-by: ['0114', '0115', '0130']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/ProposalCard.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Values.cs
   - Client.App/ProposedValues.cs
   - Client.App/SessionScreen.cs
@@ -109,3 +110,4 @@ while that body is selected.
   the proposed value in amber.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

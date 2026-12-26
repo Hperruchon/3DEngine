@@ -30,7 +30,7 @@ public sealed class AssemblyMarksTests
             ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, bodies, null, null);
         }
 
-        Assert.True(ui.ConstraintMarksOn);
+        Assert.True(ui.Pieces.AssemblyMarks.Shown);
         Assert.Equal(lines.Count, ui.Pieces.AssemblyMarks.ScrewLinesDrawn);
 
         // Item 2: the control of the joints hides the lines.
@@ -42,7 +42,7 @@ public sealed class AssemblyMarksTests
         }
 
         BarHand.View(ui, "Joints", Step);
-        Assert.False(ui.ConstraintMarksOn);
+        Assert.False(ui.Pieces.AssemblyMarks.Shown);
         Assert.Equal(0, ui.Pieces.AssemblyMarks.ScrewLinesDrawn);
     }
 

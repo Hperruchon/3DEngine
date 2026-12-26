@@ -14,11 +14,11 @@ affects:
   - Design.Core/DiagnosticCodes.cs
   - Design.Tests/Commands/RotateCommandTests.cs
   - Client.App/ProposedValues.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/AcceptHold.cs
   - Client.App/SessionScreen.cs
   - Client.App.Tests/PendingChipTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
   - Client.App.Tests/ResponsiveLayoutTests.cs
 enforced-by: Design.Tests/Commands/RotateCommandTests.cs
 ---
@@ -92,3 +92,4 @@ other choice (B) was to divide the quaternion by its length first.
 - 2026-11-10 · TASK-0339 · The record, for findings E201, V164, V165 and T181 of the codebase review of 2026-11-10, with
   the answer A of the owner for E201.
 - 2026-11-10 · TASK-0339 · Shipped at v0.324.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

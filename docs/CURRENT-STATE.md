@@ -1234,7 +1234,6 @@ hinges, no contact is missed outside the declared limits.
 
 New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: none.
 
-
 ## v0.749 — Any closed solid cuts the bricks of the strength calculation, and three grids give its error (S8.5, TASK-0819)
 
 What exists now, in `Design.Mechanics/Solid/` (ADR-0406):
@@ -1259,3 +1258,134 @@ brick with more than about 1000 faces also filled the stack. After it, 1092 bars
 Not judged by that agent: 2 of the 5 turns of SOL-29, crossed notches, holes near a face, curved walls of many triangles, walls 10 to 20 degrees aslant, and fins that are a wedge.
 
 New tests: 44. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.750 — A part touches the floor and a fixed part with its real faces, edges and corners (S7.7, TASK-1638)
+
+`RealShape` reads the shape of a body: from the engine for a body of the project, from the mesh for a file. `SolidStep` finds its contacts with the rules of section 6.6 of the sheet
+`sol-chocs-marche.md`.
+
+- A cube slides over a hole, a ball falls through a hole or stays on it, and three turned cubes stand on a slope (GND-37 to GND-40).
+- The real shape and the typed shape of one part give the same word. A typed wheel has its side now, as a real cylinder has.
+- A file that looks round asks the person before it gives a word (GND-43).
+- A face that the method does not know gives no number, with its name.
+
+Limits: section 6.6 of the sheet lists the round faces that are not known. A file with several pieces has no number. A mesh with many tiles has no time limit. No program uses this code before S7.12.
+Two of ten random falls of the older rows went from "not settled" to a number. No number that existed changed.
+
+Proofs, on Windows only: 3,000 random machines, with no number that hides a depth above 5 micrometres. A dense sample of 204 random parts: no place is lower than the shape. Four of five planted
+faults are caught, and the fifth one cannot occur now. The test of a stop in `CalculationRunnerTests` counts steps, and no clock can make it fail.
+
+The review found two critical faults: a typed wheel went through a rail, and through a thin plate, with a number. Both are corrected. No agent read the correction of the second one.
+
+New tests: 41. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.751 — The second codebase review of 2026-12-26 is a record (P0.514, TASK-1641)
+
+`docs/reviews/2026-12-26-b-codebase-review.md` examines `ea5285a3` (v0.750). No finding is critical or high. 13 medium and 18 low findings are open.
+
+- **Fixed:** E281 (v0.740) and V260 (v0.737).
+- **New:** none.
+- E294 has callers now, and each one gives safe numbers. S5.10 must correct it. E300 to E303 wait for S3.6.
+- The register has 11 open entries, and its limit is 15.
+
+The app does not change.
+
+Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.752 — The proposal of the assistant is a card near the part, and the work goes on while it waits (B2.13, TASK-0680)
+
+A proposal shows on one amber card near the part, or at the bottom of a phone. The person accepts it, refuses it with one touch, or asks a change with a reason or with words.
+"Avant", "Après" and "Les deux" change the view. The card says the changes in words, in both languages, and folds to one line. After the answer one sentence says what changed, with "Annuler".
+
+Nothing stops while a proposal waits. An edit by hand calculates the preview again. If the edit makes an order impossible, the card says it, and an accept changes nothing.
+"Accepter" stays usable with a warning. A result that is not calculated is never "no fault". The answer of a part folds under the proposal, so no card covers "Accepter": finding V254 is closed.
+
+The arc of the older window left, with `WindowUi.Proposal.cs`, `WindowUi.Preview.cs` and the tests of the arc. ADR-0310 amends eleven decisions about it. The tests of the four examples of R45 pass.
+
+No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
+
+Not verified: a finger on a real phone, a real agent that sends the proposal, and the two other systems. On a phone the open list of reasons covers the parts. New diagnostic codes: none.
+Open entries: R-0501, a new size of a removed part is accepted and changes nothing. Open findings: none.
+
+## v0.753 — A kept project holds each kind of record (P0.515, TASK-1643)
+
+`testdata/projects/machine-and-electrics.3de` is new. The commands of v0.751 wrote it. It holds a lid with its catch, a motor, a spring, a
+transmission, a motion, the floor, a contact shape, a mirror, a fit, two electric parts, their connections, the order of the pins and the electric
+conditions. The test of the old projects opens it and compares its design. No existing project and no saved form changed.
+
+A new test fails when a kind of record of `RecordKinds` is in no kept project. A new kind gets its member in `OldProjectContent` and its line in
+the test, or its line in the list of exceptions with a reason. The list is empty. This corrects finding E289.
+
+Proofs, on Windows only: a changed height of the floor in the project made the open fail, and a design with no floor made the new test fail.
+The mirror and the lid are features of a body and no kind of record, so no test requires them.
+
+New tests: 2. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.754 — The steps of a project show in « Histoire », and one switch hides the marks (B2.18, TASK-0681)
+
+`HistoryList.cs` shows each step in effect of the project, the last one first. It is under the parts on a PC. On a phone it is a sheet of the
+lower half that opens from the ⋯ menu, and it closes after a press. A press on a step selects its part or opens its sketch. A step whose thing
+left, or that names no part, shows its text and does nothing. An undone step leaves the list.
+
+`AssemblyMarks.cs` draws the marks of the joints, the constraints and the screws, and one switch hides them on both devices.
+`WindowUi.Constraints.cs` is deleted. The step `NoOp` had no text of its own and now has one. The word "distance" of a step now comes from the
+language files. The rows and the choices of this task are in `docs/fr/choix-faits-sans-toi.md`.
+
+A test opens each kept project, with the one that holds each kind of record, and compares the list with the undo and the redo of the log. Another
+test reads the commands in the code, so a new command with no text fails.
+
+Not verified: a finger on a real phone, and Linux and macOS. No other agent reviewed the change: it changes no calculation (ADR-0614).
+
+New tests: 17, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.755 — A project keeps the question of a catch, and the check says if the lid holds (B5.6, TASK-1639)
+
+A project keeps the question "does the catch hold" with `AddStrengthCheck`, `SetStrengthCheck` and `RemoveStrengthCheck` (ADR-0814). `GetStrengthChecks` lists the
+questions. `CheckCatch` finds the arms, the hooks and the bumps on the two solids, and gives a word with its reason to each line: the lid falls, a hand opens it, the
+arms break, the gap, the things on the lid. The word is kept, and it is out of date after a change of each value that the check reads.
+
+No material gives "not verified", and no filling gives "it depends". A cut arm, a slot behind the arms, a hook under 1.2 mm and a bump that is gone are never "good".
+The factor 1.3 of the round stays: two calculations say that it is the high side (R-0701).
+
+Limits. The check knows the catch with two equal arms only. The clip is B5.10. The card in the window and the tilt are B5.7. The softness of the held end is a calculation in
+the plane of the lid, because the grooves hold the lid.
+
+Proofs, on Windows only. The numbers of box 1 agree with `objects.md`, section 3.4. Five planted faults on the word are caught. A kept project,
+`lid-and-its-question`, holds the new kind of record, and the older ones open with the same bytes. Another agent accepts ADR-0814 after two looks. No agent read the last
+correction: the notch of the finger behind the arms of a shorter lid takes no word away (98, 90 and 80 mm).
+
+Not verified: the phone, the two other systems, and a printed lid.
+
+New tests: 28 (one opens the new kept project in the window test of B2.18). New diagnostic codes: E-STRENGTH-ID-IN-USE, E-STRENGTH-INVALID, E-STRENGTH-NOT-FOUND. Open entries: R-0701. Open findings: none.
+
+## v0.756 — One query says if a motion can be done, with the weak motor and the contact on the way (S3.6, TASK-1640)
+
+`CheckMotion` gives the word of a motion: each motor, each joint, each spring and the contact has its line, and the worst line is the word (`MotionCheck.cs`, `MotionContact.cs`, ADR-0815).
+
+- The case 45 has its word: a strong motor is good, and a body on the way is refused with its place and its instant.
+- A motor runs with each value at its two sides. A sheet with no side gets a spread of 10 %. One bad run and one good run give "depends".
+- The query runs in the one runner (`POST /runs`), and it stops in less than 0.2 s. An agent finds a weak motor with it.
+- A judge with the formulas of a slider agrees with the word of 250 random motors.
+
+What stays "not verified": the floor (S7.12), a stepper, a motor that moves another joint through a transmission, and a contact with more than 400 places. A motor that is really late on a stiff
+machine took 22 to 32 s for one order of 1.2 m in 20 s (`docs/limits.md`). `GetRequiredEffort` and `GetMotionResult` are not made: the lines and `GET /runs/{id}` give their content.
+
+The review found two false words "good": the low side of a current was not used, and the contact missed a body when two joints turn in opposite ways. They are corrected, and its second look
+accepts the change.
+
+New tests: 49. New diagnostic codes: `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT`, `W-MOTION-RESULT-NOT-SAVED`. Open entries: none. Open findings: none. The findings E295, E296 and E300 to E303 are closed.
+
+## v0.757 — The sheet page, the section and the images are pieces of the new window (B2.14, TASK-0682)
+
+`DrawingPage.cs` holds the page of a sheet with its views, its section, its values, its files in PDF, SVG and DXF, and the pad of a new sheet.
+`SectionControls.cs` holds the section of the view. `ImageControls.cs` holds the images, their scale and the contour. They do what the older window
+did, on a PC and on a phone, and each text comes from the language files. `WindowUi.Sheet.cs`, `WindowUi.SheetPage.cs`, `WindowUi.Section.cs` and
+`WindowUi.Image.cs` are deleted.
+
+Three faults of the display are corrected. The line of a cut no longer shows over the buttons on a phone. A button that is on no longer cuts its
+text. The page of the images no longer moves its buttons for one frame. A proposed view shows its name in the language of the window.
+
+Not verified: a finger on a real phone, and Linux and macOS. No other agent reviewed the change: it changes no calculation (ADR-0614).
+
+New tests: 12, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: V262 stays open: its file, `ProjectFiles.cs`, does not change here.
