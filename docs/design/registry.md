@@ -247,7 +247,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `RequirementRecord` [REPO] | gains Measure? (`wall`; a gap has its function, ADR-0307), Source? | `requirement` | annex §6 | B2.4 |
 | `DataSheetRecord` | 3.3 | `data-sheet` | this file | B2.1 |
 | `MakingRecord` | BodyId (origin), MaterialId?, Filling? (`full`, or the percent that he typed: a decimal text from 0 to 100. `100` is not `full`), ProcessId?, Down? (direction), Mass? (`DataValue`), StockId?, Grain? (direction) | `making` | this file | B2.1 makes it with MaterialId and Filling. S3.1 adds Mass and MassGeometry (the geometry key of the body that had this mass). B7.1 adds ProcessId and Down. B15.1 adds StockId and Grain |
-| `StrengthCheckRecord` | Id, Name, Kind (`catch`, `bending`, `whole`), BodyId, OtherBodyId?, StepId?, HeldFaces, Forces, Ends?, ContentsMass? | `strength-check` | resistance A8 | B5.6 |
+| `StrengthCheckRecord` | Id, Name, Kind (`catch` now; `bending`, `whole` with their reader), BodyId, OtherBodyId?, ContentsMass?. StepId?, HeldFaces?, Forces? and Ends? come with their first reader | `strength-check` | resistance A8, ADR-0814 | B5.6 |
 | `FreeFormRecord` | FeatureId, StartCells, Offsets, Creases, Keep, Deforms | none: the body changes | forme-libre §8 | B9.3 |
 | `BodyRecord` [REPO] | gains SurfaceForm? (empty = each face keeps its true form, `facets`) | `body` | forme-libre §8 | B10.1 |
 | `BodyRecord` [REPO] | gains Deviation? (mm), beside SurfaceForm | `body` | step-couleur-liaisons 2.5 | B19.5 |
@@ -329,7 +329,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `RemoveDataValue` | sheetId, key, condition? | B2.1 |
 | `RemoveDataSheet` | sheetId. Refused while a record uses it | B2.1 |
 | `SetBodyMaterial` | bodyId, materialId?, filling? (`full` or a percent) | B2.1 |
-| `AddStrengthCheck` | name, kind, bodyId, otherBodyId?, stepId?, heldFaces?, forces?, ends?, contentsMass? | B5.6 |
+| `AddStrengthCheck` | checkName, kind, bodyId, otherBodyId?, contentsMass? | B5.6 |
 | `SetStrengthCheck` | strengthCheckId, and the same fields | B5.6 |
 | `RemoveStrengthCheck` | strengthCheckId | B5.6 |
 | `RepeatShape` | nervures §6.4 and ADR-0606: the rib of B6.2 is there. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |

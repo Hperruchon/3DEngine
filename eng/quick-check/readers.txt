@@ -15,6 +15,7 @@ Design.Tests.Mechanics.MotorRecordTests | Design.Tests/Mechanics/Cases Design.Va
 Design.Tests.Making.BodyProcessTests | Design.Tests/Making/Cases/M7-27.json Design.Values/Library
 Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Queries.CheckBendingTests | Design.Values/Library/material/pla-basic.json
+Design.Tests.Lids.CheckCatchTests | Design.Values/Library/material/pla-basic.json
 Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.NoFunctionTests | Design.Tests/Fits/Cases

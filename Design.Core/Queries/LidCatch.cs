@@ -132,6 +132,9 @@ internal sealed class LidCatch
             [.. cells.Select(cell => Shared(_box.Solid, cell))]);
     }
 
+    // ADR-0814 item 5 (row B5.6, TASK-1639): the way of the lid out of its box, in the frame of the project.
+    public Vector3R Out(BodyPlacement lid) => Turned(lid, _lid, _arms.Along);
+
     // True when the way of the lid out of its box is along the direction n of the Document.
     public bool IsAlong(BodyPlacement lid, Vector3R n) => Same(Turned(lid, _lid, _arms.Along), n, both: true);
 

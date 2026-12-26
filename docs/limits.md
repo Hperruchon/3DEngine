@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 120 commands and 17 of the 51 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 69 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 53 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 72 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
@@ -39,7 +39,7 @@ adds it.
 - electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
   `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
-  `RemoveScrew`, `RemoveFit`;
+  `RemoveScrew`, `RemoveFit`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
@@ -121,13 +121,15 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
 the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
-arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks say that the shape lets the lid pass, not that the
-arms hold it (row B5.6). For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
+arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
+arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
 apart, is not found. For a pivot, the two bodies of the joint can overlap by a mean thickness of up to 0.02 mm with no word (ADR-0619). If their faces are in one plane, an overlap
 that starts and ends in less than 1 mm of travel is not found. Two wide round faces that turn on each other take long: 45 s at a radius of 200 mm on the PC. When the two bodies share a thin layer along the way, the
 place can be up to 1 mm late or 0.05 mm early. A pivot whose travel needs more than 100,000 cells or 1,000,000 distances is "not verified", with the value up to which it is proved. A body that
 lies on another one at a limit of the pivot, as a closed lid on its box, and that goes away from it in at most 1 mm of travel, is free there.
+`CheckCatch` says if the arms hold the lid (ADR-0814). It knows only two equal arms at the two edges of a flat lid, 6.25 to 17.2 times as long as they are wide, 3.2 to 6.4 mm wide, with bumps of 45 degrees.
+Each other form is "pas vérifié". The word is for a slow push and one stop. A repeated shake, a warm or old plastic and a worn hook are not in it. No printed lid was measured. The window does not show the answer (B5.7).
 
 **Promise 9, nothing in silence.**
 

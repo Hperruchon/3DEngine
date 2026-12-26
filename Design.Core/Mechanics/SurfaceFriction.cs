@@ -3,6 +3,7 @@ using Design.Contracts.Data;
 using Design.Core.Commands;
 using Design.Core.Data;
 using Design.Values;
+using Design.Values.Library;
 
 namespace Design.Core.Mechanics;
 
@@ -37,6 +38,20 @@ internal static class SurfaceFriction
             Range(friction.Where(value => !Has(value, SlidesWith)), MostFriction),
             Range(friction.Where(value => !Has(value, StartsWith)), MostFriction),
             Range(values.Where(value => value.Key == "bounce"), MostBounce));
+    }
+
+    // ADR-0814 item 7 (row B5.6, TASK-1639): the friction between two bodies before they slip. The sheet of the pair comes from the project, and with none
+    // from the library, because no command of the person asks for a pair. IsFromLibrary says so to the caller.
+    public static (LowHigh Friction, bool IsFromLibrary) BetweenParts(Document document, BodyRecord a, BodyRecord b)
+    {
+        string? Surface(BodyRecord body) => MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } material ? OfMaterial.GetValueOrDefault(material.Key) : null;
+        if (Surface(a) is not { } first || Surface(b) is not { } second)
+            return (Range([], MostFriction), false);
+        var pair = string.CompareOrdinal(first, second) <= 0 ? $"{first}+{second}" : $"{second}+{first}";
+        var own = Sheet(document, pair);
+        var values = own is not null ? DataValues.InEffect(own)
+            : SheetLibrary.Texts().Select(text => DataSheetText.Read(text).Sheet!).FirstOrDefault(sheet => sheet.Family == DataSheetRecord.SurfacePair && sheet.Key == pair)?.Values ?? [];
+        return (Range(values.Where(value => value.Key == "friction" && !Has(value, SlidesWith)), MostFriction), own is null && values.Count > 0);
     }
 
     // The conditions of the measures of a pair, such as a dry and smooth steel. The numbers are for them only.

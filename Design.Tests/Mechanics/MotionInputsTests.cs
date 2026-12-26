@@ -28,6 +28,15 @@ public sealed class MotionInputsTests
     {
         ["MotionRecord.Name"] = "a name changes no number",
         ["Known.Source"] = "the text that says who gave a mass changes no number",
+        ["StrengthCheckRecord.Name"] = "a name changes no number",
+        ["FitRecord.Source"] = "the text that says where the limits of a gap come from changes no number",
+        ["DataSheetRecord.Family"] = "the text of the sheet says it",
+        ["DataSheetRecord.Key"] = "the text of the sheet says it",
+        ["DataSheetRecord.Version"] = "the text of the sheet says it",
+        ["DataSheetRecord.Name"] = "the text of the sheet says it",
+        ["DataSheetRecord.Hash"] = "it comes from the text of the sheet",
+        ["DataValue.Source"] = "the text that says who gave a value changes no number",
+        ["DataValue.Date"] = "a date changes no number",
         ["Inputs.Error"] = "the machine reads if there is a shape, and not why there is none",
         ["Inputs.Part"] = "the key of the geometry names the shape. Only a shape that is not there is another machine",
     };
@@ -89,7 +98,7 @@ public sealed class MotionInputsTests
     }
 
     // Each copy of a value with one thing changed, from the fields of its type. So a member that a later row adds is in the walk with no change here.
-    private static IEnumerable<(string Path, object? Value)> Changes(object value, Type type, string path)
+    internal static IEnumerable<(string Path, object? Value)> Changes(object value, Type type, string path)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
         if (type.IsEnum)

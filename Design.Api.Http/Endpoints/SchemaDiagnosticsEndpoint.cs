@@ -182,6 +182,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ComponentNotFound, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
         new(DiagnosticCodes.ComponentIdInUse, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
         new(DiagnosticCodes.ComponentInvalid, "Error", "COMPONENT"), // ADR-0812 items 1 and 2, TASK-1634
+        new(DiagnosticCodes.StrengthInvalid, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
+        new(DiagnosticCodes.StrengthNotFound, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
+        new(DiagnosticCodes.StrengthIdInUse, "Error", "STRENGTH"), // ADR-0814 item 2, TASK-1639
         new(DiagnosticCodes.WiringPinNotFound, "Error", "WIRING"), // ADR-0813 items 2, 4 and 5, TASK-1635
         new(DiagnosticCodes.WiringSamePin, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
         new(DiagnosticCodes.WiringExists, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635

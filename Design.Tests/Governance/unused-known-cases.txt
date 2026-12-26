@@ -132,9 +132,10 @@ Design.Electric.Signals.PinCurrents(System.Collections.Generic.IReadOnlyCollecti
 Design.Electric.WireHeat.HeatFactor : used by row S5.10
 Design.Electric.WireHeat.SecondsOfShortCircuit(double, double) : used by row S5.10
 Design.Mechanics.Bars.Bar.Lengthening(Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh) : used by row S4.2
-Design.Mechanics.Bars.Catch : used by row B5.6
+Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.7
+Design.Mechanics.Bars.Catch.RoundedDown(double, int) : used by row B5.7
+Design.Mechanics.Bars.SideArms.WordOfRepeatedShake : used by row B5.7
 Design.Mechanics.Bars.Clip : used by row B5.10
-Design.Mechanics.Bars.SideArms : used by row B5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.Ground.BounceRuns : used by row S7.12
@@ -257,10 +258,6 @@ Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion.About(Design.Mechanics.Vector3D, double) : used by row S3.6
 Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.12
 Design.Mechanics.Vector3D.Unit() : used by row S3.6
-Design.Values.SineCosine : used by row B5.6
-Design.Values.LowHigh.RootAbove(double) : used by row B5.6
-Design.Values.LowHigh.RootBelow(double) : used by row B5.6
-Design.Values.LowHigh.SquareRoot() : used by row B5.6
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.6
 Design.Core.Analysis.KeptResult : used by row S3.6
 Design.Core.Mechanics.Find : used by row S3.6

@@ -372,6 +372,11 @@ public static class DiagnosticCodes
     public const string WiringLimit = "E-WIRING-LIMIT";
     public const string WiringInvalid = "E-WIRING-INVALID";
 
+    // ADR-0814 item 2 (row B5.6, TASK-1639): the commands of a question about the strength.
+    public const string StrengthInvalid = "E-STRENGTH-INVALID";
+    public const string StrengthNotFound = "E-STRENGTH-NOT-FOUND";
+    public const string StrengthIdInUse = "E-STRENGTH-ID-IN-USE";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";
