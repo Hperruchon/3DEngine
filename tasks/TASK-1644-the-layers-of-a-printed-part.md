@@ -1,7 +1,7 @@
 ---
 id: 1644
 title: CheckMaking counts the layers of a printed part
-status: Active
+status: Done
 phase: B7.3
 opened: 2026-12-26
 depends-on: [1639]
@@ -89,7 +89,7 @@ A person reads if the gap in height, the lip and the catch of box 1 work with th
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.761
+Status: Done · the commit that closes this task · v0.762
 
 ## Method
 
@@ -102,4 +102,5 @@ that is hidden behind its facets gave "good". It is corrected.
 The reviewer found a second one: a round face with no facet left on the body (high). It also found a "good" catch with no known layer (medium), and thicknesses
 that were "good" while the material was missing (low). The three are corrected, each with its test.
 The second look found that the first correction was not complete: a tilted bar whose low end is cut away still gave "good" (high). It is corrected, with its test.
+The first quick check failed on one gate: `ViewEdges.cs` cites ADR-0816, and the `affects` field did not name it. It does now.
 No agent read this last correction, because a row has two looks at most.

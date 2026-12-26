@@ -13,6 +13,7 @@ affects:
   - Design.Making/LayeredGap.cs
   - Design.Making/StartFace.cs
   - Design.Making/SurfaceInAir.cs
+  - Design.Core/Drawing/ViewEdges.cs
   - Design.Core/Queries/CatchAnswer.cs
   - Design.Core/Queries/CheckMakingQuery.cs
   - Design.Core/Queries/CheckMakingQueryHandler.cs
