@@ -1,5 +1,6 @@
 using Design.Mechanics;
 using Design.Mechanics.Ground;
+using Design.Values;
 
 namespace Design.Tests.Mechanics.Ground;
 
@@ -113,7 +114,7 @@ internal sealed class TouchingBodies
     public string? Fault(out bool isSolved, List<double>? found = null)
     {
         var (answers, speeds, pushes) = Rows();
-        var answer = ContactSolver.Solve(answers, speeds, pushes);
+        var answer = ContactSolver.Solve(answers, speeds, pushes, ValueState.Typed);
         found?.AddRange(answer.Pushes);
         isSolved = answer.IsSolved;
         if (!isSolved)
@@ -128,7 +129,7 @@ internal sealed class TouchingBodies
     {
         var (answers, speeds, pushes) = Rows();
         double[] bounces = [.. Places.Select(place => place.Bounce)];
-        var shock = GroundShock.Of(answers, speeds, pushes, bounces);
+        var shock = GroundShock.Of(answers, speeds, pushes, bounces, ValueState.Typed);
         found?.AddRange(shock?.All ?? []);
         (isSolved, closing) = (shock is not null, 0);
         return shock is null ? null : ShockLaw.Fault(answers, speeds, pushes, bounces, shock, Bodies.Sum(body => body.Energy), out closing);

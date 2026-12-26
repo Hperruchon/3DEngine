@@ -622,7 +622,7 @@ public sealed class GroundStep : GroundMotion
             closing = -normals.Min(row => speeds[row]);
             if (closing >= slow && normals.Any(row => points[all[row].Point!.Value].Bounce is null))
                 return (all, null);
-            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => points[all[row].Point!.Value].Bounce ?? 0)], slow: slow);
+            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => points[all[row].Point!.Value].Bounce ?? 0)], Status, slow: slow);
             why = pushes is null ? MotionFault.NotSolved : null;
             return (all, pushes is null ? null : new(Changed(start.Speeds, pushes.All, own, other, all), pushes.Press, matrix, own, other));
         }
@@ -633,7 +633,7 @@ public sealed class GroundStep : GroundMotion
         // it, because a rim is one point.
         var twist = rows.Select((row, i) => row.IsNormal && closed.Flat[row.Point!.Value] && pushes!.All[i] * answer.Rows[i, i] > SmallestHit).Any(isHit => isHit);
         var hasSlow = closing < slow && closing >= GroundShock.Slowest && rows.Any(row => row.IsNormal && points[row.Point!.Value].Bounce is null or > 0);
-        var hasOther = hit.Length > 1 && !GroundShock.HasOneAnswer(answer.Rows, Speeds(rows, start.Speeds), Pushes(rows), pushes!.Return.Any(push => push > 0));
+        var hasOther = hit.Length > 1 && !GroundShock.HasOneAnswer(answer.Rows, Speeds(rows, start.Speeds), Pushes(rows), pushes!.Return.Any(push => push > 0), Status);
         return new(answer.Speeds, start.Work + pushes!.All.Select((push, i) => push * rows[i].Speed(mean)).Sum(),
             start.HasUnknownTwist || twist, start.HasOther || hasOther, start.HasSlow || hasSlow, start.IsFast || closing >= GroundShock.Slow);
     }
@@ -707,7 +707,7 @@ public sealed class GroundStep : GroundMotion
                 rows.Add(new(group, column, 0, null, target, new Push(PushKind.Bounded, size * motor.Stall), state.Efforts[2 * i + 1] * size) { Effort = 2 * i + 1 });
             }
         }
-        return (rows, Push(rows, masses, free, out fault));
+        return (rows, Push(rows, masses, free, Status, out fault));
     }
 
     private ForceRecord[] Outside(int group) => [.. pushes.Where(push => push.Group == group).Select(push => push.Force)];
@@ -792,10 +792,10 @@ public sealed class GroundStep : GroundMotion
     }
 
     // All the pushes in one solve.
-    private static Answer? Push(List<Row> rows, SymmetricSolver[] masses, double[][] free, out MotionFault? fault)
+    private static Answer? Push(List<Row> rows, SymmetricSolver[] masses, double[][] free, ValueState status, out MotionFault? fault)
     {
         var (matrix, own, other) = Answers(rows, masses);
-        var answer = ContactSolver.Solve(matrix, Speeds(rows, free), Pushes(rows), [.. rows.Select(row => row.Start)]);
+        var answer = ContactSolver.Solve(matrix, Speeds(rows, free), Pushes(rows), status, [.. rows.Select(row => row.Start)]);
         fault = answer.IsSolved ? null : MotionFault.NotSolved;
         return answer.IsSolved ? new(Changed(free, answer.Pushes, own, other, rows), answer.Pushes, matrix, own, other) : null;
     }

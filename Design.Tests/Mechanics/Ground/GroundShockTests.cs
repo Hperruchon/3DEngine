@@ -114,7 +114,7 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
         for (var i = 1; i <= 600; i++)
         {
             var (answers, speeds, contacts) = shocks.Next().Rows();
-            if (contacts.Length == 1 || ContactSolver.Solve(answers, speeds, contacts) is not { IsSolved: true } first)
+            if (contacts.Length == 1 || ContactSolver.Solve(answers, speeds, contacts, ValueState.Typed) is not { IsSolved: true } first)
                 continue;
             double[] After(double[] pushes) => [.. speeds.Select((speed, row) => speed + pushes.Select((push, column) => answers[row, column] * push).Sum())];
             var after = After(first.Pushes);
@@ -123,9 +123,9 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
             {
                 // One contact gets most of the load.
                 double[] from = [.. speeds.Select((_, row) => row % 3 == 0 ? size * (row / 3 == start / 2 ? 3 : start % 2) : 0)];
-                return ContactSolver.Solve(answers, speeds, contacts, from) is { IsSolved: true } found && After(found.Pushes).Zip(after, (one, two) => Math.Abs(one - two)).Max() > 1e-4;
+                return ContactSolver.Solve(answers, speeds, contacts, ValueState.Typed, from) is { IsSolved: true } found && After(found.Pushes).Zip(after, (one, two) => Math.Abs(one - two)).Max() > 1e-4;
             });
-            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, true);
+            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, true, ValueState.Typed);
             Assert.False(isProved && hasOther, $"shock {i}");
             (proved, open, others) = (proved + (isProved ? 1 : 0), open + (isProved ? 0 : 1), others + (hasOther ? 1 : 0));
         }

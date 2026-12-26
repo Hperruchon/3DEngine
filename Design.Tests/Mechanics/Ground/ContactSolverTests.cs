@@ -3,6 +3,7 @@ using System.Text.Json;
 using Design.Mechanics;
 using Design.Mechanics.Ground;
 using Design.Tests.Governance;
+using Design.Values;
 
 namespace Design.Tests.Mechanics.Ground;
 
@@ -34,7 +35,7 @@ public class ContactSolverTests
         const double step = 0.001;
         var angle = degrees * Math.PI / 180;
         var (answers, speeds, pushes) = stack.Rows(new Vector3D(Math.Sin(angle), 0, -Math.Cos(angle)) * (9.81 * step));
-        var answer = ContactSolver.Solve(answers, speeds, pushes);
+        var answer = ContactSolver.Solve(answers, speeds, pushes, ValueState.Typed);
         Assert.True(answer.IsSolved);
         Assert.Null(ContactLaw.Fault(answers, speeds, pushes, answer.Pushes));
         double Sum(int joint, int axis) => Enumerable.Range(0, 4).Sum(corner => answer.Pushes[12 * joint + 3 * corner + axis]) / step;
@@ -93,7 +94,7 @@ public class ContactSolverTests
     [InlineData(PushKind.Bounded, 3, 10, -3)]
     [InlineData(PushKind.Bounded, 0, 10, 0)]
     public void A_Stop_And_A_Motor_Have_Their_Limits(PushKind kind, double limit, double speed, double push)
-        => Assert.Equal(push, ContactSolver.Solve(new double[,] { { 2 } }, [speed], [new(kind, limit)]).Pushes[0], 1e-9);
+        => Assert.Equal(push, ContactSolver.Solve(new double[,] { { 2 } }, [speed], [new(kind, limit)], ValueState.Typed).Pushes[0], 1e-9);
 
     // A part of 4 kg on a floor with the friction 0.3, and a motor that pulls it along the floor to 1 m/s. The weight gives 4 N.s in this step.
     [Theory]
@@ -105,13 +106,13 @@ public class ContactSolverTests
         double[,] answers = { { 0.25, 0, 0, 0 }, { 0, 0.25, 0, 0.15 }, { 0, 0, 0.25, 0.2 }, { 0, 0.15, 0.2, 0.25 } };
         Push[] pushes = [new(PushKind.Contact, 0.3), new(PushKind.Bounded, limit)];
         double[] speeds = [-1, 0, 0, -1];
-        var answer = ContactSolver.Solve(answers, speeds, pushes);
+        var answer = ContactSolver.Solve(answers, speeds, pushes, ValueState.Typed);
         Assert.Equal([4, pull], [answer.Pushes[0], answer.Pushes[3]], (one, two) => Math.Abs(one - two) < 1e-7);
         Assert.Equal(speed, ContactLaw.SpeedsAfter(answers, speeds, answer.Pushes)[3] + 1, 1e-8);
         Assert.Null(ContactLaw.Fault(answers, speeds, pushes, answer.Pushes));
         Assert.InRange(answer.Rounds, 0, 10);
         // The pushes of the last step are a good start, and they change nothing.
-        var again = ContactSolver.Solve(answers, speeds, pushes, answer.Pushes);
+        var again = ContactSolver.Solve(answers, speeds, pushes, ValueState.Typed, answer.Pushes);
         Assert.Equal(0, again.Rounds);
         Assert.Equal(answer.Pushes, again.Pushes, (one, two) => Math.Abs(one - two) < 1e-7);
     }
@@ -123,7 +124,7 @@ public class ContactSolverTests
     [InlineData(0.3)]
     public void A_Contact_Never_Pulls(double friction)
     {
-        var ball = ContactSolver.Solve(new double[,] { { 10, 0, 0 }, { 0, 35, 0 }, { 0, 0, 35 } }, [0.00981, 0, 0], [new(PushKind.Contact, friction)]);
+        var ball = ContactSolver.Solve(new double[,] { { 10, 0, 0 }, { 0, 35, 0 }, { 0, 0, 35 } }, [0.00981, 0, 0], [new(PushKind.Contact, friction)], ValueState.Typed);
         Assert.Equal([0, 0, 0], ball.Pushes);
         Assert.True(ball.IsSolved);
 
@@ -132,7 +133,7 @@ public class ContactSolverTests
         foreach (var (x, y) in new[] { (-0.1, -0.06), (0.1, -0.06), (-0.1, 0.06), (0.1, 0.06) })
             block.Places.Add(new(0, -1, new(0, 0, 1), new(x, y, -0.03), default, friction));
         var (answers, speeds, pushes) = block.Rows();
-        var answer = ContactSolver.Solve(answers, speeds, pushes);
+        var answer = ContactSolver.Solve(answers, speeds, pushes, ValueState.Typed);
         Assert.True(answer.IsSolved);
         Assert.All(answer.Pushes, push => Assert.Equal(0, push));
     }
@@ -145,7 +146,7 @@ public class ContactSolverTests
     [InlineData(0.1, 1e16)]
     public void A_Machine_With_No_Right_Push_Says_So(double speed, double start)
     {
-        var answer = ContactSolver.Solve(new double[,] { { 1, -1 }, { -1, 1 } }, [-speed, -speed], [new(PushKind.OneSided), new(PushKind.OneSided)], [start, start]);
+        var answer = ContactSolver.Solve(new double[,] { { 1, -1 }, { -1, 1 } }, [-speed, -speed], [new(PushKind.OneSided), new(PushKind.OneSided)], ValueState.Typed, [start, start]);
         Assert.False(answer.IsSolved);
         Assert.True(answer.Error > 0.9 * speed);
     }
@@ -157,15 +158,21 @@ public class ContactSolverTests
     [InlineData(PushKind.Bounded, -3)]
     [InlineData(PushKind.Bounded, double.NaN)]
     public void A_Limit_That_Is_No_Limit_Is_Refused(PushKind kind, double limit)
-        => Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }, [1, 0, 0], kind == PushKind.Contact ? [new(kind, limit)] : [new(kind, limit), new(kind, 1), new(kind, 1)]));
+        => Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }, [1, 0, 0], kind == PushKind.Contact ? [new(kind, limit)] : [new(kind, limit), new(kind, 1), new(kind, 1)], ValueState.Typed));
 
     [Fact]
     public void A_Row_That_Nothing_Can_Move_Has_No_Answer()
     {
-        Assert.False(ContactSolver.Solve(new double[,] { { 0 } }, [-1], [new(PushKind.OneSided)]).IsSolved);
-        Assert.False(ContactSolver.Solve(new double[,] { { 1 } }, [double.NaN], [new(PushKind.OneSided)]).IsSolved);
-        Assert.True(ContactSolver.Solve(new double[0, 0], [], []).IsSolved);
-        Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1 } }, [0], [new(PushKind.Contact, 0.3)]));
-        Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1 } }, [0], [new(PushKind.OneSided)], [0, 0]));
+        Assert.False(ContactSolver.Solve(new double[,] { { 0 } }, [-1], [new(PushKind.OneSided)], ValueState.Typed).IsSolved);
+        Assert.False(ContactSolver.Solve(new double[,] { { 1 } }, [double.NaN], [new(PushKind.OneSided)], ValueState.Typed).IsSolved);
+        Assert.True(ContactSolver.Solve(new double[0, 0], [], [], ValueState.Typed).IsSolved);
+
+        // The answer keeps the state of its numbers, and with a number that nobody knows it is not solved (E296).
+        var supposed = ContactSolver.Solve(new double[,] { { 2 } }, [-1], [new(PushKind.OneSided)], ValueState.Supposed);
+        Assert.True(supposed is { IsSolved: true, Status: ValueState.Supposed });
+        Assert.False(ContactSolver.Solve(new double[,] { { 2 } }, [-1], [new(PushKind.OneSided)], ValueState.Unknown).IsSolved);
+        Assert.False(ContactSolver.Solve(new double[0, 0], [], [], ValueState.Unknown).IsSolved);
+        Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1 } }, [0], [new(PushKind.Contact, 0.3)], ValueState.Typed));
+        Assert.Throws<ArgumentException>(() => ContactSolver.Solve(new double[,] { { 1 } }, [0], [new(PushKind.OneSided)], ValueState.Typed, [0, 0]));
     }
 }

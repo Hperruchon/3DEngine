@@ -179,7 +179,7 @@ public class FrictionAndStopsTests
             var free = Times(answers, [.. efforts.Zip(known, (effort, push) => effort + push)]);
             double Side(int joint) => double.IsNegativeInfinity(ranges[joint].Low) ? -1 : 1;
             var third = ContactSolver.Solve(Part(rows, (row, column) => Side(row) * Side(column) * answers[row, column]), [.. rows.Select(row => Side(row) * free[row])],
-                [.. rows.Select(row => double.IsFinite(ranges[row].Low + ranges[row].High) ? new Push(PushKind.Bounded, ranges[row].High) : new Push(PushKind.OneSided))]);
+                [.. rows.Select(row => double.IsFinite(ranges[row].Low + ranges[row].High) ? new Push(PushKind.Bounded, ranges[row].High) : new Push(PushKind.OneSided))], ValueState.Typed);
             Assert.True(third.IsSolved);
             for (var row = 0; row < rows.Length; row++)
                 Assert.Equal(answer.Pushes[rows[row]], Side(rows[row]) * third.Pushes[row], 1e-5 * Math.Max(1, size));
