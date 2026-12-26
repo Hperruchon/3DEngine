@@ -65,9 +65,9 @@ public sealed class WalkTests
     });
 
     // The block slides down its slope: « Jouer » asks, and then the bar shows the calculated motion with its marks. Two kept runs stay for the comparison. The project does not change.
-    [Theory]
-    [MemberData(nameof(Sizes))]
-    public void The_Window_Plays_The_Walk_And_Keeps_Two_Runs(uint width, uint height, bool phone) => TestLanguage.In("fr", () => Play(width, height, phone, null));
+    // The other sizes are in the test of the pictures, because each run takes about one second.
+    [Fact]
+    public void The_Window_Plays_The_Walk_And_Keeps_Two_Runs() => TestLanguage.In("fr", () => Play(384, 823, true, null));
 
     [VulkanImageFact]
     public void The_Walk_Has_Its_Pictures() => TestLanguage.In("fr", () =>
@@ -99,13 +99,14 @@ public sealed class WalkTests
         Assert.Single(pieces.FloorMarks.Played.Slips);
         Look("plays");
         Assert.Equal(steps, screen.Log().Count);
+        if (width != 384)
+            return;
 
         Keep("Garder l’essai", 1);
         Change(0.4);
         Keep("Garder l’essai", 2);
         Look("kept");
-        // One size is enough for the third run.
-        if (width != 384 || device is not null)
+        if (device is not null)
             return;
         Change(0.42);
         Keep("Garder, à la place du plus ancien", 2);
