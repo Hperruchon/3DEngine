@@ -247,10 +247,35 @@ public class SolidStepTests
     [InlineData(39)]
     public void Two_Equal_Cubes_That_Start_In_Each_Other_Give_No_Number(double along)
     {
-        var (cube, mass) = (Block(new(Side, Side, Side)), Solid(0.1, new(Side, Side, Side)));
-        var motion = new SolidStep([new(Alone(mass, default, NoTurn), false), new(Alone(mass, new(along / 1000, 0, 0), NoTurn), true)],
-            [new("first", new(0, 0), cube), new("second", new(1, 0), cube)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
-        Assert.Null(motion.Next(motion.Start([[], []], [[], [0.5, 0, 0, 0, 0, 0]]), 0.001, out var fault));
+        Refuses(Block(new(Side, Side, Side)), new(Side, Side, Side), default, new(along / 1000, 0, 0), NoTurn, [0.5, 0, 0, 0, 0, 0]);
+    }
+
+    // Two equal parts at one place. A rounding of 1e-17 m puts each edge outside the box of the other part.
+    [Theory]
+    [InlineData(40, 40, 35, 0, 0, 0, true)]
+    [InlineData(25, 30, 20, 170.98160142590368, 185.35589314315277, -44.85622637199993, false)]
+    public void Two_Equal_Boxes_At_One_Place_Give_No_Number(double along, double across, double high, double x, double y, double z, bool isTurned)
+    {
+        var (size, place) = (new Vector3D(along, across, high) * 0.001, new Vector3D(x / 1000, y / 1000, z / 1000));
+        Refuses(Block(size), size, place, place, isTurned ? new(Math.Sqrt(0.5), 0, 0, Math.Sqrt(0.5)) : NoTurn, [0, 0, 0.1, 0, 0, 0]);
+    }
+
+    // The faces of a sharp edge look almost in opposite ways, so a small move along both normals goes only a little deeper.
+    [Fact]
+    public void Two_Equal_Parts_With_Sharp_Edges_That_Start_In_Each_Other_Give_No_Number()
+    {
+        Vector3D[] corners = [new(-0.025, 0, -0.015), new(0.025, 0, -0.015), new(0, -0.02, 0.015), new(0, 0.02, 0.015)];
+        int[][] sides = [[0, 1, 2], [1, 0, 3], [2, 3, 0], [3, 2, 1]];
+        SolidShape sharp = new(corners, [.. sides.Select((side, i) => new ShapeFace($"side {i}", (corners[side[1]] - corners[side[0]]).Cross(corners[side[2]] - corners[side[0]]).Unit(), [side]))]);
+        Refuses(sharp, new(0.05, 0.04, 0.03), default, new(-0.005, 0, 0), NoTurn, [-0.15, 0, 0, 0, 0, 0]);
+    }
+
+    private static void Refuses(SolidShape shape, Vector3D size, Vector3D first, Vector3D second, UnitQuaternion turn, double[] speeds)
+    {
+        var mass = Solid(0.1, size);
+        var motion = new SolidStep([new(Alone(mass, first, NoTurn, new(0, 0, 0)), false), new(Alone(mass, second, turn, new(0, 0, 0)), true)],
+            [new("first", new(0, 0), shape), new("second", new(1, 0), shape)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
+        Assert.Null(motion.Next(motion.Start([[], []], [[], speeds]), 0.001, out var fault));
         Assert.Equal(MotionFault.Limits, fault);
         Assert.Equal(new("second", "first", null), motion.Unknown);
     }

@@ -476,7 +476,8 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
         double[][] heights = [.. on.Shape.Faces.Select((_, face) => there.Select(at => on.Height(face, at)).ToArray())];
         foreach (var edge in of.Shape.Edges)
         {
-            if (!AreNear(Box(there[edge.From], there[edge.To]), on.Shape.Box, 0))
+            // An edge in a face of the other part can be a rounding outside its box.
+            if (!AreNear(Box(there[edge.From], there[edge.To]), on.Shape.Box, Overlap))
                 continue;
 
             // Where the edge meets the faces of the other part. Between two of these places it is inside or outside, and its middle says which one.
@@ -494,8 +495,9 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                 if (on.Shape.IsIn(middle) && on.Shape.DistanceTo(middle) > Overlap)
                     return true;
 
-                // The edges of two equal parts can lie exactly in the faces of each other, so this look is a little more inside the part of the edge.
-                if (IsDeep(on.Shape, middle - on.Way(of.Body.Turn * (of.Shape.Faces[edge.Left].Normal + of.Shape.Faces[edge.Right].Normal)) * (3 * Overlap)))
+                // The edges of two equal parts can lie exactly in the faces of each other, so this look is 3 * Overlap below the two faces of the edge.
+                var (left, right) = (of.Shape.Faces[edge.Left].Normal, of.Shape.Faces[edge.Right].Normal);
+                if (IsDeep(on.Shape, middle - on.Way(of.Body.Turn * (left + right)) * (3 * Overlap / Math.Max(1e-3, 1 + left.Dot(right)))))
                     return true;
             }
         }

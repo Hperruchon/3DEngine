@@ -61,8 +61,12 @@ Two free parts that touch give a right number, or no number. When the shape is t
 - 2026-12-26: the reviewer found one critical fault. Two equal cubes that start in each other, with their edges in one line, went through each other and kept a
   number. The look at an overlap now also looks a little more inside each part. It found one high fault: an edge that comes 2e-10 m from the end of another edge
   went in by 0.12 mm. Each look now asks for an overlap, not only the first and the last one. A test fails without each correction. In the program of the
-  reviewer, 3,875 of 3,875 pairs that start in each other have no number, and 11,000 other runs with a number have at most 8.9e-6 m. The two smaller findings
+  reviewer, 3,875 of 3,875 pairs that start in each other have no number, and of 10,850 other runs, no number has a depth above 8.9e-6 m. The two smaller findings
   are corrected in the sheet and in the list for the owner.
+- 2026-12-26: the second look found one critical and one high fault in the same look at an overlap. Two equal parts at one place kept a number when a rounding put
+  each edge outside the box of the other part. Two equal parts with edges sharper than about 70 degrees kept a number too. The look now has a small reach, and it
+  goes to the right depth below the two faces of an edge. Three tests failed before the correction. With new random numbers, no number remains in 10,331 pairs that
+  start in each other, and no depth is above 9.9e-6 m in 10,650 other runs. Foils thinner than 0.024 mm are a limit in the sheet.
 
 ## Method
 Mechanical: the documents and the long cases.

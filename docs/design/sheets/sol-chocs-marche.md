@@ -258,6 +258,7 @@ Limits of the row S7.7. Each one gives no number and a reason, not a word:
   step was 9.6e-6 m. Some runs have no number, because the solver found no answer or because an edge went in near the end of another edge: about 1 % of the
   pairs with free places, 2 % of the pairs with edges in one line, 5 % of the pairs with a corner over a corner, and 10 % of the piles of three aligned parts.
 - The reason names the two parts when the shape is the reason, also when one part is in the other one. When the solver has no answer, the reason names no part.
+- Two foils thinner than 0.024 mm can start in each other and keep a number: no place in them is deep enough for the look.
 The side of a round hole keeps its flat faces: they are inside the true hole. A mesh with many tiles has no time limit now.
 
 Rules 2, 4 and 6 come from faults that the prototype showed: a cube that vibrates at rest, a side that catches at 4 mm depth, a pair that opens when one point leaves.
