@@ -292,7 +292,10 @@ internal static class TurnHandle
             var fromLower = FromLower(Degrees(contact), limits);
             var reach = 360 - fromLower <= LimitDegrees ? 0 : Math.Min(fromLower, span);
             var blocked = FromLower(Degrees(value), limits) is var at && at > reach + LimitDegrees && at <= span + LimitDegrees;
-            return new Picture(pivot, circle, range, Arc(lower, reach), Arc(lower + reach, span - reach), knob, At(lower + reach), blocked);
+
+            // ADR-0619 item 7: with a limit that was reached, only the part up to that value is free for sure.
+            var free = travel.VerifiedTo is { } end ? Math.Min(FromLower(Degrees(end), limits), reach) : reach;
+            return new Picture(pivot, circle, range, Arc(lower, free), Arc(lower + reach, span - reach), knob, At(lower + reach), blocked);
         }
 
         return new Picture(pivot, circle, range, travel is { Free: true } ? range : [], [], knob, null, false);
@@ -345,6 +348,8 @@ internal static class TurnHandle
         {
             Travel.Reading => WindowTexts.Say("travel.reading"),
             Travel.Free => WindowTexts.Say("travel.free"),
+            // ADR-0619 item 7: a limit of the calculation stopped the travel, and no part was left out.
+            Travel.NotVerified when travel is { VerifiedTo: { } end, WaitingJoints: null, Transmissions: null } => WindowTexts.Say("travel.verified-to", WindowTexts.Number(Text(travel.Lower)), WindowTexts.Number(Text(end))),
             Travel.NotVerified => WindowTexts.Say("travel.not-verified"),
             Travel.Contact when travel is { Contact: { } contact } => WindowTexts.Say("travel.contact", Name(travel.MovingBodyId), Name(travel.FixedBodyId), WindowTexts.Number(Text(contact))),
             Travel.Refused => WindowTexts.Say("travel.refused", refusal),

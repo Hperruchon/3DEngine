@@ -407,6 +407,15 @@ public sealed class JointTurnTests
         var (open, waits, _) = TurnHandle.StateOf(new QueryResult<TravelInfo>("CheckTravel", 1, free with { Free = null }, [], null, 0), pending: false);
         Assert.Equal("Travel not verified: a linked part did not follow", TurnHandle.Note(waits, open, null, live));
 
+        // ADR-0619 item 7 (TASK-1637): a limit of the calculation stopped the travel. The note says the part that is verified, and the arc is not free after it.
+        var end = TurnHandle.FromDegrees(12)!;
+        var (part, cut, _) = TurnHandle.StateOf(new QueryResult<TravelInfo>("CheckTravel", 1, free with { Free = null, VerifiedTo = end }, [], null, 0), pending: false);
+        Assert.Equal("Travel verified from 0° to 12° only", TurnHandle.Note(cut, part, null, live));
+        Assert.Empty(TurnHandle.Layout(camera, 1280, 720, axis, record.Value, record.Limits, part)!.Free);
+        var early = TurnHandle.Layout(camera, 1280, 720, axis, record.Value, record.Limits, travel with { VerifiedTo = end })!;
+        Assert.True(Vector2.Distance(Pixel(camera, Along(axis, radius * end.Cos, radius * end.Sin)), early.Free[^1]) < 0.05f);
+        Assert.Equal(picture.Blocked, early.Blocked);
+
         // Item 3: a press near the knob or near the circle takes the handle, and a press at the pivot does not.
         Assert.True(TurnHandle.Hit(picture, picture.Knob.X + 10, picture.Knob.Y));
         Assert.True(TurnHandle.Hit(picture, picture.Circle[20].X, picture.Circle[20].Y + 5));

@@ -902,6 +902,7 @@
   "travel.not-verified": "Mouvement pas vérifié : une pièce liée n’a pas suivi",
   "travel.reading": "Contrôle du mouvement…",
   "travel.refused": "Mouvement pas vérifié : {0}",
+  "travel.verified-to": "Mouvement vérifié de {0} à {1} seulement",
   "unsaved.back": "Revenir à la pièce",
   "unsaved.continue": "Continuer sans enregistrer",
   "unsaved.save-as": "Enregistrer sous…",

@@ -1215,3 +1215,21 @@ in the language of the person, with its decimal mark. They still cover a part of
 No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
 
 Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.748 — The travel of a hinge ends in seconds, and "free" is only a proof (B5.11, TASK-1637)
+
+`CheckTravel` turns a pivot by cells of the turn (`TravelCells.cs`, ADR-0619), and no more by steps as long as the smallest gap.
+
+- The good hinge box is free from 0 to 110 degrees: 143 cells, 15,849 distances, less than 0.5 s for the cells and less than one second for the query on the PC.
+- 2-C touches at 5.04 degrees with a gap of 0.0099 mm: 138 cells, 14,506 distances. A pin of 8 mm inside a knuckle with no hole is a contact at the start.
+- One travel has at most 100,000 cells and 1,000,000 distances. Above a limit `free` is absent, and the new field `verifiedTo` gives the value that is proved.
+- A body that lies on another one at a limit of the pivot, as a closed lid, may touch it there if it goes away in at most 1 mm of travel.
+
+What stays: the two bodies of a joint can overlap by a mean thickness of up to 0.02 mm with no word, and faces in one plane can overlap in less than 1 mm of travel (`docs/limits.md`). The shape of the hinge is B5.8. The slider
+keeps its samples.
+
+The review found two critical faults and one high fault in the first version: two bodies with faces in one plane had a false "free". They are corrected, and its second look
+accepts the change. It then found that wide round faces were very slow. That is about 4 to 5 times faster now, and still 3 to 4 times slower than the old steps (ADR-0619). In more than 200,000 random
+hinges, no contact is missed outside the declared limits.
+
+New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: none.

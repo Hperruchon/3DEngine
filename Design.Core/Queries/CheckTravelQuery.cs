@@ -18,12 +18,17 @@ public sealed record CheckTravelQuery : Query
     // ADR-0206 item 6 (phase K24, TASK-0493): the most tests of one sample, the limit of one pair check. A client cannot give it,
     // because the binder knows no such parameter; a test gives a smaller limit.
     internal long WorkLimit { get; init; } = CheckInterferenceQueryHandler.WorkLimit;
+
+    // ADR-0619 item 7: the most cells and the most distances of the turn of a pivot. A test gives a smaller limit.
+    internal int CellLimit { get; init; } = TravelCells.CellLimit;
+    internal long DistanceLimit { get; init; } = TravelCells.DistanceLimit;
 }
 
 // ADR-0195 item 4: the answer of a travel. Free is true when no body that turns comes within the tolerance of a body that does
-// not turn, from the lower to the upper limit, the two included. Else Contact is the first value of the joint at which a sample
-// gives a gap of at most the tolerance; no contact comes before it. MovingBodyId and FixedBodyId are the pair of that sample, and
-// Gap its gap in millimetres. Samples is the count of the samples, Radius the largest distance in millimetres of a point that
+// not turn, from the lower to the upper limit. Else Contact is the first value of the joint found with a gap of at most the tolerance; no
+// contact comes before it. MovingBodyId and FixedBodyId are the pair there, and Gap its gap in millimetres. A body that lies on another
+// one at a limit of a pivot, and that goes away from it in at most 1 mm of travel, may touch it there (ADR-0619 item 5). Samples is the count of the
+// places that the travel looked at: of a pivot its cells plus one (ADR-0619). Radius is the largest distance in millimetres of a point that
 // turns from the axis, and Tolerance the tolerance of the travel. Lower and Upper are the limits of the joint as directions of a
 // length of one.
 // ADR-0807 item 6 (row S3.2, TASK-1626): WaitingJoints are the waiting joints between a body that moves and a body that does not. The travel
@@ -52,4 +57,9 @@ public sealed record TravelInfo(
     // overlap there on purpose. The travel does not say that the arms hold it.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<CatchTouch>? Catches { get; init; }
+
+    // ADR-0619 item 7 (row B5.11, TASK-1637): a limit of the calculation stopped the travel of a pivot. The travel is proved from the lower limit up to this
+    // value only. With no contact, Free is null: the travel is not verified.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JointValue? VerifiedTo { get; init; }
 }
