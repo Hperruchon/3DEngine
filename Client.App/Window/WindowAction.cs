@@ -545,6 +545,12 @@ internal sealed record AddPartAction(string Key, Guid? Sheet) : WiringAction;
 
 internal sealed record ConnectAction(Guid Id, Guid A, string PinA, Guid B, string PinB, string? Key, Guid? Sheet, double? Length, string Color) : WiringAction;
 
+// Row S5.10 (TASK-1681): a ready-made cable from plug to plug.
+internal sealed record ConnectCableAction(Guid Id, Guid A, string PlugA, Guid B, string PlugB, string Key, Guid? Sheet, double? Length) : WiringAction;
+
+// The number of the correction that the person takes.
+internal sealed record FixAction(int Number) : WiringAction;
+
 internal sealed record WireLengthAction(Guid Wire, double Length) : WiringAction;
 
 internal sealed record DisconnectAction(Guid Wire) : WiringAction;

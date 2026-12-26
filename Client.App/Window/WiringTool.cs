@@ -14,35 +14,39 @@ internal sealed class WiringTool(WindowTexts texts)
     public const float Room = 344f;
 
     public const string BackItem = "Wiring back", CloseItem = "Wiring close", MainItem = "Wiring main", SheetItem = "Wiring sheet", LengthItem = "Wiring length", ColorItem = "Wiring color",
-        CutItem = "Wiring disconnect", SeenItem = "Wiring seen", MeasuredItem = "Wiring measured", RemoveItem = "Wiring remove", PlaceItem = "Wiring place", WhyItem = "Wiring why";
+        CutItem = "Wiring disconnect", SeenItem = "Wiring seen", MeasuredItem = "Wiring measured", RemoveItem = "Wiring remove", PlaceItem = "Wiring place", WhyItem = "Wiring why", CableItem = "Wiring cable";
 
     private const float Width = 330f;
 
     private static readonly string[] Colors = ["red", "black", "yellow", "green", "blue", "white"];
 
-    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why }
+    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why, Fixes }
 
     private Func<Guid, Vector4?> _boxOf = _ => null;
-    private Page _page;
-    private Guid? _part, _other, _wire, _selected;
+    private Page _page, _fixFrom;
+    private Guid? _part, _other, _wire, _selected, _fixing;
     private string? _pin, _otherPin;
-    private int _sheet, _color;
+    private int _sheet, _color, _cable;
     private double? _length;
 
-    // Used is the number of the wires of the pin. Needed is true for a pin that waits for its wire.
-    public sealed record Pin(string Id, string Name, string Role, string RoleName, bool Used, bool Needed);
+    // Used is true for a pin with a wire. Needed is true for a pin that waits for its wire. Plug is the plug of the pin.
+    public sealed record Pin(string Id, string Name, string Role, string RoleName, bool Used, bool Needed, string? Plug);
 
     public sealed record Reason(string Text, Verdict Word);
 
     // Word is null while the check runs. MayPlace is true for a part whose sheet gives its shape and that has no body.
     public sealed record Part(Guid Id, string Name, string Kind, bool Motor, Guid? Body, bool MayPlace, Verdict? Word, IReadOnlyList<Pin> Pins, string? Unseen, IReadOnlyList<Reason> Reasons);
 
-    public sealed record Wire(Guid Id, string Label, Guid A, Guid B, string? Color, string? Length, string? Sheet, Verdict? Word, IReadOnlyList<Reason> Reasons);
+    public sealed record Wire(Guid Id, string Label, Guid A, Guid B, string? Color, string? Length, string? Sheet, Verdict? Word, IReadOnlyList<Reason> Reasons, Guid? Cable);
+
+    // Row S5.10: one correction of « Corriger », with its words before and after.
+    public sealed record Fix(string Name, string About, Reason Before, Reason After, string Count);
 
     public sealed record Choice(string Name, string Kind, string Key, Guid? Sheet);
 
     // Guide says what to do next. First is the part or the wire of the worst line.
-    public sealed record State(bool Running, bool Stopped, bool Old, string Guide, Guid? First, IReadOnlyList<Part> Parts, IReadOnlyList<Wire> Wires, IReadOnlyList<Choice> Choices, IReadOnlyList<Choice> Sheets);
+    public sealed record State(bool Running, bool Stopped, bool Old, string Guide, Guid? First, IReadOnlyList<Part> Parts, IReadOnlyList<Wire> Wires, IReadOnlyList<Choice> Choices, IReadOnlyList<Choice> Sheets,
+        IReadOnlyList<Choice> Cables);
 
     // A line of the page. A text that is Whole takes the lines that it needs. Marked is the accent of a line that fits.
     private sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, uint? Dot = null, bool Marked = false, bool Whole = false, Action? Run = null);
@@ -55,9 +59,19 @@ internal sealed class WiringTool(WindowTexts texts)
 
     public static string ChoiceItem(string key) => $"Wiring choice {key}";
 
+    public static string FixItem(int number) => $"Wiring fix {number}";
+
     public bool Open { get; private set; }
 
-    public State Shown { get; private set; } = new(true, false, false, string.Empty, null, [], [], [], []);
+    // The part or the wire of the page « Corriger », or null when that page does not show.
+    public Guid? Fixing => Open && _page == Page.Fixes ? _fixing : null;
+
+    // What the page « Corriger » says while there is no correction to show, or null.
+    public string? FixWaits { get; private set; }
+
+    public IReadOnlyList<Fix> Fixes { get; private set; } = [];
+
+    public State Shown { get; private set; } = new(true, false, false, string.Empty, null, [], [], [], [], []);
 
     public Vector4? Box { get; private set; }
 
@@ -77,6 +91,9 @@ internal sealed class WiringTool(WindowTexts texts)
     };
 
     public void Show(State state, Func<Guid, Vector4?> box) => (Shown, _boxOf) = (state, box);
+
+    // Waits is what the page says while the app has no answer.
+    public void ShowFixes(string? waits, IReadOnlyList<Fix> fixes) => (FixWaits, Fixes) = (waits, fixes);
 
     // The bars wait behind an open pad of a phone, and the tool stays open.
     public void Hide() => Box = null;
@@ -116,7 +133,10 @@ internal sealed class WiringTool(WindowTexts texts)
             case Page.Wire:
                 _page = Page.OtherPins;
                 break;
-            case Page.Answer when Shown.Wires.All(wire => wire.Id != _wire) && _otherPin is not null:
+            case Page.Fixes:
+                _page = _fixFrom;
+                break;
+            case Page.Answer when WireOf(_wire) is null && _otherPin is not null:
                 _page = Page.Wire;
                 break;
             default:
@@ -138,6 +158,9 @@ internal sealed class WiringTool(WindowTexts texts)
     };
 
     private Part? PartOf(Guid? id) => Shown.Parts.FirstOrDefault(part => part.Id == id);
+
+    // The wire, or the worst wire of the cable.
+    private Wire? WireOf(Guid? id) => id is null ? null : Shown.Wires.Where(wire => wire.Id == id || wire.Cable == id).MinBy(wire => wire.Word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 });
 
     private Pin? PinOf(Guid? part, string? pin) => PartOf(part)?.Pins.FirstOrDefault(line => line.Id == pin);
 
@@ -165,7 +188,8 @@ internal sealed class WiringTool(WindowTexts texts)
         {
             Page.Pins or Page.Others or Page.Why => PartOf(_part) is null,
             Page.OtherPins or Page.Wire => PartOf(_part) is null || PartOf(_other) is null,
-            Page.Answer => !Shown.Running && Shown.Wires.All(wire => wire.Id != _wire),
+            Page.Answer => !Shown.Running && WireOf(_wire) is null,
+            Page.Fixes => PartOf(_fixing) is null && WireOf(_fixing) is null,
             _ => false,
         };
         if (gone)
@@ -246,7 +270,8 @@ internal sealed class WiringTool(WindowTexts texts)
         Page.Others => FitCard.With(texts.Get("wiring.toward"), Start()),
         Page.OtherPins => PartOf(_other)?.Name ?? string.Empty,
         Page.Wire => texts.Get("wiring.new"),
-        Page.Answer => Shown.Wires.FirstOrDefault(wire => wire.Id == _wire)?.Label ?? texts.Get("wiring.new"),
+        Page.Fixes => texts.Get("wiring.fix"),
+        Page.Answer => WireOf(_wire)?.Label ?? texts.Get("wiring.new"),
         _ => texts.Get("tool.wire"),
     };
 
@@ -259,11 +284,22 @@ internal sealed class WiringTool(WindowTexts texts)
         return _page switch
         {
             Page.Parts => (texts.Get("wiring.add"), () => _page = Page.Library),
+            Page.Answer when WireOf(_wire) is { } wire && MayCorrect(wire.Reasons) => (texts.Get("wiring.fix"), () => Correct(wire.Id)),
+            Page.Why when PartOf(_part) is { } part && MayCorrect(part.Reasons) => (texts.Get("wiring.fix"), () => Correct(part.Id)),
             Page.Why => (texts.Get("wiring.connect"), () => _page = Page.Pins),
             Page.Wire => (texts.Get("wiring.create"), () => Create(actions)),
             _ => null,
         };
     }
+
+    private static bool MayCorrect(IReadOnlyList<Reason> reasons) => reasons.Any(reason => reason.Word is Verdict.Refused or Verdict.Depends);
+
+    private void Correct(Guid subject) => (_fixing, _fixFrom, _page, FixWaits, Fixes) = (subject, _page, Page.Fixes, texts.Get("repeat.calculating"), []);
+
+    // The plugs of the two pins, when a ready-made cable can join them.
+    private (string A, string B)? Plugs() => Shown.Cables.Count > 0 && PinOf(_part, _pin)?.Plug is { } a && PinOf(_other, _otherPin)?.Plug is { } b ? (a, b) : null;
+
+    private Choice? Cable() => Plugs() is null || _cable == 0 || _cable > Shown.Cables.Count ? null : Shown.Cables[_cable - 1];
 
     private void Create(ICollection<WindowAction> actions)
     {
@@ -271,7 +307,8 @@ internal sealed class WiringTool(WindowTexts texts)
             return;
         var sheet = Shown.Sheets.Count == 0 ? null : Shown.Sheets[_sheet % Shown.Sheets.Count];
         _wire = Guid.NewGuid();
-        actions.Add(new ConnectAction(_wire.Value, a, _pin, b, _otherPin, sheet?.Key, sheet?.Sheet, _length, Colors[_color]));
+        actions.Add(Cable() is { } cable && Plugs() is { } plugs ? new ConnectCableAction(_wire.Value, a, plugs.A, b, plugs.B, cable.Key, cable.Sheet, _length)
+            : new ConnectAction(_wire.Value, a, _pin, b, _otherPin, sheet?.Key, sheet?.Sheet, _length, Colors[_color]));
         _page = Page.Answer;
     }
 
@@ -285,7 +322,15 @@ internal sealed class WiringTool(WindowTexts texts)
             case Page.Parts:
                 if (Shown.Guide.Length > 0)
                     rows.Add(new(Shown.First is null ? null : WhyItem, Shown.Guide, Word: Shown.First is null ? null : WordOf(Shown.First.Value), Whole: true, Run: () => Explain(Shown.First)));
+                if (Shown.Parts.Count > 0)
+                    rows.Add(new(null, texts.Get("wiring.parts"), Whole: true));
                 rows.AddRange(Shown.Parts.Select(part => new Row(PartItem(part.Id), part.Name, Free(part), Word: part.Word, Run: () => (_part, _page) = (part.Id, Page.Pins))));
+                if (Shown.Wires.Count > 0)
+                {
+                    var refused = Shown.Wires.Count(wire => wire.Word == Verdict.Refused);
+                    rows.Add(new(null, FitCard.With(texts.Get(refused == 0 ? "wiring.connections" : "wiring.connections-refused"), Shown.Wires.Count, refused), Whole: true));
+                }
+
                 rows.AddRange(Shown.Wires.Select(wire => new Row(WireItem(wire.Id), wire.Label, $"{wire.Sheet ?? texts.Get("wiring.no-sheet")} · {wire.Length ?? texts.Get("wiring.no-length")}", Word: wire.Word, Dot: Ink(wire.Color),
                     Run: () => Explain(wire.Id))));
                 break;
@@ -318,29 +363,52 @@ internal sealed class WiringTool(WindowTexts texts)
                 rows.AddRange(part.Pins.OrderByDescending(pin => FitsHand(part, pin)).Select(pin => new Row(PinItem(pin.Id), pin.Name, FitsHand(part, pin) ? $"{pin.RoleName} · {texts.Get("wiring.fits")}" : pin.RoleName,
                     texts.Get(pin.Used ? "wiring.used" : "wiring.free"), Marked: FitsHand(part, pin), Run: () =>
                     {
-                        (_otherPin, _length, _page) = (pin.Id, null, Page.Wire);
+                        (_otherPin, _length, _cable, _page) = (pin.Id, null, 0, Page.Wire);
                         _color = PinOf(_part, _pin)?.Role switch { "plus" or "plusOut" => 0, "minus" => 1, _ => 2 };
                     })));
                 break;
             case Page.Wire:
                 rows.Add(new(null, FitCard.With(texts.Get("wiring.wire"), PartOf(_part)?.Name, PinOf(_part, _pin)?.Name, PartOf(_other)?.Name, PinOf(_other, _otherPin)?.Name), Whole: true));
-                rows.Add(new(SheetItem, texts.Get("wiring.sheet"), Right: Shown.Sheets.Count == 0 ? texts.Get("wiring.no-sheet") : Shown.Sheets[_sheet % Shown.Sheets.Count].Name, Run: () => _sheet++));
+                var cable = Cable();
+                if (Plugs() is not null)
+                    rows.Add(new(CableItem, texts.Get("wiring.cable"), Right: cable?.Name ?? texts.Get("wiring.no-cable"), Run: () => _cable = (_cable + 1) % (Shown.Cables.Count + 1)));
+                if (cable is null)
+                    rows.Add(new(SheetItem, texts.Get("wiring.sheet"), Right: Shown.Sheets.Count == 0 ? texts.Get("wiring.no-sheet") : Shown.Sheets[_sheet % Shown.Sheets.Count].Name, Run: () => _sheet++));
                 rows.Add(new(LengthItem, texts.Get("wiring.length"), Right: _length is { } known ? FitCard.With(texts.Get("wiring.mm"), FitCard.Length(known)) : texts.Get("wiring.no-length"),
                     Run: () => local(LengthPad(), values => _length = values[0] > 0 ? values[0] : null)));
-                rows.Add(new(ColorItem, texts.Get("wiring.color"), Right: ColorName(Colors[_color]), Dot: Ink(Colors[_color]), Run: () => _color = (_color + 1) % Colors.Length));
-                rows.Add(new(null, texts.Get("wiring.length-note"), Whole: true));
+                if (cable is null)
+                    rows.Add(new(ColorItem, texts.Get("wiring.color"), Right: ColorName(Colors[_color]), Dot: Ink(Colors[_color]), Run: () => _color = (_color + 1) % Colors.Length));
+                rows.Add(new(null, texts.Get(cable is null ? "wiring.length-note" : "wiring.cable-note"), Whole: true));
                 break;
-            case Page.Answer when Shown.Wires.FirstOrDefault(wire => wire.Id == _wire) is { } wire:
+            case Page.Answer when WireOf(_wire) is { } wire:
                 // The length stands before the other reasons: it is what the person changes here.
                 var why = Reasons(wire.Reasons, wire.Word).ToList();
                 rows.AddRange(why.Take(2));
                 rows.Add(new(LengthItem, texts.Get("wiring.length"), Right: wire.Length ?? texts.Get("wiring.no-length"), Marked: wire.Length is null, Run: () => ask(LengthPad(), values => new WireLengthAction(wire.Id, values[0]))));
                 rows.AddRange(why.Skip(2));
-                rows.Add(new(CutItem, texts.Get("wiring.disconnect"), Run: () =>
+                rows.Add(new(CutItem, texts.Get("wiring.disconnect"), wire.Cable is null ? null : texts.Get("wiring.whole-cable"), Run: () =>
                 {
                     actions.Add(new DisconnectAction(wire.Id));
                     _page = Page.Parts;
                 }));
+                rows.Add(new(null, texts.Get("wiring.not-counted"), Whole: true));
+                break;
+            case Page.Fixes when FixWaits is not null || Fixes.Count == 0:
+                rows.Add(new(null, FixWaits ?? texts.Get("wiring.fix.none"), Whole: true));
+                break;
+            case Page.Fixes:
+                foreach (var (i, fix) in Fixes.Index())
+                {
+                    rows.Add(new(null, $"{fix.Name}. {fix.About}", Whole: true));
+                    rows.Add(new(null, fix.Before.Text, Word: fix.Before.Word, Whole: true));
+                    rows.Add(new(null, fix.After.Text, Word: fix.After.Word, Whole: true));
+                    rows.Add(new(FixItem(i), texts.Get("wiring.fix.apply"), fix.Count, Marked: true, Run: () =>
+                    {
+                        actions.Add(new FixAction(i));
+                        _page = _fixFrom;
+                    }));
+                }
+
                 rows.Add(new(null, texts.Get("wiring.not-counted"), Whole: true));
                 break;
             case Page.Why when PartOf(_part) is { } part:
@@ -367,7 +435,7 @@ internal sealed class WiringTool(WindowTexts texts)
 
     private NumericPad LengthPad() => new(texts.Get("wiring.length"), "mm", new PadField(texts.Get("wiring.length"), string.Empty));
 
-    private Verdict? WordOf(Guid id) => PartOf(id)?.Word ?? Shown.Wires.FirstOrDefault(wire => wire.Id == id)?.Word;
+    private Verdict? WordOf(Guid id) => PartOf(id)?.Word ?? WireOf(id)?.Word;
 
     private void Explain(Guid? id)
     {

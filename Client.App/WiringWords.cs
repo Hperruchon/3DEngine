@@ -9,6 +9,8 @@ namespace Client.App;
 // sentence for it, so it never reads as good by mistake.
 internal sealed class WiringWords(WindowTexts texts, Func<Guid, string?> nameOf, Func<Guid, string, string>? pinOf = null)
 {
+    public string? NameOf(Guid id) => nameOf(id);
+
     public WiringTool.Reason Of(ElectricLine line, string? owner = null, Guid? about = null)
     {
         var word = Verdicts.Of(line.Verdict);
@@ -127,7 +129,16 @@ internal sealed class WiringWords(WindowTexts texts, Func<Guid, string?> nameOf,
             "current" when refused => "wiring.say.current",
             "voltage" when refused => "wiring.say.voltage",
             "wire-heat" when refused => "wiring.say.wire-heat",
-            "protection" when refused => line.Situation == "no-fuse" ? "wiring.say.no-fuse" : "wiring.say.fuse",
+            "protection" when refused => line.Situation switch
+            {
+                "no-fuse" => "wiring.say.no-fuse",
+                "fuse-far" => "wiring.say.fuse-far",
+                "fuse-cuts" => "wiring.say.fuse-cuts",
+                _ => "wiring.say.fuse",
+            },
+            "wire-fuse" when refused => line.Situation == "fuse-long" ? "wiring.say.fuse-long" : "wiring.say.fuse",
+            "wire-fuse" or "protection" when word == Verdict.NotVerified && line.Inputs.Count == 0 => "wiring.say.fuse-unknown",
+            "pin-currents" when refused => "wiring.say.pin-currents",
             "fuse-current" when refused => "wiring.say.fuse-current",
             "part-voltage" when refused => "wiring.say.part-voltage",
             "motor-on-signal" when refused => "wiring.say.motor-on-signal",
@@ -158,7 +169,8 @@ internal sealed class WiringWords(WindowTexts texts, Func<Guid, string?> nameOf,
         "motion" => "wiring.why.motion",
         "regulator-heat" => "wiring.why.regulator-heat",
         "wire-heat" => "wiring.why.wire-heat",
-        "fuse-current" or "protection" => "wiring.why.protection",
+        "fuse-current" or "protection" or "wire-fuse" => "wiring.why.protection",
+        "pin-currents" => "wiring.why.pin-currents",
         "switch-low-current" => "wiring.why.switch",
         "battery-time" => "wiring.why.battery-time",
         "motor-on-signal" or "signal-voltage" or "signal-level" or "two-outputs" => "wiring.why.signal",

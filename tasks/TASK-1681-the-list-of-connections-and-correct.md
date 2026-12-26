@@ -44,8 +44,8 @@ Row S5.10 of `docs/design/order.md`. The tool « Câbler » lists the connection
 ## Acceptance criteria
 
 - [x] E294: exchanged sides or a negative current never give "good".
-- [ ] Cases 9, 13, 20 and 27 show the right word at the right place in the window.
-- [ ] « Corriger » shows at most three corrections, each with its words before and after. None adds a refusal.
+- [x] Cases 9, 13, 20 and 27 show the right word at the right place in the window.
+- [x] « Corriger » shows at most three corrections, each with its words before and after. None adds a refusal.
 
 ## Progress
 
@@ -54,6 +54,7 @@ Row S5.10 of `docs/design/order.md`. The tool « Câbler » lists the connection
 - 2026-12-26: The check has a word for each wire behind a fuse, for the place of the fuse, and for the current of all pins of a card.
 - 2026-12-26: The review of the words of the fuse found four false "good" (a second fuse, a shared minus wire, a near wire with no sheet, a pin that is input and output). They and the smaller findings are corrected, with each input in a table.
 - 2026-12-26: The second look found no false "good". Its three false "refused" (a second plus pin, a wire with a missing length) are corrected, with two more inputs.
+- 2026-12-26: The window has the list with its count of refused connections, the ready-made cable, and « Corriger » with a thicker wire, one wire for each motor and another fuse.
 
 ## Outcome
 
