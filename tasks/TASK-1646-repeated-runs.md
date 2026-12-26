@@ -63,6 +63,8 @@ A small change of the start can change the word of a motion. The section 6.8 of 
 - 2026-12-26: a parallel sum in `GroundRun` passed each old gate. The new rule of `DeterminismCallGateTests` refuses it. The rule also found the parallel work of
   `Solid/Front.cs`, which was there before. Its sums have one order and its tests compare the bits, so it is on the list with its reason.
 - 2026-12-26: three planted faults, each caught: a run with no answer that does not make the risk larger, 60 good runs that give "good", and results in the order of their ends.
+- 2026-12-26: the three slow tests take 0.8, 0.5 and 0.7 s (the last one 1.1 s when it is the first test of a program). The bar starts with a smaller tilt, the ball does not turn, and the second bar is 20 mm long with 8 places
+  to check. The tests fail with the same planted faults as before: slow bounces that count, and a way that takes the two turns together.
 
 ## Outcome
 Status: Active

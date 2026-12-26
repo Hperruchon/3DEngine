@@ -83,13 +83,13 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(run.Numbers is [var height] && Math.Abs(height - 0.02) < 1e-6, $"{run.Numbers?[0]} {run.Fault}");
     }
 
-    // A bar falls on one end and then on the other. Its last slow bounces are never the same in two runs, and they change nothing.
+    // A bar with a small tilt falls on one end and then on the other. Its last slow bounces are never the same in two runs, and they change nothing.
     [Fact]
     public void Slow_Bounces_Before_The_Rest_Leave_The_Number()
     {
         GroundPoint[] ends = [.. new[] { -1, 1 }.Select(side => new GroundPoint($"end {side}", new(0, 0), new(side * 0.02, 0, -0.01), 0, Floor, 0, ValueState.Measured, Bounce: 0.1))];
-        var bar = new GroundStep([new(Alone(Solid(0.1, BlockSize), new(0, 0, 0.0111871), new UnitQuaternion(Math.Cos(0.025), 0, Math.Sin(0.025), 0)), true)], ends, []);
-        var run = GroundRun.Of(bar, bar.Start([[]]), 0.06, 0.06, [1e-2], (piece, numbers) => numbers[0] = Place(piece.End).Z);
+        var bar = new GroundStep([new(Alone(Solid(0.1, BlockSize), new(0, 0, 0.0103), new UnitQuaternion(Math.Cos(0.0025), 0, Math.Sin(0.0025), 0)), true)], ends, []);
+        var run = GroundRun.Of(bar, bar.Start([[]]), 0.03, 0.03, [1e-2], (piece, numbers) => numbers[0] = Place(piece.End).Z);
         Assert.True(run.Numbers is [var height] && Math.Abs(height - 0.01) < 1e-6, $"{run.Fault}");
     }
 
