@@ -2303,4 +2303,6 @@ The word of a walk did not change: with motors it stays "it depends" (R-0711). Â
 Corrected: a card that grew with its answer could hide the part on a phone. The view now goes away from it.
 Corrected (S8.11): the direct answer of `CheckStrength` also sent the drawing of the bent part to an agent. It is for the window only.
 Local result on Windows, with pictures at 1440 x 900, 384 x 823 and 360 x 640, on a block that slides with an arm. The robot with six legs is not in a project yet, so its walk was not seen in the window. Not tried on the real phone.
-New tests: 12. New diagnostic codes: none. Open findings: none.
+The last run of `main`, 51994251393, has no failed test: its Windows job stopped at its limit of 20 minutes. The run before it needed 17 minutes, so the tests are near the limit.
+
+New tests: 10. New diagnostic codes: none. Open findings: none.
