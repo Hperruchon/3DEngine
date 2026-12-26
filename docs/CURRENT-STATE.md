@@ -1418,3 +1418,13 @@ Proofs, on Windows only: a probe in 12 windows of each screen found the old midd
 on the other systems.
 
 New tests: none. New diagnostic codes: none. Open entries: R-0301. Open findings: none.
+
+## v0.760 — The marks of two joints in a test are no part of an identifier (P0.517, TASK-0822)
+
+`A_Contact_Between_Two_Equal_Places_Is_Seen` replaced the text `joint:1` with the first identifier, and then `joint:2` with the second one. When the first identifier started
+with 2, the second replacement damaged it, and the order was refused with `E-MOTION-ORDER-INVALID`. An identifier is random, so the test failed in 1 run of 16 on each system.
+The marks now have the character `@`, which no identifier has. The calculation of the motion does not change.
+
+Proofs, on Windows only: the failure of the quick check of S4.2 shows the two identifiers in one text. The class passes after the change.
+
+New tests: none. New diagnostic codes: none. Open entries: none. Open findings: none.
