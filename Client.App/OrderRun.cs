@@ -69,7 +69,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
                     if (choices.Any(choice => choice.Size.Same(size) && choice.Next == reading.Next(Shown(size, word)) && choice.Word == word))
                         continue;
                     var others = OthersOf(size, live);
-                    choices.Add(new Choice(size, word, reading.Next(Shown(size, word)), string.Join(", ", others.Prepend(body).Select(NameOf)), others.Count > 0));
+                    choices.Add(new Choice(size, word, reading.Next(Shown(size, word)), string.Join(", ", others.Prepend(body).Select(shared => shared.Label)), others.Count > 0));
                     // « Largeur » is the width of the whole part. A word that says no single size needs a part whose sizes are all known.
                     sure &= reading.From is not null || reading.Size is SizeWord.Thickness or SizeWord.Any or SizeWord.Length ? size.Known : size.Sure;
                 }
@@ -77,7 +77,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         }
 
         // A sketch can hold the same value two times, but a text that a part cannot follow has no choice.
-        var names = string.Join(", ", bodies.Select(NameOf));
+        var names = string.Join(", ", bodies.Select(body => body.Label));
         if (choices.Count == 0)
         {
             var from = readings.Select(reading => reading.From).FirstOrDefault(value => value is not null);
@@ -149,8 +149,8 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         for (var skip = 0; skip < words.Count; skip++)
         {
             var part = words.Skip(skip).ToList();
-            var holding = live.Where(body => Holds(ClearOrder.Words(NameOf(body)), part)).ToList();
-            var exact = holding.Where(body => ClearOrder.Words(NameOf(body)).Count == part.Count).ToList();
+            var holding = live.Where(body => NamesOf(body).Any(name => Holds(name, part))).ToList();
+            var exact = holding.Where(body => NamesOf(body).Any(name => name.Count == part.Count && Holds(name, part))).ToList();
             if (holding.Count > 0)
                 return exact.Count > 0 ? exact : holding;
             if (words[skip] is not ("le" or "la" or "les" or "l" or "du" or "de" or "des" or "d" or "the" or "of" or "a" or "an" or "my" or "mon" or "ma"))
@@ -163,7 +163,9 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
     private static bool Holds(IReadOnlyList<string> name, List<string> part)
         => part.Count > 0 && Enumerable.Range(0, Math.Max(0, name.Count - part.Count + 1)).Any(start => name.Skip(start).Take(part.Count).SequenceEqual(part));
 
-    private static string NameOf(LiveBody body) => body.Name ?? HistorySteps.KindText(body.ShownKind);
+    // A part with no name answers to its number and to its kind.
+    private static IReadOnlyList<string>[] NamesOf(LiveBody body)
+        => body.Name is { } name ? [ClearOrder.Words(name)] : [ClearOrder.Words(body.Label), ClearOrder.Words(HistorySteps.KindText(body.ShownKind))];
 
     // The size as the order says it, with the diameter of a round size when the order names it or gives its value.
     private static IEnumerable<(PartSize Size, SizeWord Word)> WordsOf(PartSize size, OrderReading reading)
@@ -267,13 +269,13 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         var sizes = PartSizes.Of(host.Session, body.Id);
         if (SideOf(sizes, SizeWord.Width) is not { } width || SideOf(sizes, SizeWord.Depth) is not { } depth || SideOf(sizes, SizeWord.Height) is not { } height || !actions.MovesOf(body.Id, width.Feature))
         {
-            Say(WindowTexts.Say("order.not-box", NameOf(body)));
+            Say(WindowTexts.Say("order.not-box", body.Label));
             return;
         }
 
         if (OthersOf(width, live) is { Count: > 0 } others)
         {
-            Say(WindowTexts.Say("order.shared", NameOf(body), string.Join(", ", others.Select(NameOf))));
+            Say(WindowTexts.Say("order.shared", body.Label, string.Join(", ", others.Select(other => other.Label))));
             return;
         }
 
@@ -298,7 +300,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         });
         if (!refused)
         {
-            var line = WindowTexts.Say("order.box-size", NameOf(body), Three(width.Value, depth.Value, height.Value), Three(box.X, box.Y, box.Z));
+            var line = WindowTexts.Say("order.box-size", body.Label, Three(width.Value, depth.Value, height.Value), Three(box.X, box.Y, box.Z));
             Say(Built(body.Id) ? line : WindowTexts.Say("order.broken", line));
         }
     }

@@ -6,6 +6,7 @@ using Client.Core.Models;
 using Client.Core.Picking;
 using Client.Vulkan;
 using Design.Contracts;
+using Design.Core;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
 using Design.Core.Export;
@@ -74,7 +75,8 @@ internal sealed class StartScreen : IDisposable
             var read = host.Session.Read((document, _) =>
             {
                 version = document.Version;
-                return document.Bodies.Select(body => (new LiveBody(body.Handle.Id, body.Kind, body.Name, body.Visible), body.Placement ?? BodyPlacement.Identity)).ToList();
+                var numbers = LogOrder.PartNumbers(document);
+                return document.Bodies.Select(body => (new LiveBody(body.Handle.Id, body.Kind, body.Name, body.Visible, null, body.Origin, numbers.GetValueOrDefault(body.Origin?.Id ?? body.Handle.Id)), body.Placement ?? BodyPlacement.Identity)).ToList();
             }).GetAwaiter().GetResult();
             if (version == _version)
                 return;

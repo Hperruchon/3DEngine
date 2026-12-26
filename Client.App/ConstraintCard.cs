@@ -76,7 +76,7 @@ internal static class ConstraintCard
 
     // The name of a body, as the list of the hidden bodies gives it.
     private static string Name(Guid id, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
-        => bodies.FirstOrDefault(item => item.Id == id) is { } body ? body.Name ?? $"{body.ShownKind} {body.ShownId.ToString()[..8]}" : texts.Get("status.removed-body");
+        => bodies.FirstOrDefault(item => item.Id == id) is { } body ? body.Label : texts.Get("status.removed-body");
 
     private static string With(string text, params object[] values) => string.Format(CultureInfo.CurrentUICulture, text, values);
 

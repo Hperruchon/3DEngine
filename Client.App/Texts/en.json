@@ -34,6 +34,7 @@
   "body.size": "Size {0} x {1} x {2} {3}",
   "body.spacing": "Spacing {0} {1}",
   "body.thickness": "Thickness {0} {1}",
+  "body.number": "Part {0}",
   "body.unnamed": "a body",
   "body.unnamed-first": "A body",
   "collision.again": "Report again",

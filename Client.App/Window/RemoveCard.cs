@@ -51,7 +51,7 @@ internal sealed class RemoveCard(WindowTexts texts)
         if (ImGui.Begin("##RemoveCard", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.AlwaysAutoResize))
         {
             ImGui.PushTextWrapPos(width - padding);
-            ImGui.TextUnformatted(string.Format(CultureInfo.CurrentUICulture, texts.Get("remove.question"), selected.Name ?? $"{selected.ShownKind} {selected.ShownId.ToString()[..8]}"));
+            ImGui.TextUnformatted(string.Format(CultureInfo.CurrentUICulture, texts.Get("remove.question"), selected.Label));
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.Quiet);
             ImGui.TextUnformatted(texts.Get("remove.lost"));
             ImGui.PopStyleColor();

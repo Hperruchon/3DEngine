@@ -1190,7 +1190,7 @@ public sealed class SessionScreen : IDisposable
         _ui.Pieces.RemoveCard.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), !_overlaps.Current ? 0 : _overlaps.Stopped ? null : _overlaps.Pairs!.Count(pair => !_dispatch!.Fits.Names(pair)), _overlaps.Current)
         {
-            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
+            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Label : WindowTexts.Say("body.unnamed")),
         });
         _dispatch!.Cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.

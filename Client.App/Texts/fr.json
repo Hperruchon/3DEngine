@@ -34,6 +34,7 @@
   "body.size": "Taille {0} x {1} x {2} {3}",
   "body.spacing": "Écart {0} {1}",
   "body.thickness": "Épaisseur {0} {1}",
+  "body.number": "Pièce {0}",
   "body.unnamed": "une pièce",
   "body.unnamed-first": "Une pièce",
   "collision.again": "Signaler de nouveau",
