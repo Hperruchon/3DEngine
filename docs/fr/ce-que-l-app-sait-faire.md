@@ -2,7 +2,7 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 128 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 91
+L'app compte 131 commandes, qui changent le dessin, et 63 questions, qui le lisent ou le vérifient. La fenêtre utilise 94
 commandes et 37 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -56,6 +56,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |
+| Languette sur un bord ou sur tout le tour, avec sa rainure dans l'autre pièce. Tu touches l'arête, puis l'autre pièce. Les deux suivent quand la boîte change, et le jeu reste | Fenêtre |
 
 ## Assembler
 
@@ -82,6 +83,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
 | Câbler (espace Assembler) : ajouter une pièce électrique, toucher une broche, puis l'autre pièce et sa broche, et « Créer ». La réponse vient tout de suite, avec la raison en mots simples. Au téléphone, cinq touches suffisent | Fenêtre |
 | La liste des connexions, avec le nombre de refus, et un câble tout fait entre deux prises | Fenêtre |
+| La notice de câblage : une étape par fil, à cocher, avec la broche, la couleur, la longueur et le contrôle à faire. Elle s'enregistre en PDF, en image et en tableau, avec la liste à suivre avant d'allumer | Fenêtre |
 | « Corriger » un branchement : au plus trois propositions, avec les mots avant et après. L'app dit quand elle n'en a aucune | Fenêtre |
 | Le câblage complet : vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
@@ -115,7 +117,8 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Liste des parties plates et minces (parois, fond, languettes), avec les bords qui les tiennent et, quand le calcul est connu, combien elles plient | Agent |
-| Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |
+| De combien une pièce entière plie sous son poids, sous des forces, ou pendant un mouvement. L'app ne dit pas encore si elle casse : la réponse est « pas vérifié » | Agent |
+| Taille du plateau, porte-à-faux, casse d'une pièce entière | Non |
 
 **À savoir avant d'imprimer.** La fenêtre compte les jeux et les parois : bon, refusé, pas vérifié. Pour les parois, il faut une
 épaisseur minimum, et c'est l'agent qui l'écrit dans le projet. Sans elle, la réponse est « pas vérifié ». Le vert ne dit rien sur les vis ou le

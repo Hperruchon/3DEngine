@@ -2113,3 +2113,36 @@ Corrected in the sheet: cases 16, 18, 28, 30 and 31, and two rules of section 6.
 
 Not verified: no measure confirms the heat map. The sizes of the part bodies are supposed; they change only the low side. The high side of the chip leaves out about 3 K at 0.72 A (tracks, holes, spokes), and `PCB-16` says so for S10.3. No path with two layers and a via has a number.
 New tests: 0. New diagnostic codes: none. Open findings: none.
+
+## v0.819 — The calculation of a whole part has a memory limit, a progress and a stop (S8.9, TASK-1673)
+
+`Front.cs` stores less and works on several threads. The forecast of the memory holds 5 %: 739 and 711 MB in use for a forecast of 737 MB, 430 and 440 MB for 445 and 457 MB.
+A study stops at most 0.27 s after the order, and it tells how many of its three grids have an answer.
+
+The large cases SOL-36, SOL-39 and SOL-58 pass in `eng/long-cases`. The phone did not run it ("pas essayé sur le téléphone"): the next stop row measures its memory. New tests: 1. New diagnostic codes: none. Open findings: none.
+
+## v0.820 — The app answers how far a whole part bends, and a person and an agent get the same file (S8.10, TASK-1674)
+
+The query `CheckStrength` reads a saved question of the kind `whole`: the held faces, and the forces or a motion (ADR-0837). It gives the bend with its error and one line for each unknown.
+With a motion, a coarse grid compares each different instant and three grids study the worst one. No line says "good": the stress waits for S8.6, and the word for S8.14. The window comes in S8.11.
+
+The review found a wrong bend (0.05 mm for 0.53 mm), a stop that was up to 5 s late, and two missing lines. Its second look found a long comparison with no progress, and no false "good". All are corrected.
+New tests: 25. New diagnostic codes: `W-STRENGTH-MEMORY`. Open findings: none. Not verified: the phone.
+
+## v0.821 — « Languette » and its groove in one tool (B5.12, TASK-0693)
+
+`AddTongue`, `CutTongueGroove` and `SetTongue` put a tongue on one edge, on several edges or on the whole rim, and cut its groove in the other part with the gap of the function (ADR-0315). The two follow a new size of the box. A wall under 0.8 mm is refused with its place. In the window, « Languette » takes the edge, « Tout le tour », the two sizes, the other part and « Créer »; one undo removes the two steps.
+
+Proofs, on Windows only: `TongueTests` with the case file of a second agent, two planted faults, `TongueToolTests`, and pictures at 1440 x 900 and 384 x 823.
+
+New tests: 44. New diagnostic codes: `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM`, `E-TONGUE-NOT-FOUND`. Open findings: none.
+
+## v0.822 — The wiring notice: one step for each wire, as PDF, SVG and CSV (S5.16, TASK-1689)
+
+`GetWiringSteps` gives the wiring in order: the addresses, the minus wires, the plus wires, the signals, the motors, and the source last. The tool « Câbler » shows the steps, and a touch says that one is done. The files draw each plug from the side of the wire, and end with the list before the first power.
+
+No line of the window breaks inside a number now, or between a number and its unit.
+
+Proofs, on Windows only: case 35 in the kernel and in the test window at three sizes. Two agents that saw only the PDF wrote the 14 connections without a fault. The steps that are done stay on the device. Not tried on the real phone or on paper.
+
+New tests: 12. New diagnostic codes: none. Open findings: none.

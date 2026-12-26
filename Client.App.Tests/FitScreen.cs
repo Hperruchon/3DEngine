@@ -279,6 +279,7 @@ internal sealed class FitScreen : IDisposable
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         _dispatch.ShowRepeat(Ui.Pieces, Camera, _width, _height);
         _dispatch.ShowRound(Ui.Pieces, Camera, _width, _height);
+        _dispatch.ShowTongue(Ui.Pieces, Camera, _width, _height);
         _dispatch.ShowHollow(Ui.Pieces, Camera, _width, _height);
         Ui.Commands.Focus = _actions.Focus;
         _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));

@@ -257,7 +257,7 @@ internal sealed class AnswerCard(WindowTexts texts)
         var height = Tall(answer.Sentence, width - Left - Right) + Lines(answer).Sum(row => Gap + Tall(row.Text, width - Left - Right - SignWidth));
         return height + 14f;
 
-        static float Tall(string text, float room) => ImGui.CalcTextSize(text, false, room).Y;
+        static float Tall(string text, float room) => ImGui.CalcTextSize(Theme.Lines(text, room), false, room).Y;
     }
 
     // screens.md 5.1: at most four lines, the lines that fail first, then the count of the others.
@@ -510,9 +510,10 @@ internal sealed class AnswerCard(WindowTexts texts)
         {
             var width = box.Z - box.X;
             // The text does not go under the scroll bar of a long answer (row B7.7).
-            ImGui.PushTextWrapPos(width - (ImGui.GetScrollMaxY() > 0f ? ImGui.GetStyle().ScrollbarSize + 4f : Right));
+            var edge = width - (ImGui.GetScrollMaxY() > 0f ? ImGui.GetStyle().ScrollbarSize + 4f : Right);
+            ImGui.PushTextWrapPos(edge);
             ImGui.SetCursorPosX(Left);
-            ImGui.TextUnformatted(answer.Sentence);
+            ImGui.TextUnformatted(Theme.Lines(answer.Sentence, edge - Left));
             var index = 0;
             foreach (var row in Lines(answer))
             {
@@ -522,7 +523,7 @@ internal sealed class AnswerCard(WindowTexts texts)
                 else
                     ImGui.GetWindowDrawList().AddCircleFilled(at, 2.5f, Theme.Quiet);
                 ImGui.SetCursorPosX(Left + SignWidth);
-                ImGui.TextUnformatted(row.Text);
+                ImGui.TextUnformatted(Theme.Lines(row.Text, edge - Left - SignWidth));
                 Keep(RowItem(index++));
             }
 

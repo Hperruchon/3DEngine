@@ -134,6 +134,8 @@ internal sealed class HistoryList(WindowTexts texts)
                 actions.Add(new HollowAction(step.Target, step.Id));
             else if (step is { Cut: true, Tap: HistoryTap.SelectBody })
                 actions.Add(new RoundAction(step.Target, step.Id));
+            else if (step is { Tongue: true, Tap: HistoryTap.SelectBody })
+                actions.Add(new TongueAction(step.Target, step.Id));
             // On a phone the list goes, and the part shows.
             if (small)
                 _open = false;

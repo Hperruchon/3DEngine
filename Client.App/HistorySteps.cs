@@ -35,6 +35,9 @@ internal sealed record HistoryStep(Guid Id, string Kind, string Text, string Sta
     // Row B3.4: and the step of a round or a chamfer its own.
     public bool Cut { get; init; }
 
+    // Row B5.12: and the step of a tongue its own.
+    public bool Tongue { get; init; }
+
     public bool Failed => State is GetFeaturesQueryHandler.Failed or GetFeaturesQueryHandler.Unresolved;
 }
 
@@ -193,7 +196,7 @@ internal static partial class HistorySteps
         {
             var (tap, target, part) = Find(step.Command, []);
             var feature = made.GetValueOrDefault(step.Command);
-            return new HistoryStep(step.Command, step.Name, StepTexts.StepName(step.Name), feature?.State ?? GetFeaturesQueryHandler.Correct, feature?.Fault?.Code, tap) { Target = target, Part = part, Row = RepeatPlace.IsRow(feature), Hollow = HollowPlace.IsHollow(feature), Cut = RoundArm.IsCut(feature) };
+            return new HistoryStep(step.Command, step.Name, StepTexts.StepName(step.Name), feature?.State ?? GetFeaturesQueryHandler.Correct, feature?.Fault?.Code, tap) { Target = target, Part = part, Row = RepeatPlace.IsRow(feature), Hollow = HollowPlace.IsHollow(feature), Cut = RoundArm.IsCut(feature), Tongue = TongueArm.IsTongue(feature) };
         })];
     }
 

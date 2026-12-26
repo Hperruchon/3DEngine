@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.RegularExpressions;
 using ImGuiNET;
 
 namespace Client.App.Ui;
@@ -9,7 +10,7 @@ namespace Client.App.Ui;
 // ADR-0108 (phase R18a, TASK-0332): the look of the render "mix": an almost black ground, and thin outlined controls with
 // no fill; a hover and a press give a light fill of the accent. Until TASK-0332 the ground was a cool grey and each
 // control had a filled blue ground.
-internal static class Theme
+internal static partial class Theme
 {
     // The size of a text and of a title.
     public const float FontSize = 26f, TitleSize = 34f;
@@ -126,6 +127,43 @@ internal static class Theme
 
     // stroke-casing: the width of the casing on each side of a mark.
     internal const float CasingWidth = 2f;
+
+    // The text with its own line breaks. ImGui may cut after a comma or a point, so also inside a number, and between a number and its unit (TASK-1689).
+    public static string Lines(string text, float room) => Lines(text, room, part => ImGui.CalcTextSize(part).X);
+
+    internal static string Lines(string text, float room, Func<string, float> width)
+    {
+        if (!InNumber().IsMatch(text))
+            return text;
+        var lines = new List<string>();
+        foreach (var one in BeforeUnit().Replace(text, "\u00a0").Split('\n'))
+        {
+            var line = string.Empty;
+            foreach (var word in one.Split(' '))
+            {
+                if (line.Length > 0 && width($"{line} {word}") > room)
+                {
+                    lines.Add(line);
+                    line = word;
+                }
+                else
+                {
+                    line = line.Length == 0 ? word : $"{line} {word}";
+                }
+            }
+
+            lines.Add(line);
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    [GeneratedRegex(@"\d[.,]\d")]
+    private static partial Regex InNumber();
+
+    // A short word after a number is its unit: "59,3 A", "12 mm".
+    [GeneratedRegex(@"(?<=\d) (?=(?:[munkM]?[mAVWNsgJ]|[mc]m|m?Ah|N·?m{1,2}|MPa|ohm|min|tr/min|kg|°C?|%)(?![\p{L}\d]))")]
+    private static partial Regex BeforeUnit();
 
     // The text of a message, on more than one line, then its code. The refusals of a file still hold texts of the old places of
     // Design.Tests/Governance/window-text-known-places.txt (PhoneFiles, ProjectFiles, SheetExports, StlOpening).
@@ -438,6 +476,7 @@ internal static class Theme
         ["round"] = "4,20 4,11 5.8,7.2 9.2,5 13,4 20,4|4,4 4,4.1",
         ["hollow"] = "3,6 3,20 21,20 21,6 17,6 17,16 7,16 7,6 3,6",
         ["lid"] = "3,9 3,20 17,20 17,9|7,5 21,5 21,8 7,8 7,5",
+        ["tongue"] = "3,21 3,12 8,12 8,6 14,6 14,12 21,12 21,21 3,21|3,8 3,3 21,3 21,8 17,8",
         ["join"] = "4,4 15,4 15,15 4,15 4,4|9,9 20,9 20,20 9,20 9,9",
         ["place"] = "12,3 12,21|3,12 21,12|9.5,5.5 12,3 14.5,5.5|9.5,18.5 12,21 14.5,18.5|5.5,9.5 3,12 5.5,14.5|18.5,9.5 21,12 18.5,14.5",
         ["function"] = "3,5 9,5 9,19 3,19|21,8 13,8 13,16 21,16|9,12 13,12",

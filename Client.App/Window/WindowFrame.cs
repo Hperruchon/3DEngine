@@ -54,6 +54,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     public HollowTool HollowTool { get; } = new();
 
     public RoundTool RoundTool { get; } = new();
+    public TongueTool TongueTool { get; } = new();
 
     public CheckList CheckList { get; } = new(texts);
 
@@ -196,6 +197,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             RepeatTool.Draw();
             HollowTool.Draw();
             RoundTool.Draw();
+            TongueTool.Draw();
         }
 
         if (face is not null && !page)

@@ -29,7 +29,7 @@ internal sealed class SessionComponents
     private long _restUntil;
     private bool _ended, _shownEnded, _answered;
 
-    private sealed record Known(IReadOnlyList<ComponentEntry> Parts, ElectricNetsInfo Nets, IReadOnlyList<LibrarySheet> Library, IReadOnlyList<DataSheetRecord> Sheets);
+    private sealed record Known(WiringStepsInfo Steps, IReadOnlyList<ComponentEntry> Parts, ElectricNetsInfo Nets, IReadOnlyList<LibrarySheet> Library, IReadOnlyList<DataSheetRecord> Sheets);
 
     // A check that gives no answer is null, and its word is « Pas vérifié ».
     private sealed record Answers(ElectricReport Report, IReadOnlyList<(Guid Part, string Connector, PlugAccessInfo? Check)> Plugs, IReadOnlyList<(WirePathInfo Path, WirePathCheckInfo? Check)> Paths);
@@ -60,7 +60,8 @@ internal sealed class SessionComponents
                 var nets = await Ask<ElectricNetsInfo>(new GetElectricNetsQuery()).ConfigureAwait(false);
                 var library = await Ask<LibraryInfo>(new GetLibraryQuery()).ConfigureAwait(false);
                 var sheets = await Ask<DataSheetsInfo>(new GetDataSheetsQuery()).ConfigureAwait(false);
-                return parts is null || nets is null ? null : new Known(parts.Components, nets, library?.Sheets ?? [], [.. (sheets?.Sheets ?? []).Select(sheet => sheet.Sheet)]);
+                var steps = await Ask<WiringStepsInfo>(new GetWiringStepsQuery()).ConfigureAwait(false);
+                return parts is null || nets is null || steps is null ? null : new Known(steps, parts.Components, nets, library?.Sheets ?? [], [.. (sheets?.Sheets ?? []).Select(sheet => sheet.Sheet)]);
             });
             _reading = Task.Run(async () =>
             {
@@ -106,7 +107,9 @@ internal sealed class SessionComponents
         var parts = (known?.Parts ?? []).Select(PartOf).ToList();
         var wires = (known?.Nets.Connections ?? []).Select(WireOf).ToList();
         var (guide, first) = Guide();
-        return new(!_ended, _ended && _answers is null, !_ended && _answered, guide, first, parts, wires, Choices(kind => kind is not ("wire" or "cable")), Choices(kind => kind == "wire"), Choices(kind => kind == "cable"));
+        var notice = known is null ? null : new WiringNotice(texts, known.Steps, string.Empty);
+        return new(!_ended, _ended && _answers is null, !_ended && _answered, guide, first, parts, wires, Choices(kind => kind is not ("wire" or "cable")), Choices(kind => kind == "wire"), Choices(kind => kind == "cable"),
+            [.. (known?.Steps.Steps ?? []).Select(step => new WiringTool.Stage(WiringNotice.Key(step), notice!.Title(step), notice.About(step)))]);
 
         string? Name(Guid id) => words.NameOf(id);
 

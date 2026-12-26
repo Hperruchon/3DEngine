@@ -71,6 +71,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
 
     public FreePart? Free { get; init; }
 
+    // What each mm3 of a held part weighs, with its direction. A free part has none: its weight gives no stress.
+    public Vector3D WeightNPerMm3 { get; init; }
+
     // A held face is an even bed of springs, 10000 times as stiff as a layer of its smallest brick. Thus a slanted face works like a flat one (section B4).
     private const double SupportOverBrick = 10000;
 
@@ -100,8 +103,8 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             if (!(point.AreaMm2 > 0 && double.IsFinite(point.AreaMm2) && Math.Abs(point.Outward.Length() - 1) < 1e-9))
                 throw new ArgumentException("A point of the surface has an area above 0 and a direction of length 1.");
 
-        if (Free is not null && Supports.Count > 0)
-            throw new InvalidOperationException("A part that is free has no support.");
+        if (Free is not null && (Supports.Count > 0 || WeightNPerMm3 != default))
+            throw new InvalidOperationException("A part that is free has no support and no weight.");
 
         var stops = Free is null || Grid.Fault is not null ? Stops() : [.. FreePart.Hold(Grid, StiffnessMPa).Select((spring, number) => new Stop(0, number, spring, false))];
         fault = Grid.Fault ?? (HeldSolid.FreeMovements(Grid, [.. stops.Select(stop => stop.Spring)]) > 0 ? stops.Length == 0 ? SolidFault.NotHeld : SolidFault.CanStillMove
@@ -113,8 +116,15 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
 
         var (middle, half) = HeldSolid.Extent(Grid, [.. Enumerable.Range(0, Grid.NodeCount).Where(Grid.HasMaterial)]);
         var totals = Loads.Select(load => load.Total(middle, half)).ToList();
-        var size = totals.Sum(total => total.SizeN);
         var loads = NodeLoads();
+        if (WeightNPerMm3 != default)
+        {
+            var (volumes, places) = FreePart.Shares(Grid);
+            var (volume, place) = (volumes.Sum(), places.Aggregate(new Vector3D(0, 0, 0), (sum, one) => sum + one));
+            totals.Add((WeightNPerMm3 * volume, (place - middle * volume).Cross(WeightNPerMm3), WeightNPerMm3.Length() * volume));
+            loads = [.. loads.Zip(WeightN(volumes), (load, weight) => load + weight)];
+        }
+        var size = totals.Sum(total => total.SizeN);
         if (Free is not null)
         {
             if (OwnMassN(totals.Select(total => (total.ForceN, total.MomentNmm)), middle) is not { } own)
@@ -171,7 +181,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
                     if (!pushes[stop])
                         AddForce(pulled, springs[stop].Point, springs[stop].Direction * (springs[stop].StiffnessNPerMm * Along(place, springs[stop])));
             }
-            var movement = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault, Layers)?.Move(pulled, out fault);
+            var solid = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault, Layers);
+            var movement = solid?.Move(pulled, out fault);
+            solid?.Free();
             if (movement is null)
                 return null;
 
@@ -231,12 +243,14 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         return Free!.LoadsN(Grid, force, moment, aboutMm);
     }
 
-    // The work of the own mass of a free part. The forces of the loads and of the mass balance, so the drift of the part has no work.
+    private IEnumerable<double> WeightN(double[] volumes) => volumes.SelectMany(volume => new[] { WeightNPerMm3.X * volume, WeightNPerMm3.Y * volume, WeightNPerMm3.Z * volume });
+
+    // The work of the own mass: its weight, or its push on a free part. The forces of the loads and of the mass balance there, so the drift of the part has no work.
     internal double OwnMassWorkNmm(double[] movementsMm)
     {
         var middle = new Vector3D(0, 0, 0);
-        return Free is null ? 0 : OwnMassN(Loads.Select(load => load.Total(middle, 1)).Select(total => (total.ForceN, total.MomentNmm)), middle)!
-            .Zip(movementsMm).Sum(one => double.IsNaN(one.Second) ? 0 : one.First * one.Second);
+        var own = Free is null ? WeightNPerMm3 == default ? [] : WeightN(FreePart.Shares(Grid).Volumes) : OwnMassN(Loads.Select(load => load.Total(middle, 1)).Select(total => (total.ForceN, total.MomentNmm)), middle)!;
+        return own.Zip(movementsMm).Sum(one => double.IsNaN(one.Second) ? 0 : one.First * one.Second);
     }
 
     private double[] NodeLoads()

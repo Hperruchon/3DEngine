@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 91 of the 128 commands and 37 of the 61 queries
+**Promise 8, the same commands for all.** The window sends 94 of the 131 commands and 38 of the 63 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
@@ -68,7 +68,7 @@ It does not judge the rated effort of a motor on the floor. A machine whose flat
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
 The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
-The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else.
+The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else. The wiring notice draws a plug as a row of numbered cells, not as it looks in reality. It writes a letter outside Latin-1 as "?" in the PDF. A device keeps the last 500 steps that are done, and the project does not hold them.
 It gives the heat of a linear regulator but does not judge it, and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
 `CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. The path of a wire is a line: no part shows it in the scene, in a drawing or in an export. `CheckWirePath` does not see the other wires, a part with no body, or a body of its own two parts in the way of the plug. It does not say if a hand can put the wire there. No sheet of the library gives the place of a plug, so a person or the agent must write it.
 `CheckBoxHeat` knows a box of PLA with flat sides at right angles and one space. A round, slanted or divided box gives "pas vérifié", and so does a post or a rib that goes more than 5 mm into the space. The warmer air of a narrow channel at a wall, or of a pocket smaller than 2 % of a side, is not calculated. The high end counts only the heat that goes straight through the walls behind the space, so a small box with thick walls gets "ça dépend" more often than necessary. A box with an opening or a round edge never gets "refusé". It gives the air of the box, and not the heat of one part. `CheckElectric` does not take this air by itself.
@@ -166,7 +166,13 @@ that starts and ends in less than 1 mm of travel is not found. Two wide round fa
 place can be up to 1 mm late or 0.05 mm early. A pivot whose travel needs more than 100,000 cells or 1,000,000 distances is "not verified", with the value up to which it is proved. A body that
 lies on another one at a limit of the pivot, as a closed lid on its box, and that goes away from it in at most 1 mm of travel, is free there.
 `CheckCatch` says if the arms hold the lid (ADR-0814). It knows only two equal arms at the two edges of a flat lid, 6.25 to 17.2 times as long as they are wide, 3.2 to 6.4 mm wide, with bumps of 45 degrees.
-Each other form is "pas vérifié". The word is for a slow push and one stop. A repeated shake, a warm or old plastic and a worn hook are not in it. No printed lid was measured. The window does not show the answer (B5.7).
+Each other form is "pas vérifié". The word is for a slow push and one stop. A repeated shake, a warm or old plastic and a worn hook are not in it. No printed lid was measured. « Pencher la boîte » is for an empty box (B5.7).
+
+`AddTongue` and `CutTongueGroove` work on edges that are outer, square and along an axis of the body (ADR-0315). An edge that is round or drawn on a slope is refused. The least wall is 0.8 mm
+under the tongue, beside the groove and above it, along the axes only: the thickness across a corner of the groove is not measured. A side where the groove is open to the outside is permitted.
+The two parts must touch in the closed place, turned in quarters. The gap has the middle of the range of its function, so a longer box can take the gap of the next range. The tongue has no catch
+and no lead-in, and no check says that it holds. A later cut near the tongue or the groove can leave less than 0.8 mm with no message: only `AddTongue`,
+`CutTongueGroove`, `SetTongue` and a new size of an earlier step judge the walls. `SetTongue` counts the later cuts only up to the first move, union or other step of the part. `RemoveFeature` does not remove a tongue: use the undo. No printed tongue was measured.
 
 **Promise 9, nothing in silence.**
 
@@ -227,7 +233,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   in the list.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).
-- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.5) gives movements, their error and the forces of the supports only, and no program uses it. The error comes from three
+- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.5) gives movements, their error and the forces of the supports only. `CheckStrength` uses it. The error comes from three
   grids (ADR-0404). It is an estimate and not a proof, and no outside program checked it. A part that lifts from a piece of its support has no error, and a
   support or a load that does not end on the lines of the grid has none. A part can have any closed surface of flat faces (ADR-0406). A wall or a neck that is thinner than the smallest brick
   has a reason and no number. The same is true for a sharp edge below 15 degrees, and for small letters in relief. The search for thin places does not see a
@@ -237,9 +243,10 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
   read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
-- The layers of a print and the forces of a motion on a part (S8.7, S8.8) are calculated, and no program uses them before S8.10. An unknown print direction makes the part 2 to 5 % softer than its
-  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force, and
-  the weight of a part that is held is not counted yet.
+- `CheckStrength` gives how far a whole part bends (ADR-0837). It never says "good": no answer gives the highest stress yet, and nobody gives the largest permitted bend. It uses the softest material of the
+  sheet in all directions. The model with layers (S8.7) is calculated, and no program uses it before S8.14. An unknown print direction makes the part 2 to 5 % softer than its
+  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). For the bend of a whole part, a coarse grid compares each different instant (ADR-0837). Each one takes about half a second in a debug build, so 540 different instants take some minutes. A shock of a joint gives no force.
+  Each joint follows its order exactly: `CheckMotion` tells if a motor cannot.
 - The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
   assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 

@@ -1,0 +1,236 @@
+{
+  "source": "Row B5.12. A script calculated these answers from the rules of the row, before the code existed. It used whole quarter micrometres. Two ways gave the same volumes: blocks with inclusion and exclusion, and cells between all planes. The gaps come from ISO 286 (Design.Values/FitTable.cs).",
+  "frame": "Lengths are in mm and volumes are in mm3. A body is centred on the point \"centre\". The rim of A is at z = 16.2. \"wall\" is the thickness of the closed walls, and \"open\" is the side with no wall. A body with no \"wall\" is solid.",
+  "words": "\"grooveBox\" is the box of the blocks that are taken away. \"cutBox\" is the box of the material that B loses. \"leastWall\" is the least wall above 0 that stays beside or above the groove. \"after\" names the case that comes before the change. \"place\" is a box that must contain the place of the refusal.",
+  "good": [
+    {
+      "id": "1-one-edge", "what": "One edge of the opening. The size of the slot in x is past 100 mm, so its range is the next one.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 1.54,
+        "volumes": { "tongue": 320, "aBefore": 53704.704, "aAfter": 54024.704, "cutFromB": 379.9136, "bBefore": 28259.84, "bAfter": 27879.9264 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }
+      }
+    },
+    {
+      "id": "2-three-edges", "what": "Three edges of the opening. The groove has an end at -x.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" }, { "side": "+x", "loop": "opening" }, { "side": "-y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "slide-wide",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.33, "topGap": 0.2, "leastWall": 1.4,
+        "volumes": { "tongue": 842.24, "aBefore": 53704.704, "aAfter": 54546.944, "cutFromB": 1128.732, "bBefore": 28259.84, "bAfter": 27131.108 },
+        "tongueBox": { "min": [ -50, -31.6, 16.2 ], "max": [ 51.6, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, -31.765, 16.2 ], "max": [ 51.8, 31.765, 18.4 ] }, "cutBox": { "min": [ -50.2, -31.765, 16.2 ], "max": [ 51.8, 31.765, 18.4 ] }
+      }
+    },
+    {
+      "id": "3-whole-opening", "what": "The whole rim of the opening.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+x", "loop": "opening" }, { "side": "-x", "loop": "opening" }, { "side": "+y", "loop": "opening" }, { "side": "-y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.33, "topGap": 0.2, "leastWall": 1.4,
+        "volumes": { "tongue": 1044.48, "aBefore": 53704.704, "aAfter": 54749.184, "cutFromB": 1404.8672, "bBefore": 28259.84, "bAfter": 26854.9728 },
+        "tongueBox": { "min": [ -51.6, -31.6, 16.2 ], "max": [ 51.6, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -51.8, -31.765, 16.2 ], "max": [ 51.8, 31.765, 18.4 ] }, "cutBox": { "min": [ -51.8, -31.765, 16.2 ], "max": [ 51.8, 31.765, 18.4 ] }
+      }
+    },
+    {
+      "id": "4-whole-outside", "what": "The whole outside edge of the rim. The groove is open at the four sides of B.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+x", "loop": "outside" }, { "side": "-x", "loop": "outside" }, { "side": "+y", "loop": "outside" }, { "side": "-y", "loop": "outside" } ], "thickness": 1.2, "height": 1.5, "function": "slide-fine",
+      "expect": {
+        "gapX": 0.0405, "gapY": 0.0345, "topGap": 0.02025, "leastWall": 2.47975,
+        "volumes": { "tongue": 613.44, "aBefore": 53704.704, "aAfter": 54318.144, "cutFromB": 631.114460831, "bBefore": 28259.84, "bAfter": 27628.725539169 },
+        "tongueBox": { "min": [ -53.2, -33.2, 16.2 ], "max": [ 53.2, 33.2, 17.7 ] },
+        "grooveBox": { "min": [ -53.22025, -33.21725, 16.2 ], "max": [ 53.22025, 33.21725, 17.72025 ] }, "cutBox": { "min": [ -53.2, -33.2, 16.2 ], "max": [ 53.2, 33.2, 17.72025 ] }
+      }
+    },
+    {
+      "id": "5a-size-111.4", "what": "Case 3 after the change of X of the two bodies to 111.4. The gaps stay the same.", "after": "3-whole-opening", "change": "SetSize",
+      "a": { "size": [ 111.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 111.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+x", "loop": "opening" }, { "side": "-x", "loop": "opening" }, { "side": "+y", "loop": "opening" }, { "side": "-y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.33, "topGap": 0.2, "leastWall": 1.4,
+        "volumes": { "tongue": 1076.48, "aBefore": 55701.504, "aAfter": 56777.984, "cutFromB": 1447.3272, "bBefore": 29587.84, "bAfter": 28140.5128 },
+        "tongueBox": { "min": [ -54.1, -31.6, 16.2 ], "max": [ 54.1, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -54.3, -31.765, 16.2 ], "max": [ 54.3, 31.765, 18.4 ] }, "cutBox": { "min": [ -54.3, -31.765, 16.2 ], "max": [ 54.3, 31.765, 18.4 ] }
+      }
+    },
+    {
+      "id": "5b-size-146.4", "what": "Case 3 after the change of X of the two bodies to 146.4. The gap in x and the top gap are new.", "after": "3-whole-opening", "change": "SetSize",
+      "a": { "size": [ 146.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 146.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+x", "loop": "opening" }, { "side": "-x", "loop": "opening" }, { "side": "+y", "loop": "opening" }, { "side": "-y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.46, "gapY": 0.33, "topGap": 0.23, "leastWall": 1.37,
+        "volumes": { "tongue": 1300.48, "aBefore": 69679.104, "aAfter": 70979.584, "cutFromB": 1784.82064, "bBefore": 38883.84, "bAfter": 37099.01936 },
+        "tongueBox": { "min": [ -71.6, -31.6, 16.2 ], "max": [ 71.6, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -71.83, -31.765, 16.2 ], "max": [ 71.83, 31.765, 18.43 ] }, "cutBox": { "min": [ -71.83, -31.765, 16.2 ], "max": [ 71.83, 31.765, 18.43 ] }
+      }
+    },
+    {
+      "id": "6-set-tongue", "what": "Case 1 after SetTongue.", "after": "1-one-edge", "change": "SetTongue",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 2, "height": 2.5, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 1.14,
+        "volumes": { "tongue": 500, "aBefore": 53704.704, "aAfter": 54204.704, "cutFromB": 574.6896, "bBefore": 28259.84, "bAfter": 27685.1504 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 32, 18.7 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 32.06, 18.9 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 32.06, 18.9 ] }
+      }
+    },
+    {
+      "id": "8a-top-wall-0.8", "what": "The wall above the groove is 0.8 exactly. This is permitted.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 3 ], "centre": [ 0, 0, 17.7 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 0.8,
+        "volumes": { "tongue": 320, "aBefore": 53704.704, "aAfter": 54024.704, "cutFromB": 379.9136, "bBefore": 21194.88, "bAfter": 20814.9664 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }
+      }
+    },
+    {
+      "id": "8b-tongue-is-wall", "what": "The tongue is as thick as the wall. The groove is open at +y.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 3.2, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.145, "topGap": 0.2, "leastWall": 1.8,
+        "volumes": { "tongue": 640, "aBefore": 53704.704, "aAfter": 54344.704, "cutFromB": 722.8298, "bBefore": 28259.84, "bAfter": 27537.0102 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 33.2, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.9275, 16.2 ], "max": [ 50.2, 33.2725, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.9275, 16.2 ], "max": [ 50.2, 33.2, 18.4 ] }
+      }
+    },
+    {
+      "id": "8c-side-wall-0.8", "what": "The side wall of B at +y is 0.8 exactly. This is permitted.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 64.92, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 0.8,
+        "volumes": { "tongue": 320, "aBefore": 53704.704, "aAfter": 54024.704, "cutFromB": 379.9136, "bBefore": 27629.952, "bAfter": 27250.0384 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }
+      }
+    },
+    {
+      "id": "8d-side-wall-0", "what": "The side wall of B at +y is 0 exactly. The groove is open at the side.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 63.32, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 1.8,
+        "volumes": { "tongue": 320, "aBefore": 53704.704, "aAfter": 54024.704, "cutFromB": 379.9136, "bBefore": 26948.992, "bAfter": 26569.0784 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }
+      }
+    },
+    {
+      "id": "8e-thickness-0.8", "what": "The least thickness of a tongue.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 0.8, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 1.8,
+        "volumes": { "tongue": 160, "aBefore": 53704.704, "aAfter": 53864.704, "cutFromB": 203.2096, "bBefore": 28259.84, "bAfter": 28056.6304 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 30.8, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 30.86, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 30.86, 18.4 ] }
+      }
+    },
+    {
+      "id": "8f-hollow-lid", "what": "B is a hollow box with -z open. The groove is open to the inside of B.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 20.4 ], "centre": [ 0, 0, 26.4 ], "wall": 3.2, "open": "-z" },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": {
+        "gapX": 0.4, "gapY": 0.12, "topGap": 0.2, "leastWall": 1.54,
+        "volumes": { "tongue": 320, "aBefore": 53704.704, "aAfter": 54024.704, "cutFromB": 366.7136, "bBefore": 40925.184, "bAfter": 40558.4704 },
+        "tongueBox": { "min": [ -50, 30, 16.2 ], "max": [ 50, 31.6, 18.2 ] },
+        "grooveBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }, "cutBox": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] }
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "7a-top-wall-0.799", "what": "The wall above the groove is 0.799.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 2.999 ], "centre": [ 0, 0, 17.6995 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50.2, 29.94, 18.4 ], "max": [ 50.2, 31.66, 19.199 ] } }
+    },
+    {
+      "id": "7b-tongue-3.3", "what": "The tongue is 0.1 thicker than the wall.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 3.3, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50, 33.2, 16.2 ], "max": [ 50, 33.3, 16.2 ] } }
+    },
+    {
+      "id": "7c-side-wall-0.799", "what": "The side wall of B at +y is 0.799.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 64.918, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50.2, 31.66, 16.2 ], "max": [ 50.2, 32.459, 18.4 ] } }
+    },
+    {
+      "id": "7d-side-wall-0.1275", "what": "The slot is past 3 mm, so its gap is 0.145. The side wall of B at +y is 0.1275.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 3, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50.2, 33.0725, 16.2 ], "max": [ 50.2, 33.2, 18.4 ] } }
+    },
+    {
+      "id": "7e-through-top", "what": "The groove is 2.2 high and B is 2 high.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 2 ], "centre": [ 0, 0, 17.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] } }
+    },
+    {
+      "id": "7f-top-wall-0", "what": "The groove is as high as B. An opening at the top is not permitted.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 2.2 ], "centre": [ 0, 0, 17.3 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50.2, 29.94, 16.2 ], "max": [ 50.2, 31.66, 18.4 ] } }
+    },
+    {
+      "id": "7g-set-tongue-height", "what": "SetTongue on case 1: the wall above the groove becomes 0.7. The bodies must not change.", "after": "1-one-edge", "change": "SetTongue",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 3.1, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-NO-ROOM", "place": { "min": [ -50.2, 29.94, 19.5 ], "max": [ 50.2, 31.66, 20.2 ] } }
+    },
+    {
+      "id": "7h-floor-edge", "what": "The edge between the wall and the floor is not on the end of a wall.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "floor" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    },
+    {
+      "id": "7i-press", "what": "The function has no gap.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "press",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    },
+    {
+      "id": "7j-thickness-0.7", "what": "The thickness is below 0.8.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 0.7, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    },
+    {
+      "id": "7k-thickness-0", "what": "The thickness is not above 0.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 0, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    },
+    {
+      "id": "7l-height-0", "what": "The height is not above 0.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 18.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 0, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    },
+    {
+      "id": "7m-plate-floats", "what": "B is 1 mm above the tongue.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 21.2 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    },
+    {
+      "id": "7n-plate-at-groove-top", "what": "The lower face of B is at the top of the groove. Nothing is cut.",
+      "a": { "size": [ 106.4, 66.4, 32.4 ], "centre": [ 0, 0, 0 ], "wall": 3.2, "open": "+z" }, "b": { "size": [ 106.4, 66.4, 4 ], "centre": [ 0, 0, 20.4 ] },
+      "edges": [ { "side": "+y", "loop": "opening" } ], "thickness": 1.6, "height": 2, "function": "drop-in",
+      "expect": { "code": "E-TONGUE-INVALID" }
+    }
+  ]
+}

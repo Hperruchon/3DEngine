@@ -67,8 +67,35 @@ internal sealed class PartEdges
     // The outside line of a side, with no edge of its holes. A side has one outside line, the longest from end to end.
     public IReadOnlyList<string> Outline(DatumReference face)
     {
-        var rest = _edges.Where(edge => edge.Entry.First == face || edge.Entry.Second == face).ToList();
         var best = (Size: 0.0, Names: (IReadOnlyList<string>)[]);
+        foreach (var loop in Loops(face))
+        {
+            var points = loop.SelectMany(edge => edge.Entry.Segments).Select(line => line.Start).ToList();
+            var size = new Func<DatumPoint, double>[] { point => point.X, point => point.Y, point => point.Z }.Sum(of => Square(points.Max(of) - points.Min(of)));
+            if (size > best.Size)
+                best = (size, [.. loop.Select(edge => edge.Name)]);
+        }
+
+        return best.Names;
+    }
+
+    // Row B5.12: the closed line of edges with this edge, on the side of the part that the lines of the tongue go out of. Outside line or opening.
+    public IReadOnlyList<string> Rim(string edge, IReadOnlyList<FaceSegment> tongue)
+    {
+        if (_edges.FirstOrDefault(one => Key(one.Name) == Key(edge)).Entry is not { } entry)
+            return [];
+        foreach (var face in _faces.Where(face => face.Reference == entry.First || face.Reference == entry.Second))
+        {
+            if (face.Normal is { } n && tongue.Any(line => (n.X * (line.Start.X - face.Point.X)) + (n.Y * (line.Start.Y - face.Point.Y)) + (n.Z * (line.Start.Z - face.Point.Z)) > Same))
+                return [.. Loops(face.Reference).Single(loop => loop.Any(one => Key(one.Name) == Key(edge))).Select(one => one.Name)];
+        }
+
+        return [];
+    }
+
+    private IEnumerable<List<(string Name, EdgeEntry Entry, List<Vertex> Ends, bool Flat)>> Loops(DatumReference face)
+    {
+        var rest = _edges.Where(edge => edge.Entry.First == face || edge.Entry.Second == face).ToList();
         while (rest.Count > 0)
         {
             var loop = rest.Take(1).ToList();
@@ -79,13 +106,8 @@ internal sealed class PartEdges
                 rest.RemoveAt(next);
             }
 
-            var points = loop.SelectMany(edge => edge.Entry.Segments).Select(line => line.Start).ToList();
-            var size = new Func<DatumPoint, double>[] { point => point.X, point => point.Y, point => point.Z }.Sum(of => Square(points.Max(of) - points.Min(of)));
-            if (size > best.Size)
-                best = (size, [.. loop.Select(edge => edge.Name)]);
+            yield return loop;
         }
-
-        return best.Names;
     }
 
     // The four edges that stand, or none for a part that has another number of them.

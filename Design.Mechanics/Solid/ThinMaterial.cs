@@ -18,7 +18,7 @@ internal static class ThinMaterial
 
     // The walls and necks that are thinner than the limit. Where the surface only bulges out, two flat pieces that look away from each other say it. Where it goes in, so
     // that the material is thinnest at an edge or a corner, that edge or corner takes part too.
-    public static List<Wall> Of(ClosedSolid solid, double limit)
+    public static List<Wall> Of(ClosedSolid solid, double limit, CancellationToken stop)
     {
         var triangles = solid.Given;
         Vector3D[] outwards = [.. solid.FaceOf.Select(face => solid.Faces[face].Outward)];
@@ -26,11 +26,14 @@ internal static class ThinMaterial
             .Concat(Tips(triangles, outwards).Select(tip => Around([tip.From, tip.To], -1, tip))).OrderBy(thing => thing.Least.X).ToArray();
         var walls = new List<Wall>();
         for (var one = 0; one < things.Length; one++)
+        {
+            stop.ThrowIfCancellationRequested();
             for (var other = one + 1; other < things.Length && things[other].Least.X <= things[one].Most.X + limit; other++)
                 if (things[other].Least.Y <= things[one].Most.Y + limit && things[one].Least.Y <= things[other].Most.Y + limit
                     && things[other].Least.Z <= things[one].Most.Z + limit && things[one].Least.Z <= things[other].Most.Z + limit
                     && Between(things[one], things[other]) is { } wall && wall.Mm < limit)
                     walls.Add(wall);
+        }
         return walls;
 
         Wall? Between(Thing one, Thing other) => (one.Tip, other.Tip) switch

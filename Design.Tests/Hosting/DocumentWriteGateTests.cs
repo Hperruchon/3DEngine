@@ -199,6 +199,7 @@ public class DocumentWriteGateTests
             Cos = 1, Sin = 0, LowerCos = 1, LowerSin = 0, UpperCos = 50, UpperSin = 1,
         }, "jointId");
         var strength = await Applied(session, new AddStrengthCheckCommand { CheckName = "Lid", Kind = StrengthCheckRecord.Catch, BodyId = child, OtherBodyId = parent }, "strengthCheckId");
+        var whole = await Applied(session, new AddStrengthCheckCommand { CheckName = "Whole", Kind = StrengthCheckRecord.Whole, BodyId = child }, "strengthCheckId");
         var motion = await Applied(session, new AddMotionCommand
         {
             MotionName = "Lid", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1,
@@ -248,6 +249,7 @@ public class DocumentWriteGateTests
             ["elementB"] = "-z",
             ["jointId"] = joint,
             ["strengthCheckId"] = strength,
+            ["CheckStrength.strengthCheckId"] = whole,
             ["motionId"] = motion,
             ["poses"] = $"|{joint}:50:1",
             ["datumId"] = datum,
@@ -353,7 +355,7 @@ public class DocumentWriteGateTests
             var missing = required.Where(name => !scene.Values.ContainsKey(name)).ToList();
             Assert.True(missing.Count == 0, $"{handler.QueryName}: the scene gives no value for {string.Join(", ", missing)}.");
 
-            var result = await scene.Session.Query<object>(handler.Create(new QueryInput(required.ToDictionary(name => name, name => scene.Values[name]), Guid.NewGuid())));
+            var result = await scene.Session.Query<object>(handler.Create(new QueryInput(required.ToDictionary(name => name, name => scene.Values.GetValueOrDefault($"{handler.QueryName}.{name}") ?? scene.Values[name]), Guid.NewGuid())));
             if (result.Error is not null)
                 refused.Add($"{handler.QueryName}: {result.Error.Code}");
 

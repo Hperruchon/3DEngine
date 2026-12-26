@@ -88,6 +88,9 @@ refused, or an answer does not have its shape, the test fails.
   the gap for the pin and the face `hole` of the lid, the same function for the sides of a knuckle (`knuckle2-` with `knuckle1+`, `knuckle2+` with `knuckle3-`), and `rest` for the
   two rims. For the `pivot`, the pin is the parent and the lid is the child, with `asPlaced`. The hole of the box cannot be the parent. `CheckAssemblyOrder` lets a pin with
   `press` leave along its axis only (ADR-0620).
+- **Put a tongue and its groove with `AddTongue` and `CutTongueGroove`.** `AddTongue` takes `bodyId`, `edges` in the form of `ChamferEdges`, `thickness` and `height`. Put the other part in
+  its closed place first. Then `CutTongueGroove` takes `tongueId`, the `bodyId` of the other part, and `gapFunction` (`drop-in`, `slide-wide` or `slide-fine`). Send the two in one undo unit.
+  `SetTongue` changes the two sizes, and the groove follows. A message of `E-TONGUE-NO-ROOM` gives the place in millimetres (ADR-0315).
 - **Make a mirrored part with `MirrorBody`.** It takes `bodyId`, `mode` and one plane: `plane` (`xy`, `xz` or `yz` of the project), `datumId`, or a flat face of the body
   (`featureId`, `element`, `itemId`). `new` gives a second part that follows its source, as an instance does. The output `notTaken` names what it does not have: `joints`,
   `fits`, `screws` or `mass`. `joined` completes a half and gives one body, and the half must touch the plane with a face. `SetMirror` takes `mirrorId` and another
@@ -99,6 +102,11 @@ refused, or an answer does not have its shape, the test fails.
   lid when the box is upside down. Leave it out if the person does not say it. `CheckCatch` takes the `strengthCheckId`. The lines are `falls`, `opens`, `breaks`, `contents` and `gap`. `reason`
   names the value that decides, or what is missing. The lid needs its material and its filling: with no filling the word is `depends` at best. `unverified` names what the check supposes:
   say it to the person (ADR-0814).
+- **Read how far a whole part bends.** `AddStrengthCheck` takes `kind` = `whole`, the part as `bodyId`, and two JSON texts. `heldFaces`: `[{"face":{"featureId":"<id>","element":"-x"},"kind":"fixed"}]`,
+  or `slides` for a face that only pushes, or `pin` for a hole on a pin. `forces`: `[{"face":{...},"x":"0","y":"0","z":"-10"}]`, in N along the axes of the project. The app adds the weight, downward.
+  With `motionId` the forces come from the motion, and `forces` gives only the faces of joints that have none: `{"face":{...},"joint":"<id>"}`. Start `CheckStrength` with the `strengthCheckId` as a run,
+  because it takes from seconds to minutes. The line `bend` has the movement, its error, the three grids and the place. The line `strength` says that the stress is not verified: say this to the person,
+  and never say that the part holds (ADR-0837).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of

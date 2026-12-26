@@ -43,7 +43,7 @@ internal sealed class SolidCut
     // The surface goes through itself, or two pieces of it are on each other, thus nobody knows where the material is.
     public bool IsCrossed { get; }
 
-    public SolidCut(ClosedSolid solid, double[][] lines, double near)
+    public SolidCut(ClosedSolid solid, double[][] lines, double near, CancellationToken stop)
     {
         (this.solid, this.lines, this.near, areas) = (solid, lines, near, new double[solid.Faces.Count]);
         for (var direction = 0; direction < 3; direction++)
@@ -52,10 +52,14 @@ internal sealed class SolidCut
 
         var flats = new SortedDictionary<int, List<Flat>>();
         for (var triangle = 0; triangle < solid.Triangles.Count; triangle++)
+        {
+            stop.ThrowIfCancellationRequested();
             Share(new(solid.Triangles[triangle], solid.FaceOf[triangle]), 2, 0, flats);
+        }
         var isKnown = new bool[lines.Aggregate(1, (count, along) => count * (along.Length - 1))];
         foreach (var (brick, its) in flats)
         {
+            stop.ThrowIfCancellationRequested();
             var (from, to) = SidesOf(brick);
             var blocks = new List<Full>();
             var walls = 0;

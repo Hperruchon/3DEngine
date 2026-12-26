@@ -30,7 +30,8 @@ public sealed class Brep
     private Brep(IReadOnlyList<Vector3R> vertices, IReadOnlyList<BrepEdge> edges, IReadOnlyList<BrepFace> faces, IReadOnlyList<IReadOnlyList<int>> shells, bool valid)
         => (Vertices, Edges, Faces, Shells, Valid) = (vertices, edges, faces, shells, valid);
 
-    public static Brep Of(KernelSolid solid)
+    // Each polygon of the solid as a ring of vertices, where each edge has each vertex that lies on it: two polygons that touch then have the same edges.
+    public static (List<Vector3R> Vertices, List<List<int>> Rings) Rings(KernelSolid solid, CancellationToken stop = default)
     {
         ArgumentNullException.ThrowIfNull(solid);
 
@@ -66,12 +67,20 @@ public sealed class Brep
             var split = new List<int>();
             for (var i = 0; i < ring.Count; i++)
             {
+                stop.ThrowIfCancellationRequested();
                 var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
                 split.Add(a);
                 split.AddRange(Between(vertices, rounded, byX, xs, a, b));
             }
             rings[r] = split;
         }
+
+        return (vertices, rings);
+    }
+
+    public static Brep Of(KernelSolid solid)
+    {
+        var (vertices, rings) = Rings(solid);
 
         // 3. The pieces of one plane and one tag are one face; a pair of opposite edges inside it cancels. TASK-0446: a
         // dictionary finds the group of a plane and a tag; the groups keep the order of their first polygon.

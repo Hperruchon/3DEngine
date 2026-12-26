@@ -341,5 +341,5 @@ public sealed class CalculationRunner
     }
 
     private static ErrorDetail Failure(Exception ex)
-        => new(DiagnosticCodes.RunFailed, $"The calculation ended with a fault, and it has no answer. The design did not change. {ex.GetType().Name}: {ex.Message}");
+        => (ex as CalculationRefused)?.Error ?? new(DiagnosticCodes.RunFailed, $"The calculation ended with a fault, and it has no answer. The design did not change. {ex.GetType().Name}: {ex.Message}");
 }

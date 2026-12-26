@@ -41,6 +41,8 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["SOL-36"] = BoxMoves,
     ["SOL-37"] = () => StressCases.Shaft(Text("SOL-37.json")),
     ["SOL-38"] = () => StressCases.Ellipse(Text("SOL-38.json")),
+    ["SOL-39"] = SameBits,
+    ["SOL-58"] = MemoryAndStop,
 };
 
 var unknown = args.Where(name => !cases.ContainsKey(name)).ToArray();
@@ -338,6 +340,68 @@ static string? BoxMoves()
 
     string? Off(string name, double found) => BoxGrids.Case(text, "movement, " + name) is var (value, off) && Math.Abs(found - value) <= off ? null
         : FormattableString.Invariant($"{name}: {found} mm and not {value} mm");
+}
+
+// The case SOL-39 (row S8.9): box 1 with 1, 4 and 16 threads gives the same bits. The tests have the small cases 23, 26 and 30.
+static string? SameBits()
+{
+    var question = BoxGrids.Question(BoxGrids.Grid(5));
+    var answers = new[] { 1, 4, 16 }.Select(threads => question.Answer(threads, out _)?.MovementsMm).ToList();
+    return answers.All(answer => answer is not null && answer.AsSpan().SequenceEqual(answers[0])) ? null : "the bits change with the count of threads";
+}
+
+// The sheet S58 (row S8.9): on large grids, the memory is at most 5 % off its forecast, and a stop at any moment ends the calculation in 0.5 s.
+static string? MemoryAndStop()
+{
+    Vector3D along = new(12 / 13.0, 5 / 13.0, 0), across = new(-5 / 13.0, 12 / 13.0, 0);
+    var bar = Shapes.Box(new(0, 0, 0), along, across, 100, 10, 10);
+    SolidQuestion Ask(Grid grid) => new(grid, 2000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Dot(along) < -0.99))],
+        [new SpreadLoad(grid.Surface((_, outward) => outward.Dot(along) > 0.99), new(0, 0, 10), new(0, 0, 0), new(0, 0, 0))]);
+
+    Grid? first = null;
+    _ = GridStudy.Of(bar, grid => Ask(first ??= grid), GridStudy.MostBytesOnPc, 1, out _);
+    var worst = 0.0;
+    foreach (var (name, ask) in new (string, Func<SolidQuestion>)[]
+        { ("box 1 at 2.5 mm", () => BoxGrids.Question(BoxGrids.Grid(2.5))), ("a slanted bar", () => Ask(first!.Halved().Halved())) })
+        foreach (var threads in new[] { 1, Environment.ProcessorCount })
+        {
+            var (before, most, ended) = (GC.GetTotalMemory(true), 0L, false);
+            var watch = new Thread(() =>
+            {
+                // Each look first takes back the memory that nobody uses.
+                for (; !Volatile.Read(ref ended); Thread.Sleep(20))
+                    most = Math.Max(most, GC.GetTotalMemory(true) - before);
+            });
+            watch.Start();
+            var question = ask();
+            var time = Stopwatch.StartNew();
+            _ = question.Answer(threads, out _);
+            var seconds = time.Elapsed.TotalSeconds;
+            Volatile.Write(ref ended, true);
+            watch.Join();
+            var forecast = GridStudy.BytesOf(question, threads);
+            worst = Math.Max(worst, Math.Abs(most / forecast - 1));
+            Console.WriteLine(FormattableString.Invariant($"      {name}, {threads} threads: {seconds:F1} s, {most / 1e6:F0} MB for a forecast of {forecast / 1e6:F0} MB"));
+        }
+
+    var (slowest, at) = (0.0, 0.0);
+    for (var after = 0.05; ; after *= 1.3)
+    {
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(after));
+        var time = Stopwatch.StartNew();
+        try
+        {
+            _ = GridStudy.Of(bar, Ask, GridStudy.MostBytesOnPc, Environment.ProcessorCount, out _, stop.Token);
+            break;
+        }
+        catch (OperationCanceledException)
+        {
+            if (time.Elapsed.TotalSeconds - after > slowest)
+                (slowest, at) = (time.Elapsed.TotalSeconds - after, after);
+        }
+    }
+    Console.WriteLine(FormattableString.Invariant($"      the slowest stop took {slowest:F2} s, after {at:F1} s"));
+    return slowest > 0.5 ? $"a stop took {slowest} s" : worst > 0.05 ? "a forecast of the memory is more than 5 % off" : null;
 }
 
 static string Text(string name)

@@ -16,6 +16,13 @@ internal sealed class Front
     // The rows that one step removes before it changes the rows after them. The rows of a step stay in the near memory. It changes no bit.
     private const int Step = 32;
 
+    // The time to clear and to fill one number of a front, in multiplications (measured in part, it only orders the fronts in the forecast).
+    private const double StartOfFront = 30;
+
+    // The other bytes of a front: two whole numbers for each movement, and its small objects (measured).
+    private const int BytesOfMovement = 2 * sizeof(int);
+    private const int BytesOfFront = 500;
+
     private readonly Front[] halves;
     private readonly int copy;
 
@@ -23,11 +30,12 @@ internal sealed class Front
     private readonly int[] movements;
     private readonly int leaving;
 
-    // The rows of U that leave here, each one as long as the front.
-    private double[] rows = [];
+    // The upper half of the front, row by row, in blocks of one length. The first `leaving` rows become the rows of U, and they stay. The others are what is left
+    // for the front around this one, and their blocks go back when that front took them. Null: no answer, here or in a half.
+    private double[]?[]? numbers;
 
-    // What is left for the front around this one, until that front takes it. Null: no answer, here or in a half.
-    private double[]? left;
+    // Where each row starts: its block x the length of a block + its place there.
+    private readonly int[] placeOfRow;
 
     private Front? around;
     private int waitsFor;
@@ -40,6 +48,18 @@ internal sealed class Front
     private Front(Front[] halves, int copy, int[] movements, int leaving)
     {
         (this.halves, this.copy, this.movements, this.leaving) = (halves, copy, movements, leaving);
+        placeOfRow = new int[movements.Length];
+        var (block, used) = (0, 0);
+        for (var row = 0; row < movements.Length; row++)
+        {
+            var length = movements.Length - row;
+            if (used + length > Blocks.Length || row == leaving && row > 0)
+                (block, used) = (block + 1, 0);
+            placeOfRow[row] = block * Blocks.Length + used;
+            used += length;
+        }
+        BlockCount = block + 1;
+        BlocksOfLeft = leaving == movements.Length ? 0 : BlockCount - placeOfRow[leaving] / Blocks.Length;
         waitsFor = halves.Length;
         foreach (var half in halves)
             half.around = this;
@@ -53,13 +73,52 @@ internal sealed class Front
         return fronts;
     }
 
-    // The bytes that the solver needs for a grid: the rows of each front, and the largest part that waits for the front around it.
-    public static double BytesOf(Grid grid) => Of(grid).Aggregate((Rows: 0.0, Waits: 0.0), (sum, front) => (sum.Rows + (double)front.leaving * front.movements.Length,
-        Math.Max(sum.Waits, 4.0 * front.movements.Length * front.movements.Length)), sum => sizeof(double) * (sum.Rows + sum.Waits));
+    private int BlockCount { get; }
+
+    private int BlocksOfLeft { get; }
+
+    // The rows of a small front that stay fill a small part of their block, so they go to an array of their own length.
+    private bool IsSmall => BlockCount - BlocksOfLeft <= 1;
+
+    private int NumbersThatStay => leaving * movements.Length - leaving * (leaving - 1) / 2;
+
+    // The most bytes that the solver has at one time for a grid. This plays Remove() without its numbers: each thread takes the newest front that is ready, and a front takes the time of
+    // its multiplications. Infinite: a row is longer than a block.
+    public static double BytesOf(Grid grid, int threads)
+    {
+        var fronts = Of(grid);
+        if (fronts.Exists(front => front.movements.Length > Blocks.Length))
+            return double.PositiveInfinity;
+        var ready = new Stack<Front>(Enumerable.Reverse(fronts).Where(front => front.halves.Length == 0));
+        var works = new PriorityQueue<Front, double>();
+        var (time, blocks, most, small) = (0.0, 0L, 0L, 0L);
+        while (ready.Count > 0 || works.Count > 0)
+        {
+            while (ready.Count > 0 && works.Count < threads)
+            {
+                var front = ready.Pop();
+                blocks += front.BlockCount;
+                most = Math.Max(most, blocks);
+                blocks -= front.halves.Sum(half => half.BlocksOfLeft);
+                double size = front.movements.Length, left = size - front.leaving;
+                works.Enqueue(front, time + (size * size * size - left * left * left) / 3 + StartOfFront * size * size);
+            }
+            works.TryDequeue(out var done, out time);
+            if (done!.IsSmall)
+            {
+                small += done.NumbersThatStay;
+                blocks -= done.BlockCount - done.BlocksOfLeft;
+            }
+            if (done.around is not null && --done.around.waitsFor == 0)
+                ready.Push(done.around);
+        }
+        return sizeof(double) * ((double)most * Blocks.Length + small) + fronts.Sum(front => (double)BytesOfFront + BytesOfMovement * front.movements.Length);
+    }
 
     // The front of the bricks from `from` up to `to`, or null when each one is empty.
     private static Front? Of(Grid grid, int[] from, int[] to, List<Front> fronts)
     {
+        grid.Stop.ThrowIfCancellationRequested();
         var longest = 0;
         for (var direction = 1; direction < 3; direction++)
             if (to[direction] - from[direction] > to[longest] - from[longest])
@@ -98,9 +157,10 @@ internal sealed class Front
     }
 
     // Removes the movements of each front. With more than one thread, each thread takes a front whose halves are ready.
-    public static void Remove(List<Front> fronts, int threads, Func<int, (int[] Movements, double[] Matrix)> stiffnessOfCopy)
+    public static void Remove(List<Front> fronts, int threads, Func<int, (int[] Movements, double[] Matrix)> stiffnessOfCopy, CancellationToken stop)
     {
         // A thread takes the newest front first, so few fronts wait for the front around them.
+        var blocks = Blocks.Free;
         using var ready = new BlockingCollection<Front>(new ConcurrentStack<Front>());
         foreach (var front in Enumerable.Reverse(fronts).Where(front => front.halves.Length == 0))
             ready.Add(front);
@@ -112,7 +172,7 @@ internal sealed class Front
             {
                 foreach (var front in ready.GetConsumingEnumerable())
                 {
-                    front.Remove(stiffnessOfCopy);
+                    front.Remove(stiffnessOfCopy, stop);
                     if (front.around is null)
                         ready.CompleteAdding();
                     else if (Interlocked.Decrement(ref front.around.waitsFor) == 0)
@@ -130,24 +190,34 @@ internal sealed class Front
         var others = Enumerable.Range(1, threads - 1).Select(_ => Task.Factory.StartNew(Work, TaskCreationOptions.LongRunning)).ToArray();
         Work();
         Task.WaitAll(others);
+        // The free blocks stay until here, thus no block comes two times and the forecast is right.
+        GC.KeepAlive(blocks);
         cause?.Throw();
     }
 
-    private void Remove(Func<int, (int[] Movements, double[] Matrix)> stiffnessOfCopy)
+    private void Remove(Func<int, (int[] Movements, double[] Matrix)> stiffnessOfCopy, CancellationToken stop)
     {
-        if (halves.Any(half => half.left is null))
+        stop.ThrowIfCancellationRequested();
+        if (halves.Any(half => half.numbers is null))
             return;
         var size = movements.Length;
-        var front = new double[checked(size * size)];
+        var front = new double[BlockCount][];
+        for (var block = 0; block < front.Length; block++)
+            front[block] = Blocks.Take();
         if (halves.Length == 0)
         {
             var (all, matrix) = stiffnessOfCopy(copy);
-            Add(front, matrix, all);
+            Add(front, all, row => matrix.AsSpan(row * all.Length + row, all.Length - row));
         }
         foreach (var half in halves)
         {
-            Add(front, half.left!, half.movements[half.leaving..]);
-            half.left = null;
+            var its = half.numbers!;
+            Add(front, half.movements[half.leaving..], row => half.Row(its, half.leaving + row));
+            for (var block = its.Length - half.BlocksOfLeft; block < its.Length; block++)
+            {
+                Blocks.GiveBack(its[block]!);
+                its[block] = null;
+            }
         }
 
         for (var from = 0; from < leaving; from += Step)
@@ -156,47 +226,76 @@ internal sealed class Front
             for (var row = from; row < to; row++)
             {
                 Subtract(front, row, from, row);
-                var pivot = front[row * size + row];
+                var own = Row(front, row);
+                var pivot = own[0];
                 SmallestPivot = Math.Min(SmallestPivot, pivot);
                 LargestPivot = Math.Max(LargestPivot, pivot);
                 if (!(pivot > 0))
                     return;
                 var root = Math.Sqrt(pivot);
-                front[row * size + row] = root;
-                for (var column = row + 1; column < size; column++)
-                    front[row * size + column] /= root;
+                own[0] = root;
+                for (var column = 1; column < own.Length; column++)
+                    own[column] /= root;
             }
             for (var row = to; row < size; row++)
+            {
+                stop.ThrowIfCancellationRequested();
                 Subtract(front, row, from, to);
+            }
         }
 
-        rows = front[..(leaving * size)];
-        var rest = size - leaving;
-        left = new double[rest * rest];
-        for (var row = 0; row < rest; row++)
-            Array.Copy(front, (leaving + row) * size + leaving + row, left, row * rest + row, rest - row);
+        if (IsSmall && leaving > 0)
+        {
+            var block = front[0];
+            front[0] = block[..NumbersThatStay];
+            Blocks.GiveBack(block);
+        }
+        numbers = front;
     }
 
-    // Adds the upper half of a matrix. its: the movement of each row of the matrix.
-    private void Add(double[] front, double[] matrix, int[] its)
+    // One row from its diagonal on.
+    private Span<double> Row(double[]?[] its, int row) => its[placeOfRow[row] / Blocks.Length].AsSpan(placeOfRow[row] % Blocks.Length, movements.Length - row);
+
+    // Gives the memory of an answer to the next one.
+    public void Free()
     {
-        var size = movements.Length;
+        if (numbers is not null)
+            foreach (var block in numbers.Where(block => block?.Length == Blocks.Length))
+                Blocks.GiveBack(block!);
+        numbers = null;
+    }
+
+    private delegate Span<double> RowOf(int row);
+
+    // Adds the upper half of a matrix. its: the movement of each row of the matrix.
+    private void Add(double[][] front, int[] its, RowOf rowOf)
+    {
         var places = Array.ConvertAll(its, movement => Array.BinarySearch(movements, 0, leaving, movement) is >= 0 and var place ? place
-            : Array.BinarySearch(movements, leaving, size - leaving, movement));
+            : Array.BinarySearch(movements, leaving, movements.Length - leaving, movement));
         for (var row = 0; row < places.Length; row++)
+        {
+            var source = rowOf(row);
+            var here = places[row];
+            var own = Row(front, here);
             for (var column = row; column < places.Length; column++)
-                front[Math.Min(places[row], places[column]) * size + Math.Max(places[row], places[column])] += matrix[row * places.Length + column];
+            {
+                var there = places[column];
+                if (there >= here)
+                    own[there - here] += source[column - row];
+                else
+                    Row(front, there)[here - there] += source[column - row];
+            }
+        }
     }
 
     // Takes from one row of the front, from its diagonal on, its part of each row from `from` up to `to`.
-    private void Subtract(double[] front, int row, int from, int to)
+    private void Subtract(double[][] front, int row, int from, int to)
     {
-        var size = movements.Length;
-        var target = front.AsSpan(row * size + row, size - row);
+        var target = Row(front, row);
         ref var first = ref MemoryMarshal.GetReference(target);
         for (var before = from; before < to; before++)
         {
-            var source = front.AsSpan(before * size + row, size - row);
+            var source = Row(front, before)[(row - before)..];
             ref var other = ref MemoryMarshal.GetReference(source);
             var factor = source[0];
             var factors = Vector256.Create(factor);
@@ -213,11 +312,11 @@ internal sealed class Front
     {
         for (var row = 0; row < leaving; row++)
         {
-            var own = rows.AsSpan(row * movements.Length, movements.Length);
-            var number = answer[movements[row]] / own[row];
+            var own = Row(numbers!, row);
+            var number = answer[movements[row]] / own[0];
             answer[movements[row]] = number;
-            for (var column = row + 1; column < own.Length; column++)
-                answer[movements[column]] -= own[column] * number;
+            for (var column = 1; column < own.Length; column++)
+                answer[movements[row + column]] -= own[column] * number;
         }
     }
 
@@ -226,11 +325,44 @@ internal sealed class Front
     {
         for (var row = leaving - 1; row >= 0; row--)
         {
-            var own = rows.AsSpan(row * movements.Length, movements.Length);
+            var own = Row(numbers!, row);
             var number = answer[movements[row]];
-            for (var column = row + 1; column < own.Length; column++)
-                number -= own[column] * answer[movements[column]];
-            answer[movements[row]] = number / own[row];
+            for (var column = 1; column < own.Length; column++)
+                number -= own[column] * answer[movements[row + column]];
+            answer[movements[row]] = number / own[0];
         }
+    }
+
+    // The memory of the fronts. A block that comes back serves again, so the solver never has more than its fronts need at one time. When no calculation
+    // runs, no strong reference holds the free blocks, and the system takes them back.
+    private static class Blocks
+    {
+        public const int Length = 8192;
+        private static readonly WeakReference<ConcurrentBag<double[]>> Shared = new([]);
+
+        public static ConcurrentBag<double[]> Free
+        {
+            get
+            {
+                lock (Shared)
+                {
+                    if (!Shared.TryGetTarget(out var free))
+                        Shared.SetTarget(free = []);
+                    return free;
+                }
+            }
+        }
+
+        // Each number is 0.
+        public static double[] Take()
+        {
+            // A pinned array never moves, so the memory of a large part is not copied.
+            if (!Free.TryTake(out var block))
+                return GC.AllocateArray<double>(Length, pinned: true);
+            Array.Clear(block);
+            return block;
+        }
+
+        public static void GiveBack(double[] block) => Free.Add(block);
     }
 }

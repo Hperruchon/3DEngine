@@ -56,28 +56,12 @@ public static class SvgExport
     {
         ArgumentNullException.ThrowIfNull(sheet);
         var svg = new Svg(sheet.Height);
-        var w = new StringBuilder();
-        w.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-        w.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{N(sheet.Width)}mm\" height=\"{N(sheet.Height)}mm\" viewBox=\"0 0 {N(sheet.Width)} {N(sheet.Height)}\">\n");
-        w.Append($"<title>{Escape(sheet.Name)}</title>\n");
+        var w = Start(sheet.Name, sheet.Width, sheet.Height);
         w.Append($"<desc>3DEngine SVG export of a sheet, millimetres. Sheet {sheet.SheetId}.</desc>\n");
 
         // Item 4: the frame and the title block. ADR-0179 items 4 to 6 (phase R30i, TASK-0428): the frame, the centring marks,
         // the block with its fields and the symbol of the projection, from the one list of TitleBlock.Layout.
-        var block = TitleBlock.Layout(sheet);
-        w.Append("<g id=\"frame\" fill=\"none\" stroke=\"black\">\n");
-        foreach (var line in block.Lines)
-        {
-            var stroke = Stroke(line);
-            var dashes = stroke == LineStroke.Chain ? $" stroke-dasharray=\"{CentreDashes}\"" : "";
-            w.Append($"<path stroke-width=\"{N(stroke == LineStroke.Thick ? Thick : Thin)}\"{dashes} {svg.Path(line)}/>\n");
-        }
-
-        w.Append("</g>\n");
-        w.Append("<g id=\"title\" font-family=\"sans-serif\" fill=\"black\">\n");
-        foreach (var text in block.Texts)
-            w.Append($"<text x=\"{N(text.X)}\" y=\"{N(svg.Y(text.Y))}\" font-size=\"{N(FontSize(text.Size))}\">{Escape(text.Text)}</text>\n");
-        w.Append("</g>\n");
+        Block(w, svg, TitleBlock.Layout(sheet));
 
         // Items 2 and 3: the lines of each view, the hidden lines first, so a visible line covers a hidden line.
         foreach (var view in sheet.Views)
@@ -143,6 +127,40 @@ public static class SvgExport
         w.Append("</g>\n");
         w.Append("</svg>\n");
         return w.ToString();
+    }
+
+    // Row S5.16 (TASK-1689): one page of lines and texts, with no frame of a drawing.
+    public static string Text(string name, double width, double height, TitleBlockLayout page)
+    {
+        var w = Start(name, width, height);
+        Block(w, new Svg(height), page);
+        return w.Append("</svg>\n").ToString();
+    }
+
+    private static StringBuilder Start(string name, double width, double height)
+    {
+        var w = new StringBuilder();
+        w.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        w.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{N(width)}mm\" height=\"{N(height)}mm\" viewBox=\"0 0 {N(width)} {N(height)}\">\n");
+        w.Append($"<title>{Escape(name)}</title>\n");
+        return w;
+    }
+
+    private static void Block(StringBuilder w, Svg svg, TitleBlockLayout block)
+    {
+        w.Append("<g id=\"frame\" fill=\"none\" stroke=\"black\">\n");
+        foreach (var line in block.Lines)
+        {
+            var stroke = Stroke(line);
+            var dashes = stroke == LineStroke.Chain ? $" stroke-dasharray=\"{CentreDashes}\"" : "";
+            w.Append($"<path stroke-width=\"{N(stroke == LineStroke.Thick ? Thick : Thin)}\"{dashes} {svg.Path(line)}/>\n");
+        }
+
+        w.Append("</g>\n");
+        w.Append("<g id=\"title\" font-family=\"sans-serif\" fill=\"black\">\n");
+        foreach (var text in block.Texts)
+            w.Append($"<text x=\"{N(text.X)}\" y=\"{N(svg.Y(text.Y))}\" font-size=\"{N(FontSize(text.Size))}\">{Escape(text.Text)}</text>\n");
+        w.Append("</g>\n");
     }
 
     // ADR-0169 item 6 (phase R30h, TASK-0411): the five strokes of a line in the three files.

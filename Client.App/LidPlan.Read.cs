@@ -14,6 +14,7 @@ internal sealed partial record LidPlan
     private const string LidKind = "CreateLid", CutKind = "CutForLid";
 
     internal const string HollowKind = "HollowBody";
+    internal const string TongueKind = "AddTongue";
 
     // The plan of a part, or of the part that a step became. It is null for a part that comes from no box. A tap on the lid or on the pin gives the plan of their box.
     public static LidPlan? Read(DocumentSession session, Guid body)

@@ -267,10 +267,11 @@ internal sealed class SpaceBar(WindowTexts texts)
     private void Line(Vector2 display, Vector4 safe, bool small, string? always)
     {
         _hintLeft = MathF.Max(0f, _hintLeft - ImGui.GetIO().DeltaTime);
-        if ((HintShown ?? always) is not { } text)
+        if ((HintShown ?? always) is not { } said)
             return;
         ImGui.PushFont(Theme.BarFont);
         var most = MathF.Min(display.X - safe.X - safe.Z - 24f, 460f) - 28f;
+        var text = Theme.Lines(said, most);
         var size = ImGui.CalcTextSize(text, false, most) + new Vector2(28f, 20f);
         var bottom = display.Y - safe.W - (!small ? always is null ? 92f : 20f : Theme.Low(display) || always is not null ? SpacesHeight + 10f : SpacesHeight + ToolsHeight + 10f);
         var at = new Vector2(MathF.Round((display.X - size.X) / 2f), bottom - size.Y);

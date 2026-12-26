@@ -233,6 +233,7 @@ public sealed class SessionScreen : IDisposable
         {
             _ui.Pieces.AnswerCard.Restore(device.AnswerCard);
             _ui.Pieces.RestoreLists(device.OpenLists);
+            _ui.Pieces.WiringTool.Done.AddRange(device.WiringSteps);
             _ui.Pieces.RestoreChoices(device.WindowChoices);
         }
 
@@ -1057,7 +1058,7 @@ public sealed class SessionScreen : IDisposable
         {
             var context = PersonContextSender.CardOf(contextActions, _renderer.LiveBodies, Camera,
                 PersonContextSender.ToolOf(_dispatch?.SnapArm.Armed is not null, _dispatch?.JointArm.Child is not null, _dispatch?.JointArm.Kind is not null,
-                    _dispatch?.FaceArm.Child is not null || _dispatch?.JoinArm.Body is not null || _dispatch?.HoleArm.Body is not null || _dispatch?.LidArm.Box is not null || _dispatch?.RepeatArm.Active == true || _dispatch?.HollowArm.Active == true || _dispatch?.RoundArm.Body is not null, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
+                    _dispatch?.FaceArm.Child is not null || _dispatch?.JoinArm.Body is not null || _dispatch?.HoleArm.Body is not null || _dispatch?.LidArm.Box is not null || _dispatch?.RepeatArm.Active == true || _dispatch?.HollowArm.Active == true || _dispatch?.RoundArm.Body is not null || _dispatch?.TongueArm.Body is not null, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
                 proposals);
             if (_contextSender.Next(context) is { } send)
                 contextDesk.SendContext(send);
@@ -1179,6 +1180,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowLid(_ui.Pieces.FunctionTool, version);
         _dispatch.ShowRepeat(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowRound(_ui.Pieces, Camera, window.width, window.height);
+        _dispatch.ShowTongue(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
         _renderer.PreviewTilt(_dispatch.ShowCatch(_ui.Pieces, version, Camera, window.width, window.height, ScreenBox), _joints?.Live);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.

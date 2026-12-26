@@ -64,13 +64,16 @@ public sealed class GetInertiaQueryHandler : IQueryHandler, ISplitQueryHandler
         return token => Rest(id, read, token);
     }
 
+    // The mass that a person typed, in g. It needs no volume, thus it is there at once.
+    internal static Known? TypedMass(Document document, BodyRecord body) => MakingResults.Of(document, body).Making?.Mass is { } mass ? Read(mass, "g") : null;
+
     internal static Inputs Read(Document document, IGeometryBackend backend, BodyRecord body)
     {
         var (part, error) = ShapeMoments.Prepare(document, backend, body);
         var making = MakingResults.Of(document, body).Making;
         var sheet = making?.MaterialId is { } material ? DataSheetResults.Find(document, material) : null;
         var matter = new Matter(
-            making?.Mass is { } mass ? Read(mass, "g") : null,
+            TypedMass(document, body),
             making?.MassGeometry != body.GeometryKey || body.OwnFault() is not null,
             sheet is not null,
             DensityOf(sheet),

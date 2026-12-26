@@ -137,6 +137,22 @@ internal enum RoundButton
     Done,
 }
 
+// Row B5.12 (TASK-0693): the card « Languette ». Step is the tongue of the list that the person pressed, or null.
+internal sealed record TongueAction(Guid Body, Guid? Step = null) : WindowAction;
+internal sealed record TongueFunctionAction(string Function) : WindowAction;
+internal sealed record TongueNumberAction(bool Height, double Value) : WindowAction;
+internal sealed record TongueButtonAction(TongueButton Button) : WindowAction;
+
+internal enum TongueButton
+{
+    Thickness,
+    Height,
+    Outline,
+    Stop,
+    Make,
+    Close,
+}
+
 // Row B4.4 (TASK-0690): the card « Vider ». Step is the step of the list that the person pressed, or null.
 internal sealed record HollowAction(Guid Body, Guid? Step = null) : WindowAction;
 internal sealed record HollowFieldAction(HollowField Field) : WindowAction;
@@ -563,6 +579,11 @@ internal sealed record PlacePartAction(Guid Part) : WiringAction;
 internal sealed record ConfirmOrderAction(Guid Part, string Connector, string Method) : WiringAction;
 
 internal sealed record WiringAgainAction : WiringAction;
+
+// Row S5.16 (TASK-1689): the notice in one format, and the steps that the person did.
+internal sealed record ExportNoticeAction(string Format) : WiringAction;
+
+internal sealed record KeepStepsAction(IReadOnlyList<string> Done) : WiringAction;
 
 // Row S3.7 (TASK-1682): what the person asks of the motor, the springs and the transmission of a joint. Origin is a word of ValueStates.
 internal abstract record DriveAction : WindowAction;

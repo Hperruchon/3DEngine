@@ -321,9 +321,9 @@ Common: each command has the optional identifier of its command as its thing's `
 | Sizes of `CutForLid` | slide: wallSide, grooveDepth, grooveHeight, lidThickness, lipThickness, gapFunction, lipRise? (B8.4; absent = flat lip). hinge: pinDiameter, pinLength, knuckleDiameter, knuckleWidth, knuckleCount, lidHeight, wall, gapFunction. rim: lidThickness, rimDepth, rimThickness, gapFunction, gap? (absent = the middle of the range of the function). They are JSON numbers of the kind `length`, but gapFunction is a name and knuckleCount a whole number of the kind `count`. Only the rim takes `gap`, because only its card has « Jeu du rebord ». Each kind also takes lidLengthExtra? and lidWidthExtra?: the difference with the box (absent = 0). The sizes of a clip: B5.10 writes them | as above |
 | `CreateLid` | cutId, bodyName. The lid reads its sizes from the cut | B5.2 |
 | `SetLid` | cutId, and the fields of `CutForLid` | B5.2 |
-| `AddTongue` [RESERVED] | bodyId, edges, thickness, height | B5.12 |
-| `CutTongueGroove` [RESERVED] | tongueId, bodyId, gapFunction. The groove reads its sizes from the tongue | B5.12 |
-| `SetTongue` [RESERVED] | tongueId, thickness, height | B5.12 |
+| `AddTongue` | bodyId, edges, thickness, height | B5.12 |
+| `CutTongueGroove` | tongueId, bodyId, gapFunction. The groove reads its sizes from the tongue | B5.12 |
+| `SetTongue` | tongueId, thickness, height | B5.12 |
 | `AddDataSheet` | sheet | B2.1 |
 | `SetDataValue` | sheetId, key, value?, low?, high?, text?, unit, condition?, state, source, date? | B2.1 |
 | `RemoveDataValue` | sheetId, key, condition? | B2.1 |

@@ -16,4 +16,9 @@ public sealed record SetStrengthCheckCommand : Command
 
     // A decimal text in grams.
     public string? ContentsMass { get; init; }
+
+    // ADR-0837 item 1: only for the kind "whole". StrengthFaces gives the form of the two lists.
+    public string? HeldFaces { get; init; }
+    public string? Forces { get; init; }
+    public Guid? MotionId { get; init; }
 }

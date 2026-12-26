@@ -3,6 +3,7 @@ using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
+using Design.Contracts.Strength;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Export;
@@ -193,6 +194,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ConnectionIds = $"{await wiring.Wire(card, "a", await wiring.Part("card", "a plus"), "a", await wiring.Sheet(WiringProject.Text("wire", values: "outerDiameter 1 mm")))}",
             Points = $"{part.Body}:0:0:0:false|{part.Body}:200:0:0:false",
         }, "wirePathId");
+        var whole = await _objects.Made(new AddStrengthCheckCommand { CheckName = "Whole", Kind = StrengthCheckRecord.Whole, BodyId = part.Body }, "strengthCheckId");
         var checks = new Dictionary<string, (Func<Task<string>> Ask, string Expected)>
         {
             ["CheckAssemblyOrder"] = (() => Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
@@ -208,6 +210,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ["CheckPoses"] = (() => Asked<PosesInfo>(new CheckPosesQuery { Poses = $"{joint}:6", BodyIds = $"{child},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckScrews"] = (() => Asked<ScrewChecksInfo>(new CheckScrewsQuery(), info => info.Screws[0].Outcome + info.Screws[0].Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckStance"] = (() => Asked<CalculationAnswer>(new CheckStanceQuery { BodyId = part.Body }, answer => answer.Lines.Select(line => line.Name).FirstOrDefault(name => name.StartsWith(MachineWords.ShapeFault, StringComparison.Ordinal)) ?? Answer), $"{MachineWords.ShapeFault}: {part.Body}"),
+            ["CheckStrength"] = (() => Asked<CalculationAnswer>(new CheckStrengthQuery { StrengthCheckId = whole }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckToolAccess"] = (() => Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 }, info => info.Outcome + info.Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckTravel"] = (() => Asked<TravelInfo>(new CheckTravelQuery { JointId = joint }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckWallsAndGaps"] = (() => Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{part.Body}", WallRequirementId = wall }, info => info.Limits[0].Outcome), DiagnosticCodes.GeomBodyFaulted),

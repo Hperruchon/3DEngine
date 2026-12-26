@@ -14,13 +14,13 @@ internal sealed class WiringTool(WindowTexts texts)
     public const float Room = 344f;
 
     public const string BackItem = "Wiring back", CloseItem = "Wiring close", MainItem = "Wiring main", SheetItem = "Wiring sheet", LengthItem = "Wiring length", ColorItem = "Wiring color",
-        CutItem = "Wiring disconnect", SeenItem = "Wiring seen", MeasuredItem = "Wiring measured", RemoveItem = "Wiring remove", PlaceItem = "Wiring place", WhyItem = "Wiring why", CableItem = "Wiring cable";
+        CutItem = "Wiring disconnect", SeenItem = "Wiring seen", MeasuredItem = "Wiring measured", RemoveItem = "Wiring remove", PlaceItem = "Wiring place", WhyItem = "Wiring why", CableItem = "Wiring cable", NoticeItem = "Wiring notice";
 
     private const float Width = 330f;
 
     private static readonly string[] Colors = ["red", "black", "yellow", "green", "blue", "white"];
 
-    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why, Fixes }
+    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why, Fixes, Notice }
 
     private Func<Guid, Vector4?> _boxOf = _ => null;
     private Page _page, _fixFrom;
@@ -46,7 +46,10 @@ internal sealed class WiringTool(WindowTexts texts)
 
     // Guide says what to do next. First is the part or the wire of the worst line.
     public sealed record State(bool Running, bool Stopped, bool Old, string Guide, Guid? First, IReadOnlyList<Part> Parts, IReadOnlyList<Wire> Wires, IReadOnlyList<Choice> Choices, IReadOnlyList<Choice> Sheets,
-        IReadOnlyList<Choice> Cables);
+        IReadOnlyList<Choice> Cables, IReadOnlyList<Stage> Stages);
+
+    // Row S5.16 (TASK-1689): one step of the notice, with the name that the device keeps.
+    public sealed record Stage(string Key, string Title, string About);
 
     // A line of the page. A text that is Whole takes the lines that it needs. Marked is the accent of a line that fits.
     private sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, uint? Dot = null, bool Marked = false, bool Whole = false, Action? Run = null);
@@ -58,6 +61,8 @@ internal sealed class WiringTool(WindowTexts texts)
     public static string WireItem(Guid wire) => $"Wiring wire {wire}";
 
     public static string ChoiceItem(string key) => $"Wiring choice {key}";
+
+    public static string StageItem(string key) => $"Wiring step {key}";
 
     public static string FixItem(int number) => $"Wiring fix {number}";
 
@@ -71,7 +76,10 @@ internal sealed class WiringTool(WindowTexts texts)
 
     public IReadOnlyList<Fix> Fixes { get; private set; } = [];
 
-    public State Shown { get; private set; } = new(true, false, false, string.Empty, null, [], [], [], [], []);
+    public State Shown { get; private set; } = new(true, false, false, string.Empty, null, [], [], [], [], [], []);
+
+    // The steps that the person did, from the oldest. The device keeps them, not the project.
+    public List<string> Done { get; } = [];
 
     public Vector4? Box { get; private set; }
 
@@ -210,7 +218,7 @@ internal sealed class WiringTool(WindowTexts texts)
             room = MathF.Min(room, display.Y - safe.W - under - ceiling);
         ImGui.PushFont(Theme.BarFont);
         var text = width - 12f - 20f - Theme.ScrollBar;
-        float High(Row row) => row.Whole ? MathF.Max(ImGui.CalcTextSize(row.Text, text - 20f).Y + 14f, row.Item is null ? 0f : least) : row.Under is null ? least : small ? 54f : 46f;
+        float High(Row row) => row.Whole ? MathF.Max(ImGui.CalcTextSize(Theme.Lines(row.Text, text - 20f), text - 20f).Y + 14f, row.Item is null ? 0f : least) : row.Under is null ? least : small ? 54f : 46f;
         var height = MathF.Min(title + foot + rows.Sum(High) + 4f, room);
         var at = small ? new Vector2(MathF.Round((display.X - width) / 2f), display.Y - safe.W - under - height) : new Vector2(safe.X + 14f, top);
         Box = Theme.BeginBar(small ? "###WiringSheet" : "###WiringColumn", at, new Vector2(width, height), 14f, Theme.Bar | 0xFF000000, front: small && fresh);
@@ -271,6 +279,7 @@ internal sealed class WiringTool(WindowTexts texts)
         Page.OtherPins => PartOf(_other)?.Name ?? string.Empty,
         Page.Wire => texts.Get("wiring.new"),
         Page.Fixes => texts.Get("wiring.fix"),
+        Page.Notice => texts.Get("wiring.notice"),
         Page.Answer => WireOf(_wire)?.Label ?? texts.Get("wiring.new"),
         _ => texts.Get("tool.wire"),
     };
@@ -288,6 +297,7 @@ internal sealed class WiringTool(WindowTexts texts)
             Page.Why when PartOf(_part) is { } part && MayCorrect(part.Reasons) => (texts.Get("wiring.fix"), () => Correct(part.Id)),
             Page.Why => (texts.Get("wiring.connect"), () => _page = Page.Pins),
             Page.Wire => (texts.Get("wiring.create"), () => Create(actions)),
+            Page.Notice => (texts.Get("wiring.notice.pdf"), () => actions.Add(new ExportNoticeAction(WiringNotice.Pdf))),
             _ => null,
         };
     }
@@ -327,12 +337,26 @@ internal sealed class WiringTool(WindowTexts texts)
                 rows.AddRange(Shown.Parts.Select(part => new Row(PartItem(part.Id), part.Name, Free(part), Word: part.Word, Run: () => (_part, _page) = (part.Id, Page.Pins))));
                 if (Shown.Wires.Count > 0)
                 {
+                    rows.Add(new(NoticeItem, texts.Get("wiring.notice"), Progress(), Run: () => _page = Page.Notice));
                     var refused = Shown.Wires.Count(wire => wire.Word == Verdict.Refused);
                     rows.Add(new(null, FitCard.With(texts.Get(refused == 0 ? "wiring.connections" : "wiring.connections-refused"), Shown.Wires.Count, refused), Whole: true));
                 }
 
                 rows.AddRange(Shown.Wires.Select(wire => new Row(WireItem(wire.Id), wire.Label, $"{wire.Sheet ?? texts.Get("wiring.no-sheet")} · {wire.Length ?? texts.Get("wiring.no-length")}", Word: wire.Word, Dot: Ink(wire.Color),
                     Run: () => Explain(wire.Id))));
+                break;
+            case Page.Notice:
+                rows.Add(new(null, texts.Get("wiring.notice.about"), Whole: true));
+                foreach (var (format, name) in new[] { (WiringNotice.Svg, "wiring.notice.svg"), (WiringNotice.Csv, "wiring.notice.csv") })
+                    rows.Add(new(StageItem(format), texts.Get(name), Run: () => actions.Add(new ExportNoticeAction(format))));
+                rows.Add(new(null, Progress(), Whole: true));
+                rows.AddRange(Shown.Stages.Select((stage, i) => new Row(StageItem(stage.Key), $"{i + 1}. {stage.Title}", stage.About, texts.Get(Done.Contains(stage.Key) ? "wiring.notice.done" : "wiring.notice.to-do"),
+                    Marked: !Done.Contains(stage.Key), Run: () =>
+                    {
+                        if (!Done.Remove(stage.Key))
+                            Done.Add(stage.Key);
+                        actions.Add(new KeepStepsAction([.. Done]));
+                    })));
                 break;
             case Page.Library:
                 rows.AddRange(Shown.Choices.Select(choice => new Row(ChoiceItem(choice.Key), choice.Name, choice.Kind, Run: () =>
@@ -430,6 +454,8 @@ internal sealed class WiringTool(WindowTexts texts)
     }
 
     // The word of the whole first, then why.
+    private string Progress() => FitCard.With(texts.Get("wiring.notice.progress"), Shown.Stages.Count(stage => Done.Contains(stage.Key)), Shown.Stages.Count);
+
     private IEnumerable<Row> Reasons(IReadOnlyList<Reason> reasons, Verdict? word)
         => word is null ? [] : reasons.Select(reason => new Row(null, reason.Text, Word: reason.Word, Whole: true)).Prepend(new Row(null, texts.Get("wiring.answer"), Word: word));
 
@@ -451,15 +477,18 @@ internal sealed class WiringTool(WindowTexts texts)
 
     private string Under(Pin pin) => pin.Needed ? $"{pin.RoleName} · {texts.Get("wiring.needed")}" : pin.RoleName;
 
-    private string ColorName(string color) => texts.Get(color switch
+    private string ColorName(string color) => texts.Get(ColorKey(color) ?? "wiring.color.white");
+
+    public static string? ColorKey(string color) => color switch
     {
         "red" => "wiring.color.red",
         "black" => "wiring.color.black",
         "yellow" => "wiring.color.yellow",
         "green" => "wiring.color.green",
         "blue" => "wiring.color.blue",
-        _ => "wiring.color.white",
-    });
+        "white" => "wiring.color.white",
+        _ => null,
+    };
 
     private string Say(Verdict word) => texts.Get(word switch
     {
@@ -495,7 +524,7 @@ internal sealed class WiringTool(WindowTexts texts)
             if (row.Word is { } sign)
                 Sign(list, sign, at + new Vector2(8f, 10f));
             left = row.Word is null ? 8f : 28f;
-            list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(left, 7f), row.Word is null ? Theme.BarQuiet : Theme.BarText, row.Text, text - 20f);
+            list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(left, 7f), row.Word is null ? Theme.BarQuiet : Theme.BarText, Theme.Lines(row.Text, text - 20f), text - 20f);
             return pressed;
         }
 

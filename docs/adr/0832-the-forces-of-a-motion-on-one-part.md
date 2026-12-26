@@ -1,13 +1,13 @@
 ---
 id: 0832
 title: A strength check reads the forces of a motion at ten instants at most, and the mass of a free part holds it
-status: Accepted
+status: Amended
 topic: Calculation, strength
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0837']
 enforced-by: Design.Tests/Mechanics/PartForcesTests.cs
 ---
 

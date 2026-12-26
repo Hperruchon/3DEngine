@@ -123,13 +123,16 @@ public sealed class HeldSolid
         if (fault is not null)
             return null;
         var solid = new HeldSolid(grid, [.. springs], parts, stiffnessMPa, sideContraction, layers?.Stiffness());
-        Front.Remove(solid.fronts, threads, solid.StiffnessOf);
+        Front.Remove(solid.fronts, threads, solid.StiffnessOf, grid.Stop);
 
         if (solid.PivotRatio > SmallestPivot)
             return solid;
         fault = SolidFault.NotAccurate;
         return null;
     }
+
+    // Gives the memory of the factor to the next calculation. No load has an answer after it.
+    public void Free() => fronts.ForEach(front => front.Free());
 
     private double PivotRatio => fronts.Min(front => front.SmallestPivot) / fronts.Max(front => front.LargestPivot);
 
@@ -260,9 +263,15 @@ public sealed class HeldSolid
                 answer[3 * node + direction] = 0;
             }
         foreach (var front in fronts)
+        {
+            grid.Stop.ThrowIfCancellationRequested();
             front.Forward(answer);
+        }
         foreach (var front in Enumerable.Reverse(fronts))
+        {
+            grid.Stop.ThrowIfCancellationRequested();
             front.Backward(answer);
+        }
         foreach (var (node, root, parts) in grid.Followers)
             foreach (var (other, part) in grid.NodesOf(root).Zip(parts))
                 for (var direction = 0; direction < 3; direction++)
@@ -276,6 +285,7 @@ public sealed class HeldSolid
         double[] left = [.. loads];
         for (var copy = 0; copy < grid.CopyCount; copy++)
         {
+            grid.Stop.ThrowIfCancellationRequested();
             if (!grid.IsFull(copy))
                 continue;
             int[] its = [.. grid.NodesOf(copy).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 })];

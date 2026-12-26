@@ -1,4 +1,5 @@
 using Client.App.Ui;
+using Design.Core.Queries;
 
 namespace Client.App;
 
@@ -38,6 +39,20 @@ internal sealed partial class WindowDispatch
         if (action is WiringAgainAction)
         {
             Components.Again();
+            return;
+        }
+
+        if (action is KeepStepsAction keep)
+        {
+            if (_device is not null)
+                _device.WiringSteps = keep.Done;
+            return;
+        }
+
+        if (action is ExportNoticeAction export)
+        {
+            if (_projects is not null && _host.Session.Query<WiringStepsInfo>(new GetWiringStepsQuery()).GetAwaiter().GetResult().Result is { } steps)
+                Report(_projects.ExportNotice(export.Format, name => new WiringNotice(_ui.Pieces.Texts, steps, name).Bytes(export.Format)));
             return;
         }
 

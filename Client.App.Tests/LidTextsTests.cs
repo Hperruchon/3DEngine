@@ -1,6 +1,6 @@
 namespace Client.App.Tests;
 
-// Row B5.5 (TASK-1229): a lid with no catch can fall, and the card says it. The text of a lid with a catch makes no promise about its force.
+// Row B5.5 (TASK-1229): a lid with no catch can fall, and the card says it. The text of a lid with a catch says only what the person sees: the card of the catch (B5.7) speaks about its force.
 public sealed class LidTextsTests
 {
     [Theory]
