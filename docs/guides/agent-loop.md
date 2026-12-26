@@ -190,8 +190,12 @@ refused, or an answer does not have its shape, the test fails.
   `sizeTo`. A union of two parts with different values has none: read `GetMaking` after a union, and ask the person (ADR-0610).
 - **Read the gap between made parts.** `CheckMaking` gives one line for each line of `CheckFits`, with the word for the made parts. `best` and `worst` are the gaps between the best
   and the worst parts, in mm. `permittedGap` gives the drawn gaps that the errors permit. `sizes` gives the errors of each part, its `permittedError`, and `decides` for the size
-  that decides. Read `missing` first: it names the body and the value that the project does not have, such as `process`, `material` or `down`. Ask the person for it.
+  that decides. Read `missing` first: it names the body and the value that the project does not have, such as `process`, `material`, `layer` or `lipDrop`. Ask the person for it.
   A line with `surfaceBodyId` is for a face that hangs in a print. `bodyIds` selects bodies. `processId` compares another process and changes nothing (ADR-0613).
+- **Read a gap in height of a print.** Each layer has one thickness: `firstLayer` and `layer` in the values of the process. `printedGaps` gives the gaps that the layers can make.
+  `layers` gives the word for each usual thickness, so tell the person which ones are good. `noHeightWorks` says that no other height of the groove helps with this thickness.
+  `plateFaces` names the face on the plate, and `calculated` says that the app chose it: say this face to the person. For a lip in the air, `permittedDrop` is the drop in mm
+  before the parts touch. Do not type `lipDrop` from a guess: the person measures it on a printed piece. The list `catches` has one line for each question of a catch (ADR-0816).
 - **Say what moves a joint.** Add the sheet with `AddDataSheet`: `GetLibrary` gives `sts3215-12v`, `sts3215-7v4`, `other-spring` and `other-transmission`.
   `AddMotor` takes `jointId`, `sheetId` and `reverse`. `AddSpring` takes `jointId`, `sheetId` and `freePlace`, the value of the joint with no effort, in
   degrees or in mm. `AddTransmission` takes `sheetId`, `driverJointId` and `drivenJointId`, with `lead` in mm for each turn for a slider, or `ratioTop` and
@@ -231,7 +235,7 @@ refused, or an answer does not have its shape, the test fails.
 - **Read if a part can be printed.** The list `parts` of `CheckMaking` has one line for each made part. `plate` says if it goes on the printer, with its sides on the plate
   and its height in mm. "turn the part on the plate" says that it enters only at an angle. `wall` compares the thinnest wall with a requirement, or with the value `minWall`.
   Type the plate of the printer with `SetDataValue` (`plateX`, `plateY`, `plateZ`, `cornerX`, `cornerY`). A corner of 0 says that no corner is closed (ADR-0615).
-  `inAir` gives the area in mm2 that hangs in the air, and its faces. It is information and changes no word. It is absent when the layers or the direction down is not known.
+  `inAir` gives the area in mm2 that hangs in the air, and its faces. It is information and changes no word. It is absent when the layers or the face on the plate is not known.
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of

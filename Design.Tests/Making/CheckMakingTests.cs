@@ -13,31 +13,31 @@ namespace Design.Tests.Making;
 public sealed class CheckMakingTests
 {
     // A value of a test sheet.
-    private static string Value(string key, string number, string unit = "mm", string state = "typed", string? condition = null)
+    internal static string Value(string key, string number, string unit = "mm", string state = "typed", string? condition = null)
         => $"{{ \"key\": \"{key}\", \"value\": \"{number}\", \"unit\": \"{unit}\", {(condition is null ? "" : $"\"condition\": \"{condition}\", ")}\"state\": \"{state}\", \"source\": \"Test.\" }}";
 
-    private static string[] Grades(int bestInside, int worstInside, int bestOutside, int worstOutside, string state = "typed") =>
+    internal static string[] Grades(int bestInside, int worstInside, int bestOutside, int worstOutside, string state = "typed") =>
     [
         Value("gradeBestInside", $"{bestInside}", "1", state), Value("gradeWorstInside", $"{worstInside}", "1", state),
         Value("gradeBestOutside", $"{bestOutside}", "1", state), Value("gradeWorstOutside", $"{worstOutside}", "1", state),
     ];
 
-    private static string[] Grade(int grade) => Grades(grade, grade, grade, grade);
+    internal static string[] Grade(int grade) => Grades(grade, grade, grade, grade);
 
     private static string Sheet(string key, IEnumerable<string> values, string errors = "")
         => $"{{ \"format\": 1, \"family\": \"process\", \"key\": \"{key}\", \"version\": 1, \"name\": \"Test\", \"values\": [{string.Join(", ", values)}], \"errors\": [{errors}] }}";
 
     private static Task<Guid> Add(PlantedObjects objects, string sheet) => objects.Made(new AddDataSheetCommand { Sheet = sheet }, "sheetId");
 
-    private static Task<Guid> Own(PlantedObjects objects, params string[] values) => Add(objects, Sheet($"test-{Guid.NewGuid()}", values));
+    internal static Task<Guid> Own(PlantedObjects objects, params string[] values) => Add(objects, Sheet($"test-{Guid.NewGuid()}", values));
 
     private static async Task<Guid> Library(PlantedObjects objects, string key)
         => await Add(objects, (await objects.Asked<LibraryInfo>(new GetLibraryQuery())).Sheets.Single(sheet => sheet.Key == key).Text);
 
-    private static async Task Way(PlantedObjects objects, Guid body, Guid? process, (double X, double Y, double Z)? down = null)
+    internal static async Task Way(PlantedObjects objects, Guid body, Guid? process, (double X, double Y, double Z)? down = null)
         => Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetBodyProcessCommand { BodyId = body, ProcessId = process, DownX = down?.X, DownY = down?.Y, DownZ = down?.Z })).Status);
 
-    private static async Task Material(PlantedObjects objects, params Guid[] bodies)
+    internal static async Task Material(PlantedObjects objects, params Guid[] bodies)
     {
         var sheet = (await objects.Asked<MakingInfo>(new GetMakingQuery())).Materials.FirstOrDefault()?.SheetId ?? await Library(objects, "pla-basic");
         foreach (var body in bodies)
@@ -278,13 +278,14 @@ public sealed class CheckMakingTests
             "{ \"feature\": \"outside\", \"sizeFrom\": \"3\", \"sizeTo\": \"63\", \"low\": \"0.01\", \"high\": \"0.01\", \"unit\": \"mm\", \"state\": \"typed\", \"source\": \"Test.\" }")));
         await Missing(MakingReason.ValueMissing, (lid, "error for this size"));
 
-        // The library knows no error for these three, and a print needs its direction.
+        // The library knows no error for these three. A print has a side on the plate that nobody typed (row B7.3).
         await Way(objects, lid, await Library(objects, "bought"));
         await Missing(MakingReason.ValueMissing, (lid, "outsideLow"), (lid, "outsideHigh"));
         await With(Value("outsideLow", "0.02"), Value("outsideHigh", "0.01"));
         await Missing(MakingReason.ValueMissing, (lid, "outsideLow"));
         await With([.. Grade(7), Value("minWall", "1.2")]);
-        await Missing(MakingReason.ValueMissing, (lid, "down"));
+        Is(await Line(objects), "good", null);
+        Assert.True((await Asked(objects, null, lid)).Parts.Single().PlateFace is { Calculated: true, Face: not null });
 
         // Limits that exist only with a condition: the grades do not take their place.
         await With([.. Grade(7), Value("outsideLow", "0.18", "mm", "measured", "black PETG"), Value("outsideHigh", "0.2", "mm", "measured", "black PETG")]);
@@ -376,7 +377,8 @@ public sealed class CheckMakingTests
         await Way(objects, tongue, print, (0, 0, -1));
 
         var line = Assert.Single((await Asked(objects)).Lines);
-        Is(line, "not-verified", MakingReason.Layers);
+        Is(line, "not-verified", MakingReason.ValueMissing);
+        Assert.Equal([new MissingValue(tongue, "firstLayer")], line.Missing);
 
         // The upper lip of the box hangs over its slot. The lower side of the tongue is on the plate, so it does not hang.
         await Way(objects, box, print, Under);
@@ -385,11 +387,13 @@ public sealed class CheckMakingTests
         Is(info.Lines[1], "not-verified", MakingReason.SurfaceInAir);
         Assert.Equal((box, new MissingValue(box, "lipDrop")), (info.Lines[1].SurfaceBodyId!.Value, Assert.Single(info.Lines[1].Missing)));
 
-        // With a typed drop nothing is missing, and the line has no word before row B7.3 counts it.
-        var typed = await Own(objects, [.. Grade(7), Value("layer", "0.2"), Value("lipDrop", "0")]);
-        info = await Asked(objects, typed);
-        Is(info.Lines[1], "not-verified", MakingReason.SurfaceInAir);
-        Assert.Empty(info.Lines[1].Missing);
+        // With a typed drop the line needs what the gap needs, and then it has the word of the gap.
+        info = await Asked(objects, await Own(objects, [.. Grade(7), Value("layer", "0.2"), Value("lipDrop", "0")]));
+        Is(info.Lines[1], "not-verified", MakingReason.ValueMissing);
+        Assert.Equal(["firstLayer", "firstLayer"], info.Lines[1].Missing.Select(value => value.Key));
+        info = await Asked(objects, await Own(objects, [.. Grade(7), Value("layer", "0.2"), Value("firstLayer", "0.2"), Value("lipDrop", "0")]));
+        Is(info.Lines[1], info.Lines[0].Verdict, info.Lines[0].Reason);
+        Assert.Equal([0.2], info.Lines[0].PrintedGaps);
 
         // The two parts with their side down: the errors are for this gap. A turn of 0.6 degrees is a tilt.
         await Way(objects, box, print, (1, 0, 0));

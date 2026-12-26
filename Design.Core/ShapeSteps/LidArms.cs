@@ -227,7 +227,7 @@ internal sealed class LidArms
     // The curve of the round end of each slit, as a drawing shows it.
     public IEnumerable<(string Element, SideCurve Curve)> Rounds()
         => Sides.Select(side => ("round" + Name(side), new SideCurve(
-            SideCurveKind.Cylinder, _frame.Point(_end, Round(side), Through.From), _frame.Point(0, 0, Through.To - Through.From), Rational.FromDouble(_radius))));
+            SideCurveKind.Cylinder, _frame.Point(_end, Round(side), Through.From), _frame.Point(0, 0, Through.To - Through.From), Rational.FromDouble(_radius), IsArc: true)));
 
     // The directions from the middle of the lid to its side, and out of the box.
     public Vector3R Across(int side) => _frame.Point(0, side, 0);

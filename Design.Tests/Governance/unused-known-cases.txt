@@ -238,5 +238,7 @@ Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used
 Design.Core.Mechanics.MachineWords.MorePieces : used by row S7.12
 Design.Core.Mechanics.MachineWords.UnknownFace : used by row S7.12
 Design.Core.Mechanics.RealShape : used by row S7.12
+Design.Mechanics.Ground.RepeatedRuns : used by row S7.12
+Design.Mechanics.ParallelRuns : used by row S7.12
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
 Client.App.LidTexts : used by row B5.3

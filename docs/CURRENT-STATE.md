@@ -1455,3 +1455,43 @@ tray that is held below one corner only can move 10 times the high side.
 Not verified: a printed part, Linux and macOS, and a body whose support is not at the ends of a holder.
 
 New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.762 — CheckMaking counts the layers of a printed part (B7.3, TASK-1644)
+
+A gap in height now has a word, from each printed height that the layers can give (ADR-0816). The answer has the gap for each usual thickness of the layers, and
+it says when no height of the slot can work.
+
+- The app names the face on the plate. When nobody chose one, it calculates it: the whole part on one side, the least surface in the air, then the largest face. It saves nothing.
+- The lip in the air has its own line. It stays "not verified" until a person types the measured drop (`lipDrop`), and it gives the drop that is permitted.
+- Each question of a catch has its line in `catches`. `CheckCatch` now uses the printed height of the arm, so the two queries give one word.
+
+Limits: a file of triangles has no sure face on the plate. A round face that can come under the plate takes the word of each height away. A tilted gap has no word.
+
+Proofs, on Windows only: the cases M7-8, M7-9, M7-23, M7-25, M7-28, DAT-116 and the box of M7-20. The face is compared with all sides on 3,000 random parts, and the word with
+each printed height on 4,000 random gaps. Five planted faults.
+
+The review found two high faults: a round face with no facet left on the body gave "good", and a tilted round bar with its low end cut away did too. It also found a medium
+and a low one. The four are corrected, each with a test. No agent read the last correction.
+
+Not verified: no screen shows this before B7.7, and no printed part was measured.
+
+New tests: 22. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.763 — 60 runs of a motion give one word, and the number of threads changes no byte (S7.10, TASK-1646)
+
+`RepeatedRuns` does 60 runs from one seed and gives the word, the word of each run and the range of the risk at 95 %. The word is never "good": 0 falls in 60 runs still permit 4.87 %.
+A run with no answer has its number in the answer, and it makes the range wider on its two sides. A value that nobody knows gives the range 0 to 1.
+
+`ParallelRuns` does the runs on more than one thread and stores each result at its run number (ADR-0811). `DeterminismCallGateTests` refuses each other start of parallel work in the log path.
+A parallel sum in `GroundRun` passed each old gate, and it fails now. Four older files have a permission with its reason.
+
+Proofs, on Windows only. GND-23, GND-24 and GND-48 pass. The bytes are the same with 1, 3 and 8 threads and with slices of 1, 4 and 40 steps. In `eng/long-cases`, 300 of 300 thrown cubes
+rest on a side, with chi-square 7.5 (limit 15.09) and a largest gain of 1.2e-15 J. Three planted faults are caught. Another agent calculated GND-24 and GND-48 again with other throws and
+found no critical and no high fault. Its findings are corrected, and no agent read these corrections.
+
+Three slow tests of earlier rows take less than one second now (one takes 1.1 s when it is the first test of a program). They still catch the faults that they caught before.
+
+Not done here: the changes of the friction, the place and the angle for each run, the slices of a long run in the app and the card (S7.12). `CLAUDE.md` does not have the line about parallel runs that
+the plan asks for: the owner adds it.
+
+New tests: 31. New diagnostic codes: none. Open entries: none. Open findings: none.

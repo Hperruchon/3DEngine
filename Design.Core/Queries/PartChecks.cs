@@ -17,28 +17,29 @@ internal static class PartChecks
     private sealed record Job(MadePart Made, CheckInterferenceQueryHandler.Part? Part, IReadOnlyDictionary<FaceTag, SideCurve>? Curves, IReadOnlyList<WallLimit.Rule> Walls);
 
     // It reads the Document. The function that it returns does not.
-    public static Func<CancellationToken, IReadOnlyList<PartCheck>> Begin(Document document, IGeometryBackend backend, IReadOnlyList<Guid> bodies, IReadOnlyDictionary<Guid, MadePart> parts)
+    public static Func<CancellationToken, IReadOnlyList<PartCheck>> Begin(Document document, IGeometryBackend backend, IReadOnlyList<Guid> bodies, IReadOnlyDictionary<Guid, MadePart> parts, PlateFaces plates)
     {
         var made = bodies.Select(body => parts[body]).Where(part => !part.Bought).ToList();
         var records = document.Bodies.ToDictionary(body => body.Handle.Id);
         var prepared = made.ToDictionary(part => part.BodyId, part => CheckInterferenceQueryHandler.Prepare(document, backend, records[part.BodyId]).Part);
         var curves = GapLimit.Curves(document, prepared.Values.OfType<CheckInterferenceQueryHandler.Part>());
         var rules = WallLimit.Rules(document, null, [.. made.Select(part => part.BodyId)]).Rules;
-        return Rest([.. made.Select(part => new Job(part, prepared[part.BodyId], curves.GetValueOrDefault(part.BodyId), [.. rules.Where(rule => rule.Covers(part.BodyId))]))]);
+        return Rest([.. made.Select(part => new Job(part, prepared[part.BodyId], curves.GetValueOrDefault(part.BodyId), [.. rules.Where(rule => rule.Covers(part.BodyId))]))], plates);
     }
 
-    private static Func<CancellationToken, IReadOnlyList<PartCheck>> Rest(IReadOnlyList<Job> jobs) => ct =>
+    private static Func<CancellationToken, IReadOnlyList<PartCheck>> Rest(IReadOnlyList<Job> all, PlateFaces plates) => ct =>
     {
         var pieces = 0L;
-        var checks = new List<PartCheck>(jobs.Count);
-        foreach (var job in jobs)
+        var checks = new List<PartCheck>(all.Count);
+        foreach (var read in all)
         {
             ct.ThrowIfCancellationRequested();
+            var job = read with { Made = plates.On(read.Made) };
             pieces += job.Part?.Pieces ?? 0;
             var stopped = pieces > CheckInterferenceQueryHandler.PieceLimit ? MakingReason.SearchStopped : FitReason.BodyFault;
             var body = job.Part is not null && stopped == FitReason.BodyFault ? CheckInterferenceQueryHandler.Resolve(job.Part, ct).Body : null;
-            checks.Add(new PartCheck(job.Made.BodyId, job.Made.ProcessId, body is null ? new PlateLine(Unknown, stopped) : OnPlate(job, body) with { NotCounted = "border around the part" },
-                body is null ? new WallLine(Unknown, stopped) : WallOf(job, body, ct)) { InAir = body is null ? null : InAir(job.Made, body.Solid) });
+            checks.Add(new PartCheck(job.Made.BodyId, job.Made.ProcessId, body is null ? new PlateLine(Unknown, stopped) : OnPlate(job, body, plates) with { NotCounted = "border around the part" },
+                body is null ? new WallLine(Unknown, stopped) : WallOf(job, body, ct)) { InAir = body is null ? null : InAir(job.Made, body.Solid), PlateFace = job.Made.Plate });
         }
 
         return checks;
@@ -58,7 +59,7 @@ internal static class PartChecks
         return new AirSurfaces(faces.Sum(face => face.Area), faces);
     }
 
-    private static PlateLine OnPlate(Job job, CheckInterferenceQueryHandler.Body body)
+    private static PlateLine OnPlate(Job job, CheckInterferenceQueryHandler.Body body, PlateFaces plates)
     {
         var part = job.Made;
         var missing = new List<MissingValue>();
@@ -82,7 +83,7 @@ internal static class PartChecks
 
         // The drawn part, and the part with the most that its round faces come out of their facets. A file of triangles is printed as it is.
         var position = new PlatePosition((down.X, down.Y, down.Z));
-        var faces = new RoundFaces(body.Solid, job.Curves);
+        var faces = plates.RoundOf(body.Solid, job.Curves);
         List<(double X, double Y, double Z)> points = [], around = [];
         foreach (var polygon in body.Solid.Polygons)
         {
@@ -169,7 +170,7 @@ internal static class PartChecks
     };
 
     // ADR-0615 item 7: a guess gives no word "good" and no refusal, and a value that nobody confirmed gives no word.
-    private static (Verdict Word, string? Reason) Trusted(Verdict word, string? reason, ValueState state)
+    internal static (Verdict Word, string? Reason) Trusted(Verdict word, string? reason, ValueState state)
         => word == Verdict.NotVerified ? (word, reason)
             : state <= ValueState.Unconfirmed ? (Verdict.NotVerified, MakingReason.NotConfirmed)
             : state == ValueState.Supposed && word != Verdict.Depends ? (Verdict.Depends, MakingReason.Guessed)

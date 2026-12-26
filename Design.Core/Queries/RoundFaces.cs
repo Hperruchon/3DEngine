@@ -70,14 +70,16 @@ internal sealed class RoundFaces
 
     public double Depth => _outward.Values.Concat(_inward.Values).DefaultIfEmpty(0).Max();
 
-    public bool IsRound(FaceTag tag) => _curves.ContainsKey(tag) || MeasureTarget.IsCurved(_solid, tag);
+    public bool IsRound(FaceTag tag) => IsRound(_solid, _curves, tag);
+
+    public static bool IsRound(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, FaceTag tag) => curves.ContainsKey(tag) || MeasureTarget.IsCurved(solid, tag);
 
     private static bool Between(SideCurve curve, Vector3R vertex)
         => curve.Kind == SideCurveKind.Sphere || (vertex - curve.Base).Dot(curve.Axis).ToDouble() / curve.Axis.Dot(curve.Axis).ToDouble() is > -1e-9 and < 1 + 1e-9;
 
     // True for a facet of a hole: the base of the curve is on the axis, and the facet turns toward it. Null when the facet is not on this curve:
     // a body joined to its own copy has two round faces with one name, and the design gives the curve of one of them.
-    private static bool? Turns(SideCurve curve, NearestPoints.Piece facet)
+    internal static bool? Turns(SideCurve curve, NearestPoints.Piece facet)
     {
         var (radius, length) = (curve.Radius.ToDouble(), curve.Axis.Dot(curve.Axis).ToDouble());
         foreach (var vertex in facet.Vertices)

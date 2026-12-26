@@ -80,8 +80,9 @@ public sealed class SurfacesInAirTests
         var held = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = part })).Faces.Select(face => face.Reference).ToHashSet();
         Assert.All(hangs.InAir.Faces, face => Assert.Contains(face.Face, held));
 
-        // No direction or no process: nobody knows a surface in the air, and an empty list would say that none exists.
-        Assert.Null((await Asked(objects, part, printer, null)).InAir);
+        // No face for the plate or no process: nobody knows a surface in the air, and an empty list would say that none exists.
+        var file = await objects.Mesh([[0, 0, 0, 0, 20, 0, 20, 0, 0], [0, 0, 0, 20, 0, 0, 0, 0, 20], [0, 0, 0, 0, 0, 20, 0, 20, 0], [20, 0, 0, 0, 20, 0, 0, 0, 20]]);
+        Assert.Null((await Asked(objects, file, printer, null)).InAir);
         Assert.Null((await Asked(objects, part, null, (0, 0, -1))).InAir);
     }
 }

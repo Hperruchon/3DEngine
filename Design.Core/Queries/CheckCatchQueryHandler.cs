@@ -31,24 +31,25 @@ public sealed class CheckCatchQueryHandler : IQueryHandler, ISplitQueryHandler, 
 
     public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
-        var (_, work, error) = Prepare((CheckCatchQuery)query, document, backend, ct);
+        var (_, work, error) = Prepare(((CheckCatchQuery)query).StrengthCheckId, document, backend, null, ct);
         return error is not null ? SplitQuery.Done(QueryHandlerResult.Failure(error)) : token => QueryHandlerResult.Success(work!(token));
     }
 
     CalculationStart ICalculationHandler.Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var check = (CheckCatchQuery)query;
-        var (reading, work, error) = Prepare(check, document, backend, ct);
+        var (reading, work, error) = Prepare(check.StrengthCheckId, document, backend, null, ct);
         return error is not null
             ? new(null, error)
             : new(new(reading!.Key(), $"strength-{check.StrengthCheckId:N}", (_, token) => CatchAnswer.Kept(work!(token))), null);
     }
 
-    private static (CatchReading? Reading, Func<CancellationToken, CatchCheckInfo>? Work, ErrorDetail? Error) Prepare(
-        CheckCatchQuery query, Document document, IGeometryBackend backend, CancellationToken ct)
+    // Made is how each body of the project is made. Null reads it here.
+    internal static (CatchReading? Reading, Func<CancellationToken, CatchCheckInfo>? Work, ErrorDetail? Error) Prepare(
+        Guid strengthCheckId, Document document, IGeometryBackend backend, (Dictionary<Guid, MadePart> Parts, PlateFaces Plates)? made, CancellationToken ct)
     {
-        if (StrengthCheckResults.Find(document, query.StrengthCheckId) is not { Kind: StrengthCheckRecord.Catch } check)
-            return (null, null, new(DiagnosticCodes.StrengthNotFound, $"No question about a catch with id '{query.StrengthCheckId}' exists in the document."));
+        if (StrengthCheckResults.Find(document, strengthCheckId) is not { Kind: StrengthCheckRecord.Catch } check)
+            return (null, null, new(DiagnosticCodes.StrengthNotFound, $"No question about a catch with id '{strengthCheckId}' exists in the document."));
         var (lid, box) = (StrengthCheckResults.BodyOf(document, check.BodyId), check.OtherBodyId is { } other ? StrengthCheckResults.BodyOf(document, other) : null);
         var reading = CatchReading.Of(document, check, lid, box);
         if (lid is null || box is null)
@@ -67,11 +68,12 @@ public sealed class CheckCatchQueryHandler : IQueryHandler, ISplitQueryHandler, 
         }
 
         // With a process on one part, the made gap decides, and not the drawn one.
-        var (lidMade, boxMade) = (MadePart.Of(document, lid, null), MadePart.Of(document, box, null));
+        var parts = made?.Parts ?? document.Bodies.ToDictionary(body => body.Handle.Id, body => MadePart.Of(document, body, null));
+        var (lidMade, boxMade) = (parts[lid.Handle.Id], parts[box.Handle.Id]);
+        var plates = made?.Plates ?? new PlateFaces(document, backend, [lidMade, boxMade]);
         var gaps = lidMade.ProcessId is null && boxMade.ProcessId is null
-            ? new CheckFitsQueryHandler().Begin(new CheckFitsQuery { QueryId = query.QueryId }, document, backend, ct)
-            : new CheckMakingQueryHandler().Begin(new CheckMakingQuery { QueryId = query.QueryId, BodyIds = $"{lid.Handle.Id},{box.Handle.Id}" }, document, backend, ct);
-        var parts = new CatchParts(solids[0], solids[1], lidMade, boxMade, gaps);
-        return (reading, token => CatchAnswer.Of(reading, parts, token), null);
+            ? new CheckFitsQueryHandler().Begin(new CheckFitsQuery(), document, backend, ct)
+            : CheckMakingQueryHandler.Gaps([lid.Handle.Id, box.Handle.Id], parts, plates, document, backend, ct);
+        return (reading, token => CatchAnswer.Of(reading, new CatchParts(solids[0], solids[1], plates.On(lidMade), boxMade, gaps), token), null);
     }
 }

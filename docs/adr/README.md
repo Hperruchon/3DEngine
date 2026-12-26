@@ -335,8 +335,8 @@ names. Do not read all of them.
 | [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245, 0265 | — |
 | [0610](0610-the-process-of-a-body.md) | A body has a process and a direction down, and the data sheets of the processes come with the app | Accepted | Contracts, calculation | 0604, 0805 | — |
 | [0611](0611-the-order-looks-for-the-first-shared-volume.md) | The order of assembly looks for the first shared volume of a move | Accepted | Kernel, queries, assembly | 0196, 0200, 0206, 0283 | — |
-| [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Accepted | Contracts, calculation | — | — |
-| [0615](0615-the-plate-and-the-wall-of-each-part.md) | CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough | Accepted | Contracts, calculation | 0213, 0250 | — |
+| [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Amended | Contracts, calculation | — | 0816 |
+| [0615](0615-the-plate-and-the-wall-of-each-part.md) | CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough | Amended | Contracts, calculation | 0213, 0250 | 0816 |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |
@@ -346,10 +346,12 @@ names. Do not read all of them.
 | [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Amended | Contracts, calculation | — | 0810 |
 | [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Accepted | Calculation | — | — |
 | [0810](0810-the-floor-and-the-shape-of-a-contact.md) | A project has one floor, and a body has the shape and the surface of its contact with it | Accepted | Contracts, calculation | 0808 | — |
+| [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Accepted | Calculation | — | — |
 | [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Accepted | Contracts, calculation | 0812 | — |
-| [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Accepted | Contracts, calculation | — | — |
+| [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816 |
 | [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Accepted | Calculation, queries | — | — |
+| [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
 
 ## Topics
 

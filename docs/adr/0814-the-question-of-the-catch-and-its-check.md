@@ -1,13 +1,13 @@
 ---
 id: 0814
 title: A project keeps the question of a catch, and the check reads the catch on the two solids
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0816']
 affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs

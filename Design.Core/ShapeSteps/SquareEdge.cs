@@ -145,7 +145,7 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
 
     // ADR-0304 item 5: the cylinder that a round of the radius leaves, along the edge at the radius from the two faces.
     public SideCurve Cylinder(double radius)
-        => new(SideCurveKind.Cylinder, Start + ((In1 + In2) * Rational.FromDouble(radius)), End - Start, Rational.FromDouble(radius));
+        => new(SideCurveKind.Cylinder, Start + ((In1 + In2) * Rational.FromDouble(radius)), End - Start, Rational.FromDouble(radius), IsArc: true);
 
     // The section along the whole edge, and past its two ends by the margin.
     private KernelSolid Prism(IReadOnlyList<ProfileVertex> section, Rational margin)

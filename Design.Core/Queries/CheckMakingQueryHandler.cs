@@ -26,7 +26,7 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         new Dictionary<string, FieldSchema> { ["bodyIds"] = new("string", Required: false), ["processId"] = new("guid", Required: false) };
 
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
-        new Dictionary<string, FieldSchema> { ["verdict"] = new("string"), ["lines"] = new("array"), ["parts"] = new("array") };
+        new Dictionary<string, FieldSchema> { ["verdict"] = new("string"), ["lines"] = new("array"), ["parts"] = new("array"), ["catches"] = new("array") };
 
     public Query Create(QueryInput input) => new CheckMakingQuery
     {
@@ -55,17 +55,34 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
 
         var chosen = ids!.ToHashSet();
         var parts = document.Bodies.ToDictionary(body => body.Handle.Id, body => MadePart.Of(document, body, chosen.Contains(body.Handle.Id) ? asked.ProcessId : null));
-        var drawn = new CheckFitsQueryHandler().Begin(new CheckFitsQuery { QueryId = query.QueryId }, document, backend, ct);
-        var made = PartChecks.Begin(document, backend, ids!, parts);
+        var plates = new PlateFaces(document, backend, parts.Values);
+        var gaps = Gaps(asked.BodyIds is null ? null : chosen, parts, plates, document, backend, ct);
+        var made = PartChecks.Begin(document, backend, ids!, parts, plates);
+        var caught = MadeCatches.Begin(document, backend, asked.BodyIds is null ? null : chosen, parts, plates, ct);
+        return token =>
+        {
+            var result = gaps(token);
+            if (result.Result is not MakingCheckInfo { Lines: var lines })
+                return result;
+            var (checks, catches) = (made(token), caught(token));
+            var worst = Verdicts.Worst([.. lines.Select(line => line.Verdict).Concat(checks.SelectMany(part => new[] { part.Plate.Verdict, part.Wall.Verdict }))
+                .Concat(catches.Select(line => line.Verdict)).Select(Verdicts.Of)]);
+            return QueryHandlerResult.Success(new MakingCheckInfo(Verdicts.Token(worst), lines, checks) { Catches = catches });
+        };
+    }
+
+    // The lines of the gaps only, for CheckCatch too. Bodies is null for each body.
+    internal static Func<CancellationToken, QueryHandlerResult> Gaps(
+        HashSet<Guid>? bodies, Dictionary<Guid, MadePart> parts, PlateFaces plates, Document document, IGeometryBackend backend, CancellationToken ct)
+    {
+        var drawn = new CheckFitsQueryHandler().Begin(new CheckFitsQuery(), document, backend, ct);
         return token =>
         {
             var result = drawn(token);
             if (result.Result is not FitsCheckInfo fits)
                 return result;
-            var lines = fits.Lines.Where(line => asked.BodyIds is null || IsOf(line, chosen)).SelectMany(line => LinesOf(line, parts)).ToList();
-            var checks = made(token);
-            var worst = Verdicts.Worst([.. lines.Select(line => line.Verdict).Concat(checks.SelectMany(part => new[] { part.Plate.Verdict, part.Wall.Verdict })).Select(Verdicts.Of)]);
-            return QueryHandlerResult.Success(new MakingCheckInfo(Verdicts.Token(worst), lines, checks));
+            var lines = fits.Lines.Where(line => bodies is null || IsOf(line, bodies)).SelectMany(line => LinesOf(line, id => plates.On(parts[id]))).ToList();
+            return QueryHandlerResult.Success(new MakingCheckInfo(Verdicts.Token(Verdicts.Worst([.. lines.Select(line => Verdicts.Of(line.Verdict))])), lines, []));
         };
     }
 
@@ -74,7 +91,7 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         => line.Contacts is { } contacts ? contacts.Any(contact => bodies.Contains(contact.BodyIdA) || bodies.Contains(contact.BodyIdB))
             : line.BodyIdA is not { } a || line.BodyIdB is not { } b || a == default || bodies.Contains(a) || bodies.Contains(b);
 
-    private static IEnumerable<MakingLine> LinesOf(FitLine drawn, Dictionary<Guid, MadePart> parts)
+    private static IEnumerable<MakingLine> LinesOf(FitLine drawn, Func<Guid, MadePart> partOf)
     {
         var line = new MakingLine(Verdicts.Token(Verdict.NotVerified), MakingReason.Drawing)
         {
@@ -86,12 +103,15 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
 
         // Another fault of the drawing, such as an overlap in another place, has no gap that the making can change.
         var measured = drawn.OverlapPlace is null && drawn.Reason is null or FitReason.TooTight or FitReason.TooWide or FitReason.Overlap or FitReason.HoldNotCalculated;
-        return measured && drawn is { FitId: not null, Gap: { SlotIsA: { } slotIsA } gap, TotalGap: { } total, Size: { } size, Minimum: { } low, Maximum: { } high }
-            ? [Made(line, gap, slotIsA, (total, size, low, high), parts[drawn.BodyIdA!.Value], parts[drawn.BodyIdB!.Value]), .. InAir(line, gap, parts)]
-            : [line];
+        if (!measured || drawn is not { FitId: not null, Gap: { SlotIsA: { } slotIsA } gap, TotalGap: { } total, Size: { } size, Minimum: { } low, Maximum: { } high })
+            return [line];
+        var (partA, partB) = (partOf(drawn.BodyIdA!.Value), partOf(drawn.BodyIdB!.Value));
+        var (made, state) = Made(line, gap, slotIsA, (total, size, low, high), partA, partB);
+        return [made, .. InAir(line, made, state, gap, partA, partB)];
     }
 
-    private static MakingLine Made(MakingLine line, MeasuredGap gap, bool slotIsA, (double Total, double Size, double Low, double High) drawn, MadePart partA, MadePart partB)
+    // One line, and the weakest state of the values that made its gap.
+    private static (MakingLine Line, ValueState State) Made(MakingLine line, MeasuredGap gap, bool slotIsA, (double Total, double Size, double Low, double High) drawn, MadePart partA, MadePart partB)
     {
         var missing = new List<MissingValue>();
         var (inside, outside) = slotIsA ? (partA, partB) : (partB, partA);
@@ -109,29 +129,46 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
 
         var made = own.Error is { } a && other.Error is { } b ? new MadeGap(drawn.Total, new FitRange(drawn.Low, drawn.High), a, b) : null;
         var press = line.Function == FitRecord.Press;
+        var tilted = new[] { partA, partB }.Any(part => TiltOf(gap, part) == Tilt.Tilted);
+        var heights = !tilted && new[] { partA, partB }.Any(part => TiltOf(gap, part) == Tilt.Height)
+            ? new PrintedHeights(drawn.Total, new FitRange(drawn.Low, drawn.High), (own.Error, other.Error), SideOf(inside, slotIsA), SideOf(outside, !slotIsA), missing) : null;
+        PrintedHeights.Side SideOf(MadePart part, bool isA) => new(part, isA ? gap.A : gap.B, (isA ? gap.SolidA : gap.SolidB)!, TiltOf(gap, part) == Tilt.Height);
         var (word, reason) = missing.Count > 0 || made is null ? (Verdict.NotVerified, missing.Any(item => item.Key == "process") ? MakingReason.NoProcess : MakingReason.ValueMissing)
             : press ? (Verdict.NotVerified, FitReason.HoldNotCalculated)
-            : new[] { partA, partB }.Select(part => Tilt(gap, part)).FirstOrDefault(tilt => tilt is not null) is { } tilt ? (Verdict.NotVerified, tilt)
-            : Word(made, line.DrawnVerdict!);
+            : tilted ? (Verdict.NotVerified, MakingReason.Tilted)
+            : heights is not null ? heights.Word(line.DrawnVerdict!, made.Word())
+            : Word(made.Word(), IsGuessed(made), line.DrawnVerdict!);
 
         var decides = made is not null && word is Verdict.Depends or Verdict.Refused ? Math.Max(Spread(own.Error!), Spread(other.Error!)) : double.PositiveInfinity;
         MadeSize SizeOf(MadePart part, bool isInside)
         {
             var (error, best, worst) = isInside ? own : other;
             return new MadeSize(part.BodyId, part.ProcessId, isInside ? slot : MadePart.Outside, best, worst, RangeOf(error?.Best), RangeOf(error?.Worst),
-                press ? null : made?.PermittedError(isInside), error is not null && Spread(error) >= decides - FitTable.OnLimit);
+                press || heights is not null ? null : made?.PermittedError(isInside), error is not null && Spread(error) >= decides - FitTable.OnLimit);
         }
 
-        return line with
+        line = line with
         {
             Verdict = Verdicts.Token(word),
             Reason = reason,
-            Best = RangeOf(made?.Best),
-            Worst = RangeOf(made?.Worst),
-            PermittedGap = !press && made?.PermittedDrawn() is { } permitted ? new MadeRange(permitted.Low, permitted.High) : null,
+            Best = RangeOf(heights is null ? made?.Best : heights.Gap?.Best),
+            Worst = RangeOf(heights is null ? made?.Worst : heights.Gap?.Worst),
+            PermittedGap = !press && heights is null && made?.PermittedDrawn() is { } permitted ? new MadeRange(permitted.Low, permitted.High) : null,
             Sizes = [SizeOf(partA, slotIsA), SizeOf(partB, !slotIsA)],
             Missing = missing,
         };
+        var state = made is null ? ValueState.Unknown : made.Worst.State < made.Best.State ? made.Worst.State : made.Best.State;
+        if (heights is null)
+            return (line, state);
+        line = line with
+        {
+            PrintedGaps = heights.Gap?.Gaps ?? [],
+            Supposes = MakingReason.FixedLayers,
+            Layers = press || word == Verdict.Good || missing.Exists(value => value.Key is not ("layer" or "firstLayer")) ? [] : heights.Choices(line.DrawnVerdict!, made?.Word() ?? Verdict.NotVerified),
+            NoHeightWorks = !press && word == Verdict.Refused && heights.Gap!.NoHeightWorks(),
+            PlateFaces = heights.Plates,
+        };
+        return (line, heights.State < state ? heights.State : state);
     }
 
     private static (PartError? Error, string? Best, string? Worst) ErrorOf(MadePart part, string feature, double band, List<MissingValue> missing)
@@ -142,10 +179,10 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         return default;
     }
 
-    private static (Verdict Word, string? Reason) Word(MadeGap made, string drawnVerdict)
-    {
-        var guessed = made.Worst.State == ValueState.Supposed || made.Best.State == ValueState.Supposed;
-        return made.Word() switch
+    private static bool IsGuessed(MadeGap made) => made.Worst.State == ValueState.Supposed || made.Best.State == ValueState.Supposed;
+
+    internal static (Verdict Word, string? Reason) Word(Verdict made, bool guessed, string drawnVerdict)
+        => made switch
         {
             // The tests of the drawing that come after its range did not run for a drawn gap that is not good.
             Verdict.Good when drawnVerdict != Verdicts.Token(Verdict.Good) => (Verdict.NotVerified, MakingReason.Drawing),
@@ -154,28 +191,56 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
             Verdict.Depends => (Verdict.Depends, guessed ? MakingReason.Guessed : MakingReason.PartsDecide),
             _ => (Verdict.NotVerified, MakingReason.NotConfirmed),
         };
+
+    private enum Tilt
+    {
+        InPlane,
+        Height,
+        Tilted,
     }
 
-    // The errors of a process with layers are for the sizes in the plane of a layer. A height has a whole number of layers (row B7.3), and a tilted size
-    // has both. Null when the errors are correct for this gap.
-    private static string? Tilt(MeasuredGap gap, MadePart part)
+    // The errors of a process with layers are for the sizes in the plane of a layer. A height has a whole number of layers too (PrintedHeights). A tilted size
+    // has both, and no rule gives it.
+    private static Tilt TiltOf(MeasuredGap gap, MadePart part)
     {
         if (part is not { Layered: true, Down: { } down })
-            return null;
+            return Tilt.InPlane;
         var (along, cross) = (Math.Abs(gap.Direction.Dot(down)), gap.Direction.Cross(down));
         var across = Math.Sqrt(cross.Dot(cross));
-        return (gap.Round ? across : along) <= NoTilt ? null : !gap.Round && across <= NoTilt ? MakingReason.Layers : MakingReason.Tilted;
+        return (gap.Round ? across : along) <= NoTilt ? Tilt.InPlane : !gap.Round && across <= NoTilt ? Tilt.Height : Tilt.Tilted;
     }
 
-    // Item 6: a flat face of the gap that hangs when its part is made in layers. The layer that hangs goes down by a drop that no table gives, so the line has
-    // no word before the drop is known, and row B7.3 counts it.
-    private static IEnumerable<MakingLine> InAir(MakingLine line, MeasuredGap gap, Dictionary<Guid, MadePart> parts)
+    // ADR-0816 item 5: a flat face of the gap that hangs when its part is made in layers. Its first layer goes down into the gap, and no table says how much. So the
+    // line has no word before a person typed the drop.
+    private static IEnumerable<MakingLine> InAir(MakingLine line, MakingLine made, ValueState state, MeasuredGap gap, MadePart partA, MadePart partB)
     {
-        foreach (var (part, faces, solid) in new[] { (parts[line.BodyIdA!.Value], gap.A, gap.SolidA), (parts[line.BodyIdB!.Value], gap.B, gap.SolidB) })
+        foreach (var (part, faces, solid) in new[] { (partA, gap.A, gap.SolidA), (partB, gap.B, gap.SolidB) })
         {
             if (part is { Layered: true, Down: { } down } && faces.Any(face => Hangs(face, down, solid!)))
-                yield return line with { Reason = MakingReason.SurfaceInAir, SurfaceBodyId = part.BodyId, Missing = part.Has(MadePart.DropKey) ? [] : [new MissingValue(part.BodyId, MadePart.DropKey)] };
+                yield return Lip(line with { SurfaceBodyId = part.BodyId }, made, state, part);
         }
+    }
+
+    // The drop goes off the two sides of the gap. A drop that is less than the low side lets the lid slide without a touch.
+    private static MakingLine Lip(MakingLine line, MakingLine made, ValueState state, MadePart part)
+    {
+        var word = Verdicts.Of(made.Verdict);
+        line = line with { Reason = MakingReason.SurfaceInAir, PermittedDrop = word == Verdict.NotVerified ? null : Math.Max(0, made.Worst!.Low) };
+        var missing = new List<MissingValue>();
+        if (part.Length(MadePart.DropKey, missing) is not { Low: { } least, High: { } most } drop || least < 0)
+            return line with { Missing = [new MissingValue(part.BodyId, MadePart.DropKey)] };
+        if (word == Verdict.NotVerified)
+            return line with { Reason = made.Reason, Missing = made.Missing };
+
+        // The widest gap is below the minimum for each part and each drop, so this is a proof.
+        var own = most <= 0 ? Verdict.Good : made.Worst!.High - least < line.Minimum - FitTable.OnLimit ? Verdict.Refused : Verdict.Depends;
+        var worst = Verdicts.Worst([word, own]);
+        var (trusted, reason) = PartChecks.Trusted(worst, worst == Verdict.Good ? null : own == worst ? MakingReason.SurfaceInAir : made.Reason, drop.State < state ? drop.State : state);
+        return line with
+        {
+            Verdict = Verdicts.Token(trusted), Reason = reason, Worst = new MadeRange(made.Worst!.Low - most, made.Worst.High - least),
+            CanRub = most > line.PermittedDrop + FitTable.OnLimit,
+        };
     }
 
     private static bool Hangs(FlatGap.Face face, FlatGap.Point down, KernelSolid solid)

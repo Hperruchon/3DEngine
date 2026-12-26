@@ -45,8 +45,9 @@ public static class CatchWords
     public const string Filling = "filling", Stiffness = "stiffness", Friction = "friction", Bump = "bump", SidePlay = "side-play", Corners = "printed-corners", Length = "length",
         Along = "arm-width", Across = "arm-height", Load = "load";
 
-    // What the check supposes: the layers lie flat in the plate, the friction comes from the library, and no process gives the errors of the sizes.
-    public const string Layers = "layers", LibraryFriction = "library-friction", Process = "process";
+    // What the check supposes: the layers lie flat in the plate, the lid has its drawn height because the thickness of the layers is not known, the friction comes
+    // from the library, and no process gives the errors of the sizes.
+    public const string Layers = "layers", LayerHeight = "layer-height", LibraryFriction = "library-friction", Process = "process";
 
     // The numbers of the lines. The two accelerations are for a push that grows slowly and for one that starts at once. The two speeds are for a box
     // that stops at once, flat and with its opening down: below the low side the lid stays shut, and above the high side it opens.

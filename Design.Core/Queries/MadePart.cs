@@ -62,8 +62,19 @@ internal sealed class MadePart
 
     public bool Layered { get; }
 
-    // Down in the frame of the project, with the length 1.
-    public FlatGap.Point? Down { get; }
+    // Down in the frame of the project, with the length 1. It is null until a person typed it or PlateFaces found it.
+    public FlatGap.Point? Down { get; private set; }
+
+    // The face on the plate, for a part with layers that PlateFaces looked at.
+    public PlateFace? Plate { get; private set; }
+
+    // The same part on its plate. A typed direction stays.
+    public MadePart On(PlateFace plate, FlatGap.Point? down)
+    {
+        var part = (MadePart)MemberwiseClone();
+        (part.Plate, part.Down) = (plate, Down ?? down);
+        return part;
+    }
 
     public bool Has(string key) => Value(key) is not null;
 
@@ -72,6 +83,24 @@ internal sealed class MadePart
     {
         if (Value(key) is { } value && DataValues.Numbers(value, "mm") is { } read && (read.Low ?? read.Value) is { } low && (read.High ?? read.Value) is { } high)
             return new LowHigh(low, null, high, read.State);
+        missing.Add(new MissingValue(BodyId, key));
+        return null;
+    }
+
+    // The two thicknesses of the layers with the weakest state, or null. The program that prepares the print takes one number, so a value with two sides is
+    // missing. Layer is the thickness to use in place of the one of the process.
+    public (LayerHeight Height, ValueState State)? Layers(List<MissingValue> missing, double? layer = null)
+    {
+        var (first, own) = (Thickness("firstLayer", missing), layer is { } other ? (other, ValueState.Standard) : Thickness("layer", missing));
+        return first is { } a && own is { } b && LayerHeight.Of(a.Number, b.Number) is { } height ? (height, Weaker(a.State, b.State)) : null;
+    }
+
+    private (double Number, ValueState State)? Thickness(string key, List<MissingValue> missing)
+    {
+        if (Length(key, missing) is not { } read)
+            return null;
+        if (read.High - read.Low <= FitTable.OnLimit && LayerHeight.Of(read.Low!.Value, read.Low.Value) is not null)
+            return (read.Low.Value, read.State);
         missing.Add(new MissingValue(BodyId, key));
         return null;
     }

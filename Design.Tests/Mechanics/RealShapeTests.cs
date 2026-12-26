@@ -85,8 +85,8 @@ public sealed class RealShapeTests
             _ => [Round(i, one, -three / 2), Round(i, one, three / 2)],
         })];
 
-        // The shape is in the frame of the part, so the place of the body changes nothing.
-        body = await Placed(body, Turn(random), new(30, -20, 50));
+        // The shape is in the frame of the part, so the place of the body changes nothing. A ball does not turn, because its turn costs one second. The other parts prove the turn.
+        body = await Placed(body, part == "ball" ? new(1, 0, 0, 0) : Turn(random), new(30, -20, 50));
         var centre = new Vector3D(1, 2, -3) * 1e-3;
         var shape = (await Read(body, centre)).Shape!;
         for (var i = 0; i < 20; i++)

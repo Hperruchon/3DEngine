@@ -75,6 +75,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |
 | Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Agent |
 | Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Agent |
+| Jeu en hauteur d'une pièce imprimée, couche par couche, avec les épaisseurs qui marchent, et la face posée sur le plateau | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 
 ## Vérifier

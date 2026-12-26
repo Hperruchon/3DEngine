@@ -174,7 +174,9 @@ public sealed class PlateAndWallTests
         Is("refused", MakingReason.TooHigh, "", (await With([.. Plate[..2], Value("plateZ", 20)])).Plate);
         Is("depends", MakingReason.TurnThePart, "cornerX cornerY", await Block(objects, await Printer(objects, Plate), 257, 100));
 
-        Is("not-verified", MakingReason.ValueMissing, "down", (await Asked(objects, await Printed(objects, part, await Printer(objects, [.. Plate, .. Corner]), null))).Plate);
+        // Row B7.3 chooses the side that is down when nobody typed one, for a part that has a flat face for it. A file of triangles does not say which face is flat.
+        var file = await objects.Mesh([[0, 0, 0, 0, 20, 0, 20, 0, 0], [0, 0, 0, 20, 0, 0, 0, 0, 20], [0, 0, 0, 0, 0, 20, 0, 20, 0], [20, 0, 0, 0, 20, 0, 0, 0, 20]]);
+        Is("not-verified", MakingReason.ValueMissing, "down", (await Asked(objects, await Printed(objects, file, await Printer(objects, [.. Plate, .. Corner]), null))).Plate);
         var bare = await Asked(objects, await objects.Block(100, 120, 0, 20, 0, 20));
         Is("not-verified", MakingReason.NoProcess, "process down", bare.Plate);
         Assert.Equal(("not-verified", MakingReason.NoProcess), (bare.Wall.Verdict, bare.Wall.Reason));
