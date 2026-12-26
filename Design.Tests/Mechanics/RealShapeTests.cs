@@ -103,7 +103,7 @@ public sealed class RealShapeTests
         var root = Math.Sqrt(0.5);
         var step = new SolidStep(
             [new(Alone(Solid(0.1, new(0.03, 0.03, 0.03)), normal * over, liesDown ? turn * new UnitQuaternion(root, root, 0, 0) : turn), true)],
-            [new(new(0, 0), real.Shape!), new(null, SolidShape.Plane(default, normal))], [new(0, 1, 0.3, ValueState.Standard, 0)], []);
+            [new("body", new(0, 0), real.Shape!), new("floor", null, SolidShape.Plane(default, normal))], [new(0, 1, 0.3, ValueState.Standard, 0)], []);
         var start = step.Start([[]]);
         var run = GroundRun.Of(step, start, 0.05, 0.05, [2e-4], (piece, numbers) => numbers[0] = (Place(piece.End) - Place(start)).Length());
         return run.Numbers is { } moves ? (moves[0] < 2e-4 ? Verdict.Good : Verdict.Refused, moves[0]) : (GroundRun.WordWithout(run.Fault!.Value), double.NaN);
@@ -137,7 +137,7 @@ public sealed class RealShapeTests
         {
             var step = new SolidStep(
                 [new(Alone(Solid(1, new(0.2, 0.2, 0.002)), default, new(1, 0, 0, 0)), false), new(Alone(Solid(0.1, new(0.01, 0.01, 0.04)), new(0, 0, -0.019), new(1, 0, 0, 0)), true)],
-                [new(new(0, 0), plate), new(new(1, 0), shape.Shape!)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
+                [new("first", new(0, 0), plate), new("second", new(1, 0), shape.Shape!)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
             Assert.Null(step.Next(step.Start([[], []]), 0.01, out var fault));
             Assert.Equal(MotionFault.Limits, fault);
         }
@@ -162,9 +162,10 @@ public sealed class RealShapeTests
         {
             var step = new SolidStep(
                 [new(Alone(Solid(1, new(0.1, 0.02, 0.02)), default, new(1, 0, 0, 0)), false), new(Alone(Solid(0.1, new(0.01, 0.01, 0.04)), new(0, 0, over), new(root, root, 0, 0)), true)],
-                [new(new(0, 0), (await Read(fixedPart)).Shape!), new(new(1, 0), shape.Shape!)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
+                [new("first", new(0, 0), (await Read(fixedPart)).Shape!), new("second", new(1, 0), shape.Shape!)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
             Assert.Null(step.Next(step.Start([[], []]), 0.01, out var fault));
             Assert.Equal(MotionFault.UnknownShape, fault);
+            Assert.Equal(("second", "first", false), (step.Unknown!.First, step.Unknown.Second, string.IsNullOrEmpty(step.Unknown.Face)));
         }
     }
 

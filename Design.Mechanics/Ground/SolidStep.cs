@@ -12,6 +12,13 @@ public sealed class SolidStep : GroundMotion
     private const int MostLooks = 400;
     private const double MostFurther = 64;
 
+    // How many times a step without an answer looks again at the first quarter of its time.
+    private const int MostShorter = 6;
+
+    // After this number of looks that each end with a fault and take almost no time, in s, the step has no answer. A next look finds the same fault again.
+    private const int MostStuck = 4;
+    private const double NoTime = 1e-12;
+
     // The look along a piece goes on by this move, in m, but it has no more places than this. A place that came from the side starts with a depth below the last one, in m.
     private const double LookMove = 2e-5;
     private const int MostAlong = 64;
@@ -54,8 +61,8 @@ public sealed class SolidStep : GroundMotion
 
     public override double WeightSize => machine.WeightSize;
 
-    // The face that gave no number, after MotionFault.UnknownShape or LooksRound.
-    public string? Face => touch.Unknown;
+    // The two parts that gave no number, after MotionFault.UnknownShape or LooksRound, or when one part is in the other one.
+    public UnknownPair? Unknown => touch.Unknown;
 
     public int GroupCount => groups.Length;
 
@@ -81,14 +88,15 @@ public sealed class SolidStep : GroundMotion
         if (Status == ValueState.Unknown)
             return null;
 
-        var (pieces, further) = (new List<GroundPiece>(), 1.0);
+        var (pieces, further, shorter, stuck) = (new List<GroundPiece>(), 1.0, 0, 0);
         for (var looks = 0; state.Time < end; looks++)
         {
             fault = looks == MostLooks ? MotionFault.Limits : null;
             if (fault is not null)
                 return null;
             var bodies = machine.Bodies(state);
-            var reaches = Reaches(bodies, end - state.Time, further);
+            var until = shorter == 0 ? end : state.Time + (end - state.Time) / (1 << 2 * shorter);
+            var reaches = Reaches(bodies, until - state.Time, further);
             if (touch.Near(bodies, state.Time, reaches, out fault) is not { } near)
                 return null;
 
@@ -100,22 +108,35 @@ public sealed class SolidStep : GroundMotion
             }
             var used = touch.Used(near);
             var step = new GroundStep(groups, [.. used.Select(at => at.Point)], joints, pushes, order, hasSlowBounces ? GroundShock.Slowest : GroundShock.Slow);
-            var own = step.Pieces(state with { Contacts = Known(state, used), Names = [.. used.Select(at => at.Name)] }, end, out var missing);
+            var own = step.Pieces(state with { Contacts = Known(state, used), Names = [.. used.Select(at => at.Name)] }, until, out var missing);
 
             // A fault after some pieces can come from a place that is not on the real shape. The next look, at the end of these pieces, leaves it out or finds the fault again.
+            if (own.Count > 0 && near.Count > used.Count && SideTime(step, own, [.. near.Except(used)], out fault) is { } side)
+                own = step.Pieces(state with { Contacts = Known(state, used), Names = [.. used.Select(at => at.Name)] }, side, out missing);
+            if (fault is not null)
+                return null;
             if (own.Count == 0)
+            {
+                // In a shorter time the parts go less far, so fewer places can touch.
+                if (missing is MotionFault.Limits or MotionFault.NotSolved or MotionFault.TooFast && shorter < MostShorter)
+                {
+                    shorter++;
+                    continue;
+                }
+                fault = missing;
+                return null;
+            }
+            stuck = missing is not null && own[^1].End.Time - state.Time < NoTime ? stuck + 1 : 0;
+            if (stuck == MostStuck)
             {
                 fault = missing;
                 return null;
             }
-            if (near.Count > used.Count && SideTime(step, own, [.. near.Except(used)], out fault) is { } side)
-                own = step.Pieces(state with { Contacts = Known(state, used), Names = [.. used.Select(at => at.Name)] }, side, out _);
-            if (fault is not null)
-                return null;
             (state, var isTooFar) = Accept(own, used, bodies, reaches, pieces, out fault);
             if (fault is not null)
                 return null;
             further = isTooFar ? further * 4 : further;
+            shorter = Math.Max(0, shorter - 1);
             if (further > MostFurther)
             {
                 fault = MotionFault.TooFast;
@@ -157,22 +178,33 @@ public sealed class SolidStep : GroundMotion
         if (!(piece.End.Time > piece.Start.Time))
             return null;
         var none = pairs.Select(_ => SolidTouch.Touch).ToArray();
-        var (before, after) = (machine.Bodies(piece.Start), machine.Bodies(piece.End));
 
-        // The full look is slow. No place is in when each one is over its plane, but a place of two flat faces has another plane when the faces turn.
+        // How far the two parts of each pair go in the piece. A part can go and come back, so the piece has four parts, and twice their sum is more than the way.
+        BodyMotion[][][] along = [machine.Bodies(piece.Start), .. Enumerable.Range(1, 4).Select(i => step.Along(piece, i / 4.0))];
+        double[] ways = [.. pairs.Select(pair => Enumerable.Range(1, 4).Sum(i => Moved(pair.First, along[i - 1], along[i]) + Moved(pair.Second, along[i - 1], along[i])))];
+        left = [.. left.Where(at => touch.Way(at, along[0], piece.Start.Time) <= 2 * ways[at.Name.Pair] + SolidTouch.Touch)];
+        if (left.Length == 0)
+            return null;
+
+        // The full look is slow. No place is in when each one is over its plane, far below it or beside its face. The plane of two edges on two flat faces that lie one
+        // on the other can change, so these edges have their own check.
         var (names, shapes) = (left.Select(at => at.Name.Id).ToHashSet(), new GroundShapes([.. left.Select(at => at.Point)]));
-        var turns = left.Any(at => at.Name.Patch >= 0) && pairs.Any(pair => Turned(pair.First, before, after) + Turned(pair.Second, before, after) > SolidTouch.Touch);
 
         // The largest depth of a place that was left out and that is now on the real shape.
         double Depth(double part, out MotionFault? fault)
         {
             fault = null;
             var (bodies, time) = (step.Along(piece, part), piece.Start.Time + part * (piece.End.Time - piece.Start.Time));
-            if (!turns && Enumerable.Range(0, left.Length).All(i => shapes.At(i, GroundShapes.Lowest, time, bodies).Gap >= -SolidTouch.Touch))
+            bool IsOut(int i)
+            {
+                var gap = shapes.At(i, GroundShapes.Lowest, time, bodies).Gap;
+                return !(left[i].IsOnEdges && left[i].Name.Patch >= 0) && (gap >= -SolidTouch.Touch || gap < -DeepestAlong);
+            }
+            if (Enumerable.Range(0, left.Length).All(i => IsOut(i) || touch.IsBeside(left[i], bodies, time)))
                 return 0;
             return touch.Near(bodies, time, none, out fault, DeepestAlong)?.Where(at => at.IsReal && names.Contains(at.Name.Id)).Select(at => -at.Gap).DefaultIfEmpty(0).Max() ?? 0;
         }
-        var count = (int)Math.Ceiling(Math.Min(MostAlong, pairs.Max(pair => Moved(pair.First, before, after) + Moved(pair.Second, before, after)) / LookMove));
+        var count = (int)Math.Ceiling(Math.Min(MostAlong, ways.Max() / LookMove));
         for (var i = 1; i <= count; i++)
         {
             var depth = Depth((double)i / count, out fault);

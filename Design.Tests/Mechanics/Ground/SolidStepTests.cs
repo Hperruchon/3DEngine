@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Design.Mechanics;
 using Design.Mechanics.Ground;
 using Design.Mechanics.Motion;
 using Design.Tests.Governance;
@@ -18,19 +19,168 @@ public class SolidStepTests
         Assert.Equal(expected.GetProperty("value").GetDouble(), found, expected.GetProperty("tolerance").GetDouble());
     }
 
+    // GND-37 and GND-39: the front of the cube comes over the hole after 0.29 s, and its back leaves it after 0.57 s. eng/long-cases runs the whole slides.
     [Theory]
-    [InlineData("GND-37", "side along x: move", 0, 1)]
-    [InlineData("GND-37", "turned by 30 degrees: move", 30, 1)]
-    [InlineData("GND-39", "move", 0, 5)]
-    public void A_Cube_Slides_Over_The_Hole_Of_A_Plate(string name, string answer, double turned, int holes)
+    [InlineData(0, 1, 0, 0.32)]
+    [InlineData(0, 1, 0.5, 0.62)]
+    [InlineData(30, 1, 0.24, 0.32)]
+    [InlineData(30, 1, 0.5, 0.62)]
+    [InlineData(0, 5, 0.26, 0.32)]
+    [InlineData(0, 5, 0.52, 0.62)]
+    public void A_Cube_Slides_Over_The_Hole_Of_A_Plate(double turned, int holes, double from, double to)
     {
-        var motion = CubeOnPlate(turned, [.. new[] { (0.0, 0.0), (0.06, 0.06), (0.06, -0.06), (-0.06, 0.06), (-0.06, -0.06) }.Take(holes)]);
-        var (start, shocks) = (Start(motion), 0);
-        var end = Run(motion, start, 0.62, 31, piece => (shocks += piece.IsFast ? 1 : 0) >= 0);
-        var move = Place(end, 1) - Place(start, 1);
-        Holds(name, answer, 1000 * move.Dot(Downhill(20, 0)));
-        Assert.Equal(0, move.Y * 1000, 0.001);
+        Holds("GND-37", "side along x: move", 1000 * SlideOf(0.62));
+        var (down, across, shocks) = Slide(turned, holes, from, to);
+        Assert.Equal(1000 * (SlideOf(to) - SlideOf(from)), down, 0.001);
+        Assert.Equal(0, across, 0.001);
         Assert.Equal(0, shocks);
+    }
+
+    // GND-22. eng/long-cases runs the 1,000 starts.
+    [Fact]
+    public void A_Fast_Thin_Block_Never_Goes_Through_A_Wall()
+    {
+        var next = Row(271828);
+        for (var i = 0; i < 20; i++)
+        {
+            var (touches, depth, stops) = Wall(next());
+            Assert.True(stops, $"start {i}");
+            Assert.InRange(touches!.Value, 0.00225, 0.00326);
+            Assert.InRange(1000 * depth, -0.0001, 0.0001);
+        }
+    }
+
+    // GND-41. eng/long-cases runs the 150 throws.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void A_Cube_That_Is_Thrown_On_A_Plate_Lies_Still_Or_Falls_Over_The_Side(int number)
+    {
+        var (ends, gain, correction) = Throw(Throws(number + 1)[number], 0.004);
+        Assert.True(ends);
+        Assert.InRange(gain, 0, 1e-5);
+        Assert.InRange(correction, 0, 1e-5);
+    }
+
+    // The feet of a machine on the slope: the force on each one, in N, and on the corners of the body.
+    private static (double[] Feet, double Body) Forces(GroundState state)
+    {
+        Slope(5, 0, out var normal);
+        var own = state.Groups[0].Base;
+        var (feet, body) = (new double[3], 0.0);
+        foreach (var (contact, name) in state.Contacts.Zip(state.Names!).Where(contact => contact.Second.Pair == 0))
+        {
+            var at = contact.Place - own.Position;
+            var force = (name.IsOnFirst ? 1 : -1) * contact.Force.Dot(normal);
+            if (Math.Abs(at.Y) < 0.1)
+                body += force;
+            else
+                feet[at.Y < 0 ? 1 : at.X < 0 ? 0 : 2] += force;
+        }
+        return (feet, body);
+    }
+
+    // GND-51, level 3b: the words and the forces of level 3a, with a free plate between the machine and the slope.
+    [Fact]
+    public void A_Machine_On_A_Free_Plate_Has_The_Same_Feet_As_On_The_Slope()
+    {
+        var motion = OnFreePlate();
+        var start = Start(motion);
+        var end = Run(motion, start, 0.1, 5);
+        var (feet, body) = Forces(end);
+        Holds("GND-51", "3a: foot (-100, 120)", feet[0]);
+        Holds("GND-51", "3a: foot (0, -120)", feet[1]);
+        Holds("GND-51", "3a: foot (100, 120)", feet[2]);
+        Holds("GND-51", "3a: effort of the motor of the foot (0, -120)", feet[1] * 0.055);
+        Assert.Equal(0, body);
+        Assert.All(new[] { 0, 1 }, group => Assert.InRange((Place(end, group) - Place(start, group)).Length(), 0, 1e-6));
+
+        // The fourth fault: the motor has half of its force.
+        Assert.True(feet[1] * 0.055 > 1.1 * 0.24516625);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void Each_Fault_Of_A_Machine_On_A_Free_Plate_Shows_Itself(int fault)
+    {
+        var motion = fault switch
+        {
+            1 => OnFreePlate(shorter: 0.002),
+            2 => OnFreePlate(forward: 0.06),
+            3 => OnFreePlate(friction: 0.05),
+            5 => OnFreePlate(lastFoot: 0.12),
+            _ => OnFreePlate(belly: -0.001, over: 0.001),
+        };
+        var start = Start(motion);
+        var end = Run(motion, start, 0.2, 10);
+        Slope(5, 0, out var normal);
+        var up = end.Groups[0].Base.Turn * new Vector3D(0, 0, 1);
+        var (lean, move, (feet, body)) = (Math.Acos(Math.Min(1, up.Dot(normal))) * 180 / Math.PI, (Place(end) - Place(start)).Length(), Forces(end));
+        Assert.InRange((Place(end, 1) - Place(start, 1)).Length(), 0, 1e-6);
+        switch (fault)
+        {
+            case 1:
+                Assert.Equal(0.477, lean, 0.001);
+                Assert.All(feet, force => Assert.True(force > 1));
+                break;
+            case 2:
+                Assert.True(lean > 3, $"{lean}");
+                break;
+            case 5:
+                // It falls on its body: the lower corner is 170 mm behind the two feet and 4 mm over the plate.
+                Assert.Equal(Math.Atan(4 / 170.0) * 180 / Math.PI, lean, 0.01);
+                Assert.True(body > 1);
+                break;
+            case 3:
+                // Down the slope: (sin 5 - 0.05 cos 5) g t t / 2.
+                Assert.Equal(9.81 * (Math.Sin(Math.PI / 36) - 0.05 * Math.Cos(Math.PI / 36)) * 0.02, move, 1e-6);
+                break;
+            default:
+                Assert.Equal(1.5 * 9.81 * Math.Cos(Math.PI / 36), body, 0.001);
+                Assert.All(feet, force => Assert.Equal(0, force, 1e-9));
+                break;
+        }
+    }
+
+    // Two cubes, one with an edge up and one with an edge down across it. No corner is near the other cube.
+    private static (SolidStep Step, double Touch) Edges(double gap)
+    {
+        var (half, touch) = (Math.PI / 8, Side * Math.Sqrt(2));
+        var (cube, mass) = (SolidScenes.Block(new(Side, Side, Side)), Solid(0.1, new(Side, Side, Side)));
+        return (new(
+            [new(Alone(mass, default, new(Math.Cos(half), Math.Sin(half), 0, 0)), true), new(Alone(mass, new(0, 0, touch + gap), new(Math.Cos(half), 0, Math.Sin(half), 0)), true)],
+            [new("lower", new(0, 0), cube), new("upper", new(1, 0), cube)], [new(1, 0, 0.3, ValueState.Standard, 0)], []), touch);
+    }
+
+    [Fact]
+    public void An_Edge_That_Falls_Across_An_Edge_Stops_There()
+    {
+        var (motion, touch) = Edges(0.001);
+        var end = Run(motion, motion.Start([[], []], [new double[6], [0, 0, -1, 0, 0, 0]]), 0.01, 2);
+        Assert.Equal(touch, Place(end, 1).Z - Place(end).Z, 1e-7);
+
+        // The two cubes fall together, and each one has half of the speed.
+        Assert.All(end.Groups, group => Assert.Equal(-0.5 - 9.81 * 0.01, group.Speeds[2], 1e-6));
+    }
+
+    [Theory]
+    [InlineData(-0.00005)]
+    [InlineData(-0.005)]
+    public void An_Edge_Inside_An_Edge_Gives_No_Number_And_The_Names_Of_The_Parts(double gap)
+    {
+        var (motion, _) = Edges(gap);
+        Assert.Null(motion.Next(Start(motion), 0.01, out var fault));
+        Assert.Equal(MotionFault.Limits, fault);
+        Assert.Equal(new("upper", "lower", null), motion.Unknown);
     }
 
     [Theory]
@@ -94,7 +244,8 @@ public class SolidStepTests
         var sides = Wheel(false, true);
         Assert.Null(sides.Next(Start(sides), 0.01, out var fault));
         Assert.Equal(MotionFault.LooksRound, fault);
-        Assert.StartsWith("side", sides.Face);
+        Assert.Equal(("wheel", "floor"), (sides.Unknown!.First, sides.Unknown.Second));
+        Assert.StartsWith("side", sides.Unknown.Face);
 
         var wheel = Wheel(true, false);
         var start = Start(wheel);

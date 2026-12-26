@@ -861,7 +861,10 @@ public sealed class GroundStep : GroundMotion
         var pushes = new double[rows.Count];
         for (var i = 0; i < used.Length; i++)
             pushes[used[i]] = shifts[i];
-        return Moved(places, Changed([.. places.Select(group => new double[group.Speeds.Length])], pushes, answer.Own, answer.Other, rows), 1, places);
+        var moved = Moved(places, Changed([.. places.Select(group => new double[group.Speeds.Length])], pushes, answer.Own, answer.Other, rows), 1, places);
+
+        // Small gaps at places near each other can turn a part a lot, so the middle of a part counts too.
+        return places.Zip(moved, (before, after) => (after.Base.Position - before.Base.Position).Length()).All(move => move <= LargestCorrection) ? moved : null;
     }
 
     // The groups after a time with these speeds. The speeds go with the result, or those of the last list.

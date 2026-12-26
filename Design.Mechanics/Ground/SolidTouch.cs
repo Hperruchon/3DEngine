@@ -5,7 +5,10 @@ namespace Design.Mechanics.Ground;
 
 // A part with its real shape. Of null: the shape is a floor (SolidShape.Plane), and Motion says how it moves (GroundPlane). The places of the shape are from the
 // mass centre of the part.
-public sealed record TouchingPart(GroundPart? Of, SolidShape Shape, Func<double, BodyMotion>? Motion = null);
+public sealed record TouchingPart(string Name, GroundPart? Of, SolidShape Shape, Func<double, BodyMotion>? Motion = null);
+
+// The names of two parts that gave no number, and of the face that nobody knows. Face null: one part is in the other one.
+public sealed record UnknownPair(string First, string Second, string? Face);
 
 // Two parts of the list that can touch, with the friction and the bounce of this run (GroundPoint).
 public sealed record TouchingPair(int First, int Second, double Friction, ValueState Status, double? Bounce = null);
@@ -41,11 +44,17 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
     private readonly Dictionary<(int Pair, int Kind, int First, int Second), int> ids = [];
 
     // One place. Gap: how far it is from the touch, in m. IsReal: the two shapes touch there when the gap is 0. Border: the distance to the end of the face or of
-    // the edge, in m, below 0 outside. Out: the direction of the push, in the world.
-    public sealed record Found(ContactName Name, GroundPoint Point, double Gap, bool IsReal, double Border, Vector3D Place, Vector3D Out, string? LooksRound);
+    // the edge, in m, below 0 outside. Out: the direction of the push, in the world. One and Two: the corner and the face, or the two
+    // edges.
+    public sealed record Found(ContactName Name, GroundPoint Point, double Gap, bool IsReal, double Border, Vector3D Place, Vector3D Out, string? LooksRound, int One = -1, int Two = -1)
+    {
+        public bool IsOnEdges { get; init; }
+    }
 
-    // The name of the face that gave no number.
-    public string? Unknown { get; private set; }
+    // The parts and the face of the last answer of Near or IsInside, if it gave no number.
+    public UnknownPair? Unknown { get; private set; }
+
+    private string? strange;
 
     public ValueState Status => pairs.Select(pair => pair.Status).Append(ValueState.Standard).Min();
 
@@ -59,7 +68,7 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
             var (from, reach) = (found.Count, reaches[i]);
             if (Curves(first, second, reach) || Curves(second, first, reach))
             {
-                fault = MotionFault.UnknownShape;
+                (Unknown, fault) = (new(first.Part.Name, second.Part.Name, strange), MotionFault.UnknownShape);
                 return null;
             }
             Corners(found, i, first, second, true, reach, deepest);
@@ -67,28 +76,70 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
             Edges(found, i, first, second, reach, deepest);
             if (!Rounds(found, i, first, second, true, reach, deepest) || !Rounds(found, i, second, first, false, reach, deepest))
             {
-                fault = MotionFault.UnknownShape;
+                (Unknown, fault) = (new(first.Part.Name, second.Part.Name, strange), MotionFault.UnknownShape);
                 return null;
             }
             foreach (var at in found.Skip(from))
             {
                 if (at is { IsReal: true, Gap: <= Touch, LooksRound: { } name })
                 {
-                    (Unknown, fault) = (name, MotionFault.LooksRound);
+                    (Unknown, fault) = (new(first.Part.Name, second.Part.Name, name), MotionFault.LooksRound);
                     return null;
                 }
             }
         }
-        fault = null;
+        (Unknown, fault) = (null, null);
         return found;
     }
 
+    // If a place is not over its face, or not between the ends of its two edges: it does not touch there. Two edges do not touch too
+    // when the place on the first edge is not under the two faces of the second one. This is a short part of Near.
+    public bool IsBeside(Found at, BodyMotion[][] bodies, double time)
+    {
+        if (at.One < 0)
+            return false;
+        var pair = pairs[at.Name.Pair];
+        var (of, on) = (At(at.Name.IsOnFirst ? pair.First : pair.Second, bodies, time), At(at.Name.IsOnFirst ? pair.Second : pair.First, bodies, time));
+        if (!at.IsOnEdges)
+            return on.Shape.Inside(at.Two, on.Own(of.World(of.Shape.Corners[at.One])), OverBorder) is null;
+        var (one, two) = (of.Shape.Edges[at.One], on.Shape.Edges[at.Two]);
+        var along = of.Way(on.Body.Turn * two.Along);
+        var across = one.Along.Cross(along);
+        if (!(across.Length() >= Parallel))
+            return true;
+        var arm = of.Shape.Corners[one.From] - of.Own(on.World(on.Shape.Corners[two.From]));
+        var (alongOne, border) = Crossing(one, two, along, across, arm);
+        var place = on.Own(of.World(of.Shape.Corners[one.From] + one.Along * alongOne));
+        return border < -OverBorder || Math.Max(on.Height(two.Left, place), on.Height(two.Right, place)) >= -Touch;
+    }
+
+    // A place does not touch before its two parts move this far, in m. 0: the place can touch now, or nobody calculates it.
+    public double Way(Found at, BodyMotion[][] bodies, double time)
+    {
+        if (at.One < 0)
+            return 0;
+        var pair = pairs[at.Name.Pair];
+        var (of, on) = (At(at.Name.IsOnFirst ? pair.First : pair.Second, bodies, time), At(at.Name.IsOnFirst ? pair.Second : pair.First, bodies, time));
+        if (!at.IsOnEdges)
+            return Math.Max(0, on.Height(at.Two, on.Own(of.World(of.Shape.Corners[at.One]))));
+        var (one, two) = (of.Shape.Edges[at.One], on.Shape.Edges[at.Two]);
+        var (from, to) = (of.Shape.Corners[one.From], of.Shape.Corners[one.From] + one.Along * one.Length);
+        Vector3D On(double part) => of.Own(on.World(on.Shape.Corners[two.From] + two.Along * part));
+        var (start, end, along) = (On(0), On(two.Length), of.Way(on.Body.Turn * two.Along));
+        var across = one.Along.Cross(along);
+        if (across.Length() >= Parallel && Crossing(one, two, along, across, from - start).Border >= 0)
+            return Math.Abs((from - start).Dot(across)) / across.Length();
+        double To(Vector3D place, Vector3D low, Vector3D high) => (place - SolidShape.Nearest(low, high, place)).Length();
+        return Math.Min(Math.Min(To(from, start, end), To(to, start, end)), Math.Min(To(start, from, to), To(end, from, to)));
+    }
+
     // The places that a step uses. A place that is not real and that is in its plane does not touch. Of the places of two flat faces that lie one on the other,
-    // only the corners of the outline stay: the others carry nothing more.
+    // only the corners of the outline stay: the others carry nothing more. This is also true before the faces touch. The gap of two flat faces changes evenly
+    // from one place to the next, so its lowest place is a corner of the outline.
     public List<Found> Used(List<Found> near)
     {
-        var used = near.Where(at => at.Gap > Touch).ToList();
-        foreach (var patch in near.Where(at => at is { IsReal: true, Gap: <= Touch }).GroupBy(at => at.Name.Patch >= 0 ? (at.Name.Patch, "") : (-1 - at.Name.Pair, at.Point.Id)))
+        var used = near.Where(at => at.Gap > Touch && !(at.IsReal && at.Name.Patch >= 0)).ToList();
+        foreach (var patch in near.Where(at => at.IsReal && (at.Gap <= Touch || at.Name.Patch >= 0)).GroupBy(at => at.Name.Patch >= 0 ? (at.Name.Patch, "") : (-1 - at.Name.Pair, at.Point.Id)))
         {
             Found[] own = [.. patch];
             if (patch.Key.Item1 >= 0)
@@ -102,11 +153,18 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
     }
 
     // One part went into another one: an edge goes through a face, or a ball is nearer than its radius. This look does not use the places that touch, so it finds a touch that they missed.
-    public bool IsInside(BodyMotion[][] bodies, double time) => pairs.Any(pair =>
+    public bool IsInside(BodyMotion[][] bodies, double time)
     {
-        var (first, second) = (At(pair.First, bodies, time), At(pair.Second, bodies, time));
-        return Pierces(first, second) || Pierces(second, first);
-    });
+        foreach (var pair in pairs)
+        {
+            var (first, second) = (At(pair.First, bodies, time), At(pair.Second, bodies, time));
+            if (!Pierces(first, second) && !Pierces(second, first))
+                continue;
+            Unknown = new(first.Part.Name, second.Part.Name, null);
+            return true;
+        }
+        return false;
+    }
 
     private readonly record struct Placed(TouchingPart Part, SolidShape Shape, BodyMotion Body)
     {
@@ -183,7 +241,7 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                 var round = of.Shape.RoundEdges[corner].Where(edge => of.Shape.LooksRound(edge, -normals[at.Face])).Select(edge => of.Shape.Faces[of.Shape.Edges[edge].Left].Name).FirstOrDefault()
                     ?? (shape.HasRoundEdge[at.Face] ? shape.Faces[at.Face].Name : null);
                 found.Add(new(new(Id(pair, isFirst ? 0 : 1, corner, at.Face), pair, isFirst, patch),
-                    Point(pair, $"corner {corner}", of, of.Shape.Corners[corner], 0, on, on.Start(at.Face), normal), at.Gap, isReal, at.Border, place, way, round));
+                    Point(pair, $"corner {corner}", of, of.Shape.Corners[corner], 0, on, on.Start(at.Face), normal), at.Gap, isReal, at.Border, place, way, round, corner, at.Face));
             }
         }
     }
@@ -194,19 +252,17 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
         if (first.Shape.IsPlane || second.Shape.IsPlane)
             return;
         var there = second.Shape.Corners.Select(corner => first.Own(second.World(corner))).ToArray();
-        var turned = second.Shape.Edges.Select(edge => (Along: first.Way(second.Body.Turn * edge.Along), Box: Box(there[edge.From], there[edge.To]))).ToArray();
+        var turned = second.Shape.Edges.Select((edge, i) => (Number: i, edge.IsConvex, Along: first.Way(second.Body.Turn * edge.Along))).Where(edge => edge.IsConvex).ToArray();
         for (var i = 0; i < first.Shape.Edges.Length; i++)
         {
             var one = first.Shape.Edges[i];
             if (!one.IsConvex)
                 continue;
-            var (from, box) = (first.Shape.Corners[one.From], Box(first.Shape.Corners[one.From], first.Shape.Corners[one.To]));
-            for (var j = 0; j < turned.Length; j++)
+            var from = first.Shape.Corners[one.From];
+            foreach (var (j, _, along) in turned)
             {
                 var two = second.Shape.Edges[j];
-                if (!two.IsConvex || !AreNear(box, turned[j].Box, reach + deepest))
-                    continue;
-                var across = one.Along.Cross(turned[j].Along);
+                var across = one.Along.Cross(along);
                 var sine = across.Length();
                 if (sine < Parallel)
                     continue;
@@ -220,9 +276,7 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                 var gap = arm.Dot(normal);
                 if (!(gap >= -deepest && gap <= reach))
                     continue;
-                var square = across.Dot(across);
-                var (alongOne, alongTwo) = (turned[j].Along.Cross(arm).Dot(across) / square, one.Along.Cross(arm).Dot(across) / square);
-                var border = Math.Min(Math.Min(alongOne, one.Length - alongOne), Math.Min(alongTwo, two.Length - alongTwo));
+                var (alongOne, border) = Crossing(one, two, along, across, arm);
                 if (border < -reach / sine)
                     continue;
                 var lowest = Math.Min(Math.Min(normal.Dot(one.IntoLeft), normal.Dot(one.IntoRight)), -Math.Max(normal.Dot(Of(two.IntoLeft)), normal.Dot(Of(two.IntoRight))));
@@ -242,14 +296,23 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                     var flat = second.Shape.Faces[face].Normal;
                     var world = first.World(place);
                     found.Add(new(new(name, pair, true, patch), Point(pair, $"edge {i} on edge {j}", first, place, 0, second, second.Start(face), flat),
-                        second.Height(face, second.Own(world)), border >= -OverBorder, border, world, second.Body.Turn * flat, looks));
+                        second.Height(face, second.Own(world)), border >= -OverBorder, border, world, second.Body.Turn * flat, looks, i, j) { IsOnEdges = true });
                     continue;
                 }
                 found.Add(new(new(name, pair, true, -1),
                     Point(pair, $"edge {i} on edge {j}", first, from, 0, second, second.Shape.Corners[two.From], (second.Shape.Faces[two.Left].Normal + second.Shape.Faces[two.Right].Normal).Unit(), null, one.Along, two.Along),
-                    gap, border > FromEnd && lowest >= -Leans, border, first.World(place), first.Body.Turn * normal, looks));
+                    gap, border > FromEnd && lowest >= -Leans, border, first.World(place), first.Body.Turn * normal, looks, i, j) { IsOnEdges = true });
             }
         }
+    }
+
+    // Where the second edge is the nearest to the first one, from its start, and the distance to the nearest end of the two edges. Along: the way of the second one. Arm:
+    // from its start to the start of the first one.
+    private static (double AlongOne, double Border) Crossing(ShapeEdge one, ShapeEdge two, Vector3D along, Vector3D across, Vector3D arm)
+    {
+        var square = across.Dot(across);
+        var (alongOne, alongTwo) = (along.Cross(arm).Dot(across) / square, one.Along.Cross(arm).Dot(across) / square);
+        return (alongOne, Math.Min(Math.Min(alongOne, one.Length - alongOne), Math.Min(alongTwo, two.Length - alongTwo)));
     }
 
     // The balls and the circles of a part on the other one. False: nobody knows how they touch.
@@ -280,7 +343,7 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                 // The circle must be over the face with all its places, and not through it.
                 if (inside < round.Radius + reach || height - across < -deepest)
                 {
-                    Unknown = shape.Faces[face].Name;
+                    strange = shape.Faces[face].Name;
                     return false;
                 }
                 Add(3, face, height - across, true, inside - round.Radius, on.Start(face), normal, centre - normal * height, null, shape.HasRoundEdge[face]);
@@ -289,7 +352,7 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                 continue;
             if (shape.Rounds.Any(other => other.Axis is null && (other.Centre - centre).Length() < other.Radius + round.Radius + reach))
             {
-                Unknown = name;
+                strange = name;
                 return false;
             }
             for (var j = 0; j < shape.Edges.Length; j++)
@@ -336,7 +399,7 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
             if (on.Shape.IsPlane || !(on.Shape.Edges.Any(edge => (SolidShape.Nearest(on.Shape.Corners[edge.From], on.Shape.Corners[edge.To], centre) - centre).Length() < most)
                 || on.Shape.Curves.Any(other => (other.Centre - centre).Length() < most + other.Reach) || on.Shape.Rounds.Any(other => (other.Centre - centre).Length() < most + other.Radius)))
                 continue;
-            Unknown = curve.Name;
+            strange = curve.Name;
             return true;
         }
         return false;
@@ -408,6 +471,9 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
         double[][] heights = [.. on.Shape.Faces.Select((_, face) => there.Select(at => on.Height(face, at)).ToArray())];
         foreach (var edge in of.Shape.Edges)
         {
+            if (!AreNear(Box(there[edge.From], there[edge.To]), on.Shape.Box, 0))
+                continue;
+
             // Where the edge meets the faces of the other part. Between two of these places it is inside or outside, and its middle says which one.
             var crossings = new List<double> { 0, 1 };
             for (var face = 0; face < heights.Length; face++)
@@ -429,6 +495,9 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
 
     private static (Vector3D Low, Vector3D High) Box(Vector3D one, Vector3D two) =>
         (new(Math.Min(one.X, two.X), Math.Min(one.Y, two.Y), Math.Min(one.Z, two.Z)), new(Math.Max(one.X, two.X), Math.Max(one.Y, two.Y), Math.Max(one.Z, two.Z)));
+
+    private static (Vector3D Low, Vector3D High) Box(Vector3D[] at) =>
+        at.Length == 0 ? default : (new(at.Min(one => one.X), at.Min(one => one.Y), at.Min(one => one.Z)), new(at.Max(one => one.X), at.Max(one => one.Y), at.Max(one => one.Z)));
 
     private static bool AreNear((Vector3D Low, Vector3D High) one, (Vector3D Low, Vector3D High) two, double reach) =>
         one.Low.X <= two.High.X + reach && two.Low.X <= one.High.X + reach && one.Low.Y <= two.High.Y + reach && two.Low.Y <= one.High.Y + reach
