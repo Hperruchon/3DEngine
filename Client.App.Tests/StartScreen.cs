@@ -228,7 +228,7 @@ internal sealed class StartScreen : IDisposable
         _intents.HitTest = target is null ? null : (_, _) => GizmoHandle.Draw;
         foreach (var intent in _intents.Step(Ui.Route(samples), _time * 1_000_000))
         {
-            if (_shape.Apply(intent, target, Camera, Width, Height, _dispatch.DrawShape, out var text))
+            if (_shape.Apply(intent, target, Camera, Width, Height, _dispatch.StickPlaces, _dispatch.DrawShape, out var text))
                 Line.Text = text ?? Line.Text;
             else if (!_dispatch.TakeTap(intent, false) && intent is SelectIntent select)
                 Actions.Select(Under(select.X, select.Y));

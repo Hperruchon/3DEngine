@@ -31,6 +31,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Boîte, cylindre, cône, sphère, tore | Fenêtre |
 | Esquisse avec lignes, arcs, cercles et contraintes, puis extrusion | Fenêtre |
 | Réunir deux pièces, en couper une avec l’autre, ou garder leur partie commune | Fenêtre |
+| Un contour dessiné sur une face se colle aux bords et au milieu, puis grandit avec la pièce | Fenêtre |
 | Percer une pièce : dessiner un cercle dessus, puis « Percer » | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |

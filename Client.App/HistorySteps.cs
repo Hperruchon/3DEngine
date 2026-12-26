@@ -106,6 +106,7 @@ internal static class HistorySteps
         "CreateCone" => WindowTexts.Say("step.kind-cone"),
         "CreateSphere" => WindowTexts.Say("step.kind-sphere"),
         "CreateTorus" => WindowTexts.Say("step.kind-torus"),
+        "Extrude" => WindowTexts.Say("step.kind-extrude"),
         "ImportStl" => WindowTexts.Say("step.kind-mesh"),
         "Translate" => WindowTexts.Say("step.kind-move"),
         "Subtract" => WindowTexts.Say("step.kind-cut"),

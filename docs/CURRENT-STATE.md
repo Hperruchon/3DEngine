@@ -1199,3 +1199,19 @@ On a phone, the rows of the details of a part are still in English and cover a p
 No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
 
 Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.747 — An outline drawn on a face sticks to the edges of the part (B2.11, TASK-0679)
+
+An end of a rectangle, a circle or a line within 12 points of an outside edge, an inside edge or the middle of the face takes this place and keeps it. The nearest one
+wins. The drawing shows it during the gesture, with « collé à 4 bords ». A tongue of 104 x 2 mm on the wall of a box becomes 144 x 2 when the box goes to 144. A size
+typed by hand frees the end where the gesture ended. One undo takes the whole gesture. An edge that leaves keeps the outline. The scenario "outline-sticks" does the
+same by commands. No new command.
+
+The centre of a circle on the middle takes the place, and it does not follow the part. An edge that the solver cannot hold gives a loose outline. The window says both.
+
+Corrected on the way: since B2.10 a refused gesture left a half-made outline, because its undo had a group and the bus refused it. The rows of the details of a part are
+in the language of the person, with its decimal mark. They still cover a part of the drawing on a phone (B2.15).
+
+No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
+
+Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: none new. Open findings: none.

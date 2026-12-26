@@ -187,5 +187,13 @@ internal static class ScenarioFixtures
         context => LidCase.Drilled(context.Session),
         [new BodiesAre([LidCase.Box], DocumentNames: true), new BoxIs(LidCase.Box, new Aabb(0, 0, 0, 60, 40, 10)), new SaveAndOpen()]);
 
-    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction, HollowBox, DrilledPlate];
+    // Row B2.11: StickEdgesTests of Client.App.Tests draws the same outline with a finger and a mouse in the window.
+    internal static readonly Scenario StuckOutline = new(
+        "outline-sticks",
+        "B2.11",
+        context => LidCase.Stuck(context.Session),
+        [new BodiesAre([LidCase.Box, LidCase.Lid], DocumentNames: true), new BoxIs(LidCase.Box, new Aabb(-72, -32, -16, 72, 32, 16)),
+            new BoxIs(LidCase.Lid, new Aabb(-72, -32, 16, 72, -30, 21)), new SaveAndOpen()]);
+
+    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction, HollowBox, DrilledPlate, StuckOutline];
 }
