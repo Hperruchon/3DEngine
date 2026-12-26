@@ -1778,3 +1778,99 @@ Each flat face is now prepared one time for each body. A box test with normal nu
 exact test leaves out too, so no word changes. Measured on the PC: 4.4 s for one check, and 48 s in place of 100 s for the whole test.
 
 New tests: none, because the object files hold each word. New diagnostic codes: none. Open findings: none. The proof on GitHub comes with the next run of `main`.
+
+## v0.784 — The faces beside a given wheel count in the check of the stance (P0.526, TASK-1658)
+
+R-0703 is closed. `CheckStance` could say "good" for a machine with a body that goes into the floor beside its given ball or wheel. Each face that is not inside the ball or the wheel must
+now be more than 1 mm over the floor. If not, or if nobody knows the faces, the word is "not verified" and the line names the body. The machine can also rock onto these faces.
+The wheel of a file with more than one piece is always "not verified" (docs/limits.md). A crash of the reading of a shape is open as R-0704.
+Another agent reviewed the calculation and found no false "good" on a real machine. No agent read the corrections after it. Proofs, on Windows only.
+
+New tests: 11. New diagnostic codes: none. Open entries: R-0704. Open findings: none.
+
+## v0.785 — « Bloquer la rotation » has a word, and an open lid is not a fault (B7.5, TASK-0686)
+
+`CheckFits` and `CheckMaking` judge the function `lock-turn` for each two opposite flat sides (ADR-0311). The bit handle of M7-22 has its answers: good, depends and refused.
+A shaft that can turn in the widest permitted pocket is never "good". Another number of sides, a round face or a part that is not straight is "not verified".
+An open joint makes a gap "not verified", and the title does not say « Refusé » for an open lid. An overlap, and a fault of the closed lid, stay refused.
+
+Proofs, on Windows only: a second judge turns each shaft in small steps. One planted fault made a test fail. The review found two false "good" (a small made shaft, an open joint) and two smaller faults. Each is corrected, with its test. What is missing: a field for the numbers in the window, and the free turn in degrees.
+New tests: 19. New diagnostic codes: none. Open entries: R-0503 is new (a joint through a third body can still hide an overlap). R-0502 is closed.
+
+## v0.786 — Sixty runs say if a machine falls on its floor (S7.19, TASK-1662)
+
+`CheckMotion` makes 60 runs, with other starts, frictions and bounces, when a body can come down to the floor. The line "floor" gives the count of falls, the range of the risk and the first start that falls (ADR-0829).
+Each run falls, and no mass and no motor has a range: "refused". All else: "depends", never "good". 1 and 8 workers give the same bytes. A held machine that touches the floor is calculated too.
+The result is smaller than the row: the stops, the losses, the springs, the rotors, the ranges of the masses and "good" are the new row S7.20. A flat foot often has no answer, because the order of its shock is not known.
+An own calculation of a ball that rolls agrees with 28 of 28 random cases. The review found no false "good" and four faults, for example a false "refused" with a range of mass; each one is corrected and has its test. Local on Windows. Not verified: Linux, Arm, Android, the time on the phone.
+
+New tests: 13. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.787 — A person can measure his own parts (B7.9, TASK-1660)
+
+By the agent, `GetMeasuredErrors` draws a measuring piece, or turns 5 to 20 measured lengths into the commands of the errors of a process. No answer asks for it (ADR-0827).
+`CheckMaking` reads the measured limits. A part above 50 mm needs its own measures: without them, the word is "depends" and not "good".
+
+Another agent reviewed the calculation. It found false "good" words for long parts in two looks: each input is now a test. The last
+correction had no third look.
+
+What is missing: the page of the window. No real part was printed and measured. Proofs, on Windows only.
+
+New tests: 23. New diagnostic codes: none. Open entries: R-0504. Open findings: none.
+
+## v0.788 — One ZIP file holds the project and its STL files (B11.21, TASK-1659)
+
+"Complete project..." writes one ZIP file with the project and each STL file and image that it names. "Open..." takes it on a PC and on a phone (ADR-0826).
+
+- `CompleteProject.cs` uses the ZIP writer of B7.6. The form of the `.3de` file does not change. An asset that the store does not have refuses the export.
+- The reader accepts only the bytes that the app writes. Case C35 holds: a compressed file, 1001 files, a double name, a false size or a wrong hash is refused with `E-IO-COMPLETE-REFUSED`, and no file is written.
+- On a PC, the new project is beside the ZIP file. On a phone, it is work with no address. A ZIP file that another program packed again does not open.
+
+Two planted faults of two made a test fail. Proofs, on Windows only. No person opened a complete project on a real phone, and no test ran its dialogs.
+
+New tests: 25. New diagnostic codes: `E-IO-COMPLETE-REFUSED`. Open findings: none.
+
+## v0.789 — A face covers only an edge that is on its plane (P0.527, TASK-1663)
+
+In `CheckFits`, a flat face can stop a true round surface at an edge (`TrueRoundSpace.cs`). A polygon of the same name on another parallel plane does not count for this edge now.
+This rule can only take a "good" away. No shape is known where the old rule gave a false "good". The test of the space fails without the rule. Proofs, on Windows only.
+
+New tests: 2. New diagnostic codes: none. Open findings: none.
+
+## v0.790 — The way of a plug and the heat of a closed box (S5.12, TASK-1661)
+
+`CheckPlugAccess` says if the plug of an electric part can leave in a straight line, and if it passes in a round hole. A sheet can give the place, the way and the size of a plug. `CheckBoxHeat`
+gives the lowest and the highest air temperature of a closed PLA box from its watts and its walls. ADR-0828 gives the rules. A shape that is not one plain box gives "not verified".
+
+Proofs, on Windows only: cases 29 to 31, two independent judges on random boxes, two planted faults. Another agent found two false "good" (a divided box, a pocket in a thick wall) and four smaller faults. Each one is corrected and is a test. No agent read the last two corrections.
+
+What is missing: the window (S5.8), and a sheet of the library with the place of its plug. The formula of section 4.9 gives a temperature that is too low for a small box with thick walls. `docs/limits.md` gives the other limits.
+
+New tests: 16. New diagnostic codes: none. Open findings: none.
+
+## v0.791 — The page « Fabriquer » (B7.7, TASK-0687)
+
+In the space « Fabriquer », the list of the parts is the page of the making. Each part has its word, its making and its material. A choice is one step of Undo, and
+it brings the sheet of the library one time. The card says each reason of `CheckMaking`. The page makes the files of B7.6, and it says when a file is old.
+The page calculates nothing: `MakingChecks` asks the queries off the thread of the frame. Without a making, the part is "not verified".
+
+Proofs, on Windows only: one test with the mouse on a PC and by touch on a phone size, and pictures in both sizes. The real phone was not tried. What is missing: the face on the plate, the filling and a swipe on the phone.
+New tests: 2. New diagnostic codes: none. Open entries: none new.
+
+## v0.792 — The size of a cone and of a ball (B2.16, TASK-0688)
+
+A cone and a ball take a new size, as a box and a cylinder do. The window, the field for an order and the agent change them, and each later step follows.
+`SetConeSize` and `SetSphereSize` follow ADR-0245 (ADR-0313). The changed body is equal to a new body of that size. A torus keeps its size.
+The page « Ce que l'app sait faire » said 59 commands and 22 questions for the window. The right numbers were 62 and 27, and they are now 64 and 27.
+
+Proofs, on Windows only: the judge of the test is a new body of the new size. What is missing: the drag of a face of a cone.
+New tests: 1. New diagnostic codes: none. Open entries: none new.
+
+## v0.793 — An open joint counts through each chain of joints (P0.529, TASK-1668)
+
+`CheckFits` knew an open joint only between its two bodies. A lid that enters its box by 3 mm was "good" while the slider of a third body was open (R-0503, now closed).
+`OpenJoints.cs` follows each chain of joints between the two bodies. A body that no joint places is on the ground, and an excluded body still counts. `CheckMaking` takes the same word.
+In a loop of joints, one open joint takes the word away, also when the two bodies did not move. A planar joint made from two faces does it too.
+The review found one false "good", with an excluded body: corrected. Two planted faults of two made a test fail. Proofs, on Windows only, with the tests of the fits and of the making.
+
+New tests: 12. New diagnostic codes: none. Open findings: none.

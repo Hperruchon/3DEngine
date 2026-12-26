@@ -217,10 +217,11 @@ public class DocumentWriteGateTests
 
         var sheet = await Applied(session, new CreateSheetCommand { SheetName = "Sheet 1" }, "sheetId");
         // An electric part whose sheet has a shape (ADR-0409).
-        var battery = await Applied(session, new AddDataSheetCommand { Sheet = Design.Tests.Wiring.WiringProject.Text("battery", more: """
+        var battery = await Applied(session, new AddDataSheetCommand { Sheet = Design.Tests.Wiring.WiringProject.Text("battery", "p plus, m minus", connectors: "j p m", more: """
             "shape":[{"form":"box","x":"0","y":"0","z":"0","sizeX":"3","sizeY":"2","sizeZ":"1","state":"sheet","source":"test"}],
             """) }, "sheetId");
         var component = await Applied(session, new AddComponentCommand { ComponentName = "Battery", SheetId = battery }, "componentId");
+        var process = await Applied(session, new AddDataSheetCommand { Sheet = """{"format":1,"family":"process","key":"test","version":1,"name":"Test","values":[]}""" }, "sheetId");
         var view = await Applied(session, new AddSheetViewCommand
         {
             SheetId = sheet, RightX = 1, RightY = 0, RightZ = 0, UpX = 0, UpY = 1, UpZ = 0, EyeX = 0, EyeY = 0, EyeZ = 1,
@@ -249,6 +250,9 @@ public class DocumentWriteGateTests
             ["sketchId"] = sketch,
             ["sheetId"] = sheet,
             ["componentId"] = component,
+            ["processId"] = process,
+            ["connectorId"] = "j",
+            ["bodyIds"] = $"{parent}",
             ["viewId"] = view,
             ["x"] = 20.0,
             ["y"] = 0.0,

@@ -112,14 +112,16 @@ public sealed class SessionScreen : IDisposable
 
     // ADR-0601 item 4 (row B2.3, TASK-1202): the settings that this device keeps.
     private readonly DeviceSettings? _device;
+    private readonly MakingDialogs? _making;
 
     internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null, DeviceSettings? device = null)
     {
         _window = window;
         _document = document;
-        _projects = document is { HasFolder: true } ? new ProjectFiles(host, document, new WindowDialogs(window)) : null;
+        _projects = document is { HasFolder: true } ? new ProjectFiles(host, document, new WindowDialogs(window), assets) : null;
         _assets = assets;
         _device = device;
+        _making = _projects is null || device is null ? null : new MakingDialogs(host, new WindowDialogs(window), _projects, new MadeList(device.MadeFile), OperatingSystem.IsAndroid());
         _host = host;
         // ADR-0092 item 8 (TASK-0326): the host of the desktop gives the queue of the proposals with its session; the phone has
         // no HTTP surface, so it gives none.
@@ -261,7 +263,7 @@ public sealed class SessionScreen : IDisposable
         _images = new SessionImages(_host, _assets);
         _imageActions = new ImageActions(_host.Session, _assets);
         _dispatch = new WindowDispatch(new WindowParts(_host, _renderer, new WindowPort(this), _ui, _actions, _line, _steps, _turn, _sketches,
-            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device));
+            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device, _making));
         _sizeNote = new SizeNote(_overlaps);
         _dispatch.SizeNote = _sizeNote;
 
@@ -345,7 +347,9 @@ public sealed class SessionScreen : IDisposable
         // ADR-0102 item 2 (TASK-0316): the result of the open of a project, of a save or of an export goes to the project path.
         if (purpose != DialogPurpose.ImportStl)
         {
-            if (_projects is not null)
+            if (purpose == DialogPurpose.ExportMake)
+                Report(_making?.Take(path, failure) ?? default);
+            else if (_projects is not null)
                 Report(_projects.Take(path, failure, purpose));
             return;
         }
@@ -1165,6 +1169,10 @@ public sealed class SessionScreen : IDisposable
         // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check, which starts again only after an event
         // that changes a shape, a place or a function. ADR-0307: the walls too.
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
+        // Row B7.7 (TASK-0687): the words of « Fabriquer », and its files when they are ready.
+        _dispatch.Making.Show(_ui.Pieces, _host.Session, version, _renderer.LiveBodies, Selection, _making, ScreenBox);
+        if (_making is not null)
+            Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);
         _dispatch.ShowLid(_ui.Pieces.FunctionTool, version);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.

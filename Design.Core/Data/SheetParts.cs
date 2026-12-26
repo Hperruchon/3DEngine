@@ -6,7 +6,14 @@ public sealed record SheetParts(IReadOnlyList<SheetConnector> Connectors, IReadO
 
 // One plug. PinIds is in the order of the plug, seen from ViewSide: "mating" or "wire".
 public sealed record SheetConnector(
-    string Id, string? Name, string? Family, IReadOnlyList<string> PinIds, string? ViewSide, string? ContactOhmMax, string? ContactAmpMax, bool? Removable, string? State, string? Source);
+    string Id, string? Name, string? Family, IReadOnlyList<string> PinIds, string? ViewSide, string? ContactOhmMax, string? ContactAmpMax, bool? Removable, string? State, string? Source)
+{
+    public SheetPlug? Plug { get; init; }
+}
+
+// ADR-0828 item 1 (row S5.12, TASK-1661): the mounted plug, in mm, in the frame of the part. X, Y and Z are the centre of its end at the part. Out is its way out and Up is the side
+// of its height, each one of "+x", "-x", "+y", "-y", "+z" and "-z". Length is along the way out. A null is not known.
+public sealed record SheetPlug(string? X, string? Y, string? Z, string? Out, string? Up, string? Length, string? Width, string? Height);
 
 // One pin. ConnectorId is the plug that has the pin in its list, or null for a wire that leaves the part. AmpsMaxAll is for all the pins together.
 public sealed record SheetPin(

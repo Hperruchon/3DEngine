@@ -1,9 +1,9 @@
 # Ce que l'app sait faire
 
-État de la version v0.780. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.792. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 123 commandes, qui changent le dessin, et 56 questions, qui le lisent ou le vérifient. La fenêtre utilise 59
-commandes et 22 questions. Le reste passe par l'agent.
+L'app compte 125 commandes, qui changent le dessin, et 59 questions, qui le lisent ou le vérifient. La fenêtre utilise 64
+commandes et 27 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -72,7 +72,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
 | Dire si le fusible tient pendant le mouvement, si un fil chauffe trop, et combien de temps la pile tient | Agent |
-| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Un seul essai pour l'instant, donc au mieux « ça dépend » | Agent |
+| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois avec des masses connues sans fourchette et sans moteur | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |
@@ -80,11 +80,15 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Le câblage : relier deux broches, brancher un câble, puis vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
 | Dessiner une pièce électrique avec les tailles de sa fiche, en une seule étape à annuler. L'app ne donne pas de fichier à imprimer pour ce dessin. Tu peux mettre une vraie forme à sa place, et les fils restent | Agent |
+| Dire si une prise peut sortir tout droit, ou quelle pièce la bloque et après combien de mm. Dire aussi si elle passe dans un trou rond, ou si seuls ses fils passent. La place pour ta main n'est pas comptée | Agent |
+| Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
-| Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
-| Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |
-| Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Agent |
-| Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Agent |
+| Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
+| Sens de pose d'une pièce vers le bas, et erreurs de taille d'un procédé | Agent |
+| Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Fenêtre |
+| Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Fenêtre |
+| Pièce de mesure, jamais obligatoire : tu l'imprimes, tu mesures cinq fentes et cinq languettes au pied à coulisse, et l'app calcule les jeux avec les erreurs de ton imprimante | Agent |
+| Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Fenêtre |
 | Jeu en hauteur d'une pièce imprimée, couche par couche, avec les épaisseurs qui marchent, et la face posée sur le plateau | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 
@@ -119,6 +123,7 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 | Couper la vue pour voir dedans, puis changer la direction, la distance ou le côté | Fenêtre |
 | Poser une image sur un plan, la mettre à l’échelle et en tirer un contour | Fenêtre |
 | Ouvrir un modèle STL | Fenêtre |
+| Un projet complet : un seul fichier ZIP avec le projet et ses fichiers STL, à ouvrir sur un autre appareil | Fenêtre |
 | Un fichier STL par pièce à imprimer | Fenêtre |
 | Les fichiers pour fabriquer : un STL par pièce posée comme sur le plateau, son STEP, et une fiche qui dit le mot de chaque contrôle et ce qui n'est pas vérifié | Agent |
 | Un robot au format URDF, pour un simulateur | Agent |

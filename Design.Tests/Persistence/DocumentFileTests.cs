@@ -211,6 +211,8 @@ public sealed class DocumentFileTests : IDisposable
         ["SetExtrudeDistance"] = new SetExtrudeDistanceCommand { ExtrudeId = Guid.NewGuid(), Distance = -7.25 },
         ["SetBoxSize"] = new SetBoxSizeCommand { BoxId = Guid.NewGuid(), SizeX = 1.5, SizeY = 2.25, SizeZ = 3.125 },
         ["SetCylinderSize"] = new SetCylinderSizeCommand { CylinderId = Guid.NewGuid(), Radius = 4.5, Height = 6.75 },
+        ["SetConeSize"] = new SetConeSizeCommand { ConeId = Guid.NewGuid(), Radius = 0.1 + 0.2, Height = 6.75 },
+        ["SetSphereSize"] = new SetSphereSizeCommand { SphereId = Guid.NewGuid(), Radius = 1.0 / 3 },
         ["SetChamfer"] = new SetChamferCommand { ChamferId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+y", Size = 0.1 + 0.2 },
         ["SetRound"] = new SetRoundCommand { RoundId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:side:{Guid.NewGuid()},face:{Guid.NewGuid()}:-z", Radius = 1.0 / 3 },
         ["SetRepeat"] = new SetRepeatCommand

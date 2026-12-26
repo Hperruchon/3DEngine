@@ -70,6 +70,8 @@ public static class HandlerCatalog
         // ADR-0245 item 1 (phase P12, TASK-0558): the size of a box or a cylinder in effect.
         new SetBoxSizeCommandHandler(),
         new SetCylinderSizeCommandHandler(),
+        new SetConeSizeCommandHandler(),
+        new SetSphereSizeCommandHandler(),
         // ADR-0609 (row B3.5, TASK-1214): a chamfer and a round change, and a step leaves its body.
         new SetChamferCommandHandler(),
         new SetRoundCommandHandler(),
@@ -213,10 +215,13 @@ public static class HandlerCatalog
         new GetContactShapesQueryHandler(), // ADR-0810 item 5, TASK-1632
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634
         new GetComponentBodyStepsQueryHandler(), // ADR-0409 item 2, TASK-0825
+        new CheckPlugAccessQueryHandler(), // ADR-0828, TASK-1661
+        new CheckBoxHeatQueryHandler(), // ADR-0828 item 6, TASK-1661
         new GetElectricNetsQueryHandler(), // ADR-0813 item 8, TASK-1635
         new CheckElectricQueryHandler(), // ADR-0813 item 9, TASK-1635
         new GetStrengthChecksQueryHandler(), // ADR-0814 item 3, TASK-1639
         new CheckCatchQueryHandler(), // ADR-0814 item 4, TASK-1639
+        new GetMeasuredErrorsQueryHandler(), // ADR-0827 item 3, TASK-1660
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)

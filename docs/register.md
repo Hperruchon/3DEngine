@@ -147,25 +147,25 @@ Exit: a step can end such hits with a rule that the outside judge confirms, or t
 wrong, but the counts show "…" for no reason. A new wall limit must still start the walls again (`A_New_Limit_Starts_The_Walls_Again`).
 Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
 
-### R-0502 · A lid that is open makes the state of the project « Refusé »
+### R-0504 · A gap can be « refusé » when one short limit is measured and the other one is typed
 - class: debt
 - opened: 2026-12-26
 - due: 2027-06-24
 - extended: no
-- refs: `Client.App/FitChecks.cs`, `Client.App/LidArm.cs`, `Design.Core/Queries/CheckFitsQueryHandler.cs`, TASK-0685, row B5.3
-`CheckFits` reads the parts where they are. When a person opens a lid, its face leaves the rim, so the function "rest" is refused, and the title of the window says « Refusé (1) ».
-The design is good, and the word is only true for the open place. No bad object becomes good.
-Exit: a function between the two sides of a joint is judged at the start of the joint, or the title says that a joint is open.
+- refs: `Design.Making/MadeGap.cs`, `Design.Core/Queries/MadePart.cs`, TASK-1660, ADR-0613, ADR-0827
+With `outsideLow` -0.5 measured and `outsideHigh` 0.5 typed, a lid of 20 mm is refused. The same two limits, both measured, give « ça dépend ». The code reads the pair as the limits of
+a seller. No bad object becomes good.
+Exit: a pair with one measured limit refuses a gap only when its whole interval is outside the range.
 
-### R-0703 · The check of the stance does not see that a body goes into the floor beside its given ball or wheel
+### R-0704 · Two corners at one place in double stop the reading of a shape
 - class: debt
 - opened: 2026-12-26
-- due: 2027-01-26
+- due: 2027-06-24
 - extended: no
-- refs: `Design.Core/Mechanics/StanceReader.cs` (the method `Begin`), TASK-1652, ADR-0818
-`CheckStance` puts the ball or the wheel that a person gave in the place of the faces of the body. A box that is 20 mm deep in the floor, with a wheel on its top that
-touches the floor, gives "it depends", and no line names the fault. With enough of such bodies the word could be "good". `CheckMotion` had the same fault, and TASK-1652 corrected it.
-Exit: a body whose faces go into the floor gives "not verified" or "refused" in `CheckStance`, and a test shows it.
+- refs: `Design.Mechanics/Ground/SolidShape.cs` (`EdgeOf`), TASK-1658
+The exact kernel can give two corners that are one place in double: a ball joined to a cylinder does. The edge between them has no direction, and `SolidShape` throws. `CheckStance`
+reads the faces beside a wheel with no edge, so it does not throw. In `CheckMotion` this ball stops earlier with "not verified". Nobody knows if another body can throw there.
+Exit: `SolidShape` leaves out such an edge or gives a word for it, with a test.
 
 ## Accepted compromises
 
@@ -385,6 +385,13 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
 `git show c22b41cf:docs/register.md` give them.
 
+### R-0503 · A joint through a third body can hide an overlap of a function
+Closed 2026-12-26 (Resolve): TASK-1668.
+An open joint counts through each chain of joints between the two bodies, and also when the other body has no joint (ADR-0311).
+
+### R-0502 · A lid that is open makes the state of the project « Refusé »
+Closed 2026-12-26 (Resolve): TASK-0686.
+A function between the two sides of an open joint is « Pas vérifié » (ADR-0311). A fault at the start of the joint stays refused.
 ### R-0301 · The buttons of the card of a proposal can move under the finger
 Closed 2026-12-26 (Resolve): TASK-1656.
 On a computer, the card grows upwards from its bottom edge, with the details open or closed. A long warning can scroll.
@@ -402,3 +409,4 @@ The commit b546fbb1 of 2026-12-25 (ADR-0609, item 7) corrected the rebuild. `Mak
 Closed 2026-12-26 (Resolve): TASK-1653.
 `Design.Core/Features/DeepWalk.cs` continues each walk over the steps of a body on a new stack after 32 steps, so there is no list and no refusal.
 `LongChainTests` holds a chain of 3000 moves with a new size, and the walks of the log with 12000. The rebuild had the same fault.
+

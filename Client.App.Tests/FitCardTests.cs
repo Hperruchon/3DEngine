@@ -99,6 +99,7 @@ public sealed class FitCardTests
     [InlineData("the turn", "Pas compté : la rotation.")]
     [InlineData("the way in", "Pas compté : le chemin d’entrée.")]
     [InlineData("the movement", "Pas compté : le mouvement.")]
+    [InlineData("the corners", "Pas compté : les coins de la poche.")]
     [InlineData("the heat", "Pas compté : the heat.")]
     public void The_Card_Says_What_Was_Not_Counted(string not, string words)
     {

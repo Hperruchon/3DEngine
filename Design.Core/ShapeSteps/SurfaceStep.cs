@@ -16,7 +16,8 @@ internal abstract class SurfaceStep(Command command) : FirstStep(command)
 
     public sealed override ExtrudeCommand? Profile => null;
 
-    public sealed override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key) => Kept(handle);
+    public sealed override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key)
+        => run.HasNewSize(handle) ? Again(run, handle, key, Mesh.Positions, Mesh.Triangles) : Kept(handle);
 
     // The mesh of the handler, which the kernel reads exactly.
     protected abstract (double[] Positions, int[] Triangles) Mesh { get; }
@@ -52,9 +53,10 @@ internal abstract class SurfaceStep(Command command) : FirstStep(command)
 
 internal sealed class SphereStep(CreateSphereCommand sphere) : SurfaceStep(sphere)
 {
-    public override IReadOnlyDictionary<string, double>? Sizes => null;
+    public override IReadOnlyDictionary<string, double>? Sizes
+        => new Dictionary<string, double>(StringComparer.Ordinal) { ["radius"] = sphere.Radius };
 
-    public override Command? Resized(Command size) => null;
+    public override Command? Resized(Command size) => size is SetSphereSizeCommand set ? sphere with { Radius = set.Radius } : null;
 
     protected override (double[] Positions, int[] Triangles) Mesh => CreateSphereCommandHandler.Mesh(sphere.Radius);
 

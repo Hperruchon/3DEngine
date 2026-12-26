@@ -23,7 +23,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     private const string Short = "[{'do':'wait','for':'0.2'}]";
 
     // A floor of steel. With no sheet, nobody knows its friction.
-    private static async Task<MachineReaderTests.Project> Floor(double height = 0, bool isKnown = true, string? bounce = null, bool isSure = true)
+    private static async Task<MachineReaderTests.Project> Floor(double height = 0, bool isKnown = true, string? bounce = null, bool isSure = true, string friction = "0.3", string state = "measured")
     {
         var project = new MachineReaderTests.Project();
         await project.Do(new SetFloorCommand { Height = height, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" });
@@ -32,8 +32,8 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var sheet = await project.Do(new AddDataSheetCommand { Sheet = (await project.Session.Query<LibraryInfo>(new GetLibraryQuery())).Result!.Sheets.Single(sheet => sheet.Key == "pla+steel").Text }, "sheetId");
         if (bounce is not null)
             await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "bounce", Value = bounce, Low = bounce, High = bounce, Unit = "1", State = "measured", Source = "Written for the test." });
-        if (!isSure)
-            await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "friction", Value = "0.3", Low = "0.3", High = "0.3", Unit = "1", State = "unconfirmed", Source = "Written for the test." });
+        if (!isSure || friction != "0.3")
+            await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "friction", Value = friction, Low = friction, High = friction, Unit = "1", State = isSure ? state : "unconfirmed", Source = "Written for the test." });
         return project;
     }
 
@@ -104,9 +104,127 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var project = await Floor();
         var (lower, upper) = (await Box(project, (0, 0, 0), (20, 20, 20)), await Box(project, (0, 0, 20), (20, 20, 20)));
         await (isLowerFirst ? project.Join(JointRecord.Fixed, lower, "+z", upper) : project.Join(JointRecord.Fixed, upper, "-z", lower));
-        var answer = await Check(project, await project.Motion([], Short));
-        Says(answer, Verdict.Depends, MotionGround.OneRun);
-        Assert.All(Line(answer).Numbers, number => Assert.InRange(number.Value, 0, 0.01));
+        var answer = await Check(project, await project.Motion([], "[{'do':'wait','for':'0.03'}]"));
+
+        // Each other start lands on one corner after the other, and nobody knows the shock.
+        Says(answer, Verdict.Depends, MotionGround.NoFall);
+        Assert.All(Line(answer).Numbers.Take(3), number => Assert.InRange(number.Value, 0, 0.01));
+        Assert.Equal(0, Number(Line(answer), "falls"));
+        Assert.InRange(Number(Line(answer), "runs with no answer"), 50, 60);
+    }
+
+    private static async Task<(MachineReaderTests.Project Project, Guid Foot)> BallFoot((int X, int Y, int Z) size, double radius, string mass, string state = "measured")
+    {
+        var project = await Floor(bounce: "0", friction: "0.9", state: state);
+        var foot = await Box(project, (0, 0, 0), size, mass);
+        await project.Do(new SetContactShapeCommand { BodyId = foot, Kind = ContactShapeRecord.Ball, CentreX = 0, CentreY = 0, CentreZ = 0, Radius = radius, Surface = "pla" });
+        return (project, foot);
+    }
+
+    // An arm of 100 mm with a ball at its end, and its motor.
+    private static async Task<Guid> BallArm(MachineReaderTests.Project project, Guid parent, (double X, double Y, double Z) low, string mass, string stall = "0.4", string rated = "0.2")
+    {
+        var arm = await Box(project, low, (100, 10, 10), mass);
+        await project.Do(new SetContactShapeCommand { BodyId = arm, Kind = ContactShapeRecord.Ball, CentreX = 45, CentreY = 0, CentreZ = 0, Radius = 5, Surface = "pla" });
+        var pivot = await project.Join(JointRecord.Pivot, parent, "+y", arm);
+        await project.Do(new AddMotorCommand { JointId = pivot, SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor(stall, "750", "1/min", rated)), "\"reference\":\"ST-3215-C046\",") }, "sheetId") }, "motorId");
+        return pivot;
+    }
+
+    // A foot with a ball of 2 mm, and a plate with its middle 1.6 mm beside it. The motion of a ball that rolls, calculated on its own, brings the plate to the floor after 0.0506 s.
+    private static async Task<(MachineReaderTests.Project Project, Guid Motion)> Leaning(string time, string state = "measured")
+    {
+        var (project, foot) = await BallFoot((4, 4, 4), 2, "1", state);
+        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (-1.4, -3, 4), (10, 10, 3), "41"));
+        return (project, await project.Motion([], $"[{{'do':'wait','for':'{time}'}}]"));
+    }
+
+    // ADR-0829: GND-24 (K24) for the query. No start falls, the start decides, and each start falls.
+    [Theory]
+    [InlineData("0.04", "measured", Verdict.Depends, MotionGround.NoFall, 0, 0)]
+    [InlineData("0.0506", "measured", Verdict.Depends, MotionGround.StartDecides, 1, 59)]
+    [InlineData("0.061", "measured", Verdict.Refused, MotionGround.EachFalls, 60, 60)]
+    [InlineData("0.061", "supposed", Verdict.Depends, MotionGround.EachFallsSupposed, 60, 60)]
+    public async Task Sixty_Starts_Say_If_A_Machine_Falls(string time, string state, Verdict word, string reason, int least, int most)
+    {
+        var (project, motion) = await Leaning(time, state);
+        var answer = await Check(project, motion);
+        var line = Line(answer);
+        Assert.Equal((word, reason), (line.Verdict, line.Reason));
+        Assert.InRange(Number(line, "falls"), least, most);
+        Assert.Equal(0, Number(line, "runs with no answer"));
+        Assert.Equal(least > 0, line.Numbers.Any(number => number.Name == "first run that falls"));
+        if (most == 0)
+            Assert.Equal(4.87, Number(line, "highest risk"), 0.01);
+        Assert.Contains(MotionGround.MiddleInRuns, answer.NotCounted);
+    }
+
+    // A counterweight on the leaning foot. With 13 g the machine does not fall, so the range from 2 g to 13 g refuses nothing.
+    [Theory]
+    [InlineData("2", "2", Verdict.Refused, MotionGround.EachFalls)]
+    [InlineData("2", "13", Verdict.Depends, MotionGround.EachFallsMiddle)]
+    public async Task The_Middle_Of_A_Mass_Refuses_Nothing(string mass, string high, Verdict word, string reason)
+    {
+        var (project, foot) = await BallFoot((4, 4, 4), 2, "1");
+        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (-1.4, -3, 4), (10, 10, 3), "41"));
+        var weight = await Box(project, (-5, 0, 8), (4, 4, 4), mass);
+        await project.Join(JointRecord.Fixed, foot, "+z", weight);
+        if (mass != high)
+            await project.Do(new SetBodyMassCommand { BodyId = weight, Mass = mass, MassLow = mass, MassHigh = high, State = "measured", Source = "Written for the test." });
+        var line = Line(await Check(project, await project.Motion([], "[{'do':'wait','for':'0.065'}]")));
+        Assert.Equal((word, reason), (line.Verdict, line.Reason));
+    }
+
+    // A light arm on a heavy foot that is a ball. Its motor puts the arm on the floor, and that is no fall.
+    [Fact]
+    public async Task A_Limb_That_Its_Motor_Lowers_Does_Not_Fall()
+    {
+        var (project, foot) = await BallFoot((40, 40, 40), 20, "5000");
+        var pivot = await BallArm(project, foot, (-10, 40, 15), "1");
+        var line = Line(await Check(project, await project.Motion([], $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'12','unit':'deg','in':'0.03'}}]")));
+        Assert.Equal(Verdict.Depends, line.Verdict);
+        Assert.DoesNotContain(line.Numbers, number => number.Name == "falls" && number.Value > 0);
+    }
+
+    // The plate has its middle beside a flat foot.
+    private static async Task<(MachineReaderTests.Project Project, Guid Motion)> FlatFoot()
+    {
+        var project = await Floor(bounce: "0");
+        var foot = await Box(project, (0, 0, 0), (20, 20, 20), "10");
+        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (-6, -20, 20), (60, 60, 10), "1000"));
+        return (project, await project.Motion([], Short));
+    }
+
+    // Some starts have a shock that nobody knows before they fall, so the machine is not refused.
+    [Fact]
+    public async Task A_Run_With_No_Answer_Refuses_Nothing()
+    {
+        var (project, motion) = await FlatFoot();
+        var line = Line(await Check(project, motion));
+        Assert.Equal((Verdict.Depends, MotionGround.SomeFall), (line.Verdict, line.Reason));
+        Assert.Equal(60, Number(line, "falls") + Number(line, "runs with no answer"));
+        Assert.InRange(Number(line, "falls"), 30, 59);
+    }
+
+    // The arm of a held machine has a ball at its end, and it touches the floor at 11.5 degrees. The floor stops it, and its motor asks for more. A motor that is too weak
+    // above the floor is refused. When the ground has no numbers, the motor keeps its own check.
+    [Theory]
+    [InlineData("11", "0", "0.4", Verdict.Depends, Verdict.Depends, 0, 0.001)]
+    [InlineData("13", "0", "0.4", Verdict.Depends, Verdict.Depends, 1, 2)]
+    [InlineData("10.5", "0", "0.001", Verdict.Depends, Verdict.Refused, 0, 0)]
+    [InlineData("13", "0", "0.001", Verdict.Depends, Verdict.Depends, 1, 180)]
+    [InlineData("13", null, "0.4", Verdict.NotVerified, Verdict.Depends, 0, 0)]
+    public async Task A_Held_Machine_Can_Touch_The_Floor(string to, string? bounce, string stall, Verdict word, Verdict motor, double least, double most)
+    {
+        var project = await Floor(-10, bounce: bounce);
+        var box = await Box(project, (0, 0, 0), (20, 20, 20));
+        var pivot = await BallArm(project, box, (-10, 20, 5), "5", stall, stall == "0.4" ? "0.2" : "0.0005");
+        var answer = await Check(project, await project.Motion([box], $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'{to}','unit':'deg','in':'0.05'}}]"));
+        Assert.Equal((word, motor), (Line(answer).Verdict, Line(answer, "motor").Verdict));
+        Assert.Equal(motor == Verdict.Refused, answer.Verdict == Verdict.Refused);
+        if ((word, motor) == (Verdict.Depends, Verdict.Depends))
+            Assert.InRange(Number(Line(answer, "motor"), "largest gap"), least, most);
+        Assert.DoesNotContain(Line(answer).Numbers, number => number.Name.StartsWith("largest tilt", StringComparison.Ordinal));
     }
 
     // The weight leans by 45 degrees: the box slides by g (sin - friction cos) t^2 / 2 in 0.2 s.
@@ -309,11 +427,11 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     private static Task<MachineReading> Reading(MachineReaderTests.Project project, Guid motion) => project.Session.Read((view, _) =>
         MachineReader.Begin(SectionView.Live(view), project.Backend, view.Records<MotionRecord>().Single(item => item.Id == motion), CancellationToken.None));
 
-    // GND-48 (K48): the size of a slice changes no byte of the answer, and a stop is quick.
+    // GND-48 (K48): the size of a slice and the count of workers change no byte of the answer, and a stop is quick.
     [Fact]
     public async Task The_Slices_Change_No_Byte()
     {
-        var (project, _, motion) = await Arm(0, "5", "5");
+        var (project, motion) = await FlatFoot();
         var query = new CheckMotionQuery { MotionId = motion };
         var (machine, record, orders, contact, ground) = await project.Session.Read((view, _) =>
         {
@@ -325,21 +443,20 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
                 MotionGround.Begin(document, project.Backend, reading, null, CancellationToken.None)!);
         });
         var told = new List<int>();
-        string Answer(int slice, CancellationToken stop = default)
+        string Answer(int slice, int workers, CancellationToken stop = default)
         {
             var count = 0;
-            var answer = MotionCheck.Answer(machine, record, orders, query, contact, ground, null, (_, _) => count++, stop, slice);
+            var answer = MotionCheck.Answer(machine, record, orders, query, contact, ground, null, (_, _) => count++, stop, slice, workers);
             told.Add(count);
             return JsonSerializer.Serialize(answer);
         }
 
-        var one = Answer(1000);
-        Assert.Contains("largest tilt", one, StringComparison.Ordinal);
-        Assert.Equal(one, Answer(250));
-        Assert.Equal(one, Answer(25));
-        Assert.True(told[0] < told[2], string.Join(", ", told));
+        var one = Answer(1000, 1);
+        Assert.Contains("first run that falls", one, StringComparison.Ordinal);
+        Assert.Equal(one, Answer(25, 8));
+        Assert.True(told[0] < told[1], string.Join(", ", told));
         using var source = new CancellationTokenSource();
         source.Cancel();
-        Assert.ThrowsAny<OperationCanceledException>(() => Answer(250, source.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() => Answer(250, 8, source.Token));
     }
 }

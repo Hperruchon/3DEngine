@@ -45,10 +45,12 @@ public static class LengthTolerance
         => Area(overlap) is var area && double.IsFinite(area) && 2 * overlap.Volume().ToDouble() <= thickness * area;
 
     // Item 3: the area of the boundary of a solid in mm².
-    internal static double Area(KernelSolid solid)
+    internal static double Area(KernelSolid solid) => Area(solid.Polygons);
+
+    internal static double Area(IEnumerable<KernelPolygon> polygons)
     {
         var area = 0.0;
-        foreach (var polygon in solid.Polygons)
+        foreach (var polygon in polygons)
         {
             var a = polygon.Vertices[0];
             var normal = new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero);

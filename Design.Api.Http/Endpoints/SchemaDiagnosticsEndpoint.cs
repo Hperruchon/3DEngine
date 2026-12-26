@@ -58,6 +58,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.IoWriteFailed,         "Error",   "IO"),  // ADR-0015 item 4, TASK-0091
         new(DiagnosticCodes.IoLoadFailed,          "Error",   "IO"),  // ADR-0015 item 8, TASK-0091
         new(DiagnosticCodes.IoSaveFailed,          "Error",   "IO"),  // ADR-0015 item 9, TASK-0091
+        new(DiagnosticCodes.IoCompleteRefused,     "Error",   "IO"),  // ADR-0826 item 3, TASK-1659
         new(DiagnosticCodes.IoTruncated,           "Warning", "IO"),  // ADR-0015 item 8, TASK-0091
         new(DiagnosticCodes.IoBackendVersion,      "Warning", "IO"),  // ADR-0015 item 6, TASK-0091
         new(DiagnosticCodes.IoOldFileKept,         "Warning", "IO"),  // ADR-0015 item 9, TASK-0251

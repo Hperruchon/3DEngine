@@ -43,7 +43,8 @@ say how many times it runs, or how long the machine waits after it.
 
 Good: a peak above the rating can be "good", and an agent sees why a fuse opens.
 
-Bad: a real driver takes less than the whole current of its motor, so "depends" comes too early. The air of a closed box is not in the heat of a wire (S5.12).
+Bad: a real driver takes less than the whole current of its motor, so "depends" comes too early. The warm air of a closed box is not in the heat of a wire, and
+`notCounted` says it.
 
 The row of a motor of `Design.Mechanics` leaves, because `Design.Electric.MotorRow` has the same numbers and the app uses it.
 

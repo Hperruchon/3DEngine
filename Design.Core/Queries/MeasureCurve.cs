@@ -153,7 +153,7 @@ internal static class MeasureCurve
     // side is a chord of the arc, and its outward normal points away from the axis when the material is on the side of the
     // centre (a bulge), and to the axis when the arc bites into the profile. The sign of the outward normal against the part
     // across the axis of a vertex of the facet is exact: about r cos(δ / 2) for a chord of the angle δ, never near zero.
-    private static bool Bites(KernelPolygon facet, Vector3R origin, Vector3R axis)
+    internal static bool Bites(KernelPolygon facet, Vector3R origin, Vector3R axis)
     {
         var w = facet.Vertices[0] - origin;
         var radial = w - (axis * (axis.Dot(w) / axis.Dot(axis)));

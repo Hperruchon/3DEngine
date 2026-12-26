@@ -1,13 +1,13 @@
 ---
 id: 0409
 title: The sheet of an electric part has its shape, and the app gives the commands of its body
-status: Accepted
+status: Amended
 topic: Contracts, geometry, export
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0812']
-amended-by: []
+amended-by: ['0828']
 enforced-by: Design.Tests/Components/ComponentBodyTests.cs
 notes: Row S5.11, TASK-0825. ComponentSheetTests holds item 1, and LibraryPartsTests item 5. The text of a data sheet is in the saved files, so another agent reviews it (ADR-0614).
 ---

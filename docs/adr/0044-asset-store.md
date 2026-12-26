@@ -7,7 +7,7 @@ date: 2026-10-31
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0083', '0294']
+amended-by: ['0083', '0294', '0826']
 enforced-by: Design.Tests/Assets/AssetStoreTests.cs
 ---
 
@@ -47,8 +47,7 @@ recommendation for each other question, so this record is Accepted.
    print `{ asset, size }` or `{ error }`, with the exit code 0, 1 or 2. The command line keeps no state of a session
    between two runs; the store is a folder of the account, as a document file is.
 6. **Not in V1b.** No command names an asset, no event tells of one, and nothing removes one. A document file that a
-   person copies to another computer does not carry its assets; a later phase can add a pack of a document with its
-   assets.
+   person copies to another computer does not carry its assets; a complete project does (ADR-0826).
 
 ## Consequences
 
@@ -60,3 +59,4 @@ recommendation for each other question, so this record is Accepted.
 - 2026-10-31 · TASK-0147 · The record, after the answer of the owner on the place of the bytes.
 - 2026-10-31 · TASK-0149 · Item 2 gains `E-ASSET-READ-FAILED` (finding E114), a put repairs a damaged file (E115), and a route with no length lets the store apply its limit (E118).
 - 2026-11-07 · TASK-0257 · ADR-0083 amends item 6: the handler of `ImportStl` reads the bytes of its asset, at an apply and at a replay.
+- 2026-12-26 · TASK-1659 · ADR-0826 amends item 6: a complete project is one ZIP file with the document and its assets.

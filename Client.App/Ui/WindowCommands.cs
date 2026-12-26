@@ -22,6 +22,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
     public const string SaveLabel = "Save";
     public const string ExportStlLabel = "Export STL...";
     public const string ExportStepLabel = "Export STEP...";
+    public const string ExportCompleteLabel = "Complete project...";
     public const string UndoLabel = "Undo";
     public const string RedoLabel = "Redo";
     public const string NewBoxLabel = "New box";
@@ -102,6 +103,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 commands.Add((SaveAsLabel, () => actions.Add(new SaveAsAction())));
                 commands.Add((ExportStlLabel, () => actions.Add(new ExportStlAction())));
                 commands.Add((ExportStepLabel, () => actions.Add(new ExportStepAction())));
+                commands.Add((ExportCompleteLabel, () => actions.Add(new ExportCompleteAction())));
             }
 
             commands.Add((ImportStlLabel, () => actions.Add(new ImportStlAction())));

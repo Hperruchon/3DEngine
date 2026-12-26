@@ -82,6 +82,7 @@ A person knows if the fuse holds during the motion, if a wire becomes too hot, a
 
 - 2026-12-26: The row S6.9 is cut. This task is its first part.
 - 2026-12-26: The review found a false "good": a motion that starts after a long stop. All five findings are corrected, and each one has a case.
+- 2026-12-26: `main` at v0.793 is in the branch. Five conflicts, all in lists or in lines that the two sides added: `MotionCheck.cs`, `PowerCheck.cs`, `docs/adr/README.md`, `ce-que-l-app-sait-faire.md` and `eng/test-floor.txt`.
 
 ## Outcome
 

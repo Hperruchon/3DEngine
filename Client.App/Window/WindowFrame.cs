@@ -56,6 +56,9 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public PartsList PartsList { get; } = new(texts);
 
+    // Row B7.7 (TASK-0687): the list of the parts in « Fabriquer ». PartsList keeps if the list is open.
+    public MakingPage MakingPage { get; } = new(texts);
+
     public ViewControls ViewControls { get; } = new(texts);
 
     // Row B2.8 (TASK-0673): the ring around the finger, and the line of the hidden parts.
@@ -199,14 +202,14 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (home || waits)
             return safe;
         var small = Theme.Small(display);
-        return safe + new Vector4(!small && PartsList.Open ? PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
+        return safe + new Vector4(!small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
     // A phone has no room for the bars over an open number pad. The bars wait then, and they come back after the answer.
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
+    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
@@ -278,6 +281,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             TopBar.Hide();
             ViewControls.Hide();
             PartsList.Hide();
+            MakingPage.Hide();
             HistoryList.Hide();
             HiddenChip.Hide();
             ToolRing.Close();
@@ -340,8 +344,20 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (Theme.Small(state.Display) == PartsList.Open)
             HistoryList.Open = false;
         var bottom = Bottom(state.Display);
-        PartsList.Draw(state, bottom + (Theme.Small(state.Display) ? 0f : HistoryList.Foot(state, state.Display.Y - state.Safe.Y - state.Safe.W - bottom - 80f)), actions, items);
-        HistoryList.Draw(state, PartsList.Box, bottom, actions, items);
+        var under = bottom + (Theme.Small(state.Display) ? 0f : HistoryList.Foot(state, state.Display.Y - state.Safe.Y - state.Safe.W - bottom - 80f));
+        if (SpaceBar.Current == Space.Make && PartsList.Open)
+        {
+            PartsList.Hide();
+            if (MakingPage.Draw(state, under, actions, items))
+                PartsList.Open = false;
+        }
+        else
+        {
+            MakingPage.Hide();
+            PartsList.Draw(state, under, actions, items);
+        }
+
+        HistoryList.Draw(state, MakingPage.Box ?? PartsList.Box, bottom, actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
         if (ViewControls.HintShown)

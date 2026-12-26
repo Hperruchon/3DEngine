@@ -11,6 +11,9 @@ internal sealed class DeviceSettings(string file)
 {
     public const string FileName = "settings.json";
 
+    // Row B7.7 (TASK-0687): the list of the files that this device made is beside the settings.
+    public string MadeFile => Path.Combine(Path.GetDirectoryName(file) ?? string.Empty, MadeList.FileName);
+
     private const string Card = "answerCard";
     private const string Lists = "openLists";
     private const string Choices = "choices";

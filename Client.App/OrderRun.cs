@@ -251,6 +251,18 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
             return actions.SetCylinderSize(size.Feature, At("radius"), At("height"), command);
         }
 
+        if (now.Kind == PartSizes.Cone)
+        {
+            steps.Expect(command, StepTexts.CylinderSizeText(At("radius"), At("height")));
+            return actions.SetConeSize(size.Feature, At("radius"), At("height"), command);
+        }
+
+        if (now.Kind == PartSizes.Sphere)
+        {
+            steps.Expect(command, StepTexts.SphereSizeText(At("radius")));
+            return actions.SetSphereSize(size.Feature, At("radius"), command);
+        }
+
         steps.Expect(command, StepTexts.BoxSizeText(At("sizeX"), At("sizeY"), At("sizeZ")));
         return actions.SetBoxSize(size.Feature, At("sizeX"), At("sizeY"), At("sizeZ"), command);
     }

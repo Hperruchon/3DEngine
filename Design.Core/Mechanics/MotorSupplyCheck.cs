@@ -47,7 +47,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
 {
     public const string NoWire = "the wires of the motors: no motor of the motion has one, so each motor has the voltage that its sheet gives";
     public const string OneNoWire = "the wires and the current of a motor that has no part in the wiring: ";
-    public const string NotInMotion = "the plugs, the switches, the pins, the drivers and the other lines of CheckElectric";
+    public const string NotInMotion = "the plugs, the switches, the pins, the drivers, the warm air of a closed box and the other lines of CheckElectric";
     public const string OnFloor = "the efforts of a machine that stands on the floor do not go to the wires yet";
     public const string NoCircuit = "the circuit of the motor is not calculated: see CheckElectric";
     public const string BehindRegulator = "a motor behind a regulator is not calculated in its motion yet";

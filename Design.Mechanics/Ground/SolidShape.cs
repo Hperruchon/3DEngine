@@ -4,7 +4,11 @@ namespace Design.Mechanics.Ground;
 public sealed record ShapeFace(string Name, Vector3D Normal, IReadOnlyList<IReadOnlyList<int>> Loops);
 
 // A true ball (no axis), or a true circle at the end of a cylinder or of a cone.
-public sealed record ShapeRound(string Name, Vector3D Centre, double Radius, Vector3D? Axis = null);
+public sealed record ShapeRound(string Name, Vector3D Centre, double Radius, Vector3D? Axis = null)
+{
+    // The smallest direction x place, in m.
+    public double Lowest(Vector3D direction) => Centre.Dot(direction) - Radius * (Axis is { } axis ? axis.Cross(direction).Length() : direction.Length());
+}
 
 // A curved face that is not a whole ball, with a ball around it. Only its circles can touch, and only on a flat face that goes past this ball.
 public sealed record ShapeCurve(string Name, Vector3D Centre, double Reach);
@@ -120,8 +124,35 @@ public sealed class SolidShape
 
     // The lowest place of the shape along a direction, in m: the smallest direction x place. Each place of the real part is above it or at it.
     public double Lowest(Vector3D direction) => Corners.Where((_, i) => !OnCurve[i]).Select(corner => corner.Dot(direction))
-        .Concat(Rounds.Select(round => round.Centre.Dot(direction) - round.Radius * (round.Axis is { } axis ? axis.Cross(direction).Length() : direction.Length())))
+        .Concat(Rounds.Select(round => round.Lowest(direction)))
         .DefaultIfEmpty(double.PositiveInfinity).Min();
+
+    // The faces of a body that are not wholly inside this shape, which is one ball or the two circles of a wheel. The other faces are only the drawing of this ball or this wheel, or are
+    // behind its surface: a ball and a wheel have no hollow, so a face with all its places inside is inside.
+    // faces      each face as its corners (with the radius 0) or its circles, in the axes of this shape.
+    // tolerance  a place this far outside is still inside, in m.
+    public IReadOnlyList<ShapeRound> Beside(IEnumerable<IReadOnlyList<ShapeRound>> faces, double tolerance)
+    {
+        var (first, last) = (Rounds[0], Rounds[^1]);
+        var middle = (first.Centre + last.Centre) * 0.5;
+        var (most, half) = (first.Radius + tolerance, (last.Centre - first.Centre).Length() / 2 + tolerance);
+        bool IsInside(ShapeRound one)
+        {
+            var from = one.Centre - middle;
+            if (first.Axis is { } axle)
+            {
+                // The farthest place of a circle that is not parallel to the wheel is nearer than this.
+                var along = from.Dot(axle);
+                return (from - axle * along).Length() + one.Radius <= most && Math.Abs(along) + one.Radius * (one.Axis?.Cross(axle).Length() ?? 1) <= half;
+            }
+            if (one.Axis is not { } own)
+                return from.Length() + one.Radius <= most;
+            var over = from.Dot(own);
+            return new Vector3D(over, (from - own * over).Length() + one.Radius, 0).Length() <= most;
+        }
+
+        return [.. faces.Where(face => !face.All(IsInside)).SelectMany(face => face)];
+    }
 
     // The same shape, seen from another place of the part.
     public SolidShape From(Vector3D origin) => new(

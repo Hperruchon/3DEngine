@@ -111,6 +111,14 @@ internal sealed class ElectricSheet
 
     public double? OfLink(SheetLink link, string? number) => Of(link.State, number, OfLink(link));
 
+    // True when the calculation can use the size of a form of the part.
+    public bool HasForm(SheetForm form)
+    {
+        if (IsSupposed(form.State))
+            Supposed.Add(Input("shape"));
+        return Usable(form.State);
+    }
+
     public static string OfPin(SheetPin pin) => "pin " + pin.Id;
 
     public static string OfLink(SheetLink link) => $"link {link.FromPin}-{link.ToPin}";

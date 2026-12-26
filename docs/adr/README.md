@@ -57,7 +57,7 @@ names. Do not read all of them.
 | [0041](0041-snap-of-a-sketch-tap.md) | The snap of a tap of the sketch | Accepted | Clients, sketch | 0026, 0034 | — |
 | [0042](0042-vision-library.md) | The vision library and its place | Amended | Vision, boundary | — | 0047, 0103 |
 | [0043](0043-textured-quad.md) | An image on a flat rectangle of the scene | Accepted | Rendering, vision | — | — |
-| [0044](0044-asset-store.md) | The store of the assets of an account | Amended | Vision, persistence | — | 0083, 0294 |
+| [0044](0044-asset-store.md) | The store of the assets of an account | Amended | Vision, persistence | — | 0083, 0294, 0826 |
 | [0045](0045-image-on-a-datum.md) | An image on a datum, and its calibration | Amended | Contracts, vision | 0012, 0031, 0033 | 0083, 0297 |
 | [0046](0046-image-in-the-desktop.md) | The image of a datum in the desktop | Accepted | Rendering, vision, clients | — | — |
 | [0047](0047-contour-proposal.md) | The proposal of a contour and its accept as a sketch | Accepted | Vision, clients | 0042 | — |
@@ -239,7 +239,7 @@ names. Do not read all of them.
 | [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243, 0248 |
 | [0243](0243-the-window-sends-the-context-and-draws-the-targets.md) | The window sends the context of the person and draws the targets of a proposal | Accepted | Agent, window | 0092, 0218, 0242 | — |
 | [0244](0244-one-harness-takes-the-builder-of-a-scenario-and-its-criteria.md) | One harness takes the builder of a scenario and its criteria as data | Accepted | Tests, scenarios | — | — |
-| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Amended | Feature graph, window, assembly | 0054, 0229 | 0609 |
+| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Amended | Feature graph, window, assembly | 0054, 0229 | 0609, 0313 |
 | [0246](0246-the-removal-of-a-body-and-its-dependants.md) | The removal of a body, and its dependants as unresolved references | Amended | Feature graph, window, agent | 0054, 0122, 0187, 0218 | 0247 |
 | [0247](0247-the-shelf-with-the-person-and-the-agent.md) | The shelf with the person and the agent - four window tests, the run of the owner, and the two gaps they found | Accepted | Window, agent, surface | 0185, 0187, 0246 | — |
 | [0248](0248-the-targets-of-the-review-of-a-fork.md) | The targets of the review of a fork | Accepted | Agent, surface | 0220, 0242 | — |
@@ -306,7 +306,7 @@ names. Do not read all of them.
 | [0406](0406-any-closed-solid-in-bricks.md) | Any closed solid cuts the bricks, and the calculation chooses its grids | Accepted | Calculation, strength | 0405 | — |
 | [0407](0407-the-thin-zones-of-a-part.md) | The app lists the thin zones of a part, and gives a number only when a law covers the zone | Accepted | Calculation, strength | — | — |
 | [0408](0408-the-worst-motor-first-and-two-runs-compared.md) | The worst motor of a motion is first, a late motor has its own runs, and two runs can be compared | Accepted | Calculation, queries | — | — |
-| [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Accepted | Contracts, geometry, export | 0812 | — |
+| [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Amended | Contracts, geometry, export | 0812 | 0828 |
 | [0410](0410-the-voltage-of-a-motor-in-its-motion.md) | CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor | Amended | Calculation, electricity | 0815 | 0411 |
 | [0411](0411-the-fuse-the-wires-and-the-battery-in-a-motion.md) | A motion starts again with no pause for its fuses, its wires and its battery, and only a proof is refused | Accepted | Calculation, electricity | 0410 | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
@@ -316,6 +316,8 @@ names. Do not read all of them.
 | [0308](0308-the-five-spaces-of-the-window.md) | The window has five spaces with one bar of tools each, "Plus" for each other tool, and one order for Back | Accepted | Window | 0080, 0098, 0100, 0124, 0127, 0138, 0174, 0229, 0307 | — |
 | [0309](0309-the-ring-the-gestures-and-the-keys.md) | A long press opens the ring of tools, each tool has one direction, and the keys follow the tools | Accepted | Window | 0026, 0029, 0081, 0086, 0104, 0116, 0122, 0132, 0138, 0166, 0174, 0241, 0261 | — |
 | [0310](0310-the-proposal-is-a-card-near-the-part.md) | The proposal of the assistant is a card near the part, and the work goes on while it waits | Accepted | Window | 0107, 0111, 0130, 0133, 0134, 0135, 0136, 0139, 0152, 0187, 0217 | — |
+| [0311](0311-a-lock-on-turning-is-judged-side-by-side-and-an-open-joint-has-no-word.md) | A lock on turning is judged side by side, and an open joint has no word | Accepted | Fits | — | — |
+| [0313](0313-the-size-of-a-cone-and-of-a-sphere.md) | The size of a cone and of a sphere | Accepted | Feature graph, window | 0245 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
@@ -327,7 +329,7 @@ names. Do not read all of them.
 | [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245, 0265 | — |
 | [0610](0610-the-process-of-a-body.md) | A body has a process and a direction down, and the data sheets of the processes come with the app | Accepted | Contracts, calculation | 0604, 0805 | — |
 | [0611](0611-the-order-looks-for-the-first-shared-volume.md) | The order of assembly looks for the first shared volume of a move | Accepted | Kernel, queries, assembly | 0196, 0200, 0206, 0283 | — |
-| [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Amended | Contracts, calculation | — | 0816 |
+| [0613](0613-the-gap-between-made-parts.md) | CheckMaking gives the gap between made parts, from the errors of the process of each part | Amended | Contracts, calculation | — | 0816, 0827 |
 | [0615](0615-the-plate-and-the-wall-of-each-part.md) | CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough | Amended | Contracts, calculation | 0213, 0250 | 0816 |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
@@ -338,7 +340,7 @@ names. Do not read all of them.
 | [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Amended | Contracts, calculation | — | 0810 |
 | [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Accepted | Calculation | — | — |
 | [0810](0810-the-floor-and-the-shape-of-a-contact.md) | A project has one floor, and a body has the shape and the surface of its contact with it | Accepted | Contracts, calculation | 0808 | — |
-| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409 |
+| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409, 0828 |
 | [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Amended | Calculation | — | 0822 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Accepted | Contracts, calculation | 0812 | — |
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816 |
@@ -346,10 +348,14 @@ names. Do not read all of them.
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
 | [0818](0818-the-word-of-a-machine-at-rest.md) | A machine stands only when no small change of its place, of its masses or of its floor makes it fall | Accepted | Calculation, queries | — | — |
-| [0821](0821-the-ground-in-the-check-of-a-motion.md) | One run of a machine on its floor gives its numbers, and never the word "good" | Accepted | Calculation, queries | — | — |
+| [0821](0821-the-ground-in-the-check-of-a-motion.md) | One run of a machine on its floor gives its numbers, and never the word "good" | Amended | Calculation, queries | — | 0829 |
 | [0822](0822-a-long-walk-continues-on-a-new-stack.md) | A long walk over the steps of a body continues on a new stack | Accepted | Geometry | 0811 | — |
 | [0823](0823-a-review-after-thirty-milestones-and-no-list-of-files.md) | A review follows thirty product milestones, and a record lists no files | Accepted | Process | — | — |
 | [0824](0824-most-of-a-row-is-its-code.md) | Most of the work of a row is its code, with fewer tests, reviews and planted faults | Accepted | Process, run | 0614 | — |
+| [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Accepted | Calculation, queries | 0821 | — |
+| [0827](0827-the-measures-of-a-person.md) | A person can measure his own parts, and the measures give the errors of his process | Accepted | Contracts, calculation | 0613 | — |
+| [0826](0826-a-complete-project-is-one-zip-file.md) | A complete project is one ZIP file, and only the bytes that the app writes open | Accepted | Persistence, clients | 0044 | — |
+| [0828](0828-the-way-of-a-plug-and-the-air-in-a-box.md) | A sheet gives the place of a mounted plug, and two queries check its way out and the heat of a closed box | Accepted | Contracts, calculation, queries | 0409, 0812 | — |
 
 ## Topics
 

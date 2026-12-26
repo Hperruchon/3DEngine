@@ -219,7 +219,7 @@ public sealed class RoundFitsTests
     [InlineData("rest", 29.99, null, 0, "refused", FitReason.TooWide)]
     [InlineData("never-touch", 29, 0.5, 0, "good", null)]
     [InlineData("never-touch", 29, 0.6, 0, "refused", FitReason.TooTight)]
-    [InlineData("lock-turn", 29.98, 0.01, 0, "not-verified", FitReason.TurnNotCalculated)]
+    [InlineData("lock-turn", 29.98, 0.01, 0, "not-verified", FitReason.RoundFace)]
     public async Task Each_Function_Has_Its_Own_Test_On_Round_Faces(string function, double diameter, double? low, double dx, string verdict, string? reason)
     {
         using var objects = new PlantedObjects();

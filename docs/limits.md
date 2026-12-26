@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 59 of the 123 commands and 22 of the 56 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 64 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 64 of the 125 commands and 27 of the 59 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 61 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -41,7 +41,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
   `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
-- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
+- data: `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
@@ -49,28 +49,32 @@ These rows of `docs/design/order.md` give them a place:
 
 - B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.4: `SetRepeat`; B6.6: `MirrorBody`, `SetMirror`;
 - S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B7.7: `SetBodyMaterial`, `SetBodyProcess`; B11.18: the screws.
+- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
-`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, the data sheets and their values,
+`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, the values of the data sheets,
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
 `CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper (S6.9) and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
 The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuses, the heat of the wires and the time of
-the battery use the motion with no pause between two motions (ADR-0411). A wire is not judged in a closed box (S5.12). The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
+the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
 pins and the drivers do not use the motion.
 Its answer is not in the window yet (S3.7).
-On a floor, it makes one run with the middle of each value, so the best word is "ça dépend" (S7.19). It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
-the machine and a hit with no known bounce. A held machine that comes to the floor gives "pas vérifié". The two bodies of one joint do not touch in this calculation.
+On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The masses, the places and the motors keep their middle. A flat foot that
+turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). "Good" is row S7.20, and also "refusé" for a machine with a motor or with a range of mass. It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
+the machine and a hit with no known bounce. The two bodies of one joint do not touch in this calculation.
 It does not judge the rated effort of a motor on the floor. A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
+The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
-It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
+It gives the heat of a linear regulator but does not judge it, and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
+`CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. No sheet of the library gives the place of a plug, so a person or the agent must write it.
+`CheckBoxHeat` knows a box of PLA with flat sides at right angles and one space. A round, slanted or divided box gives "pas vérifié", and so does a post or a rib that goes more than 5 mm into the space. The warmer air of a narrow channel at a wall, or of a pocket smaller than 2 % of a side, is not calculated. The formula takes the outside area for the inside air too, so a small box with thick walls can be warmer than the answer: a cube of 40 mm with walls of 5.8 mm and 0.62 W gives "bon" at 53.6 °C, and the inside area gives about 70 °C. A box with an opening or a round edge never gets "refusé". It gives the air of the box, and not the heat of one part. `CheckElectric` does not take this air by itself.
 The body of an electric part from its sheet is the outside block that the maker prints. The source of each form says what is not in it, such as a cable, a plug or an ear. A clearance with it does not see these things. Its role is `context`, so its mass is not in the mass of a machine, and the stance then says at best "depends". A part of the library whose maker prints no size has no body.
 The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.
 
@@ -79,6 +83,8 @@ The current of a motion is not in it (S6.5). Its texts are not in the window yet
 « Répéter » in the window makes raised ribs on a plane face, along the longest side of the face, with no margin. On a round face, the direction is one small edge of the circle, so it is arbitrary. It shows no preview and it cannot change the ribs afterwards. Its number pad can lie over the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
+
+A complete project has at most 1000 files and 256 MiB, and 64 MiB of document. Only a ZIP file that the app wrote opens (ADR-0826). No test opened one on a phone.
 The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.13. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
 
@@ -99,7 +105,8 @@ Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mi
 
 The start sheet has three examples: a linear axis, an arm of two pivots and a box with a lid that slides. The examples have no motor, and only their joints place their parts.
 The card of a lid has the slide and the hinge. The lid that is pushed on comes with row B5.13. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
-While a lid is open, its card shows no gap, and the state of the project can say « Refusé »: the lid does not rest on the rim (R-0502).
+While a lid is open, its card shows no gap, and its functions are « Pas vérifié »: close it to read its gaps (ADR-0311). An open joint counts through each chain of joints. In a loop of joints, one open joint is enough for « Pas vérifié », also when it does not move the two bodies. A planar joint made from two faces has almost always a value, so it counts as open, also when nobody moved it.
+The numbers of « Bloquer la rotation » come through the assistant: the window has no field for them. The free turn in degrees is not shown. Sides that are not the same number on the two parts are « Pas vérifié ».
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
 needs the choice of the plane. An end of an outline within 12 points of an edge or of the middle of the face takes this place and follows the part.
 The centre of a circle on the middle takes the place and does not follow the part: no constraint of today keeps it, and the window says it. An edge that
@@ -170,13 +177,15 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
 - `CheckMaking` gives a word for the gap between made parts, when `CheckFits` can measure it (ADR-0613). A tilted gap and the function `press` are "not verified".
-  The errors of a print are those of a table, before the person measures the printer.
+  The errors of a print are those of a table, before the person measures the printer. `GetMeasuredErrors` gives the errors from 5 to 20 measured parts (ADR-0827). For a size above
+  50 mm, the measures of short parts give at most "it depends". The error of the calliper, 0.03 mm, has no source. The window does not show the measuring piece.
 - `CheckMaking` counts a gap in height with layers of one thickness (ADR-0816). Layers of different thicknesses are not counted. The app does not know how much a lip in the
   air goes down, so its line is "not verified" before a person types `lipDrop`. A file of triangles, and a part with a round face that can come under the plate, have
   no sure face on the plate, so their heights are "not verified". Two round faces can come under the plate by less than 0.25 % of their radius with no word: a round edge or an
   arc along the plate that a cut took a part of, and an upright round part that is inside the body and has a slanted cut.
 - `CheckMaking` says if a part goes on the plate of its printer, and if its thinnest wall is thick enough (ADR-0615). The person types the plate, because the library
   gives one for each printer. The word is about the size only: it counts no border, no support, and not how the part holds on the plate. A torus that is larger than the plate is "not-verified" and not "refused".
+- The page « Fabriquer » chooses the making and the material of a part. The face on the plate and the filling stay with the agent.
 - The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.
 - `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).

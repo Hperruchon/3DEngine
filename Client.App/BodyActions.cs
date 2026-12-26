@@ -530,7 +530,7 @@ internal sealed class BodyActions(DocumentSession session)
     // GetFeatures, or null for another feature.
     public (string Kind, IReadOnlyDictionary<string, double> Values)? Size(Guid feature)
         => session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features
-            .FirstOrDefault(row => row.FeatureId == feature) is { Kind: PartSizes.Box or PartSizes.Cylinder, Values: { } values } found ? (found.Kind, values) : null;
+            .FirstOrDefault(row => row.FeatureId == feature) is { Kind: PartSizes.Box or PartSizes.Cylinder or PartSizes.Cone or PartSizes.Sphere, Values: { } values } found ? (found.Kind, values) : null;
 
     // ADR-0245 item 7: the name of the box or the cylinder that made a face, or null. The kind of a feature never changes, so
     // the frame asks GetFeatures one time for each feature.
@@ -564,6 +564,12 @@ internal sealed class BodyActions(DocumentSession session)
 
     public string? SetCylinderSize(Guid cylinder, double radius, double height, Guid? command = null)
         => Rejection(session.Apply(new SetCylinderSizeCommand { CommandId = command ?? Guid.NewGuid(), CylinderId = cylinder, Radius = radius, Height = height }).GetAwaiter().GetResult());
+
+    public string? SetConeSize(Guid cone, double radius, double height, Guid? command = null)
+        => Rejection(session.Apply(new SetConeSizeCommand { CommandId = command ?? Guid.NewGuid(), ConeId = cone, Radius = radius, Height = height }).GetAwaiter().GetResult());
+
+    public string? SetSphereSize(Guid sphere, double radius, Guid? command = null)
+        => Rejection(session.Apply(new SetSphereSizeCommand { CommandId = command ?? Guid.NewGuid(), SphereId = sphere, Radius = radius }).GetAwaiter().GetResult());
 
     // ADR-0266 item 3 (phase R29, TASK-0582): the end of a drag of a face: the change of its value, and for a box or a cylinder a
     // PlaceBody of the body by half of the shift, as one group, which is one step of Undo. Only a body that is the primitive, or a

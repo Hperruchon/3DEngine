@@ -36,9 +36,10 @@ public sealed class MadeGap
             return Verdict.Depends;
 
         // A measure tells how the parts of one person are: they are refused only when their middle is outside. A seller promises two limits, and one of
-        // them can be inside. A class is refused when also the best parts do not stay inside.
+        // them can be inside. A class is refused when also the best parts do not stay inside. A joined error has no middle, so all of its gaps must be outside.
         var refused = (_inside.Kind, _outside.Kind) switch
         {
+            (ErrorKind.Joined, _) or (_, ErrorKind.Joined) => best == Verdict.Refused && (Best.High < _range.Minimum || Best.Low > _range.Maximum),
             (ErrorKind.Measured, _) or (_, ErrorKind.Measured) => _range.VerdictOf(LowHigh.Exact((Best.Low!.Value + Best.High!.Value) / 2)) == Verdict.Refused,
             (ErrorKind.Limits, _) or (_, ErrorKind.Limits) => best == Verdict.Refused,
             _ => best != Verdict.Good,

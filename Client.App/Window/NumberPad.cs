@@ -106,7 +106,7 @@ internal sealed class NumberPad(WindowTexts texts)
         _key = ChainKey(_keys.GetValueOrDefault(Scope.Active, string.Empty), SketchToolKind.Line, chainOpen);
     }
 
-    // The size of the box or the cylinder. A cylinder shows its diameter, and the action sends half of it.
+    // The size of the box, the cylinder, the cone or the sphere. A round one shows its diameter, and the action sends half of it.
     public void OpenSize(Guid feature, string kind, IReadOnlyDictionary<string, double> values)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -117,6 +117,12 @@ internal sealed class NumberPad(WindowTexts texts)
         else if (kind == PartSizes.Cylinder)
             Open(new NumericPad(texts.Get("tool.set-size"), Unit, Field("value.diameter", 2 * values["radius"]), Field("value.height", values["height"])),
                 entered => new SetCylinderSizeAction(feature, entered[0] / 2, entered[1]), Scope.Body);
+        else if (kind == PartSizes.Cone)
+            Open(new NumericPad(texts.Get("tool.set-size"), Unit, Field("value.diameter", 2 * values["radius"]), Field("value.height", values["height"])),
+                entered => new SetConeSizeAction(feature, entered[0] / 2, entered[1]), Scope.Body);
+        else if (kind == PartSizes.Sphere)
+            Open(new NumericPad(texts.Get("tool.set-size"), Unit, Field("value.diameter", 2 * values["radius"])),
+                entered => new SetSphereSizeAction(feature, entered[0] / 2), Scope.Body);
     }
 
     // The result of the command of an apply. Null closes the pad, and a refusal stays in the pad.

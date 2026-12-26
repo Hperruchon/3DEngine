@@ -219,6 +219,44 @@ public sealed class PrimitiveSizeTests
         Assert.Null(await session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == union).Fault));
     }
 
+    // ADR-0313 (row B2.16): a cone and a sphere take a new size as a cylinder does. The judge is a new body of that size.
+    [NativeManifoldFact]
+    public async Task A_Cone_And_A_Sphere_Take_A_New_Size_And_The_Later_Steps_Follow()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        (Command Old, Command New, Func<Guid, double, Command> Set, string Values)[] cases =
+        [
+            (new CreateConeCommand { Radius = 2, Height = 10 }, new CreateConeCommand { Radius = 7, Height = 20 }, (id, radius) => new SetConeSizeCommand { ConeId = id, Radius = radius, Height = 20 }, "height=20 radius=7"),
+            (new CreateSphereCommand { Radius = 2 }, new CreateSphereCommand { Radius = 7 }, (id, radius) => new SetSphereSizeCommand { SphereId = id, Radius = radius }, "radius=7"),
+        ];
+        foreach (var (old, wanted, set, values) in cases)
+        {
+            var session = NewSession(backend);
+            var round = Output(await Applied(session, old), "bodyId");
+            var moved = Output(await Applied(session, new TranslateCommand { BodyId = round, Dx = 0, Dy = 0, Dz = 8 }), "bodyId");
+            var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 }), "bodyId");
+            var union = Output(await Applied(session, new UnionCommand { FirstBodyId = moved, SecondBodyId = box }), "bodyId");
+            var before = await Box(session, union);
+            var judge = await Box(session, Output(await Applied(session, wanted), "bodyId"));
+
+            Assert.Empty((await Applied(session, set(round, 7))).Diagnostics);
+            var after = await Box(session, union);
+            Assert.Equal((judge.MinX, judge.MaxX, judge.MinY, judge.MaxY), (after.MinX, after.MaxX, after.MinY, after.MaxY));
+            Assert.Equal(judge.MaxZ + 8, after.MaxZ, 9);
+            var row = (await Features(session)).Single(feature => feature.FeatureId == round);
+            Assert.Equal(values, string.Join(' ', row.Values!.OrderBy(value => value.Key, StringComparer.Ordinal).Select(value => $"{value.Key}={value.Value}")));
+
+            await Applied(session, new UndoCommand());
+            Assert.Equal(before, await Box(session, union));
+            await Applied(session, new RedoCommand());
+            Assert.Equal(after, await Box(session, union));
+
+            foreach (var radius in new[] { 0, -1, double.NaN })
+                Assert.Equal(DiagnosticCodes.GeomInvalidParam, (await session.Apply(set(round, radius))).Error?.Code);
+            Assert.Equal(DiagnosticCodes.FeatureSizeNotFound, (await session.Apply(set(box, 7))).Error?.Code);
+        }
+    }
+
     // ADR-0245 item 5: a rebuild that fails keeps the last solid, gives the body a fault and never refuses the command.
     [Fact]
     public async Task A_Rebuild_That_Fails_Gives_A_Fault_And_Not_A_Refusal()

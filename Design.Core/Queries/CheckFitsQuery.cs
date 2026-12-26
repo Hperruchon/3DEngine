@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 
@@ -69,7 +70,7 @@ public sealed record FitLine(string Verdict, string? Reason)
     // For "rest": true when the two faces are at most 0.01 mm apart.
     public bool? Touch { get; init; }
 
-    // What the word does not count: "the travel", "the turn", "the way in" or "the movement".
+    // What the word does not count: "the travel", "the turn", "the way in", "the movement", or "the corners" of a pocket, which a tool or a nozzle makes round.
     public string? NotCounted { get; init; }
 
     public DatumReference? LostFace { get; init; }
@@ -80,6 +81,11 @@ public sealed record FitLine(string Verdict, string? Reason)
 
     // Where the gap is, for the check of the making. Internal, so the answer of the query to a client does not hold it. Null when no gap was measured.
     internal MeasuredGap? Gap { get; init; }
+
+    // For "lock-turn": each pair of opposite sides, with the faces that it measures. This line is then the worst one of them.
+    internal IReadOnlyList<(FitRecord Fit, FitLine Line)>? Pairs { get; init; }
+
+    internal FlatSides? Sides { get; init; }
 }
 
 public sealed record OppositeFaces(DatumReference FaceA, DatumReference FaceB, double WidthA, double WidthB);
@@ -113,6 +119,7 @@ public static class FitReason
     public const string NotInLine = "axes not in line";
     public const string HoldNotCalculated = "hold not calculated";
     public const string TurnNotCalculated = "turn not calculated";
+    public const string JointOpen = "joint open";
     public const string DeclaredOverlap = "declared overlap";
     public const string HiddenPart = "a part can be hidden by the facets of the hole";
     public const string RoundFaceNear = "round face near the other body";

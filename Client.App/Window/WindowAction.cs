@@ -43,8 +43,19 @@ internal sealed record SaveAction : WindowAction;
 
 internal sealed record ExportStlAction : WindowAction;
 
+// Row B7.7 (TASK-0687): the files to make each part, the answer of one part in the card, and the process or the material of one part. Sheet is null for a
+// sheet of the library that the project does not have.
+internal sealed record MakeFilesAction : WindowAction;
+
+internal sealed record ShowMakingAction(Guid Body) : WindowAction;
+
+internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;
+
 // ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.
 internal sealed record ExportStepAction : WindowAction;
+
+// ADR-0826 item 5 (row B11.21, TASK-1659): "Complete project..." opens the save dialog of one ZIP file.
+internal sealed record ExportCompleteAction : WindowAction;
 
 // ADR-0102 item 5 (Q3 A): the answer to the question before a change of project while the document has no file.
 internal enum ChangeAnswer
@@ -281,6 +292,10 @@ internal sealed record SetBoxSizeAction(Guid Box, double SizeX, double SizeY, do
 
 // ADR-0245 item 7: the new radius and height of a cylinder from its pad, which shows the diameter.
 internal sealed record SetCylinderSizeAction(Guid Cylinder, double Radius, double Height) : WindowAction;
+
+internal sealed record SetConeSizeAction(Guid Cone, double Radius, double Height) : WindowAction;
+
+internal sealed record SetSphereSizeAction(Guid Sphere, double Radius) : WindowAction;
 
 // ADR-0246 item 8 (phase P25, TASK-0559): "Remove" on the ring or in the command line. The host reads the dependants of the body:
 // with none it removes the body, else it opens the card of the removal.

@@ -97,8 +97,8 @@ public sealed class CreateConeCommandHandler : ICommandHandler, ICommandEncoder
                     "Active backend does not implement ISolidMeshOps; cannot create a cone.")));
         }
 
-        // ADR-0012 item 4: the handle is the identifier of the command, and no edit changes a cone, so the solid goes under
-        // the handle, as for a box and a cylinder.
+        // ADR-0012 item 4: the handle is the identifier of the command, so the solid goes under the handle, as for a box
+        // and a cylinder. A new size gives it another key (ADR-0313 item 2).
         var handle = new BodyHandle(create.CommandId);
         var (positions, triangles) = Mesh(create.Radius, create.Height);
         try

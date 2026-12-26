@@ -45,7 +45,7 @@ public sealed class CheckMakingTests
     }
 
     // A groove along x with its two sides across y, and a lid in the middle of it, over its floor. The lid is the first body of the function.
-    private static async Task<(Guid Box, Guid Lid)> Slide(PlantedObjects objects, double groove, double lid, string function = FitRecord.SlideWide, double? low = null, double? high = null)
+    internal static async Task<(Guid Box, Guid Lid)> Slide(PlantedObjects objects, double groove, double lid, string function = FitRecord.SlideWide, double? low = null, double? high = null)
     {
         var box = await objects.Cut(await objects.Block(0, 20, 0, groove + 10, 0, 20), await objects.Block(-1, 21, 5, groove + 5, 5, 25));
         var (from, to) = (5 + ((groove - lid) / 2), 5 + ((groove + lid) / 2));
