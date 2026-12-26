@@ -8,12 +8,6 @@ namespace Client.App.Ui;
 // WindowUi. Until TASK-0234 it was in WindowUi.cs; no line changed in the split.
 internal sealed unsafe partial class WindowUi
 {
-    // ADR-0093 item 2: the panel takes the height of its content, up to the room above the anchors, and scrolls past it.
-    // It has no title bar and no border, and the person does not move or size it. ADR-0174 item 3 (TASK-0419): it has the
-    // ground of a window, so its text does not draw over the part; until TASK-0419 it had no ground.
-    private const ImGuiWindowFlags PanelFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove
-        | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings;
-
     // The pad of an entry of "New", for the ring of the part and for the command line (ADR-0098 item 3, TASK-0312; ADR-0174
     // item 2, TASK-0419). Phase K5e
     // (ADR-0089 item 5, TASK-0298): the cone, the sphere and the torus each have a pad; the defaults of the torus keep the

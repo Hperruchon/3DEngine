@@ -129,7 +129,7 @@ internal sealed class SizeLabels(WindowTexts texts)
                 shown = value with { Text = EdgeValues.PendingText(value.Text, number) };
             }
 
-            Add(frame, shown);
+            Add(frame, shown with { Text = WindowTexts.Number(shown.Text) });
         }
 
         var io = ImGui.GetIO();

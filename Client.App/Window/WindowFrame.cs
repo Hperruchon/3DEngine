@@ -72,6 +72,8 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row B2.12 (TASK-0678): the sizes on the edges.
     public SizeLabels SizeLabels { get; } = new(texts);
 
+    public SketchControls SketchControls { get; } = new(texts);
+
     public PlaceControls PlaceControls { get; } = new(texts);
 
     public RemoveCard RemoveCard { get; } = new(texts);
@@ -215,7 +217,7 @@ internal sealed class WindowFrame(WindowTexts texts)
 
         var run = state.Commands.GroupBy(command => _tools.KeyOf(command.Name)).ToDictionary(group => group.Key, group => group.First().Run);
         var on = state.On.Select(_tools.KeyOf).ToHashSet();
-        var tools = _tools.Of(state.Commands, [.. on], state.Sketching, state.Bodies.Count > 0);
+        var tools = _tools.Of(state.Commands, [.. on], state.Sketching, state.Bodies.Count > 0, Theme.Small(state.Display), SketchControls.ChainOpen);
         var before = SpaceBar.Current;
         if (_key is { } key)
             Letter(key, tools, run, state);

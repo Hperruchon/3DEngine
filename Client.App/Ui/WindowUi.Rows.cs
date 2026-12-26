@@ -28,7 +28,7 @@ internal sealed unsafe partial class WindowUi
     // The colour of the word "failed" and its code (the brief: red always comes with the word "failed" and the code). The
     // theme of ADR-0078 has no colour of a fault, so this file holds it. Finding V133 (TASK-0271): until TASK-0271 this
     // comment said that it was a colour of the theme.
-    internal const uint FailedColour = 0xFF5C5CE8;
+    internal const uint FailedColour = Theme.Wrong;
 
     public static string RowItem(string key) => $"Row:{key}";
 

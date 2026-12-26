@@ -239,7 +239,7 @@ public sealed class SketchValueTests
         // The row: select C1, then Value.
         var selected = Panel(C1);
         using var row = Opened(selected, values);
-        Tap(row, selected, values, WindowUi.SketchItem(WindowUi.ValueLabel), kind);
+        Tap(row, selected, values, SketchControls.Item(SketchControls.ValueLabel), kind);
         var rowPad = row.Pad ?? throw new InvalidOperationException("The row opened no pad.");
         var (rowUnit, rowFields) = (rowPad.Unit, rowPad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })

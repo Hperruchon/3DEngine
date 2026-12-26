@@ -98,7 +98,7 @@ public sealed class FixedStatusTests
             true, 0);
 
         Assert.Equal("C3 = 75", StepTexts.ValueText([sketch], length, [75]));
-        Assert.Equal("C4 = 45 deg", StepTexts.ValueText([sketch], angle, [Math.Sqrt(0.5), Math.Sqrt(0.5)]));
+        Assert.Equal("C4 = 45 °", StepTexts.ValueText([sketch], angle, [Math.Sqrt(0.5), Math.Sqrt(0.5)]));
         Assert.Null(StepTexts.ValueText([sketch], Guid.NewGuid(), [75]));
         Assert.Equal("distance = 30", StepTexts.DistanceText(30));
         Assert.Equal("Set sketch constraint value", StepTexts.Readable("SetSketchConstraintValue"));

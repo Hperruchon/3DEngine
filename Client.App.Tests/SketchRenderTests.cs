@@ -73,14 +73,14 @@ public sealed class SketchRenderTests
     [Fact]
     public void A_Constraint_Row_Gives_Its_Value_Or_Its_Residual()
     {
-        Assert.Equal("solved · 2 free", WindowUi.SketchState(Plate));
-        Assert.Equal("not solved", WindowUi.SketchState(Plate with { Solved = false }));
+        Assert.Equal("solved · 2 free", SketchControls.State(Plate));
+        Assert.Equal("not solved", SketchControls.State(Plate with { Solved = false }));
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var names = SketchText.Labels(Plate);
-        var rows = Plate.Constraints.Select(constraint => ui.ConstraintRow(Plate, constraint, names)).ToList();
+        var rows = Plate.Constraints.Select(constraint => ui.Pieces.SketchControls.ConstraintRow(Plate, constraint, names, "mm")).ToList();
         Assert.Equal(("C1 horizontal L1", "r 0"), rows[0]);
         Assert.Equal(("C2 distance L1", "60.000 mm"), rows[1]);
-        Assert.Equal(("C3 angle L1 L2", "60.000 deg"), rows[2]);
+        Assert.Equal(("C3 angle L1 L2", "60.000 °"), rows[2]);
     }
 
     // Item 1: the rows are the constraints only, and the row "Makes" follows them; a tap on a row of a constraint selects it, and
@@ -92,19 +92,19 @@ public sealed class SketchRenderTests
         Step(ui, Panel());
         Step(ui, Panel());
         foreach (var constraint in Plate.Constraints)
-            Assert.NotNull(ui.ItemRectangle(WindowUi.ConstraintRowItem(constraint.Id)));
+            Assert.NotNull(ui.ItemRectangle(SketchControls.ConstraintRowItem(constraint.Id)));
         foreach (var item in new[] { "O", "P1", "P2", "P3", "L1", "L2" })
-            Assert.Null(ui.ItemRectangle(WindowUi.SketchItem(item)));
-        var last = ui.ItemRectangle(WindowUi.ConstraintRowItem(Angle))!.Value;
-        var makes = ui.ItemRectangle(WindowUi.MakesItem) ?? throw new InvalidOperationException("No row Makes.");
+            Assert.Null(ui.ItemRectangle(SketchControls.Item(item)));
+        var last = ui.ItemRectangle(SketchControls.ConstraintRowItem(Angle))!.Value;
+        var makes = ui.ItemRectangle(SketchControls.MakesItem) ?? throw new InvalidOperationException("No row Makes.");
         Assert.True(makes.Y >= last.W - 0.5f && makes.W - makes.Y >= WindowUi.MinimumControlHeight - 0.5f, $"The row Makes at {makes} is not a row under the last constraint at {last}.");
 
-        Assert.Equal([new ToggleSketchItemAction(Length)], Tap(ui, Panel(), WindowUi.ConstraintRowItem(Length)));
-        Assert.Equal([new FinishSketchAction(), new SelectBodyAction(Bracket)], Tap(ui, Panel(), WindowUi.MakesItem));
+        Assert.Equal([new ToggleSketchItemAction(Length)], Tap(ui, Panel(), SketchControls.ConstraintRowItem(Length)));
+        Assert.Equal([new FinishSketchAction(), new SelectBodyAction(Bracket)], Tap(ui, Panel(), SketchControls.MakesItem));
 
         Step(ui, Panel(makes: []));
         Step(ui, Panel(makes: []));
-        Assert.Null(ui.ItemRectangle(WindowUi.MakesItem));
+        Assert.Null(ui.ItemRectangle(SketchControls.MakesItem));
     }
 
     // Item 2: the bodies that a sketch makes: an Extrude that reads it, and the feature that consumed that body, to a live
@@ -136,10 +136,10 @@ public sealed class SketchRenderTests
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, Panel());
-        var extrude = Assert.Single(ui.Commands([], null), command => command.Name == WindowUi.ExtrudeLabel);
+        var extrude = Assert.Single(ui.Commands([], null), command => command.Name == "Extrude");
         extrude.Run();
         Step(ui, Panel());
-        Assert.Equal(WindowUi.ExtrudeLabel, ui.Pad?.Title);
+        Assert.Equal("Extrude", ui.Pad?.Title);
     }
 
     // Item 3: the plate of the active sketch is four corners on the screen around each of its points, and none for a sketch that

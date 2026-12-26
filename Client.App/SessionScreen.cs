@@ -415,6 +415,8 @@ public sealed class SessionScreen : IDisposable
                     return true;
                 if (_intents.Mode == IntentMode.Scene)
                     _actions?.TakeForRing(Pick(ring.X, ring.Y)?.Id);
+                else
+                    _sketchActions?.TakeForRing(Camera, ring.X, ring.Y, _window.Extent.width, _window.Extent.height);
                 pieces.ToolRing.Open(ring.X, ring.Y);
                 return true;
             case RingAimIntent aim:

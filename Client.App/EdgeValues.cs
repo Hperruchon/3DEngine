@@ -183,7 +183,7 @@ internal static class EdgeValues
         return Around(values, outline);
     }
 
-    private static IReadOnlyList<Value> Around(List<Value> values, IReadOnlyList<Vector2> outline)
+    internal static IReadOnlyList<Value> Around(List<Value> values, IReadOnlyList<Vector2> outline)
     {
         if (outline.Count == 0)
             return values;

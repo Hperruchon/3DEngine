@@ -111,7 +111,7 @@ internal static class ProposedValues
             {
                 { Kind: SketchLength or SketchRadius, Values: [var length] } => named with { Now = length },
                 { Kind: SketchAngle, Values: [var cosine, var sine] } when value.Second is { } second
-                    => named with { Now = Degrees(cosine, sine), Shown = Degrees(value.Number, second), Unit = WindowUi.AngleUnit },
+                    => named with { Now = Degrees(cosine, sine), Shown = Degrees(value.Number, second), Unit = SketchControls.AngleUnit },
                 _ => value,
             };
         }

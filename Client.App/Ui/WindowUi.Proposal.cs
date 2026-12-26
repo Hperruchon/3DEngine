@@ -446,7 +446,7 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0110 item 3 (Q3 A, TASK-0334): the line of a command whose value the frame names is the name of the value and its
     // change, "Plate C3  60 → 75 mm" or "Bracket distance  → 30 mm" with no value now. Each other command keeps its line of
-    // ADR-0092 item 5. ADR-0114 item 2 (finding V164, TASK-0339): an angle shows in degrees, "Plate C1  60 → 45 deg".
+    // ADR-0092 item 5. ADR-0114 item 2 (finding V164, TASK-0339): an angle shows in degrees, "Plate C1  60 → 45 °".
     internal static string ProposalLine(ProposalCard card, int index, string unit)
     {
         ArgumentNullException.ThrowIfNull(card);

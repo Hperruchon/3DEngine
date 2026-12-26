@@ -126,7 +126,7 @@ internal sealed unsafe partial class WindowUi
         var middle = (corners.Min(point => point.X) + corners.Max(point => point.X)) / 2f;
         var left = 16f + _inset.X;
 
-        var label = $"{SketchTitle(active).ToUpperInvariant()} · {SketchState(active).ToUpperInvariant()}";
+        var label = $"{Pieces.SketchControls.Title(active)}{(Theme.Small(ImGui.GetIO().DisplaySize) ? "\n" : " · ")}{SketchControls.State(active)}".ToUpperInvariant();
         var size = ImGui.CalcTextSize(label);
         var at = new Vector2(Math.Max(left, middle - size.X), bottom + 12f);
         list.AddRectFilled(at - new Vector2(6f, 3f), at + size + new Vector2(6f, 3f), Theme.Plate(0.85f), 4f);

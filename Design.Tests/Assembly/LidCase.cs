@@ -3,6 +3,7 @@ using Design.Contracts.Fits;
 using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Queries;
 
 namespace Design.Tests.Assembly;
 
@@ -44,6 +45,33 @@ internal static class LidCase
         var second = await Extruded(session, "Creux", 30, Datums.XY.Id, (2, 2), (102, 2), (102, 62), (2, 62));
         await Send(session, new SubtractCommand { MinuendBodyId = block.Body, SubtrahendBodyId = second.Body });
         return new Dictionary<string, Guid>(StringComparer.Ordinal) { [Box] = block.Body };
+    }
+
+    // Row B2.12 (TASK-0678): « Percer » as the window does it: a circle on the top of a plate of 60 x 40 x 10 mm becomes a hole through the
+    // plate, in one group with the end of the circle. One Undo gives the circle back, and Redo makes the hole again.
+    internal static async Task<IReadOnlyDictionary<string, Guid>> Drilled(DocumentSession session)
+    {
+        var plate = await Extruded(session, Box, 10, Datums.XY.Id, (0, 0), (60, 0), (60, 40), (0, 40));
+        async Task<IReadOnlyList<FaceEntry>> Faces() => (await session.Query<FacesInfo>(new GetFacesQuery { BodyId = plate.Body })).Result!.Faces;
+        var top = (await Faces()).Single(face => face.Normal is { Z: > 0.5 }).Reference!;
+        var datum = await Made(session, new CreateDatumCommand { FeatureId = top.FeatureId, Element = top.Element, ItemId = top.ItemId }, "datumId");
+        var sketch = await Made(session, new CreateSketchCommand { DatumId = datum }, "sketchId");
+        var centre = await Made(session, new AddSketchPointCommand { SketchId = sketch, X = 0, Y = 0 }, "pointId");
+        await Made(session, new AddSketchCircleCommand { SketchId = sketch, CenterPointId = centre, Radius = 4 }, "circleId");
+        async Task<SketchInfo> Drawing() => (await session.Query<SketchInfo>(new GetSketchQuery { SketchId = sketch })).Result!;
+        var at = (await Drawing()).Frame!.Origin;
+        var group = Guid.NewGuid();
+        await Send(session, new HoleCommand
+        {
+            BodyId = plate.Body, FeatureId = top.FeatureId, Element = top.Element, ItemId = top.ItemId, X = at.X, Y = at.Y, Z = at.Z, Diameter = 8, GroupId = group,
+        });
+        await Send(session, new DeleteSketchItemCommand { SketchId = sketch, ItemId = centre, GroupId = group });
+        Assert.Equal((7, 0), ((await Faces()).Count, (await Drawing()).Circles.Count));
+        await Send(session, new UndoCommand());
+        Assert.Equal((6, 1), ((await Faces()).Count, (await Drawing()).Circles.Count));
+        await Send(session, new RedoCommand());
+        Assert.Equal((7, 0), ((await Faces()).Count, (await Drawing()).Circles.Count));
+        return new Dictionary<string, Guid>(StringComparer.Ordinal) { [Box] = plate.Body };
     }
 
     // One bar on the plane XZ: its body, and its face on each side of the outline, in the order of the corners.

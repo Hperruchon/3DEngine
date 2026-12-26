@@ -149,7 +149,7 @@ public sealed class PendingChipTests
             [.. commands.Select(command => ProposalCard.Line(command.Item1, Parameters(command.Item2)))],
             Values: [.. commands.Select(command => ProposedValues.Of(command.Item1, Parameters(command.Item2)))])], [sketch], [], null)![0];
 
-        Assert.Equal("Rib C1  60 → 45 deg", WindowUi.ProposalLine(card, 0, "mm"));
+        Assert.Equal("Rib C1  60 → 45 °", WindowUi.ProposalLine(card, 0, "mm"));
         foreach (var index in new[] { 1, 2, 3 })
             Assert.Equal(card.Commands[index], WindowUi.ProposalLine(card, index, "mm"));
         Assert.Equal("Rib C4  25 → 30 mm", WindowUi.ProposalLine(card, 4, "mm"));

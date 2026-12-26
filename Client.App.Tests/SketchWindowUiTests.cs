@@ -97,20 +97,20 @@ public sealed class SketchWindowUiTests
     public void With_No_Active_Sketch_The_Window_Lists_Each_Live_Sketch()
     {
         var idle = new SketchPanel([Sketch], null, SketchToolKind.Line, false, [], null);
-        var edit = WindowUi.SketchItem($"{WindowUi.EditLabel} {WindowUi.SketchTitle(Sketch)}");
+        var edit = SketchControls.EditItem(SketchId);
 
         Assert.Equal([new EditSketchAction(SketchId)], Taps(DeviceKind.Touch, idle, edit));
         using var empty = Opened(new SketchPanel([], null, SketchToolKind.Line, false, [], null));
-        Assert.Null(empty.ItemRectangle(WindowUi.SketchItem(WindowUi.FinishLabel)));
+        Assert.Null(empty.ItemRectangle(SketchControls.Item("Finish")));
         Assert.Empty(empty.PanelRectangles);
     }
 
-    // ADR-0035 item 8: the line under the title says if the sketch is solved, with its free degrees.
+    // ADR-0035 item 8: the text beside the title says if the sketch is solved, with its free degrees.
     [Fact]
     public void The_Status_Line_Says_If_The_Sketch_Is_Solved()
     {
-        Assert.Equal("Solved, 2 free", WindowUi.SketchStatus(Sketch));
-        Assert.Equal("Not solved", WindowUi.SketchStatus(Sketch with { Solved = false }));
+        Assert.Equal("solved · 2 free", SketchControls.State(Sketch));
+        Assert.Equal("not solved", SketchControls.State(Sketch with { Solved = false }));
     }
 
     // ADR-0034 item 8: the tools, Next point while the tool Line is active, End and Close while a
@@ -122,17 +122,18 @@ public sealed class SketchWindowUiTests
         using var select = Opened(Panel());
 
         // ADR-0120 item 1 (TASK-0347): the rows are the constraints only, so C1 has a row and O, P1, P2 and L1 have none.
-        string[] lineControls = [WindowUi.LineToolLabel, WindowUi.SelectToolLabel, WindowUi.FinishLabel, WindowUi.ExtrudeLabel, WindowUi.NextPointLabel, WindowUi.EndLabel, WindowUi.CloseLabel, "C1"];
-        foreach (var control in lineControls)
+        // Row B2.12 (TASK-0678): the tools are in the bar, with « Contrainte » and « Terminé ».
+        foreach (var control in new[] { SketchControls.Item("C1"), SpaceBar.ToolItem("line"), SpaceBar.ToolItem("constraint"), SpaceBar.ToolItem("extrude"), SpaceBar.ToolItem("finish") })
         {
-            var rectangle = line.ItemRectangle(WindowUi.SketchItem(control));
+            var rectangle = line.ItemRectangle(control);
             Assert.True(rectangle is { } r && r.W - r.Y >= WindowUi.MinimumControlHeight - 0.5f, $"The control {control} is absent or lower than 44 pixels.");
         }
 
-        Assert.Null(select.ItemRectangle(WindowUi.SketchItem(WindowUi.NextPointLabel)));
         foreach (var item in new[] { "O", "P1", "P2", "L1" })
-            Assert.Null(line.ItemRectangle(WindowUi.SketchItem(item)));
-        Assert.Null(select.ItemRectangle(WindowUi.SketchItem(WindowUi.CloseLabel)));
+            Assert.Null(line.ItemRectangle(SketchControls.Item(item)));
+        string[] contour = ["End line", "Close contour"];
+        Assert.Equal(contour, line.Commands([], null).Select(command => command.Name).Intersect(contour));
+        Assert.Empty(select.Commands([], null).Select(command => command.Name).Intersect(contour));
     }
 
     // ADR-0034 item 8: the buttons of the kinds that fit the selection, and nothing else.
@@ -142,18 +143,18 @@ public sealed class SketchWindowUiTests
         static string[] Buttons(params Guid[] selection)
         {
             using var ui = Opened(Panel(selection));
-            string[] all = [.. WindowUi.ConstraintButtons.Select(button => button.Label), WindowUi.MovePointLabel, WindowUi.ValueLabel, WindowUi.DeleteLabel];
-            return [.. all.Where(label => ui.ItemRectangle(WindowUi.SketchItem(label)) is not null)];
+            string[] all = [.. SketchControls.ConstraintButtons.Select(button => button.Label), SketchControls.MovePointLabel, SketchControls.ValueLabel, SketchControls.DeleteLabel];
+            return [.. all.Where(label => ui.ItemRectangle(SketchControls.Item(label)) is not null)];
         }
 
-        Assert.Equal(["Horizontal", "Vertical", "Distance", WindowUi.DeleteLabel], Buttons(Line));
-        Assert.Equal(["Coincident", "Distance", WindowUi.DeleteLabel], Buttons(A, B));
+        Assert.Equal(["Horizontal", "Vertical", "Distance", SketchControls.DeleteLabel], Buttons(Line));
+        Assert.Equal(["Coincident", "Distance", SketchControls.DeleteLabel], Buttons(A, B));
         // V43 (TASK-0106): a selection with the origin O gives no Delete, because the engine refuses
         // to delete O and the delete of the other items gave no message for it. Since K2f (TASK-0125)
         // O and a line also give On line and Midpoint: O is not an end of the line.
-        Assert.Equal(["Distance", WindowUi.OnLineLabel, "Midpoint"], Buttons(Line, SketchId));
-        Assert.Equal(["Fixed", WindowUi.MovePointLabel, WindowUi.DeleteLabel], Buttons(B));
-        Assert.Equal([WindowUi.ValueLabel, WindowUi.DeleteLabel], Buttons(Fix));
+        Assert.Equal(["Distance", SketchControls.OnLineLabel, "Midpoint"], Buttons(Line, SketchId));
+        Assert.Equal(["Fixed", SketchControls.MovePointLabel, SketchControls.DeleteLabel], Buttons(B));
+        Assert.Equal([SketchControls.ValueLabel, SketchControls.DeleteLabel], Buttons(Fix));
         Assert.Empty(Buttons());
     }
 
@@ -164,7 +165,7 @@ public sealed class SketchWindowUiTests
     public void A_Kind_With_No_Value_And_A_Row_Give_Their_Actions(DeviceKind kind)
     {
         // ADR-0120 item 1 (TASK-0347): the row of a constraint selects it; a point has no row.
-        var actions = Taps(kind, Panel(Line), WindowUi.SketchItem("Horizontal"), WindowUi.SketchItem("C1"));
+        var actions = Taps(kind, Panel(Line), SketchControls.Item("Horizontal"), SketchControls.Item("C1"));
 
         Assert.Equal(2, actions.Count);
         var horizontal = Assert.IsType<AddConstraintAction>(actions[0]);
@@ -181,7 +182,7 @@ public sealed class SketchWindowUiTests
     {
         var panel = Panel(Line, SketchId);
         using var ui = Opened(panel);
-        Tap(ui, DeviceKind.Touch, WindowUi.SketchItem("Distance"), panel);
+        Tap(ui, DeviceKind.Touch, SketchControls.Item("Distance"), panel);
 
         var pad = Assert.IsType<Core.Numeric.NumericPad>(ui.Pad);
         Assert.Equal("3", Assert.Single(pad.Fields).Text);
@@ -215,13 +216,13 @@ public sealed class SketchWindowUiTests
         static string[] Buttons(params Guid[] selection)
         {
             using var ui = Opened(LinePanel(selection));
-            string[] all = [.. WindowUi.ConstraintButtons.Select(button => button.Label), WindowUi.MovePointLabel, WindowUi.ValueLabel, WindowUi.DeleteLabel];
-            return [.. all.Where(label => ui.ItemRectangle(WindowUi.SketchItem(label)) is not null)];
+            string[] all = [.. SketchControls.ConstraintButtons.Select(button => button.Label), SketchControls.MovePointLabel, SketchControls.ValueLabel, SketchControls.DeleteLabel];
+            return [.. all.Where(label => ui.ItemRectangle(SketchControls.Item(label)) is not null)];
         }
 
-        Assert.Equal(["Equal", "Parallel", "Perpendicular", "Angle", WindowUi.DeleteLabel], Buttons(Line, Other));
-        Assert.Equal(["Distance", WindowUi.OnLineLabel, "Midpoint", WindowUi.DeleteLabel], Buttons(C, Line));
-        Assert.Equal(["Distance", WindowUi.DeleteLabel], Buttons(B, Line));
+        Assert.Equal(["Equal", "Parallel", "Perpendicular", "Angle", SketchControls.DeleteLabel], Buttons(Line, Other));
+        Assert.Equal(["Distance", SketchControls.OnLineLabel, "Midpoint", SketchControls.DeleteLabel], Buttons(C, Line));
+        Assert.Equal(["Distance", SketchControls.DeleteLabel], Buttons(B, Line));
         Assert.Equal(["Coincident", "Distance"], Buttons(C, SketchId));
     }
 
@@ -233,14 +234,14 @@ public sealed class SketchWindowUiTests
         static string[] Buttons(params Guid[] selection)
         {
             using var ui = Opened(LinePanel(selection));
-            string[] all = [.. WindowUi.ConstraintButtons.Select(button => button.Label), WindowUi.MovePointLabel, WindowUi.ValueLabel, WindowUi.DeleteLabel];
-            return [.. all.Where(label => ui.ItemRectangle(WindowUi.SketchItem(label)) is not null)];
+            string[] all = [.. SketchControls.ConstraintButtons.Select(button => button.Label), SketchControls.MovePointLabel, SketchControls.ValueLabel, SketchControls.DeleteLabel];
+            return [.. all.Where(label => ui.ItemRectangle(SketchControls.Item(label)) is not null)];
         }
 
         Assert.Equal(["Symmetric"], Buttons(C, Line, SketchId));
-        Assert.Equal([WindowUi.DeleteLabel], Buttons(A, C, Line));
+        Assert.Equal([SketchControls.DeleteLabel], Buttons(A, C, Line));
 
-        var symmetric = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Touch, LinePanel(Line, C, SketchId), WindowUi.SketchItem("Symmetric"))));
+        var symmetric = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Touch, LinePanel(Line, C, SketchId), SketchControls.Item("Symmetric"))));
         Assert.Equal("symmetric", symmetric.Kind);
         Assert.Equal([C, SketchId, Line], symmetric.Items);
     }
@@ -252,9 +253,9 @@ public sealed class SketchWindowUiTests
     {
         var panel = LinePanel(Line, Other);
         using var ui = Opened(panel);
-        Tap(ui, DeviceKind.Touch, WindowUi.SketchItem("Angle"), panel);
+        Tap(ui, DeviceKind.Touch, SketchControls.Item("Angle"), panel);
 
-        Assert.Equal(WindowUi.AngleUnit, ui.Pad!.Unit);
+        Assert.Equal(SketchControls.AngleUnit, ui.Pad!.Unit);
         Assert.Equal("-90", Assert.Single(ui.Pad.Fields).Text);
         Tap(ui, DeviceKind.Touch, WindowUi.PadItem("Apply"), panel);
 
@@ -262,7 +263,7 @@ public sealed class SketchWindowUiTests
         Assert.Equal("angle", angle.Kind);
         Assert.Equal([Line, Other], angle.Items);
         Assert.Equal([0.0, -1.0], angle.Values);
-        var thirty = WindowUi.CosineAndSine(30);
+        var thirty = SketchControls.CosineAndSine(30);
         Assert.Equal(Math.Sqrt(3) / 2, thirty[0], 15);
         Assert.Equal(0.5, thirty[1], 15);
     }
@@ -283,14 +284,14 @@ public sealed class SketchWindowUiTests
         static string[] Buttons(params Guid[] selection)
         {
             using var ui = Opened(CurvePanel(selection));
-            string[] all = [.. WindowUi.ConstraintButtons.Select(button => button.Label), WindowUi.MovePointLabel, WindowUi.ValueLabel, WindowUi.DeleteLabel];
-            return [.. all.Where(label => ui.ItemRectangle(WindowUi.SketchItem(label)) is not null)];
+            string[] all = [.. SketchControls.ConstraintButtons.Select(button => button.Label), SketchControls.MovePointLabel, SketchControls.ValueLabel, SketchControls.DeleteLabel];
+            return [.. all.Where(label => ui.ItemRectangle(SketchControls.Item(label)) is not null)];
         }
 
-        Assert.Equal(["Radius", WindowUi.DeleteLabel], Buttons(Ring));
-        Assert.Equal(["On curve", WindowUi.DeleteLabel], Buttons(Ring, B));
-        Assert.Equal(["Tangent", WindowUi.DeleteLabel], Buttons(Bow, Line));
-        Assert.Equal(["Tangent", WindowUi.InsideTangentLabel, "Equal", WindowUi.DeleteLabel], Buttons(Ring, Bow));
+        Assert.Equal(["Radius", SketchControls.DeleteLabel], Buttons(Ring));
+        Assert.Equal(["On curve", SketchControls.DeleteLabel], Buttons(Ring, B));
+        Assert.Equal(["Tangent", SketchControls.DeleteLabel], Buttons(Bow, Line));
+        Assert.Equal(["Tangent", SketchControls.InsideTangentLabel, "Equal", SketchControls.DeleteLabel], Buttons(Ring, Bow));
     }
 
     // Inside tangent gives −1, Tangent of a line gives no value, and On curve takes the point
@@ -298,21 +299,21 @@ public sealed class SketchWindowUiTests
     [Fact]
     public void The_Kinds_On_A_Curve_Give_Their_Actions()
     {
-        var two = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Touch, CurvePanel(Ring, Bow), WindowUi.SketchItem(WindowUi.InsideTangentLabel))));
+        var two = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Touch, CurvePanel(Ring, Bow), SketchControls.Item(SketchControls.InsideTangentLabel))));
         Assert.Equal("tangent", two.Kind);
         Assert.Equal([Ring, Bow], two.Items);
         Assert.Equal([-1.0], two.Values);
-        var line = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Mouse, CurvePanel(Bow, Line), WindowUi.SketchItem("Tangent"))));
+        var line = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Mouse, CurvePanel(Bow, Line), SketchControls.Item("Tangent"))));
         Assert.Equal("tangent", line.Kind);
         Assert.Equal([Line, Bow], line.Items);
         Assert.Empty(line.Values);
-        var on = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Mouse, CurvePanel(Ring, B), WindowUi.SketchItem("On curve"))));
+        var on = Assert.IsType<AddConstraintAction>(Assert.Single(Taps(DeviceKind.Mouse, CurvePanel(Ring, B), SketchControls.Item("On curve"))));
         Assert.Equal("pointOn", on.Kind);
         Assert.Equal([B, Ring], on.Items);
 
         var panel = CurvePanel(Ring);
         using var ui = Opened(panel);
-        Tap(ui, DeviceKind.Touch, WindowUi.SketchItem("Radius"), panel);
+        Tap(ui, DeviceKind.Touch, SketchControls.Item("Radius"), panel);
         Assert.Equal("2.5", Assert.Single(ui.Pad!.Fields).Text);
         Tap(ui, DeviceKind.Touch, WindowUi.PadItem("Apply"), panel);
         var radius = Assert.IsType<AddConstraintAction>(Assert.Single(ui.TakeActions()));
@@ -329,16 +330,16 @@ public sealed class SketchWindowUiTests
         static string[] Buttons(params Guid[] selection)
         {
             using var ui = Opened(CurvePanel(selection));
-            string[] all = [.. WindowUi.ConstraintButtons.Select(button => button.Label), WindowUi.MovePointLabel, WindowUi.ValueLabel, WindowUi.DeleteLabel];
-            return [.. all.Where(label => ui.ItemRectangle(WindowUi.SketchItem(label)) is not null)];
+            string[] all = [.. SketchControls.ConstraintButtons.Select(button => button.Label), SketchControls.MovePointLabel, SketchControls.ValueLabel, SketchControls.DeleteLabel];
+            return [.. all.Where(label => ui.ItemRectangle(SketchControls.Item(label)) is not null)];
         }
 
         // A is the centre of R1 and the start of A1, and an end of L1.
-        Assert.Equal([WindowUi.DeleteLabel], Buttons(Ring, A));
-        Assert.Equal([WindowUi.DeleteLabel], Buttons(Bow, A));
-        Assert.Equal([WindowUi.DeleteLabel], Buttons(Ring, Line));
-        Assert.Equal(WindowUi.CosineAndSine(30), WindowUi.CosineAndSine(360000030));
-        Assert.Equal(WindowUi.CosineAndSine(1e20 % 360), WindowUi.CosineAndSine(1e20));
+        Assert.Equal([SketchControls.DeleteLabel], Buttons(Ring, A));
+        Assert.Equal([SketchControls.DeleteLabel], Buttons(Bow, A));
+        Assert.Equal([SketchControls.DeleteLabel], Buttons(Ring, Line));
+        Assert.Equal(SketchControls.CosineAndSine(30), SketchControls.CosineAndSine(360000030));
+        Assert.Equal(SketchControls.CosineAndSine(1e20 % 360), SketchControls.CosineAndSine(1e20));
     }
 
     private static readonly Guid AngleId = Guid.Parse("a1000000-0000-0000-0000-000000000000");
@@ -353,20 +354,20 @@ public sealed class SketchWindowUiTests
         var angle = lines with { Constraints = [.. lines.Constraints, new SketchConstraintInfo(AngleId, "angle", [Line, Other], [0, 1], 0)] };
         var panel = new SketchPanel([angle], angle, SketchToolKind.Select, false, [AngleId], null);
         using var ui = Opened(panel);
-        Tap(ui, DeviceKind.Mouse, WindowUi.SketchItem(WindowUi.ValueLabel), panel);
+        Tap(ui, DeviceKind.Mouse, SketchControls.Item(SketchControls.ValueLabel), panel);
 
-        Assert.Equal(WindowUi.AngleUnit, ui.Pad!.Unit);
+        Assert.Equal(SketchControls.AngleUnit, ui.Pad!.Unit);
         Assert.Equal("90", Assert.Single(ui.Pad.Fields).Text);
         foreach (var key in new[] { "Clear", "4", "5", "Apply" })
             Tap(ui, DeviceKind.Mouse, WindowUi.PadItem(key), panel);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
-        Assert.Equal(WindowUi.CosineAndSine(45), set.Values);
+        Assert.Equal(SketchControls.CosineAndSine(45), set.Values);
 
         var curves = CurvePanel().Active!;
         var tangent = curves with { Constraints = [.. curves.Constraints, new SketchConstraintInfo(TangentId, "tangent", [Ring, Bow], [1], 0)] };
         var tangentPanel = new SketchPanel([tangent], tangent, SketchToolKind.Select, false, [TangentId], null);
         using var other = Opened(tangentPanel);
-        Assert.Null(other.ItemRectangle(WindowUi.SketchItem(WindowUi.ValueLabel)));
+        Assert.Null(other.ItemRectangle(SketchControls.Item(SketchControls.ValueLabel)));
     }
 
     // Value opens the pad with the values of the constraint, and Move point with the position.
@@ -375,7 +376,7 @@ public sealed class SketchWindowUiTests
     {
         var fixedPanel = Panel(Fix);
         using var value = Opened(fixedPanel);
-        Tap(value, DeviceKind.Mouse, WindowUi.SketchItem(WindowUi.ValueLabel), fixedPanel);
+        Tap(value, DeviceKind.Mouse, SketchControls.Item(SketchControls.ValueLabel), fixedPanel);
         Assert.Equal(["3", "4"], value.Pad!.Fields.Select(field => field.Text));
         Tap(value, DeviceKind.Mouse, WindowUi.PadItem("Apply"), fixedPanel);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(value.TakeActions()));
@@ -384,7 +385,7 @@ public sealed class SketchWindowUiTests
 
         var pointPanel = Panel(B);
         using var move = Opened(pointPanel);
-        Tap(move, DeviceKind.Mouse, WindowUi.SketchItem(WindowUi.MovePointLabel), pointPanel);
+        Tap(move, DeviceKind.Mouse, SketchControls.Item(SketchControls.MovePointLabel), pointPanel);
         Assert.Equal(["3", "10"], move.Pad!.Fields.Select(field => field.Text));
     }
 
@@ -397,10 +398,10 @@ public sealed class SketchWindowUiTests
     {
         var panel = Panel();
         using var ui = Opened(panel);
-        Tap(ui, kind, WindowUi.SketchItem(WindowUi.ExtrudeLabel), panel);
+        BarHand.Tool(ui, Space.Draw, "extrude", samples => Step(ui, panel, samples), kind);
 
         var field = Assert.Single(ui.Pad!.Fields);
-        Assert.Equal(("distance", "10"), (field.Name, field.Text));
+        Assert.Equal(("Distance", "10"), (field.Name, field.Text));
         Tap(ui, kind, WindowUi.PadItem("Apply"), panel);
         Assert.Equal(10.0, Assert.IsType<ExtrudeAction>(Assert.Single(ui.TakeActions())).Distance);
     }
@@ -413,7 +414,7 @@ public sealed class SketchWindowUiTests
     {
         var panel = new SketchPanel([Sketch], Sketch, SketchToolKind.Line, false, [], null);
         using var ui = Opened(panel);
-        Tap(ui, DeviceKind.Touch, WindowUi.SketchItem(WindowUi.NextPointLabel), panel);
+        BarHand.Tool(ui, Space.Draw, "next-point", samples => Step(ui, panel, samples), DeviceKind.Touch);
         Step(ui, panel);
 
         Assert.Equal(["x", "y"], ui.Pad!.Fields.Select(field => field.Name));
@@ -434,7 +435,7 @@ public sealed class SketchWindowUiTests
     {
         var both = Panel(A, B);
         using var ui = Opened(both);
-        Tap(ui, DeviceKind.Touch, WindowUi.SketchItem("Distance"), both);
+        Tap(ui, DeviceKind.Touch, SketchControls.Item("Distance"), both);
         Assert.NotNull(ui.Pad);
 
         Step(ui, Panel(A, B));

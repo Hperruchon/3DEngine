@@ -128,7 +128,7 @@ public sealed class TypedValueTests
         Assert.Equal(["C3 = 30.000 mm", "Extrude 30.000 mm"], ui.ValueCommands("30").Select(command => command.Key));
 
         Type(ui, state, "30", InputKey.ArrowDown, InputKey.Enter);
-        Assert.Equal([new PadField("distance", "30")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Distance", "30")], ui.Pad!.Fields);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
         Assert.Contains(ui.TakeActions(), action => action == new ExtrudeAction(30));

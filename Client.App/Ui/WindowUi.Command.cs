@@ -40,11 +40,7 @@ internal sealed unsafe partial class WindowUi
         var commands = new List<(string Name, Action Run)>();
         if (_sketchActive)
         {
-            foreach (var (label, _) in SketchRingTools)
-                commands.Add((label, () => UseSketchTool(label)));
-            commands.Add((NextPointLabel, () => OpenNextPointPad(_sketchPanel?.ChainOpen ?? false)));
-            // ADR-0120 item 2 (phase R18f, TASK-0347): the pad of an extrude of the active sketch.
-            commands.Add((ExtrudeLabel, OpenExtrudePad));
+            commands.AddRange(Pieces.SketchControls.Commands(_actions, _unit, OpenNextPointPad));
         }
         else
         {
@@ -191,7 +187,7 @@ internal sealed unsafe partial class WindowUi
         }
 
         if (_sketchActive)
-            commands.Add(new($"{ExtrudeLabel} {shown}", $"{_texts.Get("tool.extrude")} {WindowTexts.Number(shown)}", () => OpenExtrudePad(number)));
+            commands.Add(new($"Extrude {shown}", $"{_texts.Get("tool.extrude")} {WindowTexts.Number(shown)}", () => Pieces.SketchControls.Extrude(number, _unit)));
         return [.. commands.Where(command => ClearOrder.Plain(command.Name).Contains(word, StringComparison.Ordinal) || ClearOrder.Plain(command.Key).Contains(word, StringComparison.Ordinal))];
     }
 

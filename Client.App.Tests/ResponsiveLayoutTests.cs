@@ -239,7 +239,7 @@ public sealed class ResponsiveLayoutTests
             ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], null, Shelf, sketchPanel: panel);
         }
 
-        Assert.Equal(WindowUi.NextPointLabel, ui.Pad?.Title);
+        Assert.Equal("Point", ui.Pad?.Title);
         var pad = ui.PanelRectangles[^1];
         foreach (var item in WindowUi.PadRows.SelectMany(row => row).Concat(ui.Pad!.Fields.Select(field => field.Name)))
         {

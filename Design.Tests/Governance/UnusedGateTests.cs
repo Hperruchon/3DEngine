@@ -155,8 +155,6 @@ public class UnusedGateTests
         "Client.App.Ui.WindowUi.SheetPadShown",
         "Client.App.Ui.WindowUi.ShowSheet(Design.Contracts.Drawing.SheetRecord)",
         "Client.App.Ui.WindowUi.ShownBodies",
-        "Client.App.Ui.WindowUi.SketchStatus(Design.Core.Queries.SketchInfo)",
-        "Client.App.Ui.WindowUi.SketchWindowRectangle",
         "Client.App.Ui.WindowUi.StructureOpen",
         "Client.App.Ui.WindowUi.StructureRowFontSize",
         "Client.App.Ui.WindowUi.StructureTextEnd",

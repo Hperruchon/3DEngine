@@ -119,39 +119,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // ADR-0053 item 6 (phase K0i, TASK-0171): the button that arms a tap on a face for a new sketch.
     public const string SketchOnFaceLabel = "Sketch Face";
 
-    public const string SketchName = "Sketch";
-    public const string LineToolLabel = "Line";
-    public const string SelectToolLabel = "Select";
-    public const string CircleToolLabel = "Circle";
-    public const string ArcToolLabel = "Arc";
-    public const string FinishLabel = "Finish";
-    public const string NextPointLabel = "Next point";
-    public const string EndLabel = "End";
-    public const string CloseLabel = "Close";
-    public const string DeleteLabel = "Delete";
-    public const string MovePointLabel = "Move point";
-    public const string ValueLabel = "Value";
-    public const string EditLabel = "Edit";
-    public const string ExtrudeLabel = "Extrude";
-
-    // The five kinds of K2a (ADR-0033 item 3) and their buttons.
-    public static readonly (string Label, string Kind)[] ConstraintButtons =
-        [("Coincident", "coincident"), ("Horizontal", "horizontal"), ("Vertical", "vertical"), ("Distance", "distance"), ("Fixed", "fixed"),
-         ("On curve", "pointOn"), ("Tangent", "tangent"), ("Inside tangent", "tangent"), ("Equal", "equal"), ("Radius", "radius"),
-         ("On line", "pointOn"), ("Midpoint", "midpoint"), ("Parallel", "parallel"), ("Perpendicular", "perpendicular"), ("Angle", "angle"), ("Symmetric", "symmetric")];
-
-    // Phase K2f (TASK-0125): On curve takes a point and a curve, and On line a point and a line.
-    public const string OnCurveLabel = "On curve";
-    public const string OnLineLabel = "On line";
-
-    // ADR-0033 item 3, kind 14: the pad of an angle takes degrees, and the client gives the cosine and
-    // the sine to the command, so the log holds no angle (determinism rule 2).
-    public const string AngleUnit = "deg";
-
-    // Phase K2e (TASK-0122): Tangent of two curves gives 1 (outside), and Inside tangent gives −1
-    // (ADR-0033 item 3, kind 11).
-    public const string InsideTangentLabel = "Inside tangent";
-
     // ADR-0046 items 3 and 4: the window of the images, with the file field, a place on each origin
     // plane, a calibration of each live image, and the distance of a calibration.
     public const string ImagesName = "Images";
@@ -166,12 +133,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public const string AcceptLabel = "Accept";
     public const string RejectLabel = "Reject";
     public const string PlaceLineLabel = "Place on";
-
-    // The key of the rectangle of a control of the window of the sketch, for ItemRectangle.
-    public static string SketchItem(string label) => $"{SketchName} {label}";
-
-    // Wide enough for the row of a constraint with its values and its residual.
-    private const float SketchWidth = 480f;
 
     // ADR-0032 item 5: the window of the pad and its buttons, row by row.
     public const string PadName = "Pad";
@@ -273,6 +234,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             throw new InvalidOperationException("The vertex of Dear ImGui does not have the layout of UiVertex.");
 
         _address = address;
+        Pieces.SketchControls.Open = (pad, apply, active) => OpenPad(pad, apply, true, active ? PadScope.Active : PadScope.Sketch);
         Pieces.SizeLabels.Open = (pad, apply, ofSketch) => OpenPad(pad, apply, ofSketch, ofSketch ? PadScope.Sketch : PadScope.Body);
         _texts = Pieces.Texts;
         _unit = lengthUnit;
@@ -622,8 +584,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
         _files = document is { Files: true };
         _save = document is { Files: true, Save: true };
         _sketchActive = sketchPanel?.Active is not null;
-        _sketchTool = sketchPanel?.Active is not null ? sketchPanel.Tool : null;
         _sketchPanel = sketchPanel;
+        Pieces.SketchControls.Take(sketchPanel, Theme.Small(displaySize));
         // ADR-0119 item 1 (phase R18e, TASK-0346): the steps of the history of the selected body in this frame.
         _history = history;
         ImGui.SetCurrentContext(_context);
@@ -737,7 +699,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             if (!Theme.Small(displaySize))
                 bars.AddRange([("Compact rows", () => _density = RowDensity.Compact), ("Touch rows", () => _density = RowDensity.ForTouch)]);
             string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, _constraintMarks ? "Joints" : null, _lines ? "Lines" : null, _section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
-                _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, _sketchTool is { } tool ? SketchRingTools.FirstOrDefault(entry => entry.Kind == tool).Label : Pieces.StartSheet.InHand ? "Rectangle" : null];
+                _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, Pieces.StartSheet.InHand ? "Rectangle" : null, .. Pieces.SketchControls.On];
             Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null, _proposals.Count > 0) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, TreeRows(bodies), selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
             _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
@@ -751,7 +713,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 Dimensions(dimensions, displaySize, selectedBody);
                 background.ChannelsSetCurrent(1);
             }
-            Vector4[] taken = [.. _rowsArea is { } area ? [area] : Array.Empty<Vector4>(), .. _portrait && _proposals.Count > 0 ? _lastProposalCovers : [], .. _portrait && _proposals.Count > 0 && _lastSheetBox is { } sheet ? [sheet] : Array.Empty<Vector4>()];
+            Vector4[] taken = [.. new[] { _rowsArea, ItemRectangle(PlateLabelItem), Pieces.SketchControls.Box }.OfType<Vector4>(), .. _portrait && _proposals.Count > 0 ? _lastProposalCovers : [], .. _portrait && _proposals.Count > 0 && _lastSheetBox is { } sheet ? [sheet] : Array.Empty<Vector4>()];
             Pieces.SizeLabels.Draw(new(new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), _monoFont, FontSize, TargetSize, _sketchActive ? sketchValues : selection is null ? null : values, _pad is not null, _proposals.Count > 0 ? _proposals[0].Values : null, taken, point => !OverWindowAtRelease() && RowAt(point) is null, _sketchActive, _unit), _items, _actions);
             // ADR-0084 (TASK-0267): the rows of the selected body, with no panel, over the chips.
             Rows(selectedBody);
@@ -761,12 +723,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
             PreviewPanel(displaySize, bodies);
             // ADR-0218 item 3 (phase R43, TASK-0527): the word "goes" on each body that the proposal removes, in the mode Both.
             GoingWords();
-            // The review of Codex of v0.252 (TASK-0271): the window of the live sketches is at the upper right too, so while
-            // the rows show, they take its place (ADR-0084 item 6); the window of an active sketch shows as before.
-            // ADR-0107 (TASK-0330): while a proposal waits, the window of the live sketches does not show, so it covers no end
-            // of the arc or of the sheet (finding V159 of the codebase review of 2026-11-09 (b)).
-            if (sketchPanel is { } shown && !(shown.Tool is SketchToolKind.Rectangle or SketchToolKind.Circle && Theme.Small(displaySize)) && (shown.Active is not null || (shown.Live.Count > 0 && _rowsArea is null && _proposals.Count == 0)))
-                SketchWindow(shown, displaySize);
+            Pieces.SketchControls.Draw(new(displaySize, _inset, PanelTop, CommandLeft(displaySize) - 12f, Pieces.CommandField.Panel?.W, _monoFont, FontSize, _titleFont, TitleSize, TargetSize, _unit, _pad is not null, _rowsArea is null && _proposals.Count == 0), _items, _actions);
+            if (Pieces.SketchControls.Box is { } sketchBox)
+                _panels.Add(sketchBox);
             if (imagePanel is not null)
                 ImageWindow(imagePanel, displaySize);
             else

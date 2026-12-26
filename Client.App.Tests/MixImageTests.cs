@@ -216,7 +216,7 @@ public class MixImageTests
             Assert.All(sketchValues, value => Assert.NotNull(ui.ItemRectangle(value.Key)));
             Assert.All(values, value => Assert.Null(ui.ItemRectangle(value.Key)));
             // ADR-0120 (TASK-0347): the label of the plate, its caption and the row "Makes".
-            foreach (var item in new[] { WindowUi.PlateLabelItem, WindowUi.PlateCaptionItem, WindowUi.MakesItem })
+            foreach (var item in new[] { WindowUi.PlateLabelItem, WindowUi.PlateCaptionItem, SketchControls.MakesItem })
                 Assert.NotNull(ui.ItemRectangle(item));
         }
 

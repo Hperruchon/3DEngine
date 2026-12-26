@@ -36,7 +36,7 @@ internal sealed unsafe partial class WindowUi
         var (a, b) = chainOpen ? ("dx", "dy") : ("x", "y");
         // The key comes from the state that names the fields, not from the last frame: the host
         // opens the pad again in the frame of an apply, before the panel sees the new chain.
-        OpenPad(new NumericPad(NextPointLabel, _unit, new(a, "0"), new(b, "0")), values => new NextPointAction(values[0], values[1]), bySketch: true,
+        OpenPad(new NumericPad(_texts.Get("tool.next-point"), _unit, new(a, "0"), new(b, "0")), values => new NextPointAction(values[0], values[1]), bySketch: true,
             scope: PadScope.Chain, key: ChainKey(_activeKey, SketchToolKind.Line, chainOpen));
     }
 
@@ -168,7 +168,7 @@ internal sealed unsafe partial class WindowUi
         var left = 16f + _inset.X;
         var right = displaySize.X - 16f - _inset.Z;
         var top = compact && !portrait ? Math.Max(PanelTop, CommandBottom) : PanelTop;
-        if (_padBySketch && _sketchWindow is { } sketch)
+        if (_padBySketch && Pieces.SketchControls.Box is { } sketch)
         {
             if (right - (sketch.Z + 16f) >= PadLeast)
                 left = sketch.Z + 16f;

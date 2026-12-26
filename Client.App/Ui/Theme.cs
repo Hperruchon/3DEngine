@@ -27,6 +27,9 @@ internal static class Theme
         return parts.Sum(part => font.CalcTextSizeA(size, float.MaxValue, 0f, part).X) + ((parts.Length - 1) * ArrowWidth(font, size));
     }
 
+    // The reason of a refusal, as the engine and the language files give it. Its arguments can hold the name of a file.
+    internal static void Refusal(string reason) => ImGui.TextWrapped(reason);
+
     // A text with arrows on a draw list: each part as a text, and each arrow as a line with a head at the middle of the line.
     internal static void ArrowText(ImDrawListPtr list, ImFontPtr font, float size, Vector2 at, uint colour, string text)
     {
@@ -107,6 +110,7 @@ internal static class Theme
     // ADR-0108 items 2 and 5, as ImGui packs a colour: the accent of a control (an icon, the mark of the tool in use), and
     // the colour of the state "correct".
     internal const uint Accent = 0xFFFFEA30;        // #30eaff
+    internal const uint Wrong = 0xFF5C5CE8;         // #e85c5c
     internal const uint Correct = 0xFFBFF48C;       // #8cf4bf
 
     // ADR-0601: the sign of an answer that is refused, or of a line that fails, #ff8d84 of the accepted mock-up.
