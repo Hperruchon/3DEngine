@@ -19,7 +19,7 @@ public sealed class GetWiringStepsQueryHandler : IQueryHandler
 
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema>();
 
-    public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema> { ["steps"] = new("array"), ["sources"] = new("array"), ["lost"] = new("array") };
+    public IReadOnlyDictionary<string, FieldSchema> Result { get; } = new Dictionary<string, FieldSchema> { ["steps"] = new("array"), ["sources"] = new("array"), ["fuses"] = new("array"), ["motors"] = new("array"), ["lost"] = new("array") };
 
     public Query Create(QueryInput input) => new GetWiringStepsQuery { QueryId = input.QueryId };
 
@@ -27,11 +27,14 @@ public sealed class GetWiringStepsQueryHandler : IQueryHandler
     {
         var nets = ElectricNets.Of(document);
         var orders = ElectricCheck.PinOrders(document);
+        var wireSheets = ElectricCheck.WireSheets(document, nets);
         var roles = nets.Groups().ToDictionary(net => nets.Net(net[0]), net => net.Select(pin => nets.Pins[pin].Pin.Role).ToHashSet());
         var wires = nets.Wired.GroupBy(Hand).Select(step => new WiringStep(step.Select(Kind).MaxBy(kind => Array.IndexOf(Order, kind))!, null, null, null, null, [.. step.Select(Lead)]));
         return Task.FromResult(QueryHandlerResult.Success(new WiringStepsInfo(
             [.. nets.Parts.Select(AddressOf).OfType<WiringStep>().Concat(wires).OrderBy(step => Array.IndexOf(Order, step.Kind))],
             [.. nets.Parts.Where(part => part.IsSource).Select(SourceOf)],
+            [.. nets.Parts.Where(part => part.Kind == "fuse").Select(part => new WiringFuse(part.Id, part.Component.Name, Sure(part.Sheet.Number("amps")).Low))],
+            [.. nets.Parts.Where(part => part.Kind is "motor" or "stepper" or "servo").Select(part => new WiringMotor(part.Id, part.Component.Name))],
             [.. nets.Records.Except(nets.Wired.Select(wire => wire.Record)).Select(record => record.Id)])));
 
         // One move of the hands: a wire, a cable with all its wires, or one plug with all its pins.
@@ -47,7 +50,8 @@ public sealed class GetWiringStepsQueryHandler : IQueryHandler
                 : found.Contains("minus") ? "minus" : found.Contains("plus") || found.Contains("plusOut") ? "plus" : "signal";
         }
 
-        WiringLead Lead(WiredPins wire) => new(wire.Record.Id, wire.Record.Carrier, wire.Record.Color, WirePlan.LengthOf(document, wire.Record), End(wire.A), End(wire.B));
+        WiringLead Lead(WiredPins wire) => new(wire.Record.Id, wire.Record.Carrier, wire.Record.Color, WirePlan.LengthOf(document, wire.Record),
+            wire.Record.WireSheetId is { } id && wireSheets.TryGetValue(id, out var sheet) ? Sure(sheet.Number("coreMm2")).Low : null, End(wire.A), End(wire.B));
 
         WiringEnd End(PartPin pin)
         {
@@ -55,7 +59,7 @@ public sealed class GetWiringStepsQueryHandler : IQueryHandler
             var connector = parts.Connectors.FirstOrDefault(one => one.Id == pin.Pin.ConnectorId);
             var ids = connector?.PinIds ?? [pin.Pin.Id];
             // The two sides of a plug have the opposite order.
-            var cells = (connector?.ViewSide == "mating" ? ids.Reverse() : ids).Select(id => parts.Pins.First(one => one.Id == id)).Select(one => new WiringCell(one.Id, one.Number ?? one.Name ?? one.Id));
+            var cells = (connector?.ViewSide == "mating" ? ids.Reverse() : ids).Select(id => parts.Pins.First(one => one.Id == id)).Select(one => new WiringCell(one.Id, one.Number ?? one.Name ?? one.Id, one.Role));
             return new(pin.Part.Id, pin.Part.Component.Name, pin.Pin.Id, pin.Pin.Role, connector is null ? null : connector.Name ?? connector.Id, [.. cells],
                 ids.Count == 1 || connector!.ViewSide is not null && ElectricCheck.IsOrderSure(document, orders, pin.Part, connector));
         }
@@ -73,6 +77,8 @@ public sealed class GetWiringStepsQueryHandler : IQueryHandler
     {
         var (empty, full) = part.Kind == Battery ? ("voltsEmpty", "voltsFull") : ("voltsLow", "voltsHigh");
         var (low, high) = (part.Sheet.Number(empty), part.Sheet.Number(full));
-        return new(part.Id, part.Component.Name, low.IsSupposed ? null : low.Low, high.IsSupposed ? null : high.High);
+        return new(part.Id, part.Component.Name, Sure(low).Low, Sure(high).High);
     }
+
+    private static SheetNumber Sure(SheetNumber number) => number.IsSupposed ? default : number;
 }
