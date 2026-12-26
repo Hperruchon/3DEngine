@@ -1,7 +1,7 @@
 ---
 id: 1650
 title: Five faults of the register
-status: Active
+status: Done
 phase: P0.519
 opened: 2026-12-26
 depends-on: [1645]
@@ -31,13 +31,11 @@ writes:
     - docs/adr/0283-a-prism-in-a-passage-before-the-sweeps.md
     - docs/adr/0299-the-check-of-a-gap-and-what-is-a-wall.md
     - docs/adr/0304-the-round-of-an-edge.md
-    - docs/adr/README.md
     - docs/diagnostics.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/limits.md
     - docs/register.md
-    - docs/roadmap.md
     - eng/test-floor.txt
   delete: []
   forbid: []
@@ -75,7 +73,7 @@ The five entries leave the register, and each one has a test that fails without 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.780
 
 ## Method
 
@@ -92,3 +90,4 @@ Self-review: I read the diff of each file. The read found that the test of the b
 - 2026-12-26: a new size of a removed part is refused.
 - 2026-12-26: the review of `CheckFits` had two medium findings. The depth of the round faces of the other body counts beside the direction, and
   each side has its own gap, so a pin that is not in the middle gets its word. The five entries leave the register.
+- 2026-12-26: closed at the next free version, after 1296 tests with the hinge box.
