@@ -10,7 +10,7 @@ internal sealed class BendingTool
     // The arrow from its tail to its head, and the bar. Null for a part that is behind the eye or that nobody knows yet.
     public sealed record Marks((Vector2 Tail, Vector2 Head)? Push, (Vector2 Force, Vector2 Held)? Bar);
 
-    private const float Width = 2.5f, Head = 11f, End = 5f;
+    private const float Width = 2.5f, End = 5f;
 
     private Marks? _marks;
 
@@ -44,13 +44,7 @@ internal sealed class BendingTool
 
         if (_marks?.Push is not { } push)
             return;
-        var way = push.Head - push.Tail;
-        way = way.Length() > 1f ? Vector2.Normalize(way) : Vector2.UnitY;
-        var side = new Vector2(-way.Y, way.X);
-        var back = push.Head - (way * Head);
-        Theme.Cased(list, push.Tail, back, Theme.Accent, Width);
-        list.AddTriangleFilled(push.Head + (way * 2f), back + (side * (Head * 0.6f)) - (way * 1.5f), back - (side * (Head * 0.6f)) - (way * 1.5f), Theme.Casing);
-        list.AddTriangleFilled(push.Head, back + (side * (Head * 0.5f)), back - (side * (Head * 0.5f)), Theme.Accent);
+        Theme.ForceArrow(list, push.Tail, push.Head);
         Drawn++;
     }
 }

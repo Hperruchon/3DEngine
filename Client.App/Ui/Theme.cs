@@ -151,6 +151,19 @@ internal static class Theme
     // body.
     internal static uint Plate(float alpha) => ((uint)(alpha * 255f) << 24) | ((uint)Clear.B << 16) | ((uint)Clear.G << 8) | Clear.R;
 
+    // An arrow of a force on the drawing.
+    internal static void ForceArrow(ImDrawListPtr list, Vector2 tail, Vector2 head)
+    {
+        const float size = 11f;
+        var way = head - tail;
+        way = way.Length() > 1f ? Vector2.Normalize(way) : Vector2.UnitY;
+        var side = new Vector2(-way.Y, way.X);
+        var back = head - (way * size);
+        Cased(list, tail, back, Accent, 2.5f);
+        list.AddTriangleFilled(head + (way * 2f), back + (side * (size * 0.6f)) - (way * 1.5f), back - (side * (size * 0.6f)) - (way * 1.5f), Casing);
+        list.AddTriangleFilled(head, back + (side * (size * 0.5f)), back - (side * (size * 0.5f)), Accent);
+    }
+
     // ADR-0078 item 2 (TASK-0246): a mark of the viewport over a dark casing of 2 pixels on each side, so that it holds
     // its contrast on each face and on the clear.
     internal static void Cased(ImDrawListPtr list, Vector2 a, Vector2 b, uint colour, float width)

@@ -55,7 +55,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
-| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » est dans la fiche du couvercle ; le calcul passe par l'agent | Fenêtre et agent |
+| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |
 
 ## Assembler
 

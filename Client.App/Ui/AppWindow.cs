@@ -102,7 +102,7 @@ internal sealed class AppWindow : IDisposable
     public bool OverPanel(double x, double y)
         => Pieces.Covers(x, y)
             || PanelRectangles.Concat(FixedRectangles).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
-            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y) || Pieces.CatchTool.Covers(x, y);
 
     // Gives the samples of a window to the library, and returns the samples for the scene. An open pad, a page, a menu and a field keep the
     // keys for the whole frame in which they show, so an Escape that closes one of them reaches nothing else.
@@ -246,7 +246,7 @@ internal sealed class AppWindow : IDisposable
             Pieces.ImageControls.Draw(Pieces.ImageControls.Shown ? imagePanel : null, new(16f + _inset.X, PanelTop, _portrait ? displaySize.X - 16f - _inset.Z : CommandLeft(displaySize) - 12f, displaySize.Y - 16f - _inset.W, LeastControlHeight, _unit), ItemRectangles, _actions);
             if (Pieces.ImageControls.ImagesRectangle is { } images)
                 PanelRectangles.Add(images);
-            Pieces.AnswerCard.Keep(selectedBody is not null && (Pieces.SpaceBar.Current == Space.Make || Pieces.JointControls.Held(selectedBody.Id) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
+            Pieces.AnswerCard.Keep(selectedBody is not null && (Pieces.SpaceBar.Current == Space.Make || Pieces.JointControls.Held(selectedBody.Id) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id || Pieces.CatchTool.Body == selectedBody.Id) ? selectedBody.Id : null);
             if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. ItemRectangles.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value), .. Pieces.CheckList.Head is { } head ? [head] : Array.Empty<Vector4>()], [.. PanelRectangles, .. FixedRectangles], Phone, CameraGesture), _actions) is { } card) ItemRectangles[nameof(AnswerCard)] = card;
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) ItemRectangles[$"{nameof(AnswerCard)} {item}"] = box;
             if (Pieces.RemoveCard.Draw(Pieces.AnswerCard.Body is null ? selectedBody : null, displaySize, _inset, _actions, ItemRectangles) is { } question)

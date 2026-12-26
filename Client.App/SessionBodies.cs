@@ -461,12 +461,12 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
 
     // ADR-0199 item 5 (phase R23, TASK-0497): the drawing of a body turns by the unit quaternion about the pivot of a drag of the
     // turn handle. The engine does not change, and null gives the drawing back.
-    public void PreviewTurn(Guid bodyId, (double X, double Y, double Z) pivot, (double W, double X, double Y, double Z)? turn)
+    public void PreviewTurn(Guid bodyId, (double X, double Y, double Z) pivot, (double W, double X, double Y, double Z)? turn, System.Numerics.Vector3 shift = default)
     {
         if (_entities.TryGetValue(bodyId.ToString(), out var entity))
         {
-            entity.Transform = turn is { } q
-                ? TurnHandle.Preview(entity.Origin, pivot, q) with { Scale = entity.Transform.Scale }
+            entity.Transform = turn is { } q && TurnHandle.Preview(entity.Origin, pivot, q) is var turned
+                ? turned with { Scale = entity.Transform.Scale, Position = turned.Position + shift }
                 : entity.Transform with { Position = System.Numerics.Vector3.Zero, Rotation = System.Numerics.Quaternion.Identity };
             _unions = null;
         }

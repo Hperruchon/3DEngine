@@ -1,20 +1,42 @@
 ---
 id: 0692
 title: The card of the catch and the slider that tilts the box
-status: Active
+status: Done
 phase: B5.7
 opened: 2026-12-26
 depends-on: [0691]
 governed-by: [0814]
 writes:
   create:
+    - Client.App.Tests/CatchToolTests.cs
+    - Client.App/CatchCard.cs
+    - Client.App/CatchChecks.cs
+    - Client.App/Window/CatchTool.cs
+    - Client.App/WindowDispatch.Catch.cs
     - tasks/TASK-0692-catch-card.md
   modify:
+    - Client.App.Tests/LidTextsTests.cs
     - Client.App.Tests/MakingDialogsTests.cs
+    - Client.App.Tests/StartScreen.cs
+    - Client.App/LidArm.cs
+    - Client.App/LidPlan.cs
     - Client.App/MakingDialogs.cs
+    - Client.App/SceneRenderer.cs
+    - Client.App/SessionBodies.cs
+    - Client.App/SessionScreen.cs
+    - Client.App/Texts/en.json
+    - Client.App/Texts/fr.json
+    - Client.App/Ui/AppWindow.cs
+    - Client.App/Ui/Theme.cs
+    - Client.App/Window/BendingTool.cs
+    - Client.App/Window/WindowAction.cs
+    - Client.App/Window/WindowFrame.cs
     - Client.App/WindowDispatch.cs
+    - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md
     - docs/design/lane/done.json
+    - docs/fr/ce-que-l-app-sait-faire.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - eng/test-floor.txt
   delete: []
@@ -47,7 +69,7 @@ The engine says if a catch holds its lid (row S4.6), and the window did not show
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.812
 
 ## Method
 

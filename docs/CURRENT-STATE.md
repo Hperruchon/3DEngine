@@ -2045,4 +2045,10 @@ What is missing: no program uses it before S8.10. That row decides what the app 
 
 A review in two looks found false numbers at shallow grooves inside one brick. They have no number now, and the grooves are tests.
 
+## v0.812 — The card of the catch and « Pencher la boîte » (B5.7, TASK-0692)
+
+« Le cran tient-il ? » in the card of a closed lid opens the answer card with each state of `resistance.md`, A9, and a slider that turns the drawing of the box: the lid stays, trembles or slides out. The slider is for an empty box. Without a number it does not show. The first question of a lid is one saved step. The line « Préparation des fichiers… » stayed after a cancelled dialog: corrected. `Catch.LockDegrees` waits for the row B5.10, which shows a clip.
+
+Proofs, on Windows only: `CatchToolTests`, `MakingDialogsTests`, pictures at 1440 x 900, 384 x 823 and 360 x 640. The state of a stopped calculation has a test and no picture.
+
 New tests: 10. New diagnostic codes: none. Open findings: none.

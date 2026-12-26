@@ -212,6 +212,20 @@ internal sealed partial record LidPlan
 
     private static double[] Axis(int axis, int sign) => [axis == 0 ? sign : 0, axis == 1 ? sign : 0, axis == 2 ? sign : 0];
 
+    // Row B5.7: the way up of the opening and the way out of the lid, in the space of the scene.
+    public ((double X, double Y, double Z) Up, (double X, double Y, double Z) Out) Ways
+    {
+        get
+        {
+            var (axis, sign) = WayOf(CutForLidCommand.Slide);
+            var (up, way) = (Axis(Open, OpenSign), Axis(axis, sign));
+            return (Placements.Direction(Steps, up[0], up[1], up[2]), Placements.Direction(Steps, way[0], way[1], way[2]));
+        }
+    }
+
+    // The width of the two slits of the arms, or null for a lid with no catch.
+    public double? Slit => Loaded is { Held: true } ? Caught("slitWidth", SlitWidth) : null;
+
     private static string Face(int axis, int sign) => (sign < 0 ? "-" : "+") + "xyz"[axis];
 
     // The way of a lid that slides, and the side of a hinge, in the frame of the box.

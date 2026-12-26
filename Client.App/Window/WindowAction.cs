@@ -98,6 +98,11 @@ internal sealed record LidFieldAction(LidField Field) : WindowAction;
 internal sealed record LidChoiceAction(LidChoice Choice, LidField? Field = null, double Value = 0, bool Make = false) : WindowAction;
 internal sealed record TurnLidAction(bool Open) : WindowAction;
 internal sealed record CloseLidAction : WindowAction;
+internal sealed record CatchAction(Guid Body) : WindowAction;
+internal sealed record AddCatchAction : WindowAction;
+internal sealed record ChooseCatchMaterialAction(Guid Body) : WindowAction;
+internal sealed record TiltBoxAction(float Degrees) : WindowAction;
+internal sealed record FillingAction(bool Full, double? Percent = null) : WindowAction;
 internal sealed record HoleAction(Guid Body) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
 

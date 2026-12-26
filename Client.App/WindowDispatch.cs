@@ -175,6 +175,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         RepeatArm.End();
         HollowArm.End();
         RoundArm.End();
+        Catch.End();
         _line.Text = null;
     }
 
@@ -623,6 +624,22 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     JoinArm.End();
                     _line.Text = null;
                     break;
+                case CatchAction question:
+                    AskCatch(question.Body);
+                    break;
+                case TiltBoxAction tilt:
+                    Catch.Turn(tilt.Degrees);
+                    break;
+                case AddCatchAction:
+                    AddCatch();
+                    break;
+                case ChooseCatchMaterialAction choose:
+                    _actions.Select(choose.Body);
+                    _ui.Pieces.SpaceBar.Go(Space.Make);
+                    break;
+                case FillingAction filling:
+                    Fill(filling);
+                    break;
                 case LidAction lid:
                     OpenLid(lid.Body);
                     break;
@@ -741,6 +758,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         RepeatArm.End();
                         HollowArm.End();
                         RoundArm.End();
+                        Catch.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }
