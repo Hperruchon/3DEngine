@@ -249,6 +249,18 @@ public class MotorTests
         MotionCase.Judge("MOT-24.json", new() { [name + ": time"] = settled.Numbers![0], [name + ": speed"] = settled.Numbers[1] }, other + ": time", other + ": speed");
     }
 
+    // Row S4.3: a wheel of 1 kg.m2 waits 1 s, then it goes 1 rad in 3 s and comes back. In the first third it speeds up by 0.5 rad/s2 and needs 0.5 N.m. The motor gives
+    // 1 - speed / 0.8 N.m, so it is too weak above 0.4 rad/s, at 1.8 s, and its worst moment is at 0.5 rad/s, at 2 s. The way back is the same, and it does not count.
+    [Fact]
+    public void The_Load_Of_A_Motor_Has_Its_Instants()
+    {
+        var instants = LoadOf(With(Wheel(1), new JointMotor(0, new(0, 0), SpeedLine.Of(1, 0.8), JointOrder.Hold(0).Wait(1).GoTo(1, 3).GoTo(0, 3), ValueState.Typed)), 7).Instants;
+        Assert.Equal((2.0, 1.0, 1.8), (Math.Round(instants.Share!.Value, 4), Math.Round(instants.Highest, 6), Math.Round(instants.Over!.Value, 4)));
+
+        var strong = LoadOf(With(Wheel(1), new JointMotor(0, new(0, 0), SpeedLine.Of(2, 0.8), JointOrder.Hold(0).Wait(1).GoTo(1, 3), ValueState.Typed)), 4);
+        Assert.Null(strong.Instants.Over);
+    }
+
     // The leg of case MOT-25: three steps. The times are parts of one step.
     internal static readonly LinkedParts Leg = LinkedPartsTests.Leg(
         LinkedPartsTests.Bar(0.0496, 0.02) + new BodyMass(0.055, new(0.1, 0, 0), default), LinkedPartsTests.Bar(0.0496, 0.02));

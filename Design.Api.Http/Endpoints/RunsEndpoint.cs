@@ -8,6 +8,7 @@ using Design.Core;
 using Design.Core.Analysis;
 using Design.Core.Hosting;
 using Design.Core.Persistence;
+using Design.Values;
 using Microsoft.AspNetCore.Http;
 
 namespace Design.Api.Http.Endpoints;
@@ -16,6 +17,7 @@ namespace Design.Api.Http.Endpoints;
 //
 //   POST   /runs       { "query": string, "schemaVersion": integer, "parameters": object }  201 with the run
 //   GET    /runs/{id}  the state, the percent, the partial answer and the result
+//   GET    /runs/{id}?against={other}  the same, and what changed from the result of the other run (ADR-0408 item 4)
 //   DELETE /runs/{id}  stops the run, and gives its state
 //
 // A query is outside the log, and so is a run: nothing here changes the Document. On a host that sends the commands of an agent to its
@@ -82,9 +84,20 @@ internal static class RunsEndpoint
     }
 
     public static async Task<IResult> Get(string id, HttpContext context, DesignHost host)
-        => Guid.TryParse(id, out var known) && await host.Session.Runs.Get(known, context.RequestAborted).ConfigureAwait(false) is { } run
-            ? Results.Json(View(run), ApiJson.Options)
-            : NotFound(id);
+    {
+        async Task<CalculationRun?> Find(string text)
+            => Guid.TryParse(text, out var known) ? await host.Session.Runs.Get(known, context.RequestAborted).ConfigureAwait(false) : null;
+
+        if (await Find(id).ConfigureAwait(false) is not { } run)
+            return NotFound(id);
+        if (!context.Request.Query.TryGetValue("against", out var against))
+            return Results.Json(View(run), ApiJson.Options);
+        if (await Find(against.ToString()).ConfigureAwait(false) is not { } other)
+            return NotFound(against.ToString());
+        if (run.Result is not { } after || other.Result is not { } before || before.Query != after.Query)
+            return Failure(new(DiagnosticCodes.ApiRunCompare, "The two runs must be of one query, and each of them must have its result."), StatusCodes.Status409Conflict);
+        return Results.Json(View(run) with { Changes = View(ResultComparison.Of(before.Answer, after.Answer)) }, ApiJson.Options);
+    }
 
     public static IResult Stop(string id, DesignHost host)
         => Guid.TryParse(id, out var known) && host.Session.Runs.Stop(known) is { } run ? Results.Json(View(run), ApiJson.Options) : NotFound(id);
@@ -113,6 +126,27 @@ internal static class RunsEndpoint
             run.Result is { } result ? JsonElement.Parse(ResultText.Of(result)) : null,
             run.Error);
 
+    private static ChangesView View(ResultComparison changes)
+    {
+        static SideView? Side(ResultLine? line) => line is null ? null : new(Verdicts.Token(line.Verdict), line.Reason);
+
+        return new(
+            Verdicts.Token(changes.Before),
+            Verdicts.Token(changes.After),
+            [.. changes.Lines.Select(line => new LineView(line.Name, Side(line.Before), Side(line.After), [.. line.Numbers.Select(number =>
+                new NumberView((number.After ?? number.Before)!.Name, (number.After ?? number.Before)!.Unit, number.Before?.Value, number.After?.Value, number.Change))]))],
+            changes.NotCounted.Before,
+            changes.NotCounted.Now);
+    }
+
+    private sealed record ChangesView(string VerdictBefore, string VerdictAfter, IReadOnlyList<LineView> Lines, IReadOnlyList<string> NotCountedBefore, IReadOnlyList<string> NotCountedNow);
+
+    private sealed record LineView(string Name, SideView? Before, SideView? After, IReadOnlyList<NumberView> Numbers);
+
+    private sealed record SideView(string Verdict, string? Reason);
+
+    private sealed record NumberView(string Name, string Unit, double? Before, double? After, double? Change);
+
     private sealed record RunView(
         Guid Id,
         string Query,
@@ -125,7 +159,11 @@ internal static class RunsEndpoint
         string? NotSaved,
         JsonElement? Partial,
         JsonElement? Result,
-        ErrorDetail? Error);
+        ErrorDetail? Error)
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ChangesView? Changes { get; init; }
+    }
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record RunRequest(string? Query, int? SchemaVersion, Dictionary<string, JsonElement>? Parameters);

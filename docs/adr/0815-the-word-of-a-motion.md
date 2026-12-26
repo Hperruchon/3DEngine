@@ -75,3 +75,4 @@ Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the oth
 ## History
 
 - 2026-12-26 · TASK-1640 · Written.
+- 2026-12-26 · TASK-0823 · No decision changes. The worst line is first, and each late motor has its own runs, as item 3 says (ADR-0408).

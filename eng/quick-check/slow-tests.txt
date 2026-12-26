@@ -31,5 +31,8 @@ Design.Tests.Mechanics.Solids.ClosedSolidTests.A_thick_ball_has_the_stress_and_t
 Design.Tests.Objects.ObjectFileTests.A_Good_File_Has_The_Sizes_Of_The_Sheet_And_The_Known_Words_Of_Today | @design Design.Tests/Objects/Cases Design.Values/Library/material/pla-basic.json
 Design.Tests.Objects.ObjectFileTests.A_Planted_Fault_Gets_Its_Word_Or_Waits_For_A_Row | @design Design.Tests/Objects/Cases Design.Values/Library/material/pla-basic.json
 
+# The leg of the case MOT-25 with its two servos, from the commands to the word (row S4.3).
+Design.Tests.Mechanics.SeveralMotorsTests.The_Leg_Of_Case_MOT_25_Has_Its_Knee_First | Design.Mechanics/Motion Design.Mechanics/Motors Design.Core/Mechanics
+
 # The window.
 Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan

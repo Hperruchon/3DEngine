@@ -99,3 +99,4 @@ measure the two. A "Save as..." writes each result again while the commands wait
 - 2026-12-25 · TASK-0665 · Item 6: the start does not empty the folder of the working files any more (ADR-0205 item 4).
 - 2026-12-26 · TASK-1631 · No decision changes. The affects field names the key of the motion.
 - 2026-12-26 · TASK-1640 · No decision changes. The first query with a long form exists, and `GET /runs/{id}` gives the word of its answer.
+- 2026-12-26 · TASK-0823 · No decision changes. `GET /runs/{id}?against={other}` also gives what changed between two runs (ADR-0408).
