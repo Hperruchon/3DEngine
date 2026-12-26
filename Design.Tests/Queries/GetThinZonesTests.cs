@@ -325,6 +325,13 @@ public sealed class GetThinZonesTests
         Assert.InRange(tongue.BuckleLow!.Value, 0.7 * hinged * 1890 / 4, hinged * 1890 / 4);
         Assert.InRange(tongue.BuckleHigh!.Value, 4 * hinged * 2910, 1.5 * 4 * hinged * 2910);
         Assert.Equal([ThinZoneWords.CheckBending], tongue.BendReasons);
+
+        // The holder is a slim bar of 4 x 4 x 400 with still ends. The zone cannot carry more than a stiff bar on this spring: 4 G J / (S L).
+        using var fourth = new PlantedObjects();
+        var slim = await fourth.Joined(await fourth.Block(-4, 0, -180, 220, 0, 4), await fourth.Block(0, 100, 0, 40, 0, 2));
+        await Printed(fourth, slim);
+        var turning = Assert.Single((await Asked(fourth, slim)).Zones, one => Says(one) == "tongue 1: 100 x 40 x 2");
+        Assert.InRange(turning.BuckleLow!.Value, 1, 4 * 1890 / 2.7 * 0.1406 * 256 / (400 * 100));
     }
 
     [NativeManifoldFact]
@@ -383,6 +390,10 @@ public sealed class GetThinZonesTests
         await Holds("bridge 2: 200 x 10 x 4", 0.05, 9.9, 6.4, [-20, 20, -20, 20, -20, 0], [-5, 5, -2, 2, 0, 200], [-10, 10, -10, 10, 200, 210]);
         await Holds("bridge 2: 40 x 10 x 2", 0.2, 0.63, 0.41, [-20, 0, -10, 20, -10, 10], [0, 40, 0, 10, 0, 2], [40, 46, 0, 10, -2, 3]);
         await Holds("bridge 2: 120 x 20 x 2", 0.05, 8.57, 4.68, [0, 10, 0, 20, 0, 20], [10, 130, 0, 20, 0, 2], [130, 140, 0, 20, 0, 20]);
+        // The holder is long and low, so it bends more than the zone.
+        await Holds("bridge 2: 14 x 10 x 2", 0.05, 0.864, 0.564, [-10, 0, -115, 125, 0, 4], [0, 14, 0, 10, 0, 2], [14, 18, 0, 10, 0, 4]);
+        // One side of the ring is still, and the ring bends more than the panel.
+        await Holds("panel 4: 120 x 40 x 2", 0.2, 0.280, 0.182, [0, 120, 0, 40, 0, 2], [-8, 0, -8, 48, 0, 6], [120, 128, -8, 48, 0, 6], [0, 120, -8, 0, 0, 6], [0, 120, 40, 48, 0, 6]);
     }
 
     // Holders that touch the zone on 0.002 mm of its height hold nothing for sure.

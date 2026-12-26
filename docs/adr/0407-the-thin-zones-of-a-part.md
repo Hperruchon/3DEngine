@@ -52,13 +52,14 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 11. **The high side of a bridge is an arm with one free end.** The other holder can hang on a long or thin link. Such a link only adds stiffness to an arm that is held at
     its other end, so the arm with a free end is the limit for each link: F L^3 / (8 E I), and 1.1 of it for the root and the shear. This is the largest movement of the end
     under the center of the force. A link that is not in the center can also twist a wide arm, and one corner then moves more than the free arm: 1.13 times at a width of L, 1.41 times at
-    2 L. The high side has a term for this. The holder adds its bend for the whole force and its turn under the arm. One holder is still at its ends.
+    2 L. The high side has a term for this. The holder adds its bend for the whole force and its turn under the arm. One holder is
+    still at its two ends and does not turn there. The movement of this holder with the whole part is not in the numbers: `holder-moves` in `notCounted` says this.
 12. **A wide holder bends as a narrower one.** Only one fifth of its span counts as its width, and its bend counts 1.2 times. The series of a plate with a load on its free
     edge gives less than this for four widths, from 1/5 to 2.25 spans.
 
 13. **A panel has a bend only when thick material goes round it, with its four corners.** This ring has one height for the four sides and the corners, at least 2 h, and it touches
-    the panel. Without it the reason is `loose-holder`. One side of the ring is still at its corners. The other side can hang on the two sides beside it, so the high side adds the bend of
-    these two bars as arms.
+    the panel. Without it the reason is `loose-holder`. One side of the ring is still and does not turn, for example because its two corners are held on their full height. The other side can hang on the
+    two sides beside it, so the high side adds the bend of these two bars as arms. This is a trial and not a proof.
 
 ## Consequences
 
@@ -70,6 +71,10 @@ panel had random widths from h / 2, random heights, and ends that only one side 
 three widths also stay below the high side of a bridge. For a panel this is a trial and not a proof.
 
 **Bad:** a bridge that two solid walls hold has a high side of more than 50 times the bend with two held ends. The query does not know that both walls are stiff.
+
+**Bad:** the range does not contain the truth when the support is another one. A bridge of 40 x 40 x 2 with a holder of 4 x 6 that is held at one end only moves 0.939 mm at 1 N, and
+its high side is 0.565 mm. A tray of 60 x 60 x 2 with a ring of 3 x 16 that is held below one corner moves 0.371 mm, and its high side is 0.034 mm. Most of this is the movement of the
+whole part.
 
 **Good:** a judge made about 48,000 random plates and heaps of blocks. No clean zone had a false held side.
 
@@ -92,3 +97,5 @@ three widths also stay below the high side of a bridge. For a panel this is a tr
   items 2, 7 and 10 are corrected.
 - 2026-12-26 · TASK-0820 · The second look refused items 5, 10 and 11: a soft link gave a bend that was too small, and a search that stopped lost its zones. The three items are
   corrected and item 13 is new. The rule that measures the link is removed.
+- 2026-12-26 · TASK-0820 · The third look accepted the decision. Items 11 and 13 say now that the support is still and does not turn, and item 13 says that it is a trial. No law
+  changed.

@@ -248,7 +248,9 @@ refused, or an answer does not have its shape, the test fails.
 - **Read the thin zones of a body.** `GetThinZones` takes a `bodyId` and a `force` in newtons that is not required. Each zone has its `kind` (`plate`, `tongue`, `bridge`,
   `corner`, `wall`, `panel`), `heldEdges`, its sizes, its two faces and its `middle`. `bendLow` and `bendHigh` are the bend in mm when the force is spread on the face.
   `buckleLow` and `buckleHigh` are the force in newtons along the bar at which it goes out to the side. A null has its reason in `bendReasons` or `buckleReasons`. `loose-holder` says that no thick
-  material goes round the panel, so its holders can move one from the other. `notCounted` names what the numbers leave out: tell it to the person. The
+  material goes round the panel, so its holders can move one from the other. `notCounted` names what the numbers leave out: tell it to the person.
+  `holder-moves` in it says that the movement of the whole part is not in the numbers. They suppose one holder that is still at its ends, or one side of the ring that is still
+  and does not turn. If the part is held at another place, the zone can move more than `bendHigh`. The
   answer has no word, so do not say that a zone holds. `complete` false says that a zone can be missing. An empty list with `complete` false does not say that
   the body has no thin zone (ADR-0407).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the

@@ -182,7 +182,9 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
 - `GetThinZones` lists the flat thin zones of a body (ADR-0407). It gives a bend only for a rectangle that thick material holds on two opposite sides or on
   four, and no word. A wall of an open box, a zone with a hole, a slope, a step or a thin holder has a reason and no number. So has a
   panel with no ring of thick material round it. The high side of a zone between two holders is an arm with one free end, so it is far above the truth when
-  both holders are stiff. A round wall and a wedge are not
+  both holders are stiff. For a panel, the high side is a trial and not a proof.
+  The numbers of a bridge suppose one holder that is still at its two ends. Those of a panel suppose one side of the ring that is still and does not turn.
+  The movement of the whole part is not in them, so a part that is held at one corner can move more than the high side. A round wall and a wedge are not
   in the list.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).

@@ -86,16 +86,22 @@ An agent asks for the thin zones of a body, and gets each one with its faces, it
 - 2026-12-26: The second look found one high and one medium finding. The high side of a bridge is now an arm with one free end, a panel needs a ring of thick material, and a
   search that stops keeps its zones. The third look is next.
 - 2026-12-26: Main at v0.757 is in the branch. There are 123 commands and 55 queries, counted in the code.
+- 2026-12-26: The third look accepted ADR-0407, with two medium findings and one low finding. Each of the three small terms of the holders has a test now. The documents say which
+  support the numbers suppose.
 
 ## Outcome
 
-Open.
+Status: Open
 
 ## Method
 
-Self-review: a judge with its own model of blocks compared the list on 48,000 random bodies, each in one of three turns. It found one false held side beside an arm, and it is corrected: that
+Self-review: another agent looked three times. The first look found 1 critical, 1 high, 2 medium and 1 low finding. The second look found 1 high and 1 medium finding.
+The third look found 2 medium and 1 low finding. All are corrected, and the reviewer accepted ADR-0407 at the third look. The corrections of the third look had no further look.
+A judge with its own model of blocks compared the list on 48,000 random bodies, each in one of three turns. It found one false held side beside an arm, and it is corrected: that
 side is now `partly-held`. The second way for the plates is finite differences at five ratios. Five faults were planted and each one failed a test: a holder of 1.2 h,
 no `partly-held`, a series with no sign, a low side of 1/2, and a tongue with the ends of a bridge.
 After the second look, the seven bodies with a soft link failed on the old code with the numbers of the review, and they pass now. The judge for the new high sides is 420 random
 bodies in bricks with 27 nodes, and random springs in `PlateTests`.
 A floor with 2,500 pockets stops after 17 seconds with `complete` false and 334 MB.
+After the third look, each of three terms was set to 0 in turn, and one test failed each time: the ring of a panel, the bend of the holder of a bridge, and the turn of the
+holder in the low side of the buckling force. The truth of the holder comes from bricks with 27 nodes. The same bricks give 0.283 mm for the tray where the review has 0.280 mm.
