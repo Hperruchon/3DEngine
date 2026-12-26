@@ -70,6 +70,17 @@ internal static class SketchValues
                 number, Guid.Empty, sketch.SketchId, constraint.Id, label, line));
         }
 
+        // Row B2.11 (TASK-0679): a line between two edges has its size from the part. The person can type another one, so the size shows.
+        foreach (var line in sketch.Lines.Where(line => StickEdges.Held(sketch, line.Id) is not null))
+        {
+            if (PixelOf(points[line.Start].X, points[line.Start].Y) is not { } a || PixelOf(points[line.End].X, points[line.End].Y) is not { } b)
+                continue;
+            var (dx, dy) = (points[line.End].X - points[line.Start].X, points[line.End].Y - points[line.Start].Y);
+            var length = ShapeDrag.Clean(Math.Sqrt((dx * dx) + (dy * dy)));
+            var placed = EdgeValues.Outside(a, b, centre, outline);
+            values.Add(new EdgeValues.Value(Key(line.Id), $"{labels[line.Id]}  {EdgeValues.Exact(length)} {unit}", EdgeValues.Placed(placed), length, Guid.Empty, sketch.SketchId, line.Id, "Length", placed));
+        }
+
         return EdgeValues.Around(values, outline);
 
         // A distance of one line, or of two points (the two ends of a line are two points), measures between two points.

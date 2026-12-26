@@ -11,9 +11,9 @@ using Design.Kernel;
 namespace Design.Core.Queries;
 
 // ADR-0195 (phase K12a, TASK-0490): the travel of a pivot. The query turns the child of the joint and each body under it through
-// tight joints in memory, from the lower limit to the upper limit, and gives the first contact with a body that does not turn
-//. Each step uses + - * / and sqrt only, so each platform gives the same answer, and the query
-// writes nothing to the log.
+// tight joints in memory, from the lower limit to the upper limit, and gives the first contact with a body that does not turn.
+// ADR-0619 (row B5.11): the turn of a pivot is cells (TravelCells), and the way of a slider is an exact sweep. Each step uses + - * /
+// and sqrt only, so each platform gives the same answer, and the query writes nothing to the log.
 public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     public string QueryName => "CheckTravel";
@@ -24,7 +24,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
     public const double DefaultTolerance = LengthTolerance.Length;
 
     // ADR-0239 item 2 (phase P11e, TASK-0552, the answer of the owner of 2026-12-14): the most distance in millimetres that a point
-    // moves between two samples of a travel that moves a body of a joint pair.
+    // moves between two samples of a slider that moves a body of a joint pair.
     public const double JointStep = 1.0;
 
     // ADR-0616 item 7: the length in millimetres at which the halving of a joint overlap stops, so the place is right to 0.001 mm.
@@ -33,7 +33,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
     // ADR-0616 item 7: the length in millimetres after the start of an overlap at which the travel looks if the overlap grows.
     private const double Ahead = 0.05;
 
-    // Item 5: the most samples of one travel. A travel that needs more is refused, so it cannot hold the session.
+    // Item 5: the most samples of one slider. A travel that needs more is refused, so it cannot hold the session.
     internal const int SampleLimit = 4096;
 
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
@@ -60,6 +60,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             ["waitingJoints"] = new("array"),
             ["transmissions"] = new("array"),
             ["catches"] = new("array"),
+            ["verifiedTo"] = new("object"),
         };
 
     // Per ADR-0016.
@@ -131,7 +132,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         // ADR-0206 items 3 and 4 (phase K24, TASK-0493): the count of the pieces before the join, with the limit of the pair check;
-        // then each sample counts its tests as they run, with the limit of one check.
+        // then each exact test counts its work as it runs, with the limit of one check.
         var pieces = moving.Sum(m => (long)m.Shape.Polygons.Count) + still.Sum(s => (long)s.Solid.Polygons.Count);
         if (pieces > CheckInterferenceQueryHandler.PieceLimit)
             return Refused(DiagnosticCodes.CheckWorkLimit, $"The travel holds {pieces} pieces of its bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0206 item 4).");
@@ -228,7 +229,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             ];
         }
 
-        var (lower, upper) = (Unit(limits.Lower.Cos, limits.Lower.Sin), Unit(limits.Upper.Cos, limits.Upper.Sin));
+        var (lower, upper) = (Turns.Unit((limits.Lower.Cos, limits.Lower.Sin)), Turns.Unit((limits.Upper.Cos, limits.Upper.Sin)));
 
         // Item 3: the radius is the largest distance of a vertex that turns from the axis of the pivot, with a margin for the
         // rounding of the doubles.
@@ -254,57 +255,43 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var radius = Math.Sqrt(squared);
         var bound = (radius * (1 + 1e-9)) + 1e-9;
 
-        // Item 3: the smallest gap of a pair at a value of the joint. The first sample also finds an overlap, which has the gap 0;
-        // after it a contact comes before an overlap, because no step passes a gap. ADR-0206 item 3: a sample whose tests pass the
-        // limit of one check gives null. ADR-0239 item 2: a joint pair whose overlap is thicker than the global length value gives
-        // the gap 0 at each sample; its contact gives no gap.
-        (double Gap, Guid Moving, Guid Still, bool Joint)? Sample((double C, double S) value, bool first)
+        // ADR-0619 item 1: the two bodies of a pair at the lower limit. A body inside another one has no face that meets, so the exact overlap of each
+        // pair comes first. The bodies of a joint may touch, so only an overlap thicker than a contact counts there.
+        var work = new NearestPoints.WorkCount(travel.WorkLimit);
+        QueryHandlerResult PastLimit() => Failure(DiagnosticCodes.CheckWorkLimit, $"One test of the travel passed the limit of {travel.WorkLimit} tests of the pieces of its bodies (ADR-0206 item 3).");
+        TravelInfo Contact((double C, double S) value, Guid movingId, Guid stillId, double gap, int samples)
+            => new(joint.Id, false, Value(value), movingId, stillId, gap, samples, radius, tolerance, Value(lower), Value(upper));
+        if (work.Add(pairs.Count + jointPairs.Count))
+            return PastLimit();
+        switch (JointOverlap(jointPairs, start, work, ct))
         {
-            var placed = At(Value(value));
-            var work = new NearestPoints.WorkCount(travel.WorkLimit);
-            switch (JointOverlap(jointPairs, placed, work, ct))
-            {
-                case null:
-                    return null;
-                case ({ } overlapMoving, { } overlapStill):
-                    return (0, overlapMoving, overlapStill, true);
-            }
-
-            var best = (Gap: double.PositiveInfinity, Moving: Guid.Empty, Still: Guid.Empty, Joint: false);
-            foreach (var group in pairs.GroupBy(pair => pair.Moving.Body.Handle.Id))
-            {
-                var shape = group.First().Moving.Shape;
-                var part = Of(group.Key, Placements.Apply(placed[group.Key], shape));
-                foreach (var (_, other) in group)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    var overlap = false;
-                    if (first && ShareVolume(part, other))
-                    {
-                        var (done, solid) = CheckInterferenceQueryHandler.Boolean(count => PlanarBoolean.Intersect(part.Solid, other.Solid, count, ct), work);
-                        if (!done)
-                            return null;
-                        overlap = solid is not null;
-                    }
-
-                    double gap;
-                    if (overlap)
-                        gap = 0;
-                    else if (NearestPoints.Nearest(part.Tree, other.Tree, work, ct) is { } near)
-                        gap = Math.Sqrt(near.Squared.ToDouble());
-                    else
-                        return null;
-                    if (gap < best.Gap)
-                        best = (gap, group.Key, other.Id, false);
-                }
-            }
-
-            return best;
+            case null:
+                return PastLimit();
+            case ({ } movingId, { } stillId):
+                return Success(Contact(lower, movingId, stillId, 0, 1));
         }
 
-        // Items 3 and 4: the conservative advance. At each sample the gap g bounds the turn to the next sample: each point that
-        // turns moves at most the radius times the chord of the step, so a step whose chord times the bound is below g passes no
-        // contact. The step is the rest of the travel, halved until it is not above a half turn and its chord is small enough.
+        var bodies = new List<TravelCells.BodyPair>();
+        var placed = moving.ToDictionary(m => m.Body.Handle.Id, m => Of(m.Body.Handle.Id, Placements.Apply(start[m.Body.Handle.Id], m.Shape)));
+        foreach (var (turning, other) in pairs)
+        {
+            ct.ThrowIfCancellationRequested();
+            var part = placed[turning.Body.Handle.Id];
+            if (ShareVolume(part, other))
+            {
+                var (done, solid) = CheckInterferenceQueryHandler.Boolean(count => PlanarBoolean.Intersect(part.Solid, other.Solid, count, ct), work);
+                if (!done)
+                    return PastLimit();
+                if (solid is not null)
+                    return Success(Contact(lower, part.Id, other.Id, 0, 1));
+            }
+
+            bodies.Add(new(part.Solid, other.Solid, Joint: false));
+        }
+
+        bodies.AddRange(jointPairs.Select(pair => new TravelCells.BodyPair(placed[pair.Moving.Body.Handle.Id].Solid, pair.Still.Solid, Joint: true)));
+        List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> each = [.. pairs, .. jointPairs];
+
         // Finding E259 of the third codebase review of 2026-11-28 (TASK-0498): the turn from the lower to the upper limit in exact
         // numbers, as JointTree.InLimits takes it. When it is below a half turn and the doubles of the first rest round to a turn
         // just below a whole turn, the rest is below the rounding, so no travel is left (ADR-0195, History).
@@ -316,55 +303,48 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         // ADR-0616 item 7: the middle of the turn between two values, or null when no point goes more than the length between them.
         (double C, double S)? Middle((double C, double S) from, (double C, double S) to, double length)
         {
-            var turn = Divide(to, from);
-            return !Beyond(turn) && Chord(turn) * bound <= length ? null : Unit(Multiply(from, Half(turn)));
+            var turn = Turns.Divide(to, from);
+            return !Turns.Beyond(turn) && Turns.Chord(turn) * bound <= length ? null : Turns.Unit(Turns.Multiply(from, Turns.Half(turn)));
         }
 
-        var value = lower;
-        var clear = new List<(double C, double S)>();
-        for (var samples = 1; ; samples++)
+        // Finding E264 of the codebase review of 2026-11-29 (TASK-0502): the other direction of E259. When the exact turn is
+        // beyond a half turn and the doubles of the turn round to a turn at or just above zero, the travel is a turn just
+        // below a whole turn, which starts with a half turn (ADR-0195, History).
+        var range = Turns.Divide(upper, lower);
+        if (!belowHalf && range.C > 0 && !Turns.Beyond(range))
+            range = (1, -double.Epsilon);
+        else if (upper == lower || (range.S == 0 && range.C > 0) || (belowHalf && range.C > 0 && Turns.Beyond(range)))
+            range = (1, 0);
+
+        // ADR-0619 items 2 to 6: the turn as cells.
+        (double C, double S) From((double C, double S) turn) => Turns.Unit(Turns.Multiply(lower, turn));
+        var cells = TravelCells.Run(
+            bodies, (ox, oy, oz), (nx, ny, nz), range, tolerance,
+            (pair, turn) =>
+            {
+                var tests = new NearestPoints.WorkCount(travel.WorkLimit);
+                return JointOverlap([each[pair]], At(Value(From(turn))), tests, ct) is { } overlap ? (overlap.Moving is not null, tests.Used) : null;
+            },
+            travel.CellLimit, travel.DistanceLimit, ct);
+        if (cells.Refused)
+            return PastLimit();
+        if (cells.Free)
+            return Success(new TravelInfo(joint.Id, true, null, null, null, null, cells.Cells + 1, radius, tolerance, Value(lower), Value(upper)));
+
+        // ADR-0619 item 7: a limit was reached, so the travel is proved only up to a value of the joint.
+        var verified = cells.Done == cells.Place ? null : Value(From(cells.Done));
+        if (cells.Place is not { } touch)
+            return Success(new TravelInfo(joint.Id, null, null, null, null, null, cells.Cells + 1, radius, tolerance, Value(lower), Value(upper)) { VerifiedTo = verified });
+        var (value, first, second) = (From(touch), each[cells.Pair].Moving.Body.Handle.Id, each[cells.Pair].Still.Id);
+        if (cells.Pair >= pairs.Count)
         {
-            if (samples > SampleLimit)
-                return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel needs more than {SampleLimit} samples at the tolerance {tolerance} mm (ADR-0195 item 5).");
-            if ((pairs.Count + jointPairs.Count == 0 ? (double.PositiveInfinity, Guid.Empty, Guid.Empty, false) : Sample(value, samples == 1)) is not var (gap, movingId, stillId, overlaps))
-                return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {travel.WorkLimit} tests of the pieces of its bodies (ADR-0206 item 3).");
-            if (overlaps)
-            {
-                if (FirstOverlap(clear, value, (movingId, stillId), Middle, turn => At(Value(turn)), jointPairs, travel.WorkLimit, ct) is not var (place, one, other))
-                    return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {travel.WorkLimit} tests of the pieces of its bodies (ADR-0206 item 3).");
-                (value, movingId, stillId) = (place, one, other);
-            }
-
-            if (gap <= tolerance)
-                return Success(new TravelInfo(joint.Id, false, Value(value), movingId, stillId, gap, samples, radius, tolerance, Value(lower), Value(upper)));
-            clear.Add(value);
-
-            var rest = Divide(upper, value);
-
-            // Finding E264 of the codebase review of 2026-11-29 (TASK-0502): the other direction of E259. When the exact turn is
-            // beyond a half turn and the doubles of the first rest round to a turn at or just above zero, the travel is a turn just
-            // below a whole turn, which starts with a half turn (ADR-0195, History).
-            var nearWhole = samples == 1 && !belowHalf && rest.C > 0 && !Beyond(rest);
-            if (nearWhole)
-                rest = (1, -double.Epsilon);
-            else if ((rest.S == 0 && rest.C > 0) || value == upper || (samples == 1 && belowHalf && rest.C > 0 && Beyond(rest)))
-                return Success(new TravelInfo(joint.Id, true, null, null, null, null, samples, radius, tolerance, Value(lower), Value(upper)));
-
-            var step = rest;
-            var whole = true;
-            var allowed = gap * (1 - 1e-9) / bound;
-
-            // ADR-0239 item 2: with a joint pair, no point turns more than JointStep between two samples.
-            if (jointPairs.Count > 0)
-                allowed = Math.Min(allowed, JointStep / bound);
-            while (Beyond(step) || Chord(step) > allowed)
-            {
-                step = Half(step);
-                whole = false;
-            }
-
-            value = whole ? upper : Unit(Multiply(value, step));
+            List<(double C, double S)> clear = [lower, .. cells.Clear.Select(From)];
+            if (FirstOverlap(clear, value, (first, second), Middle, turn => At(Value(turn)), jointPairs, travel.WorkLimit, ct) is not var (place, one, other))
+                return PastLimit();
+            (value, first, second) = (place, one, other);
         }
+
+        return Success(Contact(value, first, second, cells.Gap, cells.Cells + 1) with { VerifiedTo = verified });
     }
 
     // ADR-0196 items 2 and 3 (phase K12b, TASK-0491): the exact sweep of a slider. The bodies that move go along the normal n of the
@@ -639,42 +619,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
 
     private static (Guid, Guid) Key(Guid a, Guid b) => a.CompareTo(b) < 0 ? (a, b) : (b, a);
 
-    private static (double C, double S) Unit(double c, double s)
-    {
-        var r = Math.Sqrt((c * c) + (s * s));
-        return (c / r, s / r);
-    }
-
-    private static (double C, double S) Unit((double C, double S) turn) => Unit(turn.C, turn.S);
-
     private static JointValue Value((double C, double S) turn) => new(turn.C, turn.S, 0);
-
-    private static (double C, double S) Multiply((double C, double S) a, (double C, double S) b)
-        => ((a.C * b.C) - (a.S * b.S), (a.C * b.S) + (a.S * b.C));
-
-    // The turn a after the turn b is taken back: a times the conjugate of b.
-    private static (double C, double S) Divide((double C, double S) a, (double C, double S) b)
-        => ((a.C * b.C) + (a.S * b.S), (a.S * b.C) - (a.C * b.S));
-
-    // True for a turn of more than a half turn, or of a half turn.
-    private static bool Beyond((double C, double S) turn) => turn.S < 0 || (turn.S == 0 && turn.C < 0);
-
-    // The chord of a turn of a length of one, with no cancellation for a small turn.
-    private static double Chord((double C, double S) turn) => Math.Sqrt(((1 - turn.C) * (1 - turn.C)) + (turn.S * turn.S));
-
-    // The half of a turn from 0 to 360 degrees: a turn from 0 to 180 degrees. A turn below 90 degrees uses s / (2 c') for the
-    // sine, so a small turn keeps its bits.
-    private static (double C, double S) Half((double C, double S) turn)
-    {
-        if (turn.C >= 0 && turn.S >= 0)
-        {
-            var c = Math.Sqrt((1 + turn.C) / 2);
-            return (c, turn.S / (2 * c));
-        }
-
-        var cosine = Math.Sqrt(Math.Max(0, (1 + turn.C) / 2));
-        return (Beyond(turn) ? -cosine : cosine, Math.Sqrt(Math.Max(0, (1 - turn.C) / 2)));
-    }
 
     private static QueryHandlerResult Success(TravelInfo info) => QueryHandlerResult.Success(info);
 

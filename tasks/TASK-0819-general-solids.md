@@ -86,6 +86,7 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 - 2026-12-26: the list of the code that waits for row S8.10 has FlatSides. The reviewer has a second look at the high finding.
 - 2026-12-26: merged main at v0.746: one conflict in the list of the choices, both sides stay. The row closes at v0.747. 40 new tests.
 - 2026-12-26: the second look accepted the correction of the first high finding, and found two more: a cut with no end (older) and an exception on a triangle with no plane (new). Both are corrected, with their tests. A brick with more than 300 cuts, one in the other, has the reason `TooManyFaces`. 1092 bars with a cut corner: no crash, 15 with a reason.
+- 2026-12-26: merged main at v0.748: conflicts in the list of the choices, the page of the stage and the test floor. Both sides stay. The row closes at v0.749. 44 new tests.
 
 ## Outcome
 

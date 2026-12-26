@@ -200,7 +200,7 @@ names. Do not read all of them.
 | [0192](0192-the-bodies-of-the-snapshot-and-of-the-check-in-the-order-of-the-log.md) | The snapshot of the events and CheckInterference give the live bodies in the order of the log | Accepted | Contracts, events, assembly | 0012, 0182, 0189 | — |
 | [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231, 0232, 0235, 0237, 0249, 0259, 0807 |
 | [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Amended | Contracts, geometry, assembly | 0182, 0193 | 0227, 0239, 0807 |
-| [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206, 0239, 0807 |
+| [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206, 0239, 0619, 0807 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Amended | Kernel, queries, assembly | 0195 | 0206, 0239, 0611 |
 | [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Amended | Contracts, export, assembly | 0048 | 0401 |
 | [0198](0198-the-hole-command.md) | The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log | Accepted | Kernel, commands | — | — |
@@ -211,7 +211,7 @@ names. Do not read all of them.
 | [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Amended | Drawing, queries, agent | 0159 | 0258 |
 | [0204](0204-the-command-line-on-a-document-file-and-one-backend-choice.md) | The command line on a document file, an unknown command name through the bus, and one choice of the backend | Accepted | Command line, hosts | — | — |
 | [0205](0205-project-files-on-the-phone.md) | Project files on the phone through a private working file | Amended | Persistence, phone | 0102 | 0605 |
-| [0206](0206-the-pair-check-of-bodies-with-holes.md) | The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run | Amended | Kernel, queries, assembly | 0182, 0188, 0195, 0196, 0200 | 0611 |
+| [0206](0206-the-pair-check-of-bodies-with-holes.md) | The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run | Amended | Kernel, queries, assembly | 0182, 0188, 0195, 0196, 0200 | 0611, 0619 |
 | [0207](0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md) | The geometry and the physics of a motion, and the two hexapod robots as validation cases | Amended | Assembly, simulation | 0126, 0157 | 0288, 0600 |
 | [0208](0208-the-four-supported-platforms-of-a-replay.md) | The four supported platforms of a replay and the proof of each one | Amended | Determinism, charter | 0061 | 0288 |
 | [0209](0209-the-connector-of-a-mesh-body.md) | The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body | Amended | Contracts, assembly | 0083, 0157, 0193 | 0228 |
@@ -244,7 +244,7 @@ names. Do not read all of them.
 | [0236](0236-a-boolean-that-breaks-the-tree-of-the-joints-is-refused.md) | A boolean that would break the tree of the joints is refused | Amended | Assembly, joints | 0227 | 0237 |
 | [0237](0237-several-parent-joints-of-a-body.md) | Several parent joints of a body | Amended | Assembly, joints | 0157, 0193, 0235, 0236 | 0240 |
 | [0238](0238-the-dispatch-of-the-window-in-a-class-that-a-test-drives.md) | The dispatch of the window is in a class that a test drives | Accepted | Desktop, tests | — | — |
-| [0239](0239-the-overlap-of-a-joint-pair-is-a-fault.md) | The overlap of a joint pair is a fault | Amended | Assembly, checks | 0157, 0182, 0194, 0195, 0196, 0210, 0215 | 0616, 0618 |
+| [0239](0239-the-overlap-of-a-joint-pair-is-a-fault.md) | The overlap of a joint pair is a fault | Amended | Assembly, checks | 0157, 0182, 0194, 0195, 0196, 0210, 0215 | 0616, 0618, 0619 |
 | [0240](0240-the-gizmo-of-a-held-body-and-its-status.md) | The gizmo of a held body and its status | Amended | Assembly, window | 0038, 0199, 0229, 0232, 0237 | 0241, 0601 |
 | [0241](0241-a-drag-of-a-held-body-along-its-free-motions.md) | A drag of a held body along its free motions | Amended | Assembly, window | 0026, 0038, 0199, 0240 | 0309 |
 | [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243, 0248 |
@@ -378,3 +378,4 @@ Removed numbers: 0003, 0011.
 | [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Accepted | Contracts, geometry, assembly | 0239 | — |
 | [0617](0617-the-mirror-of-a-body.md) | The mirror of a body is a new part that follows its source, or the second half of one body | Accepted | Contracts, geometry | 0262 | — |
 | [0618](0618-the-catch-of-the-lid-that-slides.md) | A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way | Accepted | Contracts, geometry, assembly | 0200, 0239 | — |
+| [0619](0619-the-turn-of-a-pivot-as-cells.md) | The travel of a pivot is cells of the turn, and a range is free only by a proof | Accepted | Kernel, queries, assembly | 0195, 0206, 0239 | — |

@@ -73,7 +73,9 @@ Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mi
 
 The start sheet has two examples: a linear axis and an arm of two pivots. The box with a lid waits for row B5.3. The examples have no motor, and only their joints place their parts.
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
-needs the choice of the plane. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
+needs the choice of the plane. An end of an outline within 12 points of an edge or of the middle of the face takes this place and follows the part.
+The centre of a circle on the middle takes the place and does not follow the part: no constraint of today keeps it, and the window says it. An edge that
+the solver cannot hold gives an outline that does not follow, and the window says it too. A part made from an outline that sticks on all its sides has no label of its width. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
 « Ouvrir un fichier » opens a project. An STL file enters by the command field and by the command line, because the owner asked for two actions (ADR-0224).
 
 "Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
@@ -120,8 +122,11 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks say that the shape lets the lid pass, not that the
 arms hold it (row B5.6). For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
-box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. An overlap that starts and ends between two samples, at most 1 mm
-apart, is not found. When the two bodies share a thin layer along the way, the place can be up to 1 mm late or 0.05 mm early.
+box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
+apart, is not found. For a pivot, the two bodies of the joint can overlap by a mean thickness of up to 0.02 mm with no word (ADR-0619). If their faces are in one plane, an overlap
+that starts and ends in less than 1 mm of travel is not found. Two wide round faces that turn on each other take long: 45 s at a radius of 200 mm on the PC. When the two bodies share a thin layer along the way, the
+place can be up to 1 mm late or 0.05 mm early. A pivot whose travel needs more than 100,000 cells or 1,000,000 distances is "not verified", with the value up to which it is proved. A body that
+lies on another one at a limit of the pivot, as a closed lid on its box, and that goes away from it in at most 1 mm of travel, is free there.
 
 **Promise 9, nothing in silence.**
 

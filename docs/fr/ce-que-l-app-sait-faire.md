@@ -31,6 +31,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Boîte, cylindre, cône, sphère, tore | Fenêtre |
 | Esquisse avec lignes, arcs, cercles et contraintes, puis extrusion | Fenêtre |
 | Réunir deux pièces, en couper une avec l’autre, ou garder leur partie commune | Fenêtre |
+| Un contour dessiné sur une face se colle aux bords et au milieu, puis grandit avec la pièce | Fenêtre |
 | Percer une pièce : dessiner un cercle dessus, puis « Percer » | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |
@@ -77,6 +78,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Fonction | Où |
 |---|---|
 | Deux pièces qui se traversent, à l'arrêt ou pendant un mouvement | Fenêtre |
+| Le tour d'une charnière, d'une limite à l'autre, en quelques secondes : libre, l'angle du premier contact, ou « pas vérifié » avec l'angle déjà vérifié | Fenêtre |
 | Paroi trop fine, avec sa place sur la pièce | Fenêtre |
 | Jeu trop petit entre deux pièces | Agent |
 | Jeu entre deux faces plates, ou entre un trou et son axe, selon sa fonction (poser, glisser, tourner, centrer) : la réponse, et le choix de la fonction en touchant les deux faces | Fenêtre |

@@ -299,6 +299,9 @@ internal sealed class StepTexts
         ArgumentNullException.ThrowIfNull(values);
         foreach (var sketch in sketches)
         {
+            // Row B2.11: a line between two edges gets its first size.
+            if (values.Count > 0 && StickEdges.Held(sketch, constraint) is not null)
+                return $"{SketchText.Labels(sketch)[constraint]} = {SketchText.Short(values[0])}";
             if (sketch.Constraints.FirstOrDefault(candidate => candidate.Id == constraint) is not { } found)
                 continue;
             var label = SketchText.Labels(sketch)[constraint];

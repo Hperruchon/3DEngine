@@ -1055,9 +1055,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 break;
             case SetConstraintValueAction value:
                 var valueCommand = Guid.NewGuid();
-                if (StepTexts.ValueText(_sketches.Live, value.Constraint, value.Values) is { } valueText)
+                var valueText = StepTexts.ValueText(_sketches.Live, value.Constraint, value.Values);
+                if (valueText is not null)
                     _steps.Expect(valueCommand, valueText);
-                _ui.EndPad(sketch.SetValue(value.Constraint, value.Values, valueCommand));
+                _ui.EndPad(sketch.SetValue(value.Constraint, value.Values, valueCommand, (commands, group) => _steps.ExpectGroup(commands, group, valueText)));
                 _steps.Forget();
                 break;
             case MoveSketchPointAction move:
