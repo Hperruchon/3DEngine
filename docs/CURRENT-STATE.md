@@ -1887,3 +1887,18 @@ The row S6.9 is cut. The stepper stays in S6.9, because its curve needs a new ta
 
 New tests: 11 cases. New diagnostic codes: none. Android: not verified yet. The proof on GitHub comes with the next run of `main`.
 The review found a false "good" for a motion that starts after a long stop, and four smaller faults. All are corrected.
+
+## v0.794 — The layers of a print count in the calculation of a whole part (S8.7, TASK-1666)
+
+`Layers.cs` gives a whole part the stiffness of a print in a known direction. With an unknown direction it takes the softest even material, and the largest use of the strength over all
+directions (ADR-0831). A strength that nobody knows or confirmed gives no number.
+
+Case SOL-35 holds. Another agent calculated it again with its own program, and found no fault here. No program uses the code before S8.10. New tests: 11. New diagnostic codes: none. Open findings: none.
+
+## v0.795 — The forces of a motion on one part, and a part that nothing holds (S8.8, TASK-1667)
+
+`PartForces.cs` gives what the joints, the contacts and the air do to one part, at ten instants at most. `FreePart.cs` adds the forces of the mass, thus a thrown bar that turns has reactions
+of zero within 1e-6 and the known inner force (ADR-0832). An unknown force or a shock gives no number. `CheckMotion` did not change.
+
+The review found that an unconfirmed spring or friction did not reach the state of the forces, which could become a false "good" later. It is corrected, with a test case, and no agent read the
+correction. "The same instants on two devices" follows from the operations: only Windows ran it. New tests: 6. New diagnostic codes: none. Open findings: none.

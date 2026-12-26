@@ -1,7 +1,7 @@
 ---
 id: 1667
 title: The forces of a motion on one part, and a part that nothing holds
-status: Active
+status: Done
 phase: S8.8
 opened: 2026-12-26
 depends-on: [1652, 1666]
@@ -41,9 +41,9 @@ A strength check can read the forces of a motion on one part, and calculate the 
 - The question and the word: S8.10. A change of `CheckMotion`: none.
 
 ## Acceptance criteria
-- [ ] A thrown bar that turns has reactions of zero within 1e-6 and the known inner force.
-- [ ] A joint gives opposite forces to its two parts, each in its own frame.
-- [ ] An unknown force or a shock gives no number.
+- [x] A thrown bar that turns has reactions of zero within 1e-6 and the known inner force.
+- [x] A joint gives opposite forces to its two parts, each in its own frame.
+- [x] An unknown force or a shock gives no number.
 
 ## Progress
 - 2026-12-26: the code and its tests.
@@ -51,9 +51,10 @@ A strength check can read the forces of a motion on one part, and calculate the 
 - 2026-12-26: `MachineInstant` has this name because row S6.5 brought a `MotionInstant` for the motors.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.796
 
 ## Method
 Mechanical: the inner force of a turning bar, by hand, and a link on a pivot, by hand.
 Judgement: the ten instants are a choice and not a proof (ADR-0832 item 3).
-Self-review: not done yet.
+Self-review: another agent found one high fault, the lost state of a spring or a friction. It is corrected, with a test case. It calculated the thrown bar again.
+Weakest: no agent read the correction, and no judge of a second way ran the free part on cut bricks.
