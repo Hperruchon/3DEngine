@@ -74,6 +74,9 @@ public sealed class FloorRecordTests
         var body = await Box(session);
         await Applied(session, Floor(height: 0.1 + 0.2, x: 0.1));
         await Applied(session, Wheel(body, "rubber", radius: 20.1));
+        // The independent copy of a body with no contact shape has none. The open below runs this step again.
+        var free = await Applied(session, new MakeIndependentCommand { BodyId = await Applied(session, Copy(await Box(session), 50)) });
+        Assert.Null(await Of(session, free));
         var shape = (await Of(session, body))!;
         Assert.Equal(new ContactShapeRecord(body, "wheel", new(1, 2, 3), new(0, 1, 0), 20.1, 8, "rubber", shape.Shape.Geometry), shape.Shape);
         Assert.Equal((false, true), (shape.OfSource, shape.IsCurrent));
@@ -227,6 +230,25 @@ public sealed class FloorRecordTests
         Assert.Equal(expected ?? "pla", Assert.Single((await FloorOf(session)).Contacts).Surface);
     }
 
+    // The ball of the second body is not lost in silence: its numbers stay, and the answer says that they are old.
+    [NativeManifoldTheory]
+    [InlineData(null, null, null)]
+    [InlineData("rubber", "rubber", "rubber")]
+    [InlineData("rubber", "wood", "unknown")]
+    public async Task A_Union_Keeps_The_Numbers_Of_Its_Foot(string? leg, string? foot, string? expected)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var (one, two) = (await Box(session), await Box(session, 25));
+        if (leg is not null)
+            await Applied(session, Faces(one, leg));
+        await Applied(session, Wheel(two, foot));
+        var made = (await Of(session, await Applied(session, new UnionCommand { FirstBodyId = one, SecondBodyId = two })))!;
+        Assert.Equal((one, "wheel", 20.0, expected, false), (made.Shape.BodyId, made.Shape.Kind, made.Shape.Radius, made.Shape.Surface, made.IsCurrent));
+        await Applied(session, new UndoCommand());
+        Assert.True((await Of(session, two))!.IsCurrent);
+    }
+
     // The words of DAT-113 with the sheets of the library: the project gives the friction, and MachineStand gives the word.
     [Fact]
     public async Task The_Pair_Of_DAT_113_Decides_And_Never_A_Near_One()
@@ -279,6 +301,10 @@ public sealed class FloorRecordTests
         Holds("PLA on PLA: good up to", Until(pla, Verdict.Good));
         Says("PLA on PLA, 5 degrees: word", pla, 5);
         Says("PLA on PLA, 6 degrees: word", pla, 6);
+        // The sheet has the start of the slip only, so the query names the part.
+        var onPla = await session.Query<FloorInfo>(new GetFloorQuery());
+        Assert.Equal(DiagnosticCodes.FloorFrictionUnknown, Assert.Single(onPla.Diagnostics).Code);
+        Assert.StartsWith("start of the slip", Assert.Single(Assert.Single(onPla.Result!.Contacts).Conditions));
 
         // Another state of the same steel has no sheet, and neither has a foot with no material.
         static void NotKnown(LowHigh range, double most) => Assert.Equal((0, null, most, ValueState.Unknown), (range.Low, range.Value, range.High, range.State));

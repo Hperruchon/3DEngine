@@ -30,7 +30,7 @@ internal static class SurfaceFriction
         var (shape, _, isCurrent) = ContactShapeResults.Of(document, body);
         var surface = shape?.Surface ?? (MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } material ? OfMaterial.GetValueOrDefault(material.Key) : null);
         var pair = surface is null or Contracts.Mechanics.FloorRecord.UnknownSurface ? null : string.CompareOrdinal(surface, floor) <= 0 ? $"{surface}+{floor}" : $"{floor}+{surface}";
-        var sheet = DataSheetResults.All(document).Where(item => item.Family == DataSheetRecord.SurfacePair && item.Key == pair).MaxBy(item => item.Version);
+        var sheet = Sheet(document, pair);
         var values = sheet is null ? [] : DataValues.InEffect(sheet);
         var friction = values.Where(value => value.Key == "friction").ToList();
         return new(body.Handle.Id, shape, isCurrent, surface, sheet is null ? null : pair,
@@ -38,6 +38,13 @@ internal static class SurfaceFriction
             Range(friction.Where(value => !Has(value, StartsWith)), MostFriction),
             Range(values.Where(value => value.Key == "bounce"), MostBounce));
     }
+
+    // The conditions of the measures of a pair, such as a dry and smooth steel. The numbers are for them only.
+    public static IReadOnlyList<string> Conditions(Document document, string? pair)
+        => Sheet(document, pair) is { } sheet ? [.. DataValues.InEffect(sheet).Select(value => value.Condition).OfType<string>().Distinct()] : [];
+
+    private static DataSheetRecord? Sheet(Document document, string? pair)
+        => DataSheetResults.All(document).Where(item => item.Family == DataSheetRecord.SurfacePair && item.Key == pair).MaxBy(item => item.Version);
 
     private static bool Has(DataValue value, string start) => value.Condition?.StartsWith(start, StringComparison.OrdinalIgnoreCase) == true;
 

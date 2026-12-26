@@ -25,13 +25,13 @@ public sealed class GetFloorQueryHandler : IQueryHandler
         if (FloorResults.Of(document) is not { } floor)
             return Task.FromResult(QueryHandlerResult.Success(new FloorInfo(null, [])));
         var contacts = document.Bodies.Select(body => SurfaceFriction.Between(document, body, floor.Surface)).ToList();
-        var unknown = contacts.Where(contact => contact.Start.State == ValueState.Unknown).Select(contact => contact.BodyId).ToList();
+        var unknown = contacts.Where(contact => contact.Start.State == ValueState.Unknown || contact.Slide.State == ValueState.Unknown).Select(contact => contact.BodyId).ToList();
         return Task.FromResult(QueryHandlerResult.Success(
-            new FloorInfo(floor, [.. contacts.Select(contact => new FloorContactInfo(contact.BodyId, contact.Surface, contact.Pair, Range(contact.Start), Range(contact.Slide), Range(contact.Bounce)))]),
+            new FloorInfo(floor, [.. contacts.Select(contact => new FloorContactInfo(contact.BodyId, contact.Surface, contact.Pair, Range(contact.Start), Range(contact.Slide), Range(contact.Bounce), SurfaceFriction.Conditions(document, contact.Pair)))]),
             unknown.Count == 0 ? null :
             [
                 new Diagnostic(Severity.Warning, DiagnosticCodes.FloorFrictionUnknown,
-                    $"The friction between the floor '{floor.Surface}' and {unknown.Count} of the {contacts.Count} bodies is not known. With no data sheet for the two surfaces, it is between 0 and 1.0. Give a material or a surface to the body, and a data sheet to the pair (ADR-0810 item 4).",
+                    $"The friction between the floor '{floor.Surface}' and {unknown.Count} of the {contacts.Count} bodies is not known, at the start of the slip or during the slip. With no value in the data sheet of the two surfaces, it is between 0 and 1.0. Give a material or a surface to the body, and a data sheet to the pair (ADR-0810 item 4).",
                     Data: new Dictionary<string, object?> { ["bodyIds"] = unknown }),
             ]));
     }

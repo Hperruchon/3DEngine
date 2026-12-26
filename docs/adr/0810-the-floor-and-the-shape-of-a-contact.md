@@ -63,7 +63,8 @@ gives a false "good" for a foot that slips.
    were given. A place or a value of a joint changes nothing in it. An instance with no record of its own uses the one of its source, and a
    mirror uses the mirror of the numbers.
 3. **Steps.** A move of the shape in its frame carries the numbers. A frozen copy takes a copy of the record. Each other step leaves the numbers
-   with their old key, and the answer says that they are of an old shape. A union of two bodies with different surfaces gives "unknown". When a source
+   with their old key, and the answer says that they are of an old shape. A union keeps the numbers of the
+   first body, or those of the second body when the first one has none, and they are of an old shape. Two different surfaces give "unknown". When a source
    leaves the project, each of its copies receives the record that it used.
 4. **Friction.** The friction and the bounce come only from the data sheet `surface-pair` that has the exact names of the two surfaces. The surface of a body
    is the one of its record, or the one of its material. With no such sheet, the friction is 0 to 1.0, the bounce is 0 to 0.9, and the state
@@ -71,8 +72,8 @@ gives a false "good" for a foot that slips.
    A body with the surface "unknown" has no pair. A floor with the surface "unknown" can have one: a person can write that his floor holds
    sufficiently, for example in the sheet `pla+unknown`. The friction at the start of a slip and the friction during a slip are two ranges, because the first one is
    higher, and it would give a false "good" for the second one.
-5. **Queries.** `GetFloor` gives the floor, and for each body its surface, its pair and the three ranges with their state. `W-FLOOR-FRICTION-UNKNOWN` names the
-   bodies with an unknown friction. `GetContactShapes` gives each record that a body uses, and says if the numbers are of the shape of now.
+5. **Queries.** `GetFloor` gives the floor, and for each body its surface, its pair and the three ranges with their state, and the conditions of the measures. `W-FLOOR-FRICTION-UNKNOWN` names the
+   bodies with a friction that is unknown, at the start of a slip or during it. `GetContactShapes` gives each record that a body uses, and says if the numbers are of the shape of now.
 6. **Motions.** A motion can have an empty list of held bodies only when the project has a floor. This changes item 3 of ADR-0808. The floor and the
    contacts are in the key of a kept result, so a changed floor, surface, foot or pair makes the result out of date. The calculation of a motion does not use the
    floor yet: until it does, a motion of a project with a floor is "not verified" and names the floor.

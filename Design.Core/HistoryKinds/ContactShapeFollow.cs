@@ -42,7 +42,7 @@ internal static class ContactShapeFollow
         var (first, _, isCurrent) = ContactShapeResults.Of(document, consumed[0]);
         if (step?.Freezes == true)
             // The instance used the shape of its source. The new body has no source, so it takes a copy.
-            Add(kept!.Value, isCurrent && first!.Geometry is not null ? first with { Geometry = made.GeometryKey } : first);
+            Add(kept!.Value, isCurrent && first?.Geometry is not null ? first with { Geometry = made.GeometryKey } : first);
         else if (step is { Operands.Count: 2, Removal: null })
         {
             var second = ContactShapeResults.Of(document, consumed[1]).Shape;
@@ -94,9 +94,13 @@ internal static class ContactShapeFollow
 
     // The matter of two bodies is in one shape, and nobody knows which one touches the floor. With two surfaces, the surface is not known: the one of the first body could give
     // a "good" for the wrong matter.
+    // The numbers of the first body stay, or those of the second body when the first one has none. Their old key says that they are of another shape.
     private static ContactShapeRecord? Joined(ContactShapeRecord? own, ContactShapeRecord? other, BodyRecord body)
-        => own?.Surface == other?.Surface ? own
-            : (own ?? new(MakingResults.OriginOf(body), ContactShapeRecord.Faces, null, null, null, null, null, null)) with { Surface = FloorRecord.UnknownSurface };
+    {
+        var numbers = own?.Geometry is null && other?.Geometry is not null ? other : own;
+        return own?.Surface == other?.Surface ? numbers
+            : (numbers ?? new(MakingResults.OriginOf(body), ContactShapeRecord.Faces, null, null, null, null, null, null)) with { Surface = FloorRecord.UnknownSurface };
+    }
 
     private static BodyDirection Mirrored(BodyDirection numbers, BodyDirection? mirror) => mirror is null ? numbers : Mirrors.Direction(numbers, mirror);
 

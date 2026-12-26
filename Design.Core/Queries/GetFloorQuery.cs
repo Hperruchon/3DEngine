@@ -15,6 +15,7 @@ public sealed record FloorInfo(FloorRecord? Floor, IReadOnlyList<FloorContactInf
 
 // Surface is the one of the body, or null when nobody knows it. Pair is the key of the data sheet that gives the numbers, or null with none.
 // Start is the friction at the start of the slip. Slide is the friction while the body slides.
-public sealed record FloorContactInfo(Guid BodyId, string? Surface, string? Pair, ContactRange Start, ContactRange Slide, ContactRange Bounce);
+// Conditions says for what the numbers of the data sheet are, such as a dry and smooth steel.
+public sealed record FloorContactInfo(Guid BodyId, string? Surface, string? Pair, ContactRange Start, ContactRange Slide, ContactRange Bounce, IReadOnlyList<string> Conditions);
 
 public sealed record ContactRange(double Low, double? Value, double High, string State);

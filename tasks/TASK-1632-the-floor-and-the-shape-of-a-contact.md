@@ -109,11 +109,12 @@ A project keeps its floor and its feet, and a friction that nobody knows is neve
 - [x] The records come back after an undo, a save and an open. Each kept old project opens with the same design and keeps its bytes.
 - [x] Case DAT-113: painted steel is "not verified", and the value of steel is not used for it.
 - [x] A changed floor, surface, foot or pair makes a kept result out of date.
-- [ ] Another agent accepts ADR-0810.
+- [x] Another agent accepts ADR-0810.
 
 ## Progress
 
 - 2026-12-26 — The records, the commands, the queries, the reader and the tests are written.
+- 2026-12-26 — The review found four faults. The critical one lost a project: `MakeIndependent` of a copy with no contact shape. The four are corrected.
 
 ## Outcome
 

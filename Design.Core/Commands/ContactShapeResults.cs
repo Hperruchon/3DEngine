@@ -18,7 +18,7 @@ internal static class ContactShapeResults
             return (own, false, IsCurrent(own, body));
         if (MakingResults.SourceOf(document, body) is not { } source || Own(document, source) is not { } shared)
             return (null, false, true);
-        var current = IsCurrent(shared, source);
+        var current = IsCurrent(shared, source) && body.OwnFault() is null;
         if (body.Mirror is not { } mirror)
             return (shared, true, current);
 
