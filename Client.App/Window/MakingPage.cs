@@ -12,7 +12,7 @@ internal sealed class MakingPage(WindowTexts texts)
     // The room that the column takes from the left of the scene of a PC.
     public const float Room = 324f;
 
-    public const string ProcessItem = "Making process", MaterialItem = "Making material", WhyItem = "Making why", FilesItem = "Making files", CloseItem = "Making close";
+    public const string ProcessItem = "Making process", MaterialItem = "Making material", WhyItem = "Making why", FilesItem = "Making files", PictureItem = "Making picture", CloseItem = "Making close";
 
     private const float Width = 310f;
 
@@ -132,20 +132,27 @@ internal sealed class MakingPage(WindowTexts texts)
         for (var i = 0; i < notes.Count; i++)
             list.AddText(at + new Vector2(14f, height - foot + 4f + (i * 18f)), Theme.BarQuiet, Theme.Fit(notes[i], width - 28f));
         ImGui.PopFont();
-        if (state.Parts.Count > 0)
-        {
-            var (button, wide) = (at + new Vector2(10f, height - least - 8f), new Vector2(width - 20f, least));
-            var pressed = Theme.Press(FilesItem, button, wide, items);
-            list.AddRectFilled(button, button + wide, Theme.Accent, 9f);
-            var label = Theme.Fit(texts.Get("making.files"), wide.X - 16f);
-            list.AddText(button + ((wide - ImGui.CalcTextSize(label)) / 2f), Theme.OnAccent, label);
-            if (pressed && !fresh)
-                actions.Add(new MakeFilesAction());
-        }
+        // The picture needs no part to make, and it has the smaller button: the files are the end of this page.
+        var aside = state.Parts.Count > 0 ? ImGui.CalcTextSize(texts.Get("making.picture")).X + 28f : width - 20f;
+        if (state.Parts.Count > 0 && Button(FilesItem, "making.files", 10f, width - 28f - aside, Theme.Accent, Theme.OnAccent))
+            actions.Add(new MakeFilesAction());
+        if (Button(PictureItem, "making.picture", width - 10f - aside, aside, Theme.BarRaised, Theme.BarText))
+            actions.Add(new MakePictureAction());
 
         ImGui.PopFont();
         ImGui.End();
         return closed;
+
+        // One button at the foot of the page.
+        bool Button(string item, string key, float left, float wide, uint fill, uint ink)
+        {
+            var (corner, size) = (at + new Vector2(left, height - least - 8f), new Vector2(wide, least));
+            var pressed = Theme.Press(item, corner, size, items);
+            list.AddRectFilled(corner, corner + size, fill, 9f);
+            var label = Theme.Fit(texts.Get(key), wide - 16f);
+            list.AddText(corner + ((size - ImGui.CalcTextSize(label)) / 2f), ink, label);
+            return pressed && !fresh;
+        }
 
         // One line under the part, with its value at the right.
         bool Next(string item, string label, string? value, float left, uint colour)

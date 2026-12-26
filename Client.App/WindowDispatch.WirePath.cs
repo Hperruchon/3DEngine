@@ -21,7 +21,7 @@ internal sealed partial class WindowDispatch
     private (int Point, Place At)? _wireDrag;
 
     // A press on a point of the path moves this point and does not turn the view.
-    public Func<double, double, GizmoHandle?>? WireHit => _ui.Pieces.WiringTool.Drawing is null ? null : (x, y) => WirePoint(x, y) is null ? null : GizmoHandle.Wire;
+    public Func<double, double, GizmoHandle?>? WireHit => _ui.Pieces.WiringTool is { Drawing: null } or { Travel: not null } ? null : (x, y) => WirePoint(x, y) is null ? null : GizmoHandle.Wire;
 
     // True: the intent is used.
     public bool TakeWire(Intent intent, bool held)
@@ -29,6 +29,13 @@ internal sealed partial class WindowDispatch
         var pieces = _ui.Pieces;
         if (pieces.WiringTool.Drawing is not { } id || pieces.WiringTool.WireOf(id) is not { } wire)
             return false;
+        // While the travel shows, a touch brings the machine back and changes nothing.
+        if (pieces.WiringTool.Travel is not null && intent is SelectIntent or IsolateIntent or RingIntent)
+        {
+            pieces.WiringTool.Rest();
+            return true;
+        }
+
         switch (intent)
         {
             case GizmoStartIntent { Handle: GizmoHandle.Wire } start when WirePoint(start.X, start.Y) is { } point && PointsOf(wire) is { } now:
@@ -141,11 +148,10 @@ internal sealed partial class WindowDispatch
 
     private bool SendPath(WiringTool.Wire wire, IReadOnlyList<WirePointPlace> points)
     {
-        // A step after the drawing can replace a body, and the part of the wire holds its point then.
-        var live = _scene.LiveBodies.Select(body => body.Id).ToHashSet();
+        // When a part is no longer in the project, the first part of the wire holds its point.
         var text = points.Select(point =>
         {
-            var body = live.Contains(point.BodyId) ? point.BodyId : _ui.Pieces.WiringTool.PartOf(wire.A)?.Body ?? point.BodyId;
+            var body = LiveOf(point.BodyId) ?? _ui.Pieces.WiringTool.PartOf(wire.A)?.Body ?? point.BodyId;
             var (x, y, z) = MeshTap.ToBody(_scene.PlacementOf(body), PlaceOf(point));
             return string.Create(CultureInfo.InvariantCulture, $"{body}:{x:0.######}:{y:0.######}:{z:0.######}:{(point.Clamp ? "true" : "false")}");
         });
@@ -228,25 +234,40 @@ internal sealed partial class WindowDispatch
 
     private static WirePointPlace PointAt(Guid body, Place at) => new(body, at.X, at.Y, at.Z, false, false);
 
+    // A point of a path names the origin of its body, which stays when a step replaces the body.
+    private Guid? LiveOf(Guid origin) => _scene.LiveBodies.FirstOrDefault(body => body.Id == origin || body.ShownId == origin)?.Id;
+
     private static Place PlaceOf(WirePointPlace point) => (point.X ?? 0, point.Y ?? 0, point.Z ?? 0);
 
     // The drawn wires of a frame, in pixels. A drag shows straight lines, and the project calculates the bends at its end.
     private void ShowPaths(WiringTool tool, long version)
     {
         if (!tool.Open)
+        {
+            (_pathsAt, WirePoses) = (null, null);
             return;
+        }
+
         if (_pathsAt != (_host.Session, version))
         {
             _pathsAt = (_host.Session, version);
             tool.Paths = _host.Session.Query<WirePathsInfo>(new GetWirePathsQuery()).GetAwaiter().GetResult().Result?.Paths ?? [];
+            ReadTravel(tool);
         }
 
+        var travel = PoseWire(tool);
         if (tool.Drawing is null)
             _wireDrag = null;
         var (window, lines, marks) = (_port.Extent, new List<(Guid, IReadOnlyList<(Vector2, Vector2)>)>(), new List<WireMarks.Mark>());
         foreach (var path in tool.Paths.Where(path => !path.Points.Any(point => point.BodyMissing)))
         {
             var drawn = tool.Drawing is { } id && tool.WireOf(id) is { } wire && tool.PathOf(wire) == path;
+            if (travel is not null)
+            {
+                lines.Add((path.WirePathId, WireMarks.Line(Camera, window.width, window.height, PosedPoints(tool, path, drawn ? travel : null), [])));
+                continue;
+            }
+
             var points = path.Points.Select(PlaceOf).ToList();
             var drag = drawn && _wireDrag is { } held && held.Point < points.Count;
             if (drag)

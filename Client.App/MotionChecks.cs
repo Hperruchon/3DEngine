@@ -1,0 +1,135 @@
+using System.Numerics;
+using Client.App.Ui;
+using Design.Contracts;
+using Design.Core;
+using Design.Core.Analysis;
+using Design.Core.Queries;
+
+namespace Client.App;
+
+// Row S3.9 (TASK-1693): the calculation of the motion of « Animer », and its card. « Jouer » asks for it when no answer of the present project is there.
+// A change of the project starts nothing: the card says that its answer is old. The word is the word of CheckMotion.
+internal sealed class MotionChecks
+{
+    private static readonly ErrorDetail Lost = new(DiagnosticCodes.RunFailed, "The calculation did not start.");
+
+    private DocumentSession? _session;
+    private Guid? _motion;
+
+    // The version of the project of the last look. An answer counts for this version only.
+    private long? _seen;
+    private long _looks;
+    private bool _wanted;
+    private bool _open;
+    private bool _offered;
+    private Task<(CalculationRun? Run, ErrorDetail? Refusal)>? _starting;
+    private Task<(CalculationRun? Run, KeptResult? Kept)>? _looking;
+    private CalculationRun? _run;
+    private KeptResult? _kept;
+    private ErrorDetail? _refusal;
+
+    internal bool Settled { get; private set; } = true;
+
+    // The card of the last frame, or null.
+    internal AnswerCard.Answer? Card { get; private set; }
+
+    internal bool Runs => _run is { State: RunState.Waiting or RunState.Running };
+
+    // The answer that counts for the project as it is now, or null.
+    private KeptResult? Fresh(long version) => _seen != version ? null
+        : _run is { State: RunState.Done, Result: { } result } run ? run.Stale == false ? new(result, false) : null
+        : _kept is { Stale: false } ? _kept : null;
+
+    // One time in each frame. Asked is true after a press on « Jouer ». Hidden is true while the list of the orders has the place of the card.
+    public void Show(DocumentSession session, long version, SessionMotion motion, bool here, bool asked, bool hidden, AnswerCard card, Func<Vector4?> part, WindowTexts texts)
+    {
+        var id = here ? motion.Motion?.Id : null;
+        if (_session != session || _motion != id)
+        {
+            if (_motion is { } old && card.Body == old)
+                card.Close();
+            End();
+            (_session, _motion) = (session, id);
+        }
+
+        Card = null;
+        if (id is not { } shown)
+            return;
+        if (_open && card.Body != shown)
+        {
+            // The person closed the card, or the card of a part has its place: the question ends.
+            Stop();
+            _open = false;
+        }
+
+        Follow(session, version, shown, asked);
+        var offers = !_offered && (_kept is not null || _run?.Result is not null) && card.Body is null;
+        _offered |= offers || asked;
+        if (asked || offers)
+        {
+            _open = true;
+            if (card.Body != shown)
+                card.Toggle(shown);
+        }
+
+        Card = _open && !hidden ? MotionCard.Of(motion, _wanted || _starting is not null, _run, _refusal, Fresh(version), texts) : null;
+        if (_open)
+            card.Show(Card, hidden ? null : part());
+    }
+
+    public void Stop()
+    {
+        _wanted = false;
+        if (_session is { } session && _run is { } run && Runs)
+            session.Runs.Stop(run.Id);
+        else if (_session is { } other && _starting is { } starting)
+            starting.ContinueWith(done => done.Result.Run is { } late ? other.Runs.Stop(late.Id) : null, TaskContinuationOptions.OnlyOnRanToCompletion);
+    }
+
+    private void End()
+    {
+        Stop();
+        (_seen, _run, _kept, _refusal, _starting, _looking) = (null, null, null, null, null, null);
+        (_open, _offered, Settled) = (false, false, true);
+    }
+
+    private void Follow(DocumentSession session, long version, Guid motion, bool asked)
+    {
+        _wanted |= asked;
+        Settled = false;
+        if (_starting is { IsCompleted: false } || _looking is { IsCompleted: false })
+            return;
+        if (_starting is { } started)
+        {
+            (_run, _refusal) = started.IsCompletedSuccessfully ? started.Result : (null, Lost);
+            (_kept, _seen) = (null, _refusal is null ? null : version);
+        }
+        else if (_looking is { } looked)
+        {
+            _refusal = looked.IsCompletedSuccessfully ? null : Lost;
+            ((_run, _kept), _seen) = (looked.IsCompletedSuccessfully ? looked.Result : (null, null), _looks);
+        }
+
+        (_starting, _looking) = (null, null);
+        var query = new CheckMotionQuery { MotionId = motion };
+        if (_wanted && !Runs && _seen == version)
+        {
+            _wanted = false;
+            if (Fresh(version) is null)
+                _starting = Task.Run(() => session.Runs.Start(session, query));
+        }
+        else if (Runs || _seen != version)
+        {
+            _wanted &= !Runs;
+            _looks = version;
+            var run = _run;
+            _looking = Look(session, query, run);
+        }
+
+        Settled = _starting is null && _looking is null;
+    }
+
+    // A run that is in progress gives its state. Without one, the answer that the machine kept counts.
+    private static Task<(CalculationRun?, KeptResult?)> Look(DocumentSession session, CheckMotionQuery query, CalculationRun? run)
+        => Task.Run(async () => run is not null && await session.Runs.Get(run.Id).ConfigureAwait(false) is { } now ? (now, (KeptResult?)null) : (null, await session.Runs.Kept(session, query).ConfigureAwait(false)));
+}

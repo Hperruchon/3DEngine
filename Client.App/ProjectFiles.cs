@@ -30,6 +30,9 @@ internal enum DialogPurpose
 
     // Row S5.16 (TASK-1689): the wiring notice.
     ExportNotice = 10,
+
+    // Row B7.8 (TASK-0697): the picture of a view.
+    ExportPicture = 11,
 }
 
 // The dialogs of the system, apart from the window so that a test gives the results as samples.
@@ -96,7 +99,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     // Row B2.6: the parts that wait for their dialog, and the parts of this export that give no file.
     private List<Design.Core.Export.StlExport.PrintPart>? _parts;
-    private (string Extension, byte[] Bytes)? _notice;
+    // The bytes that wait for the place that the person chooses, their message, and the way to ask for the place again.
+    private (string Extension, byte[] Bytes, Func<string, string> Saved, Func<FileOutcome> Again)? _ready;
     private List<Design.Core.Export.StlExport.PrintPart> _left = [];
     private List<string> _written = [];
 
@@ -194,19 +198,34 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     {
         var project = Project();
         var name = project is null ? WindowTexts.Say("bar.no-name") : Path.GetFileNameWithoutExtension(StlOpening.FileName(project));
-        _notice = (extension, bytes(name));
-        return dialogs.Save(WindowTexts.Say(extension switch { WiringNotice.Pdf => "wiring.notice.filter.pdf", WiringNotice.Svg => "wiring.notice.filter.svg", _ => "wiring.notice.filter.csv" }), extension[1..], DialogPurpose.ExportNotice,
-            project is null ? null : Path.Combine(Path.GetDirectoryName(project) ?? string.Empty, $"{name}-{WindowTexts.Say("wiring.notice.file")}{extension}")) ? default : BusyOutcome;
+        var filter = extension switch { WiringNotice.Pdf => "wiring.notice.filter.pdf", WiringNotice.Svg => "wiring.notice.filter.svg", _ => "wiring.notice.filter.csv" };
+        return Ask(DialogPurpose.ExportNotice, filter, "wiring.notice.file", extension, bytes(name), file => WindowTexts.Say("wiring.notice.saved", file));
     }
 
-    private FileOutcome WriteNotice(string chosen, bool agreed)
+    // Row B7.8 (TASK-0697): the picture of a view. The message names the view.
+    public FileOutcome ExportPicture(byte[] picture, string view)
+        => Ask(DialogPurpose.ExportPicture, "making.picture.filter", "making.picture.file", ".png", picture, file => WindowTexts.Say("making.picture.saved", file, view));
+
+    private FileOutcome Ask(DialogPurpose purpose, string filter, string name, string extension, byte[] bytes, Func<string, string> saved)
     {
-        if (_notice is not { } notice)
+        var beside = Project() is { } project
+            ? Path.Combine(Path.GetDirectoryName(project) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(StlOpening.FileName(project))}-{WindowTexts.Say(name)}{extension}")
+            : null;
+        if (!dialogs.Save(WindowTexts.Say(filter), extension[1..], purpose, beside))
             return BusyOutcome;
-        var path = WithExtension(chosen, notice.Extension);
+        // A refused dialog keeps the bytes of the one that is open.
+        _ready = (extension, bytes, saved, () => Ask(purpose, filter, name, extension, bytes, saved));
+        return default;
+    }
+
+    private FileOutcome WriteReady(string chosen, bool agreed)
+    {
+        if (_ready is not { } ready)
+            return BusyOutcome;
+        var path = WithExtension(chosen, ready.Extension);
         if (!agreed && path != chosen && File.Exists(path))
-            return AskReplace([path], () => WriteNotice(chosen, true), () => ExportNotice(notice.Extension, _ => notice.Bytes));
-        return WriteBytes(path, notice.Bytes) ?? new FileOutcome(WindowTexts.Say("wiring.notice.saved", NameOf(path)));
+            return AskReplace([path], () => WriteReady(chosen, true), ready.Again);
+        return WriteBytes(path, ready.Bytes) ?? new FileOutcome(ready.Saved(NameOf(path)));
     }
 
     // The path of the file of the project, or null for a document with no file.
@@ -301,8 +320,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
                 return WriteStep(path, false);
             case DialogPurpose.ExportComplete:
                 return WriteComplete(path, false);
-            case DialogPurpose.ExportNotice:
-                return WriteNotice(path, false);
+            case DialogPurpose.ExportNotice or DialogPurpose.ExportPicture:
+                return WriteReady(path, false);
             default:
                 return default;
         }

@@ -48,6 +48,9 @@ internal sealed record ExportStlAction : WindowAction;
 // sheet of the library that the project does not have.
 internal sealed record MakeFilesAction : WindowAction;
 
+// Row B7.8 (TASK-0697): the picture of the view.
+internal sealed record MakePictureAction : WindowAction;
+
 internal sealed record ShowMakingAction(Guid Body) : WindowAction;
 
 internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;
@@ -650,3 +653,6 @@ internal sealed record GripAction(IReadOnlyList<string> Surfaces, string Key, do
 
 // Row S3.8: a change of the list « Ordres ». Seen is the list that the person saw.
 internal sealed record ChangeOrdersAction(string Seen, OrderChange Change) : WindowAction;
+
+// Row S3.9: « Arrêter » of the calculation of the motion.
+internal sealed record StopMotionAction : WindowAction;

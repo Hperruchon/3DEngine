@@ -20,7 +20,7 @@ namespace Client.App;
 // and again after each change of the project. No word of an older project shows. This class only puts their answers in words.
 internal sealed class SessionComponents
 {
-    private (object Session, long Changes)? _key;
+    private (object Session, long Changes, object Lengths)? _key;
     private Task<Known?>? _knowing;
     private Task<Answers?>? _reading;
     private Known? _known, _shownOf;
@@ -32,7 +32,7 @@ internal sealed class SessionComponents
     private sealed record Known(WiringStepsInfo Steps, IReadOnlyList<ComponentEntry> Parts, ElectricNetsInfo Nets, IReadOnlyList<LibrarySheet> Library, IReadOnlyList<DataSheetRecord> Sheets);
 
     // A check that gives no answer is null, and its word is « Pas vérifié ».
-    private sealed record Answers(ElectricReport Report, IReadOnlyList<(Guid Part, string Connector, PlugAccessInfo? Check)> Plugs, IReadOnlyList<(WirePathInfo Path, WirePathCheckInfo? Check)> Paths);
+    private sealed record Answers(ElectricReport Report, IReadOnlyList<(Guid Part, string Connector, PlugAccessInfo? Check)> Plugs, IReadOnlyList<(WirePathInfo Path, WirePathCheckInfo? Check, WireMotionInfo? Motion)> Paths);
 
     // The person asks for the check again after it stopped.
     public void Again() => _key = null;
@@ -43,17 +43,17 @@ internal sealed class SessionComponents
         ArgumentNullException.ThrowIfNull(tool);
         if (!tool.Open)
             return;
-        Read(session, changes);
+        Read(session, changes, tool.FreeLengths);
         if (_shown is null || !ReferenceEquals(_shownOf, _known) || !ReferenceEquals(_shownWith, _answers) || _shownEnded != _ended)
             (_shown, _shownOf, _shownWith, _shownEnded) = (StateOf(texts), _known, _answers, _ended);
         tool.Show(_shown, box);
     }
 
-    private void Read(DocumentSession session, long changes)
+    private void Read(DocumentSession session, long changes, IReadOnlyDictionary<Guid, double> lengths)
     {
-        if (_key != (session, changes) && _reading is not { IsCompleted: false } && Environment.TickCount64 >= Interlocked.Read(ref _restUntil))
+        if (_key != (session, changes, lengths) && _reading is not { IsCompleted: false } && Environment.TickCount64 >= Interlocked.Read(ref _restUntil))
         {
-            _key = (session, changes);
+            _key = (session, changes, lengths);
             _knowing = Task.Run(async () =>
             {
                 var parts = await Ask<ComponentsInfo>(new GetComponentsQuery()).ConfigureAwait(false);
@@ -78,9 +78,9 @@ internal sealed class SessionComponents
                         plugs.Add((part.Component.Id, connector.Id, await Ask<PlugAccessInfo>(new CheckPlugAccessQuery { ComponentId = part.Component.Id, ConnectorId = connector.Id }).ConfigureAwait(false)));
                 }
 
-                var ways = new List<(WirePathInfo, WirePathCheckInfo?)>();
+                var ways = new List<(WirePathInfo, WirePathCheckInfo?, WireMotionInfo?)>();
                 foreach (var path in paths.Paths)
-                    ways.Add((path, await Ask<WirePathCheckInfo>(new CheckWirePathQuery { WirePathId = path.WirePathId }).ConfigureAwait(false)));
+                    ways.Add((path, await Ask<WirePathCheckInfo>(new CheckWirePathQuery { WirePathId = path.WirePathId }).ConfigureAwait(false), await Travel(path.WirePathId).ConfigureAwait(false)));
                 // After a long check the next one waits as long, so a part that moves does not use a processor alone.
                 Interlocked.Exchange(ref _restUntil, Environment.TickCount64 + Math.Min(time.ElapsedMilliseconds, 5000));
                 return new Answers(report, plugs, ways);
@@ -89,7 +89,7 @@ internal sealed class SessionComponents
 
         if (_knowing is { IsCompletedSuccessfully: true } known)
             _known = known.Result;
-        _ended = _key == (session, changes) && _reading is { IsCompleted: true } && _knowing is { IsCompleted: true };
+        _ended = _key == (session, changes, lengths) && _reading is { IsCompleted: true } && _knowing is { IsCompleted: true };
         _answers = _ended && _reading!.IsCompletedSuccessfully ? _reading.Result : null;
         _answered |= _answers is not null;
         _ = _ended ? (_reading!.Exception, _knowing!.Exception) : default;
@@ -97,6 +97,11 @@ internal sealed class SessionComponents
         async Task<T?> Ask<T>(Query query)
             where T : class
             => (await session.Query<T>(query).ConfigureAwait(false)).Result;
+
+        // The project refuses a typed length when the wire has not one moving section any more. Then the drawn length counts, and the answer says so.
+        async Task<WireMotionInfo?> Travel(Guid path)
+            => (lengths.TryGetValue(path, out var length) ? await Ask<WireMotionInfo>(new CheckWireMotionQuery { WirePathId = path, FreeLength = length }).ConfigureAwait(false) : null)
+                ?? await Ask<WireMotionInfo>(new CheckWireMotionQuery { WirePathId = path }).ConfigureAwait(false);
     }
 
     private WiringTool.State StateOf(WindowTexts texts)
@@ -109,7 +114,10 @@ internal sealed class SessionComponents
         var (guide, first) = Guide();
         var notice = known is null ? null : new WiringNotice(texts, known.Steps, string.Empty);
         return new(!_ended, _ended && _answers is null, !_ended && _answered, guide, first, parts, wires, Choices(kind => kind is not ("wire" or "cable")), Choices(kind => kind == "wire"), Choices(kind => kind == "cable"),
-            [.. (known?.Steps.Steps ?? []).Select(step => new WiringTool.Stage(WiringNotice.Key(step), notice!.Title(step), notice.About(step)))]);
+            [.. (known?.Steps.Steps ?? []).Select(step => new WiringTool.Stage(WiringNotice.Key(step), notice!.Title(step), notice.About(step)))])
+        {
+            Motions = (_answers?.Paths ?? []).Where(path => path.Motion is not null).ToDictionary(path => path.Path.WirePathId, path => path.Motion!),
+        };
 
         string? Name(Guid id) => words.NameOf(id);
 
@@ -132,7 +140,7 @@ internal sealed class SessionComponents
             [
                 .. Lines(wire.Id).Concat(wire.CableId is { } cable ? Lines(cable) : []).Select(line => words.Of(line, about: wire.Id)),
                 .. ends.SelectMany(end => Lines(end.Part).Where(line => Holds(line, end.Part, end.Pin)).Select(line => words.Of(line, Name(end.Part), end.Part))),
-                .. (_answers?.Paths ?? []).Where(path => path.Path.ConnectionIds.Contains(wire.CableId ?? wire.Id)).SelectMany(path => words.Path(path.Check)).Select(reason => reason with { OnPath = true }),
+                .. (_answers?.Paths ?? []).Where(path => path.Path.ConnectionIds.Contains(wire.CableId ?? wire.Id)).SelectMany(path => words.Path(path.Check).Concat(words.Motion(path.Motion))).Select(reason => reason with { OnPath = true }),
             ]);
             return new(wire.Id, wire.Name ?? words.NameOf(wire.Id) ?? string.Empty, wire.ComponentA, wire.ComponentB, wire.Color, wire.LengthMillimetres is { } length ? FitCard.With(texts.Get("wiring.mm"), WindowTexts.Number(length)) : null,
                 known?.Sheets.FirstOrDefault(sheet => sheet.Id == wire.WireSheetId)?.Name, Worst(reasons), reasons, wire.CableId, wire.WireSheetId,

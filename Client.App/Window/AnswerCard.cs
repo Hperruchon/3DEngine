@@ -24,7 +24,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     public sealed record Around(Vector2 Display, Vector4 Inset, Vector4 Free, IReadOnlyList<Vector4> Tools, IReadOnlyList<Vector4> Windows, bool Phone, bool Gesture);
 
     // The keys of ItemRectangles.
-    public const string Bar = "bar", PlaceButton = "place", FoldButton = "fold", CloseButton = "close", DoesButton = "does";
+    public const string Bar = "bar", PlaceButton = "place", FoldButton = "fold", CloseButton = "close", DoesButton = "does", SentenceItem = "sentence";
 
     // screens.md 5.2: the sizes.
     internal const float TextSize = 17f;
@@ -512,11 +512,13 @@ internal sealed class AnswerCard(WindowTexts texts)
         if (ImGui.BeginChild("##answer", new Vector2(box.Z - box.X, box.W - box.Y - bar)))
         {
             var width = box.Z - box.X;
-            // The text does not go under the scroll bar of a long answer (row B7.7).
-            var edge = width - (ImGui.GetScrollMaxY() > 0f ? ImGui.GetStyle().ScrollbarSize + 4f : Right);
+            // The text does not go under the scroll bar of a long answer (row B7.7). The height of the answer decides, not the bar of
+            // the last frame: that bar makes the text narrower, and the narrower text keeps the bar (row S3.9).
+            var edge = width - (ContentHeight(answer, width) > box.W - box.Y - bar + 1f ? ImGui.GetStyle().ScrollbarSize + 4f : Right);
             ImGui.PushTextWrapPos(edge);
             ImGui.SetCursorPosX(Left);
             ImGui.TextUnformatted(Theme.Lines(answer.Sentence, edge - Left));
+            Keep(SentenceItem);
             var index = 0;
             foreach (var row in Lines(answer))
             {

@@ -264,7 +264,8 @@ public sealed class SessionScreen : IDisposable
         _images = new SessionImages(_host, _assets);
         _imageActions = new ImageActions(_host.Session, _assets);
         _dispatch = new WindowDispatch(new WindowParts(_host, _renderer, new WindowPort(this), _ui, _actions, _line, _steps, _turn, _sketches,
-            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device, _making));
+            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document, _device, _making,
+            view => ViewPicture.Make(_graphicsDevice, _host, _images, view)));
         _sizeNote = new SizeNote(_overlaps);
         _dispatch.SizeNote = _sizeNote;
 
@@ -1183,7 +1184,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowWiring(version, ScreenBox);
         _dispatch.ShowDrives(version);
         _dispatch.ShowFloor(version, window.width, window.height);
-        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null));
+        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null, window.width, window.height));
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);

@@ -161,7 +161,8 @@ internal sealed class StartScreen : IDisposable
         _making = new MakingDialogs(_host, port, _projects, new MadeList(_made), phone);
         _dispatch = new WindowDispatch(new WindowParts(_host, _bodies, port, Ui, Actions, Line, Steps, new TurnActions(session), _sketches, Sketch,
             Own(new SessionSheets(_host)), new SheetActions(session), new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null),
-            Projects: _projects, Document: _files, Desk: _host, Making: _making));
+            Projects: _projects, Document: _files, Desk: _host, Making: _making,
+            Picture: view => Pictured(view)));
         Ui.Pieces.SizeLabels.OnPart = (x, y) => Under(x, y) is not null;
         if (open is null)
         {
@@ -198,6 +199,9 @@ internal sealed class StartScreen : IDisposable
 
     public List<DialogPurpose> Dialogs { get; } = [];
 
+    // The picture of a view. This screen has no graphics device.
+    public Func<Design.Contracts.View.SavedViewRecord, byte[]> Pictured { get; set; } = _ => [];
+
     public Design.Core.DocumentSession Session => _host.Session;
 
     // Draws until the card of the lid shows the document of now.
@@ -232,6 +236,21 @@ internal sealed class StartScreen : IDisposable
 
     // Row S8.11 (TASK-1691): draws until the calculation of the whole part has its answer.
     internal BendingChecks Bending => _dispatch.Bending;
+
+    internal MotionChecks Motion => _dispatch.MotionChecks;
+
+    // Frames until the calculation of the motion rests.
+    public void SettleMotion()
+    {
+        Frames(2);
+        while (!_dispatch.MotionChecks.Settled)
+        {
+            Thread.Sleep(5);
+            Frame();
+        }
+
+        Frames(3);
+    }
 
     public void SettleStrength()
     {
@@ -363,7 +382,7 @@ internal sealed class StartScreen : IDisposable
         // Row S7.13: the floor and « Équilibre ».
         _dispatch.ShowFloor(Steps.LogCount ?? 0, Width, Height);
         // Row S3.8: the motion and its play bar.
-        Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false);
+        Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false, Width, Height);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)

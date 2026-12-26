@@ -18,7 +18,7 @@ internal sealed class PlayBar(WindowTexts texts)
     private static readonly (double Rate, string Text)[] Speeds = [(1, "1"), (0.5, "1/2"), (0.25, "1/4"), (0.1, "1/10")];
 
     private MotionCourse? _course;
-    private bool _any, _rail, _orders;
+    private bool _any, _rail, _orders, _asked;
     private int _speed;
 
     // The time of the drawing, in seconds. Zero is the project as it is.
@@ -44,7 +44,19 @@ internal sealed class PlayBar(WindowTexts texts)
         (_course, _any) = (course, any);
     }
 
-    public void Run() => Playing = May && !Playing;
+    public void Run()
+    {
+        Playing = May && !Playing;
+        _asked |= Playing;
+    }
+
+    // True one time after a press that starts the motion.
+    public bool TakeAsked()
+    {
+        var asked = _asked;
+        _asked = false;
+        return asked;
+    }
 
     // True one time after a press on « Ordres ».
     public bool TakeOrders()
