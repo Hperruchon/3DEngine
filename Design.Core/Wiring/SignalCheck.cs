@@ -65,6 +65,9 @@ internal sealed class SignalCheck
             words.Add(most == Verdict.Refused && Word(amps.Select(one => one.Least)) != Verdict.Refused ? Verdict.Depends : most);
         }
 
+        // Another plus pin of the same part can give its current.
+        bool IsShared(ElectricPart taker) => _nets.PinsOf(taker).Count(pin => pin.Pin.Role == "plus" && _nets.ConnectedPins.Contains(pin.Index)) > 1;
+
         List<PartPin> outputs = [.. _nets.PinsOf(part).Where(pin => IsOutput(pin) && _nets.ConnectedPins.Contains(pin.Index))];
         if (!outputs.Any(output => Fed(output).Any()))
             return;
@@ -72,7 +75,7 @@ internal sealed class SignalCheck
         {
             var takers = Fed(output).ToList();
             var numbers = takers.Select(taker => taker.Sheet.Number("amps")).ToList();
-            known.Add((numbers.Sum(one => one.High ?? 0), numbers.Sum(one => one.Low ?? 0)));
+            known.Add((numbers.Sum(one => one.High ?? 0), takers.Sum(taker => IsShared(taker) ? 0 : taker.Sheet.Number("amps").Low ?? 0)));
             if (part.Sheet.OfPin(output.Pin, output.Pin.AmpsMax) is { } limit)
                 Compare([known[^1]], limit);
             else

@@ -59,9 +59,10 @@ internal sealed class FuseWires
         if (Models(i) is not { } models || fault?.Highest is not { } most || _back is not { } back)
             return Verdict.NotVerified;
         var word = FuseCheck.Opens(models, _full, Math.Max(most, back));
+        if (word == Verdict.Refused && _island.Missing.Count > 0)
+            return Verdict.NotVerified;
         // The highest current is a limit from above, so "refused" needs the lowest one too.
         return word == Verdict.Refused && FuseCheck.Opens(models, _full, fault!.Value.Lowest) != Verdict.Refused ? Verdict.Depends : word;
-
     }
 
     // Tests 2 to 4 for each wire but those between a source and its first fuse.
