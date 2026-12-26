@@ -267,9 +267,9 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2, ADR-0812. The last three settings come with S6.2 | S5.5 |
 | `MotionConditionsRecord` | Gravity (`DataValue`), FrictionLow, FrictionHigh (factors on the friction of the sheets), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
 | `MotionTrialRecord` | Id, Name, MotionId, ResultKey (key of the result in the store of B2.2) | `motion-trial` | screens 2.2, « Essais » | S6.1 |
-| `ConnectionRecord` | electronique §2.3, with `WireSheetId` = a data sheet | `connection` | electronique §2.3 | S5.6 |
+| `ConnectionRecord` | electronique §2.3, with `WireSheetId` = a data sheet | `connection` | electronique §2.3, ADR-0813 | S5.6 |
 | `PinOrderRecord` | OwnerId (a component, or a footprint sheet), ConnectorId?, Method (`sheet`, `marking`, `meter`), Date, Note | `pin-order` | electronique §2.5 | S5.6 |
-| `ElectricConditionsRecord` | Ambient, WantedMinutes?, BlockGroups. One for each document | `electric-conditions` | electronique §2.6 | S5.6 |
+| `ElectricConditionsRecord` | AmbientCelsius, WantedMinutes?. One for each document. The groups of blocked motors come with their first reader | `electric-conditions` | electronique §2.6, ADR-0813 | S5.6 |
 | `WirePathRecord` | Id, ConnectionIds, Points, BendRadius, Slack | `wire-path` | electronique §2.4 | S5.13 |
 | `BoardRecord` | circuit-imprime §4, with `MakerSheetId?`. Empty: `CheckBoard` uses the sheet « Prudent » | `board` | circuit-imprime §4 | S9.4 |
 | `BoardPartRecord` | Id, BoardId, ComponentId, FootprintSheetId, X, Y, QuarterTurns, Side, Locked | `board-part` | circuit-imprime §4 | S9.5 |
@@ -404,7 +404,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent` | electronique §2.2 | S5.5 |
 | `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins` | electronique §2.3 | S5.6 |
 | `ConfirmPinOrder` | ownerId, connectorId?, method, date, note | S5.6; the board uses the same command |
-| `SetElectricConditions` | ambient, wantedMinutes?, blockGroups | S5.6 |
+| `SetElectricConditions` | ambientCelsius, wantedMinutes? | S5.6 |
 | `SetWirePath`, `RemoveWirePath` | connectionIds, points `bodyId:x:y:z:clamp` with `\|`, bendRadius, slack | S5.13 |
 | `AddBoard`, `SetBoard`, `RemoveBoard` | circuit-imprime §4 | S9.4 |
 | `PlaceBoardPart`, `MoveBoardPart`, `RemoveBoardPart`, `SetSymbolPlace` | circuit-imprime §4 | S9.5 |
@@ -561,7 +561,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `FLOOR` | `E-FLOOR-INVALID`, `E-FLOOR-NOT-FOUND`, `W-FLOOR-FRICTION-UNKNOWN` | S7.5 |
 | `CONTACT` [REPO] | `E-CONTACT-SHAPE-INVALID` | S7.5 |
 | `COMPONENT` | `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE`, `E-COMPONENT-INVALID` | S5.5 |
-| `WIRING` | `E-WIRING-PIN-NOT-FOUND`, `E-WIRING-SAME-PIN`, `E-WIRING-EXISTS`, `E-WIRING-NOT-FOUND`, `E-WIRING-CARRIER`, `E-WIRING-LIMIT` (S5.6), `E-WIRING-PATH-INVALID` (S5.13) | see cell |
+| `WIRING` | `E-WIRING-PIN-NOT-FOUND`, `E-WIRING-SAME-PIN`, `E-WIRING-EXISTS`, `E-WIRING-NOT-FOUND`, `E-WIRING-CARRIER`, `E-WIRING-LIMIT`, `E-WIRING-INVALID` (S5.6), `E-WIRING-PATH-INVALID` (S5.13) | see cell |
 | `BOARD` | `E-BOARD-NOT-FOUND`, `E-BOARD-INVALID`, `E-BOARD-OUTLINE`, `E-BOARD-GRID` (S9.4), `E-BOARD-NET`, `E-BOARD-FOOTPRINT`, `E-BOARD-VOLTAGE` (S9.5, S9.6) | see cell |
 | `KICAD` | `E-KICAD-VERSION`, `E-KICAD-READ` | S10.7 |
 | `REVOLVE` | `E-REVOLVE-AXIS`, `E-REVOLVE-TURN`, `E-REVOLVE-CROSSES`, `E-REVOLVE-TOUCHES`, `E-REVOLVE-TOO-MANY`, `E-REVOLVE-NOT-FOUND` | B17.1, B17.8 |
