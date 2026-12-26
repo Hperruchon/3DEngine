@@ -24,7 +24,8 @@ internal static class DataKeys
     }
 
     // Unit is one unit of the dimension of the key. The range is for the number in this unit. Unit is null for a key whose value is a text.
-    internal sealed record Rule(string? Unit, Range Range = Range.AboveZero);
+    // Words is the closed list of the texts of the key, or null when each text is permitted.
+    internal sealed record Rule(string? Unit, Range Range = Range.AboveZero, string[]? Words = null);
 
     private static readonly Dictionary<string, Dictionary<string, Rule>> Families = new(StringComparer.Ordinal)
     {
@@ -143,6 +144,97 @@ internal static class DataKeys
         },
     };
 
+    // ADR-0807 item 1 (row S3.2, TASK-1626): the kinds of a component that have the keys of the family "component".
+    public static readonly string[] MotorKinds = ["motor", "servo", "stepper"];
+
+    // ADR-0812 item 5 (row S5.5, TASK-1634): the keys of the other kinds of a component. A kind that is not here is refused: row S9.5 brings the parts of a board.
+    private static readonly Dictionary<string, Dictionary<string, Rule>> Kinds = new(StringComparer.Ordinal)
+    {
+        ["battery"] = new(StringComparer.Ordinal)
+        {
+            ["voltsFull"] = new("V"),
+            ["voltsNominal"] = new("V"),
+            ["voltsEmpty"] = new("V"),
+            ["ohmLow"] = new("ohm"),
+            ["ohmHigh"] = new("ohm"),
+            // The condition is the current that gives this charge.
+            ["capacityAh"] = new("Ah"),
+            ["ampsLong"] = new("A"),
+            // The protection of the battery opens above this current for this time.
+            ["tripAmps"] = new("A"),
+            ["tripSeconds"] = new("s"),
+            ["cutOffVolts"] = new("V"),
+        },
+        ["supply"] = new(StringComparer.Ordinal)
+        {
+            ["voltsLow"] = new("V"),
+            ["voltsHigh"] = new("V"),
+            ["ampsRated"] = new("A"),
+            ["ampsLimitMax"] = new("A"),
+            ["takesCurrentBack"] = new(null, Words: ["yes", "no"]),
+        },
+        ["regulator"] = new(StringComparer.Ordinal)
+        {
+            ["type"] = new(null, Words: ["linear", "switching"]),
+            ["voltsOutLow"] = new("V"),
+            ["voltsOutHigh"] = new("V"),
+            ["ampsOutMax"] = new("A"),
+            ["dropVolts"] = new("V"),
+            ["efficiencyLow"] = new("1", Range.Part),
+            ["ownAmps"] = new("A", Range.ZeroOrMore),
+        },
+        ["driver"] = new(StringComparer.Ordinal)
+        {
+            ["ohmPath"] = new("ohm"),
+            ["ampsLong"] = new("A"),
+            ["ampsPeak"] = new("A"),
+            ["logicAmps"] = new("A", Range.ZeroOrMore),
+            ["holdOffVolts"] = new("V"),
+        },
+        ["card"] = Load(),
+        ["sensor"] = Load(),
+        ["switch"] = new(StringComparer.Ordinal)
+        {
+            ["ohmMax"] = new("ohm"),
+            ["ampMax"] = new("A"),
+            ["ampMin"] = new("A"),
+            ["voltsMax"] = new("V"),
+        },
+        ["fuse"] = new(StringComparer.Ordinal)
+        {
+            ["amps"] = new("A"),
+            ["voltsMax"] = new("V"),
+            ["breakingAmps"] = new("A"),
+            ["ohmCold"] = new("ohm"),
+            ["voltsAtRating"] = new("V"),
+        },
+        ["wire"] = Wire(),
+        ["cable"] = Wire(),
+        // The numbers of a plug are in its list "connectors".
+        ["connector"] = new(StringComparer.Ordinal),
+    };
+
+    // The gate of the diagnostic codes refuses the text of the watt alone: it is also the first letter of the code of a warning.
+    private static string Watt => "K/W"[2..];
+
+    private static Dictionary<string, Rule> Load() => new(StringComparer.Ordinal)
+    {
+        ["amps"] = new("A", Range.ZeroOrMore),
+        ["watts"] = new(Watt, Range.ZeroOrMore),
+    };
+
+    private static Dictionary<string, Rule> Wire() => new(StringComparer.Ordinal)
+    {
+        ["ohmPerMetre20"] = new("ohm/m"),
+        ["coreMm2"] = new("mm2"),
+        ["coreDiameter"] = new("mm"),
+        ["outerDiameter"] = new("mm"),
+        ["insulationCelsius"] = new("C"),
+        ["bendRadius"] = new("mm"),
+        ["twistMax"] = new("deg/m"),
+        ["pinMap"] = new(null),
+    };
+
     // ADR-0610 item 4 (row B7.1, TASK-1216): the features of the list "errors" of a process. A length has a half width in mm, and a bend has one in
     // degrees.
     private static readonly Dictionary<string, Rule> Features = new(StringComparer.Ordinal)
@@ -163,8 +255,15 @@ internal static class DataKeys
 
     public static IEnumerable<string> FamilyNames => Families.Keys;
 
-    public static IEnumerable<string> Of(string family) => Families[family].Keys;
+    public static IEnumerable<string> KindNames => MotorKinds.Concat(Kinds.Keys);
 
-    // The rule of a key, or null for a key that the family does not have.
-    public static Rule? Of(string family, string key) => Families[family].GetValueOrDefault(key);
+    // ADR-0812 item 5: the name of the list of the keys of a sheet. It is the family, or the kind of a component that is no motor.
+    public static string ListOf(string family, string? kind) => family == DataSheetRecord.Component && kind is not null && Kinds.ContainsKey(kind) ? kind : family;
+
+    public static IEnumerable<string> Of(string list) => Rules(list).Keys;
+
+    // The rule of a key, or null for a key that the list does not have.
+    public static Rule? Of(string list, string key) => Rules(list).GetValueOrDefault(key);
+
+    private static Dictionary<string, Rule> Rules(string list) => Families.GetValueOrDefault(list) ?? Kinds[list];
 }

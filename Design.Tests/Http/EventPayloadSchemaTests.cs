@@ -174,6 +174,8 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         Task<Guid> Copied(string family) => Added(new AddDataSheetCommand { Sheet = $$"""{"format":1,"family":"{{family}}","kind":"servo","key":"m","version":1,"name":"M","values":[]}""" }, "sheetId");
         var (motorSheet, springSheet, transmissionSheet) = (await Copied("component"), await Copied("spring"), await Copied("transmission"));
         var motor = await Added(new AddMotorCommand { JointId = joint, SheetId = motorSheet }, "motorId");
+        // An electric part that is the motor (ADR-0812, TASK-1634).
+        var component = await Added(new AddComponentCommand { ComponentName = "M", SheetId = motorSheet }, "componentId");
         var spring = await Added(new AddSpringCommand { JointId = joint, SheetId = springSheet, FreePlace = "3" }, "springId");
         var transmission = await Added(new AddTransmissionCommand { DriverJointId = joint, DrivenJointId = joint, SheetId = transmissionSheet, Lead = "8" }, "transmissionId");
         // A motion, its change and its removal (ADR-0808, TASK-1627).
@@ -184,6 +186,8 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new RemoveMotionCommand { MotionId = motion },
             new SetFloorCommand { Height = 0, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" }, new RemoveFloorCommand(),
             new SetContactShapeCommand { BodyId = parent, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 1, Width = 1, Surface = "pla" }, new RemoveContactShapeCommand { BodyId = parent },
+            new SetComponentBodyCommand { ComponentId = component, BodyId = parent }, new SetComponentSettingCommand { ComponentId = component, Key = "address", Value = "1" },
+            new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = motorSheet, ComponentId = component }, new RemoveComponentCommand { ComponentId = component },
             new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
             new SetJointValueCommand { JointId = joint, Distance = 3 },
             new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = motorSheet, Reverse = true },
@@ -196,7 +200,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
         Assert.Equal(
-            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
+            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
                 "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
                 "making.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
                 "sketch.removed", "spring.changed", "spring.created", "spring.removed", "transmission.changed", "transmission.created", "transmission.removed"],

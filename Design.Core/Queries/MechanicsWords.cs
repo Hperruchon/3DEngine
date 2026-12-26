@@ -17,6 +17,9 @@ public static class MechanicsWords
     public const string NoBackEfficiency = "the sheet has no efficiency from the driven side";
     public const string NoPlay = "the sheet has no play for this kind of joint";
     public const string Waiting = "the joint waits";
+
+    // ADR-0812 item 3 (row S5.5, TASK-1634): the motor has the identifier of an electric part that the project does not hold now.
+    public const string ComponentRemoved = "the component of the motor is removed";
     public const string Unconfirmed = "a value is not confirmed";
 
     // The words of Reasons that do not change the word.

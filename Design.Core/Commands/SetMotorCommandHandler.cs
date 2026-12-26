@@ -21,13 +21,16 @@ public sealed class SetMotorCommandHandler : ICommandHandler, ICommandEncoder
     public IReadOnlyDictionary<string, object?> Encode(Command command)
     {
         var set = (SetMotorCommand)command;
-        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        var encoded = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["motorId"] = set.MotorId,
             ["jointId"] = set.JointId,
             ["sheetId"] = set.SheetId,
             ["reverse"] = set.Reverse,
         };
+        if (set.ComponentId is { } component)
+            encoded["componentId"] = component;
+        return encoded;
     }
 
     public Command Create(CommandInput input) => new SetMotorCommand
@@ -38,6 +41,7 @@ public sealed class SetMotorCommandHandler : ICommandHandler, ICommandEncoder
         JointId = (Guid)input.Parameters["jointId"]!,
         SheetId = (Guid)input.Parameters["sheetId"]!,
         Reverse = input.Parameters.GetValueOrDefault("reverse") is true,
+        ComponentId = input.Parameters.GetValueOrDefault("componentId") as Guid?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -47,7 +51,7 @@ public sealed class SetMotorCommandHandler : ICommandHandler, ICommandEncoder
     {
         if (document.FindRecord(typeof(MotorRecord), set.MotorId) is not MotorRecord before)
             return MechanicsResults.NoMotor(set.MotorId);
-        var (motor, refusal) = MechanicsResults.Motor(document, set.MotorId, set.JointId, set.SheetId, set.Reverse);
+        var (motor, refusal) = MechanicsResults.Motor(document, set.MotorId, set.JointId, set.SheetId, set.Reverse, set.ComponentId);
         if (refusal is not null)
             return refusal;
         return motor == before

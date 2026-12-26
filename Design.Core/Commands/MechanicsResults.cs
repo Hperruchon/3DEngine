@@ -1,9 +1,11 @@
 using Design.Contracts;
+using Design.Contracts.Components;
 using Design.Contracts.Data;
 using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Schema;
+using Design.Core.Data;
 using Design.Values;
 
 namespace Design.Core.Commands;
@@ -16,6 +18,7 @@ internal static class MechanicsResults
         ["jointId"] = new("guid", Required: true),
         ["sheetId"] = new("guid", Required: true),
         ["reverse"] = new("boolean"),
+        ["componentId"] = new("guid"),
     };
 
     public static IReadOnlyDictionary<string, FieldSchema> SpringFields { get; } = new Dictionary<string, FieldSchema>
@@ -46,9 +49,9 @@ internal static class MechanicsResults
 
     public static CommandHandlerResult NoTransmission(Guid id) => Failure(DiagnosticCodes.TransmissionNotFound, $"The project has no transmission with the id '{id}'.");
 
-    // Item 1: one motor on a pivot or a slider. Only the kinds of a motor are open in the family "component", so the family says that the sheet is one of a
-    // motor. The row that opens another kind (S5.5) must look at the kind here.
-    public static (MotorRecord? Motor, CommandHandlerResult? Refusal) Motor(Document document, Guid id, Guid jointId, Guid sheetId, bool reverse)
+    // Item 1: one motor on a pivot or a slider. ADR-0812 item 3 (row S5.5, TASK-1634): its sheet has a kind of motor. Its electric part, if it has one, has the
+    // same sheet, so a number of the motor has one place, and the part moves one joint.
+    public static (MotorRecord? Motor, CommandHandlerResult? Refusal) Motor(Document document, Guid id, Guid jointId, Guid sheetId, bool reverse, Guid? componentId)
     {
         if (JointResults.Find(document, jointId) is not { } joint)
             return (null, JointResults.NotFound(jointId));
@@ -56,8 +59,26 @@ internal static class MechanicsResults
             return (null, Failure(DiagnosticCodes.MotorJointKind, $"The joint '{jointId}' is '{joint.Kind}', and a motor needs a pivot or a slider (ADR-0807 item 1)."));
         if (((IDocumentView)document).Records<MotorRecord>().FirstOrDefault(other => other.Id != id && other.JointId == jointId) is { } other)
             return (null, Failure(DiagnosticCodes.MotorJointTaken, $"The joint '{jointId}' already has the motor '{other.Id}', and a joint has one motor (ADR-0807 item 1)."));
-        return SheetFault(document, sheetId, DataSheetRecord.Component) is { } fault ? (null, fault) : (new MotorRecord(id, jointId, sheetId, reverse), null);
+        if ((SheetFault(document, sheetId, DataSheetRecord.Component) ?? MotorSheetFault(document, sheetId)) is { } fault)
+            return (null, fault);
+        if (componentId is { } part)
+        {
+            if (ComponentResults.Find(document, part) is not { } component)
+                return (null, ComponentResults.NotFound(part));
+            if (component.SheetId != sheetId)
+                return (null, Failure(DiagnosticCodes.MotorInvalid, $"The component '{part}' has the data sheet '{component.SheetId}', and a motor has the sheet of its component (ADR-0812 item 3)."));
+            if (ComponentResults.MotorOf(document, part) is { } user && user.Id != id)
+                return (null, Failure(DiagnosticCodes.MotorInvalid, $"The component '{part}' already moves the joint '{user.JointId}', and one component moves one joint (ADR-0812 item 3)."));
+        }
+
+        return (new MotorRecord(id, jointId, sheetId, reverse, componentId), null);
     }
+
+    // ADR-0812 item 3: the data sheet of a component is one of a motor, a servo or a stepper.
+    public static CommandHandlerResult? MotorSheetFault(Document document, Guid sheetId)
+        => DataSheetText.Read(DataSheetResults.Find(document, sheetId)!.Text).Sheet!.Kind is var kind && DataKeys.MotorKinds.Contains(kind)
+            ? null
+            : Failure(DiagnosticCodes.DataSheetInvalid, $"The data sheet '{sheetId}' is one of the kind '{kind}', and a motor needs one of these kinds: {string.Join(", ", DataKeys.MotorKinds)} (ADR-0812 item 3).");
 
     // Item 2.
     public static (SpringRecord? Spring, CommandHandlerResult? Refusal) Spring(Document document, Guid id, Guid sheetId, Guid jointId, string freePlace)
@@ -117,11 +138,13 @@ internal static class MechanicsResults
 
     private static CommandHandlerResult Invalid(string message) => Failure(DiagnosticCodes.TransmissionInvalid, message + " (ADR-0807 item 3).");
 
-    // Item 4: the first motor, spring or transmission with this sheet, or null.
+    // Item 4: the first motor, component, spring or transmission with this sheet, or null.
     public static (string Kind, Guid Id)? UserOf(IDocumentView document, Guid sheetId)
     {
         foreach (var motor in document.Records<MotorRecord>().Where(motor => motor.SheetId == sheetId))
             return ("motor", motor.Id);
+        foreach (var component in document.Records<ComponentRecord>().Where(component => component.SheetId == sheetId))
+            return ("component", component.Id);
         foreach (var spring in document.Records<SpringRecord>().Where(spring => spring.SheetId == sheetId))
             return ("spring", spring.Id);
         foreach (var transmission in document.Records<TransmissionRecord>().Where(transmission => transmission.SheetId == sheetId))
@@ -130,7 +153,7 @@ internal static class MechanicsResults
     }
 
     // Item 4: the sheet is in the project, and it has the family that the record needs.
-    private static CommandHandlerResult? SheetFault(Document document, Guid id, string family)
+    public static CommandHandlerResult? SheetFault(Document document, Guid id, string family)
         => DataSheetResults.Find(document, id) is not { } sheet ? DataSheetResults.NotFound(id)
             : sheet.Family != family ? Failure(DiagnosticCodes.DataSheetInvalid, $"The data sheet '{id}' has the family '{sheet.Family}', and this command needs one of the family '{family}' (ADR-0807 item 4).")
             : null;

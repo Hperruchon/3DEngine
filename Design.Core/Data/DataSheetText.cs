@@ -15,17 +15,17 @@ internal static class DataSheetText
     public const int MaxBytes = 64 * 1024;
 
     // The content of a sheet that is right. Reference is the exact model that the maker names, or null.
-    internal sealed record Content(string Family, string Key, int Version, string Name, string? Reference, string Hash, IReadOnlyList<DataValue> Values, IReadOnlyList<SizeError> Errors);
+    internal sealed record Content(string Family, string? Kind, string Key, int Version, string Name, string? Reference, string Hash, IReadOnlyList<DataValue> Values, IReadOnlyList<SizeError> Errors, SheetParts Parts);
 
     private static readonly string[] SheetTexts = ["family", "kind", "key", "name", "maker", "reference", "standard", "edition"];
-
-    // ADR-0807 item 1 (row S3.2, TASK-1626): the kinds of a component that are open. A board or a battery comes with the row that reads it.
-    private static readonly string[] MotorKinds = ["motor", "servo", "stepper"];
 
     private static readonly string[] SheetMembers = [.. SheetTexts, "format", "version", "values", "sources"];
 
     // ADR-0610 item 4 (row B7.1, TASK-1216): only a process has the list "errors".
     private static readonly string[] ProcessMembers = [.. SheetMembers, "errors"];
+
+    // ADR-0812 item 5 (row S5.5, TASK-1634): only a component has pins, plugs, links and tables.
+    private static readonly string[] ComponentMembers = [.. SheetMembers, .. ComponentParts.Members];
 
     private static readonly string[] ErrorMembers = ["feature", "sizeFrom", "sizeTo", "low", "high", "unit", "state", "source", "date"];
 
@@ -34,10 +34,10 @@ internal static class DataSheetText
     private static readonly string[] SourceMembers = ["title", "link", "date", "sha256", "licence", "readerA", "readerB"];
 
     // Two sheets with the same canonical text are one sheet, so two texts of one number give one text here.
-    private static readonly string[] NumberMembers = ["value", "low", "high", "sizeFrom", "sizeTo"];
+    private static readonly string[] NumberMembers = ["value", "low", "high", "sizeFrom", "sizeTo", .. ComponentParts.NumberMembers];
 
     // A part of the text that is wrong.
-    private sealed class FaultException(string message) : Exception(message);
+    internal sealed class FaultException(string message) : Exception(message);
 
     // The content, or the code and the reason of the refusal.
     public static (Content? Sheet, string? Code, string? Fault) Read(string text)
@@ -71,7 +71,12 @@ internal static class DataSheetText
 
     private static Content Sheet(JsonElement root, Func<string, IReadOnlyList<int>> lines)
     {
-        Members(root, root.ValueKind == JsonValueKind.Object && Text(root, "family", "The sheet") == DataSheetRecord.Process ? ProcessMembers : SheetMembers, "The sheet");
+        Members(root, (root.ValueKind == JsonValueKind.Object ? Text(root, "family", "The sheet") : null) switch
+        {
+            DataSheetRecord.Process => ProcessMembers,
+            DataSheetRecord.Component => ComponentMembers,
+            _ => SheetMembers,
+        }, "The sheet");
         if (Whole(root, "format") != 1)
             throw new FaultException("The member 'format' must be 1.");
         var texts = SheetTexts.ToDictionary(name => name, name => Text(root, name, "The sheet"));
@@ -85,10 +90,12 @@ internal static class DataSheetText
             throw new FaultException("The member 'version' must be a whole number of 1 or more.");
         if (string.IsNullOrWhiteSpace(texts["name"]))
             throw new FaultException("The sheet has no name.");
-        if (family == DataSheetRecord.Component && !MotorKinds.Contains(texts["kind"]))
-            throw new FaultException($"The kind '{texts["kind"]}' of a component is not in the list: {string.Join(", ", MotorKinds)}.");
+        var kind = texts["kind"];
+        if (family == DataSheetRecord.Component && !DataKeys.KindNames.Contains(kind))
+            throw new FaultException($"The kind '{kind}' of a component is not in the list: {string.Join(", ", DataKeys.KindNames)}.");
         Sources(root);
-        return new Content(family, key, version, texts["name"]!, texts["reference"], string.Empty, Values(root, family, lines("values")), Errors(root, lines("errors")));
+        return new Content(family, kind, key, version, texts["name"]!, texts["reference"], string.Empty, Values(root, DataKeys.ListOf(family, kind), lines("values")),
+            Errors(root, lines("errors")), ComponentParts.Read(root, kind, lines));
     }
 
     private static List<SizeError> Errors(JsonElement root, IReadOnlyList<int> lines)
@@ -125,7 +132,7 @@ internal static class DataSheetText
                 : throw new FaultException($"{place}: the size '{text}' is not a decimal number of 0 or more, in mm.");
     }
 
-    private static List<DataValue> Values(JsonElement root, string family, IReadOnlyList<int> lines)
+    private static List<DataValue> Values(JsonElement root, string keys, IReadOnlyList<int> lines)
     {
         var values = new List<DataValue>();
         foreach (var item in List(root, "values") ?? throw new FaultException("The sheet has no list 'values'."))
@@ -137,7 +144,7 @@ internal static class DataSheetText
             string? Of(string name) => Text(item, name, place);
             var value = new DataValue(Of("key") ?? string.Empty, Of("value"), Of("low"), Of("high"), Of("text"), Of("unit") ?? string.Empty,
                 Of("condition"), Of("state") ?? string.Empty, Of("source") ?? string.Empty, Of("date"));
-            if (DataValues.Fault(family, value) is { } fault)
+            if (DataValues.Fault(keys, value) is { } fault)
                 throw new FaultException($"{place}: {fault}.");
             if (values.Any(other => DataValues.SamePlace(other, value)))
                 throw new FaultException($"{place}: the sheet has this key two times with the same condition.");
@@ -160,7 +167,7 @@ internal static class DataSheetText
         }
     }
 
-    private static void Members(JsonElement item, string[] known, string place)
+    internal static void Members(JsonElement item, string[] known, string place)
     {
         if (item.ValueKind != JsonValueKind.Object)
             throw new FaultException($"{place}: it is not a JSON object.");
@@ -168,7 +175,7 @@ internal static class DataSheetText
             throw new FaultException($"{place}: the member '{other}' is not known. The members are {string.Join(", ", known)}.");
     }
 
-    private static string? Text(JsonElement item, string name, string place)
+    internal static string? Text(JsonElement item, string name, string place)
     {
         if (!item.TryGetProperty(name, out var value))
             return null;
@@ -180,7 +187,7 @@ internal static class DataSheetText
     private static int? Whole(JsonElement root, string name)
         => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) ? number : null;
 
-    private static IEnumerable<JsonElement>? List(JsonElement root, string name)
+    internal static IEnumerable<JsonElement>? List(JsonElement root, string name)
     {
         if (!root.TryGetProperty(name, out var list))
             return null;
@@ -223,10 +230,14 @@ internal static class DataSheetText
                 }, '}');
                 break;
             case JsonValueKind.Array:
-                Join('[', item.EnumerateArray(), other => Canonical(other, null, text), ']');
+                Join('[', item.EnumerateArray(), other => Canonical(other, member, text), ']');
                 break;
             case JsonValueKind.String:
-                Quoted(NumberMembers.Contains(member) ? DecimalText.Read(item.GetString()!)!.Shortest : item.GetString()!, text);
+                // A cell of a table can be empty.
+                Quoted(NumberMembers.Contains(member) && DecimalText.Read(item.GetString()!) is { } number ? number.Shortest : item.GetString()!, text);
+                break;
+            case JsonValueKind.True or JsonValueKind.False:
+                text.Append(item.GetBoolean() ? "true" : "false");
                 break;
             default:
                 text.Append(item.GetInt32().ToString(CultureInfo.InvariantCulture));

@@ -1,13 +1,13 @@
 ---
 id: 0807
 title: A project keeps a motor, a spring and a transmission on its joints, and a joint can wait
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0193', '0194', '0195', '0201', '0215', '0604']
-amended-by: []
+amended-by: ['0812']
 affects:
   - Client.App/TurnHandle.cs
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
@@ -124,3 +124,4 @@ calculation takes it now. S5.7 brings the sheets of the other servos.
 
 - 2026-12-25 · TASK-1626 · Accepted during the run (ADR-0289), after the review of another agent.
 - 2026-12-25 · TASK-1627 · `affects`: the pair check and the intended contact, which took a waiting joint for a joint pair (finding E305).
+- 2026-12-26 · TASK-1634 · Amended by ADR-0812: a motor can name its electric part, and the two have one sheet.
