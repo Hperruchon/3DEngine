@@ -9,13 +9,13 @@ namespace Design.Tests.Mechanics.Solids;
 public sealed class BucklingTests
 {
     // Each part is held at x = 0 and pressed with 0.1 MPa on its other end. By symmetry, half of a column with two hinges is a column that is held in the middle.
-    // The case, the lines of the first grid, the stiffness, the expected number of times with its tolerance, and what the errors leave of it at least and at most.
+    // The case, the lines of the first grid, the stiffness, the expected number of times with its tolerance, and what the errors and a push that turns leave of it at least and at most.
     public static TheoryData<string, double[], double[], double[], double, double, double, double> Parts => new()
     {
-        { "held and free", [0, 30, 60, 90, 120], [0, 10], [0, 4], 2060, 0.02, 0.96, 0.995 },
-        { "hinged at both ends", [0, 30, 60], [0, 10], [0, 4], 2060, 0.02, 0.96, 0.995 },
-        { "thin wall", [0, 40.0 / 3, 80.0 / 3, 40], [0, 10, 20], [0, 1], 2000, 0.02, 0.94, 0.995 },
-        { "thin angle, large bricks", [0, 20], [0, 0.5, 20.5], [0, 0.5, 20.5], 2000, 0.05, 0.7, 0.92 },
+        { "held and free", [0, 60, 120], [0, 10], [0, 4], 2060, 0.02, 0.71, 0.746 },
+        { "hinged at both ends", [0, 30, 60], [0, 10], [0, 4], 2060, 0.02, 0.72, 0.746 },
+        { "thin wall", [0, 20, 40], [0, 10, 20], [0, 1], 2000, 0.02, 0.70, 0.746 },
+        { "thin angle, large bricks", [0, 20], [0, 0.5, 20.5], [0, 0.5, 20.5], 2000, 0.05, 0.52, 0.69 },
     };
 
     // CalculiX, at 1605 and 3181 nodes, in times of the same load.
@@ -41,13 +41,21 @@ public sealed class BucklingTests
         Assert.Equal(real > 1 ? real / (real - 1) : null, found.Value.StressGrowth);
     }
 
-    // A pull holds a part straight, so the number is the largest one that the search gives. The part is then 60 mm long and gets 0.0029 mm longer: a quarter of its 4 mm is 343 times that.
+    // A pull holds a part straight, so the number is the largest one that the search gives. The part is then 60 mm long and gets 0.0029 mm longer: a quarter of its 4 mm is 343 times that, and a push that turns leaves 3 / 4.
     [Fact]
     public void A_pulled_part_never_goes_out_to_the_side()
     {
         var found = Study(new([0, 30, 60], [0, 10], [0, 4]), 2060, -0.1).Buckling.Lowest(8, out _);
         Assert.Equal(1000, found!.Value.Factor);
-        Assert.InRange(found.Value.AtLeast, 330, 350);
+        Assert.InRange(found.Value.AtLeast, 250, 265);
+    }
+
+    // A coarse grid gives more than the largest number, 1000, and the finest one less (review of the row).
+    [Fact]
+    public void A_part_near_the_largest_number_keeps_its_number()
+    {
+        var found = Study(new([0, 30, 60], [0, 10], [0, 4]), 2060, Case("hinged at both ends") / 40 / 992).Buckling.Lowest(8, out _);
+        Assert.InRange(found!.Value.Factor, 980, 1000);
     }
 
     [Fact]

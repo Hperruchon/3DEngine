@@ -46,10 +46,11 @@ A held part in one direction of its loads, with small movements. Left out: a fre
 ## Progress
 
 - 2026-12-26: `BucklingStudy` in `Design.Mechanics/Solid/Buckling.cs` is written, with ADR-0844.
+- 2026-12-26: the review found no false "good". It found a number that was too large (a ring under a pressure: 3.91, and the true number is 3.05), two parts that lost their number, and an aslant wall that was not measured. All four are corrected: the ring has 2.94. The ring takes 40 s, so it is not in the tests; the factor 3 / 4 is.
 
 ## Method
 
 Mechanical: case 22, CalculiX on four parts, two planted faults (the bound of the bricks and of the movement away; a search that stops early).
-Judgement: the half for a real form, the wave of four bricks and the quarter of a wall.
+Judgement: the 3 / 4 for a push that turns, the half for a real form, the wave of four bricks and the quarter of a wall.
 Weakest: a very thin round wall, with a radius above 170 times its thickness.
 Self-review: the search can miss the first way out, so a second factorization at 0.999 of the answer proves it. With a search of 3 steps the test shows that this proof stops the wrong number.

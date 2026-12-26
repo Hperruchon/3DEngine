@@ -32,6 +32,9 @@ public sealed class BucklingStudy(IReadOnlyList<SolidQuestion> questions, IReadO
     // The stiffness is the one of the part at rest. It stays right while the part moves by less than this part of its thinnest wall: a flat arch jumps through later than that.
     private const double PartOfAWall = 0.25;
 
+    // The push of a pressure keeps its direction here. A real one turns with the wall, and a ring then goes out at 3 / 4 of the calculated number.
+    private const double TurningPush = 0.75;
+
     // The sides of a wall look away from each other up to 15 degrees, as in ThinMaterial.
     private const double Straight = 0.9659;
 
@@ -53,18 +56,21 @@ public sealed class BucklingStudy(IReadOnlyList<SolidQuestion> questions, IReadO
                 return null;
             var most = MostOf(solid, push);
             solid = null;
-            times[grid] = most is null ? double.NaN : 1 / Math.Max(most.Value, 1 / MostTimes);
+            times[grid] = most is null ? double.NaN : most > 0 ? 1 / most.Value : double.PositiveInfinity;
             // The search can miss a way out. A part that still holds just below the answer has no easier one.
             if (grid == 2 && !HeldSolid.Holds(questions[grid].Grid, questions[grid].Springs(), questions[grid].StiffnessMPa, questions[grid].SideContraction, threads, questions[grid].Layers,
-                copy => push.Of(copy, JustBelow * times[2])))
+                copy => push.Of(copy, JustBelow * Math.Min(times[2], MostTimes))))
                 times[grid] = double.NaN;
         }
+        if (times.All(one => one >= MostTimes))
+            Array.Fill(times, MostTimes);
         if (ErrorOf(times) is not { } error)
         {
             fault = SolidFault.NotOrderly;
             return null;
         }
-        return new(times[2], Math.Min(times[2] - error, SeenByTheGrid()));
+        var least = Math.Min(times[2] - error, SeenByTheGrid());
+        return new(Math.Min(times[2], MostTimes), questions[2].Loads.Any(load => load is PressureLoad) ? TurningPush * least : least);
     }
 
     private static HeldSolid? Held(SolidQuestion question, int threads, Func<int, double[]>? push, out SolidFault? fault)
@@ -161,21 +167,27 @@ public sealed class BucklingStudy(IReadOnlyList<SolidQuestion> questions, IReadO
         var stress = new StressField(grid, movements, question.StiffnessMPa, question.SideContraction, question.Layers?.Stiffness());
         var softest = question.Layers?.Numbers.Softest().StiffnessMPa ?? question.StiffnessMPa;
         var (times, thinnest) = (double.PositiveInfinity, double.PositiveInfinity);
-        foreach (var face in grid.Surface((_, _) => true).GroupBy(point => (point.Brick, point.Outward)))
+        var faces = grid.Surface((_, _) => true).GroupBy(point => (point.Brick, point.Outward)).ToList();
+        var behinds = faces.ConvertAll(face => grid.IsCut ? grid.WallBehind(SolidQuestion.MiddleOf([.. face]), face.Key.Outward, Straight) : (Mm: questions[0].Grid.ThinnestBrick(), IsWall: true));
+        // Behind an aslant face the material goes to nothing at the edge. The largest distance in a brick of the first grid says how thick the part is there.
+        var aslant = faces.Zip(behinds).Where(one => !one.Second.IsWall).ToLookup(one => FirstBrick(one.First.Key.Brick), one => one.Second.Mm);
+        foreach (var (face, (mm, isWall)) in faces.Zip(behinds))
         {
             var pressed = face.Max(point => -new PointStress(default, stress.Raw(point.Brick, point.PlaceMm), 0).PrincipalMPa.Min()) / softest;
             var (size, outward) = (grid.SizeMm(face.Key.Brick), face.Key.Outward);
-            var wall = grid.IsCut ? grid.WallBehind(SolidQuestion.MiddleOf([.. face]), outward, Straight) : questions[0].Grid.ThinnestBrick();
-            thinnest = Math.Min(thinnest, wall ?? double.PositiveInfinity);
+            var behind = isWall ? mm : aslant[FirstBrick(face.Key.Brick)].Max();
+            thinnest = Math.Min(thinnest, behind);
             var longest = Math.Max(Math.Abs(outward.X) < Straight ? size.X : 0, Math.Max(Math.Abs(outward.Y) < Straight ? size.Y : 0, Math.Abs(outward.Z) < Straight ? size.Z : 0));
-            var part = (wall ?? Math.Min(size.X, Math.Min(size.Y, size.Z))) / longest;
+            var part = (isWall ? behind : Math.Min(behind, Math.Min(size.X, Math.Min(size.Y, size.Z)))) / longest;
             if (pressed > 0)
                 times = Math.Min(times, StretchOfFourBricks * part * part / pressed);
         }
         if (double.IsPositiveInfinity(thinnest))
             thinnest = grid.SmallestSide();
-        var farthest = movements.Max(number => double.IsNaN(number) ? 0 : Math.Abs(number));
+        var farthest = Enumerable.Range(0, grid.NodeCount).Where(grid.HasMaterial).Max(node => new Vector3D(movements[3 * node], movements[3 * node + 1], movements[3 * node + 2]).Length());
         return Math.Min(times, farthest > 0 ? PartOfAWall * thinnest / farthest : MostTimes);
+
+        (int, int, int) FirstBrick(int copy) => grid.PlaceOfCopy(copy) is var (i, j, k) ? (i / 4, j / 4, k / 4) : default;
     }
 }
 
@@ -201,15 +213,18 @@ internal sealed class SidePush
             var size = grid.SizeMm(copy);
             if (!slopes.TryGetValue(size, out var its))
                 slopes[size] = its = Element27.SlopesAtPoints(size);
-            return Of(its, stress, grid.NodesOf(copy), movements, grid.WeightsOf(copy) ?? WholeBrick(size.X * size.Y * size.Z));
+            return grid.WeightsOf(copy) is { } cut ? Of(its, stress, grid.NodesOf(copy), movements, cut, true) : Of(its, stress, grid.NodesOf(copy), movements, WholeBrick(size.X * size.Y * size.Z), false);
         })];
     }
 
     private static double[] WholeBrick(double volume) => [.. Enumerable.Range(0, CutCell.Along * CutCell.Along * CutCell.Along)
         .Select(point => volume * Weights[point % CutCell.Along] * Weights[point / CutCell.Along % CutCell.Along] * Weights[point / CutCell.Along / CutCell.Along])];
 
-    private static double[] Of(double[][] slopes, StressField stress, int[] nodes, double[] movements, double[] weights)
+    // The weights of a cut brick can be below 0, and they are exact for a stiffness only. Such a brick has its mean stress at each point.
+    private static double[] Of(double[][] slopes, StressField stress, int[] nodes, double[] movements, double[] weights, bool isCut)
     {
+        var stresses = new SymmetricMatrix[weights.Length];
+        var mean = default(SymmetricMatrix);
         var push = new double[Element27.Nodes * Element27.Nodes];
         Span<double> turns = stackalloc double[9];
         Span<double> pull = stackalloc double[3];
@@ -219,7 +234,13 @@ internal sealed class SidePush
             for (var node = 0; node < Element27.Nodes; node++)
                 for (var one = 0; one < 9; one++)
                     turns[one] += movements[3 * nodes[node] + one / 3] * slopes[3 * node + one % 3][point];
-            var s = stress.Of(turns) * -weights[point];
+            stresses[point] = stress.Of(turns);
+            mean += stresses[point] * weights[point];
+        }
+        mean *= 1 / weights.Sum();
+        for (var point = 0; point < weights.Length; point++)
+        {
+            var s = (isCut ? mean : stresses[point]) * -weights[point];
             for (var a = 0; a < Element27.Nodes; a++)
             {
                 var (x, y, z) = (slopes[3 * a][point], slopes[3 * a + 1][point], slopes[3 * a + 2][point]);
