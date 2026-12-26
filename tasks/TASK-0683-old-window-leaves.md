@@ -1,7 +1,7 @@
 ---
 id: 0683
 title: The old window leaves
-status: Active
+status: Done
 phase: B2.15
 opened: 2026-12-26
 depends-on: [0682]
@@ -277,7 +277,7 @@ Each function of the old window has its new place in this list.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.764
 
 ## Method
 
@@ -285,6 +285,6 @@ Status: Active
 - The test of the keys of the old pad (its need for a height) left with the old layout; `NumberPadTests` judges the new one on each display size.
 - No planted fault: no calculation changes (ADR-0614).
 
-Self-review: I read the whole diff against v0.761 and compared each member of the old files with the list above. The gate of the pieces found
+Self-review: I read the whole diff against v0.763 and compared each member of the old files with the list above. The gate of the pieces found
 one real fault, `OuterSizes` that read `SizeLabels`; it is corrected. The pictures of both old projects were looked at on both sizes.
 The review (engine-review, one look) gave one medium and four low findings; the ledger says which ones are corrected.
