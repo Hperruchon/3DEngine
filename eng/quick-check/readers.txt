@@ -102,3 +102,4 @@ Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl
 Design.Tests.History.RecordKindsTests | Design.Core/CommandBus.cs Design.Core/StepHistory.cs
 Design.Tests.Features.ShapeStepTests | Client.Android Client.App Client.Core Client.Desktop Client.Vulkan Design.Api.Http Design.Api.Http.Server Design.Cli Design.Contracts Design.Core Design.Electric Design.Geometry.Manifold Design.Kernel Design.Making Design.Mechanics Design.Values eng
 Client.App.Tests.ToolRingTests | Client.App/Texts/fr.json
+Design.Tests.Mechanics.Ground.WalkTests | Design.Tests/Mechanics/Cases/Ground

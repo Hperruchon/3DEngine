@@ -1920,3 +1920,12 @@ within 5 % of the largest move and speed; the largest difference is 2.8 %. No co
 What is missing: the stops, the springs, the losses, the ranges, the motors and the walk. One box on its corner gets no number (R-0707). Proofs, on Windows only.
 
 New tests: 19. New diagnostic codes: none. Open findings: none.
+
+## v0.784 — A test robot walks on six legs (S7.14, TASK-1665)
+
+A test robot with 18 motors walks in the calculation of the ground. It is an ordinary machine of parts, joints and motors. The cases GND-26 to 31, 33, 35 and 51 pass.
+`Design.Tests` walks 1 s, and `eng/long-cases` runs the full walks of 4 s, in 2 to 14 s each. The engine did not change.
+The word of a walk is in the test only: S7.15 and S7.21 bring it to the app. Finding: some sizes of step give no answer when the feet change (R-0503).
+Local on Windows, and no full quick check on this branch. Not verified: Linux, Arm, Android.
+
+New tests: 4. New diagnostic codes: none. Open entries: R-0503. Open findings: none.

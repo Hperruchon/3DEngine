@@ -188,6 +188,16 @@ A box of 40 x 50 x 30 mm falls 100 mm on one corner, turned by 35 degrees, with 
 value, but it is not smaller than the change before it. From 80 mm the same box gets its numbers. The word is "not verified", so no false "good" comes from it.
 Exit: the run gives a number for this box, or `docs/limits.md` names the case.
 
+### R-0708 · The calculation on the floor finds no answer for some steps of a walk
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Mechanics/Ground/GroundStep.cs`, `eng/long-cases/Program.cs` (GND-26), TASK-1665, row S7.15
+A robot with point feet, legs with almost no mass and the friction 0.5 stops with `NotSolved` just before its feet change, with steps of 1 ms or less. Steps of 2 ms and 4 ms have an answer.
+The robot with round feet stops in the same way with steps of 4 to 6.7 ms. The calculation says that it has no number, so no bad machine becomes good.
+Exit: the walks of GND-26 and GND-27 have an answer with each step from 0.1 ms to 10 ms, or the run takes another step size by itself.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
