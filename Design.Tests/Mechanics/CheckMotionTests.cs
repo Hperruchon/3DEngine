@@ -200,8 +200,8 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         var bar = await project.Box((24, 6, 7), (4, 300, 6), "1");
         await project.Join(JointRecord.Fixed, rail, "-x", await project.Box((24, 280, -20.5), (4, 20, 20)));
         var (one, two) = (await project.Join(JointRecord.Pivot, rail, "+x", hand), await project.Join(JointRecord.Pivot, hand, "+x", bar));
-        var motion = await project.Motion([rail], ("[{'do':'together','lines':[[{'do':'wait','for':'1'},{'do':'moveTo','axis':'joint:1','to':'9','unit':'deg','in':'3'}],"
-            + "[{'do':'moveTo','axis':'joint:2','to':'-4.5','unit':'deg','in':'3'}]]}]").Replace("joint:1", "joint:" + one, StringComparison.Ordinal).Replace("joint:2", "joint:" + two, StringComparison.Ordinal));
+        var motion = await project.Motion([rail], ("[{'do':'together','lines':[[{'do':'wait','for':'1'},{'do':'moveTo','axis':'joint:@one','to':'9','unit':'deg','in':'3'}],"
+            + "[{'do':'moveTo','axis':'joint:@two','to':'-4.5','unit':'deg','in':'3'}]]}]").Replace("@one", one.ToString(), StringComparison.Ordinal).Replace("@two", two.ToString(), StringComparison.Ordinal));
         var contact = Line(await Check(project, motion), "contact");
         Assert.Equal("refused", Verdicts.Token(contact.Verdict));
         // By hand: the bar turns by -1.125 degrees at 1 s and at 2 s, and by -1.6875 degrees at 1.5 s. Its corner is then 1.7 mm below 0, and the body is 0.5 mm below 0.
