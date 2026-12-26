@@ -69,10 +69,11 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Masse pesée d'une pièce, et sa masse, son centre et son inertie calculés | Agent |
 | Moteur, ressort et transmission d'une liaison, avec leur fiche ; liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
-| Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant. Le sol ne compte pas encore | Agent |
+| Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
+| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Un seul essai pour l'instant, donc au mieux « ça dépend » | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
-| Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). Seule la question « tient debout » s'en sert pour l'instant | Agent |
+| Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
 | Le câblage : relier deux broches, brancher un câble, puis vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |

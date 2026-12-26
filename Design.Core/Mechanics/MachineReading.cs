@@ -23,6 +23,9 @@ internal sealed record MachineReading(
     IReadOnlyList<FloorContact> Contacts,
     IReadOnlyList<MachineFinding> Findings)
 {
+    // Nobody holds the machine, and its first body stands for the held one (ADR-0821).
+    public bool IsFree => Motion.HeldBodyIds.Count == 0 && Held.Count > 0;
+
     public const string NoTypicalMass = "the mass has its sides and no typical value";
 
     // The long part, after the section: the sums of the masses.

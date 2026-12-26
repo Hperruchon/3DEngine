@@ -11,25 +11,47 @@ using Design.Mechanics.Ground;
 
 namespace Design.Core.Mechanics;
 
-// The shape with which a body touches, in m, from its mass centre and in the axes of its shape. With no shape, Word says why (MachineWords), and Face is the name of
+// The shape with which a body touches, in m. With no shape, Word says why (MachineWords), and Face is the name of
 // the face that the method does not know.
 internal sealed record RealShape(SolidShape? Shape, string? Word = null, string? Face = null)
 {
     // The kernel rounds the corners of a round face. They are this near to their circle, in m.
     private const double OnCircle = 1e-8;
 
-    // The shape that a person gave takes the place of the faces. The centre is the mass centre, in m, in the frame of the shape.
+    // From the mass centre and in the axes of the shape. The centre is the mass centre, in m, in the frame of the shape.
     public static RealShape Of(Document document, IGeometryBackend backend, BodyRecord body, Vector3D centre)
+    {
+        var (turn, start) = PlaceOf(body);
+        var back = turn.Inverse();
+        return Read(document, backend, body, way => back * way, corner => back * (corner - start) - centre, way => way, at => at - centre);
+    }
+
+    // At its place in the project and in the axes of the project.
+    public static RealShape InProject(Document document, IGeometryBackend backend, BodyRecord body)
+    {
+        var (turn, start) = PlaceOf(body);
+        return Read(document, backend, body, way => way, corner => corner, way => turn * way, at => turn * at + start);
+    }
+
+    private static (UnitQuaternion Turn, Vector3D Start) PlaceOf(BodyRecord body)
+    {
+        var place = Placements.Of(body);
+        var length = Math.Sqrt(place.Qw * place.Qw + place.Qx * place.Qx + place.Qy * place.Qy + place.Qz * place.Qz);
+        return (new(place.Qw / length, place.Qx / length, place.Qy / length, place.Qz / length), new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3);
+    }
+
+    // The shape that a person gave takes the place of the faces. Way and at change a direction and a place of the project, and ownWay and ownAt those of the frame of the shape.
+    private static RealShape Read(Document document, IGeometryBackend backend, BodyRecord body, Func<Vector3D, Vector3D> way, Func<Vector3D, Vector3D> at, Func<Vector3D, Vector3D> ownWay, Func<Vector3D, Vector3D> ownAt)
     {
         var (given, _, isCurrent) = ContactShapeResults.Of(document, body);
         if (!isCurrent)
             return new(null, MachineWords.OldContactShape);
-        if (given is { Centre: { } at, Radius: { } radius })
+        if (given is { Centre: { } centre, Radius: { } radius })
         {
-            var middle = new Vector3D(at.X, at.Y, at.Z) * 1e-3 - centre;
+            var middle = ownAt(new Vector3D(centre.X, centre.Y, centre.Z) * 1e-3);
             if (given is not { Axis: { } axle, Width: { } width })
                 return new(new SolidShape([], [], [new(given.Kind, middle, radius * 1e-3)]));
-            var along = new Vector3D(axle.X, axle.Y, axle.Z).Unit();
+            var along = ownWay(new Vector3D(axle.X, axle.Y, axle.Z).Unit());
             var half = along * (width * 0.5e-3);
 
             // The side between the two rims is a curved face too: a rail or another round part can touch it.
@@ -48,11 +70,7 @@ internal sealed record RealShape(SolidShape? Shape, string? Word = null, string?
             return new(null, MachineWords.ShapeFault);
 
         // The faces are at the place of the body in the project.
-        var place = Placements.Of(body);
-        var length = Math.Sqrt(place.Qw * place.Qw + place.Qx * place.Qx + place.Qy * place.Qy + place.Qz * place.Qz);
-        var back = new UnitQuaternion(place.Qw / length, -place.Qx / length, -place.Qy / length, -place.Qz / length);
-        var start = new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3;
-        var reading = new Reading(shape, way => back * way, corner => back * (corner - start) - centre);
+        var reading = new Reading(shape, way, at);
         if (part.Solid is { } solid)
         {
             var curves = KernelProjection.Curves(document, part.Id);

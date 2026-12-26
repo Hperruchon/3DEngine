@@ -64,7 +64,6 @@ internal sealed record MachineFinding(string Kind, Verdict Best, IReadOnlyList<G
 internal static class MachineWords
 {
     public const string NothingHeld = "no body is held";
-    public const string FloorNotUsed = "the project has a floor, and the calculation of the motion does not use it yet";
     public const string OldContactShape = "the contact shape of a body was given for another shape";
     public const string Gone = "the motion names a thing that the project does not have any more";
     public const string Loop = "a joint closes a loop, or it does not agree with the others";

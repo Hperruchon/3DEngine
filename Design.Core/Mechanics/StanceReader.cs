@@ -22,7 +22,7 @@ internal static class StanceReader
     private const double Near = 1e-3;
 
     // These are about the hold of a motion or about its floor. The check of a machine at rest answers them itself.
-    private static readonly string[] NotForHere = [MachineWords.FloorNotUsed, MachineWords.StandsStill, MachineWords.CanTouch, MachineWords.NotHeld, MachineWords.OldContactShape];
+    private static readonly string[] NotForHere = [MachineWords.StandsStill, MachineWords.CanTouch, MachineWords.NotHeld, MachineWords.OldContactShape];
 
     public static StanceReading Begin(Document document, IGeometryBackend backend, BodyRecord root, CancellationToken ct)
     {
@@ -54,7 +54,7 @@ internal static class StanceReader
             var shape = machine.Floor is null ? new(null) : RealShape.Of(document, backend, one, default);
             var contact = machine.Contacts.FirstOrDefault(contact => contact.BodyId == one.Handle.Id);
             bodies.Add(new(one.Handle.Id, one.RoleOrPrint == BodyRecord.Print, shape.Shape, shape.Face is null ? shape.Word : $"{shape.Word} ({shape.Face})",
-                box is { } known ? Corners(known) : [], new(place.Qw / length, place.Qx / length, place.Qy / length, place.Qz / length), new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3,
+                box is { } known ? MachineReach.Corners(known) : [], new(place.Qw / length, place.Qx / length, place.Qy / length, place.Qz / length), new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3,
                 contact?.Pair, contact?.Surface, contact?.Start));
         }
 
@@ -62,9 +62,6 @@ internal static class StanceReader
             .Where(body => MachineReach.BoxOf(document, backend, body) is not { } box || boxes.Any(mine => mine is not { } known || AreNear(known, box))).ToLookup(body => body.RoleOrPrint == BodyRecord.Excluded, body => body.Handle.Id);
         return new(machine, bodies, [.. near[false]], [.. near[true]], [.. bodies.Select(body => body.Pair).Distinct().SelectMany(pair => SurfaceFriction.Conditions(document, pair)).Distinct()]);
     }
-
-    private static Vector3D[] Corners((Vector3D Low, Vector3D High) box)
-        => [.. from x in new[] { box.Low.X, box.High.X } from y in new[] { box.Low.Y, box.High.Y } from z in new[] { box.Low.Z, box.High.Z } select new Vector3D(x, y, z)];
 
     private static bool AreNear((Vector3D Low, Vector3D High) one, (Vector3D Low, Vector3D High) other)
     {

@@ -36,8 +36,7 @@ public static class GroundShock
     private const double Smallest = 1e-12;
     private const int MostProved = 4;
 
-    // The corners of the polygon of eight sides around a disc of radius 1: 1/cos 22.5° = sqrt(4 - 2 sqrt 2).
-    private static readonly double Corner = Math.Sqrt(4 - 2 * Math.Sqrt(2));
+    // The corners of the polygon of eight sides around a disc of radius 1.
     private static readonly (double X, double Y)[] Corners =
         [.. from x in new[] { 1.0, -1.0 } from y in new[] { 1.0, -1.0 } from tall in new[] { false, true } select tall ? (x * (Math.Sqrt(2) - 1), y) : (x, y * (Math.Sqrt(2) - 1))];
 

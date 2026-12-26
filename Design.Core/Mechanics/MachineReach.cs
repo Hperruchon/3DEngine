@@ -39,6 +39,9 @@ internal sealed record MachineReach(Vector3D Centre, Vector3D Joint, double Arm)
             : (new Vector3D(points.Min(at => at[0]), points.Min(at => at[1]), points.Min(at => at[2])) * 1e-3, new Vector3D(points.Max(at => at[0]), points.Max(at => at[1]), points.Max(at => at[2])) * 1e-3);
     }
 
+    public static Vector3D[] Corners((Vector3D Low, Vector3D High) box)
+        => [.. from x in new[] { box.Low.X, box.High.X } from y in new[] { box.Low.Y, box.High.Y } from z in new[] { box.Low.Z, box.High.Z } select new Vector3D(x, y, z)];
+
     private static Vector3D At(Vector3R point) => new Vector3D(point.X.ToDouble(), point.Y.ToDouble(), point.Z.ToDouble()) * 1e-3;
 
     // False only when the ball of the moving part does not come to the box of the other body. A box that is not known proves nothing.

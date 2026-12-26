@@ -4,6 +4,7 @@ using Design.Core.Data;
 using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Mechanics;
+using Design.Mechanics.Ground;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
 using Design.Values;
@@ -95,10 +96,10 @@ internal sealed class MotionCheck
     private JointOrder OrderOf(int joint) => orders.Joints.TryGetValue(joint, out var order) ? order : JointOrder.Hold(machine.Joints[joint].Now);
 
     // tell gets the percent and the lines that are ready. The contact is not ready before its check ends.
-    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, CalculationProgress tell, CancellationToken stop)
+    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, MotionGround? ground, CalculationProgress tell, CancellationToken stop, int slice = GroundRun.StepsInSlice)
     {
         List<ResultLine> lines = [.. machine.Findings.Where(finding => finding.Best != Verdict.Good).Select(LineOf)];
-        string[] notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
+        List<string> notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
             .. query.IntendedPairs is { Length: > 0 } pairs ? [$"the contact of the pairs that the caller gave: {pairs}"] : Array.Empty<string>(), .. AlwaysNotCounted];
         IReadOnlyList<SelfCheck> checks = [];
         if (orders.Fault is { } fault)
@@ -112,22 +113,36 @@ internal sealed class MotionCheck
         else
         {
             var check = new MotionCheck(machine, motion, orders, query.Volts, stop);
-            var motors = check.Motors(done => tell(60 * done));
-            lines.AddRange(motors);
-            lines.AddRange(check.Springs(motors));
-            checks = check.checks;
+            if (ground is not null)
+            {
+                lines.AddRange(ground.Judge(machine, orders, check.OnGround(), done => tell(60 * done), stop, slice));
+                notCounted.AddRange(ground.NotCounted);
+            }
+            else
+            {
+                var motors = check.Motors(done => tell(60 * done));
+                lines.AddRange(motors);
+                lines.AddRange(check.Springs(motors));
+                checks = check.checks;
+            }
         }
 
         // The places of the contact are the ones of the orders. A motor that is late or that nobody checked does not have them.
         var follows = lines.Count == 0 ? Verdict.Good : lines.Any(line => line.Verdict is Verdict.NotVerified or Verdict.Refused) ? Verdict.NotVerified : Verdicts.Worst([.. lines.Select(line => line.Verdict)]);
+        if (contact.Floor is { } floor)
+        {
+            notCounted.Add(FloorWalk.StillOnFloor);
+            lines.Add(AsSure(floor, "the moving bodies stay above the floor at the places of the orders, and it is not sure that the machine is there"));
+        }
+
         tell(60, Of([.. lines, new(MotionContact.Line, Verdict.NotVerified, MotionContact.NotFinished, [])]));
         var place = contact.Check(done => tell(60 + 40 * done), stop);
-        if (place.Verdict == Verdict.Good && follows != Verdict.Good)
-            place = place with { Verdict = follows, Reason = "the bodies are free at the places of the orders, and it is not sure that the machine is there" };
-        return Of([.. lines, place]);
+        return Of([.. lines, AsSure(place, "the bodies are free at the places of the orders, and it is not sure that the machine is there")]);
+
+        ResultLine AsSure(ResultLine line, string reason) => line.Verdict == Verdict.Good && follows != Verdict.Good ? line with { Verdict = follows, Reason = reason } : line;
 
         // The worst line is the first one. Lines with the same word keep their order.
-        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = notCounted, SelfChecks = checks };
+        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = [.. notCounted], SelfChecks = checks };
     }
 
     private static int WorstFirst(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
@@ -135,6 +150,12 @@ internal sealed class MotionCheck
     private static ResultLine LineOf(MachineFinding finding) => new(finding.Kind + Names(finding.Ids), finding.Best, finding.Reasons.Count > 0 ? string.Join("; ", finding.Reasons) : finding.Kind, []);
 
     private static string Names(IReadOnlyList<Guid> ids) => ids.Count == 0 ? string.Empty : ": " + string.Join(", ", ids);
+
+    // Each joint that can move, for the run on the ground. A joint with no motor and no order goes as the forces say. A motor with no order holds its joint.
+    private List<GroundDrive> OnGround() => [.. drives.OfType<Drive>().Select(drive => machine.Motors.Any(motor => motor.Joint == drive.Joint) || orders.Joints.ContainsKey(drive.Joint)
+        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null ? drive.Motor(OrderOf(drive.Joint), true) : null, drive.Fault) : new(NameOf(drive), drive.Joint, true, null, null))];
+
+    private string NameOf(Drive drive) => drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[drive.Joint].JointId}";
 
     // One motor with its place in the list. Used is the largest part of a limit that a run uses, and Over the first instant at which a run asks more than the motor gives.
     private sealed record Judged(ResultLine Line, double Used, double Over);
@@ -186,7 +207,7 @@ internal sealed class MotionCheck
                 Back: Add("efficiency when the load drives", IsRange(values.Back), values.Back.State))
             : default;
 
-        var name = drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[joint].JointId}";
+        var name = NameOf(drive);
         var (highest, middle, topSpeed) = (0.0, (Load: (MotorLoad?)null, Word: Verdict.NotVerified), TopSpeed(joint));
         MotionFault? fault = null;
         FollowedOrder? followed = null;
@@ -368,10 +389,18 @@ internal sealed class MotionCheck
         return found;
     }
 
-    private double TopSpeed(int joint) => OrderOf(joint) is var order ? order.Instants.Select(time => Math.Abs(order.Wanted(time, time)!.Value.Speed)).DefaultIfEmpty(0).Max() : 0;
+    private double TopSpeed(int joint) => TopSpeed(OrderOf(joint));
+
+    private static double TopSpeed(JointOrder order) => order.Instants.Select(time => Math.Abs(order.Wanted(time, time)!.Value.Speed)).DefaultIfEmpty(0).Max();
 
     // In m or rad.
-    private double? GapOf(int joint) => IsPivot(joint) ? motion.AllowedTurn is { } turn ? MachineDrives.Number(turn, "deg", "deg") * SineCosine.Degree : null : motion.AllowedGap / 1000;
+    private double? GapOf(int joint) => GapOf(motion, machine.Joints[joint].Link.Kind);
+
+    private static double? GapOf(MotionRecord motion, JointKind kind) => kind == JointKind.Pivot ? motion.AllowedTurn is { } turn ? MachineDrives.Number(turn, "deg", "deg") * SineCosine.Degree : null : motion.AllowedGap / 1000;
+
+    // How far a joint can be from its order in a motion that is good, in m or rad.
+    internal static double MostLate(MotionRecord motion, MotionOrders orders, int joint, JointKind kind)
+        => Math.Max(GapOf(motion, kind) ?? 0, orders.Joints.TryGetValue(joint, out var order) ? (motion.AcceptedDelay ?? 0) * TopSpeed(order) : 0);
 
     private double SmallestGap() => new[] { GapOf(machine.Joints.ToList().FindIndex(joint => joint.Link.Kind == JointKind.Pivot) is var pivot and >= 0 ? pivot : 0), motion.AllowedGap / 1000 }
         .Where(gap => gap > 0).Append(SmallGap).Min()!.Value;
@@ -408,7 +437,7 @@ internal sealed class MotionCheck
         }
     }
 
-    private static string TextOf(MotionFault fault) => fault switch
+    internal static string TextOf(MotionFault fault) => fault switch
     {
         MotionFault.NotSettled => $"{DiagnosticCodes.MotionStep}: two sizes of the time step do not give the same numbers",
         MotionFault.TooFast or MotionFault.TooLarge => $"{DiagnosticCodes.MotionOutOfRange}: a speed or a place is above what the calculation can do",

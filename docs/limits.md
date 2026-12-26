@@ -55,9 +55,11 @@ The others have no row. Only the agent and the old projects use them: `Rotate`, 
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
-`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper, a machine on a floor (S7.18) and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
+`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
 Its answer is not in the window yet (S3.7).
+On a floor, it makes one run with the middle of each value, so the best word is "ça dépend" (S7.19). It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
+the machine and a hit with no known bounce. A held machine that comes to the floor gives "pas vérifié". The two bodies of one joint do not touch in this calculation.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).

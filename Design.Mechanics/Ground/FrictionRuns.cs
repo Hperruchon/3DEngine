@@ -10,7 +10,7 @@ public static class FrictionRuns
 {
     // The frictions go up, and the first one is the lowest that the floor can have. When nothing slides in its whole run, the same forces hold with each higher
     // friction, so this one run is the answer for all of them. When something slides, each friction gets its own run. The frictions between them have no run (the
-    // row S7.18 looks there), so the word is then at most "it depends".
+    // row S7.19 looks there), so the word is then at most "it depends".
     public static (Verdict Word, IReadOnlyList<FrictionRun> Runs) Of(IReadOnlyList<double> frictions, ValueState state, Func<double, (Verdict Word, bool HasSlip)> run)
     {
         if (frictions.Count == 0 || !frictions.Zip(frictions.Skip(1), (low, high) => low < high).All(goesUp => goesUp))

@@ -42,7 +42,11 @@ internal sealed class MotionContact
     private readonly List<(double Before, double Time)> times = [];
     private readonly List<Func<CancellationToken, QueryHandlerResult>> parts = [];
     private readonly List<(Guid Id, int Place, JointKind Kind, JointOrder Order)> joints = [];
+    private readonly HashSet<Guid> own = [];
     private string? fault;
+    private FloorWalk? floor;
+    private bool isFree;
+    private bool hasFreeJoint;
 
     private MotionContact()
     {
@@ -51,6 +55,10 @@ internal sealed class MotionContact
     public static MotionContact Begin(Document document, IGeometryBackend backend, MachineReading reading, MotionOrders orders, string? intendedPairs, CancellationToken ct)
     {
         var contact = new MotionContact();
+        contact.isFree = reading.IsFree;
+        contact.own.UnionWith(reading.Bodies.Select(body => body.Id));
+        contact.hasFreeJoint = reading.Joints.Where((joint, place) => joint.Link.Kind != JointKind.Fixed && !orders.Joints.ContainsKey(place)).Any();
+        contact.floor = reading.Floor is null || reading.IsFree || reading.Held.Count == 0 ? null : new FloorWalk(document, backend, reading, orders);
         contact.fault = contact.Prepare(document, backend, reading, orders, intendedPairs, ct);
         return contact;
     }
@@ -136,14 +144,27 @@ internal sealed class MotionContact
             double[] values = [.. joints.Select(joint => Value(joint.Order, time))];
             var pose = string.Join(',', joints.Select((joint, index) => Text(joint.Id, joint.Kind, values[index])));
             if (pose.Length == 0)
+            {
+                Look(new Dictionary<Guid, BodyPlacement>());
                 return new(time, pose, values, [], null);
+            }
+
             var (read, error) = CheckPosesQueryHandler.Parse(document, pose);
             if (read is null)
                 return new(time, pose, values, [], error!.Message);
             var placed = CheckPosesQueryHandler.Place(document, read[0]);
             if (reading.Held.Any(id => placed.TryGetValue(id, out var place) && Difference(Placements.Of(bodies[id]), place) > SamePlace))
                 return new(time, pose, values, [], HeldMoves);
+            Look(placed);
             return new(time, pose, values, [.. from body in moving from corner in body.Corners select Levers(placed, body.Joints, Moved(placed, body.Id, corner))], null);
+        }
+
+        void Look(IReadOnlyDictionary<Guid, BodyPlacement> placed)
+        {
+            if (floor is not { } walk)
+                return;
+            foreach (var body in moving)
+                walk.Look(body.Id, body.Corners, (id, point) => Moved(placed, id, point));
         }
 
         // The point goes with the body, in mm.
@@ -200,11 +221,15 @@ internal sealed class MotionContact
 
     private sealed record Moment(double Time, string Pose, double[] Values, (int Joint, double Lever)[][] Levers, string? Fault);
 
+    // How the moving bodies of a held machine are away from the floor. Null: there is no floor, or MotionGround has its line.
+    public ResultLine? Floor => floor?.Line(fault);
+
     // The word of the check. A place that the check does not read gives no "good", and a contact in a place that it reads is a contact.
     public ResultLine Check(Action<double> tell, CancellationToken stop)
     {
         if (fault is not null)
             return new(Line, Verdict.NotVerified, fault, []);
+        ResultLine? notSure = null;
         for (var part = 0; part < parts.Count; part++)
         {
             tell((double)part / parts.Count);
@@ -216,15 +241,22 @@ internal sealed class MotionContact
             foreach (var pose in info.Poses)
             {
                 var index = done + pose.Index;
-                if (pose.Faults is [var pair, ..])
+                if (pose.Faults.FirstOrDefault(pair => IsReal(pair, index)) is { } pair)
                     return Touch(pair, index);
+                if (pose.Faults is [var first, ..])
+                    notSure ??= Touch(first, index) with { Verdict = Verdict.NotVerified };
                 if (pose.State != "checked")
                     return NotRead(pose.State == "limit" ? "the check of a pair of bodies stopped at its limit" : "a joint waits, or a transmission moves a joint that has no order", index);
             }
         }
 
+        if (notSure is not null)
+            return notSure;
         return times.Count < Total ? NotRead(TooLong, times.Count) : new(Line, Verdict.Good, null, [new("places that are checked", Total, "1")]);
     }
+
+    // A free machine leaves its first place, and a joint with no order leaves its value. So only the start, or a pair of the machine that the orders bring together, is a contact that is sure.
+    private bool IsReal(PairCheck pair, int index) => !isFree || index == 0 || (!hasFreeJoint && own.Contains(pair.BodyIdA) && own.Contains(pair.BodyIdB));
 
     private ResultLine NotRead(string reason, int done) => new(Line, Verdict.NotVerified, $"{reason}: verified at {done} of {Total} positions", [new("places that are checked", done, "1"), new("places", Total, "1")]);
 

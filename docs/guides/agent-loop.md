@@ -239,7 +239,9 @@ refused, or an answer does not have its shape, the test fails.
   `freeSpeed`, `freeAmps`, `ratedTorque` or `ratedAmps`, `rotorInertia`, `gearRatio`, `holdFriction`, `slideFriction` and `play`, with `low` and `high` when they are known. A slider needs a
   transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
-  the word is `depends` or `not-verified`: say the reason. The floor is not in the calculation yet, and the line says it (ADR-0815).
+  the word is `depends` or `not-verified`: say the reason.
+  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most: one run proves nothing about another start
+  (ADR-0821). When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
 - **Check if a machine stands.** `CheckStance` takes the `bodyId` of one body. The machine is this body and all that joints hold to it, at its present place. Give the floor and the material of
   the feet first. The first line is the answer for the person: it stands, it falls, it depends or not known, then how much more the floor can lean and the push that moves it, then the
   reason. Say this sentence. The other lines have the numbers: the friction that it needs, the load on each place that touches, the hold of each joint, and the range of the risk when a small

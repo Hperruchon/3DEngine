@@ -23,16 +23,21 @@ public static class GroundRun
     // parts, a low pass would hide a later one.
     private const long MostGaps = 4_000_000;
 
+    // The steps between two reports of the progress.
+    public const int StepsInSlice = 250;
+
     // shortest  the shortest time in which an order or a floor changes, in s, or the duration when nothing changes. A floor that shakes one time in each step
     //           stands still for the calculation. An order that jumps is not for this run.
     // margins   for each number, the distance to the limit that decides the word.
     // read      sees each piece in its order, and it writes the numbers that decide the word. Each run starts with a list of 0.
     // stop      the caller has the clock. A limit in seconds here would give another word on a slow machine.
+    // tell      gets the part of the work that is done, from 0 to 1, after each slice. A slice is a count of whole steps, and its size changes no number (section 5).
     public static SettledMotion Of(
-        GroundMotion motion, GroundState start, double duration, double shortest, IReadOnlyList<double> margins, Action<GroundPiece, double[]> read, CancellationToken stop = default)
+        GroundMotion motion, GroundState start, double duration, double shortest, IReadOnlyList<double> margins, Action<GroundPiece, double[]> read, CancellationToken stop = default,
+        Action<double>? tell = null, int slice = StepsInSlice)
     {
-        if (!(duration > 0 && double.IsFinite(duration) && shortest > 0) || !margins.All(margin => margin >= 0))
-            throw new ArgumentException("A motion takes more than 0 s, and a margin is 0 or more.");
+        if (!(duration > 0 && double.IsFinite(duration) && shortest > 0) || !margins.All(margin => margin >= 0) || slice < 1)
+            throw new ArgumentException("A motion takes more than 0 s, a margin is 0 or more, and a slice has one step or more.");
 
         var first = (long)Math.Ceiling(duration / Math.Min(LongestStep, shortest / StepsInShortest) * (1 - 1e-12));
         if ((double)first * motion.PointCount > MostGaps)
@@ -49,7 +54,7 @@ public static class GroundRun
             var (result, lowest) = (new double[count], new Dictionary<int, double[]>());
             var (lastChanges, lastPasses, lastHits) = (changes, passes, hits);
             hits = [];
-            var fault = Run(motion, start, duration, first, times, result, lowest, hits, read, stop, out var dependsOnOrder, out var hasSlowShock);
+            var fault = Run(motion, start, duration, first, times, result, lowest, hits, read, stop, tell, slice, out var dependsOnOrder, out var hasSlowShock);
 
             // Two runs whose shocks are at other points, or in another order, did not see the same motion. Their numbers can agree by accident.
             if (!hits.SequenceEqual(lastHits))
@@ -113,7 +118,7 @@ public static class GroundRun
 
     // Hits: the names of the points of each fast shock, in their order, with -1 after each one. The slow bounces before the rest are never the same in two runs.
     private static MotionFault? Run(GroundMotion motion, GroundState start, double duration, long first, int times, double[] numbers, Dictionary<int, double[]> lowest, List<int> hits,
-        Action<GroundPiece, double[]> read, CancellationToken stop, out bool dependsOnOrder, out bool hasSlowShock)
+        Action<GroundPiece, double[]> read, CancellationToken stop, Action<double>? tell, int slice, out bool dependsOnOrder, out bool hasSlowShock)
     {
         (dependsOnOrder, hasSlowShock) = (false, false);
         var (steps, hasTooMany) = (first * times, false);
@@ -197,6 +202,10 @@ public static class GroundRun
                 largest = Math.Max(largest, Math.Max(motion.OwnKinetic(state), Math.Abs(work)));
                 error = Math.Max(error, Math.Abs(piece.Kinetic - kinetic - work));
             }
+
+            // The runs have 1, 2, 4 and 8 times the steps of the first one.
+            if (i % slice == 0)
+                tell?.Invoke((times - 1 + (double)i / first) / (2 * MostTimes - 1));
         }
         foreach (var name in down.Keys.ToArray())
             Passes(name);
