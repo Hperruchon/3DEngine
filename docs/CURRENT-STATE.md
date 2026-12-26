@@ -1389,3 +1389,19 @@ text. The page of the images no longer moves its buttons for one frame. A propos
 Not verified: a finger on a real phone, and Linux and macOS. No other agent reviewed the change: it changes no calculation (ADR-0614).
 
 New tests: 12, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: V262 stays open: its file, `ProjectFiles.cs`, does not change here.
+
+## v0.758 — Two free parts that touch give a right number, or no number (S7.8, TASK-1642)
+
+A part can now rest, slide and fall on another part that also moves (`SolidStep.cs`, `SolidTouch.cs`). Two parts that go through each other get no number.
+
+- The 1,000 starts of the case GND-22 stop. The 150 thrown cubes of GND-41 rest or go over the side, with a correction of at most 7.4e-6 m.
+- In 26,000 random pairs and piles of real parts, no number has a depth above 1e-5 m.
+- When the shape is the reason, the two parts have their names in the answer.
+- GND-37 and GND-39 take less than one second. Their long parts are in `eng/long-cases`.
+
+What stays "not verified": about 1 % of the random pairs and 10 % of the aligned piles of three parts have no number, and some piles take 20 s or more. Two foils
+thinner than 0.024 mm that start in each other keep a number (`docs/design/sheets/sol-chocs-marche.md`). No screen shows this before S7.12.
+
+The two looks of the review found two critical and two high faults: parts that were in each other kept a number. They are corrected, each with a test. No agent read the last correction.
+
+New tests: 39. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -1,7 +1,7 @@
 ---
 id: 1642
 title: Two free parts that touch
-status: Active
+status: Done
 phase: S7.8
 opened: 2026-12-26
 depends-on: [1638]
@@ -15,6 +15,7 @@ writes:
     - Design.Mechanics/Ground/SolidShape.cs
     - Design.Mechanics/Ground/SolidStep.cs
     - Design.Mechanics/Ground/SolidTouch.cs
+    - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Mechanics/Ground/SolidScenes.cs
     - Design.Tests/Mechanics/Ground/SolidStepJudgeTests.cs
     - Design.Tests/Mechanics/Ground/SolidStepTests.cs
@@ -50,7 +51,7 @@ Two free parts that touch give a right number, or no number. When the shape is t
 - [x] The cases pass. The long parts are in `eng/long-cases`.
 - [x] No pair with a number has a part more than 1e-5 m in the other part.
 - [x] A pair with no number gives the names of the two parts when the shape is the reason.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range, two times.
 
 ## Progress
 - 2026-12-26: the code exists. 1,000 of 1,000 starts of GND-22 stop. Of the 150 throws of GND-41, 114 rest and 36 go over the side. The largest correction is
@@ -68,8 +69,11 @@ Two free parts that touch give a right number, or no number. When the shape is t
   goes to the right depth below the two faces of an edge. Three tests failed before the correction. With new random numbers, no number remains in 10,331 pairs that
   start in each other, and no depth is above 9.9e-6 m in 10,650 other runs. Foils thinner than 0.024 mm are a limit in the sheet.
 
+## Outcome
+Status: Done · the commit that closes this task · v0.758
+
 ## Method
 Mechanical: the documents and the long cases.
 Judgement:  a step that has no answer looks at a shorter time. It never takes a larger correction.
-Weakest:    a depth below 1e-5 m between two looks is permitted. The random pairs have at most two free parts and a floor.
+Weakest:    a depth below 1e-5 m between two looks is permitted. The random piles have three parts at most. No agent read the correction after the second look.
 Self-review: the diff was read before the review.
