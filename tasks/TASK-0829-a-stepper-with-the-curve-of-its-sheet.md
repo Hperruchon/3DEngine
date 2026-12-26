@@ -23,6 +23,7 @@ writes:
     - Design.Core/Mechanics/MotorSupplyCheck.cs
     - Design.Core/Queries/GetMotorsQueryHandler.cs
     - Design.Core/Queries/MechanicsWords.cs
+    - Design.Mechanics/Motion/MotionStep.cs
     - Design.Mechanics/Motors/EffortInTime.cs
     - Design.Mechanics/Motors/JointMotor.cs
     - Design.Mechanics/Motors/SpeedLine.cs

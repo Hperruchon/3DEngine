@@ -133,7 +133,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
 
     private static Task<Carriage> StepperOf(double rest, double middle, double end, string last = "4000", string step = "1.8", string state = "sheet")
     {
-        string Row(string speed, double torque) => $"[\"{speed}\",\"{torque:F12}\"]";
+        string Row(string speed, double torque) => FormattableString.Invariant($"[\"{speed}\",\"{torque:F12}\"]");
         return Build(kind: "stepper", sheet: [.. Motor("0.4", "750", "1/min", "0.2").Where(value => !value.Contains("7.4 V", StringComparison.Ordinal)), Value("step", step, "deg"), Value("ratedAmps", "2", "A")],
             tables: $$""" "tables":[{"key":"curve","condition":"24 V","columns":[{"key":"speed","unit":"deg/s"},{"key":"torque","unit":"N.m"}],"rows":[{{Row("0", rest)}},{{Row("3000", middle)}},{{Row(last, end)}}],"state":"{{state}}","source":"Test."}], """);
     }

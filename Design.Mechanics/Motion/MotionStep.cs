@@ -136,8 +136,8 @@ public sealed class MotionStep
         if (!springs.All(spring => spring.Stiffness >= 0 && spring.Damping >= 0 && double.IsFinite(spring.Stiffness + spring.Damping + spring.Rest)))
             throw new ArgumentException("The stiffness and the damping of a spring are 0 or more, and its rest is a number.", nameof(springs));
         motors ??= [];
-        if (!motors.All(motor => motor.Side.IsPossible && motor.Line.IsComplete))
-            throw new ArgumentException("A motor has an inertia and a friction of 0 or more, efficiencies of at most 1, and a line that comes to the effort 0.", nameof(motors));
+        if (!motors.All(motor => motor.Side.IsPossible && (motor.Line.IsComplete || motor.IsStepper)))
+            throw new ArgumentException("A motor has an inertia and a friction of 0 or more, efficiencies of at most 1, and a line that comes to the effort 0 or the curve of a stepper.", nameof(motors));
         // The step looks for the instants when a joint with a motor turns back, as for a joint with a friction.
         limits = new(linked.Moves, [.. frictions ?? [], .. motors.Select(motor => new JointFriction(motor.Joint, motor.Side.Friction, motor.Side.Friction, motor.Status))], ranges ?? []);
         (motorAt, hasMotors) = ([.. linked.Moves.Select((_, joint) => motors.FirstOrDefault(motor => motor.Joint == joint))], motors.Count > 0);
