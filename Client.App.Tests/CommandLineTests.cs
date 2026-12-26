@@ -122,7 +122,7 @@ public sealed class CommandLineTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "fra");
-        var listed = ui.ItemRectangle(CommandField.ListItem(WindowUi.FrameLabel)) ?? throw new InvalidOperationException("No Frame in the list.");
+        var listed = ui.ItemRectangle(CommandField.ListItem("Frame")) ?? throw new InvalidOperationException("No Frame in the list.");
         var (x, y) = ((listed.X + listed.Z) / 2, (listed.Y + listed.W) / 2);
         Frame(ui, Display, null, new PointerSample(DeviceKind.Mouse, 1, 0, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
         Frame(ui, Display, null, new PointerSample(DeviceKind.Mouse, 1, 0, x, y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
@@ -180,7 +180,7 @@ public sealed class CommandLineTests
         Step();
         Step(new TextSample("fra", 0));
         Step();
-        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.FrameLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem("Frame")));
     }
 
     // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): Control and K on a portrait display, or on the home
@@ -199,11 +199,11 @@ public sealed class CommandLineTests
         Assert.Contains(ui.Route([Key(InputKey.H)]), sample => sample is KeySample { Key: InputKey.H });
         Frame(ui, Display, null, Up(InputKey.H));
 
-        ui.ShowHome([]);
+        ui.Pieces.StartSheet.Show([], projects: true);
         Frame(ui, Display);
         Frame(ui, Display, null, Key(InputKey.K, KeyModifiers.Control));
         Frame(ui, Display);
-        ui.ShowHome(null);
+        ui.Pieces.StartSheet.Hide();
         for (var frame = 0; frame < 4; frame++)
             Frame(ui, Display);
         Assert.Contains(ui.Route([Key(InputKey.H)]), sample => sample is KeySample { Key: InputKey.H });

@@ -173,5 +173,12 @@ internal static class ScenarioFixtures
         context => LidCase.Build(context.Session, kept),
         [new BodiesAre([LidCase.Box, LidCase.Lid], DocumentNames: true), new FitsAre(verdict, lines), new SaveAndOpen()]);
 
-    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction];
+    // Row B2.10: task 1 with a second box. StartSheetTests of Client.App.Tests does the same task with a finger and a mouse in the window.
+    internal static readonly Scenario HollowBox = new(
+        "box-cut-out",
+        "B2.10",
+        context => LidCase.Hollow(context.Session),
+        [new BodiesAre([LidCase.Box], DocumentNames: true), new BoxIs(LidCase.Box, new Aabb(0, 0, 0, 104, 64, 32)), new SaveAndOpen()]);
+
+    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction, HollowBox];
 }

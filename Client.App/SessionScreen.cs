@@ -143,7 +143,7 @@ public sealed class SessionScreen : IDisposable
     internal void Select(Guid body) => _actions?.Select(body);
 
     // Phase R35: the measure run starts in a part document, not on the home screen, because "New part" starts a new session.
-    internal bool HomeShown => _ui?.HomeShown == true;
+    internal bool HomeShown => _ui?.Pieces.StartSheet.Shown == true;
 
     // Phase R35: true when the mesh of the body draws its edge lines.
     internal bool HasEdgeLines(Guid body) => _renderer?.HasEdgeLines(body) == true;
@@ -180,6 +180,10 @@ public sealed class SessionScreen : IDisposable
     // Finding V242 (TASK-0553): the count of the events that can change a shape, a place or a joint, the key of the reads that hold
     // the serial section of the session.
     private readonly ShapeChanges _shapes = new();
+
+    // Row B2.10 (TASK-0677): the shape that a drag draws now, and what a drag of this frame would draw.
+    private readonly ShapeDrag _shapeDrag = new();
+    private ShapeDrag.Target? _shapeShown;
 
     // ADR-0127 items 1 and 2 (phase R18g, TASK-0354): the count of the log and the text of the step that Undo reverses, and
     // the named proposals of the last frame, for the text of an accept.
@@ -270,14 +274,12 @@ public sealed class SessionScreen : IDisposable
         }
     }
 
-    // ADR-0222 item 3 (TASK-0611): the home screen at the start of an engine. It goes back to the document when "Start"
-    // opened it, also in a new engine of the same files. The phone makes one after a destroy of its activity, as the picker
-    // of an STL file can give; until TASK-0611 that home screen had no way back (step 13 of the test sheet of the phone).
+    // Row B2.10 (TASK-0677): the start at the beginning of an engine: the sheet over an empty document, or the page over another one.
     // Row P0.502 (TASK-0665): the start screen also offers the work that is not saved.
     internal static void ShowStartHome(WindowUi ui, IDocumentFiles files)
     {
         ui.Pieces.KeptWork.Show(files.Kept());
-        ui.ShowHome(files.Recent(RecentCount), files.HasFolder, back: files.HomeBack);
+        ui.Pieces.StartSheet.Show(files.Recent(RecentCount), files.HasFolder);
     }
 
     // The count of the recent projects of the home screen: each one that the list keeps (ADR-0102 item 6, Q2 A). Until
@@ -297,7 +299,7 @@ public sealed class SessionScreen : IDisposable
             _line.Text = WindowTexts.Say("file.opened", import.Name);
         }
         else
-            _ui?.ShowMessage((error?.Code ?? string.Empty, WindowTexts.Say("file.name-reason", import.Name, ReasonTexts.Of(error))));
+            _ui?.Pieces.FileMessages.Show((error?.Code ?? string.Empty, WindowTexts.Say("file.name-reason", import.Name, ReasonTexts.Of(error))));
     }
 
     // ADR-0083 D1 and D3: the file that the dialog gave, read through SDL and checked with the reader of the engine. A
@@ -346,17 +348,17 @@ public sealed class SessionScreen : IDisposable
         if (path is null)
         {
             if (failure is not null)
-                _ui.ShowMessage((string.Empty, WindowTexts.Say("file.dialog-failed", failure)));
+                _ui.Pieces.FileMessages.Show((string.Empty, WindowTexts.Say("file.dialog-failed", failure)));
             return;
         }
 
         if (ImportFile(path, _assets, _document) is { } refusal)
         {
-            _ui.ShowMessage(refusal);
+            _ui.Pieces.FileMessages.Show(refusal);
             return;
         }
 
-        _ui.ShowMessage(null);
+        _ui.Pieces.FileMessages.Show(null);
         _document!.Home = false;
     }
 
@@ -434,6 +436,7 @@ public sealed class SessionScreen : IDisposable
     // The intents of the samples of one frame, applied to the camera and the selection.
     private void ApplyIntents()
     {
+        _dispatch?.ShowSheet();
         var frame = _input.TakeFrame();
 
         // ADR-0034 item 1: the intent layer is in the mode Sketch while a sketch is active.
@@ -467,6 +470,11 @@ public sealed class SessionScreen : IDisposable
             var under = _intents.HitTest;
             _intents.HitTest = (x, y) => FaceDrag.Hit(faceArrow, x, y) ? GizmoHandle.Face : under?.Invoke(x, y);
         }
+
+        // Row B2.10 (TASK-0677): with a rectangle or a circle in the hand, one finger draws at once.
+        _shapeShown = _dispatch?.ShapeTarget();
+        if (_shapeShown is not null)
+            _intents.HitTest = (_, _) => GizmoHandle.Draw;
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
@@ -482,6 +490,13 @@ public sealed class SessionScreen : IDisposable
                 _line.Text = AcceptHold.Text;
             if (passed is not { } intent)
                 continue;
+
+            // Row B2.10 (TASK-0677): the end of the drag draws the shape.
+            if (_dispatch is not null && _shapeDrag.Apply(intent, _shapeShown, Camera, window.width, window.height, _dispatch.DrawShape, out var shapeText))
+            {
+                _line.Text = shapeText ?? _line.Text;
+                continue;
+            }
 
             // ADR-0266 item 3 (phase R29, TASK-0582): a drag of the arrow of a face moves its outline, and its end changes the value.
             if (_actions is not null && _faceDrag.Apply(intent, _faceShown, Camera, window.width, window.height, SendFace, out var faceRejection))
@@ -578,7 +593,7 @@ public sealed class SessionScreen : IDisposable
     {
         var window = _window.Extent;
         if (_renderer is null || _actions is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
-            || window.width == 0 || window.height == 0 || _ui?.HomeShown == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
+            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
             return null;
         if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || live.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
             return null;
@@ -619,7 +634,7 @@ public sealed class SessionScreen : IDisposable
             return null;
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): no gizmo behind the home screen, and none on a
         // mesh body, which no move takes (ADR-0083 item 4).
-        if (_ui?.HomeShown == true || _renderer.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
+        if (_ui?.Pieces.StartSheet.Page == true || _renderer.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
             return null;
         // Finding V198 of the codebase review of 2026-11-18 (TASK-0410): no gizmo while the paper of the lines covers the body.
         if (ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
@@ -648,7 +663,7 @@ public sealed class SessionScreen : IDisposable
     {
         var window = _window.Extent;
         if (_renderer is null || _joints is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
-            || window.width == 0 || window.height == 0 || _ui?.HomeShown == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera)
+            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera)
             || _renderer.Pivot(body) is null)
             return null;
         return body;
@@ -901,6 +916,15 @@ public sealed class SessionScreen : IDisposable
             sketches = strokes with { Lines = [.. strokes.Lines, .. proposal] };
         }
 
+        // Row B2.10 (TASK-0677): the shape under the finger, with its size.
+        var drawn = _shapeDrag.Preview(Camera, window.width, window.height);
+        _ui.Pieces.StartSheet.Drawing = drawn is not null;
+        if (drawn is { } shape)
+        {
+            var strokes = sketches ?? new SketchOverlay.Strokes([], [], [], []);
+            sketches = strokes with { Lines = [.. strokes.Lines, .. shape.Lines], Labels = [.. strokes.Labels, .. shape.Labels] };
+        }
+
         // ADR-0056 items 3 to 6 (phase R13): the dimension overlay while its toggle in the panel is on.
         DimensionOverlay.Strokes? dimensions = null;
         string? size = null;
@@ -1042,7 +1066,7 @@ public sealed class SessionScreen : IDisposable
             .ToList());
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
-        _ui.ShowQuestion(_projects?.Asking ?? false);
+        _ui.Pieces.FileMessages.Ask(_projects?.Asking ?? false);
         _ui.Pieces.SaveNotice.Show(_document?.Notice);
         // ADR-0127 items 1 to 3 (phase R18g, TASK-0354): the log, the agent, the step of Undo, and "saved" when the document has
         // its own file; a host with no folder of documents says nothing of a save.

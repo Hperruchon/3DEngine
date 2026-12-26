@@ -87,11 +87,6 @@ internal sealed class DesktopDocument : IDocumentFiles
     // choice is "Open file", "New part" or an accepted open of a file (V126, TASK-0270).
     public bool Home { get => Volatile.Read(ref _home); set => Volatile.Write(ref _home, value); }
 
-    // ADR-0222 item 3 (TASK-0611): true when "Start" opened the home screen over a document.
-    public bool HomeBack { get => Volatile.Read(ref _homeBack); set => Volatile.Write(ref _homeBack, value); }
-
-    private bool _homeBack;
-
     public bool HasFolder => true;
 
     // The file that the session of this desktop holds, or null; the host sets it after it

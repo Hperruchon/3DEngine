@@ -75,6 +75,9 @@ public enum GizmoHandle
 
     // ADR-0266 item 2 (phase R29, TASK-0582): the arrow of the selected face, whose drag changes the value that owns the face.
     Face,
+
+    // Row B2.10 (TASK-0677): a press anywhere with a rectangle or a circle in hand, whose drag draws the shape.
+    Draw,
 }
 
 // ADR-0038 item 5: a drag of a handle of the gizmo. The start gives the handle and the point of

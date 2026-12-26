@@ -35,6 +35,11 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row P0.502 (TASK-0665).
     public KeptWork KeptWork { get; } = new(texts);
 
+    // Row B2.10 (TASK-0677): the start, and the message and the question of a file.
+    public StartSheet StartSheet { get; } = new(texts);
+
+    public FileMessages FileMessages { get; } = new(texts);
+
     public SaveNotice SaveNotice { get; } = new(texts);
 
     // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap, and the counts of the check of the gaps.
@@ -134,6 +139,8 @@ internal sealed class WindowFrame(WindowTexts texts)
         var menu = list || sheet;
         if (!samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
             return menu;
+        if (FileMessages.TakeEscape())
+            return true;
         if (menu)
         {
             SpaceBar.Close();
@@ -159,10 +166,17 @@ internal sealed class WindowFrame(WindowTexts texts)
             return true;
         }
 
+        if (StartSheet.TakeEscape())
+            return true;
+
         if (_idle && !FunctionTool.Shown && SpaceBar.Current != Space.Draw)
             Enter(Space.Draw, display, null);
         return false;
     }
+
+    // Row B2.10: the start over the free part, down to the command field or to the bars.
+    public IReadOnlyList<Vector4> DrawStart(Vector2 display, Vector4 inset, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+        => StartSheet.Draw(display, inset, Theme.Small(display) && CommandField.Panel is { } field ? Math.Min(display.Y - inset.W, field.Y) : display.Y - inset.W, least, rows => KeptWork.Draw(rows, least, actions, items), actions, items);
 
     // The bars of a frame of a document. A null state is a frame with no bars: the home screen, or an open pad of a phone.
     public void DrawBars(BarsState? shown, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
@@ -263,7 +277,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             list.Add(new FieldCommand(name, Texts.Get(text), tool is null ? run : () => SpaceBar.Take(tool)));
         }
 
-        list.AddRange(tools.Where(tool => tool.Run is null || tool.Key == "circle").Where(tool => list.All(line => line.Name != tool.Name)).Select(tool => new FieldCommand(tool.Key, tool.Name, () => SpaceBar.Take(tool))));
+        list.AddRange(tools.Where(tool => tool.Run is null || tool.Key is "rectangle" or "circle").Where(tool => list.All(line => line.Name != tool.Name)).Select(tool => new FieldCommand(tool.Key, tool.Name, () => SpaceBar.Take(tool))));
         list.AddRange(Enum.GetValues<Space>().Select(space => new FieldCommand($"{space}", SpaceBar.Name(space), () => Enter(space, state.Display, SpaceBar.Current == space ? null : actions))));
         list.AddRange(Enum.GetValues<AnswerPlace>().Where(place => AnswerCard.Offered(place, state.Display)).Select(place => new FieldCommand($"Answer {place}", WindowTexts.Say("field.answer", Texts.Get(AnswerCard.TextOf(place))), () => AnswerCard.Choose(place, actions))));
         return list;

@@ -9,7 +9,7 @@ superseded-by: []
 amends: ['0083', '0127', '0138']
 amended-by: []
 affects:
-  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Window/StartSheet.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Window/WindowAction.cs
@@ -92,3 +92,4 @@ or leaves the app (ADR-0219); "Back to the document" is the way back.
   home screen of "Start" had no way back after Back in the picker of an STL file, because Android destroyed the activity
   and the new engine showed the home screen of a start. The files of the host keep `HomeBack`, and the affects field names
   the three files. No decision changes.
+- 2026-12-26 · TASK-0677 · Row B2.10 removes the old start page. The affects field names the start sheet.

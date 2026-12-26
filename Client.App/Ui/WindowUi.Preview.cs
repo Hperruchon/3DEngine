@@ -349,7 +349,7 @@ internal sealed unsafe partial class WindowUi
                 y += step;
             }
 
-            AddPanelRectangle();
+            _panels.Add(new Vector4(ImGui.GetWindowPos(), 0f, 0f) + new Vector4(0f, 0f, ImGui.GetWindowPos().X + ImGui.GetWindowSize().X, ImGui.GetWindowPos().Y + ImGui.GetWindowSize().Y));
             PreviewRectangle = _panels[^1];
         }
 

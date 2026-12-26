@@ -62,7 +62,7 @@ internal sealed unsafe partial class WindowUi
     // none. The home screen shows none.
     private string? AgentWord
         => _proposals.Count > 0 ? AgentWaitingText
-            : _home is not null ? null
+            : Pieces.StartSheet.Page ? null
             : _working is { } working ? AgentWorkingText(working)
             : _direct ? AgentDirectText
             : null;
@@ -269,7 +269,7 @@ internal sealed unsafe partial class WindowUi
     // read of the session.
     private void BeginProposal(IReadOnlyList<ProposalCard>? proposals)
     {
-        _proposals = _home is null ? proposals ?? [] : [];
+        _proposals = !Pieces.StartSheet.Page ? proposals ?? [] : [];
         if (AgentWord is null)
             _waitingLine = 0f;
         // ADR-0218 item 1 (TASK-0527): the counts come from the preview of the shown proposal only.
@@ -866,7 +866,7 @@ internal sealed unsafe partial class WindowUi
                 _proposalTexts[item] = shown;
             }
 
-            AddPanelRectangle();
+            _panels.Add(new Vector4(ImGui.GetWindowPos(), 0f, 0f) + new Vector4(0f, 0f, ImGui.GetWindowPos().X + ImGui.GetWindowSize().X, ImGui.GetWindowPos().Y + ImGui.GetWindowSize().Y));
             _sheetBox = _panels[^1];
             _sheetHeight = ImGui.GetWindowSize().Y;
         }

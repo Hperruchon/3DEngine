@@ -128,7 +128,7 @@ internal sealed unsafe partial class WindowUi
     // ADR-0184 item 6: the section ends with no live body, and on the home screen.
     private void FollowSection(IReadOnlyList<LiveBody> bodies)
     {
-        if (bodies.Count == 0 || _home is not null)
+        if (bodies.Count == 0 || Pieces.StartSheet.Page)
             _section = null;
     }
 }

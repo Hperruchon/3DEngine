@@ -496,11 +496,11 @@ public sealed class SheetPageTests
         Assert.Null(ui.SheetPadShown);
         ui.OpenSheetPad([FlatView.Front], Plate);
         ui.OpenPage();
-        ui.ShowHome(["plate"]);
-        Assert.Null(ui.SheetPadShown);
+        ui.Pieces.StartSheet.Show(["plate"], projects: true);
         Frame(ui, display, sheet, record, Key(InputKey.Enter));
+        Assert.Null(ui.SheetPadShown);
         Assert.DoesNotContain(ui.TakeActions(), action => action is CreateSheetAction);
-        ui.ShowHome(null);
+        ui.Pieces.StartSheet.Hide();
         Assert.False(ui.PageOpen);
     }
 
@@ -670,7 +670,7 @@ public sealed class SheetPageTests
         Frame(ui, display, sheet, record);
 
         Assert.True(ui.PageOpen);
-        Assert.Null(ui.ItemRectangle(WindowUi.OpenProjectLabel));
+        Assert.Null(ui.ItemRectangle(StartSheet.OpenItem));
         var paper = ui.PagePaper!.Value.Rectangle;
         Assert.True(paper.X >= 16 && paper.Z <= 390 - 16 && paper.Z - paper.X > 300, $"The paper {paper} does not fit the width.");
         Tap(ui, display, sheet, record, ui.PagePaper!.Value.Pixel(sheet.Views[0].X, sheet.Views[0].Y));

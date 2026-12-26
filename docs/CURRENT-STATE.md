@@ -1135,3 +1135,18 @@ of assembly now follows the fixed joints, as the reviewer proposed, and a new te
 Nobody opened the app.
 
 New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.743 — The app opens on a sheet where one gesture draws a rectangle or a circle (B2.10, TASK-0677)
+
+The app opens on a sheet with « Rectangle » in hand. One drag of a finger or of the mouse draws a rectangle or a circle, and the display shows its size. A person can type
+the size after it. One undo takes the shape away. A second finger, Escape, a tap, a very small drag or a turn of the phone draws nothing.
+
+Two examples open and move with no assistant: a linear axis and an arm. The example of the box with a lid is absent until row B5.3. « Ouvrir un fichier » is under the examples
+and opens a project. An STL file enters by the command field. The old start page left with the code that only it used.
+
+Task 1 with a second box that is cut out, and the file of task 5, run in the window at the two sizes. The scenario "box-cut-out" gives the same box by commands.
+On a phone the list of the live sketches starts closed, because it covered the parts.
+
+No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
+
+Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: R-0700 stays open. Open findings: none.

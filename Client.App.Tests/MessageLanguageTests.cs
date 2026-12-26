@@ -35,7 +35,7 @@ public sealed class MessageLanguageTests
     {
         ui.ShowStatus(new SessionStatus(7, true));
         if (scene == File)
-            ui.ShowMessage((DiagnosticCodes.IoLoadFailed, Text(scene)), project: true);
+            ui.Pieces.FileMessages.Show((DiagnosticCodes.IoLoadFailed, Text(scene)), project: true);
         IReadOnlyList<HistoryStep> history = scene == Selected ? [new HistoryStep(Guid.NewGuid(), "Subtract", HistorySteps.KindText("Subtract"), "correct", null, HistoryTap.None)] : [];
         var data = UiDrawData.Empty;
         for (var frame = 0; frame < 5; frame++)

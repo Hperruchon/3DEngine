@@ -16,6 +16,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     // "Cercle" and "Extruder" keep the places 2 and 3 of the mock-up, and so on: a tool that comes later takes its own place.
     private static readonly Entry[] Table =
     [
+        new("rectangle", Space.Draw, "rectangle", 1, "tool.rectangle", 0, InputKey.R),
         new("circle", Space.Draw, "circle", 2, "tool.circle", 2, InputKey.O),
         new("extrude", Space.Draw, "extrude", 3, "tool.extrude", 0, InputKey.E),
         new("line", Space.Draw, "line", 0, "tool.line"),
@@ -128,12 +129,21 @@ internal sealed class SpaceTools(WindowTexts texts)
 
             if (found.Count > 0 || entry.Slot == 0)
                 continue;
-            // A circle with no sketch opens one: on the face in the hand, or on the ground.
-            var open = entry.Command == "circle" ? known.FirstOrDefault(command => command.Key == "circle-here").Run ?? known.FirstOrDefault(command => command.Key == "sketch-xy").Run : null;
+            // On the empty sheet the rectangle is in the hand already, and its first drag makes the sketch.
+            if (entry.Command == "rectangle" && on.Contains(entry.Command))
+            {
+                tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, () => _waiting = null, true, "", entry.Ring, entry.Letter));
+                continue;
+            }
+
+            // A shape with no sketch opens one: on the face in the hand, or on the ground.
+            var open = entry.Command is "rectangle" or "circle" ? known.FirstOrDefault(command => command.Key == "circle-here").Run ?? known.FirstOrDefault(command => command.Key == "sketch-xy").Run : null;
             tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching, parts), entry.Ring, entry.Letter));
         }
 
-        return tools;
+        // The two share the direction up: « Rectangle » until a drawing can become a part, and then « Extruder ».
+        var other = tools.Any(tool => tool.Key == "extrude" && tool.Run is not null) ? "rectangle" : "extrude";
+        return [.. tools.Select(tool => tool.Key == other ? tool with { Ring = null } : tool)];
     }
 
     // The tools of the ring of a space. « Cacher » is in the ring of each space that has one.
@@ -155,7 +165,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private string Hint(string tool, bool sketching, bool parts) => tool switch
     {
         "extrude" => texts.Get("hint.extrude"),
-        "circle" => texts.Get("hint.wait"),
+        "rectangle" or "circle" => texts.Get("hint.wait"),
         "export-stl" or "sheet-page" or "standard-views" when !parts => texts.Get("hint.make"),
         _ when sketching => texts.Get("hint.finish"),
         "sheet-page" => texts.Get("hint.sheet"),

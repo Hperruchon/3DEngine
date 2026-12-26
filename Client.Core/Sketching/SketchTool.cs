@@ -46,6 +46,7 @@ public enum SketchToolKind
     Select,
     Circle,
     Arc,
+    Rectangle,
 }
 
 // The tools of the sketch mode (ADR-0034 item 4, Q2 A and Q6 A): a pure state machine. It reads no
@@ -107,6 +108,10 @@ public sealed class SketchTool
                 Toggle(item);
             return;
         }
+
+        // A rectangle is a drag, not a tap.
+        if (_kind == SketchToolKind.Rectangle)
+            return;
 
         // ADR-0041 (phase R11a): a tap with no point within HitPixels takes a snap.
         var hit = NearestPoint(pixelX, pixelY, picture);

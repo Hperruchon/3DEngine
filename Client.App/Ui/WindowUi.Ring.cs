@@ -42,7 +42,7 @@ internal sealed unsafe partial class WindowUi
     // and the kind of each one; Finish ends the sketch.
     internal static readonly IReadOnlyList<(string Label, SketchToolKind? Kind)> SketchRingTools =
     [
-        (LineToolLabel, SketchToolKind.Line),
+        ("Rectangle", SketchToolKind.Rectangle), (LineToolLabel, SketchToolKind.Line),
         (SelectToolLabel, SketchToolKind.Select),
         (CircleToolLabel, SketchToolKind.Circle),
         (ArcToolLabel, SketchToolKind.Arc),
