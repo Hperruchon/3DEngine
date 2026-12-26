@@ -1,7 +1,7 @@
 ---
 id: 1669
 title: The drawn path of a wire and its length
-status: Active
+status: Done
 phase: S5.13
 opened: 2026-12-26
 depends-on: [1661]
@@ -46,15 +46,16 @@ Row S5.13 of `docs/design/order.md`. A project keeps the path of a wire, the pat
 
 - [x] Cases 32 and 33 have their answers.
 - [x] A path follows its parts, and one Undo reverses the step and the path.
-- [ ] Old projects open with the same design, and a kept project holds a path.
+- [x] Old projects open with the same design, and a kept project holds a path.
 
 ## Progress
 
 - 2026-12-26: The record, its commands, its query and its tests are written.
+- 2026-12-26: The project `wire-and-its-path` holds a path.
 
 ## Outcome
 
-Status: Active
+Status: Done
 
 ## Method
 

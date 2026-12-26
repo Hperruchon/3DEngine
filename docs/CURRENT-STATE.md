@@ -1939,3 +1939,14 @@ The card tries the command on a copy of the project, off the frame. A refusal gi
 Proofs, on Windows only: `RepeatToolTests`, and the pictures of each state on PC and phone size. Missing: the drag of the space and of the height,
 the choice of another shape than a rib, and the full time of a long calculation (the card shows the seconds only).
 New tests: 4. New diagnostic codes: none. Open entries: none new.
+
+## v0.791 — The drawn path of a wire (S5.13, TASK-1669)
+
+A project keeps the drawn path of one wire or of several wires. `SetWirePath` and `RemoveWirePath` change it, `GetWirePaths` reads it. The points stay on their parts. The length of the path, with its bends and its slack, replaces the
+typed length in the electric check. An unknown length of the path stays unknown there. ADR-0834 gives the rules. The saved form only gets a new kind of record.
+
+A correction of v0.790 (TASK-1661): the heat of a small box with thick walls now gives a temperature that is not too low.
+
+Proofs, on Windows only: cases 32 and 33, each kind of step that moves a point, and the kept project `wire-and-its-path`. What is missing: the clearance of the path (S5.14) and the window (S5.8).
+
+New tests: 6. New diagnostic codes: `E-WIRING-PATH-INVALID`. Open findings: none.
