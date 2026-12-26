@@ -284,15 +284,16 @@ public sealed class GetThinZonesTests
         Assert.InRange(floor.BendHigh!.Value, 0.00406 * each / 1890, 1.5 * 0.00406 * each / 1890);
 
         using var others = new PlantedObjects();
-        var bridge = await others.Cut(await others.Block(0, 140, 0, 20, 0, 20), await others.Block(10, 130, -1, 21, 2, 30));
+        // The floor of the tunnel joins the two holders of the bridge.
+        var bridge = await others.Cut(await others.Block(0, 140, 0, 20, 0, 40), await others.Block(10, 130, -1, 21, 2, 12));
         await Printed(others, bridge);
-        var zone = Assert.Single((await Asked(others, bridge, 0.5)).Zones);
+        var zone = Assert.Single((await Asked(others, bridge, 0.5)).Zones, one => one.Thickness < 3);
         Assert.Equal(("bridge 2: 120 x 20 x 2", 0, 0), (Says(zone), zone.BendReasons.Count, zone.BuckleReasons.Count));
         var bar = 0.5 * Math.Pow(120, 3) / (20 * 8 / 12.0) / 384;
         Assert.InRange(zone.BendLow!.Value, 0.6 * bar / 2910, bar * 0.84 / 2910);
         Assert.InRange(zone.BendHigh!.Value, 5 * bar / 1890, 7 * bar / 1890);
         var across = Math.PI * Math.PI * 20 * 8 / 12 / (120 * 120);
-        Assert.InRange(zone.BuckleLow!.Value, 0.7 * across * 1890, across * 1890);
+        Assert.InRange(zone.BuckleLow!.Value, 0.7 * across * 1890 / 4, across * 1890 / 4);
         Assert.InRange(zone.BuckleHigh!.Value, 4 * across * 2910, 1.6 * 4 * across * 2910);
 
         using var third = new PlantedObjects();
@@ -330,6 +331,35 @@ public sealed class GetThinZonesTests
         await No(ThinZoneWords.PartlyHeld, async objects => await objects.Cut(await Tray(objects), await objects.Block(-5, 10, 30, 40, -5, 30)));
         await No(ThinZoneWords.Sloped, async objects => await objects.Cut(await Tray(objects), await objects.Bar(8, 40, 40, 1, 5)));
         await No(ThinZoneWords.TooLarge, async objects => await objects.Cut(await objects.Block(0, 900, 0, 900, 0, 60), await objects.Block(50, 850, 50, 850, 8, 70)));
+    }
+
+    // A holder that nothing holds is no support: a free head on a column, a free head on an arm, and two blocks at the ends of a bar.
+    [NativeManifoldFact]
+    public async Task A_Free_Block_At_The_End_Of_A_Bar_Is_No_Support()
+    {
+        async Task No(string kind, int thickness, Func<PlantedObjects, Task<Guid>> made)
+        {
+            using var objects = new PlantedObjects();
+            var body = await made(objects);
+            await Printed(objects, body);
+            var zone = Assert.Single((await Asked(objects, body, 1)).Zones, one => one.Thickness == thickness);
+            Assert.StartsWith(kind, Says(zone));
+            Assert.True(zone is { BendLow: null, BendHigh: null, BuckleLow: null, BuckleHigh: null } && zone.BendReasons.Contains(ThinZoneWords.LooseHolder) && zone.BuckleReasons.Contains(ThinZoneWords.LooseHolder));
+        }
+
+        await No("bridge 2: 200 x 10 x 4", 4, async objects => await objects.Joined(await objects.Joined(await objects.Block(-20, 20, -20, 20, -20, 0), await objects.Block(-5, 5, -2, 2, 0, 200)), await objects.Block(-10, 10, -10, 10, 200, 210)));
+        await No("bridge 2: 40 x 10 x 2", 2, async objects => await objects.Joined(await objects.Joined(await objects.Block(-20, 0, -10, 20, -10, 10), await objects.Block(0, 40, 0, 10, 0, 2)), await objects.Block(40, 46, 0, 10, -2, 2.5)));
+        await No("bridge 2: 120 x 20 x 2", 2, async objects => await objects.Cut(await objects.Block(0, 140, 0, 20, 0, 20), await objects.Block(10, 130, -1, 21, 2, 30)));
+    }
+
+    // Holders that touch the zone on 0.002 mm of its height hold nothing for sure.
+    [NativeManifoldFact]
+    public async Task A_Holder_With_A_Small_Contact_Is_Not_Sure()
+    {
+        using var objects = new PlantedObjects();
+        var body = await objects.Joined(await objects.Block(0, 60, 0, 20, 0, 2), await objects.Joined(await objects.Block(-10, 0, 0, 20, 1.998, 12), await objects.Block(60, 70, 0, 20, 1.998, 12)));
+        await Printed(objects, body);
+        Assert.All((await Asked(objects, body, 1)).Zones, zone => Assert.True(zone is { BendHigh: null, BuckleHigh: null }));
     }
 
     [NativeManifoldFact]

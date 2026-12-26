@@ -49,6 +49,9 @@ public static class ThinZoneWords
     // Why the zone is not a clean rectangle between thick holders.
     public const string NotRectangle = "not-rectangle", PartlyHeld = "partly-held", Steps = "steps", Sloped = "sloped", ThinHolder = "thin-holder";
 
+    // The holders of a bridge or of a panel are blocks that no thick material joins, so one of them can be a free block at the end of a bar.
+    public const string LooseHolder = "loose-holder";
+
     // Why there is no number: no law for this kind, a law that CheckBending has, no force, a filling that nobody gave, a size that the errors of making do not cover, a zone with a thickness that the law does
     // not cover or with a large bend, a material that gives way before the zone goes out to the side.
     public const string NoLaw = "no-law", CheckBending = "check-bending", NoForce = "no-force", NoFilling = "no-filling", TooLarge = HeldBar.TooLarge, Thickness = "thickness", LargeBend = "large-bend",

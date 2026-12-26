@@ -172,7 +172,8 @@ lies on another one at a limit of the pivot, as a closed lid on its box, and tha
   "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
 - `GetThinZones` lists the flat thin zones of a body (ADR-0407). It gives a bend only for a rectangle that thick material holds on two opposite sides or on
-  four, and no word. A wall of an open box, a zone with a hole, a slope, a step or a thin holder has a reason and no number. A round wall and a wedge are not
+  four, and no word. A wall of an open box, a zone with a hole, a slope, a step or a thin holder has a reason and no number. So has a
+  zone between two blocks that no thick material joins. A round wall and a wedge are not
   in the list.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).

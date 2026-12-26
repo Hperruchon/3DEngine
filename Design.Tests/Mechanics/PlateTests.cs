@@ -40,6 +40,21 @@ public class PlateTests
         Assert.All(file.GetProperty("plantedErrors").EnumerateArray(), planted => Assert.False(Passes(planted.GetProperty("name").GetString()!, planted.GetProperty("value").GetDouble())));
     }
 
+    // The bend at the middle of the free edge of a held plate, for a load over 1/10 of that edge, against the bend of a bar as wide as the plate. The series
+    // of a plate with the span 200 gives these ratios. The law is a safe side, so it can give more, but not much more.
+    [Theory]
+    [InlineData(40, 1.09)]
+    [InlineData(80, 1.35)]
+    [InlineData(200, 2.7)]
+    [InlineData(450, 6.0)]
+    public void A_Wide_Holder_Bends_More_Than_A_Bar_Of_Its_Width(double width, double ratio)
+    {
+        var (span, height) = (200.0, 4.0);
+        var bend = Plate.HolderBend(Of(2), Of(span), Of(width), Of(height), Of(2060), Of(0.4)).High!.Value;
+        var bar = Math.Pow(span, 3) / (48 * 2060 * width * Math.Pow(height, 3) / 12);
+        Assert.InRange(bend / bar, ratio, 2.3 * ratio);
+    }
+
     // The factor a of a plate b = 1 by ratio, from n by n small rectangles: each one carries its load with the differences of its twelve neighbours. A held edge
     // has the same bend on its two sides, and a resting edge the opposite one.
     private static double Factor(double ratio, bool held, int n)

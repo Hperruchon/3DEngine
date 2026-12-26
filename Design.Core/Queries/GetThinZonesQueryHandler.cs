@@ -95,11 +95,14 @@ public sealed class GetThinZonesQueryHandler : IQueryHandler, ISplitQueryHandler
         if (zone.Kind is not (ThinZoneWords.Panel or ThinZoneWords.Bridge))
             return (NoNumber, [ThinZoneWords.NoLaw]);
         var stops = Stops(zone, matter, reason);
+        var clean = stops.Count == 0;
+        if (clean && !zone.Linked)
+            stops.Add(ThinZoneWords.LooseHolder);
         if (force is null)
             stops.Add(ThinZoneWords.NoForce);
         var (longest, shortest) = zone.Kind == ThinZoneWords.Panel ? (Math.Max(zone.Length, zone.Width), Math.Min(zone.Length, zone.Width)) : (zone.Width, zone.Length);
         var (length, width, thickness) = (HeldBar.MadeSize(shortest), HeldBar.MadeSize(longest), HeldBar.MadeSize(zone.Thickness));
-        if (stops.Count == 0 && !(length.DividedBy(thickness).Low >= (zone.Kind == ThinZoneWords.Panel ? Plate.ThinPlate : Plate.ThinBar)))
+        if (clean && !(length.DividedBy(thickness).Low >= (zone.Kind == ThinZoneWords.Panel ? Plate.ThinPlate : Plate.ThinBar)))
             stops.Add(ThinZoneWords.Thickness);
         if (stops.Count > 0)
             return (NoNumber, stops);
@@ -118,24 +121,26 @@ public sealed class GetThinZonesQueryHandler : IQueryHandler, ISplitQueryHandler
         return bend.High is null ? (NoNumber, [ThinZoneWords.LargeBend]) : (bend, []);
     }
 
-    // The low side has ends that turn freely, and the high side held ends. The free end of a tongue can be free or held by another part.
+    // The low side has one held end and one end that moves, and the high side two held ends. The link between the two holders of a bridge can give way
+    // to the side, so its low side is the one of a tongue.
     private static (double? Low, double? High, IReadOnlyList<string> Reasons) Buckle(ThinZones.Zone zone, CheckBendingQueryHandler.Matter? matter, string? reason)
     {
         if (zone.Kind is not (ThinZoneWords.Tongue or ThinZoneWords.Bridge))
             return (null, null, [ThinZoneWords.NoLaw]);
         var stops = Stops(zone, matter, reason);
+        if (stops.Count == 0 && zone.Kind == ThinZoneWords.Bridge && !zone.Linked)
+            stops.Add(ThinZoneWords.LooseHolder);
         if (stops.Count > 0)
             return (null, null, stops);
 
-        var tongue = zone.Kind == ThinZoneWords.Tongue;
         var (length, width, thickness) = (HeldBar.MadeSize(zone.Length), HeldBar.MadeSize(zone.Width), HeldBar.MadeSize(zone.Thickness));
         // The part behind the held end gives way (resistance.md, A5): the bar acts as a longer and softer one. A wide bar is stiffer, because it cannot
         // contract across.
         var soft = matter!.Stiffness.Times(new(0.9, 1, LowHigh.Exact(1).DividedBy(LowHigh.Exact(1).Minus(matter.SideContraction.Times(matter.SideContraction))).High, ValueState.Chosen));
-        var longer = tongue ? Bar.HeldLength(length, LowHigh.Exact(zone.Thickness), LowHigh.Exact(Math.Min(zone.Along[0].Width, zone.Along[0].Height))) : length;
+        var longer = Bar.HeldLength(length, LowHigh.Exact(zone.Thickness), LowHigh.Exact(zone.Along.Min(holder => Math.Min(holder.Width, holder.Height))));
         if (longer.High is null)
             return (null, null, [ThinZoneWords.ThinHolder]);
-        var low = Plate.BucklingForce(longer, width, thickness, soft, tongue ? 0.25 : 1, matter.StretchLimit).Low;
+        var low = Plate.BucklingForce(longer, width, thickness, soft, 0.25, matter.StretchLimit).Low;
         var high = Plate.BucklingForce(length, width, thickness, soft, 4, matter.StretchLimit).High;
         return low is null || high is null ? (null, null, [ThinZoneWords.MaterialFirst]) : (low, high, []);
     }

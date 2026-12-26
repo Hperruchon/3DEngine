@@ -25,6 +25,9 @@ public static class Plate
     // A plate is thin when its short side is at least 10 thicknesses. A bar has the 5 of A7, because its sum has the shear.
     public const double ThinPlate = 10, ThinBar = 5;
 
+    // Of HolderBend.
+    private const double WidestHolder = 5, NearTheZone = 1.2;
+
     private static readonly LowHigh PiSquared = new(Math.BitDecrement(Math.PI * Math.PI), Math.PI * Math.PI, Math.BitIncrement(Math.PI * Math.PI), ValueState.Standard);
 
     // The factor a of w = a q b^4 / D, for four resting edges and a ratio of the long side to the short side b. The orders m and n are odd, so the
@@ -69,13 +72,17 @@ public static class Plate
     }
 
     // How far a holder bends between its own ends, as a bar with half of the force in its middle. The largest load on one side of a plate is below
-    // this one.
+    // this one. A holder that is wide against its span bends more near the zone than far from it, so only 1/5 of the span counts as its width. A series of a
+    // plate with a load over 1/10 of its free edge gives 1.09 times the bend of such a bar. The factor is 1.2, because a shorter load bends it a little more.
     public static LowHigh HolderBend(LowHigh forceN, LowHigh spanMm, LowHigh widthMm, LowHigh heightMm, LowHigh stiffnessMPa, LowHigh sideContraction)
     {
         var half = forceN.DividedBy(LowHigh.Exact(2));
-        var section = widthMm.Times(Cube(heightMm)).DividedBy(LowHigh.Exact(12));
+        var most = spanMm.DividedBy(LowHigh.Exact(WidestHolder));
+        var width = widthMm.High <= most.Low ? widthMm : most.High <= widthMm.Low ? most : new LowHigh(Math.Min(widthMm.Low ?? 0, most.Low ?? 0), null, most.High, Bar.Weakest(widthMm.State, most.State));
+        var section = width.Times(Cube(heightMm)).DividedBy(LowHigh.Exact(12));
         return SupportedBend(half, spanMm, stiffnessMPa, section, spread: false, held: false)
-            .Plus(Shear(half.Times(LowHigh.Exact(2)).Times(spanMm).DividedBy(stiffnessMPa).DividedBy(widthMm).DividedBy(heightMm), sideContraction));
+            .Plus(Shear(half.Times(LowHigh.Exact(2)).Times(spanMm).DividedBy(stiffnessMPa).DividedBy(width).DividedBy(heightMm), sideContraction))
+            .Times(LowHigh.Exact(NearTheZone));
     }
 
     // The bend in the middle of a bar with two supports, with no shear: F L^3 / (E I) times 5/384 or 1/384 for a spread force, and 1/48 or 1/192 for a

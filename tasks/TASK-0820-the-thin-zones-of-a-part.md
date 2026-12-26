@@ -81,6 +81,8 @@ An agent asks for the thin zones of a body, and gets each one with its faces, it
 
 - 2026-12-26: The row is open.
 - 2026-12-26: The laws, the list of zones, the query, their tests and ADR-0407 exist. The review by another agent is next.
+- 2026-12-26: The review refused ADR-0407. One critical, one high, two medium and one low finding are corrected: a free block as a holder, a wide holder that is too stiff,
+  a contact of 0.002 mm, a search with no limit, and `notCounted` in the guide. The second look is next.
 
 ## Outcome
 
@@ -88,6 +90,8 @@ Open.
 
 ## Method
 
-Self-review: a judge with its own model of blocks compared the list on 48,000 random bodies, in three turns each. It found one false held side beside an arm, and it is corrected: that
+Self-review: a judge with its own model of blocks compared the list on 48,000 random bodies, each in one of three turns. It found one false held side beside an arm, and it is corrected: that
 side is now `partly-held`. The second way for the plates is finite differences at five ratios. Five faults were planted and each one failed a test: a holder of 1.2 h,
 no `partly-held`, a series with no sign, a low side of 1/2, and a tongue with the ends of a bridge.
+After the review a second judge made 48,000 heaps with slots. In 783 zones the app says that the holders are joined, and a walk through the material found the join in each one.
+A floor with 2,500 pockets stops after 17 seconds with `complete` false and 334 MB.
