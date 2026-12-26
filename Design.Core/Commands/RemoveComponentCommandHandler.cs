@@ -18,7 +18,11 @@ public sealed class RemoveComponentCommandHandler : ICommandHandler, ICommandEnc
         ["componentId"] = new("guid", Required: true),
     };
 
-    public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = ComponentResults.Outputs;
+    public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = new Dictionary<string, FieldSchema>
+    {
+        ["componentId"] = new("guid"),
+        ["connectionIds"] = new("array"), // ADR-0813 item 7, TASK-1635
+    };
 
     public IReadOnlyDictionary<string, object?> Encode(Command command)
     {
@@ -41,8 +45,11 @@ public sealed class RemoveComponentCommandHandler : ICommandHandler, ICommandEnc
 
     private static CommandHandlerResult Result(RemoveComponentCommand remove, Document document)
     {
-        return ComponentResults.Find(document, remove.ComponentId) is null
-            ? ComponentResults.NotFound(remove.ComponentId)
-            : MechanicsResults.Success("componentId", RecordChange.Removed<ComponentRecord>(remove.ComponentId));
+        if (ComponentResults.Find(document, remove.ComponentId) is null)
+            return ComponentResults.NotFound(remove.ComponentId);
+        var (wires, changes) = WiringResults.OfRemovedComponent(document, remove.ComponentId);
+        return CommandHandlerResult.Success(
+            new Outputs(new Dictionary<string, object?> { ["componentId"] = remove.ComponentId, ["connectionIds"] = wires.Select(wire => wire.Id).ToList() }),
+            changes: [.. changes, RecordChange.Removed<ComponentRecord>(remove.ComponentId)]);
     }
 }

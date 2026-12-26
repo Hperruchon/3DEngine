@@ -182,6 +182,13 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ComponentNotFound, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
         new(DiagnosticCodes.ComponentIdInUse, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
         new(DiagnosticCodes.ComponentInvalid, "Error", "COMPONENT"), // ADR-0812 items 1 and 2, TASK-1634
+        new(DiagnosticCodes.WiringPinNotFound, "Error", "WIRING"), // ADR-0813 items 2, 4 and 5, TASK-1635
+        new(DiagnosticCodes.WiringSamePin, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
+        new(DiagnosticCodes.WiringExists, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
+        new(DiagnosticCodes.WiringNotFound, "Error", "WIRING"), // ADR-0813 item 6, TASK-1635
+        new(DiagnosticCodes.WiringCarrier, "Error", "WIRING"), // ADR-0813 items 1 and 5, TASK-1635
+        new(DiagnosticCodes.WiringLimit, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
+        new(DiagnosticCodes.WiringInvalid, "Error", "WIRING"), // ADR-0813 items 1 to 3, TASK-1635
         new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
