@@ -34,7 +34,7 @@ internal sealed record BallCorner(Vector3R Point, Vector3R X, Vector3R Y, Vector
     public SideCurve Ball(double radius)
     {
         var centre = At(Rational.FromDouble(radius), Rational.FromDouble(radius), Rational.FromDouble(radius));
-        return new SideCurve(SideCurveKind.Sphere, centre, centre, Rational.FromDouble(radius));
+        return new SideCurve(SideCurveKind.Sphere, centre, centre, Rational.FromDouble(radius), IsArc: true);
     }
 
     // The solid that the ball takes away after the three rounds: the cube of the radius at the corner, with the margin outside the body, less the

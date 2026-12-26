@@ -449,6 +449,46 @@ public sealed class LayersTests
         Assert.Equal((isUnder ? MakingReason.NoPlateFace : null, isUnder), (plate.Reason, plate.UnknownFace is not null));
     }
 
+    // A cut took the low end of a tilted bar away, and the rest comes 0.021 mm under the floor with no facet there. The whole bar goes 4 mm under it or more.
+    [NativeManifoldTheory]
+    [InlineData(20.0)]
+    [InlineData(-20.0)]
+    public async Task A_Cut_Round_Face_Can_Come_Under_The_Floor(double start)
+    {
+        using var objects = new PlantedObjects();
+        var print = await Own(objects, [.. Grade(11), .. Layers(0.16)]);
+        var bar = await objects.Bar(39, 0, 0, 0, 160);
+        var step = Math.PI / (await objects.Solid(bar)).Polygons.SelectMany(polygon => polygon.Vertices).Select(FlatGap.Point.Of).Where(point => point.Z < 1).Distinct().Count();
+        var under = 19.5 * (1 - Math.Cos(step)) * 0.9;
+        var angle = Math.Atan(0.05);
+        var (cos, sin) = (Math.Sqrt(0.5) * Math.Cos(step / 2), Math.Sqrt(0.5) * Math.Sin(step / 2));
+        var (c, t) = (Math.Cos(angle / 2), Math.Sin(angle / 2));
+        var tilted = await objects.Made(new RotateCommand { BodyId = bar, Qw = (c - t) * cos, Qx = (c + t) * sin, Qy = (c + t) * cos, Qz = (c - t) * sin });
+        var placed = await objects.Moved(tilted, start, 50, (19.5 / Math.Cos(angle)) - under + ((80 - start) * 0.05));
+        var rest = await objects.Cut(placed, await objects.Block(80, 300, -50, 150, -100, 100));
+        var body = await objects.Joined(await objects.Block(0, 100, 0, 100, 0, 60), rest);
+        Assert.InRange((await objects.Solid(body)).Polygons.Min(polygon => polygon.Vertices.Min(vertex => FlatGap.Point.Of(vertex).Z)), -1e-9, 1e-9);
+        await Way(objects, body, print, Down);
+        var plate = Assert.Single((await Check(objects)).Parts, made => made.BodyId == body).PlateFace!;
+        Assert.Equal((MakingReason.NoPlateFace, true), (plate.Reason, plate.UnknownFace is not null));
+    }
+
+    // A hole through the plate, a round pin whose low end is cut away, a round edge with a radius of 8 mm on a plate of 10 mm: they do not come under the floor.
+    [NativeManifoldFact]
+    public async Task Round_Faces_That_Stay_Above_The_Floor_Keep_The_Face()
+    {
+        using var objects = new PlantedObjects();
+        var print = await Own(objects, [.. Grade(11), .. Layers(0.16)]);
+        var pin = await objects.Cut(await objects.Bar(10, 20, 20, -30, 60), await objects.Block(-50, 100, -50, 100, -50, 0));
+        var block = await objects.Made(new CreateBoxCommand { SizeX = 100, SizeY = 100, SizeZ = 10 });
+        var rounded = await objects.Made(new RoundEdgesCommand { BodyId = block, Edges = $"face:{block}:+x,face:{block}:+z", Radius = 8 });
+        var body = await objects.Joined(await objects.Moved(rounded, 50, 50, 5), pin);
+        body = await objects.Cut(body, await objects.Bar(6, 60, 60, -20, 40));
+        await Way(objects, body, print, Down);
+        var plate = Assert.Single((await Check(objects)).Parts, made => made.BodyId == body).PlateFace!;
+        Assert.Null(plate.Reason);
+    }
+
     [NativeManifoldFact]
     public async Task A_Printed_Lid_With_No_Layer_In_Its_Process_Has_No_Good_Catch()
     {

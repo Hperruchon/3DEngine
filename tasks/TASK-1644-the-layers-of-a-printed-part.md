@@ -18,6 +18,7 @@ writes:
     - docs/adr/0816-the-layers-of-a-printed-part.md
     - tasks/TASK-1644-the-layers-of-a-printed-part.md
   modify:
+    - Design.Core/Drawing/ViewEdges.cs
     - Design.Core/Queries/CatchAnswer.cs
     - Design.Core/Queries/CatchReading.cs
     - Design.Core/Queries/CheckCatchQuery.cs
@@ -27,6 +28,11 @@ writes:
     - Design.Core/Queries/MadePart.cs
     - Design.Core/Queries/PartChecks.cs
     - Design.Core/Queries/RoundFaces.cs
+    - Design.Core/ShapeSteps/BallCorner.cs
+    - Design.Core/ShapeSteps/ExtrudeStep.cs
+    - Design.Core/ShapeSteps/HollowShape.cs
+    - Design.Core/ShapeSteps/LidArms.cs
+    - Design.Core/ShapeSteps/SquareEdge.cs
     - Design.Making/SurfaceInAir.cs
     - Design.Tests/Lids/CheckCatchTests.cs
     - Design.Tests/Making/CheckMakingTests.cs
@@ -74,15 +80,16 @@ A person reads if the gap in height, the lip and the catch of box 1 work with th
 - [x] The numbers and the words of M7-8, M7-9, M7-23, M7-25, M7-28, DAT-116 and the box of M7-20.
 - [x] The face on the plate is the best of all sides on random parts.
 - [x] An unknown thickness, a guess, an unknown drop or a round face under the plate never gives "good".
-- [ ] Another agent accepts ADR-0816.
+- [x] Another agent accepts ADR-0816.
 
 ## Progress
 
 - 2026-12-26 — The calculation, the queries, the tests and the documents are written.
+- 2026-12-26 — The three findings of the reviewer are corrected.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.761
 
 ## Method
 
@@ -94,3 +101,5 @@ Self-review: five planted faults. The tests found four. The fifth, a round face 
 that is hidden behind its facets gave "good". It is corrected.
 The reviewer found a second one: a round face with no facet left on the body (high). It also found a "good" catch with no known layer (medium), and thicknesses
 that were "good" while the material was missing (low). The three are corrected, each with its test.
+The second look found that the first correction was not complete: a tilted bar whose low end is cut away still gave "good" (high). It is corrected, with its test.
+No agent read this last correction, because a row has two looks at most.

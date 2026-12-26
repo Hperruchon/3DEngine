@@ -137,7 +137,8 @@ internal enum SideCurveKind
 
 // ADR-0143 item 1: the curve of the design of a curved side: for a cylinder or a cone the centre of its base, the axis from
 // the base to the other end or to the apex, and the radius of the base; for a sphere the centre and the radius.
-internal sealed record SideCurve(SideCurveKind Kind, Vector3R Base, Vector3R Axis, Rational Radius);
+// IsArc says that the side of the design is only a part of the turn (ADR-0816 item 3).
+internal sealed record SideCurve(SideCurveKind Kind, Vector3R Base, Vector3R Axis, Rational Radius, bool IsArc = false);
 
 // ADR-0142 (phase K9a, TASK-0375): the visible and the hidden lines of the live bodies seen along a view, computed outside
 // the owned kernel from the faces and the edges that it gives (Brep), so the six operations of the closed feature boundary

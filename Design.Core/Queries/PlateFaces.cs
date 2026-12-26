@@ -74,13 +74,13 @@ internal sealed class PlateFaces
         return part.On(plate, unknown is null ? new FlatGap.Point(found.Down.X, found.Down.Y, found.Down.Z) : null);
     }
 
-    // A round face with no facet on the body, because all of them are inside. Its true surface can come under the plate by less than the depth of a facet.
+    // A round face with no facet on the body, because all of them are inside. Its true surface can come under the plate.
     private static FaceTag? Hidden(IReadOnlyDictionary<FaceTag, SideCurve> curves, Func<FaceTag, bool> isSeen, KernelSolid solid, FlatGap.Point down)
     {
         var plate = solid.Polygons.Max(polygon => polygon.Vertices.Max(vertex => FlatGap.Point.Of(vertex).Dot(down)));
         foreach (var (tag, curve) in curves)
         {
-            if (!isSeen(tag) && Lowest(curve, down) is var lowest && lowest > plate + FitTable.OnLimit && lowest <= plate + RoundGap.FacetDepth(curve, []))
+            if (!isSeen(tag) && ComesUnder(curve, down, plate, RoundGap.FacetDepth(curve, [])))
                 return tag;
         }
         return null;
@@ -110,8 +110,8 @@ internal sealed class PlateFaces
         var (from, radius) = (FlatGap.Point.Of(curve.Base), curve.Radius.ToDouble());
 
         // A round face can come out of a flat face by less than its facets show. All its facets are then behind the flat face here. A deeper one has a facet that comes out.
-        if (Lowest(curve, up) is var lowest && lowest > plate + FitTable.OnLimit && lowest <= plate + reach)
-            return lowest;
+        if (ComesUnder(curve, up, plate, reach))
+            return Lowest(curve, up);
         if (curve.Kind == SideCurveKind.Sphere)
             return Math.Min(top + reach, from.Dot(up) + radius);
 
@@ -128,6 +128,23 @@ internal sealed class PlateFaces
         // A cylinder that lies on the plate, such as a round edge, does not go lower than its lowest line.
         var way = points.Max(point => point.Less(from).Dot(axis) * along) + (reach * Math.Abs(along));
         return Math.Min(top + reach, from.Dot(up) + way + (radius * Math.Sqrt(Math.Max(0, 1 - (along * along)))));
+    }
+
+    // True when a round face can come under the plate behind its facets. When the whole face goes deeper than the depth of a facet and no facet shows it, a cut took
+    // a part of it away, and the curve does not say where the rest ends. Two faces are the exception: a face that stands on the plate goes only to the sides, and
+    // an arc that lies along the plate is only a part of its turn.
+    private static bool ComesUnder(SideCurve curve, FlatGap.Point up, double plate, double depth)
+    {
+        var lowest = Lowest(curve, up);
+        if (lowest <= plate + FitTable.OnLimit)
+            return false;
+        if (lowest <= plate + depth)
+            return true;
+        if (curve.Kind == SideCurveKind.Sphere)
+            return !curve.IsArc;
+        var axis = FlatGap.Point.Unit(FlatGap.Point.Of(curve.Axis));
+        var cross = axis.Cross(up);
+        return Math.Sqrt(cross.Dot(cross)) > CheckMakingQueryHandler.NoTilt && !(curve.IsArc && Math.Abs(axis.Dot(up)) <= CheckMakingQueryHandler.NoTilt);
     }
 
     // The greatest height of a whole round face. A cone has its tip at the end of its axis.

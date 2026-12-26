@@ -45,6 +45,8 @@ A person often types no direction down.
 3. **The face on the plate.** A typed direction stays. With none, the app takes a flat face with the whole part on one side of it. The order is: the least area in the
    air, the largest area on the plate, the face that is the most down in the drawing. Each line names the face, and says if the app calculated it. The face is not
    sure when a round face can come under it, also behind the facets of the drawing or with no facet at all, and in a file of triangles. Then no height has a word, and the line names the round face.
+   The curve of a round face does not say what a cut took away. A round face that goes under the plate only as a whole is then not sure. Two faces are the
+   exception: a face that stands on the plate, and a part of a turn that lies along the plate, such as a round edge.
 4. **What is not known.** An absent thickness of the layer gives `not-verified`, with the answer for 0.08, 0.12, 0.16, 0.20, 0.24 and 0.28 mm. A thickness that nobody
    confirmed gives `not-verified` too, and a guess gives `depends`. A tilted gap stays `not-verified`: the sheet has no rule for it.
 5. **The lip in the air.** No table says how much the first layer in the air goes down. The line of the lip is `not-verified` until a person types `lipDrop`. It always
