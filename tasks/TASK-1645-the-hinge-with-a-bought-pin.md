@@ -1,7 +1,7 @@
 ---
 id: 1645
 title: The hinge with a bought pin
-status: Active
+status: Done
 phase: B5.8
 opened: 2026-12-26
 depends-on: [1229, 1637]
@@ -78,7 +78,7 @@ Row B5.8 of `docs/design/order.md`. The good hinge box was "stuck", because its 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.765
 
 ## Method
 
@@ -95,3 +95,4 @@ Self-review: I read the diff of each file. The read found that two sizes of the 
 - 2026-12-26: the review found one high fault. The ring for the pin is 0.5 % larger than the pin, so a head of 60.2 mm on a pin of 60 mm left. Now such a head keeps
   the hole closed and the pin is stuck. Five heads of the review are a test.
 - 2026-12-26: the quick check found two rules that the code broke: a file outside `ShapeSteps` named the type of a step, and a part of `CheckFits` kept the document. Both are corrected.
+- 2026-12-26: the second look accepts the correction and ADR-0620, with no new finding. The row is closed.

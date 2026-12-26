@@ -1522,3 +1522,20 @@ old projects with a picture, the lamp and the bookcase, open at both sizes.
 Not verified: a finger on a real phone, and Linux and macOS.
 
 New diagnostic codes: none. Open entries: none. Open findings: V262 is corrected.
+
+## v0.765 — A lid turns on a bought pin, and a pressed pin leaves along its axis (B5.8, TASK-1645)
+
+`CutForLid`, `CreateLid` and `SetLid` have the kind `hinge`: the knuckles, their holes and the rim of the box and of the lid, with a bought pin (`HingeShape.cs`, `LidPair.cs`, ADR-0620).
+
+- The good hinge box is complete, and its lid is free from 0 to 110 degrees.
+- `CheckAssemblyOrder` opens the hole of a pair with the function `press` to the size of its pin, when the tightening is in its range (`PressedPins.cs`). The pin then
+  leaves along its axis only. Each other move stays stopped.
+- The pin between two closed ends (2-F) is refused with the name of the pin, and the six faults of the sheet are refused.
+- The five sizes of a lid that slides are now optional in the saved step. An old lid opens with the same design and is saved with the same bytes. There is no new kind of record.
+
+What the app does not say: that the weight keeps the lid closed, or that the bits fall (B11.15). A pair near a round face stops `CheckFits` (R-0200). A pin with a head less than about 1 %
+larger than itself stays stuck, also when it can leave on the other side (`docs/limits.md`).
+
+The review found one false "complete": a head that is 0.5 % larger than its pin left through the hole. It is corrected, and the second look accepts the change.
+
+New tests: 30. New diagnostic codes: none. Open entries: R-0200. Open findings: none.
