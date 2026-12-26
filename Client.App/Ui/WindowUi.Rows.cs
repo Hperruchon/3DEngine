@@ -34,7 +34,6 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0117 item 2: the row of the sketch that made the body, its label, and its step of the history; null with none.
     public const string MadeFromItem = "Rows:madeFrom";
-    public const string MadeFromLabel = "Made from";
     private (HistoryStep Step, Vector4 Rectangle)? _madeFrom;
 
     // ADR-0117 item 1: the height of the first row of this frame: one row, or two lines when the state has no room after the
@@ -79,9 +78,17 @@ internal sealed unsafe partial class WindowUi
     private EdgeValues.Value? RowAt(Vector2 point)
         => _rows.FirstOrDefault(row => point.X >= row.Rectangle.X && point.X < row.Rectangle.Z && point.Y >= row.Rectangle.Y && point.Y < row.Rectangle.W).Value;
 
+    // The name of a value in its row. A label with no text in the language file is a name of the drawing, as "L1".
+    private static string RowName(EdgeValues.Value value) => value.Label switch
+    {
+        "Reference" => WindowTexts.Say("value.reference"),
+        "Value" => WindowTexts.Say("value.value"),
+        var label => SizeLabels.ValueKey(label) is var key && key != "value.value" ? WindowTexts.Say(key) : label,
+    };
+
     // The state of the body after its kind: nothing, or "failed" and the code of its fault; and "hidden" (ADR-0307 item 8).
     internal static string RowState(LiveBody body)
-        => $"{body.Kind}{(body.Fault is { } fault ? $" · failed {fault.Code}" : string.Empty)}{(body.Visible ? string.Empty : $" · {WindowTexts.Say("body.hidden")}")}";
+        => $"{HistorySteps.KindText(body.Kind)}{(body.Fault is { } fault ? $" · {WindowTexts.Say("body.failed", fault.Code)}" : string.Empty)}{(body.Visible ? string.Empty : $" · {WindowTexts.Say("body.hidden")}")}";
 
     // Item 1: on a landscape display, while a body is selected and no sketch is active, the rows show. Until TASK-0360 a
     // portrait display kept the data in the panel (ADR-0131 item 1). The frame places the rows before the ring and the
@@ -345,8 +352,8 @@ internal sealed unsafe partial class WindowUi
             var (min, max) = (new Vector2(madeFrom.Rectangle.X, madeFrom.Rectangle.Y), new Vector2(madeFrom.Rectangle.Z, madeFrom.Rectangle.W));
             if (!ImGui.IsWindowHovered(ImGuiHoveredFlags.AnyWindow) && Inside(madeFrom.Rectangle, io.MousePos))
                 list.AddRectFilled(min, max, ImGui.GetColorU32(colours[(int)ImGuiCol.ButtonHovered]), 6f);
-            list.AddText(new Vector2(min.X, min.Y + middle), quiet, MadeFromLabel);
-            var sketch = Fit(madeFrom.Step.Text, _rowsWidth - ImGui.CalcTextSize(MadeFromLabel).X - TitleGap);
+            list.AddText(new Vector2(min.X, min.Y + middle), quiet, WindowTexts.Say("body.made-from"));
+            var sketch = Fit(madeFrom.Step.Text, _rowsWidth - ImGui.CalcTextSize(WindowTexts.Say("body.made-from")).X - TitleGap);
             list.AddText(new Vector2(max.X - ImGui.CalcTextSize(sketch).X, min.Y + middle), Theme.Accent, sketch);
             list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
             _items[MadeFromItem] = madeFrom.Rectangle;
@@ -362,16 +369,16 @@ internal sealed unsafe partial class WindowUi
             if (proposed.FirstOrDefault(change => change.Keys.Contains(value.Key)) is { } change)
             {
                 var next = $"{EdgeValues.Exact(change.Shown ?? change.Number)} {change.Unit ?? _unit}";
-                var nextWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, next).X;
-                var nowWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, value.Text).X;
+                var nextWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(next)).X;
+                var nowWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
                 var nowAt = new Vector2(max.X - nextWidth - RowProposalGap - nowWidth, min.Y + middle);
-                list.AddText(new Vector2(min.X, min.Y + middle), text, value.Label);
+                list.AddText(new Vector2(min.X, min.Y + middle), text, RowName(value));
                 if (value.Name is { } proposedName)
-                    list.AddText(new Vector2(min.X + ImGui.CalcTextSize(value.Label).X + 8f, min.Y + middle), quiet, proposedName);
-                list.AddText(_monoFont, FontSize, nowAt, quiet, value.Text);
+                    list.AddText(new Vector2(min.X + ImGui.CalcTextSize(RowName(value)).X + 8f, min.Y + middle), quiet, proposedName);
+                list.AddText(_monoFont, FontSize, nowAt, quiet, WindowTexts.Number(value.Text));
                 var strike = nowAt.Y + (FontSize / 2f);
                 list.AddLine(new Vector2(nowAt.X, strike), new Vector2(nowAt.X + nowWidth, strike), quiet, 1.5f);
-                list.AddText(_monoFont, FontSize, new Vector2(max.X - nextWidth, min.Y + middle), ImGui.GetColorU32(DimensionColour), next);
+                list.AddText(_monoFont, FontSize, new Vector2(max.X - nextWidth, min.Y + middle), ImGui.GetColorU32(DimensionColour), WindowTexts.Number(next));
                 list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
                 _items[RowItem(value.Key)] = rectangle;
                 _rowProposals[value.Key] = (value.Text, next);
@@ -386,11 +393,11 @@ internal sealed unsafe partial class WindowUi
                 SizeLabels.Dashed(list, min, max, DimensionColour);
             // ADR-0117 item 3: the label in the colour of the text, the name of its constraint in the quiet colour after it, and
             // the value in the mono font of a value at the right.
-            list.AddText(new Vector2(min.X, min.Y + middle), text, value.Label);
+            list.AddText(new Vector2(min.X, min.Y + middle), text, RowName(value));
             if (value.Name is { } constraintName)
-                list.AddText(new Vector2(min.X + ImGui.CalcTextSize(value.Label).X + 8f, min.Y + middle), quiet, constraintName);
-            var width = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, value.Text).X;
-            list.AddText(_monoFont, FontSize, new Vector2(max.X - width, min.Y + middle), pending ? DimensionColour : text, value.Text);
+                list.AddText(new Vector2(min.X + ImGui.CalcTextSize(RowName(value)).X + 8f, min.Y + middle), quiet, constraintName);
+            var width = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
+            list.AddText(_monoFont, FontSize, new Vector2(max.X - width, min.Y + middle), pending ? DimensionColour : text, WindowTexts.Number(value.Text));
             list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
             _items[RowItem(value.Key)] = rectangle;
         }
@@ -402,8 +409,8 @@ internal sealed unsafe partial class WindowUi
             var (min, max) = (new Vector2(hiddenTooRow.X, hiddenTooRow.Y), new Vector2(hiddenTooRow.Z, hiddenTooRow.W));
             if (!ImGui.IsWindowHovered(ImGuiHoveredFlags.AnyWindow) && Inside(hiddenTooRow, io.MousePos))
                 list.AddRectFilled(min, max, ImGui.GetColorU32(colours[(int)ImGuiCol.ButtonHovered]), 6f);
-            list.AddText(new Vector2(min.X, min.Y + middle), text, HiddenTooLabel);
-            var state = _hiddenToo ? "on" : "off";
+            list.AddText(new Vector2(min.X, min.Y + middle), text, WindowTexts.Say("body.hidden-too"));
+            var state = WindowTexts.Say(_hiddenToo ? "sheet.on" : "sheet.off");
             list.AddText(new Vector2(max.X - ImGui.CalcTextSize(state).X, min.Y + middle), _hiddenToo ? Theme.Accent : quiet, state);
             list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
             _items[HiddenTooItem] = hiddenTooRow;
@@ -435,10 +442,11 @@ internal sealed unsafe partial class WindowUi
 
     private (string Name, IReadOnlyList<(string Text, bool Red)> State) TitleParts(LiveBody body)
     {
-        var name = FitTitle(body.Name ?? body.Kind, _rowsWidth);
-        var state = body.Fault is { } fault ? $"failed {fault.Code}" : null;
+        var name = FitTitle(body.Name ?? HistorySteps.KindText(body.Kind), _rowsWidth);
+        var state = body.Fault is { } fault ? WindowTexts.Say("body.failed", fault.Code) : null;
         List<(string Text, bool Red)> red = state is null ? [] : [(state, true)], hidden = body.Visible ? [] : [((red.Count > 0 ? " · " : string.Empty) + WindowTexts.Say("body.hidden"), false)];
-        List<(string Text, bool Red)>[] forms = [[(red.Count + hidden.Count > 0 ? $"{body.Kind} · " : body.Kind, false), .. red, .. hidden], [.. red, .. hidden], red];
+        var kind = HistorySteps.KindText(body.Kind);
+        List<(string Text, bool Red)>[] forms = [[(red.Count + hidden.Count > 0 ? $"{kind} · " : kind, false), .. red, .. hidden], [.. red, .. hidden], red];
         foreach (var form in forms)
         {
             if (ImGui.CalcTextSize(string.Concat(form.Select(part => part.Text))).X <= _rowsWidth)

@@ -12,7 +12,6 @@ writes:
     - Client.App/StickEdges.cs
     - tasks/TASK-0679-outline-sticks.md
   modify:
-    - Client.App.Tests/BodyRowsTests.cs
     - Client.App.Tests/StartScreen.cs
     - Client.App/HistorySteps.cs
     - Client.App/SessionScreen.cs
