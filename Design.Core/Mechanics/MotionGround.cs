@@ -48,7 +48,7 @@ internal sealed class MotionGround
     public const string EachFallsSupposed = EachFalls + "; but a value is supposed";
     public const string WithNoFloor = "this word is for a machine with no floor, and what the floor does is not calculated";
     public const string RunNotVerified = "one or more of the 60 runs have no numbers that a person can use";
-    public const string MiddleInRuns = "the ranges of the places and of the mass centres: each of the 60 runs has their middle";
+    public const string MiddleInRuns = "the ranges of the places and of the mass centres: each of the 60 runs has their middle. The 60 runs draw each other value inside its range, so a machine with a value at the end of its range can move in another way";
     public const string RotorOnGround = "the play of the gears, and the losses of a transmission in a shock, for a machine that moves on the floor";
 
     // The row of the random numbers starts here for each machine, so each run of a check gives the same bytes.

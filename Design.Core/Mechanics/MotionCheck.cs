@@ -132,6 +132,8 @@ internal sealed class MotionCheck
                     found = found[0].Numbers.Count == 0 ? [found[0], .. alone]
                         : [.. found.Select(line => contact.CanLeanOnFloor ? line : motors.FirstOrDefault(own => own.Name == line.Name && own.Verdict == Verdict.Refused) ?? line)];
                 lines.AddRange(found);
+                // The largest effort of a spring is compared with its orders. What the floor does to it is not in this word, so it is never "good" here.
+                lines.AddRange(check.Springs(motors).Select(line => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = MotionGround.WithNoFloor } : line));
                 notCounted.AddRange(ground.NotCounted);
                 lines.AddRange(machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, [])));
                 isOnGround = true;

@@ -1,7 +1,7 @@
 ---
 id: 1664
 title: The ranges, the stops, the springs and the losses on the floor
-status: Active
+status: Done
 phase: S7.20
 opened: 2026-12-26
 depends-on: [1662]
@@ -42,9 +42,11 @@ A joint on the floor moves as in the air, and the runs go through the ranges.
 
 ## Progress
 - 2026-12-26: the joints and the ranges (ADR-0830). No planted fault: the row says no "good".
+- 2026-12-26: the review agrees with two cases of its own and finds no false "good". Its three findings are corrected: the lost line of a spring that gets too much (test
+  `A_Spring_On_The_Floor_Keeps_Its_Largest_Effort`), the limit of the draws inside a range, and a wrong word in the ADR. 325 tests of the ground pass. Local on Windows.
 
 ## Outcome
-Status: Active
+Status: Done
 
 ## Method
 Mechanical: the second way is the calculation in the air, that is another program.

@@ -1902,3 +1902,12 @@ of zero within 1e-6 and the known inner force (ADR-0832). An unknown force or a 
 
 The review found that an unconfirmed spring or friction did not reach the state of the forces, which could become a false "good" later. It is corrected, with a test case, and no agent read the
 correction. "The same instants on two devices" follows from the operations: only Windows ran it. New tests: 6. New diagnostic codes: none. Open findings: none.
+
+## v0.796 — Springs, stops, losses and ranges on the floor (S7.20, TASK-1664)
+
+On the floor, `CheckMotion` now calculates the springs, the stops, the losses of the gears and the rotors of the joints. Each of the 60 runs draws its masses, its motors and its springs from their ranges (ADR-0830).
+"Refused" needs that each run falls, and a range no longer stops it. The word is never "good": this needs another proof, and it is the new row S7.21. A machine that stands and hits a stop often gets no number.
+Seven machines move as in the calculation in the air, within 2 mrad. The review found no false "good" and three faults, for example a lost "refused" of a spring; each one is corrected.
+Local on Windows, and no full quick check on this branch. Not verified: Linux, Arm, Android.
+
+New tests: 11. New diagnostic codes: none. Open entries: none new. Open findings: none.

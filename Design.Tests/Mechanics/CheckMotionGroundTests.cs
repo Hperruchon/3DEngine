@@ -228,6 +228,20 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Assert.DoesNotContain(Line(answer).Numbers, number => number.Name.StartsWith("largest tilt", StringComparison.Ordinal));
     }
 
+    // The floor stops the arm, and its spring gets more than it can hold (0.1 N.m/rad for 13 degrees). A strong spring is not "good", because the floor is not in its word.
+    [Theory]
+    [InlineData("0.001", Verdict.Refused)]
+    [InlineData("2", Verdict.Depends)]
+    public async Task A_Spring_On_The_Floor_Keeps_Its_Largest_Effort(string largest, Verdict word)
+    {
+        var project = await Floor(-10, bounce: "0");
+        var box = await Box(project, (0, 0, 0), (20, 20, 20));
+        var pivot = await BallArm(project, box, (-10, 20, 5), "5");
+        await project.Do(new AddSpringCommand { SheetId = await project.Sheet("spring", MotorRecordTests.Value("turnStiffness", "0.1", "N.m/rad"), MotorRecordTests.Value("turnDamping", "0", "N.m.s/rad"), MotorRecordTests.Value("largestTorque", largest, "N.m")), JointId = pivot, FreePlace = "0" }, "springId");
+        var answer = await Check(project, await project.Motion([box], $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'13','unit':'deg','in':'0.05'}}]"));
+        Assert.Equal((word, word), (Line(answer, "spring").Verdict, answer.Verdict));
+    }
+
     // The weight leans by 45 degrees: the box slides by g (sin - friction cos) t^2 / 2 in 0.2 s.
     [Fact]
     public async Task A_Box_Slides_As_Its_Friction_Says()
