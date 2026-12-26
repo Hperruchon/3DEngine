@@ -56,6 +56,8 @@ A real calculation of the air, a wing, a propeller, and the push on a whole mach
 - 2026-12-26: the second look accepts this correction and the ADR. The main session asked that the speed and the
   acceleration of the runs decide too. A run that is faster than its order now takes away the word "good".
 
+- 2026-12-26: the words of a machine on a floor stay, and R-0712 holds this limit. The look at the last correction is open.
+
 ## Outcome
 
 Not closed.

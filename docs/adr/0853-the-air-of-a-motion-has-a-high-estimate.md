@@ -37,7 +37,7 @@ calculation again with this force in six directions. A direction in space can mi
    only when each line is good and the four pushes changed no line.
 7. The force has the largest speed and acceleration of the order. If a calculated run with a push has a larger speed or
    acceleration, the line is "it depends". With no result of the run, the line is not good.
-8. The push on a whole machine on a floor has no estimate. The card then names the air with no other statement.
+8. The push on a whole machine on a floor has no estimate. Its words stay, and the card names the air as not counted (R-0712).
 
 ## Alternatives considered
 

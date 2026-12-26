@@ -218,6 +218,15 @@ Exit: the step takes one rule for the split, and the runs look at the two ends o
 Nobody calculates the effort of a motor in a machine that moves on the floor: its slips and its shocks change it. A motor that is too weak changes the motion. So a walk with legs stays "it depends".
 Exit: `CheckMotion` compares the effort of each motor on the floor with its sheet, for each friction, bounce and order of the shocks, or `docs/limits.md` keeps the limit.
 
+### R-0712 · The air on a machine on a floor has no estimate
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: S3.11, ADR-0853, TASK-1697, `Design.Core/Mechanics/MotionCheck.cs`
+A machine that stands, slides or walks on a floor can be "good", and nobody calculates the push of the air on it. The card names the air as not counted.
+Exit: the runs on the floor have the high estimate of the air too, or `docs/limits.md` keeps the limit.
+
 ### R-0713 · The jobs "Gate" need more than 20 minutes on Windows and macOS
 - class: risk
 - opened: 2026-12-26
