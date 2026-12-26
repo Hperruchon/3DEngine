@@ -1,0 +1,40 @@
+{
+  "case": "PCB-31",
+  "title": "Speed of a signal",
+  "source": "circuit-imprime, case 31; section 6, fast signal",
+  "rows": ["S10.4", "S10.6"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "speed on the board", "value": 141, "unit": "mm/ns" },
+    { "name": "line of the servo", "value": "1 Mbit/s, 200 mm, no clock, rise time not known" },
+    { "name": "clock line", "value": "1 MHz, rise of 2 ns" },
+    { "name": "rule 1", "value": "rise time known, and length <= rise x 141 / 6: good" },
+    { "name": "rule 2", "value": "no clock, and half a bit >= 20 round trips: good" },
+    { "name": "rule 4", "value": "a clock, USB or radio: not verified. It goes before rule 1" }
+  ],
+  "answers": [
+    { "name": "1 Mbit/s: half a bit", "unit": "ns", "value": 500, "tolerance": 0.1, "sheet": "500", "how": "1000 / 2" },
+    { "name": "200 mm: 20 round trips", "unit": "ns", "value": 56.7375886525, "tolerance": 0.1, "sheet": "56.74", "how": "40 x 200 / 141" },
+    { "name": "1 Mbit/s, 200 mm", "verdict": "good", "how": "500 >= 56.74" },
+    { "name": "rise of 2 ns: longest line by rule 1", "unit": "mm", "value": 47, "tolerance": 0.01, "sheet": "47", "how": "2 x 141 / 6" },
+    { "name": "rise of 2 ns, no clock, 46.9 mm", "verdict": "good", "added": true, "how": "rule 1" },
+    { "name": "rise of 2 ns, clock, 46.9 mm", "verdict": "not-verified", "added": true, "how": "rule 4 goes before rule 1" },
+    { "name": "rise of 2 ns, clock, 70 mm", "verdict": "not-verified", "how": "rule 4" },
+    { "name": "200 mm: smallest rise by rule 1", "unit": "ns", "value": 8.51063829787, "tolerance": 0.1, "sheet": "8.51", "how": "6 x 200 / 141" },
+    { "name": "speed unknown", "verdict": "not-verified", "how": "\"Pas vérifié. Donne la vitesse de ce signal.\"" },
+    { "name": "10 Mbit/s, 200 mm, rise time not known", "verdict": "not-verified", "added": true, "how": "half a bit is 50, below 56.74" },
+    { "name": "USB or radio", "verdict": "not-verified", "added": true, "how": "rule 4" }
+  ],
+  "plantedErrors": [
+    { "error": "Each signal is sent to KiCad.", "name": "1 Mbit/s, 200 mm", "verdict": "not-verified" },
+    { "error": "A whole bit is used in place of half a bit.", "name": "10 Mbit/s, 200 mm, rise time not known", "verdict": "good" },
+    { "error": "One way is used in place of a round trip.", "name": "200 mm: 20 round trips", "unit": "ns", "value": 28.3687943262 },
+    { "error": "Rule 1 is used for a clock.", "name": "rise of 2 ns, clock, 46.9 mm", "verdict": "good" },
+    { "error": "Rule 2 is used for a clock.", "name": "rise of 2 ns, clock, 70 mm", "verdict": "good" }
+  ],
+  "readings": [
+    "The sheet said 8.49 ns. With 141 mm in 1 ns the number is 8.51. The sheet is corrected.",
+    "A rule that fails gives \"not-verified\", never \"refused\": a line that is too long for these rules can still work.",
+    "Section 6 did not say if rule 1 is enough for a clock. The choice gives fewer \"good\": a clock is never verified here."
+  ]
+}

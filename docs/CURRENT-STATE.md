@@ -2101,3 +2101,15 @@ When the friction of the floor is not known, or decides, the answer gives the fr
 A walk that lands or slips, a held machine, and the bounces and the orders of the shocks have no "good" yet: row S7.23, and S7.15 waits for it.
 Proofs, on Windows only: the effort of one leg by hand, the closed form of a slide, two planted faults, and a review that found one false "good" (a motor that turns fast), now corrected.
 New tests: 19. New diagnostic codes: none. Open entries: none new. Open finding (low): a run that stops at its first landing with an unknown friction gives no range of tried frictions; its word stays "not verified".
+
+## v0.818 — The answers of the board with two layers and of the robot board exist before their code (S10.0, TASK-0831)
+
+11 files in `Design.Tests/Boards/Cases/` hold the cases 15 to 18, 20 and 27 to 32 of `circuit-imprime`: driver limit, chip heat, necks of the plane, one connection, currents, layout, heat map, posts, signals and supply. No code uses them yet: S10.1 is the first row that does.
+
+A second agent calculated them again with its own program: 92 of 92 numbers and 53 of 53 words agree. It found one false "good": the sheet read the heat of a post at the centre of the hole, where no plate is. The plate under the post is hotter, so the last good current is about 0.15 A, not 0.19 A. Its other findings are corrected also.
+Two choices: a clock line is never "good", also when its rise time is known, and the word for the posts comes from the highest square that the post touches.
+
+Corrected in the sheet: cases 16, 18, 28, 30 and 31, and two rules of section 6.
+
+Not verified: no measure confirms the heat map. The sizes of the part bodies are supposed; they change only the low side. The high side of the chip leaves out about 3 K at 0.72 A (tracks, holes, spokes), and `PCB-16` says so for S10.3. No path with two layers and a via has a number.
+New tests: 0. New diagnostic codes: none. Open findings: none.

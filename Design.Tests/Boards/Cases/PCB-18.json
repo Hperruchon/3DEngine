@@ -1,0 +1,38 @@
+{
+  "case": "PCB-18",
+  "title": "Finish one connection",
+  "source": "circuit-imprime, case 18; section 7",
+  "rows": ["S10.5", "S10.6"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "grid", "value": "0.5 mm, or 0.25 where the name says it; it starts at (0, 0); x from -5 to 15, y from -10 to 10" },
+    { "name": "costs", "value": "straight 408, diagonal 577, turn 408; the first step has no turn" },
+    { "name": "new track", "value": "0.5 wide, gap 0.30: its centre line stays 0.55 from the edge of other copper", "unit": "mm" },
+    { "name": "way, wall and box", "value": "from (0, 0) to (10, 3)", "unit": "mm" },
+    { "name": "wall", "value": "track 0.5 wide from (5, -4) to (5, 4)", "unit": "mm" },
+    { "name": "box", "value": "four tracks 0.5 wide round the target: (8, 1) (12, 1) (12, 5) (8, 5)", "unit": "mm" },
+    { "name": "pad beside a diagonal", "value": "round pad of 0.5 at (5.78, 4.72); way from (0, 0) to (10, 10)", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "nothing in the way: cost", "unit": "", "value": 9582, "tolerance": 0, "sheet": "9582", "how": "14 x 408 + 6 x 577 + 1 x 408" },
+    { "name": "nothing in the way: length", "unit": "mm", "value": 11.2426406871, "tolerance": 0.000001, "sheet": "11.242641", "how": "7 + 3 sqrt(2)" },
+    { "name": "wall, grid 0.5: cost", "unit": "", "value": 11989, "tolerance": 0, "sheet": "11989", "how": "shortest path on the grid" },
+    { "name": "wall, grid 0.5: length", "unit": "mm", "value": 13.1923881554, "tolerance": 0.000001, "sheet": "13.192388", "how": "the same path" },
+    { "name": "wall, grid 0.25: cost", "unit": "", "value": 22515, "tolerance": 0, "sheet": "22515", "how": "shortest path on the grid" },
+    { "name": "wall, grid 0.25: length", "unit": "mm", "value": 13.045941546, "tolerance": 0.000001, "sheet": "13.045942", "how": "the same path" },
+    { "name": "box", "property": "Je n'ai pas trouvé de chemin. Ce n'est pas la preuve qu'il n'y en a pas.", "how": "no node of the target is reached" },
+    { "name": "pad beside a diagonal, grid 0.5: cost", "unit": "", "value": 12595, "tolerance": 0, "added": true, "how": "the nodes are 0.829 from the pad, and the diagonal between them passes at 0.750, below 0.8" },
+    { "name": "path on the PC and on the phone", "property": "equal", "how": "ties: lowest cost, then x, y, layer, direction" }
+  ],
+  "plantedErrors": [
+    { "error": "The turn is forgotten.", "name": "nothing in the way: cost", "unit": "", "value": 9174 },
+    { "error": "The half width of the wall is forgotten.", "name": "wall, grid 0.5: cost", "unit": "", "value": 11342 },
+    { "error": "Only the nodes are checked, so the way cuts a corner.", "name": "pad beside a diagonal, grid 0.5: cost", "unit": "", "value": 11540 },
+    { "error": "A closed box is called impossible.", "name": "box", "property": "impossible" },
+    { "error": "A hash table gives the order of the ties.", "name": "path on the PC and on the phone", "property": "different" }
+  ],
+  "readings": [
+    "The wall does not show a corner that is cut: the cost is the same when only the nodes are checked. The pad beside a diagonal shows it.",
+    "Two paths can have the same cost and another length. The rule of the ties decides the path, and the lengths here have only one value for the lowest cost."
+  ]
+}
