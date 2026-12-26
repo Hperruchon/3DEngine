@@ -54,7 +54,7 @@ internal sealed class Mujoco
         private readonly IntPtr model, data;
         private readonly OnData step, forward;
         private readonly State read, write;
-        private readonly int joints;
+        private readonly int count, joints;
 
         public Run(Mujoco mujoco, string text, double[] values, double[] speeds)
         {
@@ -66,8 +66,8 @@ internal sealed class Mujoco
                 throw new JudgeException(System.Text.Encoding.UTF8.GetString(error).TrimEnd('\0'));
             data = mujoco.Call<MakeData>("mj_makeData")(model);
             (step, forward, read, write) = (mujoco.Call<OnData>("mj_step"), mujoco.Call<OnData>("mj_forward"), mujoco.Call<State>("mj_getState"), mujoco.Call<State>("mj_setState"));
-            joints = values.Length;
-            if (mujoco.Call<StateSize>("mj_stateSize")(model, Places) != joints || mujoco.Call<StateSize>("mj_stateSize")(model, Speeds) != joints)
+            (count, joints) = (values.Length, speeds.Length);
+            if (mujoco.Call<StateSize>("mj_stateSize")(model, Places) != count || mujoco.Call<StateSize>("mj_stateSize")(model, Speeds) != joints)
                 throw new JudgeException("The model does not have one value for each joint of the case.");
             Put(values, speeds);
         }
@@ -87,10 +87,10 @@ internal sealed class Mujoco
             return time[0];
         }
 
-        // The places, then the speeds.
+        // The places, then the speeds. A free body has its centre and the four numbers of its turn, then its speed in the world and its turn rate in the body.
         public double[] Read()
         {
-            var (places, speeds) = (new double[joints], new double[joints]);
+            var (places, speeds) = (new double[count], new double[joints]);
             read(model, data, places, Places);
             read(model, data, speeds, Speeds);
             return [.. places, .. speeds];

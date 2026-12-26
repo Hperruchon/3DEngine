@@ -171,6 +171,27 @@ Exit: `SolidShape` leaves out such an edge or gives a word for it, with a test.
 
 These are conditions that the project keeps permanently and by decision. They do not age.
 
+### R-0706 · MuJoCo cannot judge a bounce with much friction
+- class: question
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: S7.11, TASK-1672, `docs/design/sheets/sol-chocs-marche.md` section 8
+A box that bounces on a corner with a friction of 0.2 differs by 7 % from MuJoCo. With 0.05 or no friction the difference is below 2 %. A ball that slides in its bounce has a closed formula: 1.522 m/s at a
+friction of 0.2. Our run gives it. MuJoCo gives 1.547 to 1.895 m/s, and its softness of the friction decides the number. So the fault is on the side of MuJoCo for the ball, and probably for the box.
+The second way of S7.9 (`GroundShockJudgeTests`) holds our shocks with friction.
+Exit: a judge that is not MuJoCo compares the box that bounces with a friction of 0.2, or the owner accepts the second way of S7.9.
+
+### R-0707 · A box that lands on one corner sometimes gets no number
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: S7.11, TASK-1672, `Design.Mechanics/Ground/GroundRun.cs`, `SettledMotion.HasSettled`
+A box of 40 x 50 x 30 mm falls 100 mm on one corner, turned by 35 degrees, with a friction of 0.5 or more and no bounce. The run ends with `NotSettled`. The last change of its numbers is below 0.1 % of the largest
+value, but it is not smaller than the change before it. From 80 mm the same box gets its numbers. The word is "not verified", so no false "good" comes from it.
+Exit: the run gives a number for this box, or `docs/limits.md` names the case.
+
 ### R-0095 · A pose check of mesh bodies holds the Document for about 40 s for each pose
 - class: risk
 - opened: 2026-12-06

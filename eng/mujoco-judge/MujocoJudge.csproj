@@ -17,6 +17,7 @@
   <!-- The cases and the reader of the models of the tests, so the program and the tests have the same inputs. -->
   <ItemGroup>
     <Compile Include="..\..\Design.Tests\Mechanics\OutsideCase.cs" Link="OutsideCase.cs" />
+    <Compile Include="..\..\Design.Tests\Mechanics\OutsideGroundCase.cs" Link="OutsideGroundCase.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\OutsideModel.cs" Link="OutsideModel.cs" />
   </ItemGroup>
 
