@@ -143,7 +143,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var transmissions = JointTree.TransmissionsLeftOut(document, new HashSet<Guid> { joint.Id });
         // ADR-0618 item 6: only a slider moves a lid along its way with no turn.
         var catches = joint.Kind == JointRecord.Slider ? LidCatch.Of(document, document.Bodies) : [];
-        return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, catches, joints, order, live, token), waiting, transmissions);
+        var sameCut = LidCatch.SameCut(document, live.Keys);
+        return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, catches, sameCut, joints, order, live, token), waiting, transmissions);
     }
 
     // ADR-0807 item 6 (row S3.2, TASK-1626): the bodies behind a waiting joint or a transmission did not move, so a travel with no contact is not verified. A
@@ -164,6 +165,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         List<(BodyRecord Body, KernelSolid Shape)> moving,
         List<(Guid Id, KernelSolid Solid)> still,
         IReadOnlyList<LidCatch> catches,
+        Func<Guid, Guid, bool> sameCut,
         List<JointRecord> joints,
         Dictionary<Guid, (int Entry, int Index)> order,
         Dictionary<Guid, BodyRecord> live,
@@ -192,7 +194,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
 
         if (joint.Kind == JointRecord.Slider)
         {
-            var slid = Slide(joint, limits, parentPlacement, At, pairs, jointPairs, tolerance, travel.WorkLimit, ct);
+            var slid = Slide(joint, limits, parentPlacement, At, pairs, jointPairs, sameCut, tolerance, travel.WorkLimit, ct);
             return slid.Result is TravelInfo way && touches.FindAll(touch => way.Contact is null || touch.Touch < way.Contact.Distance - way.Lower.Distance) is { Count: > 0 } passed
                 ? Success(way with { Catches = passed })
                 : slid;
@@ -362,6 +364,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         Func<JointValue, Dictionary<Guid, BodyPlacement>> at,
         List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> pairs,
         List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> jointPairs,
+        Func<Guid, Guid, bool> sameCut,
         double tolerance,
         long limit,
         CancellationToken ct)
@@ -411,6 +414,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
                 (best, movingId, stillId) = (distance, moving.Body.Handle.Id, still.Id);
         }
 
+        var shallow = new List<(int Pair, ShallowPassage.Passage Way)>();
+
         // ADR-0239 item 2: the samples of the joint pairs, each a distance in doubles as SetJointValue takes it.
         var samples = 1;
         if (jointPairs.Count > 0)
@@ -432,15 +437,40 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
                     break;
                 if (!last)
                     samples = k + 1;
-                switch (JointOverlap(jointPairs, at(new JointValue(1, 0, distance)), new NearestPoints.WorkCount(limit), ct))
+                // ADR-0859: the pairs with no passage before this sample go together, as always. A pair that passed over a shallow place goes alone, from the end
+                // of that place. The least stop is the contact.
+                (double Place, Guid One, Guid Other)? stop = null;
+                foreach (var alone in shallow.Select(item => item.Pair).Distinct().Prepend(-1).ToList())
                 {
-                    case null:
-                        return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {limit} tests of the pieces of its bodies (ADR-0206 item 3).");
-                    case ({ } overlapMoving, { } overlapStill):
-                        if (FirstOverlap(clear, distance, (overlapMoving, overlapStill), Middle, value => at(new JointValue(1, 0, value)), jointPairs, limit, ct) is not var (place, one, other))
+                    while (true)
+                    {
+                        var ended = alone < 0 ? null : shallow.FindLast(item => item.Pair == alone).Way;
+                        if (ended is not null && Rational.FromDouble(distance) - low <= ended.To)
+                            break;
+                        var asked = alone < 0 ? jointPairs.Where((_, i) => !shallow.Exists(item => item.Pair == i)).ToList() : [jointPairs[alone]];
+                        var places = ended is null ? clear : clear.FindAll(value => Rational.FromDouble(value) - low > ended.To);
+                        if (ended is not null && places.Count == 0)
+                            places = [Math.Min((low + ended.Clear).ToDouble(), distance)];
+                        if (JointOverlap(asked, at(new JointValue(1, 0, distance)), new NearestPoints.WorkCount(limit), ct) is not { } found)
                             return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {limit} tests of the pieces of its bodies (ADR-0206 item 3).");
-                        return Success(new TravelInfo(joint.Id, false, new JointValue(1, 0, place), one, other, 0, samples, 0, tolerance, limits.Lower, limits.Upper));
+                        if (found is not ({ } overlapMoving, { } overlapStill))
+                            break;
+                        if (FirstOverlap(places, distance, (overlapMoving, overlapStill), Middle, value => at(new JointValue(1, 0, value)), asked, limit, ct) is not var (place, one, other))
+                            return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {limit} tests of the pieces of its bodies (ADR-0206 item 3).");
+                        if (places.Count > 0 && !sameCut(one, other) && Passage(places[Math.Max(places.Count - 2, 0)], distance, one, other) is { } passage)
+                        {
+                            shallow.Add(passage);
+                            continue;
+                        }
+
+                        if (stop is not { } least || place < least.Place)
+                            stop = (place, one, other);
+                        break;
+                    }
                 }
+
+                if (stop is { } contactAt)
+                    return Success(new TravelInfo(joint.Id, false, new JointValue(1, 0, contactAt.Place), contactAt.One, contactAt.Other, 0, samples, 0, tolerance, limits.Lower, limits.Upper) { Shallow = Before(contactAt.Place) });
 
                 if (count == 0 || last)
                     break;
@@ -449,8 +479,34 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         return Success(best is { } contact
-            ? new TravelInfo(joint.Id, false, new JointValue(1, 0, (low + contact).ToDouble()), movingId, stillId, 0, samples, 0, tolerance, limits.Lower, limits.Upper)
-            : new TravelInfo(joint.Id, true, null, null, null, null, samples, 0, tolerance, limits.Lower, limits.Upper));
+            ? new TravelInfo(joint.Id, false, new JointValue(1, 0, (low + contact).ToDouble()), movingId, stillId, 0, samples, 0, tolerance, limits.Lower, limits.Upper) { Shallow = Before((low + contact).ToDouble()) }
+            : new TravelInfo(joint.Id, shallow.Count > 0 ? null : true, null, null, null, null, samples, 0, tolerance, limits.Lower, limits.Upper) { Shallow = Before(double.PositiveInfinity) });
+
+        IReadOnlyList<ShallowTouch>? Before(double place)
+        {
+            var before = shallow.Where(item => (low + item.Way.From).ToDouble() < place).Select(item => new ShallowTouch(
+                jointPairs[item.Pair].Moving.Body.Handle.Id, jointPairs[item.Pair].Still.Id, (low + item.Way.From).ToDouble(), (low + item.Way.To).ToDouble(), item.Way.Depth)).ToList();
+            return before.Count > 0 ? before : null;
+        }
+
+        // ADR-0859: the first passage of the pair after a clear place, when it starts before the sample that found the overlap. The bodies of a lid with known catches
+        // are in more than one pair, and keep the rule of ADR-0618.
+        (int Pair, ShallowPassage.Passage Way)? Passage(double from, double found, Guid one, Guid other)
+        {
+            bool Same(((BodyRecord Body, KernelSolid Shape) Moving, Part Still) pair) => pair.Moving.Body.Handle.Id == one && pair.Still.Id == other;
+            var index = jointPairs.FindIndex(Same);
+            if (jointPairs.FindLastIndex(Same) != index)
+                return null;
+            var (moving, still) = jointPairs[index];
+            var begin = Rational.FromDouble(from);
+            var way = Rational.FromDouble(Math.Min(found + ShallowPassage.Longest + JointStep, limits.Upper.Distance)) - begin;
+            if (way.Sign <= 0 || ShallowPassage.Walk(
+                    CheckAssemblyOrderQueryHandler.Part.Of(one, Placements.Apply(at(new JointValue(1, 0, from))[one], moving.Shape)),
+                    CheckAssemblyOrderQueryHandler.Part.Of(other, still.Solid), n, way, LengthTolerance.IsContactOverlap, ShallowPassage.Budget(), ct) is not { Passed: [var first, ..] })
+                return null;
+            var gone = begin - low;
+            return Rational.FromDouble(found) - begin > first.From ? (index, new ShallowPassage.Passage(first.From + gone, first.To + gone, first.Clear + gone, first.Depth)) : null;
+        }
     }
 
     // ADR-0616 item 7: the middle of two distances, or null when they are not more than the length apart.

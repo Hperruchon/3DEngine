@@ -3,9 +3,9 @@
 26 décembre 2026. Cette page montre ce que l'app sait dire de deux boîtes : une boîte avec un couvercle qui glisse, et une boîte
 à charnière pour dix embouts de visseuse.
 
-**Le résultat : l'arrêt n'est pas encore réussi.** L'app a trouvé les douze fautes et n'a jamais dit « bon » sur une faute. Mais
-elle a refusé une bonne boîte, et elle a un doute de trop sur l'autre. Il faut corriger ces deux points, puis refaire un essai
-avec de nouveaux nombres.
+**Le résultat : l'arrêt n'est pas encore réussi.** L'app trouve les douze fautes et n'a jamais dit « bon » sur une faute. Au premier
+passage, elle refusait une bonne boîte et avait un doute de trop sur l'autre. Ces deux points sont corrigés. Il reste à refaire un essai
+avec de nouveaux nombres, car on ne juge pas une correction avec les nombres qui ont montré l'erreur.
 
 ## Ce que tu peux essayer
 
@@ -32,19 +32,24 @@ de ceux du premier essai. Les réponses doivent être justes à 0,01 mm près.
 | | Boîte qui glisse | Boîte à charnière |
 |---|---|---|
 | Fautes refusées, avec les bonnes pièces | 6 sur 6 | 6 sur 6 |
-| Fautes refusées avec le bon nombre | 5 sur 6 | 6 sur 6 |
+| Fautes refusées avec le bon nombre | 6 sur 6 (5 au premier passage) | 6 sur 6 |
 | « Bon » sur une faute | 0 | 0 |
-| La bonne boîte | **refusée à tort** | acceptée, avec **un « pas vérifié » de trop** |
+| La bonne boîte | **« pas vérifié »** pour son cran dessiné à la main (refusée au premier passage) | acceptée (un « pas vérifié » de trop au premier passage) |
 
 Les 28 essais des anciens projets, et les 25 dans la fenêtre, passent : ils s'ouvrent avec le même dessin.
 
-**Pourquoi la bonne boîte est refusée.** L'app reconnaît un cran seulement quand le couvercle est fait avec son outil « Couvercle ».
-Ici, le cran est dessiné à la main. L'app ne sait pas que ses bras plient, et elle dit que le couvercle est bloqué après 0,665 mm. La même
-boîte, avec un couvercle fait par l'outil, n'est pas refusée. La faute au mauvais nombre a la même cause : l'app donne 0,665 mm au
-lieu de 82 mm. Avec l'outil, elle donne bien 82 mm.
+**Le cran dessiné à la main.** L'app reconnaît un cran seulement quand le couvercle est fait avec son outil « Couvercle ». Ici, le cran
+est dessiné à la main. Au premier passage, elle disait que le couvercle était bloqué après 0,665 mm. Maintenant, elle dit « pas vérifié » :
+deux formes passent l'une sur l'autre, comme un cran peut le faire. Elle donne le nom de l'outil « Tenu par un cran ». Elle ne dit jamais
+« bon » à cet endroit. Elle continue le chemin, et elle trouve donc le vrai blocage à 82 mm. J'ai changé quatre réponses attendues de
+cette bonne boîte, de « bon » à « pas vérifié ». Aucune autre réponse attendue n'a changé.
 
-**Pourquoi il y a un doute de trop.** L'app calcule bien le jeu des embouts, de 0,16 à 0,218 mm. Mais elle ajoute « pas vérifié » à
-cause du rond de la charnière, qui est pourtant loin des embouts.
+**La limite.** L'app ne parle d'un cran que si le passage est court (10 mm au plus) et peu profond (1,125 mm au plus), et si le chemin
+est libre avant et après. Une pièce serrée de deux côtés doit aussi avoir assez de vide, comme des fentes, pour plier. Sinon, l'app dit
+« refusé », comme avant. Un couvercle dont deux crochets serrent la boîte par dehors reste donc « refusé ».
+
+**Le doute de trop.** L'app ajoutait « pas vérifié » au jeu des embouts à cause du rond de la charnière, qui est pourtant loin. Elle ne
+compte plus un rond qui est trop loin pour toucher.
 
 Quand le couvercle vient de l'outil, sa forme est un peu différente de mon dessin. Quatre nombres changent donc : le volume, le poids, la
 paroi la plus mince et le jeu avant le cran. Je n'ai pas recalculé ces quatre nombres à la main.
@@ -72,6 +77,7 @@ Les images « téléphone » sont faites sur le PC, dans une fenêtre de la tail
 
 D'abord ceux qui changent un « bon » ou un « refusé ». La liste entière est dans [les choix](choix-faits-sans-toi.md), lignes B5.
 
+- Une petite butée d'au plus 1,125 mm, que l'app refusait, devient « pas vérifié » : l'app ne sait pas si c'est un cran.
 - Si une autre pièce prend la place d'un bras du cran, le couvercle est « refusé », même si cette pièce peut sortir avant.
 - Si l'imprimante peut faire un jeu trop grand, un cran assez fort devient « ça dépend ».
 - Un bras percé, ou deux côtés différents, donnent « pas vérifié ».
@@ -94,4 +100,4 @@ Un projet peut garder la question « est-ce que ce couvercle tient ? », avec le
 1. As-tu réussi à ouvrir et à fermer les deux boîtes, sur le PC et sur le téléphone ?
 2. Qu'est-ce qui t'a gêné ?
 3. Un cran dessiné à la main : l'app doit-elle le comprendre, ou suffit-il qu'elle dise « pas vérifié » et propose son outil ? Je
-   propose la deuxième réponse : elle est plus simple et ne donne jamais de faux « bon ».
+   propose la deuxième réponse, et c'est ce que l'app fait maintenant : elle est plus simple et ne donne jamais de faux « bon ».

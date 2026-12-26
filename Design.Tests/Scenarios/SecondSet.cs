@@ -77,7 +77,7 @@ internal static class SecondSet
         Dictionary<string, Guid> ids = [];
         var answers = source.GetProperty("answers").EnumerateArray().ToList();
         foreach (var answer in answers.OrderBy(answer => answer.TryGetProperty("bought", out _) ? 4 : Order(answer.GetProperty("name").GetString()!)))
-            judged.Add(await Answer(file, read.GetProperty("limits"), ids, answer, fault));
+            judged.Add(await Answer(file, read.GetProperty("limits"), ids, answer, fault, commands));
         using var other = await ObjectFile.Made(name, fault, commands);
         return (judged, await Other(other, read.GetProperty("limits"), []));
     }
@@ -87,10 +87,11 @@ internal static class SecondSet
 
     private static int Order(string name) => name.StartsWith("catch, ", StringComparison.Ordinal) ? 0 : name.StartsWith("sag", StringComparison.Ordinal) ? 1 : name.StartsWith("both", StringComparison.Ordinal) ? 3 : 2;
 
-    private static async Task<Judged> Answer(ObjectFile file, JsonElement limits, Dictionary<string, Guid> ids, JsonElement answer, string? fault)
+    private static async Task<Judged> Answer(ObjectFile file, JsonElement limits, Dictionary<string, Guid> ids, JsonElement answer, string? fault, bool commands)
     {
         var name = answer.GetProperty("name").GetString()!;
-        var word = answer.TryGetProperty("verdict", out var verdict) ? verdict.GetString()! : "good";
+        // "drawn" is the word for a catch that the set draws: the checks know only the catch of the lid commands (ADR-0859).
+        var word = !commands && answer.TryGetProperty("drawn", out var drawn) ? drawn.GetString()! : answer.TryGetProperty("verdict", out var verdict) ? verdict.GetString()! : "good";
         var wanted = answer.TryGetProperty("value", out var value) ? Numbers(value) : [];
         var bought = answer.TryGetProperty("bought", out var range) ? Numbers(range) : [];
         // A right number is right to 0.01 mm at most, and a volume or a weight has the tolerance of its answer.
@@ -140,7 +141,10 @@ internal static class SecondSet
                 return Said(travel.Free == true ? "good" : travel.Contact is null ? "not-verified" : "refused", [await End(file, "box", true) - await End(file, "lid", false)]);
             case "overlap of a hook and its bump":
             case "way before a hook touches":
-                var hooks = ((await Travel(file)).Catches ?? []).Select(hook => kind[0] == 'o' ? hook.Overlap : hook.Touch).ToList();
+                var way = await Travel(file);
+                if (way.Shallow is { } passed)
+                    return Said("not-verified", [.. passed.Select(touch => Rounded(kind[0] == 'o' ? touch.Depth : touch.From)).Distinct()]);
+                var hooks = (way.Catches ?? []).Select(hook => kind[0] == 'o' ? hook.Overlap : hook.Touch).ToList();
                 return Said(hooks.Count == 2 ? "good" : null, [.. hooks.Distinct()]);
             case "way before the lid stops":
                 var stop = await Travel(file);

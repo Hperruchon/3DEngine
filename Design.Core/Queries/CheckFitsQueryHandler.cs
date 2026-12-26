@@ -36,8 +36,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     // One function with the bodies of its faces, or with the line that says why it cannot be measured.
     private sealed record Job(FitRecord Fit, Guid BodyA, Guid BodyB, FitLine? Stopped);
 
-    // A piece and its box in normal numbers.
-    private sealed record Boxed(NearestPoints.Piece Piece)
+    // A piece and its box in normal numbers, and how far the true surface can come out of it: 0 for a piece of a flat face.
+    private sealed record Boxed(NearestPoints.Piece Piece, double Out)
     {
         private readonly FlatGap.Point _low = FlatGap.Point.Of(Piece.Low), _high = FlatGap.Point.Of(Piece.High);
 
@@ -94,7 +94,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         // The pieces of the body, each one with its box in normal numbers.
         private List<Boxed>? _boxed;
 
-        public IReadOnlyList<Boxed> Boxes => _boxed ??= [.. Body!.Tree.Pieces.Select(piece => new Boxed(piece))];
+        public IReadOnlyList<Boxed> Boxes => _boxed ??= [.. Body!.Tree.Pieces.Zip(Body.Solid.Polygons, (piece, facet) => new Boxed(piece, Outward.GetValueOrDefault(facet.Tag)))];
 
         // More than the depth of the facets under a true surface of the body, and 0 for a body with flat faces only. A file of triangles does
         // not say its true faces, so it has the depth of a round face with no curve.
@@ -788,9 +788,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         // along it only, and beside it the true surface must not go into the other body.
         private bool RoundNear(Shape body, bool holes, double length, bool anywhere, TrueRoundSpace.Way? way = null)
         {
-            // The drawn facets of the other body can also be inside its true surface.
             var others = ReferenceEquals(body, first) ? second : first;
-            var beside = way is null ? 0 : others.Outward.Values.DefaultIfEmpty().Max();
             // Item 8: a round face on the axis of a hole with its shaft has its true radius in the test of this gap.
             var proved = rounds.Where(round => (length <= 0 || round.Total / 2 >= length - FitTable.OnLimit) && round.Clean && !round.Nearer(length, anywhere, _work, ct)).ToList();
             foreach (var face in body.Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => body.IsRound(group.Key) && !proved.Any(round => round.OnAxis(body.Solid, group.Key))))
@@ -800,25 +798,30 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
                 if (!holes && !body.Outward.ContainsKey(face.Key))
                     continue;
-                var depth = Math.Max(RoundGap.FacetDepth(curve, pieces), body.Reach(face.Key)) + beside;
-                var reach = Rational.FromDouble(length + depth);
+                var depth = Math.Max(RoundGap.FacetDepth(curve, pieces), body.Reach(face.Key));
                 foreach (var (piece, facet) in pieces.Zip(face))
                 {
-                    TrueRoundSpace? space = null;
-                    Boxed boxed = new(piece);
+                    var spaces = new Dictionary<double, TrueRoundSpace>();
+                    Boxed boxed = new(piece, depth);
                     foreach (var candidate in others.Boxes)
                     {
-                        if (boxed.IsFar(candidate, length + depth))
+                        // ADR-0859 item 7: the drawn facets of the other body can also be inside its true surface. Each facet counts the depth
+                        // of its own face only: each point between the drawn and the true body is that near to a facet of its round face.
+                        var both = way is null ? depth : depth + candidate.Out;
+                        if (boxed.IsFar(candidate, length + both))
                             continue;
+                        var reach = Rational.FromDouble(length + both);
                         var near = candidate.Piece;
                         if (NearestPoints.BoxGap(piece, near) > reach * reach)
                             continue;
                         if (_work.Add((long)piece.Vertices.Count * near.Vertices.Count))
                             return true;
                         // The exact distance costs much more than the space, so the space goes first.
-                        if ((way is not { } along || (space ??= new TrueRoundSpace(facet, depth, body.Flats)).Meets(near.Vertices, along)) && NearestPoints.Between(piece, near).Squared <= reach * reach)
+                        if ((way is not { } along || Space(both).Meets(near.Vertices, along)) && NearestPoints.Between(piece, near).Squared <= reach * reach)
                             return true;
                     }
+
+                    TrueRoundSpace Space(double both) => spaces.TryGetValue(both, out var space) ? space : spaces[both] = new TrueRoundSpace(facet, both, body.Flats);
                 }
             }
 

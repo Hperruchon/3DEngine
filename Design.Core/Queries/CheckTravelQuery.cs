@@ -62,4 +62,12 @@ public sealed record TravelInfo(
     // value only. With no contact, Free is null: the travel is not verified.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JointValue? VerifiedTo { get; init; }
+
+    // ADR-0859 (phase P0.536): the short and shallow overlaps that the child of a slider passes on its way, up to the contact when there is one. Two shapes pass
+    // over each other there as a catch can do. No calculation knows if a part bends enough, so with no contact, Free is null.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ShallowTouch>? Shallow { get; init; }
 }
+
+// ADR-0859: a moving body passes over a still one between two values of the slider, in mm. Depth is the bend across the way that frees them, in mm.
+public sealed record ShallowTouch(Guid MovingBodyId, Guid FixedBodyId, double From, double To, double Depth);

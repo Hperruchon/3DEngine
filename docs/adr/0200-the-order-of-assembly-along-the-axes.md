@@ -7,7 +7,7 @@ date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0206', '0283', '0305', '0611', '0618', '0620']
+amended-by: ['0206', '0283', '0305', '0611', '0618', '0620', '0859']
 enforced-by: Design.Tests/Queries/CheckAssemblyOrderTests.cs
 notes: Phase K19, TASK-0499. No change of Design.Contracts. The standing order of 2026-11-28 answered the open choices with the recommended option; the coordinating session gave the rule of a touch (item 4) as its recommendation.
 ---

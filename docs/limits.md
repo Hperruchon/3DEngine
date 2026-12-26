@@ -171,7 +171,8 @@ With the kind `rim`, `CutForLid` makes a lid that is put on: a plate, and a rim 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
 the lid first. The lid goes out along one of the four sides. The clip waits for the row B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
-arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
+arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false.
+A catch that is drawn by hand is "not verified" (ADR-0859): the checks do not know its arms. A small true stop of at most 1.125 mm on at most 10 mm of way is "not verified" too. A body pressed from two sides with no slit stays "refused", also a box that two hooks grip from outside. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
 apart, is not found. For a pivot, the two bodies of the joint can overlap by a mean thickness of up to 0.02 mm with no word (ADR-0619). If their faces are in one plane, an overlap
 that starts and ends in less than 1 mm of travel is not found. Two wide round faces that turn on each other take long: 45 s at a radius of 200 mm on the PC. When the two bodies share a thin layer along the way, the

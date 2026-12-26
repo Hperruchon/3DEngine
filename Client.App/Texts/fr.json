@@ -1786,6 +1786,7 @@
   "travel.not-verified": "Mouvement pas vérifié : une pièce liée n’a pas suivi",
   "travel.reading": "Contrôle du mouvement…",
   "travel.refused": "Mouvement pas vérifié : {0}",
+  "travel.shallow": "Mouvement pas vérifié : {0} et {1} passent l’un sur l’autre, comme un cran peut le faire. L’outil « Tenu par un cran » fait un cran que le contrôle connaît.",
   "travel.verified-to": "Mouvement vérifié de {0} à {1} seulement",
   "unsaved.back": "Revenir à la pièce",
   "unsaved.continue": "Continuer sans enregistrer",

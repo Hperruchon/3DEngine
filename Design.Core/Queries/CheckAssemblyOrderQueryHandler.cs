@@ -119,6 +119,8 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 unitOf[member] = u;
         }
 
+        var sameCut = LidCatch.SameCut(document, ids);
+
         // ADR-0618 item 6 (row B5.5, TASK-1229): the lids with a catch, each with the index of the lid and of its box in two different units.
         var catches = LidCatch.Of(document, ids.Select(id => document.Bodies.First(body => body.Handle.Id == id)))
             .Select(item => (Item: item, Lid: ids.IndexOf(item.LidId), Box: ids.IndexOf(item.BoxId)))
@@ -310,6 +312,61 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         var steps = new List<OrderStep>();
         var pinched = new List<OrderStep>();
         var passed = new List<CatchTouch>();
+        var overs = new List<string>();
+        var budget = ShallowPassage.Budget();
+
+        // ADR-0859: no part leaves in the open air. The first move with short and shallow overlaps only is the step, and the order is not verified. A true
+        // obstacle after such an overlap gives the distance of the stop. The known catches and the pressed pins keep their own rules.
+        (int Unit, int Direction)? Over(IReadOnlySet<int> bodies)
+        {
+            // The new distances count only when the order ends here: a later step must not find a way free without its reason.
+            var told = new List<(Dictionary<int, Rational> Stops, int Body, Rational? Wall)>();
+            foreach (var u in staying)
+            {
+                for (var d = 0; d < Directions.Length; d++)
+                {
+                    var (way, walls, found) = (Directions[d], new Dictionary<int, Rational>(), new List<string>());
+                    foreach (var q in stops[u, d].Keys.Where(bodies.Contains).Order())
+                    {
+                        foreach (var a in units[u])
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            if (StopOf(a, q, d).Distance is not { } stop)
+                                continue;
+                            if (Instead(a, q, d) is null && !sameCut(ids[a], ids[q]) && Reach(parts[a], parts[q], way.Axis, way.Sign) is { } span
+                                && ShallowPassage.Walk(parts[a], parts[q], Axis(way.Axis, way.Sign), span + Rational.One, LengthTolerance.IsRounding, budget, ct) is { Passed.Count: > 0 } walk)
+                            {
+                                found.Add($"The bodies '{ids[a]}' and '{ids[q]}' pass over each other in the step '{way.Name}', as a catch can do. The check does not know if a part bends enough. The tool 'Held by a catch' makes a catch that the check knows.");
+                                if (walk.Stop is not { } wall)
+                                    continue;
+                                stop = wall;
+                            }
+
+                            if (!walls.TryGetValue(q, out var known) || stop < known)
+                                walls[q] = stop;
+                        }
+                    }
+
+                    if (walls.Count == 0)
+                    {
+                        overs.AddRange(found);
+                        return (u, d);
+                    }
+
+                    told.AddRange(stops[u, d].Keys.Where(bodies.Contains).Select(q => (stops[u, d], q, walls.TryGetValue(q, out var wall) ? wall : (Rational?)null)));
+                }
+            }
+
+            foreach (var (known, q, wall) in told)
+            {
+                if (wall is { } distance)
+                    known[q] = distance;
+                else
+                    known.Remove(q);
+            }
+
+            return null;
+        }
         var contacts = new Dictionary<(int A, int Q, int Direction), IReadOnlyList<PinchedSlide.Contact>>();
         while (staying.Count > 1)
         {
@@ -328,7 +385,8 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 return contacts[(a, q, d)] = PinchedSlide.Contacts(one.Solid, other.Solid, Directions[d].Axis, Directions[d].Sign, ct);
             }))]);
 
-            if (next is not { } step)
+            var over = false;
+            if (next is null)
             {
                 // ADR-0283 item 3: the distance of a stop that a passage decided comes from the sweeps of the features now, as each
                 // other stop, under the same bound of work.
@@ -351,6 +409,12 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                     }
                 }
 
+                next = Over(bodies);
+                over = next is not null;
+            }
+
+            if (next is not { } step)
+            {
                 var stuck = staying.Select(u => new StuckPart(Ids(parts, units[u]), [.. Enumerable.Range(0, Directions.Length).Select(d =>
                 {
                     var first = stops[u, d].Where(stop => bodies.Contains(stop.Key)).OrderBy(stop => stop.Value).ThenBy(stop => stop.Key).First();
@@ -367,7 +431,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                     passed.AddRange(Bent(index, step.Unit == lid ? step.Direction : step.Direction ^ 1) ?? []);
             }
 
-            if (!gap)
+            if (!gap && !over)
                 pinched.Add(steps[^1]);
             staying.Remove(step.Unit);
         }
@@ -376,6 +440,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
 
         // ADR-0305 item 5: the steps move only the bodies, and they need a gap.
         var reasons = pinched.Select(step => $"The step '{step.Direction}' of the body '{step.BodyIds[0]}' slides between two sides that it touches, with no gap.").ToList();
+        reasons.AddRange(overs);
         if (ScrewWay.Held(document, backend, parts, ct) is { } screw)
             reasons.Add($"The check finds no straight way out for the screw '{screw}'.");
         var answer = reasons.Count == 0
@@ -522,7 +587,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
     }
 
     // True when two boxes share a length above zero on each axis.
-    private static bool Share(Vector3R lowA, Vector3R highA, Vector3R lowB, Vector3R highB)
+    internal static bool Share(Vector3R lowA, Vector3R highA, Vector3R lowB, Vector3R highB)
         => lowA.X < highB.X && lowB.X < highA.X && lowA.Y < highB.Y && lowB.Y < highA.Y && lowA.Z < highB.Z && lowB.Z < highA.Z;
 
     private static Rational Get(Vector3R v, int axis) => axis == 0 ? v.X : axis == 1 ? v.Y : v.Z;

@@ -390,6 +390,10 @@ public sealed class JointTurnTests
         Assert.False(picture.KnobBlocked);
         Assert.True(TurnHandle.Layout(camera, 1280, 720, axis, TurnHandle.FromDegrees(60)!, record.Limits, travel)!.KnobBlocked);
 
+        // ADR-0859 item 6: two parts that pass over each other give a doubt with the two names, never a free travel.
+        var (over, doubt, _) = TurnHandle.StateOf(answer with { Result = travel with { Free = null, Contact = null, Shallow = [new(child, plate, 14, 18, 1)] } }, pending: false);
+        Assert.Equal((TurnHandle.Travel.NotVerified, "Movement not verified: Arm and Plate pass over each other as a catch can do. The tool “Held by a catch” makes a catch that the check knows."), (doubt, TurnHandle.Note(doubt, over, null, live)));
+
         // A free travel colours the whole arc; no answer colours none of it; a joint with no limits has no arc.
         var free = travel with { Free = true, Contact = null };
         var whole = TurnHandle.Layout(camera, 1280, 720, axis, record.Value, record.Limits, free)!;
