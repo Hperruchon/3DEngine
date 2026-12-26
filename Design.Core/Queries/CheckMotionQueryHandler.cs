@@ -22,7 +22,7 @@ public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema>
     {
         ["motionId"] = new("guid", Required: true),
-        ["volts"] = new("number"),
+        ["volts"] = new("number", Unit: UnitKinds.Voltage),
         ["intendedPairs"] = new("string"),
     };
 

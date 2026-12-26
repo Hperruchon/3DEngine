@@ -67,7 +67,8 @@ motion. `docs/design/sheets/pieces-reliees.md`, section 4, gives the words. This
 Good: an agent finds a weak motor and a body on the way with one query, and it reads the reason.
 
 Bad: a motor that is really late on a stiff machine needs small steps of time. An order of 1.2 m in 20 s took 22 to 32 s on the PC. The person can stop it, and he sees the percent. The spread of 10 % is a
-usual one, and a bad motor can be worse. A thin body can go through another one between two places of the contact, by less than 1 mm.
+usual one, and a bad motor can be worse. A thin body can go through another one between two places of the contact, by less than 1 mm. The sum of the parts is longer than the real way, so a machine
+with several joints passes the 400 places sooner: 5 of 60 random machines of the reviewer then get "not verified".
 
 Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the other orders. S6.5 adds the current. S7.12 adds the floor.
 

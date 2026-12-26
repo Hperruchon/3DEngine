@@ -1,7 +1,7 @@
 ---
 id: 1640
 title: The word of a motion
-status: Active
+status: Done
 phase: S3.6
 opened: 2026-12-26
 depends-on: [1627, 1629, 1631]
@@ -36,11 +36,13 @@ writes:
     - Design.Mechanics/Motors/MotorLoad.cs
     - Design.Mechanics/Motors/Transmission.cs
     - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - Design.Tests/Http/RunsEndpointTests.cs
     - Design.Tests/Mechanics/MachineReaderTests.cs
     - Design.Tests/Mechanics/MotionInputsTests.cs
     - Design.Tests/Mechanics/MotorTests.cs
     - Design.Tests/Mechanics/MotorWordTests.cs
+    - Design.Tests/Queries/BodyWithAFaultTests.cs
     - docs/CURRENT-STATE.md
     - docs/adr/0605-the-results-beside-the-project-and-the-one-runner.md
     - docs/adr/0808-the-motion-and-its-orders.md
@@ -54,7 +56,6 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
-    - docs/roadmap.md
     - eng/test-floor.txt
   delete: []
   forbid: []
@@ -86,7 +87,7 @@ Row S3.6 of `docs/design/order.md`. A project kept a motion, but nobody could as
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.756
 
 ## Method
 
@@ -102,3 +103,4 @@ Self-review: I read the diff of each file. The read found that a stepper got the
 - 2026-12-26: the reviewer found two false words "good" and two small faults, and they are corrected. A limit from a current or a part of the blocked effort did not
   use the low side of the sheet. The contact did not see a body between two places when two joints turn in opposite ways. The time of a protection now has its two sides.
   A test reads `W-MOTION-RESULT-NOT-SAVED` in a run.
+- 2026-12-26: the second look has no finding. Rebased on v0.755. `volts` declares its unit, and the gates of the write and of a body with a fault cover `CheckMotion`: the contact line names the body and is not verified. Closed.

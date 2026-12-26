@@ -1358,3 +1358,20 @@ correction: the notch of the finger behind the arms of a shorter lid takes no wo
 Not verified: the phone, the two other systems, and a printed lid.
 
 New tests: 28 (one opens the new kept project in the window test of B2.18). New diagnostic codes: E-STRENGTH-ID-IN-USE, E-STRENGTH-INVALID, E-STRENGTH-NOT-FOUND. Open entries: R-0701. Open findings: none.
+
+## v0.756 — One query says if a motion can be done, with the weak motor and the contact on the way (S3.6, TASK-1640)
+
+`CheckMotion` gives the word of a motion: each motor, each joint, each spring and the contact has its line, and the worst line is the word (`MotionCheck.cs`, `MotionContact.cs`, ADR-0815).
+
+- The case 45 has its word: a strong motor is good, and a body on the way is refused with its place and its instant.
+- A motor runs with each value at its two sides. A sheet with no side gets a spread of 10 %. One bad run and one good run give "depends".
+- The query runs in the one runner (`POST /runs`), and it stops in less than 0.2 s. An agent finds a weak motor with it.
+- A judge with the formulas of a slider agrees with the word of 250 random motors.
+
+What stays "not verified": the floor (S7.12), a stepper, a motor that moves another joint through a transmission, and a contact with more than 400 places. A motor that is really late on a stiff
+machine took 22 to 32 s for one order of 1.2 m in 20 s (`docs/limits.md`). `GetRequiredEffort` and `GetMotionResult` are not made: the lines and `GET /runs/{id}` give their content.
+
+The review found two false words "good": the low side of a current was not used, and the contact missed a body when two joints turn in opposite ways. They are corrected, and its second look
+accepts the change.
+
+New tests: 49. New diagnostic codes: `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT`, `W-MOTION-RESULT-NOT-SAVED`. Open entries: none. Open findings: none. The findings E295, E296 and E300 to E303 are closed.
