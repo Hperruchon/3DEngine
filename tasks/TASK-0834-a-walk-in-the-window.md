@@ -1,7 +1,7 @@
 ---
 id: 0834
 title: A machine that walks, in the window
-status: Active
+status: Done
 phase: S7.15
 opened: 2026-12-26
 depends-on: [1665, 1688, 1693]
@@ -58,7 +58,7 @@ The card gives the distance, the slip, the tilt, the motor margin, the count of 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.839
 
 ## Method
 

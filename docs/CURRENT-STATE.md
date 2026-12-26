@@ -2292,3 +2292,15 @@ Two new low findings, V265 and V266. E294 and E307 are fixed. Open now: 8 medium
 Corrected: `docs/limits.md` and `docs/fr/ce-que-l-app-sait-faire.md` had false counts. The window sends 105 of the 134 commands and 48 of the 67 queries.
 Not examined: the app, the phone, and the runs of `main` on GitHub.
 New tests: none. New diagnostic codes: none.
+
+## v0.839 — The window plays the calculated motion of a machine on its floor (S7.15, TASK-0834)
+
+`CheckMotion` gives the largest slip in one step, the part of each motor that a motion on the floor uses, and the places of the bodies and of the feet for each 10 ms.
+The two new numbers are absent when the last two runs do not agree. The places are for the window only: no file and no client on the network has them.
+In « Animer », the first « Jouer » plays the asked motion and calculates. The next one plays the calculated motion, with the marks of the feet: touches, slips with its mm, in the air.
+The card gives the distance, the slip, the tilt, the most loaded motor and the count of the 60 runs. « Garder l'essai » keeps two runs beside the project, and the card compares them.
+The word of a walk did not change: with motors it stays "it depends" (R-0711). « Accepter cet écart » is not made, because it changes no word.
+Corrected: a card that grew with its answer could hide the part on a phone. The view now goes away from it.
+Corrected (S8.11): the direct answer of `CheckStrength` also sent the drawing of the bent part to an agent. It is for the window only.
+Local result on Windows, with pictures at 1440 x 900, 384 x 823 and 360 x 640, on a block that slides with an arm. The robot with six legs is not in a project yet, so its walk was not seen in the window. Not tried on the real phone.
+New tests: 12. New diagnostic codes: none. Open findings: none.
