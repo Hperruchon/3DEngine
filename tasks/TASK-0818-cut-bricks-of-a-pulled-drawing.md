@@ -1,7 +1,7 @@
 ---
 id: 0818
 title: A solid with slanted and round faces cuts the bricks of the calculation
-status: Active
+status: Done
 phase: S8.4
 opened: 2026-12-26
 depends-on: [0816]
@@ -78,8 +78,12 @@ Out: a solid that is not one pulled drawing (S8.5), the bar of case 29 with a tu
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.738
 
 ## Method
 
-Self-review: not done yet.
+Self-review: another agent read the calculation three times and judged it with its own programs and shapes. The first look found four high faults, the second one two
+more in a correction, and the third one closed them. The second one accepted ADR-0405. A fin and a neck thinner than a brick stay: they are stated, and row S8.5 has them.
+- The answers of the cases are not changed. Two agents had calculated them in row S8.0.
+- The new tests of the corrections fail on the code before them.
+- Not verified: an outside program (row S8.13), and the other systems before the run of GitHub on `main`.
