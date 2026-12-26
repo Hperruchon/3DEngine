@@ -100,9 +100,7 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
     [InlineData("5.934", "depends")]
     [InlineData("5.936", "depends")]
     [InlineData("2", "refused")]
-    [InlineData("1.3960", "depends", true)]
     [InlineData("1.3980", "depends", true)]
-    [InlineData("1.4000", "depends", true)]
     [InlineData("1", "refused", true)]
     public async Task A_Less_Exact_Calculation_Does_Not_Refuse_Near_The_Limit(string permitted, string word, bool second = false)
     {

@@ -344,7 +344,7 @@ internal sealed class MotionCheck
             var (factor, place) = IsPivot(joint) ? (1 / SineCosine.Degree, "deg") : (1000, "mm");
             found.Add(new("largest lag", lag.LargestLag * factor, place));
             found.Add(new("lag at the end", lag.LagAtEnds * factor, place));
-            found.Add(new("possible error of these lags", lag.Near * factor, place));
+            found.Add(new("estimated error of these lags", lag.Near * factor, place));
         }
 
         return new(new(name, word, reason, found), used, over);
@@ -456,8 +456,8 @@ internal sealed class MotionCheck
             followed = found = joints?[joint];
             if (found is null)
                 return Verdict.NotVerified;
-            // With no limit, a lag inside the error is no lag. A motor with room has at most the smallest gap.
-            var agrees = (found.Word(null, null) == Verdict.Good && found.LargestLag <= SmallestGap()) || found.Status <= ValueState.Supposed;
+            // With no limit, a lag inside the error is no lag. A motor with room has only a rounding.
+            var agrees = (found.Word(null, null) == Verdict.Good && found.LargestLag <= FollowedOrder.NoLag) || found.Status <= ValueState.Supposed;
             checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
             return agrees ? Verdict.Good : Verdict.NotVerified;
 

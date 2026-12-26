@@ -2146,3 +2146,11 @@ No line of the window breaks inside a number now, or between a number and its un
 Proofs, on Windows only: case 35 in the kernel and in the test window at three sizes. Two agents that saw only the PDF wrote the 14 connections without a fault. The steps that are done stay on the device. Not tried on the real phone or on paper.
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
+
+## v0.823 — A lag near its limit has a larger error (P0.532, TASK-1686)
+
+Finding E307 is corrected. A motor that arrives late could have a false lag with a small last change, so a word near the limit could be wrong.
+`SettledMotion` makes one more run with 11/32 of the steps when a number is above its margin. `FollowedOrder` leaves to a limit 10 times the last change, 5 times the gap to that run, or 2 margins.
+`CheckMotion` shows this estimate. 531 machines keep their words, and their time goes from 5.6 s to 6.3 s. Proofs, on Windows only: 650 random arms against 16 times more steps, and a reviewer with 7913.
+Open: in 25 of 7913 arms the error is still above the estimate (R-0710). The motor of such an arm is above its limit, so "good" is not possible. R-0702 has another cause.
+New tests: 6. New diagnostic codes: none. Open entries: R-0710. Open findings: none.

@@ -265,20 +265,38 @@ public class MotorWordTests
     }
 
     // E307: the brake of a late arm starts at the limit of a step, and at the same instant with half steps. So the last change is small and the lag is false by 1.6 and 2 margins.
-    // The calculated lag of the first arm is too large and the one of the second is too small. Real is the lag of 16 times more steps. A limit between the two decides nothing.
+    // The calculated lag of the first arm is too large and the one of the second is too small. Real is the lag with 262144 steps in each part. A limit between the two decides nothing.
     [Theory]
-    [InlineData(0.045052543404, 5.64988695375174, 1.13716e-5, -93, -128, 0.1269760571, 0.0243486)]
-    [InlineData(0.0448526810416452, 7.122340517509325, 4.591729673279762e-06, -32, 46, 0.16656877240937612, 0.2520765)]
+    [InlineData(0.045052543404, 5.64988695375174, 1.13716e-5, -93, -128, 0.1269760571, 0.0243301)]
+    [InlineData(0.0448526810416452, 7.122340517509325, 4.591729673279762e-06, -32, 46, 0.16656877240937612, 0.2520900)]
     public void A_Limit_Between_The_Real_Lag_And_The_Calculated_One_Decides_Nothing(double stall, double free, double rotor, double from, double to, double time, double real)
     {
-        var part = new BodyMass(0.1, new(0.05, 0, 0), new(0, 0, 0.1 * (0.1 * 0.1 + 0.02 * 0.02) / 12, 0, 0, 0));
-        var motion = new MotionStep(Row(new(0, 9.81, 0), (JointKind.Pivot, At(0), new(part, ValueState.Typed))), [], [],
-            motors: [new(0, new(rotor, 1e-9), SpeedLine.Of(stall, free), JointOrder.Hold(from * SineCosine.Degree).GoTo(to * SineCosine.Degree, time), ValueState.Typed)]);
-        var follow = FollowedOrder.Of(motion, OutsideTimes.None, Start([from * SineCosine.Degree]), time, 1e-4).Motors![0]! with { Share = 0.5 };
+        var follow = LateArm(stall, free, rotor, from, to, time) with { Share = 0.5 };
 
         Assert.InRange(Math.Abs(follow.LagAtEnds - real), 1.5e-4, follow.Near);
         Verdict[] words = [.. new[] { real - 0.01, real, (real + follow.LagAtEnds) / 2, follow.LagAtEnds, real + 0.01 }.Select(gap => follow.Word(gap, 10))];
         Assert.Equal([Verdict.Refused, Verdict.Depends, Verdict.Depends, Verdict.Depends, Verdict.Good], words);
+    }
+
+    // R-0710: the lag of these arms has an error above its estimate. Their motors are above their limit, so no limit gives "good".
+    [Theory]
+    [InlineData(0.07189713783192689, 26.159270130665842, 2.9669738470207792e-6, 166.37700022495216, 68.86024961660631, 0.16352941018743197, 0.085244)]
+    [InlineData(0.020581235456595133, 13.160495724736784, 2.0236795222865862e-6, -129.02556647966875, -239.40821752855936, 0.6809841924209845, 0.292640)]
+    public void A_Late_Motor_With_A_False_Lag_Is_Never_Good(double stall, double free, double rotor, double from, double to, double time, double real)
+    {
+        var follow = LateArm(stall, free, rotor, from, to, time);
+
+        Assert.True(Math.Abs(follow.LagAtEnds - real) > follow.Near);
+        Assert.All(new[] { real, (real + follow.LagAtEnds) / 2, follow.LagAtEnds, follow.LagAtEnds + 2 * follow.Near, 3 },
+            gap => Assert.NotEqual(Verdict.Good, follow.Word(gap, 10)));
+    }
+
+    private static FollowedOrder LateArm(double stall, double free, double rotor, double from, double to, double time)
+    {
+        var part = new BodyMass(0.1, new(0.05, 0, 0), new(0, 0, 0.1 * (0.1 * 0.1 + 0.02 * 0.02) / 12, 0, 0, 0));
+        var motion = new MotionStep(Row(new(0, 9.81, 0), (JointKind.Pivot, At(0), new(part, ValueState.Typed))), [], [],
+            motors: [new(0, new(rotor, 1e-9), SpeedLine.Of(stall, free), JointOrder.Hold(from * SineCosine.Degree).GoTo(to * SineCosine.Degree, time), ValueState.Typed)]);
+        return FollowedOrder.Of(motion, OutsideTimes.None, Start([from * SineCosine.Degree]), time, 1e-4).Motors![0]!;
     }
 
     // The error of a motion that settles at once is 0, and a rounding is still not a lag.

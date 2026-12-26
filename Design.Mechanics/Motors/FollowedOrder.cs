@@ -18,6 +18,7 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
     private const double Errors = 10;
 
     // Of 650 random machines against 16 times more steps, 12 had an error above 2 margins. The gap to the run with other steps, 5 times, covers 11 of them (E307).
+    // A wider search found 25 of 7913 that it does not cover (R-0710). Each is a motor above its limit, and such a motor never has "good".
     private const double PartOfApart = 0.5;
     private const double PartOfMargin = 0.2;
 
@@ -27,7 +28,7 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
     private const double SameTime = 1e-9;
 
     // A lag below this, in rad or m, is a rounding.
-    private const double NoLag = 1e-9;
+    public const double NoLag = 1e-9;
 
     // Nearer than this to a limit, the word is "depends".
     public double Near => Math.Max(Errors * Error, NoLag);
