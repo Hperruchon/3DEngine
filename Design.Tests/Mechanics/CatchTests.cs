@@ -116,6 +116,7 @@ public class CatchTests
     [InlineData("STR-ARM-ERRORS")]
     [InlineData("STR-ARM-LIMITS")]
     [InlineData("STR-ARM-SIZES")]
+    [InlineData("Ground/GND-44")]
     public void Each_Answer_Of_The_Case_Holds_And_Each_Planted_Error_Fails(string name)
     {
         var file = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Mechanics", "Cases", name + ".json")).RootElement;
@@ -282,6 +283,7 @@ public class CatchTests
             ["word"] = Falls(Arms(Full, along: 3.2)),
         },
         "STR-ARM-ERRORS" => ShakesAndStops(),
+        "Ground/GND-44" => StopsAtOnce(),
         "STR-ARM-LIMITS" => new()
         {
             ["stiffness where hold = weight"] = Change(800, 2000, stiffness => Arms(stiffness).HoldN.Low > Weight.High),
@@ -416,6 +418,34 @@ public class CatchTests
             ["clip, undercut 1.5, breaks: word"] = Breaks(less),
             ["clip, undercut 1.5: lowest opening"] = Low(less.OpeningN(Zero)),
             ["clip, undercut 1.5: word"] = Opens(less, Zero),
+        };
+    }
+
+    // The box moves in the opening direction and stops at once (row S7.9).
+    private static Dictionary<string, object> StopsAtOnce()
+    {
+        var (arms, full) = (Arms(), Arms(Full));
+        LowHigh Work(SideArms part) => part.WorkMJ(Weight, Of(2), Of(0.4), Of(4.8));
+        LowHigh Speed(SideArms part, bool down) => part.SpeedThatOpens(Weight, Work(part), down);
+        double Card(SideArms part, bool down) => Catch.RoundedDown(Low(Speed(part, down)), 2);
+        return new()
+        {
+            ["low overlap"] = Low(full.OverlapMm),
+            ["high overlap"] = High(full.OverlapMm),
+            ["filled: low work of the catch"] = Low(Work(full)),
+            ["high work of the catch"] = High(Work(full)),
+            ["filled: stays shut below"] = Low(Speed(full, false)),
+            ["filled: number on the card"] = Card(full, false),
+            ["opens above"] = High(Speed(full, false)),
+            ["filling not known: low work of the catch"] = Low(Work(arms)),
+            ["filling not known: stays shut below"] = Low(Speed(arms, false)),
+            ["filling not known: number on the card"] = Card(arms, false),
+            ["filled, opening down: stays shut below"] = Low(Speed(full, true)),
+            ["filled, opening down: number on the card"] = Card(full, true),
+            ["filling not known, opening down"] = Speed(arms, true).Low is null ? "no speed is sure" : "",
+            ["filled, 0.05 m/s: word"] = Bar.Word(Of(0.05), Speed(full, false)),
+            ["filled, 0.08 m/s: word"] = Bar.Word(Of(0.08), Speed(full, false)),
+            ["filled, 1.2 m/s: word"] = Bar.Word(Of(1.2), Speed(full, false)),
         };
     }
 

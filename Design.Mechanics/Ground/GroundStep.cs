@@ -31,6 +31,9 @@ public sealed class GroundStep
     // A contact that goes faster than this along its plane slides, in m/s: twice the largest error of the pushes.
     private const double LargestSlip = 2 * PushAnswer.LargestError;
 
+    // Two orders of the shocks of one instant give the same motion when each speed is this near, in m/s or rad/s.
+    private const double SameSpeed = 1e-6;
+
     // A friction or a twist below this part of its limit is only rounding.
     private const double PartOfLimit = 1e-6;
     private const double SameNormal = 1e-9;
@@ -39,6 +42,9 @@ public sealed class GroundStep
     private const int MostHalvings = 3;
     private const int MostPieces = 400;
     private const int MostTrials = 60;
+
+    // The shocks of one instant, one after the other.
+    private const int MostShocks = 1000;
 
     // A part turns at most 1/16 of a turn in a step.
     private const double LargestTurn = Math.PI / 8;
@@ -51,9 +57,12 @@ public sealed class GroundStep
     private readonly GroundJoint[] joints;
     private readonly GroundPush[] pushes;
     private readonly GroundShapes shapes;
+    private readonly ShockOrder order;
 
-    public GroundStep(IReadOnlyList<GroundGroup> groups, IReadOnlyList<GroundPoint> points, IReadOnlyList<GroundJoint> joints, IReadOnlyList<GroundPush>? pushes = null)
+    public GroundStep(IReadOnlyList<GroundGroup> groups, IReadOnlyList<GroundPoint> points, IReadOnlyList<GroundJoint> joints, IReadOnlyList<GroundPush>? pushes = null,
+        ShockOrder order = ShockOrder.Together)
     {
+        this.order = order;
         (this.groups, this.points, this.joints, this.pushes) = ([.. groups], [.. points], [.. joints], [.. pushes ?? []]);
         if (!this.pushes.All(push => Exists(new(push.Group, push.Force.Body)) && (push.Force.Against is not { } against || Exists(new(push.Group, against)))
             && push.Force is { Stiffness: null, Damping: null, TurnDamping: null }))
@@ -64,6 +73,8 @@ public sealed class GroundStep
             throw new ArgumentException("A radius is 0 or more, and a normal has the length 1.", nameof(points));
         if (!points.All(point => point.Axis is not { } axis || point.Radius > StillTouch && Math.Abs(axis.Length() - 1) < 1e-9))
             throw new ArgumentException("The axis of a rim has the length 1, and the rim is larger than the distance of a contact.", nameof(points));
+        if (!points.All(point => point.Bounce is null or (>= 0 and <= 1)))
+            throw new ArgumentException("A bounce is from 0 to 1.", nameof(points));
         shapes = new(this.points);
         if (!joints.All(joint => joint.Group >= 0 && joint.Group < groups.Count && joint.Joint >= 0 && joint.Joint < groups[joint.Group].Linked.Moves.Count
             && groups[joint.Group].Linked.Moves[joint.Joint]) || joints.DistinctBy(joint => (joint.Group, joint.Joint)).Count() != joints.Count)
@@ -87,6 +98,9 @@ public sealed class GroundStep
     public double WeightSize { get; }
 
     private bool Exists(GroundPart part) => part.Group >= 0 && part.Group < groups.Length && part.Part >= 0 && part.Part < groups[part.Group].Linked.PartCount;
+
+    // The same machine, with another order of the shocks of one instant.
+    public GroundStep InOrder(ShockOrder other) => new(groups, points, joints, pushes, other);
 
     // The state at the start. Each group has its held part at the place of its LinkedParts. Speeds null: at rest.
     public GroundState Start(IReadOnlyList<double[]> values, IReadOnlyList<double[]>? speeds = null) => new(
@@ -175,7 +189,7 @@ public sealed class GroundStep
         for (var i = 0; i < count; i++)
         {
             var (lowest, last) = (shapes.At(i, GroundShapes.Lowest, state.Time, bodies), state.Contacts[i]);
-            closed[i] = lowest.Gap <= Touch || last.IsClosed && lowest.Gap < StillTouch;
+            closed[i] = lowest.Gap <= Touch ? !last.IsLeaving || shapes.Speed(i, lowest, state.Time, bodies) <= 0 : last.IsClosed && lowest.Gap < StillTouch;
             if (!closed[i] || !shapes.IsRim(i))
                 continue;
             var highest = lowest.Gap + shapes.Spread(i, state.Time, bodies);
@@ -250,14 +264,21 @@ public sealed class GroundStep
 
     private GroundPiece? UpToPlane(GroundState state, double[] gaps, Touching closed, double end, double whole, out double[] after, out MotionFault? fault)
     {
-        static double Nearest(double[] at) => at.DefaultIfEmpty(double.PositiveInfinity).Min();
+        // A point that a shock throws away starts on its plane, so a small gap that still grows is not an arrival.
+        double Nearest(GroundPiece at, double[] gaps)
+        {
+            if (!state.Contacts.Any(contact => contact.IsLeaving))
+                return gaps.DefaultIfEmpty(double.PositiveInfinity).Min();
+            var speeds = GapSpeeds(at.End.Time, Bodies(at.End.Groups), closed);
+            return gaps.Where((gap, i) => !(state.Contacts[i].IsLeaving && gap >= Through && speeds[i] > 0)).DefaultIfEmpty(double.PositiveInfinity).Min();
+        }
 
         var piece = Piece(state, closed, end, whole, out after, out fault);
-        if (piece is null || Nearest(after) >= Through)
+        if (piece is null || after.All(gap => gap >= Through))
             return piece;
 
         // The gap is above 0 at the first time and below it at the last one. A straight line between them gives the next trial, and each third trial is the middle.
-        var (low, lowGap, high, highGap) = (state.Time, Nearest(gaps), end, Nearest(after));
+        var (low, lowGap, high, highGap) = (state.Time, gaps.Min(), end, Nearest(piece, after));
         for (var trial = 1; trial <= MostTrials; trial++)
         {
             var time = trial % 3 == 0 ? (low + high) / 2 : low + (high - low) * (lowGap / (lowGap - highGap));
@@ -265,11 +286,11 @@ public sealed class GroundStep
                 time = (low + high) / 2;
             if (Piece(state, closed, time, whole, out after, out fault) is not { } part)
                 return null;
-            var gap = Nearest(after);
+            var gap = Nearest(part, after);
             if (gap >= Through && gap <= Arrived)
                 return part;
             if (gap > 0)
-                (low, lowGap) = (time, gap);
+                (low, lowGap) = (time, Math.Min(gap, 1));
             else
                 (high, highGap) = (time, gap);
         }
@@ -338,7 +359,7 @@ public sealed class GroundStep
             gaps[i] = HasFlipped(i, closed, end, bodies) ? double.NegativeInfinity : gaps[i];
         after = gaps;
         for (var i = 0; i < points.Length; i++)
-            contacts[i] = new(closed.Closed[i], default, LoadPlace(i, rows, pushes, end, bodies), closed.Flat[i]);
+            contacts[i] = new(closed.Closed[i], default, LoadPlace(i, rows, pushes, end, bodies), closed.Flat[i], state.Contacts[i].IsLeaving && !closed.Closed[i] && gaps[i] <= Touch);
         for (var row = 0; row < rows.Count; row++)
         {
             if (rows[row].Point is { } point)
@@ -466,40 +487,116 @@ public sealed class GroundStep
         static Vector3D Sum(IEnumerable<Vector3D> all) => all.Aggregate(default(Vector3D), (one, two) => one + two);
     }
 
-    // A point that is new on its plane, and that still comes nearer, gets one push with no duration (ADR-0402 item 2). The others that touch push back in the same
-    // solve. A friction or a motor has a limit, so it gives nothing in no time. Null with no fault: nothing lands.
+    // A point that is new on its plane, and that still comes nearer, gets a shock: pushes with no duration (ADR-0402 item 2, section 6.5). The others that touch push
+    // back in the same shock. A friction of a joint or a motor has a limit, so it gives nothing in no time. Null with no fault: nothing lands.
     private GroundPiece? Land(GroundState state, Touching closed, out MotionFault? fault)
     {
         fault = null;
-        double[][] before = [.. state.Groups.Select(group => group.Speeds)];
         var bodies = Bodies(state.Groups);
-        double Speed(int point, int spot, BodyMotion[][] at) => shapes.Speed(point, shapes.At(point, spot, state.Time, at), state.Time, at);
-        if (!Enumerable.Range(0, points.Length).Any(i => closed.Flat[i]
-            ? !state.Contacts[i].IsFlat && Enumerable.Range(0, GroundShapes.SpotCount).Any(spot => Speed(i, spot, bodies) < -Closing)
-            : closed.Closed[i] && !state.Contacts[i].IsClosed && Speed(i, GroundShapes.Lowest, bodies) < -Closing))
+        if (!Enumerable.Range(0, points.Length).Any(i => closed.Closed[i] && !(closed.Flat[i] ? state.Contacts[i].IsFlat : state.Contacts[i].IsClosed)
+            && Slowest(i, closed, state.Time, bodies) < -Closing))
             return null;
-        if (Masses(state.Groups, bodies, 0, out fault) is not { } masses)
+        if (Masses(state.Groups, bodies, 0, out fault) is not { } masses || Shocks(state, closed, bodies, masses, order, out fault) is not { } found)
             return null;
 
-        var (spots, rows, answer, after, tries) = (FirstOf(state, closed, bodies), new List<Row>(), default(Answer), state.Groups, 0);
+        // Nobody knows which shock of one instant comes first (section 6.5). The run looks if the other orders change its numbers.
+        var depends = order == ShockOrder.Together && closed.Closed.Count(isClosed => isClosed) > 1 && new[] { ShockOrder.FirstToLast, ShockOrder.LastToFirst }.Any(other =>
+            Shocks(state, closed, bodies, masses, other, out _) is not { } second
+            || second.Speeds.Zip(found.Speeds, (one, two) => one.Zip(two, (a, b) => Math.Abs(a - b)).DefaultIfEmpty(0).Max()).Max() > SameSpeed);
+
+        var groups = With(state, found.Speeds);
+        bodies = Bodies(groups);
+        var contacts = state.Contacts.Select((contact, i) =>
+        {
+            var leaves = closed.Closed[i] && Slowest(i, closed, state.Time, bodies) > GroundShock.Slow;
+            return contact with { IsClosed = closed.Closed[i] && !leaves, IsFlat = closed.Flat[i] && !leaves, IsLeaving = leaves || contact.IsLeaving && !closed.Closed[i] };
+        });
+        return new(state, state with { Groups = groups, Contacts = [.. contacts] }, true, new(0, 0, found.Work, 0), Kinetic(bodies), found.HasUnknownTwist, HasSlip: true)
+        {
+            DependsOnOrder = depends,
+        };
+    }
+
+    // How fast a point that touches goes away from its plane, in m/s. For a rim that lies flat, the spot that goes away the slowest.
+    private double Slowest(int point, Touching closed, double time, BodyMotion[][] bodies) =>
+        Enumerable.Range(0, closed.Flat[point] ? GroundShapes.SpotCount : 1).Min(spot => shapes.Speed(point, shapes.At(point, closed.Flat[point] ? spot : GroundShapes.Lowest, time, bodies), time, bodies));
+
+    private static GroupState[] With(GroundState state, double[][] speeds) => [.. state.Groups.Zip(speeds, (group, own) => group with { Speeds = own })];
+
+    private readonly record struct ShockEnd(double[][] Speeds, double Work, bool HasUnknownTwist);
+
+    // The shocks of one instant. One after the other: each point that comes nearer gets its own shock, in the order of the list, until none does.
+    private ShockEnd? Shocks(GroundState state, Touching closed, BodyMotion[][] bodies, SymmetricSolver[] masses, ShockOrder order, out MotionFault? fault)
+    {
+        fault = null;
+        int[] touching = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i])];
+        var end = new ShockEnd([.. state.Groups.Select(group => group.Speeds)], 0, false);
+        if (order == ShockOrder.Together)
+            return Shock(state, closed, touching, bodies, masses, end, out fault);
+        if (order == ShockOrder.LastToFirst)
+            touching = [.. touching.Reverse()];
+        for (var (count, last) = (0, -1); count != last;)
+        {
+            last = count;
+            foreach (var point in touching)
+            {
+                if (Slowest(point, closed, state.Time, Bodies(With(state, end.Speeds))) >= Enters)
+                    continue;
+                if (count++ == MostShocks)
+                {
+                    fault = MotionFault.Limits;
+                    return null;
+                }
+                if (Shock(state, closed, [point], bodies, masses, end, out fault) is not { } next)
+                    return null;
+                end = next;
+            }
+        }
+        return end;
+    }
+
+    // One shock at some of the points that touch.
+    private ShockEnd? Shock(GroundState state, Touching closed, int[] hit, BodyMotion[][] bodies, SymmetricSolver[] masses, ShockEnd start, out MotionFault? fault)
+    {
+        List<Spot>[] spots = [.. FirstOf(state, closed, bodies).Select((own, i) => hit.Contains(i) ? own : [])];
+        var (rows, answer, pushes, tries) = (new List<Row>(), default(Answer), default(ShockPushes), 0);
+        BodyMotion[][] pressed, thrown;
         do
         {
-            (rows, answer, fault) = Try(spots, ref tries, () => (Shock(out var why), why));
+            (rows, answer, fault) = Try(spots, ref tries, () => (Solve(out var why), why));
             if (answer is null)
                 return null;
-            after = [.. state.Groups.Zip(answer.Speeds, (group, speeds) => group with { Speeds = speeds })];
+            pressed = Bodies(With(state, Changed(start.Speeds, pushes!.Press, answer.Own, answer.Other, rows)));
+            thrown = Bodies(With(state, answer.Speeds));
         }
-        while (More(spots, rows, answer, 1, (i, spot) => Speed(i, spot, Bodies(after)), -Closing));
-        (List<Row>, Answer?) Shock(out MotionFault? why)
+        while (More(spots, rows, answer, 1, (i, spot) => Math.Min(Speed(i, spot, pressed), Speed(i, spot, thrown)), Enters));
+
+        double Speed(int point, int spot, BodyMotion[][] at) => shapes.Speed(point, shapes.At(point, spot, state.Time, at), state.Time, at);
+
+        (List<Row>, Answer?) Solve(out MotionFault? why)
         {
             var all = ContactRows(state, bodies, spots, state.Time, state.Time, 0);
-            return (all, Push(all, masses, before, out why));
+            var (matrix, own, other) = Answers(all, masses);
+            var speeds = Speeds(all, start.Speeds);
+            int[] normals = [.. Enumerable.Range(0, all.Count).Where(row => all[row].IsNormal)];
+            pushes = null;
+            why = MotionFault.UnknownValue;
+            // A slow shock has no bounce, so nobody needs to give one.
+            if (normals.Any(row => points[all[row].Point!.Value].Bounce is null) && normals.Min(row => speeds[row]) <= -GroundShock.Slow)
+                return (all, null);
+            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => points[all[row].Point!.Value].Bounce ?? 0)]);
+            why = pushes is null ? MotionFault.NotSolved : null;
+            return (all, pushes is null ? null : new(Changed(start.Speeds, pushes.All, own, other, all), pushes.Press, matrix, own, other));
         }
 
-        var mean = Mean(before, answer.Speeds);
-        return new(
-            state, state with { Groups = after, Contacts = [.. state.Contacts.Select((contact, i) => contact with { IsClosed = closed.Closed[i], IsFlat = closed.Flat[i] })] },
-            true, new(0, 0, rows.Select((row, i) => answer.Pushes[i] * row.Speed(mean)).Sum(), 0), Kinetic(Bodies(after)), HasSlip: true);
+        var mean = Mean(start.Speeds, answer.Speeds);
+        var twist = hit.Any(i => closed.Flat[i]) && new[] { pushes!.Press, pushes.Return, pushes.Last }.Any(phase =>
+        {
+            ContactState[] contacts = [.. points.Select((_, i) => new ContactState(closed.Closed[i], default, closed.Closed[i] ? LoadPlace(i, rows, phase, state.Time, bodies) : default))];
+            var none = 1e-9 * rows.Select((row, i) => row.IsNormal ? Math.Abs(pushes.Press[i]) : 0).Sum();
+            return hit.Any(i => closed.Flat[i] && HasUnknownTwist(i, closed, rows, phase, contacts, state.Time, bodies, none));
+        });
+        return new(answer.Speeds, start.Work + pushes!.All.Select((push, i) => push * rows[i].Speed(mean)).Sum(), start.HasUnknownTwist || twist);
     }
 
     // One push: how it acts on the speeds of one group or of two, and the speed that it wants along its axis. A point has three rows: along the normal, and
@@ -658,6 +755,19 @@ public sealed class GroundStep
     // All the pushes in one solve.
     private static Answer? Push(List<Row> rows, SymmetricSolver[] masses, double[][] free, out MotionFault? fault)
     {
+        var (matrix, own, other) = Answers(rows, masses);
+        var answer = ContactSolver.Solve(matrix, Speeds(rows, free), Pushes(rows), [.. rows.Select(row => row.Start)]);
+        fault = answer.IsSolved ? null : MotionFault.NotSolved;
+        return answer.IsSolved ? new(Changed(free, answer.Pushes, own, other, rows), answer.Pushes, matrix, own, other) : null;
+    }
+
+    private static double[] Speeds(List<Row> rows, double[][] speeds) => [.. rows.Select(row => row.Speed(speeds) - row.Target)];
+
+    private static Push[] Pushes(List<Row> rows) => [.. rows.Where(row => row.Push is not null).Select(row => row.Push!.Value)];
+
+    // What each push does to the speed of each row, and to its one or two groups.
+    private static (double[,] Rows, double[][] Own, double[]?[] Other) Answers(List<Row> rows, SymmetricSolver[] masses)
+    {
         var (matrix, own, other) = (new double[rows.Count, rows.Count], new double[rows.Count][], new double[]?[rows.Count]);
         for (var i = 0; i < rows.Count; i++)
         {
@@ -666,10 +776,7 @@ public sealed class GroundStep
             for (var before = 0; before <= i; before++)
                 matrix[i, before] = matrix[before, i] = Along(rows[before], rows[i].Group, own[i]) + (other[i] is { } more ? Along(rows[before], rows[i].OtherGroup, more) : 0);
         }
-        var answer = ContactSolver.Solve(
-            matrix, [.. rows.Select(row => row.Speed(free) - row.Target)], [.. rows.Where(row => row.Push is not null).Select(row => row.Push!.Value)], [.. rows.Select(row => row.Start)]);
-        fault = answer.IsSolved ? null : MotionFault.NotSolved;
-        return answer.IsSolved ? new(Changed(free, answer.Pushes, own, other, rows), answer.Pushes, matrix, own, other) : null;
+        return (matrix, own, other);
 
         static double Along(Row row, int group, double[] change) =>
             (row.Group == group ? Dot(row.Column, change) : 0) + (row.OtherColumn is { } column && row.OtherGroup == group ? Dot(column, change) : 0);

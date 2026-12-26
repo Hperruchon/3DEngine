@@ -172,7 +172,7 @@ public class GroundStepTests
     }
 
     // The masses of all the parts with their speeds: what goes along, and what turns about the origin of the world. It uses no matrix of the step.
-    private static (Vector3D Push, Vector3D Turn, double Energy) Momentum(IReadOnlyList<BodyMass> masses, BodyMotion[] bodies)
+    internal static (Vector3D Push, Vector3D Turn, double Energy) Momentum(IReadOnlyList<BodyMass> masses, BodyMotion[] bodies)
     {
         var (push, turn, energy) = (default(Vector3D), default(Vector3D), 0.0);
         foreach (var (mass, body) in masses.Zip(bodies))
@@ -296,9 +296,9 @@ public class GroundStepTests
         Assert.Equal(1000 * (0.2 * fall + slides * slides / (2 * 0.3 * 9.81)), 1000 * Place(end).X, 1e-2);
         Assert.Equal(0, end.Groups[0].Speeds[0], 1e-9);
 
-        // The settled run has no rule for a shock, so it gives no number.
-        var run = GroundRun.Of(motion, start, 0.1, 0.1, [1], (_, _) => { });
-        Assert.Equal((null, MotionFault.Shock, ValueState.Unknown), (run.Numbers, run.Fault, run.Status));
+        var run = GroundRun.Of(motion, start, 0.1, 0.1, [1e-4], (piece, numbers) => numbers[0] = Place(piece.End).X);
+        Assert.Equal((null, ValueState.Standard), (run.Fault, run.Status));
+        Assert.Equal(Place(end).X, run.Numbers![0], 1e-5);
     }
 
     private static SettledMotion Slope(ValueState state, double margin, Action<GroundPiece, double[]> read, CancellationToken stop = default, double shortest = 0.02)
@@ -456,7 +456,7 @@ public class GroundStepTests
     }
 
     // A wheel with its weight 1.06 mm from its axis turns with 876 rad/s: it pulls with 16.3 N, and the cart weighs 6.4 N. The cart is hard to
-    // turn, so its four corners leave together. It jumps, so there is no number.
+    // turn, so its four corners leave together. It jumps 0.063 mm, and it lands.
     [Fact]
     public void A_Wheel_Out_Of_Balance_Throws_Its_Cart()
     {
@@ -467,8 +467,13 @@ public class GroundStepTests
             [new("wheel", JointKind.Pivot, 0, 1, new(default, axis), new(default, axis))], 0, new(new(0, 0, 0.01), NoTurn), Weight);
         var cart = new GroundStep([new(linked, true)], [.. Corners(0, size, Floor, 0.3)], []);
         var start = cart.Start([[0]], [[876, 0, 0, 0, 0, 0, 0]]);
-        var run = GroundRun.Of(cart, start, 0.012, 0.012, [1e-6], (piece, numbers) => numbers[0] = Math.Max(numbers[0], Place(piece.End).Z - 0.01));
-        Assert.Equal((MotionFault.Shock, null), (run.Fault, run.Numbers));
+        var run = GroundRun.Of(cart, start, 0.012, 0.002, [1e-6], (piece, numbers) => numbers[0] = Math.Max(numbers[0], Place(piece.End).Z - 0.01));
+
+        // The second way: the wheel keeps its speed, and it pulls the cart up in the second half of its turn.
+        var (part, rate) = (0.02 * 0.00106 / 0.65, 876);
+        var leaves = Math.PI + Math.Asin(9.81 / (part * rate * rate));
+        double Height(double time) => part * (Math.Sin(leaves + rate * time) - Math.Sin(leaves) - rate * Math.Cos(leaves) * time) - 9.81 / 2 * time * time;
+        Assert.Equal(Enumerable.Range(0, 10_000).Max(i => Height(i * 1e-6)), run.Numbers![0], 5e-7);
     }
 
     // A bead slides with no friction on a floor that turns about a line in it: r'' = w2 r - g sin(w t).
@@ -527,14 +532,15 @@ public class GroundStepTests
         var axis = new UnitQuaternion(Math.Sqrt(0.5), -Math.Sqrt(0.5), 0, 0);
         var linked = new LinkedParts([new(Solid(1, new(0.1, 0.1, 0.1)), ValueState.Measured), new(Solid(0.1, new(0.02, 0.02, 0.02)), ValueState.Measured)],
             [new("wheel", JointKind.Pivot, 0, 1, new(default, axis), new(default, axis))], 0, new(default, NoTurn), Weight);
-        GroundStep Wheel(double floor) => new(
-            [new(linked, false)], [new("ball", new(0, 1), new(0.1, 0, 0), 0.002, new(null, new(0, 0, floor), new(0, 0, 1)), 0.3, ValueState.Measured)], []);
+        GroundStep Wheel(double floor, double? bounce = null) => new(
+            [new(linked, false)], [new("ball", new(0, 1), new(0.1, 0, 0), 0.002, new(null, new(0, 0, floor), new(0, 0, 1)), 0.3, ValueState.Measured, Bounce: bounce)], []);
         var motion = Wheel(-0.102 + depth);
         for (var i = 0; i < 40; i++)
-            Assert.Equal(MotionFault.Shock, GroundRun.Of(motion, motion.Start([[Math.PI / 2 + 0.05 + 0.1 * i]], [[300]]), 0.022, 0.022, [3], (_, _) => { }).Fault);
+            Assert.Equal(MotionFault.UnknownValue, GroundRun.Of(motion, motion.Start([[Math.PI / 2 + 0.05 + 0.1 * i]], [[300]]), 0.022, 0.022, [3], (_, _) => { }).Fault);
 
         // The lowest place is in the middle of one step. The curve through the ends is then 2 micrometres too high there.
-        Assert.Contains(motion.Next(motion.Start([[Math.PI / 2 - 0.15]], [[300]]), 0.001, out _)!, piece => piece.IsLanding);
+        var known = Wheel(-0.102 + depth, 0);
+        Assert.Contains(known.Next(known.Start([[Math.PI / 2 - 0.15]], [[300]]), 0.001, out _)!, piece => piece.IsLanding);
 
         // It passes 0.01 mm over the floor.
         var over = Wheel(-0.102 - 1e-5);
@@ -551,11 +557,11 @@ public class GroundStepTests
             [new("ball", new(1, 0), default, 0.002, new(new GroundPart(0, 1), new(0.102 - depth, 0, 0), new(-1, 0, 0)), 0.3, ValueState.Measured)], []);
         for (var i = 0; i < 20; i++)
         {
-            Assert.Equal(MotionFault.Shock, GroundRun.Of(face, face.Start([[0.5 + 0.007 * i], []], [[-300], new double[6]]), 0.004, 0.004, [3], (_, _) => { }).Fault);
+            Assert.Equal(MotionFault.UnknownValue, GroundRun.Of(face, face.Start([[0.5 + 0.007 * i], []], [[-300], new double[6]]), 0.004, 0.004, [3], (_, _) => { }).Fault);
             var top = 0.002 + 0.0001 * i;
             var floor = new GroundPlane(null, default, new(0, 0, 1), time => new(new(0, 0, depth - 0.002 - 4500 * (time - top) * (time - top)), NoTurn, new(0, 0, -9000 * (time - top)), default));
             var shaken = new GroundStep([still], [new("ball", new(0, 0), default, 0.002, floor, 0.3, ValueState.Measured)], []);
-            Assert.Equal(MotionFault.Shock, GroundRun.Of(shaken, shaken.Start([[]]), 0.006, 0.006, [3], (_, _) => { }).Fault);
+            Assert.Equal(MotionFault.UnknownValue, GroundRun.Of(shaken, shaken.Start([[]]), 0.006, 0.006, [3], (_, _) => { }).Fault);
         }
 
         // A turn of more than 1/16 of a turn in 1/8 of a step has no answer: the wheel, then a free body.

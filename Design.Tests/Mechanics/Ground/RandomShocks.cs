@@ -2,7 +2,7 @@ using Design.Mechanics;
 
 namespace Design.Tests.Mechanics.Ground;
 
-// The row of random shocks of the case GND-19: one to three blocks that hit each other or the floor at one to four places. eng/long-cases compiles
+// The row of random shocks of the cases GND-19 and GND-20: one to three blocks that hit each other or the floor at one to four places. eng/long-cases compiles
 // this file too.
 internal sealed class RandomShocks
 {
@@ -33,9 +33,7 @@ internal sealed class RandomShocks
             var normal = Three();
             normal = normal.Dot(normal) < 0.01 ? new(0, 0, 1) : normal.Unit();
             var (arm, otherArm) = (Three(), Three());
-            shock.Places.Add(new(body, other, normal, Arm(shapes[body], arm), other < 0 ? default : Arm(shapes[other], otherArm), 1.5 * Unit()));
-            // The bounce of the place. The row S7.9 uses it.
-            Unit();
+            shock.Places.Add(new(body, other, normal, Arm(shapes[body], arm), other < 0 ? default : Arm(shapes[other], otherArm), 1.5 * Unit(), 0.9 * Unit()));
         }
         return shock;
     }

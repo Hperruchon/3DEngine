@@ -45,7 +45,7 @@ public enum MotionFault
     // The pushes of the ground, of the frictions and of the motors have no common answer, also with a smaller step (the sheet sol-chocs-marche, section 6.2).
     NotSolved,
 
-    // A point hits the ground, and the calculation has no rule for its bounce before the row S7.9.
+    // Two or more points hit the ground at one instant, and the order of their shocks decides. Nobody knows this order.
     Shock,
 
     // A flat round end turns while it slides, or it is near that. Its friction then depends on how the load goes around its rim, and nobody knows this.
