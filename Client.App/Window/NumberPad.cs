@@ -30,7 +30,7 @@ internal sealed class NumberPad(WindowTexts texts)
 
     internal const string SheetKey = "Put on sheet";
     private const string Name = "Pad", DeleteKey = "Delete", ClearKey = "Clear", NextKey = "Next", ApplyKey = "Apply", CancelKey = "Cancel";
-    private const float WideWidth = 620f, KeyMargin = 2f, LeastScale = 0.7f;
+    private const float WideWidth = 620f, KeyMargin = 2f, LeastScale = 0.66f;
 
     // The least width of a pad beside another thing, five keys of 52 pixels.
     private const float LeastWidth = (5f * 52f) + (4f * 12f) + (2f * 14f);

@@ -27,31 +27,29 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 79 of the 128 commands and 34 of the 61 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 49 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 89 of the 128 commands and 37 of the 61 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
-- motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
-  `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
-  `RemoveContactShape`;
+- motion: `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
 - electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
-- data: `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
+- data: `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
-- S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
+- S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
-`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, the values of the data sheets,
+`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
@@ -60,7 +58,7 @@ friction of the guides and the bending of the parts. Its contact reads at most 4
 The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuses, the heat of the wires and the time of
 the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
 pins and the drivers do not use the motion.
-Its answer is not in the window yet (S3.7).
+Its answer is not in the window yet (S3.9). The tools « Moteur », « Ressort » and « Transmission » of the window (S3.7) give the words of `GetMotors`, `GetSprings` and `GetTransmissions`. They do not check a motion.
 On a floor, only a machine that stands is "bon": nobody holds it, a motor holds each joint, and only its first piece touches the floor (ADR-0839). A machine that is narrow for its size stays "ça dépend". A walk is "ça dépend" at best (row S7.22). When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
 turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. The force of a shock is a range, and it has no highest side when a corner hits, or when the stiffness of the ball is not known. The push of the motors is not in it. It gives no word for a transmission that
 holds its load alone, a spring with no sure stiffness, a body near the machine and a hit with no known bounce. A hit at a stop has no bounce, and the losses of the gears do not count in a shock. The two bodies of one joint do not touch in this calculation.

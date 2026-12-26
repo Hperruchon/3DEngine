@@ -108,14 +108,8 @@ Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S3.10
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.1
 Design.Mechanics.Motors.LimitSearch : used by row S3.10
-Design.Mechanics.Motors.Transmission.Belt(double, double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Gear(int, int, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Rack(double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Screw(double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.ScrewWithFriction(double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Turn : used by row S3.7
-Design.Mechanics.Motors.Transmission.Worm(int, int, double, double) : used by row S3.7
+Design.Mechanics.Motors.Transmission.ScrewWithFriction(double, double, double) : used by row S3.10
+Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S3.10
 Design.Mechanics.Solid.Block : used by row S8.10
 Design.Mechanics.Solid.BlockFace : used by row S8.10
 Design.Mechanics.Solid.ClosedSolid : used by row S8.10

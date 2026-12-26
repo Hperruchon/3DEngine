@@ -311,7 +311,7 @@ internal sealed class AppWindow : IDisposable
         if (portrait && Pieces.PartFold is { Open: true, Box: { } details } && bottom - details.W >= height * 0.25f)
             top = Math.Max(top, details.W + 8f);
 
-        if (Pieces.WiringTool.Ceiling is { } ceiling)
+        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling) is { } ceiling)
             bottom = Math.Min(bottom, ceiling - 8f);
         (left, top, right, bottom) = Pieces.AnswerCard.Room(new(left, top, right, bottom)) is var room ? (room.X, room.Y, room.Z, room.W) : default;
         if (right - left < 100f || bottom - top < 100f)
