@@ -2194,7 +2194,7 @@ Proofs, on Windows only: `OrdersToolTests` at three sizes, `OrderWordsTests`, `P
 Open: the window makes one motion, and it does not play an order that waits for a sensor. The check of the motion is S3.9.
 New tests: 41. New diagnostic codes: none. Open findings: none.
 
-## v0.819 — Grooves, holes, a grid and copies left out in a repeat (B6.5, TASK-0694)
+## v0.828 — Grooves, holes, a grid and copies left out in a repeat (B6.5, TASK-0694)
 
 - `RepeatShape` and `SetRepeat` have the shapes `groove` and `hole`, a grid (`pitch2`, `count2`) and the copies left out (`skip`) (ADR-0316).
 - The card of the repeat has these choices. A tap on a copy takes it out, and « Remettre » puts all back.

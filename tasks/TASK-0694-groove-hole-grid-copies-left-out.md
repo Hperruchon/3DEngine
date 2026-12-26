@@ -1,7 +1,7 @@
 ---
 id: 0694
 title: Groove, hole, grid and copies left out in a repeat
-status: Active
+status: Done
 phase: B6.5
 opened: 2026-12-26
 depends-on: [0689]
@@ -43,7 +43,7 @@ writes:
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.819
+Status: Done · the commit that closes this task · v0.828
 
 ## Method
 
