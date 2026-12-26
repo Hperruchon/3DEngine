@@ -47,6 +47,7 @@ internal static class ContactShapeFollow
         {
             var second = ContactShapeResults.Of(document, consumed[1]).Shape;
             Add(kept!.Value, Joined(first, second, consumed[0]));
+            // A mirrored copy receives the numbers of the other body without its mirror. They are old after a union, so no check reads them.
             foreach (var (instance, place) in instances)
                 if (Own(instance) is { } own)
                     Add(own.BodyId, Joined(own, place == 0 ? second : first, instance));

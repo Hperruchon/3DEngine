@@ -1000,3 +1000,22 @@ point, two equal runs, and a motion of 40 s now give no false number.
 Nobody opened the app.
 
 New tests: 14. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.735 — A project keeps its floor and the shape of each contact (S7.5, TASK-1632)
+
+What exists now (ADR-0810):
+
+- `SetFloor` and `RemoveFloor` keep one floor: a height, a normal and the name of a surface. `SetContactShape` and `RemoveContactShape` keep the faces, the ball or the
+  wheel of a body, and its surface. A copy uses the record of its source. When a step changes the shape, the answer says that the numbers are old.
+- `GetFloor` gives the friction of each body on the floor. It comes only from the data sheet of the exact pair of surfaces. With no such sheet it is 0 to 1.0
+  and "unknown", so a check says "not verified". The library has three new pairs: PETG on PETG, PLA on steel and PETG on steel.
+- With a floor, a motion can have no held body. The key of a kept motion reads the floor and the contacts, so a changed floor makes the result out of date.
+
+What stays: no calculation of a motion uses the floor of the project yet, so each such answer is "not verified". No list of the names of the surfaces exists. The
+window shows no floor.
+
+Proofs, on Windows only: case DAT-113, and a test that changes each member of the floor and of a contact in the key. Each kept old project opens with the same
+design. Another agent reviewed the change with its own program. It found one critical fault, a project that did not open again, one medium and two low faults. All
+are corrected, and it read the correction. Nobody opened the original papers of the frictions again.
+
+New tests: 15. New diagnostic codes: four. Open entries: none. Open findings: none.

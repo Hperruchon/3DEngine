@@ -1,7 +1,7 @@
 ---
 id: 1632
 title: A project keeps its floor and the shape of each contact
-status: Active
+status: Done
 phase: S7.5
 opened: 2026-12-26
 depends-on: [1627, 1631]
@@ -118,7 +118,7 @@ A project keeps its floor and its feet, and a friction that nobody knows is neve
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.735
 
 ## Method
 
