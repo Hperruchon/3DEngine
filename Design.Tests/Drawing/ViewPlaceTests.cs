@@ -36,7 +36,7 @@ public sealed class ViewPlaceTests
         var tool = KernelSolid.Cylinder(feature, Polygon(3), 10);
         var plate = PlanarBoolean.Subtract(KernelSolid.Box(Guid.NewGuid(), 20, 20, 5), tool)!;
         var curves = new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "side")] = new(SideCurveKind.Cylinder, new Vector3R(0, 0, -5), new Vector3R(0, 0, 10), 3) };
-        var lines = ViewEdges.Of([(Guid.NewGuid(), Brep.Of(plate))], ViewFrame.Of(StandardView.Front), curves);
+        var lines = ViewCurvesTests.Of([(Guid.NewGuid(), Brep.Of(plate))], ViewFrame.Of(StandardView.Front), curves);
 
         var outlines = lines.Where(line => line.Kind == ViewLineKind.Outline).OrderBy(line => line.From.X).ToArray();
         Assert.Equal(2, outlines.Length);
@@ -57,7 +57,7 @@ public sealed class ViewPlaceTests
         var cone = KernelSolid.Cone(feature, Polygon(10), 20);
         var frustum = PlanarBoolean.Subtract(cone, KernelSolid.Box(Guid.NewGuid(), 40, 40, 20).Translate(new Vector3R(0, 0, 10)))!;
         var curves = new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "side")] = new(SideCurveKind.Cone, new Vector3R(0, 0, -10), new Vector3R(0, 0, 20), 10) };
-        var lines = ViewEdges.Of([(Guid.NewGuid(), Brep.Of(frustum))], ViewFrame.Of(StandardView.Front), curves);
+        var lines = ViewCurvesTests.Of([(Guid.NewGuid(), Brep.Of(frustum))], ViewFrame.Of(StandardView.Front), curves);
 
         var outlines = lines.Where(line => line.Kind == ViewLineKind.Outline).OrderBy(line => line.From.X + line.To.X).ToArray();
         Assert.Equal(2, outlines.Length);
@@ -78,7 +78,7 @@ public sealed class ViewPlaceTests
         var cone = KernelSolid.Cone(feature, Polygon(10), 20);
         var frustum = PlanarBoolean.Subtract(cone, KernelSolid.Box(Guid.NewGuid(), 40, 40, 20).Translate(new Vector3R(0, 0, 10)))!;
         var curves = new Dictionary<FaceTag, SideCurve> { [new FaceTag(feature, "side")] = new(SideCurveKind.Cone, new Vector3R(0, 0, -10), new Vector3R(0, 0, 20), 10) };
-        var lines = ViewEdges.Of([(Guid.NewGuid(), Brep.Of(frustum))], ViewFrame.Of(StandardView.Top), curves);
+        var lines = ViewCurvesTests.Of([(Guid.NewGuid(), Brep.Of(frustum))], ViewFrame.Of(StandardView.Top), curves);
 
         Assert.Equal(2, lines.Count);
         Assert.All(lines, line => Assert.True(line.Visible && line.From == line.To));

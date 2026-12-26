@@ -9,12 +9,16 @@ namespace Design.Core.Commands;
 internal static class FaceReaders
 {
     // The first joint, screw, fit or requirement that names such a face, for a message, or null.
-    public static string? Record(Document document, Func<DatumReference, bool> gone)
+    public static string? Record(Document document, Func<DatumReference, bool> gone) => Record(document, (_, face) => gone(face));
+
+    // The same with the body of the record: a joint and a screw name it, and a fit and a requirement name the face alone.
+    public static string? Record(Document document, Func<Guid?, DatumReference, bool> gone)
     {
-        bool Reads(params DatumReference?[] faces) => faces.Any(face => face is not null && gone(face));
-        if (document.Joints.FirstOrDefault(joint => Reads(joint.Parent.Face, joint.Child.Face)) is { } joint)
+        bool Reads(params DatumReference?[] faces) => On(null, faces);
+        bool On(Guid? body, params DatumReference?[] faces) => faces.Any(face => face is not null && gone(body, face));
+        if (document.Joints.FirstOrDefault(joint => On(joint.ParentBodyId, joint.Parent.Face) || On(joint.ChildBodyId, joint.Child.Face)) is { } joint)
             return $"The joint '{joint.Id}'";
-        if (document.Screws.FirstOrDefault(screw => Reads(screw.Hole, screw.Seat)) is { } screw)
+        if (document.Screws.FirstOrDefault(screw => On(screw.BodyId, screw.Hole, screw.Seat)) is { } screw)
             return $"The screw '{screw.Id}'";
         if (FitResults.All(document).FirstOrDefault(fit => Reads(fit.FaceA, fit.FaceB, fit.OppositeA, fit.OppositeB)) is { } fit)
             return $"The fit '{fit.Id}'";

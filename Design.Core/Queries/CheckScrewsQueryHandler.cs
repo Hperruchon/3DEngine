@@ -31,6 +31,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     // ADR-0305 item 3: a face that enters the head or the shank by at most this length, in mm, touches it.
     private const double Touch = CheckToolAccessQueryHandler.Touch;
 
+    // R-0111 (P0.512, TASK-1231): the flat pieces of a round wall go into the space of a countersunk head by less than this part of the radius of the
+    // head. A deeper piece is in the way for sure. The flat pieces go in between, so there the check does not know.
+    private const double Flats = 0.01;
+
     public const string Pass = "pass";
     public const string Fail = "fail";
     public const string Undecided = "undecided";
@@ -92,6 +96,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var crossings = new List<ScrewCrossing>();
         var (headBlocked, tipBlocked, held, open) = (false, false, false, false);
         var turn = size.Pitch - FitTable.OnLimit;
+        double? room = null;
         foreach (var other in LogOrder.Bodies(document))
         {
             ct.ThrowIfCancellationRequested();
@@ -120,7 +125,11 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
             // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
             // A tapped hole gives its room one turn before and after it too, for the cone where the thread starts.
-            if (!countersunk)
+            if (countersunk)
+            {
+                room = Least(room, ConeRoom(document, other.Handle.Id, solid, o, n, head, size.Diameter));
+            }
+            else
             {
                 var rooms = holes.Where(hole => hole.Diameter >= head.Diameter - Touch).Select(hole => (hole.From, hole.To, hole.Inner));
                 headBlocked |= Entered(solid, o, n, headFrom, headTo, head.Diameter / 2, [.. rooms]) is not null;
@@ -150,6 +159,12 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 crossings.Add(new ScrewCrossing(other.Handle.Id, ScrewTable.Overlap, null, low, high));
         }
 
+        // R-0111: material in the cone of a countersunk head keeps the head out of its place. A cone that is far from each wall goes lower than the
+        // seat, and the place of the tip is then not known.
+        headBlocked |= room < -Flats * head.Diameter / 2;
+        var deep = countersunk && !(room <= size.Pitch / 2);
+        var unsure = countersunk && (room < -Touch || deep);
+
         crossings.Sort((x, y) => x.From.CompareTo(y.From));
         var engagement = crossings.Where(crossing => crossing.Class == ScrewTable.Tapped).Sum(crossing => crossing.To - crossing.From);
         var seated = place.HoleDiameter < head.Diameter && !headBlocked;
@@ -157,10 +172,13 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
         var crossed = ScrewWay.InTheSpaceOf(screw.Id, spaces);
         var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (!held && !open && unread.Count == 0) ? Fail
-            : unread.Count > 0 || !held || crossed is not null ? Undecided
+            : unread.Count > 0 || !held || unsure || crossed is not null ? Undecided
             : Pass;
         var why = UnreadBodies.Text(unread)
             ?? (crossed is { } near ? $"The screw '{near}' can be in the space of this screw." : null)
+            ?? (seated && unsure ? deep
+                ? "The countersink is wider than the head, so the check does not know how deep the head goes."
+                : "The head touches the material around it, so the check cannot say that the head goes into its place." : null)
             ?? (!held && open ? "The tapped hole is open on a side, so the check cannot say that the thread holds." : null);
         return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, why);
     }
@@ -196,6 +214,61 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         return found;
     }
 
+    private static double? Least(double? a, double? b) => a is { } x && b is { } y ? Math.Min(x, y) : a ?? b;
+
+    // R-0111: the least room between a body and the cone of a countersunk head, from the seat to the shank, or null when the body has no face there. A
+    // round wall about the axis has its true radius, and each other face is its flat pieces.
+    private static double? ConeRoom(
+        Document document, Guid body, KernelSolid solid, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, ScrewTable.Head head, double shank)
+    {
+        var walls = KernelProjection.Curves(document, body)
+            .Where(entry => entry.Value.Kind is Drawing.SideCurveKind.Cylinder or Drawing.SideCurveKind.Cone && About(entry.Value, o, n))
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        var slope = (head.Diameter - shank) / 2 / head.Height;
+        var cone = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), Touch, head.Height, (head.Diameter / 2) - (slope * Touch));
+        double? least = null;
+        foreach (var piece in solid.Polygons)
+        {
+            var points = piece.Vertices.Select(vertex => vertex.ToDoubles()).ToList();
+            if (piece.Tag is { } tag && walls.TryGetValue(tag, out var wall))
+            {
+                var (low, high) = (Math.Max(points.Min(cone.At), cone.From), Math.Min(points.Max(cone.At), cone.To));
+                if (low <= high)
+                    least = Least(least, Math.Min(Wall(wall, low), Wall(wall, high)));
+            }
+            else
+            {
+                least = Least(least, cone.ConeRoom(points, piece.Plane.Normal.ToDoubles(), shank / 2));
+            }
+        }
+
+        return least;
+
+        double Wall(Drawing.SideCurve wall, double at)
+        {
+            var radius = wall.Radius.ToDouble();
+            if (wall.Kind == Drawing.SideCurveKind.Cone)
+            {
+                var (from, to) = (cone.At(wall.Base.ToDoubles()), cone.At((wall.Base + wall.Axis).ToDoubles()));
+                radius *= (to - at) / (to - from);
+            }
+
+            return radius - (head.Diameter / 2) + (slope * at);
+        }
+    }
+
+    // Item 2: true when the axis of the round face is the axis of the screw.
+    private static bool About(Drawing.SideCurve curve, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n)
+    {
+        var a = GetConnectorsQueryHandler.Unit(curve.Axis);
+        if (1 - Math.Abs((a.X * n.X) + (a.Y * n.Y) + (a.Z * n.Z)) > Parallel)
+            return false;
+        var (bx, by, bz) = curve.Base.ToDoubles();
+        var (wx, wy, wz) = (bx - o.X, by - o.Y, bz - o.Z);
+        var along = (wx * n.X) + (wy * n.Y) + (wz * n.Z);
+        return (wx * wx) + (wy * wy) + (wz * wz) - (along * along) <= OnAxis * OnAxis;
+    }
+
     // Item 2: one hole of a body on the axis: its part along the axis, its diameter, and the least distance of its flat pieces from the axis. Closed
     // are the parts in which its wall goes around the axis (ADR-0305 item 3).
     private sealed record Hole(double From, double To, double Diameter, double Inner, IReadOnlyList<(double From, double To)> Closed);
@@ -208,15 +281,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var axis = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), 0, 0, 0);
         foreach (var (tag, curve) in KernelProjection.Curves(document, body))
         {
-            if (curve.Kind != Drawing.SideCurveKind.Cylinder)
-                continue;
-            var a = GetConnectorsQueryHandler.Unit(curve.Axis);
-            if (1 - Math.Abs((a.X * n.X) + (a.Y * n.Y) + (a.Z * n.Z)) > Parallel)
-                continue;
-            var (bx, by, bz) = curve.Base.ToDoubles();
-            var (wx, wy, wz) = (bx - o.X, by - o.Y, bz - o.Z);
-            var along = (wx * n.X) + (wy * n.Y) + (wz * n.Z);
-            if ((wx * wx) + (wy * wy) + (wz * wz) - (along * along) > OnAxis * OnAxis)
+            if (curve.Kind != Drawing.SideCurveKind.Cylinder || !About(curve, o, n))
                 continue;
             // ADR-0305 item 3.3: a round face that turns outward is a bar or a round edge, and no hole.
             var wall = solid.Polygons.Where(polygon => polygon.Tag == tag && (polygon.Vertices[0] - curve.Base).Dot(polygon.Plane.Normal).Sign < 0).ToList();

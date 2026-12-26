@@ -89,8 +89,8 @@ project or a flat face of the body, and no other datum. A mirrored copy has no j
 cannot be put on a mirrored face of a joined body.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. `SetRepeat`
-changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). A joint on a face of a later step can lose
-this face with no word (R-0115). The ends of a rib are square, so a rib that ends at a sloped
+changes a row, and the row stays on its face. A joint or a requirement on a face that the new row takes out stops the change (ADR-0606). So does one on a face of a later step
+that the change takes out. The ends of a rib are square, so a rib that ends at a sloped
 or round wall needs a margin there. The wall behind the ribs must be thicker than 0.1 mm, or than 1/8 of their height when this is less. A face with an edge
 sharper than a right angle needs a margin there. Two faces that differ by the rounding only, as on two blocks that make one wall, and a wall that leans by less than 0.01 mm can
 refuse a good row, with a reason that is not the true one. A margin or a clearance helps. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. A body
@@ -123,8 +123,8 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
 - The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.
 - `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).
-- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
-  countersunk head stands out of a hole with no countersink (R-0111).
+- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. For a
+  countersunk head it asks a countersink that fits: one that is wider by more than half a pitch around the head is "undecided".
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).

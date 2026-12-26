@@ -29,7 +29,9 @@ public static class SketchResults
     {
         var (solved, dropped) = SketchSolver.SolveWithHold(ReadOnly(sketch), held);
         var before = SketchModel.Find(document, solved.Id)!;
-        var (bodies, datums, sketches, rebuild) = SketchRebuild.Rebuild(document, backend, edit, before, solved);
+        var (bodies, datums, sketches, rebuild, refusal) = SketchRebuild.Rebuild(document, backend, edit, before, solved);
+        if (refusal is not null)
+            return CommandHandlerResult.Failure(refusal);
 
         // Finding E129 of the second codebase review of 2026-11-03 (TASK-0176): the walk of the planes can solve the
         // edited sketch again, when a reference of it moves. Its record then replaces the record of the edit, so the

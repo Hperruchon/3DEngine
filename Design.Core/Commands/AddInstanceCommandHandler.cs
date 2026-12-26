@@ -2,7 +2,9 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
+using Design.Core.Features;
 using Design.Core.Persistence;
+using Design.Core.Sketch;
 
 namespace Design.Core.Commands;
 
@@ -75,8 +77,11 @@ public sealed class AddInstanceCommandHandler : ICommandHandler, ICommandEncoder
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No live body has the id '{add.SourceId}'. AddInstance names a live body as its source (ADR-0262 item 2).");
 
         // Item 2: an instance of an instance has the source of that instance.
-        var source = named.Source is { } root && document.Bodies.FirstOrDefault(body => body.Handle.Id == root) is { } live ? live : named;
-        if (named.Source is not null && ReferenceEquals(source, named))
+        // E281 (P0.512): a hole or a round on that source gives it a new body, so the search takes the live end of its chain.
+        var source = named.Source is { } root
+            ? KernelProjection.Source(FeatureGraph.Of(document), root) is { } end ? document.Bodies.FirstOrDefault(body => body.Handle.Id == end) : null
+            : named;
+        if (source is null)
             return Failure(DiagnosticCodes.InstanceSourceGone, $"The instance '{named.Handle.Id}' has no live source, so it gives no instance (ADR-0262 item 4).");
 
         // Item 2: the checks of the placement of PlaceBody (ADR-0262 item 2).

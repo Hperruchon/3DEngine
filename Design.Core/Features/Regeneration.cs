@@ -49,9 +49,11 @@ internal static class Regeneration
         public Command? Primitive { get; init; }
     }
 
-    // The new record of each body, datum and sketch that the regeneration changes, and its warnings.
+    // The new record of each body, datum and sketch that the regeneration changes, and its warnings. Refusal is not null when the edit takes out a
+    // face that a joint, a screw, a fit or a requirement names. The command that asks for the edit then gives it and changes nothing.
     public sealed record Outcome(
-        IReadOnlyList<BodyRecord> Bodies, IReadOnlyList<DatumRecord> Datums, IReadOnlyList<SketchRecord> Sketches, IReadOnlyList<Diagnostic> Diagnostics);
+        IReadOnlyList<BodyRecord> Bodies, IReadOnlyList<DatumRecord> Datums, IReadOnlyList<SketchRecord> Sketches, IReadOnlyList<Diagnostic> Diagnostics,
+        ErrorDetail? Refusal);
 
     // ADR-0055 item 1: the two walks after the edit.
     public static Outcome Run(Document document, IGeometryBackend backend, Edit first)
@@ -108,7 +110,40 @@ internal static class Regeneration
         var inEffect = document.Datums.OrderBy(datum => graph.Order(datum.Id)).Select(datum => rebuiltDatums.GetValueOrDefault(datum.Id, datum)).ToList();
         var (checkedDatums, gone) = FaceGone.Check(inEffect, id => document.Datums.FirstOrDefault(datum => datum.Id == id), graph, TagsOf);
         var datums = checkedDatums.Where(datum => !document.Datums.Contains(datum)).ToList();
-        return new Outcome(solids.Changed, datums, planes.Sketches, [.. planes.Diagnostics, .. solids.Diagnostics, .. gone]);
+        return new Outcome(solids.Changed, datums, planes.Sketches, [.. planes.Diagnostics, .. solids.Diagnostics, .. gone], Refusal(document, graph, solids.Changed, TagsOf));
+    }
+
+    // R-0115 (P0.512, TASK-1231): a step after the edited one runs again too, and it can lose a face of its own. This is the one place that compares
+    // each rebuilt body with its state now. A body whose rebuild fails keeps its shape and its faces, so it loses nothing. When the body has a fault
+    // now, nobody knows its faces, so a name that the new body does not have counts as lost. An open of a file applies each entry
+    // as the session that wrote it did (finding E100), so it refuses nothing here.
+    private static ErrorDetail? Refusal(Document document, FeatureGraph graph, IReadOnlyList<BodyRecord> changed, Func<Guid, IReadOnlySet<Kernel.FaceTag>?> after)
+    {
+        if (changed.Count == 0 || SketchResults.ApplyingEntry.Value)
+            return null;
+        var before = new Dictionary<Guid, IReadOnlySet<Kernel.FaceTag>?>();
+        return Commands.FaceReaders.Record(document, Lost) is { } reader
+            ? new ErrorDetail(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face that this change takes out. Change it or remove it first.")
+            : null;
+
+        bool Lost(Guid? body, DatumReference face)
+        {
+            // A copy shows the faces of its source, so a joint on a copy reads the source.
+            var end = KernelProjection.End(graph, body ?? face.FeatureId).End;
+            if (document.Bodies.FirstOrDefault(live => live.Handle.Id == end)?.Source is { } source)
+                end = KernelProjection.End(graph, source).End;
+            if (changed.FirstOrDefault(item => item.Handle.Id == end) is not { Fault: null } rebuilt)
+                return false;
+            var tag = new Kernel.FaceTag(face.FeatureId, face.Element, face.ItemId);
+            if (after(rebuilt.Handle.Id) is not { } made || made.Contains(tag))
+                return false;
+            if (!before.TryGetValue(rebuilt.Handle.Id, out var now))
+            {
+                var solid = KernelProjection.OfRecord(document, document.Bodies.First(live => live.Handle.Id == rebuilt.Handle.Id)).Solid;
+                before[rebuilt.Handle.Id] = now = solid is null ? null : KernelProjection.Tags(solid);
+            }
+            return now?.Contains(tag) ?? true;
+        }
     }
 
     // The parameters of an extrude in one state, with the frame of the datum of its sketch in that state (ADR-0051

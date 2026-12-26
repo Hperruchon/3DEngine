@@ -88,9 +88,10 @@ written before the code (`Design.Tests/Repeat/Cases/`).
       the body that the ribs then cover. The command is refused with `E-FEATURE-NOT-REMOVABLE` and the reader. When the present row has a fault, nobody
       knows which faces it has. Each face of the row or of the body that is not in the new row then counts. A reader on a `MakeIndependent` body of the
       row counts too, as in ADR-0609 item 4.
-    - **A limit.** The check reads the faces of this step only. A later step can also lose a face because of the change: the top of a rib of a second row
-      is an example. The joint on that face then has no face, and no message says it. `SetBoxSize`, `SetChamfer`, `SetRound` and `RemoveFeature` have
-      the same limit. R-0115 holds it.
+    - **A later step (amended by TASK-1231).** A later step can also lose a face because of the change: the top of a rib of a second row is an example.
+      The command is then refused too, with the same code and the reader. The rebuild of each edited step compares the faces, so each command that changes a
+      step has this rule: a size, a sketch, a distance, a row, a chamfer, a round, a lid, a mirror and `RemoveFeature`. A later step that fails
+      keeps its last solid, so it loses no face. The open of an old project refuses nothing.
     - **The rebuild.** The step and the later steps run again, as after `SetBoxSize` (ADR-0245 items 3 and 5). A later step that cannot follow keeps the last
       solid and gets the fault `W-FEATURE-REBUILD-FAILED`. A row on the top of a rib that left is an example. A name `r<copy>/<piece>/` counts from the
       start of the row, so a later step follows the rib with the same number.
@@ -128,7 +129,7 @@ written before the code (`Design.Tests/Repeat/Cases/`).
 - **Cut a rib where a bridge or a wall is in its way.** The person asks for ribs of one height, so the row is refused with the numbers of the ribs.
 - **Record only the values that change.** An absent value would then have two meanings: "no change" and "the usual value".
 - **Let `SetRepeat` move the row to another face.** Remove the row and make a new one: the names of the ribs have no meaning on another face.
-- **Accept a change that leaves a joint with no face.** The joint would lose its place with no word. For a face of a later step this stays (R-0115).
+- **Accept a change that leaves a joint with no face.** The joint would lose its place with no word.
 - **Start the tool of the backend on the face.** Two engines would then decide in different ways which side of a common face stays.
 
 ## Consequences
@@ -143,3 +144,4 @@ wall needs a margin at the ends of its ribs. A wall thinner than the hidden leng
 
 - 2026-12-25 · TASK-1209 · Written.
 - 2026-12-25 · TASK-1219 · Items 11 and 12: the change of a row, its values and its removal (row B6.3).
+- 2026-12-26 · TASK-1231 · Item 11: a face of a later step stops the change too (P0.512).
