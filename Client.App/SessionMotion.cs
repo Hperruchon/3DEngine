@@ -19,6 +19,7 @@ internal sealed class SessionMotion
     private readonly Queue<ChangeOrdersAction> _waiting = new();
     private (object Session, long Changes)? _key;
     private Task<Known?>? _reading;
+    internal bool Reading => _reading is { IsCompleted: false };
     private Known? _known;
     private (Known, Guid?, string)? _shownKey;
 
@@ -41,7 +42,7 @@ internal sealed class SessionMotion
     {
         if (_key is { } key && !ReferenceEquals(key.Session, session))
             (_known, Motion, _shownKey) = (null, null, null);
-        if (_key != (session, changes) && _reading is not { IsCompleted: false })
+        if (_key != (session, changes) && !Reading)
         {
             _key = (session, changes);
             _reading = Task.Run(() => Read(session));

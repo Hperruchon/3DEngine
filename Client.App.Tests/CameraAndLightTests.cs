@@ -104,6 +104,9 @@ public sealed class CameraAndLightTests : IDisposable
         // With no follow the same motion takes the part away. The view that follows, opened in the middle of the way, has the part where it is at rest.
         bar.Go(0);
         screen.Frames(3);
+        // The answer that ends now does not come over the buttons of the camera on a phone.
+        screen.SettleMotion();
+        Assert.True(!phone || screen.Ui.Pieces.AnswerCard.Rectangle is null);
         screen.Press(CameraAndLight.FollowItem);
         Assert.InRange(Plays(screen, body, rest), 20f, 5000f);
         Halfway(screen, body);

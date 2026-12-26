@@ -2377,3 +2377,10 @@ A step that the check cannot follow, or a joined mirror with a change after it, 
 A stored command opens without the new judgement. The lip, the catch, the hinge and the box of the lid do not have this fault.
 Not judged: a union that buries the tongue itself, and a separate copy of the part that is cut later.
 Local result on Windows. New tests: 18 rows of one table. New diagnostic codes: `W-TONGUE-NOT-JUDGED`.
+
+## v0.848 — An answer never covers the buttons of the camera on a phone (P0.537, TASK-1706)
+
+The job of Linux on GitHub was red two times. A repetition of the test under load found two causes.
+On a small display, the answer of a motion opened over the card « Caméra et lumière », and a tap on « Suivre » went to the answer. The answer now waits until that card closes (`Client.App/WindowDispatch.Motion.cs`).
+The helper of the tests of the orders waited a fixed time for a reading beside the window. It now waits for the end of the reading.
+The lost tap came back 51 times in 815 runs with the old code, and no time in three runs of 30 seconds with the new code. The proof on Linux is the next run of GitHub.
