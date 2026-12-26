@@ -49,7 +49,7 @@ internal sealed class WiringProject(DocumentSession? opened = null)
             return $"{{\"fromPin\":\"{words[0].Split('-')[0]}\",\"toPin\":\"{words[0].Split('-')[1]}\",{Members(words[1..])}{End(state)}}}";
         }
 
-        return $"{{\"format\":1,\"family\":\"component\",\"kind\":\"{kind}\",\"key\":\"k-{Guid.NewGuid():N}\",\"version\":1,\"name\":\"Test\",{more}\"values\":[{string.Join(',', Split(values).Select(Value))}],"
+        return $"{{\"format\":1,\"family\":\"component\",\"kind\":\"{kind}\",\"key\":\"k-{Guid.NewGuid():N}\",\"version\":1,\"name\":\"Test\",\"reference\":\"T-1\",{more}\"values\":[{string.Join(',', Split(values).Select(Value))}],"
             + $"\"pins\":[{string.Join(',', Split(pins).Select(Pin))}],\"connectors\":[{string.Join(',', Split(connectors).Select(Connector))}],\"links\":[{string.Join(',', Split(links).Select(Link))}]}}";
     }
 

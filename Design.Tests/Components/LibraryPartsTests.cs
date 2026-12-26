@@ -17,7 +17,7 @@ public sealed partial class LibraryPartsTests
 
     private static string Text(string key) => RepositoryFiles.Read("Design.Values", "Library", "component", key + ".json");
 
-    // Each number of a sheet with its place, such as "stallAmps @ 6 V low", "pin vin voltsMax", "link a-b ampMax" and "row 135".
+    // Each number, unit and role of a sheet with its place, such as "stallAmps @ 6 V low", "pin vin voltsMax", "link a-b ampMax" and "row 135".
     private static SortedDictionary<string, string> Numbers(string sheet)
     {
         var root = JsonDocument.Parse(sheet).RootElement;
@@ -25,12 +25,12 @@ public sealed partial class LibraryPartsTests
         IEnumerable<JsonElement> List(string name) => root.TryGetProperty(name, out var list) ? list.EnumerateArray() : [];
         void Add(string place, JsonElement item, params string[] not)
         {
-            foreach (var member in item.EnumerateObject().Where(member => !not.Contains(member.Name) && member.Value.ValueKind == JsonValueKind.String && Decimal().IsMatch(member.Value.GetString()!)))
+            foreach (var member in item.EnumerateObject().Where(member => !not.Contains(member.Name) && member.Value.ValueKind == JsonValueKind.String && (member.Name is "unit" or "role" || Decimal().IsMatch(member.Value.GetString()!))))
                 found.Add($"{place} {member.Name}", member.Value.GetString()!);
         }
 
         foreach (var value in List("values"))
-            Add(value.GetProperty("key").GetString() + (value.TryGetProperty("condition", out var condition) ? " @ " + condition.GetString() : ""), value, "unit");
+            Add(value.GetProperty("key").GetString() + (value.TryGetProperty("condition", out var condition) ? " @ " + condition.GetString() : ""), value);
         foreach (var pin in List("pins"))
             Add("pin " + pin.GetProperty("id").GetString(), pin, "id", "number");
         foreach (var plug in List("connectors"))
@@ -58,12 +58,19 @@ public sealed partial class LibraryPartsTests
     }
 
     // Parts of the library in one project. The text of a wire is "part pin part pin", and each wire is 300 mm of the silicone wire of the library.
+    // A "+" at the end of a name is a second part of the same model.
     private static async Task<(WiringProject Project, Dictionary<string, Guid> Parts)> Machine(string parts, params string[] wires)
     {
         WiringProject project = new();
         Dictionary<string, Guid> made = [];
+        Dictionary<string, Guid> sheets = [];
         foreach (var key in parts.Split(' '))
-            made[key] = await project.Applied(new AddComponentCommand { ComponentName = key, SheetId = await project.Sheet(Text(key)) }, "componentId");
+        {
+            if (!sheets.ContainsKey(key.TrimEnd('+')))
+                sheets[key.TrimEnd('+')] = await project.Sheet(Text(key.TrimEnd('+')));
+            made[key] = await project.Applied(new AddComponentCommand { ComponentName = key, SheetId = sheets[key.TrimEnd('+')] }, "componentId");
+        }
+
         var wire = await project.Sheet(Text("wire-silicone-awg20"));
         foreach (var ends in wires.Select(text => text.Split(' ')))
             await project.Wire(made[ends[0]], ends[1], made[ends[2]], ends[3], wire, "300");
@@ -94,7 +101,26 @@ public sealed partial class LibraryPartsTests
 
         (project, parts) = await Machine("nimh-5aa-pololu-2223 sts3215-7v4", "nimh-5aa-pololu-2223 plus sts3215-7v4 vcc", "nimh-5aa-pololu-2223 minus sts3215-7v4 gnd");
         Assert.Equal("not-verified", (await project.Line("pin-order", parts["nimh-5aa-pololu-2223"])).Verdict);
-        Assert.Equal("good", (await project.Line("pin-order", parts["sts3215-7v4"])).Verdict);
+        Assert.Equal("not-verified", (await project.Line("pin-order", parts["sts3215-7v4"])).Verdict);
+    }
+
+    // Two blocked servos take 3.94 A of 4 A with the numbers of this sheet, but another version of the STS3215 takes more, and the sheet names none.
+    [Fact]
+    public async Task A_Servo_With_No_Exact_Model_Gives_No_Good_Current()
+    {
+        const string Supply = "supply-5v-gst25e05", Servo = "sts3215-7v4";
+        var (project, parts) = await Machine(Supply + " " + Servo, $"{Supply} plus {Servo} vcc", $"{Supply} minus {Servo} gnd");
+        Assert.Contains((await project.Check()).Lines, line => line.Kind == "current" && line.Subject == parts[Supply] && line.Verdict == "not-verified" && line.Inputs.Any(input => input.Key == "reference"));
+    }
+
+    // The 5 A of the adapter are for its two plugs together.
+    [Fact]
+    public async Task Two_Servos_On_One_Adapter_Share_Its_Current()
+    {
+        var (project, parts) = await Machine("supply-12v-gst25e12 bus-servo-adapter-a sts3215-12v sts3215-12v+", "supply-12v-gst25e12 plus bus-servo-adapter-a dcPlus", "supply-12v-gst25e12 minus bus-servo-adapter-a dcMinus",
+            "bus-servo-adapter-a servo1Volts sts3215-12v vcc", "bus-servo-adapter-a servo1Gnd sts3215-12v gnd", "bus-servo-adapter-a servo2Volts sts3215-12v+ vcc", "bus-servo-adapter-a servo2Gnd sts3215-12v+ gnd");
+        var line = Assert.Single((await project.Check()).Lines, line => line.Kind == "current" && line.Subject == parts["bus-servo-adapter-a"] && line.High == 5 && line.Value > 5);
+        Assert.NotEqual("good", line.Verdict);
     }
 
     // The maker of each of these numbers prints a typical one only, and the check does not say "good" with a supposed number.

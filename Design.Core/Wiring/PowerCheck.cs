@@ -169,7 +169,7 @@ internal sealed class PowerCheck
         private readonly HashSet<int> _started = [];
 
         // What keeps each line of this circuit from "good": a thing that the check has no number for, a supposed number, and a wire whose heat nobody knows.
-        private readonly ElectricInput[] _doubts = [.. check._parts.Doubts.Where(doubt => island.Sources.Any(source => source.Plus == doubt.Pin)).Select(doubt => doubt.Input)];
+        private readonly ElectricInput[] _doubts = [.. check._parts.Doubts.Where(doubt => island.Sources.Any(source => source.Plus == doubt.Pin) || island.Loads.Any(load => load.Plus == doubt.Pin)).Select(doubt => doubt.Input)];
         private readonly ElectricSheet[] _sheets = [.. check._nets.Parts.Where(part => island.Loads.Any(load => ReferenceEquals(load.Part, part)) || island.Sources.Any(source => ReferenceEquals(source.Part, part))
                 || island.Branches.Any(branch => ReferenceEquals(branch.Link?.Part, part) || ReferenceEquals(branch.Wire?.A.Part, part) || ReferenceEquals(branch.Wire?.B.Part, part)))
             .Select(part => part.Sheet).Concat(island.Branches.Select(branch => branch.Wire?.Record.WireSheetId).OfType<Guid>().Distinct().Select(id => check._wireSheets[id]))];

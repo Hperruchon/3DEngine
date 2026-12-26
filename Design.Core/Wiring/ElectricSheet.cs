@@ -25,6 +25,7 @@ internal sealed class ElectricSheet
     public ElectricSheet(Guid owner, DataSheetText.Content content, IReadOnlyList<DataValue> values)
     {
         (_owner, _values, Kind, Parts) = (owner, values, content.Kind ?? string.Empty, content.Parts);
+        HasExactModel = !string.IsNullOrWhiteSpace(content.Reference);
         foreach (var (small, large) in InOrder)
         {
             if (_values.Where(value => value.Key == small).Any(a => _values.Any(b => b.Key == large && b.Condition == a.Condition && Side(a, high: false) > Side(b, high: true))))
@@ -41,6 +42,8 @@ internal sealed class ElectricSheet
     public string Kind { get; }
 
     public SheetParts Parts { get; }
+
+    public bool HasExactModel { get; }
 
     // The keys of the numbers that contradict each other. A pin is "pin " and its id.
     public IReadOnlyList<ElectricInput> Disagree => [.. _disagree.Order(StringComparer.Ordinal).Select(Input)];

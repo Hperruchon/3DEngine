@@ -16,10 +16,14 @@ writes:
     - tasks/TASK-0824-the-first-sheets-of-electric-parts.md
     - Design.Core/Wiring/ElectricCheck.cs
     - Design.Core/Wiring/ElectricSheet.cs
+    - Design.Core/Wiring/PowerCheck.cs
+    - Design.Core/Wiring/PowerParts.cs
     - Design.Tests/Wiring/CheckElectricTests.cs
+    - Design.Tests/Wiring/WiringProject.cs
     - Design.Values/Library/SheetLibrary.cs
     - Design.Values/Library/component/*.json
     - docs/CURRENT-STATE.md
+    - docs/adr/0813-the-connections-and-the-check-of-the-electricity.md
     - docs/design/lane/done.json
     - docs/design/registry.md
     - docs/fr/ce-que-l-app-sait-faire.md

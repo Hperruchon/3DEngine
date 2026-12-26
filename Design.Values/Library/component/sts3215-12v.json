@@ -29,12 +29,12 @@
     {"key":"windingOhms","value":"1","unit":"ohm","state":"sheet","source":"Specification ST-3215-C018, A/0, 2023-07-20. The printed value does not agree with 12 V / 2.7 A = 4.4 ohm.","date":"2026-12-25"}
   ],
   "connectors": [
-    {"id":"bus","name":"Plug of the servo","family":"5264-3P","pinIds":["gnd","vcc","signal"],"removable":true}
+    {"id":"bus","name":"Plug of the servo","family":"5264-3P","pinIds":["gnd","vcc","signal"],"removable":true,"state":"unknown","source":"Specification ST-3215-C018, A/0, 2023-07-20. The table and the drawing of the plug give 1 GND, 2 VCC, 3 signal. The circuit drawing of the same document gives 1 signal, 2 VCC, 3 GND. Look at it with a meter."}
   ],
   "pins": [
     {"id":"gnd","number":"1","name":"GND","role":"minus"},
     {"id":"vcc","number":"2","name":"VCC","role":"plus"},
-    {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known. The table and the drawing of the plug number the pins 1 GND, 2 VCC, 3 signal. The circuit drawing of the same document counts from the other end."}
+    {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known."}
   ],
   "sources": [
     {"title":"Product specification ST-3215-C018, edition A/0, 2023-07-20, in the original of the maker","link":"https://www.feetechrc.com/Data/feetechrc/upload/file/20260622/6391772519923113075854851.pdf","date":"2026-12-25","sha256":"d0a735a8ddc23585dd7fef40bf7ed87359b6234436103e00bb6e992b5ffe9f39","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25","readerB":"second agent, 2026-12-25"},

@@ -35,12 +35,12 @@
     {"key":"windingOhms","value":"2.5","unit":"ohm","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"}
   ],
   "connectors": [
-    {"id":"bus","name":"Plug of the servo","family":"5264-3P","pinIds":["gnd","vcc","signal"],"removable":true}
+    {"id":"bus","name":"Plug of the servo","family":"5264-3P","pinIds":["gnd","vcc","signal"],"removable":true,"state":"unknown","source":"Specification STS3215, A/0, 2020-04-10. The table and the drawing of the plug give 1 GND, 2 VCC, 3 signal. The circuit drawing of the same document gives 1 signal, 2 VCC, 3 GND. Look at it with a meter."}
   ],
   "pins": [
     {"id":"gnd","number":"1","name":"GND","role":"minus"},
     {"id":"vcc","number":"2","name":"VCC","role":"plus"},
-    {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known. The table and the drawing of the plug number the pins 1 GND, 2 VCC, 3 signal. The circuit drawing of the same document counts from the other end."}
+    {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known."}
   ],
   "sources": [
     {"title":"Product specification STS3215, \"7.4V 19KG.CM\", edition A/0, 2020-04-10. This copy is a machine translation. It names no version: other versions with the name STS3215 have other efforts","link":"https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf","date":"2026-12-25","sha256":"6647638660ae4d5a5e8fc7ab02c2b1a8890613b1666590908881c636f6bc2ace","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25"},

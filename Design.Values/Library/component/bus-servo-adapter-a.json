@@ -15,7 +15,7 @@
     {"id":"servo2","name":"Plug of a servo, 2","pinIds":["servo2Data","servo2Volts","servo2Gnd"],"removable":true}
   ],
   "pins": [
-    {"id":"dcPlus","name":"DC+","role":"plus","voltsMin":"5","voltsMax":"12.6","state":"sheet","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). Printed 9 V to 12.6 V, and also 5 V to 8.4 V. The input must have the voltage of the servos."},
+    {"id":"dcPlus","name":"DC+","role":"plus","ampsMax":"5","state":"sheet","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). 5 A at most for the board. The drawing prints 6 A, and the smaller number is here. The voltage is 9 V to 12.6 V in one place and 5 V to 8.4 V in another, so it is not known. It must be the voltage of the servos."},
     {"id":"dcMinus","name":"DC-","role":"minus"},
     {"id":"servo1Gnd","name":"G of the plug 1","role":"minus"},
     {"id":"servo1Volts","name":"V of the plug 1","role":"plusOut"},
