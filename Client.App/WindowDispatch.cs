@@ -810,6 +810,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case StopMotionAction:
                     MotionChecks.Stop();
                     break;
+                case KeepRunAction:
+                    MotionChecks.KeepRun();
+                    break;
                 case StrengthDetailAction:
                     Bending.Whole.Turn();
                     break;

@@ -103,6 +103,13 @@ public sealed class MotionCardTests
         }
     }
 
+    // The sheet of a servo with each of its values.
+    internal static string Servo { get; } = $$"""{"format":1,"family":"component","kind":"servo","key":"k-test","version":1,"name":"Test","reference":"ST-3215-C046","values":[{{Values}}]}""";
+
+    private static string Values => string.Join(',', new[] { "stallTorque|0.4|N.m|V", "stallAmps|3|A|V", "freeSpeed|750|1/min|V", "freeAmps|0.000001|A|V", "ratedTorque|0.3|N.m|V", "rotorInertia|0.000001|kg.m2", "gearRatio|1|1",
+        "holdFriction|0.000000001|N.m", "slideFriction|0.000000001|N.m", "gearLimit|100|N.m", "play|0.001|deg" }.Select(text => text.Split('|')).Select(value =>
+        $$"""{"key":"{{value[0]}}","low":"{{value[1]}}","value":"{{value[1]}}","high":"{{value[1]}}","unit":"{{value[2]}}",{{(value.Length > 3 ? "\"condition\":\"7.4 V\"," : "")}}"state":"sheet","source":"Written for the test."}"""));
+
     // A wheel on a held block. Its motor turns it by 30 degrees, and the axis is upright: the weight asks nothing of the motor.
     private static StartScreen Machine(uint width, uint height, bool phone, out Guid wheel, out SetMotionCommand orders)
     {
@@ -111,13 +118,10 @@ public sealed class MotionCardTests
         var block = Box("Bloc", 40, 40, 40, 20);
         wheel = Box("Roue", 80, 20, 10, 45);
         var pivot = screen.Sent(new AddJointCommand { Kind = JointRecord.Pivot, ParentBodyId = block, ParentFeatureId = block, ParentElement = "+z", ChildBodyId = wheel, AsPlaced = true }, "jointId");
-        var values = string.Join(',', new[] { "stallTorque|0.4|N.m|V", "stallAmps|3|A|V", "freeSpeed|750|1/min|V", "freeAmps|0.000001|A|V", "ratedTorque|0.3|N.m|V", "rotorInertia|0.000001|kg.m2", "gearRatio|1|1",
-            "holdFriction|0.000000001|N.m", "slideFriction|0.000000001|N.m", "gearLimit|100|N.m", "play|0.001|deg" }.Select(text => text.Split('|')).Select(value =>
-            $$"""{"key":"{{value[0]}}","low":"{{value[1]}}","value":"{{value[1]}}","high":"{{value[1]}}","unit":"{{value[2]}}",{{(value.Length > 3 ? "\"condition\":\"7.4 V\"," : "")}}"state":"sheet","source":"Written for the test."}"""));
         screen.Send(new AddMotorCommand
         {
             JointId = pivot,
-            SheetId = screen.Sent(new AddDataSheetCommand { Sheet = $$"""{"format":1,"family":"component","kind":"servo","key":"k-test","version":1,"name":"Test","reference":"ST-3215-C046","values":[{{values}}]}""" }, "sheetId"),
+            SheetId = screen.Sent(new AddDataSheetCommand { Sheet = Servo }, "sheetId"),
         });
         var motion = new AddMotionCommand
         {
@@ -146,5 +150,5 @@ public sealed class MotionCardTests
         }
     }
 
-    private static bool Crosses(Vector4 one, Vector4 other) => one.X < other.Z && other.X < one.Z && one.Y < other.W && other.Y < one.W;
+    internal static bool Crosses(Vector4 one, Vector4 other) => one.X < other.Z && other.X < one.Z && one.Y < other.W && other.Y < one.W;
 }

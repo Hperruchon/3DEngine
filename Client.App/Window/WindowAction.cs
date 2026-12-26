@@ -656,3 +656,6 @@ internal sealed record ChangeOrdersAction(string Seen, OrderChange Change) : Win
 
 // Row S3.9: « Arrêter » of the calculation of the motion.
 internal sealed record StopMotionAction : WindowAction;
+
+// Row S7.15: « Garder l'essai » of a motion on the floor.
+internal sealed record KeepRunAction : WindowAction;
