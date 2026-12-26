@@ -37,7 +37,7 @@ motion. `docs/design/sheets/pieces-reliees.md`, section 4, gives the words. This
 1. **The query.** `CheckMotion` takes one motion, the voltage and the pairs that touch on purpose. It has a short form and a long form in the one runner (ADR-0605). The section of
    the session reads the machine and copies the shapes. The other work reads no Document. It stops in less than 0.2 s.
 2. **The lines.** Each motor, each joint that moves with no motor, each spring, the contact and each thing that the reader found has its line. The word of the answer is the worst line. A finding of
-   the reader is never forgotten: the floor of the project is "not verified" until S7.12 uses it. When a line is not good, no other line stays "good", except a contact
+   the reader is never forgotten: the floor of the project is "not verified" until S7.18 uses it. When a line is not good, no other line stays "good", except a contact
    that is refused at a known place.
 3. **The word of a motor.** The motor runs with each value at its low side and at its high side, and with each corner of these sides: mass, spring, blocked effort, free speed, friction, rotor and the two efficiencies.
    Its other joints do what their orders say. One run fails and one does not: "depends", with the name of the value that decides. A sheet with no side of the
@@ -70,7 +70,7 @@ Bad: a motor that is really late on a stiff machine needs small steps of time. A
 usual one, and a bad motor can be worse. A thin body can go through another one between two places of the contact, by less than 1 mm. The sum of the parts is longer than the real way, so a machine
 with several joints passes the 400 places sooner: 5 of 60 random machines of the reviewer then get "not verified".
 
-Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the other orders. S6.5 adds the current. S7.12 adds the floor.
+Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the other orders. S6.5 adds the current. S7.18 adds the floor.
 
 ## History
 

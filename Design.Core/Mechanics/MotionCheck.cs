@@ -428,6 +428,21 @@ internal sealed class MotionCheck
     private static double Of(LowHigh? value, double side) => value is null ? 0
         : (side < 0 ? value.Low : side > 0 ? value.High : value.Value) ?? value.Value ?? (value.Low + value.High) / 2 ?? value.High ?? value.Low ?? 0;
 
+    // What the motor of a joint can give all the time at this joint, in N.m or N, at each voltage that its sheet permits (ADR-0818). With no effort, Reason says why.
+    internal static (LowHigh? Effort, string? Reason) HeldAtJoint(Machine machine, int joint)
+    {
+        double[] volts = [.. machine.Motors.Where(motor => motor.Joint == joint).SelectMany(motor => motor.Points).Select(point => point.Volts).Distinct()];
+        Drive[] drives = volts.Length == 0 ? [new(machine, joint, null)] : [.. volts.Select(volt => new Drive(machine, joint, volt))];
+        Drive[] permitted = [.. drives.Where(drive => drive.Fault != OtherVoltage)];
+        var bad = permitted.Length == 0 ? drives[0] : permitted.FirstOrDefault(drive => drive.Fault is not null);
+        if (bad is not null)
+            return (null, bad.Fault);
+        if (permitted.Any(drive => drive.Values!.Rated is null))
+            return (null, NoRatedEffort);
+        LowHigh[] efforts = [.. permitted.Select(drive => drive.Values!.HeldAtJoint)];
+        return (new(efforts.Min(effort => effort.Low), null, efforts.Max(effort => effort.High), efforts.Min(effort => effort.State)), null);
+    }
+
     // The motor of one joint with its transmission, or what stands for it.
     private sealed class Drive
     {
@@ -559,6 +574,20 @@ internal sealed class MotionCheck
 
         // The part of the effort with no end that the motion uses, or 0 when the sheet does not give this effort.
         public double PartOfRated(MotorLoad load) => Rated is null ? 0 : load.Highest * Math.Abs(Ratio) / Of(Rated, 0);
+
+        // The effort at the joint that the motor can hold with no end, below each of its limits. The gears take their part from the low side. The friction and the gears
+        // help to hold on the high side. Only with a rated effort.
+        public LowHigh HeldAtJoint
+        {
+            get
+            {
+                double Side(double side) => limits.Select(limit => limit.PartOfStall ? Of(limit.Effort, side) * Of(Stall, side) : Of(limit.Effort, side)).Append(Of(Rated, side)).Min();
+                var (share, back) = (Of(Forward, -1), Of(Back, -1));
+                var state = Weakest(State, Rated!.State);
+                return new(Side(-1) * share / Math.Abs(Ratio), null, back > 1e-6 ? Math.Min(AnyEffort, (Side(1) + MostFriction) / Math.Abs(Ratio) / back) : AnyEffort,
+                    IsNotSure ? Weakest(state, ValueState.Supposed) : state);
+            }
+        }
 
         // The word for the efforts in time. A protection cuts after a time that has two sides: a motor that only its low side refuses is not refused.
         public Verdict TimeWord(MotorLoad load, double stall)

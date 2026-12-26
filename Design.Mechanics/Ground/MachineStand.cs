@@ -25,7 +25,11 @@ public enum StandLimit { None, UnknownPoint, UnknownJoint, UnknownMass, Touches,
 // Tilt      the sine of the angle that the machine tilts by, until the lifted foot touches. Null: no such place was found.
 // Feet      what each point can carry, in N, from the best to the worst division of the load. Efforts: what each joint can have to hold.
 public sealed record StandAnswer(Verdict Word, StandLimit Limit, int? Place, double? Margin, double? Friction, double? FrictionToType, double? Tilt,
-    IReadOnlyList<LowHigh> Feet, IReadOnlyList<LowHigh> Efforts);
+    IReadOnlyList<LowHigh> Feet, IReadOnlyList<LowHigh> Efforts)
+{
+    // The word of each thing that was looked at, also of the good ones.
+    public IReadOnlyList<(Verdict Word, StandLimit Limit, int? Place)> Items { get; init; } = [];
+}
 
 // Does one free machine stand, with its joints held by motors (docs/design/sheets/sol-chocs-marche.md, sections 6.7 and 6.9)? It stands only when each possible
 // division of the load is at rest: nobody knows how four feet, or a round foot, share it. The floor is one plane, and the parts are rigid.
@@ -112,7 +116,7 @@ public static class MachineStand
             foreach (var item in items)
                 if (Verdicts.Worst([word, item.Word]) != word)
                     (word, limit, place) = item;
-            return new(word, limit, place, margin, friction, card, tilt, feet, held);
+            return new(word, limit, place, margin, friction, card, tilt, feet, held) { Items = items };
         }
 
         private void Add(Verdict word, StandLimit limit, int? place = null) => items.Add((word, limit, place));

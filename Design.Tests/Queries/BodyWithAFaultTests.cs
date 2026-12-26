@@ -7,6 +7,7 @@ using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Export;
 using Design.Core.Hosting;
+using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Tests.Fits;
@@ -193,6 +194,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ["CheckMotion"] = (() => Asked<CalculationAnswer>(new CheckMotionQuery { MotionId = motion }, answer => answer.Lines.Where(line => line.Name == "contact").Select(line => $"{line.Verdict}: {line.Reason}").Single()), $"NotVerified: The body '{part.Body}'"),
             ["CheckPoses"] = (() => Asked<PosesInfo>(new CheckPosesQuery { Poses = $"{joint}:6", BodyIds = $"{child},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckScrews"] = (() => Asked<ScrewChecksInfo>(new CheckScrewsQuery(), info => info.Screws[0].Outcome + info.Screws[0].Fault), CheckScrewsQueryHandler.Undecided),
+            ["CheckStance"] = (() => Asked<CalculationAnswer>(new CheckStanceQuery { BodyId = part.Body }, answer => answer.Lines.Select(line => line.Name).FirstOrDefault(name => name.StartsWith(MachineWords.ShapeFault, StringComparison.Ordinal)) ?? Answer), $"{MachineWords.ShapeFault}: {part.Body}"),
             ["CheckToolAccess"] = (() => Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 }, info => info.Outcome + info.Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckTravel"] = (() => Asked<TravelInfo>(new CheckTravelQuery { JointId = joint }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckWallsAndGaps"] = (() => Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{part.Body}", WallRequirementId = wall }, info => info.Limits[0].Outcome), DiagnosticCodes.GeomBodyFaulted),

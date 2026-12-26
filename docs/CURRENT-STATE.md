@@ -1613,3 +1613,20 @@ A second reader in the tests reads each STL, and its volume is the volume of the
 Not verified: the real dialog of a folder, a phone, Linux and macOS. No slicer opened a file.
 
 New tests: 14. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.770 — Does it stand? A query answers for a machine at rest on the floor (S7.12, TASK-1648)
+
+`CheckStance` takes one body. The machine is this body and all that joints hold to it (`StanceCheck.cs`, `StanceReader.cs`, `StandPlaces.cs`, ADR-0818).
+
+- The first line has the word, the limit and the reason. An example is "It stands: it tips when the floor leans 18.4 deg more. A push of 0.32 N tips it".
+- "Good" needs a proof for each mass in its range and for a change of 0.1 mm and 0.1 degree. Near the limit, 60 runs give the range of the risk, and the word is "depends".
+- A floor that nobody knows gives "it depends" with the friction that the machine needs. A body near, a spring, a shape or a mass that is not known gives "not verified".
+- Each joint needs a motor that holds it for each mass in its range.
+
+`CheckMotion` does not use the floor yet. This part is the new row S7.18, with E296, and S7.15 and S8.8 now need it.
+
+The review found one false "it stands" and three false refusals. They are corrected, and each input is a test.
+
+The push is at the mass centre only. The answer is not in the window yet (S7.13).
+
+New tests: 23. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -237,6 +237,10 @@ refused, or an answer does not have its shape, the test fails.
   transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
   the word is `depends` or `not-verified`: say the reason. The floor is not in the calculation yet, and the line says it (ADR-0815).
+- **Check if a machine stands.** `CheckStance` takes the `bodyId` of one body. The machine is this body and all that joints hold to it, at its present place. Give the floor and the material of
+  the feet first. The first line is the answer for the person: it stands, it falls, it depends or not known, then how much more the floor can lean and the push that moves it, then the
+  reason. Say this sentence. The other lines have the numbers: the friction that it needs, the load on each place that touches, the hold of each joint, and the range of the risk when a small
+  change of the start can change the word. `notCounted` names what the word leaves out. Never say that a machine stands when the word is `depends` or `not-verified` (ADR-0818).
 - **Give the floor and the feet.** `SetFloor` takes `height`, `normalX`, `normalY`, `normalZ` and `surface`, such as "steel", or "unknown" when nobody chose it. With a
   floor, a motion can have no held body. `SetContactShape` takes `bodyId`, `kind` ("faces", "ball" or "wheel"), the numbers in the frame of the shape, and an optional `surface`.
   A ball has `centreX`, `centreY`, `centreZ` and `radius`. A wheel also has `axisX`, `axisY`, `axisZ` and `width`. `GetFloor` gives the friction of each body. With no data sheet for the exact

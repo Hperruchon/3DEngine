@@ -344,7 +344,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         Assert.True(best < TimeSpan.FromSeconds(0.2), $"The stop took {best}.");
     }
 
-    // The floor waits for S7.12, and a motor that moves another joint waits too: no word is "good" without them.
+    // The floor waits for S7.18, and a motor that moves another joint waits too: no word is "good" without them.
     [Fact]
     public async Task What_The_Calculation_Does_Not_Know_Is_A_Line()
     {
