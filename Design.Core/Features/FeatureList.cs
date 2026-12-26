@@ -27,7 +27,7 @@ public sealed class FeatureList
     // ADR-0265 item 2 (phase P20b, TASK-0581): each distance with the place of its step, for a state before a place.
     private readonly Dictionary<Guid, List<(int Order, double Distance)>> _distances = [];
     // ADR-0245 item 3 (phase P12, TASK-0558) and ADR-0609 item 1: the steps in effect that change or take out each step, in the order of the
-    // log. SetBoxSize, SetCylinderSize, SetChamfer, SetRound, SetRepeat and RemoveFeature are such steps.
+    // log. SetBoxSize, SetConeSize, SetSphereSize, SetCylinderSize, SetChamfer, SetRound, SetRepeat and RemoveFeature are such steps.
     private readonly Dictionary<Guid, List<Command>> _edits = [];
     // ADR-0191 item 3 (phase P11.0, TASK-0474): the PlaceBody steps in effect of each body, in the order of the log.
     // ADR-0193 item 9 (phase P11a, TASK-0479): each step in effect that places the body, with the placement that it gives: a

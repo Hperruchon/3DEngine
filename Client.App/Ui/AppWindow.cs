@@ -246,7 +246,7 @@ internal sealed class AppWindow : IDisposable
             Pieces.ImageControls.Draw(Pieces.ImageControls.Shown ? imagePanel : null, new(16f + _inset.X, PanelTop, _portrait ? displaySize.X - 16f - _inset.Z : CommandLeft(displaySize) - 12f, displaySize.Y - 16f - _inset.W, LeastControlHeight, _unit), ItemRectangles, _actions);
             if (Pieces.ImageControls.ImagesRectangle is { } images)
                 PanelRectangles.Add(images);
-            Pieces.AnswerCard.Keep(selectedBody is not null && (Pieces.JointControls.Held(selectedBody.Id) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
+            Pieces.AnswerCard.Keep(selectedBody is not null && (Pieces.SpaceBar.Current == Space.Make || Pieces.JointControls.Held(selectedBody.Id) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
             if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. ItemRectangles.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value), .. Pieces.CheckList.Head is { } head ? [head] : Array.Empty<Vector4>()], [.. PanelRectangles, .. FixedRectangles], Phone, CameraGesture), _actions) is { } card) ItemRectangles[nameof(AnswerCard)] = card;
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) ItemRectangles[$"{nameof(AnswerCard)} {item}"] = box;
             if (Pieces.RemoveCard.Draw(Pieces.AnswerCard.Body is null ? selectedBody : null, displaySize, _inset, _actions, ItemRectangles) is { } question)

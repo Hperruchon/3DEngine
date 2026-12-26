@@ -239,7 +239,7 @@ names. Do not read all of them.
 | [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243, 0248 |
 | [0243](0243-the-window-sends-the-context-and-draws-the-targets.md) | The window sends the context of the person and draws the targets of a proposal | Accepted | Agent, window | 0092, 0218, 0242 | — |
 | [0244](0244-one-harness-takes-the-builder-of-a-scenario-and-its-criteria.md) | One harness takes the builder of a scenario and its criteria as data | Accepted | Tests, scenarios | — | — |
-| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Amended | Feature graph, window, assembly | 0054, 0229 | 0609 |
+| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Amended | Feature graph, window, assembly | 0054, 0229 | 0609, 0313 |
 | [0246](0246-the-removal-of-a-body-and-its-dependants.md) | The removal of a body, and its dependants as unresolved references | Amended | Feature graph, window, agent | 0054, 0122, 0187, 0218 | 0247 |
 | [0247](0247-the-shelf-with-the-person-and-the-agent.md) | The shelf with the person and the agent - four window tests, the run of the owner, and the two gaps they found | Accepted | Window, agent, surface | 0185, 0187, 0246 | — |
 | [0248](0248-the-targets-of-the-review-of-a-fork.md) | The targets of the review of a fork | Accepted | Agent, surface | 0220, 0242 | — |
@@ -316,6 +316,7 @@ names. Do not read all of them.
 | [0309](0309-the-ring-the-gestures-and-the-keys.md) | A long press opens the ring of tools, each tool has one direction, and the keys follow the tools | Accepted | Window | 0026, 0029, 0081, 0086, 0104, 0116, 0122, 0132, 0138, 0166, 0174, 0241, 0261 | — |
 | [0310](0310-the-proposal-is-a-card-near-the-part.md) | The proposal of the assistant is a card near the part, and the work goes on while it waits | Accepted | Window | 0107, 0111, 0130, 0133, 0134, 0135, 0136, 0139, 0152, 0187, 0217 | — |
 | [0311](0311-a-lock-on-turning-is-judged-side-by-side-and-an-open-joint-has-no-word.md) | A lock on turning is judged side by side, and an open joint has no word | Accepted | Fits | — | — |
+| [0313](0313-the-size-of-a-cone-and-of-a-sphere.md) | The size of a cone and of a sphere | Accepted | Feature graph, window | 0245 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |

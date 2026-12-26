@@ -235,6 +235,7 @@ internal sealed class StepTexts
         "SetSpring" => "step.set-spring",
         "RemoveSpring" => "step.remove-spring",
         "AddTransmission" => "step.add-transmission",
+        "SetSphereSize" => "step.set-sphere-size",
         "SetTransmission" => "step.set-transmission",
         "RemoveTransmission" => "step.remove-transmission",
         "AddMotion" => "step.add-motion",
@@ -277,6 +278,7 @@ internal sealed class StepTexts
         "SetBodyVisibility" => "step.set-body-visibility",
         "SetBoxSize" => "step.set-box-size",
         "SetChamfer" => "step.set-chamfer",
+        "SetConeSize" => "step.set-cone-size",
         "SetCylinderSize" => "step.set-cylinder-size",
         "SetExtrudeDistance" => "step.set-extrude-distance",
         "SetFit" => "step.set-fit",
@@ -347,6 +349,8 @@ internal sealed class StepTexts
 
     internal static string CylinderSizeText(double radius, double height)
         => WindowTexts.Say("step.cylinder-size", WindowTexts.Number(SketchText.Short(2 * radius)), WindowTexts.Number(SketchText.Short(height)));
+
+    internal static string SphereSizeText(double radius) => WindowTexts.Say("step.sphere-size", WindowTexts.Number(SketchText.Short(2 * radius)));
 
     // R45 run of 2026-12-17 (TASK-0561): the text of the one step of the button "Remove with its joints", as "Remove Fond
     // with its joints", or "Remove with its joints" when the window has no name of the body.

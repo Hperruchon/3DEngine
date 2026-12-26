@@ -70,6 +70,8 @@ public static class HandlerCatalog
         // ADR-0245 item 1 (phase P12, TASK-0558): the size of a box or a cylinder in effect.
         new SetBoxSizeCommandHandler(),
         new SetCylinderSizeCommandHandler(),
+        new SetConeSizeCommandHandler(),
+        new SetSphereSizeCommandHandler(),
         // ADR-0609 (row B3.5, TASK-1214): a chamfer and a round change, and a step leaves its body.
         new SetChamferCommandHandler(),
         new SetRoundCommandHandler(),

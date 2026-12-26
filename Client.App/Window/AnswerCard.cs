@@ -509,7 +509,8 @@ internal sealed class AnswerCard(WindowTexts texts)
         if (ImGui.BeginChild("##answer", new Vector2(box.Z - box.X, box.W - box.Y - bar)))
         {
             var width = box.Z - box.X;
-            ImGui.PushTextWrapPos(width - Right);
+            // The text does not go under the scroll bar of a long answer (row B7.7).
+            ImGui.PushTextWrapPos(width - (ImGui.GetScrollMaxY() > 0f ? ImGui.GetStyle().ScrollbarSize + 4f : Right));
             ImGui.SetCursorPosX(Left);
             ImGui.TextUnformatted(answer.Sentence);
             var index = 0;

@@ -14,8 +14,8 @@ internal static class ShapeStepList
     [
         Of<CreateBoxCommand, SetBoxSizeCommand>(box => new BoxStep(box), size => size.BoxId),
         Of<CreateCylinderCommand, SetCylinderSizeCommand>(cylinder => new CylinderStep(cylinder), size => size.CylinderId),
-        Of<CreateConeCommand>(cone => new ConeStep(cone)),
-        Of<CreateSphereCommand>(sphere => new SphereStep(sphere)),
+        Of<CreateConeCommand, SetConeSizeCommand>(cone => new ConeStep(cone), size => size.ConeId),
+        Of<CreateSphereCommand, SetSphereSizeCommand>(sphere => new SphereStep(sphere), size => size.SphereId),
         Of<CreateTorusCommand>(torus => new TorusStep(torus)),
         Of<ImportStlCommand>(import => new MeshFileStep(import)),
         Of<ExtrudeCommand>(extrude => new ExtrudeStep(extrude)),

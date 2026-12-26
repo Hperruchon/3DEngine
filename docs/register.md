@@ -147,16 +147,6 @@ Exit: a step can end such hits with a rule that the outside judge confirms, or t
 wrong, but the counts show "…" for no reason. A new wall limit must still start the walls again (`A_New_Limit_Starts_The_Walls_Again`).
 Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
 
-### R-0503 · A joint through a third body can hide an overlap of a function
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: `Design.Core/Queries/CheckFitsQueryHandler.cs`, ADR-0311, TASK-0686
-`CheckFits` knows that a joint is open only between its two bodies. A lid that enters its box by 3 mm, on a slider of a third body that is open by 3 mm, gives "good".
-At the start of the slider, the answer is "refused". The fault is older than the row B7.5, and the review of that row found it.
-Exit: a function has no word "good" when an open joint moves one of its bodies against the other, through any chain of joints.
-
 ### R-0504 · A gap can be « refusé » when one short limit is measured and the other one is typed
 - class: debt
 - opened: 2026-12-26
@@ -394,6 +384,10 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
 `git show c22b41cf:docs/register.md` give them.
+
+### R-0503 · A joint through a third body can hide an overlap of a function
+Closed 2026-12-26 (Resolve): TASK-1668.
+An open joint counts through each chain of joints between the two bodies, and also when the other body has no joint (ADR-0311).
 
 ### R-0502 · A lid that is open makes the state of the project « Refusé »
 Closed 2026-12-26 (Resolve): TASK-0686.

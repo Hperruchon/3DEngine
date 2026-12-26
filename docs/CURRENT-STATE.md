@@ -1847,3 +1847,30 @@ Proofs, on Windows only: cases 29 to 31, two independent judges on random boxes,
 What is missing: the window (S5.8), and a sheet of the library with the place of its plug. The formula of section 4.9 gives a temperature that is too low for a small box with thick walls. `docs/limits.md` gives the other limits.
 
 New tests: 16. New diagnostic codes: none. Open findings: none.
+
+## v0.791 — The page « Fabriquer » (B7.7, TASK-0687)
+
+In the space « Fabriquer », the list of the parts is the page of the making. Each part has its word, its making and its material. A choice is one step of Undo, and
+it brings the sheet of the library one time. The card says each reason of `CheckMaking`. The page makes the files of B7.6, and it says when a file is old.
+The page calculates nothing: `MakingChecks` asks the queries off the thread of the frame. Without a making, the part is "not verified".
+
+Proofs, on Windows only: one test with the mouse on a PC and by touch on a phone size, and pictures in both sizes. The real phone was not tried. What is missing: the face on the plate, the filling and a swipe on the phone.
+New tests: 2. New diagnostic codes: none. Open entries: none new.
+
+## v0.792 — The size of a cone and of a ball (B2.16, TASK-0688)
+
+A cone and a ball take a new size, as a box and a cylinder do. The window, the field for an order and the agent change them, and each later step follows.
+`SetConeSize` and `SetSphereSize` follow ADR-0245 (ADR-0313). The changed body is equal to a new body of that size. A torus keeps its size.
+The page « Ce que l'app sait faire » said 59 commands and 22 questions for the window. The right numbers were 62 and 27, and they are now 64 and 27.
+
+Proofs, on Windows only: the judge of the test is a new body of the new size. What is missing: the drag of a face of a cone.
+New tests: 1. New diagnostic codes: none. Open entries: none new.
+
+## v0.793 — An open joint counts through each chain of joints (P0.529, TASK-1668)
+
+`CheckFits` knew an open joint only between its two bodies. A lid that enters its box by 3 mm was "good" while the slider of a third body was open (R-0503, now closed).
+`OpenJoints.cs` follows each chain of joints between the two bodies. A body that no joint places is on the ground, and an excluded body still counts. `CheckMaking` takes the same word.
+In a loop of joints, one open joint takes the word away, also when the two bodies did not move. A planar joint made from two faces does it too.
+The review found one false "good", with an excluded body: corrected. Two planted faults of two made a test fail. Proofs, on Windows only, with the tests of the fits and of the making.
+
+New tests: 12. New diagnostic codes: none. Open findings: none.

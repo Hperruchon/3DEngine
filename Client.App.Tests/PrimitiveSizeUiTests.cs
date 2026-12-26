@@ -80,7 +80,23 @@ public sealed class PrimitiveSizeUiTests
             Tap(ui, OfCollar, NumberPad.Item(label));
         Assert.Equal([new SetCylinderSizeAction(Collar, 10, 5)], ui.TakeActions());
 
+        // ADR-0313: a cone has the pad of a cylinder, and a ball has its diameter only.
+        ui.Pieces.NumberPad.OpenSize(Collar, PartSizes.Cone, new Dictionary<string, double> { ["radius"] = 6, ["height"] = 5 });
+        Step(ui, OfCollar);
+        Assert.Equal([new PadField("Diameter", "12"), new PadField("Height", "5")], ui.Pieces.NumberPad.Pad!.Fields);
+        foreach (var label in new[] { "Clear", "2", "0", "Apply" })
+            Tap(ui, OfCollar, NumberPad.Item(label));
+        Assert.Equal([new SetConeSizeAction(Collar, 10, 5)], ui.TakeActions());
+
+        ui.Pieces.NumberPad.OpenSize(Collar, PartSizes.Sphere, new Dictionary<string, double> { ["radius"] = 6 });
+        Step(ui, OfCollar);
+        Assert.Equal([new PadField("Diameter", "12")], ui.Pieces.NumberPad.Pad!.Fields);
+        foreach (var label in new[] { "Clear", "2", "0", "Apply" })
+            Tap(ui, OfCollar, NumberPad.Item(label));
+        Assert.Equal([new SetSphereSizeAction(Collar, 10)], ui.TakeActions());
+
         // The text of the step of each edit.
+        Assert.Equal("Diameter = 20", StepTexts.SphereSizeText(10));
         Assert.Equal("Size = 12 x 20 x 30", StepTexts.BoxSizeText(12, 20, 30));
         Assert.Equal("Diameter = 20, height = 5", StepTexts.CylinderSizeText(10, 5));
     }

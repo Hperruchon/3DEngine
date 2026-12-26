@@ -32,8 +32,8 @@ internal sealed record PartSize(Guid Body, SizeWord Word, double Value, char? Al
 // The sizes of a part, from its faces: the face of a box or of a cylinder, the end of an extrude, and the values of the sketch of a side.
 internal static class PartSizes
 {
-    // The commands that make a box and a cylinder, as the history names them.
-    public const string Box = "CreateBox", Cylinder = "CreateCylinder";
+    // The commands that make a part with sizes, as the history names them.
+    public const string Box = "CreateBox", Cylinder = "CreateCylinder", Cone = "CreateCone", Sphere = "CreateSphere";
 
     public const string Distance = "distance", Radius = "radius";
 
@@ -93,7 +93,7 @@ internal static class PartSizes
                 unread = true;
             else if (row is { Kind: Box, Values: { } sides } && element.Length == 2)
                 Add(new PartSize(body, WordOf(axis), sides["size" + char.ToUpperInvariant(element[1])], axis, feature, "size" + char.ToUpperInvariant(element[1])));
-            else if (row is { Kind: Cylinder, Values: { } round })
+            else if (row is { Kind: Cylinder or Cone or Sphere, Values: { } round })
                 Add(element.Length == 2 ? new PartSize(body, WordOf(axis), round["height"], axis, feature, "height") : new PartSize(body, SizeWord.Radius, round[Radius], null, feature, Radius));
             else if (row?.Kind == "Extrude" && element == "end" && feature == body && Ask<BodyInfo>(new GetBodyInfoQuery { BodyId = body })?.Distance is { } distance)
                 Add(new PartSize(body, WordOf(axis), distance, axis, feature, Distance));

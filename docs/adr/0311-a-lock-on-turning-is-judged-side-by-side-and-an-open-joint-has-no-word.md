@@ -40,3 +40,7 @@ The function `lock-turn` had no calculation: each pocket with flat sides was "no
 
 - An open lid must be closed to read its gap. An axis or a pivot that is moved must go back to its start.
 - The free turn in degrees is not shown.
+
+## History
+
+- 2026-12-26 · TASK-1668 · Item 5: a joint is between the two bodies when it is on a chain of joints between them. A body that no joint places is on the ground (R-0503).

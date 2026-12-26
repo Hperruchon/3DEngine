@@ -16,11 +16,19 @@ internal sealed class ConeStep(CreateConeCommand cone) : FirstStep(cone)
 
     public override ExtrudeCommand? Profile => null;
 
-    public override IReadOnlyDictionary<string, double>? Sizes => null;
+    public override IReadOnlyDictionary<string, double>? Sizes
+        => new Dictionary<string, double>(StringComparer.Ordinal) { ["radius"] = cone.Radius, ["height"] = cone.Height };
 
-    public override Command? Resized(Command size) => null;
+    public override Command? Resized(Command size)
+        => size is SetConeSizeCommand set ? cone with { Radius = set.Radius, Height = set.Height } : null;
 
-    public override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key) => Kept(handle);
+    public override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key)
+    {
+        if (!run.HasNewSize(handle))
+            return Kept(handle);
+        var (positions, triangles) = CreateConeCommandHandler.Mesh(cone.Radius, cone.Height);
+        return Again(run, handle, key, positions, triangles);
+    }
 
     // ADR-0089 item 3: the polygon of the handler, read exactly.
     public override (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
