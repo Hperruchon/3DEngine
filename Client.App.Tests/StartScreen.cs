@@ -210,11 +210,11 @@ internal sealed class StartScreen : IDisposable
         Frames(3);
     }
 
-    // Row B6.4: draws until the card of the repeat has the answer of its choice.
+    // Row B6.4: draws until the card of the repeat or of the hollow has the answer of its choice.
     public void SettleRepeat()
     {
         Frames(2);
-        while (_dispatch.RepeatArm is { Place: not null, Settled: false })
+        while (_dispatch.RepeatArm is { Place: not null, Settled: false } || _dispatch.HollowArm is { Active: true, Settled: false })
         {
             Thread.Sleep(1);
             Frame();
@@ -302,11 +302,12 @@ internal sealed class StartScreen : IDisposable
         Start.Drawing = Preview is not null;
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         // Row B5.3: the card of a lid reads the gaps of its parts.
-        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active;
+        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active || _dispatch.HollowArm.Active;
         if (_lid)
             _dispatch.Fits.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, Camera, Width, Height, _ => null);
         _dispatch.ShowLid(Ui.Pieces.FunctionTool, Steps.LogCount ?? 0);
         _dispatch.ShowRepeat(Ui.Pieces, Camera, Width, Height);
+        _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
         // Row B7.7: the words of « Fabriquer ».
         _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));

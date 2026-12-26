@@ -1979,3 +1979,14 @@ Each one is now `not-verified`.
 
 Proofs, on Windows only: the case MOT-38, `CheckMotionTests` and `ComponentSheetTests`. Missing: a stepper on a floor, in `CheckStance` and in its circuit, and the resonance.
 New tests: 12. New diagnostic codes: none. Open findings: none.
+
+## v0.804 — A block becomes a box by its inside sizes (B4.4, TASK-0690)
+
+`SetHollow` changes the wall, the open faces and the part that stays of a `HollowBody` step (ADR-0314). « Vider » is one card for the create and the change:
+three inside sizes, the wall, « du dehors » or « du dedans ». A tap on a side opens it or closes it. 100, 60, 30 with a wall of 2 give 104 x 64 x 32 outside.
+At a later round the card writes the true wall, and « Arrondir aussi l'intérieur » puts the round before the hollow. A size that breaks a later step says « Pas vérifié ».
+On an upright display the part goes above the card. Milestone 4 is complete.
+
+Proofs, on Windows only: `hollow.json`, a chain of changes against a new hollow, `HollowToolTests`, and the pictures on PC and phone size.
+Two looks of a reviewer at `SetHollow`. Missing: a hollow with holes, and one wall of another thickness.
+New tests: 33. New diagnostic codes: none. Open entries: none new.

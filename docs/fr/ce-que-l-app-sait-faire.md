@@ -1,8 +1,8 @@
 # Ce que l'app sait faire
 
-État de la version v0.793. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.794. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 127 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 65
+L'app compte 128 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 69
 commandes et 27 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -51,8 +51,8 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Enlever un trou, un chanfrein, un arrondi, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
 | Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
-| Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
-| Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
+| Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
+| Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » est dans la fiche du couvercle ; le calcul passe par l'agent | Fenêtre et agent |

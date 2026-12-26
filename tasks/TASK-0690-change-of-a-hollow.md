@@ -1,21 +1,51 @@
 ---
 id: 0690
 title: The change and the card of a hollow
-status: Active
+status: Done
 phase: B4.4
 opened: 2026-12-26
 depends-on: [0689]
 governed-by: [0314, 0607, 0608, 0609]
 writes:
   create:
+    - Client.App.Tests/HollowToolTests.cs
+    - Client.App/CopyTrial.cs
+    - Client.App/HollowArm.cs
+    - Client.App/HollowPlan.cs
+    - Client.App/HollowWall.cs
+    - Client.App/Window/HollowTool.cs
+    - Client.App/WindowDispatch.Hollow.cs
     - Design.Core/Commands/SetHollowCommand.cs
     - Design.Core/Commands/SetHollowCommandHandler.cs
     - docs/adr/0314-the-change-of-a-hollow.md
     - tasks/TASK-0690-change-of-a-hollow.md
   modify:
+    - Client.App.Tests/FitScreen.cs
+    - Client.App.Tests/SpaceToolsTests.cs
+    - Client.App.Tests/StartScreen.cs
+    - Client.App.Tests/ToolRingTests.cs
+    - Client.App/BodyActions.cs
+    - Client.App/FaceArm.cs
+    - Client.App/FaceOverlay.cs
+    - Client.App/HistorySteps.cs
+    - Client.App/LidPlan.Read.cs
+    - Client.App/RepeatArm.cs
+    - Client.App/RepeatPlan.cs
+    - Client.App/SessionScreen.cs
     - Client.App/StepTexts.cs
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
+    - Client.App/Ui/AppWindow.cs
+    - Client.App/Ui/Theme.cs
+    - Client.App/Ui/WindowCommands.cs
+    - Client.App/Window/HistoryList.cs
+    - Client.App/Window/RepeatTool.cs
+    - Client.App/Window/SpaceTools.cs
+    - Client.App/Window/WindowAction.cs
+    - Client.App/Window/WindowFrame.cs
+    - Client.App/WindowDispatch.cs
+    - Client.Core/Input/InputSamples.cs
+    - Client.Vulkan/SdlInput.cs
     - Design.Core/Commands/PrimitiveSize.cs
     - Design.Core/Features/FeatureList.cs
     - Design.Core/Hosting/HandlerCatalog.cs
@@ -33,7 +63,10 @@ writes:
     - docs/design/lane/done.json
     - docs/design/registry.md
     - docs/diagnostics.md
+    - docs/fr/ce-que-l-app-sait-faire.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
+    - docs/limits.md
     - eng/test-floor.txt
   delete: []
   forbid:
@@ -63,7 +96,7 @@ A rounded block became a box by the agent only, and no command changed the wall 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.805
 
 ## Method
 
@@ -71,3 +104,7 @@ Status: Active
 - A reviewer read ADR-0314 and the code of `SetHollow` only.
 
 Self-review: the author read the diff.
+
+## Progress
+
+- 2026-12-26: the engine, then the two looks of the reviewer. 2026-12-26: the card, the pictures and the documents.

@@ -130,6 +130,8 @@ internal sealed class HistoryList(WindowTexts texts)
             actions.Add(step.Tap == HistoryTap.EditSketch ? new EditSketchAction(step.Target) : new SelectBodyAction(step.Target));
             if (step is { Row: true, Tap: HistoryTap.SelectBody })
                 actions.Add(new RepeatAction(step.Target, step.Id));
+            else if (step is { Hollow: true, Tap: HistoryTap.SelectBody })
+                actions.Add(new HollowAction(step.Target, step.Id));
             // On a phone the list goes, and the part shows.
             if (small)
                 _open = false;

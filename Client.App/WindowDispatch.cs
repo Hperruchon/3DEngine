@@ -173,6 +173,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         HoleArm.End();
         LidArm.End();
         RepeatArm.End();
+        HollowArm.End();
         _line.Text = null;
     }
 
@@ -280,7 +281,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return true;
         }
 
-        if (TakeRepeatTap(intent, held))
+        if (TakeHollowTap(intent, held) || TakeRepeatTap(intent, held))
             return true;
 
         // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
@@ -309,7 +310,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         foreach (var action in actions)
         {
             // Row B1.6: a tool that takes the next tap ends the question "Fonction".
-            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction or JoinAction or HoleAction or RepeatAction)
+            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction or JoinAction or HoleAction or RepeatAction or HollowAction)
             {
                 Fits.End();
                 LidArm.End();
@@ -317,6 +318,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 HoleArm.End();
                 if (action is not RepeatAction)
                     RepeatArm.End();
+                HollowArm.End();
             }
             // A sketch takes the next taps, so the arms of « Réunir » and « Trou » end at its start.
             if (action is NewSketchAction or EditSketchAction or SketchOnSelectedFaceAction)
@@ -325,6 +327,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 if (HoleArm.Body is not null || RepeatArm.Tap.Body is not null)
                     _line.Text = null;
                 RepeatArm.End();
+                HollowArm.End();
                 JoinArm.End();
                 HoleArm.End();
                 // A number pad that is open would send its command during the sketch.
@@ -654,6 +657,21 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case RepeatButtonAction pressed:
                     PressRepeat(pressed.Button);
                     break;
+                case HollowAction hollow:
+                    OpenHollow(hollow);
+                    break;
+                case HollowFieldAction inside:
+                    OpenHollowField(inside.Field);
+                    break;
+                case HollowNumberAction given:
+                    ChooseHollow(given);
+                    break;
+                case HollowChoiceAction emptied when HollowArm.Active:
+                    HollowArm.Choose(emptied.Choice);
+                    break;
+                case HollowButtonAction hollowed:
+                    PressHollow(hollowed.Button);
+                    break;
                 case SketchOnSelectedFaceAction:
                     _line.Text = SketchOnSelectedFace();
                     break;
@@ -702,6 +720,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         HoleArm.End();
                         LidArm.End();
                         RepeatArm.End();
+                        HollowArm.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }

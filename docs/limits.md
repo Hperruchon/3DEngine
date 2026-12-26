@@ -27,11 +27,11 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 65 of the 127 commands and 27 of the 61 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 62 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 69 of the 128 commands and 27 of the 61 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 59 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
-- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `ChamferEdges`, `SetChamfer`, `SetRound`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
@@ -47,7 +47,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 
 These rows of `docs/design/order.md` give them a place:
 
-- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.6: `MirrorBody`, `SetMirror`;
+- B3.4: the chamfers, the rounds and `RemoveFeature`; B6.6: `MirrorBody`, `SetMirror`;
 - S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
@@ -151,8 +151,9 @@ hole, a chamfer or a second body is refused, and so is a copy of an extrude. An 
 becomes too short for the wall is refused; the app does not remove it. A round on an edge of the open side needs a wall thicker than its radius. A box with twelve rounds takes one to three seconds, and a box that is turned before the hollow takes up to 30 seconds. Turn it after the hollow. The check of the walls of a box with
 eight rounds stops at its work limit and gives no verdict. A `Hole` after a hollow with rounds or arcs gives the volume of its facets. A new size that makes a corner sharp gives
 no new warning. One face at least is open, and the side of a cylinder or of an extrude is never open. All walls have one thickness. The smallest wall and the
-smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes
-the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
+smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. `SetHollow` changes
+the wall, the open faces and the part that stays, and it is refused when a later step would read another face (ADR-0314). The window writes the true wall
+at a later round of a box or a cylinder with a sharp inside; for each other shape it writes the measured wall, or "not verified". A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
 With the kind `hinge`, `CutForLid` makes a lid that turns on a bought pin (ADR-0620). The person adds the pin, its functions and its joint. The hole of the box cannot be the
 parent of a joint, so the pin is the parent. The two holes are for a pin of the class h8. No check says that the weight keeps the lid closed, or that the parts in an

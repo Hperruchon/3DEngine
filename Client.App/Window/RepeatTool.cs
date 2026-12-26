@@ -27,16 +27,7 @@ internal sealed class RepeatTool
             return;
         }
 
-        var (eye, forward) = (camera.Eye(), camera.Axes().Forward);
-        _lines = [.. trial.Ribs.Where(face => (trial.Copies <= MostWhole || RepeatTrial.IsTop(face)) && Seen(face)).SelectMany(face => FaceOverlay.Of(face.Outline, camera, width, height))];
-
-        bool Seen(FaceEntry face)
-        {
-            if (face.Normal is not { } normal)
-                return true;
-            var way = camera.Flat is null ? (X: eye.X - face.Point.X, Y: eye.Y - face.Point.Y, Z: eye.Z - face.Point.Z) : (X: -forward.X, Y: -forward.Y, Z: -forward.Z);
-            return (normal.X * way.X) + (normal.Y * way.Y) + (normal.Z * way.Z) > 0;
-        }
+        _lines = [.. trial.Ribs.Where(face => (trial.Copies <= MostWhole || RepeatTrial.IsTop(face)) && FaceOverlay.Seen(face, camera)).SelectMany(face => FaceOverlay.Of(face.Outline, camera, width, height))];
     }
 
     public void Draw()

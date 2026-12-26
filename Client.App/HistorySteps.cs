@@ -29,6 +29,9 @@ internal sealed record HistoryStep(Guid Id, string Kind, string Text, string Sta
     // Row B6.4: a press on the step of a row of ribs opens its card too.
     public bool Row { get; init; }
 
+    // Row B4.4: and the step of a hollow its own.
+    public bool Hollow { get; init; }
+
     public bool Failed => State is GetFeaturesQueryHandler.Failed or GetFeaturesQueryHandler.Unresolved;
 }
 
@@ -187,7 +190,7 @@ internal static partial class HistorySteps
         {
             var (tap, target, part) = Find(step.Command, []);
             var feature = made.GetValueOrDefault(step.Command);
-            return new HistoryStep(step.Command, step.Name, StepTexts.StepName(step.Name), feature?.State ?? GetFeaturesQueryHandler.Correct, feature?.Fault?.Code, tap) { Target = target, Part = part, Row = RepeatPlace.IsRow(feature) };
+            return new HistoryStep(step.Command, step.Name, StepTexts.StepName(step.Name), feature?.State ?? GetFeaturesQueryHandler.Correct, feature?.Fault?.Code, tap) { Target = target, Part = part, Row = RepeatPlace.IsRow(feature), Hollow = HollowPlace.IsHollow(feature) };
         })];
     }
 

@@ -116,6 +116,21 @@ internal enum RepeatButton
     Close,
 }
 
+// Row B4.4 (TASK-0690): the card « Vider ». Step is the step of the list that the person pressed, or null.
+internal sealed record HollowAction(Guid Body, Guid? Step = null) : WindowAction;
+internal sealed record HollowFieldAction(HollowField Field) : WindowAction;
+internal sealed record HollowNumberAction(HollowField Field, double Value) : WindowAction;
+internal sealed record HollowChoiceAction(HollowChoice Choice) : WindowAction;
+internal sealed record HollowButtonAction(HollowButton Button) : WindowAction;
+
+internal enum HollowButton
+{
+    Make,
+    Stop,
+    Close,
+    RoundInside,
+}
+
 // ADR-0049 item 8: the button Distance of a selected extrude, which asks the host for the pad with
 // the distance in effect, and the new distance of an apply of that pad.
 internal sealed record EditDistanceAction(Guid Body) : WindowAction;

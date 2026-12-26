@@ -99,6 +99,7 @@ public enum InputKey
     P,
     R,
     T,
+    V,
 }
 
 // One sample, at a time in nanoseconds of one clock of the host.

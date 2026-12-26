@@ -590,12 +590,16 @@ public sealed class HollowBodyTests
     [InlineData("mirror", 1, "outside", "outside", "+z", null)]
     [InlineData("record", 2, "outside", "outside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
     [InlineData("hole", 2, "outside", "outside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("rim", 2, "outside", "outside", "+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("before", 2, "outside", "inside", "+z", null)]
     [InlineData("hole", 1.5, "outside", "outside", "+z|-x", null)]
     public async Task A_Reader_Of_A_Face_Never_Reads_Another_One(string later, double wall, string start, string keep, string open, string? code)
     {
         using var objects = new PlantedObjects();
         var box = await objects.Made(Box(40, 30, 20));
-        var body = await objects.Made(new HollowBodyCommand { BodyId = box, Thickness = 2, OpenFaces = "+z", Keep = start });
+        if (later == "before")
+            await objects.Made(new CreateDatumCommand { FeatureId = box, Element = "+x" }, "datumId");
+        var body = await objects.Made(new HollowBodyCommand { BodyId = box, Thickness = 2, OpenFaces = later == "rim" ? "+z|+x" : "+z", Keep = start });
         var live = body;
         if (later == "round")
             live = await objects.Made(new RoundEdgesCommand { BodyId = body, Edges = $"face:{box}:+x,face:{box}:+y", Radius = 0.5 });
@@ -607,8 +611,8 @@ public sealed class HollowBodyTests
             await objects.Made(new MirrorBodyCommand { BodyId = body, Mode = "new", FeatureId = box, Element = "+x" });
         else if (later == "datum")
             await objects.Made(new CreateDatumCommand { FeatureId = box, Element = "+x" }, "datumId");
-        else
-            await objects.Made(new AddRequirementCommand { Text = "flat", Value = 1, Unit = "mm", Status = "to-verify", References = $"face:{box}:+x" }, "requirementId");
+        else if (later != "before")
+            await objects.Made(new AddRequirementCommand { Text = "flat", Value = 1, Unit = "mm", Status = "to-verify", References = $"face:{box}:{(later == "rim" ? "+z" : "+x")}" }, "requirementId");
         var result = await objects.Session.Apply(Change(body, wall, keep, open));
         var fault = await objects.Session.Read((document, _) => document.Bodies.Single(item => item.Handle.Id == live).Fault?.Code);
         Assert.Equal(code, result.Error?.Code ?? fault);

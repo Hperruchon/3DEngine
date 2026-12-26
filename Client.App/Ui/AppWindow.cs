@@ -328,7 +328,9 @@ internal sealed class AppWindow : IDisposable
         }
 
         (string Item, string? Text)[] lines = [(WindowCommands.FaceLabel, Commands.Face?.Text), (WindowCommands.EdgeLabel, Commands.Face?.EdgeText), (WindowCommands.SizeLabel, Commands.Dimensions ? _size : null)];
-        var room = new Vector4(16f + _inset.X, PanelTop, displaySize.X - 16f - _inset.Z, displaySize.Y - 16f - _inset.W);
+        // A long message of the bar would lie under the fold on a small display, so the fold goes below it.
+        var top = Theme.Small(displaySize) && ItemRectangle(TopBar.MessageItem) is { } message && message.X < (Pieces.PartFold.Box?.Z ?? message.X + 1f) ? MathF.Max(PanelTop, message.W + 8f) : PanelTop;
+        var room = new Vector4(16f + _inset.X, top, displaySize.X - 16f - _inset.Z, displaySize.Y - 16f - _inset.W);
         var answer = Pieces.PartFold.Draw(new(room, TargetSize, body, Commands.SketchStep, [.. values.Where(value => value.Body == body.Id && !value.Reference && !value.Free).Select(value => (value, Pieces.SizeLabels.RowName(value)))],
             [.. lines.Where(line => line.Text is not null).Select(line => (line.Item, line.Text!))], Commands.Dimensions ? Commands.HiddenToo : null), ItemRectangles, _actions);
         if (answer.Value is { } pressed)

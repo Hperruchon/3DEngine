@@ -75,7 +75,7 @@ public sealed class SetHollowCommandHandler : ICommandHandler, ICommandEncoder
         if (shape.Calls(backend) is { Item1: null, Item2: var missing })
             return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot change a hollow: {missing}.");
         if (Reader(document, list, target, Lost(document, walk, old, hollow, before, solid)) is { } reader)
-            return Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face that the new state of the HollowBody '{target}' takes out, opens or puts on the other side of the wall. Change it or remove it first.");
+            return Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face that the new state of the HollowBody '{target}' takes out, opens, closes or puts on the other side of the wall. Change or remove that reader first. A plane stays with its body, so keep the state that it reads.");
 
         var result = Rebuilt();
         return Task.FromResult(result.Error is null && shape.SharpCorner(hollow.Thickness) is { } sharp ? result with { Diagnostics = [.. result.Diagnostics, sharp] } : result);
@@ -84,22 +84,22 @@ public sealed class SetHollowCommandHandler : ICommandHandler, ICommandEncoder
     }
 
     // ADR-0314 items 3 and 4: the first later step, record, plane or sketch that reads a lost face, or null. The second value of the question is true
-    // for an edge. The cut of a lid names an axis of the box and reads "keep" itself, so it follows.
+    // for an edge. A plane or a reference of a sketch reads the steps before it only, so one from before the hollow does not count. The cut of a lid names an axis of the box and reads "keep" itself, so it follows.
     private static string? Reader(Document document, FeatureList list, Guid target, Func<FaceTag, bool, bool> lost)
     {
         bool Reads(DatumReference face) => lost(new FaceTag(face.FeatureId, face.Element, face.ItemId), false);
         if (list.Steps.FirstOrDefault(step => list.Order(step.CommandId) > list.Order(target)
                 && list.Step(step.CommandId) is { } later && later.NamedFaces.Any(face => lost(face, later.OnEdges))) is { } reader)
             return $"The {reader.Name} '{reader.CommandId}'";
-        if (document.Datums.FirstOrDefault(datum => Reads(datum.Reference)) is { } plane)
+        if (document.Datums.FirstOrDefault(datum => list.Order(datum.Id) > list.Order(target) && Reads(datum.Reference)) is { } plane)
             return $"The plane '{plane.Id}'";
-        if (document.Sketches.FirstOrDefault(sketch => sketch.References.Any(reference => Reads(reference.Target))) is { } drawn)
+        if (document.Sketches.FirstOrDefault(sketch => sketch.References.Any(reference => list.Order(reference.Id) > list.Order(target) && Reads(reference.Target))) is { } drawn)
             return $"The sketch '{drawn.Id}'";
         return FaceReaders.Record(document, Reads);
     }
 
     // The faces that a reader cannot keep. With a new "keep", each face of the body and of the hollow goes to the other side of the wall. A side that
-    // opens keeps its name on the rim only, so a reader of the side would read the rim. And a face can leave: a name that is no face of the step now
+    // opens or closes keeps its name, but the face goes to the rim or comes back from it. And a face can leave: a name that is no face of the step now
     // does not count, and when the present hollow cannot be made, each face of the body or of the hollow can be such a face.
     private static Func<FaceTag, bool, bool> Lost(Document document, KernelWalk walk, HollowBodyCommand old, HollowBodyCommand hollow, KernelSolid before, KernelSolid after)
     {
@@ -107,9 +107,10 @@ public sealed class SetHollowCommandHandler : ICommandHandler, ICommandEncoder
         var now = HollowShape.Of(old, walk).Shape?.Solid(document.DocumentId, old) is { } present ? KernelProjection.Tags(present) : null;
         var body = KernelProjection.Tags(before);
         HashSet<Guid> features = [old.CommandId, .. body.Select(tag => tag.Feature)];
-        var opened = HollowShape.Opened(hollow, walk).Except(HollowShape.Opened(old, walk)).ToHashSet(StringComparer.Ordinal);
+        var turned = HollowShape.Opened(hollow, walk).ToHashSet(StringComparer.Ordinal);
+        turned.SymmetricExceptWith(HollowShape.Opened(old, walk));
         return (tag, edge) => features.Contains(tag.Feature) && (hollow.Keep != old.Keep
-            || (!edge && (opened.Contains(tag.Element) || (!made.Contains(tag) && (now?.Contains(tag) ?? (tag.Feature == old.CommandId || body.Contains(tag)))))));
+            || (!edge && (turned.Contains(tag.Element) || (!made.Contains(tag) && (now?.Contains(tag) ?? (tag.Feature == old.CommandId || body.Contains(tag)))))));
     }
 
     private static Task<CommandHandlerResult> Failure(string code, string message)
