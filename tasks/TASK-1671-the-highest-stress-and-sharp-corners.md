@@ -1,7 +1,7 @@
 ---
 id: 1671
 title: The stress at one place has an error, and a sharp corner has no number
-status: Active
+status: Done
 phase: S8.6
 opened: 2026-12-26
 depends-on: [0819]
@@ -57,10 +57,11 @@ Row S8.6 of `docs/design/order.md`. The calculation of a cut solid gives the str
 
 - 2026-12-26: The code, its tests and the long cases hold.
 - 2026-12-26: The review found a false number at a shallow groove inside one brick. The correction compares the turn of two faces with their distance. Four small forms are tests.
+- 2026-12-26: The second look found the same for a groove with a turn of 8 to 10 degrees. Its turn is now in the error, and the groove is a test.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.811
 
 ## Method
 

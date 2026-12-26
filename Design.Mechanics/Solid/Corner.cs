@@ -62,8 +62,9 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
     private const double LargestRatio = 2.5;
     private const double Safety = 1.25;
 
-    // A shallow form with a slope of s raises the stress by up to 2 s, and the push that the stress does not hold there is only s of it.
+    // The flat pieces of a round side lose a push of s, their slope, and raise the stress by up to 2 s. A narrow groove raises it by up to 5.2 s, and its two sides turn by 2 s (ADR-0835).
     private const double RiseOverPush = 2;
+    private const double RiseOverTurn = 3;
 
     // Section B6: a stress that still grows by more than 20 % at the last step is a sharp corner, or a form that the bricks do not see
     // well. PlaceFault knows which one, thus this reason never asks to round a place that is round already.
@@ -96,6 +97,7 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
         private readonly Vector3D middleMm;
         private readonly double radiusMm;
         private readonly double lowestMm;
+        private readonly double highestMm;
 
         public Face(SurfacePoint[] points)
         {
@@ -103,6 +105,7 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
             middleMm = points.Aggregate(new Vector3D(0, 0, 0), (sum, point) => sum + point.PlaceMm) * (1.0 / points.Length);
             radiusMm = points.Max(point => (point.PlaceMm - middleMm).Length());
             lowestMm = points.Min(point => point.PlaceMm.Dot(Outward));
+            highestMm = points.Max(point => point.PlaceMm.Dot(Outward));
         }
 
         public SurfacePoint[] Points { get; }
@@ -117,16 +120,21 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
             return middle.Length() <= reachMm + radiusMm && middle.Dot(from.Outward) + radiusMm > inFrontMm && Points.Any(there => there.PlaceMm - from.PlaceMm is var way
                 && way.Length() <= reachMm && way.Dot(from.Outward) > inFrontMm && way.Dot(Outward) < -inFrontMm);
         }
+
+        // The lip of a groove: a face with nearly the same direction, and the place is under it. The wall of a round hole has none.
+        public bool IsLipOf(SurfacePoint from, double reachMm, double inFrontMm) =>
+            highestMm - from.PlaceMm.Dot(Outward) > inFrontMm && Outward.Dot(from.Outward) >= SameDirection && (middleMm - from.PlaceMm).Length() <= reachMm + radiusMm
+            && Points.Any(there => there.PlaceMm - from.PlaceMm is var way && way.Length() <= reachMm && way.Dot(Outward) > inFrontMm);
     }
 
     private readonly record struct Reading(SymmetricMatrix First, SymmetricMatrix Second, SymmetricMatrix Third, double RestMPa)
     {
         public double SizeMPa => new PointStress(default, Third, 0).SizeMPa;
-        public double FirstStep => Size(Second, First);
+        public double FirstGridStep => Size(Second, First);
         public double LastStep => Size(Third, Second);
 
         // The error with the slowest order that the grids can have, thus it needs no order.
-        public double SlowestErrorMPa => Safety / (SmallestRatio - 1) * Math.Max(FirstStep, LastStep) + RestMPa;
+        public double SlowestErrorMPa => Safety / (SmallestRatio - 1) * Math.Max(FirstGridStep, LastStep) + RestMPa;
     }
 
     // The stress at a point of the surface of the finest grid, or null with its reason.
@@ -177,12 +185,13 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
         var rest = Size(fields[2].Raw(point.Brick, point.PlaceMm), stresses[2]);
         if (pushMPa(point) is { } push)
             rest += RiseOverPush * (stresses[2] * point.Outward - push).Length();
+        rest += RiseOverTurn * TurnOfAGroove(point) * new PointStress(default, stresses[2], 0).SizeMPa;
         return new(stresses[0], stresses[1], stresses[2], rest);
     }
 
     private static PointStress? Judge(SurfacePoint point, Reading reading, double largestMPa, out SolidFault? fault)
     {
-        var (firstStep, lastStep) = (reading.FirstStep, reading.LastStep);
+        var (firstStep, lastStep) = (reading.FirstGridStep, reading.LastStep);
         var ratio = firstStep / lastStep;
         var isSmall = Math.Max(firstStep, lastStep) <= SmallStep * largestMPa;
         var grows = reading.SizeMPa > GrowthOfACorner * new PointStress(default, reading.Second, 0).SizeMPa;
@@ -201,13 +210,27 @@ public sealed class StressStudy(IReadOnlyList<Grid> grids, IReadOnlyList<double[
         var second = grid.CopyBefore(point.Brick, grids[1]);
         if (second >= 0 && grids[1].CopyBefore(second, grids[0]) is >= 0 and var first && nearSupport?.Invoke(first) is { } fault)
             return fault;
-        var size = grid.SizeMm(point.Brick);
-        var brick = Math.Max(size.X, Math.Max(size.Y, size.Z));
-        var seen = grid.NodesOf(point.Brick).SelectMany(grid.CopiesWith).Distinct().SelectMany(copy => faces.Value[copy]).Where(other =>
+        var (brick, near) = Around(point);
+        var seen = near.Where(other =>
             other.Sees(point, brick * Math.Min(1, SmallestRadiusOfBrick * ((other.Outward - point.Outward).Length() - TurnOfAFlatPiece)), InFront * brick)).Select(other => other.Outward).ToList();
         // A face with a direction between the two makes the place round: the bricks are too large for it, and nobody has to round it.
         return seen.Select(other => (SolidFault?)(other.Dot(point.Outward) >= SameDirection || seen.Any(between =>
             Math.Min(between.Dot(point.Outward), between.Dot(other)) > other.Dot(point.Outward) + Between) ? SolidFault.StressNotAccurate : SolidFault.SharpCorner)).Min();
+    }
+
+    // The largest difference of two directions in a groove at the place, or 0 where there is no groove. PlaceFault takes a turn of 8 degrees for a flat piece of a round side.
+    // A lip nearer than one brick shows that it is not one, and that the grids do not see the form.
+    private double TurnOfAGroove(SurfacePoint point)
+    {
+        var (brick, near) = Around(point);
+        Vector3D[] sides = [point.Outward, .. near.Where(other => other.Sees(point, brick * Math.Min(1, SmallestRadiusOfBrick * (other.Outward - point.Outward).Length()), InFront * brick)).Select(other => other.Outward)];
+        return sides.Length > 1 && near.Any(other => other.IsLipOf(point, brick, InFront * brick)) ? sides.Max(one => sides.Max(other => (one - other).Length())) : 0;
+    }
+
+    private (double BrickMm, IEnumerable<Face> Near) Around(SurfacePoint point)
+    {
+        var size = grids[2].SizeMm(point.Brick);
+        return (Math.Max(size.X, Math.Max(size.Y, size.Z)), grids[2].NodesOf(point.Brick).SelectMany(grids[2].CopiesWith).Distinct().SelectMany(copy => faces.Value[copy]));
     }
 
     private static double Size(SymmetricMatrix one, SymmetricMatrix other)

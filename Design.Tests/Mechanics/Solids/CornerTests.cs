@@ -107,17 +107,18 @@ public sealed class CornerTests
     }
 
     // None of the three grids sees the hole or the groove: they agree on a stress without it. Neither is a sharp corner, so nobody is told to round it. The groove has sides of 20 degrees
-    // and a round bottom, or no round bottom, or it is a part of a circle: its true stress is 1.4 times that of the bar or more.
+    // and a round bottom, or no round bottom, or it is a part of a circle: its true stress is 1.4 times that of the bar or more, and at least 1.3 times for the groove with a turn of 8 degrees.
     [Theory]
     [InlineData("hole")]
     [InlineData("groove")]
     [InlineData("groove, not round")]
     [InlineData("arc")]
+    [InlineData("groove of 8 degrees")]
     public void A_form_smaller_than_a_brick_takes_the_number_away(string form)
     {
         (double, double)[] Arc(double radius, double bottom, int from, int to, int sides) => [.. Enumerable.Range(0, sides + 1).Select(side => (from + (to - from) * side / (double)sides) * Math.PI / 180)
             .Select(angle => (7.7 + radius * Math.Sin(angle), bottom + radius - radius * Math.Cos(angle)))];
-        var groove = form switch { "groove" => [(7.9, 3), .. Arc(0.117, 2.935, 20, -20, 8), (7.5, 3)], "groove, not round" => [(7.92, 3), (7.7, 2.92), (7.48, 3)], "arc" => Arc(0.3, 3 - 0.3 * (1 - Math.Cos(Math.PI / 9)), 20, -20, 8), _ => Array.Empty<(double, double)>() };
+        var groove = form switch { "groove" => [(7.9, 3), .. Arc(0.117, 2.935, 20, -20, 8), (7.5, 3)], "groove, not round" => [(7.92, 3), (7.7, 2.92), (7.48, 3)], "groove of 8 degrees" => [(7.95, 3), (7.71, 2.983218), (7.7, 2.982868), (7.69, 2.983218), (7.45, 3)], "arc" => Arc(0.3, 3 - 0.3 * (1 - Math.Cos(Math.PI / 9)), 20, -20, 8), _ => Array.Empty<(double, double)>() };
         (double, double)[][] loops = [[(0, 0), (10, 0), (10, 3), .. groove, (0, 3)], .. form == "hole" ? new[] { Arc(0.05, 1.65, 360, 0, 16)[1..] } : []];
         var bar = Shapes.Pulled(loops, 4, None, Axes[0], Axes[1]);
         Grid[] grids = [new([0, 3, 6, 10], [0, 3], [0, 4], bar), null!, null!];
