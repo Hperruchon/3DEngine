@@ -1911,3 +1911,12 @@ Seven machines move as in the calculation in the air, within 2 mrad. The review 
 Local on Windows, and no full quick check on this branch. Not verified: Linux, Arm, Android.
 
 New tests: 11. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.797 — MuJoCo judges our motion on the floor (S7.11, TASK-1672)
+
+The program `eng/mujoco-judge` has the mode `ground`. It calculates 16 motions of one free body on a flat floor, and `eng/judges/cases/ground/` keeps the numbers. Each one agrees with our run
+within 5 % of the largest move and speed; the largest difference is 2.8 %. No code of the engine changed. A bounce with a friction above 0.1 is not compared: MuJoCo misses the closed formula there, and our run gives it (R-0706).
+
+What is missing: the stops, the springs, the losses, the ranges, the motors and the walk. One box on its corner gets no number (R-0707). Proofs, on Windows only.
+
+New tests: 19. New diagnostic codes: none. Open findings: none.

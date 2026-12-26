@@ -1,7 +1,7 @@
 ---
 id: 1672
 title: An outside judge for the motion on the floor
-status: Active
+status: Done
 phase: S7.11
 opened: 2026-12-26
 depends-on: [1624, 1652]
@@ -47,6 +47,10 @@ The push of the floor is compared through the speeds. A motion for which our run
 
 - 2026-12-26: the program has the mode `ground`, and 16 motions agree. The largest difference is 0.56 of the margin (the table, 2.8 %). No code of the engine changed.
 - 2026-12-26: two findings went to the register: MuJoCo misses the closed formula in a bounce with much friction (R-0706), and one box on a corner gets no number (R-0707).
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.798
 
 ## Method
 

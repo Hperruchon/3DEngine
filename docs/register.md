@@ -167,14 +167,10 @@ The exact kernel can give two corners that are one place in double: a ball joine
 reads the faces beside a wheel with no edge, so it does not throw. In `CheckMotion` this ball stops earlier with "not verified". Nobody knows if another body can throw there.
 Exit: `SolidShape` leaves out such an edge or gives a word for it, with a test.
 
-## Accepted compromises
-
-These are conditions that the project keeps permanently and by decision. They do not age.
-
 ### R-0706 · MuJoCo cannot judge a bounce with much friction
 - class: question
 - opened: 2026-12-26
-- due: 2027-06-24
+- due: 2027-03-26
 - extended: no
 - refs: S7.11, TASK-1672, `docs/design/sheets/sol-chocs-marche.md` section 8
 A box that bounces on a corner with a friction of 0.2 differs by 7 % from MuJoCo. With 0.05 or no friction the difference is below 2 %. A ball that slides in its bounce has a closed formula: 1.522 m/s at a
@@ -191,6 +187,10 @@ Exit: a judge that is not MuJoCo compares the box that bounces with a friction o
 A box of 40 x 50 x 30 mm falls 100 mm on one corner, turned by 35 degrees, with a friction of 0.5 or more and no bounce. The run ends with `NotSettled`. The last change of its numbers is below 0.1 % of the largest
 value, but it is not smaller than the change before it. From 80 mm the same box gets its numbers. The word is "not verified", so no false "good" comes from it.
 Exit: the run gives a number for this box, or `docs/limits.md` names the case.
+
+## Accepted compromises
+
+These are conditions that the project keeps permanently and by decision. They do not age.
 
 ### R-0095 · A pose check of mesh bodies holds the Document for about 40 s for each pose
 - class: risk
