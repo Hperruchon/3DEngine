@@ -239,7 +239,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
 - `CheckStrength` gives how far a whole part bends (ADR-0837). It never says "good": no answer gives the highest stress yet, and nobody gives the largest permitted bend. It uses the softest material of the
   sheet in all directions. The model with layers (S8.7) is calculated, and no program uses it before S8.14. An unknown print direction makes the part 2 to 5 % softer than its
-  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force.
+  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). For the bend of a whole part, a coarse grid compares each instant (ADR-0837). A shock of a joint gives no force.
   Each joint follows its order exactly: `CheckMotion` tells if a motor cannot.
 - The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
   assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".

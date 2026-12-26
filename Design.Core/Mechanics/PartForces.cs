@@ -30,6 +30,9 @@ public sealed record PartForces(IReadOnlyList<PartInstant> Instants, ValueState 
 {
     private const double MmPerM = 1000;
 
+    // Each instant of the motion. Instants are those for the stress, and they can miss the one with the largest bend: a moment about the centre of mass is not the one at a support.
+    public required IReadOnlyList<PartInstant> All { get; init; }
+
     // centre: the centre of mass of the part, in m in its frame. For each measure of an instant, the first instant with the largest number stays: at most ten instants. The operations have
     // one result on each device, so the instants are the same there. Null when nobody knows one force at one instant, since this instant can be the worst one.
     public static PartForces? Of(int part, Vector3D centre, IReadOnlyList<MachineInstant> motion)
@@ -65,7 +68,7 @@ public sealed record PartForces(IReadOnlyList<PartInstant> Instants, ValueState 
                 else if (sizes[size] > most[size].Size)
                     most[size] = (sizes[size], instants.Count - 1);
         }
-        return motion.Count == 0 ? null : new([.. most.Select(one => one.Instant).Distinct().Order().Select(instant => instants[instant])], status);
+        return motion.Count == 0 ? null : new([.. most.Select(one => one.Instant).Distinct().Order().Select(instant => instants[instant])], status) { All = instants };
     }
 
     // Each component of the forces and of the moments about the centre, and the sum of the forces. Two opposite forces pull the part, so the signs do not count. Then the three

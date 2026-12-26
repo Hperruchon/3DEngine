@@ -31,7 +31,7 @@ public sealed class Brep
         => (Vertices, Edges, Faces, Shells, Valid) = (vertices, edges, faces, shells, valid);
 
     // Each polygon of the solid as a ring of vertices, where each edge has each vertex that lies on it: two polygons that touch then have the same edges.
-    public static (List<Vector3R> Vertices, List<List<int>> Rings) Rings(KernelSolid solid)
+    public static (List<Vector3R> Vertices, List<List<int>> Rings) Rings(KernelSolid solid, CancellationToken stop = default)
     {
         ArgumentNullException.ThrowIfNull(solid);
 
@@ -67,6 +67,7 @@ public sealed class Brep
             var split = new List<int>();
             for (var i = 0; i < ring.Count; i++)
             {
+                stop.ThrowIfCancellationRequested();
                 var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
                 split.Add(a);
                 split.AddRange(Between(vertices, rounded, byX, xs, a, b));

@@ -26,14 +26,15 @@ internal sealed record WholePart(
     // Fault is a fault that needs more memory than the caller gave: another device can have an answer.
     public sealed record Bend(ResultLine Line, SelfCheck? Check, SolidFault? NeedsMemory);
 
-    // The line about the bend, at the worst of the loads. The mass is the one of the high density, or atLeastKg when that is more. tell: how many grids have an answer.
-    public Bend Of(IReadOnlyList<PartLoad> loads, double? atLeastKg, long mostBytes, Action<int> tell, CancellationToken stop)
+    // The line about the bend, at the load that moves the part the most. A coarse grid finds this load, and three grids then study it. The mass is the one of the high density, or atLeastKg when
+    // that is more. tell: how many of the three grids have an answer.
+    public Bend Of(IReadOnlyList<PartLoad> loads, double atLeastKg, long mostBytes, Action<int> tell, CancellationToken stop)
     {
         static Bend None(string reason, SolidFault? needsMemory = null) => new(new(StrengthWords.Bend, Verdict.NotVerified, reason, []), null, needsMemory);
         if (Soft() is not var (stiffness, contraction))
             return None(BendingWords.MissingValue);
 
-        var (vertices, rings) = Brep.Rings(Solid);
+        var (vertices, rings) = Brep.Rings(Solid, stop);
         ClosedSolid solid;
         try
         {
@@ -44,57 +45,55 @@ internal sealed record WholePart(
             return None(StrengthWords.NotClosed);
         }
 
-        var density = Math.Max(Matter.Density.High!.Value * 1e-9, (atLeastKg ?? 0) / solid.VolumeMm3);
+        var density = Math.Max(Matter.Density.High!.Value * 1e-9, atLeastKg / solid.VolumeMm3);
         var faces = Held.Select(face => face.Face).Concat(loads.SelectMany(load => load.Forces).Select(FaceOf)).Distinct().ToDictionary(tag => tag, tag => new PartFace(Solid, tag));
-        (GridStudy Study, PartLoad Load, double High)? worst = null;
-        var isBalanced = true;
-        for (var at = 0; at < loads.Count; at++)
+        var load = loads[0];
+        GridStudy? study = null;
+        SolidFault? fault = null;
+        try
         {
-            var (load, before) = (loads[at], 3 * at);
-            GridStudy? study;
-            SolidFault? fault;
-            try
+            var coarse = loads.Count == 1 ? [0] : GridStudy.Compare(solid, [.. loads.Select(one => (Func<Grid, SolidQuestion>)(grid => Ask(one, grid)))], mostBytes, Environment.ProcessorCount, out fault, stop);
+            if (coarse is not null)
             {
-                study = GridStudy.Of(solid, Ask, mostBytes, Environment.ProcessorCount, out fault, stop, grids => tell(before + grids));
+                load = loads[Enumerable.Range(0, loads.Count).MaxBy(at => coarse[at])];
+                study = GridStudy.Of(solid, grid => Ask(load, grid), mostBytes, Environment.ProcessorCount, out fault, stop, tell);
             }
-            catch (FaceNotFoundException)
-            {
-                return None(StrengthWords.FaceNotFound);
-            }
-
-            if (study is null)
-                return None(StrengthWords.Of(fault!.Value), fault is SolidFault.TooLarge or SolidFault.NotOrderly or SolidFault.TooThinForTheGrid or SolidFault.TooNearALine or SolidFault.TooRough or SolidFault.TooManyFaces ? fault : null);
-            if (study.LargestTurn() >= LargestTurn)
-                return None(StrengthWords.LargeBend);
-            if (load.TurnRate is null)
-            {
-                Vector3D[] given = [.. load.Forces.Select(force => force.ForceN), load.WeightNPerKg * (density * solid.VolumeMm3)];
-                var left = study.Finest.SupportsN.SelectMany(force => force).Aggregate(Sum(given), (sum, force) => sum + force);
-                isBalanced = isBalanced && left.Length() <= Balance * given.Sum(force => force.Length());
-            }
-            if (study.LargestMm[2] + study.ErrorMm is var high && !(high <= worst?.High))
-                worst = (study, load, high);
-
-            SolidQuestion Ask(Grid grid) => new(grid, stiffness, contraction,
-                [.. Held.Select(face => new SolidSupport(face.Kind, On(grid, faces[face.Face])))],
-                [.. load.Forces.Select(force => new SpreadLoad(On(grid, faces[FaceOf(force)]), force.ForceN, force.MomentNmm, force.PlaceMm))])
-            {
-                Free = load.TurnRate is { } turn ? new(density, turn) : null,
-                WeightNPerMm3 = load.WeightNPerKg * density,
-            };
+        }
+        catch (FaceNotFoundException)
+        {
+            return None(StrengthWords.FaceNotFound);
         }
 
-        var (its, its_load, most) = worst!.Value;
+        if (study is null)
+            return None(StrengthWords.Of(fault!.Value), fault is SolidFault.TooLarge or SolidFault.NotOrderly or SolidFault.TooThinForTheGrid or SolidFault.TooNearALine or SolidFault.TooRough or SolidFault.TooManyFaces ? fault : null);
+        if (study.LargestTurn() >= LargestTurn)
+            return None(StrengthWords.LargeBend);
+        SelfCheck? check = null;
+        if (load.TurnRate is null)
+        {
+            Vector3D[] given = [.. load.Forces.Select(force => force.ForceN), load.WeightNPerKg * (density * solid.VolumeMm3)];
+            var left = study.Finest.SupportsN.SelectMany(force => force).Aggregate(Sum(given), (sum, force) => sum + force);
+            check = new(StrengthWords.SupportsBalance, left.Length() <= Balance * given.Sum(force => force.Length()));
+        }
+
+        SolidQuestion Ask(PartLoad one, Grid grid) => new(grid, stiffness, contraction,
+            [.. Held.Select(face => new SolidSupport(face.Kind, On(grid, faces[face.Face])))],
+            [.. one.Forces.Select(force => new SpreadLoad(On(grid, faces[FaceOf(force)]), force.ForceN, force.MomentNmm, force.PlaceMm))])
+        {
+            Free = one.TurnRate is { } turn ? new(density, turn) : null,
+            WeightNPerMm3 = one.WeightNPerKg * density,
+        };
+
         List<ResultNumber> numbers =
         [
-            new(StrengthWords.Movement, its.LargestMm[2], "mm"), new(StrengthWords.GridError, its.ErrorMm, "mm"), new(StrengthWords.MovementHigh, most, "mm"),
-            new(StrengthWords.Coarse, its.LargestMm[0], "mm"), new(StrengthWords.Middle, its.LargestMm[1], "mm"), new(StrengthWords.Fine, its.LargestMm[2], "mm"),
-            new(StrengthWords.PlaceX, its.PlaceMm.X, "mm"), new(StrengthWords.PlaceY, its.PlaceMm.Y, "mm"), new(StrengthWords.PlaceZ, its.PlaceMm.Z, "mm"),
-            new(StrengthWords.Force, its_load.Forces.Sum(force => force.ForceN.Length()), "N"), new(StrengthWords.Weight, its_load.WeightNPerKg.Length() * density * solid.VolumeMm3, "N"),
+            new(StrengthWords.Movement, study.LargestMm[2], "mm"), new(StrengthWords.GridError, study.ErrorMm, "mm"), new(StrengthWords.MovementHigh, study.LargestMm[2] + study.ErrorMm, "mm"),
+            new(StrengthWords.Coarse, study.LargestMm[0], "mm"), new(StrengthWords.Middle, study.LargestMm[1], "mm"), new(StrengthWords.Fine, study.LargestMm[2], "mm"),
+            new(StrengthWords.PlaceX, study.PlaceMm.X, "mm"), new(StrengthWords.PlaceY, study.PlaceMm.Y, "mm"), new(StrengthWords.PlaceZ, study.PlaceMm.Z, "mm"),
+            new(StrengthWords.Force, load.Forces.Sum(force => force.ForceN.Length()), "N"), new(StrengthWords.Weight, load.WeightNPerKg.Length() * density * solid.VolumeMm3, "N"),
         ];
-        if (its_load.Time is { } time)
+        if (load.Time is { } time)
             numbers.AddRange([new(StrengthWords.Instant, time, "s"), new(StrengthWords.Instants, loads.Count, "1")]);
-        return new(new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NoLimit, numbers), its_load.TurnRate is null ? new(StrengthWords.SupportsBalance, isBalanced) : null, null);
+        return new(new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NoLimit, numbers), check, null);
     }
 
     // The softest material that the sheet permits: the low side in shear and in volume. A part of another material in the ranges takes less work from the same forces.

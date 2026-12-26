@@ -61,7 +61,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
     // stop ends the calculation with an exception.
     public static GridStudy? Of(ClosedSolid solid, Func<Grid, SolidQuestion> ask, long mostBytes, int threads, out SolidFault? fault, CancellationToken stop = default, Action<int>? tell = null)
     {
-        var first = FirstGrid.Of(solid);
+        var first = FirstGrid.Of(solid, stop);
         var finest = Grid.Halved(Grid.Halved(first));
         List<ThinMaterial.Wall>? walls = null;
         var questions = new List<SolidQuestion>();
@@ -105,6 +105,41 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
                 questions.Clear();
                 answers.Clear();
             }
+        }
+    }
+
+    // The largest movement of one part for each of many questions about it, all on one grid with few bricks. It has no error, thus it only says which question gets a study: it needs about one
+    // hundredth of the time. When one question has no answer, none has one.
+    public static double[]? Compare(ClosedSolid solid, IReadOnlyList<Func<Grid, SolidQuestion>> asks, long mostBytes, int threads, out SolidFault? fault, CancellationToken stop = default)
+    {
+        fault = null;
+        for (var lines = FirstGrid.Of(solid, stop); ; lines = Grid.Halved(lines))
+        {
+            if (lines.Aggregate((double)BytesOfBrick, (bytes, along) => bytes * along.Length) > mostBytes)
+            {
+                fault ??= SolidFault.TooLarge;
+                return null;
+            }
+            var grid = new Grid(lines[0], lines[1], lines[2], solid, stop: stop);
+            fault = grid.Fault;
+            if (fault is SolidFault.TooThinForTheGrid or SolidFault.TooNearALine or SolidFault.TooRough or SolidFault.TooManyFaces)
+                continue;
+            var largest = new double[asks.Count];
+            for (var at = 0; at < asks.Count; at++)
+            {
+                stop.ThrowIfCancellationRequested();
+                var question = asks[at](grid);
+                if (BytesOf(question, threads) + BytesOfWaste > mostBytes)
+                    fault = SolidFault.TooLarge;
+                else if (question.Answer(threads, out fault) is { } answer)
+                {
+                    largest[at] = Largest(grid, answer.MovementsMm).Mm;
+                    fault = largest[at] > 0 && LetsGo(question, answer) ? SolidFault.LetsGoInPart : null;
+                }
+                if (fault is not null)
+                    return null;
+            }
+            return largest;
         }
     }
 

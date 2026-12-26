@@ -52,6 +52,7 @@ A person or an agent asks how far a whole part bends and if it breaks, and both 
 
 ## Progress
 - 2026-12-26: the question, the query, its tests and the documents.
+- 2026-12-26: the review found four faults. The bend uses the worst of all instants, a stop ends the reading of the part, and two new lines tell a joint with no motor and a force on a held face.
 
 ## Outcome
 Status: Active

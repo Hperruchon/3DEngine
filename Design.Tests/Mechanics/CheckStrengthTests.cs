@@ -11,6 +11,7 @@ using Design.Core.Hosting;
 using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Core.Queries;
+using Design.Kernel;
 using Design.Mechanics;
 using Design.Mechanics.Solid;
 using Design.Values;
@@ -35,9 +36,9 @@ public sealed class CheckStrengthTests : IDisposable
 
     private static readonly string[] Strong = [Value("strengthInPlane", "30", "40", "MPa"), Value("strengthAcross", "20", "30", "MPa"), Value("strengthSlip", "10", "20", "MPa")];
 
-    private static async Task<Guid> Bar(Project project, string[]? values = null, string? grams = null)
+    private static async Task<Guid> Bar(Project project, string[]? values = null, string? grams = null, int length = (int)Length)
     {
-        var bar = await project.Box((0, 0, 0), ((int)Length, (int)Width, (int)Height), grams);
+        var bar = await project.Box((0, 0, 0), (length, (int)Width, (int)Height), grams);
         if (values is not [])
             await project.Do(new SetBodyMaterialCommand { BodyId = bar, MaterialId = await project.Sheet("material", values ?? [.. Stiff, .. Strong]), Filling = "full" });
         return bar;
@@ -126,6 +127,29 @@ public sealed class CheckStrengthTests : IDisposable
         }
     }
 
+    // A load of 1 kg goes slowly along a bar, from x = 5 to x = 90 mm. The bend is the largest at the end of the way, where the moment about the middle of the bar is not the largest: at the start
+    // it is 45 N.mm for each N, and 40 at the end. The second way: the force of the face goes along the bar as an even one and one that grows, and the slip is the one of a beam.
+    [Fact]
+    public async Task A_Load_That_Goes_Along_The_Bar_Counts_At_Its_Worst_Place()
+    {
+        var project = new Project();
+        var (bar, load) = (await Bar(project, length: 60), await project.Box((0, 0, -10), (10, 30, 10), "1000"));
+        var joint = await project.Join(JointRecord.Slider, bar, "+x", load);
+        var motion = await project.Motion([bar], $"[{{'do':'moveBy','axis':'joint:{joint}','by':'45','unit':'mm','in':'10'}}]");
+        var answer = await Answer(project, await Ask(project, bar, Fixed(bar), $"[{Face(bar, "-z")},\"joint\":\"{joint}\"}}]", motion));
+
+        double force = FreeFall.Gravity, own = 0.0225 * FreeFall.Gravity, stiff = E * Width * Height * Height * Height / 12, slip = 5.0 / 6 * Width * Height * E / 2;
+        var wanted = ((force + own) / 8 * 216000 + 0.35 * force * 20 * 3600) / stiff + (force * 50 + own * 30) / slip;
+        Assert.InRange(Number(answer, StrengthWords.MovementHigh) / wanted, 0.995, 1.03);
+        Assert.InRange(Number(answer, StrengthWords.Instant), 9.9, 10);
+        Assert.Contains(StrengthWords.NoMotor, answer.Lines.Select(line => line.Reason));
+    }
+
+    // The part is read before its first grid, and a part with many holes needs seconds there. Each edge asks for the stop.
+    [Fact]
+    public void A_Stop_Ends_The_Reading_Of_The_Part()
+        => Assert.Throws<OperationCanceledException>(() => Brep.Rings(KernelSolid.Box(Guid.NewGuid(), 40, 30, 10), new(canceled: true)));
+
     public static TheoryData<string> Causes => [.. Faults.Keys];
 
     private static readonly Dictionary<string, Func<Project, Task<(Guid Check, string Reason, bool HasBend)>>> Faults = new()
@@ -140,15 +164,17 @@ public sealed class CheckStrengthTests : IDisposable
         ["a joint of another part"] = async its => await Moving(its) is var (bar, load, joint, motion) && await its.Box((0, 0, -60), (20, 10, 10)) is var third
             && await its.Join(JointRecord.Fixed, load, "-z", third) is var other
             ? (await Ask(its, bar, Fixed(bar), $"[{Face(bar, "-z")},\"joint\":\"{other}\"}}]", motion), StrengthWords.JointOfAnotherPart, false) : default,
+        ["a joint that nothing holds"] = async its => await Moving(its, kind: JointRecord.Slider) is var (bar, _, _, motion) ? (await Ask(its, bar, Fixed(bar), motion: motion), StrengthWords.NoMotor, true) : default,
+        ["a force on the held face"] = async its => await Bar(its) is var bar ? (await Ask(its, bar, Fixed(bar), Pull(bar, "-x", -50)), StrengthWords.ForceOnHeldFace, true) : default,
         ["a load with no mass"] = async its => await Moving(its, null) is var (bar, _, _, motion) ? (await Ask(its, bar, Fixed(bar), motion: motion), MachineWords.NoMass, false) : default,
     };
 
-    private static async Task<(Guid Bar, Guid Load, Guid Joint, Guid Motion)> Moving(Project its, string? grams = "100")
+    private static async Task<(Guid Bar, Guid Load, Guid Joint, Guid Motion)> Moving(Project its, string? grams = "100", string kind = JointRecord.Fixed)
     {
         var (bar, load) = (await Bar(its), await its.Box((0, 0, -10), (40, 30, 10), grams));
         if (grams is not null)
             await its.Do(new SetBodyMaterialCommand { BodyId = load, MaterialId = await its.Sheet("material", Stiff), Filling = "full" });
-        var joint = await its.Join(JointRecord.Fixed, bar, "-z", load);
+        var joint = await its.Join(kind, bar, "-z", load);
         return (bar, load, joint, await its.Motion([bar]));
     }
 

@@ -11,6 +11,7 @@ using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Kernel;
 using Design.Mechanics;
+using Design.Mechanics.Motion;
 using Design.Mechanics.Solid;
 using Design.Values;
 
@@ -98,7 +99,7 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
 
         var (matter, missing) = CheckBendingQueryHandler.MatterOf(document, body);
         // A weighed part can hold more than its plastic, such as nuts. The larger of the two masses counts.
-        var weighed = GetInertiaQueryHandler.Read(document, backend, body).Matter.Typed?.Range.High / 1000;
+        var weighed = GetInertiaQueryHandler.TypedMass(document, body)?.Range.High / 1000;
         var place = Placements.Of(body);
         inputs.Add(body.GeometryKey.ToString());
         foreach (var number in new[] { place.Dx, place.Dy, place.Dz, place.Qw, place.Qx, place.Qy, place.Qz })
@@ -153,13 +154,15 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
         var canCalculate = lines.Count == 0;
         if (faces.Forces.Count == 0)
             lines.Add(Line(StrengthWords.Load, StrengthWords.NoForce));
+        if (IsOnHeld(faces, faces.Forces.Select(force => force.Face)))
+            lines.Add(Line(StrengthWords.Load, StrengthWords.ForceOnHeldFace));
         if (!canCalculate)
             return Answer(lines, matter);
 
         var on = faces.Forces.ToDictionary(force => force.Face.ToString(), force => (FaceTag?)force.Face);
         PartLoad load = new(null, [.. faces.Forces.Select(force => new PartForce(force.Face.ToString(), new WholePart.PartFace(solid, force.Face).MiddleMm, force.ForceN, default))],
             new(0, 0, -FreeFall.Gravity), null);
-        return Bend(lines, new(solid, matter!, faces.Held, on), [load], weighed, tell, stop);
+        return Bend(lines, new(solid, matter!, faces.Held, on), new([load], weighed ?? 0, null), tell, stop);
     }
 
     private CalculationAnswer InMotion(KernelSolid solid, CheckBendingQueryHandler.Matter? matter, string? missing, StrengthFaces faces, MachineReading reading, MotionOrders orders, int part, bool isHeld,
@@ -187,8 +190,12 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
         lines.AddRange(machine.Findings.Where(finding => finding.Best is not (Verdict.NotVerified or Verdict.Good)).Select(finding => finding.Kind).Distinct().Select(kind => Line(StrengthWords.Motion, kind)));
         Add(reading.Transmissions.Count > 0, StrengthWords.Motion, StrengthWords.Transmission);
         Add(reading.Floor is not null, StrengthWords.Motion, StrengthWords.Floor);
-        return canCalculate ? Bend(lines, new(solid, matter!, faces.Held, joints), on!.Loads, on.MassKg, tell, stop) : Answer(lines, matter);
+        Add(machine.Joints.Where((joint, at) => joint.Link.Kind != JointKind.Fixed && !machine.Motors.Any(motor => motor.Joint == at)).Any(), StrengthWords.Motion, StrengthWords.NoMotor);
+        Add(IsOnHeld(faces, joints.Values.OfType<FaceTag>()), StrengthWords.Load, StrengthWords.ForceOnHeldFace);
+        return canCalculate ? Bend(lines, new(solid, matter!, faces.Held, joints), on!, tell, stop) : Answer(lines, matter);
     }
+
+    private static bool IsOnHeld(StrengthFaces faces, IEnumerable<FaceTag> pushed) => faces.Held.Select(face => face.Face).Intersect(pushed).Any();
 
     private static List<ResultLine> Missing(CheckBendingQueryHandler.Matter? matter, string? missing, KernelSolid solid, FaceTag[] faces)
     {
@@ -196,11 +203,10 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
         return [.. matter is null ? [Line(StrengthWords.Material, missing!)] : Array.Empty<ResultLine>(), .. faces.All(there.Contains) ? [] : new[] { Line(StrengthWords.Part, StrengthWords.FaceGone) }];
     }
 
-    private CalculationAnswer Bend(List<ResultLine> lines, WholePart part, IReadOnlyList<PartLoad> loads, double? atLeastKg, CalculationProgress tell, CancellationToken stop)
+    private CalculationAnswer Bend(List<ResultLine> lines, WholePart part, MotionOnPart on, CalculationProgress tell, CancellationToken stop)
     {
-        var grids = 3 * loads.Count;
-        var bend = part.Of(loads, atLeastKg, MostBytes, done => tell(100.0 * done / grids, new([new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NotEnded,
-            [new(StrengthWords.GridsDone, done, "1"), new(StrengthWords.GridsInAll, grids, "1")])])), stop);
+        var bend = part.Of(on.Loads, on.MassKg, MostBytes, done => tell(100.0 * done / 3, new([new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NotEnded,
+            [new(StrengthWords.GridsDone, done, "1"), new(StrengthWords.GridsInAll, 3, "1")])])), stop);
         if (bend.NeedsMemory is not null && MostBytes < GridStudy.MostBytesOnPc)
             throw new CalculationRefused(new(DiagnosticCodes.StrengthMemory,
                 $"This part needs more than the {MostBytes / 1_000_000} MB that a calculation can take on this device. Open the project on the PC and start the calculation there. The project did not change."));

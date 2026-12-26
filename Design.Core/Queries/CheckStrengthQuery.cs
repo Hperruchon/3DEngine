@@ -33,12 +33,15 @@ public static class StrengthWords
     // The person gives no held face, or no force. With no force, the part bends under its own weight only.
     public const string NoHeldFace = "no-held-face", NoForce = "no-force";
 
+    // A force acts on a face that is held: what holds the face takes this force, and the bend shows nothing of it.
+    public const string ForceOnHeldFace = "force-on-held-face";
+
     // Why a motion gives no forces for this part.
     public const string FreeMachine = "free-machine", NotInTheMotion = "not-in-the-motion", MovesAndIsHeld = "moves-and-is-held", MassMissing = "mass-missing", JointWithNoFace = "joint-with-no-face",
         JointOfAnotherPart = "joint-of-another-part", ForceNotKnown = "force-not-known";
 
-    // What the forces of the motion leave out, when the machine has one.
-    public const string Transmission = "transmission", Floor = "floor";
+    // What the forces of the motion leave out, when the machine has one. NoMotor: the calculation follows the order of a joint, or holds it at its place, and nothing in the project does that.
+    public const string Transmission = "transmission", Floor = "floor", NoMotor = "no-motor";
 
     // The numbers. The first four are the largest movement on the finest of three grids, the error of the grids, their sum, and the one of each grid. Each is for the worst instant.
     public const string Movement = "movement", GridError = "grid-error", MovementHigh = "movement-high", Coarse = "coarse-grid", Middle = "middle-grid", Fine = "fine-grid",

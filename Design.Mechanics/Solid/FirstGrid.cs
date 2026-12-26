@@ -14,7 +14,7 @@ internal static class FirstGrid
     // A place where a round face turns back needs no line of its own beside another line. This is the part of the wanted brick.
     private const double Beside = 0.25;
 
-    public static double[][] Of(ClosedSolid solid)
+    public static double[][] Of(ClosedSolid solid, CancellationToken stop)
     {
         var size = solid.Most - solid.Least;
         var wanted = Math.Max(size.X, Math.Max(size.Y, size.Z)) / FewestAlong;
@@ -33,15 +33,18 @@ internal static class FirstGrid
             var near = ClosedSolid.Near * Math.Max(Math.Abs(place(solid.Least)), Math.Abs(place(solid.Most)));
             var fixedOnes = new List<double> { place(solid.Least), place(solid.Most) };
             Take(FlatPlaces(solid, place, near), Flattest);
-            Take(TurnedPlaces(solid, place, near), Beside);
+            Take(TurnedPlaces(solid, place, near, stop), Beside);
             fixedOnes.Sort();
             return [.. fixedOnes.Zip(fixedOnes.Skip(1)).SelectMany(pair => Enumerable.Range(0, Count(pair)).Select(part => pair.First + (pair.Second - pair.First) * part / Count(pair))), fixedOnes[^1]];
 
             void Take(IEnumerable<double> places, double apart)
             {
                 foreach (var one in places.Order())
+                {
+                    stop.ThrowIfCancellationRequested();
                     if (fixedOnes.TrueForAll(other => Math.Abs(one - other) >= apart * wanted))
                         fixedOnes.Add(one);
+                }
             }
 
             // Each brick is at most as long as the wanted one.
@@ -54,7 +57,7 @@ internal static class FirstGrid
         => solid.Triangles.Where(corners => corners.Max(place) - corners.Min(place) <= near).Select(corners => place(corners[0]));
 
     // Where the surface turns back: corners at one place, tied by edges, with each corner around them on one side.
-    private static IEnumerable<double> TurnedPlaces(ClosedSolid solid, Func<Vector3D, double> place, double near)
+    private static IEnumerable<double> TurnedPlaces(ClosedSolid solid, Func<Vector3D, double> place, double near, CancellationToken stop)
     {
         var beside = solid.Triangles.SelectMany(corners => corners.SelectMany(one => corners.Where(other => other != one).Select(other => (one, other)))).ToLookup(edge => edge.one, edge => edge.other);
         var seen = new HashSet<Vector3D>();
@@ -64,12 +67,15 @@ internal static class FirstGrid
                 continue;
             var (group, isAbove, isBelow) = (new List<Vector3D> { first }, false, false);
             for (var next = 0; next < group.Count; next++)
+            {
+                stop.ThrowIfCancellationRequested();
                 foreach (var other in beside[group[next]])
                 {
                     (isAbove, isBelow) = (isAbove || place(other) > place(first) + near, isBelow || place(other) < place(first) - near);
                     if (Math.Abs(place(other) - place(first)) <= near && seen.Add(other))
                         group.Add(other);
                 }
+            }
             if (!(isAbove && isBelow))
                 yield return place(first);
         }
