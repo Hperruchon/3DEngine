@@ -1,7 +1,7 @@
 ---
 id: 1634
 title: A project keeps its electric parts and their data sheets
-status: Active
+status: Done
 phase: S5.5
 opened: 2026-12-26
 depends-on: [1626, 1632]
@@ -110,6 +110,10 @@ A project keeps its electric parts, and no number has two places.
 
 - 2026-12-26 — The record, the sheet, the commands, the query and the tests are written.
 - 2026-12-26 — The review accepts ADR-0812 with two medium and two low findings. Three are corrected in the code. Item 5 gives the last one to S5.6.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.739
 
 ## Method
 
