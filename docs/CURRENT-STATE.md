@@ -1681,3 +1681,11 @@ The owner gave the split of the tokens: code 40 to 50 %, planted faults 5 %, les
 A row has one test for each line of its acceptance, at most two planted faults, and one look of a reviewer, only for a calculation that can say
 "good", a gap or the saved form. A second look follows only a false "good" or a lost project.
 Local on Windows: the quick check passes. No gate counts the lines of the tests.
+
+## v0.775 — Read a parameter from a file (P0.523, TASK-1655)
+
+TASK-1655 closes V257. On Windows, a short argument can now give a large data sheet.
+Use `--param k=@path` for a UTF-8 file with up to 65536 bytes of text. Use `--param k=@@name` for the text `@name`.
+The parser keeps line endings and skips an optional byte order mark. The binder still checks each value.
+All six new cases failed with the old parser. The local build and all 49 command line tests passed after the change.
+The local program applied a data sheet of 65536 bytes from a file.
