@@ -23,6 +23,9 @@ internal interface ISessionHost
     // ADR-0127 item 3 (phase R18g, TASK-0354): the count of the subscribers to the event stream of the surface now;
     // zero for a host with no surface, as the phone.
     int Listeners => 0;
+
+    // Row B6.4 (TASK-0689): the work on a copy of the document, or null for a host that makes no copy (Proposals.Try).
+    Task<T?> Try<T>(Func<DocumentSession, Task<T>> work, CancellationToken ct) where T : class => Task.FromResult<T?>(null);
 }
 
 // Row P0.502 (TASK-0665): work with no complete write that the host keeps: its file, the name of its project, or null for a part that was

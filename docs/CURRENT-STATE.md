@@ -1888,14 +1888,14 @@ The row S6.9 is cut. The stepper stays in S6.9, because its curve needs a new ta
 New tests: 11 cases. New diagnostic codes: none. Android: not verified yet. The proof on GitHub comes with the next run of `main`.
 The review found a false "good" for a motion that starts after a long stop, and four smaller faults. All are corrected.
 
-## v0.794 — The layers of a print count in the calculation of a whole part (S8.7, TASK-1666)
+## v0.795 — The layers of a print count in the calculation of a whole part (S8.7, TASK-1666)
 
 `Layers.cs` gives a whole part the stiffness of a print in a known direction. With an unknown direction it takes the softest even material, and the largest use of the strength over all
 directions (ADR-0831). A strength that nobody knows or confirmed gives no number.
 
 Case SOL-35 holds. Another agent calculated it again with its own program, and found no fault here. No program uses the code before S8.10. New tests: 11. New diagnostic codes: none. Open findings: none.
 
-## v0.795 — The forces of a motion on one part, and a part that nothing holds (S8.8, TASK-1667)
+## v0.796 — The forces of a motion on one part, and a part that nothing holds (S8.8, TASK-1667)
 
 `PartForces.cs` gives what the joints, the contacts and the air do to one part, at ten instants at most. `FreePart.cs` adds the forces of the mass, thus a thrown bar that turns has reactions
 of zero within 1e-6 and the known inner force (ADR-0832). An unknown force or a shock gives no number. `CheckMotion` did not change.
@@ -1903,7 +1903,7 @@ of zero within 1e-6 and the known inner force (ADR-0832). An unknown force or a 
 The review found that an unconfirmed spring or friction did not reach the state of the forces, which could become a false "good" later. It is corrected, with a test case, and no agent read the
 correction. "The same instants on two devices" follows from the operations: only Windows ran it. New tests: 6. New diagnostic codes: none. Open findings: none.
 
-## v0.796 — Springs, stops, losses and ranges on the floor (S7.20, TASK-1664)
+## v0.797 — Springs, stops, losses and ranges on the floor (S7.20, TASK-1664)
 
 On the floor, `CheckMotion` now calculates the springs, the stops, the losses of the gears and the rotors of the joints. Each of the 60 runs draws its masses, its motors and its springs from their ranges (ADR-0830).
 "Refused" needs that each run falls, and a range no longer stops it. The word is never "good": this needs another proof, and it is the new row S7.21. A machine that stands and hits a stop often gets no number.
@@ -1912,7 +1912,7 @@ Local on Windows, and no full quick check on this branch. Not verified: Linux, A
 
 New tests: 11. New diagnostic codes: none. Open entries: none new. Open findings: none.
 
-## v0.797 — MuJoCo judges our motion on the floor (S7.11, TASK-1672)
+## v0.798 — MuJoCo judges our motion on the floor (S7.11, TASK-1672)
 
 The program `eng/mujoco-judge` has the mode `ground`. It calculates 16 motions of one free body on a flat floor, and `eng/judges/cases/ground/` keeps the numbers. Each one agrees with our run
 within 5 % of the largest move and speed; the largest difference is 2.8 %. No code of the engine changed. A bounce with a friction above 0.1 is not compared: MuJoCo misses the closed formula there, and our run gives it (R-0706).
@@ -1921,11 +1921,21 @@ What is missing: the stops, the springs, the losses, the ranges, the motors and 
 
 New tests: 19. New diagnostic codes: none. Open findings: none.
 
-## v0.784 — A test robot walks on six legs (S7.14, TASK-1665)
+## v0.799 — A test robot walks on six legs (S7.14, TASK-1665)
 
 A test robot with 18 motors walks in the calculation of the ground. It is an ordinary machine of parts, joints and motors. The cases GND-26 to 31, 33, 35 and 51 pass.
 `Design.Tests` walks 1 s, and `eng/long-cases` runs the full walks of 4 s, in 2 to 14 s each. The engine did not change.
-The word of a walk is in the test only: S7.15 and S7.21 bring it to the app. Finding: some sizes of step give no answer when the feet change (R-0503).
+The word of a walk is in the test only: S7.15 and S7.21 bring it to the app. Finding: some sizes of step give no answer when the feet change (R-0708).
 Local on Windows, and no full quick check on this branch. Not verified: Linux, Arm, Android.
 
-New tests: 4. New diagnostic codes: none. Open entries: R-0503. Open findings: none.
+New tests: 4. New diagnostic codes: none. Open entries: R-0708. Open findings: none.
+
+## v0.800 — The card of the repeat (B6.4, TASK-0689)
+
+« Répéter » opens one card: width, height, space or count, margin, a quarter turn, and three more fields under « Plus ».
+The part shows the ribs before the create. A tap on a made row, or on its step, opens the same card and `SetRepeat` changes it.
+The card tries the command on a copy of the project, off the frame. A refusal gives its reason and the count that has room.
+
+Proofs, on Windows only: `RepeatToolTests`, and the pictures of each state on PC and phone size. Missing: the drag of the space and of the height,
+the choice of another shape than a rib, and the full time of a long calculation (the card shows the seconds only).
+New tests: 4. New diagnostic codes: none. Open entries: none new.

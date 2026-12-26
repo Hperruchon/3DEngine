@@ -331,9 +331,9 @@ internal sealed class BodyActions(DocumentSession session)
     // Row B2.6: the direction of the longest side of a face, in the frame of the body; zero for a face with no side. Segments
     // on one line are one side, so a notch does not cut it. The outline is in the world, so the turn of the placement is undone,
     // also for a quaternion that is not of length one.
-    private (double X, double Y, double Z) LongSide(Guid body, DatumReference face, BodyPlacement at)
+    private static (double X, double Y, double Z) LongSide(IReadOnlyList<FaceSegment> outline, BodyPlacement at)
     {
-        var sides = (Info(body, null)?.Faces.FirstOrDefault(candidate => candidate.Reference == face)?.Outline ?? [])
+        var sides = outline
             .Select(side => (side.Start, Along: Between(side.Start.X, side.Start.Y, side.Start.Z, side.End.X, side.End.Y, side.End.Z)))
             .ToList();
         var along = sides.Count == 0 ? default : sides
@@ -341,10 +341,7 @@ internal sealed class BodyActions(DocumentSession session)
                 .Where(other => Parallel(side.Along, other.Along) && Parallel(side.Along, Between(side.Start.X, side.Start.Y, side.Start.Z, other.Start.X, other.Start.Y, other.Start.Z)))
                 .Sum(other => Length(other.Along)))
             .Along;
-        var (u, v, w) = (-at.Qx, -at.Qy, -at.Qz);
-        var twice = 2 / ((at.Qw * at.Qw) + (u * u) + (v * v) + (w * w));
-        var (tx, ty, tz) = (twice * ((v * along.Z) - (w * along.Y)), twice * ((w * along.X) - (u * along.Z)), twice * ((u * along.Y) - (v * along.X)));
-        return (along.X + (at.Qw * tx) + ((v * tz) - (w * ty)), along.Y + (at.Qw * ty) + ((w * tx) - (u * tz)), along.Z + (at.Qw * tz) + ((u * ty) - (v * tx)));
+        return InBody(along, at);
 
         static (double X, double Y, double Z) Between(double fromX, double fromY, double fromZ, double toX, double toY, double toZ) => (toX - fromX, toY - fromY, toZ - fromZ);
         static double Length((double X, double Y, double Z) of) => Math.Sqrt((of.X * of.X) + (of.Y * of.Y) + (of.Z * of.Z));
@@ -352,22 +349,37 @@ internal sealed class BodyActions(DocumentSession session)
             => Length(((one.Y * other.Z) - (one.Z * other.Y), (one.Z * other.X) - (one.X * other.Z), (one.X * other.Y) - (one.Y * other.X))) <= 1e-6 * Length(one) * Length(other);
     }
 
-    // Row B2.6: one RepeatShape. It returns the reason of a refusal, the warning of a cut rib, or the count of the ribs.
-    public (string? Refused, string? Line) Ribs(Guid body, DatumReference face, BodyPlacement at, double width, double height, double pitch)
+    // A direction of the world in the frame of a part.
+    public static (double X, double Y, double Z) InBody((double X, double Y, double Z) along, BodyPlacement at)
     {
-        var along = LongSide(body, face, at);
-        var result = session.Apply(new RepeatShapeCommand
-        {
-            BodyId = body, FeatureId = face.FeatureId, Element = face.Element, ItemId = face.ItemId,
-            Shape = RepeatShapeCommand.Rib, Width = width, Height = height, DirectionX = along.X, DirectionY = along.Y, DirectionZ = along.Z, Pitch = pitch, Margin = 0,
-        }).GetAwaiter().GetResult();
-        if (result.Status == CommandStatus.Applied && result.Outputs.TryGet<Guid>("bodyId", out var made))
+        var (u, v, w) = (-at.Qx, -at.Qy, -at.Qz);
+        var twice = 2 / ((at.Qw * at.Qw) + (u * u) + (v * v) + (w * w));
+        var (tx, ty, tz) = (twice * ((v * along.Z) - (w * along.Y)), twice * ((w * along.X) - (u * along.Z)), twice * ((u * along.Y) - (v * along.X)));
+        return (along.X + (at.Qw * tx) + ((v * tz) - (w * ty)), along.Y + (at.Qw * ty) + ((w * tx) - (u * tz)), along.Z + (at.Qw * tz) + ((u * ty) - (v * tx)));
+    }
+
+    // Row B6.4: the way along the longest side of a flat face and the way across it, in the frame of the part; null for a face that is
+    // curved or that has no side.
+    public (DatumPoint Along, DatumPoint Across)? FaceWays(Guid body, DatumReference face, BodyPlacement at)
+    {
+        if (Info(body, null)?.Faces.FirstOrDefault(candidate => candidate.Reference == face) is not { Normal: { } up, Outline: { Count: > 0 } outline })
+            return null;
+        var along = LongSide(outline, at);
+        return (new DatumPoint(along.X, along.Y, along.Z), Cross(InBody((up.X, up.Y, up.Z), at), along));
+    }
+
+    public static DatumPoint Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b)
+        => new((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
+
+    // Row B6.4: a new row of ribs or a change of one, with the count of its ribs and of those that are not whole.
+    public (ErrorDetail? Refused, long Copies, int NotWhole) Repeat(Guid body, Command command)
+    {
+        var result = session.Apply(command).GetAwaiter().GetResult();
+        if (result.Status != CommandStatus.Applied)
+            return (result.Error, 0, 0);
+        if (result.Outputs.TryGet<Guid>("bodyId", out var made))
             Follow(body, made);
-        if (Rejection(result) is { } refused)
-            return (refused, null);
-        if (result.Diagnostics.FirstOrDefault(diagnostic => diagnostic.Code == DiagnosticCodes.RepeatCut) is { } cut)
-            return (null, ReasonTexts.Line(cut.Code, cut.Message));
-        return (null, result.Outputs.TryGet<long>("copies", out var copies) ? WindowTexts.Say("repeat.made", copies) : null);
+        return (null, result.Outputs.TryGet<long>("copies", out var copies) ? copies : 0, RepeatTrial.CutRibs(result));
     }
 
     private string? Make(Guid source, Command command)
@@ -515,6 +527,12 @@ internal sealed class BodyActions(DocumentSession session)
             Ny = hit.Normal.Y,
             Nz = hit.Normal.Z,
         }).GetAwaiter().GetResult().Result?.Reference;
+
+    // Row B6.4: a face that GetFaceAt does not name, because it is curved.
+    public bool IsCurved(PickHit hit) => session.Query<FaceInfo>(new GetFaceAtQuery
+    {
+        BodyId = hit.Id, X = hit.Point.X, Y = hit.Point.Y, Z = hit.Point.Z, Nx = hit.Normal.X, Ny = hit.Normal.Y, Nz = hit.Normal.Z,
+    }).GetAwaiter().GetResult().Error?.Message.Contains("is curved", StringComparison.Ordinal) == true;
 
     // ADR-0049 items 7 and 8: the distance in effect of the extrude whose handle is the body, from
     // GetBodyInfo, or null for another body. A new distance from the pad: the body keeps its

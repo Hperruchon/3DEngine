@@ -1,8 +1,8 @@
 # Ce que l'app sait faire
 
-État de la version v0.792. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.793. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 125 commandes, qui changent le dessin, et 59 questions, qui le lisent ou le vérifient. La fenêtre utilise 64
+L'app compte 125 commandes, qui changent le dessin, et 59 questions, qui le lisent ou le vérifient. La fenêtre utilise 65
 commandes et 27 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -49,7 +49,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi | Agent |
 | Enlever un trou, un chanfrein, un arrondi, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
-| Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges | Agent |
+| Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |

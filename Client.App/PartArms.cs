@@ -18,10 +18,7 @@ internal class PartArm
     // The part in the hand when the arm started, or null when no arm is active.
     public Guid? Body { get; private set; }
 
-    // Row B2.6: « Répéter » takes the same tap of a face as « Trou », and then it asks the values of its ribs.
-    public bool Ribs { get; private set; }
-
-    public void Arm(Guid body, bool ribs = false) => (Body, Ribs) = (body, ribs);
+    public void Arm(Guid body) => Body = body;
 
     public void End() => Body = null;
 

@@ -277,6 +277,7 @@ internal sealed class FitScreen : IDisposable
         Vector4? Part(Guid body) => _parts.BoxOf(body) is { } solid ? SessionScreen.ScreenBox(Camera, _width, _height, solid) : null;
         Fits.Show(Ui.Pieces, _host.Session, _changes.Count, _parts.LiveBodies, Selection, Camera, _width, _height, Part);
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
+        _dispatch.ShowRepeat(Ui.Pieces, Camera, _width, _height);
         Ui.Commands.Focus = _actions.Focus;
         _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);

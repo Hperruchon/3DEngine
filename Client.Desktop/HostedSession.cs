@@ -37,6 +37,8 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
 
     // ADR-0251 item 3 (phase P29, TASK-0567): the cards, the outcomes and the previews come from QueueDesk, which the host with
     // no surface uses too.
+    public Task<T?> Try<T>(Func<Design.Core.DocumentSession, Task<T>> work, CancellationToken ct) where T : class => Host.Proposals.Try(work, ct);
+
     public IReadOnlyList<ProposalCard> Waiting() => QueueDesk.Waiting(Host.Proposals);
 
     // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
