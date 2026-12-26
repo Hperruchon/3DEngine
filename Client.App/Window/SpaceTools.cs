@@ -69,6 +69,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("sheet-page", Space.Make, "sheet", 2, "tool.sheet-page"),
         new("standard-views", Space.Make, "views", 3, "tool.standard-views"),
         new("export-step", Space.Make, "export", 0, "tool.export-step"),
+        new("complete-project", Space.Make, "export", 0, "tool.complete-project"),
         new("add-view-to-sheet", Space.Make, "sheet", 0, "tool.add-view-to-sheet"),
         new("scale-the-sheet-views", Space.Make, "sizes", 0, "tool.scale-the-sheet-views"),
         new("export-pdf", Space.Make, "export", 0, "tool.export-pdf"),

@@ -536,7 +536,7 @@ internal sealed class PhoneFiles : IDocumentFiles
     }
 
     // The end of the name of a copy that is not complete.
-    private const string Partial = ".new";
+    private const string Partial = CompleteProject.Partial;
 
     private static string RecordPath(string path) => path + ".json";
 

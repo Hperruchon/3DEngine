@@ -1069,6 +1069,7 @@
   "tool.arc": "Arc",
   "tool.circle": "Cercle",
   "tool.close-contour": "Fermer le contour",
+  "tool.complete-project": "Projet complet (ZIP)",
   "tool.constraint": "Contrainte",
   "tool.drill-circle": "Percer",
   "tool.edit-sketch": "Modifier le dessin",

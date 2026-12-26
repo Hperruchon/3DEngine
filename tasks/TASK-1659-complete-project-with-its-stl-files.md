@@ -1,7 +1,7 @@
 ---
 id: 1659
 title: Complete project with its STL files
-status: Done
+status: Active
 phase: B11.21
 opened: 2026-12-26
 depends-on: []
@@ -26,14 +26,17 @@ writes:
     - Client.App/Ui/WindowCommands.cs
     - Client.App/Window/WindowAction.cs
     - Client.App/WindowDispatch.cs
+    - Client.App/Window/SpaceTools.cs
     - Client.Desktop/DesktopDocument.cs
     - Client.Vulkan/Window.FileDialog.cs
+    - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Design.Core/DiagnosticCodes.cs
     - Design.Core/Export/StoredZip.cs
     - docs/CURRENT-STATE.md
     - docs/adr/0044-asset-store.md
     - docs/adr/README.md
     - docs/design/lane/done.json
+    - docs/design/registry.md
     - docs/diagnostics.md
     - docs/fr/ce-que-l-app-sait-faire.md
     - docs/fr/choix-faits-sans-toi.md
@@ -72,7 +75,7 @@ One ZIP file holds the project and its STL files, and it opens on a PC and on a 
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.782
+Status: Active
 
 ## Method
 
@@ -84,3 +87,4 @@ Self-review: I read the diff again. The read changed the text of the export, whi
 ## Progress
 
 - 2026-12-26: the writer, the reader, the window and the tests on the branch `b11-21-project`.
+- 2026-12-26: the quick check found that the action had no place in the window. It is in the space of the files to make.

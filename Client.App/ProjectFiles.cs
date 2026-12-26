@@ -183,7 +183,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     // ADR-0826 item 5: the dialog of a complete project starts at the name of the project with ".zip".
     public FileOutcome ExportComplete()
-        => dialogs.Save(WindowTexts.Say("file.zip-filter"), MakingDialogs.ZipPattern, DialogPurpose.ExportComplete, Project() is { } project ? Path.ChangeExtension(project, CompleteProject.Extension) : null) ? default : BusyOutcome;
+        => dialogs.Save(WindowTexts.Say("file.zip-filter"), CompleteProject.Extension[1..], DialogPurpose.ExportComplete, Project() is { } project ? Path.ChangeExtension(project, CompleteProject.Extension) : null) ? default : BusyOutcome;
 
     // The path of the file of the project, or null for a document with no file.
     internal string? Project() => host.FileName is not null ? host.Session.FilePath : null;
