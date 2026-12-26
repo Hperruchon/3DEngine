@@ -196,6 +196,21 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
     private List<Guid>? _tilted;
 
+    // Row S3.8: the drawing of the parts that a motion plays. Null gives each drawing back.
+    public void PreviewMotion(IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)>? poses)
+    {
+        foreach (var body in _posed.Where(body => poses?.ContainsKey(body) != true))
+            PreviewTurn(body, default, null);
+        _posed = [.. poses?.Keys ?? []];
+        foreach (var body in _posed)
+        {
+            var (turn, shift) = poses![body];
+            _bodies.PreviewTurn(body, default, (turn.W, turn.X, turn.Y, turn.Z), shift);
+        }
+    }
+
+    private List<Guid> _posed = [];
+
     // The box around the live bodies that the scene holds, or null.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds => _bodies.Bounds;
 

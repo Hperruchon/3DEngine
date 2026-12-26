@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.822.
+Mis à jour le 26 décembre 2026, à la version v0.828.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -42,7 +42,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. L'app nomme aussi les pièces qui se touchent ou se frôlent sans fonction, et une seule action donne « poser » à tous les contacts. La fenêtre a maintenant l'outil « Fonction » et les trois comptes : bon, refusé, pas vérifié. Le premier jalon est fini : un bon couvercle, un couvercle qui frotte et deux pièces sans fonction donnent chacun le bon mot, sur l'écran du PC et sur un écran de la taille du téléphone. **Pas essayé sur le téléphone** |
 | Les calculs longs | Leur place est prête : un calcul avance avec un pourcentage, s'arrête quand tu veux, et garde sa réponse à côté du projet. Si tu changes une taille après, la réponse est marquée « périmée ». Aucun vrai calcul ne l'utilise encore |
 | Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau ou arrondit des arêtes droites et d'équerre. La coupe suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Un autre logiciel reçoit un vrai arrondi, et pas des petites faces plates. Toutes les arêtes d'une boîte peuvent être arrondies en une fois, coins compris. L'agent peut changer la taille ou les arêtes après coup, ou enlever la coupe : la suite se refait. La fenêtre suit plus tard (B3.4) |
-| Les nervures | Commencé : par l'agent, l'app met une rangée de nervures en relief sur une face plate. Leur nombre suit la taille de la face, et chaque nervure s'arrête avant une ouverture. Si une nervure ne peut pas être entière, l'app refuse et dit laquelle. L'agent peut changer une rangée déjà faite ou l'enlever : la suite se refait. La fenêtre arrive plus tard (B6.4) |
+| Les nervures | Fait : dans la fenêtre et par l'agent, l'app met sur une face plate une rangée de nervures, de rainures ou de fentes, ou une grille de trous carrés. Le nombre suit la taille de la face. On touche une copie pour l'enlever, et la carte donne la paroi qui reste derrière une rainure. Il manque les trous ronds et les autres sections (triangle, trapèze, rond) |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 | Moteur, ressort et transmission | Un projet les garde sur une liaison, avec leur fiche. Le calcul du mouvement les lira plus tard. Une bielle reste « en attente ». |
 | Mouvements | Un projet garde la liste des ordres d'un mouvement, les pièces tenues et le sens du poids. L'app ne calcule pas encore le mouvement. |
@@ -68,6 +68,8 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Moteur pas à pas | Calculé (agent) : avec la courbe de sa fiche, l'app dit s'il garde sa place pendant un mouvement. Pas encore sur le sol, ni pour son courant |
 | Câbler dans la fenêtre | Fait, sur le PC et au téléphone : ajouter une pièce électrique, relier deux broches en cinq touches, et lire pourquoi un fil est faux. Pas essayé sur le téléphone. Un câble tout fait relie deux prises d'un coup, si sa fiche dit quelle broche va où. « Corriger » essaie un fil plus épais, un fil par moteur ou un autre fusible, et montre les mots avant et après. La notice de câblage donne un fil à la fois, la source en dernier, avec le dessin de chaque prise vue du côté du fil, en PDF, en image et en tableau |
 | Moteur, ressort et transmission dans la fenêtre | Fait, sur le PC et à la taille du téléphone : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, ajouter un ressort, et lire ce qui manque. Pas essayé sur le vrai téléphone. Jouer le mouvement vient avec S3.8 et S3.9 |
+| Le sol et l'équilibre dans la fenêtre | Fait, sur le PC et à la taille du téléphone : ajouter un sol, sa pente et sa surface, voir où la machine le touche, et lire si elle tient avec sa marge. Une pièce imprimée reste « ça dépend » tant que son poids n'est pas mesuré. Pas essayé sur le vrai téléphone. |
+| Programmer un mouvement dans la fenêtre | Fait : dans « Animer », on écrit un ordre, on attend ou on tire une pièce, et tout va dans la même liste « Ordres », comme les ordres de l'agent. La barre de lecture montre le mouvement sans rien changer au projet. L'app ne dit pas encore si le mouvement est bon : c'est la tâche S3.9 |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

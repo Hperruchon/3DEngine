@@ -50,16 +50,19 @@ internal sealed class CheckList(WindowTexts texts)
     // The line of a question that is open on a card, or null.
     public Row? Asked { get; set; }
 
+    // Row S7.13: the word of « Équilibre », or null with no floor.
+    public Row? Balance { get; set; }
+
     // Row B2.9 (TASK-0676): the lines of each check: the gaps and the walls, the parts that failed, the overlaps, and the open question.
     // Null when the design has nothing to check.
     private State? All
     {
         get
         {
-            if (_gaps is null && _others.Count == 0)
+            if (_gaps is null && _others.Count == 0 && Balance is null)
                 return null;
             var gaps = _gaps ?? new(true, true, []);
-            var rows = gaps.Rows.Concat(_others).Concat(Asked is { } asked ? [asked] : []);
+            var rows = gaps.Rows.Concat(_others).Concat(Balance is { } balance ? [balance] : []).Concat(Asked is { } asked ? [asked] : []);
             return new(gaps.Current && _othersCurrent, gaps.Whole, [.. rows.OrderBy(row => row.Sign switch { Sign.Refused => 0, Sign.NotVerified => 1, _ => 2 })]);
         }
     }

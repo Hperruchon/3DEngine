@@ -103,7 +103,7 @@ internal sealed class SpaceBar(WindowTexts texts)
             Phone(display, safe, bar, more, items);
         else
             Wide(display, safe, bar, more, items);
-        Line(display, safe, small, own.Count == 0 && withTools ? texts.Get("space.animate-line") : null);
+        Line(display, safe, small);
         if (_open)
             Panel(display, safe, small, tools, items);
         else
@@ -264,16 +264,16 @@ internal sealed class SpaceBar(WindowTexts texts)
     }
 
     // The line over the bar: what a tool waits for, or what a space with no tool does.
-    private void Line(Vector2 display, Vector4 safe, bool small, string? always)
+    private void Line(Vector2 display, Vector4 safe, bool small)
     {
         _hintLeft = MathF.Max(0f, _hintLeft - ImGui.GetIO().DeltaTime);
-        if ((HintShown ?? always) is not { } said)
+        if (HintShown is not { } said)
             return;
         ImGui.PushFont(Theme.BarFont);
         var most = MathF.Min(display.X - safe.X - safe.Z - 24f, 460f) - 28f;
         var text = Theme.Lines(said, most);
         var size = ImGui.CalcTextSize(text, false, most) + new Vector2(28f, 20f);
-        var bottom = display.Y - safe.W - (!small ? always is null ? 92f : 20f : Theme.Low(display) || always is not null ? SpacesHeight + 10f : SpacesHeight + ToolsHeight + 10f);
+        var bottom = display.Y - safe.W - (!small ? 92f : Theme.Low(display) ? SpacesHeight + 10f : SpacesHeight + ToolsHeight + 10f);
         var at = new Vector2(MathF.Round((display.X - size.X) / 2f), bottom - size.Y);
         _boxes.Add(Theme.BeginBar("###Hint", at, size, 10f));
         ImGui.SetCursorScreenPos(at + new Vector2(14f, 10f));

@@ -84,7 +84,7 @@ public sealed record RepeatLayout(int Copies, Rational First, Rational Width, Ra
     // An opening is each place that is inside the convex hull of the outline and not on the face. So a hollow in the outline is an opening
     // too, and the edge of the face is the edge of its hull.
     public IReadOnlyList<RepeatCopy> Pieces(
-        IReadOnlyList<IReadOnlyList<(Rational X, Rational Y)>> loops, Rational clearance, Rational marginLow, Rational marginHigh)
+        IReadOnlyList<IReadOnlyList<(Rational X, Rational Y)>> loops, Rational clearance, Rational marginLow, Rational marginHigh, Rational? least = null)
     {
         ArgumentNullException.ThrowIfNull(loops);
         if (loops.Count == 0 || loops.Any(loop => loop.Count < 3))
@@ -132,10 +132,10 @@ public sealed record RepeatLayout(int Copies, Rational First, Rational Width, Ra
             Keep(from, high);
             copies[copy] = new RepeatCopy(copy, start, pieces, blocked.Length > 0);
 
-            // A piece that is shorter than two widths looks like a dot.
+            // A piece that is shorter than two widths looks like a dot. The caller of a grid wants dots, and gives a smaller length.
             void Keep(Rational from, Rational to)
             {
-                if (to - from + Tolerance >= 2 * Width)
+                if (to - from + Tolerance >= (least ?? 2 * Width))
                     pieces.Add((from, to));
             }
         }

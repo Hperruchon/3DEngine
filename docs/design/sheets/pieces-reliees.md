@@ -219,8 +219,9 @@ An order has a duration or a speed, never both. The order ends when the real par
 - A change of an order or of an outside force always falls on the limit of a step. The caller gives each such instant. Each part between two instants has its own equal steps.
 - Calculate with h, h/2, h/4. Do at least 3 runs.
 - Accept when the last change is below 1/10 of the margin that decides the word, and is at least 1.5 times smaller than the change before. A change below 1/1000 of the margin is also accepted. The change before must be below the whole margin: after a large change, a small one can be an accident (S2.4).
+- When a number is above its margin, do one more run, with 11/32 of the steps. A driver that starts to brake at the limit of a step has the same instant with half steps, and the change is small by accident (E307).
 - Limit: 2^15 steps for each second and 60 s of work. Then pas vérifié. The caller counts the 60 s and stops the calculation: a clock in the module gives another word on a slow machine.
-- If the margin is smaller than 10 times the error at the smallest step, and all checks pass: ça dépend « juste à la limite ».
+- If a number is nearer to its limit than 10 times the last change, 5 times the gap to that other run, or 2 margins, and all checks pass: ça dépend « juste à la limite ».
 
 Four checks, for each result:
 

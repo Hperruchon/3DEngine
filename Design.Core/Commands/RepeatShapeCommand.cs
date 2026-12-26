@@ -13,7 +13,10 @@ public sealed record RepeatShapeCommand : Command
     public override string Name => "RepeatShape";
     public override int SchemaVersion => 1;
 
+    // ADR-0316: a groove goes into the face and keeps a floor, and a hole goes through the wall behind the face.
     public const string Rib = "rib";
+    public const string Groove = "groove";
+    public const string Hole = "hole";
     public const string Rectangle = "rectangle";
     public const string Spacing = "spacing";
     public const string FixedCount = "count";
@@ -37,4 +40,7 @@ public sealed record RepeatShapeCommand : Command
     public double? MarginLow { get; init; }
     public double? MarginHigh { get; init; }
     public double? Clearance { get; init; }
+    public double? Pitch2 { get; init; }
+    public long? Count2 { get; init; }
+    public string? Skip { get; init; }
 }

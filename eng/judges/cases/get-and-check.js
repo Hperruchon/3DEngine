@@ -15,6 +15,7 @@ const os = require('os');
 const path = require('path');
 const { get, signature } = require('../get.js');
 const { PINS, readPins, look, places, versionOf, codeOf } = require('../check.js');
+const { start } = require('../../calculix-judge/solver.js');
 
 // An archive with one file, in the form that each tar reads: a head of 512 bytes, then the text, filled up to 512 bytes.
 function archive(name, text) {
@@ -83,6 +84,15 @@ function refused(run, it, reason, left = ['downloads']) {
   assert.match(run.text, reason);
   assert.deepEqual(it.holds(), left);
   assert.notEqual(it.look(), 'present');
+}
+
+// CalculiX with a small script in its place. An old result is in the folder: it is not an answer.
+function solver(script, input = '*STEP\n') {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'judge-case-'));
+  try {
+    for (const old of ['job.dat', 'job.frd']) fs.writeFileSync(path.join(folder, old), 'old');
+    return start([process.execPath, '-e', script, '--'], input, folder);
+  } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 }
 
 const CASES = {
@@ -204,6 +214,16 @@ const CASES = {
     assert.equal(await get('nobody', it.tools, { pins: it.pins, say: () => { } }), 2);
     assert.deepEqual([program(), program('mujoco', 'kicad'), program('nobody'), program('mujoco')], [2, 2, 2, 1]);
   }),
+
+  'JUD-10 a run of CalculiX with the exit code 0 and no result is not a run': () => {
+    assert.equal(solver('fs.writeFileSync("job.dat", "1"); fs.writeFileSync("job.frd", "2");').frd, '2');
+    for (const lost of ['fs.writeFileSync("job.frd", "2");', 'fs.writeFileSync("job.dat", "1"); fs.writeFileSync("job.frd", "");', '', 'fs.writeFileSync("job.dat", "1"); fs.writeFileSync("job.frd", "2"); console.log(" *ERROR in e_c3d");'])
+      assert.throws(() => solver(lost), /^Error: not run: /, lost);
+  },
+  'JUD-11 a run of CalculiX with the exit code 201 is not a run': () =>
+    assert.throws(() => solver('fs.writeFileSync("job.dat", "1"); fs.writeFileSync("job.frd", "2"); process.exitCode = 201;'), /^Error: not run: the program gave 201/),
+  'JUD-12 an input with *SECTION PRINT and *ORIENTATION does not start CalculiX': () =>
+    assert.throws(() => solver('fs.writeFileSync("job.dat", "started");', '*ORIENTATION,NAME=A\n*STEP\n*SECTION PRINT,NAME=B,SURFACE=C\n'), /^Error: not run: the input has/),
 
   'pins: the three programs that the owner permitted on 2026-12-24, and no other': () => {
     // docs/design/order.md, section 3, line "Downloads for tests". Another version needs his permission (ADR-0600 item 2).

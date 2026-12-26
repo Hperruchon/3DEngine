@@ -27,14 +27,14 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 94 of the 131 commands and 38 of the 63 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 100 of the 131 commands and 43 of the 64 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
-- motion: `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
+- motion: `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
 - electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
@@ -45,13 +45,17 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
-- S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
+- S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
-the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
-Animer has no tool yet.
+the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
+
+The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and it says no word on the motion: S3.9 does.
+It makes one motion for a project that has none. It shows and changes each other motion of the agent, and it makes, names and copies none.
+A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).
+The drawing plays at most 1000 orders with their repeats.
 
 `CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper with no curve or faster than its curve, and a sheet with no rated effort. It does not count the resonance of a stepper. A stepper has no word on a floor, in `CheckStance` and in its circuit (ADR-0412). It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
@@ -65,7 +69,7 @@ holds its load alone, a spring with no sure stiffness, a body near the machine a
 It does not judge the rated effort of a motor on the floor. A machine whose flat foot slides and turns on its corners can have no number, because nobody knows the load of each corner (R-0709). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
-sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
+sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". The window shows the answer. It has no place for the mass of a part (`SetBodyMass`), so a printed part gives "ça dépend" there until the agent writes a weighed mass.
 The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else. The wiring notice draws a plug as a row of numbered cells, not as it looks in reality. It writes a letter outside Latin-1 as "?" in the PDF. A device keeps the last 500 steps that are done, and the project does not hold them.
@@ -77,7 +81,7 @@ The current of a motion is not in it (S6.5). Its texts are not in the window yet
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 
-« Répéter » in the window makes and changes ribs on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. It repeats ribs only, no other shape. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
+« Répéter » in the window makes and changes ribs, grooves and holes on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. In a row, a hole is a long slot; in a grid, each shape is a square. There is no round hole and no pointed or round section. A hole goes through one flat wall. A square with a cut place is left out. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
 
@@ -242,7 +246,9 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
   on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
-  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
+  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835).
+  The number of times that the loads can grow before a held part goes out to the side takes half for a real form (ADR-0844). A round wall with a radius above 170 times its thickness can go out earlier.
+  A part that nothing holds in its calculation has no such number. No phone and no emulator ran it.
 - `CheckStrength` gives how far a whole part bends (ADR-0837). It never says "good": no answer gives the highest stress yet, and nobody gives the largest permitted bend. It uses the softest material of the
   sheet in all directions. The model with layers (S8.7) is calculated, and no program uses it before S8.14. An unknown print direction makes the part 2 to 5 % softer than its
   worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). For the bend of a whole part, a coarse grid compares each different instant (ADR-0837). Each one takes about half a second in a debug build, so 540 different instants take some minutes. A shock of a joint gives no force.

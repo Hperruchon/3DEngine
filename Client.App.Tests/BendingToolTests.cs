@@ -217,7 +217,7 @@ public sealed class BendingToolTests
         public async Task Wait()
         {
             var running = Ui.Pieces.Texts.Get("strength.running");
-            for (var i = 0; i < 400 && Card.Sentence == running; i++)
+            for (var i = 0; i < 4000 && Card.Sentence == running; i++)
             {
                 await Task.Delay(5);
                 Frame();

@@ -25,4 +25,7 @@ public sealed record SetRepeatCommand : Command
     public double? MarginLow { get; init; }
     public double? MarginHigh { get; init; }
     public double? Clearance { get; init; }
+    public double? Pitch2 { get; init; }
+    public long? Count2 { get; init; }
+    public string? Skip { get; init; }
 }

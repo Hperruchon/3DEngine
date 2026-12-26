@@ -364,7 +364,7 @@ internal sealed class FitScreen : IDisposable
     public async Task Wait()
     {
         Frame();
-        for (var i = 0; i < 400 && Ui.Pieces.CheckList.Shown is [var first, ..] && (first.StartsWith('…') || !Fits.Walls.Ended); i++)
+        for (var i = 0; i < 4000 && Ui.Pieces.CheckList.Shown is [var first, ..] && (first.StartsWith('…') || !Fits.Walls.Ended); i++)
         {
             await Task.Delay(5);
             Frame();

@@ -43,8 +43,8 @@ public class MotorLimitsTests
         }
         var motion = new MotionStep(Arm, [], [new PushAtTheEnd(Force)], motors: [Servo(JointOrder.Hold(0))]);
         var outside = smooth ? new OutsideTimes([], duration) : new OutsideTimes([at, at + duration], double.PositiveInfinity);
-        // A wide margin keeps the test short.
-        var follow = Follow(motion, outside, 0.2, 5 * Degree, 0);
+        // A lag needs more than two margins above the limit.
+        var follow = Follow(motion, outside, 0.2, 0.04 * Degree, 0);
         Assert.InRange(follow.LargestLag / Degree, 0.2, 3);
         Assert.True(follow.Share > 1.5);
         Assert.Equal(Verdict.Refused, follow.Word(null, 0.1 * Degree));
@@ -158,7 +158,7 @@ public class MotorLimitsTests
     public void A_Release_At_The_End_Holds_Nothing()
     {
         var order = From(0, 90, 1.5);
-        Assert.Equal(Verdict.Good, Follow(With(Arm, Servo(order.Release(1))), OutsideTimes.None, 1.5, 0.05 * Degree, 0).Word(null, 0.1 * Degree));
+        Assert.Equal(Verdict.Good, Follow(With(Arm, Servo(order.Release(1))), OutsideTimes.None, 1.5, 0.02 * Degree, 0).Word(null, 0.1 * Degree));
         // The arm comes up to level: it needs more to stay there than to come.
         double Share(JointOrder up) =>
             MotorLoad.Of(With(Arm, new JointMotor(0, new(0.024, 0), SpeedLine.Of(1.074, 1000), up, ValueState.Typed)), OutsideTimes.None, 3, out _)![0]!.Share!.Value;

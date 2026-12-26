@@ -3,6 +3,7 @@ using Client.Core.Models;
 using Client.Core.Sketching;
 using System.Numerics;
 using Design.Contracts.Joints;
+using Design.Contracts.Mechanics;
 
 namespace Client.App.Ui;
 
@@ -603,3 +604,21 @@ internal sealed record FreePlaceAction(Guid Spring, double? Place) : DriveAction
 internal sealed record SetDriveValueAction(Guid Sheet, string Key, string Unit, string? Condition, double? Value, string Origin) : DriveAction;
 
 internal sealed record RemoveDriveAction(Guid Id) : DriveAction;
+
+// Row S7.13 (TASK-1688): the line of « Vérifier » opens « Équilibre ».
+internal sealed record OpenBalanceAction : WindowAction;
+
+// Row S7.13: one step of the person on the floor, or on a part that touches it.
+internal abstract record FloorAction : WindowAction;
+
+internal sealed record SetFloorAction(FloorRecord Floor) : FloorAction;
+
+internal sealed record RemoveFloorAction : FloorAction;
+
+internal sealed record TouchAction(ContactShapeRecord Shape) : FloorAction;
+
+// The numbers of the person for each pair of a part and the floor. Low alone is « Mon sol accroche assez ».
+internal sealed record GripAction(IReadOnlyList<string> Surfaces, string Key, double? Low, double? Value, double? High) : FloorAction;
+
+// Row S3.8: a change of the list « Ordres ». Seen is the list that the person saw.
+internal sealed record ChangeOrdersAction(string Seen, OrderChange Change) : WindowAction;

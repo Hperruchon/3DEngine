@@ -26,6 +26,7 @@ internal static class SolidTexts
         SolidFault.TooLarge => "strength.solid-too-large",
         SolidFault.SharpCorner => "strength.solid-sharp-corner",
         SolidFault.StressNotAccurate => "strength.solid-stress-not-accurate",
+        SolidFault.EndsNotKnown => "strength.solid-ends-not-known",
         _ => throw new ArgumentOutOfRangeException(nameof(fault)),
     });
 }

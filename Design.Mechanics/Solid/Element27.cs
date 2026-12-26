@@ -77,7 +77,7 @@ internal static class Element27
     private static double[] Curves(double at) => [(2 * at - 1) * (at - 1), 4 * at * (1 - at), at * (2 * at - 1)];
 
     // At 3 x node + direction: the slope of the node along the direction, at each point of CutCell.
-    private static double[][] SlopesAtPoints(Vector3D sizeMm)
+    public static double[][] SlopesAtPoints(Vector3D sizeMm)
     {
         double[] size = [sizeMm.X, sizeMm.Y, sizeMm.Z];
         var values = Array.ConvertAll(CutCell.Places, Curves);

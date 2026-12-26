@@ -6,10 +6,14 @@ namespace Design.Mechanics.Motion;
 //
 // Numbers  null when Fault has a reason. A number that did not settle never comes out.
 // Changes  how much each number changed when the step became half as long the last time: the error is smaller. Empty: no two runs came to their end.
+// Apart    how far each number is from the one of a run whose steps do not fall on the same instants. Empty when Fault has a reason, 0 when no number is above its margin: then nothing is late. A driver that starts to brake at the limit
+//          of a step does it at the same instant with steps that are half as long: the changes are small, and the numbers are still false (E307).
 // Steps    the count of steps of the last run.
 // Status   the weakest state of the numbers that the joints feel.
 public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Steps, ValueState Status, MotionFault? Fault)
 {
+    public double[] Apart { get; init; } = [];
+
     // The first run has 8 steps in the shortest part of the motion, and each next run has two times more steps. A number needs 3 runs, so the third one has
     // 4 times more steps. No run has more steps in a second than the limit.
     private const double FirstSteps = 8;
@@ -23,6 +27,9 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
 
     // Below this part of the margin, a change can be the rounding, which does not decrease.
     private const double PartOfMarginThatIsNothing = 0.001;
+
+    // The part of the steps of the last run that the run of Apart has: it is not 1/2, 1/4 or 1/8, so only a few of its instants are the same.
+    private const double OtherSteps = 11.0 / 32;
 
     // The largest difference between the work and the change of the energy, as a part of the largest of them (check 2).
     private const double EnergyError = 0.01;
@@ -69,7 +76,19 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
                 changes = before is null ? [] : [.. numbers.Zip(before, (now, last) => Math.Abs(now - last))];
                 before = numbers;
                 if (fault is null && lastChanges.Length > 0 && margins.Select((margin, i) => HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
-                    return new(numbers, changes, steps, status, null);
+                {
+                    var others = new double[margins.Count];
+                    if (numbers.Zip(margins, (number, margin) => Math.Abs(number) <= margin).All(small => small))
+                        return new(numbers, changes, steps, status, null) { Apart = others };
+                    var why = Run(motion, start, [.. parts.Zip(first, (part, count) => (part, (long)Math.Ceiling(count * times * OtherSteps)))], others, read, stop, out _);
+                    if (why is MotionFault.Stopped)
+                        return new(null, changes, steps, ValueState.Unknown, why);
+                    return new(numbers, changes, steps, status, null)
+                    {
+                        // A run that does not come to its end says nothing of the error.
+                        Apart = [.. numbers.Zip(others, (one, other) => why is null or MotionFault.Energy ? Math.Abs(one - other) : double.PositiveInfinity)],
+                    };
+                }
             }
             else
             {

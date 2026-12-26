@@ -2146,3 +2146,59 @@ No line of the window breaks inside a number now, or between a number and its un
 Proofs, on Windows only: case 35 in the kernel and in the test window at three sizes. Two agents that saw only the PDF wrote the 14 connections without a fault. The steps that are done stay on the device. Not tried on the real phone or on paper.
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
+
+## v0.823 — A lag near its limit has a larger error (P0.532, TASK-1686)
+
+Finding E307 is corrected. A motor that arrives late could have a false lag with a small last change, so a word near the limit could be wrong.
+`SettledMotion` makes one more run with 11/32 of the steps when a number is above its margin. `FollowedOrder` leaves to a limit 10 times the last change, 5 times the gap to that run, or 2 margins.
+`CheckMotion` shows this estimate. 531 machines keep their words, and their time goes from 5.6 s to 6.3 s. Proofs, on Windows only: 650 random arms against 16 times more steps, and a reviewer with 7913.
+Open: in 25 of 7913 arms the error is still above the estimate (R-0710). The motor of such an arm is above its limit, so "good" is not possible. R-0702 has another cause.
+New tests: 6. New diagnostic codes: none. Open entries: R-0710. Open findings: none.
+
+## v0.824 — CalculiX judges our strength of a solid part (S8.13, TASK-1684)
+
+The window shows no change. A person runs `eng/calculix-judge/run.js` on the PC, and CalculiX 2.24 does not run in a test (ADR-0600).
+
+- 21 expected answers of the cases 17, 20, 26, 27, 31, 32, 36 and 41 agree with CalculiX, with two elements on three grids. JUD-9 to JUD-12 pass.
+- On two fine grooves of 8 and 10 degrees and one round inside corner our stress is too small, and it says "not accurate" each time. No false "good", and no fault of S8.6.
+
+Proofs, on Windows only. On these three parts we refuse, so they do not show that an accurate number of ours is right. Tests: 24 more. New diagnostic codes: 0.
+
+## v0.825 — How far the loads can grow before a part goes out to the side (S8.12, TASK-1685)
+
+The window shows no change: row S8.10 uses the number (ADR-0844). `BucklingStudy` gives the number for a held solid part, with all its thin walls.
+
+- Case 22 holds at 2 %. A thin wall agrees with CalculiX at 2 %, and an angle with large bricks at 5 %.
+- A second calculation proves that no easier way out was missed. A free part, a coarse grid or a large movement gives a smaller number or no number.
+- Half of the number is for a real form, and a pressure loses one more quarter, because it turns with its wall.
+
+Proofs, on Windows only. The review found no false "good", one number that was too large and three smaller faults; all are corrected, and no other agent read the corrections. Two planted faults made tests fail. Tests: 7 more. New diagnostic codes: 0.
+
+## v0.826 — The floor and « Équilibre » in the window (S7.13, TASK-1688)
+
+The space « Vérifier » has the tool « Équilibre »: a person sets the height, the slope and the surface of the floor, and reads the word of `CheckStance`, the margin in mm and the reason in plain words.
+The scene shows the floor, the feet that touch, the line around them, the point below the mass centre, and an arrow at each foot that slides. The query `GetStanceMarks` gives these places (ADR-0846), and it gives no word.
+One tap makes a round foot from a body, or says that the floor of the person holds enough.
+The window cannot write the mass of a body yet. So a part that has only its material shows « Ça dépend », and never « Bon ».
+The marks during the play are not made: row S7.15. S7.15 waits for S7.21 again, and S7.13 did not wait for S3.9.
+Proofs, on Windows only: pictures on the four sizes. No try on a real phone.
+New tests: 14. New diagnostic codes: none. Open entries: none new.
+
+## v0.827 — The space « Animer », with its play bar and one list of orders (S3.8, TASK-1687)
+
+The space « Animer » has a play bar and one list « Ordres ». A person types a line, waits, pulls a part and undoes.
+The hand, the typed text and the agent store the same orders. A pull adds one order of 1 s at the end of the list.
+Playing changes nothing in the project. With no speed, the bar plays at 40 mm/s or 90° each second, and says « pour regarder ».
+A phone found one fault: a press on a line was lost when the sheet moved in the same frame. It is corrected.
+Proofs, on Windows only: `OrdersToolTests` at three sizes, `OrderWordsTests`, `PlayBarTests`, and 15 pictures. Not tried on the real phone.
+Open: the window makes one motion, and it does not play an order that waits for a sensor. The check of the motion is S3.9.
+New tests: 41. New diagnostic codes: none. Open findings: none.
+
+## v0.828 — Grooves, holes, a grid and copies left out in a repeat (B6.5, TASK-0694)
+
+- `RepeatShape` and `SetRepeat` have the shapes `groove` and `hole`, a grid (`pitch2`, `count2`) and the copies left out (`skip`) (ADR-0316).
+- The card of the repeat has these choices. A tap on a copy takes it out, and « Remettre » puts all back.
+- The card gives the thinnest wall behind a groove. It warns below the limit of the project, also when the result is undecided.
+- REP-9, REP-17 and REP-23 pass. An old project does not change: the new fields can be absent.
+- One review by another agent: five findings, all corrected. A second tap on the same face no longer leaves the card with "Pas vérifié".
+- Open: a round hole and the other sections. On a phone of 360 x 640 the card hides about half of the part.

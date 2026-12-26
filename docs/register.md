@@ -137,6 +137,17 @@ but 8 of 100 random machines got it. With 200 cuts, the 8 machines settled and a
 The corrections of the floor in P0.530 do not change it: its cause is the count of the cuts in the motion with no floor.
 Exit: a step can end such hits with a rule that the outside judge confirms, or the row S3.6 says to the person why there is no number.
 
+### R-0710 · The lag of a motor that arrives late can have an error above its estimate
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Mechanics/Motors/FollowedOrder.cs`, `Design.Mechanics/Motion/SettledMotion.cs`, `MotorWordTests`, TASK-1686
+The motor starts to brake at the limit of a step, so the lag stays near one false number for several halvings. In 25 of 7913 random arms the error is above the estimate
+of P0.532, up to about 0.6 degree. The motor is above its limit, so "good" is not possible. "Refused" in place of "it depends" is possible just at the limit of the person.
+A run with 5.5 times more steps shows the error, and it is too slow.
+Exit: the order of the motor brakes in the same way with each step, or the start of the brake is an instant of the grid.
+
 ### R-0113 · Each command starts all the checks of the window again
 - class: debt
 - opened: 2026-12-25
