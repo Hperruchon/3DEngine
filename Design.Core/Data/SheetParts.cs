@@ -23,8 +23,8 @@ public sealed record SheetPin(
 // The current goes through the part from one pin to another one.
 public sealed record SheetLink(string FromPin, string ToPin, string? Ohm, string? AmpMax, string? State, string? Source);
 
-// A cell of a row is a decimal text in the unit of its column, or an empty text for a number that is not known.
-public sealed record SheetTable(string Key, IReadOnlyList<SheetColumn> Columns, IReadOnlyList<IReadOnlyList<string>> Rows, string State, string Source);
+// A cell of a row is a decimal text in the unit of its column, or an empty text for a number that is not known. Condition is the voltage of the curve of a stepper, such as "24 V".
+public sealed record SheetTable(string Key, IReadOnlyList<SheetColumn> Columns, IReadOnlyList<IReadOnlyList<string>> Rows, string State, string Source, string? Condition = null);
 
 public sealed record SheetColumn(string Key, string Unit);
 

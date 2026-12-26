@@ -7,7 +7,7 @@ date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0604', '0807']
-amended-by: ['0813', '0409', '0828']
+amended-by: ['0813', '0409', '0828', '0412']
 enforced-by: Design.Tests/Components/ComponentRecordTests.cs
 notes: Row S5.5, TASK-1634. It adds one record and one optional field to Design.Contracts, so another agent reviews it (ADR-0289).
 ---
@@ -38,7 +38,7 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
 5. **Sheet.** Eleven kinds join the three kinds of a motor: `battery`, `supply`, `regulator`, `driver`, `card`, `sensor`, `switch`, `fuse`, `wire`,
    `cable` and `connector`. Each kind has its own list of keys. A sheet can have the lists `connectors`, `pins`, `links` and `tables`, with 120 pins at most. An unknown
    member, kind, key, role or pin is refused with its name. A number needs a state and a source, as each value of ADR-0604. A number that is absent stays
-   absent, and no typical one takes its place. A table is for a fuse only. A line of these lists has no command: a new version of the sheet and `SetComponentSheet` change it.
+   absent, and no typical one takes its place. A fuse has the table `rows`, and a stepper has the table `curve` (ADR-0412). A line of these lists has no command: a new version of the sheet and `SetComponentSheet` change it.
    A cable says its pins in `links` or in the text `pinMap`, and not in the two. Two keys that contradict each other, such as an empty battery with more volts than a
    full one, are not refused: S5.6 must answer "not-verified" for them.
    The shape is there since ADR-0409. The place of a plug is there since ADR-0828. The parts of a board are refused until S9.5, because nothing reads them.
@@ -61,3 +61,4 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
 - 2026-12-26 · TASK-1634 · Written during the run (ADR-0289), and accepted by another agent. Its review changed item 3 (`SetMotor` keeps the part) and item 5 (`pinMap`, the addresses).
 - 2026-12-26 · TASK-1635 · ADR-0813 amends item 1: `RemoveComponent` also removes the connections of the part and names them.
 - 2026-12-26 · TASK-0825 · ADR-0409 amends item 5: a sheet can have the list `shape`.
+- 2026-12-26 · TASK-0829 · Item 5: a stepper has the table of its curve (ADR-0412).

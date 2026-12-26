@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Data;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
@@ -35,16 +36,19 @@ public sealed class GetMotorsQueryHandler : IQueryHandler
         var sheet = DataSheetResults.Find(document, motor.SheetId)!;
         var joint = JointResults.Find(document, motor.JointId)!;
         var values = DataValues.InEffect(sheet);
-        var voltages = MechanicsValues.Voltages(values);
-        var used = MechanicsValues.OfMotor(values, voltages);
+        var content = DataSheetText.Read(sheet.Text).Sheet!;
+        var isStepper = content.Kind == DataKeys.Stepper;
+        var curves = MechanicsValues.Curves(content);
+        var voltages = isStepper ? [.. curves.Select(curve => curve.Condition!)] : MechanicsValues.Voltages(values);
+        var used = MechanicsValues.OfMotor(values, voltages).Where(value => !isStepper || value.Key == "ratedTorque").ToList();
         List<string> missing = [];
 
         // DAT-104: two versions of a servo have one name and other efforts, so the name proves nothing.
-        if (DataSheetText.Read(sheet.Text).Sheet!.Reference is null)
+        if (content.Reference is null)
             missing.Add(MechanicsWords.NoExactModel);
         if (voltages.Count == 0)
-            missing.Add(MechanicsWords.NoVoltage);
-        else if (!voltages.All(volts => used.Any(value => value.Key == "ratedTorque" && value.Condition == volts)))
+            missing.Add(isStepper ? MechanicsWords.NoCurve : MechanicsWords.NoVoltage);
+        else if (!isStepper && !voltages.All(volts => used.Any(value => value.Key == "ratedTorque" && value.Condition == volts)))
             missing.Add(MechanicsWords.NoRatedTorque);
         // A motor turns, so on a slider it needs a transmission on this same joint. One from another joint does not turn this motor.
         if (joint.Kind == JointRecord.Slider && !((IDocumentView)document).Records<TransmissionRecord>().Any(other => other.DriverJointId == joint.Id && other.DrivenJointId == joint.Id))
@@ -53,7 +57,8 @@ public sealed class GetMotorsQueryHandler : IQueryHandler
             missing.Add(MechanicsWords.Waiting);
         if (motor.ComponentId is { } component && ComponentResults.Find(document, component) is null)
             missing.Add(MechanicsWords.ComponentRemoved);
-        var (word, reasons) = MechanicsValues.Word(missing, used);
+        // A curve is one line with no low side and no high side of its own: the check of a motion gives it its margin (ADR-0412 item 3).
+        var (word, reasons) = MechanicsValues.Word(missing, [.. used, .. curves.Select(curve => new DataValue(curve.Key, null, "0", "0", null, "1", curve.Condition, curve.State, curve.Source, null))]);
         return new MotorEntry(motor, values, voltages, word, reasons);
     }
 }

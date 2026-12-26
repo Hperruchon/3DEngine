@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Mechanics;
 using Design.Mechanics.Motion;
+using Design.Mechanics.Motors;
 using Design.Values;
 
 namespace Design.Core.Mechanics;
@@ -47,9 +48,13 @@ internal sealed record MachineMotor(Guid Id, int Joint, bool Reverse, bool IsSte
 
 // The values at one voltage of the sheet, or for each voltage, in V, N.m, A, rad/s and kg.m2. A value that the sheet does not know is null, and a finding names it. Limits holds what
 // can stop the motor or break it, by the key of the sheet, in N.m, A, s and rad: a key that is absent is a limit that the sheet does not give.
+//
+// Curve is the largest torque of a stepper at each speed (ADR-0412). StallTorque and FreeSpeed are then its first torque and its last speed, and there is no StallAmps and no FreeAmps:
+// the driver gives the current.
 internal sealed record MotorPoint(
-    double Volts, LowHigh StallTorque, LowHigh StallAmps, LowHigh FreeSpeed, LowHigh FreeAmps, LowHigh? RatedTorque,
-    LowHigh? RotorInertia, LowHigh? GearRatio, LowHigh? HoldFriction, LowHigh? SlideFriction, IReadOnlyDictionary<string, LowHigh> Limits);
+    double Volts, LowHigh StallTorque, LowHigh? StallAmps, LowHigh FreeSpeed, LowHigh? FreeAmps, LowHigh? RatedTorque,
+    LowHigh? RotorInertia, LowHigh? GearRatio, LowHigh? HoldFriction, LowHigh? SlideFriction, IReadOnlyDictionary<string, LowHigh> Limits,
+    SpeedLine? Curve = null);
 
 // Stiffness is in N/m or N.m/rad, Damping in N.s/m or N.m.s/rad, and FreePlace in m or rad with its full turns. Largest is the effort that the spring permits, in N or N.m.
 internal sealed record MachineSpring(Guid Id, int Joint, double FreePlace, LowHigh? Stiffness, LowHigh? Damping, LowHigh? Largest);

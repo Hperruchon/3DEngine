@@ -10,6 +10,7 @@ public static class MechanicsWords
     // The words of Reasons that give the word "not-verified".
     public const string NoExactModel = "the sheet names no exact model";
     public const string NoVoltage = "the sheet has no voltage with its blocked effort, blocked current, free speed and free current";
+    public const string NoCurve = "the sheet of the stepper has no curve of its torque at each speed";
     public const string NoRatedTorque = "the sheet has no rated torque";
     public const string NeedsLead = "a motor turns, and no transmission moves this slider";
     public const string NoStiffness = "the sheet has no stiffness for this kind of joint";

@@ -9,9 +9,14 @@ namespace Design.Mechanics.Motors;
 // A motor that pushes in its motion is below its line. A motor that brakes has at most its blocked effort. The program closes the gap to its place, as far as the motor can.
 public sealed record JointMotor(int Joint, MotorAtJoint Side, SpeedLine Line, JointOrder Order, ValueState Status)
 {
+    // A stepper is on its line when it pushes and also when it brakes, and nothing holds its place above the last speed of the line.
+    public bool IsStepper { get; init; }
+
     // How much of the motor an effort takes at one speed: 1 is the limit. Null: the line does not say what the motor gives at this speed.
     public double? Share(double effort, double speed)
     {
+        if (IsStepper)
+            return Math.Abs(speed) > Line.LastSpeed ? null : Line.At(Math.Abs(speed)).Effort is > 0 and var curve ? Math.Abs(effort) / curve : double.PositiveInfinity;
         if (!Line.IsComplete && Math.Abs(speed) > Line.LastSpeed)
             return null;
         var most = Line.At(Math.Abs(speed)).Effort;

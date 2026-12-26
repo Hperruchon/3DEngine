@@ -142,13 +142,13 @@ public class MotorWordTests
     public void A_Stepper_Has_The_Words_Of_Case_MOT_38()
     {
         // A curve of two points, from 0.4 N.m to 0.1 N.m at 60 rad/s. The effort is 1 % above it at 20 rad/s.
-        var curve = new SpeedLine((0, 0.4), (60, 0.1));
+        var motor = new JointMotor(0, new(0, 0), new SpeedLine((0, 0.4), (60, 0.1)), JointOrder.Hold(0), ValueState.Sheet) { IsStepper = true };
         MotionCase.Judge("MOT-38.json", [], new Dictionary<string, string>
         {
-            ["with a curve: word"] = Word(EffortInTime.StepperWord(curve, 1.01 * 0.3, -20)),
-            ["no curve: word"] = Word(EffortInTime.StepperWord(null, 1.01 * 0.3, -20)),
+            ["with a curve: word"] = Word(EffortInTime.StepperWord(motor.Share(1.01 * 0.3, -20))),
+            ["no curve: word"] = Word(EffortInTime.StepperWord(null)),
         });
-        Assert.Equal((Verdict.Good, Verdict.NotVerified), (EffortInTime.StepperWord(curve, 0.29, 20), EffortInTime.StepperWord(curve, 0.05, 61)));
+        Assert.Equal((Verdict.Good, Verdict.NotVerified), (EffortInTime.StepperWord(motor.Share(0.29, 20)), EffortInTime.StepperWord(motor.Share(0.05, 61))));
     }
 
     // Case MOT-26: the rotor has no number. The share of the motor is then the smallest one that is possible, and the word waits for the number.

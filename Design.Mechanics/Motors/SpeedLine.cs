@@ -18,6 +18,8 @@ public sealed class SpeedLine
 
     public static SpeedLine Of(double stall, double free) => new((0, stall), (free, 0));
 
+    public IReadOnlyList<(double Speed, double Effort)> Points => points;
+
     public double Stall => points[0].Effort;
 
     // The line comes to the effort 0, so it says what the motor does at each speed.

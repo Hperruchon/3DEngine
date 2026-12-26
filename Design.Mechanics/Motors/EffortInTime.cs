@@ -72,8 +72,9 @@ public static class EffortInTime
         return longest;
     }
 
-    // A stepper that is asked for more than its curve loses its place at once. With no curve, or above its last speed, nobody knows it.
-    public static Verdict StepperWord(SpeedLine? curve, double effort, double speed) =>
-        curve is null || !(Math.Abs(speed) <= curve.LastSpeed) || double.IsNaN(effort) ? Verdict.NotVerified
-            : Math.Abs(effort) > curve.At(Math.Abs(speed)).Effort ? Verdict.Refused : Verdict.Good;
+    // A stepper that is asked for more than its curve loses its place at once, so it is never late. share is the largest part of its curve that a motion takes. Null: it has no curve, or it
+    // turns faster than the last speed of the curve. Then nobody knows it.
+    public static Verdict StepperWord(double? share) =>
+        share is not { } part || double.IsNaN(part) ? Verdict.NotVerified
+            : part > 1 + MotorLoad.ShareError ? Verdict.Refused : part < 1 - 10 * MotorLoad.ShareError ? Verdict.Good : Verdict.Depends;
 }
