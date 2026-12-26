@@ -371,9 +371,10 @@ names. Do not read all of them.
 | [0839](0839-a-machine-that-stands-on-the-floor-is-good.md) | A machine that stands on the floor can be "good", and the force of a shock is a range | Amended | Calculation, queries | 0829, 0830 | 0843 |
 | [0844](0844-how-far-the-loads-can-grow.md) | How far the loads can grow before a part goes out to the side | Accepted | Calculation, strength | — | — |
 | [0835](0835-the-stress-at-one-place-has-an-error.md) | The stress at one place has an error, and an uncertain place has a reason and no number | Accepted | Calculation, strength | 0406 | — |
-| [0843](0843-several-feet-and-the-friction-that-a-motion-needs.md) | A machine on several feet with motors can be "good", and a motion that slips gives the friction that it needs | Accepted | Calculation, queries | 0839 | — |
+| [0843](0843-several-feet-and-the-friction-that-a-motion-needs.md) | A machine on several feet with motors can be "good", and a motion that slips gives the friction that it needs | Amended | Calculation, queries | 0839 | 0849 |
 | [0837](0837-the-question-about-a-whole-part.md) | The question about a whole part keeps its faces and forces as text, and it never says "good" by itself | Accepted | Contracts, calculation, strength | 0814, 0832 | — |
 | [0846](0846-the-marks-of-the-floor-come-from-a-query.md) | The marks of the floor in the window come from a query | Accepted | Clients, queries | — | — |
+| [0849](0849-a-rigid-machine-that-slides-can-be-good.md) | A rigid machine that slides on the floor can be "good", when each friction, bounce and order of the shocks gives the same answer | Accepted | Calculation, queries | 0843 | — |
 
 ## Topics
 

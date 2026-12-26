@@ -295,6 +295,7 @@ All of these are true:
 - the word is the same for all values of friction, bounce and shock order;
 - the margin is more than 10 times the error;
 - a friction with the state `published` is at least 1.2 times the necessary friction (`registry.md` 11.3). From 1.0 to 1.2: "ça dépend". A friction that is `typed` or `measured` for his floor needs no margin;
+- the machine moves with no motor on the floor (ADR-0849, R-0711);
 - the inputs are inside the tested range: mass ratio 100, friction 0 to 1.5, shock 4.43 m/s, 40 contact points. Each package updates this table.
 
 The worst item gives the word. "Mesuré" needs a real object.

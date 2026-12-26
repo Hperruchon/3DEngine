@@ -148,7 +148,7 @@ internal sealed class MotionCheck
             }
 
             // Only a machine that nobody holds is "good" on the floor. Its first body stands still, so its motors have the check of a machine that is held there (ADR-0839).
-            var stands = found.Count > 0 && found[0].Verdict == Verdict.Good;
+            var stands = found is [{ Verdict: Verdict.Good }, ..] && ground?.IsWalk != true;
             // The motor of a leg also carries the machine, and the wires do not know this effort (ADR-0843).
             if (stands)
             {

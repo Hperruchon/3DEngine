@@ -260,5 +260,10 @@ internal static class SolidScenes
             [new("wheel", new(0, 0), shape), new("floor", null, SolidShape.Plane(default, normal))], [new(0, 1, 0.3, ValueState.Standard, 0)], []);
     }
 
-    public static GroundState Start(SolidStep step) => step.Start([.. Enumerable.Repeat(Array.Empty<double>(), step.GroupCount)]);
+    // No joint has a value. The list is longer than the number of groups in each scene.
+    public static GroundState Start(SolidStep step) => step.Start([.. Enumerable.Repeat(Array.Empty<double>(), 64)]);
+
+    // The force on the first part of a pair at the end of a piece, in N, in the world.
+    public static Vector3D ForceOf(GroundState state, int pair) => state.Contacts.Zip(state.Names!).Where(contact => contact.Second.Pair == pair)
+        .Aggregate(default(Vector3D), (sum, contact) => sum + (contact.Second.IsOnFirst ? contact.First.Force : -contact.First.Force));
 }

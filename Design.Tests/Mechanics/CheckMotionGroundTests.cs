@@ -2,11 +2,15 @@ using System.Text.Json;
 using Design.Contracts;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Joints;
+using Design.Contracts.Geometry;
+using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Design.Tests.Geometry;
 using Design.Values;
 using Xunit;
 using Xunit.Abstractions;
@@ -24,9 +28,9 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     private const string Short = "[{'do':'wait','for':'0.2'}]";
 
     // A floor of steel. With no sheet, nobody knows its friction.
-    private static async Task<MachineReaderTests.Project> Floor(double height = 0, bool isKnown = true, string? bounce = null, bool isSure = true, string friction = "0.3", string state = "measured")
+    private static async Task<MachineReaderTests.Project> Floor(double height = 0, bool isKnown = true, string? bounce = null, bool isSure = true, string friction = "0.3", string state = "measured", IGeometryBackend? backend = null, string? lowest = null, string? middle = null)
     {
-        var project = new MachineReaderTests.Project();
+        var project = new MachineReaderTests.Project(own: backend);
         await project.Do(new SetFloorCommand { Height = height, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" });
         if (!isKnown)
             return project;
@@ -34,7 +38,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         if (bounce is not null)
             await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "bounce", Value = bounce, Low = bounce, High = bounce, Unit = "1", State = "measured", Source = "Written for the test." });
         if (!isSure || friction != "0.3")
-            await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "friction", Value = friction, Low = friction, High = friction, Unit = "1", State = isSure ? state : "unconfirmed", Source = "Written for the test." });
+            await project.Do(new SetDataValueCommand { SheetId = sheet, Key = "friction", Value = middle ?? friction, Low = lowest ?? friction, High = friction, Unit = "1", State = isSure ? state : "unconfirmed", Source = "Written for the test." });
         return project;
     }
 
@@ -81,6 +85,72 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Assert.StartsWith(reason, Line(answer).Reason!, StringComparison.Ordinal);
         Assert.Equal(word == Verdict.Depends || reason == MotionGround.UnknownFriction, Line(answer).Numbers.Count > 0);
         Assert.NotEqual(Verdict.Good, answer.Verdict);
+    }
+
+    // Nobody holds the wedge, and it slides on a slope of 0.41 with no effort. It is "good" only when its slip stays below the gap for each friction, bounce and order of the
+    // shocks. The judge is the slide of a block: half of g (sin - friction cos) t2, with the lowest friction that the data permit.
+    [NativeManifoldTheory]
+    [InlineData("0.31", "0.31", "measured", "0", "0.02", 1.4, Verdict.Good)]
+    [InlineData("0.31", "0.31", "published", "0", "0.02", 1.4, Verdict.Good)] // The lowest friction is 0.31 / 1.2.
+    [InlineData("0", "0.41", "measured", "0", "0.04", 2.9, Verdict.Depends)] // The slip is 1.49 mm with the middle friction, and 2.98 mm with no friction.
+    [InlineData("0.31", "0.31", "measured", "0", "0.02", 1.1, Verdict.Depends)] // The gap must leave 1 mm to the first run.
+    [InlineData("0.31", "0.31", "unconfirmed", "0", "0.02", 50, Verdict.NotVerified)]
+    [InlineData("0.31", "0.31", "measured", "0.3", "0.02", 50, Verdict.Depends)]
+    [InlineData("0.31", "0.31", "measured", null, "0.02", 50, Verdict.Depends)]
+    [InlineData("0.31", "0.31", "measured", "0", "0.02", 50, Verdict.Depends, true)] // A joint that its motor holds: nobody calculates its effort during a slide.
+    public async Task A_Slide_Is_Good_Only_For_Each_Friction_Bounce_And_Order(string low, string high, string state, string? bounce, string time, double gap, Verdict word, bool hasMotor = false)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var project = await Floor(bounce: bounce, friction: high, state: state, backend: backend, lowest: low, middle: low == high ? high : "0.205");
+        var wedge = await Wedge(project, 5, (0, 0), (40, 15), (5, 40));
+        if (hasMotor)
+            await BallArm(project, wedge, (10, 10, 5), "5", face: await Top(project, wedge));
+        var size = Math.Sqrt(1 + 0.41 * 0.41);
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Slide", Orders = $"[{{\"do\":\"wait\",\"for\":\"{time}\"}}]", HeldBodyIds = "", WeightX = 0.41 / size, WeightY = 0, WeightZ = -1 / size, AllowedGap = gap }, "motionId");
+        var answer = await Check(project, motion);
+        Assert.Equal(word, answer.Verdict);
+        if (word != Verdict.Good)
+            return;
+        Assert.StartsWith(MotionGround.Walks, Line(answer).Reason!, StringComparison.Ordinal);
+        var slip = 0.5 * G * 1000 * (0.41 - 0.31) / size * 0.02 * 0.02;
+        Assert.InRange(Number(Line(answer), "longest slip"), 0.99 * slip, 1.01 * slip);
+    }
+
+    // A corner of the wedge starts 0.9 mm above the floor and lands. The top of its pole of 600 mm then moves 605 x 0.9 / 120 = 4.5 mm: this way decides, and not the one of the mass centre.
+    [NativeManifoldTheory]
+    [InlineData(1.8, Verdict.Depends)]
+    [InlineData(4.5, Verdict.Depends)]
+    [InlineData(50, Verdict.Good)]
+    public async Task A_High_Body_That_Lands_Moves_By_The_Way_Of_Its_Top(double gap, Verdict word)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var project = await Floor(bounce: "0", backend: backend);
+        const double X = 0.9 / 120;
+        var z = Math.Sqrt(1 - X * X);
+        await project.Do(new SetFloorCommand { Height = 0, NormalX = X, NormalY = 0, NormalZ = z, Surface = "steel" });
+        var wedge = await Wedge(project, 5, (0, -60), (120, 1), (5, 60));
+        await project.Join(JointRecord.Fixed, wedge, await Top(project, wedge), await Box(project, (35, -5, 5), (10, 10, 600), "1"));
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Land", Orders = "[{\"do\":\"wait\",\"for\":\"0.02\"}]", HeldBodyIds = "", WeightX = -X, WeightY = 0, WeightZ = -z, AllowedGap = gap }, "motionId");
+        Assert.Equal(word, Line(await Check(project, motion)).Verdict);
+    }
+
+    private static async Task<string> Top(MachineReaderTests.Project project, Guid wedge)
+        => (await project.Session.Query<ConnectorsInfo>(new GetConnectorsQuery { BodyId = wedge })).Result!.Faces.First(each => each.Reference.ItemId is null).Reference.Element;
+
+    // A flat body with three corners that touch the floor. No side is parallel to an axis of the floor, so a tilted one comes down on one corner after the other.
+    private static async Task<Guid> Wedge(MachineReaderTests.Project project, double height, params (double X, double Y)[] corners)
+    {
+        var sketch = await project.Do(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
+        List<Guid> points = [];
+        foreach (var (x, y) in corners)
+            points.Add(await project.Do(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId"));
+        for (var at = 0; at < points.Count; at++)
+            await project.Do(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[at], EndPointId = points[(at + 1) % points.Count] }, "lineId");
+        var body = await project.Do(new ExtrudeCommand { SketchId = sketch, Distance = height });
+        await project.Do(new SetBodyMaterialCommand { BodyId = body, Filling = "full" });
+        await project.Do(new SetBodyMassCommand { BodyId = body, Mass = "100", MassLow = "100", MassHigh = "100", State = "measured", Source = "Written for the test." });
+        await project.Do(new SetContactShapeCommand { BodyId = body, Kind = ContactShapeRecord.Faces, Surface = "pla" });
+        return body;
     }
 
     // Nobody holds the box. On a flat floor it stays, for each friction of the floor.
@@ -301,11 +371,11 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // An arm of 100 mm with a ball at its end, and its motor.
-    private static async Task<Guid> BallArm(MachineReaderTests.Project project, Guid parent, (double X, double Y, double Z) low, string mass, string stall = "0.4", string rated = "0.2")
+    private static async Task<Guid> BallArm(MachineReaderTests.Project project, Guid parent, (double X, double Y, double Z) low, string mass, string stall = "0.4", string rated = "0.2", string face = "+y")
     {
         var arm = await Box(project, low, (100, 10, 10), mass);
         await project.Do(new SetContactShapeCommand { BodyId = arm, Kind = ContactShapeRecord.Ball, CentreX = 45, CentreY = 0, CentreZ = 0, Radius = 5, Surface = "pla" });
-        var pivot = await project.Join(JointRecord.Pivot, parent, "+y", arm);
+        var pivot = await project.Join(JointRecord.Pivot, parent, face, arm);
         await project.Do(new AddMotorCommand { JointId = pivot, SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor(stall, "750", "1/min", rated)), "\"reference\":\"ST-3215-C046\",") }, "sheetId") }, "motorId");
         return pivot;
     }
