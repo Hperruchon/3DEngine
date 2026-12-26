@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 94 of the 131 commands and 38 of the 63 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 97 of the 131 commands and 42 of the 64 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -45,7 +45,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
-- S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
+- S3.8: the motions; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
@@ -65,7 +65,7 @@ holds its load alone, a spring with no sure stiffness, a body near the machine a
 It does not judge the rated effort of a motor on the floor. A machine whose flat foot slides and turns on its corners can have no number, because nobody knows the load of each corner (R-0709). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
-sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
+sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". The window shows the answer. It has no place for the mass of a part (`SetBodyMass`), so a printed part gives "ça dépend" there until the agent writes a weighed mass.
 The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else. The wiring notice draws a plug as a row of numbered cells, not as it looks in reality. It writes a letter outside Latin-1 as "?" in the PDF. A device keeps the last 500 steps that are done, and the project does not hold them.

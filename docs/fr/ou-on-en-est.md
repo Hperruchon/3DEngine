@@ -68,6 +68,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Moteur pas à pas | Calculé (agent) : avec la courbe de sa fiche, l'app dit s'il garde sa place pendant un mouvement. Pas encore sur le sol, ni pour son courant |
 | Câbler dans la fenêtre | Fait, sur le PC et au téléphone : ajouter une pièce électrique, relier deux broches en cinq touches, et lire pourquoi un fil est faux. Pas essayé sur le téléphone. Un câble tout fait relie deux prises d'un coup, si sa fiche dit quelle broche va où. « Corriger » essaie un fil plus épais, un fil par moteur ou un autre fusible, et montre les mots avant et après. La notice de câblage donne un fil à la fois, la source en dernier, avec le dessin de chaque prise vue du côté du fil, en PDF, en image et en tableau |
 | Moteur, ressort et transmission dans la fenêtre | Fait, sur le PC et à la taille du téléphone : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, ajouter un ressort, et lire ce qui manque. Pas essayé sur le vrai téléphone. Jouer le mouvement vient avec S3.8 et S3.9 |
+| Le sol et l'équilibre dans la fenêtre | Fait, sur le PC et à la taille du téléphone : ajouter un sol, sa pente et sa surface, voir où la machine le touche, et lire si elle tient avec sa marge. Une pièce imprimée reste « ça dépend » tant que son poids n'est pas mesuré. Pas essayé sur le vrai téléphone. |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

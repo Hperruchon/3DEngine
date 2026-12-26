@@ -190,7 +190,7 @@ internal sealed class SessionDrives
 
     private static string Source(string origin) => WindowTexts.Say(origin switch { "sheet" => "drive.source.sheet", "measured" => "drive.source.measured", _ => "drive.source.supposed" });
 
-    private static string Today() => DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    internal static string Today() => DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private static string Text(double number) => number.ToString("0.############", CultureInfo.InvariantCulture);
+    internal static string Text(double number) => number.ToString("0.############", CultureInfo.InvariantCulture);
 }

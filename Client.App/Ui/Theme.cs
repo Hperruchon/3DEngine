@@ -1,4 +1,5 @@
 using System.Numerics;
+using Design.Values;
 using System.Text.RegularExpressions;
 using ImGuiNET;
 
@@ -486,6 +487,7 @@ internal static partial class Theme
         ["hide"] = "3,12 7,7.5 12,6 17,7.5 21,12 17,16.5 12,18 7,16.5 3,12|4,20 20,4",
         ["remove"] = "4,7 20,7|9,7 9,4 15,4 15,7|6,7 7,20 17,20 18,7|10,11 10,16|14,11 14,16",
         ["name"] = "4,6 20,6|12,6 12,19|4,6 4,9|20,6 20,9|9,19 15,19",
+        ["balance"] = "3,20 21,20|7,20 12,8 17,20|o 12,5,2|12,11 12,17",
         ["strength"] = "3,8 21,8|3,8 6,13 12,15 18,13 21,8|12,3 12,6|3,20 21,20",
         ["export"] = "12,15 12,3|8,7 12,3 16,7|4,14 4,20 20,20 20,14",
         ["import"] = "12,3 12,15|8,11 12,15 16,11|4,14 4,20 20,20 20,14",
@@ -529,4 +531,171 @@ internal static partial class Theme
     }
 
     private static float[] Numbers(string text) => [.. text.Split(',').Select(number => float.Parse(number, System.Globalization.CultureInfo.InvariantCulture))];
+}
+
+// The look of the list of lines, as the one of « Câbler »: a column on the left of a PC, and a sheet at the bottom of a phone. One tap on a line is one
+// step, so a finger does the same as the mouse. The tool gives the lines, and this class draws them.
+internal sealed class ToolLines(WindowTexts texts, string name)
+{
+    // The room that the column takes from the left of the scene of a PC.
+    public const float Room = 344f;
+
+    private const float Width = 330f;
+
+    // A line of the page. A text that is Whole takes the lines that it needs. Marked is the accent of a line that waits for the person.
+    public sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, bool Marked = false, bool Whole = false, Action? Run = null);
+
+    // Page has its own place in its list. Back is null on the first page.
+    public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main);
+
+    public string BackItem { get; } = $"{name} back";
+
+    public string CloseItem { get; } = $"{name} close";
+
+    public string MainItem { get; } = $"{name} main";
+
+    public Vector4? Box { get; private set; }
+
+    // The top of the highest sheet of an upright phone, or null. The scene keeps its place above it on each page.
+    public float? Ceiling { get; private set; }
+
+    // The right side of the page of a phone that lies on its side, or null. The scene keeps its place beside it.
+    public float? Side { get; private set; }
+
+    public bool Covers(double x, double y) => Box is { } box && Theme.Within(box, x, y);
+
+    public void Hide() => Box = null;
+
+    public void Close() => (Box, Ceiling, Side) = (null, null, null);
+
+    public string Say(Verdict word) => texts.Get(word switch
+    {
+        Verdict.Good => "making.good",
+        Verdict.Depends => "making.depends",
+        Verdict.Refused => "making.refused",
+        _ => "making.not-verified",
+    });
+
+    // Head is the height of the top bar of a phone, and Under is the room of the bars at the bottom. True when the person closes the tool.
+    public bool Draw(Sheet sheet, BarsState bars, float head, float under, IDictionary<string, Vector4> items)
+    {
+        var (display, safe, small) = (bars.Display, bars.Safe, Theme.Small(bars.Display));
+        // A press that opened the page is no press on its lines.
+        var fresh = Box is null;
+        var least = small ? Theme.Finger : Theme.Pointer;
+        var (title, foot) = (least + 12f, sheet.Main is null ? 8f : least + 16f);
+        var top = safe.Y + (small ? Theme.Low(display) ? 58f : 64f : 72f);
+        var room = display.Y - safe.W - under - top - 8f;
+        var width = !small ? Width : Theme.Low(display) ? MathF.Round((display.X - safe.X - safe.Z) * 0.45f) : MathF.Min(display.X - safe.X - safe.Z, 560f);
+        Side = small && Theme.Low(display) ? safe.X + 8f + width : null;
+        Ceiling = small && !Theme.Low(display) ? safe.Y + head + MathF.Max(180f, display.Y * 0.25f) : null;
+        if (Ceiling is { } ceiling)
+            room = MathF.Min(room, display.Y - safe.W - under - ceiling);
+        ImGui.PushFont(Theme.BarFont);
+        var text = width - 32f - Theme.ScrollBar;
+        var height = MathF.Min(title + foot + sheet.Rows.Sum(High) + 4f, room);
+        var at = small ? new Vector2(Side is null ? MathF.Round((display.X - width) / 2f) : safe.X + 8f, display.Y - safe.W - under - height) : new Vector2(safe.X + 14f, top);
+        Box = Theme.BeginBar($"###{name}{small}", at, new Vector2(width, height), 14f, Theme.Bar | 0xFF000000, front: small && fresh);
+        var list = ImGui.GetWindowDrawList();
+        Action? run = null;
+        var start = 14f;
+        if (sheet.Back is { } back)
+        {
+            if (Theme.Round(BackItem, "back", texts.Get("wiring.back"), at + new Vector2(6f, 6f), least, false, items) && !fresh)
+                run = back;
+            start = least + 14f;
+        }
+
+        list.AddText(at + new Vector2(start, 6f + ((least - ImGui.GetTextLineHeight()) / 2f)), Theme.BarText, Theme.Fit(sheet.Title, width - start - least - 14f));
+        var closed = Theme.Round(CloseItem, "close", texts.Get("space.close"), at + new Vector2(width - least - 6f, 6f), least, false, items);
+        ImGui.SetCursorScreenPos(at + new Vector2(6f, title));
+        ImGui.PushStyleVar(ImGuiStyleVar.ScrollbarSize, Theme.ScrollBar);
+        ImGui.BeginChild($"Lines {sheet.Page}", new Vector2(width - 12f, height - title - foot));
+        var free = !Theme.Scroll() && !fresh;
+        var origin = ImGui.GetWindowPos() - new Vector2(0f, ImGui.GetScrollY());
+        var wide = ImGui.GetContentRegionAvail().X;
+        var y = 0f;
+        foreach (var row in sheet.Rows)
+        {
+            var size = new Vector2(wide, High(row));
+            if (Line(row, origin + new Vector2(0f, y), size, text, items) && free)
+                run = row.Run;
+            y += size.Y;
+        }
+
+        ImGui.SetCursorPos(new Vector2(0f, y));
+        ImGui.Dummy(Vector2.One);
+        ImGui.EndChild();
+        ImGui.PopStyleVar();
+        if (sheet.Main is { } main)
+        {
+            var (place, button) = (at + new Vector2(10f, height - least - 8f), new Vector2(width - 20f, least));
+            if (Theme.Press(MainItem, place, button, items) && !fresh)
+                run = main.Run;
+            list.AddRectFilled(place, place + button, Theme.Accent, 9f);
+            var label = Theme.Fit(main.Name, button.X - 16f);
+            list.AddText(place + ((button - ImGui.CalcTextSize(label)) / 2f), Theme.OnAccent, label);
+        }
+
+        ImGui.PopFont();
+        ImGui.End();
+        run?.Invoke();
+        return closed;
+
+        float High(Row row) => row.Whole ? ImGui.CalcTextSize(Theme.Lines(row.Text, text - 20f), text - 20f).Y + 14f : row.Under is null ? least : small ? 54f : 46f;
+    }
+
+    private bool Line(Row row, Vector2 at, Vector2 size, float text, IDictionary<string, Vector4> items)
+    {
+        // A row out of sight is no place for a finger.
+        var middleY = at.Y + (size.Y / 2f) - ImGui.GetWindowPos().Y;
+        var pressed = row.Item is { } item && middleY > 0f && middleY < ImGui.GetWindowHeight() && Theme.Press(item, at, size, items);
+        var list = ImGui.GetWindowDrawList();
+        if (row.Whole)
+        {
+            if (row.Word is { } sign)
+                Sign(list, sign, at + new Vector2(8f, 10f));
+            list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(row.Word is null ? 8f : 28f, 7f), row.Word is null ? Theme.BarQuiet : Theme.BarText, Theme.Lines(row.Text, text - 20f), text - 20f);
+            return pressed;
+        }
+
+        if (row.Marked)
+            list.AddRectFilled(at + new Vector2(0f, 5f), at + new Vector2(3f, size.Y - 5f), Theme.Accent, 2f);
+        var middle = at.Y + ((size.Y - ImGui.GetTextLineHeight()) / 2f);
+        var line = row.Under is null ? middle : at.Y + (size.Y / 2f) - ImGui.GetTextLineHeight();
+        var right = row.Right ?? (row.Word is { } word ? Say(word) : null);
+        var wide = 0f;
+        ImGui.PushFont(Theme.LabelFont);
+        if (right is not null)
+        {
+            right = Theme.Fit(right, size.X * 0.6f);
+            wide = ImGui.CalcTextSize(right).X;
+            list.AddText(new Vector2(at.X + size.X - wide - 8f, row.Under is null ? at.Y + ((size.Y - ImGui.GetTextLineHeight()) / 2f) : line + 1f), row.Word is null ? Theme.BarQuiet : Theme.BarText, right);
+            if (row.Right is null && row.Word is { } shown)
+            {
+                wide += 18f;
+                Sign(list, shown, new Vector2(at.X + size.X - wide - 8f, line + 3f));
+            }
+        }
+
+        if (row.Under is { } under)
+            list.AddText(new Vector2(at.X + 8f, at.Y + (size.Y / 2f) + 2f), Theme.BarQuiet, Theme.Fit(under, size.X - 16f));
+        ImGui.PopFont();
+        list.AddText(new Vector2(at.X + 8f, line), row.Marked ? Theme.Accent : Theme.BarText, Theme.Fit(row.Text, size.X - 28f - wide));
+        return pressed;
+    }
+
+    // The word always has its sign, so the state never stands by its colour.
+    private static void Sign(ImDrawListPtr list, Verdict word, Vector2 at)
+    {
+        if (word == Verdict.Depends)
+        {
+            var centre = at + new Vector2(5f, 6f);
+            list.AddCircle(centre, 5.5f, Theme.BarText, 0, 1.5f);
+            list.PathArcTo(centre, 5.5f, MathF.PI / 2f, MathF.PI * 1.5f);
+            list.PathFillConvex(Theme.BarText);
+        }
+        else
+            Theme.Mark(list, word switch { Verdict.Good => true, Verdict.Refused => false, _ => null }, at, 10f, word switch { Verdict.Good => Theme.BarGreen, Verdict.Refused => Theme.BarRed, _ => Theme.BarText });
+    }
 }

@@ -431,6 +431,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case DriveAction drive:
                     Drive(drive);
                     break;
+                case FloorAction floor:
+                    Floor(floor);
+                    break;
+                case OpenBalanceAction:
+                    if (!_ui.Pieces.FloorTool.Open)
+                        _ui.Pieces.FloorTool.Toggle();
+                    break;
                 case ChooseMakingAction choice:
                     Choose(choice);
                     break;

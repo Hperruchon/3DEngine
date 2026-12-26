@@ -194,7 +194,7 @@ public sealed class DriveToolTests
         Settle(screen);
     }
 
-    private static void Keys(StartScreen screen, string number)
+    internal static void Keys(StartScreen screen, string number)
     {
         foreach (var key in number)
             screen.Press(NumberPad.Item(key.ToString()));
@@ -205,7 +205,7 @@ public sealed class DriveToolTests
     private static DriveTool.State Shown(StartScreen screen) => screen.Ui.Pieces.DriveTool.Shown;
 
     // The finger moves the list until the row is in sight, then up again for a row above.
-    internal static void Press(StartScreen screen, string item)
+    internal static void Press(StartScreen screen, string item, ToolLines? column = null)
     {
         // An answer that comes between the look and the tap moves the rows of the card.
         for (var i = 0; i < 400 && Shown(screen).Running; i++)
@@ -214,17 +214,17 @@ public sealed class DriveToolTests
             screen.Frame();
         }
 
-        for (var i = 0; i < 20 && screen.Ui.ItemRectangle(item) is null && screen.Ui.Pieces.DriveTool.Column.Box is { } box; i++)
+        for (var i = 0; i < 20 && screen.Ui.ItemRectangle(item) is null && (column ?? screen.Ui.Pieces.DriveTool.Column).Box is { } box; i++)
         {
             var (at, step) = (new Vector2(box.X + 60f, (box.Y + box.W) / 2f), i < 8 ? 40f : -40f);
-            foreach (var (phase, up) in new[] { (PointerPhase.Down, 0f), (PointerPhase.Move, step), (PointerPhase.Move, 2 * step), (PointerPhase.Up, 2 * step) })
+            foreach (var (phase, up) in new[] { (PointerPhase.Down, -step), (PointerPhase.Move, 0f), (PointerPhase.Move, step), (PointerPhase.Up, step) })
                 screen.Finger(phase, at - new Vector2(0f, up));
             screen.Frames(2);
         }
 
         // Each target of the card has 48 units on a phone, and 30 on a PC.
         var least = Theme.Small(new Vector2(screen.Width, screen.Height)) ? Theme.Finger : Theme.Pointer;
-        Assert.All(screen.Ui.ItemRectangles.Where(shown => shown.Key.StartsWith("Drive ", StringComparison.Ordinal)),
+        Assert.All(screen.Ui.ItemRectangles.Where(shown => shown.Key.StartsWith(column is null ? "Drive " : "Balance ", StringComparison.Ordinal)),
             shown => Assert.True(shown.Value.Z - shown.Value.X >= least - 1f && shown.Value.W - shown.Value.Y >= least - 1f, $"{item}: {shown}"));
         screen.Press(item);
     }
