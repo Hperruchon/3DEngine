@@ -148,7 +148,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
             Assert.StartsWith(reason, line.Reason, StringComparison.Ordinal);
     }
 
-    private static string[] Without(string[] values, params string[] keys) => [.. values.Where(value => !keys.Any(key => value.Contains($"\"{key}\"", StringComparison.Ordinal)))];
+    internal static string[] Without(string[] values, params string[] keys) => [.. values.Where(value => !keys.Any(key => value.Contains($"\"{key}\"", StringComparison.Ordinal)))];
 
     // The motor gives 0.0306 N.m for 2 s, and then it holds 0.0153 N.m. One line of its sheet changes the word (E301, E302).
     [Theory]

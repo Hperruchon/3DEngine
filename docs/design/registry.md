@@ -493,7 +493,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 
 | Thing | Form | Package |
 |---|---|---|
-| Long run | `POST /runs` {query, schemaVersion, parameters} gives an id. `GET /runs/{id}` gives state, percent, partial and result. `DELETE /runs/{id}` stops it. Class `Design.Core/Analysis/CalculationRunner.cs`. The window calls the class directly, also on the phone. S3.6, S7.12 and S8.10 use it and make no runner | B2.2 |
+| Long run | `POST /runs` {query, schemaVersion, parameters} gives an id. `GET /runs/{id}` gives state, percent, partial and result, and with `?against={other}` what changed from another run (ADR-0408). `DELETE /runs/{id}` stops it. Class `Design.Core/Analysis/CalculationRunner.cs`. The window calls the class directly, also on the phone. S3.6, S7.12 and S8.10 use it and make no runner | B2.2 |
 | Export for making | `design export make`, `GET /export/make` | B7.6 |
 | Cutting file | `design export cut-dxf`, `GET /export/cut-dxf` | B15.4 |
 | Board | `design export board`, `GET /export/board` | S9.19 |

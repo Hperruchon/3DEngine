@@ -65,7 +65,8 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Masse pesée d'une pièce, et sa masse, son centre et son inertie calculés | Agent |
 | Moteur, ressort et transmission d'une liaison, avec leur fiche ; liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
-| Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le sol ne compte pas encore | Agent |
+| Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec l’instant où il lâche. Le sol ne compte pas encore | Agent |
+| Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). Aucun calcul ne s'en sert encore | Agent |
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
 | Le câblage : relier deux broches, brancher un câble, puis vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |

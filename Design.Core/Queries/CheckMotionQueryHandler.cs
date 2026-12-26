@@ -14,7 +14,7 @@ namespace Design.Core.Queries;
 public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
 {
     // Another number makes each kept result out of date.
-    private const int Method = 1;
+    private const int Method = 2;
 
     public string QueryName => "CheckMotion";
     public int SchemaVersion => 1;

@@ -11,7 +11,7 @@ using Design.Values;
 namespace Design.Core.Mechanics;
 
 // ADR-0815 (row S3.6, TASK-1640; docs/design/sheets/pieces-reliees.md, section 4): the lines of the answer of CheckMotion. Each motor has its line, and so has each joint that
-// moves with no motor, each spring, the contact and each thing that the reader found.
+// moves with no motor, each spring, the contact and each thing that the reader found. The worst motor is the first of the motors (ADR-0408, row S4.3).
 //
 // A line is never "good" when a value is missing, when a limit stopped a calculation, or when a value is only supposed.
 internal sealed class MotionCheck
@@ -54,6 +54,9 @@ internal sealed class MotionCheck
     // The gap that the calculation makes exact when the motion permits none, in m or rad.
     private const double SmallGap = 1e-4;
 
+    // How much less exact the first calculations of a late motor are than the last one, which is exact to the gap. A motor that is very late needs no more than the first one.
+    private static readonly double[] LessExact = [1000, 30, 1];
+
     // For a joint with no motor: it gives what the order needs, and the number says how much. It is above each real motor.
     private const double AnyEffort = 1e9;
 
@@ -74,8 +77,7 @@ internal sealed class MotionCheck
     private readonly MotionState start;
     private readonly Drive?[] drives;
     private readonly List<SelfCheck> checks = [];
-    private FollowedOrder?[]? followed;
-    private MotionFault? followFault;
+    private (FollowedOrder?[]? Joints, MotionFault? Fault)? withRoom;
 
     private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop)
     {
@@ -124,22 +126,31 @@ internal sealed class MotionCheck
             place = place with { Verdict = follows, Reason = "the bodies are free at the places of the orders, and it is not sure that the machine is there" };
         return Of([.. lines, place]);
 
-        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new(all) { NotCounted = notCounted, SelfChecks = checks };
+        // The worst line is the first one. Lines with the same word keep their order.
+        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = notCounted, SelfChecks = checks };
     }
+
+    private static int WorstFirst(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
 
     private static ResultLine LineOf(MachineFinding finding) => new(finding.Kind + Names(finding.Ids), finding.Best, finding.Reasons.Count > 0 ? string.Join("; ", finding.Reasons) : finding.Kind, []);
 
     private static string Names(IReadOnlyList<Guid> ids) => ids.Count == 0 ? string.Empty : ": " + string.Join(", ", ids);
 
+    // One motor with its place in the list. Used is the largest part of a limit that a run uses, and Over the first instant at which a run asks more than the motor gives.
+    private sealed record Judged(ResultLine Line, double Used, double Over);
+
     private List<ResultLine> Motors(Action<double> tell)
     {
         var moving = drives.OfType<Drive>().ToList();
-        List<ResultLine> lines = [];
+        List<Judged> found = [];
         for (var at = 0; at < moving.Count; at++)
         {
             tell((double)at / moving.Count);
-            lines.Add(Judge(moving[at], done => tell((at + done) / moving.Count)));
+            found.Add(Judge(moving[at], done => tell((at + done) / moving.Count)));
         }
+
+        // The worst one first: its own word, then the part of its limit that it uses, then the one that fails first. A motor that is good alone stays after each other one.
+        var lines = found.OrderBy(motor => WorstFirst(motor.Line.Verdict)).ThenByDescending(motor => motor.Used).ThenBy(motor => motor.Over).Select(motor => motor.Line).ToList();
 
         // Each word is for a machine whose other parts do what their orders say.
         var bad = lines.Count(line => line.Verdict != Verdict.Good);
@@ -150,7 +161,7 @@ internal sealed class MotionCheck
     // One value with its two sides. The runs give -1 for its low side, 0 for its middle and 1 for its high side.
     private sealed record Number(string Name, ValueState State);
 
-    private ResultLine Judge(Drive drive, Action<double> tell)
+    private Judged Judge(Drive drive, Action<double> tell)
     {
         var joint = drive.Joint;
         List<Number> numbers = [];
@@ -178,7 +189,9 @@ internal sealed class MotionCheck
         var name = drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[joint].JointId}";
         var (highest, middle, topSpeed) = (0.0, (Load: (MotorLoad?)null, Word: Verdict.NotVerified), TopSpeed(joint));
         MotionFault? fault = null;
+        FollowedOrder? followed = null;
         var (someFail, someFollow, someLate, late, heavy, done) = (false, false, false, false, false, 0);
+        var (used, over) = (double.NegativeInfinity, double.PositiveInfinity);
         // A drive with a missing value gets one run, for the effort that the joint needs.
         var tooMany = numbers.Count > MostNumbers;
         var all = 1 + 2 * numbers.Count + (1 << Math.Min(numbers.Count, MostNumbers));
@@ -187,7 +200,7 @@ internal sealed class MotionCheck
 
         var (word, reason) = (runs.Word, (string?)null);
         if (word == Verdict.NotVerified)
-            reason = drive.Fault ?? (tooMany ? TooManyValues : fault is { } why ? TextOf(why) : drive.Values?.Rated is null ? NoRatedEffort : followFault is { } later ? TextOf(later) : Supposed);
+            reason = drive.Fault ?? (tooMany ? TooManyValues : fault is { } why ? TextOf(why) : drive.Values?.Rated is null ? NoRatedEffort : Supposed);
         else if (word == Verdict.Refused)
             reason = late ? DoesNotFollow : TooMuchEffort;
         else if (word == Verdict.Depends)
@@ -210,24 +223,29 @@ internal sealed class MotionCheck
                 found.Add(new("effort that the weakest motor gives at the top speed", SpeedLine.Of(sheet.Stall.Low!.Value, sheet.Free.Low!.Value).At(topSpeed / size).Effort, unit));
                 if (load.Share is { } share && double.IsFinite(share))
                     found.Add(new("part of the motor that the motion uses", share, "1"));
+                // The blocked effort and the speed, or the effort that the motor gives with no end: the one that is nearer to its limit.
+                found.Add(new("instant of the worst moment", load.Share * sheet.RatedAtJoint > load.Highest ? load.Instants.Share!.Value : load.Instants.Highest, "s"));
+                if (double.IsFinite(over))
+                    found.Add(new("first instant at which the motion asks more than the weakest motor gives", over, "s"));
             }
         }
 
-        if (drive.Values is not null && followed?[joint] is { } lag && double.IsFinite(lag.LargestLag + lag.LagAtEnds))
+        if (drive.Values is not null && followed is { } lag && double.IsFinite(lag.LargestLag + lag.LagAtEnds + lag.Error))
         {
             var (factor, place) = IsPivot(joint) ? (1 / SineCosine.Degree, "deg") : (1000, "mm");
             found.Add(new("largest lag", lag.LargestLag * factor, place));
             found.Add(new("lag at the end", lag.LagAtEnds * factor, place));
+            found.Add(new("possible error of these lags", lag.Error * factor, place));
         }
 
-        return new(name, word, reason, found);
+        return new(new(name, word, reason, found), used, over);
 
         RunWord Run(double[] sides)
         {
             stop.ThrowIfCancellationRequested();
             tell((double)done++ / all);
             var isMiddle = sides.All(side => side == 0);
-            var step = Step(sides);
+            var step = Step(sides, item => item == drive);
             if (step is null)
                 return new(Verdict.NotVerified, double.NaN);
             var loads = MotorLoad.Of(step, OutsideTimes.None, orders.End, out var why, stop);
@@ -243,18 +261,20 @@ internal sealed class MotionCheck
                 middle.Load = load;
             if (drive.Values is not { } values || load.Share is not { } share)
                 return new(Verdict.NotVerified, double.NaN);
+            var part = Math.Max(share, load.Highest / values.RatedAtJoint);
+            (used, over) = (Math.Max(used, part), Math.Min(over, load.Instants.Over ?? over));
             var time = values.TimeWord(load, Side(sides, own.Stall));
-            var follow = Follow(step, share, isMiddle);
+            var follow = Follow(step, share, sides, isMiddle);
             (late, someLate) = (late || follow != Verdict.Good, someLate || follow == Verdict.Depends);
             heavy |= time != Verdict.Good;
             Verdict[] words = [time, follow];
             var word = words.Contains(Verdict.NotVerified) ? Verdict.NotVerified : Verdicts.Worst(words);
             (someFail, someFollow) = (someFail || word == Verdict.Refused, someFollow || word is Verdict.Good or Verdict.Depends);
-            return new(word, Math.Max(share, load.Highest / values.RatedAtJoint));
+            return new(word, part);
         }
 
-        // The machine of this run, or null when a part has no mass.
-        MotionStep? Step(double[] sides)
+        // The machine of this run, or null when a part has no mass. A joint whose motor is not real does what its order says.
+        MotionStep? Step(double[] sides, Func<Drive, bool> isReal)
         {
             var linked = machine.Linked(part => masses[IndexOf(part)] is { } number ? sides[number] < 0 ? part.Low : sides[number] > 0 ? part.High : part.Value ?? Middle(part) : part.Value ?? part.High ?? part.Low);
             if (linked is null)
@@ -265,15 +285,15 @@ internal sealed class MotionCheck
                 return new JointSpring(item.Joint, Of(item.Stiffness, at < 0 ? 0 : Side(sides, springs[at].Stiffness)), item.FreePlace, Of(item.Damping, at < 0 ? 0 : Side(sides, springs[at].Damping)),
                     Weakest(StateOf(item.Stiffness), StateOf(item.Damping)));
             });
-            var motors = drives.OfType<Drive>().Select(item => item == drive && drive.Values is not null
-                ? item.Motor(OrderOf(item.Joint), Side(sides, own.Stall), Side(sides, own.Free), Side(sides, own.Friction), Side(sides, own.Rotor), Side(sides, own.Forward), Side(sides, own.Back))
-                : item.Motor(OrderOf(item.Joint)));
+            var motors = drives.OfType<Drive>().Select(item => item == drive && isReal(item)
+                ? item.Motor(OrderOf(item.Joint), true, Side(sides, own.Stall), Side(sides, own.Free), Side(sides, own.Friction), Side(sides, own.Rotor), Side(sides, own.Forward), Side(sides, own.Back))
+                : item.Motor(OrderOf(item.Joint), isReal(item)));
             return new(linked, [.. held], [], null, null, ranges, [.. motors]);
         }
 
         // The word of the motion with its time steps. A motor that gives more than each effort of the motion follows its order, so only the middle run of such a motor is
-        // calculated, as a check of the program.
-        Verdict Follow(MotionStep step, double share, bool isMiddle)
+        // calculated, as a check of the program. All these motors are in one run, and each motor that can be late has its own runs: a late joint disturbs the others.
+        Verdict Follow(MotionStep step, double share, double[] sides, bool isMiddle)
         {
             var hasRoom = share < 1 - NearTheEnd;
             if (!isMiddle && hasRoom)
@@ -282,34 +302,43 @@ internal sealed class MotionCheck
             if (!isMiddle && ((someFail && someFollow) || someLate))
                 return Verdict.Depends;
             var gap = GapOf(joint);
-            FollowedOrder? found;
-            if (isMiddle)
+            FollowedOrder? found = null;
+            if (!hasRoom)
             {
-                if (followed is null && followFault is null)
+                foreach (var less in LessExact)
                 {
-                    (var list, followFault) = FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
-                    followed = list?.ToArray();
+                    (var list, var why) = FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, less * SmallestGap(), stop);
+                    stop.ThrowIfCancellationRequested();
+                    found = list?[joint];
+                    fault ??= why;
+                    // Only "refused" can come before the exact calculation: the lag is above the limit by more than ten times its error.
+                    if (found is null || Word(found) == Verdict.Refused)
+                        break;
                 }
 
-                found = followed?[joint];
-            }
-            else
-            {
-                (var list, var why) = FollowedOrder.Of(step, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
-                found = list?[joint];
-                fault ??= why;
+                followed = isMiddle ? found : followed;
+                return found is null ? Verdict.NotVerified : Word(found);
             }
 
-            stop.ThrowIfCancellationRequested();
+            if (withRoom is null)
+            {
+                var loads = MotorLoad.Of(Step(sides, item => item.Values is not null)!, OutsideTimes.None, orders.End, out _, stop);
+                stop.ThrowIfCancellationRequested();
+                var (list, why) = FollowedOrder.Of(Step(sides, item => item.Values is not null && loads?[item.Joint]?.Share < 1 - NearTheEnd)!, OutsideTimes.None, start, orders.End, SmallestGap(), stop);
+                stop.ThrowIfCancellationRequested();
+                withRoom = (list?.ToArray(), why);
+            }
+
+            fault ??= withRoom.Value.Fault;
+            followed = found = withRoom.Value.Joints?[joint];
             if (found is null)
                 return Verdict.NotVerified;
-            // A joint that only holds is at the end of its order at each instant.
-            var word = found.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);
-            if (!hasRoom)
-                return word;
             var agrees = found.Word(null, null) == Verdict.Good || found.Status <= ValueState.Supposed;
             checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
             return agrees ? Verdict.Good : Verdict.NotVerified;
+
+            // A joint that only holds is at the end of its order at each instant.
+            Verdict Word(FollowedOrder of) => of.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);
         }
     }
 
@@ -408,9 +437,10 @@ internal sealed class MotionCheck
 
         public string? Fault { get; }
 
-        public JointMotor Motor(JointOrder order, double stall = 0, double free = 0, double friction = 0, double rotor = 0, double forward = 0, double back = 0)
+        // Not real: a motor that gives each effort, so the joint does what the order says.
+        public JointMotor Motor(JointOrder order, bool isReal, double stall = 0, double free = 0, double friction = 0, double rotor = 0, double forward = 0, double back = 0)
         {
-            if (Values is not { } sheet)
+            if (!isReal || Values is not { } sheet)
                 return new(Joint, new(0, 0), SpeedLine.Of(AnyEffort, AnyEffort), order, ValueState.Standard);
             var (side, line) = new Transmission(sheet.Ratio, Of(sheet.Forward, forward), Of(sheet.Back, back))
                 .AtJoint(SpeedLine.Of(Of(sheet.Stall, stall), Of(sheet.Free, free)), Of(sheet.Rotor, rotor), friction < 0 ? 0 : friction > 0 ? sheet.MostFriction : sheet.Friction);

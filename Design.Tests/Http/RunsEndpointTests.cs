@@ -7,6 +7,7 @@ using Design.Contracts;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Geometry;
+using Design.Core.Mechanics;
 using Design.Tests.Analysis;
 using Design.Tests.Mechanics;
 using Microsoft.AspNetCore.Builder;
@@ -190,5 +191,47 @@ public sealed class RunsEndpointTests : IAsyncLifetime
 
         var strong = await Ask();
         Assert.Equal(("good", true), (strong.GetProperty("verdict").GetString(), strong.GetProperty("saved").GetBoolean()));
+        Assert.False(strong.TryGetProperty("changes", out _));
+
+        // ADR-0408 item 4 (row S4.3, TASK-0823): what the other motor changed.
+        var (same, compared) = await Send(HttpMethod.Get, $"/runs/{strong.GetProperty("id").GetString()}?against={weak.GetProperty("id").GetString()}");
+        Assert.Equal((HttpStatusCode.OK, "good"), (same, compared.GetProperty("verdict").GetString()));
+        var changes = compared.GetProperty("changes");
+        Assert.Equal(("refused", "good"), (changes.GetProperty("verdictBefore").GetString(), changes.GetProperty("verdictAfter").GetString()));
+        var motor = changes.GetProperty("lines").EnumerateArray().Single(line => line.GetProperty("name").GetString() == "motor " + carriage.Motor);
+        Assert.Equal((MotionCheck.DoesNotFollow, "good"), (motor.GetProperty("before").GetProperty("reason").GetString(), motor.GetProperty("after").GetProperty("verdict").GetString()));
+        var over = motor.GetProperty("numbers").EnumerateArray().Single(number => number.GetProperty("name").GetString()!.StartsWith("first instant", StringComparison.Ordinal));
+        Assert.Equal((JsonValueKind.Number, JsonValueKind.Null, JsonValueKind.Null), (over.GetProperty("before").ValueKind, over.GetProperty("after").ValueKind, over.GetProperty("change").ValueKind));
+    }
+
+    // ADR-0408 item 4: a comparison needs two results of one query.
+    [Fact]
+    public async Task Two_Runs_That_Cannot_Be_Compared_Say_Why()
+    {
+        using var wait = new ManualResetEventSlim();
+        await Serve();
+        async Task<string> Ask(string question) => (await Send(HttpMethod.Post, "/runs", question)).Body.GetProperty("id").GetString()!;
+        var first = await Ask(Question);
+        await Until(first, "done");
+        async Task Refused(string id, string against, HttpStatusCode status, string code)
+        {
+            var (given, body) = await Send(HttpMethod.Get, $"/runs/{id}?against={against}");
+            Assert.Equal((status, code), (given, Code(body)));
+        }
+
+        await Refused(first, "x", HttpStatusCode.NotFound, "E-RUN-NOT-FOUND");
+        _calculation.During = (_, stop) => wait.Wait(stop);
+        var second = await Ask(Question);
+        await Refused(first, second, HttpStatusCode.Conflict, "E-RUN-COMPARE");
+        await Refused(second, first, HttpStatusCode.Conflict, "E-RUN-COMPARE");
+        wait.Set();
+        await Until(second, "done");
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Get, $"/runs/{second}?against={first}")).Status);
+
+        var body = await _host.Session.Read((view, _) => view.Bodies.First().Handle.Id);
+        var motion = await new MachineReaderTests.Project(_host.Session, _host.Backend).Motion([body]);
+        var other = await Ask($"{{\"query\":\"CheckMotion\",\"schemaVersion\":1,\"parameters\":{{\"motionId\":\"{motion}\"}}}}");
+        await Until(other, "done");
+        await Refused(other, first, HttpStatusCode.Conflict, "E-RUN-COMPARE");
     }
 }
