@@ -20,7 +20,8 @@ public static class ClosedBoxHeat
     private const double LowOutside = 8;
     private const double HighSide = 15;
 
-    // Walls in mm, areas in m2. The small area has no face against the table, and the large area has each outside face.
+    // Walls in mm, areas in m2. The small area has the faces of the space without the one against the table. If the heat goes only straight through the walls behind them, the true
+    // resistance is lower, so no air is warmer (ADR-0828 item 6). The large area has each outside face.
     public static BoxCooling Cooling(double thickestWall, double smallArea, double thinnestWall, double largeArea)
         => new(smallArea / ((1 / LowInside) + (thickestWall / 1000 / LowConductivity) + (1 / LowOutside)), largeArea / ((1 / HighSide) + (thinnestWall / 1000 / HighConductivity) + (1 / HighSide)));
 

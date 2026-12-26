@@ -199,6 +199,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.WiringCarrier, "Error", "WIRING"), // ADR-0813 items 1 and 5, TASK-1635
         new(DiagnosticCodes.WiringLimit, "Error", "WIRING"), // ADR-0813 item 4, TASK-1635
         new(DiagnosticCodes.WiringInvalid, "Error", "WIRING"), // ADR-0813 items 1 to 3, TASK-1635
+        new(DiagnosticCodes.WiringPathInvalid, "Error", "WIRING"), // ADR-0834 item 2, TASK-1669
         new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206

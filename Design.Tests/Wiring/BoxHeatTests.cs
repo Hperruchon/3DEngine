@@ -51,7 +51,7 @@ public sealed class BoxHeatTests
             ["31b, one wall of 5 mm: 1 W, high rise"] = five.AirHigh.Value - 25,
             ["31b, one wall of 5 mm: 1 W, low rise"] = five.AirLow!.Value - 25,
         };
-        foreach (var watts in new[] { "1", "1.32", "1.33", "4.89", "4.9" })
+        foreach (var watts in new[] { "1", "1.13", "1.14", "1.32", "1.33", "4.89", "4.9" })
             results[$"{watts} W: word against PLA"] = Verdicts.Of((await Ask(project, box, double.Parse(watts, System.Globalization.CultureInfo.InvariantCulture))).Verdict);
         foreach (var air in new[] { 25, 45 })
         {
@@ -95,7 +95,8 @@ public sealed class BoxHeatTests
             var answer = await Ask(project, await Hollow(project, size, walls, i % 2 == 0 ? size[2] - walls[5] : null), watts);
             double[] sides = [size[1] * size[2], size[0] * size[2], size[0] * size[1]];
             double weak = 0, strong = 0;
-            foreach (var side in sides.SelectMany(side => new[] { side, side }).Order().Take(5))
+            var (x, y, z) = (size[0] - walls[0] - walls[1], size[1] - walls[2] - walls[3], size[2] - walls[4] - walls[5]);
+            foreach (var side in new[] { y * z, y * z, x * z, x * z, x * y, x * y }.Order().Take(5))
                 weak += side / (200_000 + (walls.Max() * 1000 / 0.13) + 125_000);
             foreach (var side in sides)
                 strong += 2 * side / ((walls.Min() * 1000 / 0.25) + (2_000_000 / 15.0));
@@ -123,6 +124,8 @@ public sealed class BoxHeatTests
         await Expect(apart, 0.1, "not-verified", "bodies-apart");
         await Expect(apart.Split(',')[0], 0.1, "good", "not-closed");
         await Expect(apart.Split(',')[0], 50, "depends", "not-closed");
+        // Thick walls: the outside area gives 53.6 °C and "good", and the area of the space gives 81.8 °C.
+        await Expect(await Hollow(project, [40, 40, 40], [5.8, 5.8, 5.8, 5.8, 5.8, 5.8]), 0.62, "depends", "calculated");
         // A full block, a box with two spaces, and a box on a plate that is much larger.
         await Expect($"{await Box(project, size, [0, 0, 0])}", 0.1, "not-verified", "walls-unknown");
         var closed = await Hollow(project, size, walls);

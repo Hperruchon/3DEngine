@@ -141,6 +141,8 @@ public sealed class DocumentFileTests : IDisposable
         ["ConnectPlugs"] = new ConnectPlugsCommand { ComponentA = Guid.NewGuid(), ConnectorA = "j1", ComponentB = Guid.NewGuid(), ConnectorB = "j2", CableSheetId = Guid.NewGuid(), LengthMillimetres = "200", ConnectionName = "C", PinMap = "1-3, 2-2" },
         ["SetConnection"] = new SetConnectionCommand { ConnectionId = Guid.NewGuid(), Carrier = "wire", WireSheetId = Guid.NewGuid(), LengthMillimetres = "10", ConnectionName = "N", Color = "black" },
         ["DisconnectPins"] = new DisconnectPinsCommand { ConnectionId = Guid.NewGuid() },
+        ["SetWirePath"] = new SetWirePathCommand { ConnectionIds = $"{Guid.NewGuid()},{Guid.NewGuid()}", Points = $"{Guid.NewGuid()}:0:1.50:-2:false|{Guid.NewGuid()}:3:4:5:true", BendRadius = "17.0", Slack = "0" },
+        ["RemoveWirePath"] = new RemoveWirePathCommand { WirePathId = Guid.NewGuid() },
         ["ConfirmPinOrder"] = new ConfirmPinOrderCommand { OwnerId = Guid.NewGuid(), ConnectorId = "j1", Method = "meter", Date = "2026-12-26", Note = "à la main" },
         ["SetElectricConditions"] = new SetElectricConditionsCommand { AmbientCelsius = "25", WantedMinutes = "10" },
         ["AddStrengthCheck"] = new AddStrengthCheckCommand { CheckName = "Couvercle", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "12.50" },

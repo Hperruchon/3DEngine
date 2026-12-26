@@ -188,6 +188,11 @@ public sealed class BodyWithAFaultTests : IDisposable
         var plug = await wiring.Sheet(WiringProject.Text("card", "a plus, b minus, c none", connectors: "j a b c plugX=90 plugY=5 plugZ=5 plugOut=+x plugUp=+z plugLength=10 plugWidth=5 plugHeight=5", more: Shape));
         var card = await _objects.Made(new AddComponentCommand { ComponentName = "Card", SheetId = plug }, "componentId");
         await _objects.Session.Apply(new SetComponentBodyCommand { ComponentId = card, BodyId = await _objects.Block(80, 90, 0, 10, 0, 10) });
+        var path = await _objects.Made(new SetWirePathCommand
+        {
+            ConnectionIds = $"{await wiring.Wire(card, "a", await wiring.Part("card", "a plus"), "a", await wiring.Sheet(WiringProject.Text("wire", values: "outerDiameter 1 mm")))}",
+            Points = $"{part.Body}:0:0:0:false|{part.Body}:200:0:0:false",
+        }, "wirePathId");
         var checks = new Dictionary<string, (Func<Task<string>> Ask, string Expected)>
         {
             ["CheckAssemblyOrder"] = (() => Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
@@ -206,6 +211,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ["CheckToolAccess"] = (() => Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 }, info => info.Outcome + info.Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckTravel"] = (() => Asked<TravelInfo>(new CheckTravelQuery { JointId = joint }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckWallsAndGaps"] = (() => Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{part.Body}", WallRequirementId = wall }, info => info.Limits[0].Outcome), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckWirePath"] = (() => Asked<WirePathCheckInfo>(new CheckWirePathQuery { WirePathId = path }, info => string.Concat(info.Findings.Where(finding => finding.BodyIds.Contains(part.Body)).Select(finding => finding.Verdict + finding.Reason))), "not-verifiedbody-unread"),
         };
         Assert.Equal(HandlerCatalog.QueryHandlers().Select(handler => handler.QueryName).Where(name => name.StartsWith("Check", StringComparison.Ordinal) && name != "CheckElectric").Order(), checks.Keys.Order());
 

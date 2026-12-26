@@ -92,6 +92,10 @@ internal static class Theme
     internal static readonly (byte R, byte G, byte B) GroundMiddle = (0x0A, 0x1A, 0x28);
     internal static readonly (byte R, byte G, byte B) GroundCorner = (0x03, 0x06, 0x0B);
 
+    // ADR-0838 (row B7.12): the floor under the parts, in the sun and in the shadow. Its light ends softly in the ground.
+    internal static readonly (byte R, byte G, byte B) FloorLit = (0x1C, 0x36, 0x4A);
+    internal static readonly (byte R, byte G, byte B) FloorShade = (0x04, 0x0A, 0x11);
+
     // ADR-0186 item 2: a colour of the ground as the push block of the pipeline of the ground reads it, from 0 to 1.
     internal static Vector3 GroundVector((byte R, byte G, byte B) colour) => new(colour.R / 255f, colour.G / 255f, colour.B / 255f);
 

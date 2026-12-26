@@ -221,7 +221,7 @@ public sealed class SessionScreen : IDisposable
     {
         _graphicsDevice = new GraphicsDevice(Name, enableValidation: true, _window, _synchronizationValidation);
         Console.WriteLine($"Validation: {(_graphicsDevice.ValidationEnabled ? "on" : "off")}; synchronization validation: {(_graphicsDevice.SynchronizationValidationEnabled ? "on" : "off")}.");
-        _renderer = new SceneRenderer(_graphicsDevice, _graphicsDevice.Presenter!.RenderPass, _host);
+        _renderer = new SceneRenderer(_graphicsDevice, _graphicsDevice.Presenter!.RenderPass, _host) { Pace = new ShadowPace(() => Environment.TickCount64) };
 
         _uiRenderer = new UiRenderer(_graphicsDevice, _graphicsDevice.Presenter.RenderPass);
         _overlay = new OverlayRenderer(_graphicsDevice, _graphicsDevice.Presenter.RenderPass);

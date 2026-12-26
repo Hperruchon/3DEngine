@@ -255,6 +255,8 @@ internal sealed class StepTexts
         "ConnectPlugs" => "step.connect-plugs",
         "SetConnection" => "step.set-connection",
         "DisconnectPins" => "step.disconnect-pins",
+        "SetWirePath" => "step.set-wire-path",
+        "RemoveWirePath" => "step.remove-wire-path",
         "ConfirmPinOrder" => "step.confirm-pin-order",
         "SetElectricConditions" => "step.set-electric-conditions",
         "AddStrengthCheck" => "step.add-strength-check",

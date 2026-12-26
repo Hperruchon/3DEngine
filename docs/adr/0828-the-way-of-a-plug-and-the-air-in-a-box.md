@@ -29,7 +29,8 @@ Cases 29 to 31 of `electronique` ask if a plug can leave, if it passes in a hole
 4. **Own shape.** The block of a part can hold its seated plug, so this material counts only in front of the plug, and then the word is "depends". A round face has the margin of item 3.
 5. **Hole.** The diagonal of the plug passes in a round hole, or the wires pass and the plug comes after (`wire-then-plug`). The wires are the connections at the pins of the
    connector. With fewer connections than pins, a hole that is too small for all the pins gives "depends". No wire, a wire with no sheet or more than 19 wires gives "not verified".
-6. **Heat.** `CheckBoxHeat` gives the lowest and the highest air temperature from the walls and the watts, with the two ends of section 4.9 of the sheet. "Good" is 54 °C at most at the high
+6. **Heat.** `CheckBoxHeat` gives the lowest and the highest air temperature from the walls and the watts, with the two ends of section 4.9 of the sheet. The high end takes the area of the
+   space and not of the outside: heat that goes only straight through the walls behind the space meets more resistance than the true heat, so the air is never warmer than this end. "Good" is 54 °C at most at the high
    end. "Refused" is more than 57 °C at the low end. The air of the room is the one of the project, or 25 °C with a flag.
 7. **What is a box.** Six sides at right angles. A side counts when 75 % of its rectangle is flat and half of it has an inside face. Five sides must count. The middle of the
    space has no material: all of it but 5 mm at each wall, or a quarter of a small space. The faces that look one way cover at most 115 % of the space, and
@@ -43,7 +44,7 @@ A supposed number never gives "good": the word is "depends", and the answer name
 - An old project opens with the same design. A sheet with no plug keeps its hash. An app before this decision refuses a sheet with a plug.
 - The space for the hand, the wires behind the plug, the jacket of a cable, a slanted wall, an opening, a lid that leaks and a narrow channel at a wall are not in the calculation. A part
   with no body is not seen. `docs/limits.md` says it.
-- Section 4.9 takes the outside area for the inside air too. A small box with thick walls is thus warmer than the answer. A later row must correct the section first.
+- Section 4.9 took the outside area. A cube of 40 mm with walls of 5.8 mm and 0.62 W had 53.6 °C and "good", and it now has 81.8 °C and "depends". Case 31 keeps the old values beside the new ones.
 - The heat is for PLA only. `CheckElectric` does not use this air: the agent gives it with `SetElectricConditions`.
 
 ## Alternatives
@@ -54,3 +55,4 @@ A supposed number never gives "good": the word is "depends", and the answer name
 ## History
 
 - 2026-12-26 · TASK-1661 · Written during the run (ADR-0289).
+- 2026-12-26 · TASK-1661 · Item 6: the area of the space replaces the outside area at the high end, because it gives fewer results "good" (ADR-0289).

@@ -302,8 +302,8 @@ public class FirstDemonstrationImageTests
     private static bool IsBackground(byte[] pixels, int column, int row)
     {
         // ADR-0186 item 1 (TASK-0458): the ground at the pixel, within 1 for the rounding of the GPU. Until TASK-0458 the
-        // bytes compared with the one colour of the clear (ADR-0078, TASK-0246).
-        return GroundPixels.IsGround(pixels, column, row, (int)Width, (int)Height, 1);
+        // bytes compared with the one colour of the clear (ADR-0078, TASK-0246). ADR-0838: or the floor.
+        return GroundPixels.IsGroundOrFloor(pixels, column, row, (int)Width, (int)Height);
     }
 
     private static (int R, int G, int B) Colour(byte[] pixels, int column, int row)

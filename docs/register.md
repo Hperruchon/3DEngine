@@ -167,6 +167,15 @@ The exact kernel can give two corners that are one place in double: a ball joine
 reads the faces beside a wheel with no edge, so it does not throw. In `CheckMotion` this ball stops earlier with "not verified". Nobody knows if another body can throw there.
 Exit: `SolidShape` leaves out such an edge or gives a word for it, with a test.
 
+### R-0127 · The time of a frame with the shadow is not measured on the phone
+- class: question
+- opened: 2026-12-26
+- due: 2027-03-26
+- extended: no
+- refs: `Client.App/SunLight.cs` (`ShadowPace`), TASK-1675, ADR-0838
+The phone was not connected when the row B7.12 was made. The rule of 16 ms protects the phone, but nobody saw the shadow there.
+Exit: a run on the phone gives the time with one part and with a machine, and a picture that someone looks at.
+
 ### R-0706 · MuJoCo cannot judge a bounce with much friction
 - class: question
 - opened: 2026-12-26
