@@ -41,6 +41,8 @@ public sealed class LidTests
         GapFunction = cut.GapFunction, LidLengthExtra = cut.LidLengthExtra, LidWidthExtra = cut.LidWidthExtra,
         Catch = cut.Catch, ArmLength = cut.ArmLength, ArmWidth = cut.ArmWidth, SlitWidth = cut.SlitWidth, HookLength = cut.HookLength,
         NotchLength = cut.NotchLength, NotchDepth = cut.NotchDepth, BumpHeight = cut.BumpHeight, BumpCrest = cut.BumpCrest,
+        PinDiameter = cut.PinDiameter, PinLength = cut.PinLength, KnuckleDiameter = cut.KnuckleDiameter, KnuckleWidth = cut.KnuckleWidth, KnuckleCount = cut.KnuckleCount,
+        LidHeight = cut.LidHeight, Wall = cut.Wall,
     };
 
     internal static HollowBodyCommand Hollow(Guid box, string keep = "inside", string open = "+z") => new() { CommandId = Guid.NewGuid(), BodyId = box, Thickness = 2.4, OpenFaces = open, Keep = keep };
@@ -208,6 +210,8 @@ public sealed class LidTests
         foreach (var (command, code) in new (Command, string)[]
         {
             (good with { Kind = "hinge" }, DiagnosticCodes.LidInvalid),
+            (good with { Kind = "clip" }, DiagnosticCodes.LidInvalid),
+            (good with { PinDiameter = 3 }, DiagnosticCodes.LidInvalid),
             (good with { OpenFace = "-z" }, DiagnosticCodes.LidInvalid),
             (good with { GapFunction = "rest" }, DiagnosticCodes.LidInvalid),
             (good with { DirectionX = 0, DirectionZ = 1 }, DiagnosticCodes.LidInvalid),
@@ -310,7 +314,7 @@ public sealed class LidTests
                 GapFunction = random.Next(2) == 0 ? Wide : FitRecord.SlideFine, LidLengthExtra = random.Next(3) == 0 ? Halves(-6, 6) : null, LidWidthExtra = random.Next(4) == 0 ? Halves(-6, 3) : null,
             };
             var said = $"{string.Join(" x ", size)}, {hollow.Keep} {hollow.Thickness}, {cut}";
-            var (t, w, d, g, p, l) = (hollow.Thickness, cut.WallSide, cut.GrooveDepth, cut.GrooveHeight, cut.LidThickness, cut.LipThickness);
+            var (t, w, d, g, p, l) = (hollow.Thickness, cut.WallSide!.Value, cut.GrooveDepth!.Value, cut.GrooveHeight!.Value, cut.LidThickness!.Value, cut.LipThickness!.Value);
             var (length, across, high) = (size[way] - (inside ? 0 : 2 * t), size[side] - (inside ? 0 : 2 * t), size[up] - (inside ? 0 : t));
             var range = FitTable.Range(cut.GapFunction == Wide ? "H11/c11" : "H7/g6", across + (2 * d));
             var (shape, code, message) = LidShape.Of(cut, FeatureGraph.Of(new List<LogEntry> { new(box, new BackendIdentity("None", "1")), new(hollow, new BackendIdentity("None", "1")) }));

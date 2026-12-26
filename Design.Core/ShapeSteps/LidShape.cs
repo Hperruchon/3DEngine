@@ -16,6 +16,7 @@ namespace Design.Core.ShapeSteps;
 // with its new walls. Room, Groove and Opening are the three boxes that the cut takes away, and Lid is the plate in its closed place. Each solid
 // is a box, so each number is exact. Arms is the catch, or null (ADR-0618): it gives bumps to the groove and slits to the plate. Placed is the map from the frame of the box to the frame of the body.
 internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid Groove, KernelSolid Opening, KernelSolid Lid, LidArms? Arms, KernelProjection.Placement Placed, Func<FaceTag, FaceTag> Names)
+    : ILidPair
 {
     private static readonly Guid BlockKey = new("a4c61c0e-5a0b-4a52-9d0e-51f7a3d2c801");
     private static readonly Guid RoomKey = new("a4c61c0e-5a0b-4a52-9d0e-51f7a3d2c802");
@@ -34,19 +35,13 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
         if (Hollow(graph, cut.BodyId) is not var (hollow, placed) || placed.Creator is not CreateBoxCommand box)
             return Invalid($"Only a box that HollowBody made hollow can take a lid, with moves and with no other step. The body '{cut.BodyId}' is not one. Make the lid first, then the rounds and the holes.");
         if (cut.Kind != CutForLidCommand.Slide)
-            return Invalid($"The kind '{cut.Kind}' of a lid is not made; the kind is '{CutForLidCommand.Slide}'.");
+            return Invalid($"The kind '{cut.Kind}' of a lid is not made; the kinds are '{CutForLidCommand.Slide}' and '{CutForLidCommand.Hinge}'.");
         if (hollow.OpenFaces.Trim() != cut.OpenFace)
             return Invalid($"The lid closes the one open face of the body, and '{cut.OpenFace}' is not that face: the open faces are '{hollow.OpenFaces}'.");
         if (cut.GapFunction is not (FitRecord.SlideFine or FitRecord.SlideWide))
             return Invalid($"The function '{cut.GapFunction}' is not the gap of a lid that slides; the functions are '{FitRecord.SlideFine}' and '{FitRecord.SlideWide}'.");
-        foreach (var (name, value) in new[] { ("wallSide", cut.WallSide), ("grooveDepth", cut.GrooveDepth), ("grooveHeight", cut.GrooveHeight), ("lidThickness", cut.LidThickness), ("lipThickness", cut.LipThickness) })
-        {
-            if (!(double.IsFinite(value) && value > 0))
-                return Invalid($"The value {name} must be a finite number of millimetres greater than zero.");
-        }
-
-        if (!double.IsFinite(cut.LidLengthExtra ?? 0) || !double.IsFinite(cut.LidWidthExtra ?? 0))
-            return Invalid("The differences lidLengthExtra and lidWidthExtra must be finite numbers of millimetres.");
+        if (LidPair.SizeFault(cut, LidPair.SlideSizes(cut), LidPair.HingeSizes(cut)) is { } fault)
+            return Invalid(fault);
         var open = Axis(cut.OpenFace);
         if (Way(cut, placed, open.Index) is not { } way)
             return Invalid($"The direction of the lid must be along one of the four sides of the open face '{cut.OpenFace}', in the frame of the body.");
@@ -56,8 +51,8 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
         var inside = hollow.Keep == HollowBodyCommand.Inside;
         var thickness = Rational.FromDouble(hollow.Thickness);
         var half = size.Select((length, axis) => (length / 2) - (inside || axis == open.Index ? Rational.Zero : thickness)).ToArray();
-        var (wall, depth, height) = (Rational.FromDouble(cut.WallSide), Rational.FromDouble(cut.GrooveDepth), Rational.FromDouble(cut.GrooveHeight));
-        var (plate, lip) = (Rational.FromDouble(cut.LidThickness), Rational.FromDouble(cut.LipThickness));
+        var (wall, depth, height) = (Rational.FromDouble(cut.WallSide!.Value), Rational.FromDouble(cut.GrooveDepth!.Value), Rational.FromDouble(cut.GrooveHeight!.Value));
+        var (plate, lip) = (Rational.FromDouble(cut.LidThickness!.Value), Rational.FromDouble(cut.LipThickness!.Value));
         var side = 3 - open.Index - way.Index;
         var (low, rim) = ((inside ? Rational.Zero : thickness) - half[open.Index], half[open.Index]);
         var least = HollowShape.Least(size, placed);
@@ -109,6 +104,12 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
                 : new(tag.Element == bottom ? floorOwner : cut.CommandId, tag.Element);
         return (new LidShape(block, room, groove, opening, lid, arms, placed, Named), null, null);
     }
+
+    // Each face of the box, of the groove and of the bumps is flat. ADR-0618 item 2: the lid has the round end of each slit.
+    public IEnumerable<(string Element, SideCurve Curve)> BoxCurves => [];
+
+    public IEnumerable<(string Element, SideCurve Curve)> LidCurves
+        => Arms?.Rounds().Select(round => (round.Element, round.Curve with { Base = Placed.Point(round.Curve.Base), Axis = Placed.Direction(round.Curve.Axis) })) ?? [];
 
     // The box with its groove in the owned kernel, in the frame of the body. The step keeps the boolean.
     public KernelSolid? Box(Guid document, CutForLidCommand cut)
@@ -190,7 +191,7 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
     }
 
     // Item 2: the hollow of the body and the map of its box, past the moves after the hollow, or null for another body.
-    private static (HollowBodyCommand Hollow, KernelProjection.Placement Placed)? Hollow(FeatureGraph graph, Guid handle)
+    internal static (HollowBodyCommand Hollow, KernelProjection.Placement Placed)? Hollow(FeatureGraph graph, Guid handle)
     {
         if (graph.Step(handle) is not { } step)
             return null;
@@ -202,10 +203,10 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
     }
 
     // "+x" gives (0, 1). The hollow holds the name, so it has this form.
-    private static (int Index, int Sign) Axis(string face) => ("xyz".IndexOf(face[1]), face[0] == '+' ? 1 : -1);
+    internal static (int Index, int Sign) Axis(string face) => ("xyz".IndexOf(face[1]), face[0] == '+' ? 1 : -1);
 
     // The side of the box along the direction, or null. The rule of a direct angle of 1e-9 covers the rounding of a turn.
-    private static (int Index, int Sign)? Way(CutForLidCommand cut, KernelProjection.Placement placed, int open)
+    internal static (int Index, int Sign)? Way(CutForLidCommand cut, KernelProjection.Placement placed, int open)
     {
         var length = Math.Sqrt((cut.DirectionX * cut.DirectionX) + (cut.DirectionY * cut.DirectionY) + (cut.DirectionZ * cut.DirectionZ));
         if (!(double.IsFinite(length) && length > 0))

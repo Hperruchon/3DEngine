@@ -50,6 +50,7 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change | Agent |
+| Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu | Agent |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter | Agent |
 
 ## Assembler

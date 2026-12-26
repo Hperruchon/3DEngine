@@ -16,11 +16,11 @@ public sealed record SetLidCommand : Command
     public required double DirectionX { get; init; }
     public required double DirectionY { get; init; }
     public required double DirectionZ { get; init; }
-    public required double WallSide { get; init; }
-    public required double GrooveDepth { get; init; }
-    public required double GrooveHeight { get; init; }
-    public required double LidThickness { get; init; }
-    public required double LipThickness { get; init; }
+    public double? WallSide { get; init; }
+    public double? GrooveDepth { get; init; }
+    public double? GrooveHeight { get; init; }
+    public double? LidThickness { get; init; }
+    public double? LipThickness { get; init; }
     public required string GapFunction { get; init; }
     public double? LidLengthExtra { get; init; }
     public double? LidWidthExtra { get; init; }
@@ -33,4 +33,11 @@ public sealed record SetLidCommand : Command
     public double? NotchDepth { get; init; }
     public double? BumpHeight { get; init; }
     public double? BumpCrest { get; init; }
+    public double? PinDiameter { get; init; }
+    public double? PinLength { get; init; }
+    public double? KnuckleDiameter { get; init; }
+    public double? KnuckleWidth { get; init; }
+    public long? KnuckleCount { get; init; }
+    public double? LidHeight { get; init; }
+    public double? Wall { get; init; }
 }

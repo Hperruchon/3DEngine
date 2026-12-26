@@ -81,6 +81,13 @@ refused, or an answer does not have its shape, the test fails.
   end of the groove (`groove-x`) and the end of the lid (`-x`), at the distance 0. A joint with `asPlaced` does not follow a longer box. A new size of the space, or
   `SetLid` with each value of the cut, makes the box and the lid again. The upper limit of the joint does not change with them: send `SetJointLimits`. Then `CheckTravel`
   says where the lid stops (ADR-0616).
+- **Give a box a lid that turns on a bought pin, with `kind` = `hinge` in `CutForLid`.** The box is whole, hollow or not, with no round and no hole. The direction gives the side
+  of the hinge. Give `pinDiameter`, `pinLength`, `knuckleDiameter`, `knuckleWidth`, `knuckleCount` (odd), `lidHeight`, `wall` and `gapFunction` (`turn-fine` or `turn-wide`).
+  For a box of 80 by 36 mm, start with 3, 30, 7, 8, 3, 17.4, 2.4 and `turn-wide`. `CreateLid` makes the lid. Then make the pin with `CreateCylinder`, and put it on the axis:
+  at the height of the rim, at half of `knuckleDiameter` plus 0.5 mm from the side. Send `AddFit` four times: `press` for the pin and the face `hole` of the cut, the function of
+  the gap for the pin and the face `hole` of the lid, the same function for the sides of a knuckle (`knuckle2-` with `knuckle1+`, `knuckle2+` with `knuckle3-`), and `rest` for the
+  two rims. For the `pivot`, the pin is the parent and the lid is the child, with `asPlaced`. The hole of the box cannot be the parent. `CheckAssemblyOrder` lets a pin with
+  `press` leave along its axis only (ADR-0620).
 - **Make a mirrored part with `MirrorBody`.** It takes `bodyId`, `mode` and one plane: `plane` (`xy`, `xz` or `yz` of the project), `datumId`, or a flat face of the body
   (`featureId`, `element`, `itemId`). `new` gives a second part that follows its source, as an instance does. The output `notTaken` names what it does not have: `joints`,
   `fits`, `screws` or `mass`. `joined` completes a half and gives one body, and the half must touch the plane with a face. `SetMirror` takes `mirrorId` and another

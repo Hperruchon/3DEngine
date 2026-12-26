@@ -8,7 +8,7 @@ using Design.Core.ShapeSteps;
 
 namespace Design.Core.Commands;
 
-// ADR-0616 (row B5.2, TASK-1225): the command that gives a hollow box the walls, the groove and the opening of a lid that slides. LidShape gives
+// ADR-0616 (row B5.2, TASK-1225): the command that gives a hollow box the walls, the groove and the opening of a lid that slides, or the knuckles of a hinge (ADR-0620). LidPair gives
 // the solids and each refusal of a size.
 public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
 {
@@ -32,18 +32,18 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         foreach (var axis in (string[])["directionX", "directionY", "directionZ"])
             fields[axis] = new("number", Required: true, Unit: UnitKinds.Direction);
         foreach (var size in (string[])["wallSide", "grooveDepth", "grooveHeight", "lidThickness", "lipThickness"])
-            fields[size] = new("number", Required: true, Unit: UnitKinds.Length);
+            fields[size] = new("number", Required: false, Unit: UnitKinds.Length);
         foreach (var extra in (string[])["lidLengthExtra", "lidWidthExtra"])
             fields[extra] = new("number", Required: false, Unit: UnitKinds.Length);
         fields["catch"] = new("string", Required: false);
-        foreach (var size in Catches)
+        foreach (var size in (string[])["armLength", "armWidth", "slitWidth", "hookLength", "notchLength", "notchDepth", "bumpHeight", "bumpCrest",
+            "pinDiameter", "pinLength", "knuckleDiameter", "knuckleWidth", "lidHeight", "wall"])
             fields[size] = new("number", Required: false, Unit: UnitKinds.Length);
+        fields["knuckleCount"] = new("integer", Required: false, Unit: UnitKinds.Count);
         return fields;
     }
 
-    private static readonly string[] Catches = ["armLength", "armWidth", "slitWidth", "hookLength", "notchLength", "notchDepth", "bumpHeight", "bumpCrest"];
-
-    // ADR-0015 item 11: the parameters that Create reads. An absent difference and an absent catch write nothing.
+    // ADR-0015 item 11: the parameters that Create reads. An absent field writes nothing.
     public IReadOnlyDictionary<string, object?> Encode(Command command)
     {
         var typed = (CutForLidCommand)command;
@@ -60,27 +60,29 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             ["directionX"] = typed.DirectionX,
             ["directionY"] = typed.DirectionY,
             ["directionZ"] = typed.DirectionZ,
-            ["wallSide"] = typed.WallSide,
-            ["grooveDepth"] = typed.GrooveDepth,
-            ["grooveHeight"] = typed.GrooveHeight,
-            ["lidThickness"] = typed.LidThickness,
-            ["lipThickness"] = typed.LipThickness,
-            ["gapFunction"] = typed.GapFunction,
         };
+        Add(LidPair.SlideSizes(typed));
+        fields["gapFunction"] = typed.GapFunction;
         if (typed.LidLengthExtra is { } length)
             fields["lidLengthExtra"] = length;
         if (typed.LidWidthExtra is { } width)
             fields["lidWidthExtra"] = width;
         if (typed.Catch is { } word)
             fields["catch"] = word;
-        double?[] sizes = [typed.ArmLength, typed.ArmWidth, typed.SlitWidth, typed.HookLength, typed.NotchLength, typed.NotchDepth, typed.BumpHeight, typed.BumpCrest];
-        for (var i = 0; i < sizes.Length; i++)
-        {
-            if (sizes[i] is { } size)
-                fields[Catches[i]] = size;
-        }
-
+        Add(LidPair.CatchSizes(typed));
+        Add(LidPair.HingeSizes(typed));
+        if (typed.KnuckleCount is { } count)
+            fields["knuckleCount"] = count;
         return fields;
+
+        void Add(IEnumerable<(string Name, double? Value)> sizes)
+        {
+            foreach (var (name, size) in sizes)
+            {
+                if (size is { } number)
+                    fields[name] = number;
+            }
+        }
     }
 
     // Per ADR-0016.
@@ -96,11 +98,11 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         DirectionX = (double)input.Parameters["directionX"]!,
         DirectionY = (double)input.Parameters["directionY"]!,
         DirectionZ = (double)input.Parameters["directionZ"]!,
-        WallSide = (double)input.Parameters["wallSide"]!,
-        GrooveDepth = (double)input.Parameters["grooveDepth"]!,
-        GrooveHeight = (double)input.Parameters["grooveHeight"]!,
-        LidThickness = (double)input.Parameters["lidThickness"]!,
-        LipThickness = (double)input.Parameters["lipThickness"]!,
+        WallSide = input.Parameters.GetValueOrDefault("wallSide") as double?,
+        GrooveDepth = input.Parameters.GetValueOrDefault("grooveDepth") as double?,
+        GrooveHeight = input.Parameters.GetValueOrDefault("grooveHeight") as double?,
+        LidThickness = input.Parameters.GetValueOrDefault("lidThickness") as double?,
+        LipThickness = input.Parameters.GetValueOrDefault("lipThickness") as double?,
         GapFunction = (string)input.Parameters["gapFunction"]!,
         LidLengthExtra = input.Parameters.GetValueOrDefault("lidLengthExtra") as double?,
         LidWidthExtra = input.Parameters.GetValueOrDefault("lidWidthExtra") as double?,
@@ -113,6 +115,13 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         NotchDepth = input.Parameters.GetValueOrDefault("notchDepth") as double?,
         BumpHeight = input.Parameters.GetValueOrDefault("bumpHeight") as double?,
         BumpCrest = input.Parameters.GetValueOrDefault("bumpCrest") as double?,
+        PinDiameter = input.Parameters.GetValueOrDefault("pinDiameter") as double?,
+        PinLength = input.Parameters.GetValueOrDefault("pinLength") as double?,
+        KnuckleDiameter = input.Parameters.GetValueOrDefault("knuckleDiameter") as double?,
+        KnuckleWidth = input.Parameters.GetValueOrDefault("knuckleWidth") as double?,
+        KnuckleCount = input.Parameters.GetValueOrDefault("knuckleCount") as long?,
+        LidHeight = input.Parameters.GetValueOrDefault("lidHeight") as double?,
+        Wall = input.Parameters.GetValueOrDefault("wall") as double?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -124,11 +133,11 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         if (operand.OwnFault() is { } broken)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{operand.Handle.Id}' has the fault {broken.Code}, so its solid comes from an earlier state and it cannot take a lid.");
 
-        var (shape, code, message) = LidShape.Of(cut, KernelWalk.Of(document).Graph);
+        var (shape, code, message) = LidPair.Of(cut, KernelWalk.Of(document).Graph);
         if (shape is null)
             return Failure(code!, message!);
         if (shape.Box(document.DocumentId, cut) is not { } result)
-            return Failure(DiagnosticCodes.LidNoRoom, $"The groove of the lid leaves nothing of the body '{operand.Handle.Id}'.");
+            return Failure(DiagnosticCodes.LidNoRoom, $"The cut for the lid leaves nothing of the body '{operand.Handle.Id}'.");
         var (calls, missing) = shape.Calls(backend);
         if (calls is null)
             return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot cut a body for a lid: {missing}.");

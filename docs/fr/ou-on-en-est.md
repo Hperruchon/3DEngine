@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.764.
+Mis à jour le 26 décembre 2026, à la version v0.765.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -57,7 +57,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La proposition de l’assistant dans la nouvelle fenêtre : accepter, refuser, demander un changement | fait, sauf l’essai au doigt sur un vrai téléphone |
 | L’histoire du projet dans la nouvelle fenêtre, et les marques des liaisons, des vis et des contraintes | fait, sauf l’essai au doigt sur un vrai téléphone |
 | Le plan coté, la coupe et les images dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone |
-| Le tour d'une charnière | Fait : l'app dit en quelques secondes si le couvercle tourne librement d'une limite à l'autre, ou à quel angle il touche une pièce. Si le calcul est trop long, elle dit « pas vérifié » avec l'angle déjà vérifié, jamais « libre ». La forme de la charnière elle-même est la tâche B5.8 |
+| Le tour d'une charnière | Fait : l'app dit en quelques secondes si le couvercle tourne librement d'une limite à l'autre, ou à quel angle il touche une pièce. Si le calcul est trop long, elle dit « pas vérifié » avec l'angle déjà vérifié, jamais « libre ». L'app fait aussi la boîte à charnière, avec une goupille achetée : l'agent donne les tailles |
 | Vérifier un mouvement | Fait pour l'agent et la ligne de commande : l'app dit si chaque moteur a assez de force et si une pièce en touche une autre en route, avec l'endroit et l'instant. S'il manque une valeur, elle dit « pas vérifié », jamais « bon ». Dans la fenêtre, c'est la tâche S3.7 |
 | Les parois et le fond d'une pièce | Fait, par l'agent : l'app liste les parois, le fond, les ponts et les languettes d'une pièce, avec leurs tailles et leurs bords tenus. Quand une formule sûre existe, elle donne la flexion la plus petite et la plus grande, et la force qui fait plier de côté. Sinon elle dit pourquoi. Pas de chiffre pour une paroi de boîte ouverte. Pas encore dans la fenêtre |
 
@@ -129,8 +129,8 @@ est maintenant « refusé » ou « pas vérifié ». Le calcul trop long de la b
 - Les contrôles refusent encore de bons objets : le cran et la fente de la première boîte sont vus comme des parois trop fines.
 - La boîte à couvercle glissant et la boîte à charnière existent maintenant comme fichiers d'essai, avec leurs bonnes réponses. L'app ne dit pas
   encore « bon » pour elles, et une liste dit quelle tâche enlève chaque réponse.
-- L'ordre de montage de ces deux boîtes se calcule maintenant en quelques secondes. Il les dit « refusées » à tort : il croit que le cran du
-  couvercle ne plie pas, et que la goupille serrée ne peut pas sortir. Deux tâches prévues le corrigent (B5.5 et B5.8).
+- L'ordre de montage de ces deux boîtes se calcule maintenant en quelques secondes. Il est
+  complet pour les deux : le cran du couvercle plie, et la goupille serrée sort en poussant le long de son axe.
 - Une goupille serrée peut être « refusée » à tort selon le sens dans lequel le rond est dessiné. La cause n'est pas encore connue.
 - L'ordre de montage met les vis à la fin. Si une vis est cachée par une autre pièce, il dit « pas vérifié ».
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.

@@ -28,13 +28,18 @@ internal sealed record LidFrame((int Index, int Sign) Way, (int Index, int Sign)
 
     // The solid of a flat contour between two heights. The face of the edge i goes from the corner i to the next corner and has the name i.
     public KernelSolid Prism(Guid feature, IReadOnlyList<(Rational Along, Rational Across)> contour, (Rational From, Rational To) up, Func<int, string> name)
+        => Between(feature, [.. contour.Select(corner => Point(corner.Along, corner.Across, up.From))], [.. contour.Select(corner => Point(corner.Along, corner.Across, up.To))], name, "low", "high");
+
+    // The same solid on the third axis, from a contour along the way and up (ADR-0620). Its two ends have the name of ends with "-" and "+".
+    public KernelSolid Bar(Guid feature, IReadOnlyList<(Rational Along, Rational Up)> contour, (Rational From, Rational To) across, Func<int, string> name, string ends)
+        => Between(feature, [.. contour.Select(corner => Point(corner.Along, across.From, corner.Up))], [.. contour.Select(corner => Point(corner.Along, across.To, corner.Up))], name, ends + "-", ends + "+");
+
+    private static KernelSolid Between(Guid feature, List<Vector3R> low, List<Vector3R> high, Func<int, string> name, string lowName, string highName)
     {
-        List<Vector3R> Ring(Rational height) => [.. contour.Select(corner => Point(corner.Along, corner.Across, height))];
-        var (low, high) = (Ring(up.From), Ring(up.To));
-        var faces = new List<(string, Guid?, IReadOnlyList<Vector3R>)> { ("low", null, [.. low.AsEnumerable().Reverse()]), ("high", null, high) };
-        for (var i = 0; i < contour.Count; i++)
+        var faces = new List<(string, Guid?, IReadOnlyList<Vector3R>)> { (lowName, null, [.. low.AsEnumerable().Reverse()]), (highName, null, high) };
+        for (var i = 0; i < low.Count; i++)
         {
-            var next = (i + 1) % contour.Count;
+            var next = (i + 1) % low.Count;
             faces.Add((name(i), null, [low[i], low[next], high[next], high[i]]));
         }
 
@@ -88,7 +93,7 @@ internal sealed class LidArms
         _wall = wall;
         (_back, _front, _edge) = lid;
         (_rim, _ledge) = up;
-        _plate = Rational.FromDouble(cut.LidThickness);
+        _plate = Rational.FromDouble(cut.LidThickness!.Value);
         _hook = _back + Rational.FromDouble(cut.HookLength!.Value);
         _end = _hook + Rational.FromDouble(cut.ArmLength!.Value);
         _arm = Rational.FromDouble(cut.ArmWidth!.Value);
@@ -97,7 +102,7 @@ internal sealed class LidArms
         _notchDepth = Rational.FromDouble(cut.NotchDepth!.Value);
         _bump = Rational.FromDouble(cut.BumpHeight!.Value);
         _crest = Rational.FromDouble(cut.BumpCrest!.Value);
-        _depth = Rational.FromDouble(cut.GrooveDepth);
+        _depth = Rational.FromDouble(cut.GrooveDepth!.Value);
         _radius = cut.ArmWidth!.Value / 2;
     }
 
@@ -148,13 +153,13 @@ internal sealed class LidArms
             return NoRoom(Invariant($"The bump of {crest + (2 * bump):0.######} mm along the lid does not fit in the notch of {notch} mm."));
         if (Under(arm - notch, LeastWall))
             return NoRoom(Invariant($"The arm of {arm} mm ends at the notch of {notch} mm."));
-        if (Under(cut.GrooveDepth, bump + least))
+        if (Under(cut.GrooveDepth!.Value, bump + least))
             return NoRoom(Invariant($"The bump of {bump} mm goes past the groove of {cut.GrooveDepth} mm."));
         var (back, front, edge) = (lid.Back.ToDouble(), lid.Front.ToDouble(), lid.Edge.ToDouble());
         var (end, middle) = (back + hook + arm + (width / 2), edge - (2 * width));
         if (Under(front - end, LeastWall) || Under(2 * middle, LeastWall))
             return NoRoom(Invariant($"The lid of {front - back:0.######} mm by {2 * edge:0.######} mm has no room for two arms of {arm} mm by {width} mm and their slits."));
-        var (start, floor) = (front - FingerFront - FingerLength, cut.LidThickness - FingerDepth);
+        var (start, floor) = (front - FingerFront - FingerLength, cut.LidThickness!.Value - FingerDepth);
         if (Under(floor, LeastWall) || FingerHalf > opening.ToDouble() || Under(start - back - hook, LeastWall) || (Under(start - end, LeastWall) && Under(middle - FingerHalf, LeastWall)))
             return NoRoom(Invariant($"The lid of {front - back:0.######} mm by {2 * edge:0.######} mm by {cut.LidThickness} mm has no room for the notch of the finger beside the arms."));
         return (new LidArms(cut, frame, lid, up, wall), null, null);

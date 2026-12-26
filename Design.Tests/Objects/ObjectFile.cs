@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Contracts.Sketch;
@@ -99,8 +100,7 @@ internal sealed class ObjectFile : IDisposable
             var (px, py, pz) = (normal.X.ToDouble(), normal.Y.ToDouble(), normal.Z.ToDouble());
             return ((px * nx) + (py * ny) + (pz * nz)) / Math.Sqrt((px * px) + (py * py) + (pz * pz)) > 0.998;
         }).MinBy(piece => Distance(piece, x, y, z));
-        Assert.True(piece is not null, $"{PartOf(body)} has no face at {x}, {y}, {z}.");
-        return new DatumReference(piece.Tag.Feature, piece.Tag.Element, piece.Tag.Item);
+        return piece is null ? throw new InvalidOperationException($"{PartOf(body)} has no face at {x}, {y}, {z}.") : new DatumReference(piece.Tag.Feature, piece.Tag.Element, piece.Tag.Item);
     }
 
     private JsonElement Member(string name) => _fault is { } fault && fault.TryGetProperty(name, out var changed) ? changed : _good.GetProperty(name);
@@ -258,28 +258,44 @@ internal sealed class ObjectFile : IDisposable
 
     private async Task Function(JsonElement line)
     {
-        var places = Places(line);
-        for (var i = 0; i < places.Length; i++)
-        {
-            List<string> faces = [];
-            foreach (var face in line.GetProperty("faces").EnumerateArray())
-            {
-                var bodies = _bodies[face[0].GetString()!];
-                var found = await FaceOf(bodies[bodies.Count == 1 ? 0 : i], face[1].GetDouble() + places[i].X, face[2].GetDouble() + places[i].Y, face[3].GetDouble(),
-                    face[4].GetDouble(), face[5].GetDouble(), face[6].GetDouble());
-                faces.Add($"face:{found.FeatureId}:{found.Element}" + (found.ItemId is { } item ? $":{item}" : ""));
-            }
+        for (var i = 0; i < Places(line).Length; i++)
+            await Function(line, i, part => _bodies[part][_bodies[part].Count == 1 ? 0 : i]);
+    }
 
-            var function = line.GetProperty("function").GetString()!;
-            var fit = await Added(line.GetProperty("name").GetString()!, new AddFitCommand
-            {
-                Function = function,
-                Faces = string.Join(',', faces),
-                Minimum = line.TryGetProperty("minimum", out var minimum) ? minimum.GetDouble() : null,
-                Source = line.TryGetProperty("source", out var source) ? source.GetString() : null,
-            });
-            _fits.Add(fit, line.GetProperty("name").GetString()!);
+    // The function of a line at one of its places.
+    private async Task<Guid> Function(JsonElement line, int at, Func<string, Guid> body)
+    {
+        var place = Places(line)[at];
+        List<string> faces = [];
+        foreach (var face in line.GetProperty("faces").EnumerateArray())
+        {
+            var found = await FaceOf(body(face[0].GetString()!), face[1].GetDouble() + place.X, face[2].GetDouble() + place.Y, face[3].GetDouble(),
+                face[4].GetDouble(), face[5].GetDouble(), face[6].GetDouble());
+            faces.Add($"face:{found.FeatureId}:{found.Element}" + (found.ItemId is { } item ? $":{item}" : ""));
         }
+
+        var fit = await Added(line.GetProperty("name").GetString()!, new AddFitCommand
+        {
+            Function = line.GetProperty("function").GetString()!,
+            Faces = string.Join(',', faces),
+            Minimum = line.TryGetProperty("minimum", out var minimum) ? minimum.GetDouble() : null,
+            Source = line.TryGetProperty("source", out var source) ? source.GetString() : null,
+        });
+        _fits.Add(fit, line.GetProperty("name").GetString()!);
+        return fit;
+    }
+
+    // What CheckFits says about the first place of a function when one of its two parts has another size. The new body is in the same place, and the drawn one stays.
+    public async Task<FitLine> WithSize(string function, string part, string step, string shape, double size)
+    {
+        var changed = JsonNode.Parse(_steps[step].GetRawText())!;
+        changed[shape]![0] = size;
+        var element = JsonDocument.Parse(changed.ToJsonString()).RootElement;
+        var (x, y) = Places(element)[0];
+        var body = await Shape(element);
+        body = (x, y) == (0, 0) ? body : await _objects.Moved(body, x, y, 0);
+        var fit = await Function(Lines("functions")[function], 0, name => name == part ? body : _bodies[name][0]);
+        return (await _objects.Asked<FitsCheckInfo>(new CheckFitsQuery())).Lines.Single(line => line.FitId == fit);
     }
 
     private async Task<Guid> Added(string name, AddFitCommand command)
