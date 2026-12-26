@@ -1,7 +1,7 @@
 ---
 id: 0819
 title: Any closed solid cuts the bricks, and three grids give its error
-status: Active
+status: Done
 phase: S8.5
 opened: 2026-12-26
 depends-on: [0818]
@@ -66,13 +66,13 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 
 ## Acceptance criteria
 
-- [ ] 50 turned solids have their volume and their first moments to 1e-10.
-- [ ] The case 29 with the turn in three directions and the case 30 pass. The case 30 holds for the growth and for the mean stress of the inside face, and not for the stress at one point (S8.6). The cases of row S8.4 pass on the new solid.
-- [ ] A judge on random solids counts the errors of three grids that are too small.
-- [ ] The fin and the neck of ADR-0405 have the right movement or no number. The count of false refusals is known.
-- [ ] A calculation that is too large has a reason and does not start.
-- [ ] The stress at one point of a cut solid has a reason, and no result gives it as good.
-- [ ] Planted faults each make a test fail.
+- [x] 50 turned solids have their volume and their first moments to 1e-10.
+- [x] The case 29 with the turn in three directions and the case 30 pass. The case 30 holds for the growth and for the mean stress of the inside face, and not for the stress at one point (S8.6). The cases of row S8.4 pass on the new solid.
+- [x] A judge on random solids counts the errors of three grids that are too small.
+- [x] The fin and the neck of ADR-0405 have the right movement or no number. The count of false refusals is known.
+- [x] A calculation that is too large has a reason and does not start.
+- [x] The stress at one point of a cut solid has a reason, and no result gives it as good.
+- [x] Planted faults each make a test fail.
 
 ## Progress
 
@@ -87,11 +87,13 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 - 2026-12-26: merged main at v0.746: one conflict in the list of the choices, both sides stay. The row closes at v0.747. 40 new tests.
 - 2026-12-26: the second look accepted the correction of the first high finding, and found two more: a cut with no end (older) and an exception on a triangle with no plane (new). Both are corrected, with their tests. A brick with more than 300 cuts, one in the other, has the reason `TooManyFaces`. 1092 bars with a cut corner: no crash, 15 with a reason.
 - 2026-12-26: merged main at v0.748: conflicts in the list of the choices, the page of the stage and the test floor. Both sides stay. The row closes at v0.749. 44 new tests.
+- 2026-12-26: the row is closed. No program uses the code before S8.10, and the stress at one point waits for S8.6.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.749
 
 ## Method
 
-Self-review: not done yet.
+Self-review: done on the whole diff. Another agent looked two times and found three high faults, one medium and five low. The three high faults are corrected, each with a test that failed
+before. The limit of 300 cuts in one brick came after its second look: this task found it by its own check. Five planted faults, each caught.

@@ -1233,3 +1233,29 @@ accepts the change. It then found that wide round faces were very slow. That is 
 hinges, no contact is missed outside the declared limits.
 
 New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+
+## v0.749 — Any closed solid cuts the bricks of the strength calculation, and three grids give its error (S8.5, TASK-0819)
+
+What exists now, in `Design.Mechanics/Solid/` (ADR-0406):
+
+- `ClosedSolid` takes any closed surface of triangles, with any turn, holes, cavities and more than one part. `PulledDrawing` left. `FlatSides` makes one flat side again from the
+  rounded corners of an imported part. `SolidFault.TooRough` says that the corners are too rounded.
+- `GridStudy.Of` chooses its three grids for a solid, and gives the movement with its error. It cuts the bricks in two again when a wall is too thin or when three grids are not orderly.
+- `ThinMaterial` looks for walls and necks that are thinner than a brick. The turned fin and the turned neck of ADR-0405 have a reason in place of a number that is too small.
+- The caller gives a limit of memory. A calculation above it has the reason `TooLarge` before the solver starts.
+
+Cases, on Windows only. SOL-29 with a turn in three directions holds. SOL-30 holds for its growth and for the mean stress of the inside face. **The stress at one point does not hold
+the 2 % of SOL-30**: it is up to 5.1 times the tolerance off, so it has the reason `StressAtOnePoint`, and row S8.6 must solve it. 50 turned solids keep volume and first moments to 1e-10.
+Judge of 200 random solids: 129 had an error, and no step to one finer grid was above it. With 2 GB, 30 of 41 random parts had an answer.
+
+What stays: no program uses it (S8.10), and no outside program checked it (S8.13). The search for thin places does not see a pin of 3 or 5 sides; later checks refused the 12 that
+were tried. A sharp edge below 15 degrees and small letters in relief give no number. `docs/limits.md` and ADR-0406 name the shapes that had no judge.
+
+A second agent looked two times. First look: one high fault (each turned part with rounded corners had a reason and no number), one medium and three low. Second look: two high faults and
+two low. A small triangle that is not on its own plane cut a brick with no end, and the program stopped; this fault was older. A triangle whose corners moved to one place gave an exception; the
+first correction made it. All are corrected, or written in ADR-0406. The agent tried the last two corrections itself. It did not see the limit of 300 cuts in one brick, `TooManyFaces`: a
+brick with more than about 1000 faces also filled the stack. After it, 1092 bars with a cut corner and 48 boxes gave no crash, and 56 fins and necks as thin as the rounding had a reason.
+Not judged by that agent: 2 of the 5 turns of SOL-29, crossed notches, holes near a face, curved walls of many triangles, walls 10 to 20 degrees aslant, and fins that are a wedge.
+
+New tests: 44. New diagnostic codes: none. Open entries: none. Open findings: none.
