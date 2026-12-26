@@ -1,7 +1,7 @@
 ---
 id: 1231
 title: Repair four entries of the register
-status: Active
+status: Done
 phase: P0.512
 opened: 2026-12-26
 depends-on: [1227]
@@ -31,13 +31,11 @@ writes:
     - docs/adr/0256-the-check-of-a-screw.md
     - docs/adr/0305-no-good-word-without-a-proof.md
     - docs/adr/0606-the-ribs-of-a-row-on-a-flat-face.md
-    - docs/design/lane/done.json
     - docs/diagnostics.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/limits.md
     - docs/register.md
-    - docs/roadmap.md
     - eng/test-floor.txt
   forbid:
     - Client.App/Window/**
@@ -87,4 +85,4 @@ Self-review: the diff was read before the review. A method of `SketchRebuild` th
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.740

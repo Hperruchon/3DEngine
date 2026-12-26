@@ -1085,3 +1085,23 @@ Proofs, on Windows only: each kept old project opens and keeps its bytes. A proj
 change with its own program: no critical or high fault, two medium and two low. Three are corrected, and ADR-0812, item 5, gives the last one to S5.6.
 
 New tests: 55. New diagnostic codes: three. Open entries: none. Open findings: the reversed pair, for S5.6.
+
+## v0.740 — A head with no countersink is refused, and a step that loses a face of a joint says so (P0.512, TASK-1231)
+
+Four entries of the register close, and the finding E281 closes.
+
+- R-0115: a change of a step is refused when a later step then loses a face that a joint, a screw, a fit or a requirement names. `Regeneration` is the one place
+  that names what lost its face. The open of an old project refuses nothing.
+- R-0111: `CheckScrews` reads the cone of a countersunk head. Without a countersink the word is fail. The word is undecided when the countersink is much wider than
+  the head or beside it, when the head can go lower than its way, and when a round face is too near to know (ADR-0305).
+- R-0116: a view keeps one curve for each body and each face name, so each copy has its circles.
+- R-0300: a copy of a copy keeps its solid when the copy between them leaves. The code of B6.6 did it, and a test now holds it. E281: such a copy is also possible
+  after a hole on the source.
+
+What stays: the check does not calculate the depth of a head in a countersink that is too wide. `docs/design/objects.md` says 2.48 for the fault 4-C, and the head
+stands out by 2.23.
+
+Proofs, on Windows only. The room of the cone has a test with a second way. Another agent reviewed the first two repairs. Its one high and two medium findings are
+corrected, each with a test. No agent read the correction. No test has a screw that loses its face.
+
+New tests: 20. New diagnostic codes: none. Open entries: none. Open findings: none.
