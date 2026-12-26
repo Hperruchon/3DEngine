@@ -50,7 +50,7 @@ public class SolidStepTests
         }
     }
 
-    // GND-41. eng/long-cases runs the 150 throws.
+    // GND-41. eng/long-cases runs the 150 throws. In throw 56, a shock has four contacts along one edge, and only two of them push.
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -60,9 +60,10 @@ public class SolidStepTests
     [InlineData(7)]
     [InlineData(8)]
     [InlineData(9)]
-    public void A_Cube_That_Is_Thrown_On_A_Plate_Lies_Still_Or_Falls_Over_The_Side(int number)
+    [InlineData(56, 0.001)]
+    public void A_Cube_That_Is_Thrown_On_A_Plate_Lies_Still_Or_Falls_Over_The_Side(int number, double step = 0.004)
     {
-        var (ends, gain, correction) = Throw(Throws(number + 1)[number], 0.004);
+        var (ends, gain, correction) = Throw(Throws(number + 1)[number], step);
         Assert.True(ends);
         Assert.InRange(gain, 0, 1e-5);
         Assert.InRange(correction, 0, 1e-5);

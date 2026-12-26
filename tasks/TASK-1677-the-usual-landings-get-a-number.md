@@ -40,6 +40,7 @@ The motion on the floor stopped with no number in usual cases. The walk of a rob
 | High box, friction 0 | `Energy` | a contact 10 micrometres open stayed closed in its fall | number |
 | High box, friction 0.05 and 0.3 | `Energy` | the order of the shocks moves the numbers | `Shock`, which is true |
 | High box 0.8, flat foot that turns | `Energy`, `Shock` | the split of four loads (R-0709) | `NotSettled` |
+| Edge of a cube, four contacts (GND-41) | `NotSolved` | contacts within 1e-6 m/s of each other | number |
 | Two stops in turn (R-0702) | `TooFast` | at most 8 cuts in a step, with no floor | no change |
 
 ## Acceptance
@@ -50,7 +51,7 @@ The motion on the floor stopped with no number in usual cases. The walk of a rob
 
 ## Progress
 
-- 2026-12-26: four corrections in `Design.Mechanics/Ground`. The walk with point feet goes 84.1600 mm in 1.1 s at each step.
+- 2026-12-26: five corrections in `Design.Mechanics/Ground`. The walk with point feet goes 84.1600 mm in 1.1 s at each step.
 
 ## Method
 
