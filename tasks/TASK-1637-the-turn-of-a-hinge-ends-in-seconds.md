@@ -86,3 +86,5 @@ Self-review: I read the diff of each file. The unused step `JointStep` left the 
   four made a test fail at once. The rest that lasts for the whole turn did not, so a new test of a second touch now holds it.
 - 2026-12-26: the review found that two bodies with faces in one plane can overlap with no word: the two bodies of a joint, and a lid at a limit. The exact
   overlap now also decides there (ADR-0619 items 1 and 5). 32,000 random hinges with such faces, 5,500 other pairs and 300 joints have no contact that the cells miss.
+- 2026-12-26: the second look says "merge". Its one medium finding is corrected: two wide round faces that turn on each other took 55 s at a radius of 60 mm, and they
+  now take 15 s. The search for the depth stops at a touch. 35,000 more random hinges and the tests give the same words.

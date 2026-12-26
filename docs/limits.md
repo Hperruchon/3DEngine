@@ -124,7 +124,7 @@ arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms ar
 arms hold it (row B5.6). For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
 apart, is not found. For a pivot, the two bodies of the joint can overlap by a mean thickness of up to 0.02 mm with no word (ADR-0619). If their faces are in one plane, an overlap
-that starts and ends in less than 1 mm of travel is not found. When the two bodies share a thin layer along the way, the
+that starts and ends in less than 1 mm of travel is not found. Two wide round faces that turn on each other take long: 45 s at a radius of 200 mm on the PC. When the two bodies share a thin layer along the way, the
 place can be up to 1 mm late or 0.05 mm early. A pivot whose travel needs more than 100,000 cells or 1,000,000 distances is "not verified", with the value up to which it is proved. A body that
 lies on another one at a limit of the pivot, as a closed lid on its box, and that goes away from it in at most 1 mm of travel, is free there.
 

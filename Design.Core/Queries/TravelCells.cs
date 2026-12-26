@@ -461,10 +461,12 @@ internal sealed class TravelCells
                 return best > enough;
             }
 
-            if (Try(a.Normal) || Try(b.Normal) || Try(Between(a, b)) || best > 0)
+            // A gap from -Deep to 0 is a touch. The search for the exact depth stops there, and also when a point of one tile lies on the other one. So two
+            // round faces that turn on each other cost little.
+            if (Try(a.Normal) || Try(b.Normal) || (best > -Deep && (a.Holds(b) || b.Holds(a))) || Try(Between(a, b)) || best > -Deep)
                 return best;
 
-            // The two cross or touch: the directions that part two convex pieces are the ones of their planes, of their edges and of two edges.
+            // The two can cross: the directions that part two convex pieces are the ones of their planes, of their edges and of two edges.
             foreach (var (tile, _) in new[] { (a, b), (b, a) })
             {
                 for (var i = 0; i < tile.Points.Length; i++)
@@ -515,6 +517,22 @@ internal sealed class TravelCells
 
             return line;
         }
+
+        // True when the centre or a corner of the other tile lies on this one.
+        private bool Holds(Tile other)
+        {
+            if (Lies(other.Centre))
+                return true;
+            foreach (var point in other.Points)
+            {
+                if (Lies(point))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private bool Lies(Point point) => Math.Abs((point - Points[0]).Dot(Normal)) <= Rounding && Above(point);
 
         // True when the point is over the inside of the tile.
         private bool Above(Point point)

@@ -79,6 +79,7 @@ Bad:
 - When the two bodies of a joint have faces in one plane, an overlap that starts and ends in less than 1 mm of travel between two tests is not found.
 - A lid whose near edge needs more than 1 mm of travel to leave its box has a contact at the limit, and it is not free.
 - A lid that touches its box at a limit is free, and the answer does not name this touch. `CheckInterference` and `CheckFits` name it.
+- Two wide round faces that turn on each other are slower than before: 15 s at a radius of 60 mm and 45 s at 200 mm on the PC, in a debug build. The steps took 4 s and 14 s.
 - A travel with many round faces that stay at 0.01 mm from each other can reach a limit. Its word is then "not verified".
 
 ## History
