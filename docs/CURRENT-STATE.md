@@ -1662,3 +1662,15 @@ New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: no
 A codebase review is due after thirty product milestones, not fifteen (ADR-0823, the owner). The plan starts it at 23 counted rows.
 
 A record has no list of files: the field `affects` left 333 records, the template and the gates, and the front matter gate refuses it. `governed-by` of an open task must name records in force. `AffectsCitationGateTests` is now `AdrCitationGateTests`, and holds only that a cited record exists. `CLAUDE.md` has the new limit and rule 7 of determinism.
+
+## v0.774 — A body with many steps gives its answers (P0.521, TASK-1653)
+
+TASK-1653 closes R-0106 and R-0108. A long chain of steps filled the stack, and .NET stopped the program: 1500 moves of one box stopped it at a new size
+of the box. `DeepWalk` continues the walk on a new stack after each 32 steps. The seven files with a walk that calls itself use it: the exact solid,
+the rebuild, the mass, the hidden parts, the catch, the hollow and the lid. No calculation changes, and a short chain takes the same way as before.
+A chain of 5000 moves takes a new size in less than 0.1 s. It is not a list, and there is no limit on the number of steps.
+ADR-0822 gives the reason, and `DeterminismCallGateTests` names the file: the caller waits, so one thread works at a time.
+
+R-0108 had no fault now: ADR-0609 item 7 corrected it on 2026-12-25. The tests now hold a Union, a Cut and a common part with an independent copy.
+
+New tests: 15. New diagnostic codes: none. Open entries: none. Open findings: none.

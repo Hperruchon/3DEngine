@@ -217,4 +217,56 @@ public sealed class MakeIndependentTests : IDisposable
         await Applied(session, new RemoveBodyCommand { BodyId = box });
         Assert.Equal(DiagnosticCodes.InstanceSourceGone, await Refused(session, new MakeIndependentCommand { BodyId = instance }));
     }
+
+    // R-0108 (TASK-1653): a body of two parts, one of which is an independent copy, follows a new size of its other part. The part of the copy
+    // keeps its shape when the source changes. The triangles have the volume of the exact solid, and the volume is calculated by hand: a box
+    // of 40 x 30 x 10, then of 50 x 30 x 10, and the copy of 20 x 10 x 10 whose centre is on the end of the first box.
+    [NativeManifoldTheory]
+    [InlineData("union", false, false, 13000, 15500)]
+    [InlineData("union", false, true, 13000, 15500)]
+    [InlineData("union", true, false, 13000, 15500)]
+    [InlineData("union", true, true, 13000, 15500)]
+    [InlineData("cut", false, false, 11000, 13500)]
+    [InlineData("cut", false, true, 11000, 13500)]
+    [InlineData("cut", true, false, 1000, 500)]
+    [InlineData("cut", true, true, 1000, 500)]
+    [InlineData("common", false, false, 1000, 1500)]
+    [InlineData("common", false, true, 1000, 1500)]
+    [InlineData("common", true, false, 1000, 1500)]
+    [InlineData("common", true, true, 1000, 1500)]
+    public async Task A_Body_With_An_Independent_Copy_Follows_Its_Other_Part(string kind, bool copyFirst, bool mirrored, double made, double sized)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var part = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 }));
+        var tool = Output(await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 10, SizeZ = 10 }));
+        var moved = mirrored ? Output(await Applied(session, new TranslateCommand { BodyId = tool, Dx = -20, Dy = 0, Dz = 0 })) : tool;
+        var linked = Output(await Applied(session, mirrored ? new MirrorBodyCommand { BodyId = moved, Mode = "new", Plane = "yz" } : Instance(tool, 20)));
+        var copy = Output(await Applied(session, new MakeIndependentCommand { BodyId = linked }));
+        var (a, b) = copyFirst ? (copy, part) : (part, copy);
+        var body = Output(await Applied(session, kind switch
+        {
+            "union" => new UnionCommand { FirstBodyId = a, SecondBodyId = b },
+            "cut" => new SubtractCommand { MinuendBodyId = a, SubtrahendBodyId = b },
+            _ => new IntersectCommand { FirstBodyId = a, SecondBodyId = b },
+        }));
+        await Same(session, body, made);
+
+        // The box from -25 to 25 leaves 5 mm of the copy outside.
+        await Applied(session, new SetBoxSizeCommand { BoxId = part, SizeX = 50, SizeY = 30, SizeZ = 10 });
+        await Same(session, body, sized);
+
+        await Applied(session, new SetBoxSizeCommand { BoxId = tool, SizeX = 2, SizeY = 2, SizeZ = 2 });
+        await Same(session, body, sized);
+    }
+
+    // The body has no fault, and its triangles and its exact solid have the volume.
+    private static async Task Same(DocumentSession session, Guid body, double volume)
+    {
+        Assert.Null(await session.Read((document, _) => document.Bodies.Single(b => b.Handle.Id == body).Fault));
+        var solid = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
+        Assert.Equal(volume, solid!.Volume().ToDouble());
+        var mesh = (Tessellation)(await session.Query<object>(new GetTessellationQuery { BodyId = body })).Result!;
+        Assert.Equal(volume, ManifoldTessellationTests.SignedVolume(mesh), 6);
+    }
 }

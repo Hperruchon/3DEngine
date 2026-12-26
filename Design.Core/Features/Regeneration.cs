@@ -250,35 +250,60 @@ internal static class Regeneration
         // ADR-0055 item 2: true when the inputs of the step that creates the handle change with this edit. An extrude
         // that the edit targets changes when its parameters change; a Translate and a Subtract change when an operand
         // changes; a box or a cylinder changes only by an edit of its size (ADR-0245 item 3), which the check above takes.
-        private bool Changes(Guid handle)
+        private bool Changes(Guid body)
         {
-            // ADR-0245 item 3: the box or the cylinder whose size the edit changes.
-            if (edit.Primitive?.CommandId == handle)
-                return true;
-            if (list.Step(handle) is not { } step)
-                return true;
-            if (step.Profile is { } extrude && edit.Targets(extrude))
+            var open = new Stack<Guid>([body]);
+            while (open.TryPop(out var handle))
             {
-                var previous = Regeneration.Parameters(edit.Before(extrude), before).Parameters;
-                var next = Parameters(edit.After(extrude)).Parameters;
-                return previous is not { } p || next is not { } n || !ExtrudeProfile.Same(p, n);
+                // ADR-0245 item 3: the box or the cylinder whose size the edit changes.
+                if (edit.Primitive?.CommandId == handle)
+                    return true;
+                if (list.Step(handle) is not { } step)
+                    return true;
+                if (step.Profile is { } extrude && edit.Targets(extrude))
+                {
+                    var previous = Regeneration.Parameters(edit.Before(extrude), before).Parameters;
+                    var next = Parameters(edit.After(extrude)).Parameters;
+                    if (previous is not { } p || next is not { } n || !ExtrudeProfile.Same(p, n))
+                        return true;
+                    continue;
+                }
+
+                foreach (var operand in step.Operands)
+                    open.Push(operand);
+                if (step.Reads is { } read)
+                    open.Push(read);
             }
 
-            return step.Operands.Any(Changes) || (step.Reads is { } read && Changes(read));
+            return false;
         }
 
         // Finding E126: the first datum, in the order of the operands, through which an extrude upstream of the handle is
         // a target of the edit, or null.
-        private Guid? Through(Guid handle) => list.Step(handle) is not { } step ? null
-            : step.Profile is { } extrude ? edit.Through(extrude)
-            : step.Operands.Select(Through).FirstOrDefault(id => id is not null);
+        private Guid? Through(Guid body)
+        {
+            var open = new Stack<Guid>([body]);
+            while (open.TryPop(out var handle))
+            {
+                if (list.Step(handle) is not { } step)
+                    continue;
+                if (step.Profile is { } extrude && edit.Through(extrude) is { } datum)
+                    return datum;
+                foreach (var operand in step.Operands.Reverse())
+                    open.Push(operand);
+            }
+
+            return null;
+        }
 
         // ADR-0039 item 3: the key of the solid of a handle for this edit, with true when the step changed, or the reason
         // of a failure. The record of a consumed body is not in the Document, so each extrude upstream of an end that the
         // edit changes is extruded again. Each handle has one consumer in effect (ADR-0021 item 1), so the steps upstream
         // of one end are a tree and each runs one time; two extrudes that meet in one Subtract give one end, which Walk
         // takes one time.
-        public (Guid Key, bool Changed, string? Failure) Evaluate(Guid handle)
+        public (Guid Key, bool Changed, string? Failure) Evaluate(Guid handle) => DeepWalk.Step((this, handle), static at => at.Item1.Made(at.handle));
+
+        private (Guid Key, bool Changed, string? Failure) Made(Guid handle)
         {
             var step = edit.Primitive is { } sized && sized.CommandId == handle ? ShapeStepList.Of(sized) : ShapeStepList.Of(list.CreatorBefore(handle, place));
             return step?.Rebuild(this, handle, GeometryKeys.Derive(edit.Id, handle)) ?? (handle, false, $"no command in effect creates the body '{handle}'");

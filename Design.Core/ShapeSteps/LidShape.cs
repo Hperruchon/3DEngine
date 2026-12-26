@@ -192,6 +192,9 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
 
     // Item 2: the hollow of the body and the map of its box, past the moves after the hollow, or null for another body.
     internal static (HollowBodyCommand Hollow, KernelProjection.Placement Placed)? Hollow(FeatureGraph graph, Guid handle)
+        => DeepWalk.Step((graph, handle), static at => Of(at.graph, at.handle));
+
+    private static (HollowBodyCommand Hollow, KernelProjection.Placement Placed)? Of(FeatureGraph graph, Guid handle)
     {
         if (graph.Step(handle) is not { } step)
             return null;

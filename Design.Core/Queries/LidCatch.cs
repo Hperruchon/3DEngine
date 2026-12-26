@@ -78,7 +78,9 @@ internal sealed class LidCatch
     }
 
     // The way back from a body to the cut, through moves and through steps that keep the frame of the body, or null.
-    private static Origin? Follow(FeatureGraph graph, Guid handle)
+    private static Origin? Follow(FeatureGraph graph, Guid handle) => DeepWalk.Step((graph, handle), static at => Back(at.graph, at.handle));
+
+    private static Origin? Back(FeatureGraph graph, Guid handle)
     {
         if (graph.Step(handle) is not { } step)
             return null;

@@ -85,17 +85,6 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
-### R-0106 · A body with about 550 steps in one chain can stop the program
-- class: debt
-- opened: 2026-12-24
-- due: 2027-06-22
-- extended: no
-- refs: `Design.Core/Features/KernelProjection.cs` (the method `Solid`), TASK-0647
-The exact solid of a body comes from a method that calls itself one time for each step of the body. An agent measured about 3 KB of
-the stack for each step on 2026-12-24, so about 550 steps fill it, and .NET then stops the program. No design has so many steps in
-one body now. The measurement was not repeated.
-Exit: the walk uses a list in place of calls, or the engine refuses the step with a message before the limit.
-
 ### R-0107 · A square bar in a round hole along another axis than X gets no answer from the check of the order
 - class: debt
 - opened: 2026-12-24
@@ -106,16 +95,6 @@ A box is a prism along each of its three axes, and `PrismOf` always takes the fi
 along Z, the quick rule does not apply, and the slow method can pass its limit of work. The answer is then `E-CHECK-WORK-LIMIT`: the
 app says that it does not know. It never says "good" when this is false. An agent saw it with a bar of 3 mm × 3 mm × 6 mm.
 Exit: the rule tries each axis of a box, and the bar in the hole gets its answer.
-
-### R-0108 · A Union that holds an independent copy cannot rebuild when its other part changes
-- class: debt
-- opened: 2026-12-24
-- due: 2027-06-22
-- extended: no
-- refs: `Design.Core/Features/Regeneration.cs` (the method `Evaluate`), ADR-0265, TASK-0647
-`MakeIndependent` gives an instance its own shape. When this body is a part of a Union and the other part changes, the rebuild does
-not know the step. The triangles stay as before, and the body gets a fault that names the step. The result is not silent.
-Exit: the rebuild knows the step, and the triangles agree with the exact solid.
 
 ### R-0109 · The package of Manifold still has its old name in the code
 - class: debt
@@ -455,3 +434,12 @@ The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e
 ### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
 Closed 2026-12-26 (Resolve): TASK-1651.
 `Design.Core/ExactSolid.cs` answers if a body has an exact solid, and `ExactSolidGateTests` refuses another comparison with the kind.
+
+### R-0108 · A Union that holds an independent copy cannot rebuild when its other part changes
+Closed 2026-12-26 (Resolve): TASK-1653.
+The commit b546fbb1 of 2026-12-25 (ADR-0609, item 7) corrected the rebuild. `MakeIndependentTests` now holds a Union, a Cut and a common part.
+
+### R-0106 · A body with about 550 steps in one chain can stop the program
+Closed 2026-12-26 (Resolve): TASK-1653.
+`Design.Core/Features/DeepWalk.cs` continues each walk over the steps of a body on a new stack after 32 steps, so there is no list and no refusal.
+`LongChainTests` holds a chain of 3000 moves with a new size, and the walks of the log with 12000. The rebuild had the same fault.

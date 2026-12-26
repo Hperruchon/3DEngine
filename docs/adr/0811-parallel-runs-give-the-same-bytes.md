@@ -1,13 +1,13 @@
 ---
 id: 0811
 title: Parallel runs give the same bytes
-status: Accepted
+status: Amended
 topic: Calculation
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [0822]
 enforced-by: Design.Tests/Governance/DeterminismCallGateTests.cs
 notes: Row S7.10, TASK-1646. The plan of the owner asks for this rule (docs/design/sheets/sol-chocs-marche.md, section 11).
 ---
@@ -24,9 +24,9 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 1. Parallel runs are permitted. Each run is serial. Its result is stored by its run number, and no sum depends on the order in which the runs end.
 2. `ParallelRuns.Of` is the place for this. The random numbers of all the runs come from one row, before the first run.
-3. `DeterminismCallGateTests` refuses each other start of parallel work in the log path. Its list names the four files that had one before, each with its reason:
+3. `DeterminismCallGateTests` refuses each other start of parallel work in the log path. Its list names five other files, each with its reason:
    `Solid/Front.cs` (its sums have one order, and its tests compare the bits), `CalculationRunner.cs` and `Proposals.Preview.cs` (they move one whole calculation to another thread), and `AssetStore.cs`
-   (it waits before it writes a file again).
+   (it waits before it writes a file again), and `DeepWalk.cs` (a new stack for a long walk, and the caller waits: ADR-0822).
 4. The number of threads is an input that changes only the time.
 
 ## Alternatives considered
@@ -43,3 +43,4 @@ Bad: the gate reads the names of the parallel tools of .NET. It does not read a 
 ## History
 
 - 2026-12-26 · TASK-1646 · Accepted: the plan that the owner accepted has this rule.
+- 2026-12-26 · TASK-1653 · Amended by ADR-0822: item 3 names `DeepWalk.cs`.

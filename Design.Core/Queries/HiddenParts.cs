@@ -28,6 +28,9 @@ internal sealed class HiddenParts(KernelWalk walk)
     // Says if the body can have the face as a wall that turns outward, as a tool, and as the wall of a hole. The steps give this and no solid
     // does, so a body with many holes and no such step costs nothing.
     private (bool Tool, bool Hole) Visit(FeatureGraph graph, Guid handle, FaceTag tag, bool frozen, Dictionary<(Guid, bool), (bool, bool)> seen, List<Meet> meets)
+        => DeepWalk.Step((this, graph, handle, tag, frozen, seen, meets), static at => at.Item1.Sense(at.graph, at.handle, at.tag, at.frozen, at.seen, at.meets));
+
+    private (bool Tool, bool Hole) Sense(FeatureGraph graph, Guid handle, FaceTag tag, bool frozen, Dictionary<(Guid, bool), (bool, bool)> seen, List<Meet> meets)
     {
         if (graph.Step(handle) is not { } step)
             return default;
