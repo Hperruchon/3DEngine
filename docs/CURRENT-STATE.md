@@ -1795,4 +1795,4 @@ A shaft that can turn in the widest permitted pocket is never "good". Another nu
 An open joint makes a gap "not verified", and the title does not say « Refusé » for an open lid. An overlap, and a fault of the closed lid, stay refused.
 
 Proofs, on Windows only: a second judge turns each shaft in small steps. One planted fault made a test fail. The review found two false "good" (a small made shaft, an open joint) and two smaller faults. Each is corrected, with its test. What is missing: a field for the numbers in the window, and the free turn in degrees.
-New tests: 19. New diagnostic codes: none. Open entries: R-0502 is closed.
+New tests: 19. New diagnostic codes: none. Open entries: R-0503 is new (a joint through a third body can still hide an overlap). R-0502 is closed.

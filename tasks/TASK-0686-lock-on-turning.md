@@ -66,5 +66,6 @@ Status: Active
 - A second judge turns the shaft in small steps and compares its answer. One planted fault made a test fail.
 - A second fault showed that a new rule in `MadeGap.cs` repeated `FitRange.VerdictOf`. The rule was removed.
 - The review of another agent found two false "good", one hidden overlap and one wrong text. Each one is corrected.
+- Its second look found no new false "good". One older one stays, through a third body: R-0503.
 
 Self-review: the author read the diff.
