@@ -40,7 +40,7 @@ internal sealed unsafe partial class WindowUi
         var commands = new List<(string Name, Action Run)>();
         if (_sketchActive)
         {
-            commands.AddRange(Pieces.SketchControls.Commands(_actions, _unit, OpenNextPointPad));
+            commands.AddRange(Pieces.SketchControls.Commands(_actions, _unit, Pieces.NumberPad.OpenNextPoint));
         }
         else
         {

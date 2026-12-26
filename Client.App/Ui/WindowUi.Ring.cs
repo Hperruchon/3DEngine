@@ -27,18 +27,18 @@ internal sealed unsafe partial class WindowUi
     {
         // ADR-0199 item 2 (phase R23, TASK-0497): "Turn" opens the pad of the angle of the pivot.
         if (label == JointControls.TurnLabel && Pieces.JointControls.Turns(body.Id) && Pieces.JointControls.Joint is { } joint)
-            OpenPad(new NumericPad(_texts.Get("joint.turn"), JointControls.DegreeUnit, new PadField(_texts.Get("joint.angle"), SketchText.Number(Math.Round(TurnHandle.Degrees(joint.Value), 2, MidpointRounding.AwayFromZero) + 0.0))),
-                values => { var value = TurnHandle.FromDegrees(values[0])!; return new SetJointValueAction(joint.JointId, value.Cos, value.Sin); }, scope: PadScope.Body);
+            Pieces.NumberPad.Open(new NumericPad(_texts.Get("joint.turn"), JointControls.DegreeUnit, new PadField(_texts.Get("joint.angle"), SketchText.Number(Math.Round(TurnHandle.Degrees(joint.Value), 2, MidpointRounding.AwayFromZero) + 0.0))),
+                values => { var value = TurnHandle.FromDegrees(values[0])!; return new SetJointValueAction(joint.JointId, value.Cos, value.Sin); }, NumberPad.Scope.Body);
         // ADR-0202 items 2 and 3 (phase R27, TASK-0503): "Turn" of a body that no joint holds opens the pad of a turn about the axis
         // of the view, and "Snap" arms the next tap.
         else if (label == JointControls.TurnLabel && !Pieces.JointControls.Held(body.Id))
         {
             var axis = Pieces.PlaceControls.ViewAxis;
-            OpenPad(new NumericPad(Pieces.PlaceControls.TurnTitle, JointControls.DegreeUnit, new PadField(_texts.Get("joint.angle"), "0")), values => new TurnBodyAction(body.Id, axis, values[0]), scope: PadScope.Body);
+            Pieces.NumberPad.Open(new NumericPad(Pieces.PlaceControls.TurnTitle, JointControls.DegreeUnit, new PadField(_texts.Get("joint.angle"), "0")), values => new TurnBodyAction(body.Id, axis, values[0]), NumberPad.Scope.Body);
         }
         // ADR-0240 item 5 (phase R38b1, TASK-0553): "Status" opens the card of the body, and closes it.
         else if (label == ConstraintCard.Label(_texts) && Pieces.JointControls.Held(body.Id)) Pieces.AnswerCard.Toggle(body.Id); else if (label == FunctionTool.Label(_texts)) _actions.Add(new StartFunctionAction(body.Id));
-        else if (label == BendingTool.Label(_texts)) OpenPad(new NumericPad(BendingTool.Label(_texts), _texts.Get("strength.newton"), new PadField(_texts.Get("strength.force"), SketchText.Number(Pieces.BendingTool.ForceN))), values => new AskBendingAction(body.Id, values[0]), scope: PadScope.Body);
+        else if (label == BendingTool.Label(_texts)) Pieces.NumberPad.Open(new NumericPad(BendingTool.Label(_texts), _texts.Get("strength.newton"), new PadField(_texts.Get("strength.force"), SketchText.Number(Pieces.BendingTool.ForceN))), values => new AskBendingAction(body.Id, values[0]), NumberPad.Scope.Body);
         else if (label == PlaceControls.SnapLabel && !Pieces.JointControls.Held(body.Id))
             _actions.Add(new SnapBodyAction(body.Id));
         // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends the joint.
@@ -52,7 +52,7 @@ internal sealed unsafe partial class WindowUi
         else if (Pieces.PlaceControls.Chooses(body.Id) && PlaceControls.JointKinds.FirstOrDefault(kind => kind.Label == label) is { Kind: { } jointKind })
             _actions.Add(new JointKindAction(jointKind));
         else if (label == MoveLabel)
-            OpenPad(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), scope: PadScope.Body);
+            Pieces.NumberPad.Open(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), NumberPad.Scope.Body);
         else if (label == SetDistanceLabel)
             _actions.Add(new EditDistanceAction(body.Id));
         else if (label == SetSizeLabel && _face?.Primitive is { } primitive)

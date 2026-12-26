@@ -230,7 +230,7 @@ public sealed class PendingChipTests
             Frame(ui, cards, samples: new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, phase, 0));
         Frames(ui, cards);
 
-        Assert.Equal([new PadField("Length", "60")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Length", "60")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(EdgeValues.ConstraintKey(Width), ui.Pieces.SizeLabels.Pending);
         Assert.DoesNotContain(ui.TakeActions(), action => action is AcceptProposalAction or RejectProposalAction);
     }

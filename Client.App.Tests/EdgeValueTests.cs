@@ -151,7 +151,7 @@ public sealed class EdgeValueTests
 
         Assert.Empty(scene);
         Assert.Equal([new EditDistanceAction(body)], ui.TakeActions());
-        ui.OpenDistancePad(body, 3);
+        ui.Pieces.SizeLabels.Distance(body, "3", "mm");
         Step(ui, values, body);
         Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
     }
@@ -168,10 +168,10 @@ public sealed class EdgeValueTests
         Step(ui, values, body);
 
         Tap(ui, values, body, DeviceKind.Touch, values[0].Key);
-        Assert.Equal([new PadField("Value", "10")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Value", "10")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
         foreach (var label in new[] { "Clear", "1", "2", "Apply" })
-            Tap(ui, values, body, DeviceKind.Mouse, WindowUi.PadItem(label));
+            Tap(ui, values, body, DeviceKind.Mouse, NumberPad.Item(label));
 
         Assert.Equal([new SetBodyValueAction(sketch, constraint, 12)], ui.TakeActions());
     }
@@ -190,7 +190,7 @@ public sealed class EdgeValueTests
         PortraitStep(ui, values, body);
         PortraitStep(ui, values, body);
 
-        Assert.Equal(WindowUi.MoveLabel, ui.Pad?.Title);
+        Assert.Equal(WindowUi.MoveLabel, ui.Pieces.NumberPad.Pad?.Title);
         Assert.Null(ui.ItemRectangle(values[0].Key));
     }
 
@@ -210,10 +210,10 @@ public sealed class EdgeValueTests
         PortraitTap(ui, values, body, values[0].Key);
         Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
 
-        ui.OpenDistancePad(body, 3);
+        ui.Pieces.SizeLabels.Distance(body, "3", "mm");
         PortraitStep(ui, values, body);
 
-        Assert.Equal("Exact length", ui.Pad!.Title);
+        Assert.Equal("Exact length", ui.Pieces.NumberPad.Pad!.Title);
         Assert.Equal(EdgeValues.DistanceKey(body), ui.Pieces.SizeLabels.Pending);
     }
 }

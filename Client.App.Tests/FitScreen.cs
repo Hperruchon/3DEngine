@@ -189,7 +189,7 @@ internal sealed class FitScreen : IDisposable
         var body = await Made(new CreateBoxCommand { SizeX = x, SizeY = y, SizeZ = z }, "bodyId");
         await Send(new RenameBodyCommand { BodyId = body, NewName = name });
         await Send(new PlaceBodyCommand { BodyId = body, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = dx, Dy = dy, Dz = dz });
-        _parts.Add(new LiveBody(body, WindowUi.BoxKind, name, true), await Query<Tessellation>(new GetTessellationQuery { BodyId = body }));
+        _parts.Add(new LiveBody(body, PartSizes.Box, name, true), await Query<Tessellation>(new GetTessellationQuery { BodyId = body }));
         return body;
     }
 

@@ -152,7 +152,7 @@ public sealed class FreeSizeTests
         Frame();
         Frame();
 
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.Empty(ui.TakeActions());
     }
 }

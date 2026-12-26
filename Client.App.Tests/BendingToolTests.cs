@@ -191,10 +191,10 @@ public sealed class BendingToolTests
             Ui.Run(Scene.LiveBodies, Selection, Label);
             Frame();
             Frame();
-            Press(Ui.ItemRectangle(WindowUi.PadItem("Clear")) ?? throw new InvalidOperationException("No pad."));
+            Press(Ui.ItemRectangle(NumberPad.Item("Clear")) ?? throw new InvalidOperationException("No pad."));
             foreach (var sign in force)
-                Press(Ui.ItemRectangle(WindowUi.PadItem(sign.ToString()))!.Value);
-            Press(Ui.ItemRectangle(WindowUi.PadItem("Apply"))!.Value);
+                Press(Ui.ItemRectangle(NumberPad.Item(sign.ToString()))!.Value);
+            Press(Ui.ItemRectangle(NumberPad.Item("Apply"))!.Value);
         }
 
         // A tap on a place of the part. The way of the drawing on XZ goes along -y.

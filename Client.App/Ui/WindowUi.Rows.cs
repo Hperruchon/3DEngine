@@ -63,7 +63,7 @@ internal sealed unsafe partial class WindowUi
     // TASK-0360): on a portrait display too, under the part.
     // ADR-0172 items 2 and 4 (TASK-0418): an open pad and open images take the place of the rows.
     private bool RowsShow(Vector2 displaySize, LiveBody? body)
-        => body is not null && !_sketchActive && _pad is null && !Pieces.ImageControls.Shown;
+        => body is not null && !_sketchActive && Pieces.NumberPad.Pad is null && !Pieces.ImageControls.Shown;
 
     // ADR-0131 item 1: true when the rows of this frame are under the part, on a portrait display.
     private bool _rowsUnder;
@@ -199,7 +199,7 @@ internal sealed unsafe partial class WindowUi
             }
 
             ImGui.SetNextItemWidth(title.Z - title.X);
-            ImGui.BeginDisabled(_pad is not null);
+            ImGui.BeginDisabled(Pieces.NumberPad.Pad is not null);
             var enter = ImGui.InputText("##RenameText", ref _name, 128, ImGuiInputTextFlags.EnterReturnsTrue);
             ImGui.EndDisabled();
             var active = ImGui.IsItemActive();
@@ -239,17 +239,17 @@ internal sealed unsafe partial class WindowUi
         // Item 3: a press and a release on one value row, with no window of the panels under the pointer and no pad open,
         // open its pad.
         var io = ImGui.GetIO();
-        if (_pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
+        if (Pieces.NumberPad.Pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
             && RowAt(io.MousePos) is { } released && RowAt(io.MouseClickedPos[0]) is { } pressed && pressed.Key == released.Key)
             Pieces.SizeLabels.Use(released, null, _sketchActive, _unit, _actions);
 
         // ADR-0117 item 2: a press and a release on the row "Made from" open its sketch, as its node of the history arc does.
-        if (_madeFrom is { } made && _pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
+        if (_madeFrom is { } made && Pieces.NumberPad.Pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
             && Inside(made.Rectangle, io.MousePos) && Inside(made.Rectangle, io.MouseClickedPos[0]))
             _actions.Add(new EditSketchAction(made.Step.Id));
 
         // ADR-0131 item 3 (phase R18k, TASK-0360): a press and a release on the row of "Hidden too" toggle it.
-        if (_hiddenTooRow is { } hiddenToo && _pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
+        if (_hiddenTooRow is { } hiddenToo && Pieces.NumberPad.Pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
             && Inside(hiddenToo, io.MousePos) && Inside(hiddenToo, io.MouseClickedPos[0]))
             _hiddenToo = !_hiddenToo;
 
@@ -257,7 +257,7 @@ internal sealed unsafe partial class WindowUi
         // fault, as the line of the fault in the panel did until TASK-0313.
         var titleArea = new Vector4(area.X, area.Y, area.Z, area.Y + _titleHeight);
         bool OnTitle(Vector2 point) => point.X >= titleArea.X && point.X < titleArea.Z && point.Y >= titleArea.Y && point.Y < titleArea.W;
-        if (_pad is null && _renaming is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
+        if (Pieces.NumberPad.Pad is null && _renaming is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
             && OnTitle(io.MousePos) && OnTitle(io.MouseClickedPos[0]))
             StartRename(body);
         if (body.Fault is { } shownFault && _renaming is null && OnTitle(io.MousePos) && !ImGui.IsWindowHovered(ImGuiHoveredFlags.AnyWindow))
@@ -278,17 +278,17 @@ internal sealed unsafe partial class WindowUi
         var lineHeight = ImGui.GetTextLineHeight();
         // ADR-0117 item 1: the name in the font of a title, drawn a second time 1 pixel to the right, because the binding draws
         // the weight 400 only; its state after it on the same line, on the line of the text under it, or under it.
-        var nameAt = new Vector2(left, top + ((TargetSize - TitleSize) / 2f));
+        var nameAt = new Vector2(left, top + ((TargetSize - Theme.TitleSize) / 2f));
         if (_renaming == body.Id)
             RenameField(body, titleArea);
         else
         {
-            list.AddText(_titleFont, TitleSize, nameAt, text, name);
-            list.AddText(_titleFont, TitleSize, nameAt + new Vector2(1f, 0f), text, name);
+            list.AddText(_titleFont, Theme.TitleSize, nameAt, text, name);
+            list.AddText(_titleFont, Theme.TitleSize, nameAt + new Vector2(1f, 0f), text, name);
         }
 
         var x = oneLine ? left + TitleWidth(name) + TitleGap : left;
-        var stateY = oneLine ? nameAt.Y + TitleSize - lineHeight - 2f : top + TargetSize;
+        var stateY = oneLine ? nameAt.Y + Theme.TitleSize - lineHeight - 2f : top + TargetSize;
         foreach (var (part, red) in parts)
         {
             // ADR-0307 item 8 (row B2.4): the row says no good word about a part. The list of the checks says it.
@@ -321,16 +321,16 @@ internal sealed unsafe partial class WindowUi
             if (proposed.FirstOrDefault(change => change.Keys.Contains(value.Key)) is { } change)
             {
                 var next = $"{EdgeValues.Exact(change.Shown ?? change.Number)} {change.Unit ?? _unit}";
-                var nextWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(next)).X;
-                var nowWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
+                var nextWidth = _monoFont.CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, WindowTexts.Number(next)).X;
+                var nowWidth = _monoFont.CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
                 var nowAt = new Vector2(max.X - nextWidth - RowProposalGap - nowWidth, min.Y + middle);
                 list.AddText(new Vector2(min.X, min.Y + middle), text, Pieces.SizeLabels.RowName(value));
                 if (value.Name is { } proposedName)
                     list.AddText(new Vector2(min.X + ImGui.CalcTextSize(Pieces.SizeLabels.RowName(value)).X + 8f, min.Y + middle), quiet, proposedName);
-                list.AddText(_monoFont, FontSize, nowAt, quiet, WindowTexts.Number(value.Text));
-                var strike = nowAt.Y + (FontSize / 2f);
+                list.AddText(_monoFont, Theme.FontSize, nowAt, quiet, WindowTexts.Number(value.Text));
+                var strike = nowAt.Y + (Theme.FontSize / 2f);
                 list.AddLine(new Vector2(nowAt.X, strike), new Vector2(nowAt.X + nowWidth, strike), quiet, 1.5f);
-                list.AddText(_monoFont, FontSize, new Vector2(max.X - nextWidth, min.Y + middle), ImGui.GetColorU32(DimensionColour), WindowTexts.Number(next));
+                list.AddText(_monoFont, Theme.FontSize, new Vector2(max.X - nextWidth, min.Y + middle), ImGui.GetColorU32(Theme.Amber), WindowTexts.Number(next));
                 list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
                 _items[RowItem(value.Key)] = rectangle;
                 _rowProposals[value.Key] = (value.Text, next);
@@ -342,14 +342,14 @@ internal sealed unsafe partial class WindowUi
             if (hovered)
                 list.AddRectFilled(min, max, ImGui.GetColorU32(colours[(int)ImGuiCol.ButtonHovered]), 6f);
             if (pending)
-                SizeLabels.Dashed(list, min, max, DimensionColour);
+                SizeLabels.Dashed(list, min, max, Theme.Amber);
             // ADR-0117 item 3: the label in the colour of the text, the name of its constraint in the quiet colour after it, and
             // the value in the mono font of a value at the right.
             list.AddText(new Vector2(min.X, min.Y + middle), text, Pieces.SizeLabels.RowName(value));
             if (value.Name is { } constraintName)
                 list.AddText(new Vector2(min.X + ImGui.CalcTextSize(Pieces.SizeLabels.RowName(value)).X + 8f, min.Y + middle), quiet, constraintName);
-            var width = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
-            list.AddText(_monoFont, FontSize, new Vector2(max.X - width, min.Y + middle), pending ? DimensionColour : text, WindowTexts.Number(value.Text));
+            var width = _monoFont.CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
+            list.AddText(_monoFont, Theme.FontSize, new Vector2(max.X - width, min.Y + middle), pending ? Theme.Amber : text, WindowTexts.Number(value.Text));
             list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
             _items[RowItem(value.Key)] = rectangle;
         }
@@ -387,7 +387,7 @@ internal sealed unsafe partial class WindowUi
     }
 
     // The width of a text in the font of a title.
-    private float TitleWidth(string text) => _titleFont.CalcTextSizeA(TitleSize, float.MaxValue, 0f, text).X;
+    private float TitleWidth(string text) => _titleFont.CalcTextSizeA(Theme.TitleSize, float.MaxValue, 0f, text).X;
 
     private static bool Inside(Vector4 rectangle, Vector2 point)
         => point.X >= rectangle.X && point.X < rectangle.Z && point.Y >= rectangle.Y && point.Y < rectangle.W;

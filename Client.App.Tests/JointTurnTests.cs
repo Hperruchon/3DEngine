@@ -536,7 +536,7 @@ public sealed class JointTurnTests
         ui.Run(Bodies, Arm.Id, CommandRun.Named(JointControls.TurnLabel));
         Step(ui, display, Arm.Id);
         Assert.Empty(ui.TakeActions());
-        var pad = ui.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
         Assert.Equal(CommandRun.Named(JointControls.TurnLabel), pad.Title);
         Assert.Equal(JointControls.DegreeUnit, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("angle", "30")], pad.Fields);

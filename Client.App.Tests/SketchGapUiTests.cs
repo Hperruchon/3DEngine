@@ -57,9 +57,9 @@ public sealed class SketchGapUiTests
     public void The_Next_Point_Pad_Closes_When_Its_Chain_Changes(string change)
     {
         using var ui = Opened(Line(chainOpen: true));
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, Line(chainOpen: true));
-        Assert.Equal(["dx", "dy"], ui.Pad!.Fields.Select(field => field.Name));
+        Assert.Equal(["dx", "dy"], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
 
         Step(ui, change switch
         {
@@ -68,7 +68,7 @@ public sealed class SketchGapUiTests
             _ => Line(chainOpen: true, active: OtherId),
         });
 
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
     }
 
     // V40: the host opens the pad again in the frame of an apply, before the panel sees the
@@ -77,15 +77,15 @@ public sealed class SketchGapUiTests
     public void The_Pad_That_The_Host_Opens_Again_Stays_Open()
     {
         using var ui = Opened(Line(chainOpen: false));
-        ui.OpenNextPointPad(chainOpen: false);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: false);
         Step(ui, Line(chainOpen: false));
 
-        ui.EndPad(null);
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.End(null);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, Line(chainOpen: true));
         Step(ui, Line(chainOpen: true));
 
-        Assert.Equal(["dx", "dy"], ui.Pad!.Fields.Select(field => field.Name));
+        Assert.Equal(["dx", "dy"], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
     }
 
     // V41: the Extrude pad closes at Finish and when another sketch becomes active, so its apply
@@ -98,11 +98,11 @@ public sealed class SketchGapUiTests
         var panel = Line(chainOpen: false);
         using var ui = Opened(panel);
         BarHand.Tool(ui, Space.Draw, "extrude", samples => Step(ui, panel, null, samples), DeviceKind.Touch);
-        Assert.Equal("Extrude", ui.Pad!.Title);
+        Assert.Equal("Extrude", ui.Pieces.NumberPad.Pad!.Title);
 
         Step(ui, other ? Line(chainOpen: false, active: OtherId) : new SketchPanel([Sketch(SketchId)], null, SketchToolKind.Line, false, [], null));
 
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
     }
 
     // V42: on a portrait display the bar waits while the pad of a sketch is open, so the pad covers no tool. The bar comes back after it.
@@ -112,7 +112,7 @@ public sealed class SketchGapUiTests
         var portrait = new Vector2(768, 1024);
         var panel = Line(chainOpen: true);
         using var ui = Opened(panel, portrait);
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, panel, portrait);
         Step(ui, panel, portrait);
         Assert.Null(ui.ItemRectangle(SpaceBar.ToolItem("finish")));
@@ -120,7 +120,7 @@ public sealed class SketchGapUiTests
 
         Step(ui, panel, portrait, new KeySample(InputKey.Escape, true, KeyModifiers.None, 0));
         Step(ui, panel, portrait);
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.All(new[] { SpaceBar.ToolItem("line"), SpaceBar.ToolItem("finish"), SpaceBar.MoreItem }, item => Assert.NotNull(ui.ItemRectangle(item)));
     }
 

@@ -152,13 +152,13 @@ public sealed class DimensionKindTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, Display, Vector2.One, Bodies(), Middle.Id, dimensions: strokes);
-        var texts = ui.DimensionPlates.Select(plate => plate.Text).ToList();
+        var texts = ui.Pieces.OuterSizes.Plates.Select(plate => plate.Text).ToList();
         Assert.Contains("Outside 600 mm", texts);
         Assert.Contains("Middle · Thickness 18 mm", texts);
         Assert.Equal(2, texts.Count(text => text == "Opening 282 mm"));
         Assert.Equal(2, texts.Count(text => text == "Spacing 300 mm"));
         Assert.DoesNotContain(texts, text => text.Contains("Overall", StringComparison.Ordinal));
-        Assert.Equal(4, ui.DimensionPlates.Count(plate => plate.Mark == DimensionOverlay.Mark.Gap));
-        Assert.All(ui.DimensionPlates.Where(plate => plate.Mark == DimensionOverlay.Mark.Gap), plate => Assert.Contains(plate.Text.Split(' ')[0], new[] { "Opening", "Spacing" }));
+        Assert.Equal(4, ui.Pieces.OuterSizes.Plates.Count(plate => plate.Mark == DimensionOverlay.Mark.Gap));
+        Assert.All(ui.Pieces.OuterSizes.Plates.Where(plate => plate.Mark == DimensionOverlay.Mark.Gap), plate => Assert.Contains(plate.Text.Split(' ')[0], new[] { "Opening", "Spacing" }));
     }
 }

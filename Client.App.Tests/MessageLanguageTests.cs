@@ -44,8 +44,8 @@ public sealed class MessageLanguageTests
                 new DocumentLine("support.3de", scene is Joint or Selected or Applying ? Text(scene) : null), history: history, proposals: scene == Applying ? [Card] : null);
             if (scene == Pad && frame == 0)
             {
-                ui.OpenDistancePad(Body.Id, 12);
-                ui.EndPad(Text(scene));
+                ui.Pieces.SizeLabels.Distance(Body.Id, "12", "mm");
+                ui.Pieces.NumberPad.End(Text(scene));
             }
         }
 
@@ -76,7 +76,7 @@ public sealed class MessageLanguageTests
         Assert.True(first.Y - field.W >= (textLines + 1f) * 14f && apply.W <= height, $"{language}: the pad has {field}, {first} and {apply} for {textLines} lines at {width} x {height}.");
     });
 
-    private static Vector4 Place(WindowUi ui, string label) => ui.ItemRectangle(WindowUi.PadItem(label)) ?? throw new InvalidOperationException($"The pad has no {label}.");
+    private static Vector4 Place(WindowUi ui, string label) => ui.ItemRectangle(NumberPad.Item(label)) ?? throw new InvalidOperationException($"The pad has no {label}.");
 
     [VulkanImageFact]
     public void The_Messages_Show_In_Each_Language()

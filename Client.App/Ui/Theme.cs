@@ -11,6 +11,9 @@ namespace Client.App.Ui;
 // control had a filled blue ground.
 internal static class Theme
 {
+    // The size of a text and of a title.
+    public const float FontSize = 26f, TitleSize = 34f;
+
     // The amber of a value that waits and of a proposal.
     internal const uint Amber = 0xFF40A0FF;
 

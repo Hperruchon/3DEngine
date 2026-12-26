@@ -47,10 +47,10 @@ public sealed class SizeLabelsTests
 
     private static void Type(StartScreen screen, string text)
     {
-        screen.Press(WindowUi.PadItem("Clear"));
+        screen.Press(NumberPad.Item("Clear"));
         foreach (var sign in text)
-            screen.Press(WindowUi.PadItem(sign.ToString()));
-        screen.Press(WindowUi.PadItem("Apply"));
+            screen.Press(NumberPad.Item(sign.ToString()));
+        screen.Press(NumberPad.Item("Apply"));
     }
 
     // The labels are places for a finger, inside the room of the window, and none is on another one. No drawing is on the part.
@@ -97,9 +97,9 @@ public sealed class SizeLabelsTests
         foreach (var (key, value) in plate.Sizes)
         {
             screen.Tap(Middle(screen, key));
-            Assert.True(screen.Ui.Pad is not null && screen.Ui.Pieces.SizeLabels.Pending == key, $"{key}: no pad.");
+            Assert.True(screen.Ui.Pieces.NumberPad.Pad is not null && screen.Ui.Pieces.SizeLabels.Pending == key, $"{key}: no pad.");
             Type(screen, (value + 2).ToString(CultureInfo.InvariantCulture));
-            Assert.Null(screen.Ui.Pad);
+            Assert.Null(screen.Ui.Pieces.NumberPad.Pad);
             Assert.Equal(value + 2, Now(screen, key), 6);
             Clear(screen, plate.Body);
             screen.Do(new UndoAction());
@@ -136,17 +136,17 @@ public sealed class SizeLabelsTests
         foreach (var part in new[] { screen.Sent(new CreateBoxCommand { SizeX = 10, SizeY = 20, SizeZ = 30 }, "bodyId"), screen.Sent(new CreateCylinderCommand { Radius = 6, Height = 5 }, "bodyId") })
         {
             screen.Do(new EditSizeAction(part));
-            var fields = screen.Ui.Pad!.Fields.Select(field => field.Name).ToList();
+            var fields = screen.Ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name).ToList();
             Assert.Equal(PartSizes.Of(screen.Session, part).Count, fields.Count);
             foreach (var field in fields)
             {
-                screen.Press(WindowUi.PadItem(field));
-                screen.Press(WindowUi.PadItem("Clear"));
-                screen.Press(WindowUi.PadItem("8"));
+                screen.Press(NumberPad.Item(field));
+                screen.Press(NumberPad.Item("Clear"));
+                screen.Press(NumberPad.Item("8"));
             }
 
-            screen.Press(WindowUi.PadItem("Apply"));
-            Assert.Null(screen.Ui.Pad);
+            screen.Press(NumberPad.Item("Apply"));
+            Assert.Null(screen.Ui.Pieces.NumberPad.Pad);
             Assert.All(PartSizes.Of(screen.Session, part), size => Assert.Equal(size.Round ? 4 : 8, Math.Abs(size.Value), 6));
         }
     }
@@ -163,9 +163,9 @@ public sealed class SizeLabelsTests
             var key = plate.Sizes[0].Key;
             screen.Tap(Middle(screen, key));
             Type(screen, "0");
-            Assert.False(string.IsNullOrEmpty(screen.Ui.Pad?.Message), $"{key}");
-            screen.Press(WindowUi.PadItem("Cancel"));
-            Assert.Null(screen.Ui.Pad);
+            Assert.False(string.IsNullOrEmpty(screen.Ui.Pieces.NumberPad.Pad?.Message), $"{key}");
+            screen.Press(NumberPad.Item("Cancel"));
+            Assert.Null(screen.Ui.Pieces.NumberPad.Pad);
             Assert.Equal(before, screen.Volume(plate.Body), 6);
         }
     }
@@ -180,7 +180,7 @@ public sealed class SizeLabelsTests
         screen.Tap(Middle(screen, plate.Sizes[2].Key));
         screen.Do(new UndoAction(), new UndoAction());
         Assert.DoesNotContain(screen.Live, body => body.Id == plate.Body);
-        if (screen.Ui.Pad is not null)
+        if (screen.Ui.Pieces.NumberPad.Pad is not null)
             Type(screen, "9");
         var sketch = Assert.Single(screen.Sketches);
         Assert.Equal([60d], sketch.Constraints.SelectMany(constraint => constraint.Values).Order());

@@ -128,7 +128,7 @@ public class PanelImageTests
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-            Assert.NotNull(ui.Pad);
+            Assert.NotNull(ui.Pieces.NumberPad.Pad);
             pad = ui.PanelRectangles[^1];
 
             pixels = target.Render((commandBuffer, framebuffer, extent) =>

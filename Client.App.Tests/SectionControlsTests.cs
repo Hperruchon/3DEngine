@@ -71,12 +71,12 @@ public sealed class SectionControlsTests : IDisposable
         Assert.True(section.Section?.Flip);
 
         Choose(ui, display, phone, "section-offset");
-        Assert.Equal("Coupe\u00A0: distance", ui.Pad?.Title);
-        Press(ui, display, WindowUi.PadItem("Clear"));
+        Assert.Equal("Coupe\u00A0: distance", ui.Pieces.NumberPad.Pad?.Title);
+        Press(ui, display, NumberPad.Item("Clear"));
         Frame(ui, display, new TextSample("12", 0));
         Frame(ui, display, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
         Frame(ui, display);
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.Equal(12, section.Section?.Offset);
 
         Choose(ui, display, phone, "section");

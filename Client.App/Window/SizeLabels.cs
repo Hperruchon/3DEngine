@@ -67,17 +67,6 @@ internal sealed class SizeLabels(WindowTexts texts)
         var label => ValueKey(label) is var key && key != "value.value" ? texts.Get(key) : label,
     };
 
-    // The word of a key of the pad: a figure or a sign is its own word.
-    public string KeyWord(string key) => key switch
-    {
-        "Apply" => texts.Get("pad.apply"),
-        "Cancel" => texts.Get("pad.cancel"),
-        "Clear" => texts.Get("pad.clear"),
-        "Delete" => texts.Get("pad.delete"),
-        "Next" => texts.Get("pad.next"),
-        _ => key,
-    };
-
     // The pad of a size. A number that the person typed starts it, else the size now.
     public void Use(EdgeValues.Value value, string? typed, bool sketching, string unit, ICollection<WindowAction> actions)
     {

@@ -77,7 +77,7 @@ public sealed class BodyRowsRenderTests
     [Fact]
     public void The_Name_Is_Larger_And_Its_State_Is_After_It_When_It_Fits()
     {
-        Assert.True(WindowUi.TitleSize > WindowUi.FontSize, "The name is not larger than the text.");
+        Assert.True(Theme.TitleSize > Theme.FontSize, "The name is not larger than the text.");
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, Extrude, History);
         Step(ui, Extrude, History);

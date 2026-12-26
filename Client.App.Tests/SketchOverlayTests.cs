@@ -140,8 +140,8 @@ public class SketchOverlayTests
         var without = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes with { Snap = null });
         var with = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes);
 
-        Assert.DoesNotContain(without.Vertices, vertex => vertex.Colour == WindowUi.SnapColour);
-        Assert.Contains(with.Vertices, vertex => vertex.Colour == WindowUi.SnapColour && Math.Abs(vertex.Position.X - 800) <= 8 && Math.Abs(vertex.Position.Y - 400) <= 8);
+        Assert.DoesNotContain(without.Vertices, vertex => vertex.Colour == SceneMarks.SnapColour);
+        Assert.Contains(with.Vertices, vertex => vertex.Colour == SceneMarks.SnapColour && Math.Abs(vertex.Position.X - 800) <= 8 && Math.Abs(vertex.Position.Y - 400) <= 8);
     }
 
     // ADR-0033 item 13: the panel draws the lines and the points in the colour of a sketch.
@@ -158,8 +158,8 @@ public class SketchOverlayTests
         var without = ui.Frame(1f / 60f, Display, Vector2.One, []);
         var with = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes);
 
-        Assert.DoesNotContain(without.Vertices, vertex => vertex.Colour == WindowUi.SketchColour);
-        Assert.Contains(with.Vertices, vertex => vertex.Colour == WindowUi.SketchColour && vertex.Position.X >= 690 && vertex.Position.X <= 910);
+        Assert.DoesNotContain(without.Vertices, vertex => vertex.Colour == SceneMarks.SketchColour);
+        Assert.Contains(with.Vertices, vertex => vertex.Colour == SceneMarks.SketchColour && vertex.Position.X >= 690 && vertex.Position.X <= 910);
     }
 
     // ADR-0034 item 9: with a focus, the active sketch has its labels, its selected items in white,

@@ -12,33 +12,6 @@ internal sealed unsafe partial class WindowUi
 {
     public const string HomeViewCommand = "Home view";
 
-    // ADR-0166 item 3: true while the switch "Lines" is on. It stays across the six flat views and the 3D view; the lines show
-    // in a flat view only.
-    private bool _lines;
-
-    public bool LinesOn => _lines;
-
-    // ADR-0166 item 2: the lines of the flat view in pixels of the window, and true while a read of new lines runs; null when the
-    // window draws no lines in this frame (the switch is off, or the view has perspective). The host gives them before each
-    // frame.
-    private IReadOnlyList<ViewLines.Stroke>? _viewLines;
-    private bool _linesPending;
-    private IReadOnlyList<string> _linesNotes = [];
-
-    // Finding V201 of the codebase review of 2026-11-18 (TASK-0410): notes are the texts of the bodies that the view skips
-    // (ViewLines.Notes), at the lower left of the paper.
-    public void ShowLines(IReadOnlyList<ViewLines.Stroke>? strokes, bool pending = false, IReadOnlyList<string>? notes = null)
-        => (_viewLines, _linesPending, _linesNotes) = (strokes, strokes is not null && pending, strokes is null ? [] : notes ?? []);
-
-    // The notes on the paper in this frame, for a test.
-    internal IReadOnlyList<string> PaperNotes { get; private set; } = [];
-
-    // The paper of the lines in this frame, in pixels (left, top, right, bottom), for a test.
-    internal Vector4? PaperShown { get; private set; }
-
-    // The text over the paper while a read of new lines runs.
-    internal const string LinesReading = "Lines…";
-
     // The view of the camera of this frame, from the host.
     private FlatView? _view;
 
@@ -95,53 +68,4 @@ internal sealed unsafe partial class WindowUi
             return null;
         return new Vector4(left, top, right, bottom);
     }
-
-    // ADR-0166 items 2 and 3: the paper and the lines of a flat view with the switch "Lines" on, first on the background list,
-    // under each other mark of the scene: a light paper on the free part of the scene of the last frame, the visible lines of 2
-    // pixels and the hidden lines of 1 pixel with dashes, in ink, cut at the paper, and "Lines…" while a read runs. The paper
-    // covers the shaded bodies, their edges and the images, so the view has no fill.
-    private void Paper()
-    {
-        (PaperShown, PaperNotes) = (null, []);
-        if (_viewLines is not { } strokes || Pieces.StartSheet.Page)
-            return;
-        var display = _frameDisplay;
-        var free = FreePixels(_lastPanels.Concat(_lastFixed)) ?? new Vector4(0f, 0f, display.X, display.Y);
-        PaperShown = free;
-        var list = ImGui.GetBackgroundDrawList();
-        var (low, high) = (new Vector2(free.X, free.Y), new Vector2(free.Z, free.W));
-        list.AddRectFilled(low, high, Theme.Paper, PaperRounding);
-        list.PushClipRect(low, high, true);
-        foreach (var stroke in strokes)
-        {
-            // ADR-0166 item 3 and finding E220 (TASK-0410): a centre line is a thin chain, as on the sheet.
-            if (stroke.Centre)
-            {
-                foreach (var (a, b) in ViewLines.Dashes(stroke.Points, CentreChain))
-                    list.AddLine(a, b, Theme.Ink, Theme.HiddenLineWidth);
-            }
-            else if (stroke.Visible)
-            {
-                var points = stroke.Points.ToArray();
-                list.AddPolyline(ref points[0], points.Length, Theme.Ink, ImDrawFlags.None, Theme.VisibleLineWidth);
-            }
-            else
-            {
-                foreach (var (a, b) in ViewLines.Dashes(stroke.Points, Theme.HiddenDashOn, Theme.HiddenDashOff))
-                    list.AddLine(a, b, Theme.Ink, Theme.HiddenLineWidth);
-            }
-        }
-
-        if (_linesPending)
-            list.AddText(low + new Vector2(12f, 8f), Theme.Ink, LinesReading);
-        var line = ImGui.GetTextLineHeightWithSpacing();
-        for (var i = 0; i < _linesNotes.Count; i++)
-            list.AddText(new Vector2(low.X + 12f, high.Y - 8f - ((_linesNotes.Count - i) * line)), Theme.Ink, _linesNotes[i]);
-        PaperNotes = _linesNotes;
-        list.PopClipRect();
-    }
-
-// Finding E220 (TASK-0410): the chain of a centre line in pixels: a long dash, a gap, a short dash and a gap.
-    internal static readonly IReadOnlyList<float> CentreChain = [12f, 3f, 2f, 3f];
-    private const float PaperRounding = 6f;
 }

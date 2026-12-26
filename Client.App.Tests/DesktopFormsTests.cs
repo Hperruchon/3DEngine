@@ -63,13 +63,13 @@ public sealed class DesktopFormsTests
     {
         using var ui = Opened(Selected(3, 4));
         Tap(ui, SketchControls.Item(SketchControls.MovePointLabel), Selected(3, 4));
-        Assert.Equal(SketchControls.MovePointLabel, ui.Pad?.Title);
+        Assert.Equal(SketchControls.MovePointLabel, ui.Pieces.NumberPad.Pad?.Title);
 
         Step(ui, Selected(3, 4));
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
 
         Step(ui, Selected(7, 8));
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
     }
 
     // V47: an Enter in the frame where the chain ends gives no action of the Next point pad.
@@ -78,13 +78,13 @@ public sealed class DesktopFormsTests
     {
         var open = new SketchPanel([Sketch(3, 4)], Sketch(3, 4), SketchToolKind.Line, true, [], null);
         using var ui = Opened(open);
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, open);
         ui.TakeActions();
 
         Step(ui, open with { ChainOpen = false }, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
 
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.DoesNotContain(ui.TakeActions(), action => action is NextPointAction);
     }
 
@@ -94,7 +94,7 @@ public sealed class DesktopFormsTests
     {
         var open = new SketchPanel([Sketch(3, 4)], Sketch(3, 4), SketchToolKind.Line, true, [], null);
         using var ui = Opened(open);
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, open);
         ui.TakeActions();
 

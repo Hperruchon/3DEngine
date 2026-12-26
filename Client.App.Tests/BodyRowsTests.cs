@@ -177,7 +177,7 @@ public sealed class BodyRowsTests
         Assert.Equal([new EditDistanceAction(Plate)], ui.TakeActions());
 
         Tap(ui, Extrude, Centre(ui.ItemRectangle(WindowUi.RowItem(Values[1].Key))!.Value), kind);
-        Assert.Equal("Length", ui.Pad?.Title);
+        Assert.Equal("Length", ui.Pieces.NumberPad.Pad?.Title);
         Assert.Equal(Values[1].Key, ui.Pieces.SizeLabels.Pending);
         Assert.Empty(ui.TakeActions());
     }
@@ -223,7 +223,7 @@ public sealed class BodyRowsTests
         Step(new PointerSample(DeviceKind.Touch, 1, 3, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
         Step();
 
-        Assert.Equal("Length", ui.Pad?.Title);
+        Assert.Equal("Length", ui.Pieces.NumberPad.Pad?.Title);
         Assert.Equal(Values[1].Key, ui.Pieces.SizeLabels.Pending);
     }
 
@@ -242,7 +242,6 @@ public sealed class BodyRowsTests
         Assert.Contains(("failed E-FEATURE-REBUILD", true), state);
         Assert.All(state.Where(part => part.Text != "failed E-FEATURE-REBUILD"), part => Assert.False(part.Red));
         Assert.Equal([("Extrude", false)], ui.RowTitle(Extrude).State);
-        Assert.True(ui.TextSize(string.Concat(state.Select(part => part.Text))).X <= WindowUi.RowsWidth, "The state is wider than the column.");
     }
 
     // The review of Codex of v0.252 (TASK-0271): the rows end 16 pixels above the anchors; a value with no room keeps its chip

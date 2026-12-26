@@ -32,12 +32,7 @@ namespace Client.App.Ui;
 // of its own: WindowUi.Panel.cs, WindowUi.Overlay.cs, WindowUi.Sketch.cs, WindowUi.Image.cs and WindowUi.Pad.cs.
 internal sealed unsafe partial class WindowUi : IDisposable
 {
-    // A control is at least 44 pixels high at a display scale of 1, so that a finger can hit
-    // it (ADR-0027 item 6): the font size plus two times the vertical frame padding.
-    public const float FontSize = 26f;
 
-    // ADR-0117 item 1 (phase R18d, TASK-0342): the size of the name of a selected body, as the render: 1.3 times the text.
-    public const float TitleSize = 34f;
     public const float FramePaddingY = 9f;
     public const float MinimumControlHeight = 44f;
 
@@ -100,8 +95,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public const string SetDistanceLabel = "Set distance";
     // ADR-0245 item 7 (phase P12, TASK-0558): the size of the box or the cylinder that made the selected face.
     public const string SetSizeLabel = "Set size";
-    public const string BoxKind = "CreateBox";
-    public const string CylinderKind = "CreateCylinder";
 
     // ADR-0056 item 2 (phase R13, TASK-0178): the toggles of the dimension overlay, and the line of the size of the
     // selected body.
@@ -118,18 +111,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
     // ADR-0053 item 6 (phase K0i, TASK-0171): the button that arms a tap on a face for a new sketch.
     public const string SketchOnFaceLabel = "Sketch Face";
-
-    // ADR-0032 item 5: the window of the pad and its buttons, row by row.
-    public const string PadName = "Pad";
-    private const float PadWidth = 620f;
-    public static readonly string[][] PadRows =
-    [
-        ["7", "8", "9", "(", ")"],
-        ["4", "5", "6", "*", "pi"],
-        ["1", "2", "3", "-", "sqrt("],
-        ["0", ".", "+", "/", "Delete"],
-        ["Clear", "Next", "Apply", "Cancel"],
-    ];
 
     private readonly IntPtr _context;
     private readonly string _address;
@@ -178,34 +159,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // the field.
     private bool _dropFocus;
 
-    // ADR-0032 items 3 and 4, ADR-0034 items 7 and 8: the open pad, the action that its numbers
-    // give, and where it opens: beside the panel, or to the left of the window of the sketch.
-    private NumericPad? _pad;
-    private Func<double[], WindowAction>? _padApply;
-    private bool _padBySketch;
-
-    // ADR-0032 item 4: the selection that the open pad names, as a key, or null for a pad that
-    // names none. The pad closes when the key of the frame differs. Until TASK-0099 the Move pad
-    // moved the body that was selected when it opened (finding V32 of the second codebase review
-    // of 2026-10-28).
-    // Findings V40 and V41 of the codebase review of 2026-10-29 (TASK-0106): Chain is the active
-    // sketch, the tool and the state of the chain, which decide whether the numbers of Next point
-    // are a position or an offset; Active is the active sketch, which Extrude acts on.
-    internal enum PadScope { None, Body, Sketch, Chain, Active }
-    private PadScope _padScope;
-    private string? _padKey;
-    private string _bodyKey = string.Empty;
-    private string _sketchKey = string.Empty;
-    private string _chainKey = string.Empty;
-    private string _activeKey = string.Empty;
-
-    // ADR-0032 item 4: true after an apply, until the host ends the pad, so a second Enter in one
-    // frame gives no second command (V34).
-    private bool _padApplied;
-
-    // V47: the action that the pad added in this frame, until the scope check of the frame.
-    private WindowAction? _padAction;
-
     // ADR-0221 items 1 and 2 (phase R47, TASK-0531): phone gives the controls of a phone, and fontDensity is the number of pixels
     // in one unit of the window, so the atlas draws each letter at the pixels of the display.
     public WindowUi(string address, string lengthUnit, bool phone = false, float fontDensity = 1f)
@@ -215,14 +168,12 @@ internal sealed unsafe partial class WindowUi : IDisposable
             throw new InvalidOperationException("The vertex of Dear ImGui does not have the layout of UiVertex.");
 
         _address = address;
-        Pieces.SketchControls.Open = (pad, apply, active) => OpenPad(pad, apply, true, active ? PadScope.Active : PadScope.Sketch);
-        Pieces.SizeLabels.Open = (pad, apply, ofSketch) => OpenPad(pad, apply, ofSketch, ofSketch ? PadScope.Sketch : PadScope.Body);
-        Pieces.SectionControls.Open = (pad, apply) =>
-        {
-            OpenPad(pad, _ => throw new InvalidOperationException("The pad of a section gives no action."));
-            Pieces.SectionControls.PadApply = apply;
-        };
-        Pieces.DrawingPage.CloseOther = ClosePad;
+        Pieces.SketchControls.Open = (pad, apply, active) => Pieces.NumberPad.Open(pad, apply, active ? NumberPad.Scope.Active : NumberPad.Scope.Sketch);
+        Pieces.SizeLabels.Open = (pad, apply, ofSketch) => Pieces.NumberPad.Open(pad, apply, ofSketch ? NumberPad.Scope.Sketch : NumberPad.Scope.Body);
+        Pieces.SectionControls.Open = Pieces.NumberPad.OpenLocal;
+        Pieces.NumberPad.Unit = lengthUnit;
+        Pieces.NumberPad.Opened = () => { Pieces.DrawingPage.ClosePad(); Pieces.SizeLabels.Pending = null; };
+        Pieces.DrawingPage.CloseOther = Pieces.NumberPad.Close;
         _texts = Pieces.Texts;
         _unit = lengthUnit;
         Phone = phone;
@@ -247,10 +198,10 @@ internal sealed unsafe partial class WindowUi : IDisposable
         fixed (ushort* characters = Characters)
         {
             font.GlyphRanges = (nint)characters;
-            io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, FontSize, font);
-            _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, FontSize, font);
+            io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, Theme.FontSize, font);
+            _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, Theme.FontSize, font);
             // ADR-0117 item 1 (phase R18d, TASK-0342): Instrument Sans again at the size of the name of a body, for its first row.
-            _titleFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, TitleSize, font);
+            _titleFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, Theme.TitleSize, font);
             WindowFrame.LoadFonts(io, _fontData[0], font, Pieces.AnswerCard);
 
             // The atlas is built here, while the ranges are pinned: NewFrame refuses a font atlas that is not built, and the
@@ -322,62 +273,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // ADR-0075 item 3 (phase R12a, TASK-0236): the selected face for this frame, or null.
     private FaceLine? _face;
 
-    private string? Key(PadScope scope) => scope switch
-    {
-        PadScope.Body => _bodyKey,
-        PadScope.Sketch => _sketchKey,
-        PadScope.Chain => _chainKey,
-        PadScope.Active => _activeKey,
-        _ => null,
-    };
-
-    private static string ChainKey(string active, SketchToolKind tool, bool chainOpen) => $"{active}:{tool}:{chainOpen}";
-
-    // V32: the keys of the selection of this frame, and the end of a pad whose selection changed.
-    // A selected body that left the list has the key of no selection.
-    private void FollowSelection(IReadOnlyList<LiveBody> bodies, Guid? selection, SketchPanel? sketchPanel)
-    {
-        _bodyKey = selection is { } id && bodies.Any(body => body.Id == id) ? id.ToString() : string.Empty;
-        // Finding V46 of the codebase review of 2026-10-30 (TASK-0118): the key also holds the
-        // positions of the selected points, of the ends of a selected line, and the values of a
-        // selected constraint, so a pad closes when a value that it shows changes, and its apply
-        // never moves a point back after an edit of another client or an undo.
-        _sketchKey = sketchPanel?.Active is { } active
-            ? active.SketchId + ":" + string.Join(",", sketchPanel.Selection.Order()) + ":" + ShownValues(active, sketchPanel.Selection)
-            : string.Empty;
-        _activeKey = sketchPanel?.Active?.SketchId.ToString() ?? string.Empty;
-        _chainKey = sketchPanel?.Active is null ? string.Empty : ChainKey(_activeKey, sketchPanel.Tool, sketchPanel.ChainOpen);
-
-        var current = Key(_padScope);
-        if (_pad is not null && _padKey is not null && current != _padKey)
-        {
-            // Finding V47 (TASK-0118): an Enter routed in this frame applied the pad before the
-            // panel saw the new scope, so its action read old numbers in a new state.
-            if (_padAction is { } stale)
-                _actions.Remove(stale);
-            ClosePad();
-        }
-        _padAction = null;
-    }
-
-    // The positions and the values that a pad of the selection shows, in the order of the selection.
-    private static string ShownValues(SketchInfo sketch, IReadOnlyCollection<Guid> selection)
-    {
-        var values = new List<string>();
-        foreach (var id in selection.Order())
-        {
-            if (sketch.Points.FirstOrDefault(point => point.Id == id) is { } point)
-                values.Add(Exact(point.X) + " " + Exact(point.Y));
-            else if (sketch.Lines.FirstOrDefault(line => line.Id == id) is { } line)
-                values.AddRange(sketch.Points.Where(p => p.Id == line.Start || p.Id == line.End).Select(p => Exact(p.X) + " " + Exact(p.Y)));
-            else if (sketch.Constraints.FirstOrDefault(constraint => constraint.Id == id) is { } constraint)
-                values.Add(string.Join(" ", constraint.Values.Select(Exact)));
-        }
-        return string.Join(";", values);
-
-        static string Exact(double value) => value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
-    }
-
     // The height of one control: the font size plus two times the frame padding.
     public float ControlHeight
     {
@@ -442,8 +337,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
         }
 
         // ADR-0098 item 1 (the redesign, slice o, TASK-0312): Control and K give the command line the keys; an open pad keeps them.
-        var sceneKeys = _pad is null && Pieces.DrawingPage.SheetPadShown is null && !_textActive && !Pieces.StartSheet.Page && !Pieces.PageOpen && !Pieces.ProposalPanel.Asking;
-        if (_pad is null)
+        var sceneKeys = Pieces.NumberPad.Pad is null && Pieces.DrawingPage.SheetPadShown is null && !_textActive && !Pieces.StartSheet.Page && !Pieces.PageOpen && !Pieces.ProposalPanel.Asking;
+        if (Pieces.NumberPad.Pad is null)
             WatchCommandKey(samples, sceneKeys);
 
         // ADR-0127 item 4 (phase R18g, TASK-0354): F frames, while no field, no pad and no home screen takes the keys.
@@ -452,16 +347,16 @@ internal sealed unsafe partial class WindowUi : IDisposable
         // ADR-0217 item 2 (phase P26, TASK-0526): while the reasons of a reject show, the keys go to the window, so Escape closes
         // them and reaches no intent.
         var menu = Pieces.TakeEscape(samples, _frameDisplay); // Row B2.7: an open menu of the bars holds the keys, and Escape closes it.
-        var holdKeys = menu || _textActive || _pad is not null || Pieces.DrawingPage.SheetPadShown is not null || Pieces.PageOpen || Pieces.ProposalPanel.Asking;
+        var holdKeys = menu || _textActive || Pieces.NumberPad.Pad is not null || Pieces.DrawingPage.SheetPadShown is not null || Pieces.PageOpen || Pieces.ProposalPanel.Asking;
         // Finding V203 of the codebase review of 2026-11-18 (b) (TASK-0416): a field or a pad that holds the keys at the start of
         // the frame keeps them for the whole frame, so the Escape that closes the pad of a sheet or cancels a numeric pad does
         // not also reach the page. Until TASK-0416 the page read the pads after WatchSheetPadKeys had closed its pad, and it did
         // not read the numeric pad.
-        var padHolds = menu || _textActive || _pad is not null || Pieces.DrawingPage.SheetPadShown is not null;
+        var padHolds = menu || _textActive || Pieces.NumberPad.Pad is not null || Pieces.DrawingPage.SheetPadShown is not null;
         Pieces.DrawingPage.TakePadKeys(samples, _textActive || Pieces.StartSheet.Page, _actions);
         // ADR-0168 item 6: the keys of the sheet page; the keys of the views and F rest while it shows.
         Pieces.DrawingPage.TakeKeys(samples, padHolds || Pieces.StartSheet.Page);
-        if (!menu && _pad is null && Pieces.DrawingPage.SheetPadShown is null && !_textActive && !Pieces.StartSheet.Page && !Pieces.PageOpen)
+        if (!menu && Pieces.NumberPad.Pad is null && Pieces.DrawingPage.SheetPadShown is null && !_textActive && !Pieces.StartSheet.Page && !Pieces.PageOpen)
         {
             WatchFrameKey(samples);
             // ADR-0309 item 3 (row B2.8, TASK-0673): the letters of the tools, under the same guard. A letter right after Control and K
@@ -471,12 +366,12 @@ internal sealed unsafe partial class WindowUi : IDisposable
             else
                 Pieces.TakeKeys(samples);
             // ADR-0184 item 6 (phase R26, TASK-0447): Escape at the level of the document ends a section.
-            if (_bodyKey.Length == 0 && !_sketchActive)
+            if (!Pieces.NumberPad.BodySelected && !_sketchActive)
                 Pieces.SectionControls.TakeKeys(samples);
         }
 
         // ADR-0032 item 6: while the pad is open, it takes each key and each text of the frame.
-        var (panel, intents) = _router.Route(samples, OverPanel, holdKeys || _pad is not null);
+        var (panel, intents) = _router.Route(samples, OverPanel, holdKeys || Pieces.NumberPad.Pad is not null);
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): the home screen takes the place of the document,
         // so no sample of the frame reaches the scene or the keys of the document behind it.
         if (Pieces.StartSheet.Page)
@@ -485,9 +380,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
         foreach (var sample in panel)
         {
-            if (_pad is { } pad && sample is KeySample or TextSample)
+            if (Pieces.NumberPad.Pad is not null && sample is KeySample or TextSample)
             {
-                PadKey(pad, sample);
+                Pieces.NumberPad.Take(sample, _actions);
                 // ADR-0098 item 5 (TASK-0312): the release of a key reaches the library too. A command of the command line
                 // opens its pad in the frame of the press of Enter, so the pad took the release, the library held Enter as
                 // down, and the next Enter of a field gave no press.
@@ -558,15 +453,11 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // True when the sketch panel of the last frame had an active sketch.
     private bool _sketchActive;
 
-    // ADR-0166 item 3 (TASK-0406): true when this frame drew the sketches, for a test.
-    internal bool SketchesShown { get; private set; }
-
     public UiDrawData Frame(float deltaSeconds, Vector2 displaySize, Vector2 framebufferScale, IReadOnlyList<LiveBody> bodies, Guid? selection = null, DocumentLine? document = null, SketchOverlay.Strokes? sketches = null, SketchPanel? sketchPanel = null, ImagePanel? imagePanel = null, DimensionOverlay.Strokes? dimensions = null, string? size = null, FaceLine? face = null, Vector4 safeInsets = default, IReadOnlyList<EdgeValues.Value>? values = null, IReadOnlyList<HistoryStep>? history = null, IReadOnlyList<ProposalCard>? proposals = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null, TargetLines? targets = null)
     {
         ArgumentNullException.ThrowIfNull(bodies);
         _size = size;
-        _targets = targets ?? TargetLines.None;
-        _inset = Pieces.Reserve(safeInsets, displaySize, Pieces.StartSheet.Page, WindowFrame.Waits(displaySize, _pad is not null));
+        _inset = Pieces.Reserve(safeInsets, displaySize, Pieces.StartSheet.Page, WindowFrame.Waits(displaySize, Pieces.NumberPad.Pad is not null));
         _portrait = Portrait(displaySize);
         _face = face;
         _files = document is { Files: true };
@@ -591,7 +482,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         _fixed.Clear();
         _anchorsTop = float.MaxValue;
         _items.Clear();
-        FollowSelection(bodies, selection, sketchPanel);
+        Pieces.NumberPad.Follow(bodies, selection, sketchPanel, _actions);
         // ADR-0184 item 6 (phase R26, TASK-0447): no live body and the home screen end a section.
         if (bodies.Count == 0 || Pieces.StartSheet.Page)
             Pieces.SectionControls.Leave();
@@ -613,39 +504,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         var pageFrame = new DrawingPage.PageFrame(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), LeastControlHeight);
         Pieces.DrawingPage.Draw(pageFrame, _items, _actions);
         var page = Pieces.PageOpen;
-        // ADR-0166 items 2 and 3 (phase R30a, TASK-0406): the paper and the lines of a flat view, under each other mark.
-        if (!page)
-            Paper();
-        // ADR-0120 item 3 (phase R18f, TASK-0347): the plate of the active sketch under its lines. ADR-0166 item 3: with the
-        // lines of a flat view, no outline of a sketch.
-        SketchesShown = sketches is not null && _viewLines is null && !page;
-        if (SketchesShown && sketches is not null)
-        {
-            Plate(sketches, sketchPanel?.Active);
-            Sketches(sketches);
-            PlateText(sketches, sketchPanel?.Active);
-        }
-        // ADR-0125 item 4 (phase R20c, TASK-0352): the background list has two channels until the end of the frame. The
-        // dimensions go on the first one after the ring and the history arc, so their placement knows the rectangles of
-        // those, and they still show under the outline of the face, the ring, the arc, the chips and the rows.
-        var background = ImGui.GetBackgroundDrawList();
-        background.ChannelsSplit(2);
-        background.ChannelsSetCurrent(1);
-        (_dimensionPlates, PlacedLabels) = ([], []);
-        // ADR-0232 item 4 (phase R38a, TASK-0544): the marks of the constraints, under the outline of a selected face.
-        if (!page && !Pieces.StartSheet.Page)
-        {
-            Pieces.AssemblyMarks.Draw(); Pieces.BendingTool.Draw(); Pieces.FunctionTool.DrawMarks();
-        }
-        if (face is not null && !page)
-            FaceOutline(face);
-        // ADR-0243 item 2 (phase R39, TASK-0556): the targets of the shown proposal, over the outline of the selected face.
-        TargetStrokes = 0;
-        if (!page && Pieces.ProposalPanel.Cards.Count > 0)
-            TargetPicture();
-        // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.
-        if (!page && !Pieces.StartSheet.Page)
-            Pieces.JointControls.Draw(_items, Pieces.SizeLabels.Places);
+        var background = Pieces.DrawMarks(page, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(0f, 0f, displaySize.X, displaySize.Y), sketches, sketchPanel?.Active, face, targets ?? TargetLines.None, 16f + _inset.X, _items);
 
         // Row B2.10 (TASK-0677): the page of the start takes the place of the controls of a document.
         if (Pieces.StartSheet.Page)
@@ -664,51 +523,50 @@ internal sealed unsafe partial class WindowUi : IDisposable
             var selectedBody = bodies.FirstOrDefault(body => body.Id == selection);
             // ADR-0168 item 1 (TASK-0408): on a portrait display the sheet page takes the place of the panel too.
             // TASK-0418: an open pad, and open images, take the place of the panel and of the rows.
-            Pieces.ImageControls.Take(imagePanel, sketchPanel?.Active is null && _pad is null && !(page && _portrait));
-            PlacePad(displaySize);
+            Pieces.ImageControls.Take(imagePanel, sketchPanel?.Active is null && Pieces.NumberPad.Pad is null && !(page && _portrait));
             // Row B2.7 (TASK-0672): the bars of the spaces, of the file and of the view. A phone has no room for them over a pad.
-            var idle = selectedBody is null && !_sketchActive && _pad is null && Pieces.DrawingPage.SheetPadShown is null && !page && !Pieces.ImageControls.Shown && Pieces.SectionControls.Section is null && !Pieces.FileMessages.Waits && !_textActive;
+            var idle = selectedBody is null && !_sketchActive && Pieces.NumberPad.Pad is null && Pieces.DrawingPage.SheetPadShown is null && !page && !Pieces.ImageControls.Shown && Pieces.SectionControls.Section is null && !Pieces.FileMessages.Waits && !_textActive;
             var bars = new List<(string Name, Action Run)>(Commands(bodies, selection));
             if (_face is not null && !_sketchActive)
                 bars.Add(("Circle here", () => _actions.Add(new SketchOnSelectedFaceAction())));
             if (Focus is not null && selectedBody is null)
                 bars.Add((FocusLabel, () => _actions.Add(new EndFocusAction())));
             if (_view is not null)
-                bars.Add(("Lines", () => _lines = !_lines));
+                bars.Add(("Lines", () => Pieces.LinePaper.On = !Pieces.LinePaper.On));
             if (bodies.Count > 0 && !_sketchActive)
                 bars.AddRange([("Section", () => Pieces.SectionControls.UseSection(SectionControls.SectionLabel)), ("Joints", () => Pieces.AssemblyMarks.Shown = !Pieces.AssemblyMarks.Shown)]);
             if (Pieces.SectionControls.Section is not null)
                 bars.AddRange([("Section plane", () => Pieces.SectionControls.UseSection(SectionControls.SectionPlaneLabel)), ("Section offset", () => Pieces.SectionControls.UseSection(SectionControls.SectionOffsetLabel)), ("Section flip", () => Pieces.SectionControls.UseSection(SectionControls.SectionFlipLabel))]);
             // Row B2.8 (TASK-0673): the ring opens when nothing else waits for an answer.
-            var ringMay = _pad is null && Pieces.DrawingPage.SheetPadShown is null && !page && !Pieces.ImageControls.Shown && !Pieces.FileMessages.Waits && !_textActive;
+            var ringMay = Pieces.NumberPad.Pad is null && Pieces.DrawingPage.SheetPadShown is null && !page && !Pieces.ImageControls.Shown && !Pieces.FileMessages.Waits && !_textActive;
             if (Pieces.DrawingPage.HasSheet)
                 bars.Add(("Sheet page", () => { if (page) Pieces.DrawingPage.ClosePage(); else Pieces.DrawingPage.OpenPage(); }));
             if (!Theme.Small(displaySize))
                 bars.AddRange([("Compact rows", () => _density = RowDensity.Compact), ("Touch rows", () => _density = RowDensity.ForTouch)]);
-            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, Pieces.AssemblyMarks.Shown ? "Joints" : null, _lines ? "Lines" : null, Pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
+            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, Pieces.AssemblyMarks.Shown ? "Joints" : null, Pieces.LinePaper.On ? "Lines" : null, Pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
                 _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, Pieces.StartSheet.InHand ? "Rectangle" : null, .. Pieces.SketchControls.On];
-            Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
+            Pieces.DrawBars(WindowFrame.Waits(displaySize, Pieces.NumberPad.Pad is not null) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
             _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
-            _dropFocus |= Pieces.DrawField(displaySize, _inset, safeInsets.W, _pad is not null || Pieces.DrawingPage.SheetPadShown is not null || page || Pieces.ImageControls.Shown || Pieces.FileMessages.Waits, ValueCommands, _actions, _items); if (Pieces.CommandField.Panel is { } field) _fixed.Add(field);
+            _dropFocus |= Pieces.DrawField(displaySize, _inset, safeInsets.W, Pieces.NumberPad.Pad is not null || Pieces.DrawingPage.SheetPadShown is not null || page || Pieces.ImageControls.Shown || Pieces.FileMessages.Waits, ValueCommands, _actions, _items); if (Pieces.CommandField.Panel is { } field) _fixed.Add(field);
             // ADR-0084 (TASK-0267): the rows of the selected body come first, so that the ring and the chips read them.
             PlaceRows(displaySize, selectedBody, selection is null ? null : values, bodies, document, history);
             // ADR-0125 item 4: the dimensions on the first channel, with the rectangles of the controls drawn so far.
             if (dimensions is not null)
             {
                 background.ChannelsSetCurrent(0);
-                Dimensions(dimensions, displaySize, selectedBody);
+                Pieces.OuterSizes.Draw(dimensions, displaySize, selectedBody, Pieces.ProposalView.Card is not null, [.. _fixed, .. _lastFixed, .. _panels, .. _lastPanels, .. new[] { _rowsArea, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()], _monoFont);
                 background.ChannelsSetCurrent(1);
             }
-            Vector4[] taken = [.. new[] { _rowsArea, ItemRectangle(PlateLabelItem), Pieces.SketchControls.Box, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()];
-            Pieces.SizeLabels.Draw(new(new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), _monoFont, FontSize, TargetSize, _sketchActive ? sketchValues : selection is null ? null : values, _pad is not null, Pieces.ProposalPanel.Cards.FirstOrDefault()?.Values, taken, point => !OverWindowAtRelease() && RowAt(point) is null, _sketchActive, _unit), _items, _actions);
+            Vector4[] taken = [.. new[] { _rowsArea, ItemRectangle(SceneMarks.PlateLabelItem), Pieces.SketchControls.Box, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()];
+            Pieces.SizeLabels.Draw(new(new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), _monoFont, Theme.FontSize, TargetSize, _sketchActive ? sketchValues : selection is null ? null : values, Pieces.NumberPad.Pad is not null, Pieces.ProposalPanel.Cards.FirstOrDefault()?.Values, taken, point => !OverWindowAtRelease() && RowAt(point) is null, _sketchActive, _unit), _items, _actions);
             // ADR-0084 (TASK-0267): the rows of the selected body, with no panel, over the chips.
             Rows(selectedBody);
             // Row B2.13 (TASK-0680): the proposal of the assistant, near the part.
             var held = CameraGesture || ImGui.IsMouseDown(ImGuiMouseButton.Left);
             Pieces.DrawProposal(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), [.. _panels, .. _fixed, .. _rowsArea is { } rows ? [rows] : Array.Empty<Vector4>()],
-                bodies, _unit, Pieces.ProposalPanel.Cards.FirstOrDefault() is { } shown && page && Pieces.DrawingPage.ProposalOnPage(shown) ? Pieces.DrawingPage.PageSheetId : null, _pad is not null || Pieces.DrawingPage.SheetPadShown is not null || Pieces.ImageControls.Shown, _sketchActive, held, _status?.Log), _actions, _items);
-            Pieces.SketchControls.Draw(new(displaySize, _inset, PanelTop, CommandLeft(displaySize) - 12f, Pieces.CommandField.Panel?.W, _monoFont, FontSize, _titleFont, TitleSize, TargetSize, _unit, _pad is not null, _rowsArea is null && !(Phone && Pieces.ProposalPanel.Open)), _items, _actions);
+                bodies, _unit, Pieces.ProposalPanel.Cards.FirstOrDefault() is { } shown && page && Pieces.DrawingPage.ProposalOnPage(shown) ? Pieces.DrawingPage.PageSheetId : null, Pieces.NumberPad.Pad is not null || Pieces.DrawingPage.SheetPadShown is not null || Pieces.ImageControls.Shown, _sketchActive, held, _status?.Log), _actions, _items);
+            Pieces.SketchControls.Draw(new(displaySize, _inset, PanelTop, CommandLeft(displaySize) - 12f, Pieces.CommandField.Panel?.W, _monoFont, Theme.FontSize, _titleFont, Theme.TitleSize, TargetSize, _unit, Pieces.NumberPad.Pad is not null, _rowsArea is null && !(Phone && Pieces.ProposalPanel.Open)), _items, _actions);
             if (Pieces.SketchControls.Box is { } sketchBox)
                 _panels.Add(sketchBox);
             Pieces.ImageControls.Draw(Pieces.ImageControls.Shown ? imagePanel : null, new(16f + _inset.X, PanelTop, _portrait ? displaySize.X - 16f - _inset.Z : CommandLeft(displaySize) - 12f, displaySize.Y - 16f - _inset.W, LeastControlHeight, _unit), _items, _actions);
@@ -725,8 +583,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
         _fixed.AddRange(Pieces.DrawStart(displaySize, _inset, LeastControlHeight, _actions, _items));
         if (Pieces.SaveNotice.Draw(displaySize, _inset, LeastControlHeight, _actions, _items) is { } notice) _panels.Add(notice); Pieces.DrawFits(!Pieces.StartSheet.Page && !page, FreePixels(_lastPanels.Concat(_lastFixed)), _lastPanels, displaySize, _inset, LeastControlHeight, _actions, _items); // P0.502, B1.6
         _panels.AddRange(Pieces.FileMessages.Draw(displaySize, _inset, LeastControlHeight, _actions, _items)); // over the other windows
-        if (_pad is { } pad)
-            PadWindow(pad, displaySize);
+        if (Pieces.NumberPad.Draw(new(displaySize, _inset, PanelTop, CommandLeft(displaySize), Pieces.SketchControls.Box, LeastControlHeight, _view, Pieces.OnSheet(_view)), _items, _actions) is { } numbers)
+            _panels.Add(numbers);
         // ADR-0167 item 5 (phase R30b, TASK-0407): the pad of the paper and the scale of a sheet.
         if (Pieces.DrawingPage.DrawPad(pageFrame, _items, _actions) is { } sheetPad)
             _panels.Add(sheetPad);
@@ -823,7 +681,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     internal int FontCount => ImGui.GetIO().Fonts.Fonts.Size;
 
     internal (float Sans, float Mono) TextWidths(string text)
-        => (ImGui.GetIO().Fonts.Fonts[0].CalcTextSizeA(FontSize, float.MaxValue, 0f, text).X, _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, text).X);
+        => (ImGui.GetIO().Fonts.Fonts[0].CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, text).X, _monoFont.CalcTextSizeA(Theme.FontSize, float.MaxValue, 0f, text).X);
 
     public void Dispose()
     {

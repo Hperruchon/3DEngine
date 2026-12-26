@@ -239,7 +239,7 @@ public sealed class BodyPlaceTests
 
         Use(CommandRun.Named(JointControls.TurnLabel));
         Assert.Empty(ui.TakeActions());
-        var pad = ui.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
         Assert.Equal("Turn about x", pad.Title);
         Assert.Equal(JointControls.DegreeUnit, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("angle", "0")], pad.Fields);
@@ -248,7 +248,7 @@ public sealed class BodyPlaceTests
         Step(ui, display, Arm.Id, Face, new TextSample("90", 0));
         Step(ui, display, Arm.Id, Face, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
         Assert.Equal([new TurnBodyAction(Arm.Id, 0, 90)], ui.TakeActions());
-        ui.EndPad(null);
+        ui.Pieces.NumberPad.End(null);
         Step(ui, display, Arm.Id, Face);
         Step(ui, display, Arm.Id, Face);
 

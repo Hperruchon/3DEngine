@@ -1,0 +1,137 @@
+---
+id: 0683
+title: The old window leaves
+status: Active
+phase: B2.15
+opened: 2026-12-26
+depends-on: [0682]
+governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0073, 0075, 0076, 0077, 0078, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0089, 0091, 0092, 0093, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0116, 0117, 0119, 0120, 0123, 0124, 0125, 0127, 0129, 0130, 0131, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0190, 0199, 0202, 0205, 0212, 0217, 0218, 0219, 0220, 0221, 0222, 0223, 0224, 0228, 0229, 0232, 0233, 0234, 0235, 0237, 0238, 0240, 0241, 0243, 0245, 0246, 0257, 0266, 0268, 0275, 0288, 0289, 0291, 0292, 0307, 0308, 0309, 0601, 0800, 0802, 0803]
+writes:
+  create:
+    - Client.App.Tests/NumberPadTests.cs
+    - Client.App/Window/LinePaper.cs
+    - Client.App/Window/NumberPad.cs
+    - Client.App/Window/OuterSizes.cs
+    - Client.App/Window/SceneMarks.cs
+    - tasks/TASK-0683-old-window-leaves.md
+  modify:
+    - Client.App.Tests/BendingToolTests.cs
+    - Client.App.Tests/BodyPlaceTests.cs
+    - Client.App.Tests/BodyRowsRenderTests.cs
+    - Client.App.Tests/BodyRowsTests.cs
+    - Client.App.Tests/ChainReferenceTests.cs
+    - Client.App.Tests/CheckListTests.cs
+    - Client.App.Tests/CommandLineTests.cs
+    - Client.App.Tests/ContourImageTests.cs
+    - Client.App.Tests/CurveImageTests.cs
+    - Client.App.Tests/DesktopFormsTests.cs
+    - Client.App.Tests/DimensionKindTests.cs
+    - Client.App.Tests/DimensionLabelsTests.cs
+    - Client.App.Tests/DimensionOverlayTests.cs
+    - Client.App.Tests/EdgeValueTests.cs
+    - Client.App.Tests/FitScreen.cs
+    - Client.App.Tests/FlatViewLinesTests.cs
+    - Client.App.Tests/FreeSizeTests.cs
+    - Client.App.Tests/ImageControlsTests.cs
+    - Client.App.Tests/JoinHoleTests.cs
+    - Client.App.Tests/JointTurnTests.cs
+    - Client.App.Tests/MessageLanguageTests.cs
+    - Client.App.Tests/MixImageTests.cs
+    - Client.App.Tests/PanelImageTests.cs
+    - Client.App.Tests/PendingChipTests.cs
+    - Client.App.Tests/PersonContextWindowTests.cs
+    - Client.App.Tests/PhoneTargetTests.cs
+    - Client.App.Tests/PrimitiveSizeUiTests.cs
+    - Client.App.Tests/ResponsiveLayoutTests.cs
+    - Client.App.Tests/SectionControlsTests.cs
+    - Client.App.Tests/SectionViewTests.cs
+    - Client.App.Tests/SheetPageTests.cs
+    - Client.App.Tests/SheetValueTests.cs
+    - Client.App.Tests/SizeLabelsTests.cs
+    - Client.App.Tests/SketchControlsTests.cs
+    - Client.App.Tests/SketchGapUiTests.cs
+    - Client.App.Tests/SketchOverlayTests.cs
+    - Client.App.Tests/SketchRenderTests.cs
+    - Client.App.Tests/SketchValueTests.cs
+    - Client.App.Tests/SketchWindowUiTests.cs
+    - Client.App.Tests/ThemeTests.cs
+    - Client.App.Tests/TypedValueTests.cs
+    - Client.App.Tests/WindowDispatchTests.cs
+    - Client.App/BodyActions.cs
+    - Client.App/OrderRun.cs
+    - Client.App/PartSizes.cs
+    - Client.App/SceneRenderer.cs
+    - Client.App/SessionScreen.cs
+    - Client.App/Texts/en.json
+    - Client.App/Texts/fr.json
+    - Client.App/Ui/Theme.cs
+    - Client.App/Ui/WindowUi.Command.cs
+    - Client.App/Ui/WindowUi.Panel.cs
+    - Client.App/Ui/WindowUi.Ring.cs
+    - Client.App/Ui/WindowUi.Rows.cs
+    - Client.App/Ui/WindowUi.Views.cs
+    - Client.App/Ui/WindowUi.cs
+    - Client.App/Window/SectionControls.cs
+    - Client.App/Window/SizeLabels.cs
+    - Client.App/Window/WindowFrame.cs
+    - Client.App/WindowDispatch.Sheet.cs
+    - Client.App/WindowDispatch.cs
+    - Design.Tests/Governance/UnusedGateTests.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/ou-on-en-est.md
+    - eng/test-floor.txt
+  delete:
+    - Client.App.Tests/NumericPadUiTests.cs
+    - Client.App/Ui/WindowUi.Overlay.cs
+    - Client.App/Ui/WindowUi.Pad.cs
+  forbid:
+    - testdata/**
+---
+
+# TASK-0683: The old window leaves
+
+## Motivation
+
+The files `Client.App/Ui/WindowUi*.cs` held the last functions of the old window (row B2.15, the last row of milestone 2).
+
+## Scope (in)
+
+Each function of the old window has its new place in this list.
+
+| Function of the old window | Its place now |
+|---|---|
+| Pad of the numbers, its keys and its unit | `Window/NumberPad.cs` |
+| Marks of a sketch, a face, a target and a plate | `Window/SceneMarks.cs` |
+| Outer sizes of the selected part | `Window/OuterSizes.cs` |
+| Paper and scale of the hidden and visible lines | `Window/LinePaper.cs` |
+| Name, rename, state, fault and "Made from" of the selected part | `Window/PartFold.cs`, closed until a press |
+| Values of the selected part | The sizes on the part, and in words in the open fold |
+| "Hidden too", and the text of a face, an edge and a size | The open fold |
+| Message of the document | `Window/TopBar.cs` (B2.7) |
+| Values that a proposal changes | `Window/ProposalView.cs` and `Window/SizeLabels.cs` (B2.13) |
+| Commands of the parts, the views and the values | `Ui/WindowCommands.cs` |
+| Input, frame, actions, free part of the scene | `Ui/AppWindow.cs` |
+| Fonts, atlas, style and input of Dear ImGui | `Ui/LibraryContext.cs` |
+| "Compact rows" and "Touch rows" | They leave: the last row that read them left at B2.7 |
+
+## Scope (out)
+
+- The five tasks whole (row B6.8).
+
+## Acceptance criteria
+
+- No file `WindowUi*` is left, and each function of the list above has a test in its new place.
+- Proof B of `docs/design/annex.md`, section 6, passes.
+- An export to an existing file asks a question first (finding V262).
+
+## Outcome
+
+Status: Active
+
+## Method
+
+- The functions left in small commits, each one with green tests of the window.
+- The test of the keys of the old pad (its need for a height) left with the old layout; `NumberPadTests` judges the new one on each display size.
+- No planted fault: no calculation changes (ADR-0614).

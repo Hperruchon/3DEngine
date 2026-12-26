@@ -59,10 +59,10 @@ public sealed class ThemeTests
             ("quiet text", Style(look.Quiet), 4.5),
             ("correct", Packed(Theme.Correct), 4.5),
             ("failed", Packed(WindowUi.FailedColour), 4.5),
-            ("amber", Packed(WindowUi.DimensionColour), 4.5),
+            ("amber", Packed(Theme.Amber), 4.5),
             ("accent", Packed(Theme.Accent), 3.0),
             ("outline", Style(look.Outline), 3.0),
-            ("sketch", Packed(WindowUi.SketchColour), 3.0),
+            ("sketch", Packed(SceneMarks.SketchColour), 3.0),
             ("other sketch", Packed(Theme.OtherSketch), 3.0),
             ("reference", Packed(Theme.Reference), 3.0),
             ("snap", Packed(Theme.Snap), 3.0),
@@ -98,7 +98,7 @@ public sealed class ThemeTests
         var drawn = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes);
 
         var casing = drawn.Vertices.Where(vertex => vertex.Colour == Theme.Casing).ToList();
-        var line = drawn.Vertices.Where(vertex => vertex.Colour == WindowUi.SketchColour).ToList();
+        var line = drawn.Vertices.Where(vertex => vertex.Colour == SceneMarks.SketchColour).ToList();
         Assert.NotEmpty(casing);
         Assert.NotEmpty(line);
         Assert.True(drawn.Vertices.ToList().IndexOf(casing[0]) < drawn.Vertices.ToList().IndexOf(line[0]), "The casing is not under the line.");

@@ -598,8 +598,8 @@ public sealed class SessionScreen : IDisposable
     private FaceDrag.Target? FaceShown()
     {
         var window = _window.Extent;
-        if (_renderer is null || _actions is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
-            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
+        if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
         if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || live.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
             return null;
@@ -635,7 +635,7 @@ public sealed class SessionScreen : IDisposable
     private GizmoLayout? GizmoLayout()
     {
         var window = _window.Extent;
-        if (_renderer is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
             || window.width == 0 || window.height == 0)
             return null;
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): no gizmo behind the home screen, and none on a
@@ -643,7 +643,7 @@ public sealed class SessionScreen : IDisposable
         if (_ui?.Pieces.StartSheet.Page == true || _renderer.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
             return null;
         // Finding V198 of the codebase review of 2026-11-18 (TASK-0410): no gizmo while the paper of the lines covers the body.
-        if (ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
+        if (ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
         // ADR-0199 item 1 (phase R23, TASK-0497): no gizmo on a body that a joint holds; a Translate would consume it and leave the
         // joint.
@@ -668,8 +668,8 @@ public sealed class SessionScreen : IDisposable
     private Guid? HandleBody()
     {
         var window = _window.Extent;
-        if (_renderer is null || _joints is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
-            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera)
+        if (_renderer is null || _joints is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera)
             || _renderer.Pivot(body) is null)
             return null;
         return body;
@@ -1106,18 +1106,18 @@ public sealed class SessionScreen : IDisposable
         }
         // ADR-0166 items 2 and 3 (phase R30a, TASK-0406): with the switch "Lines" on in a flat view, the lines of its exact frame
         // from GetViewLines, read on the thread pool; the frame does not wait, and keeps the last lines until the new ones come.
-        if (_ui.LinesOn && ViewLines.FrameOf(Camera) is { } lineFrame)
+        if (_ui.Pieces.LinePaper.On && ViewLines.FrameOf(Camera) is { } lineFrame)
         {
             var query = ViewLines.Query(lineFrame);
             // Finding V196 (TASK-0410): a new read for a new version of the bodies only. Finding V201 (TASK-0410): the text of
             // each body that the view skips.
             var (lines, pending) = _viewLines.Lines(Interlocked.Read(ref _lineChanges), lineFrame, () => Task.Run(async () =>
                 (await _host.Session.Query<Design.Core.Queries.ViewLinesInfo>(query).ConfigureAwait(false)).Result));
-            _ui.ShowLines(lines is null ? [] : ViewLines.Of(lines, Camera, window.width, window.height), pending,
+            _ui.Pieces.LinePaper.Show(lines is null ? [] : ViewLines.Of(lines, Camera, window.width, window.height), pending,
                 lines is null ? [] : ViewLines.Notes(lines, _renderer.LiveBodies));
         }
         else
-            _ui.ShowLines(null);
+            _ui.Pieces.LinePaper.Show(null);
         // ADR-0199 (phase R23, TASK-0497): the joint of the selected body, its turn handle and its travel.
         _joints?.Apply();
         // Finding V242 (TASK-0553): the travel is read again only after a change of a shape, a place or a joint.

@@ -240,10 +240,10 @@ public sealed class SketchValueTests
         var selected = Panel(C1);
         using var row = Opened(selected, values);
         Tap(row, selected, values, SketchControls.Item(SketchControls.ValueLabel), kind);
-        var rowPad = row.Pad ?? throw new InvalidOperationException("The row opened no pad.");
+        var rowPad = row.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("The row opened no pad.");
         var (rowUnit, rowFields) = (rowPad.Unit, rowPad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })
-            Tap(row, selected, values, WindowUi.PadItem(key), kind);
+            Tap(row, selected, values, NumberPad.Item(key), kind);
         var rowSet = Assert.IsType<SetConstraintValueAction>(Assert.Single(row.TakeActions()));
 
         // The chip, with no selection.
@@ -251,12 +251,12 @@ public sealed class SketchValueTests
         using var ui = Opened(none, values);
         var scene = Tap(ui, none, values, SketchValues.Key(C1), kind);
         Assert.Empty(scene);
-        var pad = ui.Pad ?? throw new InvalidOperationException("The chip opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("The chip opened no pad.");
         Assert.Equal(("Length", rowUnit), (pad.Title, pad.Unit));
         Assert.Equal(rowFields.Select(field => field.Text), pad.Fields.Select(field => field.Text));
         Assert.Equal([new PadField("Length", "60")], pad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })
-            Tap(ui, none, values, WindowUi.PadItem(key), kind);
+            Tap(ui, none, values, NumberPad.Item(key), kind);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
 
         Assert.Equal((C1, 75.0), (set.Constraint, Assert.Single(set.Values)));
@@ -273,9 +273,9 @@ public sealed class SketchValueTests
         using var ui = Opened(none, values);
 
         Assert.Empty(Tap(ui, none, values, SketchValues.Key(C4), DeviceKind.Touch));
-        Assert.Equal([new PadField("Radius", "8")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Radius", "8")], ui.Pieces.NumberPad.Pad!.Fields);
         foreach (var key in new[] { "Clear", "9", "Apply" })
-            Tap(ui, none, values, WindowUi.PadItem(key), DeviceKind.Touch);
+            Tap(ui, none, values, NumberPad.Item(key), DeviceKind.Touch);
 
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
         Assert.Equal((C4, 9.0), (set.Constraint, Assert.Single(set.Values)));
@@ -292,7 +292,7 @@ public sealed class SketchValueTests
         int Dimension(UiDrawData data, string key)
         {
             var chip = Item(ui, key);
-            return data.Vertices.Count(vertex => vertex.Colour == WindowUi.DimensionColour
+            return data.Vertices.Count(vertex => vertex.Colour == Theme.Amber
                 && vertex.Position.X >= chip.X - 2 && vertex.Position.X <= chip.Z + 2 && vertex.Position.Y >= chip.Y - 2 && vertex.Position.Y <= chip.W + 2);
         }
 
@@ -303,7 +303,7 @@ public sealed class SketchValueTests
         Tap(ui, none, values, SketchValues.Key(C2), DeviceKind.Touch);
         var during = Step(ui, none, values);
 
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Assert.Equal(SketchValues.Key(C2), ui.Pieces.SizeLabels.Pending);
         // The dashes of 6 pixels with gaps of 4 pixels on a border of at least 4 times 44 pixels give at least 17 dashes,
         // each with at least 2 vertices of the full colour, and the text adds more.

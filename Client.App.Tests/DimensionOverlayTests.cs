@@ -192,7 +192,7 @@ public class DimensionOverlayTests
 
         ui.Frame(1f / 60f, Display, Vector2.One, Bodies, Selected, dimensions: strokes, size: Size);
 
-        var plates = ui.DimensionPlates;
+        var plates = ui.Pieces.OuterSizes.Plates;
         Assert.Equal(strokes.Measures.Count, plates.Count);
         for (var i = 0; i < plates.Count; i++)
         {

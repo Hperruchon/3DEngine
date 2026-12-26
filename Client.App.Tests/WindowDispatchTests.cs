@@ -296,21 +296,21 @@ public sealed class WindowDispatchTests
         await Applied(session, new SetJointLimitsCommand { JointId = pivot, LowerCos = 0, LowerSin = -1, UpperCos = 0, UpperSin = 1 });
         window.Ui.Pieces.JointControls.Show(new JointShown(window.Cube, pivot, JointRecord.Pivot, new JointValue(1, 0, 0)));
         window.Ui.Run(window.Bodies.Live, window.Cube, CommandRun.Named(JointControls.TurnLabel));
-        var pad = window.Ui.Pad ?? throw new InvalidOperationException("No pad.");
+        var pad = window.Ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("No pad.");
         var count = (await window.Log()).Count;
 
         var outside = TurnHandle.FromDegrees(135)!;
         pad.Clear();
         pad.Append("135");
         window.Dispatch.Apply([new SetJointValueAction(pivot, outside.Cos, outside.Sin)], window.Bodies.Live);
-        Assert.Same(pad, window.Ui.Pad);
+        Assert.Same(pad, window.Ui.Pieces.NumberPad.Pad);
         Assert.Equal("135", pad.Fields[0].Text);
         Assert.Contains(DiagnosticCodes.JointLimit, pad.Message, StringComparison.Ordinal);
         Assert.Equal(count, (await window.Log()).Count);
 
         var inside = TurnHandle.FromDegrees(45)!;
         window.Dispatch.Apply([new SetJointValueAction(pivot, inside.Cos, inside.Sin)], window.Bodies.Live);
-        Assert.Null(window.Ui.Pad);
+        Assert.Null(window.Ui.Pieces.NumberPad.Pad);
         Assert.IsType<SetJointValueCommand>((await window.Log())[^1]);
     });
 
@@ -426,10 +426,10 @@ public sealed class WindowDispatchTests
         var cylinder = Output(await Applied(window.Host.Session, new CreateCylinderCommand { Radius = 6, Height = 5 }), "bodyId");
 
         window.Dispatch.Apply([new EditSizeAction(cylinder)], window.Bodies.Live);
-        Assert.Equal([new PadField("Diameter", "12"), new PadField("Height", "5")], window.Ui.Pad!.Fields);
+        Assert.Equal([new PadField("Diameter", "12"), new PadField("Height", "5")], window.Ui.Pieces.NumberPad.Pad!.Fields);
 
         window.Dispatch.Apply([new SetCylinderSizeAction(cylinder, 0, 5)], window.Bodies.Live);
-        Assert.NotNull(window.Ui.Pad);
+        Assert.NotNull(window.Ui.Pieces.NumberPad.Pad);
         Assert.DoesNotContain(await window.Log(), command => command is SetCylinderSizeCommand);
         // A refused edit starts no note: a check that ends gives no text.
         var session = new object();
@@ -440,7 +440,7 @@ public sealed class WindowDispatchTests
         window.Dispatch.Apply([new SetCylinderSizeAction(cylinder, 10, 5)], window.Bodies.Live);
         var set = Assert.IsType<SetCylinderSizeCommand>((await window.Log())[^1]);
         Assert.Equal((cylinder, 10.0, 5.0), (set.CylinderId, set.Radius, set.Height));
-        Assert.Null(window.Ui.Pad);
+        Assert.Null(window.Ui.Pieces.NumberPad.Pad);
 
         Assert.Null(note.Text(_ => "Cylinder"));
         check.Check(session, 2, () => Task.FromResult<IReadOnlyList<OverlapPair>?>([]));

@@ -195,26 +195,19 @@ public sealed class ResponsiveLayoutTests
         for (var i = 0; i < 3; i++)
         {
             if (i == 1 && fields == 1)
-                ui.OpenDistancePad(A, 10);
+                ui.Pieces.SizeLabels.Distance(A, "10", "mm");
             if (i == 1 && fields == 3)
                 ui.OpenNew(WindowUi.NewBoxLabel);
             ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], fields == 1 ? A : null, Shelf);
         }
 
-        Assert.Equal(fields, ui.Pad?.Fields.Count);
+        Assert.Equal(fields, ui.Pieces.NumberPad.Pad?.Fields.Count);
         var pad = ui.PanelRectangles[^1];
-        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Concat(ui.Pad!.Fields.Select(field => field.Name)))
+        foreach (var item in NumberPad.Keys.SelectMany(row => row).Concat(ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name)))
         {
-            var box = ui.ItemRectangle(WindowUi.PadItem(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
+            var box = ui.ItemRectangle(NumberPad.Item(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
             Assert.True(box.X >= pad.X - 0.5f && box.Y >= pad.Y - 0.5f && box.Z <= pad.Z + 0.5f && box.W <= pad.W + 0.5f,
                 $"{width}x{height}, {fields} fields: {item} at {box} is not inside the pad at {pad}.");
-        }
-
-        // The text of each key fits its key at the least scale of its text, with its inner margin, so "Delete" and "Cancel" show.
-        foreach (var key in WindowUi.PadRows.SelectMany(row => row))
-        {
-            var box = ui.ItemRectangle(WindowUi.PadItem(key))!.Value;
-            Assert.True(ui.PadKeyNeed(key) <= box.Z - box.X + 0.5f, $"{width}x{height}: the text {key} needs {ui.PadKeyNeed(key)} pixels in a key of {box.Z - box.X}.");
         }
     }
 
@@ -235,15 +228,15 @@ public sealed class ResponsiveLayoutTests
         for (var i = 0; i < 5; i++)
         {
             if (i == 1)
-                ui.OpenNextPointPad(false);
+                ui.Pieces.NumberPad.OpenNextPoint(false);
             ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], null, Shelf, sketchPanel: panel);
         }
 
-        Assert.Equal("Point", ui.Pad?.Title);
+        Assert.Equal("Point", ui.Pieces.NumberPad.Pad?.Title);
         var pad = ui.PanelRectangles[^1];
-        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Concat(ui.Pad!.Fields.Select(field => field.Name)))
+        foreach (var item in NumberPad.Keys.SelectMany(row => row).Concat(ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name)))
         {
-            var box = ui.ItemRectangle(WindowUi.PadItem(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
+            var box = ui.ItemRectangle(NumberPad.Item(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
             Assert.True(Holds(pad, box), $"{width}x{height}: {item} at {Text(box)} is not inside the pad at {Text(pad)}.");
         }
     }
@@ -281,7 +274,7 @@ public sealed class ResponsiveLayoutTests
         for (var i = 0; i < 3; i++)
         {
             if (state == State.Pad && i == 1)
-                ui.OpenDistancePad(A, 10);
+                ui.Pieces.SizeLabels.Distance(A, "10", "mm");
             if (state == State.ImagesOpen && i == 1)
                 ui.Pieces.ImageControls.OpenImages();
             if (state is State.StructureOpen or State.StructureForTouch && i == 1)

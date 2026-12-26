@@ -118,16 +118,16 @@ public sealed class SectionViewTests
         var display = new Vector2(width, height);
         using var ui = Sectioned(display);
         Assert.Empty(Use(ui, display, SectionControls.SectionOffsetLabel));
-        var pad = ui.Pad ?? throw new InvalidOperationException("Offset opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("Offset opened no pad.");
         Assert.Equal("Section: distance", pad.Title);
         Assert.Equal(Document.Millimetre, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("Section: distance", "15")], pad.Fields);
 
-        Assert.Empty(Tap(ui, display, WindowUi.PadItem("Clear")));
+        Assert.Empty(Tap(ui, display, NumberPad.Item("Clear")));
         Step(ui, display, null, new TextSample("-42.5", 0));
         Step(ui, display, null, Key(InputKey.Enter));
         Assert.Empty(ui.TakeActions());
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.Equal(-42.5, ui.Pieces.SectionControls.Section?.Offset);
         Assert.Equal(new SectionCut((0, -42.5, 0), (0, 1, 0)), ui.Pieces.SectionControls.Section?.Cut);
         Step(ui, display);
@@ -136,7 +136,7 @@ public sealed class SectionViewTests
         Use(ui, display, SectionControls.SectionOffsetLabel);
         Step(ui, display, null, new TextSample("7", 0));
         Step(ui, display, null, Key(InputKey.Escape));
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.Equal(-42.5, ui.Pieces.SectionControls.Section?.Offset);
         Assert.Empty(ui.TakeActions());
     }

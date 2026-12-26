@@ -69,7 +69,7 @@ public sealed class TypedValueTests
         Assert.Equal(["Distance = 75.000 mm", "C3 = 75.000 mm"], ui.ValueCommands("40+35").Select(command => command.Key));
 
         Type(ui, state, "40+35", InputKey.Enter);
-        Assert.Equal([new PadField("Length", "40+35")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Length", "40+35")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(EdgeValues.DistanceKey(Body), ui.Pieces.SizeLabels.Pending);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
@@ -103,7 +103,7 @@ public sealed class TypedValueTests
         Frame(ui, state);
 
         Type(ui, state, "2*40", InputKey.ArrowDown, InputKey.Enter);
-        Assert.Equal([new PadField("Width", "2*40")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Width", "2*40")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(EdgeValues.ConstraintKey(Constraint), ui.Pieces.SizeLabels.Pending);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
@@ -128,7 +128,7 @@ public sealed class TypedValueTests
         Assert.Equal(["C3 = 30.000 mm", "Extrude 30.000 mm"], ui.ValueCommands("30").Select(command => command.Key));
 
         Type(ui, state, "30", InputKey.ArrowDown, InputKey.Enter);
-        Assert.Equal([new PadField("Distance", "30")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Distance", "30")], ui.Pieces.NumberPad.Pad!.Fields);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
         Assert.Contains(ui.TakeActions(), action => action == new ExtrudeAction(30));

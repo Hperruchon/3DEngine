@@ -99,7 +99,7 @@ public sealed class ImageControlsTests : IDisposable
         ui.Pieces.ImageControls.OpenImages();
         Frame(ui, display, panel);
         Assert.NotNull(ui.Pieces.ImageControls.ImagesRectangle);
-        ui.OpenDistancePad(Guid.NewGuid(), 10);
+        ui.Pieces.SizeLabels.Distance(Guid.NewGuid(), "10", "mm");
         Frame(ui, display, panel);
         Assert.Null(ui.Pieces.ImageControls.ImagesRectangle);
         Frame(ui, display, panel, new KeySample(InputKey.Escape, true, KeyModifiers.None, 0));

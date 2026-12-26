@@ -531,19 +531,19 @@ public sealed class SheetPageTests
         Assert.Null(ui.Pieces.DrawingPage.SheetPadShown);
         Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.PageView);
 
-        ui.OpenDistancePad(Body.Id, 10);
+        ui.Pieces.SizeLabels.Distance(Body.Id, "10", "mm");
         Frame(ui, display, sheet, record);
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Escape();
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.Equal(top.ViewId, ui.Pieces.DrawingPage.PageView);
 
         Escape();
         Assert.Null(ui.Pieces.DrawingPage.PageView);
-        ui.OpenDistancePad(Body.Id, 10);
+        ui.Pieces.SizeLabels.Distance(Body.Id, "10", "mm");
         Frame(ui, display, sheet, record);
         Escape();
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.True(ui.Pieces.PageOpen);
     }
 

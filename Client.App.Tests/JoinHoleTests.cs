@@ -92,7 +92,7 @@ public sealed class JoinHoleTests
         screen.Do(new HoleAction(screen.Button));
 
         Assert.True(screen.Tap(30, -5, 22));
-        screen.Press(WindowUi.PadItem("Apply"));
+        screen.Press(NumberPad.Item("Apply"));
 
         var last = Assert.IsType<HoleCommand>(screen.Log()[^1]);
         Assert.Equal((screen.Button, 5d, (double?)null, 22d), (last.BodyId, last.Diameter, last.Depth, Math.Round(last.Z, 6)));
@@ -110,7 +110,7 @@ public sealed class JoinHoleTests
         var count = screen.Log().Count;
 
         screen.Move(BodyPlacement.Identity with { Dx = 1 });
-        screen.Press(WindowUi.PadItem("Apply"));
+        screen.Press(NumberPad.Item("Apply"));
 
         Assert.Equal(count, screen.Log().Count);
     }
@@ -144,7 +144,7 @@ public sealed class JoinHoleTests
         Assert.Null(screen.Line.Text);
         screen.Select(screen.Button);
         Assert.False(screen.Tap(30, -5, 22));
-        Assert.Null(screen.Ui.ItemRectangle(WindowUi.PadItem("Apply")));
+        Assert.Null(screen.Ui.ItemRectangle(NumberPad.Item("Apply")));
 
         var arm = new FaceArm();
         arm.Panel(new SketchOnFaceAction(), false);
@@ -174,7 +174,7 @@ public sealed class JoinHoleTests
         // The turn keeps the centre of the lid, because the scene of this test takes a touch with no placement.
         Assert.True(screen.Tap(45, -25, 14));
         Assert.True(screen.Line.Text is null, screen.Line.Text);
-        screen.Press(WindowUi.PadItem("Apply"));
+        screen.Press(NumberPad.Item("Apply"));
 
         var last = Assert.IsType<RepeatShapeCommand>(screen.Log()[^1]);
         Assert.Equal((screen.Lid, 2d, 2d, (double?)10d), (last.BodyId, last.Width, last.Height, last.Pitch));
@@ -203,7 +203,7 @@ public sealed class JoinHoleTests
             screen.Do(new NewSketchAction(Guid.NewGuid()));
         }
 
-        Assert.Null(screen.Ui.ItemRectangle(WindowUi.PadItem("Apply")));
+        Assert.Null(screen.Ui.ItemRectangle(NumberPad.Item("Apply")));
     }
 
     [VulkanImageFact]

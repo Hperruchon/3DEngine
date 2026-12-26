@@ -86,8 +86,8 @@ public sealed class CommandLineTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "box", null, InputKey.Enter);
-        Assert.Equal(WindowUi.NewBoxLabel, ui.Pad?.Title);
-        ui.EndPad(null);
+        Assert.Equal(WindowUi.NewBoxLabel, ui.Pieces.NumberPad.Pad?.Title);
+        ui.Pieces.NumberPad.End(null);
         Frame(ui, Display);
 
         Type(ui, "sketch", null, InputKey.ArrowDown, InputKey.Enter);

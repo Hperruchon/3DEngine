@@ -139,7 +139,7 @@ public sealed class SketchRenderTests
         var extrude = Assert.Single(ui.Commands([], null), command => command.Name == "Extrude");
         extrude.Run();
         Step(ui, Panel());
-        Assert.Equal("Extrude", ui.Pad?.Title);
+        Assert.Equal("Extrude", ui.Pieces.NumberPad.Pad?.Title);
     }
 
     // Item 3: the plate of the active sketch is four corners on the screen around each of its points, and none for a sketch that
@@ -162,13 +162,13 @@ public sealed class SketchRenderTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, Panel(), strokes: strokes);
         Step(ui, Panel(), strokes: strokes);
-        var label = ui.ItemRectangle(WindowUi.PlateLabelItem) ?? throw new InvalidOperationException("No label of the plate.");
+        var label = ui.ItemRectangle(SceneMarks.PlateLabelItem) ?? throw new InvalidOperationException("No label of the plate.");
         Assert.True(label.Y >= high.Y, $"The label at {label} is not under the plate, which ends at {high.Y}.");
-        Assert.Null(ui.ItemRectangle(WindowUi.PlateCaptionItem));
+        Assert.Null(ui.ItemRectangle(SceneMarks.PlateCaptionItem));
 
         Step(ui, Panel(), strokes: strokes with { Under = true });
         Step(ui, Panel(), strokes: strokes with { Under = true });
-        var caption = ui.ItemRectangle(WindowUi.PlateCaptionItem) ?? throw new InvalidOperationException("No caption.");
+        var caption = ui.ItemRectangle(SceneMarks.PlateCaptionItem) ?? throw new InvalidOperationException("No caption.");
         Assert.True(caption.Y >= label.W, $"The caption at {caption} is not under the label at {label}.");
         Assert.True(caption.Z <= ((low.X + high.X) / 2f) + 0.5f || caption.X <= 16.5f, $"The caption at {caption} goes past the middle of the plate.");
     }

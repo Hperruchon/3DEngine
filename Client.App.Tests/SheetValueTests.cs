@@ -227,13 +227,13 @@ public sealed class SheetValueTests
         Step(ui, values, body);
 
         Tap(ui, values, body, values[0].Key);
-        var line = ui.ItemRectangle(WindowUi.PadItem(WindowUi.PutOnSheetLabel)) ?? throw new InvalidOperationException("No line Put on sheet.");
+        var line = ui.ItemRectangle(NumberPad.Item(NumberPad.SheetKey)) ?? throw new InvalidOperationException("No line Put on sheet.");
         Assert.True(line.W - line.Y >= SizeLabels.Least, $"The line {line} is lower than 44 pixels.");
         ui.TakeActions();
-        Tap(ui, values, body, WindowUi.PadItem(WindowUi.PutOnSheetLabel));
+        Tap(ui, values, body, NumberPad.Item(NumberPad.SheetKey));
 
         Assert.Equal([new PutOnSheetAction(FlatView.Front, values[0])], ui.TakeActions());
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
     }
 
     // Item 2: no line outside a flat view, with no sheet view of the frame, with only a section of that frame, or for a value
@@ -262,8 +262,8 @@ public sealed class SheetValueTests
 
         Tap(ui, values, body, values[0].Key);
 
-        Assert.NotNull(ui.Pad);
-        Assert.Null(ui.ItemRectangle(WindowUi.PadItem(WindowUi.PutOnSheetLabel)));
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
+        Assert.Null(ui.ItemRectangle(NumberPad.Item(NumberPad.SheetKey)));
     }
 
     // Item 2 and ADR-0172 item 2: the line takes its height in the pad, so each key, the field and the line show inside the pad
@@ -287,14 +287,14 @@ public sealed class SheetValueTests
         for (var i = 0; i < 3; i++)
         {
             if (i == 1)
-                ui.OpenDistancePad(body, 3);
+                ui.Pieces.SizeLabels.Distance(body, "3", "mm");
             ui.Frame(1f / 60f, display, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values);
         }
 
         var pad = ui.PanelRectangles[^1];
-        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Append("Length").Append(WindowUi.PutOnSheetLabel))
+        foreach (var item in NumberPad.Keys.SelectMany(row => row).Append("Length").Append(NumberPad.SheetKey))
         {
-            var box = ui.ItemRectangle(WindowUi.PadItem(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
+            var box = ui.ItemRectangle(NumberPad.Item(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
             Assert.True(box.X >= pad.X - 0.5f && box.Y >= pad.Y - 0.5f && box.Z <= pad.Z + 0.5f && box.W <= pad.W + 0.5f,
                 $"{width}x{height}: {item} at {box} is not inside the pad at {pad}.");
         }

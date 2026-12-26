@@ -36,14 +36,14 @@ public sealed class PhoneTargetTests
     {
         using (var phone = new WindowUi(string.Empty, Document.Millimetre, phone: true))
         {
-            Assert.Equal(WindowUi.PhoneControlHeight, WindowUi.FontSize + (2f * phone.StyleSizes().FramePadding.Y));
+            Assert.Equal(WindowUi.PhoneControlHeight, Theme.FontSize + (2f * phone.StyleSizes().FramePadding.Y));
             Assert.Equal(48f, phone.LeastControlHeight);
             Assert.Equal(48f, phone.TargetSize);
             Assert.Equal(WindowUi.RowDensity.ForTouch, phone.Density);
         }
 
         using var desktop = new WindowUi(string.Empty, Document.Millimetre);
-        Assert.Equal(WindowUi.MinimumControlHeight, WindowUi.FontSize + (2f * desktop.StyleSizes().FramePadding.Y));
+        Assert.Equal(WindowUi.MinimumControlHeight, Theme.FontSize + (2f * desktop.StyleSizes().FramePadding.Y));
         Assert.Equal(44f, desktop.LeastControlHeight);
         Assert.Equal(44f, desktop.TargetSize);
     }
@@ -111,5 +111,5 @@ public sealed class PhoneTargetTests
     private static bool Target(string name)
         => name is StartSheet.OpenItem or StartSheet.AxisItem or StartSheet.ArmItem or StartSheet.BackItem or StartSheet.NewItem or "Frame" or TopBar.BackItem
             || name.StartsWith("Recent:", StringComparison.Ordinal)
-            || name.StartsWith(WindowUi.PadName + " ", StringComparison.Ordinal);
+            || name.StartsWith(NumberPad.Item(string.Empty), StringComparison.Ordinal);
 }
