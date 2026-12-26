@@ -383,7 +383,12 @@ internal sealed class WiringTool(WindowTexts texts)
             case Page.Notice:
                 rows.AddRange(Notice!.Select((page, i) => new Row(StepItem(i), page.Title, page.Under, Done.Contains(page.Key) ? texts.Get("wiring.notice.done") : null, Run: () => (_step, _page) = (i, Page.Step))));
                 rows.Add(new(null, texts.Get("wiring.notice.save"), Whole: true));
-                rows.AddRange(SheetExports.NoticeFormats.Select(format => new Row(NoticeFileItem(format), SheetExports.Label(format), Run: () => actions.Add(new SheetExportAction(null, format)))));
+                rows.AddRange(SheetExports.NoticeFormats.Select(format => new Row(NoticeFileItem(format), texts.Get(format switch
+                {
+                    SheetFormat.Pdf => "sheet.filter-pdf",
+                    SheetFormat.Svg => "sheet.filter-svg",
+                    _ => "wiring.notice.filter-csv",
+                }), Run: () => actions.Add(new SheetExportAction(null, format)))));
                 break;
             case Page.Step when StepOf() is { } step:
                 rows.Add(new(null, string.Empty, Picture: step.Picture));

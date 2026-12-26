@@ -19,6 +19,9 @@ public sealed record PictureText(double X, double Y, double Size, string Text, u
 // The pages as one PDF file with one page each, or as one SVG file with the pages below each other. The files hold no date, so the same pages give the same file.
 public static class PictureExport
 {
+    // The ending of the file of the table that goes with the pages.
+    public const string TableExtension = "csv";
+
     private const double Border = 0.35;
     private const double Gap = 5;
 

@@ -36,7 +36,7 @@ internal static class SheetExports
         SheetFormat.Pdf => (WindowTexts.Say("sheet.filter-pdf"), "pdf"),
         SheetFormat.Svg => (WindowTexts.Say("sheet.filter-svg"), "svg"),
         SheetFormat.Dxf => (WindowTexts.Say("sheet.filter-dxf"), "dxf"),
-        SheetFormat.Csv => (WindowTexts.Say("wiring.notice.filter-csv"), "csv"),
+        SheetFormat.Csv => (WindowTexts.Say("wiring.notice.filter-csv"), PictureExport.TableExtension),
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "A format is PDF, SVG, DXF or CSV."),
     };
 
