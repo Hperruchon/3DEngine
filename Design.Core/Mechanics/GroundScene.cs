@@ -58,8 +58,8 @@ internal sealed class GroundScene
     private const double Length = 1e-3;
     private const double Turn = 0.5 * SineCosine.Degree;
 
-    // The eight numbers of StandNumbers settle to this.
-    private static readonly double[] StandMargins = [0.01, 1e-4, 1e-4, 1e-4, 0.01, Length, 0.05, Length];
+    // The numbers of StandNumbers settle to this.
+    private static readonly double[] StandMargins = [0.01, 1e-4, 1e-4, 1e-4, 0.01, Length, 0.05, Length, 0.01];
 
     // In m: the centre of a ball is the mass centre.
     private const double Centred = 1e-6;
@@ -98,6 +98,9 @@ internal sealed class GroundScene
 
     private readonly double weight;
 
+    // The joints with a motor between the first body and a body that stands on the floor, by their places in the list of the machine.
+    private readonly HashSet<int> legs;
+
     public GroundScene(Machine machine, bool isFree, MotionOrders orders, IReadOnlyList<GroundBody> bodies, IReadOnlyList<(int First, int Second, LowHigh Friction)> between, IReadOnlyList<GroundDrive> moved,
         IReadOnlyList<(Guid Id, (Vector3D Low, Vector3D High)? Box)> others, Vector3D point, Vector3D normal)
     {
@@ -133,6 +136,7 @@ internal sealed class GroundScene
         (places, heights) = ([.. at.Skip(first)], Heights(at));
         var lowest = LowestOfOrders(step);
         hangs = [.. heights.Select((height, body) => height > Clear && lowest[body] > Clear)];
+        legs = [.. moved.Select(drive => drive.Joint).Where(joint => machine.Carried(joint).Any(part => heights[part - 1] <= Stands))];
     }
 
     // A body of a machine that nobody holds stands on the floor, and another one can come to it.
@@ -180,26 +184,19 @@ internal sealed class GroundScene
         return look is { OtherSide: false, Last: { } last } && Falls(step, last, stop, slice) ? Verdict.Refused : GroundRun.WordWithout(look.Motion.Fault!.Value);
     }
 
-    // Only this machine can be "good" on the floor: nobody holds it, a motor holds each joint that moves, and the bodies that stand on the floor are one piece with its first body.
-    // Then the first body stands still, and the efforts of the motors are the ones of a machine that is held there (ADR-0839).
+    // Only this machine can be "good" on the floor: nobody holds it, and a motor holds each joint that moves. Its first body stands still, so the efforts of the motors are the ones of a
+    // machine that is held there (ADR-0839), and a motor of a leg also carries the machine (ADR-0843). Nobody calculates what a leg gives to the motor of another joint.
     public bool CanStand(bool hasFreeJoint)
-    {
-        if (!isFree || hasFreeJoint || !heights.Any(height => height <= Stands))
-            return false;
-        HashSet<int> fixedTo = [0];
-        while (links.Count(link => link.Kind == JointKind.Fixed && (fixedTo.Contains(link.Parent) ? fixedTo.Add(link.Child) : fixedTo.Contains(link.Child) && fixedTo.Add(link.Parent))) > 0)
-        {
-        }
-
-        return heights.Index().All(body => body.Item > Stands || fixedTo.Contains(body.Index));
-    }
+        => isFree && !hasFreeJoint && heights.Any(height => height <= Stands) && !machine.Transmissions.Any(item => item.Driver != item.Driven && (legs.Contains(item.Driver) || legs.Contains(item.Driven)));
 
     // Sheet 6.7: with the lowest friction, then only if something slips there, with the highest one that was tested. Friction is the one with which nothing slips (null: not found).
-    public (Verdict Word, string Reason, double? Friction) Stand(CancellationToken stop, int slice, int workers)
+    // Legs: the highest effort that the floor can give to the motor of each leg, in N.m or N.
+    public (Verdict Word, string Reason, double? Friction, IReadOnlyDictionary<int, double> Legs) Stand(CancellationToken stop, int slice, int workers)
     {
         var floor = pairs.Where(pair => pair.First == 0 && heights[pair.Second - 1] <= Stands).Select(pair => pair.Friction).ToList();
         var range = new LowHigh(floor.Min(value => value.Low ?? 0), null, floor.Max(value => value.High ?? value.Value ?? double.PositiveInfinity), floor.Min(value => value.State));
         var (reason, enough) = (Slips, (double?)null);
+        Dictionary<int, double> efforts = [];
         var lowest = IsKnown(range) ? range.Low!.Value : 0;
         var word = FrictionRuns.Of(lowest < StandCase.MostFriction ? [lowest, StandCase.MostFriction] : [lowest], range.State, friction =>
         {
@@ -219,10 +216,54 @@ internal sealed class GroundScene
                 return StandWith(numbers, friction, stop, slice).Run;
             });
             var masses = machine.Parts.Skip(1).SelectMany(part => new[] { part.Low, part.Value, part.High }).OfType<BodyMass>().Select(mass => mass.Mass).ToList();
-            (var found, reason) = new StandCase(look.Status, range, pairs.Where(pair => pair.First == 0).Max(pair => IsKnown(pair.Bounce) ? pair.Bounce!.High ?? 1 : 0.9), masses.Max() / masses.Min(), look.Watch!.MostPoints, [first, .. runs]).Judge();
+            var stand = new StandCase(look.Status, range, pairs.Where(pair => pair.First == 0).Max(pair => IsKnown(pair.Bounce) ? pair.Bounce!.High ?? 1 : 0.9), masses.Max() / masses.Min(), look.Watch!.MostPoints, [first, .. runs])
+            {
+                Play = (moved.Where(drive => legs.Contains(drive.Joint) && IsPivot(drive.Joint)).Sum(drive => drive.Play), moved.Where(drive => legs.Contains(drive.Joint) && !IsPivot(drive.Joint)).Sum(drive => drive.Play)),
+            };
+            (var found, reason) = stand.Judge();
+            if (found != Verdict.Good)
+                return (found, false);
+
+            // One leg can carry all the push of the floor, and the friction at this foot leans the force: nobody knows how rigid feet divide the load.
+            var push = stand.Worst(all => all.Push, 1) * weight * Math.Sqrt(1 + StandCase.MostFriction * StandCase.MostFriction);
+            foreach (var joint in legs)
+                efforts[joint] = push * (IsPivot(joint) ? look.Watch!.Reach[joint] + Length : 1);
             return (found, false);
         }).Word;
-        return (word, reason, enough);
+        return (word, reason, enough, efforts);
+    }
+
+    // The motion with each friction of the floor, with the middle of each other value. A friction that is not known or that is supposed is between 0 and 1. Null: one friction only, or two bodies
+    // with no known friction between them touch.
+    public GroundFrictions? Frictions(double? gap, CancellationToken stop, int slice, int workers)
+    {
+        var floor = pairs.Where(pair => pair.First == 0).Select(pair => pair.Friction).ToList();
+        var isSure = floor.All(value => value is { State: > ValueState.Supposed, Low: not null, High: not null });
+        var (low, high) = isSure ? (floor.Min(value => value.Low!.Value), floor.Max(value => value.High!.Value)) : (0, GroundFrictions.Highest);
+        var hasUnknown = false;
+        var found = high - low > 1e-9 ? GroundFrictions.Of(low, high, gap, Run, workers) : null;
+        return hasUnknown ? null : found;
+
+        FrictionLook Run(double friction)
+        {
+            var look = Look(StepOf([.. Middles.Select(pair => pair.First == 0 ? pair with { Friction = friction } : pair)], new(centres[1], new(1, 0, 0, 0)), middles), orders.End, stop, null, slice);
+            stop.ThrowIfCancellationRequested();
+            if (look is { Watch.HasUnknownPair: true })
+                Volatile.Write(ref hasUnknown, true);
+            var all = look is { StartsBelow: false, Close.Count: 0, OtherSide: false } ? look.Motion.Numbers : null;
+            return new(friction, all is null || CanFall && all[margins.Length - 1] > 0.5 ? null : all.Skip(FirstSlip).Take(bodies.Count).Max(), look is { Watch.IsStill: true }, [.. (all ?? []).Skip(FirstSlip + bodies.Count).Take(moved.Count)]);
+        }
+    }
+
+    private bool IsPivot(int joint) => machine.Joints[joint].Link.Kind == JointKind.Pivot;
+
+    // The distance from the axis of the joint to the farthest place where the bodies that it carries touch the floor, in m.
+    private double ReachOf(int joint, BodyMotion[] now, GroundState state)
+    {
+        var (link, carried) = (links[joint - 1 + first], machine.Carried(joint));
+        var (from, axis) = (now[link.Parent].Position + now[link.Parent].Turn * link.InParent.Position, now[link.Parent].Turn * (link.InParent.Turn * new Vector3D(0, 0, 1)));
+        return state.Contacts.Zip(state.Names!).Where(contact => contact.First.IsClosed && carried.Contains(pairs[contact.Second.Pair].Second)).Select(contact => (contact.First.Place - from).Cross(axis).Length())
+            .Append(0).Max();
     }
 
     public const string Slips = "with the lowest friction of the floor, something slips or leaves the floor, or the calculation has no numbers";
@@ -253,14 +294,15 @@ internal sealed class GroundScene
     // One run of a machine that stands, with one friction for the whole floor. No run: something does not stand, or there are no numbers.
     private (StandRun? Run, GroundLook Look) StandWith(IReadOnlyList<double> numbers, double friction, CancellationToken stop, int slice)
     {
-        TouchingPair[] values = [.. Middles.Select(pair => pair.First == 0 ? pair with { Friction = friction } : pair)];
+        // A machine that stands has no contact between two of its bodies, so the friction there decides nothing.
+        TouchingPair[] values = [.. Middles.Select(pair => pair.First == 0 ? pair with { Friction = friction } : pair with { Status = ValueState.Standard })];
         var look = Look(StepOf(values, new(centres[1], new(1, 0, 0, 0)), numbers), orders.End, stop, null, slice, true);
         stop.ThrowIfCancellationRequested();
         var stands = look is { StartsBelow: false, Close.Count: 0, OtherSide: false, Watch.IsStill: true } && look.Motion.Numbers is { } all && all[margins.Length - 1] < 0.5;
         return (stands ? new(Of(look.Motion.Numbers!), Of(look.Motion.Changes)) : null, look);
 
         StandNumbers Of(IReadOnlyList<double> all) => new(all[margins.Length], all[margins.Length + 1], all[margins.Length + 2], all[margins.Length + 3], all[margins.Length + 4], all[margins.Length + 5],
-            all[margins.Length + 6], all[margins.Length + 7]);
+            all[margins.Length + 6], all[margins.Length + 7], all[margins.Length + 8]);
     }
 
     // The shock of the fall can have no answer, and the fall has one: the run goes to an instant before the shock, and nearer to it at each look.
@@ -366,7 +408,7 @@ internal sealed class GroundScene
         var (hasUnknown, otherSide, largestStep) = (false, false, 0.0);
         var last = default((double Time, double Gap, double Speed)?);
         var swept = bodies.Select(body => (Low: body.Corners[0], High: body.Corners[0])).ToArray();
-        var watch = new GroundWatch(normal, weight);
+        var watch = new GroundWatch(normal, weight, legs.Count > 0);
         Sweep(atStart, 0);
 
         var run = GroundRun.Of(step, start, end, Math.Min(shortest, end), isStand ? [.. margins, .. StandMargins] : margins, Read, stop, tell, slice);
@@ -393,8 +435,10 @@ internal sealed class GroundScene
                 if (!contact.IsClosed && !contact.IsLeaving)
                     continue;
                 hasUnknown |= !IsKnown(pair.Friction);
+                watch.HasUnknownPair |= pair.First != 0 && !IsKnown(pair.Friction);
                 if (pair.First != 0)
                     continue;
+                watch.HasTouched = true;
                 var body = pair.Second - 1;
                 if (hangs[body])
                     all[margins.Length - 1] = 1;
@@ -414,23 +458,26 @@ internal sealed class GroundScene
                 ComesDown(step.Bodies(piece.Start)[0], step.Bodies(now)[0], now.Time, time);
             Sweep(after, time);
             if (isStand)
-                Stand(feet, all.AsSpan(margins.Length), step.Bodies(now)[0], before, after, isNew);
+                Stand(feet, all.AsSpan(margins.Length), now, before, after, isNew);
 
             for (var index = 0; index < moved.Count; index++)
                 all[FirstSlip + bodies.Count + index] = Math.Max(all[FirstSlip + bodies.Count + index], Math.Abs(now.Groups[0].Values[moved[index].Joint - 1 + first] - WantedAt(moved[index].Joint, now.Time)));
         }
 
-        void Stand((double Friction, double Inside, double Load, Vector3D Centre) feet, Span<double> all, IReadOnlyList<BodyMotion> now, BodyMotion[] before, BodyMotion[] after, bool isNew)
+        void Stand((double Friction, double Inside, double Load, double Push, Vector3D Centre) feet, Span<double> all, GroundState state, BodyMotion[] before, BodyMotion[] after, bool isNew)
         {
             var size = (High(swept.Select(own => own.High)) + High(swept.Select(own => own.Low * -1))).Length();
             var distance = others.Where(other => other.Box is not null).SelectMany(other => swept.Select(own => Distance(own, other.Box!.Value))).Append(Far).Min();
-            var height = heights.Zip(Heights(now)).Where(body => body.First > Stands).Select(body => body.Second).Append(size).Min();
-            var move = bodies.Index().Where(body => heights[body.Index] <= Stands).Max(body => Moved(body.Index, atStart));
+            var height = heights.Zip(Heights(step.Bodies(state)[0])).Where(body => body.First > Stands).Select(body => body.Second).Append(size).Min();
+            var move = bodies.Index().Where(body => body.Index == 0 || heights[body.Index] <= Stands).Max(body => Moved(body.Index, atStart));
             double[] masses = [.. bodies.Select((_, body) => machine.Parts[body + 1].Value!.Value.Mass)];
             var moved = Math.Sqrt(masses.Select((mass, body) => mass * Moved(body, before) * Moved(body, before)).Sum() / masses.Sum());
             (all[0], all[1], all[2], all[3]) = (Math.Max(all[0], feet.Friction), isNew ? feet.Inside : Math.Min(all[1], feet.Inside), isNew ? height : Math.Min(all[2], height), Math.Max(all[3], move));
             (all[4], all[5]) = (isNew ? feet.Load : Math.Min(all[4], feet.Load), Math.Max(all[5], size));
             (all[6], all[7]) = (Math.Min(StandCase.MostGrowth, (isNew ? 1 : all[6]) * watch.Grows(feet, moved, isNew)), isNew ? distance : Math.Min(all[7], distance));
+            all[8] = Math.Max(all[8], feet.Push);
+            foreach (var joint in legs)
+                watch.Reach[joint] = Math.Max(watch.Reach.GetValueOrDefault(joint), ReachOf(joint, after, state));
 
             double Moved(int body, BodyMotion[] from)
                 => bodies[body].Corners.Max(corner => (after[body].Position + after[body].Turn * (corner - centres[body + 1]) - from[body].Position - from[body].Turn * (corner - centres[body + 1])).Length());

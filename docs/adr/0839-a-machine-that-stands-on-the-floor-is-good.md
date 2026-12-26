@@ -1,13 +1,13 @@
 ---
 id: 0839
 title: A machine that stands on the floor can be "good", and the force of a shock is a range
-status: Accepted
+status: Amended
 topic: Calculation, queries
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0829', '0830']
-amended-by: []
+amended-by: ['0843']
 enforced-by: Design.Tests/Mechanics/GroundStandTests.cs
 notes: Row S7.21, TASK-1676. Another agent reviews it, because it makes a "good" possible (ADR-0824).
 ---

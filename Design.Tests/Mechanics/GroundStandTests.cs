@@ -13,11 +13,11 @@ namespace Design.Tests.Mechanics;
 public sealed class GroundStandTests
 {
     private const ValueState Known = ValueState.Measured;
-    private static readonly StandRun First = new(new(0.1, 8e-3, 5e-3, 1e-9, 1, 35e-3, 1, 1), default);
+    private static readonly StandRun First = new(new(0.1, 8e-3, 5e-3, 1e-9, 1, 35e-3, 1, 1, 1), default);
     private static readonly StandCase Base = new(ValueState.Sheet, new(0.3, null, 0.3, Known), 0.5, 2, 4, [First]);
 
-    private static StandCase One(double friction = 0.1, double inside = 8e-3, double height = 5e-3, double move = 1e-9, double load = 1, double size = 35e-3, double growth = 1, double distance = 1, StandNumbers changes = default)
-        => Base with { Runs = [new(new(friction, inside, height, move, load, size, growth, distance), changes)] };
+    private static StandCase One(double friction = 0.1, double inside = 8e-3, double height = 5e-3, double move = 1e-9, double load = 1, double size = 35e-3, double growth = 1, double distance = 1, double push = 1, StandNumbers changes = default)
+        => Base with { Runs = [new(new(friction, inside, height, move, load, size, growth, distance, push), changes)] };
 
     // A value with a range: the friction that the machine needs at its two ends.
     private static StandCase Ends(double low, double high) => Base with { Runs = [First, First with { Numbers = First.Numbers with { Friction = low } }, First with { Numbers = First.Numbers with { Friction = high } }] };
@@ -36,6 +36,7 @@ public sealed class GroundStandTests
         ["enough weight stays on the floor"] = One(height: 8e-3, load: 0.43),
         ["arms that add energy"] = One(height: 8e-3, growth: 2.3),
         ["a wide machine with arms that add much energy"] = One(inside: 0.1, height: 0.1, growth: 3),
+        ["legs with a small play"] = One(height: 8e-3) with { Play = (1.4e-3, 0.05e-3) },
         ["another object is far"] = One(distance: 24e-3),
         ["the largest tested machine"] = Base with { MassRatio = 100, Points = 40, Friction = new(0.3, null, 1.5, Known) },
         ["both ends of a range have room"] = Ends(0.05, 0.19),
@@ -60,6 +61,8 @@ public sealed class GroundStandTests
         ["a floor that gives each push back"] = (Base with { Bounce = 1 }, Verdict.Depends, StandCase.NearSlip),
         ["arms that add too much energy"] = (One(height: 8e-3, growth: 2.45), Verdict.Depends, StandCase.NearBorder),
         ["arms that add more energy than the calculation counts"] = (One(inside: 0.1, height: 0.1, growth: 20), Verdict.Depends, StandCase.NearBorder),
+        ["a play that turns the machine"] = (One(height: 8e-3) with { Play = (8.6e-3, 0) }, Verdict.Depends, StandCase.NearBorder),
+        ["a play that moves the machine"] = (One(height: 8e-3) with { Play = (0, 0.3e-3) }, Verdict.Depends, StandCase.NearBorder),
         ["the machine can slide to another object"] = (One(distance: 23e-3), Verdict.Depends, StandCase.NearFloor),
         ["a published friction that is too near"] = (One(0.251) with { Friction = new(0.3, null, 0.4, ValueState.Published) }, Verdict.Depends, StandCase.NearSlip),
         ["a friction from a sheet that is too near"] = (One(0.251) with { Friction = new(0.3, null, 0.4, ValueState.Sheet) }, Verdict.Depends, StandCase.NearSlip),

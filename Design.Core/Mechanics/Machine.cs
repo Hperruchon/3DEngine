@@ -32,6 +32,18 @@ internal sealed record Machine(
         return Held.Count == 0 || masses.Contains(null) ? null
             : new([.. Parts.Select((part, index) => new LinkedPart(masses[index]!.Value, part.Status))], [.. Joints.Select(joint => joint.Link)], 0, new(default, new(1, 0, 0, 0)), Gravity);
     }
+
+    // The parts on the far side of a joint: its child and all that it carries.
+    public HashSet<int> Carried(int joint)
+    {
+        HashSet<int> found = [Joints[joint].Link.Child];
+        // A joint can be in the list before the one that carries it.
+        while (Joints.Count(item => found.Contains(item.Link.Parent) && found.Add(item.Link.Child)) > 0)
+        {
+        }
+
+        return found;
+    }
 }
 
 // A mass that is not known is null. The ground and a body that does not count in the mass have the mass 0. Low is also 0 when no low side is known. A finding names each such body, and each body

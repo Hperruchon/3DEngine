@@ -43,6 +43,7 @@ internal sealed class MotionCheck
     public const string TooMuchEffort = "the motor gives more than its sheet permits for this time";
     public const string OthersNotGood = "another part of the machine is not good";
     public const string Supposed = "a value is only supposed or has no sides";
+    public const string OneLegCarries = "the motor holds its share, but not the whole push of the floor on its one leg";
     public const string HasPlay = "the play of the gears is not known, or it uses the gap that is permitted";
     public const string TooManyValues = "too many values are not exact";
     public const string TooMuchSpring = "the spring gets more than its largest effort";
@@ -50,6 +51,9 @@ internal sealed class MotionCheck
 
     // The usual spread of a motor whose sheet has no tolerance (docs/design/registry.md, section 11.3).
     private const double Spread = 0.1;
+
+    // The motor of a leg holds this many times the highest effort that the floor can give to it.
+    private const double PushMargin = 1.2;
 
     // MotorLoad is exact to 1e-5. A motor that uses more than this part of its effort gets the calculation with time steps.
     private const double NearTheEnd = 1e-4;
@@ -86,6 +90,7 @@ internal sealed class MotionCheck
     private readonly Drive?[] drives;
     private readonly List<SelfCheck> checks = [];
     private readonly Dictionary<int, (List<MotionStep> Runs, bool IsSure)> steps = [];
+    private IReadOnlyDictionary<int, double> legs = new Dictionary<int, double>();
     private (HashSet<int> Real, IReadOnlyList<FollowedOrder?>? Joints, MotionFault? Fault)? withRoom;
 
     private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop)
@@ -138,18 +143,23 @@ internal sealed class MotionCheck
             if (isCalculated)
             {
                 var most = contact.IsAtFloor ? 60 : 45;
-                found = ground!.Judge(machine, orders, onGround, done => tell(part + (most - part) * done), stop, slice, workers ?? Environment.ProcessorCount);
+                found = ground!.Judge(machine, orders, onGround, motion.AllowedGap * 1e-3, done => tell(part + (most - part) * done), stop, slice, workers ?? Environment.ProcessorCount);
                 notCounted.AddRange(ground.NotCounted);
             }
 
             // Only a machine that nobody holds is "good" on the floor. Its first body stands still, so its motors have the check of a machine that is held there (ADR-0839).
             var stands = found.Count > 0 && found[0].Verdict == Verdict.Good;
+            // The motor of a leg also carries the machine, and the wires do not know this effort (ADR-0843).
             if (stands)
+            {
+                check.legs = ground!.Legs;
                 motors = alone = check.Motors(done => tell(45 + 15 * done));
+            }
+
             if (isCalculated && !stands)
             {
                 if (contact.IsAtFloor)
-                    found = found[0].Numbers.Count == 0 ? [found[0], .. alone]
+                    found = found[0].Verdict == Verdict.NotVerified || found[0].Numbers.Count == 0 ? [found[0], .. alone]
                         : [.. found.Select(line => contact.CanLeanOnFloor ? line : motors.FirstOrDefault(own => own.Name == line.Name && own.Verdict == Verdict.Refused) ?? line)];
                 lines.AddRange(found);
                 // The largest effort of a spring is compared with its orders. What the floor does to it is not in this word, so it is never "good" here.
@@ -163,7 +173,9 @@ internal sealed class MotionCheck
                 lines.AddRange(check.Springs(motors));
                 if (stands)
                     lines.Add(lines.Any(line => line.Verdict != Verdict.Good) ? NotAlone(found[0]) : found[0]);
-                if (wiring is not null)
+                if (check.legs.Count > 0)
+                    others = [.. machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, []))];
+                else if (wiring is not null)
                 {
                     (var supplies, others) = check.Supplies(wiring);
                     var bad = lines.Any(line => line.Verdict != Verdict.Good);
@@ -216,7 +228,8 @@ internal sealed class MotionCheck
 
     // Each joint that can move, for the run on the ground. A joint with no motor and no order goes as the forces say. A motor with no order holds its joint.
     private List<GroundDrive> OnGround() => [.. drives.OfType<Drive>().Select(drive => machine.Motors.Any(motor => motor.Joint == drive.Joint) || orders.Joints.ContainsKey(drive.Joint)
-        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null && drive.Values?.Curve is null ? side => drive.Motor(OrderOf(drive.Joint), true, side[0], side[1], side[2], side[3], side[4], side[5]) : null, drive.Fault ?? (drive.Values?.Curve is null ? null : StepperOnFloor)) : new(NameOf(drive), drive.Joint, true, null, null))];
+        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null && drive.Values?.Curve is null ? side => drive.Motor(OrderOf(drive.Joint), true, side[0], side[1], side[2], side[3], side[4], side[5]) : null, drive.Fault ?? (drive.Values?.Curve is null ? null : StepperOnFloor)) : new(NameOf(drive), drive.Joint, true, null, null))
+        .Select((ground, at) => ground with { Play = drives.OfType<Drive>().ElementAt(at).Values?.Play ?? 0 })];
 
     private string NameOf(Drive drive) => drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[drive.Joint].JointId}";
 
@@ -258,7 +271,7 @@ internal sealed class MotionCheck
         }
 
         // Only the parts that the joint carries act on its motor.
-        var carried = Carried(joint);
+        var carried = machine.Carried(joint);
         int?[] masses = [.. machine.Parts.Select((part, index) => carried.Contains(index) && part is { Low.Mass: > 0, High: not null } && part.High.Value.Mass > part.Low.Value.Mass * (1 + Same)
             ? Add("mass of the body " + part.BodyId, true, part.Status) : null)];
         var spring = machine.Springs.Where(item => item.Joint == joint).ToList();
@@ -288,6 +301,7 @@ internal sealed class MotionCheck
         if (drive.Values is { } sure && !tooMany && hasEach && machines.Count > 0 && fault is null && state > ValueState.Unconfirmed)
             steps[joint] = (machines, !sure.IsNotSure && state > ValueState.Supposed);
 
+        var onLeg = legs.TryGetValue(joint, out var effort) ? effort : (double?)null;
         var (word, reason) = (runs.Word, (string?)null);
         if (word == Verdict.NotVerified)
             reason = drive.Fault ?? (tooMany ? TooManyValues : fault is { } why ? TextOf(why) : drive.Values?.Curve is not null && !hasEach ? AboveCurve : drive.Values?.Rated is null ? NoRatedEffort : Supposed);
@@ -300,6 +314,8 @@ internal sealed class MotionCheck
             (word, reason) = (Verdict.Depends, Supposed);
         else if (HasGapForPlay(drive) is false)
             (word, reason) = (Verdict.Depends, HasPlay);
+        else if (onLeg is { } more && !(PushMargin * (highest + more) <= drive.Values.HeldAtJoint.Low))
+            (word, reason) = (Verdict.Depends, OneLegCarries);
 
         var size = drive.Values is { } known ? Math.Abs(known.Ratio) : 1;
         var unit = drive.Values is not null || IsPivot(joint) ? "N.m" : "N";
@@ -316,6 +332,8 @@ internal sealed class MotionCheck
                     found.Add(new("part of the motor that the motion uses", share, "1"));
                 // The blocked effort and the speed, or the effort that the motor gives with no end: the one that is nearer to its limit.
                 found.Add(new("instant of the worst moment", load.Share is { } of && of >= sheet.PartOfRated(load) ? load.Instants.Share!.Value : load.Instants.Highest, "s"));
+                if (onLeg is { } fromFloor)
+                    found.Add(new("highest effort that the floor can give to the motor", fromFloor * size, unit));
                 if (double.IsFinite(over))
                     found.Add(new("first instant at which the motion asks more than the weakest motor gives", over, "s"));
             }
@@ -455,17 +473,6 @@ internal sealed class MotionCheck
 
     private static BodyMass? Middle(MachinePart part) => part is { Low: { } low, High: { } high }
         ? new((low.Mass + high.Mass) / 2, high.Centre, (low.Inertia + high.Inertia) * 0.5) : null;
-
-    private HashSet<int> Carried(int joint)
-    {
-        HashSet<int> found = [machine.Joints[joint].Link.Child];
-        // A joint can be in the list before the one that carries it.
-        while (machine.Joints.Count(item => found.Contains(item.Link.Parent) && found.Add(item.Link.Child)) > 0)
-        {
-        }
-
-        return found;
-    }
 
     private double TopSpeed(int joint) => TopSpeed(OrderOf(joint));
 
