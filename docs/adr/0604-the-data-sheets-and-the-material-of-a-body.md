@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0060', '0287', '0297']
-amended-by: ['0610', '0805', '0807']
+amended-by: ['0610', '0805', '0807', '0812']
 affects:
   - Design.Contracts/Data/**
   - Design.Contracts/Making/**
@@ -141,3 +141,4 @@ material or of a sheet, as for a function of a gap. An instance whose source is 
   accepted them on three conditions, which are met: the limit of a filling that is not known, a sheet with no value for a filling, and the study with no mean.
 - 2026-12-25 · TASK-1216 · Amended by ADR-0610: the family `process`, its list `errors`, and the fields `ProcessId` and `Down`.
 - 2026-12-25 · TASK-1626 · Amended by ADR-0807: the families `component`, `spring` and `transmission`, and a sheet that they use cannot leave.
+- 2026-12-26 · TASK-1634 · Amended by ADR-0812: the other kinds of the family `component`, and the lists of its sheet.

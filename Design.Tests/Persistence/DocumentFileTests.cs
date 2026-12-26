@@ -115,8 +115,8 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveDataSheet"] = new RemoveDataSheetCommand { SheetId = Guid.NewGuid() },
         ["SetBodyMaterial"] = new SetBodyMaterialCommand { BodyId = Guid.NewGuid(), MaterialId = Guid.NewGuid(), Filling = "15" },
         // ADR-0805 item 1 (TASK-1622).
-        ["AddMotor"] = new AddMotorCommand { JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true },
-        ["SetMotor"] = new SetMotorCommand { MotorId = Guid.NewGuid(), JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true },
+        ["AddMotor"] = new AddMotorCommand { JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true, ComponentId = Guid.NewGuid() },
+        ["SetMotor"] = new SetMotorCommand { MotorId = Guid.NewGuid(), JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true, ComponentId = Guid.NewGuid() },
         ["RemoveMotor"] = new RemoveMotorCommand { MotorId = Guid.NewGuid() },
         ["AddSpring"] = new AddSpringCommand { SheetId = Guid.NewGuid(), JointId = Guid.NewGuid(), FreePlace = "-400.50" },
         ["SetSpring"] = new SetSpringCommand { SpringId = Guid.NewGuid(), SheetId = Guid.NewGuid(), JointId = Guid.NewGuid(), FreePlace = "1e-3" },
@@ -131,6 +131,12 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveFloor"] = new RemoveFloorCommand(),
         ["SetContactShape"] = new SetContactShapeCommand { BodyId = Guid.NewGuid(), Kind = "wheel", CentreX = 0.1 + 0.2, CentreY = 1, CentreZ = 2, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 20.5, Width = 8, Surface = "rubber" },
         ["RemoveContactShape"] = new RemoveContactShapeCommand { BodyId = Guid.NewGuid() },
+        ["AddComponent"] = new AddComponentCommand { ComponentName = "Battery", SheetId = Guid.NewGuid(), BodyId = Guid.NewGuid() },
+        ["RenameComponent"] = new RenameComponentCommand { ComponentId = Guid.NewGuid(), ComponentName = "Card" },
+        ["SetComponentSheet"] = new SetComponentSheetCommand { ComponentId = Guid.NewGuid(), SheetId = Guid.NewGuid() },
+        ["SetComponentBody"] = new SetComponentBodyCommand { ComponentId = Guid.NewGuid(), BodyId = Guid.NewGuid() },
+        ["SetComponentSetting"] = new SetComponentSettingCommand { ComponentId = Guid.NewGuid(), Key = "address", Value = "1" },
+        ["RemoveComponent"] = new RemoveComponentCommand { ComponentId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).

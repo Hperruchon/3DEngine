@@ -179,6 +179,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.FloorNotFound, "Error", "FLOOR"), // ADR-0810 item 1, TASK-1632
         new(DiagnosticCodes.FloorFrictionUnknown, "Warning", "FLOOR"), // ADR-0810 item 4, TASK-1632
         new(DiagnosticCodes.ContactShapeInvalid, "Error", "CONTACT"), // ADR-0810 item 2, TASK-1632
+        new(DiagnosticCodes.ComponentNotFound, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
+        new(DiagnosticCodes.ComponentIdInUse, "Error", "COMPONENT"), // ADR-0812 item 1, TASK-1634
+        new(DiagnosticCodes.ComponentInvalid, "Error", "COMPONENT"), // ADR-0812 items 1 and 2, TASK-1634
         new(DiagnosticCodes.MakingDownInvalid, "Error", "MAKING"), // ADR-0610 item 2, TASK-1216
         new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206

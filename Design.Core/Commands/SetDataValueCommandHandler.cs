@@ -80,7 +80,8 @@ public sealed class SetDataValueCommandHandler : ICommandHandler, ICommandEncode
             return DataSheetResults.NotFound(set.SheetId);
         var value = new DataValue(set.Key, DataValues.Known(set.Value), DataValues.Known(set.Low), DataValues.Known(set.High), DataValues.Known(set.Text),
             set.Unit, DataValues.Known(set.Condition), set.State, set.Source, DataValues.Known(set.Date));
-        if (DataValues.Fault(sheet.Family, value) is { } fault)
+        var content = DataSheetText.Read(sheet.Text).Sheet!;
+        if ((DataValues.Fault(DataKeys.ListOf(sheet.Family, content.Kind), value) ?? ComponentParts.PinMapFault(value.Key, content.Parts)) is { } fault)
             return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The key '{value.Key}': {fault} (ADR-0604 item 4).");
         if (sheet.Changes.Contains(value))
             return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The data sheet '{sheet.Id}' already has this value of '{value.Key}', so the command changes nothing.");

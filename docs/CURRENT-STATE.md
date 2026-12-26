@@ -1067,3 +1067,21 @@ checked it (S8.13), and no program uses it yet (S8.10).
 Another agent reviewed the code three times: six high faults, four corrected and two stated above.
 
 New tests: 25. New diagnostic codes: none. Open entries: none. Open findings: the two stated above, for S8.5.
+
+## v0.739 — A project keeps its electric parts and their data sheets (S5.5, TASK-1634)
+
+What exists now (ADR-0812):
+
+- `AddComponent`, `RemoveComponent`, `RenameComponent`, `SetComponentBody`, `SetComponentSheet` and `SetComponentSetting` keep an electric part.
+  `GetComponents` gives each part, its body and its sheet.
+  The sheet has its connectors, its pins, its links and the table of a fuse. A wrong member is refused, with its name. A value with no source stays "unknown".
+- A motor can name its electric part. The two then have one sheet, so no number has two places. A project with motors from before opens with the same design.
+- A part stays when its body leaves. A copy, a mirror or an independent copy has no part. A union keeps the part of the first body.
+
+What stays: no wire and no word of a circuit uses the parts of the project yet (S5.6). The sheet accepts a reversed pair of numbers, such as an empty voltage above
+the full one. S5.6 must answer "not verified" for it. The window shows no part.
+
+Proofs, on Windows only: each kept old project opens and keeps its bytes. A project opens again after each step on a body with a part. Another agent reviewed the
+change with its own program: no critical or high fault, two medium and two low. Three are corrected, and ADR-0812, item 5, gives the last one to S5.6.
+
+New tests: 55. New diagnostic codes: three. Open entries: none. Open findings: the reversed pair, for S5.6.

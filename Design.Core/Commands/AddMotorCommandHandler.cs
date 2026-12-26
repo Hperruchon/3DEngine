@@ -19,12 +19,15 @@ public sealed class AddMotorCommandHandler : ICommandHandler, ICommandEncoder
     public IReadOnlyDictionary<string, object?> Encode(Command command)
     {
         var add = (AddMotorCommand)command;
-        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        var encoded = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["jointId"] = add.JointId,
             ["sheetId"] = add.SheetId,
             ["reverse"] = add.Reverse,
         };
+        if (add.ComponentId is { } component)
+            encoded["componentId"] = component;
+        return encoded;
     }
 
     public Command Create(CommandInput input) => new AddMotorCommand
@@ -34,6 +37,7 @@ public sealed class AddMotorCommandHandler : ICommandHandler, ICommandEncoder
         JointId = (Guid)input.Parameters["jointId"]!,
         SheetId = (Guid)input.Parameters["sheetId"]!,
         Reverse = input.Parameters.GetValueOrDefault("reverse") is true,
+        ComponentId = input.Parameters.GetValueOrDefault("componentId") as Guid?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -44,7 +48,7 @@ public sealed class AddMotorCommandHandler : ICommandHandler, ICommandEncoder
         // The motor takes the identifier of its command, as a data sheet does.
         if (Features.FeatureList.Of(document).Holds(add.CommandId))
             return MechanicsResults.Failure(DiagnosticCodes.MotorInvalid, $"The log holds a command with the id '{add.CommandId}', and a motor takes the id of its command.");
-        var (motor, refusal) = MechanicsResults.Motor(document, add.CommandId, add.JointId, add.SheetId, add.Reverse);
+        var (motor, refusal) = MechanicsResults.Motor(document, add.CommandId, add.JointId, add.SheetId, add.Reverse, add.ComponentId);
         return refusal ?? MechanicsResults.Success("motorId", RecordChange.Created(motor!));
     }
 }

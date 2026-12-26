@@ -255,7 +255,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `FasteningRecord` | Id, Hold (`direct`, `nut`, `insert`, `through`), HeadBodyId, HoldBodyId, HardwareIds, CutIds, AskedForce?, Stays (`short`, `months`), OpenedOften | `fastening` | vis-montage §4.3 | B11.6 |
 | `AssemblyPlanRecord` | Id, BaseBodyId, BaseBy, Steps | `assembly-plan` | vis-montage §4.4 | B11.17 |
 | `StockRecord` | Id, MaterialId, Kind (`sheet`, `board`), Length, Width, ThicknessNominal, ThicknessLow, ThicknessHigh, GrainAlongLength, Count? | `stock` | autres §4 | B15.7 |
-| `MotorRecord` | Id, JointId, SheetId, ComponentId?, Reverse | `motor` | pieces-reliees §6 | S3.2 |
+| `MotorRecord` | Id, JointId, SheetId, ComponentId?, Reverse | `motor` | pieces-reliees §6, ADR-0812 | S3.2 |
 | `SpringRecord` | Id, SheetId, JointId? or PointA and PointB, FreePlace | `spring` | pieces-reliees §6 | S3.2 |
 | `TransmissionRecord` | Id, SheetId, DriverJointId, DrivenJointId, RatioTop, RatioBottom or Lead | `transmission` | pieces-reliees §6 | S3.2 |
 | `JointRecord` [REPO] | State gains `waiting` beside `tight` and `loose` | `joint` | pieces-reliees §6 | S3.2 |
@@ -264,7 +264,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `MotionRecord` | Id, Name, Orders, HeldBodyIds, WeightX, WeightY, WeightZ (direction), AcceptedDelay? (s), AllowedGap? (mm, sliders), AllowedTurn? (decimal text in degrees, pivots; ADR-0808) | `motion` | pieces-reliees §6 | S3.3 |
 | `FloorRecord` | Height, NormalX, NormalY, NormalZ, Surface ("unknown" is « Sol inconnu »). One for each document | `floor` | sol §5, ADR-0810 | S7.5 |
 | `ContactShapeRecord` | BodyId (origin), Kind (`faces`, `ball`, `wheel`), Centre?, Axis?, Radius?, Width?, Surface?, Geometry? (the shape of the numbers) | `contact-shape` | sol §5 | S7.5 |
-| `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2 | S5.5 |
+| `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2, ADR-0812. The last three settings come with S6.2 | S5.5 |
 | `MotionConditionsRecord` | Gravity (`DataValue`), FrictionLow, FrictionHigh (factors on the friction of the sheets), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
 | `MotionTrialRecord` | Id, Name, MotionId, ResultKey (key of the result in the store of B2.2) | `motion-trial` | screens 2.2, « Essais » | S6.1 |
 | `ConnectionRecord` | electronique §2.3, with `WireSheetId` = a data sheet | `connection` | electronique §2.3 | S5.6 |
@@ -454,7 +454,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `CheckMotion` | one motion. With a floor it uses the ground solver, and the fields of contact are full | S3.6; floor fields S7.12 |
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the answer at rest on the floor | S7.12 |
-| `GetComponents` | components with their sheets | S5.5 |
+| `GetComponents` | components with their sheets, their living bodies and their motors. No word before S5.6 | S5.5 |
 | `GetElectricNets`, `CheckElectric` | electronique §2. The first one gives the nets, the conditions and the pin orders | S5.6 |
 | `CheckPlugAccess` | room for the plug and the hand | S5.12 |
 | `GetWirePaths` | paths with length and bends | S5.13 |
@@ -560,7 +560,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `MOTION` | `E-MOTION-NOT-FOUND`, `E-MOTION-INVALID`, `E-MOTION-ORDER-INVALID`, `E-MOTION-NO-HOLDER` (S3.3), `W-MOTION-RESULT-NOT-SAVED` (S3.5), `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND` (S6.1), `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT` (S3.6 the first use, then S7.12) | see cell |
 | `FLOOR` | `E-FLOOR-INVALID`, `E-FLOOR-NOT-FOUND`, `W-FLOOR-FRICTION-UNKNOWN` | S7.5 |
 | `CONTACT` [REPO] | `E-CONTACT-SHAPE-INVALID` | S7.5 |
-| `COMPONENT` | `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE` | S5.5 |
+| `COMPONENT` | `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE`, `E-COMPONENT-INVALID` | S5.5 |
 | `WIRING` | `E-WIRING-PIN-NOT-FOUND`, `E-WIRING-SAME-PIN`, `E-WIRING-EXISTS`, `E-WIRING-NOT-FOUND`, `E-WIRING-CARRIER`, `E-WIRING-LIMIT` (S5.6), `E-WIRING-PATH-INVALID` (S5.13) | see cell |
 | `BOARD` | `E-BOARD-NOT-FOUND`, `E-BOARD-INVALID`, `E-BOARD-OUTLINE`, `E-BOARD-GRID` (S9.4), `E-BOARD-NET`, `E-BOARD-FOOTPRINT`, `E-BOARD-VOLTAGE` (S9.5, S9.6) | see cell |
 | `KICAD` | `E-KICAD-VERSION`, `E-KICAD-READ` | S10.7 |
