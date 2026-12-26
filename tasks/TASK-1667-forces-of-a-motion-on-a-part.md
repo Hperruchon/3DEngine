@@ -1,0 +1,57 @@
+---
+id: 1667
+title: The forces of a motion on one part, and a part that nothing holds
+status: Active
+phase: S8.8
+opened: 2026-12-26
+depends-on: [1652, 1666]
+governed-by: [0402, 0404, 0801, 0809, 0815, 0821, 0824, 0832]
+writes:
+  create:
+    - Design.Core/Mechanics/PartForces.cs
+    - Design.Tests/Mechanics/PartForcesTests.cs
+    - docs/adr/0832-the-forces-of-a-motion-on-one-part.md
+    - tasks/TASK-1667-forces-of-a-motion-on-a-part.md
+  modify:
+    - Design.Mechanics/Solid/**
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/adr/0831-a-print-with-its-layers.md
+    - Design.Tests/Mechanics/Solids/LayersTests.cs
+    - docs/CURRENT-STATE.md
+    - docs/adr/README.md
+    - docs/design/lane/done.json
+    - docs/design/order.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/limits.md
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Mechanics/Cases/**
+---
+
+## Goal
+A strength check can read the forces of a motion on one part, and calculate the part with no support.
+
+## Scope (in)
+- The forces of the joints, the contacts and the air in the frame of the part, at ten instants at most.
+- The forces of the mass of a free part (`FreePart.cs`, in the first commit of TASK-1666).
+
+## Scope (out)
+- The question and the word: S8.10. A change of `CheckMotion`: none.
+
+## Acceptance criteria
+- [ ] A thrown bar that turns has reactions of zero within 1e-6 and the known inner force.
+- [ ] A joint gives opposite forces to its two parts, each in its own frame.
+- [ ] An unknown force or a shock gives no number.
+
+## Progress
+- 2026-12-26: the code and its tests.
+
+## Outcome
+Status: Active
+
+## Method
+Mechanical: the inner force of a turning bar, by hand, and a link on a pivot, by hand.
+Judgement: the ten instants are a choice and not a proof (ADR-0832 item 3).
+Self-review: not done yet.
