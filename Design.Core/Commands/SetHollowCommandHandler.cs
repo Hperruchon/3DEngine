@@ -74,10 +74,8 @@ public sealed class SetHollowCommandHandler : ICommandHandler, ICommandEncoder
             return Failure(DiagnosticCodes.HollowInvalid, $"The hollow leaves nothing of the body '{hollow.BodyId}'.");
         if (shape.Calls(backend) is { Item1: null, Item2: var missing })
             return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot change a hollow: {missing}.");
-        if (hollow.Keep != old.Keep && Turned(document, list, target, before) is { } turned)
-            return Failure(DiagnosticCodes.FeatureNotRemovable, $"{turned} names a face that goes to the other side of the wall when 'keep' of the HollowBody '{target}' changes. Change it or remove it first.");
-        if (FaceReaders.Record(document, Gone(document, walk, old, before, solid)) is { } reader)
-            return Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face that the new state of the HollowBody '{target}' takes out. Change it or remove it first.");
+        if (Reader(document, list, target, Lost(document, walk, old, hollow, before, solid)) is { } reader)
+            return Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face that the new state of the HollowBody '{target}' takes out, opens or puts on the other side of the wall. Change it or remove it first.");
 
         var result = Rebuilt();
         return Task.FromResult(result.Error is null && shape.SharpCorner(hollow.Thickness) is { } sharp ? result with { Diagnostics = [.. result.Diagnostics, sharp] } : result);
@@ -85,29 +83,33 @@ public sealed class SetHollowCommandHandler : ICommandHandler, ICommandEncoder
         CommandHandlerResult Rebuilt() => PrimitiveSize.Apply(set, document, backend, target, "HollowBody", "hollowId", PrimitiveSize.Feature);
     }
 
-    // ADR-0314 item 3: with a new "keep" the same names are on the other side of the wall. The first later step or record that names one of them, or
-    // null. The cut of a lid names an axis of the box and reads "keep" itself, so it follows.
-    private static string? Turned(Document document, FeatureList list, Guid target, KernelSolid before)
+    // ADR-0314 items 3 and 4: the first later step, record, plane or sketch that reads a lost face, or null. The second value of the question is true
+    // for an edge. The cut of a lid names an axis of the box and reads "keep" itself, so it follows.
+    private static string? Reader(Document document, FeatureList list, Guid target, Func<FaceTag, bool, bool> lost)
     {
-        HashSet<Guid> features = [target, .. KernelProjection.Tags(before).Select(tag => tag.Feature)];
-        return list.Steps.FirstOrDefault(step => list.Order(step.CommandId) > list.Order(target)
-                && list.Step(step.CommandId) is { LidCut: null } later && later.Names.Any(features.Contains)) is { } reader
-            ? $"The {reader.Name} '{reader.CommandId}'"
-            : FaceReaders.Record(document, face => features.Contains(face.FeatureId));
+        bool Reads(DatumReference face) => lost(new FaceTag(face.FeatureId, face.Element, face.ItemId), false);
+        if (list.Steps.FirstOrDefault(step => list.Order(step.CommandId) > list.Order(target)
+                && list.Step(step.CommandId) is { } later && later.NamedFaces.Any(face => lost(face, later.OnEdges))) is { } reader)
+            return $"The {reader.Name} '{reader.CommandId}'";
+        if (document.Datums.FirstOrDefault(datum => Reads(datum.Reference)) is { } plane)
+            return $"The plane '{plane.Id}'";
+        if (document.Sketches.FirstOrDefault(sketch => sketch.References.Any(reference => Reads(reference.Target))) is { } drawn)
+            return $"The sketch '{drawn.Id}'";
+        return FaceReaders.Record(document, Reads);
     }
 
-    // ADR-0314 item 4: a record that names a face that leaves would point at nothing. A name that is no face of the step now does not count. When the
-    // present hollow cannot be made, each face of the body or of the hollow can be such a face.
-    private static Func<DatumReference, bool> Gone(Document document, KernelWalk walk, HollowBodyCommand old, KernelSolid before, KernelSolid after)
+    // The faces that a reader cannot keep. With a new "keep", each face of the body and of the hollow goes to the other side of the wall. A side that
+    // opens keeps its name on the rim only, so a reader of the side would read the rim. And a face can leave: a name that is no face of the step now
+    // does not count, and when the present hollow cannot be made, each face of the body or of the hollow can be such a face.
+    private static Func<FaceTag, bool, bool> Lost(Document document, KernelWalk walk, HollowBodyCommand old, HollowBodyCommand hollow, KernelSolid before, KernelSolid after)
     {
         var made = KernelProjection.Tags(after);
         var now = HollowShape.Of(old, walk).Shape?.Solid(document.DocumentId, old) is { } present ? KernelProjection.Tags(present) : null;
         var body = KernelProjection.Tags(before);
-        return face =>
-        {
-            var tag = new FaceTag(face.FeatureId, face.Element, face.ItemId);
-            return !made.Contains(tag) && (now?.Contains(tag) ?? (tag.Feature == old.CommandId || body.Contains(tag)));
-        };
+        HashSet<Guid> features = [old.CommandId, .. body.Select(tag => tag.Feature)];
+        var opened = HollowShape.Opened(hollow, walk).Except(HollowShape.Opened(old, walk)).ToHashSet(StringComparer.Ordinal);
+        return (tag, edge) => features.Contains(tag.Feature) && (hollow.Keep != old.Keep
+            || (!edge && (opened.Contains(tag.Element) || (!made.Contains(tag) && (now?.Contains(tag) ?? (tag.Feature == old.CommandId || body.Contains(tag)))))));
     }
 
     private static Task<CommandHandlerResult> Failure(string code, string message)

@@ -28,9 +28,10 @@ and it also shows the three inside sizes. The answers were written before the co
    again as in ADR-0609, item 5.
 2. **The query.** `GetFeatures` gives `thickness` in `values`, and `openFaces` and `keep` in `choices`.
 3. **A new `keep`.** The faces of the body keep their names, but they go to the other side of the wall (ADR-0607, item 3). A round on an outer edge would become a round on an
-   inner edge with no word. So `E-FEATURE-NOT-REMOVABLE` refuses a new `keep` when a later step or a record names a face of the hollow or of its body. The cut of a lid reads
-   `keep` itself, so it follows.
-4. **A face that leaves.** A joint, a screw, a fit or a requirement on a face that the new state takes out stops the change, with the rule of ADR-0609, item 4.
+   inner edge with no word. So `E-FEATURE-NOT-REMOVABLE` refuses a new `keep` when a reader names a face of the hollow or of its body. A reader is a later step, a mirrored copy,
+   a joint, a screw, a fit, a requirement, a plane, or a reference of a sketch. The cut of a lid reads `keep` itself, so it follows.
+4. **A face that leaves, or a side that opens.** A reader of a face that the new state takes out stops the change, with the rule of ADR-0609, item 4. A side that opens keeps its
+   name on the rim only. So a reader of that side stops the change too: a hole there would cut nothing. An edge of the side stays, so a round or a chamfer runs again.
 5. **An inside size.** The command holds no inside size, because the size of the first body gives it. The window sends `SetBoxSize` and `SetHollow` with `keep` = `inside` in one
    undo unit. So the typed number is the recorded number, and no sum is saved.
 

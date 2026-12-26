@@ -32,6 +32,19 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 4: the features whose faces the command of the step names. RemoveFeature refuses to take one of them out.
     public abstract IReadOnlyList<Guid> Names { get; }
 
+    // ADR-0314 item 3: each face that the command of the step names, with its element. A copy of a mirror names one with no body consumed.
+    public IEnumerable<FaceTag> NamedFaces => (this, Command) switch
+    {
+        (EdgeStep edges, _) => EdgeName.Read(edges.EdgeNames).Edges.SelectMany(edge => new[] { edge.First, edge.Second }),
+        (_, HoleCommand hole) => [new FaceTag(hole.FeatureId, hole.Element, hole.ItemId)],
+        (_, RepeatShapeCommand repeat) => [new FaceTag(repeat.FeatureId, repeat.Element, repeat.ItemId)],
+        (_, MirrorBodyCommand { FeatureId: { } face, Element: { } element } mirror) => [new FaceTag(face, element, mirror.ItemId)],
+        _ => [],
+    };
+
+    // ADR-0314 item 4: true when the step names an edge. The edge of a side that opens stays on the rim, and the rebuild judges it.
+    public bool OnEdges => this is EdgeStep;
+
     // The extrude whose sketch and distance give the shape, or null for a step that reads no sketch.
     public abstract ExtrudeCommand? Profile { get; }
 

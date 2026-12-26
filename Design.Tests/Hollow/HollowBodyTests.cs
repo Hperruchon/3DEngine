@@ -584,6 +584,13 @@ public sealed class HollowBodyTests
     [InlineData("record", 2, "inside", "inside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
     [InlineData("record", 1, "outside", "outside", "+z", null)]
     [InlineData("move", 2, "outside", "inside", "+z", null)]
+    [InlineData("datum", 2, "outside", "inside", "+z", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("datum", 1, "outside", "outside", "+z", null)]
+    [InlineData("mirror", 2, "outside", "inside", "+z", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("mirror", 1, "outside", "outside", "+z", null)]
+    [InlineData("record", 2, "outside", "outside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("hole", 2, "outside", "outside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("hole", 1.5, "outside", "outside", "+z|-x", null)]
     public async Task A_Reader_Of_A_Face_Never_Reads_Another_One(string later, double wall, string start, string keep, string open, string? code)
     {
         using var objects = new PlantedObjects();
@@ -594,6 +601,12 @@ public sealed class HollowBodyTests
             live = await objects.Made(new RoundEdgesCommand { BodyId = body, Edges = $"face:{box}:+x,face:{box}:+y", Radius = 0.5 });
         else if (later == "move")
             live = await objects.Moved(body, 5, 0, 0);
+        else if (later == "hole")
+            live = await objects.Made(new HoleCommand { BodyId = body, FeatureId = box, Element = "+x", X = 20, Y = 0, Z = 0, Diameter = 4, Depth = 1 });
+        else if (later == "mirror")
+            await objects.Made(new MirrorBodyCommand { BodyId = body, Mode = "new", FeatureId = box, Element = "+x" });
+        else if (later == "datum")
+            await objects.Made(new CreateDatumCommand { FeatureId = box, Element = "+x" }, "datumId");
         else
             await objects.Made(new AddRequirementCommand { Text = "flat", Value = 1, Unit = "mm", Status = "to-verify", References = $"face:{box}:+x" }, "requirementId");
         var result = await objects.Session.Apply(Change(body, wall, keep, open));

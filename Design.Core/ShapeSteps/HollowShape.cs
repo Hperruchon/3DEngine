@@ -39,6 +39,10 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
         public string Element(string face) => Contour is null ? face : (face == "+z") == (Contour.Distance.Sign > 0) ? "end" : "start";
     }
 
+    // ADR-0314 item 4: the elements of the open faces as the solid names them: the ends of a contour are "start" and "end".
+    public static IEnumerable<string> Opened(HollowBodyCommand hollow, KernelWalk walk)
+        => Read(walk, hollow.BodyId).Body is { } body ? hollow.OpenFaces.Split('|', StringSplitOptions.TrimEntries).Select(body.Element) : [];
+
     // The contour of an extrude on the exact frame of its datum.
     private sealed record Profile(HollowContour Contour, Vector3R Origin, Vector3R U, Vector3R V, Vector3R Normal, Rational Distance);
 

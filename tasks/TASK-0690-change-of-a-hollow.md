@@ -19,6 +19,7 @@ writes:
     - Design.Core/Commands/PrimitiveSize.cs
     - Design.Core/Features/FeatureList.cs
     - Design.Core/Hosting/HandlerCatalog.cs
+    - Design.Core/ShapeSteps/HollowShape.cs
     - Design.Core/ShapeSteps/HollowStep.cs
     - Design.Core/ShapeSteps/ShapeStep.cs
     - Design.Core/ShapeSteps/ShapeStepList.cs
