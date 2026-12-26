@@ -396,13 +396,14 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case HomeAction when _document is not null:
                     _document.Home = true;
-                    _document.HomeBack = true;
-                    // ADR-0222 item 3 (phase R48, TASK-0532): the home screen over a document goes back to it.
                     SessionScreen.ShowStartHome(_ui, _document);
+                    break;
+                case ExampleAction example:
+                    _line.Text = AddExample(example.Example) ?? _line.Text;
                     break;
                 case CloseHomeAction when _document is not null:
                     _document.Home = false;
-                    _ui.ShowHome(null);
+                    _ui.Pieces.StartSheet.Hide();
                     break;
                 // ADR-0222 item 2: the camera of a new document (SessionScene), framed on the bodies.
                 case HomeViewAction:
@@ -1104,8 +1105,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         if (outcome.Line is { } line)
             _line.Text = line;
         // P0.502: a failed save has its own notice.
-        if (outcome.Refusal is { } refusal && _ui.HomeShown == true && (refusal.Code != Design.Core.DiagnosticCodes.IoSaveFailed || _document?.Notice is null))
-            _ui.ShowMessage(refusal, outcome.Project);
+        if (outcome.Refusal is { } refusal && _ui.Pieces.StartSheet.Shown && (refusal.Code != Design.Core.DiagnosticCodes.IoSaveFailed || _document?.Notice is null))
+            _ui.Pieces.FileMessages.Show(refusal, outcome.Project);
     }
 
     // ADR-0083 D1: the dialog of an STL file, for a host with no project path (the phone).
@@ -1123,9 +1124,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         if (_document is null)
             return default;
         if (_document.RequestNew(null) is { } refused)
-            _ui.ShowMessage((refused.Code, WindowTexts.Say("file.wait")));
+            _ui.Pieces.FileMessages.Show((refused.Code, WindowTexts.Say("file.wait")));
         else
-            _document.Home = false;
+            _document.Home = true; // Row B2.10: the new part begins on the start sheet.
         return default;
     }
 }

@@ -43,10 +43,10 @@ public sealed class KeptWorkTests
         var kept = ui.Pieces.KeptWork;
         KeptFile[] files = [new("a.3de", "shelf.3de", new DateTime(2026, 12, 25, 14, 3, 0)), new("b.3de", null, new DateTime(2026, 12, 24, 9, 12, 0))];
         kept.Show(files);
-        ui.ShowHome([]);
+        ui.Pieces.StartSheet.Show([], projects: true);
         Step(ui);
         Step(ui);
-        Assert.All(Drawn(ui), item => Assert.True(item.Value.W - item.Value.Y >= 48f && item.Value.X >= 16f && item.Value.Z <= Phone.X - 16f, $"{item}"));
+        Assert.All(Drawn(ui), item => Assert.True(item.Value.W - item.Value.Y >= 48f && item.Value.X >= 8f && item.Value.Z <= Phone.X - 8f, $"{item}"));
 
         Tap(ui, ui.ItemRectangles[KeptWork.Open + "b.3de"]);
         Assert.Equal([new OpenKeptAction("b.3de")], ui.TakeActions());
@@ -64,13 +64,14 @@ public sealed class KeptWorkTests
         Tap(ui, ui.ItemRectangles[KeptWork.Confirm + "a.3de"]);
         Assert.Equal([new DeleteKeptAction("a.3de")], ui.TakeActions());
 
-        // Five rows at a time, so each one is on the display.
-        kept.Show([.. Enumerable.Range(0, 12).Select(at => new KeptFile($"{at}.3de", null, default))]);
+        // The sheet shows one row at a time, so the room to draw stays, and « Voir les autres » goes round.
+        (ui.Pieces.StartSheet.Empty, ui.Pieces.StartSheet.InHand) = (true, true);
+        kept.Show([.. Enumerable.Range(0, 3).Select(at => new KeptFile($"{at}.3de", null, default))]);
         for (var page = 0; page < 4; page++)
         {
             Step(ui);
             Step(ui);
-            Assert.Equal([.. Enumerable.Range(page % 3 * 5, page % 3 == 2 ? 2 : 5).Select(at => $"{KeptWork.Open}{at}.3de")],
+            Assert.Equal([$"{KeptWork.Open}{page % 3}.3de"],
                 Drawn(ui).Select(item => item.Key).Where(key => key.StartsWith(KeptWork.Open, StringComparison.Ordinal)));
             Assert.All(Drawn(ui), item => Assert.True(item.Value.W <= Phone.Y - 16f, $"{item}"));
             Tap(ui, ui.ItemRectangles[KeptWork.More]);

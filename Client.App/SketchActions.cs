@@ -111,7 +111,7 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
     public System.Numerics.Vector2? Mark(Camera camera, double x, double y, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(camera);
-        if (Tool.Kind == SketchToolKind.Select || Current() is not { } sketch || SketchOverlay.PlaneOf(sketch) is not { } datum || !(width > 0 && height > 0))
+        if (Tool.Kind is SketchToolKind.Select or SketchToolKind.Rectangle || Current() is not { } sketch || SketchOverlay.PlaneOf(sketch) is not { } datum || !(width > 0 && height > 0))
             return null;
         var picture = SketchOverlay.Picture(sketch, camera, width, height);
         return Tool.Target(x, y, Position(datum, camera, x, y, width, height), picture) is { } target
@@ -122,7 +122,10 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
     // The rounded position of a pixel on the plane of the datum, or null. The step comes from the
     // millimetres between the positions of this pixel and of the next pixel to the right. ADR-0053 item 7: the plane goes
     // through the origin of the frame of the datum.
-    private static (double X, double Y)? Position(DatumFrame datum, Camera camera, double x, double y, double width, double height)
+    internal static (double X, double Y)? Position(DatumFrame datum, Camera camera, double x, double y, double width, double height)
+        => OnPlane(datum, camera, x, y, width, height) is { } found ? (found.Step.Round(found.At.X), found.Step.Round(found.At.Y)) : null;
+
+    internal static ((double X, double Y) At, GridStep Step)? OnPlane(DatumFrame datum, Camera camera, double x, double y, double width, double height)
     {
         var (origin, u, v) = ((datum.Origin.X, datum.Origin.Y, datum.Origin.Z), (datum.U.X, datum.U.Y, datum.U.Z), (datum.V.X, datum.V.Y, datum.V.Z));
         if (Picker.OnPlane(Picker.RayThrough(camera, x, y, width, height), origin, u, v) is not { } at)
@@ -131,7 +134,63 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
         var step = Picker.OnPlane(Picker.RayThrough(camera, x + 1, y, width, height), origin, u, v) is { } next
             ? SketchGrid.Step(1 / Math.Sqrt((next.X - at.X) * (next.X - at.X) + (next.Y - at.Y) * (next.Y - at.Y)))
             : SketchGrid.Series[0];
-        return (step.Round(at.X), step.Round(at.Y));
+        return ((at.X, at.Y), step);
+    }
+
+    // Row B2.10 (TASK-0677): a rectangle or a circle from one gesture, as one group of commands and one step of Undo. With no sketch it
+    // makes one on the plane XY. The constraints of the size give the values that the person can type. expect gets the identifier of
+    // each command before it goes. A refusal takes the whole group back. It gives the text of the refusal, or null.
+    public string? Draw(SketchToolKind kind, Guid? onto, (double X, double Y) from, (double X, double Y) to, Action<Guid, Guid> expect)
+    {
+        ArgumentNullException.ThrowIfNull(expect);
+        var group = Guid.NewGuid();
+        var sent = 0;
+        string? refused = null;
+        Guid Send(Command command, string? output)
+        {
+            if (refused is not null)
+                return default;
+            var grouped = command with { GroupId = group };
+            expect(grouped.CommandId, group);
+            var result = Run(grouped);
+            refused = Rejection(result);
+            sent += refused is null ? 1 : 0;
+            return output is null ? default : Output(result, output) ?? default;
+        }
+
+        var sketch = onto ?? Send(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
+        Guid Point(double x, double y) => Send(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId");
+        void Constrain(string constraint, Guid item, double? value) => Send(new AddSketchConstraintCommand { SketchId = sketch, Kind = constraint, First = item, Value = value }, null);
+        if (kind == SketchToolKind.Circle)
+        {
+            var centre = Point(from.X, from.Y);
+            var circle = Send(new AddSketchCircleCommand { SketchId = sketch, CenterPointId = centre, Radius = to.X - from.X }, "circleId");
+            Constrain("radius", circle, to.X - from.X);
+        }
+        else
+        {
+            Guid[] corners = [Point(from.X, from.Y), Point(to.X, from.Y), Point(to.X, to.Y), Point(from.X, to.Y)];
+            var sides = Enumerable.Range(0, 4)
+                .Select(side => Send(new AddSketchLineCommand { SketchId = sketch, StartPointId = corners[side], EndPointId = corners[(side + 1) % 4] }, "lineId")).ToArray();
+            for (var side = 0; side < 4; side++)
+                Constrain(side % 2 == 0 ? "horizontal" : "vertical", sides[side], null);
+            Constrain("distance", sides[0], Math.Abs(to.X - from.X));
+            Constrain("distance", sides[1], Math.Abs(to.Y - from.Y));
+        }
+
+        if (refused is not null)
+        {
+            if (sent > 0)
+                Run(new UndoCommand { GroupId = group });
+            Message = refused;
+            return refused;
+        }
+
+        if (Active != sketch)
+            Edit(sketch);
+        // The same tool stays in hand, and a centre that a tap gave before the drag goes.
+        Tool.Kind = kind;
+        return null;
     }
 
     // ADR-0034 item 7: the next point from the pad, and Close.

@@ -103,7 +103,7 @@ internal sealed unsafe partial class WindowUi
     private void Paper()
     {
         (PaperShown, PaperNotes) = (null, []);
-        if (_viewLines is not { } strokes || _home is not null)
+        if (_viewLines is not { } strokes || Pieces.StartSheet.Page)
             return;
         var display = _frameDisplay;
         var free = FreePixels(_lastPanels.Concat(_lastFixed)) ?? new Vector4(0f, 0f, display.X, display.Y);

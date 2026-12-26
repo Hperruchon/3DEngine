@@ -13,7 +13,7 @@ public sealed class SaveNoticeTests
     {
         using var ui = KeptWorkTests.Window("en");
         if (home)
-            ui.ShowHome([]);
+            ui.Pieces.StartSheet.Show([], projects: true);
         var notice = ui.Pieces.SaveNotice;
         var failed = new FileNotice("Not saved", "The save failed.", SaveAs: true);
         notice.Show(failed);

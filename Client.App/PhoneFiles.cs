@@ -180,8 +180,6 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     public bool Home { get; set; } = true;
 
-    public bool HomeBack { get; set; }
-
     public bool HasFolder => _folder is not null;
 
     public string? Origin => Volatile.Read(ref _shared)?.Origin;

@@ -18,7 +18,7 @@ affects:
   - Client.App/WindowDispatch.cs
   - Client.App/Ui/WindowUi.SheetPage.cs
   - Client.App/Ui/WindowUi.Sheet.cs
-  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Window/StartSheet.cs
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App/Ui/WindowUi.cs
@@ -130,3 +130,4 @@ offers each other sheet by name only. The texts of the title block need a paper 
   proposal of the agent, with its amber boxes and values, and a new sheet of a proposal takes no tap (R30f).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-26 · TASK-0677 · Row B2.10 removes the old start page. The affects field names the start sheet.

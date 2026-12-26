@@ -124,7 +124,7 @@ internal sealed unsafe partial class WindowUi
     // line on the paper, or null before the tap on the view.
     private (Guid View, string Look, double? Cut)? _pageSection;
 
-    public bool PageOpen => _pageOpen && _home is null;
+    public bool PageOpen => _pageOpen && !Pieces.StartSheet.Page;
 
     // The sheet that the page shows: the sheet that the person chose, or the first live sheet.
     public Guid? PageSheetId => _pageSheetId ?? _sheet?.Id;

@@ -18,7 +18,7 @@ affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Window/FileMessages.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.Vulkan/Window.FileDialog.cs
   - Client.Desktop/DesktopDocument.cs
@@ -117,3 +117,4 @@ the dialogs of the system need a person: the tests give their results as samples
 - 2026-12-04 · TASK-0508 · ADR-0205 amends item 9: the phone has project files through a private working file.
 - 2026-12-25 · TASK-1603 · ADR-0800 item 8 amends item 5: the question has its texts in the language files, and new words for "Discard"
   and "Cancel". The answers do the same as before.
+- 2026-12-26 · TASK-0677 · Row B2.10 removes the old start page. The affects field names the file of the messages.

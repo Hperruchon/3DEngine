@@ -38,54 +38,48 @@ public sealed class StartAndHomeViewTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, portrait);
         Step(ui, portrait);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.StartLabel));
+        Assert.NotNull(ui.ItemRectangle(TopBar.BackItem));
         Assert.Null(ui.ItemRectangle("Home"));
 
         ui.TakeActions();
-        Tap(ui, portrait, WindowUi.StartLabel);
+        Tap(ui, portrait, TopBar.BackItem);
         Assert.Equal([new HomeAction()], ui.TakeActions());
 
         var commands = ui.Commands([], null);
         Assert.DoesNotContain(commands, command => command.Name == "Home");
-        commands.Single(command => command.Name == WindowUi.StartLabel).Run();
+        commands.Single(command => command.Name == TopBar.BackItem).Run();
         commands.Single(command => command.Name == WindowUi.HomeViewCommand).Run();
         Assert.Equal([new HomeAction(), new HomeViewAction()], ui.TakeActions());
     }
 
-    // ADR-0222 item 3: the home screen that "Start" opens has "Back to the document" first, and a tap gives the way back. The
-    // home screen at the start of the program has no document behind it, and no way back.
+    // ADR-0222 item 3 and row B2.10: the page over a document has the arrow back first, and a tap gives the way back. The sheet over an
+    // empty document has no document behind it, and no arrow.
     [Fact]
     public void The_Home_Screen_Of_Start_Goes_Back_To_The_Document()
     {
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowHome(["bracket"]);
+        ui.Pieces.StartSheet.Empty = true;
+        ui.Pieces.StartSheet.Show(["bracket"], projects: true);
         Step(ui, display);
         Step(ui, display);
-        Assert.Null(ui.ItemRectangle(WindowUi.BackToDocumentLabel));
+        Assert.Null(ui.ItemRectangle(StartSheet.BackItem));
 
-        ui.ShowHome(["bracket"], back: true);
+        ui.Pieces.StartSheet.Empty = false;
         Step(ui, display);
         Step(ui, display);
-        var back = ui.ItemRectangle(WindowUi.BackToDocumentLabel) ?? throw new InvalidOperationException("No way back.");
-        var open = ui.ItemRectangle(WindowUi.OpenProjectLabel) ?? throw new InvalidOperationException("No Open project.");
+        var back = ui.ItemRectangle(StartSheet.BackItem) ?? throw new InvalidOperationException("No way back.");
+        var open = ui.ItemRectangle(StartSheet.OpenItem) ?? throw new InvalidOperationException("No Open project.");
         Assert.True(back.W <= open.Y, $"The way back {back} is not above Open project {open}.");
-        Assert.True(back.W - back.Y >= WindowUi.MinimumControlHeight, $"The way back is {back.W - back.Y} pixels high.");
+        Assert.True(back.W - back.Y >= Theme.Pointer, $"The way back is {back.W - back.Y} pixels high.");
 
         ui.TakeActions();
-        Tap(ui, display, WindowUi.BackToDocumentLabel);
+        Tap(ui, display, StartSheet.BackItem);
         Assert.Equal([new CloseHomeAction()], ui.TakeActions());
-
-        ui.ShowHome(null);
-        ui.ShowHome(["bracket"]);
-        Step(ui, display);
-        Step(ui, display);
-        Assert.Null(ui.ItemRectangle(WindowUi.BackToDocumentLabel));
     }
 
     // ADR-0222 item 3 (TASK-0611): a new engine of the same files, as the phone makes after a destroy of its activity, shows
-    // the way back when "Start" opened the home screen; the home screen of the first start shows none. Until TASK-0611 the new
-    // engine showed the home screen of a start (step 13 of the test sheet of the phone, 2026-12-19).
+    // the start again. The document gives the arrow back, so the new engine needs no memory of it (row B2.10).
     [Fact]
     public void The_Home_Screen_Of_Start_Keeps_Its_Way_Back_In_A_New_Engine()
     {
@@ -93,18 +87,18 @@ public sealed class StartAndHomeViewTests
         var files = new PhoneFiles();
         using (var first = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
         {
+            first.Pieces.StartSheet.Empty = true;
             SessionScreen.ShowStartHome(first, files);
             Step(first, display);
             Step(first, display);
-            Assert.Null(first.ItemRectangle(WindowUi.BackToDocumentLabel));
+            Assert.Null(first.ItemRectangle(StartSheet.BackItem));
         }
 
-        files.HomeBack = true;
         using var again = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         SessionScreen.ShowStartHome(again, files);
         Step(again, display);
         Step(again, display);
-        Assert.NotNull(again.ItemRectangle(WindowUi.BackToDocumentLabel));
+        Assert.NotNull(again.ItemRectangle(StartSheet.BackItem));
     }
 
     // ADR-0222 item 2: the home view leaves a flat view and gives the yaw and the pitch of the camera of a new document.

@@ -417,20 +417,24 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal(Path.Combine(_folder, RecentProjects.FileName), RecentProjects.Beside(Path.Combine(_folder, "unsaved")));
     }
 
-    // ADR-0102 item 1: the home screen of a host with no files (the phone) shows "Import STL..." and no project.
+    // ADR-0102 item 1 and row B2.10: a host with no files has no project, so « Ouvrir un fichier » opens the dialog of an import.
     [Fact]
     public void A_Host_With_No_Files_Shows_No_Project_On_The_Home_Screen()
     {
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        ui.ShowHome([], projects: false);
+        ui.Pieces.StartSheet.Show([], projects: false);
         for (var frame = 0; frame < 2; frame++)
         {
             ui.Route([]);
             ui.Frame(1f / 60f, new Vector2(390, 844), Vector2.One, []);
         }
 
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ImportStlLabel));
-        Assert.Null(ui.ItemRectangle(WindowUi.OpenProjectLabel));
+        BarHand.Press(ui, StartSheet.OpenItem, samples =>
+        {
+            ui.Route(samples);
+            ui.Frame(1f / 60f, new Vector2(390, 844), Vector2.One, []);
+        });
+        Assert.Equal([new ImportStlAction()], ui.TakeActions());
     }
 
     // ADR-0102 items 1 and 5: the command line holds the four controls of a file while the host has files, and the question
@@ -439,7 +443,7 @@ public sealed class ProjectPathTests : IDisposable
     public void The_Command_Line_And_The_Question_Give_Their_Actions()
     {
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        ui.ShowQuestion(true);
+        ui.Pieces.FileMessages.Ask(true);
         for (var frame = 0; frame < 2; frame++)
         {
             ui.Route([]);
@@ -453,7 +457,7 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Contains(WindowUi.ExportStepLabel, names);
         Assert.Contains(WindowUi.ImportStlLabel, names);
 
-        var discard = ui.ItemRectangle(WindowUi.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
+        var discard = ui.ItemRectangle(FileMessages.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
         var (x, y) = ((discard.X + discard.Z) / 2, (discard.Y + discard.W) / 2);
         foreach (var phase in new[] { Core.Input.PointerPhase.Down, Core.Input.PointerPhase.Up })
         {
@@ -464,7 +468,7 @@ public sealed class ProjectPathTests : IDisposable
         ui.Route([]);
         ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, new DocumentLine(null, null));
         Assert.Equal([new AnswerAction(ChangeAnswer.Discard)], ui.TakeActions());
-        Assert.False(ui.QuestionShown);
+        Assert.False(ui.Pieces.FileMessages.Asking);
     }
 
     // ADR-0224 items 1 and 2 (phase R41, TASK-0536): "Open project..." shows project files only, and "Import STL..." STL files

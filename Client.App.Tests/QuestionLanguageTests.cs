@@ -66,7 +66,7 @@ public sealed class QuestionLanguageTests
     private static byte[] Picture(string language, int width, int height, bool phone)
     {
         using var ui = InLanguage(language, phone);
-        ui.ShowQuestion(true);
+        ui.Pieces.FileMessages.Ask(true);
         using var host = new DesignHost(new Design.Geometry.Manifold.ManifoldGeometryBackend());
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
@@ -84,13 +84,13 @@ public sealed class QuestionLanguageTests
         var texts = WindowTexts.Of(CultureInfo.GetCultureInfo(language));
         foreach (var (key, answer) in new[] { ("unsaved.save-as", ChangeAnswer.SaveAs), ("unsaved.continue", ChangeAnswer.Discard), ("unsaved.back", ChangeAnswer.Cancel) })
         {
-            var button = ui.ItemRectangle(WindowUi.AnswerItem(answer)) ?? throw new InvalidOperationException($"No answer {answer}.");
+            var button = ui.ItemRectangle(FileMessages.AnswerItem(answer)) ?? throw new InvalidOperationException($"No answer {answer}.");
             Assert.True(ui.TextWidths(texts.Get(key)).Sans <= button.Z - button.X - 24f, $"{language}: \"{texts.Get(key)}\" is cut at {width} x {height}.");
             Assert.InRange(button.W, 0f, height);
         }
 
         // The title is on one line of the window, which has the width of its answers.
-        var row = ui.ItemRectangle(WindowUi.AnswerItem(ChangeAnswer.Cancel))!.Value;
+        var row = ui.ItemRectangle(FileMessages.AnswerItem(ChangeAnswer.Cancel))!.Value;
         Assert.True(ui.TextWidths(texts.Get("unsaved.title")).Sans <= row.Z - row.X, $"{language}: the title is cut at {width} x {height}.");
 
         var pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>

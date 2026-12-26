@@ -23,6 +23,9 @@ Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demand
 
 ## Dessiner
 
+L'app s'ouvre sur une **feuille**, avec Rectangle en main : tu traces tout de suite, d'un seul geste, au doigt ou à la souris. La taille s'affiche pendant le geste, et tu peux la taper après.
+La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis tes projets récents et « Ouvrir un fichier ». La flèche en haut à gauche y ramène.
+
 | Fonction | Où |
 |---|---|
 | Boîte, cylindre, cône, sphère, tore | Fenêtre |
@@ -110,6 +113,6 @@ Le téléphone utilise la même fenêtre que le PC, en hauteur. Le bouton Retour
 - **Essayé sur le Galaxy S23 Ultra :** créer une boîte et un cylindre, couper, annuler, ouvrir un STL, ouvrir et enregistrer un
   projet, retrouver sa pièce après une pause.
 - **Pas encore essayé :** le zoom à deux doigts, l'export STL et STEP, les plans.
-- **Ton travail reste, mais personne ne l'a encore essayé sur un vrai téléphone :** l'écran de départ propose chaque travail pas enregistré.
+- **Ton travail reste, mais personne ne l'a encore essayé sur un vrai téléphone :** la feuille de départ propose chaque travail pas enregistré.
   Si un enregistrement échoue, l'app dit pourquoi. Elle n'écrit pas toute seule sur un fichier que le PC a changé.
 - **Absent :** l'agent, et la ligne où l'on tape une commande.

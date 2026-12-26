@@ -36,10 +36,23 @@ internal static class LidCase
         return new Dictionary<string, Guid>(StringComparer.Ordinal) { [Box] = box.Body, [Lid] = lid.Body };
     }
 
-    // One bar on the plane XZ: its body, and its face on each side of the outline, in the order of the corners.
-    private static async Task<(Guid Body, List<string> Faces)> Extruded(DocumentSession session, string name, double length, params (double X, double Z)[] corners)
+    // Row B2.10 (TASK-0677): task 1 of docs/design/tests.md with a second box that is cut out, as the window does it at milestone 2: a block of
+    // 104 x 64 x 32 mm with a hollow of 100 x 60 x 30 mm. The hollow is open at the bottom, so its sketch stays on the plane XY.
+    internal static async Task<IReadOnlyDictionary<string, Guid>> Hollow(DocumentSession session)
     {
-        var sketch = await Made(session, new CreateSketchCommand { DatumId = Datums.XZ.Id }, "sketchId");
+        var block = await Extruded(session, Box, 32, Datums.XY.Id, (0, 0), (104, 0), (104, 64), (0, 64));
+        var second = await Extruded(session, "Creux", 30, Datums.XY.Id, (2, 2), (102, 2), (102, 62), (2, 62));
+        await Send(session, new SubtractCommand { MinuendBodyId = block.Body, SubtrahendBodyId = second.Body });
+        return new Dictionary<string, Guid>(StringComparer.Ordinal) { [Box] = block.Body };
+    }
+
+    // One bar on the plane XZ: its body, and its face on each side of the outline, in the order of the corners.
+    private static Task<(Guid Body, List<string> Faces)> Extruded(DocumentSession session, string name, double length, params (double X, double Z)[] corners)
+        => Extruded(session, name, length, Datums.XZ.Id, corners);
+
+    private static async Task<(Guid Body, List<string> Faces)> Extruded(DocumentSession session, string name, double length, Guid plane, params (double X, double Y)[] corners)
+    {
+        var sketch = await Made(session, new CreateSketchCommand { DatumId = plane }, "sketchId");
         var points = new List<Guid>();
         foreach (var (x, z) in corners)
             points.Add(await Made(session, new AddSketchPointCommand { SketchId = sketch, X = x, Y = z }, "pointId"));

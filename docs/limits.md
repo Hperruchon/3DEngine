@@ -62,7 +62,12 @@ is the one of the whole part. A part that is made of pieces, a part with a hole 
 An order does not move a part. Only three sizes with no part in hand, as « 100 x 60 x 30 », make one: a box. An order that also changes another part, as a copy, asks first. A size of a sketch that has two equal sides, an angle or a similar link asks first too, and so does a number with no unit just after the name of the part, as « socle 3 plus large ». The field is absent on a phone on its side, on a large upright display, in the spaces Animer and Fabriquer of a phone, and while a card or a list is open.
 Nobody tried it with the keyboard of a phone. A slow assistant order and its « Proposition » wait for row B16.2.
 
-A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.10 to B2.15 replace them.
+A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.12 to B2.15 replace them.
+
+The start sheet has two examples: a linear axis and an arm of two pivots. The box with a lid waits for row B5.3. The examples have no motor, and only their joints place their parts.
+A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
+needs the choice of the plane. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
+« Ouvrir un fichier » opens a project. An STL file enters by the command field and by the command line, because the owner asked for two actions (ADR-0224).
 
 "Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
 window does not show the steps of a body until row B2.18. Nobody has tried the ring and its times on a phone.

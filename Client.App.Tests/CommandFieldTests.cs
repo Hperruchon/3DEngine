@@ -132,7 +132,7 @@ public sealed class CommandFieldTests
 
         Assert.Equal(names[0].Length, names[1].Length);
         Assert.All(names[0].Concat(names[1]), name => Assert.True(name.Length > 0 && !name.Contains('.'), name));
-        Assert.Empty(names[0].Intersect(names[1]).Except(["Extrusion", "Images", "Dimensions", "Animation"]));
+        Assert.Empty(names[0].Intersect(names[1]).Except(["Extrusion", "Rectangle", "Images", "Dimensions", "Animation"]));
     }
 
     // The pictures of the row: the line under the name of the project, the open list of the checks, and the field with an order.

@@ -262,7 +262,7 @@ public sealed class ResponsiveLayoutTests
             : null;
         if (state == State.Home)
         {
-            ui.ShowHome(["entry-hall-shelf", "bracket"]);
+            ui.Pieces.StartSheet.Show(["entry-hall-shelf", "bracket"], projects: true);
             selection = null;
         }
         if (state == State.Sketch)

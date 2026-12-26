@@ -124,7 +124,7 @@ internal sealed unsafe partial class WindowUi
     {
         // ADR-0168 item 6 (TASK-0408, finding V195 of the codebase review of 2026-11-18): the keys of the pad rest while the home
         // screen shows.
-        if (_sheetPad is not { } pad || _textActive || _home is not null)
+        if (_sheetPad is not { } pad || _textActive || Pieces.StartSheet.Page)
             return;
         foreach (var sample in samples)
         {

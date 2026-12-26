@@ -36,7 +36,6 @@ Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
 Client.App.ISessionHost.Listeners : used by row B2.13
 Client.App.SolidTexts : used by row S8.11
-Client.App.StepTexts.Undo : used by row B2.18
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, string, System.Threading.CancellationToken)
@@ -98,7 +97,6 @@ Client.App.Ui.WindowUi.PreviewTexts
 Client.App.Ui.WindowUi.ProposalCovers
 Client.App.Ui.WindowUi.ProposalTexts
 Client.App.Ui.WindowUi.ProposalWords
-Client.App.Ui.WindowUi.QuestionShown
 Client.App.Ui.WindowUi.RowHeight
 Client.App.Ui.WindowUi.RowProposals
 Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)
