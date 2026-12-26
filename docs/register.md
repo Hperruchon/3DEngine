@@ -54,7 +54,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0116 |
 | R-0300 to R-0499 | S | R-0300 |
-| R-0500 to R-0699 | B2 | R-0500 |
+| R-0500 to R-0699 | B2 | R-0501 |
 | R-0700 to R-0899 | S2 | R-0702 |
 
 ## Default lifetimes

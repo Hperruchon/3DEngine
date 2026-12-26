@@ -1,7 +1,7 @@
 ---
 id: 0680
 title: The proposal of the assistant and its preview in the new window
-status: Active
+status: Done
 phase: B2.13
 opened: 2026-12-26
 depends-on: [0679]
@@ -134,7 +134,7 @@ The older window drew a proposal as an arc around the part, in English. A card c
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.752
 
 ## Method
 
