@@ -57,11 +57,11 @@ public static class FuseCheck
     public static Verdict DistanceToSource(double millimetres, bool inAClosedBox) => CircuitChecks.AtMost(millimetres, NearSource) ? Verdict.Good
         : inAClosedBox && CircuitChecks.AtMost(millimetres, NearSourceInABox) ? Verdict.Depends : Verdict.Refused;
 
-    // Test 1: the normal current, as root mean square.
+    // Test 1: the normal current, as root mean square. Its sign is only its direction.
     public static Verdict NormalCurrent(IReadOnlyList<FuseModel> models, double amps, double air) => EachModel(models, fuse
         => InAir(fuse, air) is not { } limit ? Verdict.NotVerified
-            : CircuitChecks.AtMost(amps, GoodPart * limit.Low) ? Verdict.Good
-            : !CircuitChecks.AtMost(amps, RefusedPart * limit.High) ? Verdict.Refused : Verdict.Depends);
+            : CircuitChecks.AtMost(Math.Abs(amps), GoodPart * limit.Low) ? Verdict.Good
+            : !CircuitChecks.AtMost(Math.Abs(amps), RefusedPart * limit.High) ? Verdict.Refused : Verdict.Depends);
 
     // The largest long current in this air. Between two rows of the sheet, the true one is between their two numbers. Null above the last row.
     private static (double Low, double High)? InAir(FuseModel fuse, double air)
@@ -117,9 +117,9 @@ public static class FuseCheck
     }
 
     // Tests 3 and 4: a short circuit gives a current from the lowest to the highest one, and the fuse must open before the wire is damaged. "Good": it does
-    // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time.
+    // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time. The two currents are sizes.
     public static Verdict ShortCircuit(IReadOnlyList<FuseModel> models, double lowestAmps, double highestAmps, Func<double, double> secondsOfWire, Func<double, Verdict> supportsLong)
-        => !CircuitChecks.AtMost(lowestAmps, highestAmps) ? throw new ArgumentException("The lowest current is above the highest one.") : EachModel(models, fuse =>
+        => !(lowestAmps >= 0 && CircuitChecks.AtMost(lowestAmps, highestAmps)) ? throw new ArgumentException("The lowest current is below 0 or above the highest one.") : EachModel(models, fuse =>
         {
             var (isGood, isRefused) = (true, true);
             for (var i = -1; i < fuse.Rows.Count; i++)
@@ -143,7 +143,7 @@ public static class FuseCheck
 
     // Test 5: the full voltage. Test 6: the largest current that a short circuit can give.
     public static Verdict Opens(IReadOnlyList<FuseModel> models, double fullVolts, double highestAmps) => EachModel(models, fuse
-        => CircuitChecks.AtMost(fullVolts, fuse.MostVolts) && CircuitChecks.AtMost(highestAmps, fuse.BreakingAmps) ? Verdict.Good : Verdict.Refused);
+        => CircuitChecks.AtMost(Math.Abs(fullVolts), fuse.MostVolts) && CircuitChecks.AtMost(Math.Abs(highestAmps), fuse.BreakingAmps) ? Verdict.Good : Verdict.Refused);
 
     private static Verdict EachModel(IReadOnlyList<FuseModel> models, Func<FuseModel, Verdict> word)
     {

@@ -1,0 +1,60 @@
+---
+id: 1681
+title: The list of connections, the ready-made cable and « Corriger »
+status: Active
+phase: S5.10
+opened: 2026-12-26
+depends-on: [1679]
+governed-by: [0289, 0614, 0812, 0824]
+writes:
+  create:
+    - tasks/TASK-1681-the-list-of-connections-and-correct.md
+    - Client.App/**
+    - Client.App.Tests/**
+    - Design.Core/Wiring/**
+    - Design.Tests/Wiring/**
+  modify:
+    - tasks/TASK-1681-the-list-of-connections-and-correct.md
+    - Client.App/**
+    - Client.App.Tests/**
+    - Design.Core/Wiring/**
+    - Design.Electric/**
+    - Design.Tests/Electric/ProtectionTests.cs
+    - Design.Tests/Wiring/**
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/**
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Electric/Cases/**
+---
+
+# TASK-1681 — The list of connections, the ready-made cable and « Corriger »
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Goal
+
+Row S5.10 of `docs/design/order.md`. The tool « Câbler » lists the connections, connects a ready-made cable, and proposes corrections on request. Finding E294 is corrected first.
+
+## Scope (out)
+
+- The slower motion of « Corriger » (E7), and the wiring picture (E4).
+
+## Acceptance criteria
+
+- [x] E294: exchanged sides or a negative current never give "good".
+- [ ] Cases 9, 13, 20 and 27 show the right word at the right place in the window.
+- [ ] « Corriger » shows at most three corrections, each with its words before and after. None adds a refusal.
+
+## Progress
+
+- 2026-12-26: E294 is corrected in the pins, the fuse and the heat of a wire, and also in two more tests of the fuse with the same fault.
+
+## Outcome
+
+Status: Active
+
+## Method
+
+- Mechanical: one table holds the inputs of E294 and the same numbers in order. One planted fault: the direction of a current is forgotten, and the table fails.
