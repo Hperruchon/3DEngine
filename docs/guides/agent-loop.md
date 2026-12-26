@@ -213,8 +213,11 @@ refused, or an answer does not have its shape, the test fails.
   `ratioBottom` for a pivot. `GetMotors`, `GetSprings` and `GetTransmissions` give a `word`, never `good`, and `reasons` (ADR-0807).
 - **Say what an electric part is.** Add its sheet with `AddDataSheet`: the family is `component`, and the kind is one of `motor`, `servo`, `stepper`, `battery`, `supply`, `regulator`,
   `driver`, `card`, `sensor`, `switch`, `fuse`, `wire`, `cable` or `connector`. The sheet can have `connectors`, `pins`, `links`, and for a fuse `tables`. Each number needs its `state` and its
-  `source`. Leave out a number that you do not know: do not write a typical one. `AddComponent` takes `name`, `sheetId` and an optional `bodyId`. `SetComponentSetting` takes `key` ("address",
+  `source`. Leave out a number that you do not know: do not write a typical one. `AddComponent` takes `name` and `sheetId`. Leave out its `bodyId`: a body that it gets there keeps its role, so it can be printed. Use `GetComponentBodySteps` for the body. `SetComponentSetting` takes `key` ("address",
   "rowVolts" or "jumper") and `value`. For a motor, give the `componentId` in `AddMotor`: the two have one sheet. `SetMotor` keeps this part, and `SetComponentSheet` changes the sheet of the two. `GetComponents` says if a body is absent. A copy of a body has no part (ADR-0812).
+- **Give an electric part its body.** Ask `GetComponentBodySteps` with `componentId`, and put its `steps` in one proposal as they are, before each other command. The body comes from the list
+  `shape` of the sheet, with its frame at the origin of the project: then move it. For a shape that the person drew or imported, give its `bodyId` too. The query gives the role `context`, so
+  the part is never printed. `oldBodyId` is the body that the part had. It keeps its role, so it is printed if its role is `print`: ask the person if you can remove it. For more than 16 steps, use the fork (ADR-0409).
 - **Join the electric parts.** `ConnectPins` takes `componentA`, `pinA`, `componentB`, `pinB` and `carrier` ("wire" or "plug"). For a wire, give `wireSheetId` and `lengthMillimetres` if you
   know them. `ConnectPlugs` joins two connectors with a cable: give `connectorA`, `connectorB` and `cableSheetId`. If the sheet has no map of its pins, ask the person and give `pinMap`,
   as "1-3, 2-2, 3-1". `SetConnection` replaces each value, so give all of them. `ConfirmPinOrder` is for a person who looked at the plug: do not call it for a person who did not look.

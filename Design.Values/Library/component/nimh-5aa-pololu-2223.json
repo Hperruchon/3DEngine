@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "battery",
   "key": "nimh-5aa-pololu-2223",
-  "version": 1,
+  "version": 2,
   "name": "Battery of 5 AA cells, NiMH, 6 V, 2200 mAh",
   "maker": "Pololu",
   "reference": "2223",
@@ -23,6 +23,9 @@
     {"id":"plus","role":"plus"},
     {"id":"minus","role":"minus"},
     {"id":"free","role":"none"}
+  ],
+  "shape": [
+    {"form":"box","x":"0","y":"0","z":"0","sizeX":"72","sizeY":"15","sizeZ":"51","state":"sheet","source":"Page of the shop, item 2223. Printed 72 x 15 x 51 mm. The page does not name the axes. Two agents read this size. No cable and no plug."}
   ],
   "sources": [
     {"title":"Page of the shop, item 2223. It does not print the order of the pins, so one reader only has his name here","link":"https://www.pololu.com/product/2223","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26"}

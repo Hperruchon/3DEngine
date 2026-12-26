@@ -73,6 +73,14 @@ public sealed class ComponentSheetTests
         Assert.Equal(hash, Read(Sheet("card", Parts.Replace("3.60", "3.6", StringComparison.Ordinal).Replace("\"2.0\"", "\"2\"", StringComparison.Ordinal))).Hash);
         Assert.NotEqual(hash, Read(Sheet("card", Parts.Replace("3.60", "3.61", StringComparison.Ordinal))).Hash);
         Assert.NotEqual(hash, Read(Sheet("card", Parts.Replace("\"removable\":true", "\"removable\":false", StringComparison.Ordinal))).Hash);
+
+        // The sizes of a shape too (ADR-0409 item 1).
+        static string Shape(string size) => Sheet("card", $$"""
+            "shape":[{"form":"box","x":"0","y":"-1.50","z":"0","sizeX":"{{size}}","sizeY":"2","sizeZ":"3",{{Known}}}]
+            """);
+        Assert.Equal(Read(Shape("5.0")).Hash, Read(Shape("5")).Hash);
+        Assert.NotEqual(Read(Shape("5.1")).Hash, Read(Shape("5")).Hash);
+        Assert.Equal(("5.0", "-1.50"), (Read(Shape("5.0")).Parts.Shape[0].SizeX, Read(Shape("5.0")).Parts.Shape[0].Y));
     }
 
     // Each kind has its keys. One value of each kind, and one key of another kind.
@@ -96,7 +104,17 @@ public sealed class ComponentSheetTests
 
     [Theory]
     [InlineData("resistor", "", "'resistor' of a component is not in the list")]
-    [InlineData("connector", "\"shape\":[]", "'shape'")]
+    [InlineData("connector", "\"position\":[]", "'position'")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"ball\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeY\":\"2\",\"sizeZ\":\"3\",\"state\":\"sheet\",\"source\":\"x\"}]", "the form 'ball'")]
+    [InlineData("connector", "\"shape\":[\"box\"]", "the form ''")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeZ\":\"3\",\"state\":\"sheet\",\"source\":\"x\"}]", "needs the member 'sizeY'")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeY\":\"0\",\"sizeZ\":\"3\",\"state\":\"sheet\",\"source\":\"x\"}]", "'sizeY'")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeY\":\"2\",\"sizeZ\":\"3\",\"state\":\"sheet\",\"source\":\"x\",\"diameter\":\"4\"}]", "'diameter'")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeY\":\"2\",\"sizeZ\":\"3\",\"state\":\"sheet\"}]", "source")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeY\":\"2\",\"sizeZ\":\"3\",\"state\":\"unknown\",\"source\":\"x\"}]", "'unknown' has no number")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"cylinder\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"axis\":\"w\",\"diameter\":\"1\",\"height\":\"2\",\"state\":\"sheet\",\"source\":\"x\"}]", "the axis 'w'")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"1\",\"sizeY\":\"2\",\"sizeZ\":\"3\",\"state\":\"sheet\",\"source\":\"x\"},{\"form\":\"hole\",\"x\":\"0\",\"y\":\"0\",\"axis\":\"z\",\"diameter\":\"1\",\"state\":\"sheet\",\"source\":\"x\",\"z\":\"1\"}]", "'z'")]
+    [InlineData("connector", "\"shape\":[{\"form\":\"hole\",\"x\":\"0\",\"y\":\"0\",\"axis\":\"z\",\"diameter\":\"1\",\"state\":\"sheet\",\"source\":\"x\"}]", "no box and no cylinder")]
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"plus\",\"ampMax\":\"1\"}]", "'ampMax'")]
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"signal\"}]", "the role 'signal'")]
     [InlineData("connector", "\"pins\":[{\"role\":\"plus\"}]", "'id' is absent")]

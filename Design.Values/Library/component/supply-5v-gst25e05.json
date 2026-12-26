@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "supply",
   "key": "supply-5v-gst25e05",
-  "version": 1,
+  "version": 2,
   "name": "Adapter 5 V, 4.0 A",
   "maker": "MEAN WELL",
   "reference": "GST25E05-P1J",
@@ -21,6 +21,9 @@
   "pins": [
     {"id":"plus","name":"Centre","role":"plus"},
     {"id":"minus","name":"Outside","role":"minus"}
+  ],
+  "shape": [
+    {"form":"box","x":"0","y":"0","z":"0","sizeX":"79","sizeY":"54","sizeZ":"33","state":"sheet","source":"Data sheet of the GST25E series, 2024-10-30, page 2. Printed 79 x 54 x 33 mm (L x W x H), each one with an error of 1 mm. The case only: the pins for the wall and the cable are not in it."}
   ],
   "sources": [
     {"title":"Data sheet of the GST25E series, 2024-10-30","link":"https://meanwellaustralia.com.au/sites/default/files/2024-11/MEAN%20WELL%20GST25E%20Data%20Sheet.pdf","date":"2026-12-26","sha256":"7860609d548254f5382e8fc8f2808d0ba5120faaf3211b6e9bfa29ecbebee99f","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}

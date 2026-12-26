@@ -64,6 +64,7 @@ sooner. A body near the machine that no joint holds gives "pas vérifié", also 
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
 It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
+The body of an electric part from its sheet is the outside block that the maker prints. The source of each form says what is not in it, such as a cable, a plug or an ear. A clearance with it does not see these things. Its role is `context`, so its mass is not in the mass of a machine, and the stance then says at best "depends". A part of the library whose maker prints no size has no body.
 The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.

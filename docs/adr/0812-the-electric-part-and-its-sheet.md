@@ -7,7 +7,7 @@ date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0604', '0807']
-amended-by: ['0813']
+amended-by: ['0813', '0409']
 enforced-by: Design.Tests/Components/ComponentRecordTests.cs
 notes: Row S5.5, TASK-1634. It adds one record and one optional field to Design.Contracts, so another agent reviews it (ADR-0289).
 ---
@@ -41,7 +41,7 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
    absent, and no typical one takes its place. A table is for a fuse only. A line of these lists has no command: a new version of the sheet and `SetComponentSheet` change it.
    A cable says its pins in `links` or in the text `pinMap`, and not in the two. Two keys that contradict each other, such as an empty battery with more volts than a
    full one, are not refused: S5.6 must answer "not-verified" for them.
-   The members of the shape are refused until S5.11 and S5.12, and the parts of a board until S9.5, because nothing reads them.
+   The shape is there since ADR-0409. The place of a plug is refused until S5.12, and the parts of a board until S9.5, because nothing reads them.
 6. **Question.** `GetComponents` gives each part, its sheet with the lists, its living body and its motor. It gives no word: the word comes with S5.6.
 
 ## Consequences
@@ -60,3 +60,4 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
 
 - 2026-12-26 · TASK-1634 · Written during the run (ADR-0289), and accepted by another agent. Its review changed item 3 (`SetMotor` keeps the part) and item 5 (`pinMap`, the addresses).
 - 2026-12-26 · TASK-1635 · ADR-0813 amends item 1: `RemoveComponent` also removes the connections of the part and names them.
+- 2026-12-26 · TASK-0825 · ADR-0409 amends item 5: a sheet can have the list `shape`.

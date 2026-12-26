@@ -1698,3 +1698,14 @@ The test compares all three buttons on the same proposal at 1440 × 900 and 384 
 With one line kept, the four counts moved the buttons down 20 pixels on the computer. A long error moved them down 40 pixels.
 Codex wrote the change. The review by Claude found two faults: a warning of more than one line, and the details open. Both are cases of the test.
 The local build and the 81 tests of the proposal and its preview pass. Nobody looked at the card on a screen. A card with no free room above still takes another place.
+
+## v0.778 — The sheet of an electric part gives its body (S5.11, TASK-0825)
+
+The sheet of an electric part can have the list `shape`: boxes, cylinders and holes, in mm (ADR-0409, which amends ADR-0812). `GetComponentBodySteps` gives the commands of the body for
+one proposal, which is one step of undo. The body has the role `context`, so the print export does not hold it. A real shape can take its place, and the wires stay.
+
+Eight parts of the library have a shape: the three STS3215, the XL330, the 5 V regulator, the battery pack and the two adapters. Two agents read each size, and the test compares them.
+The Pico H, the board TB6612 and the switch D2F have none: two readers did not find a printed height for them.
+
+Not there: a body that `AddComponent` gets keeps its role and can be printed, as the guide says. The mass of a body with the role `context` is not in the mass of a machine.
+Android : pas encore vérifié. The fork with more than 16 steps was not run. Nothing is in the window yet (S5.8).

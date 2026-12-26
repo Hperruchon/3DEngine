@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "regulator",
   "key": "regulator-5v-d24v50f5",
-  "version": 1,
+  "version": 2,
   "name": "Regulator 5 V, 5 A, D24V50F5",
   "maker": "Pololu",
   "reference": "2851",
@@ -22,6 +22,9 @@
     {"id":"gnd1","name":"GND","role":"minus"},
     {"id":"gnd2","name":"GND","role":"minus"},
     {"id":"vout","name":"VOUT","role":"plusOut"}
+  ],
+  "shape": [
+    {"form":"box","x":"0","y":"0","z":"0","sizeX":"20.3","sizeY":"17.8","sizeZ":"8.8","state":"sheet","source":"Page of the maker, item 2851. Printed 17.8 mm x 20.3 mm x 8.8 mm. No header pins and no hole."}
   ],
   "sources": [
     {"title":"Page of the maker, item 2851","link":"https://www.pololu.com/product/2851","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}

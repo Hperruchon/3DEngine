@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "servo",
   "key": "sts3215-12v",
-  "version": 2,
+  "version": 3,
   "name": "Servo STS3215, 12 V (C018, 1/345)",
   "maker": "FEETECH",
   "reference": "ST-3215-C018",
@@ -35,6 +35,9 @@
     {"id":"gnd","number":"1","name":"GND","role":"minus"},
     {"id":"vcc","number":"2","name":"VCC","role":"plus"},
     {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known."}
+  ],
+  "shape": [
+    {"form":"box","x":"0","y":"0","z":"0","sizeX":"45.23","sizeY":"24.73","sizeZ":"36.5","state":"sheet","source":"Specification ST-3215-C018, A/0, 2023-07-20, page 6, the drawing. The largest sizes that it prints: 36.5 is along the shaft, with the spline and the boss at the back. The table of page 4 prints 45.2 x 24.7 x 35. No horn, no cable and no screw hole."}
   ],
   "sources": [
     {"title":"Product specification ST-3215-C018, edition A/0, 2023-07-20, in the original of the maker","link":"https://www.feetechrc.com/Data/feetechrc/upload/file/20260622/6391772519923113075854851.pdf","date":"2026-12-25","sha256":"d0a735a8ddc23585dd7fef40bf7ed87359b6234436103e00bb6e992b5ffe9f39","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25","readerB":"second agent, 2026-12-25"},

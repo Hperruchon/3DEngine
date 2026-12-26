@@ -6,7 +6,7 @@ using Design.Values;
 namespace Design.Core.Data;
 
 // ADR-0812 item 5 (row S5.5, TASK-1634): the reader of the connectors, the pins, the links and the tables of the sheet of a component. It refuses each thing that it
-// does not know, as DataSheetText does. The members of the shape come with the row that reads them (S5.11 and S5.12), so they are refused now.
+// does not know, as DataSheetText does. ADR-0409 item 1 (row S5.11, TASK-0825) adds the shape. The place of a plug comes with S5.12, so it is refused now.
 internal static class ComponentParts
 {
     public const int LastAddress = 1023;
@@ -17,7 +17,10 @@ internal static class ComponentParts
     private const string LinkList = "links";
     private const string TableList = "tables";
 
-    public static readonly string[] Members = [ConnectorList, PinList, LinkList, TableList];
+    private const string ShapeList = "shape";
+    private const int MostForms = 40;
+
+    public static readonly string[] Members = [ConnectorList, PinList, LinkList, TableList, ShapeList];
 
     private static readonly Dictionary<string, DataKeys.Rule> PinNumbers = new(StringComparer.Ordinal)
     {
@@ -36,14 +39,28 @@ internal static class ComponentParts
 
     private static readonly Dictionary<string, DataKeys.Rule> LinkNumbers = new(StringComparer.Ordinal) { ["ohm"] = new("ohm", DataKeys.Range.ZeroOrMore), ["ampMax"] = new("A") };
 
+    private static readonly Dictionary<string, DataKeys.Rule> FormNumbers = new(StringComparer.Ordinal)
+    {
+        ["x"] = new("mm", DataKeys.Range.Each),
+        ["y"] = new("mm", DataKeys.Range.Each),
+        ["z"] = new("mm", DataKeys.Range.Each),
+        ["sizeX"] = new("mm"),
+        ["sizeY"] = new("mm"),
+        ["sizeZ"] = new("mm"),
+        ["diameter"] = new("mm"),
+        ["height"] = new("mm"),
+    };
+
     // Each number of the lists. Two texts of one number give one canonical text of the sheet.
-    public static readonly string[] NumberMembers = [.. PinNumbers.Keys, .. ConnectorNumbers.Keys, .. LinkNumbers.Keys, "rows"];
+    public static readonly string[] NumberMembers = [.. PinNumbers.Keys, .. ConnectorNumbers.Keys, .. LinkNumbers.Keys, .. FormNumbers.Keys, "rows"];
 
     private static readonly string[] ConnectorMembers = ["id", "name", "family", "pinIds", "viewSide", .. ConnectorNumbers.Keys, "removable", "state", "source"];
 
     private static readonly string[] PinMembers = ["id", "number", "name", "role", "connectorId", .. PinNumbers.Keys, "addressDefault", "addressChoices", "state", "source"];
 
     private static readonly string[] LinkMembers = ["fromPin", "toPin", .. LinkNumbers.Keys, "state", "source"];
+
+    private static readonly string[] Axes = ["x", "y", "z"];
 
     private static readonly string[] TableMembers = ["key", "columns", "rows", "state", "source"];
 
@@ -114,7 +131,12 @@ internal static class ComponentParts
         Once(links.Select(link => string.CompareOrdinal(link.FromPin, link.ToPin) < 0 ? $"{link.FromPin}' to '{link.ToPin}" : $"{link.ToPin}' to '{link.FromPin}"), "link");
         var tables = Items(root, TableList, lines, (item, place) => Table(item, place, kind));
         Once(tables.Select(table => table.Key), "table");
-        return new(connectors, [.. pins.Select(pin => pin with { ConnectorId = plugOf.GetValueOrDefault(pin.Id) })], links, tables);
+        var shape = Items(root, ShapeList, lines, Form);
+        if (shape.Count > MostForms)
+            throw Fault($"The shape has {shape.Count} forms, and {MostForms} is the limit");
+        if (shape.Count > 0 && shape.All(form => form.Form == SheetForm.Hole))
+            throw Fault("The shape has holes, and no box and no cylinder that they go through");
+        return new(connectors, [.. pins.Select(pin => pin with { ConnectorId = plugOf.GetValueOrDefault(pin.Id) })], links, tables, shape);
 
         void Known(string pin, string owner)
         {
@@ -166,6 +188,27 @@ internal static class ComponentParts
         string? Of(string name) => DataSheetText.Text(item, name, place);
         Numbers(item, place, LinkNumbers);
         return new(Identity(item, "fromPin", place), Identity(item, "toPin", place), Of("ohm"), Of("ampMax"), Of("state"), Of("source"));
+    }
+
+    // A form has each of its numbers: a shape with a missing size is not a shape, and nothing guesses the size.
+    private static SheetForm Form(JsonElement item, string place)
+    {
+        string? Of(string name) => DataSheetText.Text(item, name, place);
+        var form = item.ValueKind == JsonValueKind.Object ? Of("form") : null;
+        string[] needed = form switch
+        {
+            SheetForm.Box => ["x", "y", "z", "sizeX", "sizeY", "sizeZ"],
+            SheetForm.Cylinder => ["x", "y", "z", "axis", "diameter", "height"],
+            SheetForm.Hole => [.. Axes.Where(axis => axis != Of("axis")), "axis", "diameter"],
+            _ => throw Fault($"{place}: the form '{form}' is not in the list: {SheetForm.Box}, {SheetForm.Cylinder}, {SheetForm.Hole}"),
+        };
+        if (form != SheetForm.Box && !Axes.Contains(Of("axis")))
+            throw Fault($"{place}: the axis '{Of("axis")}' is not in the list: {string.Join(", ", Axes)}");
+        DataSheetText.Members(item, ["form", .. needed, "state", "source"], place);
+        if (needed.FirstOrDefault(name => string.IsNullOrEmpty(Of(name))) is { } absent)
+            throw Fault($"{place}: a {form} needs the member '{absent}'");
+        Numbers(item, place, FormNumbers);
+        return new(form, Of("x"), Of("y"), Of("z"), Of("sizeX"), Of("sizeY"), Of("sizeZ"), Of("axis"), Of("diameter"), Of("height"), Of("state")!, Of("source")!);
     }
 
     // The numbers of a motor are values with their voltage as the condition, so a motor has no table: a number has one place.
