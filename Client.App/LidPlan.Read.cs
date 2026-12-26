@@ -11,13 +11,15 @@ namespace Client.App;
 // Row B5.3 (TASK-0685): the box and the lid of a part, from the steps, the fits and the joints of the document.
 internal sealed partial record LidPlan
 {
-    private const string LidKind = "CreateLid", CutKind = "CutForLid", HollowKind = "HollowBody";
+    private const string LidKind = "CreateLid", CutKind = "CutForLid";
+
+    internal const string HollowKind = "HollowBody";
 
     // The plan of a part, or of the part that a step became. It is null for a part that comes from no box. A tap on the lid or on the pin gives the plan of their box.
     public static LidPlan? Read(DocumentSession session, Guid body)
     {
         ArgumentNullException.ThrowIfNull(session);
-        var rows = session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features.ToDictionary(row => row.FeatureId) ?? [];
+        var rows = Rows(session);
         var (hollows, cuts, moves, places) = session.Read((document, _) =>
         {
             var steps = FeatureList.Of(document);
@@ -127,8 +129,11 @@ internal sealed partial record LidPlan
         Along = y > x ? 1 : 0,
     };
 
+    internal static Dictionary<Guid, FeatureInfo> Rows(DocumentSession session)
+        => session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features.ToDictionary(row => row.FeatureId) ?? [];
+
     // The steps of a part, from its last one to the first.
-    private static List<FeatureInfo> Chain(Dictionary<Guid, FeatureInfo> rows, Guid body)
+    internal static List<FeatureInfo> Chain(Dictionary<Guid, FeatureInfo> rows, Guid body)
     {
         var chain = new List<FeatureInfo>();
         for (var id = body; rows.TryGetValue(id, out var row) && !chain.Contains(row); id = row.Inputs[0])
@@ -142,7 +147,7 @@ internal sealed partial record LidPlan
     }
 
     // The live body that a step became.
-    private static Guid End(Dictionary<Guid, FeatureInfo> rows, Guid step)
+    internal static Guid End(Dictionary<Guid, FeatureInfo> rows, Guid step)
     {
         for (var i = 0; i < rows.Count && rows.TryGetValue(step, out var row) && row.ConsumedBy is { } next; i++)
             step = next;

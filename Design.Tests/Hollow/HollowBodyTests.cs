@@ -510,4 +510,112 @@ public sealed class HollowBodyTests
 
         return seen.Count == parts.Count ? parts.Values.Sum() : null;
     }
+
+    private static SetHollowCommand Change(Guid hollow, double thickness, string keep, string open = "+z")
+        => new() { HollowId = hollow, Thickness = thickness, OpenFaces = open, Keep = keep };
+
+    // Row B4.4 (ADR-0314): the flat cases of a change, each with its undo and its redo.
+    [NativeManifoldTheory]
+    [InlineData("HOL-C01", 3)]
+    [InlineData("HOL-C02", 3)]
+    [InlineData("HOL-C06", 32)]
+    [InlineData("HOL-C07", 0)]
+    [InlineData("HOL-C08", 0)]
+    [InlineData("HOL-C10", 2)]
+    public async Task A_Change_Gives_The_Shape_Of_The_Case(string id, double wall)
+    {
+        using var objects = new PlantedObjects();
+        var given = Case(Hollow["changes"]!, id);
+        var typed = id == "HOL-C10";
+        var start = typed ? null : Case(Hollow["cases"]!, (string)given["start"]!);
+        var first = start is null ? await objects.Made(Box(100, 60, 30)) : await Body(objects, start);
+        var made = start is null ? new HollowBodyCommand { BodyId = first, Thickness = 2, OpenFaces = "+z", Keep = HollowBodyCommand.Outside } : Command(first, start);
+        var body = await objects.Made(made);
+        var before = await Volume(objects.Session, body);
+        if (typed)
+            Assert.Equal((double)given["before"]!["volume"]!, before, Near);
+        var keep = typed ? HollowBodyCommand.Inside : made.Keep;
+        Command change = wall == 0 ? new RemoveFeatureCommand { FeatureId = body } : Change(body, wall, keep);
+        if (given["code"] is { } code)
+        {
+            Assert.Equal((string)code!, (await objects.Session.Apply(change)).Error?.Code);
+            Assert.Equal((double)given["shownVolume"]!, await Volume(objects.Session, body), Near);
+            return;
+        }
+
+        await Applied(objects.Session, change);
+        await AssertShape(objects, given, first, body, keep == HollowBodyCommand.Inside);
+        await Applied(objects.Session, new UndoCommand());
+        Assert.Equal(before, await Volume(objects.Session, body), Near);
+        await Applied(objects.Session, new RedoCommand());
+        await AssertShape(objects, given, first, body, keep == HollowBodyCommand.Inside);
+        if (wall == 0)
+            return;
+        var row = (await objects.Asked<FeaturesInfo>(new GetFeaturesQuery())).Features.Single(item => item.FeatureId == body);
+        Assert.Equal((wall, "+z", keep), (row.Values!["thickness"], row.Choices!["openFaces"], row.Choices["keep"]));
+    }
+
+    // The second way: a chain of changes ends at the solid of a new hollow with the last values, and a refused change moves nothing.
+    [NativeManifoldFact]
+    public async Task A_Chain_Of_Changes_Is_A_New_Hollow()
+    {
+        var random = new Random(4404);
+        string[] faces = ["+x", "-x", "+y", "-y", "+z", "-z"];
+        using var objects = new PlantedObjects();
+        var body = await objects.Made(new HollowBodyCommand { BodyId = await objects.Made(Box(10, 8, 6)), Thickness = 1, OpenFaces = "+z", Keep = HollowBodyCommand.Outside });
+        for (var i = 0; i < 25; i++)
+        {
+            var open = string.Join('|', faces.Where(_ => random.Next(3) == 0));
+            var (wall, keep) = (random.Next(1, 14) / 4.0, random.Next(2) == 0 ? HollowBodyCommand.Inside : HollowBodyCommand.Outside);
+            var last = await Volume(objects.Session, body);
+            var set = await objects.Session.Apply(Change(body, wall, keep, open));
+            var name = Guid.NewGuid();
+            var fresh = await objects.Session.Apply(new HollowBodyCommand { CommandId = name, BodyId = await objects.Made(Box(10, 8, 6)), Thickness = wall, OpenFaces = open, Keep = keep });
+            Assert.Equal((fresh.Status, fresh.Error?.Code), (set.Status, set.Error?.Code));
+            Assert.Equal(set.Status == CommandStatus.Applied ? await Volume(objects.Session, name) : last, await Volume(objects.Session, body), Near);
+        }
+    }
+
+    // ADR-0314 items 3 and 4: a later step or a record that would read another face stops the change, a lid follows, and a later step that cannot follow gets the fault.
+    [NativeManifoldTheory]
+    [InlineData("round", 2, "outside", "inside", "+z", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("round", 1, "outside", "outside", "+z", null)]
+    [InlineData("record", 2, "outside", "inside", "+z", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("record", 2, "inside", "inside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("record", 1, "outside", "outside", "+z", null)]
+    [InlineData("move", 2, "outside", "inside", "+z", null)]
+    [InlineData("datum", 2, "outside", "inside", "+z", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("datum", 1, "outside", "outside", "+z", null)]
+    [InlineData("mirror", 2, "outside", "inside", "+z", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("mirror", 1, "outside", "outside", "+z", null)]
+    [InlineData("record", 2, "outside", "outside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("hole", 2, "outside", "outside", "+z|+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("rim", 2, "outside", "outside", "+x", "E-FEATURE-NOT-REMOVABLE")]
+    [InlineData("before", 2, "outside", "inside", "+z", null)]
+    [InlineData("hole", 1.5, "outside", "outside", "+z|-x", null)]
+    public async Task A_Reader_Of_A_Face_Never_Reads_Another_One(string later, double wall, string start, string keep, string open, string? code)
+    {
+        using var objects = new PlantedObjects();
+        var box = await objects.Made(Box(40, 30, 20));
+        if (later == "before")
+            await objects.Made(new CreateDatumCommand { FeatureId = box, Element = "+x" }, "datumId");
+        var body = await objects.Made(new HollowBodyCommand { BodyId = box, Thickness = 2, OpenFaces = later == "rim" ? "+z|+x" : "+z", Keep = start });
+        var live = body;
+        if (later == "round")
+            live = await objects.Made(new RoundEdgesCommand { BodyId = body, Edges = $"face:{box}:+x,face:{box}:+y", Radius = 0.5 });
+        else if (later == "move")
+            live = await objects.Moved(body, 5, 0, 0);
+        else if (later == "hole")
+            live = await objects.Made(new HoleCommand { BodyId = body, FeatureId = box, Element = "+x", X = 20, Y = 0, Z = 0, Diameter = 4, Depth = 1 });
+        else if (later == "mirror")
+            await objects.Made(new MirrorBodyCommand { BodyId = body, Mode = "new", FeatureId = box, Element = "+x" });
+        else if (later == "datum")
+            await objects.Made(new CreateDatumCommand { FeatureId = box, Element = "+x" }, "datumId");
+        else if (later != "before")
+            await objects.Made(new AddRequirementCommand { Text = "flat", Value = 1, Unit = "mm", Status = "to-verify", References = $"face:{box}:{(later == "rim" ? "+z" : "+x")}" }, "requirementId");
+        var result = await objects.Session.Apply(Change(body, wall, keep, open));
+        var fault = await objects.Session.Read((document, _) => document.Bodies.Single(item => item.Handle.Id == live).Fault?.Code);
+        Assert.Equal(code, result.Error?.Code ?? fault);
+        Assert.Equal(code?[0] == 'E', result.Status == CommandStatus.Rejected);
+    }
 }

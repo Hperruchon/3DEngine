@@ -111,6 +111,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 commands.Add((ImageControls.ImagesName, pieces.ImageControls.OpenImages));
             foreach (var (label, datum) in NewSketchButtons)
                 commands.Add((label, () => actions.Add(new NewSketchAction(datum))));
+            commands.Add((_texts.Get("tool.wire"), () => pieces.WiringTool.Toggle(selection)));
             commands.Add((SketchOnFaceLabel, () => actions.Add(new SketchOnFaceAction())));
             commands.Add((DimensionsLabel, () => Dimensions = !Dimensions));
             if (Dimensions)
@@ -121,7 +122,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 if (SketchStep is { } sketch)
                     commands.Add((EditSketchLabel, () => actions.Add(new EditSketchAction(sketch.Id))));
                 if (!PlaceControls.Mesh(body))
-                    commands.AddRange([(_texts.Get("tool.hole"), () => actions.Add(new HoleAction(body.Id))), (_texts.Get("tool.repeat"), () => actions.Add(new RepeatAction(body.Id))), (_texts.Get("tool.lid"), () => actions.Add(new LidAction(body.Id)))]);
+                    commands.AddRange([(_texts.Get("tool.hole"), () => actions.Add(new HoleAction(body.Id))), (_texts.Get("tool.repeat"), () => actions.Add(new RepeatAction(body.Id))), (_texts.Get("tool.round"), () => actions.Add(new RoundAction(body.Id))), (_texts.Get("tool.hollow"), () => actions.Add(new HollowAction(body.Id))), (_texts.Get("tool.lid"), () => actions.Add(new LidAction(body.Id)))]);
                 if (LidInDraw)
                     commands.Add((SpaceTools.LidInDraw, () => actions.Add(new LidAction(body.Id))));
                 if (!PlaceControls.Mesh(body) && bodies.Any(other => other.Id != body.Id && other.Visible && !PlaceControls.Mesh(other)))

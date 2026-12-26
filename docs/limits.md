@@ -27,18 +27,17 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 65 of the 127 commands and 27 of the 61 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 62 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 79 of the 128 commands and 34 of the 61 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 49 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
-- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
-- electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
-  `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
+- electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
@@ -47,9 +46,9 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 
 These rows of `docs/design/order.md` give them a place:
 
-- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.6: `MirrorBody`, `SetMirror`;
+- B6.6: `MirrorBody`, `SetMirror`;
 - S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
+- S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, the values of the data sheets,
@@ -62,8 +61,8 @@ The voltage of a motor in its motion is `not-verified` behind a regulator, on a 
 the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
 pins and the drivers do not use the motion.
 Its answer is not in the window yet (S3.7).
-On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
-turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. "Good" and the force of a shock are row S7.21. It gives no word for a transmission that
+On a floor, only a machine that stands is "bon": nobody holds it, a motor holds each joint, and only its first piece touches the floor (ADR-0839). A machine that is narrow for its size stays "ça dépend". A walk is "ça dépend" at best (row S7.22). When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
+turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. The force of a shock is a range, and it has no highest side when a corner hits, or when the stiffness of the ball is not known. The push of the motors is not in it. It gives no word for a transmission that
 holds its load alone, a spring with no sure stiffness, a body near the machine and a hit with no known bounce. A hit at a stop has no bounce, and the losses of the gears do not count in a shock. The two bodies of one joint do not touch in this calculation.
 It does not judge the rated effort of a motor on the floor. A walk can stop with no answer when the feet change, for some sizes of step (R-0708). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
@@ -151,8 +150,9 @@ hole, a chamfer or a second body is refused, and so is a copy of an extrude. An 
 becomes too short for the wall is refused; the app does not remove it. A round on an edge of the open side needs a wall thicker than its radius. A box with twelve rounds takes one to three seconds, and a box that is turned before the hollow takes up to 30 seconds. Turn it after the hollow. The check of the walls of a box with
 eight rounds stops at its work limit and gives no verdict. A `Hole` after a hollow with rounds or arcs gives the volume of its facets. A new size that makes a corner sharp gives
 no new warning. One face at least is open, and the side of a cylinder or of an extrude is never open. All walls have one thickness. The smallest wall and the
-smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes
-the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
+smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. `SetHollow` changes
+the wall, the open faces and the part that stays, and it is refused when a later step would read another face (ADR-0314). The window writes the true wall
+at a later round of a box or a cylinder with a sharp inside; for each other shape it writes the measured wall, or "not verified". A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
 With the kind `hinge`, `CutForLid` makes a lid that turns on a bought pin (ADR-0620). The person adds the pin, its functions and its joint. The hole of the box cannot be the
 parent of a joint, so the pin is the parent. The two holes are for a pin of the class h8. No check says that the weight keeps the lid closed, or that the parts in an

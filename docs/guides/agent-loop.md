@@ -254,7 +254,7 @@ refused, or an answer does not have its shape, the test fails.
   curve of the maker for the voltage of the project. `refused` means that the stepper loses its place. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
   the word is `depends` or `not-verified`: say the reason.
-  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most. When a body can come down to the
+  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and `friction that the machine needs`. It is `good` only for a machine that stands with room, and a walk is `depends` at most (ADR-0839). The line `force of a shock` gives a lowest and a highest force. When a body can come down to the
   floor, 60 more runs change the start, the friction, the bounce, the masses, the motors and the springs: `falls` and `runs with no answer` count them, and the line is `refused` when each run falls and each value is sure (ADR-0829, ADR-0830). A held machine that
   touches the floor has this line too. When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
 - **Check the voltage of a motor in its motion.** Give `componentId` to `AddMotor`, connect the wires, then use `CheckMotion`. Each such motor has a line `supply of the motor`, with its voltage, the voltage that it needs and

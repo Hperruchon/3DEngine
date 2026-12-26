@@ -49,6 +49,10 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public RepeatTool RepeatTool { get; } = new();
 
+    public HollowTool HollowTool { get; } = new();
+
+    public RoundTool RoundTool { get; } = new();
+
     public CheckList CheckList { get; } = new(texts);
 
     // Row B2.7 (TASK-0672): the five spaces and their bar, the bar at the top, the parts, and the controls of the view.
@@ -60,6 +64,9 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     // Row B7.7 (TASK-0687): the list of the parts in « Fabriquer ». PartsList keeps if the list is open.
     public MakingPage MakingPage { get; } = new(texts);
+
+    // Row S5.8 (TASK-1678): the tool « Câbler » takes the place of the parts.
+    public WiringTool WiringTool { get; } = new(texts);
 
     public ViewControls ViewControls { get; } = new(texts);
 
@@ -181,6 +188,8 @@ internal sealed class WindowFrame(WindowTexts texts)
             BendingTool.Draw();
             FunctionTool.DrawMarks();
             RepeatTool.Draw();
+            HollowTool.Draw();
+            RoundTool.Draw();
         }
 
         if (face is not null && !page)
@@ -205,14 +214,14 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (home || waits)
             return safe;
         var small = Theme.Small(display);
-        return safe + new Vector4(!small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
+        return safe + new Vector4(!small && WiringTool.Open ? WiringTool.Room : !small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
     // A phone has no room for the bars over an open number pad. The bars wait then, and they come back after the answer.
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
+    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || WiringTool.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
@@ -265,6 +274,12 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (StartSheet.TakeEscape())
             return true;
 
+        if (WiringTool.Open)
+        {
+            WiringTool.Back();
+            return true;
+        }
+
         if (_idle && !FunctionTool.Shown && SpaceBar.Current != Space.Draw)
             Enter(Space.Draw, display, null);
         return false;
@@ -285,6 +300,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             ViewControls.Hide();
             PartsList.Hide();
             MakingPage.Hide();
+            WiringTool.Hide();
             HistoryList.Hide();
             HiddenChip.Hide();
             ToolRing.Close();
@@ -298,7 +314,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             Summary = CheckList.Summary,
             Commands = [.. shown.Commands, ("History", () => Steps(shown.Display)), ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
                 .. shown.Bodies.Count > 1 ? [("Stop at contact", () => Choose(_choices with { StopAtContact = !_choices.StopAtContact }, actions))] : Array.Empty<(string, Action)>()],
-            On = [.. shown.On, .. HistoryList.Open ? ["History"] : Array.Empty<string>(), .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
+            On = [.. shown.On, .. WiringTool.Open ? ["wire"] : Array.Empty<string>(), .. HistoryList.Open ? ["History"] : Array.Empty<string>(), .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
         };
         if (state.Sketching != _sketching || !state.RingMay)
             ToolRing.Close();
@@ -341,14 +357,26 @@ internal sealed class WindowFrame(WindowTexts texts)
         }
 
         parts |= ViewControls.Draw(state, run, on, PartsList.Open, items);
+        if (SpaceBar.Current != Space.Assemble)
+            WiringTool.Close();
         if (parts)
-            PartsList.Open = !PartsList.Open;
+        {
+            PartsList.Open = WiringTool.Open || !PartsList.Open;
+            WiringTool.Close();
+        }
+
         // A phone has room for one list, and on a PC the steps go with the column.
-        if (Theme.Small(state.Display) == PartsList.Open)
+        if (Theme.Small(state.Display) == (PartsList.Open || WiringTool.Open))
             HistoryList.Open = false;
         var bottom = Bottom(state.Display);
         var under = bottom + (Theme.Small(state.Display) ? 0f : HistoryList.Foot(state, state.Display.Y - state.Safe.Y - state.Safe.W - bottom - 80f));
-        if (SpaceBar.Current == Space.Make && PartsList.Open)
+        if (WiringTool.Open)
+        {
+            PartsList.Hide();
+            MakingPage.Hide();
+            WiringTool.Draw(state, TopBar.SmallRoom, under, NumberPad.OpenLocal, (pad, apply) => NumberPad.Open(pad, apply), actions, items);
+        }
+        else if (SpaceBar.Current == Space.Make && PartsList.Open)
         {
             PartsList.Hide();
             if (MakingPage.Draw(state, under, actions, items))
@@ -360,7 +388,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             PartsList.Draw(state, under, actions, items);
         }
 
-        HistoryList.Draw(state, MakingPage.Box ?? PartsList.Box, bottom, actions, items);
+        HistoryList.Draw(state, WiringTool.Box ?? MakingPage.Box ?? PartsList.Box, bottom, actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
         if (ViewControls.HintShown)
@@ -405,7 +433,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         var phone = CommandField.OnPhone(display);
         var asking = ProposalPanel.Asking;
         var hides = phone
-            ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || HistoryList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
+            ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || WiringTool.Open || HistoryList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
             : display.X < display.Y || Theme.Low(display);
         if (hides)
         {

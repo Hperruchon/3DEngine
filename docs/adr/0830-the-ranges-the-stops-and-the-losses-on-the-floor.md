@@ -1,13 +1,13 @@
 ---
 id: 0830
 title: The runs on the floor take the ranges, the stops, the springs and the losses
-status: Accepted
+status: Amended
 topic: Calculation, queries
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0829']
-amended-by: []
+amended-by: ['0839']
 enforced-by: Design.Tests/Mechanics/Ground/GroundJointTests.cs
 notes: Row S7.20, TASK-1664. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---
@@ -44,3 +44,4 @@ Bad: a transmission that holds its load alone still has no word on the floor.
 ## History
 
 - 2026-12-26 · TASK-1664 · Written.
+- 2026-12-26 · TASK-1676 · Item 5: "good" is possible for a machine that stands (ADR-0839).

@@ -9,6 +9,18 @@ namespace Client.App;
 // line in the panel. The overlay is presentation (ADR-0007): it reads the entry of GetFaces and sends nothing.
 internal static class FaceOverlay
 {
+    // The eye is on the outside of the face. A curved face has no one side.
+    public static bool Seen(FaceEntry face, Camera camera)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        ArgumentNullException.ThrowIfNull(camera);
+        if (face.Normal is not { } normal)
+            return true;
+        var (eye, forward) = (camera.Eye(), camera.Axes().Forward);
+        var way = camera.Flat is null ? (X: eye.X - face.Point.X, Y: eye.Y - face.Point.Y, Z: eye.Z - face.Point.Z) : (X: -forward.X, Y: -forward.Y, Z: -forward.Z);
+        return (normal.X * way.X) + (normal.Y * way.Y) + (normal.Z * way.Z) > 0;
+    }
+
     // Each edge of the outline that is in front of the eye, clipped to the window, in pixels. Finding V107 of the codebase
     // review of 2026-11-06 (d) (TASK-0243): the offset of a drag of the gizmo moves the outline with the body, as the
     // renderer moves the mesh; it is zero with no drag.

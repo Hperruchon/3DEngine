@@ -32,6 +32,19 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 4: the features whose faces the command of the step names. RemoveFeature refuses to take one of them out.
     public abstract IReadOnlyList<Guid> Names { get; }
 
+    // ADR-0314 item 3: each face that the command of the step names, with its element. A copy of a mirror names one with no body consumed.
+    public IEnumerable<FaceTag> NamedFaces => (this, Command) switch
+    {
+        (EdgeStep edges, _) => EdgeName.Read(edges.EdgeNames).Edges.SelectMany(edge => new[] { edge.First, edge.Second }),
+        (_, HoleCommand hole) => [new FaceTag(hole.FeatureId, hole.Element, hole.ItemId)],
+        (_, RepeatShapeCommand repeat) => [new FaceTag(repeat.FeatureId, repeat.Element, repeat.ItemId)],
+        (_, MirrorBodyCommand { FeatureId: { } face, Element: { } element } mirror) => [new FaceTag(face, element, mirror.ItemId)],
+        _ => [],
+    };
+
+    // ADR-0314 item 4: true when the step names an edge. The edge of a side that opens stays on the rim, and the rebuild judges it.
+    public bool OnEdges => this is EdgeStep;
+
     // The extrude whose sketch and distance give the shape, or null for a step that reads no sketch.
     public abstract ExtrudeCommand? Profile { get; }
 
@@ -66,8 +79,8 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 2: the edges in effect of a chamfer or a round, or null for each other step.
     public string? EdgeText => (this as EdgeStep)?.EdgeNames;
 
-    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row of a cut for a lid or of a mirror (ADR-0617 item 9), or null for each other step.
-    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words
+    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row, of a cut for a lid, of a hollow (ADR-0314) or of a mirror (ADR-0617 item 9), or null for each other step.
+    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words ?? (this as HollowStep)?.Words
         ?? (Command is MirrorBodyCommand mirror ? MirrorCopyStep.Words(mirror) : null);
 
     // ADR-0616 item 4: the values in effect of a cut for a lid, or null for each other step.

@@ -123,17 +123,17 @@ internal sealed record RepeatPlace(Guid Body, DatumReference? Face, Guid? Row, D
     public static Guid? RowAt(DocumentSession session, PickHit hit)
     {
         var rows = Features(session).Where(IsRow).Select(feature => feature.FeatureId).ToHashSet();
-        return rows.Count == 0 ? null : Faces(session, hit.Id).FirstOrDefault(face => rows.Contains(face.Reference.FeatureId) && Holds(face, hit))?.Reference.FeatureId;
+        return rows.Count == 0 ? null : Faces(session, hit.Id).FirstOrDefault(face => rows.Contains(face.Reference.FeatureId) && Covers(face, hit.Point))?.Reference.FeatureId;
     }
 
     // The point is on the plane of the face and in the box of its outline.
-    private static bool Holds(FaceEntry face, PickHit hit)
+    internal static bool Covers(FaceEntry face, (double X, double Y, double Z) at)
     {
         const double Near = 1e-3;
-        if (face.Normal is not { } n || Math.Abs(((hit.Point.X - face.Point.X) * n.X) + ((hit.Point.Y - face.Point.Y) * n.Y) + ((hit.Point.Z - face.Point.Z) * n.Z)) > Near)
+        if (face.Normal is not { } n || Math.Abs(((at.X - face.Point.X) * n.X) + ((at.Y - face.Point.Y) * n.Y) + ((at.Z - face.Point.Z) * n.Z)) > Near)
             return false;
-        return In(point => point.X, hit.Point.X) && In(point => point.Y, hit.Point.Y) && In(point => point.Z, hit.Point.Z);
-        bool In(Func<DatumPoint, double> axis, double at) => at >= face.Outline.Min(side => axis(side.Start)) - Near && at <= face.Outline.Max(side => axis(side.Start)) + Near;
+        return In(point => point.X, at.X) && In(point => point.Y, at.Y) && In(point => point.Z, at.Z);
+        bool In(Func<DatumPoint, double> axis, double value) => value >= face.Outline.Min(side => axis(side.Start)) - Near && value <= face.Outline.Max(side => axis(side.Start)) + Near;
     }
 
     public static bool IsRow(FeatureInfo? feature) => feature?.Choices?.ContainsKey(Shape) == true;

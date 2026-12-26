@@ -73,7 +73,7 @@ public sealed class SpaceBarTests
         foreach (var screen in new[] { wide, phone })
         {
             screen.Press(SpaceBar.SpaceItem(Space.Assemble));
-            Assert.Equal(first, screen.Ui.Pieces.SpaceBar.Shown.Take(4));
+            Assert.Equal(screen == wide ? first : [phone.Ui.Pieces.Texts.Get("tool.wire"), .. first.Take(3)], screen.Ui.Pieces.SpaceBar.Shown.Take(4)); // « Câbler » needs no part in the hand.
             screen.Select(screen.Lid);
             screen.Frame();
         }

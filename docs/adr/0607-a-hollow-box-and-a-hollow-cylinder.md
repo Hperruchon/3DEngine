@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [0608]
+amended-by: [0608, 0314]
 enforced-by: Design.Tests/Hollow/HollowBodyTests.cs
 notes: Row B4.1, TASK-1210. It adds a command and changes no old project. No change of Design.Contracts.
 ---
@@ -66,3 +66,4 @@ hollow first. No command changes the thickness after the step: undo it, or wait 
 
 - 2026-12-25 · TASK-1210 · Written.
 - 2026-12-25 · TASK-1211 · ADR-0608 replaces the first sentence of item 4: a contour and rounds are accepted.
+- 2026-12-26 · TASK-0690 · ADR-0314 adds the command that changes the hollow after the step.

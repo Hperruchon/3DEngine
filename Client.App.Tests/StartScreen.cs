@@ -117,6 +117,7 @@ internal sealed class StartScreen : IDisposable
     private readonly Bodies _bodies;
     private bool _lid;
     private readonly WindowDispatch _dispatch;
+    internal RoundArm Rounds => _dispatch.RoundArm;
     private readonly SessionSketches _sketches;
     private readonly ShapeDrag _shape = new();
     private readonly IntentMachine _intents = new();
@@ -210,11 +211,11 @@ internal sealed class StartScreen : IDisposable
         Frames(3);
     }
 
-    // Row B6.4: draws until the card of the repeat has the answer of its choice.
+    // Row B6.4: draws until the card of the repeat, of the hollow or of the round has the answer of its choice.
     public void SettleRepeat()
     {
         Frames(2);
-        while (_dispatch.RepeatArm is { Place: not null, Settled: false })
+        while (_dispatch.RepeatArm is { Place: not null, Settled: false } || _dispatch.HollowArm is { Active: true, Settled: false } || _dispatch.RoundArm is { Body: not null, Settled: false })
         {
             Thread.Sleep(1);
             Frame();
@@ -287,7 +288,7 @@ internal sealed class StartScreen : IDisposable
             if (_shape.Apply(intent, target, Camera, Width, Height, _dispatch.StickPlaces, _dispatch.DrawShape, out var text))
                 Line.Text = text ?? Line.Text;
             else if (!_dispatch.TakeTap(intent, false) && intent is SelectIntent select)
-                Actions.Select(Under(select.X, select.Y));
+                Actions.Apply(select, _dispatch.Pick, _bodies.LiveBodies);
         }
 
         _bodies.Follow();
@@ -302,13 +303,19 @@ internal sealed class StartScreen : IDisposable
         Start.Drawing = Preview is not null;
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         // Row B5.3: the card of a lid reads the gaps of its parts.
-        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active;
+        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active || _dispatch.HollowArm.Active || _dispatch.RoundArm.Body is not null;
         if (_lid)
             _dispatch.Fits.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, Camera, Width, Height, _ => null);
         _dispatch.ShowLid(Ui.Pieces.FunctionTool, Steps.LogCount ?? 0);
         _dispatch.ShowRepeat(Ui.Pieces, Camera, Width, Height);
+        _dispatch.ShowRound(Ui.Pieces, Camera, Width, Height);
+        _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
         // Row B7.7: the words of « Fabriquer ».
         _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
+        // Row S5.8: the tool « Câbler ».
+        _dispatch.ShowWiring(Steps.LogCount ?? 0, body => _bodies.BoxOf(body) is null ? null : Around(body));
+        if (Wiring is { } change && Ui.Pieces.WiringTool.Shown is { } wiring)
+            Ui.Pieces.WiringTool.Show(change(wiring), body => _bodies.BoxOf(body) is null ? null : Around(body));
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -377,6 +384,9 @@ internal sealed class StartScreen : IDisposable
         return new Vector4(ends.Min(at => at.X), ends.Min(at => at.Y), ends.Max(at => at.X), ends.Max(at => at.Y));
     }
 
+    // A state that the calculation gives for a short time only, for its picture.
+    public Func<WiringTool.State, WiringTool.State>? Wiring { get; set; }
+
     // The size of the shape under the finger.
     public string? Preview { get; private set; }
 
@@ -423,7 +433,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
@@ -432,6 +442,12 @@ internal sealed class StartScreen : IDisposable
     {
         Frame(new KeySample(key, true, with, _time * 1_000_000));
         Frame(new KeySample(key, false, with, _time * 1_000_000));
+        Frames(3);
+    }
+
+    public void Size(uint width, uint height)
+    {
+        (Width, Height) = (width, height);
         Frames(3);
     }
 

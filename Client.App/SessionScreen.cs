@@ -940,7 +940,7 @@ public sealed class SessionScreen : IDisposable
 
         // Row B2.10 (TASK-0677): the shape under the finger, with its size.
         var drawn = _shapeDrag.Preview(Camera, window.width, window.height);
-        _ui.Pieces.StartSheet.Drawing = drawn is not null;
+        _ui.Pieces.StartSheet.Drawing = drawn is not null || _ui.Pieces.WiringTool.Open;
         if (drawn is { } shape)
         {
             var strokes = sketches ?? new SketchOverlay.Strokes([], [], [], []);
@@ -1057,7 +1057,7 @@ public sealed class SessionScreen : IDisposable
         {
             var context = PersonContextSender.CardOf(contextActions, _renderer.LiveBodies, Camera,
                 PersonContextSender.ToolOf(_dispatch?.SnapArm.Armed is not null, _dispatch?.JointArm.Child is not null, _dispatch?.JointArm.Kind is not null,
-                    _dispatch?.FaceArm.Child is not null || _dispatch?.JoinArm.Body is not null || _dispatch?.HoleArm.Body is not null || _dispatch?.LidArm.Box is not null || _dispatch?.RepeatArm.Active == true, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
+                    _dispatch?.FaceArm.Child is not null || _dispatch?.JoinArm.Body is not null || _dispatch?.HoleArm.Body is not null || _dispatch?.LidArm.Box is not null || _dispatch?.RepeatArm.Active == true || _dispatch?.HollowArm.Active == true || _dispatch?.RoundArm.Body is not null, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
                 proposals);
             if (_contextSender.Next(context) is { } send)
                 contextDesk.SendContext(send);
@@ -1171,11 +1171,14 @@ public sealed class SessionScreen : IDisposable
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
         // Row B7.7 (TASK-0687): the words of « Fabriquer », and its files when they are ready.
         _dispatch.Making.Show(_ui.Pieces, _host.Session, version, _renderer.LiveBodies, Selection, _making, ScreenBox);
+        _dispatch.ShowWiring(version, ScreenBox);
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);
         _dispatch.ShowLid(_ui.Pieces.FunctionTool, version);
         _dispatch.ShowRepeat(_ui.Pieces, Camera, window.width, window.height);
+        _dispatch.ShowRound(_ui.Pieces, Camera, window.width, window.height);
+        _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
         var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);
         _ui.Pieces.AssemblyMarks.ShowCollisions(collided.Count == 0 ? null

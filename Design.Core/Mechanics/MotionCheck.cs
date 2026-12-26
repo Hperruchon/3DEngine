@@ -134,16 +134,26 @@ internal sealed class MotionCheck
             var part = !isCalculated ? 60 : contact.IsAtFloor ? 30 : 0;
             var motors = part > 0 ? check.Motors(done => tell(part * done)) : [];
             var alone = !contact.IsAtFloor ? motors : [.. motors.Select(line => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = MotionGround.WithNoFloor } : line)];
+            List<ResultLine> found = [];
             if (isCalculated)
             {
-                var found = ground!.Judge(machine, orders, onGround, done => tell(part + (60 - part) * done), stop, slice, workers ?? Environment.ProcessorCount);
+                var most = contact.IsAtFloor ? 60 : 45;
+                found = ground!.Judge(machine, orders, onGround, done => tell(part + (most - part) * done), stop, slice, workers ?? Environment.ProcessorCount);
+                notCounted.AddRange(ground.NotCounted);
+            }
+
+            // Only a machine that nobody holds is "good" on the floor. Its first body stands still, so its motors have the check of a machine that is held there (ADR-0839).
+            var stands = found.Count > 0 && found[0].Verdict == Verdict.Good;
+            if (stands)
+                motors = alone = check.Motors(done => tell(45 + 15 * done));
+            if (isCalculated && !stands)
+            {
                 if (contact.IsAtFloor)
                     found = found[0].Numbers.Count == 0 ? [found[0], .. alone]
                         : [.. found.Select(line => contact.CanLeanOnFloor ? line : motors.FirstOrDefault(own => own.Name == line.Name && own.Verdict == Verdict.Refused) ?? line)];
                 lines.AddRange(found);
                 // The largest effort of a spring is compared with its orders. What the floor does to it is not in this word, so it is never "good" here.
                 lines.AddRange(check.Springs(motors).Select(line => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = MotionGround.WithNoFloor } : line));
-                notCounted.AddRange(ground.NotCounted);
                 lines.AddRange(machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, [])));
                 isOnGround = true;
             }
@@ -151,6 +161,8 @@ internal sealed class MotionCheck
             {
                 lines.AddRange(alone);
                 lines.AddRange(check.Springs(motors));
+                if (stands)
+                    lines.Add(lines.Any(line => line.Verdict != Verdict.Good) ? NotAlone(found[0]) : found[0]);
                 if (wiring is not null)
                 {
                     (var supplies, others) = check.Supplies(wiring);

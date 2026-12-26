@@ -46,15 +46,15 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // An arm on the side of a box. The mass centres of the two bodies are on the axis of the pivot, so the arm turns the box and does not push it.
-    private static async Task<(MachineReaderTests.Project Project, Guid Pivot, Guid Motion)> Arm(double height, string mass = "50", string to = "10")
+    private static async Task<(MachineReaderTests.Project Project, Guid Pivot, Guid Motion)> Arm(double height, string mass = "50", string to = "10", string stall = "0.4", string rated = "0.2", bool isShort = false)
     {
         var project = await Floor(height);
         var box = await Box(project, (0, 0, 0), (20, 20, 20));
-        var pivot = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (-20, 20, 5), (60, 10, 10), mass));
+        var pivot = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (isShort ? 0 : -20, 20, 5), (isShort ? 20 : 60, 10, 10), mass));
         await project.Do(new AddMotorCommand
         {
             JointId = pivot,
-            SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("0.4", "750", "1/min", "0.2")), "\"reference\":\"ST-3215-C046\",") }, "sheetId"),
+            SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor(stall, "750", "1/min", rated)), "\"reference\":\"ST-3215-C046\",") }, "sheetId"),
         }, "motorId");
         return (project, pivot, await project.Motion([], $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'{to}','unit':'deg','in':'0.1'}}]"));
     }
@@ -83,17 +83,143 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Assert.NotEqual(Verdict.Good, answer.Verdict);
     }
 
-    // Nobody holds the box. On a flat floor it stays, and one run never gives "good".
+    // Nobody holds the box. On a flat floor it stays, for each friction of the floor.
     [Fact]
     public async Task A_Box_On_The_Floor_Stays_At_Its_Place()
     {
         var project = await Floor();
         await Box(project, (0, 0, 0), (20, 20, 20));
         var answer = await Check(project, await project.Motion([], Short));
-        Says(answer, Verdict.Depends, MotionGround.OneRun);
+        Assert.Equal((Verdict.Good, Verdict.Good), (Line(answer).Verdict, answer.Verdict));
         Assert.All(Line(answer).Numbers, number => Assert.InRange(number.Value, 0, 0.01));
         Assert.Contains(MotionGround.OwnJoint, answer.NotCounted);
-        Assert.DoesNotContain(answer.Lines, line => line.Verdict == Verdict.Good);
+    }
+
+    // Row S7.21. The weight leans, as on a slope: the box of 20 mm needs a friction that is its tangent, and its load comes to 10 mm - 10 mm * tangent from the border. The friction of the library
+    // is published, from 0.14 to 0.23, so the tangent must stay below 0.14 / 1.2 = 0.117. The high box is 4 mm wide: its load is 0.4 mm inside, and a small lift turns it over.
+    [Theory]
+    [InlineData("0.3", "measured", 0.26, 20, Verdict.Good, StandCase.Stands)]
+    [InlineData("0.3", "published", 0.1, 20, Verdict.Good, StandCase.Stands)]
+    [InlineData("0.3", "published", 0.13, 20, Verdict.Depends, StandCase.NearSlip)]
+    [InlineData("0.3", "published", 0.16, 20, Verdict.Depends, GroundScene.Slips)]
+    [InlineData("0.31", "published", 0.27, 20, Verdict.Depends, StandCase.NearSlip)]
+    [InlineData("0.31", "supposed", 0.1, 20, Verdict.Depends, StandCase.IsSupposed)]
+    [InlineData("0.31", "measured", 0.33, 20, Verdict.Depends, MotionGround.OneRun)]
+    [InlineData("1.6", "measured", 0.1, 20, Verdict.Depends, StandCase.OutsideTested)]
+    [InlineData("0.31", "measured", 0.08, 4, Verdict.Depends, StandCase.NearBorder)]
+    public async Task A_Box_On_A_Slope_Needs_Its_Friction(string friction, string state, double tangent, int width, Verdict word, string reason)
+    {
+        // The library has 0.14 to 0.23, and "measured" with 0.3 writes the number.
+        var project = await Floor(friction: friction == "0.3" && state == "measured" ? "0.30" : friction, state: state);
+        await Box(project, (0, 0, 0), (width, 20, width == 4 ? 40 : 20));
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Slope", Orders = "[{\"do\":\"wait\",\"for\":\"0.03\"}]", HeldBodyIds = "", WeightX = tangent, WeightY = 0, WeightZ = -1 }, "motionId");
+        var answer = await Check(project, motion);
+        Assert.Equal((word, word), (Line(answer).Verdict, answer.Verdict));
+        Assert.EndsWith(reason, Line(answer).Reason!, StringComparison.Ordinal);
+        if (reason != MotionGround.OneRun)
+            Assert.InRange(Number(Line(answer), "friction that the machine needs"), tangent - 1e-6, tangent + 1e-6);
+    }
+
+    // The machine of the box and the arm stands, so its motor has the check of a held machine. A motor that is too weak is refused, and the floor is not alone.
+    // Another start rocks the machine by some millimetres. Another object at 2 mm is too near for this.
+    [Theory]
+    [InlineData("0.4", "0.2", 40, Verdict.Good, Verdict.Good)]
+    [InlineData("0.4", "0.2", 2, Verdict.Depends, Verdict.Depends)]
+    [InlineData("0.000002", "0.000001", 40, Verdict.Refused, Verdict.Depends)]
+    public async Task A_Machine_That_Stands_Has_The_Check_Of_Its_Motors(string stall, string rated, int gap, Verdict motor, Verdict floor)
+    {
+        var (project, pivot, _) = await Arm(0, "10", stall: stall, rated: rated, isShort: true);
+        await project.Box((0, -20 - gap, 0), (20, 20, 20));
+        var orders = $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'1','unit':'deg','in':'0.05'}}]".Replace('\'', '"');
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Turn", Orders = orders, HeldBodyIds = "", WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 0.1, AllowedTurn = "0.1" }, "motionId");
+        var answer = await Check(project, motion);
+        Assert.Equal((motor, floor, motor), (Line(answer, "motor").Verdict, Line(answer).Verdict, answer.Verdict));
+    }
+
+    // The review of S7.21. A light foot with a heavy box above it, held by a fixed joint. The weight leans, so its way to the border is less than the one on the floor: a start of 0.1 mm and
+    // 0.1 degrees has more energy than it needs to turn over (0.135 mm against 0.112 mm in the first case, calculated by the reviewer).
+    [Theory]
+    [InlineData("1.5", 1.45, 80, 15.041, 40)]
+    [InlineData("1.5", 1.45, 120, 23.464, 60)]
+    [InlineData("1.4", 1.3, 80, -6.218, 60)]
+    public async Task A_Start_That_Can_Turn_A_Leaning_Machine_Over_Is_Not_Good(string friction, double tangent, int width, double middle, int height)
+    {
+        var project = await Floor(friction: friction, bounce: "0.5");
+        var foot = await Box(project, (0, 0, 0), (width, 20, 5), "5");
+        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (middle - 5, 5, height - 5), (10, 10, 10), "500"));
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Lean", Orders = "[{\"do\":\"wait\",\"for\":\"0.03\"}]", HeldBodyIds = "", WeightX = tangent, WeightY = 0, WeightZ = -1 }, "motionId");
+        Says(await Check(project, motion), Verdict.Depends, $"{MotionGround.NoFall}; {StandCase.NearBorder}");
+    }
+
+    // The review of S7.21. A slider lifts 500 g by 10 mm above a foot of 10 mm, with 0.77 of the weight on the floor at the least. With the size of the start, 24 mm, it has 0.51 mm to
+    // turn over and needs 0.42 mm. With the largest one, 33 mm, it has 0.38 mm and needs 0.47 mm, and more for the energy that the slider can add.
+    [Fact]
+    public async Task A_Machine_That_Becomes_High_Is_Not_Good()
+    {
+        var project = await Floor(bounce: "0.5");
+        var slider = await project.Join(JointRecord.Slider, await Box(project, (0, 0, 0), (10, 10, 5), "5"), "+z", await Box(project, (0, 0, 10), (10, 10, 10), "500"));
+        await project.Do(new AddMotorCommand
+        {
+            JointId = slider,
+            SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("4", "60000", "1/min", "2")), "\"reference\":\"ST-3215-C046\",") }, "sheetId"),
+        }, "motorId");
+        await project.Do(new AddTransmissionCommand
+        {
+            SheetId = await project.Sheet("transmission", MotorRecordTests.Value("eta", "0.9", "1"), MotorRecordTests.Value("etaBack", "0.9", "1"), MotorRecordTests.Value("play", "0.001", "mm")),
+            DriverJointId = slider, DrivenJointId = slider, Lead = "8",
+        }, "transmissionId");
+        Says(await Check(project, await project.Motion([], $"[{{'do':'moveTo','axis':'joint:{slider}','to':'10','unit':'mm','in':'0.14'}}]")), Verdict.Depends, $"{MotionGround.NoFall}; {StandCase.NearBorder}");
+    }
+
+    // A foot of 20 mm and 100 g, with a box beside its middle: the load comes (20 mass / (100 + mass)) mm nearer to the border at 10 mm. The low side and the high side of the mass have
+    // their runs: with 6 g nothing changes, and with 12 g the load is too near.
+    [Theory]
+    [InlineData("6", Verdict.Good, StandCase.Stands)]
+    [InlineData("12", Verdict.Depends, StandCase.NearBorder)]
+    public async Task Both_Ends_Of_A_Mass_Must_Stand(string high, Verdict word, string reason)
+    {
+        var project = await Floor();
+        var foot = await Box(project, (0, 0, 0), (20, 20, 20));
+        var beside = await Box(project, (10, 5, 20), (40, 10, 10), "5");
+        await project.Join(JointRecord.Fixed, foot, "+z", beside);
+        await project.Do(new SetBodyMassCommand { BodyId = beside, Mass = "5", MassLow = "5", MassHigh = high, State = "measured", Source = "Written for the test." });
+        var line = Line(await Check(project, await project.Motion([], "[{'do':'wait','for':'0.03'}]")));
+        Assert.Equal(word, line.Verdict);
+        Assert.EndsWith(reason, line.Reason!, StringComparison.Ordinal);
+    }
+
+    // A ball of 100 g and of 10 mm falls by 2 mm on the floor. Softest leg: 2 m g. Hardest: the laws of Hertz for the stiffest PLA of the library, and 2.5 m g. With no material, no highest one.
+    // A ball that is not around the mass centre can turn during a soft shock, so its lowest force is 0 (the review of S7.21).
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(false, 3)]
+    public async Task The_Force_Of_A_Shock_Is_A_Range(bool hasMaterial, double beside = 0)
+    {
+        var project = await Floor(-2, bounce: "0");
+        var ball = await project.Box((0, 0, 0), (20, 20, 20), "100");
+        await project.Do(new SetContactShapeCommand { BodyId = ball, Kind = ContactShapeRecord.Ball, CentreX = beside, CentreY = 0, CentreZ = 0, Radius = 10, Surface = "pla" });
+        if (hasMaterial)
+            await project.Do(new SetBodyMaterialCommand
+            {
+                BodyId = ball,
+                MaterialId = await project.Do(new AddDataSheetCommand { Sheet = (await project.Session.Query<LibraryInfo>(new GetLibraryQuery())).Result!.Sheets.Single(sheet => sheet.Key == "pla-basic").Text }, "sheetId"),
+                Filling = "full",
+            });
+        var answer = await Check(project, await project.Motion([], "[{'do':'wait','for':'0.05'}]"));
+        var line = Line(answer, MotionGround.ShockLine);
+        const double weight = 0.1 * G, energy = 1.25 * 0.1 * 2 * G * 0.002;
+        Assert.Equal((Verdict.Depends, hasMaterial ? MotionGround.Softness : MotionGround.NoHighest), (line.Verdict, line.Reason));
+        Assert.InRange(Number(line, "lowest force"), beside > 0 ? 0 : 2 * weight * 0.999, beside > 0 ? 0 : 2 * weight * 1.001);
+        Assert.Equal(hasMaterial ? 2 : 1, line.Numbers.Count);
+        if (hasMaterial)
+        {
+            var stiffness = 4.0 / 3 * 2910e6 / (1 - 0.43 * 0.43) * Math.Sqrt(0.01);
+            var highest = Math.Pow(stiffness * stiffness * energy * energy * energy, 0.2) + 2.5 * weight;
+            Assert.InRange(Number(line, "highest force"), highest * 0.999, highest * 1.001);
+        }
+
+        Assert.Contains(MotionGround.PushInShock, answer.NotCounted);
     }
 
     // Two boxes on each other, held by a fixed joint. The lower one stands on the floor, as the first or as the second body of the machine.
@@ -107,8 +233,8 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         await (isLowerFirst ? project.Join(JointRecord.Fixed, lower, "+z", upper) : project.Join(JointRecord.Fixed, upper, "-z", lower));
         var answer = await Check(project, await project.Motion([], "[{'do':'wait','for':'0.03'}]"));
 
-        // Each other start lands on one corner after the other, and nobody knows the shock.
-        Says(answer, Verdict.Depends, MotionGround.NoFall);
+        // Each other start lands on one corner after the other, and nobody knows the shock. It is too slow to turn the boxes over.
+        Assert.Equal((Verdict.Good, Verdict.Good), (Line(answer).Verdict, answer.Verdict));
         Assert.All(Line(answer).Numbers.Take(3), number => Assert.InRange(number.Value, 0, 0.01));
         Assert.Equal(0, Number(Line(answer), "falls"));
         Assert.InRange(Number(Line(answer), "runs with no answer"), 50, 60);
@@ -151,7 +277,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var (project, motion) = await Leaning(time, state);
         var answer = await Check(project, motion);
         var line = Line(answer);
-        Assert.Equal((word, reason), (line.Verdict, line.Reason));
+        Assert.Equal((word, reason), (line.Verdict, line.Reason!.Split(';')[0] == MotionGround.NoFall ? MotionGround.NoFall : line.Reason));
         Assert.InRange(Number(line, "falls"), least, most);
         Assert.Equal(0, Number(line, "runs with no answer"));
         Assert.Equal(least > 0, line.Numbers.Any(number => number.Name == "first run that falls"));
@@ -295,7 +421,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     public async Task A_Spring_A_Stop_And_A_Gear_Move_The_Joint(string what, double gap)
     {
         static string Value(string key, string value, string unit) => MotorRecordTests.Value(key, value, unit, null, "sheet", true);
-        var project = await Floor(bounce: "0");
+        var project = await Floor(bounce: "0", friction: "0.29", state: "supposed");
         // The stop is hit in the air: a hit that goes to four corners with friction has no single answer (MotionFault.Shock).
         var up = what == "stop" ? 300 : 0;
         var box = await Box(project, (0, 0, up), (40, 20, 40), "5000");

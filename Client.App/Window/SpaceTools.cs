@@ -43,6 +43,8 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("hole", Space.Draw, "drill", 6, "tool.hole", 3, InputKey.T),
         new("repeat", Space.Draw, "repeat", 7, "tool.repeat", 6, InputKey.G),
         new("join", Space.Draw, "join", 0, "tool.join"),
+        new("round", Space.Draw, "round", 4, "tool.round", 1, InputKey.A),
+        new("hollow", Space.Draw, "hollow", 5, "tool.hollow", 5, InputKey.V),
         new(LidInDraw, Space.Draw, "lid", 5, "tool.lid", 5),
         new("images", Space.Draw, "picture", 0, "tool.images"),
         new("import-stl", Space.Draw, "import", 0, "tool.import-stl"),
@@ -53,6 +55,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("joint", Space.Assemble, "pivot", 3, "tool.joint", 2, InputKey.L),
         new("lid", Space.Assemble, "lid", 4, "tool.lid", 4),
         new("fix-here", Space.Assemble, "fix", 5, "tool.fix-here", 3),
+        new("wire", Space.Assemble, "plug", 6, "tool.wire", 5),
         new("fixed", Space.Assemble, "fix", 0, "tool.fixed"),
         new("pivot", Space.Assemble, "pivot", 0, "tool.pivot"),
         new("slider", Space.Assemble, "pull", 0, "tool.slider"),
@@ -79,7 +82,7 @@ internal sealed class SpaceTools(WindowTexts texts)
 
     private const string DrillCircle = "drill-circle";
 
-    // Row B5.3: « Couvercle » has the place of « Vider » in Dessiner, only while the hollow part in the hand has no lid.
+    // Row B5.3: « Couvercle » has the place of « Vider » in Dessiner, only while the hollow part in the hand has no lid. « Vider » is in « Plus » then.
     public const string LidInDraw = "lid-in-draw";
 
     // Row B2.12 (TASK-0678, screens.md 2.2): the bar with a sketch in the hand, on a computer, on a phone, and on a phone while a contour is
@@ -95,7 +98,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private int _left;
 
     // The commands of the placing and joint pieces have the words of the person too.
-    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid"];
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid", "hollow", "round", "wire"];
 
     // The text of a tool for the person, or null for a command that is not a tool.
     public static string? TextOf(string key)
@@ -140,9 +143,11 @@ internal sealed class SpaceTools(WindowTexts texts)
 
         var bar = !sketching ? null : !small ? SketchBar : contour ? PhoneContourBar : PhoneSketchBar;
         var tools = new List<SpaceTool>();
+        // « Couvercle » takes the place of « Vider », which is in « Plus » then.
+        var closes = known.Any(command => command.Key == LidInDraw);
         foreach (var line in Table)
         {
-            var entry = bar is null || line.Space != Space.Draw ? line : line with { Slot = Array.IndexOf(bar, line.Command) + 1 };
+            var entry = bar is null || line.Space != Space.Draw ? closes && line.Command == "hollow" ? line with { Slot = 0, Ring = null } : line : line with { Slot = Array.IndexOf(bar, line.Command) + 1 };
             var found = known.Where(command => command.Key == entry.Command).Select(command => command.Run).ToList();
             foreach (var run in found)
                 tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command), "", entry.Ring, entry.Letter));

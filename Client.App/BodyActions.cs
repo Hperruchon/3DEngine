@@ -382,6 +382,17 @@ internal sealed class BodyActions(DocumentSession session)
         return (null, result.Outputs.TryGet<long>("copies", out var copies) ? copies : 0, RepeatTrial.CutRibs(result));
     }
 
+    // Rows B4.4 and B3.4: the commands of a card, as one group. The selection goes to the part Made that they make.
+    public ErrorDetail? Group(Guid body, IReadOnlyList<Command> commands, Guid? made)
+    {
+        var results = session.ApplyGroup(commands, null).GetAwaiter().GetResult().Results;
+        if (results.FirstOrDefault(result => result.Status != CommandStatus.Applied) is { } refused)
+            return refused.Error ?? new ErrorDetail("", "");
+        if (made is { } next)
+            Follow(body, next);
+        return null;
+    }
+
     private string? Make(Guid source, Command command)
     {
         var result = session.Apply(command).GetAwaiter().GetResult();

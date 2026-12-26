@@ -1,9 +1,9 @@
 # Ce que l'app sait faire
 
-État de la version v0.793. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.795. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 127 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 65
-commandes et 27 questions. Le reste passe par l'agent.
+L'app compte 128 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 79
+commandes et 34 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -45,14 +45,14 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Trou : une touche sur une face plate, puis le diamètre et la profondeur | Fenêtre |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Pièce en miroir, liée à la première, ou moitié de pièce complétée par son miroir | Agent |
-| Chanfrein plat sur des arêtes droites et d'équerre | Agent |
-| Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
-| Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi | Agent |
-| Enlever un trou, un chanfrein, un arrondi, des nervures ou le creux, sans défaire la suite | Agent |
+| Chanfrein plat sur des arêtes droites et d'équerre (« Arrondir », puis « Biseau »), une touche par arête | Fenêtre |
+| Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin : une touche par arête, « Tout le tour » ou « Les 4 coins » | Fenêtre |
+| Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi, ou l'enlever, sans défaire la suite | Fenêtre |
+| Enlever un trou, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
 | Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
-| Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
-| Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
+| Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
+| Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » est dans la fiche du couvercle ; le calcul passe par l'agent | Fenêtre et agent |
@@ -74,12 +74,13 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Dire si un moteur pas à pas garde sa place pendant un mouvement, avec la courbe de sa fiche | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
 | Dire si le fusible tient pendant le mouvement, si un fil chauffe trop, et combien de temps la pile tient | Agent |
-| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois avec des valeurs sûres. Les fourchettes des masses et des moteurs, les butées, les ressorts et les pertes des engrenages comptent | Agent |
+| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. « Bon » seulement pour une machine posée qui ne glisse pas et qui a de la marge, avec le frottement qu'il lui faut. Une marche est au mieux « ça dépend », et c'est « refusé » si elle tombe à chaque fois avec des valeurs sûres. Les fourchettes des masses et des moteurs, les butées, les ressorts et les pertes des engrenages comptent | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
-| Le câblage : relier deux broches, brancher un câble, puis vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
+| Câbler (espace Assembler) : ajouter une pièce électrique, toucher une broche, puis l'autre pièce et sa broche, et « Créer ». La réponse vient tout de suite, avec la raison en mots simples. Au téléphone, cinq touches suffisent | Fenêtre |
+| Le câblage complet : brancher un câble tout fait, et vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
 | Dessiner une pièce électrique avec les tailles de sa fiche, en une seule étape à annuler. L'app ne donne pas de fichier à imprimer pour ce dessin. Tu peux mettre une vraie forme à sa place, et les fils restent | Agent |
 | Dire si une prise peut sortir tout droit, ou quelle pièce la bloque et après combien de mm. Dire aussi si elle passe dans un trou rond, ou si seuls ses fils passent. La place pour ta main n'est pas comptée | Agent |

@@ -116,6 +116,37 @@ internal enum RepeatButton
     Close,
 }
 
+// Row B3.4 (TASK-0691): the card « Arrondir ». Step is the step of the list that the person pressed, or null.
+internal sealed record RoundAction(Guid Body, Guid? Step = null) : WindowAction;
+internal sealed record RoundKindAction(bool Bevel) : WindowAction;
+internal sealed record RoundNumberAction(double Value) : WindowAction;
+internal sealed record RoundButtonAction(RoundButton Button) : WindowAction;
+
+internal enum RoundButton
+{
+    Number,
+    Outline,
+    Corners,
+    All,
+    Remove,
+    Done,
+}
+
+// Row B4.4 (TASK-0690): the card « Vider ». Step is the step of the list that the person pressed, or null.
+internal sealed record HollowAction(Guid Body, Guid? Step = null) : WindowAction;
+internal sealed record HollowFieldAction(HollowField Field) : WindowAction;
+internal sealed record HollowNumberAction(HollowField Field, double Value) : WindowAction;
+internal sealed record HollowChoiceAction(HollowChoice Choice) : WindowAction;
+internal sealed record HollowButtonAction(HollowButton Button) : WindowAction;
+
+internal enum HollowButton
+{
+    Make,
+    Stop,
+    Close,
+    RoundInside,
+}
+
 // ADR-0049 item 8: the button Distance of a selected extrude, which asks the host for the pad with
 // the distance in effect, and the new distance of an apply of that pad.
 internal sealed record EditDistanceAction(Guid Body) : WindowAction;
@@ -500,3 +531,24 @@ internal sealed record RejectProposalAction(Guid Proposal, string? Reason = null
 
 // Row B2.13 (TASK-0680): what the old window gives for the proposal of a frame. The panel says each value (ProposalPanel.Around).
 internal sealed record ProposalFrame(Vector2 Display, Vector4 Inset, Vector4 Free, IReadOnlyList<Vector4> Windows, IReadOnlyList<LiveBody> Bodies, string Unit, Guid? Page, bool Away, bool Sketching, bool Held, int? Log);
+
+// Rows S5.8 and S5.9 (TASK-1678, TASK-1679, sheet electronique.md 5): what the person asks of the wiring.
+internal abstract record WiringAction : WindowAction;
+
+// Sheet is null for a sheet of the library that the project does not have.
+internal sealed record AddPartAction(string Key, Guid? Sheet) : WiringAction;
+
+internal sealed record ConnectAction(Guid Id, Guid A, string PinA, Guid B, string PinB, string? Key, Guid? Sheet, double? Length, string Color) : WiringAction;
+
+internal sealed record WireLengthAction(Guid Wire, double Length) : WiringAction;
+
+internal sealed record DisconnectAction(Guid Wire) : WiringAction;
+
+internal sealed record RemovePartAction(Guid Part) : WiringAction;
+
+internal sealed record PlacePartAction(Guid Part) : WiringAction;
+
+// The person looked at the plug, and its order is the order of the sheet.
+internal sealed record ConfirmOrderAction(Guid Part, string Connector, string Method) : WiringAction;
+
+internal sealed record WiringAgainAction : WiringAction;

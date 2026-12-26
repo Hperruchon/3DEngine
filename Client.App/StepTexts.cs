@@ -193,6 +193,7 @@ internal sealed class StepTexts
         "ChamferEdges" => "step.chamfer-edges",
         "RepeatShape" => "step.repeat-shape",
         "HollowBody" => "step.hollow-body",
+        "SetHollow" => "step.set-hollow",
         "CutForLid" => "step.cut-for-lid",
         "CreateLid" => "step.create-lid",
         "SetLid" => "step.set-lid",
