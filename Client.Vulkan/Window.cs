@@ -108,6 +108,9 @@ public sealed unsafe partial class Window : IDisposable
         _ = SDL_StartTextInput(_window);
     }
 
+    // Row B2.9 (TASK-0676): a phone shows its keys again when the person starts to write, because the person can hide them.
+    public void ShowKeys() => _ = SDL_StartTextInput(_window);
+
     private readonly IntPtr _handle;
     private static Window? s_hooked;
 

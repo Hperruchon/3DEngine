@@ -47,7 +47,7 @@ public sealed class WaitingWordTests
     {
         var word = ui.ItemRectangle(WindowUi.ProposalWaitingItem) ?? throw new InvalidOperationException("The word is not shown.");
         Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
-        foreach (var item in BarHand.Items.Append(WindowUi.CommandItem))
+        foreach (var item in BarHand.Items.Append(CommandField.Item))
         {
             if (ui.ItemRectangle(item) is { } box)
                 Assert.False(Meets(word, box), $"The word {word} lies on the item {item} {box}.");
@@ -73,7 +73,7 @@ public sealed class WaitingWordTests
         if (width >= 1024)
         {
             var word = ui.ItemRectangle(WindowUi.ProposalWaitingItem)!.Value;
-            var command = display.X - 16f - WindowUi.CommandLineWidth(display);
+            var command = display.X - 16f - CommandField.WidthOf(display);
             Assert.True(Math.Abs(command - 12f - word.Z) < 1f, $"The word {word} does not end 12 pixels left of the place of the command line, {command}.");
         }
     }

@@ -1033,3 +1033,17 @@ The app does not change.
 
 Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
 codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.737 — The line « Bilan » and the command field that runs an order alone (B2.9, TASK-0676)
+
+The line under the name of the project says « Bon » only when each check of the list ran on the present state and gave "bon". Else it says « Refusé », « Pas vérifié » or
+that the checks run. A touch opens the list. This corrects V260.
+
+The command field runs a tool, or an order of one size of one part, with no assistant: « socle plus large », « de 100 à 140 mm ». One undo takes the order back. An order
+that fits two parts or two sizes, that changes a copy too, that moves a linked size of a sketch, or that has a sign with no known meaning changes nothing before an answer.
+The old command line of the window left. `docs/limits.md` gives the limits.
+
+Another agent reviewed the word and the orders, and looked again at the corrections. It found no false "bon", one high fault (a lost sign), four medium and one low fault. All are
+corrected. Nobody read the last correction again. No test covers the known overlap of an imported mesh in « Bilan ».
+
+Not verified: the keyboard of a real phone, and the two other systems. New diagnostic codes: none. Open entries: none. Open findings: V254 stays open, the proposal waits for B16.2.

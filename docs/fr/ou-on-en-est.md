@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.736.
+Mis à jour le 26 décembre 2026, à la version v0.737.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -50,6 +50,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le couvercle qui glisse | Fait, par l'agent : la boîte creuse donne sa rainure et son couvercle, avec le bon jeu. Si tu allonges la boîte, le couvercle suit et le jeu reste le même. L'app dit aussi à quel endroit un couvercle se bloque. Dans la fenêtre, c'est la prochaine tâche |
 | Machines | L'app sait tirer d'un projet les masses, les liaisons, les moteurs et les ressorts d'une machine, et nommer ce qui manque. Elle ne calcule pas encore le mouvement. |
 | Le miroir d'une pièce | Fait, par l'agent : l'app fait la pièce gauche à partir de la droite, et la copie suit chaque changement. Elle peut aussi compléter une moitié. Elle dit ce que la copie ne prend pas. Pas encore dans la fenêtre. |
+| Bilan et champ « Écris ce que tu veux » | fait, sauf l’essai avec le clavier d’un vrai téléphone |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

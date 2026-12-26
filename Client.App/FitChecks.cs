@@ -288,6 +288,10 @@ internal sealed class FitChecks
         return ended;
     }
 
+    // Row B2.9 (TASK-0676): true when a line of the present list names the two bodies, so an overlap of them has its word already. The line of an
+    // imported mesh knows nothing of an overlap.
+    public bool Names(OverlapPair pair) => _info?.Lines.Any(line => line.Reason != FitReason.MeshBody && line is { BodyIdA: { } a, BodyIdB: { } b } && OverlapPair.Of(a, b) == pair) == true;
+
     private CheckList.State ListOf(bool ended, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
     {
         // The walls are in the counts too, so no count shows before they end.

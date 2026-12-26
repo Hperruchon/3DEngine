@@ -51,6 +51,27 @@ public sealed class OverlapStatusTests
         Assert.Equal(1, await Overlaps(host));
     }
 
+    // Row B2.9 (TASK-0676): the window knows that a check still runs, and that it gave no answer, so « Bilan » does not say good.
+    [Fact]
+    public void A_Check_That_Runs_Or_Stops_Says_So()
+    {
+        var check = new OverlapCheck();
+        var session = new object();
+        var first = new TaskCompletionSource<IReadOnlyList<OverlapPair>?>();
+        check.Check(session, 1, () => first.Task);
+        Assert.False(check.Current);
+        first.SetResult([]);
+        check.Check(session, 1, () => throw new InvalidOperationException("the same version"));
+        Assert.True(check.Current && !check.Stopped);
+        check.Check(session, 2, () => Task.FromResult<IReadOnlyList<OverlapPair>?>(null));
+        Assert.False(check.Current);
+        check.Check(session, 2, () => throw new InvalidOperationException("the same version"));
+        Assert.True(check.Current && check.Stopped);
+        check.Check(session, 3, () => Task.FromException<IReadOnlyList<OverlapPair>?>(new InvalidOperationException("closed")));
+        check.Check(session, 3, () => throw new InvalidOperationException("the same version"));
+        Assert.True(check.Current && check.Stopped);
+    }
+
     // Item 3: the check of the window has a tenth of the full limit of work, and a check that does not end gives null.
     [Fact]
     public void The_Check_Has_A_Tenth_Of_The_Work_And_A_Refusal_Gives_No_Count()

@@ -39,6 +39,8 @@ internal sealed class FitScreen : IDisposable
 
         public IReadOnlyList<LiveBody> LiveBodies => [.. parts.Select(part => part.Body)];
 
+        public void Add(LiveBody body, Tessellation shape) => parts.Add((body, shape));
+
         public void Remove(Guid body) => parts.RemoveAll(part => part.Body.Id == body);
 
         public void Show(Guid body, bool visible)
@@ -114,6 +116,7 @@ internal sealed class FitScreen : IDisposable
     public static async Task<FitScreen> Open(uint width, uint height, bool phone, double lid = 62.87, double shift = 0, bool button = true, bool functions = false, double side = 5, double? wall = 1.2)
     {
         var screen = new FitScreen(width, height, phone);
+        screen.Steps.Seed(Array.Empty<string>());
         screen._owned.Add(screen._host.Subscribe(record =>
         {
             screen._changes.Take(record);
@@ -179,6 +182,34 @@ internal sealed class FitScreen : IDisposable
     public async Task<T> Query<T>(Query query)
         where T : class
         => (await _host.Session.Query<T>(query)).Result!;
+
+    // A plain box in the scene, with its middle here.
+    public async Task<Guid> Block(string name, double x, double y, double z, double dx, double dy, double dz)
+    {
+        var body = await Made(new CreateBoxCommand { SizeX = x, SizeY = y, SizeZ = z }, "bodyId");
+        await Send(new RenameBodyCommand { BodyId = body, NewName = name });
+        await Send(new PlaceBodyCommand { BodyId = body, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = dx, Dy = dy, Dz = dz });
+        _parts.Add(new LiveBody(body, WindowUi.BoxKind, name, true), await Query<Tessellation>(new GetTessellationQuery { BodyId = body }));
+        return body;
+    }
+
+    public bool HoleInHand => _dispatch.HoleArm.Body is not null;
+
+    // The text in the command field, as a person writes it.
+    public void Write(string text, bool enter = false)
+    {
+        Press(CommandField.Item);
+        for (var i = 0; i < 4; i++)
+            Frame();
+        Frame(new TextSample(text, 0));
+        Frame();
+        if (!enter)
+            return;
+        Frame(new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
+        Frame(new KeySample(InputKey.Enter, false, KeyModifiers.None, 0));
+        for (var i = 0; i < 3; i++)
+            Frame();
+    }
 
     // The command, and the scene without the part.
     public async Task Remove(Guid body)
@@ -249,6 +280,7 @@ internal sealed class FitScreen : IDisposable
         Ui.Focus = _actions.Focus;
         _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
+        _dispatch.Orders.Refresh();
     }
 
     // The colours that the last frame drew inside a control.

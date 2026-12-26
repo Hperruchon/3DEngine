@@ -72,7 +72,7 @@ public sealed class RejectReasonTests
         Frame(ui, [card]);
         Assert.Null(ui.ItemRectangle(WindowUi.ProposalReasonsItem));
         Type(ui, [card], "box");
-        Assert.NotNull(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.NewBoxLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.NewBoxLabel)));
     }
 
     // Item 2: the six reasons in their order, one under the other, each a target of at least 44 pixels in the display; each
@@ -162,10 +162,10 @@ public sealed class RejectReasonTests
         Frame(ui, [card]);
         TapItem(ui, [card], WindowUi.ProposalRejectItem);
         Frame(ui, [card]);
-        Assert.Equal(WindowUi.RejectTextHint, ui.CommandHintShown);
+        Assert.Equal(ui.Pieces.Texts.Get("field.reason"), ui.Pieces.CommandField.HintShown);
 
         Type(ui, [card], "box");
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.NewBoxLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.NewBoxLabel)));
         Frame(ui, [card], null, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
         Frame(ui, [card], null, new KeySample(InputKey.Enter, false, KeyModifiers.None, 0));
         Assert.Empty(ui.TakeActions());
@@ -174,7 +174,7 @@ public sealed class RejectReasonTests
         Assert.Equal([new RejectProposalAction(card.Id, "wrong-target", "box")], ui.TakeActions());
         Frame(ui, [card]);
         Assert.False(ui.ReasonsOpen);
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandItem));
+        Assert.Null(ui.ItemRectangle(CommandField.Item));
     }
 
     // Item 3: the text of a reject has no control character and no space at an end, and at most 280 characters with no half of

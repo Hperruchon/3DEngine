@@ -307,7 +307,7 @@ internal static class EdgeValues
     }
 
     // A distance of one line, or of the start and the end of one line, measures that line.
-    private static Guid? LineOf(SketchInfo sketch, IReadOnlyList<Guid> items) => items switch
+    internal static Guid? LineOf(SketchInfo sketch, IReadOnlyList<Guid> items) => items switch
     {
         [var line] when sketch.Lines.Any(candidate => candidate.Id == line) => line,
         [var a, var b] => sketch.Lines.FirstOrDefault(line => (line.Start == a && line.End == b) || (line.Start == b && line.End == a))?.Id,
@@ -315,7 +315,7 @@ internal static class EdgeValues
     };
 
     // True for the edge between the face "end" of the body and the side face of the item.
-    private static bool Pair(EdgeEntry edge, Guid body, Guid item)
+    internal static bool Pair(EdgeEntry edge, Guid body, Guid item)
     {
         static bool End(DatumReference face, Guid body) => face.FeatureId == body && face.Element == "end";
         bool SideOf(DatumReference face) => face.FeatureId == body && face.Element == "side" && face.ItemId == item;

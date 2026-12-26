@@ -55,6 +55,31 @@ internal sealed class ViewControls(WindowTexts texts)
         ("ring-only", "more", "view.ring-only"),
     ];
 
+    // The text of a control of the view, or null for another command.
+    public static string? TextOf(string key)
+    {
+        foreach (var (command, _, _, text) in Shows)
+        {
+            if (command == key)
+                return text;
+        }
+
+        foreach (var (command, _, text) in Looks)
+        {
+            if (command == key)
+                return text;
+        }
+
+        // The gate of the texts reads one table for each loop.
+        foreach (var (command, _, text) in Settings)
+        {
+            if (command == key)
+                return text;
+        }
+
+        return null;
+    }
+
     private readonly List<Vector4> _boxes = [];
     private List _list;
     private bool _fresh;
@@ -147,6 +172,10 @@ internal sealed class ViewControls(WindowTexts texts)
         ImGui.End();
     }
 
+    // Row B2.9: the commands of the file, because a press on the name opens « Bilan ».
+    private IEnumerable<Theme.MenuLine> FilesOf(IReadOnlyDictionary<string, Action> run)
+        => FileCommands.Lines.Where(line => run.ContainsKey(line.Command)).Select(line => new Theme.MenuLine(line.Command, line.Icon, texts.Get(FileCommands.TextOf(line.Command)!), false));
+
     private void Open(List list) => (_list, _fresh) = (list, true);
 
     private string Text(string command, string text, IReadOnlyCollection<string> on) => texts.Get(command == "focus" && on.Contains(command) ? "view.all" : text);
@@ -173,6 +202,8 @@ internal sealed class ViewControls(WindowTexts texts)
             lines.Add(new(ToViews, "views", texts.Get("view.views"), false));
             if (small && Settings.Any(line => run.ContainsKey(line.Command)))
                 lines.Add(new(ToSettings, "settings", texts.Get("view.settings"), false));
+            if (small)
+                lines.AddRange(FilesOf(run));
         }
         else
         {
@@ -181,6 +212,9 @@ internal sealed class ViewControls(WindowTexts texts)
                 if (run.ContainsKey(command))
                     lines.Add(new(command, icon, texts.Get(text), on.Contains(command)));
             }
+
+            if (!small && _list == List.Settings)
+                lines.AddRange(FilesOf(run));
         }
 
         var fresh = _fresh;

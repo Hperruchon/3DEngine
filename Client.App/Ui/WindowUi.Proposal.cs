@@ -108,8 +108,6 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0217 item 3: the longest text of a reject, and the text of the empty command line while the reasons show.
     public const int MostRejectText = 280;
-    public const string RejectTextHint = "Add a text, then tap a reason";
-    public const string RejectTextHintShort = "Add a text";
 
     // ADR-0218 item 1 (phase R43, TASK-0527): the rectangle of the whole label of Accept, the word and each count, for a test.
     public const string ProposalAcceptWordItem = "Proposal:accept:word";
@@ -662,7 +660,7 @@ internal sealed unsafe partial class WindowUi
         // The caption above the arc, under the top bar. When the room above the arc is too small, the caption is the first
         // line inside the ring.
         var caption = Caption(card);
-        var top = _items.TryGetValue(TitleItem, out var title) ? title.W + 4f : 16f + _inset.Y;
+        var top = ItemRectangle(TitleItem) is { } title ? title.W + 4f : 16f + _inset.Y;
         var inside = new List<(string Item, string Text, bool Amber)>(lines);
         // ADR-0133 item 1 (phase R18m, TASK-0364): the caption is on the band of the arc, along its top. When the arc cuts it,
         // the whole caption is the first line under the arc. Until TASK-0364 the caption was above the arc, or the first line
@@ -882,9 +880,9 @@ internal sealed unsafe partial class WindowUi
     private void AgentWaiting(Vector2 displaySize, string text, string item, uint colour)
     {
         var size = ImGui.CalcTextSize(text);
-        var title = _items.TryGetValue(TitleItem, out var bar) ? bar : new Vector4(16f + _inset.X, 16f + _inset.Y, 16f + _inset.X, 16f + _inset.Y);
+        var title = ItemRectangle(TitleItem) ?? new Vector4(16f + _inset.X, 16f + _inset.Y, 16f + _inset.X, 16f + _inset.Y);
         var landscape = displaySize.X >= displaySize.Y;
-        var right = displaySize.X - 16f - _inset.Z - (landscape ? CommandLineWidth(displaySize) + 12f : 0f);
+        var right = displaySize.X - 16f - _inset.Z - (landscape ? CommandField.WidthOf(displaySize) + 12f : 0f);
         // ADR-0108 item 6 (phase R18a, TASK-0332): on a landscape display the dot and the word end 12 pixels left of the
         // command line, in the middle of its height, as the render; a portrait display has no command line, so they follow
         // the title. Until TASK-0332 the word followed the title on each display.
@@ -1025,8 +1023,8 @@ internal sealed unsafe partial class WindowUi
             {
                 if (ImGui.Selectable(label, false, ImGuiSelectableFlags.None, row))
                 {
-                    _actions.Add(new RejectProposalAction(card.Id, value, RejectText(_command)));
-                    (_reasonsFor, _command, _commandIndex, _dropFocus) = (null, string.Empty, 0, true);
+                    _actions.Add(new RejectProposalAction(card.Id, value, RejectText(Pieces.CommandField.Text)));
+                    (_reasonsFor, _dropFocus) = (null, true); Pieces.CommandField.Clear();
                 }
 
                 Item(ProposalReasonItem(label));

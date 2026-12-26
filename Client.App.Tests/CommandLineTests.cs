@@ -44,22 +44,22 @@ public sealed class CommandLineTests
         Frame(ui, Display, sketch);
     }
 
-    // ADR-0108 item 4 (phase R18a, TASK-0332): the field says "Type a command or a value", and "Ctrl K" is inside its right
+    // ADR-0108 item 4 (phase R18a, TASK-0332), row B2.9: the field says « Écris ce que tu veux », and "Ctrl K" is inside its right
     // end while it is empty and has room; a typed text takes the place of the keys.
     [Fact]
     public void The_Empty_Field_Shows_Its_Text_And_Its_Keys()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        Assert.Equal("Type a command or a value", WindowUi.CommandHint);
         Frame(ui, Display);
         Frame(ui, Display);
-        var field = ui.ItemRectangle(WindowUi.CommandItem) ?? throw new InvalidOperationException("No command line.");
-        var keys = ui.ItemRectangle(WindowUi.CommandKeyItem) ?? throw new InvalidOperationException("No keys in the command line.");
+        Assert.Equal(ui.Pieces.Texts.Get("field.hint"), ui.Pieces.CommandField.HintShown);
+        var field = ui.ItemRectangle(CommandField.Item) ?? throw new InvalidOperationException("No command line.");
+        var keys = ui.ItemRectangle(CommandField.KeyItem) ?? throw new InvalidOperationException("No keys in the command line.");
         Assert.True(keys.X > field.X + ((field.Z - field.X) / 2f) && keys.Z < field.Z && keys.Y > field.Y && keys.W < field.W,
             $"The keys {keys} are not inside the right end of the field {field}.");
 
         Type(ui, "und");
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandKeyItem));
+        Assert.Null(ui.ItemRectangle(CommandField.KeyItem));
     }
 
     // Items 1 and 3: Control and K give the field the keys; a text lists the commands whose name holds it, and Enter runs the
@@ -70,13 +70,13 @@ public sealed class CommandLineTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Frame(ui, Display);
-        var field = ui.ItemRectangle(WindowUi.CommandItem) ?? throw new InvalidOperationException("No command line.");
+        var field = ui.ItemRectangle(CommandField.Item) ?? throw new InvalidOperationException("No command line.");
         Assert.Equal((Display.X - 16f, 16f + TopBar.WideRoom), (field.Z, field.Y));
 
         Type(ui, "und", null, InputKey.Enter);
 
         Assert.Contains(ui.TakeActions(), action => action is UndoAction);
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.UndoLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.UndoLabel)));
     }
 
     // Item 3: a command that needs a number opens its pad (ADR-0032), and the arrows choose another match.
@@ -101,11 +101,11 @@ public sealed class CommandLineTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "set dis");
-        Assert.NotNull(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.SetDistanceLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.SetDistanceLabel)));
         Frame(ui, Display, null, Key(InputKey.Escape));
         Frame(ui, Display, null, Up(InputKey.Escape));
         Frame(ui, Display);
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.SetDistanceLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.SetDistanceLabel)));
 
         var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Datums.XY.Id, "Plate", [], [], [], [], [], true, 0);
         var panel = new SketchPanel([sketch], sketch, SketchToolKind.Select, false, [], null);
@@ -122,7 +122,7 @@ public sealed class CommandLineTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "fra");
-        var listed = ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.FrameLabel)) ?? throw new InvalidOperationException("No Frame in the list.");
+        var listed = ui.ItemRectangle(CommandField.ListItem(WindowUi.FrameLabel)) ?? throw new InvalidOperationException("No Frame in the list.");
         var (x, y) = ((listed.X + listed.Z) / 2, (listed.Y + listed.W) / 2);
         Frame(ui, Display, null, new PointerSample(DeviceKind.Mouse, 1, 0, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
         Frame(ui, Display, null, new PointerSample(DeviceKind.Mouse, 1, 0, x, y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
@@ -135,14 +135,17 @@ public sealed class CommandLineTests
         Assert.Contains(ui.Route([Key(InputKey.H)]), sample => sample is KeySample { Key: InputKey.H });
     }
 
-    // Item 1: a portrait display has no command line.
+    // Row B2.9: a phone has the field; a wide window that is higher than it is wide has none.
     [Fact]
-    public void A_Portrait_Display_Has_No_Command_Line()
+    public void Only_A_Portrait_Window_Of_A_PC_Has_No_Command_Line()
     {
         using var ui = new WindowUi(string.Empty, Design.Contracts.Document.Millimetre);
+        Frame(ui, new Vector2(900, 1200));
+        Frame(ui, new Vector2(900, 1200));
+        Assert.Null(ui.ItemRectangle(CommandField.Item));
         Frame(ui, new Vector2(390, 844));
         Frame(ui, new Vector2(390, 844));
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandItem));
+        Assert.NotNull(ui.ItemRectangle(CommandField.Item));
     }
 
     private static PointerSample Mouse(Vector2 at, PointerPhase phase)
@@ -165,7 +168,7 @@ public sealed class CommandLineTests
 
         Step();
         Step();
-        var field = ui.ItemRectangle(WindowUi.CommandItem) ?? throw new InvalidOperationException("No command line.");
+        var field = ui.ItemRectangle(CommandField.Item) ?? throw new InvalidOperationException("No command line.");
         var window = ui.SketchWindowRectangle ?? throw new InvalidOperationException("No window of the live sketches.");
         Assert.True(window.Y >= field.W, $"The window of the live sketches at {window} covers the command line at {field}.");
         Assert.True(window.Z <= Display.X - 16f + 0.5f && window.W <= Display.Y - 16f - SpaceBar.WideTools + 0.5f, $"The window at {window} is outside its room in {Display}.");
@@ -177,7 +180,7 @@ public sealed class CommandLineTests
         Step();
         Step(new TextSample("fra", 0));
         Step();
-        Assert.NotNull(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.FrameLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.FrameLabel)));
     }
 
     // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): Control and K on a portrait display, or on the home
@@ -187,7 +190,7 @@ public sealed class CommandLineTests
     public void Control_K_Where_The_Field_Does_Not_Show_Leaves_No_Request()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var portrait = new Vector2(390, 844);
+        var portrait = new Vector2(900, 1200);
         Frame(ui, portrait);
         Frame(ui, portrait, null, Key(InputKey.K, KeyModifiers.Control));
         Frame(ui, portrait);
