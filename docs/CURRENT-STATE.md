@@ -1321,3 +1321,20 @@ Proofs, on Windows only: a changed height of the floor in the project made the o
 The mirror and the lid are features of a body and no kind of record, so no test requires them.
 
 New tests: 2. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.754 — The steps of a project show in « Histoire », and one switch hides the marks (B2.18, TASK-0681)
+
+`HistoryList.cs` shows each step in effect of the project, the last one first. It is under the parts on a PC. On a phone it is a sheet of the
+lower half that opens from the ⋯ menu, and it closes after a press. A press on a step selects its part or opens its sketch. A step whose thing
+left, or that names no part, shows its text and does nothing. An undone step leaves the list.
+
+`AssemblyMarks.cs` draws the marks of the joints, the constraints and the screws, and one switch hides them on both devices.
+`WindowUi.Constraints.cs` is deleted. The step `NoOp` had no text of its own and now has one. The word "distance" of a step now comes from the
+language files. The rows and the choices of this task are in `docs/fr/choix-faits-sans-toi.md`.
+
+A test opens each kept project, with the one that holds each kind of record, and compares the list with the undo and the redo of the log. Another
+test reads the commands in the code, so a new command with no text fails.
+
+Not verified: a finger on a real phone, and Linux and macOS. No other agent reviewed the change: it changes no calculation (ADR-0614).
+
+New tests: 17, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: none.

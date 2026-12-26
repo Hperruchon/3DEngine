@@ -34,6 +34,8 @@ La feuille propose deux exemples qui bougent, un axe linéaire et un bras, puis 
 | Un contour dessiné sur une face se colle aux bords et au milieu, puis grandit avec la pièce | Fenêtre |
 | Percer une pièce : dessiner un cercle dessus, puis « Percer » | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
+| Voir chaque étape du projet dans « Histoire », et toucher une étape pour montrer sa pièce ou ouvrir son esquisse | Fenêtre |
+| Montrer ou cacher les marques des liaisons, des vis et des contraintes | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |
 | Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
 | Trou : une touche sur une face plate, puis le diamètre et la profondeur | Fenêtre |

@@ -401,7 +401,6 @@ internal sealed record BarsState(
     DocumentLine? Document,
     SessionStatus Status,
     IReadOnlyList<LiveBody> Bodies,
-    IReadOnlyList<(LiveBody? Body, Guid Id, string? Group, int Depth, string? Tag)> Rows,
     Guid? Selection,
     IReadOnlyList<(string Name, Action Run)> Commands,
     IReadOnlyList<string> On,

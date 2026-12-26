@@ -1,4 +1,7 @@
+using System.Text.RegularExpressions;
 using Design.Contracts.Sketch;
+using Design.Core;
+using Design.Core.Persistence;
 using Design.Core.Queries;
 
 namespace Client.App;
@@ -16,13 +19,24 @@ internal enum HistoryTap
 // name of its command), Text the text beside its node, State the state of the feature (correct, failed, consumed or
 // unresolved) and Code the code of a fault, or null. ADR-0123 item 1 (finding V168, TASK-0350): MadeFrom is true for the step
 // of the sketch that made the body, which the row "Made from" and "Edit sketch" open.
-internal sealed record HistoryStep(Guid Id, string Kind, string Text, string State, string? Code, HistoryTap Tap, bool MadeFrom = false);
+internal sealed record HistoryStep(Guid Id, string Kind, string Text, string State, string? Code, HistoryTap Tap, bool MadeFrom = false)
+{
+    // Row B2.18 (TASK-0681): what a press on a step of the list « Histoire » opens, and its name.
+    public Guid Target { get; init; } = Id;
+
+    public string? Part { get; init; }
+
+    public bool Failed => State is GetFeaturesQueryHandler.Failed or GetFeaturesQueryHandler.Unresolved;
+}
+
+// Row B2.18: a step in effect of the project: its command, the name of the command, and the things that the command names.
+internal sealed record ProjectStep(Guid Command, string Name, IReadOnlyList<Guid> Names);
 
 // ADR-0104 item 1 (phase R16q, TASK-0325): the steps that made the selected body, from the result of GetFeatures (ADR-0054),
 // with no GPU and no Dear ImGui. The steps are the feature of the body and each feature that it reads through its inputs,
 // again and again, in the order of the log, the newest first, and at most six. An origin plane is not a feature, so it
 // gives no step; it gives only the plane in the text of a sketch.
-internal static class HistorySteps
+internal static partial class HistorySteps
 {
     // The most steps that the arc shows.
     public const int Most = 6;
@@ -98,6 +112,82 @@ internal static class HistorySteps
         return new HistoryStep(feature.FeatureId, feature.Kind, live?.Name ?? KindText(feature.Kind), feature.State, code, tap);
     }
 
+    // Row B2.18 (TASK-0681): each step in effect of the project, the oldest first, from the log and the commands that StepTexts counts.
+    public static Task<IReadOnlyList<ProjectStep>> Project(DocumentSession session, IReadOnlyList<Guid> done)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.Read<IReadOnlyList<ProjectStep>>((document, _) =>
+        {
+            var log = new Dictionary<Guid, Design.Contracts.Command>();
+            foreach (var entry in document.Log)
+                log[entry.Command.CommandId] = entry.Command;
+            return [.. done.Where(log.ContainsKey).Select(id => new ProjectStep(id, log[id].Name, NamesOf(session, log[id])))];
+        });
+    }
+
+    // The part of a joint that the joint holds comes first, then the parts that an order of a motion moves, then the others in their order.
+    internal static IReadOnlyList<Guid> NamesOf(DocumentSession session, Design.Contracts.Command command)
+    {
+        if (!session.CommandRegistry.TryFind(command.Name, command.SchemaVersion, out var handler) || handler is not ICommandEncoder encoder)
+            return [];
+        return [.. encoder.Encode(command).OrderBy(pair => pair.Key switch { "childBodyId" => 0, "orders" => 1, _ => 2 }).SelectMany(pair => pair.Value switch
+        {
+            Guid id => [id],
+            string text => IdPattern().Matches(text).Select(match => Guid.Parse(match.Value)),
+            _ => Enumerable.Empty<Guid>(),
+        }).Distinct()];
+    }
+
+    [GeneratedRegex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")]
+    private static partial Regex IdPattern();
+
+    // Row B2.18: one line for each step, the last one first. A press on a line opens the sketch of the step, or it selects the live part that
+    // the step made or changed. A step with no such thing takes no press.
+    public static IReadOnlyList<HistoryStep> OfProject(IReadOnlyList<ProjectStep> done, FeaturesInfo? features, IReadOnlyList<LiveBody> bodies, IEnumerable<SketchInfo> sketches)
+    {
+        ArgumentNullException.ThrowIfNull(done);
+        ArgumentNullException.ThrowIfNull(bodies);
+        ArgumentNullException.ThrowIfNull(sketches);
+        var made = new Dictionary<Guid, FeatureInfo>();
+        foreach (var feature in features?.Features ?? [])
+            made[feature.FeatureId] = feature;
+        var live = bodies.ToDictionary(body => body.Id);
+        var drawn = sketches.ToDictionary(sketch => sketch.SketchId, sketch => sketch.Name ?? WindowTexts.Say("step.kind-sketch"));
+        var steps = new Dictionary<Guid, ProjectStep>();
+        foreach (var step in done)
+            steps[step.Command] = step;
+
+        (HistoryTap Tap, Guid Id, string? Part) Find(Guid id, HashSet<Guid> seen)
+        {
+            if (!seen.Add(id))
+                return default;
+            if (drawn.TryGetValue(id, out var sketch))
+                return (HistoryTap.EditSketch, id, sketch);
+            var at = id;
+            for (var guard = 0; guard <= made.Count && made.TryGetValue(at, out var feature) && feature.ConsumedBy is { } next; guard++)
+                at = next;
+            if (live.TryGetValue(at, out var body))
+                return (HistoryTap.SelectBody, at, body.Label);
+            // The sketch of an extrude whose part is gone is not that part.
+            if (!steps.TryGetValue(id, out var step) || step.Name == "Extrude")
+                return default;
+            foreach (var name in step.Names)
+            {
+                if (Find(name, seen) is { Tap: not HistoryTap.None } found)
+                    return found;
+            }
+
+            return default;
+        }
+
+        return [.. done.Reverse().Select(step =>
+        {
+            var (tap, target, part) = Find(step.Command, []);
+            var feature = made.GetValueOrDefault(step.Command);
+            return new HistoryStep(step.Command, step.Name, StepTexts.StepName(step.Name), feature?.State ?? GetFeaturesQueryHandler.Correct, feature?.Fault?.Code, tap) { Target = target, Part = part };
+        })];
+    }
+
     // The word of the kind of a feature, as the person knows it from the controls of the desktop.
     internal static string KindText(string kind) => kind switch
     {
@@ -113,7 +203,8 @@ internal static class HistorySteps
         "CreateDatum" => WindowTexts.Say("step.kind-datum"),
         "CreateSketch" => WindowTexts.Say("step.kind-sketch"),
         "PlaceImage" => WindowTexts.Say("step.kind-image"),
-        _ => kind,
+        // Row B2.18: another kind has the text of its step.
+        _ => StepTexts.StepName(kind),
     };
 }
 
@@ -152,6 +243,9 @@ internal sealed class HistoryCache
     private (long Version, Guid? Selection)? _key;
     private Task<IReadOnlyList<HistoryStep>>? _reading;
     private IReadOnlyList<HistoryStep> _steps = [];
+
+    // True while a read runs.
+    public bool Waits => _reading is not null;
 
     // The number of reads that started, for a test.
     public int Computed { get; private set; }

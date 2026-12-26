@@ -121,9 +121,14 @@ internal sealed class StartScreen : IDisposable
     private UiDrawData _data = UiDrawData.Empty;
     private ulong _time;
 
-    public StartScreen(bool phone)
+    // The joints and the screws of a project that the screen opened.
+    private readonly SessionJoints? _joints;
+    private readonly ConstraintScene? _constraints;
+    private readonly ScrewsInfo? _screws;
+
+    public StartScreen(bool phone, string? open = null, Design.Core.Assets.IAssetSource? assets = null)
     {
-        _host = new LocalSessionHost(_geometry, forks: () => new ManifoldGeometryBackend());
+        _host = new LocalSessionHost(_geometry, assets, forks: () => new ManifoldGeometryBackend(), open: open);
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
         _phone = phone;
         (Width, Height) = phone ? (384u, 823u) : (1440u, 900u);
@@ -135,7 +140,7 @@ internal sealed class StartScreen : IDisposable
         }
 
         var session = _host.Session;
-        Steps.Seed(Array.Empty<string>());
+        Steps.Seed(session.Read<IReadOnlyList<(string, Guid?, Guid)>>((document, _) => [.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]).GetAwaiter().GetResult());
         _owned.Add(_host.Subscribe(Steps.Take));
         _bodies = new Bodies(_host);
         Ui = Own(new WindowUi(string.Empty, Document.Millimetre, phone));
@@ -148,7 +153,18 @@ internal sealed class StartScreen : IDisposable
             Own(new SessionSheets(_host)), new SheetActions(session), new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null),
             Projects: _projects, Document: _files, Desk: _host));
         Ui.Pieces.SizeLabels.OnPart = (x, y) => Under(x, y) is not null;
-        SessionScreen.ShowStartHome(Ui, _files);
+        if (open is null)
+        {
+            SessionScreen.ShowStartHome(Ui, _files);
+        }
+        else
+        {
+            _joints = Own(new SessionJoints(_host));
+            _joints.Apply();
+            _constraints = ConstraintMarks.Read(session, [.. _joints.Live]).GetAwaiter().GetResult();
+            _screws = ScrewMarks.Read(session).GetAwaiter().GetResult();
+        }
+
         Frames(4);
     }
 
@@ -246,6 +262,16 @@ internal sealed class StartScreen : IDisposable
         Start.Drawing = Preview is not null;
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
+        // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
+        if (Ui.Pieces.HistoryList.Open)
+            Ui.Pieces.HistoryList.Show(HistorySteps.OfProject(HistorySteps.Project(_host.Session, Steps.Done).GetAwaiter().GetResult(), Query<Design.Core.Queries.FeaturesInfo>(new Design.Core.Queries.GetFeaturesQuery()), _bodies.LiveBodies, _sketches.Live), waits: false);
+        if (_joints is not null)
+        {
+            Ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(_joints.Live, _bodies.LiveBodies, _joints.Groups));
+            Ui.Pieces.AssemblyMarks.ShowConstraints(ConstraintMarks.Layout(Camera, Width, Height, _joints.Live, _bodies.LiveBodies, _bodies.PlacementOf, _constraints, Actions.Selection));
+            Ui.Pieces.AssemblyMarks.ShowScrews(ScrewMarks.Layout(Camera, Width, Height, _screws));
+        }
+
         // Row B2.13 (TASK-0680): the proposal of the assistant, its preview, and the end of an accept.
         var panel = Ui.Pieces.ProposalPanel;
         if (_dispatch.ProposalAccept is { IsCompleted: true } done)

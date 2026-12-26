@@ -162,7 +162,7 @@ public sealed class ConstraintViewTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         ui.Pieces.PartsList.Open = true;
-        ui.ShowConstraints(ConstraintTree.Of(await Joints(scene.Host.Session), bodies), null);
+        ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(await Joints(scene.Host.Session), bodies));
         for (var i = 0; i < 3; i++)
             ui.Frame(1f / 60f, display, Vector2.One, bodies, null, null);
         Assert.Equal([(scene.Side, 0), (scene.Board, 1), (scene.Block, 2)], ui.Pieces.PartsList.Shown);
@@ -264,17 +264,17 @@ public sealed class ConstraintViewTests
         void Step(params InputSample[] frame)
         {
             ui.Route(frame);
-            ui.ShowConstraints(ConstraintTree.Of(joints, bodies), ConstraintMarks.Layout(Seen(), width, height, joints, bodies, id => placed[id], null, null));
+            ui.Pieces.AssemblyMarks.ShowConstraints(ConstraintMarks.Layout(Seen(), width, height, joints, bodies, id => placed[id], null, null));
             ui.Frame(1f / 60f, display, Vector2.One, bodies, null, null);
         }
 
         for (var i = 0; i < 3; i++)
             Step();
-        Assert.True(ui.ConstraintMarksOn);
-        Assert.True(ui.ConstraintMarksDrawn);
+        Assert.True(ui.Pieces.AssemblyMarks.Shown);
+        Assert.True(ui.Pieces.AssemblyMarks.ConstraintsDrawn);
         BarHand.View(ui, "Joints", Step);
-        Assert.False(ui.ConstraintMarksOn);
-        Assert.False(ui.ConstraintMarksDrawn);
+        Assert.False(ui.Pieces.AssemblyMarks.Shown);
+        Assert.False(ui.Pieces.AssemblyMarks.ConstraintsDrawn);
     }
 
     // Item 4: the scene is read one time for each key, and the last scene stays while a new read runs.

@@ -79,8 +79,8 @@ The centre of a circle on the middle takes the place and does not follow the par
 the solver cannot hold gives an outline that does not follow, and the window says it too. A part made from an outline that sticks on all its sides has no label of its width. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
 « Ouvrir un fichier » opens a project. An STL file enters by the command field and by the command line, because the owner asked for two actions (ADR-0224).
 
-"Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
-window does not show the steps of a body until row B2.18. Nobody has tried the ring and its times on a phone.
+"Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". A step
+of a part that is gone shows its text only, and a touch on it does nothing. Nobody has tried the ring and its times on a phone.
 
 The preview of a proposal does not show a change of a material, of a filling, of a process or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.

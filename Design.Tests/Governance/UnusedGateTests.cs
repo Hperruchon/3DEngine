@@ -104,7 +104,6 @@ public class UnusedGateTests
         "Client.App.TargetLines.IsEmpty",
         "Client.App.TurnActions.Axis",
         "Client.App.Ui.SizeLabels.Shown",
-        "Client.App.Ui.WindowUi.ConstraintMarksOn",
         "Client.App.Ui.WindowUi.ControlHeight",
         "Client.App.Ui.WindowUi.Density",
         "Client.App.Ui.SizeLabels.Lines",
