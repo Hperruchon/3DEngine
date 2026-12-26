@@ -345,7 +345,9 @@ names. Do not read all of them.
 | [0803](0803-the-bar-in-a-solid-and-the-check-of-its-bending.md) | The app finds the thin bar in a part, and it says if this bar holds | Accepted | Calculation, strength | — | — |
 | [0805](0805-the-mass-and-the-inertia-of-a-body.md) | A person can type the mass of a body, and GetInertia gives the mass with its two sides, its centre and its inertia | Amended | Contracts, calculation | 0604 | 0610 |
 | [0807](0807-the-motor-the-spring-the-transmission-and-the-waiting-joint.md) | A project keeps a motor, a spring and a transmission on its joints, and a joint can wait | Amended | Contracts, calculation | 0193, 0194, 0195, 0201, 0215, 0604 | 0812 |
-| [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Amended | Contracts, calculation | — | 0810 |
+| [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Amended | Contracts, calculation | — | 0810, 0854 |
+| [0854](0854-the-conditions-the-trials-and-the-orders-that-wait.md) | A project keeps the conditions and the trials of its motions, and an order can wait for a part | Amended | Contracts, calculation | 0808 | 0855 |
+| [0855](0855-the-settings-of-a-sensor-and-the-wait-that-counts.md) | A sensor is a component with settings, and only an instant that the person gives can end a wait with "good" | Accepted | Contracts, calculation | 0854 | — |
 | [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Accepted | Calculation | — | — |
 | [0810](0810-the-floor-and-the-shape-of-a-contact.md) | A project has one floor, and a body has the shape and the surface of its contact with it | Accepted | Contracts, calculation | 0808 | — |
 | [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409, 0828, 0412 |

@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.Json.Nodes;
+using Client.Core.Numeric;
 using ImGuiNET;
 
 namespace Client.App.Ui;
@@ -35,6 +36,11 @@ internal sealed class OrdersTool(WindowTexts texts)
     private IReadOnlyList<OrderFault> _faults = [];
 
     public bool Open { get; private set; }
+
+    // The four folded lines under the list.
+    public ProgramLines Program { get; } = new(texts);
+
+    private Action<NumericPad, Func<double[], WindowAction>> _ask = (_, _) => { };
 
     public Vector4? Box { get; private set; }
 
@@ -109,8 +115,9 @@ internal sealed class OrdersTool(WindowTexts texts)
     }
 
     // Head is the height of the top bar of a phone, and Under is the room of the bars at the bottom.
-    public void Draw(BarsState bars, float head, float under, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    public void Draw(BarsState bars, float head, float under, Action<NumericPad, Func<double[], WindowAction>> ask, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
+        _ask = ask;
         var (display, safe, small) = (bars.Display, bars.Safe, Theme.Small(bars.Display));
         // A press that opened the tool is no press on its lines.
         var fresh = Box is null;
@@ -242,7 +249,32 @@ internal sealed class OrdersTool(WindowTexts texts)
                 (_page, _written, _seen, _faults, _turn, _edit) = (true, OrderWords.Text(rows), known.Orders, [], _turn + 1, null);
         }
 
+        y += 6f;
+        foreach (var line in Program.Lines(Motion, _ask, actions).ToList())
+            Folded(line);
         return y;
+
+        void Folded(ProgramLines.Line line)
+        {
+            var left = 8f + (Indent * line.Depth);
+            var end = width - 8f - ImGui.CalcTextSize(line.Beside).X;
+            var room = MathF.Max(80f, end - left - 8f);
+            var high = MathF.Max(line.Item is null ? 0f : least, ImGui.CalcTextSize(line.Says, room).Y + 10f);
+            if (draws)
+            {
+                var pressed = line.Item is { } item && Press(item, new Vector2(0f, y), new Vector2(width, high));
+                var list = ImGui.GetWindowDrawList();
+                if (line.Depth == 0)
+                    list.AddLine(at + new Vector2(8f, y), at + new Vector2(width - 8f, y), Theme.BarQuiet & 0x40FFFFFF);
+                var middle = y + (high / 2f);
+                list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(left, middle - (ImGui.CalcTextSize(line.Says, room).Y / 2f)), line.Quiet ? Theme.BarQuiet : Theme.BarText, line.Says, room);
+                list.AddText(at + new Vector2(end, middle - (ImGui.GetFontSize() / 2f)), Theme.BarQuiet, line.Beside);
+                if (pressed)
+                    line.Run?.Invoke();
+            }
+
+            y += high;
+        }
 
         bool Icon(string item, string icon, string name)
         {
@@ -352,7 +384,7 @@ internal sealed class OrdersTool(WindowTexts texts)
         _focus = true;
         if (Motion is not { } shown || string.IsNullOrWhiteSpace(_text))
             return;
-        var read = OrderWords.Read(_text, shown.Joints);
+        var read = OrderWords.Read(_text, shown.Joints, shown.Parts);
         _faults = read.Faults;
         if (_faults.Count > 0)
             return;
@@ -374,14 +406,14 @@ internal sealed class OrdersTool(WindowTexts texts)
         var old = lines[fault.Line];
         lines[fault.Line] = old[..^old.TrimStart().Length] + choice.Line;
         (_written, _turn) = (string.Join('\n', lines), _turn + 1);
-        _faults = OrderWords.Read(_written, Motion!.Joints).Faults;
+        _faults = OrderWords.Read(_written, Motion!.Joints, Motion.Parts).Faults;
     }
 
     private void Done(ICollection<WindowAction> actions)
     {
         if (Motion is not { } shown)
             return;
-        var read = OrderWords.Read(_written, shown.Joints);
+        var read = OrderWords.Read(_written, shown.Joints, shown.Parts);
         _faults = read.Faults;
         if (_faults.Count > 0)
             return;

@@ -143,6 +143,9 @@ public static class HandlerCatalog
         new AddMotionCommandHandler(), // ADR-0808 item 1, TASK-1627
         new SetMotionCommandHandler(), // ADR-0808 item 1, TASK-1627
         new RemoveMotionCommandHandler(), // ADR-0808 item 1, TASK-1627
+        new SetMotionConditionsCommandHandler(), // ADR-0854 item 1, TASK-1700
+        new AddMotionTrialCommandHandler(), // ADR-0854 item 3, TASK-1700
+        new RemoveMotionTrialCommandHandler(), // ADR-0854 item 3, TASK-1700
         new SetFloorCommandHandler(), // ADR-0810 item 1, TASK-1632
         new RemoveFloorCommandHandler(), // ADR-0810 item 1, TASK-1632
         new SetContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
@@ -218,6 +221,8 @@ public static class HandlerCatalog
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627
+        new GetMotionConditionsQueryHandler(), // ADR-0854 item 1, TASK-1700
+        new GetMotionTrialsQueryHandler(), // ADR-0854 item 3, TASK-1700
         new CheckMotionQueryHandler(), // ADR-0815, TASK-1640
         new CheckStanceQueryHandler(), // ADR-0818, TASK-1648
         new GetStanceMarksQueryHandler(), // ADR-0846, TASK-1688

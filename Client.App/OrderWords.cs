@@ -23,6 +23,10 @@ internal sealed record OrderJoint(Guid Id, string Name, bool Turns, double Now, 
 }
 
 // One line of the list. The order is List[At]. In an « En même temps », List holds the lines, and an item is a list of orders.
+// A component that an order names: a sensor that a list waits for, or a part of the circuit that it switches (ADR-0854).
+// Touch is the instant that the person gave to a sensor, and Follows says that it watches a joint (ADR-0855).
+internal sealed record OrderPart(Guid Id, string Name, string? Touch = null, bool Follows = false);
+
 internal sealed record OrderRow(string Text, int Depth, JsonArray List, int At, bool Line);
 
 internal sealed record OrderChoice(string Name, string Line);
@@ -42,7 +46,8 @@ internal static class OrderWords
     private static readonly Regex Next = Of($@"(?:(?<to>a|to)|(?<by>de|by)) (?<n>{Digits}) ?(?<u>{Unit})?{Tail}");
     private static readonly Regex Stop = Of($@"(?:arrete|stop) (?<name>.+?)(?: (?:en|in) (?<n>{Digits}) ?(?<u>{Unit})?)?(?<free>,? (?:relache|release))?");
     private static readonly Regex Wait = Of($@"(?:attends|attendre|wait)(?: (?:pendant|for))? (?<n>{Digits}) ?(?<u>{Unit})?");
-    private static readonly Regex Later = Of(@"(?:attends|attendre|wait|mets|switch) .+");
+    private static readonly Regex WaitFor = Of($@"(?:attends|attendre|wait for|wait) (?<name>.+?)(?:,? (?:au plus|at most) (?<n>{Digits}) ?(?<u>{Unit})?)?");
+    private static readonly Regex Switch = Of(@"(?:mets|mettre|switch|turn) (?<name>.+?) (?:(?<on>en marche|on)|a l'arret|off)");
     private static readonly Regex Place = Of($@"(?<name>.+) (?:a|at) (?<n>{Digits}) ?(?<u>{Unit})?");
     private static readonly Regex Start = Of(@"(?:depart|start) ?: ?(?<rest>.+)");
     private static readonly Regex Block = Of(@"(?:(?:repete|repeat) (?<times>\d{1,9}) (?:fois|times)|(?<together>en meme temps|at the same time)|(?<sequence>l'un apres l'autre|one after the other)) ?:(?: (?<rest>.+))?");
@@ -72,7 +77,10 @@ internal static class OrderWords
 
     public static Guid? JointOf(JsonObject order) => Member(order, "axis") is { } axis && Guid.TryParse(axis[(axis.IndexOf(':', StringComparison.Ordinal) + 1)..], out var id) ? id : null;
 
-    public static IReadOnlyList<OrderRow> Rows(JsonArray orders, IReadOnlyList<OrderJoint> joints)
+    public static Guid? PartOf(JsonObject order) => Member(order, "component") is { } part && Guid.TryParse(part[(part.IndexOf(':', StringComparison.Ordinal) + 1)..], out var id) ? id : null;
+
+    // Parts are the components of the project. An order whose component is not there says that it is gone.
+    public static IReadOnlyList<OrderRow> Rows(JsonArray orders, IReadOnlyList<OrderJoint> joints, IReadOnlyList<OrderPart>? parts = null)
     {
         var rows = new List<OrderRow>();
         Add(orders, 0);
@@ -87,7 +95,7 @@ internal static class OrderWords
         void One(JsonObject order, int depth, JsonArray list, int at, bool line)
         {
             var what = Member(order, "do");
-            rows.Add(new(what == "repeat" ? WindowTexts.Say("orders.repeat", Member(order, "times")) : what == "together" ? WindowTexts.Say("orders.together") : Sentence(order, joints), depth, list, at, line));
+            rows.Add(new(what == "repeat" ? WindowTexts.Say("orders.repeat", Member(order, "times")) : what == "together" ? WindowTexts.Say("orders.together") : Sentence(order, joints, parts ?? []), depth, list, at, line));
             if (what == "repeat")
                 Add(order["orders"]!.AsArray(), depth + 1);
             if (what != "together")
@@ -117,9 +125,14 @@ internal static class OrderWords
     public static string Go(OrderJoint joint, double place)
         => $"{WindowTexts.Say("orders.move-to", joint.Name, Amount(Math.Round(place, 1).ToString("0.#", CultureInfo.InvariantCulture), joint.Turns ? "deg" : "mm"))} {WindowTexts.Say("orders.in", Amount("1", "s"))}";
 
-    private static string Sentence(JsonObject order, IReadOnlyList<OrderJoint> joints)
+    private static string Sentence(JsonObject order, IReadOnlyList<OrderJoint> joints, IReadOnlyList<OrderPart> parts)
     {
         var what = Member(order, "do");
+        var part = PartOf(order) is not { } component ? null : parts.FirstOrDefault(one => one.Id == component)?.Name ?? WindowTexts.Say("orders.gone");
+        if (what == "switch")
+            return WindowTexts.Say(Member(order, "state") == "on" ? "orders.switch-on" : "orders.switch-off", part);
+        if (what == "wait" && part is not null)
+            return WindowTexts.Say("orders.wait-for", part, Amount(Member(order, "atMost")!, "s"));
         if (what == "wait")
             return WindowTexts.Say("orders.wait", Amount(Member(order, "for")!, "s"));
         var id = JointOf(order);
@@ -154,7 +167,7 @@ internal static class OrderWords
         => string.Concat(text.Select(letter => char.IsSurrogate(letter) ? letter : char.ToLowerInvariant(letter.ToString().Normalize(NormalizationForm.FormD)[0])));
 
     // A text of one line or of many. A line that is not read stays in the text of the person, with its reason.
-    public static OrdersRead Read(string text, IReadOnlyList<OrderJoint> joints)
+    public static OrdersRead Read(string text, IReadOnlyList<OrderJoint> joints, IReadOnlyList<OrderPart>? parts = null)
     {
         var lines = new List<Reader>();
         var number = 0;
@@ -165,16 +178,16 @@ internal static class OrderWords
             // « Répète 3 fois : A ; B » on one line is the block with its lines.
             if (clean.Length > 0 && Block.Match(Plain(clean)) is { Success: true } block && block.Groups["rest"] is { Success: true } rest)
             {
-                lines.Add(new(clean[..rest.Index].Trim(), 2 * indent, number, joints, string.Empty, string.Empty));
+                lines.Add(new(clean[..rest.Index].Trim(), 2 * indent, number, joints, parts ?? [], string.Empty, string.Empty));
                 for (var from = rest.Index; from < clean.Length;)
                 {
                     var end = clean.IndexOf(';', from) is var found and >= 0 ? found : clean.Length;
-                    lines.Add(new(clean[from..end].Trim(), (2 * indent) + 1, number, joints, clean[..from] + (from > rest.Index ? " " : string.Empty), clean[end..], true));
+                    lines.Add(new(clean[from..end].Trim(), (2 * indent) + 1, number, joints, parts ?? [], clean[..from] + (from > rest.Index ? " " : string.Empty), clean[end..], true));
                     from = end + 1;
                 }
             }
             else if (clean.Length > 0)
-                lines.Add(new(clean, 2 * indent, number, joints, string.Empty, string.Empty));
+                lines.Add(new(clean, 2 * indent, number, joints, parts ?? [], string.Empty, string.Empty));
             number++;
         }
 
@@ -255,7 +268,7 @@ internal static class OrderWords
     }
 
     // One line. Before and after are the parts of the typed line beside it, for the text of a choice.
-    private sealed class Reader(string text, int indent, int number, IReadOnlyList<OrderJoint> joints, string before, string after, bool inline = false)
+    private sealed class Reader(string text, int indent, int number, IReadOnlyList<OrderJoint> joints, IReadOnlyList<OrderPart> parts, string before, string after, bool inline = false)
     {
         private const int MostTimes = 10000;
 
@@ -321,7 +334,18 @@ internal static class OrderWords
                 return order;
             }
 
-            throw Fault(Later.IsMatch(_plain[begin..(begin + length)]) ? "orders.later" : "orders.not-read");
+            if (WaitFor.Match(_plain, begin, length) is { Success: true } sensor)
+            {
+                var part = Waited(sensor.Groups["name"]);
+                // The person gives the longest wait. The button writes 2 s, and the person sees it in the line.
+                if (!sensor.Groups["n"].Success)
+                    throw new NotReadException(WindowTexts.Say("orders.no-most"), [Choice(sensor.Groups["name"], WindowTexts.Say("orders.at-most", part.Name, OrderWords.Amount("2", "s")))]);
+                return new() { ["do"] = "wait", ["component"] = $"component:{part.Id:D}", ["atMost"] = Amount(sensor, null, "time").Value };
+            }
+
+            if (Switch.Match(_plain, begin, length) is { Success: true } put)
+                return new() { ["do"] = "switch", ["component"] = $"component:{Waited(put.Groups["name"]).Id:D}", ["state"] = put.Groups["on"].Success ? "on" : "off" };
+            throw Fault("orders.not-read");
         }
 
         private JsonObject OfMove(Match move, OrderJoint joint)
@@ -393,21 +417,25 @@ internal static class OrderWords
             return $"{whole}.{rest}";
         }
 
-        private OrderJoint Joint(Group name)
+        private OrderJoint Joint(Group name) => Named(name, joints, joint => joint.Name, "orders.no-joint");
+
+        private OrderPart Waited(Group name) => Named(name, parts, part => part.Name, "orders.no-component");
+
+        private T Named<T>(Group name, IReadOnlyList<T> all, Func<T, string> nameOf, string none) where T : class
         {
             var typed = text.Substring(name.Index, name.Length);
             var found = Exact(name.Value) ?? Exact(Regex.Replace(name.Value, "^(?:le |la |les |l'|the )", string.Empty));
             if (found is not null)
                 return found;
-            var near = joints.Where(joint => Plain(joint.Name).Contains(name.Value, StringComparison.Ordinal)).ToList();
+            var near = all.Where(one => Plain(nameOf(one)).Contains(name.Value, StringComparison.Ordinal)).ToList();
             return near.Count switch
             {
-                0 => throw Fault("orders.no-joint", typed),
+                0 => throw Fault(none, typed),
                 1 => near[0],
-                _ => throw new NotReadException(WindowTexts.Say("orders.which"), [.. near.Select(joint => Choice(name, joint.Name))]),
+                _ => throw new NotReadException(WindowTexts.Say("orders.which"), [.. near.Select(one => Choice(name, nameOf(one)))]),
             };
 
-            OrderJoint? Exact(string plain) => joints.FirstOrDefault(joint => Plain(joint.Name) == plain);
+            T? Exact(string plain) => all.FirstOrDefault(one => Plain(nameOf(one)) == plain);
         }
 
         private OrderChoice Choice(Group part, string name) => new(name, before + text[..part.Index] + name + text[(part.Index + part.Length)..] + after);

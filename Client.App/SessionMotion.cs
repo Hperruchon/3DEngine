@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using Client.App.Ui;
 using Design.Contracts;
+using Design.Contracts.Components;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core;
@@ -21,18 +22,18 @@ internal sealed class SessionMotion
     private Known? _known;
     private (Known, Guid?, string)? _shownKey;
 
-    private sealed record Known(IReadOnlyList<JointRecord> Joints, IReadOnlyList<MotionRecord> Motions, IReadOnlyList<TransmissionRecord> Transmissions, IReadOnlyList<MotorRecord> Motors);
+    private sealed record Known(IReadOnlyList<JointRecord> Joints, IReadOnlyList<MotionRecord> Motions, IReadOnlyList<TransmissionRecord> Transmissions, IReadOnlyList<MotorRecord> Motors, IReadOnlyList<ComponentRecord> Components);
 
     // Id is null while the project has no motion. Return is the line that brings each part back to its start, or null.
-    public sealed record Shown(Guid? Id, string Name, int Count, string Orders, IReadOnlyList<OrderRow> Rows, MotionCourse Course, IReadOnlyList<OrderJoint> Joints, string? Return);
+    public sealed record Shown(Guid? Id, string Name, int Count, string Orders, IReadOnlyList<OrderRow> Rows, MotionCourse Course, IReadOnlyList<OrderJoint> Joints, IReadOnlyList<OrderPart> Parts, string? Return);
 
     public Shown? Motion { get; private set; }
 
-    // The name of the part that a motor or a joint moves, or null.
+    // The name of the part that a motor or a joint moves, or of the sensor that an order waits for, or null.
     public string? PartOf(Guid id)
     {
         var joint = _known?.Motors.FirstOrDefault(motor => motor.Id == id)?.JointId ?? id;
-        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name;
+        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name ?? Motion?.Parts.FirstOrDefault(part => part.Id == id)?.Name;
     }
 
     // One time in each frame. Name gives the name of a part, and next asks for the next motion of the project.
@@ -61,13 +62,16 @@ internal sealed class SessionMotion
         var sameWords = _shownKey?.Item3 == CultureInfo.CurrentUICulture.Name;
         _shownKey = (known, record?.Id, CultureInfo.CurrentUICulture.Name);
         var joints = Joints(known.Joints, name);
+        var names = OrderWords.Names([.. known.Components.Select(part => part.Name)]);
+        IReadOnlyList<OrderPart> parts = [.. known.Components.Select((part, index) => new OrderPart(part.Id, names[index],
+            part.Settings.FirstOrDefault(one => one.Key == "touchAt")?.Value, part.Settings.Any(one => one.Key == "watchJoint")))];
         var orders = OrderWords.Parse(record?.Orders);
-        var rows = OrderWords.Rows(orders, joints);
+        var rows = OrderWords.Rows(orders, joints, parts);
         // A change that is not of the motion, such as a view that the person keeps, keeps the course: a new course stops the motion that plays.
         var course = sameWords && Motion is { } old && old.Id == record?.Id && old.Orders == (record?.Orders ?? "[]") && old.Joints.SequenceEqual(joints)
             ? old.Course
             : MotionCourse.Of(orders, rows, joints);
-        Motion = new(record?.Id, record?.Name ?? string.Empty, known.Motions.Count, record?.Orders ?? "[]", rows, course, joints, Return(course, joints));
+        Motion = new(record?.Id, record?.Name ?? string.Empty, known.Motions.Count, record?.Orders ?? "[]", rows, course, joints, parts, Return(course, joints));
     }
 
     public void Ask(ChangeOrdersAction change) => _waiting.Enqueue(change);
@@ -189,9 +193,10 @@ internal sealed class SessionMotion
         var motions = (await session.Query<MotionsInfo>(new GetMotionsQuery()).ConfigureAwait(false)).Result;
         var transmissions = (await session.Query<TransmissionsInfo>(new GetTransmissionsQuery()).ConfigureAwait(false)).Result;
         var motors = (await session.Query<MotorsInfo>(new GetMotorsQuery()).ConfigureAwait(false)).Result;
+        var components = (await session.Query<ComponentsInfo>(new GetComponentsQuery()).ConfigureAwait(false)).Result;
         return joints is null || motions is null || transmissions is null ? null
             : new(joints.Joints, [.. motions.Motions.Select(entry => entry.Motion)], [.. transmissions.Transmissions.Select(entry => entry.Transmission)],
-                [.. motors?.Motors.Select(entry => entry.Motor) ?? []]);
+                [.. motors?.Motors.Select(entry => entry.Motor) ?? []], [.. components?.Components.Select(entry => entry.Component) ?? []]);
     }
 
     // A turn of the drawing. The renderer takes its numbers as (W, X, Y, Z).

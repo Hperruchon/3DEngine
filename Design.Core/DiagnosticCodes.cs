@@ -352,6 +352,8 @@ public static class DiagnosticCodes
     // ADR-0808 items 1 to 3 (row S3.3, TASK-1627): the commands of a motion.
     public const string MotionNotFound = "E-MOTION-NOT-FOUND";
     public const string MotionInvalid = "E-MOTION-INVALID";
+    public const string MotionConditionsInvalid = "E-MOTION-CONDITIONS-INVALID";
+    public const string MotionTrialNotFound = "E-MOTION-TRIAL-NOT-FOUND";
     public const string MotionOrderInvalid = "E-MOTION-ORDER-INVALID";
     public const string MotionNoHolder = "E-MOTION-NO-HOLDER";
 

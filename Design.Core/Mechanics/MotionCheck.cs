@@ -131,9 +131,17 @@ internal sealed class MotionCheck
         List<ResultLine> others = [];
         var air = NoAir;
         var (isOnGround, missing) = (false, (string?)null);
+        // The word of a list that switches a part of the circuit is never better than "it depends": the part can move the machine.
+        if (orders.Switches)
+            lines.Add(new("orders that switch a part", Verdict.Depends, MotionOrders.Switched, []));
+        foreach (var (part, word, reason) in orders.Notes)
+            lines.Add(new($"sensor {part}", word, reason, []));
+        if (orders.Notes.Count > 0)
+            notCounted.Add(MotionOrders.TouchGiven);
         if (orders.Fault is { } fault)
         {
-            lines.Add(new($"orders{(orders.FaultJoint is { } joint ? " of the joint " + joint : string.Empty)}", orders.FaultWord, fault, []));
+            var name = orders.FaultPart is { } sensor ? $"sensor {sensor}" : $"orders{(orders.FaultJoint is { } joint ? " of the joint " + joint : string.Empty)}";
+            lines.Add(new(name, orders.FaultWord, fault, []));
         }
         else if (machine.Linked(part => part.Value ?? part.High ?? part.Low) is null)
         {

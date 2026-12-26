@@ -14,7 +14,7 @@ namespace Design.Core.Queries;
 public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
 {
     // Another number makes each kept result out of date.
-    private const int Method = 7;
+    private const int Method = 8;
 
     public string QueryName => "CheckMotion";
     public int SchemaVersion => 1;
@@ -55,11 +55,11 @@ public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
             return new(null, MotionResults.NotFound(check.MotionId).Error);
 
         var reading = MachineReader.Begin(document, backend, motion, ct);
-        var orders = MotionOrders.Of(motion.Orders, reading.Joints);
+        var orders = MotionOrders.Of(motion.Orders, reading.Joints, reading.Sensors);
         var contact = MotionContact.Begin(document, backend, reading, orders, check.IntendedPairs, ct);
         var ground = MotionGround.Begin(document, backend, reading, check.IntendedPairs, ct);
         var wiring = MotionWiring.Begin(document);
-        var plan = MotionInputs.Plan(QueryName, Method, reading, (machine, tell, stop) => MotionCheck.Answer(machine, motion, orders, check, contact, ground, wiring, tell, stop));
+        var plan = MotionInputs.Plan(QueryName, Method, reading, (machine, tell, stop) => MotionCheck.Answer(machine, reading.Motion, orders, check, contact, ground, wiring, tell, stop));
 
         // MachineReading has no shape and no volts, and the word needs them.
         plan.Inputs.Add(check.Volts);

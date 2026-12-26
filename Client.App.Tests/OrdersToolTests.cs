@@ -83,6 +83,110 @@ public sealed class OrdersToolTests
     });
 
     // A line moves, changes and goes away, and a change of another hand in the meantime is not lost.
+    // Row S6.1 (TASK-1700): the four folded lines. A condition is one undo step, the closed column says what counts, and the floor has its tool.
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void The_Four_Lines_Show_What_Counts(uint width, uint height, bool phone) => TestLanguage.In("fr", () => FourLines(width, height, phone, null));
+
+    [VulkanImageFact]
+    public void The_Four_Lines_Have_Their_Pictures() => TestLanguage.In("fr", () =>
+    {
+        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
+        FourLines(1440, 900, false, device);
+        FourLines(384, 823, true, device);
+        FourLines(360, 640, true, device);
+    });
+
+    private static void FourLines(uint width, uint height, bool phone, GraphicsDevice? device)
+    {
+        using var screen = Open(width, height, phone, out _, out _, out _);
+        var program = screen.Ui.Pieces.OrdersTool.Program;
+        Assert.Equal(["Scène|Sol inconnu", "Capteurs|Aucun", "Conditions|Aucune", "Essais|Aucun"], Lines());
+        Assert.Null(program.Active());
+        if (!screen.Ui.Pieces.OrdersTool.Open)
+            Press(screen, PlayBar.OrdersItem);
+        Reach(ProgramLines.ConditionsItem);
+        Reach(ProgramLines.GravityItem);
+        Press(screen, NumberPad.Item("Clear"));
+        foreach (var sign in "3.71")
+            Press(screen, NumberPad.Item(sign.ToString()));
+        Look("pad");
+        Press(screen, NumberPad.Item("Apply"));
+        Settle(screen);
+        Assert.Contains("Conditions|1 condition", Lines());
+        Assert.Contains("Poids (gravité)|3,71 N/kg", Lines());
+        Look("conditions");
+        screen.Ui.Pieces.OrdersTool.Close();
+        screen.Frames(3);
+        Assert.Equal("Actifs\u00a0: 1 condition", screen.Ui.Pieces.PlayBar.Active);
+        Assert.True(screen.Ui.Pieces.PlayBar.Over(false) > 0f);
+        Look("closed");
+        screen.Ui.Pieces.OrdersTool.Toggle();
+        screen.Frames(3);
+        Press(screen, TopBar.UndoItem);
+        Settle(screen);
+        Assert.Null(screen.Query<MotionConditionsInfo>(new GetMotionConditionsQuery()).Conditions);
+        Assert.Null(program.Active());
+        Reach(ProgramLines.SceneItem);
+        Reach(ProgramLines.FloorItem);
+        Assert.True(screen.Ui.Pieces.FloorTool.Open);
+
+        string[] Lines() => [.. program.Lines(screen.Ui.Pieces.OrdersTool.Motion, (_, _) => { }, []).Select(line => $"{line.Says}|{line.Beside}")];
+
+        // The list is longer than a small sheet, so the wheel brings the line.
+        void Reach(string item)
+        {
+            for (var turn = 0; turn < 30 && !(screen.Ui.ItemRectangle(item) is { } place && place.Y > height / 3f && place.W < height - 150f); turn++)
+            {
+                var on = screen.Ui.ItemRectangle(OrdersTool.FieldItem)!.Value;
+                screen.Frame(new PointerSample(DeviceKind.Mouse, 1, 0, on.X + 20f, on.Y - 40f, 0, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 1), new WheelSample(turn < 15 ? -1 : 1, 1));
+                screen.Frames(4);
+            }
+
+            Press(screen, item);
+        }
+
+        void Look(string state)
+        {
+            if (device is not null)
+                screen.Picture(device, $"program-{state}");
+        }
+    }
+
+    // Row S6.2: the instant when a sensor touches. An empty last field keeps it touched, and an empty first field takes the instant away.
+    [Fact]
+    public void A_Sensor_Gets_Its_Instant_From_The_Pad() => TestLanguage.In("fr", () =>
+    {
+        using var screen = Open(1440, 900, false, out _, out _);
+        var stop = screen.Sent(new AddComponentCommand { ComponentName = "Butée", SheetId = screen.Sent(new AddDataSheetCommand { Sheet = WiringToolTests.Sheet("sensor", "p plus, m minus", string.Empty) }, "sheetId") }, "componentId");
+        Type(screen, "Chariot va à 90 mm");
+        Enter(screen, "Attends Butée au plus 2 s");
+        Press(screen, ProgramLines.SensorsItem);
+        Assert.Equal("Touche quand\u00a0?", Beside());
+        foreach (var (first, last, beside, kept) in new (string, string, string, string?)[]
+        {
+            ("0.8", "", "Touche à 0,8 s", "0.8"), ("0.5", "1.5", "Touche à 0,5 s", "0.5 to 1.5"), ("", "1", "Touche quand\u00a0?", null),
+        })
+        {
+            Press(screen, ProgramLines.SensorItem(stop));
+            Fill(first);
+            Press(screen, NumberPad.Item("Next"));
+            Fill(last);
+            Press(screen, NumberPad.Item("Apply"));
+            Settle(screen);
+            Assert.Equal((beside, kept), (Beside(), screen.Query<ComponentsInfo>(new GetComponentsQuery()).Components.Single().Component.Settings.SingleOrDefault(one => one.Key == "touchAt")?.Value));
+        }
+
+        string Beside() => screen.Ui.Pieces.OrdersTool.Program.Lines(screen.Ui.Pieces.OrdersTool.Motion, (_, _) => { }, []).Single(line => line.Says == "Butée").Beside;
+
+        void Fill(string text)
+        {
+            Press(screen, NumberPad.Item("Clear"));
+            foreach (var sign in text)
+                Press(screen, NumberPad.Item(sign.ToString()));
+        }
+    });
+
     [Fact]
     public void A_Line_Changes_By_Its_Buttons() => TestLanguage.In("fr", () =>
     {

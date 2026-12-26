@@ -175,6 +175,8 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.TransmissionInvalid, "Error", "TRANSMISSION"), // ADR-0807 item 3, TASK-1626
         new(DiagnosticCodes.MotionNotFound, "Error", "MOTION"), // ADR-0808 item 1, TASK-1627
         new(DiagnosticCodes.MotionInvalid, "Error", "MOTION"), // ADR-0808 item 1, TASK-1627
+        new(DiagnosticCodes.MotionConditionsInvalid, "Error", "MOTION"), // ADR-0854 item 1, TASK-1700
+        new(DiagnosticCodes.MotionTrialNotFound, "Error", "MOTION"), // ADR-0854 item 3, TASK-1700
         new(DiagnosticCodes.MotionOrderInvalid, "Error", "MOTION"), // ADR-0808 item 2, TASK-1627
         new(DiagnosticCodes.MotionNoHolder, "Error", "MOTION"), // ADR-0808 item 3, TASK-1627
         new(DiagnosticCodes.MotionNotSolved, "Warning", "MOTION"), // ADR-0815 items 3 and 6, TASK-1640

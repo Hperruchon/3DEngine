@@ -660,6 +660,16 @@ internal sealed record ChangeOrdersAction(string Seen, OrderChange Change) : Win
 // Row S3.9: « Arrêter » of the calculation of the motion.
 internal sealed record StopMotionAction : WindowAction;
 
+// Row S6.1 (TASK-1700): one step of the person on the conditions or on a trial of « Programmer ».
+internal abstract record ProgramAction : WindowAction;
+
+internal sealed record SetConditionsAction(Design.Contracts.Mechanics.MotionConditionsRecord Conditions) : ProgramAction;
+
+internal sealed record RemoveTrialAction(Guid Id) : ProgramAction;
+
+// Row S6.2 (ADR-0855): the seconds when a sensor touches. Null takes them away.
+internal sealed record SetSensorAction(Guid Component, string? Seconds) : ProgramAction;
+
 // Row S7.15: « Garder l'essai » of a motion on the floor.
 internal sealed record KeepRunAction : WindowAction;
 

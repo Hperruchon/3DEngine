@@ -264,8 +264,8 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `MotionRecord` | Id, Name, Orders, HeldBodyIds, WeightX, WeightY, WeightZ (direction), AcceptedDelay? (s), AllowedGap? (mm, sliders), AllowedTurn? (decimal text in degrees, pivots; ADR-0808) | `motion` | pieces-reliees §6 | S3.3 |
 | `FloorRecord` | Height, NormalX, NormalY, NormalZ, Surface ("unknown" is « Sol inconnu »). One for each document | `floor` | sol §5, ADR-0810 | S7.5 |
 | `ContactShapeRecord` | BodyId (origin), Kind (`faces`, `ball`, `wheel`), Centre?, Axis?, Radius?, Width?, Surface?, Geometry? (the shape of the numbers) | `contact-shape` | sol §5 | S7.5 |
-| `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2, ADR-0812. The last three settings come with S6.2 | S5.5 |
-| `MotionConditionsRecord` | Gravity (`DataValue`), FrictionLow, FrictionHigh (factors on the friction of the sheets), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
+| `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`, `touchAt`) | `component` | electronique §2.2, ADR-0812. The last four settings are the ones of a sensor (ADR-0855) | S5.5 |
+| `MotionConditionsRecord` | Gravity (a number in m/s2, more than 0 and at most 100), FrictionLow, FrictionHigh (factors on the friction of the sheets, 0 < low <= 1 <= high <= 10), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
 | `MotionTrialRecord` | Id, Name, MotionId, ResultKey (key of the result in the store of B2.2) | `motion-trial` | screens 2.2, « Essais » | S6.1 |
 | `ConnectionRecord` | electronique §2.3, with `WireSheetId` = a data sheet | `connection` | electronique §2.3, ADR-0813 | S5.6 |
 | `PinOrderRecord` | OwnerId (a component, or a footprint sheet), ConnectorId?, Method (`sheet`, `marking`, `meter`), Date, Note | `pin-order` | electronique §2.5 | S5.6 |
@@ -290,7 +290,7 @@ Dropped records: `CatalogueSheetRecord`, `ComponentSheetRecord`, `FootprintRecor
 - An instance uses the record of its source until it has its own.
 - A weighed mass wins over density times volume.
 
-**A sensor has no record of its own** (S6.2). It is a `ComponentRecord`, and its `Settings` hold `watchJoint`, `watchBody` and `activeWhen`. An order that waits for a sensor stands in `MotionRecord.Orders` and names the component.
+**A sensor has no record of its own** (S6.2). It is a `ComponentRecord`, and its `Settings` hold `watchJoint`, `watchBody`, `activeWhen` and `touchAt` (ADR-0855). An order that waits for a sensor stands in `MotionRecord.Orders` and names the component.
 
 **Direction of a transmission** (S3.2): the sign of `RatioTop` or of `Lead` is the sign of G in `pieces-reliees` 3.9, and it gives the direction. `RatioBottom` is above 0. A rack stores `Lead` = pi x diameter, with its sign. The client calculates this number, and the command records it. [AGENT]
 

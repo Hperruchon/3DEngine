@@ -210,7 +210,7 @@ public sealed class DriveToolTests
     internal static void Press(StartScreen screen, string item, ToolLines? column = null)
     {
         // An answer that comes between the look and the tap moves the rows of the card.
-        for (var i = 0; i < 4000 && column is null && Shown(screen).Running; i++)
+        for (var i = 0; i < 4000 && (column is null ? Shown(screen).Running : screen.Ui.Pieces.FloorTool.Shown.Running); i++)
         {
             Thread.Sleep(5);
             screen.Frame();

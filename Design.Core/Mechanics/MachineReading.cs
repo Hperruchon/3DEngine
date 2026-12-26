@@ -24,6 +24,9 @@ internal sealed record MachineReading(
     IReadOnlyList<FloorContact> Contacts,
     IReadOnlyList<MachineFinding> Findings)
 {
+    // The parts that the orders wait for (ADR-0855).
+    public IReadOnlyList<MachineSensor> Sensors { get; init; } = [];
+
     // Nobody holds the machine, and its first body stands for the held one (ADR-0821).
     public bool IsFree => Motion.HeldBodyIds.Count == 0 && Held.Count > 0;
 

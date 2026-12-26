@@ -5,6 +5,7 @@ using Design.Contracts.Joints;
 using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 using Design.Core;
+using Design.Core.Analysis;
 using Design.Core.Commands;
 using Design.Core.Mechanics;
 using Design.Core.Persistence;
@@ -742,6 +743,35 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
 
     private static Task<MachineReading> Reading(MachineReaderTests.Project project, Guid motion) => project.Session.Read((view, _) =>
         MachineReader.Begin(SectionView.Live(view), project.Backend, view.Records<MotionRecord>().Single(item => item.Id == motion), CancellationToken.None));
+
+    // Row S6.2 (ADR-0854 item 1). The factors of the conditions also make the friction between two bodies wider, and the key holds it.
+    [Fact]
+    public async Task The_Conditions_Reach_The_Friction_Between_Two_Bodies()
+    {
+        var project = await Floor();
+        var body = await Box(project, (0, 0, 5), (20, 20, 20));
+        var sheets = (await project.Session.Query<LibraryInfo>(new GetLibraryQuery())).Result!.Sheets;
+        foreach (var (y, face, material) in new[] { (20, "+y", "pla-basic"), (-10, "-y", "s235jr") })
+        {
+            var foot = await Box(project, (-20, y, 0), (60, 10, 10), "50");
+            await project.Join(JointRecord.Pivot, body, face, foot);
+            var sheet = await project.Do(new AddDataSheetCommand { Sheet = sheets.Single(sheet => sheet.Key == material).Text }, "sheetId");
+            await project.Do(new SetBodyMaterialCommand { BodyId = foot, MaterialId = sheet, Filling = "full" });
+        }
+
+        var motion = await project.Motion([], "[{'do':'wait','for':'0.03'}]");
+        var keys = new List<string>();
+        foreach (var (low, high) in new[] { (1.0, 1.0), (0.5, 1), (1, 2) })
+        {
+            await project.Do(new SetMotionConditionsCommand { Gravity = 9.81, FrictionLow = low, FrictionHigh = high });
+            var reading = await Reading(project, motion);
+            var inputs = new CalculationInputs("Test", 1);
+            (await project.Session.Read((view, _) => MotionGround.Begin(SectionView.Live(view), project.Backend, reading, null, CancellationToken.None)!)).AddTo(inputs);
+            keys.Add(inputs.Key());
+        }
+
+        Assert.Equal(3, keys.Distinct().Count());
+    }
 
     // GND-48 (K48): the size of a slice and the count of workers change no byte of the answer, and a stop is quick.
     [Fact]

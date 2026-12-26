@@ -64,6 +64,17 @@ public class NumericPadTests
         Assert.Equal([12.5], pad.Apply()!);
     }
 
+    // Row S6.2: only a field that may be empty applies with no number.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_Empty_Field_Applies_Only_When_It_May_Be_Empty(bool may)
+    {
+        var pad = new NumericPad("Touch", "s", new PadField("from", string.Empty, may), new PadField("to", "2"));
+
+        Assert.Equal(may ? [0.0, 2.0] : null, pad.Apply());
+    }
+
     [Fact]
     public void A_Field_Takes_64_Characters_At_Most()
     {

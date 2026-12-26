@@ -83,7 +83,11 @@ internal sealed class MotionCourse
             {
                 case "wait":
                     course._marks.Add(new(time, at));
-                    return time + Number(order, "for")!.Value;
+                    // The window does not know when a sensor touches, so it shows the longest wait.
+                    return time + (Number(order, "for") ?? Number(order, "atMost"))!.Value;
+                case "switch":
+                    course._marks.Add(new(time, at));
+                    return time;
                 case "repeat":
                     for (var turn = 0; turn < Number(order, "times") && count <= MostOrders; turn++)
                         time = List(order["orders"]!, time);

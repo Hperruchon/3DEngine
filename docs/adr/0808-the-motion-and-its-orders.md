@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0810']
+amended-by: ['0810', '0854']
 enforced-by: Design.Tests/Mechanics/MotionRecordTests.cs
 notes: Row S3.3, TASK-1627. It adds a record and an exception to a rule of determinism, so another agent reviewed and accepted it (ADR-0289).
 ---
@@ -62,3 +62,4 @@ Bad: a list with an unknown code is refused. So a row that adds an order must al
 
 - 2026-12-25 · TASK-1627 · Accepted during the run (ADR-0289), after the review of another agent.
 - 2026-12-26 · TASK-1632 · Amended by ADR-0810: item 3 permits an empty list of held bodies when the project has a floor.
+- 2026-12-26 · TASK-1700 · Amended by ADR-0854: an order can wait for a component or switch one, and a project keeps its conditions and its trials.

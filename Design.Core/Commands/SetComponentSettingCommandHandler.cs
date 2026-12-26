@@ -51,7 +51,7 @@ public sealed class SetComponentSettingCommandHandler : ICommandHandler, IComman
         if (ComponentResults.Find(document, set.ComponentId) is not { } before)
             return ComponentResults.NotFound(set.ComponentId);
         var value = DataValues.Known(set.Value);
-        if (ComponentResults.SettingFault(set.Key, value) is { } fault)
+        if (ComponentResults.SettingFault(document, set.Key, value) is { } fault)
             return ComponentResults.Invalid($"{fault} (ADR-0812 item 2).");
         if (before.Settings.FirstOrDefault(setting => setting.Key == set.Key)?.Value == value)
             return ComponentResults.NothingChanges(before.Id);

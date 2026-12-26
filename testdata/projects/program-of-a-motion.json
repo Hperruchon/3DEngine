@@ -1,0 +1,750 @@
+{
+  "Version": 25,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "59e92e91-9d9c-4ff9-9934-83401c8554b7"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 70,
+        "Dy": 10,
+        "Dz": 10
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "59e92e91-9d9c-4ff9-9934-83401c8554b7"
+    },
+    {
+      "Handle": {
+        "Id": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 10,
+        "Dy": 10,
+        "Dz": 10
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [
+    {
+      "Id": "f6066b18-570c-420d-92ec-36120f1c2f32",
+      "Kind": "slider",
+      "ParentBodyId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+      "Parent": {
+        "Face": {
+          "FeatureId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+          "Element": "\u002Bx",
+          "ItemId": null
+        },
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": 10,
+            "Y": 0,
+            "Z": 0
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1
+          },
+          "Normal": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "ChildBodyId": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+      "Child": {
+        "Face": null,
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": -10,
+            "Y": 0,
+            "Z": 0
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": -1
+          },
+          "Normal": {
+            "X": -1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "Value": {
+        "Cos": 1,
+        "Sin": 0,
+        "Distance": 40,
+        "U": 0,
+        "V": 0
+      },
+      "Limits": null,
+      "State": "tight",
+      "Alignment": "opposite",
+      "AsPlaced": true
+    }
+  ],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Fits": [],
+  "DataSheets": [
+    {
+      "Id": "347ab909-65a3-49b1-9840-f6eb6963b0f1",
+      "Family": "component",
+      "Key": "k-3defb695ad5d405989d52c663397c8f6",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "1805287481200295406a00f2f68b65bfcbfaa17fc631e3c61d7b56685017af7b",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022battery\u0022,\u0022key\u0022:\u0022k-3defb695ad5d405989d52c663397c8f6\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "c8201b43-7dc1-44ae-9826-1eb559f795f7",
+      "Family": "component",
+      "Key": "k-ea6b6bdd05a74124af9d6011f36061aa",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "0e38f030536324887243325c9a238de224d1cbca878b91bf1fe4e8fc5e18de62",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022servo\u0022,\u0022key\u0022:\u0022k-ea6b6bdd05a74124af9d6011f36061aa\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022stallTorque\u0022,\u0022low\u0022:\u00220.4\u0022,\u0022value\u0022:\u00220.4\u0022,\u0022high\u0022:\u00220.4\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022stallAmps\u0022,\u0022low\u0022:\u00223\u0022,\u0022value\u0022:\u00223\u0022,\u0022high\u0022:\u00223\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022freeSpeed\u0022,\u0022low\u0022:\u0022750\u0022,\u0022value\u0022:\u0022750\u0022,\u0022high\u0022:\u0022750\u0022,\u0022unit\u0022:\u00221/min\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022freeAmps\u0022,\u0022low\u0022:\u00220.000001\u0022,\u0022value\u0022:\u00220.000001\u0022,\u0022high\u0022:\u00220.000001\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022ratedTorque\u0022,\u0022low\u0022:\u00220.2\u0022,\u0022value\u0022:\u00220.2\u0022,\u0022high\u0022:\u00220.2\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022rotorInertia\u0022,\u0022low\u0022:\u00220.000001\u0022,\u0022value\u0022:\u00220.000001\u0022,\u0022high\u0022:\u00220.000001\u0022,\u0022unit\u0022:\u0022kg.m2\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022gearRatio\u0022,\u0022low\u0022:\u00221\u0022,\u0022value\u0022:\u00221\u0022,\u0022high\u0022:\u00221\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022holdFriction\u0022,\u0022low\u0022:\u00220.000000001\u0022,\u0022value\u0022:\u00220.000000001\u0022,\u0022high\u0022:\u00220.000000001\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022slideFriction\u0022,\u0022low\u0022:\u00220.000000001\u0022,\u0022value\u0022:\u00220.000000001\u0022,\u0022high\u0022:\u00220.000000001\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022gearLimit\u0022,\u0022low\u0022:\u0022100\u0022,\u0022value\u0022:\u0022100\u0022,\u0022high\u0022:\u0022100\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022play\u0022,\u0022low\u0022:\u00220.001\u0022,\u0022value\u0022:\u00220.001\u0022,\u0022high\u0022:\u00220.001\u0022,\u0022unit\u0022:\u0022deg\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+      "Changes": []
+    },
+    {
+      "Id": "e5561c45-7b22-4560-a608-ab9ce3ac3053",
+      "Family": "transmission",
+      "Key": "k-b5f6e7b10693454697571a0384f785a2",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "809a8c28976287c176897e850ef26a3edd71d0499ec133d859f2f99844824ae8",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022transmission\u0022,\u0022key\u0022:\u0022k-b5f6e7b10693454697571a0384f785a2\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022eta\u0022,\u0022low\u0022:\u00220.5\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022high\u0022:\u00220.5\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022etaBack\u0022,\u0022low\u0022:\u00220.5\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022high\u0022:\u00220.5\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022play\u0022,\u0022low\u0022:\u00220.001\u0022,\u0022value\u0022:\u00220.001\u0022,\u0022high\u0022:\u00220.001\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+      "Changes": []
+    }
+  ],
+  "Motors": [
+    {
+      "Id": "fa63b7ed-53c2-48df-8255-ae9d7978fb0d",
+      "JointId": "f6066b18-570c-420d-92ec-36120f1c2f32",
+      "SheetId": "c8201b43-7dc1-44ae-9826-1eb559f795f7",
+      "Reverse": false,
+      "ComponentId": null
+    }
+  ],
+  "Springs": [],
+  "Transmissions": [
+    {
+      "Id": "018817be-13a8-4405-8233-041001e6dfd8",
+      "SheetId": "e5561c45-7b22-4560-a608-ab9ce3ac3053",
+      "DriverJointId": "f6066b18-570c-420d-92ec-36120f1c2f32",
+      "DrivenJointId": "f6066b18-570c-420d-92ec-36120f1c2f32",
+      "RatioTop": null,
+      "RatioBottom": null,
+      "Lead": "8"
+    }
+  ],
+  "Motions": [
+    {
+      "Id": "7595732e-7742-443b-b095-11fbc501e671",
+      "Name": "Lift and stop",
+      "Orders": "[{\u0022axis\u0022:\u0022joint:f6066b18-570c-420d-92ec-36120f1c2f32\u0022,\u0022do\u0022:\u0022moveTo\u0022,\u0022in\u0022:\u00222\u0022,\u0022to\u0022:\u0022140\u0022,\u0022unit\u0022:\u0022mm\u0022},{\u0022atMost\u0022:\u00222\u0022,\u0022component\u0022:\u0022component:43794c02-ba49-4eb0-88b7-c410e6edb372\u0022,\u0022do\u0022:\u0022wait\u0022},{\u0022component\u0022:\u0022component:43794c02-ba49-4eb0-88b7-c410e6edb372\u0022,\u0022do\u0022:\u0022switch\u0022,\u0022state\u0022:\u0022off\u0022}]",
+      "HeldBodyIds": [
+        "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb"
+      ],
+      "WeightX": 0,
+      "WeightY": 0,
+      "WeightZ": -1,
+      "AcceptedDelay": null,
+      "AllowedGap": 0.1,
+      "AllowedTurn": "1"
+    },
+    {
+      "Id": "766955b9-f36b-4f25-857a-988224a80147",
+      "Name": "Lift",
+      "Orders": "[{\u0022axis\u0022:\u0022joint:f6066b18-570c-420d-92ec-36120f1c2f32\u0022,\u0022do\u0022:\u0022moveTo\u0022,\u0022in\u0022:\u00222\u0022,\u0022to\u0022:\u0022140\u0022,\u0022unit\u0022:\u0022mm\u0022}]",
+      "HeldBodyIds": [
+        "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb"
+      ],
+      "WeightX": -0.6116207951070336,
+      "WeightY": 0,
+      "WeightZ": -0.7911510620561916,
+      "AcceptedDelay": null,
+      "AllowedGap": 0.1,
+      "AllowedTurn": "1"
+    }
+  ],
+  "Floor": null,
+  "MotionConditions": {
+    "Gravity": 1.62,
+    "FrictionLow": 0.8,
+    "FrictionHigh": 1.25,
+    "AcceptedDelay": 0.1
+  },
+  "MotionTrials": [
+    {
+      "Id": "55caaf66-d5f2-44a0-a9cf-6c25e104c42b",
+      "Name": "Trial 2",
+      "MotionId": "7595732e-7742-443b-b095-11fbc501e671",
+      "ResultKey": "key-2"
+    }
+  ],
+  "ContactShapes": [],
+  "Components": [
+    {
+      "Id": "43794c02-ba49-4eb0-88b7-c410e6edb372",
+      "Name": "Stop",
+      "SheetId": "347ab909-65a3-49b1-9840-f6eb6963b0f1",
+      "BodyId": null,
+      "Settings": []
+    }
+  ],
+  "Connections": [],
+  "WirePaths": [],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [],
+  "SavedViews": [],
+  "Makings": [
+    {
+      "BodyId": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+      "MaterialId": null,
+      "Filling": "full",
+      "Mass": {
+        "Key": "mass",
+        "Value": "2000",
+        "Low": "2000",
+        "High": "2000",
+        "Text": null,
+        "Unit": "g",
+        "Condition": null,
+        "State": "measured",
+        "Source": "Written for the test.",
+        "Date": null
+      },
+      "MassGeometry": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+      "ProcessId": null,
+      "Down": null
+    },
+    {
+      "BodyId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+      "MaterialId": null,
+      "Filling": "full",
+      "Mass": {
+        "Key": "mass",
+        "Value": "10",
+        "Low": "10",
+        "High": "10",
+        "Text": null,
+        "Unit": "g",
+        "Condition": null,
+        "State": "measured",
+        "Source": "Written for the test.",
+        "Date": null
+      },
+      "MassGeometry": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+      "ProcessId": null,
+      "Down": null
+    }
+  ],
+  "Shapes": {
+    "59e92e91-9d9c-4ff9-9934-83401c8554b7": {
+      "Box": {
+        "MinX": 60,
+        "MinY": 0,
+        "MinZ": 0,
+        "MaxX": 80,
+        "MaxY": 20,
+        "MaxZ": 20
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": 70,
+          "Y": 10,
+          "Z": 10
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "ac62c59f26258b4336bdc79e2fcd380e1719fe9ced8a8a04713186723d2b1437"
+      }
+    },
+    "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb": {
+      "Box": {
+        "MinX": 0,
+        "MinY": 0,
+        "MinZ": 0,
+        "MaxX": 20,
+        "MaxY": 20,
+        "MaxZ": 20
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": 10,
+          "Y": 10,
+          "Z": 10
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "60b2d9f107e352ae3114e248d0ee2bf553bfa4927ff0d3ad5102c8ed4577e8c3"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 10,
+          "Dy": 10,
+          "Dz": 10
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": -1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 70,
+          "Dy": 10,
+          "Dz": 10
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [
+      {
+        "Id": "f6066b18-570c-420d-92ec-36120f1c2f32",
+        "Kind": "slider",
+        "ParentBodyId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+        "Parent": {
+          "Face": {
+            "FeatureId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+            "Element": "\u002Bx",
+            "ItemId": null
+          },
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": 10,
+              "Y": 0,
+              "Z": 0
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": 1
+            },
+            "Normal": {
+              "X": 1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "ChildBodyId": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+        "Child": {
+          "Face": null,
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": -10,
+              "Y": 0,
+              "Z": 0
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": -1
+            },
+            "Normal": {
+              "X": -1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "Value": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 40,
+          "U": 0,
+          "V": 0
+        },
+        "Limits": null,
+        "State": "tight",
+        "Alignment": "opposite",
+        "AsPlaced": true
+      }
+    ],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": [
+      {
+        "Sheet": {
+          "Id": "c8201b43-7dc1-44ae-9826-1eb559f795f7",
+          "Family": "component",
+          "Key": "k-ea6b6bdd05a74124af9d6011f36061aa",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "0e38f030536324887243325c9a238de224d1cbca878b91bf1fe4e8fc5e18de62",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022servo\u0022,\u0022key\u0022:\u0022k-ea6b6bdd05a74124af9d6011f36061aa\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022stallTorque\u0022,\u0022low\u0022:\u00220.4\u0022,\u0022value\u0022:\u00220.4\u0022,\u0022high\u0022:\u00220.4\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022stallAmps\u0022,\u0022low\u0022:\u00223\u0022,\u0022value\u0022:\u00223\u0022,\u0022high\u0022:\u00223\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022freeSpeed\u0022,\u0022low\u0022:\u0022750\u0022,\u0022value\u0022:\u0022750\u0022,\u0022high\u0022:\u0022750\u0022,\u0022unit\u0022:\u00221/min\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022freeAmps\u0022,\u0022low\u0022:\u00220.000001\u0022,\u0022value\u0022:\u00220.000001\u0022,\u0022high\u0022:\u00220.000001\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022ratedTorque\u0022,\u0022low\u0022:\u00220.2\u0022,\u0022value\u0022:\u00220.2\u0022,\u0022high\u0022:\u00220.2\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022rotorInertia\u0022,\u0022low\u0022:\u00220.000001\u0022,\u0022value\u0022:\u00220.000001\u0022,\u0022high\u0022:\u00220.000001\u0022,\u0022unit\u0022:\u0022kg.m2\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022gearRatio\u0022,\u0022low\u0022:\u00221\u0022,\u0022value\u0022:\u00221\u0022,\u0022high\u0022:\u00221\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022holdFriction\u0022,\u0022low\u0022:\u00220.000000001\u0022,\u0022value\u0022:\u00220.000000001\u0022,\u0022high\u0022:\u00220.000000001\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022slideFriction\u0022,\u0022low\u0022:\u00220.000000001\u0022,\u0022value\u0022:\u00220.000000001\u0022,\u0022high\u0022:\u00220.000000001\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022gearLimit\u0022,\u0022low\u0022:\u0022100\u0022,\u0022value\u0022:\u0022100\u0022,\u0022high\u0022:\u0022100\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022play\u0022,\u0022low\u0022:\u00220.001\u0022,\u0022value\u0022:\u00220.001\u0022,\u0022high\u0022:\u00220.001\u0022,\u0022unit\u0022:\u0022deg\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "freeAmps",
+            "Value": "0.000001",
+            "Low": "0.000001",
+            "High": "0.000001",
+            "Text": null,
+            "Unit": "A",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "freeSpeed",
+            "Value": "750",
+            "Low": "750",
+            "High": "750",
+            "Text": null,
+            "Unit": "1/min",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "gearLimit",
+            "Value": "100",
+            "Low": "100",
+            "High": "100",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "gearRatio",
+            "Value": "1",
+            "Low": "1",
+            "High": "1",
+            "Text": null,
+            "Unit": "1",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "holdFriction",
+            "Value": "0.000000001",
+            "Low": "0.000000001",
+            "High": "0.000000001",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "play",
+            "Value": "0.001",
+            "Low": "0.001",
+            "High": "0.001",
+            "Text": null,
+            "Unit": "deg",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "ratedTorque",
+            "Value": "0.2",
+            "Low": "0.2",
+            "High": "0.2",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "rotorInertia",
+            "Value": "0.000001",
+            "Low": "0.000001",
+            "High": "0.000001",
+            "Text": null,
+            "Unit": "kg.m2",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "slideFriction",
+            "Value": "0.000000001",
+            "Low": "0.000000001",
+            "High": "0.000000001",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "stallAmps",
+            "Value": "3",
+            "Low": "3",
+            "High": "3",
+            "Text": null,
+            "Unit": "A",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "stallTorque",
+            "Value": "0.4",
+            "Low": "0.4",
+            "High": "0.4",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "e5561c45-7b22-4560-a608-ab9ce3ac3053",
+          "Family": "transmission",
+          "Key": "k-b5f6e7b10693454697571a0384f785a2",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "809a8c28976287c176897e850ef26a3edd71d0499ec133d859f2f99844824ae8",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022transmission\u0022,\u0022key\u0022:\u0022k-b5f6e7b10693454697571a0384f785a2\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022eta\u0022,\u0022low\u0022:\u00220.5\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022high\u0022:\u00220.5\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022etaBack\u0022,\u0022low\u0022:\u00220.5\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022high\u0022:\u00220.5\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022play\u0022,\u0022low\u0022:\u00220.001\u0022,\u0022value\u0022:\u00220.001\u0022,\u0022high\u0022:\u00220.001\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "eta",
+            "Value": "0.5",
+            "Low": "0.5",
+            "High": "0.5",
+            "Text": null,
+            "Unit": "1",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "etaBack",
+            "Value": "0.5",
+            "Low": "0.5",
+            "High": "0.5",
+            "Text": null,
+            "Unit": "1",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "play",
+            "Value": "0.001",
+            "Low": "0.001",
+            "High": "0.001",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "347ab909-65a3-49b1-9840-f6eb6963b0f1",
+          "Family": "component",
+          "Key": "k-3defb695ad5d405989d52c663397c8f6",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "1805287481200295406a00f2f68b65bfcbfaa17fc631e3c61d7b56685017af7b",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022battery\u0022,\u0022key\u0022:\u0022k-3defb695ad5d405989d52c663397c8f6\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": []
+      }
+    ]
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "9eb422fe-9efe-4639-9c69-1c6ff10d5cdb",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": {
+          "Key": "mass",
+          "Value": "10",
+          "Low": "10",
+          "High": "10",
+          "Text": null,
+          "Unit": "g",
+          "Condition": null,
+          "State": "measured",
+          "Source": "Written for the test.",
+          "Date": null
+        },
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "59e92e91-9d9c-4ff9-9934-83401c8554b7",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": {
+          "Key": "mass",
+          "Value": "2000",
+          "Low": "2000",
+          "High": "2000",
+          "Text": null,
+          "Unit": "g",
+          "Condition": null,
+          "State": "measured",
+          "Source": "Written for the test.",
+          "Date": null
+        },
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

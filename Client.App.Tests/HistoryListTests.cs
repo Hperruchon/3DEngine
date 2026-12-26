@@ -19,7 +19,7 @@ public sealed class HistoryListTests : IDisposable
     private static readonly string Projects = Path.Combine(HomeStateCollectionTests.RepositoryRoot(), "testdata", "projects");
 
     // The commands that name no other thing of the design. A step that makes a part shows that part, and the step of the floor shows its text only.
-    private static readonly string[] NameNothing = ["AddSavedView", "CreateBox", "CreateCone", "CreateCylinder", "CreateSphere", "CreateTorus", "RemoveFloor"];
+    private static readonly string[] NameNothing = ["AddSavedView", "CreateBox", "CreateCone", "CreateCylinder", "CreateSphere", "CreateTorus", "RemoveFloor", "SetMotionConditions"];
 
     private readonly string _folder = Directory.CreateTempSubdirectory("project-history-").FullName;
     private readonly CultureInfo _culture = CultureInfo.CurrentUICulture;

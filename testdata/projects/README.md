@@ -4,8 +4,9 @@ These files are for a test. Each file `.3de` is a project that an older version 
 that the same version read from it. The program of v0.622 made each project on 2026-12-25 (commit `d617d28f`). The exceptions are
 `machine-and-electrics`, which the program of v0.751 made on 2026-12-26 (commit `691a5491`),
 `lid-and-its-question`, which the program of v0.755 made on 2026-12-26 (TASK-1639),
-`wire-and-its-path`, which the program of v0.791 made on 2026-12-26 (commit `69d0d2db`), and
-`saved-views`, which the program of commit `93e3368b` made on 2026-12-26 (TASK-0695). `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
+`wire-and-its-path`, which the program of v0.791 made on 2026-12-26 (commit `69d0d2db`),
+`saved-views`, which the program of commit `93e3368b` made on 2026-12-26 (TASK-0695), and
+`program-of-a-motion`, which the program of TASK-1700 made on 2026-12-26. `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
 
 | Project | Content |
 |---|---|
@@ -21,6 +22,7 @@ that the same version read from it. The program of v0.622 made each project on 2
 | `lid-and-its-question` | A box and its lid with a catch, a slider, a material, and the saved question of the catch. |
 | `wire-and-its-path` | Two wires between two electric parts on one drawn path: a step that moves its body, a turned body, a typed radius and a typed slack. |
 | `saved-views` | Three saved views: one with a lens that changes, one with no perspective, and one that goes away. |
+| `program-of-a-motion` | A motion that waits for a component and switches it, the conditions of the test with one change, and two kept runs, of which one goes away. |
 
 The eight files of v0.622 hold each command of v0.622. `OldProjectTests` fails when no file holds one kind of record. The STL file of `shapes` is `testdata/stl/bracket.stl`.
 

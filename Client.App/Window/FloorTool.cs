@@ -102,7 +102,7 @@ internal sealed class FloorTool(WindowTexts texts)
 
     private StanceRound? RoundOf(Guid body) => Shown.Marks?.Rounds.FirstOrDefault(round => round.BodyId == body);
 
-    private string SurfaceName(string? surface) => texts.Get(surface switch { "pla" => "floor.surface.pla", "petg" => "floor.surface.petg", "steel" => "floor.surface.steel", _ => "floor.surface.unknown" });
+    private string SurfaceName(string? surface) => FloorWords.Surface(texts, surface);
 
     private string? NowSurface() => _touch is { } body ? Contact(body)?.Surface ?? FloorRecord.UnknownSurface : Shown.Floor?.Surface;
 

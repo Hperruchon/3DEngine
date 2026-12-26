@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 105 of the 134 commands and 48 of the 67 queries
+**Promise 8, the same commands for all.** The window sends 108 of the 137 commands and 50 of the 69 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 29 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid:
 
@@ -53,7 +53,7 @@ The others have no row. Only the agent and the old projects use them: `Rotate`, 
 `RemoveContactShape`, the four commands of the electric parts, `SetStrengthCheck`, `RemoveStrengthCheck`, the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
 
 The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and the label « demandé » says so.
-« Jouer » also asks `CheckMotion` for its word and shows it on the card (S3.9). « Corriger » gives at most two proposals, and each one passed `CheckMotion` on a copy (S3.10): the same motion slower, at most eight times, or a motor with another sheet. It proposes no other ratio and no spring. No sheet of the library passes now, because each one lacks values, so the other motor comes from a complete sheet of the project. The card has no curve. On a floor, the window plays the calculated motion with the marks of the feet, and the asked one before the calculation ends (S7.15). It is one run with the middle of each value, and a kept answer does not have it. In the air, the window plays only the asked motion. The kept answer replaces the query `GetMotionResult`.
+« Jouer » also asks `CheckMotion` for its word and shows it on the card (S3.9). « Corriger » gives at most two proposals, and each one passed `CheckMotion` on a copy (S3.10): the same motion slower, at most eight times, or a motor with another sheet. It proposes no other ratio and no spring. No sheet of the library passes now, because each one lacks values, so the other motor comes from a complete sheet of the project. The card has no curve. On a floor, the window plays the calculated motion with the marks of the feet, and the asked one before the calculation ends (S7.15). It is one run with the middle of each value, and a kept answer does not have it. In the air, the window plays only the asked motion. The kept answer replaces the query `GetMotionResult`. An order can wait for a sensor (S6.2). It can give "good" only when the person gives the instant of the touch, and the answer says so. A sensor that watches a joint uses the asked motion, so it stays "it depends". Nobody calculates the contact of a sensor with a body. The window sets only the instant: the agent sets the joint, the body and the state of the contact. An output that is switched is not counted. Before the calculation ends, the window plays each wait for a sensor with its longest time, also when the person gave the instant.
 The card gives no voltage to the check, so the motors take the one of their circuit. A change of the project makes the answer old, and only « Jouer » calculates again.
 It makes one motion for a project that has none. It shows and changes each other motion of the agent, and it makes, names and copies none.
 A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).

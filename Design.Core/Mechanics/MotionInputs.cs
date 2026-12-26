@@ -144,6 +144,21 @@ internal static class MotionInputs
             List(finding.Ids, Add);
             List(finding.Reasons, key.Add);
         });
+        // A motion that waits for no sensor keeps the key that it had before ADR-0855, so a result that a project holds stays the result.
+        if (reading.Sensors.Count > 0)
+        {
+            List(reading.Sensors, sensor =>
+            {
+                Add(sensor.Id);
+                Flag(sensor.IsConnected);
+                Maybe(sensor.Joint, joint => Add(joint!.Value));
+                Stop(sensor.From);
+                Stop(sensor.To);
+                Flag(sensor.WatchesBody);
+                Maybe(sensor.Touches, touches => key.Add(touches));
+                Maybe(sensor.Leaves, leaves => Stop(leaves!.Value));
+            });
+        }
         return key;
 
         void Add(Guid id) => key.Add(id.ToString("N"));

@@ -195,6 +195,13 @@ internal static class SchemaEventsEndpoint
         ["lead"] = new FieldSchema("string", Required: false),
     };
 
+    // ADR-0854 item 1 (row S6.1, TASK-1700): the conditions of the motions.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> MotionConditionsFields = new Dictionary<string, FieldSchema>(Fields(
+        ("conditionsId", "guid"), ("gravity", "number"), ("frictionLow", "number"), ("frictionHigh", "number")), StringComparer.Ordinal)
+    {
+        ["acceptedDelay"] = new("number", Required: false),
+    };
+
     // ADR-0808 item 1 (row S3.3, TASK-1627): the record of a motion.
     private static readonly IReadOnlyDictionary<string, FieldSchema> MotionFields = new Dictionary<string, FieldSchema>(Fields(
         ("motionId", "guid"), ("name", "string"), ("orders", "string"), ("heldBodyIds", "array"), ("weightX", "number"), ("weightY", "number"), ("weightZ", "number")), StringComparer.Ordinal)
@@ -284,6 +291,10 @@ internal static class SchemaEventsEndpoint
         new("motion.created", MotionFields), // ADR-0808 item 1, TASK-1627
         new("motion.changed", MotionFields), // ADR-0808 item 1, TASK-1627
         new("motion.removed", Fields(("motionId", "guid"))), // ADR-0808 item 1, TASK-1627
+        new("motion-conditions.changed", MotionConditionsFields), // ADR-0854 item 1, TASK-1700
+        new("motion-conditions.removed", Fields(("conditionsId", "guid"))), // ADR-0854 item 1, TASK-1700
+        new("motion-trial.created", Fields(("trialId", "guid"), ("name", "string"), ("motionId", "guid"), ("resultKey", "string"))), // ADR-0854 item 3, TASK-1700
+        new("motion-trial.removed", Fields(("trialId", "guid"))), // ADR-0854 item 3, TASK-1700
         new("floor.changed", Fields(("floorId", "guid"), ("height", "number"), ("normalX", "number"), ("normalY", "number"), ("normalZ", "number"), ("surface", "string"))), // ADR-0810 item 1, TASK-1632
         new("floor.removed", Fields(("floorId", "guid"))), // ADR-0810 item 1, TASK-1632
         new("contact-shape.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid"), ("kind", "string")), StringComparer.Ordinal)

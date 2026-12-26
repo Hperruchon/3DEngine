@@ -17,6 +17,8 @@ namespace Design.Core.Data;
 //   {"do":"turnAt","axis":"joint:<id>","speed":"60","speedUnit":"1/min"}           ends when the speed is there, and the pivot continues until "stop"
 //   {"do":"stop","axis":"joint:<id>"}                                              brakes and holds, or gives nothing more with "then":"release"
 //   {"do":"wait","for":"1"}                                                        in s
+//   {"do":"wait","component":"component:<id>","atMost":"2"}                        until the sensor touches, and the list stops after "atMost" s (ADR-0854)
+//   {"do":"switch","component":"component:<id>","state":"on"}                      a part of the circuit goes on or "off", and the list continues at once
 //   {"do":"together","lines":[[order, order], [order]]}                            the lines start together, and the orders of a line follow each other
 //   {"do":"repeat","times":"3","orders":[order, order]}
 internal static partial class OrderText
@@ -27,6 +29,7 @@ internal static partial class OrderText
     private const long MaxOrders = 10_000;
 
     private const string Joint = "joint:";
+    private const string Component = "component:";
 
     // The members of each order after "do".
     private static readonly Dictionary<string, string[]> Known = new(StringComparer.Ordinal)
@@ -36,7 +39,8 @@ internal static partial class OrderText
         ["moveBy"] = ["axis", "by", "unit", "in", "speed", "speedUnit"],
         ["turnAt"] = ["axis", "speed", "speedUnit", "in"],
         ["stop"] = ["axis", "in", "then"],
-        ["wait"] = ["for"],
+        ["wait"] = ["for", "component", "atMost"],
+        ["switch"] = ["component", "state"],
         ["together"] = ["lines"],
         ["repeat"] = ["times", "orders"],
     };
@@ -45,7 +49,8 @@ internal static partial class OrderText
     private sealed class FaultException(string message) : Exception(message);
 
     // The one text of the list, or the reason of the refusal. kindOf gives the kind of a joint of the project, or null when the project has no such joint.
-    public static (string? Orders, string? Fault) Read(string text, Func<Guid, string?> kindOf)
+    // hasComponent says if the project has the component.
+    public static (string? Orders, string? Fault) Read(string text, Func<Guid, string?> kindOf, Func<Guid, bool> hasComponent)
     {
         if (Encoding.UTF8.GetByteCount(text) > MaxBytes)
             return (null, $"The list of orders has at most {MaxBytes} bytes.");
@@ -54,7 +59,7 @@ internal static partial class OrderText
         try
         {
             using var parsed = JsonDocument.Parse(text, new JsonDocumentOptions { AllowDuplicateProperties = false });
-            List(parsed.RootElement, string.Empty, kindOf, true);
+            List(parsed.RootElement, string.Empty, kindOf, hasComponent, true);
             var one = new StringBuilder();
             DataSheetText.Canonical(parsed.RootElement, null, one);
             return (one.ToString(), null);
@@ -74,11 +79,25 @@ internal static partial class OrderText
     public static IReadOnlyList<Guid> Joints(string orders)
         => [.. AxisForm().Matches(orders).Select(match => Guid.Parse(match.Groups[1].Value)).Distinct()];
 
+    // The components that a list names, each one time.
+    public static IReadOnlyList<Guid> Components(string orders)
+        => [.. ComponentForm().Matches(orders).Select(match => Guid.Parse(match.Groups[1].Value)).Distinct()];
+
+    // The ones that an order waits for. Only such an order has a longest time, and no order that holds another has a component.
+    public static IReadOnlyList<Guid> WaitedComponents(string orders)
+        => [.. WaitForm().Matches(orders).Select(match => Guid.Parse(match.Groups[1].Value)).Distinct()];
+
+    [GeneratedRegex("\\{(?=[^{}]*\"atMost\":)[^{}]*\"component\":\"component:([0-9a-f-]{36})\"")]
+    private static partial Regex WaitForm();
+
+    [GeneratedRegex("\"component\":\"component:([0-9a-f-]{36})\"")]
+    private static partial Regex ComponentForm();
+
     [GeneratedRegex("\"axis\":\"joint:([0-9a-f-]{36})\"")]
     private static partial Regex AxisForm();
 
     // Gives the count of the orders with each repeat written out. A place at the start stands before each other order of the whole list.
-    private static long List(JsonElement list, string at, Func<Guid, string?> kindOf, bool isWhole)
+    private static long List(JsonElement list, string at, Func<Guid, string?> kindOf, Func<Guid, bool> hasComponent, bool isWhole)
     {
         if (list.ValueKind != JsonValueKind.Array)
             throw new FaultException($"{(isWhole ? "The orders" : at)}: it is not a JSON list.");
@@ -97,7 +116,7 @@ internal static partial class OrderText
                 canStart = false;
             else if (!canStart || !started.Add(Needed(order, "axis", place)))
                 throw new FaultException($"{place}: a place at the start stands before each other order, one time for each joint.");
-            count += One(order, word, place, kindOf);
+            count += One(order, word, place, kindOf, hasComponent);
             if (count > MaxOrders)
                 throw new FaultException($"{place}: with each repeat written out, the list has more than {MaxOrders} orders.");
         }
@@ -105,12 +124,26 @@ internal static partial class OrderText
         return count;
     }
 
-    private static long One(JsonElement order, string word, string place, Func<Guid, string?> kindOf)
+    private static long One(JsonElement order, string word, string place, Func<Guid, string?> kindOf, Func<Guid, bool> hasComponent)
     {
         switch (word)
         {
+            case "wait" when order.TryGetProperty("component", out _):
+                if (order.TryGetProperty("for", out _))
+                    throw new FaultException($"{place}: a wait has a time or a sensor, never both.");
+                Part(order, place, hasComponent);
+                // A sensor that never touches must not stop the machine for ever, so its wait has a limit.
+                AboveZero(order, "atMost", place);
+                return 1;
             case "wait":
+                if (order.TryGetProperty("atMost", out _))
+                    throw new FaultException($"{place}: 'atMost' is the limit of a wait for a 'component'.");
                 AboveZero(order, "for", place);
+                return 1;
+            case "switch":
+                Part(order, place, hasComponent);
+                if (Needed(order, "state", place) is not ("on" or "off"))
+                    throw new FaultException($"{place}: 'state' is \"on\" or \"off\".");
                 return 1;
             case "repeat":
                 var typed = Needed(order, "times", place);
@@ -151,7 +184,17 @@ internal static partial class OrderText
         return 1;
 
         long Filled(JsonElement list, string at)
-            => List(list, at, kindOf, false) is > 0 and var count ? count : throw new FaultException($"{at}: the list has no order.");
+            => List(list, at, kindOf, hasComponent, false) is > 0 and var count ? count : throw new FaultException($"{at}: the list has no order.");
+    }
+
+    // The order names a component of the project by its identifier, so a new name of the component changes no order.
+    private static void Part(JsonElement order, string place, Func<Guid, bool> hasComponent)
+    {
+        var name = Needed(order, "component", place);
+        if (!name.StartsWith(Component, StringComparison.Ordinal) || !Guid.TryParseExact(name[Component.Length..], "D", out var id) || Component + id != name)
+            throw new FaultException($"{place}: the component '{name}' does not have the form {Component}<id>, with the id in small letters.");
+        if (!hasComponent(id))
+            throw new FaultException($"{place}: the project has no component '{id}'.");
     }
 
     // The order names a pivot or a slider of the project. True for a pivot.

@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Components;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Mechanics;
@@ -38,6 +39,7 @@ public sealed class GetMotionsQueryHandler : IQueryHandler
     internal static List<string> Missing(Document document, MotionRecord motion) =>
     [
         .. OrderText.Joints(motion.Orders).Where(joint => Gone(document, joint)).Select(joint => "joint:" + joint),
+        .. OrderText.Components(motion.Orders).Where(part => document.FindRecord(typeof(ComponentRecord), part) is null).Select(part => "component:" + part),
         .. motion.HeldBodyIds.Where(body => MotionResults.BodyOf(document, body) is null).Select(body => "body:" + body),
     ];
 }

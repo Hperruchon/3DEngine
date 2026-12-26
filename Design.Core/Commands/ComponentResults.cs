@@ -5,6 +5,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Schema;
 using Design.Core.Data;
+using Design.Core.Mechanics;
 using Design.Values;
 
 namespace Design.Core.Commands;
@@ -14,12 +15,12 @@ internal static class ComponentResults
 {
     private const int MostJumperText = 100;
 
-    // The settings that are open. Row S6.2 brings the ones of a sensor.
+    // The settings that are open. The ones of a sensor are in SensorSettings.
     private const string Address = "address";
     private const string RowVolts = "rowVolts";
     private const string Jumper = "jumper";
 
-    private static readonly string[] SettingKeys = [Address, RowVolts, Jumper];
+    private static readonly string[] SettingKeys = [Address, RowVolts, Jumper, .. SensorSettings.Keys];
 
     public static IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = new Dictionary<string, FieldSchema> { ["componentId"] = new("guid") };
 
@@ -49,13 +50,13 @@ internal static class ComponentResults
             : (null, Invalid($"No live body has the id '{id}' (ADR-0812 item 4)."));
 
     // Item 2: the reason that the setting is not right, or null. The address can still be one that the part does not have: a wrong circuit is not an error.
-    public static string? SettingFault(string key, string? value) => key switch
+    public static string? SettingFault(Document document, string key, string? value) => key switch
     {
         _ when !SettingKeys.Contains(key) => $"The setting '{key}' is not in the list: {string.Join(", ", SettingKeys)}",
         _ when value is null => null,
         Address when !ComponentParts.IsAddress(value) => $"The address '{value}' is not a whole number from 0 to {ComponentParts.LastAddress}",
         RowVolts when DecimalText.Read(value) is not { } volts || !volts.IsAbove(DecimalText.Read("0")!) => $"The voltage '{value}' is not a decimal number above 0, in volts",
         Jumper when value.Length > MostJumperText || value.Trim() != value || BodyNames.Refusal(value) is not null => $"The text of a jumper has at most {MostJumperText} characters, and no space at its start or its end",
-        _ => null,
+        _ => SensorSettings.Fault(document, key, value),
     };
 }

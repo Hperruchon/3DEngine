@@ -129,6 +129,9 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveTransmission"] = new RemoveTransmissionCommand { TransmissionId = Guid.NewGuid() },
         ["AddMotion"] = new AddMotionCommand { MotionName = "Walk", Orders = "[{\"do\":\"wait\",\"for\":\"1.50\"}]", HeldBodyIds = Guid.NewGuid().ToString(), WeightX = 0, WeightY = 0.5, WeightZ = -1, AcceptedDelay = 0.25, AllowedGap = 0.1, AllowedTurn = "0.50" },
         ["SetMotion"] = new SetMotionCommand { MotionId = Guid.NewGuid(), MotionName = "Marche", Orders = "[]", HeldBodyIds = "a,b", WeightX = 1, WeightY = 0, WeightZ = 0 },
+        ["SetMotionConditions"] = new SetMotionConditionsCommand { Gravity = 1.62, FrictionLow = 0.5, FrictionHigh = 2, AcceptedDelay = 0.2 },
+        ["AddMotionTrial"] = new AddMotionTrialCommand { TrialName = "T", MotionId = Guid.NewGuid(), ResultKey = "k" },
+        ["RemoveMotionTrial"] = new RemoveMotionTrialCommand { TrialId = Guid.NewGuid() },
         ["RemoveMotion"] = new RemoveMotionCommand { MotionId = Guid.NewGuid() },
         ["SetFloor"] = new SetFloorCommand { Height = -0.1 - 0.2, NormalX = 0.5, NormalY = 0, NormalZ = 1, Surface = "steel" }, // ADR-0810, TASK-1632
         ["RemoveFloor"] = new RemoveFloorCommand(),

@@ -281,6 +281,14 @@ refused, or an answer does not have its shape, the test fails.
   floor, a motion can have no held body. `SetContactShape` takes `bodyId`, `kind` ("faces", "ball" or "wheel"), the numbers in the frame of the shape, and an optional `surface`.
   A ball has `centreX`, `centreY`, `centreZ` and `radius`. A wheel also has `axisX`, `axisY`, `axisZ` and `width`. `GetFloor` gives the friction of each body. With no data sheet for the exact
   pair, it is 0 to 1.0 and "unknown": say it, and do not use a near pair. `GetContactShapes` says if the numbers are of an old shape (ADR-0810).
+- **Give the conditions of the motions.** `SetMotionConditions` takes `gravity` in m/s2, `frictionLow`, `frictionHigh` and an optional `acceptedDelay`. The two factors only widen the friction
+  of the sheets: 0.8 and 1.2 try 20 % less and 20 % more. Each motion counts them. With no conditions, gravity is 9.81 and the friction is the one of the sheets.
+- **Keep a trial.** `AddMotionTrial` takes `name`, `motionId` and `resultKey`, the key of a result that you calculated. `GetMotionTrials` says if the result of a trial still exists.
+- **Wait for a sensor, or switch an output.** In `orders`, write `{"do":"wait","component":"component:<id>","atMost":"2"}` or `{"do":"switch","component":"component:<id>","state":"on"}`.
+  The word is never `good` when the calculation does not count such an order (ADR-0854). A switch of an output is not counted.
+- **Say when a sensor touches.** `SetComponentSetting` takes `touchAt`: `"0.8"` touches at 0.8 s and stays, `"0.2 to 0.3"` touches between the two. This one can give `good`, because you give the instant.
+  `watchJoint` takes `"joint:<id> from 90 mm"` or `"joint:<id> to 90 mm"`, `watchBody` takes `"body:<id>"`, and both stay `it depends`. `activeWhen` takes `closed` or `open`.
+  With no touch before `atMost`, the word is `refused` and the whole list stops (ADR-0855).
 - **Keep a joint that closes a loop, such as a connecting rod.** Send `AddJoint` with `state` "waiting". It places nothing. `CheckTravel`, `CheckPoses` and
   `CheckEnvelope` ignore it and name it in `waitingJoints`. They do not follow a transmission to another joint, and they name it in `transmissions`. An absent
   `free` is not a free travel. Say this to the person (ADR-0807). To check linked joints, give the value of each one in `CheckPoses`.

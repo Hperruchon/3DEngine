@@ -218,6 +218,15 @@ Exit: the step takes one rule for the split, and the runs look at the two ends o
 Nobody calculates the effort of a motor in a machine that moves on the floor: its slips and its shocks change it. A motor that is too weak changes the motion. So a walk with legs stays "it depends".
 Exit: `CheckMotion` compares the effort of each motor on the floor with its sheet, for each friction, bounce and order of the shocks, or `docs/limits.md` keeps the limit.
 
+### R-0714 · A field of the pad for the floor or for a drive cannot be emptied
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Client.App/Window/FloorTool.cs:206`, `Client.App/Window/DriveTool.cs:341`, TASK-1701
+The two tools read an empty field as "no value", but the pad refuses an empty field, so « Appliquer » does nothing. A person cannot take a value away.
+Exit: the two tools give `MayBeEmpty` to such a field, and a test of the window empties one.
+
 ### R-0712 · The air on a machine on a floor has no estimate
 - class: debt
 - opened: 2026-12-26

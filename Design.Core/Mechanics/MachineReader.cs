@@ -17,8 +17,11 @@ namespace Design.Core.Mechanics;
 // The tree starts at the held bodies and follows each tight joint in the two directions. A body has one place in it, so a joint that arrives at a body of the tree closes a loop.
 internal static class MachineReader
 {
-    // The part that reads the project, in its section. The result holds what the long part needs.
+    // The part that reads the project, in its section. The result holds what the long part needs, with the conditions of the project (ADR-0854).
     public static MachineReading Begin(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
+        => MotionConditions.On(Read(document, backend, motion, ct), MotionConditions.Of(document)) with { Sensors = MachineSensor.Of(document, motion.Orders) };
+
+    private static MachineReading Read(Document document, IGeometryBackend backend, MotionRecord motion, CancellationToken ct)
     {
         var findings = new List<MachineFinding>();
         var find = Into(findings);
