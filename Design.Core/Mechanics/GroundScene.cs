@@ -58,8 +58,11 @@ internal sealed class GroundScene
     private const double Length = 1e-3;
     private const double Turn = 0.5 * SineCosine.Degree;
 
-    // The six numbers of StandNumbers settle to this.
-    private static readonly double[] StandMargins = [0.01, 1e-4, 1e-4, 1e-4, 0.01, Length];
+    // The eight numbers of StandNumbers settle to this.
+    private static readonly double[] StandMargins = [0.01, 1e-4, 1e-4, 1e-4, 0.01, Length, 0.05, Length];
+
+    // In m: the distance to another object when there is none.
+    private const double Far = 1000;
 
     private readonly Machine machine;
     private readonly MotionOrders orders;
@@ -213,7 +216,7 @@ internal sealed class GroundScene
                 return StandWith(numbers, friction, stop, slice).Run;
             });
             var masses = machine.Parts.Skip(1).SelectMany(part => new[] { part.Low, part.Value, part.High }).OfType<BodyMass>().Select(mass => mass.Mass).ToList();
-            (var found, reason) = new StandCase(look.Status, range, masses.Max() / masses.Min(), look.Watch!.MostPoints, [first, .. runs]).Judge();
+            (var found, reason) = new StandCase(look.Status, range, pairs.Where(pair => pair.First == 0).Max(pair => IsKnown(pair.Bounce) ? pair.Bounce!.High ?? 1 : 0.9), masses.Max() / masses.Min(), look.Watch!.MostPoints, [first, .. runs]).Judge();
             return (found, false);
         }).Word;
         return (word, reason, enough);
@@ -253,7 +256,8 @@ internal sealed class GroundScene
         var stands = look is { StartsBelow: false, Close.Count: 0, OtherSide: false, Watch.IsStill: true } && look.Motion.Numbers is { } all && all[margins.Length - 1] < 0.5;
         return (stands ? new(Of(look.Motion.Numbers!), Of(look.Motion.Changes)) : null, look);
 
-        StandNumbers Of(IReadOnlyList<double> all) => new(all[margins.Length], all[margins.Length + 1], all[margins.Length + 2], all[margins.Length + 3], all[margins.Length + 4], all[margins.Length + 5]);
+        StandNumbers Of(IReadOnlyList<double> all) => new(all[margins.Length], all[margins.Length + 1], all[margins.Length + 2], all[margins.Length + 3], all[margins.Length + 4], all[margins.Length + 5],
+            all[margins.Length + 6], all[margins.Length + 7]);
     }
 
     // The shock of the fall can have no answer, and the fall has one: the run goes to an instant before the shock, and nearer to it at each look.
@@ -407,31 +411,36 @@ internal sealed class GroundScene
                 ComesDown(step.Bodies(piece.Start)[0], step.Bodies(now)[0], now.Time, time);
             Sweep(after, time);
             if (isStand)
-                Stand(feet, all.AsSpan(margins.Length), step.Bodies(now)[0], after, isNew);
+                Stand(feet, all.AsSpan(margins.Length), step.Bodies(now)[0], before, after, isNew);
 
             for (var index = 0; index < moved.Count; index++)
                 all[FirstSlip + bodies.Count + index] = Math.Max(all[FirstSlip + bodies.Count + index], Math.Abs(now.Groups[0].Values[moved[index].Joint - 1 + first] - WantedAt(moved[index].Joint, now.Time)));
         }
 
-        void Stand((double Friction, double Inside, double Load) feet, Span<double> all, IReadOnlyList<BodyMotion> now, BodyMotion[] after, bool isNew)
+        void Stand((double Friction, double Inside, double Load, Vector3D Centre) feet, Span<double> all, IReadOnlyList<BodyMotion> now, BodyMotion[] before, BodyMotion[] after, bool isNew)
         {
             var size = (High(swept.Select(own => own.High)) + High(swept.Select(own => own.Low * -1))).Length();
-            var objects = others.Where(other => other.Box is not null).SelectMany(other => swept.Select(own => Distance(own, other.Box!.Value)));
-            var height = heights.Zip(Heights(now)).Where(body => body.First > Stands).Select(body => body.Second).Concat(objects).Append(size).Min();
-            var move = bodies.Index().Where(body => heights[body.Index] <= Stands).Max(body => body.Item.Corners.Max(corner
-                => (after[body.Index].Position + after[body.Index].Turn * (corner - centres[body.Index + 1]) - atStart[body.Index].Position - atStart[body.Index].Turn * (corner - centres[body.Index + 1])).Length()));
+            var distance = others.Where(other => other.Box is not null).SelectMany(other => swept.Select(own => Distance(own, other.Box!.Value))).Append(Far).Min();
+            var height = heights.Zip(Heights(now)).Where(body => body.First > Stands).Select(body => body.Second).Append(size).Min();
+            var move = bodies.Index().Where(body => heights[body.Index] <= Stands).Max(body => Moved(body.Index, atStart));
+            double[] masses = [.. bodies.Select((_, body) => machine.Parts[body + 1].Value!.Value.Mass)];
+            var moved = Math.Sqrt(masses.Select((mass, body) => mass * Moved(body, before) * Moved(body, before)).Sum() / masses.Sum());
             (all[0], all[1], all[2], all[3]) = (Math.Max(all[0], feet.Friction), isNew ? feet.Inside : Math.Min(all[1], feet.Inside), isNew ? height : Math.Min(all[2], height), Math.Max(all[3], move));
             (all[4], all[5]) = (isNew ? feet.Load : Math.Min(all[4], feet.Load), Math.Max(all[5], size));
+            (all[6], all[7]) = (Math.Min(StandCase.MostGrowth, (isNew ? 1 : all[6]) * watch.Grows(feet, moved, isNew)), isNew ? distance : Math.Min(all[7], distance));
+
+            double Moved(int body, BodyMotion[] from)
+                => bodies[body].Corners.Max(corner => (after[body].Position + after[body].Turn * (corner - centres[body + 1]) - from[body].Position - from[body].Turn * (corner - centres[body + 1])).Length());
 
             static Vector3D High(IEnumerable<Vector3D> places) => places.Aggregate((one, two) => new(Math.Max(one.X, two.X), Math.Max(one.Y, two.Y), Math.Max(one.Z, two.Z)));
         }
 
         // Sheet 6.5. The body that hits feels at least its own mass at this place, and in a machine that nobody holds at most the mass of the whole machine: each other motion of the
         // joints is easier. With the softest leg, the force is two times the weight. The hardest one is a ball with nothing behind it that bends.
-        // A joint that moves or another contact can carry the weight. Then the lowest force of a soft leg is 0.
+        // A joint that moves, or another place that comes down a little later, can carry a part. Then the lowest force of a soft leg is 0: only one body with a ball has one place.
         void Hit(GroundState now, BodyMotion[] before)
         {
-            var isAlone = isFree && links.All(link => link.Kind == JointKind.Fixed) && now.Contacts.Count(contact => contact.IsClosed || contact.IsLeaving) == 1;
+            var isAlone = isFree && bodies is [{ Contact.Shape.Kind: ContactShapeRecord.Ball }];
             foreach (var (contact, name) in now.Contacts.Zip(now.Names!))
             {
                 var (pair, body) = (pairs[name.Pair], pairs[name.Pair].Second - 1);

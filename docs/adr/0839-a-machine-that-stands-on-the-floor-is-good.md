@@ -29,13 +29,16 @@ turned lands on one corner after the other, and nobody knows such a shock, so mo
    friction that the machine needs comes from the resultant of the contacts. A friction that is not typed or measured must be 1.2 times this need. A supposed value is never "good".
 3. **The other start.** It is at most 0.1 mm higher and turned by 0.1 degrees about two axes: its lean is 0.1 mm + sqrt(2) · 0.1° · s. To turn over, a machine must lift its mass centre by
    sqrt(w² + s²) - s. Here s is the size of the box around all the places of the machine in the whole motion. w is the distance from the load to the border of the contacts, divided by
-   sqrt(1 + friction²), because the load can lean. This lift must be more than 2 · lean / load, where load is the lowest force of the floor over the weight. The factor 2 is a choice: nobody
-   calculated what the arms add while the machine rocks. Each other body needs its room to the floor and to the other objects during this rocking.
+   sqrt(1 + friction²), because the load can lean. This lift must be more than 2 · G · lean / load, where load is the lowest force of the floor over the weight. The arms can add energy
+   at each swing: G is the product, step by step, of the most that the force of the floor, its place and the turning of the machine can change this energy. A G of 20 or more is never "good".
+   The factor 2 is a choice, for all that this simple picture leaves out. Each other body needs its room to the floor during this rocking.
+   The start can also slide, by E / (friction - need) + 4 · need · E / (1 - bounce²), where E is all the energy with what the arms add. This must be less than s. The distance to another
+   object must be more than the slide of the far end of a machine that also turns.
 4. **The ranges.** Two runs for each value with a range, at its ends. The changes of all the values add up two times.
 5. **The error.** The room to each limit is more than ten errors. The mass ratio is at most 100, and there are at most 40 contacts.
 6. **The motors** of such a machine have the check of a held machine, because its first body stands still. Each other line that is not "good" takes the "good" from the floor.
 7. **A shock** has a force from a lowest one (the softest leg, with the mass that this body has at least) to a highest one (only the ball bends, with the whole mass). The highest one needs a
-   free machine, a given ball and a known stiffness. The lowest one is 0 when a joint that moves, a holder or another contact can carry a part of the shock. The word is "it depends".
+   free machine, a given ball and a known stiffness. The lowest one is 0 when another place can carry a part of the shock: only a free machine of one body with a ball has one place. The word is "it depends".
 
 ## Alternatives considered
 
@@ -45,7 +48,7 @@ turned lands on one corner after the other, and nobody knows such a shock, so mo
 ## Consequences
 
 Good: a machine that stands and moves its arms can have a "good" for its whole motion.
-Bad: a narrow machine is "it depends" also when it stands well, because the limit takes the largest size of the machine.
+Bad: a narrow machine is "it depends" also when it stands well, because the limit takes the largest size of the machine. A small machine that moves a heavy arm far is "it depends" too, because G becomes large.
 
 ## History
 

@@ -45,6 +45,8 @@ A machine that stands can be "good", only when each condition of the sheet 6.7 t
   no other start at the border.
 - 2026-12-26: the review found four faults in the proof behind "good" and in the lowest force: the size at the start only, no lean of the load, a lighter load when an arm goes down, and a
   force that a joint can carry. Each one is corrected and has its case.
+- 2026-12-26: the second look gave three suspicions. A start can slide far, arms can add energy at each swing, and a second corner can carry a part of a shock. Each one now has its limit in
+  the calculation.
 
 ## Outcome
 

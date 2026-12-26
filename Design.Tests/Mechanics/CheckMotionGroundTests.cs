@@ -152,7 +152,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // The review of S7.21. A slider lifts 500 g by 10 mm above a foot of 10 mm, with 0.8 of the weight on the floor at the least. With the size of the start, 24 mm, it has 0.50 mm to
-    // turn over and needs 0.40 mm. With the largest one, 33 mm, it has 0.38 mm and needs 0.45 mm.
+    // turn over and needs 0.40 mm. With the largest one, 33 mm, it has 0.38 mm and needs 0.45 mm, and more for the energy that the slider can add.
     [Fact]
     public async Task A_Machine_That_Becomes_High_Is_Not_Good()
     {
