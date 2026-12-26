@@ -269,6 +269,7 @@
   "order.changed": "Le dessin a changé. Écris ton ordre encore une fois.",
   "order.done": "{0} : {1} de {2} à {3} mm",
   "order.impossible": "Une taille doit être plus grande que zéro.",
+  "order.linked": "D’autres tailles peuvent changer avec elle. Touche la ligne si tu le veux.",
   "order.no-part": "Aucune pièce ne porte ce nom.",
   "order.no-size": "{0} n’a aucune taille que je peux changer.",
   "order.none-is": "{0} n’a aucune taille de {1} mm.",

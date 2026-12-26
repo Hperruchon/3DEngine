@@ -163,7 +163,7 @@ public sealed class OrderRunTests : IDisposable
     {
         var part = await Send(new CreateCylinderCommand { Radius = 10, Height = 40 });
         await Send(new RenameBodyCommand { BodyId = part, NewName = "Axe" });
-        Assert.Equal("Axe : diamètre de 20 à 25 mm", Say("diamètre de l’axe 25"));
+        Assert.Equal("Axe : diamètre de 20 à 25 mm", Say("diamètre de l’axe à 25"));
         Assert.Equal(40, (await Extents(part))[2], 6);
         Assert.Equal("Axe : rayon de 12,5 à 13 mm", Say("rayon 13 "));
         await Send(new HoleCommand { BodyId = part, FeatureId = part, Element = "+z", X = 0, Y = 0, Z = 20, Diameter = 5 });
@@ -205,6 +205,44 @@ public sealed class OrderRunTests : IDisposable
         Assert.Equal("Socle : largeur de 100 à 120 mm", Say("socle plus large"));
     }
 
+    // The number can be the end of a name that no part has.
+    [Fact]
+    public async Task A_Number_After_The_Name_Asks_First()
+    {
+        await Box("Socle", 100, 60, 30);
+        var count = Count;
+        foreach (var text in new[] { "socle 3 plus large", "socle 3 wider", "largeur du socle 2" })
+            Assert.Equal("Laquelle ?", Say(text));
+        Assert.DoesNotContain("Socle", Say("socle 2 100 x 60 x 30"));
+        Assert.Equal("Laquelle ?", Say("largeur du socle 2 100 mm"));
+        Assert.Equal(count, Count);
+        Assert.Equal("Socle : largeur de 100 à 103 mm", Say("socle 3 mm plus large"));
+    }
+
+    // Two equal sides of a sketch: the depth follows the width, so the app asks first.
+    [Fact]
+    public async Task A_Size_That_An_Other_Size_Follows_Asks_First()
+    {
+        var sketch = await Send(new CreateSketchCommand { DatumId = Design.Contracts.Sketch.Datums.XY.Id }, "sketchId");
+        var points = new List<Guid>();
+        foreach (var (x, y) in new[] { (0, 0), (100, 0), (100, 100), (0, 100) })
+            points.Add(await Send(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId"));
+        var lines = new List<Guid>();
+        for (var side = 0; side < 4; side++)
+        {
+            lines.Add(await Send(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[side], EndPointId = points[(side + 1) % 4] }, "lineId"));
+            await Send(new AddSketchConstraintCommand { SketchId = sketch, Kind = side % 2 == 0 ? "horizontal" : "vertical", First = lines[side] }, "constraintId");
+        }
+
+        await Send(new AddSketchConstraintCommand { SketchId = sketch, Kind = "distance", First = lines[0], Value = 100 }, "constraintId");
+        await Send(new AddSketchConstraintCommand { SketchId = sketch, Kind = "equal", First = lines[0], Second = lines[1] }, "constraintId");
+        var part = await Send(new ExtrudeCommand { SketchId = sketch, Distance = 30 });
+        await Send(new RenameBodyCommand { BodyId = part, NewName = "Socle" });
+        var count = Count;
+        Assert.StartsWith("D’autres tailles peuvent changer", Say("socle plus large"));
+        Assert.Equal(count, Count);
+    }
+
     // The judge: random parts and random orders. A direct change gives the whole part the width, the depth or the height that the text names,
     // it changes no other size and no other part, and one undo takes it back.
     [Fact]
@@ -237,7 +275,7 @@ public sealed class OrderRunTests : IDisposable
                 {
                     0 => ($"{name} {nouns[axis][1]} de {number}", before[axis] + number),
                     1 => ($"{name} un peu {nouns[axis][2]}", before[axis] * 0.9),
-                    2 => ($"{nouns[axis][0]} de la {name} {number}", number),
+                    2 => ($"{nouns[axis][0]} de la {name} à {number}", number),
                     3 => ($"{name} beaucoup {nouns[axis][1]}", before[axis] * 1.5),
                     _ => ($"{name} {nouns[axis][0]} de {before[axis].ToString("0.######", CultureInfo.InvariantCulture)} à {number} mm", number),
                 };

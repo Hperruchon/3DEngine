@@ -269,6 +269,7 @@
   "order.changed": "The design changed. Write your order again.",
   "order.done": "{0}: {1} from {2} to {3} mm",
   "order.impossible": "A size must be more than zero.",
+  "order.linked": "Other sizes can change with it. Touch the line if you want it.",
   "order.no-part": "No part has this name.",
   "order.no-size": "{0} has no size that I can change.",
   "order.none-is": "{0} has no size of {1} mm.",

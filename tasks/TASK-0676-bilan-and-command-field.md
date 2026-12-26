@@ -109,8 +109,11 @@ Self-review: the pictures in French of the two sizes were read. An order ends th
 Review: no false « Bon ». Four findings, corrected: an order lost a sign that it did not know; an order changed the copies of a part with no question;
 a known overlap of an imported mesh left « Bilan » (corrected, with no test); one sentence of `docs/limits.md`. The correction also found that a copy
 that became independent showed the sizes of its old source as its own.
+The second look gave two medium findings, corrected: a size that an equal side or an angle follows changed with no question, and « socle 3 plus large »
+changed « Socle » when no part « Socle 3 » exists. Both ask first now.
 
 ## Progress
 
 - 2026-12-26: opened on the branch `b2-9-bilan`, from main at v0.725. The two pieces, the reader of an order, their tests and the documents.
 - 2026-12-26: the corrections of the review.
+- 2026-12-26: the corrections of the second look.

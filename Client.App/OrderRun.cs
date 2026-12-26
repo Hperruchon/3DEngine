@@ -60,6 +60,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
             var sizes = PartSizes.Of(host.Session, body.Id);
             foreach (var (reading, _) in found.Where(pair => pair.Reading.Box is null && pair.Bodies.Contains(body)))
             {
+                sure &= !reading.Unsure;
                 var fitting = sizes.Where(size => size.Fits(reading.Size)).ToList();
                 if (fitting.Count == 0)
                     (fitting, sure) = ([.. sizes], false);
@@ -88,7 +89,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         var changing = possible.Where(choice => choice.Next != Shown(choice.Size, choice.Word)).ToList();
         if (changing.Count == 0)
             Say(WindowTexts.Say(possible.Count == 0 ? "order.impossible" : "order.already"));
-        else if (sure && choices.Count == 1 && !choices[0].Shared)
+        else if (sure && choices.Count == 1 && !choices[0].Shared && !choices[0].Size.Linked)
             Do(choices[0], Shown(choices[0].Size, choices[0].Word));
         else if (changing.Count > MostChoices)
             Say(WindowTexts.Say("order.too-many"));
@@ -205,7 +206,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         var names = choices.Select((choice, index) => lines.Count(line => line == lines[index]) == 1 ? lines[index]
             : $"{lines[index]} ({(choice.Size.Constraint is { } value && sketches.Live.FirstOrDefault(sketch => sketch.SketchId == choice.Size.Sketch) is { } sketch ? SketchText.Labels(sketch)[value] : index + 1)})");
         (_choices, _log) = (choices, steps.LogCount);
-        field.Answer = new FieldAnswer(WindowTexts.Say(choices.Any(choice => choice.Shared) ? "order.others" : "order.which"), [.. names]);
+        field.Answer = new FieldAnswer(WindowTexts.Say(choices.Any(choice => choice.Shared) ? "order.others" : choices.Any(choice => choice.Size.Linked) ? "order.linked" : "order.which"), [.. names]);
     }
 
     // One command, and the line with « Un peu moins », « Un peu plus » and « Annuler ». Before is the value before the first of a chain of changes.

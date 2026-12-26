@@ -19,7 +19,8 @@ internal enum SizeWord
 
 // One reading of an order: the words of the part as the person wrote them (empty for the part in hand), the size, and the change in
 // millimetres. To is the new value; else the value becomes value * Factor + Add. From is the value that the size has now. Box is the three sizes of a box.
-internal sealed record OrderReading(string Part, SizeWord Size, double? To = null, double Factor = 1, double Add = 0, double? From = null, (double X, double Y, double Z)? Box = null)
+// Unsure is true when the number can be the end of the name of the part: « socle 3 plus large » with no « Socle 3 ».
+internal sealed record OrderReading(string Part, SizeWord Size, double? To = null, double Factor = 1, double Add = 0, double? From = null, (double X, double Y, double Z)? Box = null, bool Unsure = false)
 {
     // The new value of a size that is now. A part of a value gets at most three decimals.
     public double Next(double now)
@@ -87,7 +88,7 @@ internal static class ClearOrder
         // « 1 200 » is a thousand, or the part « Plaque 1 » and 200. « 1,200 » is a thousand in English, and a little more than one in French.
         var joined = Regex.Replace(said, @"(?<![\d.,])(\d{1,3}) (\d{3})(?!\d)", "$1$2");
         var thousands = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? Regex.Replace(said, @"(?<![\d.,])(\d{1,3}),(\d{3})(?![\d,])", "$1$2") : said;
-        return [.. new[] { said, joined, thousands }.Distinct().SelectMany(one => Forms.Select(form => form.Match(one)).Where(match => match.Success).Select(Read)).OfType<OrderReading>().Where(reading => !Regex.IsMatch(reading.Part, UnknownSign)).Distinct()];
+        return [.. new[] { said, joined, thousands }.Distinct().SelectMany(one => Forms.Select(form => form.Match(one)).Where(match => match.Success).Select(match => Read(match, one != said))).OfType<OrderReading>().Where(reading => !Regex.IsMatch(reading.Part, UnknownSign)).Distinct()];
     }
 
     // The text with one space between its words, its numbers, its units and its signs.
@@ -131,7 +132,19 @@ internal static class ClearOrder
         return [.. forms.Select(form => new Regex(verb + form + "$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture))];
     }
 
-    private static OrderReading? Read(Match match)
+    private static OrderReading? Read(Match match, bool joined)
+    {
+        // The number that comes just after the name of the part, with no unit, or made of two numbers.
+        var first = new[] { "by", "to", "x" }.Select(name => match.Groups[name]).FirstOrDefault(group => group.Success);
+        var near = match.Groups["part"] is { Success: true } named && first?.Index == named.Index + named.Length + 1;
+        var unsure = near && (joined || (!match.Groups["byu"].Success && !match.Groups["tou"].Success));
+        // Three sizes have no question to ask: the text then says nothing sure.
+        if (match.Groups["x"].Success)
+            unsure = near && joined;
+        return Meaning(match) is not { } meaning || (unsure && meaning.Box is not null) ? null : meaning with { Unsure = unsure };
+    }
+
+    private static OrderReading? Meaning(Match match)
     {
         string? Group(string name) => match.Groups[name] is { Success: true } found ? found.Value : null;
         var part = Group("part") ?? string.Empty;

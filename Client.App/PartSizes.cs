@@ -10,8 +10,9 @@ namespace Client.App;
 // Row B2.9 (TASK-0676): one size of a part that a command changes. Feature and Field name the size of a box, a cylinder or an extrude, and
 // Sketch and Constraint the size of a sketch. Value keeps the sign of an extrude. Along is the axis that the size measures. Sure is true when
 // the size is the one that its word names on the whole part. Known is true when the list holds each size of the part.
+// Linked is true when an other size of the sketch can follow it.
 // Thin is true when it is the smallest size of all: the thickness of a plate, and never the length of a bar.
-internal sealed record PartSize(Guid Body, SizeWord Word, double Value, char? Along, Guid Feature, string Field, Guid? Sketch = null, Guid? Constraint = null, bool Sure = false, bool Known = false, bool Thin = false)
+internal sealed record PartSize(Guid Body, SizeWord Word, double Value, char? Along, Guid Feature, string Field, Guid? Sketch = null, Guid? Constraint = null, bool Sure = false, bool Known = false, bool Thin = false, bool Linked = false)
 {
     public bool Round => Word == SizeWord.Radius;
 
@@ -108,6 +109,8 @@ internal static class PartSizes
                 continue;
             }
 
+            // A corner and a level line hold no other length. Each other link can: two equal sides, an angle.
+            var linked = sketch.Constraints.Any(one => one.Kind is not ("coincident" or "horizontal" or "vertical" or "distance" or "fixed" or "radius"));
             var held = new HashSet<Guid>();
             foreach (var constraint in sketch.Constraints.Where(one => one.Values.Count > 0))
             {
@@ -123,13 +126,13 @@ internal static class PartSizes
                 held.Add(line);
                 if (constraint.Kind == "radius")
                 {
-                    Add(new PartSize(body, SizeWord.Radius, constraint.Values[0], null, feature, Radius, sketch.SketchId, constraint.Id));
+                    Add(new PartSize(body, SizeWord.Radius, constraint.Values[0], null, feature, Radius, sketch.SketchId, constraint.Id, Linked: linked));
                     continue;
                 }
 
                 var edge = shape.Edges.FirstOrDefault(candidate => candidate.Segments.Count > 0 && EdgeValues.Pair(candidate, feature, line));
                 var along = edge is null ? null : EdgeValues.Direction(edge) switch { "Width" => 'x', "Depth" => 'y', "Height" => 'z', _ => (char?)null };
-                Add(new PartSize(body, WordOf(along), constraint.Values[0], along, feature, "length", sketch.SketchId, constraint.Id));
+                Add(new PartSize(body, WordOf(along), constraint.Values[0], along, feature, "length", sketch.SketchId, constraint.Id, Linked: linked));
             }
 
             unread |= !of.IsSubsetOf(held);
