@@ -61,6 +61,8 @@ internal sealed class LocalSessionHost : ISessionHost, IProposalDesk, IDisposabl
     // ADR-0251 item 2: the queue of the proposals of this session.
     public Proposals Proposals { get; }
 
+    public Task<T?> Try<T>(Func<DocumentSession, Task<T>> work, CancellationToken ct) where T : class => Proposals.Try(work, ct);
+
     public IReadOnlyList<ProposalCard> Waiting() => QueueDesk.Waiting(Proposals);
 
     // No fork of an agent on a host with no surface (ADR-0220), so no count.

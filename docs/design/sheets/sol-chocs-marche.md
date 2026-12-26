@@ -329,6 +329,7 @@ Only in tests, on the PC. Licence Apache-2.0. Use the version and the folder of 
 Compare: slide distance, roll, time of a fall, walk distance, sum of the forces. Use the round cone, a high `impratio` and two steps.
 Do not compare: a held block, a hole, a thin or fast part.
 A difference of more than 5 % opens a question in the register. The closed formula decides.
+Row S7.11 compares 16 motions of one free body, with a friction of 0.1 or less in a bounce. With more friction, MuJoCo misses the closed formula of a ball (R-0706).
 
 ## 9. Limits that the person reads
 

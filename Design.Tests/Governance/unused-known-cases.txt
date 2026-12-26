@@ -14,6 +14,10 @@ Design.Core.Drawing.ViewBreps.BuiltOf(System.Guid, System.Guid)
 Design.Core.Drawing.ViewBreps.KeptOf(System.Guid)
 Design.Core.Drawing.ViewEdges.Of(Design.Contracts.Document, Design.Core.Drawing.ViewFrame)
 Design.Core.Drawing.ViewFrame.Of(Design.Core.Drawing.StandardView)
+Design.Core.Mechanics.MachineInstant : used by row S8.10
+Design.Core.Mechanics.PartForce : used by row S8.10
+Design.Core.Mechanics.PartForces : used by row S8.10
+Design.Core.Mechanics.PartInstant : used by row S8.10
 Design.Core.Exact.LengthTolerance.Holds(Design.Core.Queries.PairClass)
 Design.Core.Exact.LengthTolerance.Planes
 Design.Core.Exact.LengthTolerance.Relation((double X, double Y, double Z), double, (double X, double Y, double Z), double)
@@ -98,12 +102,12 @@ Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.
 Design.Mechanics.Bars.Catch.RoundedDown(double, int) : used by row B5.7
 Design.Mechanics.Bars.SideArms.WordOfRepeatedShake : used by row B5.7
 Design.Mechanics.Bars.Clip : used by row B5.10
-Design.Mechanics.Ground.FrictionRuns.Of(System.Collections.Generic.IReadOnlyList<double>, Design.Values.ValueState, System.Func<double, (Design.Values.Verdict Word, bool HasSlip)>) : used by row S7.20
-Design.Mechanics.Ground.SolidStep.ForceOf(Design.Mechanics.Ground.GroundState, int) : used by row S7.20
-Design.Mechanics.Ground.SolidStep.GroupCount : used by row S7.20
-Design.Mechanics.Ground.BounceRuns : used by row S7.20
-Design.Mechanics.Ground.FrictionRun : used by row S7.20
-Design.Mechanics.Ground.ShockForce : used by row S7.20
+Design.Mechanics.Ground.FrictionRuns.Of(System.Collections.Generic.IReadOnlyList<double>, Design.Values.ValueState, System.Func<double, (Design.Values.Verdict Word, bool HasSlip)>) : used by row S7.21
+Design.Mechanics.Ground.SolidStep.ForceOf(Design.Mechanics.Ground.GroundState, int) : used by row S7.21
+Design.Mechanics.Ground.SolidStep.GroupCount : used by row S7.21
+Design.Mechanics.Ground.BounceRuns : used by row S7.21
+Design.Mechanics.Ground.FrictionRun : used by row S7.21
+Design.Mechanics.Ground.ShockForce : used by row S7.21
 Design.Mechanics.IMedium.At(Design.Mechanics.Vector3D, double) : used by row S3.11
 Design.Mechanics.Motors.EffortInTime.StepperWord(Design.Mechanics.Motors.SpeedLine, double, double) : used by row S6.9
 Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
@@ -126,10 +130,14 @@ Design.Mechanics.Solid.Element27 : used by row S8.10
 Design.Mechanics.Solid.FirstGrid : used by row S8.10
 Design.Mechanics.Solid.FlatFace : used by row S8.10
 Design.Mechanics.Solid.FlatSides : used by row S8.10
+Design.Mechanics.Solid.FreePart : used by row S8.10
 Design.Mechanics.Solid.Front : used by row S8.10
 Design.Mechanics.Solid.Grid : used by row S8.10
 Design.Mechanics.Solid.GridStudy : used by row S8.10
 Design.Mechanics.Solid.HeldSolid : used by row S8.10
+Design.Mechanics.Solid.LayerNumbers : used by row S8.10
+Design.Mechanics.Solid.LayerStrength : used by row S8.10
+Design.Mechanics.Solid.LayeredMaterial : used by row S8.10
 Design.Mechanics.Solid.Piece : used by row S8.10
 Design.Mechanics.Solid.PressureLoad : used by row S8.10
 Design.Mechanics.Solid.SolidAnswer : used by row S8.10

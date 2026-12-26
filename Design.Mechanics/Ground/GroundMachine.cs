@@ -39,16 +39,49 @@ public enum ShockOrder
     LastToFirst,
 }
 
-// The dry friction of a joint, in N.m or in N, and its motor. A joint with no friction and no motor needs no line.
-public sealed record GroundJoint(int Group, int Joint, double Friction, GroundMotor? Motor, ValueState Status);
+// What acts in one joint: its dry friction, in N.m or in N, its motor, its stops and its spring. A joint where nothing acts needs no line.
+public sealed record GroundJoint(int Group, int Joint, double Friction, GroundMotor? Motor, ValueState Status)
+{
+    // The places of its two stops, in rad or in m. A stop only pushes, it does not bend, and it gives no speed back.
+    public double Low { get; init; } = double.NegativeInfinity;
+
+    public double High { get; init; } = double.PositiveInfinity;
+
+    // The rotor of the motor as the joint feels it, in kg.m2 or in kg. What it does to the part that carries the motor is not in it.
+    public double Rotor { get; init; }
+
+    // The spring of the joint: effort = Stiffness x (Rest - place) - Damping x speed.
+    public double Stiffness { get; init; }
+
+    public double Rest { get; init; }
+
+    public double Damping { get; init; }
+}
 
 // A motor inside the step: effort = command - B x speed, with B = Stall / FreeSpeed. The command stays between -Stall and Stall (section 6.2, "Servo").
 //
 // Order    the place and the speed that the program wants at each time. The motor closes the gap as far as it can. Null: the command is always Command.
 // Command  the command of a motor with no order.
-public sealed record GroundMotor(double Stall, double FreeSpeed, Func<double, JointMotion>? Order, double Command = 0)
+// Forward  the part of the effort that the load gets when the motor drives it. The friction and the rotor of the joint are before these losses.
+// Back     the part of the effort of the load that the motor gets when the load drives it. A transmission that holds its load alone (0 or less) is not here.
+public sealed record GroundMotor(double Stall, double FreeSpeed, Func<double, JointMotion>? Order, double Command = 0, double Forward = 1, double Back = 1)
 {
     public double Brake => Stall / FreeSpeed;
+
+    public bool HasLosses => Forward < 1 || Back < 1;
+
+    // The largest acceleration that the order wants. A motor that is late comes back only so fast that it can still stop at its place. 0: it comes back in one step.
+    public double LargestAcceleration { get; init; }
+
+    // The speed that closes a gap, as the driver of a motor in the air does it (JointOrder.Aim).
+    internal double Closing(double gap, double time)
+    {
+        var brake = LargestAcceleration * time;
+        var speed = Math.Abs(gap) / time;
+        if (brake > 0)
+            speed = Math.Min(speed, (Math.Sqrt(brake * brake + 8 * LargestAcceleration * Math.Abs(gap)) - brake) / 2);
+        return gap > 0 ? speed : -speed;
+    }
 }
 
 // A push from outside on a part of one group. It is the same at each time, and it acts at the same place of the part.

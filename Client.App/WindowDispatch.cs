@@ -172,6 +172,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         JoinArm.End();
         HoleArm.End();
         LidArm.End();
+        RepeatArm.End();
         _line.Text = null;
     }
 
@@ -279,6 +280,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return true;
         }
 
+        if (TakeRepeatTap(intent, held))
+            return true;
+
         // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
         if (Bending.Take(intent, out var bendingTap))
         {
@@ -305,19 +309,22 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         foreach (var action in actions)
         {
             // Row B1.6: a tool that takes the next tap ends the question "Fonction".
-            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction or JoinAction or HoleAction)
+            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction or JoinAction or HoleAction or RepeatAction)
             {
                 Fits.End();
                 LidArm.End();
                 JoinArm.End();
                 HoleArm.End();
+                if (action is not RepeatAction)
+                    RepeatArm.End();
             }
             // A sketch takes the next taps, so the arms of « Réunir » and « Trou » end at its start.
             if (action is NewSketchAction or EditSketchAction or SketchOnSelectedFaceAction)
             {
                 LidArm.End();
-                if (HoleArm.Body is not null)
+                if (HoleArm.Body is not null || RepeatArm.Tap.Body is not null)
                     _line.Text = null;
+                RepeatArm.End();
                 JoinArm.End();
                 HoleArm.End();
                 // A number pad that is open would send its command during the sketch.
@@ -625,20 +632,27 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case HoleAction drill:
                     EndArms();
                     _actions.Select(drill.Body);
-                    HoleArm.Arm(drill.Body, drill.Ribs);
-                    _line.Text = WindowTexts.Say(drill.Ribs ? "repeat.armed" : "hole.armed");
+                    HoleArm.Arm(drill.Body);
+                    _line.Text = WindowTexts.Say("hole.armed");
                     break;
                 case DrillAction hole:
                     _ui.Pieces.NumberPad.End(_scene.PlacementOf(hole.Body) != hole.At ? WindowTexts.Say("hole.moved")
                         : _actions.Hole(hole.Body, hole.Face, hole.Point, hole.Diameter, hole.Depth));
                     break;
-                case RibsAction ribs:
-                    // A refusal stays in the pad with its three values (ADR-0032 item 8).
-                    var (refused, made) = _scene.PlacementOf(ribs.Body) != ribs.At ? (WindowTexts.Say("hole.moved"), null)
-                        : _actions.Ribs(ribs.Body, ribs.Face, ribs.At, ribs.Width, ribs.Height, ribs.Pitch);
-                    _ui.Pieces.NumberPad.End(refused);
-                    if (refused is null)
-                        _line.Text = made;
+                case RepeatAction repeat:
+                    OpenRepeat(repeat);
+                    break;
+                case RepeatFieldAction ribField:
+                    OpenRepeatField(ribField.Field);
+                    break;
+                case RepeatNumberAction number:
+                    ChooseRepeat(number);
+                    break;
+                case RepeatChoiceAction ribChoice:
+                    RepeatArm.Choose(ribChoice.Choice);
+                    break;
+                case RepeatButtonAction pressed:
+                    PressRepeat(pressed.Button);
                     break;
                 case SketchOnSelectedFaceAction:
                     _line.Text = SketchOnSelectedFace();
@@ -687,6 +701,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         JoinArm.End();
                         HoleArm.End();
                         LidArm.End();
+                        RepeatArm.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }
@@ -836,13 +851,6 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return WindowTexts.Say("hole.not-face");
         // The face and the point are in the coordinates of the world at this placement. The apply compares it (DrillAction).
         var (placement, point) = (_scene.PlacementOf(body), hit.Point);
-        if (HoleArm.Ribs)
-        {
-            _ui.Pieces.NumberPad.Open(new NumericPad(WindowTexts.Say("tool.repeat"), _host.Session.LengthUnit, new(WindowTexts.Say("repeat.width"), "2"), new(WindowTexts.Say("repeat.height"), "2"),
-                new(WindowTexts.Say("repeat.pitch"), "10")), values => new RibsAction(body, face, values[0], values[1], values[2], placement), NumberPad.Scope.Body);
-            return null;
-        }
-
         _ui.Pieces.NumberPad.Open(new NumericPad(WindowTexts.Say("tool.hole"), _host.Session.LengthUnit, new(WindowTexts.Say("hole.diameter"), "5"), new(WindowTexts.Say("hole.depth"), "0")),
             values => new DrillAction(body, face, point, values[0], values[1], placement), NumberPad.Scope.Body);
         return null;
@@ -885,10 +893,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     private void SendSize(string text, Func<Guid, string?> send)
     {
         var command = Guid.NewGuid();
+        var rows = Selection is { } sized ? RepeatPlace.Rows(_host.Session, sized) : new Dictionary<Guid, int>();
         _steps.Expect(command, text);
         var rejection = send(command);
         if (rejection is null)
+        {
             SizeNote?.Start();
+            _line.Text = Followed(rows) ?? _line.Text;
+        }
+
         _ui.Pieces.NumberPad.End(rejection);
         _steps.Forget();
     }

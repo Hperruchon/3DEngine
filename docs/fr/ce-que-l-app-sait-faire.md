@@ -1,8 +1,8 @@
 # Ce que l'app sait faire
 
-État de la version v0.792. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.793. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 125 commandes, qui changent le dessin, et 59 questions, qui le lisent ou le vérifient. La fenêtre utilise 64
+L'app compte 125 commandes, qui changent le dessin, et 59 questions, qui le lisent ou le vérifient. La fenêtre utilise 65
 commandes et 27 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -49,7 +49,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi | Agent |
 | Enlever un trou, un chanfrein, un arrondi, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
-| Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges | Agent |
+| Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
@@ -72,7 +72,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
 | Dire si le fusible tient pendant le mouvement, si un fil chauffe trop, et combien de temps la pile tient | Agent |
-| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois avec des masses connues sans fourchette et sans moteur | Agent |
+| Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. Au mieux « ça dépend », et « refusé » si elle tombe à chaque fois avec des valeurs sûres. Les fourchettes des masses et des moteurs, les butées, les ressorts et les pertes des engrenages comptent | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
 | « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
 | Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |

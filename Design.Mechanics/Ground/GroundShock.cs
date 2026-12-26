@@ -30,8 +30,8 @@ public static class GroundShock
     // The part of the energy of the press that is only rounding.
     private const double Rounding = 1e-9;
 
-    // The proof of one answer (HasOneAnswer): the part of the matrix that must stay, the smallest number that is not rounding, and the most contacts that push on each
-    // other. With one more contact, the proof takes eight times longer. A shock with more contacts has no proof.
+    // The proof of one answer (HasOneAnswer): the part of the matrix that must stay, the smallest number that is not rounding, and the most contacts with a friction
+    // that push on each other. With one more, the proof takes eight times longer. A shock with more of them has no proof.
     private const double Sure = 1e-3;
     private const double Smallest = 1e-12;
     private const int MostProved = 4;
@@ -118,7 +118,7 @@ public static class GroundShock
     // each g, so it is positive for the whole discs when it is positive at the corners of a polygon around each one.
     private static bool HasOneAnswer(double[,] answers, IReadOnlyList<Push> contacts, List<int> linked)
     {
-        if (linked.Count > MostProved)
+        if (linked.Count(i => contacts[i].Limit > 0) > MostProved)
             return false;
         int[] rows = [.. linked.SelectMany(i => new[] { 3 * i, 3 * i + 1, 3 * i + 2 })];
         double[] sizes = [.. linked.SelectMany(i => Enumerable.Repeat(1 / Math.Sqrt((answers[3 * i, 3 * i] + answers[3 * i + 1, 3 * i + 1] + answers[3 * i + 2, 3 * i + 2]) / 3), 3))];

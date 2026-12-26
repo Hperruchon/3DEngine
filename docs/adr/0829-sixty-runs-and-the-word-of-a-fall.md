@@ -1,13 +1,13 @@
 ---
 id: 0829
 title: Sixty runs say if a machine falls, and a held machine can touch the floor
-status: Accepted
+status: Amended
 topic: Calculation, queries
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0821']
-amended-by: []
+amended-by: ['0830']
 enforced-by: Design.Tests/Mechanics/CheckMotionGroundTests.cs
 notes: Row S7.19, TASK-1662. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---
@@ -49,3 +49,4 @@ Next: S7.20 adds the ranges of the masses and of the motors, the stops, the loss
 ## History
 
 - 2026-12-26 · TASK-1662 · Written.
+- 2026-12-26 · TASK-1664 · Items 3 and 4: the runs take the ranges of the masses and the motors, so a range does not stop "refused" (ADR-0830).

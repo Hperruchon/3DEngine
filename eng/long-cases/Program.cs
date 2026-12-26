@@ -3,6 +3,7 @@ using Design.Mechanics;
 using Design.Mechanics.Solid;
 using Design.Tests.Mechanics.Ground;
 using Design.Tests.Mechanics.Solids;
+using Design.Values;
 
 // ADR-0402 item 9 (row S7.0, TASK-0808): runs the long cases of our own calculation on the PC, before the merge of their row and at each
 // stop. One line for each case gives "pass" or "FAIL" with the reason, the time, the largest memory of the program and the commit. The exit
@@ -20,12 +21,19 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-20"] = WholeShocks,
     ["GND-22"] = BlocksStopAtTheWall,
     ["GND-23"] = CubesAreThrown,
+    ["GND-26"] = PointFeetWalk,
+    ["GND-27"] = RobotWalks,
+    ["GND-28"] = TwoJointsWalk,
+    ["GND-29"] = LowFrictions,
+    ["GND-30"] = LegsPushEachOther,
+    ["GND-33"] = WeakMotors,
     ["GND-34"] = RobotStands,
     ["GND-37"] = () => CubeSlides(0, 1) ?? CubeSlides(30, 1),
     ["GND-39"] = () => CubeSlides(0, 5),
     ["GND-41"] = CubesEndTheirThrow,
     ["GND-42"] = CylinderStands,
     ["GND-48"] = SameBytes,
+    ["GND-51"] = CompleteMachine,
     ["SOL-29"] = BarBends,
     ["SOL-36"] = BoxMoves,
 };
@@ -109,6 +117,84 @@ static string? StacksStand()
 }
 
 // The case GND-34 (row S7.2): the robot with its motors off stands for 10 s on a friction of 0.3 N.m, and falls on 0.05 N.m, at each step of a settled run.
+// The walks of the test robot (row S7.14), 4 s in steps of 1 ms. The names are those of the answers of the cases.
+static Walk Walks(WalkRobot robot, double duration = 4, int perSecond = 1000) => robot.Go(duration, (int)Math.Round(duration * perSecond));
+
+static string? Near(string name, double value, double wanted, double tolerance) =>
+    Math.Abs(value - wanted) <= tolerance ? null : FormattableString.Invariant($"{name}: {value}, and not {wanted}");
+
+static string? Says(string name, Walk walk, Verdict word, double gap = 0, double tilt = 0) =>
+    walk.Word(320, gap, tilt) is var own && own == word ? null : $"{name}: the word is {own}, and not {word}";
+
+// With steps of 1 ms and the friction 0.5, a push of the point feet has no answer (R-0708). The steps of 4 ms have one.
+static string? PointFeetWalk()
+{
+    var robot = new WalkRobot { HasPointFeet = true };
+    double[] Slips(double part) => Walks(robot with { Friction = 0.0767765657 * part }, 0.5).Slips[..3];
+    return Near("distance", Walks(robot, 4, 250).Distance, 320, 0.05) ?? Near("first slip", Walks(robot with { Friction = 0.1 }).Needed, 0.0978593272171, 0.000979)
+        ?? (Slips(0.99).Min() > 0.5 && Slips(1.01).Max() < 0.5 ? null : "a foot does not slip by 0.5 mm at this friction");
+}
+
+static string? RobotWalks()
+{
+    var walk = Walks(new());
+    return Near("distance", walk.Distance, 320.72, 0.5) ?? Near("effort", walk.Effort, 0.609, 0.03) ?? Near("tilt", walk.Tilt, 0, 0.001) ?? Says("GND-27", walk, Verdict.Depends)
+        ?? walk.Slips.Select((slip, foot) => Near($"slip of foot {foot}", slip, new[] { 1.296, 2.625, 1.377 }[foot % 3], 0.3)).FirstOrDefault(fault => fault is not null);
+}
+
+static string? TwoJointsWalk()
+{
+    var walk = Walks(new() { IsKneeFixed = true });
+    return Near("distance", walk.Distance, 317.59, 0.5) ?? Near("shortest slip", walk.Slips.Min(), 16.85, 1.5) ?? Near("longest slip", walk.Slips.Max(), 40.12, 3)
+        ?? Near("move to the side", walk.Side, 1.92, 0.3) ?? Says("GND-28", walk, Verdict.Depends);
+}
+
+static string? LowFrictions()
+{
+    foreach (var (friction, distance, slip, tolerance) in new[] { (0.09, 320.91, 3.2, 0.4), (0.07, 319.82, 7.63, 0.8), (0.06, 317.68, double.NaN, 0), (0.05, 315.15, 23.99, 2) })
+    {
+        var walk = Walks(new() { Friction = friction });
+        if ((Near($"distance at {friction}", walk.Distance, distance, 0.5) ?? (double.IsNaN(slip) ? null : Near($"slip at {friction}", walk.Slips.Max(), slip, tolerance)) ?? Says("GND-29", walk, Verdict.Depends)) is { } fault)
+            return fault;
+    }
+    return null;
+}
+
+static string? LegsPushEachOther()
+{
+    var (low, high) = (Walks(new() { IsKneeFixed = true, Friction = 0.1 }).Effort, Walks(new() { IsKneeFixed = true, Friction = 1 }).Effort);
+    return Near("effort at 0.1", low, 0.3175, 0.016) ?? Near("effort at 1.0", high, 0.8836, 0.044) ?? Near("the second for the first", high / low, 2.78, 0.2);
+}
+
+static string? WeakMotors()
+{
+    var walk = Walks(new() { Stall = 0.15 });
+    return Near("command", 100 * walk.Command, 100, 0.0001) ?? Near("tilt", walk.Tilt, 2.9, 0.15) ?? Near("lag", walk.Lag, 14.67, 0.5) ?? Says("GND-33", walk, Verdict.Depends, 1000, 180);
+}
+
+// GND-51, level 6: one good machine and six faults. The person accepted a gap of 3 mm and a tilt of 0.02 degrees.
+static string? CompleteMachine()
+{
+    var good = new WalkRobot { Stall = 1, Belly = 0.076 };
+    foreach (var (name, robot, word, distance, tolerance, touches) in new (string, WalkRobot, Verdict, double, double, double)[]
+    {
+        ("the good machine", good, Verdict.Good, 320.72, 0.2, 0),
+        ("a short leg", good with { Shorter = 0.002 }, Verdict.Depends, 314.4, 1, 0),
+        ("the mass forward", good with { Forward = 0.08 }, Verdict.Refused, 0, 0, 0.4005),
+        ("a floor that slips", good with { Friction = 0.05 }, Verdict.Depends, 315.15, 0.5, 0),
+        ("weak motors", good with { Stall = 0.5 }, Verdict.Depends, 320.72, 3, 0),
+        ("groups left and right", good with { Hips = [(-0.1, 1), (0, 1), (0.1, 1), (-0.1, -1), (0, -1), (0.1, -1)] }, Verdict.Refused, 0, 0, 0.0763),
+        ("a low belly", good with { Belly = 0.081 }, Verdict.Refused, 0, 0, 0),
+    })
+    {
+        var walk = Walks(robot);
+        if ((Says(name, walk, word, 3, 0.02) ?? (word == Verdict.Refused ? Near(name + ", touches", walk.Time, touches, 0.003) : Near(name + ", distance", walk.Distance, distance, tolerance))
+            ?? (name == "a short leg" ? Near("tilt", walk.Tilt, 0.507, 0.03) : name == "weak motors" ? Near("command", walk.Command, 1, 1e-6) : null)) is { } fault)
+            return fault;
+    }
+    return null;
+}
+
 static string? RobotStands()
 {
     var (move, touches) = GroundScenes.Release(0.3, 10, 10000);

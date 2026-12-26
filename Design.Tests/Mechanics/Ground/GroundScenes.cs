@@ -119,31 +119,8 @@ internal static class GroundScenes
     // feet, the other eight are the corners of the trunk. The feet of the first group come first.
     public static (GroundStep Step, double[] Pose) Robot(double friction, double floor = 0.5)
     {
-        const double bar = 0.01;
-        var trunk = new Vector3D(0.2, 0.12, 0.06);
-        var (parts, joints, pose) = (new List<LinkedPart> { new(Solid(0.9, trunk), ValueState.Standard) }, new List<LinkedJoint>(), new List<double>());
-        var feet = new List<GroundPoint>();
-        foreach (var (x, side, down) in new[] { (-0.1, 1, 0.074), (0, -1, 0.074), (0.1, 1, 0.074), (-0.1, -1, 0.054), (0, 1, 0.054), (0.1, -1, 0.054) })
-        {
-            // Along each bar, up, and the axis of its joint.
-            var leg = side > 0 ? new UnitQuaternion(0.5, 0.5, 0.5, 0.5) : new UnitQuaternion(0.5, 0.5, -0.5, -0.5);
-            var first = parts.Count;
-            Bar(0.02, 0.4 / 30, 0, new(new(x, side * 0.06, 0), NoTurn), new(default, new(leg.W, -leg.X, -leg.Y, -leg.Z)), 0);
-            var far = Math.Sqrt(0.04 * 0.04 + down * down);
-            Bar(0.05, 1.0 / 30, first, new(new(0.02, 0, 0), NoTurn), new(default, NoTurn), Math.Acos((0.0025 + far * far - 0.0064) / (0.1 * far)) - Math.Atan2(down, 0.04));
-            Bar(0.08, 1.6 / 30, first + 1, new(new(0.05, 0, 0), NoTurn), new(default, NoTurn), Math.Acos((0.0025 + 0.0064 - far * far) / 0.008) - Math.PI);
-            feet.Add(new($"foot {feet.Count}", new(0, first + 2), new(0.08, 0, 0), 0.006, Floor, floor, ValueState.Standard, Bounce: 0));
-        }
-        var linked = new LinkedParts(parts, joints, 0, new(new(0, 0, 0.08), NoTurn), Weight);
-        return (new([new(linked, true)], [.. feet, .. Corners(0, trunk, Floor, floor), .. Corners(0, trunk, Floor, floor, 1)],
-            [.. joints.Select((_, i) => new GroundJoint(0, i, friction, null, ValueState.Standard))]), [.. pose]);
-
-        void Bar(double length, double mass, int parent, JointFrame inParent, JointFrame inChild, double value)
-        {
-            joints.Add(new($"joint {joints.Count}", JointKind.Pivot, parent, parts.Count, inParent, inChild));
-            parts.Add(new(Solid(mass, new(length, bar, bar), new(length / 2, 0, 0)), ValueState.Standard));
-            pose.Add(value);
-        }
+        var (step, pose, _) = new WalkRobot { Friction = floor, JointFriction = friction, Stall = 0 }.Build(0.25);
+        return (step, pose);
     }
 
     public static Vector3D Place(GroundState state, int group = 0) => state.Groups[group].Base.Position;

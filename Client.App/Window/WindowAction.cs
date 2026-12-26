@@ -98,9 +98,23 @@ internal sealed record LidFieldAction(LidField Field) : WindowAction;
 internal sealed record LidChoiceAction(LidChoice Choice, LidField? Field = null, double Value = 0, bool Make = false) : WindowAction;
 internal sealed record TurnLidAction(bool Open) : WindowAction;
 internal sealed record CloseLidAction : WindowAction;
-internal sealed record HoleAction(Guid Body, bool Ribs = false) : WindowAction;
+internal sealed record HoleAction(Guid Body) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
-internal sealed record RibsAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, double Width, double Height, double Pitch, Design.Contracts.BodyPlacement At) : WindowAction;
+
+// Row B6.4 (TASK-0689): the card of the repeat. Row is the row that exists, or null for a new one.
+internal sealed record RepeatAction(Guid Body, Guid? Row = null) : WindowAction;
+internal sealed record RepeatFieldAction(RepeatField Field) : WindowAction;
+internal sealed record RepeatNumberAction(RepeatField Field, double Value) : WindowAction;
+internal sealed record RepeatChoiceAction(RepeatChoice Choice) : WindowAction;
+internal sealed record RepeatButtonAction(RepeatButton Button) : WindowAction;
+
+internal enum RepeatButton
+{
+    Make,
+    Stop,
+    More,
+    Close,
+}
 
 // ADR-0049 item 8: the button Distance of a selected extrude, which asks the host for the pad with
 // the distance in effect, and the new distance of an apply of that pad.

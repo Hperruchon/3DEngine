@@ -66,7 +66,7 @@ public readonly record struct Spring(SurfacePoint Point, Vector3D Direction, dou
 public sealed record SolidMovement(double[] MovementsMm, double[] SpringsN, double BalanceError);
 
 // A solid part that springs hold, ready for its loads (docs/design/sheets/resistance.md, sections B3 and B4). Small movements, one material that is
-// the same in each direction. The factor is made one time, and each load is then a cheap solution. No number comes out when the part is not held.
+// the same in each direction or that has layers. The factor is made one time, and each load is then a cheap solution. No number comes out when the part is not held.
 public sealed class HeldSolid
 {
     // The limits of section B4. FreeMovements() already found each piece that is not held, thus a number past a limit here is the rounding.
@@ -85,23 +85,25 @@ public sealed class HeldSolid
     private readonly ILookup<int, int> springsOfCopy;
     private readonly double stiffnessMPa;
     private readonly double sideContraction;
+    private readonly double[]? layered;
     private readonly List<Front> fronts;
     private readonly Dictionary<int, (int Root, double[] Parts)> followers;
 
     // The nodes of each piece of the part. A large movement of one piece must not hide the rounding of another one, thus the limits judge each piece.
     private readonly int[][] pieces;
 
-    private HeldSolid(Grid grid, Spring[] springs, double[][] partsOfSprings, double stiffnessMPa, double sideContraction)
+    private HeldSolid(Grid grid, Spring[] springs, double[][] partsOfSprings, double stiffnessMPa, double sideContraction, double[]? layered)
     {
         (this.grid, this.springs, this.partsOfSprings, this.stiffnessMPa, this.sideContraction) = (grid, springs, partsOfSprings, stiffnessMPa, sideContraction);
+        this.layered = layered;
         springsOfCopy = Enumerable.Range(0, springs.Length).ToLookup(spring => springs[spring].Point.Brick);
         followers = grid.Followers.ToDictionary(follower => follower.Node, follower => (follower.Root, follower.Parts));
         fronts = Front.Of(grid);
         pieces = NodesOfPieces(grid);
     }
 
-    // The answer has the same bits for each number of threads.
-    public static HeldSolid? Of(Grid grid, IReadOnlyList<Spring> springs, double stiffnessMPa, double sideContraction, int threads, out SolidFault? fault)
+    // The answer has the same bits for each number of threads. layers takes the place of the two numbers of the material.
+    public static HeldSolid? Of(Grid grid, IReadOnlyList<Spring> springs, double stiffnessMPa, double sideContraction, int threads, out SolidFault? fault, LayeredMaterial? layers = null)
     {
         if (!springs.All(spring => spring.StiffnessNPerMm >= 0 && double.IsFinite(spring.StiffnessNPerMm) && Math.Abs(spring.Direction.Length() - 1) < 1e-9))
             throw new ArgumentException("A spring has a stiffness of 0 or more and a direction of length 1.", nameof(springs));
@@ -117,7 +119,7 @@ public sealed class HeldSolid
             : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld);
         if (fault is not null)
             return null;
-        var solid = new HeldSolid(grid, [.. springs], parts, stiffnessMPa, sideContraction);
+        var solid = new HeldSolid(grid, [.. springs], parts, stiffnessMPa, sideContraction, layers?.Stiffness());
         Front.Remove(solid.fronts, threads, solid.StiffnessOf);
 
         if (solid.PivotRatio > SmallestPivot)
@@ -131,7 +133,7 @@ public sealed class HeldSolid
     private double[] StiffnessOfNodes(int copy)
     {
         var matrix = new double[Element27.Movements * Element27.Movements];
-        Element27.Stiffness(grid.SizeMm(copy), grid.WeightsOf(copy), stiffnessMPa, sideContraction, matrix);
+        Element27.Stiffness(grid.SizeMm(copy), grid.WeightsOf(copy), stiffnessMPa, sideContraction, matrix, layered);
         foreach (var spring in springsOfCopy[copy])
             for (var row = 0; row < Element27.Movements; row++)
                 for (var column = 0; column < Element27.Movements && partsOfSprings[spring][row] != 0; column++)

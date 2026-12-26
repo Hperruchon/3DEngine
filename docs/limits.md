@@ -27,11 +27,11 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 64 of the 125 commands and 27 of the 59 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 61 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 65 of the 125 commands and 27 of the 59 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 60 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
-- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
@@ -47,7 +47,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 
 These rows of `docs/design/order.md` give them a place:
 
-- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.4: `SetRepeat`; B6.6: `MirrorBody`, `SetMirror`;
+- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B6.6: `MirrorBody`, `SetMirror`;
 - S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
@@ -62,10 +62,10 @@ The voltage of a motor in its motion is `not-verified` behind a regulator, on a 
 the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
 pins and the drivers do not use the motion.
 Its answer is not in the window yet (S3.7).
-On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The masses, the places and the motors keep their middle. A flat foot that
-turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). "Good" is row S7.20, and also "refusé" for a machine with a motor or with a range of mass. It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
-the machine and a hit with no known bounce. The two bodies of one joint do not touch in this calculation.
-It does not judge the rated effort of a motor on the floor. A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
+On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
+turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. "Good" and the force of a shock are row S7.21. It gives no word for a transmission that
+holds its load alone, a spring with no sure stiffness, a body near the machine and a hit with no known bounce. A hit at a stop has no bounce, and the losses of the gears do not count in a shock. The two bodies of one joint do not touch in this calculation.
+It does not judge the rated effort of a motor on the floor. A walk can stop with no answer when the feet change, for some sizes of step (R-0708). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
@@ -80,7 +80,7 @@ The current of a motion is not in it (S6.5). Its texts are not in the window yet
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 
-« Répéter » in the window makes raised ribs on a plane face, along the longest side of the face, with no margin. On a round face, the direction is one small edge of the circle, so it is arbitrary. It shows no preview and it cannot change the ribs afterwards. Its number pad can lie over the part.
+« Répéter » in the window makes and changes ribs on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. It repeats ribs only, no other shape. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
 
@@ -239,6 +239,9 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
   read beside a support. In a part with slanted or round faces, the stress at one point is not known before row S8.6: in a thick ball it was up to 10 % off, although
   its growth and its mean stress hold 2 % (ADR-0406). No phone and no emulator ran it.
+- The layers of a print and the forces of a motion on a part (S8.7, S8.8) are calculated, and no program uses them before S8.10. An unknown print direction makes the part 2 to 5 % softer than its
+  worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force, and
+  the weight of a part that is held is not counted yet.
 - The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
   assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 

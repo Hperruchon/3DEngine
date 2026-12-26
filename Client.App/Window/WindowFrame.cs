@@ -47,6 +47,8 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap, and the counts of the check of the gaps.
     public FunctionTool FunctionTool { get; } = new();
 
+    public RepeatTool RepeatTool { get; } = new();
+
     public CheckList CheckList { get; } = new(texts);
 
     // Row B2.7 (TASK-0672): the five spaces and their bar, the bar at the top, the parts, and the controls of the view.
@@ -178,6 +180,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             AssemblyMarks.Draw();
             BendingTool.Draw();
             FunctionTool.DrawMarks();
+            RepeatTool.Draw();
         }
 
         if (face is not null && !page)

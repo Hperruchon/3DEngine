@@ -51,6 +51,34 @@ public sealed partial class Proposals
     // True when the host gives a backend for each fork.
     public bool MakesPreviews => _forks is not null;
 
+    // Row B6.4 (TASK-0689): the work of a client on a copy of the document that nobody keeps, as the trial of a choice before its command.
+    // It holds the document only for the copy of its log. Null with no forks.
+    public async Task<T?> Try<T>(Func<DocumentSession, Task<T>> work, CancellationToken ct = default)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        if (_forks is null)
+            return null;
+        var source = await _session.Read((document, _) => ForkSource.Of(document), ct).ConfigureAwait(false);
+        var backend = _forks();
+        try
+        {
+            var copy = await DocumentFork.Open(source, backend, _assets, ct).ConfigureAwait(false);
+            try
+            {
+                return await work(copy).ConfigureAwait(false);
+            }
+            finally
+            {
+                DocumentFork.Close(copy);
+            }
+        }
+        finally
+        {
+            (backend as IDisposable)?.Dispose();
+        }
+    }
+
     // ADR-0187 item 1 (TASK-0462): true when each fork reads the shapes after the commands, for a host that draws. A host sets
     // it before the first proposal; a fork that runs reads the value at its start.
     public bool KeepShapes

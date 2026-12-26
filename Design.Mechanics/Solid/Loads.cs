@@ -63,9 +63,14 @@ public sealed record PressureLoad(IReadOnlyList<SurfacePoint> Points, IReadOnlyL
 // BalanceError: what the supports leave of the typed loads, as a part of them.
 public sealed record SolidAnswer(double[] MovementsMm, IReadOnlyList<Vector3D[]> SupportsN, double BalanceError);
 
-// How far does a part move, when it is held and pushed at these places? One answer, or one reason and no number.
+// How far does a part move, when it is held and pushed at these places? One answer, or one reason and no number. Layers: a print with its direction. It takes the place of the two numbers
+// of the material, which then only make the beds of the supports. Free: nothing holds the part. It then has no support, and its movements are those about its middle.
 public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideContraction, IReadOnlyList<SolidSupport> Supports, IReadOnlyList<SolidLoad> Loads)
 {
+    public LayeredMaterial? Layers { get; init; }
+
+    public FreePart? Free { get; init; }
+
     // A held face is an even bed of springs, 10000 times as stiff as a layer of its smallest brick. Thus a slanted face works like a flat one (section B4).
     private const double SupportOverBrick = 10000;
 
@@ -95,7 +100,10 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
             if (!(point.AreaMm2 > 0 && double.IsFinite(point.AreaMm2) && Math.Abs(point.Outward.Length() - 1) < 1e-9))
                 throw new ArgumentException("A point of the surface has an area above 0 and a direction of length 1.");
 
-        var stops = Stops();
+        if (Free is not null && Supports.Count > 0)
+            throw new InvalidOperationException("A part that is free has no support.");
+
+        var stops = Free is null || Grid.Fault is not null ? Stops() : [.. FreePart.Hold(Grid, StiffnessMPa).Select((spring, number) => new Stop(0, number, spring, false))];
         fault = Grid.Fault ?? (HeldSolid.FreeMovements(Grid, [.. stops.Select(stop => stop.Spring)]) > 0 ? stops.Length == 0 ? SolidFault.NotHeld : SolidFault.CanStillMove
             : Supports.Select(support => support.Points).Concat(Loads.Select(load => load.Points)).Any(points => IsOnePointOrLine(points, Grid.IsCut) || !Grid.HasWholeFaces(points)) ? SolidFault.OnOnePoint
             : Supports.Any(support => support.Kind == SupportKind.Axis && !IsRound(support.Points)) ? SolidFault.NotRound
@@ -106,9 +114,29 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         var (middle, half) = HeldSolid.Extent(Grid, [.. Enumerable.Range(0, Grid.NodeCount).Where(Grid.HasMaterial)]);
         var totals = Loads.Select(load => load.Total(middle, half)).ToList();
         var size = totals.Sum(total => total.SizeN);
-        var movement = Search(stops, NodeLoads(), SmallestForce * size, half, threads, out fault);
+        var loads = NodeLoads();
+        if (Free is not null)
+        {
+            if (OwnMassN(totals.Select(total => (total.ForceN, total.MomentNmm)), middle) is not { } own)
+            {
+                fault = SolidFault.NotAccurate;
+                return null;
+            }
+            loads = [.. loads.Zip(own, (load, mass) => load + mass)];
+            size += own.Chunk(3).Sum(mass => new Vector3D(mass[0], mass[1], mass[2]).Length());
+        }
+        var movement = Search(stops, loads, SmallestForce * size, half, threads, out fault);
         if (movement is null)
             return null;
+
+        // The springs only stop the part from drifting. A force in one of them says that the loads and the mass do not balance (section B4).
+        if (Free is not null)
+        {
+            var left = size == 0 ? 0 : movement.SpringsN.Sum(Math.Abs) / size;
+            var still = left <= LargestBalanceError ? FreePart.AboutTheMiddle(Grid, movement.MovementsMm) : null;
+            fault = still is null ? SolidFault.NotAccurate : null;
+            return still is null ? null : new(still, [], left);
+        }
 
         // The sums of the forces of the supports against what the person typed, about the middle of the part.
         var supports = Supports.Select(support => new Vector3D[support.Points.Count]).ToList();
@@ -143,7 +171,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
                     if (!pushes[stop])
                         AddForce(pulled, springs[stop].Point, springs[stop].Direction * (springs[stop].StiffnessNPerMm * Along(place, springs[stop])));
             }
-            var movement = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault)?.Move(pulled, out fault);
+            var movement = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault, Layers)?.Move(pulled, out fault);
             if (movement is null)
                 return null;
 
@@ -198,6 +226,20 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         return support.Points.SelectMany((point, at) => (support.Kind == SupportKind.Fixed ? [new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)] : new[] { point.Outward })
             .Select(direction => new Stop(number, at, new(point, direction, bed * point.AreaMm2), support.Kind != SupportKind.Fixed)));
     })];
+
+    private double[]? OwnMassN(IEnumerable<(Vector3D ForceN, Vector3D MomentNmm)> totals, Vector3D aboutMm)
+    {
+        var (force, moment) = totals.Aggregate((ForceN: new Vector3D(0, 0, 0), MomentNmm: new Vector3D(0, 0, 0)), (sum, total) => (sum.ForceN + total.ForceN, sum.MomentNmm + total.MomentNmm));
+        return Free!.LoadsN(Grid, force, moment, aboutMm);
+    }
+
+    // The work of the own mass of a free part. The forces of the loads and of the mass balance, so the drift of the part has no work.
+    internal double OwnMassWorkNmm(double[] movementsMm)
+    {
+        var middle = new Vector3D(0, 0, 0);
+        return Free is null ? 0 : OwnMassN(Loads.Select(load => load.Total(middle, 1)).Select(total => (total.ForceN, total.MomentNmm)), middle)!
+            .Zip(movementsMm).Sum(one => double.IsNaN(one.Second) ? 0 : one.First * one.Second);
+    }
 
     private double[] NodeLoads()
     {

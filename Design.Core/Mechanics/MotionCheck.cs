@@ -132,6 +132,8 @@ internal sealed class MotionCheck
                     found = found[0].Numbers.Count == 0 ? [found[0], .. alone]
                         : [.. found.Select(line => contact.CanLeanOnFloor ? line : motors.FirstOrDefault(own => own.Name == line.Name && own.Verdict == Verdict.Refused) ?? line)];
                 lines.AddRange(found);
+                // The largest effort of a spring is compared with its orders. What the floor does to it is not in this word, so it is never "good" here.
+                lines.AddRange(check.Springs(motors).Select(line => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = MotionGround.WithNoFloor } : line));
                 notCounted.AddRange(ground.NotCounted);
                 lines.AddRange(machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, [])));
                 isOnGround = true;
@@ -193,7 +195,7 @@ internal sealed class MotionCheck
 
     // Each joint that can move, for the run on the ground. A joint with no motor and no order goes as the forces say. A motor with no order holds its joint.
     private List<GroundDrive> OnGround() => [.. drives.OfType<Drive>().Select(drive => machine.Motors.Any(motor => motor.Joint == drive.Joint) || orders.Joints.ContainsKey(drive.Joint)
-        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null ? drive.Motor(OrderOf(drive.Joint), true) : null, drive.Fault) : new(NameOf(drive), drive.Joint, true, null, null))];
+        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null ? side => drive.Motor(OrderOf(drive.Joint), true, side[0], side[1], side[2], side[3], side[4], side[5]) : null, drive.Fault) : new(NameOf(drive), drive.Joint, true, null, null))];
 
     private string NameOf(Drive drive) => drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[drive.Joint].JointId}";
 
@@ -504,8 +506,9 @@ internal sealed class MotionCheck
 
     private static double Side(double[] sides, int? number) => number is { } at ? sides[at] : 0;
 
-    // The value at a side: -1, 0 or 1. A value that is absent is 0, and the caller does not say "good".
-    private static double Of(LowHigh? value, double side) => value is null ? 0
+    // The value at a side: -1 is its low end, 0 its middle and 1 its high end. Between them, it changes evenly. A value that is absent is 0, and the caller does not say "good".
+    internal static double Of(LowHigh? value, double side) => value is null ? 0
+        : Math.Abs(side) is > 0 and < 1 ? Of(value, 0) + Math.Abs(side) * (Of(value, Math.Sign(side)) - Of(value, 0))
         : (side < 0 ? value.Low : side > 0 ? value.High : value.Value) ?? value.Value ?? (value.Low + value.High) / 2 ?? value.High ?? value.Low ?? 0;
 
     // What the motor of a joint can give all the time at this joint, in N.m or N, at each voltage that its sheet permits (ADR-0818). With no effort, Reason says why.
@@ -548,7 +551,7 @@ internal sealed class MotionCheck
             if (!isReal || Values is not { } sheet)
                 return new(Joint, new(0, 0), SpeedLine.Of(AnyEffort, AnyEffort), order, ValueState.Standard);
             var (side, line) = new Transmission(sheet.Ratio, Of(sheet.Forward, forward), Of(sheet.Back, back))
-                .AtJoint(SpeedLine.Of(Of(sheet.Stall, stall), Of(sheet.Free, free)), Of(sheet.Rotor, rotor), friction < 0 ? 0 : friction > 0 ? sheet.MostFriction : sheet.Friction);
+                .AtJoint(SpeedLine.Of(Of(sheet.Stall, stall), Of(sheet.Free, free)), Of(sheet.Rotor, rotor), friction >= 1 ? sheet.MostFriction : sheet.Friction + friction * (friction < 0 ? sheet.Friction : sheet.MostFriction - sheet.Friction));
             return new(Joint, side, line, order, sheet.State);
         }
 

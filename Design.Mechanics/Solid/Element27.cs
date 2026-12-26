@@ -13,8 +13,8 @@ internal static class Element27
     private static readonly double[] Slopes = [7, -8, 1, -8, 16, -8, 1, -8, 7];
 
     // The force on each movement of the brick when one movement is 1 and each other is 0. Row and column: 3 x node + direction. The material is the same
-    // in each direction. The matrix is symmetric to the last bit, because each pair of numbers is calculated one time. weights: see CutCell, or null for a whole brick.
-    public static void Stiffness(Vector3D sizeMm, double[]? weights, double stiffnessMPa, double sideContraction, double[] matrix)
+    // in each direction, or layered has its stiffness (LayeredMaterial). The matrix is symmetric to the last bit, because each pair of numbers is calculated one time. weights: see CutCell, or null for a whole brick.
+    public static void Stiffness(Vector3D sizeMm, double[]? weights, double stiffnessMPa, double sideContraction, double[] matrix, double[]? layered = null)
     {
         var slopes = weights is null ? [] : SlopesAtPoints(sizeMm);
         var shear = stiffnessMPa / (2 * (1 + sideContraction));
@@ -40,6 +40,13 @@ internal static class Element27
                     for (var j = 0; j < 3; j++)
                     {
                         var number = side * products[3 * i + j] + shear * products[3 * j + i] + (i == j ? shear * all : 0);
+                        if (layered is not null)
+                        {
+                            number = 0;
+                            for (var k = 0; k < 3; k++)
+                                for (var l = 0; l < 3; l++)
+                                    number += layered[27 * i + 9 * k + 3 * j + l] * products[3 * k + l];
+                        }
                         matrix[(3 * a + i) * Movements + 3 * b + j] = number;
                         matrix[(3 * b + j) * Movements + 3 * a + i] = number;
                     }

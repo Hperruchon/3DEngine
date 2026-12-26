@@ -128,6 +128,8 @@ internal sealed class HistoryList(WindowTexts texts)
             if (!Row(step, i, origin + new Vector2(0f, i * least), size, state.Selection, items) || moved || fresh)
                 continue;
             actions.Add(step.Tap == HistoryTap.EditSketch ? new EditSketchAction(step.Target) : new SelectBodyAction(step.Target));
+            if (step is { Row: true, Tap: HistoryTap.SelectBody })
+                actions.Add(new RepeatAction(step.Target, step.Id));
             // On a phone the list goes, and the part shows.
             if (small)
                 _open = false;

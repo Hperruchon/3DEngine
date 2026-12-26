@@ -607,7 +607,7 @@ public class GroundStepTests
         var end = Run(motion, motion.Start([[.. pose.Select(angle => Math.Round(angle, 9))]]), 0.05, 50);
         double[] numbers = [.. end.Groups[0].Values, .. end.Groups[0].Speeds, .. end.Efforts, .. end.Contacts.SelectMany(contact => new[] { contact.Force.X, contact.Force.Y, contact.Force.Z })];
         var bits = SHA256.HashData([.. numbers.SelectMany(number => BitConverter.GetBytes(number))]);
-        Assert.Equal("42FF8A198C5DBE48", Convert.ToHexString(bits)[..16]);
+        Assert.Equal("11FD87A35D92D6AC", Convert.ToHexString(bits)[..16]);
     }
 
     // A wheel with a rim of 400 m turns 0.2 micrometres over the floor. Its gap does not change, but the limit of its acceleration is large: the walk needs too many tests.
