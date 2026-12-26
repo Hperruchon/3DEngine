@@ -1019,3 +1019,17 @@ design. Another agent reviewed the change with its own program. It found one cri
 are corrected, and it read the correction. Nobody opened the original papers of the frictions again.
 
 New tests: 15. New diagnostic codes: four. Open entries: none. Open findings: none.
+
+## v0.736 — The codebase review of 2026-12-26 is a record (P0.511, TASK-1230)
+
+`docs/reviews/2026-12-26-codebase-review.md` examines `3ae97981` (v0.735). No finding is critical or high. 14 medium and 19 low findings are open.
+
+- **Fixed:** E305 and E288.
+- **New:** V262 (low): the export of several parts replaces files that the person did not name. `docs/limits.md` already says it.
+- E300 to E303 wait for S3.6. No program gives a word from the stored floor before S7.12.
+- The register has 15 open entries, and its limit is 15.
+
+The app does not change.
+
+Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.
