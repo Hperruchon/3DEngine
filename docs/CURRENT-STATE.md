@@ -1278,3 +1278,17 @@ faults are caught, and the fifth one cannot occur now. The test of a stop in `Ca
 The review found two critical faults: a typed wheel went through a rail, and through a thin plate, with a number. Both are corrected. No agent read the correction of the second one.
 
 New tests: 41. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.751 — The second codebase review of 2026-12-26 is a record (P0.514, TASK-1641)
+
+`docs/reviews/2026-12-26-b-codebase-review.md` examines `ea5285a3` (v0.750). No finding is critical or high. 13 medium and 18 low findings are open.
+
+- **Fixed:** E281 (v0.740) and V260 (v0.737).
+- **New:** none.
+- E294 has callers now, and each one gives safe numbers. S5.10 must correct it. E300 to E303 wait for S3.6.
+- The register has 11 open entries, and its limit is 15.
+
+The app does not change.
+
+Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.

@@ -1,0 +1,59 @@
+---
+id: 1641
+title: The second codebase review of 2026-12-26 is a record
+status: Done
+phase: P0.514
+opened: 2026-12-26
+depends-on: []
+governed-by: [0288, 0293]
+writes:
+  create:
+    - tasks/TASK-1641-codebase-review-of-2026-12-26-b.md
+    - docs/reviews/2026-12-26-b-codebase-review.md
+  modify:
+    - docs/CURRENT-STATE.md
+    - docs/fr/ou-on-en-est.md
+  delete: []
+  forbid:
+    - Design.Contracts/**
+    - Design.Core/**
+    - Client.App/**
+---
+
+# TASK-1641 — The second codebase review of 2026-12-26 is a record
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+A codebase review follows each group of product rows (`docs/design/order.md`, section 5.1).
+
+## Goal
+
+`docs/reviews/2026-12-26-b-codebase-review.md` gives the state of the code at v0.750, and each finding that is open.
+
+## Scope (in)
+
+- The review of `3ae97981..ea5285a3`, with the state of each finding that was open.
+
+## Scope (out)
+
+- Each correction of the code. The cleaning of old records.
+
+## Acceptance criteria
+
+- [x] Each finding of the last review has a line with its evidence.
+- [x] The record says what the review read when it found no fault.
+
+## Progress
+
+- 2026-12-26: one agent read the range and wrote the record.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.751
+
+## Method
+Mechanical: the measures, with the methods of the last review.
+Judgement:  E294 stays medium. Three of its functions have callers now, and each caller gives safe numbers.
+Weakest:    each state is read and not run. Nobody started the app or the phone.
+Self-review: the agent read the diff again. The row has no other reviewer, because it changes no code.
