@@ -98,6 +98,8 @@ public sealed class SolidShape
         outside = [.. Edges.Where(edge => edge.IsConvex).Select(edge => (Math.Min(edge.Left, edge.Right), Math.Max(edge.Left, edge.Right)))];
         IsCorner = [.. Sides.Select((around, i) => !OnCurve[i] && around.Count > 1)];
         HasRoundEdge = [.. Faces.Select((_, i) => Edges.Any(edge => edge.LooksRound && (edge.Left == i || edge.Right == i)))];
+        if (Corners.Length > 0)
+            Box = (new(Corners.Min(at => at.X), Corners.Min(at => at.Y), Corners.Min(at => at.Z)), new(Corners.Max(at => at.X), Corners.Max(at => at.Y), Corners.Max(at => at.Z)));
         Size = Corners.Select(corner => corner.Length()).Concat(Rounds.Select(round => round.Centre.Length() + round.Radius)).DefaultIfEmpty(0).Max();
         this.tiles = faces;
     }
@@ -219,6 +221,9 @@ public sealed class SolidShape
 
     // Two faces that meet at a convex edge. A corner of another part on this edge touches one of them, not both.
     internal bool MeetOutside(int one, int two) => outside.Contains((Math.Min(one, two), Math.Max(one, two)));
+
+    // The box around the corners.
+    internal (Vector3D Low, Vector3D High) Box { get; }
 
     // The distance from the mass centre to the furthest place.
     internal double Size { get; }

@@ -18,7 +18,11 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-10"] = CylinderTips,
     ["GND-19"] = PressLaw,
     ["GND-20"] = WholeShocks,
+    ["GND-22"] = BlocksStopAtTheWall,
     ["GND-34"] = RobotStands,
+    ["GND-37"] = () => CubeSlides(0, 1) ?? CubeSlides(30, 1),
+    ["GND-39"] = () => CubeSlides(0, 5),
+    ["GND-41"] = CubesEndTheirThrow,
     ["GND-42"] = CylinderStands,
     ["SOL-29"] = BarBends,
     ["SOL-36"] = BoxMoves,
@@ -53,7 +57,7 @@ foreach (var name in args.Length > 0 ? args : [.. cases.Keys])
 
 return failed > 0 ? 1 : 0;
 
-// The case GND-19 (row S7.1): the pushes of 30,000 random shocks. The case permits ten with no solution. The two
+// The case GND-19 (row S7.1): the pushes of 30,000 random shocks. The case permits ten with no solution. The three
 // weights of the solver leave none, so one is a step back. Each solved one follows the law and gives no energy.
 static string? PressLaw()
 {
@@ -111,6 +115,40 @@ static string? RobotStands()
     foreach (var perSecond in new[] { 1000, 2000, 4000, 8000 })
         if (!(Math.Abs((GroundScenes.Release(0.05, 0.25, perSecond / 4).Touches ?? double.NaN) - 0.198) <= 0.01))
             return $"with {perSecond} steps in 1 s, the trunk does not touch the floor at 0.198 s";
+    return null;
+}
+
+// The cases GND-37 and GND-39 (row S7.7): a cube slides over the hole of a plate.
+static string? CubeSlides(double turned, int holes)
+{
+    var (down, across, shocks) = SolidScenes.Slide(turned, holes);
+    return Math.Abs(down - 113.340767271) <= 0.001 && Math.Abs(across) <= 0.001 && shocks == 0 ? null
+        : FormattableString.Invariant($"turned by {turned} degrees: {down} mm down the slope, {across} mm across it, {shocks} shocks");
+}
+
+// The case GND-22 (row S7.8): 1,000 fast blocks and a thin wall.
+static string? BlocksStopAtTheWall()
+{
+    var next = SolidScenes.Row(271828);
+    for (var i = 0; i < 1000; i++)
+    {
+        var (touches, depth, stops) = SolidScenes.Wall(next());
+        if (!stops || touches is not (>= 0.00225 and <= 0.00326) || !(1000 * depth <= 0.0001))
+            return FormattableString.Invariant($"start {i}: it touches at {touches} s, {1000 * depth} mm deep, and it {(stops ? "stops" : "does not stop")}");
+    }
+    return null;
+}
+
+// The case GND-41 (row S7.8): 150 cubes that a person throws on a plate with a hole.
+static string? CubesEndTheirThrow()
+{
+    var thrown = SolidScenes.Throws(150);
+    for (var i = 0; i < thrown.Length; i++)
+    {
+        var (ends, gain, correction) = SolidScenes.Throw(thrown[i], 0.001);
+        if (!ends || !(gain <= 1e-5) || !(correction <= 1e-5))
+            return FormattableString.Invariant($"throw {i}: {(ends ? "it ends" : "it does not end")}, a gain of {gain} J, a correction of {1000 * correction} mm");
+    }
     return null;
 }
 

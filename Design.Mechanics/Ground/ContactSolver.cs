@@ -46,8 +46,8 @@ public static class ContactSolver
     // 2^-52, the step between 1 and the next double.
     private const double Rounding = 2.220446049250313e-16;
 
-    // How strongly the loop holds the answer near the limits of the pushes. The second weight is for the few machines that the first one leaves open.
-    private static readonly double[] Weights = [0.1, 0.01];
+    // How strongly the loop holds the answer near the limits of the pushes. The next weights are for the few machines that the first one leaves open.
+    private static readonly double[] Weights = [0.1, 0.01, 0.001];
 
     // Start: the pushes of the last step, or null. A machine that stands keeps them.
     public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, double[]? start = null)
