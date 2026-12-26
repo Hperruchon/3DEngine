@@ -13,6 +13,7 @@ writes:
     - Design.Tests/Wiring/WireClearanceTests.cs
   modify:
     - tasks/TASK-1670-the-clearance-of-a-wire.md
+    - Client.App/Texts/fr.json
     - Design.Core/**
     - Design.Tests/Wiring/WireClearanceTests.cs
     - Design.Tests/Wiring/WirePathTests.cs
@@ -45,7 +46,8 @@ Row S5.14 of `docs/design/order.md`. A check says if the wire of a path and its 
 
 - 2026-12-26: The calculation, its query and its tests are written.
 - 2026-12-26: Another agent reviewed S5.13 and S5.14 and accepts ADR-0834. Its four findings are corrected, each with a test: a very small turn, the tip of a cone, a cable that is too short, and
-  a new path for one wire of two.
+  a new path for one wire of two. Its second look, at the correction only, has no finding.
+- 2026-12-26: Two French texts of S5.13 had a straight apostrophe. They are corrected.
 
 ## Outcome
 
