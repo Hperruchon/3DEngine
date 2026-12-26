@@ -138,6 +138,13 @@ public sealed class WalkTests
             Tap(AnswerCard.FootItem(foot.Count - 1));
             Assert.DoesNotContain(screen.Motion.Card!.Foot, button => button.Action is KeepRunAction);
             Assert.Equal(count, screen.Motion.Card.Rows[1].Text.Split('\n').Count(line => line.StartsWith("Essai gardé", StringComparison.Ordinal)));
+
+            // Row S6.1: the project has the name of each kept trial, and no name of a run that the third one replaced.
+            Settle(screen);
+            Assert.True(screen.Line.Text is null, screen.Line.Text);
+            Assert.Equal(count, screen.Query<Design.Core.Queries.MotionTrialsInfo>(new Design.Core.Queries.GetMotionTrialsQuery()).Trials.Count);
+            Assert.Equal(count, pieces.OrdersTool.Program.State.Trials.Count(trial => pieces.OrdersTool.Program.State.Kept.Contains(trial.ResultKey)));
+            Assert.False(pieces.OrdersTool.Program.MayKeep);
         }
 
         void Tap(string item)

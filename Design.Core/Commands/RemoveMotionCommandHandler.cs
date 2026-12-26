@@ -41,6 +41,9 @@ public sealed class RemoveMotionCommandHandler : ICommandHandler, ICommandEncode
     {
         return document.FindRecord(typeof(MotionRecord), remove.MotionId) is null
             ? MotionResults.NotFound(remove.MotionId)
-            : MechanicsResults.Success("motionId", RecordChange.Removed<MotionRecord>(remove.MotionId));
+            // A trial without its motion says nothing, so it goes in the same step (ADR-0854).
+            : CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["motionId"] = remove.MotionId }), changes:
+                [RecordChange.Removed<MotionRecord>(remove.MotionId),
+                 .. ((IDocumentView)document).Records<MotionTrialRecord>().Where(trial => trial.MotionId == remove.MotionId).Select(trial => RecordChange.Removed<MotionTrialRecord>(trial.Id))]);
     }
 }

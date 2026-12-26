@@ -59,7 +59,7 @@ public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
         var contact = MotionContact.Begin(document, backend, reading, orders, check.IntendedPairs, ct);
         var ground = MotionGround.Begin(document, backend, reading, check.IntendedPairs, ct);
         var wiring = MotionWiring.Begin(document);
-        var plan = MotionInputs.Plan(QueryName, Method, reading, (machine, tell, stop) => MotionCheck.Answer(machine, motion, orders, check, contact, ground, wiring, tell, stop));
+        var plan = MotionInputs.Plan(QueryName, Method, reading, (machine, tell, stop) => MotionCheck.Answer(machine, reading.Motion, orders, check, contact, ground, wiring, tell, stop));
 
         // MachineReading has no shape and no volts, and the word needs them.
         plan.Inputs.Add(check.Volts);

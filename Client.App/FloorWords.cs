@@ -11,6 +11,8 @@ internal static class FloorWords
 {
     public enum Help { None, PutUnder, Shape, Material, Grip }
 
+    public static string Surface(WindowTexts texts, string? surface) => texts.Get(surface switch { "pla" => "floor.surface.pla", "petg" => "floor.surface.petg", "steel" => "floor.surface.steel", _ => "floor.surface.unknown" });
+
     public const string Grip = "the grip of the floor";
 
     private const string Limits = "what it can take", Runs = "a small change of the start", Loads = "the load on each place", Need = "the friction that it needs";

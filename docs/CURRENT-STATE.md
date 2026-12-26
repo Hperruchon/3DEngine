@@ -2350,3 +2350,13 @@ The card of a motion names the air in "Pas compté", with a high estimate of its
 Two motors of one source have the four pushes together. A run faster than its order proves no "good": a second guard, which changes no word today.
 A machine on a floor keeps its words, and the card says that the air is not counted (R-0712). The method number of `CheckMotion` is 7.
 Local result on Windows. New diagnostic codes: none. Open entries: R-0712. Open findings: none.
+
+## v0.843 — The column « Programmer », with its conditions and its trials (S6.1, TASK-1700)
+
+The column of the motion has four folded lines: Scène, Capteurs, Conditions, Essais. The list of orders has now a group, a repeat, a wait for a component with its maximum and an output on or off (ADR-0854).
+`SetMotionConditions` keeps the gravity, the friction factors and the accepted delay of a project. The calculation counts them, and they are in the key of its result.
+`AddMotionTrial` gives a name to a kept result. The numbers stay in the result file of S7.15. « Garder l'essai » writes both, and the third trial removes the oldest one.
+A wait for a component and an output give « Ça dépend » until S6.2. A turn of n degrees and a released motor stay « not done yet » (S6.8).
+The schema test of the event payloads failed since B7.14, because `FollowsBodyId` was absent. It is corrected here.
+Local result on Windows, with pictures at the sizes of the window, but not at 800 x 1280 with the hand. Not tried on the real phone. New tests: 6.
+New diagnostic codes: `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND`. The review of this row is made with the one of S6.2.

@@ -145,6 +145,8 @@ internal static class ReasonTexts
         Codes.TransmissionInvalid => "reason.transmission-invalid",
         Codes.MotionNotFound => "reason.motion-not-found",
         Codes.MotionInvalid => "reason.motion-invalid",
+        Codes.MotionConditionsInvalid => "reason.motion-conditions-invalid",
+        Codes.MotionTrialNotFound => "reason.motion-trial-not-found",
         Codes.MotionOrderInvalid => "reason.motion-order-invalid",
         Codes.MotionNoHolder => "reason.motion-no-holder",
         Codes.MotionNotSolved => "reason.motion-not-solved",

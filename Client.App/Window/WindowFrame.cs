@@ -423,6 +423,14 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (PlayBar.TakeOrders())
             OrdersTool.Toggle();
 
+        if (OrdersTool.Program.TakeFloor())
+        {
+            OrdersTool.Close();
+            Enter(Space.Check, state.Display, actions);
+            if (!FloorTool.Open)
+                FloorTool.Toggle();
+        }
+
         // A phone has room for one list, and on a PC the steps go with the column.
         if (Theme.Small(state.Display) == (PartsList.Open || ToolOpen))
             HistoryList.Open = false;
@@ -450,7 +458,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         {
             PartsList.Hide();
             MakingPage.Hide();
-            OrdersTool.Draw(state, TopBar.SmallRoom, under, actions, items);
+            OrdersTool.Draw(state, TopBar.SmallRoom, under, (pad, apply) => NumberPad.Open(pad, apply), actions, items);
         }
         else if (SpaceBar.Current == Space.Make && PartsList.Open)
         {
@@ -597,6 +605,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     private float Bottom(Vector2 display) => Bars(display) + CommandField.Room;
 
     private float Bars(Vector2 display)
+        => (SpaceBar.Current == Space.Animate ? PlayBar.Over(OrdersTool.Open) : 0f) + Spaces(display);
+
+    private float Spaces(Vector2 display)
         => !Theme.Small(display) ? SpaceBar.WideTools : Theme.Low(display) && SpaceBar.Current != Space.Animate ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight;
 
     // The change of space: « Vérifier » opens the list of the checks, and « Fabriquer » opens the parts. A second press on a space opens or

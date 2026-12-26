@@ -95,6 +95,8 @@ internal static class OldProjectContent
             Transmissions = document.Records<TransmissionRecord>().OrderBy(transmission => transmission.Id).ToList(),
             Motions = document.Records<MotionRecord>().OrderBy(motion => motion.Id).ToList(),
             Floor = document.Records<FloorRecord>().SingleOrDefault(),
+            MotionConditions = document.Records<MotionConditionsRecord>().SingleOrDefault(),
+            MotionTrials = document.Records<MotionTrialRecord>().OrderBy(trial => trial.Id).ToList(),
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
             Connections = document.Records<ConnectionRecord>().OrderBy(wire => wire.Id).ToList(),

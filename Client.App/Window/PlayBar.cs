@@ -26,6 +26,11 @@ internal sealed class PlayBar(WindowTexts texts)
 
     public Vector4? Box { get; private set; }
 
+    // « Actifs : sol, 1 condition », over the bar while the column « Programmer » is closed.
+    public string? Active { get; set; }
+
+    public float Over(bool column) => column || Active is null ? 0f : 26f;
+
     public bool Playing { get; private set; }
 
     private bool May => _course is { End: > 0, Refused.Count: 0 } && _any;
@@ -90,6 +95,15 @@ internal sealed class PlayBar(WindowTexts texts)
         Box = Theme.BeginBar($"###Play{small}", at, new Vector2(width, height), 14f);
         ImGui.PushFont(Theme.BarFont);
         var list = ImGui.GetWindowDrawList();
+        if (Over(on) > 0f)
+        {
+            var (text, over) = (Theme.Fit(Active!, width - 20f), ImGui.GetBackgroundDrawList());
+            var size = ImGui.CalcTextSize(text);
+            var spot = new Vector2(MathF.Round(at.X + ((width - size.X) / 2f)), at.Y - 24f);
+            over.AddRectFilled(spot - new Vector2(8f, 0f), spot + new Vector2(size.X + 8f, 21f), Theme.Bar, 8f);
+            over.AddText(spot + new Vector2(0f, (21f - size.Y) / 2f), Theme.BarText, text);
+        }
+
         var (top, middle) = (at.Y + ((height - side) / 2f), at.Y + (height / 2f));
         var left = at.X + 4f;
         if (Theme.Round(RunItem, Playing ? "pause" : "animate", texts.Get(Playing ? "play.pause" : "play.run"), new Vector2(left, top), side, false, items, waits: !May))

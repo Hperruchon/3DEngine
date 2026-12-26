@@ -80,6 +80,10 @@ Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S6.1
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.1
+Design.Mechanics.IMedium.At(Design.Mechanics.Vector3D, double) : used by row S3.11
+Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.8
+Design.Mechanics.Motors.JointOrder.Times(double) : used by row S6.8
+Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.8
 Design.Mechanics.Motors.LimitSearch.Largest(double, System.Func<double, bool>) : used by row S4.4
 Design.Mechanics.Motors.Transmission.ScrewWithFriction(double, double, double) : used by row S4.4
 Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S4.4

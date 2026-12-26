@@ -36,6 +36,8 @@ internal sealed class RecordKinds
         new ElectricConditionsKind(),
         new StrengthCheckKind(),
         new SavedViewKind(),
+        new MotionConditionsKind(),
+        new MotionTrialKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

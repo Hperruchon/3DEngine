@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Components;
 using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
@@ -47,7 +48,8 @@ internal static class MotionResults
         var (bodies, fault) = Held(document, held);
         if (fault is not null)
             return (null, fault);
-        var (text, reason) = OrderText.Read(orders, joint => JointResults.Find(document, joint)?.Kind);
+        var (text, reason) = OrderText.Read(orders, joint => JointResults.Find(document, joint)?.Kind,
+            component => document.FindRecord(typeof(ComponentRecord), component) is not null);
         return reason is not null
             ? (null, MechanicsResults.Failure(DiagnosticCodes.MotionOrderInvalid, reason + " (ADR-0808 item 2)"))
             : (new MotionRecord(id, name, text!, bodies!, weight.X, weight.Y, weight.Z, delay, gap, turn), null);

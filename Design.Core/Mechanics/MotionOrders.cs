@@ -11,12 +11,15 @@ namespace Design.Core.Mechanics;
 // Joints  the orders by the place of the joint in the list of the machine. A joint with no order is not in it.
 // End     the time of the whole motion. A motion that only holds takes 1 s.
 // Fault   why the orders give no motion, with the joint of it. FaultWord is Refused when the project shows that the order is impossible, else NotVerified.
-internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints, double End, string? Fault = null, Guid? FaultJoint = null, Verdict FaultWord = Verdict.NotVerified)
+// Switches  an order puts a part of the circuit on or off. The calculation of the motion counts no such part.
+internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints, double End, string? Fault = null, Guid? FaultJoint = null, Verdict FaultWord = Verdict.NotVerified, bool Switches = false)
 {
     public const string TooMany = "the motion has more orders than the calculation reads";
     public const string Twice = "two lines that start together give orders to one joint";
     public const string NoTime = "an order has no time and no speed";
     public const string FreeTurn = "an order asks for a speed with no end, or releases the motor, and the calculation does not do it yet";
+    public const string Waits = "the list waits for a sensor, and the calculation of the motion does not count a sensor";
+    public const string Switched = "the list puts a part of the circuit on or off, and the calculation of the motion does not count that part";
     public const string OutOfStops = "an order asks for a place that is not between the stops of the joint";
     public const string NoJoint = "an order is for a joint that is not calculated";
 
@@ -39,12 +42,12 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
     public static MotionOrders Of(string text, IReadOnlyList<MachineJoint> joints)
     {
         var found = new Dictionary<int, (JointOrder Order, double End, double Place)>();
-        var count = 0;
+        var (count, switches) = (0, false);
         try
         {
             using var parsed = JsonDocument.Parse(text);
             var end = List(parsed.RootElement, 0);
-            return new(found.ToDictionary(item => item.Key, item => item.Value.Order), end > 0 ? end : 1);
+            return new(found.ToDictionary(item => item.Key, item => item.Value.Order), end > 0 ? end : 1, Switches: switches);
         }
         catch (FaultException fault)
         {
@@ -67,6 +70,11 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
         {
             switch (Text(order, "do"))
             {
+                case "wait" when Text(order, "component") is not null:
+                    throw new FaultException(Waits, null, Verdict.Depends);
+                case "switch":
+                    switches = true;
+                    return time;
                 case "wait":
                     return time + Number(order, "for")!.Value;
                 case "repeat":

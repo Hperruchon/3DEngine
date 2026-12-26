@@ -265,7 +265,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `FloorRecord` | Height, NormalX, NormalY, NormalZ, Surface ("unknown" is « Sol inconnu »). One for each document | `floor` | sol §5, ADR-0810 | S7.5 |
 | `ContactShapeRecord` | BodyId (origin), Kind (`faces`, `ball`, `wheel`), Centre?, Axis?, Radius?, Width?, Surface?, Geometry? (the shape of the numbers) | `contact-shape` | sol §5 | S7.5 |
 | `ComponentRecord` | Id, Name, SheetId, BodyId? (origin), Settings (`address`, `rowVolts`, `jumper`, `watchJoint`, `watchBody`, `activeWhen`) | `component` | electronique §2.2, ADR-0812. The last three settings come with S6.2 | S5.5 |
-| `MotionConditionsRecord` | Gravity (`DataValue`), FrictionLow, FrictionHigh (factors on the friction of the sheets), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
+| `MotionConditionsRecord` | Gravity (a number in m/s2, more than 0 and at most 100), FrictionLow, FrictionHigh (factors on the friction of the sheets, 0 < low <= 1 <= high <= 10), AcceptedDelay? (for a motion that has none of its own). One for each document | `motion-conditions` | screens 2.2, « Conditions » | S6.1 |
 | `MotionTrialRecord` | Id, Name, MotionId, ResultKey (key of the result in the store of B2.2) | `motion-trial` | screens 2.2, « Essais » | S6.1 |
 | `ConnectionRecord` | electronique §2.3, with `WireSheetId` = a data sheet | `connection` | electronique §2.3, ADR-0813 | S5.6 |
 | `PinOrderRecord` | OwnerId (a component, or a footprint sheet), ConnectorId?, Method (`sheet`, `marking`, `meter`), Date, Note | `pin-order` | electronique §2.5 | S5.6 |

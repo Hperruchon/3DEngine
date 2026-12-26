@@ -121,16 +121,21 @@ internal sealed class MotionChecks
     }
 
     // « Garder l'essai »: the numbers of the answer that shows go to their own file, which the next calculation does not replace.
-    public void KeepRun()
+    public KeptRun? KeepRun()
     {
         if (_session is not { } session || _motion is not { } motion || _seen is not { } seen || Fresh(seen)?.Result is not { } result)
-            return;
+            return null;
         var oldest = _trials.Count < MostKept ? _trials.Count : _trials.Index().MinBy(trial => trial.Item.Date).Index;
+        var replaced = oldest < _trials.Count ? _trials[oldest].Inputs : null;
         session.Results.Write(ResultStore.TrialName(motion, oldest + 1), result);
         _trials = TrialsOf(session, motion);
+        return new(motion, result.Inputs, replaced);
     }
 
-    private static IReadOnlyList<CalculationResult> TrialsOf(DocumentSession session, Guid motion)
+    // The card of the motion offers « Garder l'essai ».
+    public bool MayKeep => _seen is { } seen && Fresh(seen)?.Result is { } result && WalkCard.Has(result.Answer) && _trials.All(trial => trial.Inputs != result.Inputs);
+
+    internal static IReadOnlyList<CalculationResult> TrialsOf(DocumentSession session, Guid motion)
         => [.. Enumerable.Range(0, MostKept).Select(number => session.Results.Read(ResultStore.TrialName(motion, number + 1))).OfType<CalculationResult>()];
 
     private void End()
@@ -184,3 +189,6 @@ internal sealed class MotionChecks
         => Task.Run(async () => run is not null && await session.Runs.Get(run.Id).ConfigureAwait(false) is { } now ? (now, (KeptResult?)null, TrialsOf(session, query.MotionId))
             : (null, await session.Runs.Kept(session, query).ConfigureAwait(false), TrialsOf(session, query.MotionId)));
 }
+
+// The run that the person kept: its key, and the key of the older run whose numbers it replaced.
+internal sealed record KeptRun(Guid Motion, string Key, string? Replaced);
