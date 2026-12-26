@@ -16,7 +16,7 @@ public sealed record CheckStrengthQuery : Query
 public static class StrengthWords
 {
     // The lines: how far the part bends, if it breaks, and what stops the calculation or its word.
-    public const string Bend = "bend", Strength = "strength", Part = "part", Material = "material", Held = "held", Load = "load", Motion = "motion";
+    public const string Bend = "bend", Strength = "strength", Stress = "stress", Part = "part", Material = "material", Held = "held", Load = "load", Motion = "motion";
 
     // The part of an answer while a run works.
     public const string NotEnded = "not-ended";
@@ -24,8 +24,8 @@ public static class StrengthWords
     // The word is "not verified" because nobody gives the largest bend that is permitted.
     public const string NoLimit = "no-limit";
 
-    // The highest stress has no known error yet at a corner (row S8.6).
-    public const string StressNotVerified = "stress-not-verified";
+    // The line that says if the part breaks. The highest stress is not known, or it is known and nothing judges it yet: the fold of a thin part and the tested list are missing (row S8.14).
+    public const string StressNotVerified = "stress-not-verified", StressNotJudged = "stress-not-judged";
     public const string StrengthMissing = "strength-missing";
 
     public const string NoBody = "no-body", NotClosed = "not-closed", FaceGone = "face-gone", FaceNotFound = "face-not-found", LargeBend = "large-bend";
@@ -35,6 +35,9 @@ public static class StrengthWords
 
     // A force acts on a face that is held: what holds the face takes this force, and the bend shows nothing of it.
     public const string ForceOnHeldFace = "force-on-held-face";
+
+    // A motion has many instants, and the stress is calculated at one of them: the one that bends the part the most. Another one can have more stress.
+    public const string OneInstant = "one-instant";
 
     // Why a motion gives no forces for this part.
     public const string FreeMachine = "free-machine", NotInTheMotion = "not-in-the-motion", MovesAndIsHeld = "moves-and-is-held", MassMissing = "mass-missing", JointWithNoFace = "joint-with-no-face",
@@ -47,6 +50,10 @@ public static class StrengthWords
     public const string Movement = "movement", GridError = "grid-error", MovementHigh = "movement-high", Coarse = "coarse-grid", Middle = "middle-grid", Fine = "fine-grid",
         PlaceX = "place-x", PlaceY = "place-y", PlaceZ = "place-z", Force = "force", Weight = "weight", Instant = "instant", Instants = "instants", GridsDone = "grids-done", GridsInAll = "grids-in-all",
         InPlane = "strength-in-plane", Across = "strength-across", Slip = "strength-slip";
+
+    // The highest stress of the part, how far it can be from the one with no grid error, and the most that it can be. StressWhereKnown takes the place of Highest when a place has no number:
+    // it is the highest one of the other places only.
+    public const string Highest = "highest-stress", StressWhereKnown = "stress-where-known", StressError = "stress-error", StressHigh = "stress-high";
 
     // The self check: the forces of the supports against the forces of the question and the weight of the drawn volume.
     public const string SupportsBalance = "supports-balance";

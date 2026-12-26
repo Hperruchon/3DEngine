@@ -24,7 +24,8 @@ internal sealed record WholePart(
     private sealed class FaceNotFoundException : Exception;
 
     // Fault is a fault that needs more memory than the caller gave: another device can have an answer.
-    public sealed record Bend(ResultLine Line, SelfCheck? Check, SolidFault? NeedsMemory);
+    // Stress and AtInstant are null when no grid has an answer. AtInstant is also null when the load is no motion.
+    public sealed record Bend(ResultLine Line, SelfCheck? Check, SolidFault? NeedsMemory, HighestStress? Stress = null, (double Seconds, int Compared)? AtInstant = null);
 
     // The line about the bend, at the load that moves the part the most. A coarse grid finds this load, and three grids then study it. The mass is the one of the high density, or atLeastKg when
     // that is more. tell: the part of the work that is done, in %, and how many of the three grids have an answer.
@@ -95,7 +96,7 @@ internal sealed record WholePart(
         ];
         if (load.Time is { } time)
             numbers.AddRange([new(StrengthWords.Instant, time, "s"), new(StrengthWords.Instants, loads.Count, "1")]);
-        return new(new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NoLimit, numbers), check, null);
+        return new(new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NoLimit, numbers), check, null, study.Stress.HighestOfPart(), load.Time is { } at ? (at, loads.Count) : null);
     }
 
     // The softest material that the sheet permits: the low side in shear and in volume. A part of another material in the ranges takes less work from the same forces.

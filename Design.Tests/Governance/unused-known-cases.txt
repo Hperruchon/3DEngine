@@ -128,23 +128,3 @@ Design.Mechanics.Solid.LayerStrength.PartOfPrint : used by row S8.14
 Design.Mechanics.Solid.LayerStrength.Use(Design.Mechanics.SymmetricMatrix, Design.Mechanics.Vector3D?) : used by row S8.14
 Design.Mechanics.Solid.PressureLoad : used by row S8.14
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
-Design.Mechanics.Solid.PointStress.AtMostMPa : used by row S8.11
-Design.Mechanics.Solid.PointStress.MisesOverSize : used by row S8.11
-Design.Mechanics.Solid.StressStudy.At(Design.Mechanics.Solid.SurfacePoint, Design.Mechanics.Solid.SolidFault?) : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Between : used by row S8.11
-Design.Mechanics.Solid.StressStudy.GrowthOfACorner : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Highest() : used by row S8.11
-Design.Mechanics.Solid.StressStudy.HighestOfPart() : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Judge(Design.Mechanics.Solid.SurfacePoint, Design.Mechanics.Solid.StressStudy.Reading, double, Design.Mechanics.Solid.SolidFault?) : used by row S8.11
-Design.Mechanics.Solid.StressStudy.LargestError : used by row S8.11
-Design.Mechanics.Solid.StressStudy.LargestRatio : used by row S8.11
-Design.Mechanics.Solid.StressStudy.PlaceFault(Design.Mechanics.Solid.SurfacePoint) : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Reading.FirstGridStep : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Reading.LastStep : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Reading.SizeMPa : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Reading.SlowestErrorMPa : used by row S8.11
-Design.Mechanics.Solid.StressStudy.Safety : used by row S8.11
-Design.Mechanics.Solid.StressStudy.SmallStep : used by row S8.11
-Design.Mechanics.Solid.StressStudy.SmallestRatio : used by row S8.11
-Design.Mechanics.Solid.StressStudy.TurnOfAFlatPiece : used by row S8.11
-Design.Mechanics.Solid.StressStudy.scale : used by row S8.11
