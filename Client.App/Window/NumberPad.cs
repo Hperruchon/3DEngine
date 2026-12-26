@@ -62,6 +62,7 @@ internal sealed class NumberPad(WindowTexts texts)
     private Scope _scope;
     private string? _key;
     private WindowAction? _sent;
+    private Vector4? _box;
 
     // The open pad, or null.
     public NumericPad? Pad { get; private set; }
@@ -128,7 +129,7 @@ internal sealed class NumberPad(WindowTexts texts)
             Pad?.Fail(refusal);
     }
 
-    public void Close() => (Pad, _apply, _local, _scope, _key, _applied) = (null, null, null, Scope.None, null, false);
+    public void Close() => (Pad, _apply, _local, _scope, _key, _applied, _box) = (null, null, null, Scope.None, null, false, null);
 
     // Findings V32, V40, V41 and V46: the keys of the selection of this frame. A pad whose selection or shown value changed closes, and
     // an apply of this frame, which read the old numbers, goes away (V47).
@@ -178,6 +179,16 @@ internal sealed class NumberPad(WindowTexts texts)
             pad.Append(text.Text);
         else if (sample is KeySample { Down: true } key && key.Key switch { InputKey.Backspace => DeleteKey, InputKey.Tab => NextKey, InputKey.Enter => ApplyKey, InputKey.Escape => CancelKey, _ => null } is { } name)
             Press(pad, name, actions);
+    }
+
+    // Row B2.17: a press outside the pad applies a typed number and does nothing else. A wrong number stays with its reason. True takes the
+    // press. While an apply waits for its answer, or with no typed number, the press goes on.
+    public bool TakesPress(double x, double y, ICollection<WindowAction> actions)
+    {
+        if (Pad is not { Changed: true } pad || _applied || _box is not { } box || Theme.Within(box, x, y))
+            return false;
+        Apply(pad, actions);
+        return true;
     }
 
     // A button of the pad: an edit, an apply, a cancel, or the text of the key.
@@ -271,7 +282,10 @@ internal sealed class NumberPad(WindowTexts texts)
 
         var (position, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
         ImGui.End();
-        return new Vector4(position.X, position.Y, position.X + size.X, position.Y + size.Y);
+        // A key of this frame can close the pad.
+        var box = new Vector4(position.X, position.Y, position.X + size.X, position.Y + size.Y);
+        _box = Pad is null ? null : box;
+        return box;
     }
 
     // A tap on a row selects its field. "Put on sheet" is under the fields, or beside them in a compact pad.

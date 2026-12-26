@@ -213,7 +213,7 @@ public class AppWindowTests
     // Finding V26: a name typed for one body and a click on another body gives no rename of the second body with the
     // typed name.
     [Fact]
-    public void A_Name_Typed_For_One_Body_Does_Not_Rename_The_Body_That_A_Click_Selects()
+    public void A_Name_Typed_For_One_Body_Renames_That_Body_And_Not_The_Body_That_A_Click_Selects()
     {
         using var ui = Opened();
         var first = Bodies[0].Id;
@@ -231,6 +231,6 @@ public class AppWindowTests
         StepWith(ui, second);
         Rename(ui, string.Empty, second);
 
-        Assert.Equal([new RenameBodyAction(second, string.Empty)], ui.TakeActions());
+        Assert.Equal([new RenameBodyAction(first, "X"), new RenameBodyAction(second, string.Empty)], ui.TakeActions());
     }
 }

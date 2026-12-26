@@ -22,7 +22,7 @@ internal sealed class PartFold(WindowTexts texts)
     // What the person asked in a frame. Value is the size whose pad opens. DropKeys is true when the name field ended.
     public sealed record Answer(EdgeValues.Value? Value, bool HiddenToo, bool DropKeys);
 
-    private string _name = string.Empty;
+    private string _name = string.Empty, _before = string.Empty;
     private Guid? _renaming;
     private bool _focus;
 
@@ -35,17 +35,33 @@ internal sealed class PartFold(WindowTexts texts)
     public static string RowItem(string key) => $"Part:{key}";
 
     // The name field opens with the name of the part.
-    public void Rename(LiveBody body) => (_renaming, _focus, _name) = (body.Id, true, body.Name ?? string.Empty);
+    public void Rename(LiveBody body) 
+    {
+        _name = _before = body.Name ?? string.Empty;
+        (_renaming, _focus) = (body.Id, true);
+    }
 
-    // The part goes, or another thing takes the place of the fold: a name that waits for Enter goes too.
-    public void Hide() => (_renaming, Box) = (null, null);
+    // The part goes, or another thing takes the place of the fold: a typed name is applied first.
+    public void Hide(ICollection<WindowAction> actions)
+    {
+        Leave(actions);
+        Box = null;
+    }
+
+    // Row B2.17: the name field ends without Enter. A name that the person changed is applied; an Escape gave the first name back.
+    private void Leave(ICollection<WindowAction> actions)
+    {
+        if (_renaming is { } body && _name != _before)
+            actions.Add(new RenameBodyAction(body, _name));
+        _renaming = null;
+    }
 
     public bool Covers(double x, double y) => Box is { } box && x >= box.X && x < box.Z && y >= box.Y && y < box.W;
 
     public Answer Draw(Frame frame, IDictionary<string, Vector4> items, ICollection<WindowAction> actions)
     {
         if (_renaming != frame.Body.Id)
-            _renaming = null;
+            Leave(actions);
         ImGui.PushFont(Theme.BarFont);
         var most = MathF.Min(Widest, frame.Room.Z - frame.Room.X);
         var state = State(frame.Body);
@@ -151,7 +167,7 @@ internal sealed class PartFold(WindowTexts texts)
         return false;
     }
 
-    // Enter sends the name. Escape, or a press at another place, closes the field and sends nothing.
+    // Enter sends the name, and a press at another place sends a changed name. Escape closes the field and sends nothing.
     private bool Field(LiveBody body, Vector2 at, Vector2 size, IDictionary<string, Vector4> items, ICollection<WindowAction> actions)
     {
         ImGui.SetCursorScreenPos(at + new Vector2(4f, (size.Y - ImGui.GetFrameHeight()) / 2f));
@@ -160,12 +176,15 @@ internal sealed class PartFold(WindowTexts texts)
             ImGui.SetKeyboardFocusHere();
         _focus = false;
         var enter = ImGui.InputText("###Name of the part", ref _name, NameLength, ImGuiInputTextFlags.EnterReturnsTrue);
-        var ends = enter || ImGui.IsItemDeactivated() || (ImGui.IsItemActive() && ImGui.IsKeyPressed(ImGuiKey.Escape));
+        var escape = ImGui.IsKeyPressed(ImGuiKey.Escape);
+        var ends = enter || ImGui.IsItemDeactivated() || (ImGui.IsItemActive() && escape);
         items[RenameItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
         if (enter)
             actions.Add(new RenameBodyAction(body.Id, _name));
-        if (ends)
+        if (enter || (ends && escape))
             _renaming = null;
+        else if (ends)
+            Leave(actions);
         return ends;
     }
 

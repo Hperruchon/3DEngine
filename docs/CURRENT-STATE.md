@@ -1576,3 +1576,23 @@ another joint through a transmission stays "not verified". The card in the windo
 
 New tests: 16. New diagnostic codes: `E-API-RUN-COMPARE`. Open entries: none. Open findings: one, low, older than this row. The last calculation of a motion
 can have an error of 1.6 times its margin, so a motor can be "refused" in place of "depends" in a band of 0.0034 degree at the limit. A task that changes `SettledMotion.cs` corrects it.
+
+## v0.768 — The axes X, Y, Z, and an origin on a face (B2.17, TASK-0684)
+
+`Window/FrameAxes.cs` draws the three axes at the bottom left, in each space. A touch on a letter looks along its axis, and a second touch looks
+from the other side. Beside them is the place of the part, the face or the edge in hand, in the unit of the project, with its origin.
+
+`AxesPlace.cs` calculates the axes of an origin and the place of a point from it. On a flat face, Z leaves the face. The menu of the numbers puts
+the origin on the project or on the touched face, and shows it on the part. The origin follows its face when the part moves, turns or gets another
+size. It is a choice of the view: the file of the project keeps each byte.
+
+When there is no free place, the numbers leave first. Then the axes go beside the part. Tests at four window sizes, from 24 sides, find no size
+under them. An open sheet, card or list on a phone hides them.
+
+The open point of B2.15 is corrected. A press elsewhere, or a proposal that arrives, applies a typed number or name. A wrong one stays with its reason.
+
+Five planted faults in the calculation: each one made a test fail. The author read the pictures at three window sizes.
+
+Not verified: a finger on a real phone, and Linux and macOS.
+
+New diagnostic codes: none. Open entries: none. Open findings: none new.

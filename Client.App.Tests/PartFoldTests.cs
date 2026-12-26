@@ -164,6 +164,19 @@ public sealed class PartFoldTests
         Assert.Null(window.Ui.ItemRectangle(PartFold.RenameItem));
     }
 
+    // Row B2.17: a card that takes the place of the fold loses no typed name. The part goes with the same function.
+    [Fact]
+    public void A_Typed_Name_Is_Applied_When_Another_Thing_Takes_The_Place_Of_The_Fold()
+    {
+        using var window = Shown(Phone);
+        window.Press(PartFold.TitleItem);
+        window.Step(new TextSample("Bracket", 0)).Step();
+        var actions = new List<WindowAction>();
+        window.Fold.Hide(actions);
+        window.Fold.Hide(actions);
+        Assert.Equal([new RenameBodyAction(Plate, "Bracket")], actions);
+    }
+
     [Fact]
     public void Escape_Closes_The_Field_With_No_Command_And_The_Keys_Go_Back_To_The_Scene()
     {

@@ -13,6 +13,8 @@ internal sealed class HiddenChip(WindowTexts texts)
     // For a test, and for the hints of the top: the words of the line, or null with no line.
     public string? Shown { get; private set; }
 
+    public Vector4? Box => Shown is null ? null : _box;
+
     public bool Covers(double x, double y) => Shown is not null && Theme.Within(_box, x, y);
 
     public void Hide() => Shown = null;
