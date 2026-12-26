@@ -72,14 +72,15 @@ internal sealed class LidArm
         FunctionTool.Choice Hold(bool held, string text) => new(WindowTexts.Say(text), new LidChoiceAction(choice with { Held = held }), choice.Held == held);
         FunctionTool.Choice Size(LidField field) => new($"{Name(field)}\n{WindowTexts.Say("lid.size", LidPlan.Shown(plan.Value(choice, field)), Unit(field))}", new LidFieldAction(field));
         var slide = choice.Kind == CutForLidCommand.Slide;
+        var rim = choice.Kind == CutForLidCommand.Rim;
         // An open lid has a small card, so the person sees the lid on a phone too.
         var rows = new List<FunctionTool.Row>
         {
-            new(null, [Kind(CutForLidCommand.Slide, "lid.slide"), Kind(CutForLidCommand.Hinge, "lid.hinge")]),
+            new(null, [Kind(CutForLidCommand.Slide, "lid.slide"), Kind(CutForLidCommand.Rim, "lid.rim"), Kind(CutForLidCommand.Hinge, "lid.hinge")]),
             new(WindowTexts.Say("lid.sizes", Unit(LidField.Length)), [Size(LidField.Length), Size(LidField.Width), Size(LidField.Thickness)]),
-            new(null, slide ? [Size(LidField.Lip), Size(LidField.Groove)] : [Size(LidField.Opening)]),
+            new(null, [.. LidPlan.OwnFields(choice.Kind).Select(Size)]),
         };
-        if (slide)
+        if (slide || rim)
             rows.Add(new(WindowTexts.Say("lid.closed"), [Hold(false, "lid.loose"), Hold(true, "lid.caught")]));
 
         var lines = new List<string>();
@@ -92,10 +93,12 @@ internal sealed class LidArm
             lines.Add(WindowTexts.Say("lid.read-slide", LidPlan.Shown(plan.Slot(choice)), LidPlan.Shown(plan.Value(choice, LidField.Width)), LidPlan.Shown(LidPlan.SlideGap)));
             lines.Add(WindowTexts.Say("lid.read-walls", LidPlan.Shown(plan.Wall), LidPlan.Shown(plan.WallOf(choice)), LidPlan.Shown(LidPlan.Rise(choice))));
         }
+        else if (rim)
+            lines.Add(plan.RimText(choice));
         else
             lines.Add(WindowTexts.Say("lid.read-hinge", LidPlan.Shown(choice.Opening)));
-        if (slide && !plan.Opened)
-            lines.Add(LidTexts.Hold(choice.Held ? CutForLidCommand.Arms : null));
+        if ((slide || rim) && !plan.Opened)
+            lines.Add(rim && choice.Held ? WindowTexts.Say("lid.rim-catch") : LidTexts.Hold(choice.Held ? CutForLidCommand.Arms : null));
         return new(WindowTexts.Say("tool.lid"), lines,
             [!made ? new(WindowTexts.Say("lid.create"), new LidChoiceAction(choice, Make: true)) : new(WindowTexts.Say(plan.Opened ? "lid.close" : "lid.open"), new TurnLidAction(!plan.Opened)),
                 .. made && slide && !plan.Opened ? [new(WindowTexts.Say("catch.open"), new CatchAction(plan.Body))] : Array.Empty<FunctionTool.Choice>()])
@@ -112,6 +115,8 @@ internal sealed class LidArm
         LidField.Thickness => "lid.thickness",
         LidField.Lip => "lid.lip",
         LidField.Groove => "lid.groove",
+        LidField.RimDepth => "lid.rim-depth",
+        LidField.Gap => "lid.rim-gap",
         _ => "lid.opening",
     });
 

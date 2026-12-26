@@ -159,7 +159,8 @@ internal sealed class FunctionTool
             // The text is smaller than in a bar, so that a tall display keeps a part of the scene.
             ImGui.SetWindowFontScale(CardText);
             var start = ImGui.GetCursorPos();
-            var inner = (low ? column : width) - 16f;
+            // A card that is higher than the display scrolls, and its bar covers no button.
+            var inner = (low ? column : width) - 16f - (ImGui.GetScrollMaxY() > 0f ? ImGui.GetStyle().ScrollbarSize : 0f);
             var index = 0;
             if (!low)
                 Head(start);

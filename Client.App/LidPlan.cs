@@ -19,11 +19,13 @@ internal enum LidField
     Lip,
     Groove,
     Opening,
+    RimDepth,
+    Gap,
 }
 
 // What the person chose. An extra is the difference between a typed size of the lid and the size that the box gives it.
 internal sealed record LidChoice(string Kind, bool Held = false, double Thickness = 2.4, double Lip = 2.4, double Groove = 1.6, double Opening = 110,
-    double LengthExtra = 0, double WidthExtra = 0);
+    double LengthExtra = 0, double WidthExtra = 0, double RimDepth = 5, double? RimGap = null);
 
 // Row B5.3: the box in the hand, its lid as the document has it, and the commands that make a choice true. Along is the longer side of the
 // space, and Across is the shorter one, so a lid slides along the box and a hinge is behind it.
@@ -95,7 +97,7 @@ internal sealed partial record LidPlan
 
     public (double Length, double Width) Given(LidChoice choice)
     {
-        if (choice.Kind == CutForLidCommand.Hinge)
+        if (choice.Kind != CutForLidCommand.Slide)
             return (Outside[Along], Outside[Across]);
         var slot = Slot(choice);
         var gap = FitTable.Range(Gap == FitRecord.SlideFine ? FitTable.SlideFine : FitTable.Wide, slot) is { } range ? (range.Minimum + range.Maximum) / 2 : 0;
@@ -109,6 +111,8 @@ internal sealed partial record LidPlan
         LidField.Thickness => choice.Thickness,
         LidField.Lip => choice.Lip,
         LidField.Groove => choice.Groove,
+        LidField.RimDepth => choice.RimDepth,
+        LidField.Gap => RimGapOf(choice) ?? 0,
         _ => choice.Opening,
     };
 
@@ -119,19 +123,27 @@ internal sealed partial record LidPlan
         LidField.Thickness => choice with { Thickness = value },
         LidField.Lip => choice with { Lip = value },
         LidField.Groove => choice with { Groove = value },
+        LidField.RimDepth => choice with { RimDepth = value },
+        LidField.Gap => choice with { RimGap = value },
         _ => choice with { Opening = value },
     };
 
     // The fields that a kind has, in the order of the card.
-    public static IReadOnlyList<LidField> FieldsOf(string kind) => kind == CutForLidCommand.Hinge
-        ? [LidField.Length, LidField.Width, LidField.Thickness, LidField.Opening]
-        : [LidField.Length, LidField.Width, LidField.Thickness, LidField.Lip, LidField.Groove];
+    public static IReadOnlyList<LidField> FieldsOf(string kind) => [LidField.Length, LidField.Width, LidField.Thickness, .. OwnFields(kind)];
+
+    public static IReadOnlyList<LidField> OwnFields(string kind) => kind switch
+    {
+        CutForLidCommand.Hinge => [LidField.Opening],
+        CutForLidCommand.Rim => [LidField.RimDepth, LidField.Gap],
+        _ => [LidField.Lip, LidField.Groove],
+    };
 
     // The sizes that a value can have. A limit that is not a whole hundredth goes inwards, so each value that the sentence permits is possible.
     public (double Low, double High) Range(LidChoice choice, LidField field)
     {
         var hinge = choice.Kind == CutForLidCommand.Hinge;
-        var held = choice.Held && !hinge;
+        var rim = choice.Kind == CutForLidCommand.Rim;
+        var held = choice.Held && !hinge && !rim;
         var given = Given(choice);
         return field switch
         {
@@ -139,6 +151,11 @@ internal sealed partial record LidPlan
             LidField.Lip => (0.4, 20),
             LidField.Groove => (held ? Up(Arms.Bump + 0.1) : 0.4, 10),
             LidField.Opening => (LeastAngle, MostAngle),
+            LidField.RimDepth => (0.4, 30),
+            LidField.Gap => (0, MostRimGap),
+            LidField.Length or LidField.Width when rim => field == LidField.Length
+                ? (Up(Inside[Along] + 0.01), Down(given.Length + 60))
+                : (Up(Inside[Across] + 0.01), Down(given.Width + 60)),
             LidField.Width when hinge => (Up(Inside[Across]), Down(given.Width + 60)),
             LidField.Width => (Math.Max(Up(Inside[Across] + 0.01), held ? HeldWidth : 0), Down(Slot(choice) - 0.01)),
             _ when hinge => (Up(Math.Max(Inside[Along], Pinned("pinLength", PinLength))), Down(given.Length + 60)),
@@ -153,7 +170,9 @@ internal sealed partial record LidPlan
             return Refusal;
         if (choice.Kind == CutForLidCommand.Hinge && (Outside[Along] < PinLength || Outside[Open] < 9))
             return WindowTexts.Say("lid.no-hinge");
-        if (choice.Kind != CutForLidCommand.Hinge && Inside[Across] < 12)
+        if (choice.Kind == CutForLidCommand.Rim && RimFault(choice, changed) is { } refused)
+            return refused;
+        if (choice.Kind == CutForLidCommand.Slide && Inside[Across] < 12)
             return WindowTexts.Say("lid.narrow");
         if (choice is { Held: true, Kind: CutForLidCommand.Slide } && Inside[Across] < 20)
             return WindowTexts.Say("lid.no-catch");
@@ -172,7 +191,7 @@ internal sealed partial record LidPlan
     {
         var (low, high) = Range(choice, field);
         var why = field is not (LidField.Length or LidField.Width) ? ""
-            : choice.Kind == CutForLidCommand.Hinge ? WindowTexts.Say("lid.for-opening", Shown(Inside[field == LidField.Length ? Along : Across]))
+            : choice.Kind != CutForLidCommand.Slide ? WindowTexts.Say("lid.for-opening", Shown(Inside[field == LidField.Length ? Along : Across]))
             : field == LidField.Length ? WindowTexts.Say("lid.for-box", Shown(Inside[Along]))
             : WindowTexts.Say("lid.for-groove", Shown(Slot(choice)));
         return WindowTexts.Say(field switch
@@ -182,11 +201,13 @@ internal sealed partial record LidPlan
             LidField.Thickness => "lid.range-thickness",
             LidField.Lip => "lid.range-lip",
             LidField.Groove => "lid.range-groove",
+            LidField.RimDepth => "lid.range-rim",
+            LidField.Gap => "lid.range-gap",
             _ => "lid.range-opening",
         }, Shown(low), Shown(high), why);
     }
 
-    public static string Shown(double value) => WindowTexts.Number(Math.Round(value, 2).ToString("0.##", CultureInfo.InvariantCulture));
+    public static string Shown(double value) => WindowTexts.Number(Math.Round(value, 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture));
 
     private static double Up(double value) => Math.Ceiling((value * 100) - 0.0001) / 100;
 
@@ -224,7 +245,7 @@ internal sealed partial record LidPlan
     }
 
     // The width of the two slits of the arms, or null for a lid with no catch.
-    public double? Slit => Loaded is { Held: true } ? Caught("slitWidth", SlitWidth) : null;
+    public double? Slit => Loaded is { Kind: CutForLidCommand.Slide, Held: true } ? Caught("slitWidth", SlitWidth) : null;
 
     private static string Face(int axis, int sign) => (sign < 0 ? "-" : "+") + "xyz"[axis];
 
@@ -245,8 +266,23 @@ internal sealed partial record LidPlan
             DirectionX = x,
             DirectionY = y,
             DirectionZ = z,
-            GapFunction = Loaded?.Kind == choice.Kind && Gap is { } gap ? gap : hinge ? FitRecord.TurnWide : FitRecord.SlideWide,
+            GapFunction = Loaded?.Kind == choice.Kind && Gap is { } gap ? gap
+                : hinge ? FitRecord.TurnWide : choice.Kind == CutForLidCommand.Rim ? FitRecord.DropIn : FitRecord.SlideWide,
         };
+        if (choice.Kind == CutForLidCommand.Rim)
+        {
+            return cut with
+            {
+                LidLengthExtra = Extra(choice.LengthExtra),
+                LidWidthExtra = Extra(choice.WidthExtra),
+                LidThickness = choice.Thickness,
+                RimDepth = choice.RimDepth,
+                RimThickness = RimWall,
+                Gap = choice.RimGap,
+                Catch = choice.Held ? CutForLidCommand.Arms : CutForLidCommand.NoCatch,
+            };
+        }
+
         // Along a hinge the engine calls the size « width », and on a lid that slides it calls it « length ».
         return hinge
             ? cut with
@@ -300,6 +336,7 @@ internal sealed partial record LidPlan
                 LidThickness = set.LidThickness, LipThickness = set.LipThickness, Catch = set.Catch, ArmLength = set.ArmLength, ArmWidth = set.ArmWidth, SlitWidth = set.SlitWidth, HookLength = set.HookLength,
                 NotchLength = set.NotchLength, NotchDepth = set.NotchDepth, BumpHeight = set.BumpHeight, BumpCrest = set.BumpCrest, PinDiameter = set.PinDiameter, PinLength = set.PinLength,
                 KnuckleDiameter = set.KnuckleDiameter, KnuckleWidth = set.KnuckleWidth, KnuckleCount = set.KnuckleCount, LidHeight = set.LidHeight, Wall = set.Wall,
+                RimDepth = set.RimDepth, RimThickness = set.RimThickness, Gap = set.Gap,
             };
             list.Add(made);
             (cut, box) = (made.CommandId, made.CommandId);
@@ -322,7 +359,12 @@ internal sealed partial record LidPlan
         {
             if (Lid is not null)
                 list.Add(Place(lid.Value, Placement));
-            list.AddRange(choice.Kind == CutForLidCommand.Hinge ? Hinged(choice, cut.Value, box, step!.Value, lid.Value) : Slid(choice, cut.Value, box, step!.Value, lid.Value));
+            list.AddRange(choice.Kind switch
+            {
+                CutForLidCommand.Hinge => Hinged(choice, cut.Value, box, step!.Value, lid.Value),
+                CutForLidCommand.Rim => Rimmed(choice, box, step!.Value, lid.Value),
+                _ => Slid(choice, cut.Value, box, step!.Value, lid.Value),
+            });
         }
         else if (Joint is { Limits: not null } joint && (Limits(choice), LimitsOf(joint)) is var (now, before) && now != before)
         {
@@ -388,7 +430,7 @@ internal sealed partial record LidPlan
     // The client gives the numbers of the angle (determinism rule 2).
     private SetJointLimitsCommand Limits(LidChoice choice) => choice.Kind == CutForLidCommand.Hinge
         ? new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerCos = 1, LowerSin = 0, UpperCos = Cos(choice.Opening), UpperSin = Sin(choice.Opening) }
-        : new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerDistance = 0, UpperDistance = Value(choice, LidField.Length) };
+        : new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerDistance = 0, UpperDistance = choice.Kind == CutForLidCommand.Rim ? choice.RimDepth + RimOut : Value(choice, LidField.Length) };
 
     private static SetJointLimitsCommand LimitsOf(JointRecord joint) => joint.Kind == JointRecord.Pivot
         ? new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerCos = joint.Limits?.Lower.Cos, LowerSin = joint.Limits?.Lower.Sin, UpperCos = joint.Limits?.Upper.Cos, UpperSin = joint.Limits?.Upper.Sin }

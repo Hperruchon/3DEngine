@@ -15,12 +15,13 @@ writes:
     - docs/adr/0318-the-lid-that-is-put-on.md
     - tasks/TASK-0696-the-lid-that-is-put-on.md
   modify:
+    - Client.App.Tests/LidCardTests.cs
     - Client.App/LidArm.cs
     - Client.App/LidPlan.Read.cs
     - Client.App/LidPlan.cs
-    - Client.App/Texts/LidTexts.cs
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
+    - Client.App/Window/FunctionTool.cs
     - Design.Core/Commands/CutForLidCommand.cs
     - Design.Core/Commands/CutForLidCommandHandler.cs
     - Design.Core/Commands/SetLidCommand.cs
@@ -54,3 +55,4 @@ Row B5.13 of `docs/design/order.md`. The card of the lid had a lid that slides a
 ## Method
 
 - 2026-12-26: a second agent calculated the volumes, the gap and the word of four lids before the code. The code gave the same numbers at the first run.
+- 2026-12-26: the pictures on 360 x 640 showed buttons under the scroll bar of the card. `FunctionTool` now gives the bar its own room, for each card that scrolls.
