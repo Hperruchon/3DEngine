@@ -1,7 +1,7 @@
 ---
 id: 1659
 title: Complete project with its STL files
-status: Active
+status: Done
 phase: B11.21
 opened: 2026-12-26
 depends-on: []
@@ -75,7 +75,7 @@ One ZIP file holds the project and its STL files, and it opens on a PC and on a 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.782
 
 ## Method
 
@@ -88,3 +88,4 @@ Self-review: I read the diff again. The read changed the text of the export, whi
 
 - 2026-12-26: the writer, the reader, the window and the tests on the branch `b11-21-project`.
 - 2026-12-26: the quick check found that the action had no place in the window. It is in the space of the files to make.
+- 2026-12-26: closed again after these corrections.
