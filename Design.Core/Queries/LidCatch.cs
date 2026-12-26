@@ -84,11 +84,10 @@ internal sealed class LidCatch
             return null;
         if (step.Skips is { } same)
             return Follow(graph, same);
-        var lid = step as LidStep;
-        if ((lid is null ? step : graph.Step(lid.Cut))?.LidCut is { } cut)
-            return LidShape.Of(cut, graph).Shape is { Arms: not null } shape ? new(cut.CommandId, lid?.Command.CommandId, shape, shape.Placed, false) : null;
-        if (step is MoveStep move)
-            return Follow(graph, step.Operands[0]) is { } before && move.After(graph, before.Placed) is { } after ? before with { Placed = after } : null;
+        if ((step.CutOfLid is { } closed ? graph.Step(closed) : step)?.LidCut is { } cut)
+            return LidShape.Of(cut, graph).Shape is { Arms: not null } shape ? new(cut.CommandId, step.CutOfLid is null ? null : step.Command.CommandId, shape, shape.Placed, false) : null;
+        if (step.Move is not null)
+            return Follow(graph, step.Operands[0]) is { } before && step.Moved(graph, before.Placed) is { } after ? before with { Placed = after } : null;
         return step.Chain == ChainPart.Cuts && Follow(graph, step.Operands[0]) is { } origin ? origin with { Changed = true } : null;
     }
 
