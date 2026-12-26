@@ -22,7 +22,7 @@ internal sealed record GroundDrive(string Name, int Joint, bool IsFree, Func<IRe
 
 // ADR-0821 (row S7.18, TASK-1652; docs/design/sheets/sol-chocs-marche.md, sections 6.2 to 6.6): the motion of a machine that nobody holds, on the floor of the project.
 //
-// One run has the middle of each value, and other values can give another motion. So no line is better than "it depends". When a body can come down to the floor, 60 more runs change the
+// One run has the middle of each value, and other values can give another motion. So a line is "good" only for a machine that stands, after each check of StandCase (ADR-0839). When a body can come down to the floor, 60 more runs change the
 // start and each value that has a range (ADR-0829), and a machine that falls in each of them is refused. Begin reads the project in the section of the session, and Judge is the long part.
 internal sealed class MotionGround
 {
@@ -50,6 +50,11 @@ internal sealed class MotionGround
     public const string RunNotVerified = "one or more of the 60 runs have no numbers that a person can use";
     public const string MiddleInRuns = "the ranges of the places and of the mass centres: each of the 60 runs has their middle. The 60 runs draw each other value inside its range, so a machine with a value at the end of its range can move in another way";
     public const string RotorOnGround = "the play of the gears, and the losses of a transmission in a shock, for a machine that moves on the floor";
+
+    public const string ShockLine = "force of a shock";
+    public const string Softness = "the force of a shock depends on how soft the leg is: the lowest force is for the softest leg, and the highest one for a ball that is the only part that bends";
+    public const string NoHighest = "the force of a shock depends on how soft the leg is, and nobody knows the highest one: it needs a machine that nobody holds, a given ball and a known stiffness of its material";
+    public const string PushInShock = "the push of the motors during a shock, in the force of the shock";
 
     // The row of the random numbers starts here for each machine, so each run of a check gives the same bytes.
     private const long Seed = 1;
@@ -81,7 +86,22 @@ internal sealed class MotionGround
             // A ball or a wheel can be larger than the body. With no box of the body, there is no run, so the corners stay empty.
             if (corners.Length > 0 && contact.Shape?.Radius is not null && shape.Shape is { } round)
                 corners = [.. corners, .. MachineReach.Corners(round)];
-            ground.bodies.Add(new(id, shape, corners, contact));
+            // Nobody knows the direction of the push in the material, so the stiffest direction counts.
+            LowHigh? young = null, contraction = null;
+            if (contact.Shape?.Radius is not null && MakingResults.Of(document, live[id]).Making?.MaterialId is { } material && DataSheetResults.Find(document, material) is { } sheet)
+            {
+                var values = DataValues.InEffect(sheet).ToList();
+                young = Highest("MPa", 1e6, "stiffnessBending", "stiffnessInPlane", "stiffnessAcross");
+                contraction = Highest("1", 1, "sideContraction");
+
+                LowHigh? Highest(string unit, double factor, params string[] keys)
+                {
+                    var sides = values.Where(value => keys.Contains(value.Key)).Select(value => DataValues.Numbers(value, unit)).ToList();
+                    return sides.Count == 0 || sides.Any(side => (side.High ?? side.Value) is null) ? null : new(null, null, sides.Max(side => side.High ?? side.Value) * factor, sides.Min(side => side.State));
+                }
+            }
+
+            ground.bodies.Add(new(id, shape, corners, contact, young, contraction));
         }
 
         // The two bodies of a joint are always at the same place, near its axis or its rail. Bodies that no joint moves apart do not touch more than at the start.
@@ -102,9 +122,15 @@ internal sealed class MotionGround
         static int[] Joined(int[] pieces, LinkedJoint link) => [.. pieces.Select(piece => piece == pieces[link.Child] ? pieces[link.Parent] : piece)];
     }
 
-    // The reading of the machine has the friction with the floor, and not the one between two bodies.
+    // The reading of the machine has the friction with the floor, and not the one between two bodies, nor the stiffness of the material of a ball.
     public void AddTo(CalculationInputs inputs)
     {
+        foreach (var value in bodies.SelectMany(body => new[] { body.Young, body.Contraction }))
+        {
+            inputs.Add(value?.High ?? value?.Value);
+            inputs.Add(value?.State.ToString() ?? string.Empty);
+        }
+
         inputs.Add(between.Count);
         foreach (var (first, second, friction) in between)
         {
@@ -179,7 +205,31 @@ internal sealed class MotionGround
             NotCounted = [.. NotCounted, MiddleInRuns];
         }
 
-        return [new(Line, word, reason, shown),
+        // The middle of each value is a run of a machine that stands, so its lowest friction and the ends of its values can say more.
+        if (run.Numbers is not null && middle is { OtherSide: false, Watch.IsStill: true } && scene.CanStand(drives.Any(drive => drive.IsFree)))
+        {
+            var (stands, why, friction) = scene.Stand(stop, slice, workers);
+            if (friction is { } enough)
+                shown.Add(new("friction that the machine needs", enough, "1"));
+
+            // 60 other starts land on one corner after the other, and nobody knows such a shock. It is too slow to turn the machine over (StandCase), so only a fall counts here.
+            if (reason is OneRun or NoFall)
+                (word, reason) = reason is OneRun || stands == Verdict.Good ? (stands, why) : (word, $"{NoFall}; {why}");
+            if (word == Verdict.Good)
+            {
+                // No run falls. Its lowest and its highest risk are for a machine that nobody proved to stand.
+                NotCounted = [.. NotCounted.Except([MotorLimits])];
+                return [new(Line, word, reason, [.. shown.Where(number => !number.Name.EndsWith("risk", StringComparison.Ordinal))])];
+            }
+        }
+
+        // One run has the middle of each value, and the hardest shock of its last step sizes.
+        ResultLine[] shocks = middle.Watch?.Shock is { } shock && run.Numbers is not null ? [new(ShockLine, Verdict.Depends, double.IsPositiveInfinity(shock.High) ? NoHighest : Softness,
+            [new("lowest force", shock.Low, "N"), .. double.IsPositiveInfinity(shock.High) ? Array.Empty<ResultNumber>() : [new("highest force", shock.High, "N")]])] : [];
+        if (shocks.Length > 0)
+            NotCounted = [.. NotCounted, PushInShock];
+
+        return [new(Line, word, reason, shown), .. shocks,
             .. moved.Select((drive, index) => run.Numbers is null ? new(drive.Name, Verdict.Depends, NoNumbers, [])
                 : run.Numbers[GroundScene.FirstSlip + bodies.Count + index] is var gap && machine.Joints[drive.Joint].Link.Kind == JointKind.Pivot
                 ? new ResultLine(drive.Name, Verdict.Depends, OneRun, [new("largest gap to the order", gap / SineCosine.Degree, "deg")])
