@@ -7,7 +7,8 @@ namespace Design.Tests.Mechanics.Solids;
 internal static class Shapes
 {
     // Closed loops of a flat drawing, pulled across it. The material is where a line to the outside crosses an odd count of sides.
-    public static ClosedSolid Pulled(IEnumerable<IEnumerable<(double U, double V)>> loops, double length, Vector3D origin, Vector3D alongU, Vector3D alongV)
+    // rounded: what an import does to each coordinate.
+    public static ClosedSolid Pulled(IEnumerable<IEnumerable<(double U, double V)>> loops, double length, Vector3D origin, Vector3D alongU, Vector3D alongV, Func<double, double>? rounded = null)
     {
         var drawing = loops.Select(loop => loop.ToList()).ToList();
         for (var loop = 0; loop < drawing.Count; loop++)
@@ -36,7 +37,8 @@ internal static class Shapes
             }
         }
         Vector3D Place((double U, double V) point) => origin + alongU * point.U + alongV * point.V;
-        return new([.. points.Select(Place), .. points.Select(point => Place(point) + pull)], triangles);
+        IEnumerable<Vector3D> corners = [.. points.Select(Place), .. points.Select(point => Place(point) + pull)];
+        return new([.. rounded is null ? corners : corners.Select(corner => new Vector3D(rounded(corner.X), rounded(corner.Y), rounded(corner.Z)))], triangles);
 
         bool IsOuter(int loop) => drawing.Where((other, at) => at != loop && IsIn(drawing[loop][0], other)).Count() % 2 == 0;
 

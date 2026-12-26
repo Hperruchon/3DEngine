@@ -10,6 +10,7 @@ amends: [0405]
 amended-by: []
 affects:
   - Design.Mechanics/Solid/ClosedSolid.cs
+  - Design.Mechanics/Solid/FlatSides.cs
   - Design.Mechanics/Solid/SolidCut.cs
   - Design.Mechanics/Solid/FirstGrid.cs
   - Design.Mechanics/Solid/ThinMaterial.cs
@@ -31,15 +32,22 @@ it. The movement is then up to 6800 times too small, and three grids agree on it
 ## Decision
 
 1. **The solid is a closed surface of triangles.** It has flat faces, any turn, holes, cavities and more than one part. `PulledDrawing` left: a pulled drawing is such a surface.
-   An open surface, a surface that crosses itself, and two pieces that touch at a face give a reason and no number.
+   An open surface, a surface that crosses itself, and two pieces that touch at a face or at a corner give a reason and no number.
 2. **The first grid has few bricks.** A line goes through each flat face that is parallel to the lines, and through each place where the surface turns back. Between them, a brick is at most as
    long as the side of a cube with 1/12 of the volume, and as 1/4 of the longest direction. Two lines are never nearer than 0.01 of this length.
 3. **Each wall and neck is as thick as one brick of the finest grid, along its thickness.** `ThinMaterial` finds two sides that look away from each other, up to 15 degrees. It also finds
    the edges and the corners of notches, because a neck between them has no such sides.
+   This search does not see each neck. A pin or a neck with 3 or 5 sides has no two sides that look away from each other. The cut bricks or the three grids
+   refused each such pin that was tried (12 pins), but this is no proof.
 4. **When a wall is too thin, or when three grids are not orderly, each brick is cut in two again.** The first orderly study is the answer. At the limit of memory the reason stays, and there is no number.
 5. **The limit of memory is checked before the solver starts.** The caller gives it. One brick of the box takes 1500 bytes. The solver takes 8 bytes for each kept number, plus four times the
-   largest block. The reason is `TooLarge`, or the reason that a finer grid could remove.
+   largest block. A coarse grid already says that the third one is too large: each halving takes at least 3 times the memory (measured on 63 parts: 3.9 and more). The reason is `TooLarge`, or the reason that a finer grid could remove.
 6. **The error of ADR-0404 holds for cut solids too.** A support or a load must have the same area and the same middle in each brick on the three grids. If not, there is no error.
+7. **Rounded corners make one flat side again.** An imported part has corners of 7 digits, thus the triangles of a turned flat side are not on one plane. `FlatSides` joins neighbour triangles
+   whose corners are nearer to one plane than the rounding: 1/2^23 of the largest coordinate, more for a corner far from a small triangle. Then each corner moves onto the planes of
+   its faces, by at most 8 roundings (1e-4 mm at 100 mm from the point 0). The surface stays closed, and the volume changes by less than 0.1 %. If a corner finds no such place, or if
+   the volume changes more, the corners of the caller stay. When such a solid then loses material or crosses itself in a cut, the reason is `TooRough`. The look for thin walls always
+   uses the corners of the caller, thus a wall as thin as the rounding has a reason. Corners that are exact to 1e-12 keep their planes.
 
 ## Consequences
 
@@ -56,6 +64,13 @@ it. The movement is then up to 6800 times too small, and three grids agree on it
   solid. Row S8.6 must solve this before the app shows a highest stress.
 - A support or a load that ends inside a face, between two lines of the grid, has no error.
 - With no limit for the heap, the .NET runtime can hold 2.4 times the estimate before it collects. The program that uses this calculation gives the limit to the runtime (S8.9, S8.10).
+
+- **Rounded parts.** Of 12 turned parts, these were good on all three grids before and after item 7. Corners of float32: box 11 and 12, L shape 8 and 12, tube of 16 sides 1 and 12, bar of 8 sides 4 and 12.
+  Corners of 9 digits: 12 of 12 for box, L shape and tube. Corners of 6 digits: box 11, L shape 11, tube 5, bar 7; the others have the reason `TooRough`. A step on a flat side that is lower than
+  the rounding becomes flat.
+- The judge compares each error with one finer grid only. These shapes had no judge: crossed notches, holes near a face, curved walls of many triangles, walls that are 10 to 20 degrees aslant, and
+  fins that are a wedge.
+- The search for thin walls grows with the square of the number of triangles: 1.6 seconds for 39,600 triangles and 11.7 seconds for 159,200. It starts only after the first look at the memory.
 
 ## Alternatives considered
 

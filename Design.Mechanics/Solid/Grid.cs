@@ -87,7 +87,7 @@ public sealed class Grid
         var ((volume, moment), length) = (Material(), (solid.Most - solid.Least).Length());
         var isLost = cut.IsLost || !(Math.Abs(volume - solid.VolumeMm3) <= SolidCut.LargestLoss * solid.VolumeMm3)
             || !((moment - solid.FirstMomentMm4 - solid.Least * (volume - solid.VolumeMm3)).Length() <= SolidCut.LargestLoss * solid.VolumeMm3 * length);
-        Fault = cut.IsCrossed ? SolidFault.CrossesItself : isLost ? SolidFault.TooNearALine : isTooThin ? SolidFault.TooThinForTheGrid : null;
+        Fault = solid.IsRough && (cut.IsCrossed || isLost) ? SolidFault.TooRough : cut.IsCrossed ? SolidFault.CrossesItself : isLost ? SolidFault.TooNearALine : isTooThin ? SolidFault.TooThinForTheGrid : null;
     }
 
     // The volume of the material in the bricks, and the integral of the place over it, about the point 0.

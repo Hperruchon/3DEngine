@@ -8,6 +8,8 @@ public sealed class ClosedSolidTests
 {
     private static readonly Vector3D[] Axes = [new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)];
     private static readonly Vector3D None = new(0, 0, 0);
+    private static readonly Vector3D Along = new Vector3D(13, 34, -14) * (1 / 39.0);
+    private static readonly Vector3D Side = new Vector3D(-26, 19, 22) * (1 / 39.0);
 
     // The weights of all the points of the bricks give the volume and the middle of the solid (section B3 of the sheet). Boxes, plates with a hole, thin plates, and heads with and
     // without an empty room inside.
@@ -64,11 +66,42 @@ public sealed class ClosedSolidTests
         Assert.Equal(expected, fault);
     }
 
+    // The corners of an imported part have 7 digits. The sides of its tube are then not flat to the last digit, and each grid must cut it as it cuts the exact one.
+    [Theory]
+    [InlineData(9)]
+    [InlineData(4.5)]
+    public void A_turned_tube_with_rounded_corners_is_cut_as_the_exact_one(double size)
+    {
+        (double, double)[] Ring(double radius) => [.. Enumerable.Range(0, 16).Select(corner => (radius * Math.Cos(corner * Math.PI / 8), radius * Math.Sin(corner * Math.PI / 8)))];
+        ClosedSolid Tube(Func<double, double>? rounded) => Shapes.Pulled([Ring(5), Ring(3)], 20, new(20, 10, 5), Along, Side, rounded);
+        var (exact, given) = (Tube(null), Tube(place => (float)place));
+        Assert.InRange(given.VolumeMm3 / exact.VolumeMm3, 1 - 1e-6, 1 + 1e-6);
+        double[] Lines(Vector3D axis) => [.. Enumerable.Range(0, (int)(45 / size) + 1).Select(line => (new Vector3D(20, 10, 5) + Along.Cross(Side) * 10).Dot(axis) - 22 + size * line)];
+        var grid = new Grid(Lines(Axes[0]), Lines(Axes[1]), Lines(Axes[2]), given);
+        Assert.Equal(1, grid.Material().VolumeMm3 / given.VolumeMm3, 1e-10);
+        _ = HeldSolid.Of(grid, [.. grid.Surface((_, outward) => outward.Dot(Along.Cross(Side)) < -0.99).SelectMany(point => Axes.Select(axis => new Spring(point, axis, 1000)))], 1000, 0.3, 8, out var fault);
+        Assert.Null(fault);
+    }
+
+    // A fin as thin as the rounding of its corners, or a little thicker. It must not leave with the rounding: it has no number. The straight one has no thickness left.
+    [Theory]
+    [InlineData(1e-6, false)]
+    [InlineData(1e-6, true)]
+    [InlineData(1e-5, true)]
+    [InlineData(1e-4, true)]
+    public void A_fin_as_thin_as_the_rounding_has_a_reason(double thick, bool isTurned)
+    {
+        var (low, high) = (10 - thick / 2, 10 + thick / 2);
+        var solid = Shapes.Pulled([[(0, 0), (20, 0), (20, low), (25, low), (25, high), (20, high), (20, 20), (0, 20)]], 10, new(20, 10, 5), isTurned ? Along : new(1, 0, 0), isTurned ? Side : new(0, 1, 0), place => (float)place);
+        Assert.Null(GridStudy.Of(solid, _ => throw new NotSupportedException(), 500_000_000, 8, out var fault));
+        Assert.Equal(SolidFault.TooThinForTheGrid, fault);
+    }
+
     // The bar of 10 x 10 x 100 mm with a turn about the three axes. Bricks of 5 mm cut its held end and its pushed end.
     [Fact]
     public void A_bent_bar_moves_the_same_with_a_turn_in_three_directions()
     {
-        Vector3D along = new Vector3D(13, 34, -14) * (1 / 39.0), side = new Vector3D(-26, 19, 22) * (1 / 39.0), up = new Vector3D(26, 2, 29) * (1 / 39.0);
+        Vector3D along = Along, side = Side, up = new Vector3D(26, 2, 29) * (1 / 39.0);
         var bar = Shapes.Box(side * -5 + up * -5, along, side, 100, 10, 10);
         Vector3D[] corners = [.. from length in new[] { 0, 100 } from wide in new[] { -5, 5 } from high in new[] { -5, 5 } select along * length + side * wide + up * high];
         var grid = CutBricksTests.Around(bar, 7, corners, 0.2);

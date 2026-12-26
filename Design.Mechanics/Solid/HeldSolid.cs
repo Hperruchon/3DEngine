@@ -18,11 +18,14 @@ public enum SolidFault
     // The support "axis" is not on a round face.
     NotRound,
 
-    // The surface of the part goes through itself, or two pieces of it are on each other. Nobody knows where the material is.
+    // The surface of the part goes through itself, or two pieces of it are on each other or touch. Nobody knows where the material is.
     CrossesItself,
 
     // A face of the part is so near to a line of the grid that its area is not sure. Other lines can give an answer.
     TooNearALine,
+
+    // The corners of the part are too rounded for flat faces, and the cuts then lose a piece of a face, or faces cross. A part with more digits can have an answer.
+    TooRough,
 
     // The supports that only push do not find a place where the part stays: it lifts, it falls over or it slides.
     LiftsOff,

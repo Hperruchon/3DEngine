@@ -138,6 +138,9 @@ internal sealed class SolidCut
                 (largest, area) = (flat, its);
         if (largest < 0)
         {
+            // A piece of the surface that is too small to cut is still here, so the last cut can speak for that small part only. The larger skins then say which side this is.
+            if (flats.Count > 0 && skins.Sum(skin => skin.IsBehind ? CutCell.Area(skin.Corners) : -CutCell.Area(skin.Corners)) is not 0 and var side)
+                isFull = side > 0;
             foreach (var skin in skins)
                 if (skin.IsBehind == isFull)
                     areas[skin.Face] += skin.IsBehind ? CutCell.Area(skin.Corners) : 0;

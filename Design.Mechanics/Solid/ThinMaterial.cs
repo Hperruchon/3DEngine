@@ -20,7 +20,7 @@ internal static class ThinMaterial
     // that the material is thinnest at an edge or a corner, that edge or corner takes part too.
     public static List<Wall> Of(ClosedSolid solid, double limit)
     {
-        var triangles = solid.Triangles;
+        var triangles = solid.Given;
         Vector3D[] outwards = [.. solid.FaceOf.Select(face => solid.Faces[face].Outward)];
         var things = Enumerable.Range(0, triangles.Count).Select(triangle => Around(triangles[triangle], triangle, null))
             .Concat(Tips(triangles, outwards).Select(tip => Around([tip.From, tip.To], -1, tip))).OrderBy(thing => thing.Least.X).ToArray();
@@ -73,11 +73,11 @@ internal static class ThinMaterial
 
     private static Vector3D Middle(Vector3D[] corners) => (corners[0] + corners[1] + corners[2]) * (1.0 / 3);
 
-    // The least distance of two flat pieces that look away from each other, where one is behind the other.
+    // The least distance of two flat pieces that look away from each other, where one is behind the other. The distance is 0 for a wall that the rounding of the corners made flat.
     private static Wall? BetweenFaces(Vector3D[] one, Vector3D[] other, Vector3D outward)
     {
         var part = Over(one, other, outward);
-        return part.Length < 3 || !(CutCell.Area(part) > 1e-9 * CutCell.Area(one)) ? null : Nearest(part, other, outward);
+        return part.Length < 3 || !(CutCell.Area(part) > 1e-9 * CutCell.Area(one)) ? null : Nearest(part, other, outward) ?? (part.Max(corner => (other[0] - corner).Dot(outward)) == 0 ? new(part[0], outward, 0) : null);
     }
 
     // From an edge or a corner that goes in, straight to a flat piece behind it.

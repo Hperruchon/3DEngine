@@ -10,8 +10,18 @@ public sealed class ClosedSolid
     // Triangles on one plane up to this part of the largest coordinate are one flat face (choice). It is far above the rounding.
     internal const double Near = 1e-12;
 
-    // The corners of each triangle that has an area, and the flat face that it is on. The largest triangle of a face gives its plane.
+    // The corners go onto the planes of their faces when this changes the volume by less than this part (choice).
+    private const double LargestChange = 1e-3;
+
+    // The corners of each triangle that has an area, on the planes of its faces, and the flat face that it is on.
     internal IReadOnlyList<Vector3D[]> Triangles { get; }
+
+    // The same triangles with the corners that the caller gave. A wall as thin as the rounding is still a wall here.
+    internal IReadOnlyList<Vector3D[]> Given { get; }
+
+    // The corners are too rounded for flat faces: a side is still more than one face, with planes that are almost the same. The cuts can then lose material or cross by the rounding.
+    internal bool IsRough { get; }
+
     internal IReadOnlyList<int> FaceOf { get; }
     internal IReadOnlyList<FlatFace> Faces { get; }
 
@@ -35,13 +45,23 @@ public sealed class ClosedSolid
             throw new ArgumentException("The surface of the solid is not closed, or a triangle looks into the material.", nameof(triangles));
 
         // A triangle with no area closes the surface at a corner in the middle of an edge. It has no other use.
-        var its = triangles.Select(one => (Numbers: one, Corners: new[] { corners[one.A], corners[one.B], corners[one.C] })).Where(one => Twice(one.Corners).Length() > 0).ToList();
+        var its = triangles.Where(one => FlatSides.Twice(one, corners).Length() > 0).ToList();
         if (its.Count == 0)
             throw new ArgumentException("The solid has no volume.", nameof(triangles));
-        Triangles = [.. its.Select(one => one.Corners)];
+        var most = its.SelectMany(one => new[] { corners[one.A], corners[one.B], corners[one.C] }).Max(corner => Math.Max(Math.Abs(corner.X), Math.Max(Math.Abs(corner.Y), Math.Abs(corner.Z))));
+        var (near, places) = (Near * most, corners);
+        // A solid that is as thin as the rounding would lose its volume. It keeps the corners of the caller.
+        if (FlatSides.Of(its, corners, near, FlatSides.Rounding * most) is { } sides && VolumeOf(corners) is var given && Math.Abs(VolumeOf(sides.Corners) - given) <= LargestChange * given)
+            (FaceOf, Faces, places, IsRough) = (sides.FaceOf, sides.Faces, sides.Corners, FlatSides.AreAlmostOne(its, sides.FaceOf, sides.Faces));
+        else
+            ((FaceOf, Faces), IsRough) = (FlatSides.Join(its, corners, near, 0), true);
+        // A triangle that was only a line has no area now.
+        var isFlat = its.ConvertAll(one => FlatSides.Twice(one, places) is var twice && twice.Length() > near * near);
+        FaceOf = [.. FaceOf.Where((_, triangle) => isFlat[triangle])];
+        Triangles = [.. its.Where((_, triangle) => isFlat[triangle]).Select(one => new[] { places[one.A], places[one.B], places[one.C] })];
+        Given = [.. its.Where((_, triangle) => isFlat[triangle]).Select(one => new[] { corners[one.A], corners[one.B], corners[one.C] })];
         var used = Triangles.SelectMany(one => one).ToList();
         (Least, Most) = (new(used.Min(corner => corner.X), used.Min(corner => corner.Y), used.Min(corner => corner.Z)), new(used.Max(corner => corner.X), used.Max(corner => corner.Y), used.Max(corner => corner.Z)));
-        (FaceOf, Faces) = FlatFaces(its.ConvertAll(one => one.Numbers), Triangles, Near * used.Max(corner => Math.Max(Math.Abs(corner.X), Math.Max(Math.Abs(corner.Y), Math.Abs(corner.Z)))));
 
         // Pyramids from the middle of the solid to each triangle. The volume of a pyramid is below 0 where the triangle looks to the middle.
         var middle = Least + (Most - Least) * 0.5;
@@ -56,36 +76,8 @@ public sealed class ClosedSolid
         (VolumeMm3, FirstMomentMm4) = (volume, moment + middle * volume);
         if (!(volume > 0 && double.IsFinite(volume)))
             throw new ArgumentException("The solid has no volume, or its surface looks into the material.", nameof(triangles));
-    }
 
-    private static Vector3D Twice(Vector3D[] corners) => (corners[1] - corners[0]).Cross(corners[2] - corners[0]);
-
-    // From the largest triangle to the smallest one: its face goes on over each edge while the next triangle is on the same plane.
-    private static (int[] FaceOf, List<FlatFace> Faces) FlatFaces(List<(int A, int B, int C)> numbers, IReadOnlyList<Vector3D[]> triangles, double near)
-    {
-        var faceOf = Enumerable.Repeat(-1, triangles.Count).ToArray();
-        var faces = new List<FlatFace>();
-        var ofEdge = numbers.SelectMany((its, triangle) => new[] { (its.A, its.B), (its.B, its.C), (its.C, its.A) }.Select(edge => (edge, triangle))).ToLookup(one => one.edge, one => one.triangle);
-        foreach (var first in Enumerable.Range(0, triangles.Count).OrderByDescending(triangle => Twice(triangles[triangle]).Length()))
-        {
-            if (faceOf[first] >= 0)
-                continue;
-            var outward = Twice(triangles[first]).Unit();
-            var face = new FlatFace(outward, outward.Dot(triangles[first][0]));
-            faceOf[first] = faces.Count;
-            var next = new Queue<int>([first]);
-            while (next.TryDequeue(out var triangle))
-            {
-                var (a, b, c) = numbers[triangle];
-                foreach (var beside in ofEdge[(b, a)].Concat(ofEdge[(c, b)]).Concat(ofEdge[(a, c)]))
-                    if (faceOf[beside] < 0 && Twice(triangles[beside]).Dot(outward) > 0 && triangles[beside].All(corner => Math.Abs(corner.Dot(outward) - face.Limit) <= near))
-                    {
-                        faceOf[beside] = faces.Count;
-                        next.Enqueue(beside);
-                    }
-            }
-            faces.Add(face);
-        }
-        return (faceOf, faces);
+        // From a corner of the solid, so that a place far from 0 costs no digits.
+        double VolumeOf(IReadOnlyList<Vector3D> of) => its.Sum(one => (of[one.A] - corners[its[0].A]).Dot((of[one.B] - corners[its[0].A]).Cross(of[one.C] - corners[its[0].A]))) / 6;
     }
 }
