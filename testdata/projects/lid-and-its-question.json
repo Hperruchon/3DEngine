@@ -1,0 +1,922 @@
+{
+  "Version": 12,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "74f62846-8f4e-4f6d-aa9c-14086a282d3f"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "74f62846-8f4e-4f6d-aa9c-14086a282d3f"
+    },
+    {
+      "Handle": {
+        "Id": "a7eb2b43-1944-4fac-8632-664aafee9c63"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "44418b46-b2df-4071-8462-8fbb77710c5b",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "a7eb2b43-1944-4fac-8632-664aafee9c63"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [
+    {
+      "Id": "76dea7c0-2b72-4c6b-be2c-7eeac3623590",
+      "Kind": "slider",
+      "ParentBodyId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+      "Parent": {
+        "Face": {
+          "FeatureId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+          "Element": "groove-x",
+          "ItemId": null
+        },
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": -51.6,
+            "Y": 0,
+            "Z": 16.26
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1
+          },
+          "Normal": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "ChildBodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+      "Child": {
+        "Face": null,
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": -51.6,
+            "Y": 0,
+            "Z": 16.26
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": -1
+          },
+          "Normal": {
+            "X": -1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "Value": {
+        "Cos": 1,
+        "Sin": 0,
+        "Distance": 0,
+        "U": 0,
+        "V": 0
+      },
+      "Limits": {
+        "Lower": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 0,
+          "U": 0,
+          "V": 0
+        },
+        "Upper": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 100,
+          "U": 0,
+          "V": 0
+        }
+      },
+      "State": "tight",
+      "Alignment": "opposite",
+      "AsPlaced": true
+    }
+  ],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Fits": [],
+  "DataSheets": [
+    {
+      "Id": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+      "Family": "material",
+      "Key": "pla-basic",
+      "Version": 1,
+      "Name": "PLA Basic",
+      "Hash": "97e3681e726dd9f16c6036958f0a526439346e7834e15e7cd3082bc9103e6bb0",
+      "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022material\u0022,\r\n  \u0022key\u0022: \u0022pla-basic\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022PLA Basic\u0022,\r\n  \u0022maker\u0022: \u0022Bambu Lab\u0022,\r\n  \u0022reference\u0022: \u0022PLA Basic V3.0\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022density\u0022,\u0022value\u0022:\u00221240\u0022,\u0022high\u0022:\u00221240\u0022,\u0022unit\u0022:\u0022kg/m3\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 1.24 g/cm3. High side: our choice, because a print has holes and is not denser than the full plastic. No low side.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022density\u0022,\u0022high\u0022:\u00221240\u0022,\u0022unit\u0022:\u0022kg/m3\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: a print has holes, so it is not denser than the full plastic (1.24 g/cm3 in the sheet of the maker). No low side: the filling decides it.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessInPlane\u0022,\u0022low\u0022:\u00222360\u0022,\u0022value\u0022:\u00222580\u0022,\u0022high\u0022:\u00222800\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2580 \u00B1 220.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessAcross\u0022,\u0022low\u0022:\u00221890\u0022,\u0022value\u0022:\u00222060\u0022,\u0022high\u0022:\u00222230\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2060 \u00B1 170.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessBending\u0022,\u0022low\u0022:\u00222360\u0022,\u0022value\u0022:\u00222750\u0022,\u0022high\u0022:\u00222910\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Bending test: 2750 \u00B1 160. The low side is the one of the tension test, 2580 - 220, because it is smaller. For a bend in the plane: across the layers the bending test gives 2370 \u00B1 150.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessBending\u0022,\u0022low\u0022:\u0022893\u0022,\u0022value\u0022:\u00221245.41\u0022,\u0022high\u0022:\u00222910\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 83.79. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. High side: the full print in the bending test of the maker, 2750 \u002B 160, because the filling can be up to 100 %.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022sideContraction\u0022,\u0022low\u0022:\u00220.37\u0022,\u0022high\u0022:\u00220.43\u0022,\u0022unit\u0022:\u00221\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the results of two directions are the two sides, Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf . Our plan does not say the filling of its bars and gives no deviation.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022sideContraction\u0022,\u0022low\u0022:\u00220.37\u0022,\u0022high\u0022:\u00220.43\u0022,\u0022unit\u0022:\u00221\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the two numbers of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf , as for a full print. No measure at 25 % filling was found.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthInPlane\u0022,\u0022low\u0022:\u002231\u0022,\u0022value\u0022:\u002235\u0022,\u0022high\u0022:\u002239\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 35 \u00B1 4. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthInPlane\u0022,\u0022low\u0022:\u002223.0\u0022,\u0022value\u0022:\u002226.24\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 0.77. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. No high side: a print with more filling is stronger. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthAcross\u0022,\u0022low\u0022:\u002228\u0022,\u0022value\u0022:\u002231\u0022,\u0022high\u0022:\u002234\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 31 \u00B1 3. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthAcross\u0022,\u0022low\u0022:\u002214.8\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.644 x 23.0, the low side in the plane. 0.644 = 30.7 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthSlip\u0022,\u0022low\u0022:\u002214.3\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.463 x 31, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthSlip\u0022,\u0022low\u0022:\u002210.6\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.463 x 23.0, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainMany\u0022,\u0022low\u0022:\u00220.465\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.42 x 31 / 2800, the low strength over the high stiffness of one tension test of the maker. 0.42 = 0.7 x 0.6 for many bends, from a guide for moulded plastics. No test of the strain of a printed PLA catch was found.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainMany\u0022,\u0022low\u0022:\u00220.465\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the limit of a full print, 0.42 x 31 / 2800. The bars with 25 % filling give 0.42 x 23.0 / 1597.6 = 0.605 %, and the smaller limit is kept.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainBreak\u0022,\u0022high\u0022:\u00223.128\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: (76 \u002B 5) / (2750 - 160), the high strength over the low stiffness of the bending test of the maker.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainBreak\u0022,\u0022high\u0022:\u00223.128\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the limit of a full print, (76 \u002B 5) / (2750 - 160). No measure at 25 % filling was found.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022softening\u0022,\u0022low\u0022:\u002254\u0022,\u0022high\u0022:\u002257\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 54 C at 1.8 MPa and 57 C at 0.45 MPa.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022useUpTo\u0022,\u0022high\u0022:\u002240\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the numbers of this sheet are for a part that stays well below its softening at 54 C.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022PLA Basic V3.0, sheet of the maker\u0022,\u0022date\u0022:\u00222026-12-24\u0022,\u0022licence\u0022:\u0022No open licence: numbers only, no text\u0022},\r\n    {\u0022title\u0022:\u0022Study of PLA bars with 25 % filling\u0022,\u0022link\u0022:\u0022https://www.mdpi.com/1996-1944/18/14/3262\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022title\u0022:\u0022Li and others, Thin-Walled Structures 199 (2024) 111800\u0022,\u0022link\u0022:\u0022https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf\u0022,\u0022date\u0022:\u00222026-12-24\u0022,\u0022licence\u0022:\u0022CC BY 4.0\u0022}\r\n  ]\r\n}\r\n",
+      "Changes": []
+    }
+  ],
+  "Motors": [],
+  "Springs": [],
+  "Transmissions": [],
+  "Motions": [],
+  "Floor": null,
+  "ContactShapes": [],
+  "Components": [],
+  "Connections": [],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [
+    {
+      "Id": "ec8829fd-435a-4104-9ed4-a4f41937e5d4",
+      "Name": "Lid of the box",
+      "Kind": "catch",
+      "BodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+      "OtherBodyId": "44418b46-b2df-4071-8462-8fbb77710c5b",
+      "ContentsMass": "0.2"
+    }
+  ],
+  "Makings": [
+    {
+      "BodyId": "44418b46-b2df-4071-8462-8fbb77710c5b",
+      "MaterialId": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+      "Filling": "full",
+      "Mass": null,
+      "MassGeometry": null,
+      "ProcessId": null,
+      "Down": null
+    },
+    {
+      "BodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+      "MaterialId": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+      "Filling": "full",
+      "Mass": null,
+      "MassGeometry": null,
+      "ProcessId": null,
+      "Down": null
+    }
+  ],
+  "Shapes": {
+    "74f62846-8f4e-4f6d-aa9c-14086a282d3f": {
+      "Box": {
+        "MinX": -51.6,
+        "MinY": -31.435,
+        "MinZ": 15,
+        "MaxX": 53.2,
+        "MaxY": 31.435,
+        "MaxZ": 17.4
+      },
+      "Mass": {
+        "Volume": 15089.666164190074,
+        "Centre": {
+          "X": 1.2015312669549312,
+          "Y": -5.492758589065462E-18,
+          "Z": 16.191517373637875
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 508,
+        "Hash": "32133b60a35ea335857c09c4e58ce85e7f60af9ce767f230c29c67508a57ac10"
+      }
+    },
+    "a7eb2b43-1944-4fac-8632-664aafee9c63": {
+      "Box": {
+        "MinX": -53.2,
+        "MinY": -33.2,
+        "MinZ": -17.4,
+        "MaxX": 53.2,
+        "MaxY": 33.2,
+        "MaxZ": 19.92
+      },
+      "Mass": {
+        "Volume": 52119.696,
+        "Centre": {
+          "X": -0.718896398781758,
+          "Y": 0,
+          "Z": -4.168403419697612
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 92,
+        "Hash": "6389e0b3e31a41bef29bb5e260e1f53570961847be9abc8d3f07c94c0c835985"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "44418b46-b2df-4071-8462-8fbb77710c5b",
+          "Kind": "Box"
+        },
+        "Mirrored": false
+      },
+      {
+        "BodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [
+      {
+        "Id": "76dea7c0-2b72-4c6b-be2c-7eeac3623590",
+        "Kind": "slider",
+        "ParentBodyId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+        "Parent": {
+          "Face": {
+            "FeatureId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+            "Element": "groove-x",
+            "ItemId": null
+          },
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": -51.6,
+              "Y": 0,
+              "Z": 16.26
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": 1
+            },
+            "Normal": {
+              "X": 1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "ChildBodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+        "Child": {
+          "Face": null,
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": -51.6,
+              "Y": 0,
+              "Z": 16.26
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": -1
+            },
+            "Normal": {
+              "X": -1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "Value": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 0,
+          "U": 0,
+          "V": 0
+        },
+        "Limits": {
+          "Lower": {
+            "Cos": 1,
+            "Sin": 0,
+            "Distance": 0,
+            "U": 0,
+            "V": 0
+          },
+          "Upper": {
+            "Cos": 1,
+            "Sin": 0,
+            "Distance": 100,
+            "U": 0,
+            "V": 0
+          }
+        },
+        "State": "tight",
+        "Alignment": "opposite",
+        "AsPlaced": true
+      }
+    ],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": [
+      {
+        "Sheet": {
+          "Id": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+          "Family": "material",
+          "Key": "pla-basic",
+          "Version": 1,
+          "Name": "PLA Basic",
+          "Hash": "97e3681e726dd9f16c6036958f0a526439346e7834e15e7cd3082bc9103e6bb0",
+          "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022material\u0022,\r\n  \u0022key\u0022: \u0022pla-basic\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022PLA Basic\u0022,\r\n  \u0022maker\u0022: \u0022Bambu Lab\u0022,\r\n  \u0022reference\u0022: \u0022PLA Basic V3.0\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022density\u0022,\u0022value\u0022:\u00221240\u0022,\u0022high\u0022:\u00221240\u0022,\u0022unit\u0022:\u0022kg/m3\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 1.24 g/cm3. High side: our choice, because a print has holes and is not denser than the full plastic. No low side.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022density\u0022,\u0022high\u0022:\u00221240\u0022,\u0022unit\u0022:\u0022kg/m3\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: a print has holes, so it is not denser than the full plastic (1.24 g/cm3 in the sheet of the maker). No low side: the filling decides it.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessInPlane\u0022,\u0022low\u0022:\u00222360\u0022,\u0022value\u0022:\u00222580\u0022,\u0022high\u0022:\u00222800\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2580 \u00B1 220.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessAcross\u0022,\u0022low\u0022:\u00221890\u0022,\u0022value\u0022:\u00222060\u0022,\u0022high\u0022:\u00222230\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2060 \u00B1 170.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessBending\u0022,\u0022low\u0022:\u00222360\u0022,\u0022value\u0022:\u00222750\u0022,\u0022high\u0022:\u00222910\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Bending test: 2750 \u00B1 160. The low side is the one of the tension test, 2580 - 220, because it is smaller. For a bend in the plane: across the layers the bending test gives 2370 \u00B1 150.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022stiffnessBending\u0022,\u0022low\u0022:\u0022893\u0022,\u0022value\u0022:\u00221245.41\u0022,\u0022high\u0022:\u00222910\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 83.79. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. High side: the full print in the bending test of the maker, 2750 \u002B 160, because the filling can be up to 100 %.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022sideContraction\u0022,\u0022low\u0022:\u00220.37\u0022,\u0022high\u0022:\u00220.43\u0022,\u0022unit\u0022:\u00221\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the results of two directions are the two sides, Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf . Our plan does not say the filling of its bars and gives no deviation.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022sideContraction\u0022,\u0022low\u0022:\u00220.37\u0022,\u0022high\u0022:\u00220.43\u0022,\u0022unit\u0022:\u00221\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the two numbers of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf , as for a full print. No measure at 25 % filling was found.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthInPlane\u0022,\u0022low\u0022:\u002231\u0022,\u0022value\u0022:\u002235\u0022,\u0022high\u0022:\u002239\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 35 \u00B1 4. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthInPlane\u0022,\u0022low\u0022:\u002223.0\u0022,\u0022value\u0022:\u002226.24\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 0.77. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. No high side: a print with more filling is stronger. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthAcross\u0022,\u0022low\u0022:\u002228\u0022,\u0022value\u0022:\u002231\u0022,\u0022high\u0022:\u002234\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 31 \u00B1 3. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthAcross\u0022,\u0022low\u0022:\u002214.8\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.644 x 23.0, the low side in the plane. 0.644 = 30.7 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthSlip\u0022,\u0022low\u0022:\u002214.3\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.463 x 31, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strengthSlip\u0022,\u0022low\u0022:\u002210.6\u0022,\u0022unit\u0022:\u0022MPa\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.463 x 23.0, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainMany\u0022,\u0022low\u0022:\u00220.465\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: 0.42 x 31 / 2800, the low strength over the high stiffness of one tension test of the maker. 0.42 = 0.7 x 0.6 for many bends, from a guide for moulded plastics. No test of the strain of a printed PLA catch was found.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainMany\u0022,\u0022low\u0022:\u00220.465\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the limit of a full print, 0.42 x 31 / 2800. The bars with 25 % filling give 0.42 x 23.0 / 1597.6 = 0.605 %, and the smaller limit is kept.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainBreak\u0022,\u0022high\u0022:\u00223.128\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022full\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: (76 \u002B 5) / (2750 - 160), the high strength over the low stiffness of the bending test of the maker.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022strainBreak\u0022,\u0022high\u0022:\u00223.128\u0022,\u0022unit\u0022:\u0022%\u0022,\u0022condition\u0022:\u0022part\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the limit of a full print, (76 \u002B 5) / (2750 - 160). No measure at 25 % filling was found.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022softening\u0022,\u0022low\u0022:\u002254\u0022,\u0022high\u0022:\u002257\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 54 C at 1.8 MPa and 57 C at 0.45 MPa.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022useUpTo\u0022,\u0022high\u0022:\u002240\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022chosen\u0022,\u0022source\u0022:\u0022Our choice: the numbers of this sheet are for a part that stays well below its softening at 54 C.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022PLA Basic V3.0, sheet of the maker\u0022,\u0022date\u0022:\u00222026-12-24\u0022,\u0022licence\u0022:\u0022No open licence: numbers only, no text\u0022},\r\n    {\u0022title\u0022:\u0022Study of PLA bars with 25 % filling\u0022,\u0022link\u0022:\u0022https://www.mdpi.com/1996-1944/18/14/3262\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022title\u0022:\u0022Li and others, Thin-Walled Structures 199 (2024) 111800\u0022,\u0022link\u0022:\u0022https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf\u0022,\u0022date\u0022:\u00222026-12-24\u0022,\u0022licence\u0022:\u0022CC BY 4.0\u0022}\r\n  ]\r\n}\r\n",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "density",
+            "Value": "1240",
+            "Low": null,
+            "High": "1240",
+            "Text": null,
+            "Unit": "kg/m3",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 1.24 g/cm3. High side: our choice, because a print has holes and is not denser than the full plastic. No low side.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "density",
+            "Value": null,
+            "Low": null,
+            "High": "1240",
+            "Text": null,
+            "Unit": "kg/m3",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: a print has holes, so it is not denser than the full plastic (1.24 g/cm3 in the sheet of the maker). No low side: the filling decides it.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "sideContraction",
+            "Value": null,
+            "Low": "0.37",
+            "High": "0.43",
+            "Text": null,
+            "Unit": "1",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: the results of two directions are the two sides, Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf . Our plan does not say the filling of its bars and gives no deviation.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "sideContraction",
+            "Value": null,
+            "Low": "0.37",
+            "High": "0.43",
+            "Text": null,
+            "Unit": "1",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: the two numbers of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf , as for a full print. No measure at 25 % filling was found.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "softening",
+            "Value": null,
+            "Low": "54",
+            "High": "57",
+            "Text": null,
+            "Unit": "C",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 54 C at 1.8 MPa and 57 C at 0.45 MPa.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessAcross",
+            "Value": "2060",
+            "Low": "1890",
+            "High": "2230",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2060 \u00B1 170.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessBending",
+            "Value": "2750",
+            "Low": "2360",
+            "High": "2910",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Bending test: 2750 \u00B1 160. The low side is the one of the tension test, 2580 - 220, because it is smaller. For a bend in the plane: across the layers the bending test gives 2370 \u00B1 150.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessBending",
+            "Value": "1245.41",
+            "Low": "893",
+            "High": "2910",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "published",
+            "Source": "https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 83.79. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. High side: the full print in the bending test of the maker, 2750 \u002B 160, because the filling can be up to 100 %.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessInPlane",
+            "Value": "2580",
+            "Low": "2360",
+            "High": "2800",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2580 \u00B1 220.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainBreak",
+            "Value": null,
+            "Low": null,
+            "High": "3.128",
+            "Text": null,
+            "Unit": "%",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: (76 \u002B 5) / (2750 - 160), the high strength over the low stiffness of the bending test of the maker.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainBreak",
+            "Value": null,
+            "Low": null,
+            "High": "3.128",
+            "Text": null,
+            "Unit": "%",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: the limit of a full print, (76 \u002B 5) / (2750 - 160). No measure at 25 % filling was found.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainMany",
+            "Value": null,
+            "Low": "0.465",
+            "High": null,
+            "Text": null,
+            "Unit": "%",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: 0.42 x 31 / 2800, the low strength over the high stiffness of one tension test of the maker. 0.42 = 0.7 x 0.6 for many bends, from a guide for moulded plastics. No test of the strain of a printed PLA catch was found.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainMany",
+            "Value": null,
+            "Low": "0.465",
+            "High": null,
+            "Text": null,
+            "Unit": "%",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: the limit of a full print, 0.42 x 31 / 2800. The bars with 25 % filling give 0.42 x 23.0 / 1597.6 = 0.605 %, and the smaller limit is kept.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthAcross",
+            "Value": "31",
+            "Low": "28",
+            "High": "34",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 31 \u00B1 3. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthAcross",
+            "Value": null,
+            "Low": "14.8",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: 0.644 x 23.0, the low side in the plane. 0.644 = 30.7 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthInPlane",
+            "Value": "35",
+            "Low": "31",
+            "High": "39",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 35 \u00B1 4. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthInPlane",
+            "Value": "26.24",
+            "Low": "23.0",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "published",
+            "Source": "https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 0.77. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. No high side: a print with more filling is stronger. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthSlip",
+            "Value": null,
+            "Low": "14.3",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: 0.463 x 31, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthSlip",
+            "Value": null,
+            "Low": "10.6",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: 0.463 x 23.0, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "useUpTo",
+            "Value": null,
+            "Low": null,
+            "High": "40",
+            "Text": null,
+            "Unit": "C",
+            "Condition": null,
+            "State": "chosen",
+            "Source": "Our choice: the numbers of this sheet are for a part that stays well below its softening at 54 C.",
+            "Date": "2026-12-24"
+          }
+        ]
+      }
+    ]
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+        "MaterialId": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+        "Filling": "full",
+        "FromBodyId": "a7eb2b43-1944-4fac-8632-664aafee9c63",
+        "Condition": "full",
+        "Missing": null,
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+        "MaterialId": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+        "Filling": "full",
+        "FromBodyId": "74f62846-8f4e-4f6d-aa9c-14086a282d3f",
+        "Condition": "full",
+        "Missing": null,
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [
+      {
+        "SheetId": "0815ad8d-0fa7-4e20-8ec7-241f053880ec",
+        "Key": "pla-basic",
+        "Version": 1,
+        "Name": "PLA Basic",
+        "Values": [
+          {
+            "Key": "density",
+            "Value": "1240",
+            "Low": null,
+            "High": "1240",
+            "Text": null,
+            "Unit": "kg/m3",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 1.24 g/cm3. High side: our choice, because a print has holes and is not denser than the full plastic. No low side.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "density",
+            "Value": null,
+            "Low": null,
+            "High": "1240",
+            "Text": null,
+            "Unit": "kg/m3",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: a print has holes, so it is not denser than the full plastic (1.24 g/cm3 in the sheet of the maker). No low side: the filling decides it.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "sideContraction",
+            "Value": null,
+            "Low": "0.37",
+            "High": "0.43",
+            "Text": null,
+            "Unit": "1",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: the results of two directions are the two sides, Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf . Our plan does not say the filling of its bars and gives no deviation.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "sideContraction",
+            "Value": null,
+            "Low": "0.37",
+            "High": "0.43",
+            "Text": null,
+            "Unit": "1",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: the two numbers of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf , as for a full print. No measure at 25 % filling was found.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "softening",
+            "Value": null,
+            "Low": "54",
+            "High": "57",
+            "Text": null,
+            "Unit": "C",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. 54 C at 1.8 MPa and 57 C at 0.45 MPa.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessAcross",
+            "Value": "2060",
+            "Low": "1890",
+            "High": "2230",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2060 \u00B1 170.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessBending",
+            "Value": "2750",
+            "Low": "2360",
+            "High": "2910",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Bending test: 2750 \u00B1 160. The low side is the one of the tension test, 2580 - 220, because it is smaller. For a bend in the plane: across the layers the bending test gives 2370 \u00B1 150.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessBending",
+            "Value": "1245.41",
+            "Low": "893",
+            "High": "2910",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "published",
+            "Source": "https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 83.79. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. High side: the full print in the bending test of the maker, 2750 \u002B 160, because the filling can be up to 100 %.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "stiffnessInPlane",
+            "Value": "2580",
+            "Low": "2360",
+            "High": "2800",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 2580 \u00B1 220.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainBreak",
+            "Value": null,
+            "Low": null,
+            "High": "3.128",
+            "Text": null,
+            "Unit": "%",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: (76 \u002B 5) / (2750 - 160), the high strength over the low stiffness of the bending test of the maker.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainBreak",
+            "Value": null,
+            "Low": null,
+            "High": "3.128",
+            "Text": null,
+            "Unit": "%",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: the limit of a full print, (76 \u002B 5) / (2750 - 160). No measure at 25 % filling was found.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainMany",
+            "Value": null,
+            "Low": "0.465",
+            "High": null,
+            "Text": null,
+            "Unit": "%",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: 0.42 x 31 / 2800, the low strength over the high stiffness of one tension test of the maker. 0.42 = 0.7 x 0.6 for many bends, from a guide for moulded plastics. No test of the strain of a printed PLA catch was found.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strainMany",
+            "Value": null,
+            "Low": "0.465",
+            "High": null,
+            "Text": null,
+            "Unit": "%",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: the limit of a full print, 0.42 x 31 / 2800. The bars with 25 % filling give 0.42 x 23.0 / 1597.6 = 0.605 %, and the smaller limit is kept.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthAcross",
+            "Value": "31",
+            "Low": "28",
+            "High": "34",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 31 \u00B1 3. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthAcross",
+            "Value": null,
+            "Low": "14.8",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: 0.644 x 23.0, the low side in the plane. 0.644 = 30.7 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthInPlane",
+            "Value": "35",
+            "Low": "31",
+            "High": "39",
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "sheet",
+            "Source": "PLA Basic V3.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its \u00B1 means. Tension test: 35 \u00B1 4. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthInPlane",
+            "Value": "26.24",
+            "Low": "23.0",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "published",
+            "Source": "https://www.mdpi.com/1996-1944/18/14/3262 : 25 % filling, 2 walls, layer 0.2, n 5, deviation 0.77. The low side is the mean - 4.203 x the deviation, for 95 % of the parts with 95 % confidence. No high side: a print with more filling is stronger. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthSlip",
+            "Value": null,
+            "Low": "14.3",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "full",
+            "State": "chosen",
+            "Source": "Our choice: 0.463 x 31, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "strengthSlip",
+            "Value": null,
+            "Low": "10.6",
+            "High": null,
+            "Text": null,
+            "Unit": "MPa",
+            "Condition": "part",
+            "State": "chosen",
+            "Source": "Our choice: 0.463 x 23.0, the low side in the plane. 0.463 = 22.1 / 47.7 is the ratio of Li and others 2024, https://opus.lib.uts.edu.au/bitstream/10453/186075/2/1-s2.0-S026382312400243X-main.pdf. Before the factor 0.66 for a low strength of a printed part.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "useUpTo",
+            "Value": null,
+            "Low": null,
+            "High": "40",
+            "Text": null,
+            "Unit": "C",
+            "Condition": null,
+            "State": "chosen",
+            "Source": "Our choice: the numbers of this sheet are for a part that stays well below its softening at 54 C.",
+            "Date": "2026-12-24"
+          }
+        ]
+      }
+    ],
+    "Processes": []
+  }
+}

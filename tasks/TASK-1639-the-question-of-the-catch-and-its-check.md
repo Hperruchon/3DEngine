@@ -1,11 +1,11 @@
 ---
 id: 1639
 title: A project keeps the question of a catch, and the check says if the catch holds
-status: Active
+status: Done
 phase: B5.6
 opened: 2026-12-26
 depends-on: [1635]
-governed-by: [0004, 0007, 0008, 0012, 0013, 0016, 0018, 0019, 0021, 0028, 0029, 0031, 0033, 0037, 0045, 0060, 0072, 0083, 0089, 0112, 0114, 0127, 0129, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0188, 0190, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0227, 0231, 0232, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0288, 0289, 0290, 0291, 0292, 0297, 0298, 0299, 0301, 0302, 0304, 0307, 0401, 0404, 0405, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0613, 0616, 0618, 0800, 0801, 0805, 0807, 0808, 0810, 0812, 0813, 0814]
+governed-by: [0004, 0007, 0008, 0012, 0013, 0016, 0018, 0019, 0021, 0028, 0029, 0031, 0033, 0037, 0045, 0060, 0072, 0083, 0089, 0112, 0114, 0127, 0129, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0188, 0190, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0211, 0215, 0220, 0223, 0226, 0227, 0231, 0232, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0288, 0289, 0290, 0291, 0292, 0297, 0298, 0299, 0301, 0302, 0304, 0307, 0401, 0404, 0405, 0406, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0613, 0616, 0618, 0800, 0801, 0805, 0807, 0808, 0810, 0812, 0813, 0814]
 writes:
   create:
     - Design.Contracts/Strength/StrengthCheckRecord.cs
@@ -29,6 +29,8 @@ writes:
     - Design.Tests/Lids/StrengthCheckCommandTests.cs
     - docs/adr/0814-the-question-of-the-catch-and-its-check.md
     - tasks/TASK-1639-the-question-of-the-catch-and-its-check.md
+    - testdata/projects/lid-and-its-question.3de
+    - testdata/projects/lid-and-its-question.json
   modify:
     - Client.App/StepTexts.cs
     - Client.App/Texts/ReasonTexts.cs
@@ -43,6 +45,7 @@ writes:
     - Design.Core/Queries/LidCatch.cs
     - Design.Mechanics/Bars/Catch.cs
     - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - Design.Tests/Http/EventPayloadSchemaTests.cs
     - Design.Tests/Mechanics/CatchTests.cs
     - Design.Tests/Mechanics/MotionInputsTests.cs
@@ -50,6 +53,7 @@ writes:
     - Design.Tests/Objects/ObjectFileTests.cs
     - Design.Tests/Persistence/DocumentFileTests.cs
     - Design.Tests/Persistence/OldProjectContent.cs
+    - Design.Tests/Persistence/OldProjectTests.cs
     - Design.Tests/Queries/BodyWithAFaultTests.cs
     - docs/CURRENT-STATE.md
     - docs/adr/README.md
@@ -65,9 +69,29 @@ writes:
     - docs/register.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
+    - testdata/projects/README.md
   forbid:
     - Design.Tests/Mechanics/Cases/**
-    - testdata/**
+    - testdata/projects/.gitattributes
+    - testdata/projects/assembly-of-bodies.3de
+    - testdata/projects/assembly-of-bodies.json
+    - testdata/projects/bookcase-modules.3de
+    - testdata/projects/bookcase-modules.json
+    - testdata/projects/bookcase.3de
+    - testdata/projects/bookcase.json
+    - testdata/projects/lamp.3de
+    - testdata/projects/lamp.json
+    - testdata/projects/machine-and-electrics.3de
+    - testdata/projects/machine-and-electrics.json
+    - testdata/projects/part-references.3de
+    - testdata/projects/part-references.json
+    - testdata/projects/shapes.3de
+    - testdata/projects/shapes.json
+    - testdata/projects/sketches-and-sheets.3de
+    - testdata/projects/sketches-and-sheets.json
+    - testdata/projects/undo-and-faults.3de
+    - testdata/projects/undo-and-faults.json
+    - testdata/stl/**
 ---
 
 # TASK-1639 — A project keeps the question of a catch, and the check says if the catch holds
@@ -105,10 +129,12 @@ A person or an agent saves the question "does the catch hold" and gets one of th
   the material for the filling of the print comes before a value with no condition.
 - 2026-12-26 — Second look: no false "good" and one lost answer, corrected. The notch of the finger behind the arms of a shorter lid (98, 90 and 80 mm) takes no word away. The softness
   with this notch, against the law: 1.571 and 1.624 for box 1, 1.293 and 1.327 at L/t 17.2, 2.064 and 2.100 at 6.25. No agent read this last correction.
+- 2026-12-26 — P0.515 came to the main branch: each kind of record needs a kept project. `lid-and-its-question` holds the new kind.
+  The block "forbid" had the whole folder `testdata`. It now names each older file, and none of them changed.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.755
 
 ## Method
 

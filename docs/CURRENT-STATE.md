@@ -1338,3 +1338,23 @@ test reads the commands in the code, so a new command with no text fails.
 Not verified: a finger on a real phone, and Linux and macOS. No other agent reviewed the change: it changes no calculation (ADR-0614).
 
 New tests: 17, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.755 — A project keeps the question of a catch, and the check says if the lid holds (B5.6, TASK-1639)
+
+A project keeps the question "does the catch hold" with `AddStrengthCheck`, `SetStrengthCheck` and `RemoveStrengthCheck` (ADR-0814). `GetStrengthChecks` lists the
+questions. `CheckCatch` finds the arms, the hooks and the bumps on the two solids, and gives a word with its reason to each line: the lid falls, a hand opens it, the
+arms break, the gap, the things on the lid. The word is kept, and it is out of date after a change of each value that the check reads.
+
+No material gives "not verified", and no filling gives "it depends". A cut arm, a slot behind the arms, a hook under 1.2 mm and a bump that is gone are never "good".
+The factor 1.3 of the round stays: two calculations say that it is the high side (R-0701).
+
+Limits. The check knows the catch with two equal arms only. The clip is B5.10. The card in the window and the tilt are B5.7. The softness of the held end is a calculation in
+the plane of the lid, because the grooves hold the lid.
+
+Proofs, on Windows only. The numbers of box 1 agree with `objects.md`, section 3.4. Five planted faults on the word are caught. A kept project,
+`lid-and-its-question`, holds the new kind of record, and the older ones open with the same bytes. Another agent accepts ADR-0814 after two looks. No agent read the last
+correction: the notch of the finger behind the arms of a shorter lid takes no word away (98, 90 and 80 mm).
+
+Not verified: the phone, the two other systems, and a printed lid.
+
+New tests: 28 (one opens the new kept project in the window test of B2.18). New diagnostic codes: E-STRENGTH-ID-IN-USE, E-STRENGTH-INVALID, E-STRENGTH-NOT-FOUND. Open entries: R-0701. Open findings: none.
