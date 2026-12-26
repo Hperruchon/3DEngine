@@ -1980,7 +1980,7 @@ Each one is now `not-verified`.
 Proofs, on Windows only: the case MOT-38, `CheckMotionTests` and `ComponentSheetTests`. Missing: a stepper on a floor, in `CheckStance` and in its circuit, and the resonance.
 New tests: 12. New diagnostic codes: none. Open findings: none.
 
-## v0.804 — A block becomes a box by its inside sizes (B4.4, TASK-0690)
+## v0.805 — A block becomes a box by its inside sizes (B4.4, TASK-0690)
 
 `SetHollow` changes the wall, the open faces and the part that stays of a `HollowBody` step (ADR-0314). « Vider » is one card for the create and the change:
 three inside sizes, the wall, « du dehors » or « du dedans ». A tap on a side opens it or closes it. 100, 60, 30 with a wall of 2 give 104 x 64 x 32 outside.
@@ -1991,7 +1991,7 @@ Proofs, on Windows only: `hollow.json`, a chain of changes against a new hollow,
 Two looks of a reviewer at `SetHollow`. Missing: a hollow with holes, and one wall of another thickness.
 New tests: 33. New diagnostic codes: none. Open entries: none new.
 
-## v0.805 — One tap rounds one edge (B3.4, TASK-0691)
+## v0.806 — One tap rounds one edge (B3.4, TASK-0691)
 
 « Arrondir » is in the bar and on the ring (key A), with one card for a round and a bevel. A tap on an edge adds it to the step, and a tap on a chosen edge takes it out.
 « Tout le tour » takes the outline of the side in the hand, and « Les 4 coins » the four standing edges. At a round corner the card tells that the line comes too.
@@ -2001,7 +2001,7 @@ Proofs, on Windows only: RND-31, 57, 58, 59 and 60 through the window (`RoundToo
 Missing: the handle that a person pulls for the size, and an edge that is not straight.
 New tests: 12. New diagnostic codes: none. Open entries: none new.
 
-## v0.806 — The wiring in the window (S5.8, TASK-1678)
+## v0.807 — The wiring in the window (S5.8, TASK-1678)
 
 The tool « Câbler » of the space « Assembler » adds an electric part from the library, puts its body in the scene, connects two pins, takes the length of a wire, and confirms the order of the pins of a plug.
 Each part and each wire has its word, with the worst reason first. A wire holds also what its two ends say. The window calculates nothing.
@@ -2010,7 +2010,7 @@ Proofs, on Windows only: case 2 and a circuit that is good, each by hand in the 
 
 New tests: 7. New diagnostic codes: none. Open findings: none.
 
-## v0.807 — The wiring on the phone (S5.9, TASK-1679)
+## v0.808 — The wiring on the phone (S5.9, TASK-1679)
 
 Five touches and no drag make a wire at 360 x 640: a part, its pin, the other part, its pin, « Créer ». Each target has 48 units. The view moves up when the tool opens, so its sheet hides no part.
 
@@ -2018,7 +2018,7 @@ Proofs, on Windows only: `PhoneTargetTests`. Not tried on the real phone.
 
 New tests: 1. New diagnostic codes: none. Open findings: none.
 
-## v0.808 — The word "good" for a machine that stands on the floor (S7.21, TASK-1676)
+## v0.809 — The word "good" for a machine that stands on the floor (S7.21, TASK-1676)
 
 `CheckMotion` can say "good" for a machine that nobody holds and that stands on the floor, and gives the friction that it needs. The lowest friction, both ends of each value with a range,
 and a start 0.1 mm higher and turned by 0.1 degrees must all stand (ADR-0839). A shock has a force from a lowest one to a highest one, and its word is "it depends".
@@ -2026,3 +2026,11 @@ A walk, several feet, a held machine, and the bounces and the orders of the shoc
 Limits: a narrow machine, or a small one that moves a heavy arm far, is "it depends" also when it stands well. A factor 2 on the energy of the start is a choice.
 Proofs, on Windows only: the closed forms, two planted faults, and a review that found eight faults in the proofs, each one now corrected.
 New tests: 8. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.810 — The fourth codebase review of 2026-12-26 is a record (P0.531, TASK-1680)
+
+`docs/reviews/2026-12-26-d-codebase-review.md` examines `8f4c46ff..92939fea`, 43 entries. The reading found no false "good" and no old project with another design. Open: 8 medium and 15 low.
+Fixed: E296, V257, V263. New, both low: the last calculation of a motion can have an error above its margin (E307, known since v0.767), and the card of a row replaces the change of an agent (V264).
+S8.10 must show that the worst stress is at an instant that `PartForces` keeps. S5.10 corrects E294 first. The register has 11 open entries. The app does not change.
+
+Not verified: no example, no app and no phone ran. No run of `main` was read. New tests: 0. New diagnostic codes: none. Open entries: none. Open findings: the list is in the review.
