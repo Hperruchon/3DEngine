@@ -52,4 +52,4 @@ Status: Active
 
 ## Method
 Second way of the tests: the effort of one leg by hand, and the closed form of a slide.
-Self-review: read the diff of each file before the commit.
+Self-review: read the diff of each file before the commit. The governance tests found a line of ADR-0843 with two test files: it names one now.

@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0839']
 amended-by: []
-enforced-by: Design.Tests/Mechanics/GroundFrictionsTests.cs, Design.Tests/Mechanics/CheckMotionGroundTests.cs
+enforced-by: Design.Tests/Mechanics/CheckMotionGroundTests.cs
 notes: Row S7.22, TASK-1683. Another agent reviews it, because it makes a "good" possible (ADR-0824).
 ---
 
