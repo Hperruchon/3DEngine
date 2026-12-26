@@ -1,7 +1,7 @@
 ---
 id: 1662
 title: The 60 runs of a machine on its floor
-status: Active
+status: Done
 phase: S7.19
 opened: 2026-12-26
 depends-on: [1652]
@@ -46,6 +46,7 @@ The stops, the losses of a transmission, the springs, the rotors, the ranges of 
 - 2026-12-26: the review. No false "good". Corrected, each with its test: a false "refused" with a range of mass, a weak motor above the floor, the motors when the ground has no numbers, a limb that its motor lowers.
 
 ## Outcome
+Status: Done · the commit that closes this task · v0.786
 
 ## Method
 Mechanical: an own calculation of a ball that rolls, on 14 random machines at two times, gives the same word each time.
