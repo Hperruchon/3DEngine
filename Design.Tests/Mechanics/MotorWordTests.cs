@@ -264,6 +264,23 @@ public class MotorWordTests
         Assert.Equal(Verdict.NotVerified, (follow with { Status = ValueState.Unconfirmed }).Word(gap, accepted));
     }
 
+    // E307: the brake of a late arm starts at the limit of a step, and at the same instant with half steps. So the last change is small and the lag is false by 1.6 and 2 margins.
+    // The calculated lag of the first arm is too large and the one of the second is too small. Real is the lag of 16 times more steps. A limit between the two decides nothing.
+    [Theory]
+    [InlineData(0.045052543404, 5.64988695375174, 1.13716e-5, -93, -128, 0.1269760571, 0.0243486)]
+    [InlineData(0.0448526810416452, 7.122340517509325, 4.591729673279762e-06, -32, 46, 0.16656877240937612, 0.2520765)]
+    public void A_Limit_Between_The_Real_Lag_And_The_Calculated_One_Decides_Nothing(double stall, double free, double rotor, double from, double to, double time, double real)
+    {
+        var part = new BodyMass(0.1, new(0.05, 0, 0), new(0, 0, 0.1 * (0.1 * 0.1 + 0.02 * 0.02) / 12, 0, 0, 0));
+        var motion = new MotionStep(Row(new(0, 9.81, 0), (JointKind.Pivot, At(0), new(part, ValueState.Typed))), [], [],
+            motors: [new(0, new(rotor, 1e-9), SpeedLine.Of(stall, free), JointOrder.Hold(from * SineCosine.Degree).GoTo(to * SineCosine.Degree, time), ValueState.Typed)]);
+        var follow = FollowedOrder.Of(motion, OutsideTimes.None, Start([from * SineCosine.Degree]), time, 1e-4).Motors![0]! with { Share = 0.5 };
+
+        Assert.InRange(Math.Abs(follow.LagAtEnds - real), 1.5e-4, follow.Near);
+        Verdict[] words = [.. new[] { real - 0.01, real, (real + follow.LagAtEnds) / 2, follow.LagAtEnds, real + 0.01 }.Select(gap => follow.Word(gap, 10))];
+        Assert.Equal([Verdict.Refused, Verdict.Depends, Verdict.Depends, Verdict.Depends, Verdict.Good], words);
+    }
+
     // The error of a motion that settles at once is 0, and a rounding is still not a lag.
     [Fact]
     public void A_Rounding_Is_Not_A_Lag() =>

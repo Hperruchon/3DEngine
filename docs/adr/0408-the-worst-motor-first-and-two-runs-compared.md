@@ -62,3 +62,5 @@ Next: S3.9 and S4.4 show the first line on the card. S6.1 compares two kept test
 ## History
 
 - 2026-12-26 · TASK-0823 · Written.
+- 2026-12-26 · TASK-1686 · The false last calculation is corrected, on the safe side. More than one small change does not help: the known machine has five. One more run with other instants
+  gives the possible error, and the line shows this error in place of the last change. So the band of "depends" at a limit is wider.

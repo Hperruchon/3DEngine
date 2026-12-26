@@ -95,17 +95,24 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
 
     // The review of S4.3: the arm arrives 5.94 degrees late, and the function permits 5.935. The first calculation, which is less exact, puts the lag of the strongest run at 0.103676 rad
     // with a change of 0.0000045, and the exact one at 0.103540, below the limit of 0.103585. So "refused" is false.
+    // The second arm is the one of E307: also its exact calculation was false, by 1.6 times its margin.
     [Theory]
     [InlineData("5.934", "depends")]
     [InlineData("5.936", "depends")]
     [InlineData("2", "refused")]
-    public async Task A_Less_Exact_Calculation_Does_Not_Refuse_Near_The_Limit(string permitted, string word)
+    [InlineData("1.3960", "depends", true)]
+    [InlineData("1.3980", "depends", true)]
+    [InlineData("1.4000", "depends", true)]
+    [InlineData("1", "refused", true)]
+    public async Task A_Less_Exact_Calculation_Does_Not_Refuse_Near_The_Limit(string permitted, string word, bool second = false)
     {
+        var (stall, speed, rotor, from, time) = second
+            ? ("0.04095685764", "49.04767836", "0.0000113716", "-93", "0.1269760571") : ("0.0406370273", "45.0321685", "0.00001286", "-91", "0.12768604");
         var project = new MachineReaderTests.Project();
         var trunk = await project.Box((-10, -10, -10), (20, 20, 20));
         var pivot = await project.Join(JointRecord.Pivot, trunk, "+y", await project.Box((0, 10, -10), (100, 20, 20), "100"));
-        await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", CheckMotionTests.Motor("0.0406370273", "45.0321685", "1/min", "5", "0.00001286")), JointId = pivot }, "motorId");
-        var orders = $$"""[{"do":"start","axis":"joint:{{pivot}}","at":"-91","unit":"deg"},{"do":"moveTo","axis":"joint:{{pivot}}","to":"-128","unit":"deg","in":"0.12768604"}]""";
+        await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", CheckMotionTests.Motor(stall, speed, "1/min", "5", rotor)), JointId = pivot }, "motorId");
+        var orders = $$"""[{"do":"start","axis":"joint:{{pivot}}","at":"{{from}}","unit":"deg"},{"do":"moveTo","axis":"joint:{{pivot}}","to":"-128","unit":"deg","in":"{{time}}"}]""";
         Assert.Equal(word, Verdicts.Token(Motors(await Check(project, await Hold(project, trunk, orders, permitted, 10)))[0].Verdict));
     }
 

@@ -8,13 +8,18 @@ namespace Design.Mechanics.Motors;
 // LargestLag  the largest gap to the wanted place.
 // LagAtEnds   the largest gap at the planned end of a move.
 // StuckAtEnds the largest gap at the planned end of a move when the motor is at its limit then: it gives all that it has, and its part is not there.
-// Error       the error of these gaps.
+// Error       the error of these gaps, 10 times smaller than what the word leaves to a limit: the last change, a part of the gap to a run with other steps, and never less
+//             than a part of the margin.
 // Share       how much of the motor the order asks: see MotorLoad. Null: nobody knows it.
 // Status      the weakest state of the numbers of the motion: the masses, the forces, the motors.
 public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double StuckAtEnds, double Error, double? Share, ValueState Status)
 {
     // A limit decides nothing when a number is nearer to it than this many times the error.
     private const double Errors = 10;
+
+    // Of 650 random machines against 16 times more steps, 12 had an error above 2 margins. The gap to the run with other steps, 5 times, covers 11 of them (E307).
+    private const double PartOfApart = 0.5;
+    private const double PartOfMargin = 0.2;
 
     // Nearer than this to the limit of the motor, the motor is at its limit.
     private const double AtLimit = 1e-6;
@@ -24,6 +29,9 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
     // A lag below this, in rad or m, is a rounding.
     private const double NoLag = 1e-9;
 
+    // Nearer than this to a limit, the word is "depends".
+    public double Near => Math.Max(Errors * Error, NoLag);
+
     // The word of this run alone.
     //
     // gap       the largest gap that the function permits at the end of a move, or null: the project has none.
@@ -32,16 +40,15 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
     {
         if (Status <= ValueState.Unconfirmed || Share is not { } share || !double.IsFinite(LargestLag + LagAtEnds + StuckAtEnds + Error) || double.IsNaN(share))
             return Verdict.NotVerified;
-        var near = Math.Max(Errors * Error, NoLag);
-        if ((gap is { } most ? LagAtEnds > most + near : StuckAtEnds > near) || LargestLag > accepted + near)
+        if ((gap is { } most ? LagAtEnds > most + Near : StuckAtEnds > Near) || LargestLag > accepted + Near)
             return Verdict.Refused;
         // A supposed number, just at a limit, or a lag that waits for a choice.
-        return Status <= ValueState.Supposed || LagAtEnds > (gap - near ?? near) || LargestLag > (accepted - near ?? gap - near ?? near) || !(share < 1 - Errors * MotorLoad.ShareError)
+        return Status <= ValueState.Supposed || LagAtEnds > (gap - Near ?? Near) || LargestLag > (accepted - Near ?? gap - Near ?? Near) || !(share < 1 - Errors * MotorLoad.ShareError)
             ? Verdict.Depends : Verdict.Good;
     }
 
     // How each motor of the machine follows its order from the start of the state to the end, or null for a joint with no motor. No list: the calculation has no
-    // number, and Fault says why. Margin is the gap that must be exact: the calculation settles to 1/10 of it.
+    // number, and Fault says why. Margin is the gap that must be exact: the calculation settles to 1/10 of it, and nearer than 2 times it to a limit the word is "depends".
     public static (IReadOnlyList<FollowedOrder?>? Motors, MotionFault? Fault) Of(
         MotionStep motion, OutsideTimes outside, MotionState start, double end, double margin, CancellationToken stop = default)
     {
@@ -67,9 +74,11 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
         }
         double[] ends = [.. MotorLoad.Limits(motors, outside, end).Skip(1)];
         var settled = SettledMotion.Of(motion, start, ends, Math.Min(end, outside.Shortest), [.. Enumerable.Repeat(margin, numbers * motors.Count)], Read, stop);
+        double ErrorOf(int joint) => Enumerable.Range(numbers * joint, numbers)
+            .Max(i => Math.Max(PartOfMargin * margin, Math.Max(settled.Changes[i], PartOfApart * settled.Apart[i])));
         return settled.Numbers is not { } found
             ? (null, settled.Fault)
             : ([.. motors.Select((motor, joint) => motor is null ? null : new FollowedOrder(
-                found[numbers * joint], found[numbers * joint + 1], found[numbers * joint + 2], settled.Changes.Skip(numbers * joint).Take(numbers).Max(), loads[joint]!.Share, settled.Status))], null);
+                found[numbers * joint], found[numbers * joint + 1], found[numbers * joint + 2], ErrorOf(joint), loads[joint]!.Share, settled.Status))], null);
     }
 }

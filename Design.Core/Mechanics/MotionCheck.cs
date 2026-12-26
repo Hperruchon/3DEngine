@@ -344,7 +344,7 @@ internal sealed class MotionCheck
             var (factor, place) = IsPivot(joint) ? (1 / SineCosine.Degree, "deg") : (1000, "mm");
             found.Add(new("largest lag", lag.LargestLag * factor, place));
             found.Add(new("lag at the end", lag.LagAtEnds * factor, place));
-            found.Add(new("difference between the last two calculations of these lags", lag.Error * factor, place));
+            found.Add(new("possible error of these lags", lag.Near * factor, place));
         }
 
         return new(new(name, word, reason, found), used, over);
@@ -429,7 +429,7 @@ internal sealed class MotionCheck
                     stop.ThrowIfCancellationRequested();
                     found = list?[joint];
                     fault ??= why;
-                    word = found is null ? Verdict.NotVerified : Word(found, less * SmallestGap());
+                    word = found is null ? Verdict.NotVerified : WordOf(found);
                     // Only "refused" can come before the exact calculation.
                     if (word is Verdict.NotVerified or Verdict.Refused)
                         break;
@@ -456,13 +456,10 @@ internal sealed class MotionCheck
             followed = found = joints?[joint];
             if (found is null)
                 return Verdict.NotVerified;
-            var agrees = found.Word(null, null) == Verdict.Good || found.Status <= ValueState.Supposed;
+            // With no limit, a lag inside the error is no lag. A motor with room has at most the smallest gap.
+            var agrees = (found.Word(null, null) == Verdict.Good && found.LargestLag <= SmallestGap()) || found.Status <= ValueState.Supposed;
             checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
             return agrees ? Verdict.Good : Verdict.NotVerified;
-
-            // The last change of a lag can be much smaller than its error. So "refused" needs a lag above its limit by the whole margin of the calculation.
-            Verdict Word(FollowedOrder of, double margin)
-                => WordOf(of) is var word && word == Verdict.Refused ? WordOf(of with { Error = Math.Max(of.Error, margin / 10) }) : word;
 
             // A joint that only holds is at the end of its order at each instant.
             Verdict WordOf(FollowedOrder of) => of.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);
