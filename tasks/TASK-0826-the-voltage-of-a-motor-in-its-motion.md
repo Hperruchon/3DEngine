@@ -1,7 +1,7 @@
 ---
 id: 0826
 title: CheckMotion says if each motor gets the voltage that its motion needs
-status: Active
+status: Done
 phase: S6.5
 opened: 2026-12-26
 depends-on: [0823, 1635, 1640]
@@ -85,7 +85,7 @@ A motor that comes late because of a thin wire or an empty battery has its line,
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.782
 
 ## Method
 
