@@ -191,12 +191,21 @@ public sealed unsafe partial class Window
     // code of a file too large, and not a failed read with no code.
     public static (byte[]? Content, string? Error, bool OverLimit) LoadFile(string path, long maximum)
     {
+        using var content = new MemoryStream();
+        var (error, overLimit) = CopyFile(path, content, maximum);
+        return (error is null ? content.ToArray() : null, error, overLimit);
+    }
+
+    // The same read, to a stream: a large file goes to the disk and not to the memory (ADR-0826 item 4).
+    public static (string? Error, bool OverLimit) CopyFile(string path, Stream to, long maximum)
+    {
+        ArgumentNullException.ThrowIfNull(to);
         var stream = SDL_IOFromFile(path, "rb");
         if (stream is null)
-            return (null, Error(), false);
+            return (Error(), false);
         try
         {
-            using var content = new MemoryStream();
+            long total = 0;
             var buffer = new byte[64 * 1024];
             while (true)
             {
@@ -205,12 +214,13 @@ public sealed unsafe partial class Window
                     read = SDL_ReadIO(stream, (nint)at, (nuint)buffer.Length);
                 if (read == 0)
                     break;
-                content.Write(buffer, 0, (int)read);
-                if (content.Length > maximum)
-                    return (null, $"The file has more than {maximum} bytes.", true);
+                total += (long)read;
+                if (total > maximum)
+                    return ($"The file has more than {maximum} bytes.", true);
+                to.Write(buffer, 0, (int)read);
             }
 
-            return SDL_GetIOStatus(stream) == SDL_IOStatus.SDL_IO_STATUS_ERROR ? (null, Error(), false) : (content.ToArray(), null, false);
+            return SDL_GetIOStatus(stream) == SDL_IOStatus.SDL_IO_STATUS_ERROR ? (Error(), false) : (null, false);
         }
         finally
         {

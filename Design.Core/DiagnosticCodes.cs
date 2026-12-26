@@ -97,6 +97,9 @@ public static class DiagnosticCodes
     public const string IoBackendVersion = "W-IO-BACKEND-VERSION";
     public const string IoOldFileKept = "W-IO-OLD-FILE-KEPT";
 
+    // ADR-0826: a complete project that the app did not write, or that changed.
+    public const string IoCompleteRefused = "E-IO-COMPLETE-REFUSED";
+
     // ADR-0033 item 6: the refusals of a sketch command.
     public const string SketchNotFound = "E-SKETCH-NOT-FOUND";
     public const string SketchDatumNotFound = "E-SKETCH-DATUM-NOT-FOUND";

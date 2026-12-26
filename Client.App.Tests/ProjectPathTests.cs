@@ -135,7 +135,7 @@ public sealed class ProjectPathTests : IDisposable
             var dialogs = new Dialogs();
             var projects = new ProjectFiles(new HostedSession(again.Host), again.Document, dialogs);
             Assert.Equal(default, projects.Change(projects.OpenProject));
-            Assert.Equal([(ProjectFiles.ProjectFilter, "3de", DialogPurpose.OpenProject, (string?)null, false)], dialogs.Asked);
+            Assert.Equal([(ProjectFiles.OpenFilter, "3de;zip", DialogPurpose.OpenProject, (string?)null, false)], dialogs.Asked);
 
             Assert.Equal("Opening EntryHallShelf.3de", projects.Take(file, null, DialogPurpose.OpenProject).Line);
             Assert.Equal(file, again.Document.RequestedOpen);
@@ -525,6 +525,7 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Contains(WindowCommands.SaveAsLabel, names);
         Assert.Contains(WindowCommands.ExportStlLabel, names);
         Assert.Contains(WindowCommands.ExportStepLabel, names);
+        Assert.Contains(WindowCommands.ExportCompleteLabel, names);
         Assert.Contains(WindowCommands.ImportStlLabel, names);
 
         var discard = ui.ItemRectangle(FileMessages.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
@@ -554,7 +555,7 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal(default, projects.Change(projects.OpenProject));
         Assert.Equal(default, projects.Change(projects.ImportStl));
 
-        Assert.Equal([("3DEngine project (.3de)", "3de")], dialogs.Filters[0]);
+        Assert.Equal([("3DEngine project (.3de, .zip)", "3de;zip")], dialogs.Filters[0]);
         Assert.Equal([("STL file (.stl)", "stl")], dialogs.Filters[1]);
         Assert.Equal([DialogPurpose.OpenProject, DialogPurpose.ImportStl], dialogs.Asked.Select(asked => asked.Purpose));
     }

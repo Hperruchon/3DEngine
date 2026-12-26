@@ -57,7 +57,7 @@ names. Do not read all of them.
 | [0041](0041-snap-of-a-sketch-tap.md) | The snap of a tap of the sketch | Accepted | Clients, sketch | 0026, 0034 | — |
 | [0042](0042-vision-library.md) | The vision library and its place | Amended | Vision, boundary | — | 0047, 0103 |
 | [0043](0043-textured-quad.md) | An image on a flat rectangle of the scene | Accepted | Rendering, vision | — | — |
-| [0044](0044-asset-store.md) | The store of the assets of an account | Amended | Vision, persistence | — | 0083, 0294 |
+| [0044](0044-asset-store.md) | The store of the assets of an account | Amended | Vision, persistence | — | 0083, 0294, 0826 |
 | [0045](0045-image-on-a-datum.md) | An image on a datum, and its calibration | Amended | Contracts, vision | 0012, 0031, 0033 | 0083, 0297 |
 | [0046](0046-image-in-the-desktop.md) | The image of a datum in the desktop | Accepted | Rendering, vision, clients | — | — |
 | [0047](0047-contour-proposal.md) | The proposal of a contour and its accept as a sketch | Accepted | Vision, clients | 0042 | — |
@@ -352,6 +352,7 @@ names. Do not read all of them.
 | [0824](0824-most-of-a-row-is-its-code.md) | Most of the work of a row is its code, with fewer tests, reviews and planted faults | Accepted | Process, run | 0614 | — |
 | [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Accepted | Calculation, queries | 0821 | — |
 | [0827](0827-the-measures-of-a-person.md) | A person can measure his own parts, and the measures give the errors of his process | Accepted | Contracts, calculation | 0613 | — |
+| [0826](0826-a-complete-project-is-one-zip-file.md) | A complete project is one ZIP file, and only the bytes that the app writes open | Accepted | Persistence, clients | 0044 | — |
 
 ## Topics
 

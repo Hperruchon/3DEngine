@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Design.Contracts;
 using Design.Core;
+using Design.Core.Assets;
 using Design.Core.Persistence;
 
 namespace Client.App;
@@ -24,9 +25,10 @@ internal sealed class PhoneFiles : IDocumentFiles
     public const long MaximumBytes = 64L * 1024 * 1024;
 
     private readonly string? _folder;
-    private readonly Func<string, long, (byte[]? Content, string? Error)>? _read;
+    private readonly Func<string, Stream, long, string?>? _read;
     private readonly Func<string, byte[], string?>? _write;
-    private readonly Func<string, CancellationToken, Task<ErrorDetail?>>? _check;
+    private readonly Func<string, IAssetSource, CancellationToken, Task<ErrorDetail?>>? _check;
+    private readonly AssetStore? _assets;
     private StlImport? _import;
     private bool _requested;
     private OpenRequest? _open;
@@ -57,13 +59,14 @@ internal sealed class PhoneFiles : IDocumentFiles
     {
     }
 
-    // folder is the private folder of the working files; read gives the bytes of a content address (at most a count) or the
-    // text of the failure; write gives null or the text of the failure; check opens a working file in a scratch session
-    // (ADR-0030 item 5).
-    public PhoneFiles(string folder, Func<string, long, (byte[]? Content, string? Error)> read, Func<string, byte[], string?> write, Func<string, CancellationToken, Task<ErrorDetail?>> check)
+    // folder is the private folder of the working files; read copies the bytes of a content address (at most a count) to a
+    // stream, and gives null or the text of the failure; write gives null or the text of the failure; check opens a working file in a
+    // scratch session with the assets of a source (ADR-0030 item 5), which is the store or a complete project (ADR-0826).
+    public PhoneFiles(string folder, AssetStore assets, Func<string, Stream, long, string?> read, Func<string, byte[], string?> write, Func<string, IAssetSource, CancellationToken, Task<ErrorDetail?>> check)
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
         _folder = Path.GetFullPath(folder);
+        _assets = assets;
         _read = read;
         _write = write;
         _check = check;
@@ -90,23 +93,30 @@ internal sealed class PhoneFiles : IDocumentFiles
     // A file that does not open leaves the person with the window, and its working file is deleted.
     public async Task<ErrorDetail?> Open(string path, CancellationToken ct)
     {
-        if (_folder is null || _read is null || _check is null)
+        if (_folder is null || _assets is null || _read is null || _check is null)
             return new ErrorDetail(DiagnosticCodes.IoLoadFailed, "This phone has no project files.");
         if (Volatile.Read(ref _requested))
             return new ErrorDetail(DiagnosticCodes.IoLoadFailed, "A change of document is already in progress.");
 
         var name = StlOpening.FileName(path);
-        var (content, error) = _read(path, MaximumBytes);
-        if (content is null)
-            return new ErrorDetail(DiagnosticCodes.IoLoadFailed, $"The file {name} could not be read: {error}");
-
         // The copy gets its name after its last byte and its record, so an end of the program here leaves no part of a file on the start screen.
         var working = WorkingPath();
         try
         {
             Directory.CreateDirectory(_folder);
-            await File.WriteAllBytesAsync(working + Partial, content, ct).ConfigureAwait(false);
-            if (Record(working, new SharedCopy(path, name, Hash(content), Hash(content))) is { } full)
+            string? error;
+            await using (var copy = File.Create(working + Partial))
+                error = _read(path, copy, CompleteProject.MaximumBytes);
+            var complete = error is null && CompleteProject.Is(working + Partial);
+            if (error is null && !complete && new FileInfo(working + Partial).Length > MaximumBytes)
+                error = $"The file has more than {MaximumBytes} bytes.";
+            if (error is not null)
+                throw new IOException(error);
+            if (complete)
+                return await OpenComplete(working + Partial, ct).ConfigureAwait(false);
+
+            var hash = Hash(await File.ReadAllBytesAsync(working + Partial, ct).ConfigureAwait(false));
+            if (Record(working, new SharedCopy(path, name, hash, hash)) is { } full)
                 throw new IOException(full);
             File.Move(working + Partial, working);
         }
@@ -116,7 +126,7 @@ internal sealed class PhoneFiles : IDocumentFiles
             return new ErrorDetail(DiagnosticCodes.IoLoadFailed, $"The file {name} could not be read: {ex.Message}");
         }
 
-        if (await _check(working, ct).ConfigureAwait(false) is { } refused)
+        if (await _check(working, _assets, ct).ConfigureAwait(false) is { } refused)
         {
             Delete(working);
             return refused;
@@ -126,6 +136,26 @@ internal sealed class PhoneFiles : IDocumentFiles
         Volatile.Write(ref _requested, true);
         Home = false;
         return null;
+    }
+
+    // ADR-0826 item 4: the document of a complete project is a working file with no origin. So the write at the pause never puts a plain document
+    // over the ZIP file, and the start screen offers the work until the person saves it.
+    private async Task<ErrorDetail?> OpenComplete(string copy, CancellationToken ct)
+    {
+        try
+        {
+            var working = WorkingPath();
+            if (await CompleteProject.Unpack(copy, working, _assets!, _check!, ct).ConfigureAwait(false) is { } refused)
+                return refused;
+            Volatile.Write(ref _open, new OpenRequest(working, null, Kept: true));
+            Volatile.Write(ref _requested, true);
+            Home = false;
+            return null;
+        }
+        finally
+        {
+            Remove(copy);
+        }
     }
 
     public IReadOnlyList<string> Recent(int count) => [];
@@ -138,9 +168,9 @@ internal sealed class PhoneFiles : IDocumentFiles
     // P0.502: the next session goes on with a kept file. A file that does not open stays.
     public async Task<ErrorDetail?> OpenKept(string path, CancellationToken ct)
     {
-        if (_check is null || Volatile.Read(ref _requested))
+        if (_assets is null || _check is null || Volatile.Read(ref _requested))
             return new ErrorDetail(DiagnosticCodes.IoLoadFailed, "A change of document is already in progress.");
-        if (await _check(path, ct).ConfigureAwait(false) is { } refused)
+        if (await _check(path, _assets, ct).ConfigureAwait(false) is { } refused)
             return refused;
         Volatile.Write(ref _open, new OpenRequest(path, RecordOf(path)?.Origin, Kept: true));
         Volatile.Write(ref _requested, true);
@@ -455,8 +485,9 @@ internal sealed class PhoneFiles : IDocumentFiles
     // The bytes at a content address, or null with the reason of the system.
     private byte[]? ReadAt(string address, long limit, out string? reason)
     {
-        (var content, reason) = _read!(address, limit);
-        return content;
+        using var content = new MemoryStream();
+        reason = _read!(address, content, limit);
+        return reason is null ? content.ToArray() : null;
     }
 
     // False with the reason of the system when the write fails.
@@ -481,7 +512,7 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // The bytes of the journal and the count of the log, read in the serial section of the session, so no commit writes at the same time.
     // Null when the log still has the count known.
-    private static (byte[] Bytes, int Log)? Content(DocumentSession session, int known)
+    internal static (byte[] Bytes, int Log)? Content(DocumentSession session, int known)
         => session.Read<(byte[], int)?>((document, _) => document.Log.Count == known || session.FilePath is not { } held ? null : (ReadShared(held), document.Log.Count)).GetAwaiter().GetResult();
 
     // V251: the person reads each failure. The same failure of the same document at the next pause does not come again.

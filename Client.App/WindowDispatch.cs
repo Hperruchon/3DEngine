@@ -393,6 +393,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case ExportStepAction when _projects is not null:
                     Report(_projects.ExportStep());
                     break;
+                case ExportCompleteAction when _projects is not null:
+                    Report(_projects.ExportComplete());
+                    break;
                 case AnswerAction answer when _projects is not null:
                     Report(_projects.Answer(answer.Answer));
                     break;

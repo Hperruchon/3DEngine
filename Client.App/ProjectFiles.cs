@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Client.App.Ui;
 using Client.Vulkan;
+using Design.Core.Persistence;
 
 namespace Client.App;
 
@@ -23,6 +24,9 @@ internal enum DialogPurpose
 
     // ADR-0817 (row B7.6, TASK-1647): the files to make the parts.
     ExportMake = 8,
+
+    // ADR-0826 (row B11.21, TASK-1659): the project with its STL files and its images.
+    ExportComplete = 9,
 }
 
 // The dialogs of the system, apart from the window so that a test gives the results as samples.
@@ -57,7 +61,7 @@ internal readonly record struct FileOutcome(string? Line, (string Code, string T
 // ADR-0102 (phase P9g, TASK-0316): the project path of the window, with no terminal. A person opens a project in each folder,
 // saves it in the folder that the person chooses, and exports an STL file apart from the project. The surface of an agent
 // keeps the document folder of ADR-0030 item 2.
-internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFileDialogs dialogs)
+internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFileDialogs dialogs, Design.Core.Assets.AssetStore? assets = null)
 {
     // ADR-0224 item 2 (phase R41, TASK-0536): the name of each filter gives its extension, so the dialog of the system shows
     // the format that it accepts. Until TASK-0536 the names were "3DEngine project" and "STL file".
@@ -73,7 +77,11 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // ADR-0224 item 1 (phase R41, TASK-0536, Q5 A of 2026-12-05): "Open project..." shows project files only, and "Import
     // STL..." takes an STL file. From TASK-0328 (ADR-0106) to TASK-0536 the dialog of the open showed "Project or STL" first
     // and sent an STL file to the import, and the review of the owner on the PC found the open confusing.
-    public static IReadOnlyList<(string Name, string Pattern)> OpenFilters => [(ProjectFilter, ProjectPattern)];
+    public static IReadOnlyList<(string Name, string Pattern)> OpenFilters => [(OpenFilter, OpenPattern)];
+
+    // ADR-0826 item 5: a complete project is a project too, so one filter shows both.
+    public static string OpenFilter => WindowTexts.Say("file.project-open-filter");
+    public const string OpenPattern = "3de;zip";
 
     public static IReadOnlyList<(string Name, string Pattern)> ImportFilters => [(StlFilter, StlPattern)];
     public static string Busy => WindowTexts.Say("file.busy");
@@ -173,6 +181,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     public FileOutcome ExportStep()
         => dialogs.Save(StepFilter, StepPattern, DialogPurpose.ExportStep, Project() is { } project ? Path.ChangeExtension(project, ".step") : null) ? default : BusyOutcome;
 
+    // ADR-0826 item 5: the dialog of a complete project starts at the name of the project with ".zip".
+    public FileOutcome ExportComplete()
+        => dialogs.Save(WindowTexts.Say("file.zip-filter"), MakingDialogs.ZipPattern, DialogPurpose.ExportComplete, Project() is { } project ? Path.ChangeExtension(project, CompleteProject.Extension) : null) ? default : BusyOutcome;
+
     // The path of the file of the project, or null for a document with no file.
     internal string? Project() => host.FileName is not null ? host.Session.FilePath : null;
 
@@ -204,7 +216,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
             return new FileOutcome(WindowTexts.Say("file.opening", name));
 
         Console.Error.WriteLine($"3DEngine: {name} did not open: {error.Code}: {error.Message}");
-        var text = FailureText(path, error.Message);
+        var text = error.Code == Design.Core.DiagnosticCodes.IoCompleteRefused ? ReasonTexts.Of(error) : FailureText(path, error.Message);
         return new FileOutcome(WindowTexts.Say("reason.line", error.Code, text), (error.Code, text), Project: true);
     }
 
@@ -263,6 +275,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
                 return Write(path, []);
             case DialogPurpose.ExportStep:
                 return WriteStep(path, false);
+            case DialogPurpose.ExportComplete:
+                return WriteComplete(path, false);
             default:
                 return default;
         }
@@ -413,6 +427,22 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
         var bodies = host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
         return new FileOutcome(bodies == 1 ? WindowTexts.Say("file.exported-body", NameOf(path)) : WindowTexts.Say("file.exported-bodies", bodies, NameOf(path)));
+    }
+
+    // ADR-0826: the document of now and each asset that it names, in one ZIP file. The session and its file do not change.
+    private FileOutcome WriteComplete(string chosen, bool agreed)
+    {
+        var path = WithExtension(chosen, CompleteProject.Extension);
+        if (!agreed && path != chosen && File.Exists(path))
+            return AskReplace([path], () => WriteComplete(chosen, true), ExportComplete);
+        if (assets is null)
+            return new FileOutcome(WindowTexts.Say("file.no-store"), (string.Empty, WindowTexts.Say("file.no-store")));
+        if (PhoneFiles.Content(host.Session, -1) is not { } now)
+            return new FileOutcome(WindowTexts.Say("file.no-origin"), (string.Empty, WindowTexts.Say("file.no-origin")));
+        var (content, error) = CompleteProject.Write(now.Bytes, assets).GetAwaiter().GetResult();
+        if (error is not null)
+            return Refused(error);
+        return WriteBytes(path, content!.Value.Bytes) ?? new FileOutcome(WindowTexts.Say("file.complete", NameOf(path), content.Value.Assets));
     }
 
     // Row P0.278 (TASK-1204): a refusal with its code, in the language of the person.

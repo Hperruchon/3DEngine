@@ -46,6 +46,9 @@ internal sealed record ExportStlAction : WindowAction;
 // ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.
 internal sealed record ExportStepAction : WindowAction;
 
+// ADR-0826 item 5 (row B11.21, TASK-1659): "Complete project..." opens the save dialog of one ZIP file.
+internal sealed record ExportCompleteAction : WindowAction;
+
 // ADR-0102 item 5 (Q3 A): the answer to the question before a change of project while the document has no file.
 internal enum ChangeAnswer
 {

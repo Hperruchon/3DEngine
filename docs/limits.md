@@ -80,6 +80,8 @@ The current of a motion is not in it (S6.5). Its texts are not in the window yet
 « Répéter » in the window makes raised ribs on a plane face, along the longest side of the face, with no margin. On a round face, the direction is one small edge of the circle, so it is arbitrary. It shows no preview and it cannot change the ribs afterwards. Its number pad can lie over the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
+
+A complete project has at most 1000 files and 256 MiB, and 64 MiB of document. Only a ZIP file that the app wrote opens (ADR-0826). No test opened one on a phone.
 The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.13. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
 
