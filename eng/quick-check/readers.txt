@@ -81,6 +81,7 @@ Design.Tests.Mechanics.LinkedPartsTests | Design.Tests/Mechanics/Cases/MOT-16.js
 Design.Tests.Mechanics.FrictionAndStopsTests | Design.Tests/Mechanics/Cases/MOT-*.json
 Design.Tests.Mechanics.OutsideJudgeTests | eng/judges/cases/motion eng/judges/judges.json
 Design.Tests.Mechanics.OutsideGroundTests | eng/judges/cases/ground
+Design.Tests.Mechanics.OutsideSolidTests | eng/judges/cases/solid Design.Tests/Mechanics/Cases
 Design.Tests.Mechanics.MotorTests | Design.Tests/Mechanics/Cases/MOT-*.json
 Design.Tests.Mechanics.MotorWordTests | Design.Tests/Mechanics/Cases/MOT-*.json Design.Tests/Mechanics/Cases/DAT-*.json
 Design.Tests.Mechanics.GearedPushesTests | Design.Tests/Mechanics/Cases/MOT-41.json

@@ -9,7 +9,7 @@
 @design | Design.Kernel Design.Geometry.Manifold Design.Core Design.Contracts
 
 # The tests of one tool.
-Design.Tests.Pipeline.JudgeToolTests | eng/judges
+Design.Tests.Pipeline.JudgeToolTests | eng/judges eng/calculix-judge
 Design.Tests.Pipeline.LaneToolTests | eng/lane docs/design/lane docs/design/order.md
 Design.Tests.Governance.WriteSetJudgeTests | eng/write-set-check eng/count-tests.js .github/workflows/ci.yml tasks/TASK-004*
 Design.Tests.Governance.WriteSetRangeTests | eng/write-set-check
