@@ -99,6 +99,7 @@ Status: Active
 ## Method
 
 - The engine calculates each shape and each word. The window only sends the numbers of the card.
+- The quick check refused a name in the window that is also the name of a step (ADR-0602). The name changed.
 
 Self-review: the author read the diff and the pictures of each state at three window sizes. The new test of the walls found a wrong
 sentence: the four walls become thicker, not two.

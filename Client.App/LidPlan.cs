@@ -64,7 +64,7 @@ internal sealed partial record LidPlan
 
     // The lid of the document: its cut, its step, its live body, its choice, and what holds it.
     public Guid? Cut { get; init; }
-    public Guid? LidStep { get; init; }
+    public Guid? LidMade { get; init; }
     public Guid? Lid { get; init; }
     public LidChoice? Loaded { get; init; }
     public JointRecord? Joint { get; init; }
@@ -275,7 +275,7 @@ internal sealed partial record LidPlan
     {
         var list = new List<Command>();
         var set = CutOf(choice);
-        var (cut, step, lid) = (Cut, LidStep, Lid);
+        var (cut, step, lid) = (Cut, LidMade, Lid);
         var box = Body;
         if (cut is null)
         {

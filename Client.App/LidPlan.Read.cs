@@ -102,7 +102,7 @@ internal sealed partial record LidPlan
 
         return plan with
         {
-            LidStep = lid.FeatureId,
+            LidMade = lid.FeatureId,
             Lid = live,
             LidPlacement = places[live],
             Joint = joint,
