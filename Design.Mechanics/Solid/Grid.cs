@@ -30,6 +30,9 @@ public sealed class Grid
     private readonly double smallBrick;
     private readonly Piece?[] pieces = [];
 
+    // A calculation on this grid ends when somebody stops it: it then throws, and it leaves nothing half done.
+    public CancellationToken Stop { get; init; }
+
     // The brick of each copy, or -1 for an empty brick. The copies that touch each copy by an area.
     private readonly int[] brickOf;
     private readonly ILookup<int, int> copiesOf;
@@ -66,11 +69,11 @@ public sealed class Grid
     }
 
     // A solid that the lines cut. The lines go around the whole solid. A brick that is less full than smallBrick follows a fuller one.
-    public Grid(double[] x, double[] y, double[] z, ClosedSolid solid, double smallBrick = SmallBrick)
+    public Grid(double[] x, double[] y, double[] z, ClosedSolid solid, double smallBrick = SmallBrick, CancellationToken stop = default)
     {
-        (lines, this.solid, this.smallBrick) = (Lines(x, y, z), solid, smallBrick);
+        (lines, this.solid, this.smallBrick, Stop) = (Lines(x, y, z), solid, smallBrick, stop);
         var near = ClosedSolid.Near * lines.Max(along => Math.Max(Math.Abs(along[0]), Math.Abs(along[^1])));
-        var cut = new SolidCut(solid, lines, near);
+        var cut = new SolidCut(solid, lines, near, stop);
         var all = Piece.Of(cut, lines, near);
         var linksOfPieces = Piece.Links(all, lines, near);
         // The first piece of each brick, then the others.
@@ -198,7 +201,7 @@ public sealed class Grid
     public Grid Halved()
     {
         var halved = HalvedLines();
-        return solid is not null ? new(halved[0], halved[1], halved[2], solid, smallBrick) : new(halved[0], halved[1], halved[2], (i, j, k) => IsFull(Brick(i / 2, j / 2, k / 2)));
+        return solid is not null ? new(halved[0], halved[1], halved[2], solid, smallBrick, Stop) : new(halved[0], halved[1], halved[2], (i, j, k) => IsFull(Brick(i / 2, j / 2, k / 2))) { Stop = Stop };
     }
 
     // The copy of the grid before Halved() that holds the material of this copy, or -1. Where a gap goes through the coarse brick, it is the one with a block around the middle

@@ -171,7 +171,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
                     if (!pushes[stop])
                         AddForce(pulled, springs[stop].Point, springs[stop].Direction * (springs[stop].StiffnessNPerMm * Along(place, springs[stop])));
             }
-            var movement = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault, Layers)?.Move(pulled, out fault);
+            var solid = HeldSolid.Of(Grid, springs, StiffnessMPa, SideContraction, threads, out fault, Layers);
+            var movement = solid?.Move(pulled, out fault);
+            solid?.Free();
             if (movement is null)
                 return null;
 

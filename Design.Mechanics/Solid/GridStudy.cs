@@ -35,9 +35,27 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
     // The solver needs at least this many times the memory when the bricks of the second grid are cut in two again (choice). 63 parts had 3.9 times or more there, and 17 times over two cuts.
     private const double LeastGrowth = 3;
 
+    // The memory that one calculation may take, on a PC and on a phone (section B7).
+    public const long MostBytesOnPc = 2_000_000_000;
+    public const long MostBytesOnPhone = 512_000_000;
+
+    // What one spring of a support, one brick of a cut part with those of its coarser grids, and one node need in the memory beside the solver (measured, TASK-1673).
+    private const double BytesOfSpring = 2000;
+    private const double BytesOfCopy = 1300;
+    private const double BytesOfNode = 20;
+
+    // The memory that nobody uses and that the runtime has not taken back yet (measured: 0 to 45 MB, at each size). It counts against the limit.
+    private const double BytesOfWaste = 45_000_000;
+
+    // The most memory in use at one time for the answer to a question: the solver, the springs of its supports and its grid.
+    public static double BytesOf(SolidQuestion question, int threads) => Front.BytesOf(question.Grid, threads)
+        + BytesOfSpring * question.Supports.Sum(support => (support.Kind == SupportKind.Fixed ? 3.0 : 1.0) * support.Points.Count)
+        + BytesOfNode * question.Grid.NodeCount + (question.Grid.IsCut ? BytesOfCopy * question.Grid.CopyCount : 0);
+
     // Chooses the grids of a closed solid. The first grid has few bricks. When the material is thinner than the bricks, or when three grids do not come closer to one value, each
-    // brick is cut in two again, up to the memory that the caller gives. ask: the question on a grid of the part.
-    public static GridStudy? Of(ClosedSolid solid, Func<Grid, SolidQuestion> ask, long mostBytes, int threads, out SolidFault? fault)
+    // brick is cut in two again, up to the memory that the caller gives. ask: the question on a grid of the part. tell: how many of the three grids of this try have an answer.
+    // stop ends the calculation with an exception.
+    public static GridStudy? Of(ClosedSolid solid, Func<Grid, SolidQuestion> ask, long mostBytes, int threads, out SolidFault? fault, CancellationToken stop = default, Action<int>? tell = null)
     {
         var first = FirstGrid.Of(solid);
         var finest = Grid.Halved(Grid.Halved(first));
@@ -52,7 +70,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
             if (finest.Aggregate((double)BytesOfBrick, (bytes, along) => bytes * along.Length) > mostBytes)
                 return null;
             // This look takes long for a part of many triangles, so the memory has its word first. The bricks only get smaller, so one look is enough.
-            walls ??= ThinMaterial.Of(solid, BricksInAWall * Math.Sqrt(finest.Sum(along => along.Zip(along.Skip(1)).Max(pair => (pair.Second - pair.First) * (pair.Second - pair.First)))));
+            walls ??= ThinMaterial.Of(solid, BricksInAWall * Math.Sqrt(finest.Sum(along => along.Zip(along.Skip(1)).Max(pair => (pair.Second - pair.First) * (pair.Second - pair.First)))), stop);
             if (walls.Exists(wall => wall.Mm < BricksInAWall * BrickAlong(finest, wall) * (1 - 1e-9)))
             {
                 before = SolidFault.TooThinForTheGrid;
@@ -68,13 +86,13 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
             while (questions.Count < 3)
             {
                 // A coarse grid says if the third one is too large before the time for the finer ones.
-                if (questions.Count > 0 && Front.BytesOf(questions[^1].Grid) * (questions.Count == 1 ? LeastGrowth * LeastGrowth : LeastGrowth) > mostBytes)
+                if (questions.Count > 0 && BytesOf(questions[^1], threads) * (questions.Count == 1 ? LeastGrowth * LeastGrowth : LeastGrowth) + BytesOfWaste > mostBytes)
                     return null;
-                questions.Add(ask(questions.Count == 0 ? new Grid(first[0], first[1], first[2], solid) : questions[^1].Grid.Halved()));
+                questions.Add(ask(questions.Count == 0 ? new Grid(first[0], first[1], first[2], solid, stop: stop) : questions[^1].Grid.Halved()));
             }
-            if (Front.BytesOf(questions[^1].Grid) > mostBytes)
+            if (BytesOf(questions[^1], threads) + BytesOfWaste > mostBytes)
                 return null;
-            var study = Of(questions, answers, threads, out fault);
+            var study = Of(questions, answers, threads, out fault, tell);
             if (fault is not (SolidFault.NotOrderly or SolidFault.TooThinForTheGrid or SolidFault.TooNearALine or SolidFault.TooRough or SolidFault.TooManyFaces))
                 return study;
             before = fault;
@@ -98,10 +116,10 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
     }
 
     // The three questions are one part on three grids, the coarsest first. Each grid cuts each brick of the one before in two, in each direction.
-    public static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, int threads, out SolidFault? fault) => Of(questions, [], threads, out fault);
+    public static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, int threads, out SolidFault? fault) => Of(questions, [], threads, out fault, null);
 
     // answers: those that are known, for the first questions. It gets the others.
-    private static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, List<SolidAnswer> answers, int threads, out SolidFault? fault)
+    private static GridStudy? Of(IReadOnlyList<SolidQuestion> questions, List<SolidAnswer> answers, int threads, out SolidFault? fault, Action<int>? tell)
     {
         if (questions.Count != 3)
             throw new ArgumentException("A study has three grids.", nameof(questions));
@@ -111,6 +129,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
             if (fault is not null || question.Answer(threads, out fault) is not { } answer)
                 return null;
             answers.Add(answer);
+            tell?.Invoke(answers.Count);
         }
 
         var (first, second, third) = (answers[0].MovementsMm, answers[1].MovementsMm, answers[2].MovementsMm);
@@ -166,9 +185,12 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
     {
         var largest = 0.0;
         foreach (var copy in Enumerable.Range(0, fine.CopyCount).Where(fine.IsFull))
+        {
+            fine.Stop.ThrowIfCancellationRequested();
             if (fine.CopyBefore(copy, coarse) is >= 0 and var around)
                 foreach (var place in fine.CornersOf(copy))
                     largest = Math.Max(largest, (fine.MovementAt(after, copy, place) - coarse.MovementAt(before, around, place)).Length());
+        }
         return largest;
     }
 

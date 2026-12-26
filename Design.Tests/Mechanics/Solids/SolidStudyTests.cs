@@ -80,7 +80,7 @@ public sealed class SolidStudyTests
     [Theory]
     [InlineData(100_000, 0)]
     [InlineData(6_000_000, 1)]
-    [InlineData(20_000_000, 2)]
+    [InlineData(100_000_000, 2)]
     public void A_calculation_that_needs_too_much_memory_does_not_start(long mostBytes, int grids)
     {
         var asked = 0;
@@ -107,4 +107,20 @@ public sealed class SolidStudyTests
     }
 
     private static (double, double)[] Ring(double radius) => [.. Enumerable.Range(0, 16).Select(corner => (radius * Math.Cos(corner * Math.PI / 8), radius * Math.Sin(corner * Math.PI / 8)))];
+
+    // Row S8.9: the caller hears each grid that has an answer. A stop there ends the study with no number, and it does not start the next grid.
+    [Fact]
+    public void A_Study_Tells_Its_Grids_And_Stops()
+    {
+        using var stop = new CancellationTokenSource();
+        var told = new List<int>();
+        Assert.NotNull(GridStudy.Of(Shapes.Box(None, Along, Up, 10, 3, 4), grid => Bar(grid), GridStudy.MostBytesOnPhone, 1, out _, stop.Token, told.Add));
+        Assert.Equal([1, 2, 3], told);
+        Assert.Throws<OperationCanceledException>(() => GridStudy.Of(Shapes.Box(None, Along, Up, 10, 3, 4), grid => Bar(grid), GridStudy.MostBytesOnPhone, 1, out _, stop.Token, grids =>
+        {
+            told.Add(grids);
+            stop.Cancel();
+        }));
+        Assert.Equal([1, 2, 3, 1], told);
+    }
 }
