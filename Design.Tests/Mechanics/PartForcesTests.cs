@@ -26,7 +26,7 @@ public sealed class PartForcesTests
     public void A_thrown_bar_that_turns_has_no_reaction_and_the_known_inner_force(double turnRate, double pull, double across)
     {
         ForceRecord[] forces = pull == 0 ? [] : [new(0, null, new(0.06, 0.005, 0.002), Lying * new Vector3D(pull, across, 0), None, null, null, null, "joint", ValueState.Typed)];
-        var instant = PartForces.Of(0, new(0.03, 0.005, 0.002), [new(1, [new(new(3, 4, 5), Lying, new(7, 0, 0), X * turnRate)], forces)])!.Instants.Single();
+        var instant = PartForces.Of(0, new(0.03, 0.005, 0.002), [new(1, [new(new(3, 4, 5), Lying, new(7, 0, 0), X * turnRate)], forces, ValueState.Typed)])!.Instants.Single();
 
         var grid = new Grid(BrickPart.Lines(60, 6), BrickPart.Lines(10, 2), [0, 4]);
         var end = grid.Surface((_, outward) => outward.X > 0.5);
@@ -69,7 +69,7 @@ public sealed class PartForcesTests
     {
         LinkedPart Part(double mass) => new(new(mass, X * 0.5, new(1, 1, 1, 0, 0, 0)), ValueState.Typed);
         var machine = new LinkedParts([Part(1), Part(2)], [new("hinge", JointKind.Pivot, 0, 1, new(X * 0.2, Straight), new(None, Straight))], 0, new(None, Straight), None);
-        StepResult Step(params JointShock[] shocks) => new(new(0, [1.4], [3], []), new(0.1, [1.7], [3], []), machine.Forces([new(1.55, 3, 0)], []), [0], [0], shocks, default, 0, ValueState.Typed);
+        StepResult Step(params JointShock[] shocks) => new(new(0, [1.4], [3], []), new(0.1, [1.7], [3], []), machine.Forces([new(1.55, 3, 0)], []), [0], [0], shocks, default, 0, ValueState.Unconfirmed);
 
         var instant = MotionInstant.Of(machine, Step(), [])!;
         var child = PartForces.Of(1, X * 0.5, [instant])!.Instants.Single();
@@ -81,6 +81,8 @@ public sealed class PartForcesTests
         Near(X * 200, other.PlaceMm);
         Near(instant.Bodies[1].Turn * X * 9, other.ForceN);
 
+        // The state of a spring, a motor or a friction is only in the step.
+        Assert.Equal(ValueState.Unconfirmed, PartForces.Of(1, None, [instant])!.Status);
         Assert.Null(MotionInstant.Of(machine, Step(new JointShock(0, 0.1, 3, 1, 1)), []));
     }
 
@@ -91,7 +93,7 @@ public sealed class PartForcesTests
     public void The_worst_instants_stay_and_an_unknown_force_gives_none()
     {
         MotionInstant At(double time, Vector3D force, double turn = 0, ValueState status = ValueState.Typed, int against = 1)
-            => new(time, [new(None, Straight, None, Z * turn), new(None, Straight, None, None)], [new(0, against, None, force, None, null, null, null, "one", status), new(0, null, None, X, None, null, null, null, "two", ValueState.Sheet)]);
+            => new(time, [new(None, Straight, None, Z * turn), new(None, Straight, None, None)], [new(0, against, None, force, None, null, null, null, "one", status), new(0, null, None, X, None, null, null, null, "two", ValueState.Sheet)], ValueState.Sheet);
         double[]? Times(params MotionInstant[] motion) => PartForces.Of(0, None, motion)?.Instants.Select(instant => instant.Time).ToArray();
 
         // 1 is the first one of all that nothing changes, 3 pulls against the other force, 4 leaves the most, 6 turns.

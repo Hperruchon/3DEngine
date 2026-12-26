@@ -26,6 +26,7 @@ support: its own mass balances the forces (`docs/design/sheets/resistance.md`, s
 3. `PartForces` gives the forces in the frame of the part. It keeps the first instant with the largest value of each of ten measures: three
    components of the forces, three of the moments, the sum of the forces, the two that are left, and the turn. All forces count by their size.
 4. One unknown force at one instant gives no answer, because this instant can be the worst one. A shock of a joint gives none too.
+   The answer has the weakest state of the whole step, thus also of its springs, motors and frictions.
 5. `CheckMotion` does not change. Row S8.10 connects the two, and it adds the weight of a part that is held.
 
 ## Consequences
