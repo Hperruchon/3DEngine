@@ -60,12 +60,25 @@ internal static class ConstraintMarks
     };
 
     public static Picture Layout(Camera camera, double width, double height, IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies,
-        Func<Guid, BodyPlacement> placementOf, ConstraintScene? scene, Guid? selection)
+        Func<Guid, BodyPlacement> placementOf, ConstraintScene? scene, Guid? selection,
+        IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, Vector3 Shift)>? poses = null)
     {
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(joints);
         ArgumentNullException.ThrowIfNull(bodies);
         ArgumentNullException.ThrowIfNull(placementOf);
+        // Playback gives a change in document space. Apply it once to the stored placement
+        // for local connectors, or directly to the cached world points of outlines and arrows.
+        BodyPlacement? Preview(Guid id)
+        {
+            if (poses is null || !poses.TryGetValue(id, out var pose))
+                return null;
+            var (q, v) = pose;
+            return new BodyPlacement(q.W, q.X, q.Y, q.Z, v.X, v.Y, v.Z);
+        }
+
+        BodyPlacement Shown(Guid id) => Preview(id) is { } change ? Placements.Compose(change, placementOf(id)) : placementOf(id);
+
         Vector2? Pixel((double X, double Y, double Z) p) => SketchOverlay.Segment(camera, width, height, p, p)?.A;
 
         // The unit direction on the screen of a direction of the Document at a point, or null when it points at the eye.
@@ -84,7 +97,7 @@ internal static class ConstraintMarks
         {
             if (TurnHandle.HolderOf(joints, bodies, body.Id) is not { } joint)
                 continue;
-            var child = placementOf(body.Id);
+            var child = Shown(body.Id);
             var c = joint.Child.Frame;
             var origin = Placements.Apply(child, c.Origin.X, c.Origin.Y, c.Origin.Z);
             if (Pixel(origin) is { } at)
@@ -102,12 +115,12 @@ internal static class ConstraintMarks
             if (joint.Parent.Face is not null)
             {
                 if (scene?.ParentFaces.TryGetValue(joint.Id, out var outline) == true)
-                    outlines.AddRange(FaceOverlay.Of(outline, camera, width, height));
+                    outlines.AddRange(FaceOverlay.Of(outline, camera, width, height, preview: Preview(joint.ParentBodyId)));
                 continue;
             }
 
             // A frame connector, of a datum or of numbers: three short axes at its origin.
-            var parent = placementOf(joint.ParentBodyId);
+            var parent = Shown(joint.ParentBodyId);
             var p = joint.Parent.Frame;
             var start = Placements.Apply(parent, p.Origin.X, p.Origin.Y, p.Origin.Z);
             if (Pixel(start) is not { } from)
@@ -127,6 +140,13 @@ internal static class ConstraintMarks
             {
                 var point = (motion.Point.X, motion.Point.Y, motion.Point.Z);
                 var axis = (motion.Axis.X, motion.Axis.Y, motion.Axis.Z);
+                // A selected foot also lists the free motions of its ancestors.
+                if (poses is not null && joints.FirstOrDefault(link => link.Id == motion.JointId) is { } owner
+                    && Preview(owner.ChildBodyId) is { } change)
+                {
+                    point = Placements.Apply(change, point.X, point.Y, point.Z);
+                    axis = Direction(change, motion.Axis);
+                }
                 if (Pixel(point) is not { } centre)
                     continue;
                 if (motion.Motion == FreeMotion.Move)

@@ -1150,12 +1150,13 @@ public sealed class SessionScreen : IDisposable
         _ui.Pieces.JointControls.Show(JointOfSelection(_shapes.Count));
         // ADR-0232 items 2 and 4 (phase R38a, TASK-0544): the tree of the structure view and the marks of the constraints. The
         // scene comes off the frame thread one time for each version of the bodies and of the joints.
+        ConstraintScene? marksScene = null;
         if (_joints is { } sessionJoints)
         {
             var joints = sessionJoints.Live;
             var live = _renderer.LiveBodies;
             var constraintSession = _host.Session;
-            var marksScene = joints.Count == 0 ? null : _constraintScene.Read($"{_shapes.Count}:{sessionJoints.Changes}", () =>
+            marksScene = joints.Count == 0 ? null : _constraintScene.Read($"{_shapes.Count}:{sessionJoints.Changes}", () =>
             {
                 var snapshot = joints.ToList();
                 return Task.Run(() => ConstraintMarks.Read(constraintSession, snapshot));
@@ -1165,7 +1166,6 @@ public sealed class SessionScreen : IDisposable
             if (_ui.Pieces.AnswerCard.Body is { } statusBody)
                 _ui.Pieces.AnswerCard.Show(ConstraintCard.Of(statusBody, joints, live, marksScene?.Motions, _host.Session.LengthUnit, _ui.Pieces.Texts), ScreenBox(statusBody));
             _ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions));
-            _ui.Pieces.AssemblyMarks.ShowConstraints(joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
         // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold" of the selected body, after the answer "Status".
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
@@ -1184,7 +1184,11 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowWiring(version, ScreenBox);
         _dispatch.ShowDrives(version);
         _dispatch.ShowFloor(version, window.width, window.height);
-        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null, window.width, window.height));
+        var poses = _dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null, window.width, window.height);
+        _renderer.PreviewMotion(poses);
+        _ui.Pieces.AssemblyMarks.ShowConstraints(_joints?.Live is { Count: > 0 } links
+            ? ConstraintMarks.Layout(Camera, window.width, window.height, links, _renderer.LiveBodies, _renderer.PlacementOf, marksScene, Selection, poses)
+            : null);
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);

@@ -390,7 +390,7 @@ internal sealed class StartScreen : IDisposable
         if (_joints is not null)
         {
             Ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(_joints.Live, _bodies.LiveBodies, _joints.Groups));
-            Ui.Pieces.AssemblyMarks.ShowConstraints(ConstraintMarks.Layout(Camera, Width, Height, _joints.Live, _bodies.LiveBodies, _bodies.PlacementOf, _constraints, Actions.Selection));
+            Ui.Pieces.AssemblyMarks.ShowConstraints(ConstraintMarks.Layout(Camera, Width, Height, _joints.Live, _bodies.LiveBodies, _bodies.PlacementOf, _constraints, Actions.Selection, Posed));
             Ui.Pieces.AssemblyMarks.ShowScrews(ScrewMarks.Layout(Camera, Width, Height, _screws));
         }
 
