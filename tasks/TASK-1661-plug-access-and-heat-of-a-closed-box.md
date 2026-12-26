@@ -1,7 +1,7 @@
 ---
 id: 1661
 title: The way of a plug, its hole, and the heat of a closed box
-status: Active
+status: Done
 phase: S5.12
 opened: 2026-12-26
 depends-on: [0825]
@@ -68,7 +68,7 @@ Row S5.12 of `docs/design/order.md` (EL-13). Two queries say if the plug of a pa
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.790
 
 ## Method
 

@@ -157,9 +157,6 @@ Exit: a command on a sheet starts no check, and a new wall limit starts the wall
 At the start of the slider, the answer is "refused". The fault is older than the row B7.5, and the review of that row found it.
 Exit: a function has no word "good" when an open joint moves one of its bodies against the other, through any chain of joints.
 
-### R-0502 · A lid that is open makes the state of the project « Refusé »
-Closed 2026-12-26 (Resolve): TASK-0686.
-A function between the two sides of an open joint is « Pas vérifié » (ADR-0311). A fault at the start of the joint stays refused.
 ### R-0504 · A gap can be « refusé » when one short limit is measured and the other one is typed
 - class: debt
 - opened: 2026-12-26
@@ -398,6 +395,9 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
 `git show c22b41cf:docs/register.md` give them.
 
+### R-0502 · A lid that is open makes the state of the project « Refusé »
+Closed 2026-12-26 (Resolve): TASK-0686.
+A function between the two sides of an open joint is « Pas vérifié » (ADR-0311). A fault at the start of the joint stays refused.
 ### R-0301 · The buttons of the card of a proposal can move under the finger
 Closed 2026-12-26 (Resolve): TASK-1656.
 On a computer, the card grows upwards from its bottom edge, with the details open or closed. A long warning can scroll.

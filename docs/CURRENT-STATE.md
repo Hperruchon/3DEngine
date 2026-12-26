@@ -1837,7 +1837,7 @@ This rule can only take a "good" away. No shape is known where the old rule gave
 
 New tests: 2. New diagnostic codes: none. Open findings: none.
 
-## v0.782 — The way of a plug and the heat of a closed box (S5.12, TASK-1661)
+## v0.790 — The way of a plug and the heat of a closed box (S5.12, TASK-1661)
 
 `CheckPlugAccess` says if the plug of an electric part can leave in a straight line, and if it passes in a round hole. A sheet can give the place, the way and the size of a plug. `CheckBoxHeat`
 gives the lowest and the highest air temperature of a closed PLA box from its watts and its walls. ADR-0828 gives the rules. A shape that is not one plain box gives "not verified".
