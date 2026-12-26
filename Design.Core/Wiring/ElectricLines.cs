@@ -21,7 +21,7 @@ internal sealed class ElectricLines
     public void OfWire(string kind, Verdict word, Guid connection, LineNumbers numbers = default, IEnumerable<ElectricInput>? inputs = null, string? pin = null)
         => Add(kind, word, connection, Connection, pin, numbers, inputs);
 
-    public void OfCable(string kind, Verdict word, Guid cable) => Add(kind, word, cable, "cable", null, default, null);
+    public void OfCable(string kind, Verdict word, Guid cable, IEnumerable<ElectricInput> inputs) => Add(kind, word, cable, "cable", null, default, inputs);
 
     private void Add(string kind, Verdict word, Guid subject, string subjectKind, string? pin, LineNumbers numbers, IEnumerable<ElectricInput>? inputs)
         => _lines.Add((new(kind, Verdicts.Token(word), subject, subjectKind, pin, numbers.Situation, numbers.Value, numbers.Low, numbers.High, numbers.Limit, numbers.LimitOf, numbers.Unit,

@@ -1,5 +1,6 @@
 using Design.Contracts.Handlers;
 using Design.Contracts;
+using Design.Contracts.Data;
 using Design.Contracts.Wiring;
 using Design.Core.Data;
 
@@ -38,6 +39,14 @@ internal static class CableWires
         return WiringResults.TextFault(wires[0]) ?? WiringResults.PairFault(document, wires) ?? CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { ["cableId"] = connect.CommandId, ["connectionIds"] = wires.Select(wire => wire.Id).ToList() }),
             changes: wires.Select(RecordChange.Created).ToList());
+    }
+
+    // The wires still join the pins that the sheet names now. A sheet that never said it changes nothing: a person looked at the cable.
+    public static bool Agrees(DataSheetRecord record, IEnumerable<(string? A, string? B)> wires)
+    {
+        var sheet = DataSheetText.Read(record.Text).Sheet!;
+        var ofSheet = DataValues.InEffect(record).FirstOrDefault(value => value.Key == DataKeys.PinMap);
+        return sheet.Parts.Links.Count == 0 && ofSheet is null || Map(sheet, ofSheet?.Text, null).Pairs is { } pairs && pairs.Select(pair => ((string?)pair.A, (string?)pair.B)).ToHashSet().SetEquals(wires);
     }
 
     // The numbers of the pins at the two ends of each wire: from the links of the sheet, or from one text such as "1-3, 2-2, 3-1".

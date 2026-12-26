@@ -67,10 +67,16 @@ internal sealed class SignalCheck
                 continue;
             }
 
-            if (volts.Count > 0)
+            var limit = pin.Part.Sheet.OfPin(pin.Pin, pin.Pin.VoltsMax);
+            if (volts.Count == 0)
+            {
+                // The rise of the minus of the part puts a pin on the minus of the source below the minus of the part.
+                var least = pin.Part.Sheet.OfPin(pin.Pin, pin.Pin.VoltsMin);
+                Level("signal-voltage", pin, pin, new("V", 0, least, limit), rise => Pin(0, 0, least, limit ?? double.MaxValue, rise), least is null, rise => -least - rise, volts: true);
+            }
+            else
             {
                 double? highest = volts.Any(double.IsNaN) ? null : volts.Max();
-                var limit = pin.Part.Sheet.OfPin(pin.Pin, pin.Pin.VoltsMax);
                 // The lowest voltage here is the one of the minus, which each input holds.
                 Level("signal-voltage", pin, pin, new("V", highest, High: limit), rise => global::Design.Electric.Signals.PinVoltage(highest, highest, 0, limit, rise), highest is null || limit is null,
                     rise => limit - highest - rise, volts: true);
@@ -136,6 +142,10 @@ internal sealed class SignalCheck
         }
     }
 
+    // A pin holds the voltage of its own minus. Below it, only its sheet says what it holds.
+    private static Verdict Pin(double? lowest, double? highest, double? least, double? limit, double rise)
+        => global::Design.Electric.Signals.PinVoltage(lowest, highest, least ?? (rise == 0 ? 0 : null), limit, rise);
+
     // One output and one input: the low level, the high level, and the voltage that the input holds.
     private void Between(PartPin output, PartPin input)
     {
@@ -143,8 +153,9 @@ internal sealed class SignalCheck
         double? Out(string? number) => from.OfPin(output.Pin, number);
         double? In(string? number) => to.OfPin(input.Pin, number);
         var (highest, limit) = (Out(output.Pin.VoltsMax), In(input.Pin.VoltsMax));
-        Level("signal-voltage", output, input, new("V", highest, High: limit), rise => global::Design.Electric.Signals.PinVoltage(highest, highest, 0, limit, rise), highest is null || limit is null,
-            rise => limit - highest - rise, volts: true);
+        var (lowest, least) = (Math.Min(0, Out(output.Pin.VoltsMin) ?? 0), In(input.Pin.VoltsMin));
+        Level("signal-voltage", output, input, new("V", highest, least, limit), rise => Pin(lowest, highest, least, limit, rise), highest is null || limit is null || least is null,
+            rise => limit - highest is { } above && lowest - least is { } below ? Math.Min(above, below) - rise : null, volts: true);
         if (input.Pin.Role == "analogIn")
             return;
         var (lowOut, lowIn, highOut, highIn) = (Out(output.Pin.LowOutMax), In(input.Pin.LowInMax), Out(output.Pin.HighOutMin), In(input.Pin.HighInMin));
@@ -158,12 +169,16 @@ internal sealed class SignalCheck
     private void Level(string kind, PartPin output, PartPin input, LineNumbers numbers, Func<double, Verdict> word, bool isUnknown, Func<double, double?> margin, bool volts)
     {
         var unknown = isUnknown ? [Input(output), Input(input)] : Array.Empty<ElectricInput>();
+        Judged Of(double rise) => word(rise) is var found && found == Verdict.Good ? new(found, []) : new(found, unknown);
         var isSame = output == input;
-        var (island, a, b) = isSame ? Ground(output.Part, SourceOf(output)) : Ground(output.Part, input.Part);
+        var net = _nets.Net(input.Index);
+        var isOnMinus = isSame && _power.Parts.Sources.All(source => _nets.Net(source.Plus.Index) != net);
+        var (island, a, b) = isOnMinus ? (IslandOf(net), input, _nets.PinsOf(input.Part, "minus").FirstOrDefault(pin => _nets.Net(pin.Index) == net))
+            : isSame ? Ground(output.Part, SourceOf(output)) : Ground(output.Part, input.Part);
         Judged judged;
         if (a is not null && b is not null && _nets.OnePin.Root(a.Index) == _nets.OnePin.Root(b.Index))
         {
-            judged = new(word(0), unknown);
+            judged = Of(0);
         }
         else if (island is null || a is null || b is null || island.Island.Rise(island.Island.At(0), a, b) is not { } rise)
         {
@@ -171,12 +186,13 @@ internal sealed class SignalCheck
         }
         else
         {
-            var found = word(rise);
-            judged = island.Capped(island.Island.Unknown(new(found, unknown), at => margin(island.Island.Rise(at, a, b) ?? double.NaN) is { } left && !double.IsNaN(left) ? left : null));
+            judged = island.Capped(island.Island.Unknown(Of(rise), at => margin(island.Island.Rise(at, a, b) ?? double.NaN) is { } left && !double.IsNaN(left) ? left : null));
         }
 
-        if (volts && judged.Word == Verdict.Refused && !isSame)
+        if (volts && judged.Word == Verdict.Refused && (!isSame || isOnMinus))
             judged = judged with { Word = Verdict.Depends };
+        if (_power.IsOpaque(net))
+            judged = judged.AtMost(Verdict.NotVerified, _power.Parts.Opaque.Distinct().Where(part => _nets.PinsOf(part).Any(pin => _nets.Net(pin.Index) == net)).Select(part => new ElectricInput("model", part.Id)));
         foreach (var pin in new[] { output, input }.Distinct())
             judged = judged.AtMost(Verdict.Depends, pin.Part.Sheet.Supposed.Where(one => one == Input(pin)));
         _lines.OfPart(kind, judged.Word, input.Part, input, numbers with { Limit = judged.Limit, LimitOf = judged.LimitOf }, isSame ? judged.Inputs : [.. judged.Inputs, Input(output)]);
@@ -184,13 +200,15 @@ internal sealed class SignalCheck
 
     private ElectricPart SourceOf(PartPin pin) => _power.Parts.Sources.First(source => _nets.Net(source.Plus.Index) == _nets.Net(pin.Index)).Part;
 
+    private SolvedIsland? IslandOf(int minus) => _power.Islands.FirstOrDefault(island => island.Island.Sources.Any(source => _nets.Net(source.Minus.Index) == minus));
+
     // The minus pins of the two parts, and the solved circuit that holds the two.
     private (SolvedIsland? Island, PartPin? A, PartPin? B) Ground(ElectricPart one, ElectricPart other)
     {
         foreach (var a in _nets.PinsOf(one, "minus"))
         {
             if (_nets.PinsOf(other, "minus").FirstOrDefault(pin => _nets.Net(pin.Index) == _nets.Net(a.Index)) is { } b)
-                return (_power.Islands.FirstOrDefault(island => island.Island.Sources.Any(source => _nets.Net(source.Minus.Index) == _nets.Net(a.Index))), a, b);
+                return (IslandOf(_nets.Net(a.Index)), a, b);
         }
 
         return (null, null, null);

@@ -49,6 +49,7 @@ Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges
 Animer has no tool yet.
 
 `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
+It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
 The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.

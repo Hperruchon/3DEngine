@@ -86,12 +86,20 @@ no program can calculate a circuit of the project.
    - A part with no usable sheet, or of a kind with no model, is closed: the program does not know what is in it. Each line of its circuit is "not-verified" at best.
    - Two makers or two readers that do not agree on a value make "not-verified".
    - A connector with an order of pins that nobody confirmed is "not-verified", with its name. This is the reversed pair of ADR-0812 item 5.
+   - A look at a ready-made cable is valid while the wires of the cable agree with the map of its present sheet. After a change, the line is "not-verified".
    - A pin with no connection has a line. A pin that the part needs is "not-verified", and another free pin is "depends". A part that
      gets no power is refused.
    - Two sources on one plus net are refused. A source above 30 V is refused.
    - A battery that needs a fuse and has none before its load is refused. With a fuse, the line `protection` is "not-verified": S5.10 compares the fuse and the
      wire in a short circuit.
    - The minus pins of one part are one pin, unless a link of the sheet names one of them. The same rule holds for the plus pins of a motor, a battery and a supply.
+   - A power pin with `ampsMax` in its sheet has a line `current`, and the outputs of a part with `ampsMaxAll` have one line together. If more than one wire
+     comes to a pin, the program knows only the highest possible sum, so a sum above the limit is "not-verified". A power pin with no `ampsMax` has no line.
+   - A signal pin has two limits: `voltsMax` and `voltsMin`. The rise of the minus lowers the signal. With a rise and no `voltsMin`, the word is "not-verified".
+   - A signal net that touches a closed part is "not-verified" at best.
+   - A linear regulator has a line `regulator-heat` with its heat in milliwatts. It is always "not-verified", because no sheet says yet what heat it holds.
+     The heat of a switching regulator is not calculated.
+   - A card whose `watts` is more than its `amps` at its accepted voltage has two values that do not agree, so it is "not-verified".
    - The sum of the currents of the signal pins of a card is not a line now. S5.10 adds it.
    - A name, a color or a body changes no word.
 
@@ -112,4 +120,4 @@ no program can calculate a circuit of the project.
 
 ## History
 
-- 2026-12-26 · TASK-1635 · Written during the run (ADR-0289), and accepted by another agent.
+- 2026-12-26 · TASK-1635 · Written during the run (ADR-0289), and accepted by another agent. Its look found that nine cases gave no line or a wrong word; item 9 has their rules.

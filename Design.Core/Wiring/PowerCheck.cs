@@ -41,6 +41,8 @@ internal sealed class PowerCheck
     {
         foreach (var part in _parts.Opaque.Distinct())
             _lines.OfPart("not-calculated", Verdict.NotVerified, part, null, new(null, Situation: "no-model"));
+        foreach (var part in _parts.Disagree)
+            _lines.OfPart("values-disagree", Verdict.NotVerified, part, null, default, [part.Sheet.Input("amps"), part.Sheet.Input("watts")]);
         foreach (var source in _parts.Sources)
         {
             _lines.OfPart("source-voltage", source.Volts.High is { } volts ? CircuitChecks.SourceVoltage(volts) : Verdict.NotVerified, source.Part, source.Plus,
@@ -194,8 +196,44 @@ internal sealed class PowerCheck
                     Time(source, wanted);
             }
 
+            PinCurrents();
+            for (var i = 0; i < island.Loads.Count; i++)
+                RegulatorHeat(i, island.Loads[i]);
             foreach (var motor in island.Loads.Where(load => load.Part.IsMotor))
                 check._lines.OfPart("motion", Verdict.NotVerified, motor.Part);
+        }
+
+        // The limit of one pin, and the limit of all the outputs of a part together. More than one wire at a pin gives at most the sum of their currents.
+        private void PinCurrents()
+        {
+            var wires = island.Branches.Select((branch, i) => (branch.Wire, i)).Where(one => one.Wire is not null).ToList();
+            List<int> At(PartPin pin) => [.. wires.Where(one => one.Wire!.A == pin || one.Wire.B == pin).Select(one => one.i)];
+            var pins = check._nets.Pins.Where(pin => pin.Pin.Role is "plus" or "minus" or "plusOut" or "motorOut").Select(pin => (Pin: pin, Wires: At(pin))).Where(one => one.Wires.Count > 0).ToList();
+            foreach (var (pin, at) in pins.Where(one => one.Pin.Pin.AmpsMax is not null && island.Sources.All(source => source.Plus != one.Pin || source.LimitKey != ElectricSheet.OfPin(one.Pin.Pin))))
+                Limit(pin, at, [pin.Part.Sheet.OfPin(pin.Pin, pin.Pin.AmpsMax)], isMost: at.Count > 1, null);
+            foreach (var group in pins.Where(one => one.Pin.Pin is { Role: "plusOut", AmpsMaxAll: not null }).GroupBy(one => one.Pin.Part))
+            {
+                var through = group.Where(one => check._parts.GivesOn(one.Pin)).ToList();
+                Limit(group.First().Pin, [.. island.Sources.Where(source => source.IsOutput && ReferenceEquals(source.Part, group.Key)).Select(source => island.SourceBranch[source]), .. through.SelectMany(one => one.Wires)],
+                    [.. group.Select(one => group.Key.Sheet.OfPin(one.Pin.Pin, one.Pin.Pin.AmpsMaxAll))], isMost: through.Count > 0, "all-outputs");
+            }
+
+            void Limit(PartPin pin, IReadOnlyList<int> branches, IReadOnlyList<double?> limits, bool isMost, string? situation)
+            {
+                ElectricInput input = new(ElectricSheet.OfPin(pin.Pin), pin.Part.Id);
+                Current(branches, limits.Contains(null) ? null : limits.Min(), limits.Contains(null) ? [input] : [],
+                    (word, numbers, inputs) => check._lines.OfPart("current", word, pin.Part, pin, numbers with { Situation = situation }, inputs), isMost ? input : null);
+            }
+        }
+
+        // A linear regulator turns the voltage that it takes away into heat. Its sheet does not say if it holds this heat.
+        private void RegulatorHeat(int i, PowerLoad load)
+        {
+            if (load is not { Takes: { } output, IsSecond: false, Kind: LoadKind.Amps, Part.Kind: "regulator" } || island.Sources.FirstOrDefault(one => one.Plus == output) is not { } source)
+                return;
+            var volts = Solved(i).High.Highest.Volts;
+            check._lines.OfPart("regulator-heat", Verdict.NotVerified, load.Part, null,
+                new("mW", 1000 * ((volts - source.Volts.Low) * state.Careful[island.SourceBranch[source]] + volts * load.Part.Sheet.Number("ownAmps").High)));
         }
 
         private void VoltageLine(int i)
@@ -284,15 +322,26 @@ internal sealed class PowerCheck
             }
         }
 
-        private void Current(int branch, double? limit, IEnumerable<ElectricInput> missing, Action<Verdict, LineNumbers, IReadOnlyList<ElectricInput>> add)
+        private void Current(int branch, double? limit, IEnumerable<ElectricInput> missing, Action<Verdict, LineNumbers, IReadOnlyList<ElectricInput>> add) => Current([branch], limit, missing, add, null);
+
+        // Most: the sum of the branches is only the most that the current can be, so a sum above the limit proves nothing.
+        private void Current(IReadOnlyList<int> branches, double? limit, IEnumerable<ElectricInput> missing, Action<Verdict, LineNumbers, IReadOnlyList<ElectricInput>> add, ElectricInput? most)
         {
-            var line = state.Low!.Current(branch, limit ?? double.MaxValue);
-            Judged judged = new(line.Word, []);
+            var top = limit ?? double.MaxValue;
+            var each = branches.Select(branch => state.Low!.Current(branch, top)).ToList();
+            var (careful, together) = (Sum(each.Select(one => one.Careful)), Sum(each.Select(one => one.Together)));
+            var sum = careful is { } worst && CircuitChecks.AtMost(worst, top) ? Verdict.Good
+                : most is null && branches.Count > 1 && Sum(branches.Select(island.LeastAmps)) is { } sure && !CircuitChecks.AtMost(sure, top) ? Verdict.Refused : island.HasMotor ? Verdict.Depends : Verdict.NotVerified;
+            Judged judged = new(each is [var line] ? line.Word : sum, []);
+            if (most is not null && judged.Word != Verdict.Good)
+                judged = new(Verdict.NotVerified, [most]);
             // A resistance that nobody knows can hold a blocked motor below the limit.
-            if (line.Word == Verdict.Refused && island.HasMotor && island.Missing.Count > 0)
+            if (judged.Word == Verdict.Refused && island.HasMotor && island.Missing.Count > 0)
                 judged = new(Verdict.NotVerified, island.Missing);
-            judged = Capped(island.Unknown(judged, at => limit - at.Careful[branch]).AtMost(Verdict.NotVerified, missing));
-            add(judged.Word, new("A", line.Careful ?? line.Together, High: limit) { Limit = judged.Limit, LimitOf = judged.LimitOf }, judged.Inputs);
+            judged = Capped(island.Unknown(judged, at => limit - Sum(branches.Select(branch => at.Careful[branch]))).AtMost(Verdict.NotVerified, missing));
+            add(judged.Word, new("A", careful ?? together, High: limit) { Limit = judged.Limit, LimitOf = judged.LimitOf }, judged.Inputs);
+
+            static double? Sum(IEnumerable<double?> amps) => amps.Aggregate((double?)0, (all, one) => all + Math.Abs(one ?? double.NaN)) is { } sum && !double.IsNaN(sum) ? sum : null;
         }
 
         // A blocked motor is not a long current, so its heat is never refused before the motion is known.

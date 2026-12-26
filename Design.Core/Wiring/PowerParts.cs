@@ -73,6 +73,9 @@ internal sealed class PowerParts
     // A regulator with no word for its type, and each other thing that keeps the check from a word.
     public List<(PartPin Pin, ElectricInput Input)> Doubts { get; } = [];
 
+    // The parts whose current and power do not agree. The check calculates with the current.
+    public List<ElectricPart> Disagree { get; } = [];
+
     private bool IsConnected(ElectricPart part) => _nets.PinsOf(part).Any(pin => _nets.ConnectedPins.Contains(pin.Index));
 
     private bool Source(ElectricPart part)
@@ -97,11 +100,13 @@ internal sealed class PowerParts
 
     private bool Card(ElectricPart part)
     {
-        if (_nets.PinsOf(part, "minus") is not [var minus, ..])
+        if (Minus(part) is not { } minus)
             return false;
         var (amps, watts) = (part.Sheet.Number("amps"), part.Sheet.Number("watts"));
         var inWatts = amps.High is null && watts.High is not null;
         var used = inWatts ? watts : amps;
+        if (inWatts is false && watts.High is { } power && !(power <= amps.High * Inputs(part).Min(input => Load(part, input, minus, LoadKind.Amps, 0, 0, "amps").Accepted) * 1.001))
+            Disagree.Add(part);
         // A part with two inputs takes its current through one or the other, or through the two.
         var inputs = Inputs(part);
         foreach (var input in inputs)
@@ -122,7 +127,7 @@ internal sealed class PowerParts
 
     private bool Regulator(ElectricPart part)
     {
-        if (_nets.PinsOf(part, "minus") is not [var minus, ..] || Inputs(part) is not [var input] || Outputs(part) is not [var output])
+        if (Minus(part) is not { } minus || Inputs(part) is not [var input] || Outputs(part) is not [var output])
             return false;
         var sheet = part.Sheet;
         var volts = Sides(sheet.Number("voltsOutLow"), sheet.Number("voltsOutHigh"));
@@ -151,7 +156,7 @@ internal sealed class PowerParts
 
     private bool Driver(ElectricPart part)
     {
-        if (_nets.PinsOf(part, "minus") is not [var minus, ..])
+        if (Minus(part) is not { } minus)
             return false;
         var logic = part.Sheet.Number("logicAmps");
         foreach (var input in Inputs(part))
@@ -178,7 +183,7 @@ internal sealed class PowerParts
         if (bridge is not null && _nets.Net(bridge.OutA.Index) != _nets.Net(plus.Index))
             (plus, minus) = (minus, plus);
         var sheet = part.Sheet;
-        var (needed, accepted) = (sheet.Number("voltsLow").Low, sheet.Number("voltsHigh").High);
+        var (needed, accepted) = (sheet.Number("voltsLow").High, sheet.Number("voltsHigh").Low);
         List<ElectricInput> missing = [.. needed is null ? new[] { sheet.Input("voltsLow") } : [], .. accepted is null ? new[] { sheet.Input("voltsHigh") } : []];
         // A blocked motor is a resistance. The sheet gives its current at one voltage or more.
         var blocked = sheet.Conditions("stallAmps").Select(condition => (Volts: MechanicsValues.VoltsOf(condition), Amps: sheet.Number("stallAmps", condition))).ToList();
@@ -202,7 +207,7 @@ internal sealed class PowerParts
         var feeds = Inputs(a.Part).Where(input => InnerSet(input).Any(pin => links.Any(link => (link.FromPin, link.ToPin) == (pin.Pin.Id, a.Pin.Id) || (link.FromPin, link.ToPin) == (a.Pin.Id, pin.Pin.Id)))).ToList();
         if (feeds.Count == 0)
             feeds = [.. Inputs(a.Part)];
-        if (feeds is not [var feed] || _nets.PinsOf(a.Part, "minus") is not [var ground, ..])
+        if (feeds is not [var feed] || Minus(a.Part) is not { } ground)
             return null;
         MotorBridge made = new(a.Part, feed, ground, a, b, a.Part.Sheet.Number("ohmPath").High, a.Part.Sheet.Number("ampsLong").Low);
         Bridges.Add(made);
@@ -224,7 +229,13 @@ internal sealed class PowerParts
 
     // The connected pins that give power from inside the part. A pin that a link joins to a plus pin only gives on what comes in.
     private IReadOnlyList<PartPin> Outputs(ElectricPart part)
-        => FirstOfEachSet(_nets.PinsOf(part, "plusOut").Where(pin => _nets.ConnectedPins.Contains(pin.Index) && InnerSet(pin).All(one => one.Pin.Role != "plus")));
+        => FirstOfEachSet(_nets.PinsOf(part, "plusOut").Where(pin => _nets.ConnectedPins.Contains(pin.Index) && !GivesOn(pin)));
+
+    // A link of the sheet joins the pin to a plus pin.
+    public bool GivesOn(PartPin pin) => InnerSet(pin).Any(one => one.Pin.Role == "plus");
+
+    // A minus pin with a wire comes before a free one.
+    private PartPin? Minus(ElectricPart part) => _nets.PinsOf(part, "minus").OrderBy(pin => _nets.ConnectedPins.Contains(pin.Index) ? 0 : 1).FirstOrDefault();
 
     private PartPin? OneSet(ElectricPart part, string role) => FirstOfEachSet(_nets.PinsOf(part, role)) is [var only] ? only : null;
 

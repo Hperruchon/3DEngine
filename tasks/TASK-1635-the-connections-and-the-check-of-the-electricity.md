@@ -67,6 +67,7 @@ writes:
     - Design.Tests/Http/EventPayloadSchemaTests.cs
     - Design.Tests/Persistence/DocumentFileTests.cs
     - Design.Tests/Persistence/OldProjectContent.cs
+    - Design.Tests/Queries/BodyWithAFaultTests.cs
     - docs/CURRENT-STATE.md
     - docs/adr/0812-the-electric-part-and-its-sheet.md
     - docs/adr/README.md
@@ -119,6 +120,7 @@ A person or an agent joins the pins of a project and gets a word for each questi
 
 - 2026-12-26 — The records, the commands, the queries, the check and the tests are written.
 - 2026-12-26 — The codes, the texts and the documents are written.
+- 2026-12-26 — The review found nine faults in the lines. All are corrected, with a test for each.
 
 ## Outcome
 

@@ -88,8 +88,14 @@ internal static class ElectricCheck
             }
         }
 
-        foreach (var cable in nets.Records.Where(record => record.CableId is not null).DistinctBy(record => record.CableId))
-            lines.OfCable("pin-order", orders.TryGetValue((cable.CableId!.Value, string.Empty), out var look) && look.SheetId == cable.WireSheetId ? Verdict.Good : Verdict.NotVerified, cable.CableId!.Value);
+        foreach (var wires in nets.Records.Where(record => record.CableId is not null).GroupBy(record => record.CableId!.Value))
+        {
+            var sheet = wires.First().WireSheetId;
+            var isSeen = orders.TryGetValue((wires.Key, string.Empty), out var look) && look.SheetId == sheet;
+            var isSame = sheet is { } id && DataSheetResults.Find(document, id) is { } record
+                && CableWires.Agrees(record, wires.Select(wire => (nets.Find(wire.ComponentA, wire.PinA)?.Pin.Number, nets.Find(wire.ComponentB, wire.PinB)?.Pin.Number)));
+            lines.OfCable("pin-order", isSeen && isSame ? Verdict.Good : Verdict.NotVerified, wires.Key, isSame ? [] : [new(DataKeys.PinMap, wires.Key)]);
+        }
 
         void Order(PartPin first, SheetConnector connector)
         {
