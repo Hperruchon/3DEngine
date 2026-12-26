@@ -2155,7 +2155,7 @@ Finding E307 is corrected. A motor that arrives late could have a false lag with
 Open: in 25 of 7913 arms the error is still above the estimate (R-0710). The motor of such an arm is above its limit, so "good" is not possible. R-0702 has another cause.
 New tests: 6. New diagnostic codes: none. Open entries: R-0710. Open findings: none.
 
-## v0.819 — CalculiX judges our strength of a solid part (S8.13, TASK-1684) (S8.13, TASK-1684)
+## v0.824 — CalculiX judges our strength of a solid part (S8.13, TASK-1684)
 
 The window shows no change. A person runs `eng/calculix-judge/run.js` on the PC, and CalculiX 2.24 does not run in a test (ADR-0600).
 
@@ -2163,3 +2163,13 @@ The window shows no change. A person runs `eng/calculix-judge/run.js` on the PC,
 - On two fine grooves of 8 and 10 degrees and one round inside corner our stress is too small, and it says "not accurate" each time. No false "good", and no fault of S8.6.
 
 Proofs, on Windows only. On these three parts we refuse, so they do not show that an accurate number of ours is right. Tests: 24 more. New diagnostic codes: 0.
+
+## v0.825 — How far the loads can grow before a part goes out to the side (S8.12, TASK-1685)
+
+The window shows no change: row S8.10 uses the number (ADR-0844). `BucklingStudy` gives the number for a held solid part, with all its thin walls.
+
+- Case 22 holds at 2 %. A thin wall agrees with CalculiX at 2 %, and an angle with large bricks at 5 %.
+- A second calculation proves that no easier way out was missed. A free part, a coarse grid or a large movement gives a smaller number or no number.
+- Half of the number is for a real form, and a pressure loses one more quarter, because it turns with its wall.
+
+Proofs, on Windows only. The review found no false "good", one number that was too large and three smaller faults; all are corrected, and no other agent read the corrections. Two planted faults made tests fail. Tests: 7 more. New diagnostic codes: 0.

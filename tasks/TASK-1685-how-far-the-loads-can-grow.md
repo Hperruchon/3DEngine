@@ -1,7 +1,7 @@
 ---
 id: 1685
 title: How far the loads can grow before a part goes out to the side
-status: Active
+status: Done
 phase: S8.12
 opened: 2026-12-26
 depends-on: [1671]
@@ -47,6 +47,10 @@ A held part in one direction of its loads, with small movements. Left out: a fre
 
 - 2026-12-26: `BucklingStudy` in `Design.Mechanics/Solid/Buckling.cs` is written, with ADR-0844.
 - 2026-12-26: the review found no false "good". It found a number that was too large (a ring under a pressure: 3.91, and the true number is 3.05), two parts that lost their number, and an aslant wall that was not measured. All four are corrected: the ring has 2.94. The ring takes 40 s, so it is not in the tests; the factor 3 / 4 is.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.825
 
 ## Method
 

@@ -89,6 +89,34 @@ Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.1
 Design.Mechanics.Motors.LimitSearch : used by row S3.10
 Design.Mechanics.Motors.Transmission.ScrewWithFriction(double, double, double) : used by row S3.10
 Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S3.10
+Design.Mechanics.Solid.Buckling : used by row S8.14
+Design.Mechanics.Solid.SidePush : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.Dot(double[], double[]) : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.ErrorOf(double[]) : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.ErrorOverStep : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.Held(Design.Mechanics.Solid.SolidQuestion, int, System.Func<int, double[]>, Design.Mechanics.Solid.SolidFault?) : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.JustBelow : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.LargestError : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.LargestOf(System.Collections.Generic.List<double>, System.Collections.Generic.List<double>) : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.LargestRatio : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.LeastError : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.Lowest(int, Design.Mechanics.Solid.SolidFault?) : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.MostOf(Design.Mechanics.Solid.HeldSolid, Design.Mechanics.Solid.SidePush) : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.MostSteps : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.MostTimes : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.NoStep : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.PartOfAWall : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.SeenByTheGrid() : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.Settled : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.SmallestRatio : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.Straight : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.StretchOfFourBricks : used by row S8.14
+Design.Mechanics.Solid.BucklingStudy.TurningPush : used by row S8.14
+Design.Mechanics.Solid.Grid.SmallestSide() : used by row S8.14
+Design.Mechanics.Solid.Grid.ThinnestBrick() : used by row S8.14
+Design.Mechanics.Solid.Grid.WallBehind(Design.Mechanics.Vector3D, Design.Mechanics.Vector3D, double) : used by row S8.14
+Design.Mechanics.Solid.HeldSolid.Holds(Design.Mechanics.Solid.Grid, Design.Mechanics.Solid.Spring[], double, double, int, Design.Mechanics.Solid.LayeredMaterial, System.Func<int, double[]>) : used by row S8.14
+Design.Mechanics.Solid.SolidQuestion.Springs() : used by row S8.14
 Design.Mechanics.Solid.HighestStress : used by row S8.11
 Design.Core.Mechanics.MachineInstant.Of(Design.Mechanics.Motion.LinkedParts, Design.Mechanics.Motion.StepResult, System.Collections.Generic.IEnumerable<Design.Mechanics.ForceRecord>) : used by row S8.14
 Design.Mechanics.Solid.Grid.Node(int, int, int) : used by row S8.11
@@ -99,50 +127,6 @@ Design.Mechanics.Solid.LayerStrength.Low(Design.Values.LowHigh) : used by row S8
 Design.Mechanics.Solid.LayerStrength.PartOfPrint : used by row S8.14
 Design.Mechanics.Solid.LayerStrength.Use(Design.Mechanics.SymmetricMatrix, Design.Mechanics.Vector3D?) : used by row S8.14
 Design.Mechanics.Solid.PressureLoad : used by row S8.14
-Design.Mechanics.Motors.Transmission.Belt(double, double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Gear(int, int, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Rack(double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Screw(double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.ScrewWithFriction(double, double, double) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S3.7
-Design.Mechanics.Motors.Transmission.Turn : used by row S3.7
-Design.Mechanics.Motors.Transmission.Worm(int, int, double, double) : used by row S3.7
-Design.Mechanics.Solid.Block : used by row S8.10
-Design.Mechanics.Solid.BlockFace : used by row S8.10
-Design.Mechanics.Solid.Buckling : used by row S8.10
-Design.Mechanics.Solid.BucklingStudy : used by row S8.10
-Design.Mechanics.Solid.ClosedSolid : used by row S8.10
-Design.Mechanics.Solid.CutCell : used by row S8.10
-Design.Mechanics.Solid.Element27 : used by row S8.10
-Design.Mechanics.Solid.FirstGrid : used by row S8.10
-Design.Mechanics.Solid.FlatFace : used by row S8.10
-Design.Mechanics.Solid.FlatSides : used by row S8.10
-Design.Mechanics.Solid.FreePart : used by row S8.10
-Design.Mechanics.Solid.Front : used by row S8.10
-Design.Mechanics.Solid.Grid : used by row S8.10
-Design.Mechanics.Solid.GridStudy : used by row S8.10
-Design.Mechanics.Solid.HeldSolid : used by row S8.10
-Design.Mechanics.Solid.HighestStress : used by row S8.10
-Design.Mechanics.Solid.LayerNumbers : used by row S8.10
-Design.Mechanics.Solid.LayerStrength : used by row S8.10
-Design.Mechanics.Solid.LayeredMaterial : used by row S8.10
-Design.Mechanics.Solid.Piece : used by row S8.10
-Design.Mechanics.Solid.PointStress : used by row S8.10
-Design.Mechanics.Solid.PressureLoad : used by row S8.10
-Design.Mechanics.Solid.SolidAnswer : used by row S8.10
-Design.Mechanics.Solid.SolidCut : used by row S8.10
-Design.Mechanics.Solid.SolidFault : used by row S8.10
-Design.Mechanics.Solid.SolidLoad : used by row S8.10
-Design.Mechanics.Solid.SolidMovement : used by row S8.10
-Design.Mechanics.Solid.SolidQuestion : used by row S8.10
-Design.Mechanics.Solid.SolidSupport : used by row S8.10
-Design.Mechanics.Solid.SpreadLoad : used by row S8.10
-Design.Mechanics.Solid.Spring : used by row S8.10
-Design.Mechanics.Solid.StressField : used by row S8.10
-Design.Mechanics.Solid.StressStudy : used by row S8.10
-Design.Mechanics.Solid.SupportKind : used by row S8.10
-Design.Mechanics.Solid.SurfacePoint : used by row S8.10
-Design.Mechanics.Solid.ThinMaterial : used by row S8.10
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
 Design.Mechanics.Solid.PointStress.AtMostMPa : used by row S8.11
 Design.Mechanics.Solid.PointStress.MisesOverSize : used by row S8.11

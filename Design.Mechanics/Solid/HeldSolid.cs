@@ -144,7 +144,7 @@ public sealed class HeldSolid
     {
         double[][] parts = [.. springs.Select(spring => PartsOf(grid, spring))];
         var solid = new HeldSolid(grid, springs, parts, stiffnessMPa, sideContraction, layers?.Stiffness(), more);
-        Front.Remove(solid.fronts, threads, solid.StiffnessOf);
+        Front.Remove(solid.fronts, threads, solid.StiffnessOf, default);
         return solid.fronts.TrueForAll(front => front.SmallestPivot > 0);
     }
 
