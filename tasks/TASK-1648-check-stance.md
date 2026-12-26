@@ -73,6 +73,8 @@ One query gives the answer for a machine at rest: the word, the limit and the re
 - 2026-12-26: the ground in `CheckMotion` is too large for the same row. It is the row S7.18, and S7.15 and S8.8 now need S7.18.
 - 2026-12-26: the reviewer calculated the box and the arm again: the same numbers. It found one false "it stands" (a joined body with the role "excluded", 90 kg) and three
   false "it falls" or "it does not hold" (a support beside a weak motor, a joint with no motor, a ball with a low mass centre). They are corrected, and each input is a test.
+- 2026-12-26: the second look accepts the decision. Its two last findings are corrected: a wheel rolls only across its axis, so a machine that tips to the side of its
+  wheels falls, and the line of a weak motor says that another line can change it.
 
 ## Outcome
 Status: Active

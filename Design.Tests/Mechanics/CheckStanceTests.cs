@@ -181,6 +181,13 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
         await heavy.Do(new SetBodyRoleCommand { BodyId = block, Role = "excluded" });
         foreach (var body in new[] { root, beam })
             Says(await Check(heavy, body), Verdict.Depends, "It depends: " + StanceCheck.NoRole);
+
+        // The motor is too weak for each mass, and the body with no counted mass can change it.
+        var (thin, post, _) = await Arm("0.8");
+        var card = await Box(thin, (0, -40, 100), (40, 40, 40));
+        await thin.Join(JointRecord.Fixed, post, "-y", card);
+        await thin.Do(new SetBodyRoleCommand { BodyId = card, Role = "context" });
+        Assert.EndsWith("it needs up to 1.0784 N.m, and another line can change this", Line(await Check(thin, post), "the hold of a joint").Reason, StringComparison.Ordinal);
     }
 
     // The mass centre is 40 mm below the centre of the ball and 1 mm beside it: the body turns by atan(1/40) and stays. Over the centre of the ball, it falls.
@@ -193,6 +200,23 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
         var body = await Box(project, (-10, -10, radius - centre - 10), (20, 20, 20));
         await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "ball", CentreX = 1, CentreY = 0, CentreZ = centre, Radius = radius, Surface = "pla" });
         Says(await Check(project, body), word, start);
+    }
+
+    // Four wheels with their axes along y. The machine rolls along x only, so a heavy box at the side makes it fall over the edges of the wheels.
+    [Fact]
+    public async Task A_Machine_On_Wheels_Falls_To_The_Side_Of_Its_Wheels()
+    {
+        var project = await Floor();
+        var frame = await Box(project, (-10, -10, 40), (20, 20, 20));
+        foreach (var (x, y) in new[] { (-40, -30), (40, -30), (-40, 30), (40, 30) })
+        {
+            var wheel = await project.Box((x - 5, y - 5, 45), (10, 10, 10), "10");
+            await project.Do(new SetContactShapeCommand { BodyId = wheel, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 0, AxisY = 1, AxisZ = 0, Radius = 50, Width = 10, Surface = "pla" });
+            await project.Join(JointRecord.Fixed, frame, "+x", wheel);
+        }
+        Says(await Check(project, frame), Verdict.Good, "It stands: ");
+        await project.Join(JointRecord.Fixed, frame, "+y", await Box(project, (-10, 80, 10), (20, 20, 20), "2000"));
+        Says(await Check(project, frame), Verdict.Refused, "It falls: ");
     }
 
     [Fact]

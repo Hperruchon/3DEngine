@@ -23,6 +23,10 @@ public sealed class StandPlaces
     // The outside of the places that touch, counterclockwise from above. Along has the length 1.
     private readonly List<(Vector3D From, Vector3D Along)> sides = [];
 
+    // The round faces that touch: a ball has no axis.
+    private readonly List<(Vector3D Centre, Vector3D? Axis)> rounds = [];
+    private readonly List<(Vector3D From, Vector3D To)> edges = [];
+
     // others  places of parts whose shape is not known. They are not near the floor, and they say only where the machine can rock to.
     public StandPlaces(IReadOnlyList<StandSolid> solids, IReadOnlyList<Vector3D> others, GroundPlane floor)
     {
@@ -79,7 +83,7 @@ public sealed class StandPlaces
         {
             var shapes = new GroundShapes([point]);
             if (point.Radius > 0)
-                HighestRound = Math.Max(HighestRound ?? double.NegativeInfinity, up.Dot(point.Centre));
+                rounds.Add((point.Centre, point.Axis));
             if (point.Axis is not null && shapes.Spread(0, 0, still) <= Touch)
                 spots.AddRange(Enumerable.Range(0, GroundShapes.SpotCount).Select(spot => shapes.At(0, spot, 0, still).Place));
             else
@@ -91,7 +95,10 @@ public sealed class StandPlaces
             var (from, to) = (spots[around[i]], spots[around[(i + 1) % around.Length]]);
             var along = to - from - up * up.Dot(to - from);
             if (along.Length() > PlaceError)
+            {
                 sides.Add((from, along.Unit()));
+                edges.Add((from, from + along));
+            }
         }
     }
 
@@ -104,9 +111,6 @@ public sealed class StandPlaces
 
     // The solid whose flat faces on the floor can be the drawing of a round face, or null.
     public int? LooksRound { get; }
-
-    // The highest centre of a round face that touches, along the normal of the floor, or null. A machine with a lower mass centre can roll back on this face and stay.
-    public double? HighestRound { get; }
 
     // False: the places that touch are on one line or at one point.
     public bool HasArea => sides.Count > 2;
@@ -132,6 +136,23 @@ public sealed class StandPlaces
         var down = across.Unit();
         return Enumerable.Range(0, sides.Count).Select(side => sides[side].Along.Cross(sides[side].From - centre)).Where(normal => down.Dot(normal) < 0)
             .Min(normal => up.Dot(normal) / down.Dot(normal));
+    }
+
+    // The cosine of the angle to the axis of a wheel, nearer than which the machine falls to the side of the wheel and does not roll (about 25 degrees).
+    private const double ToTheSide = 0.9;
+
+    // True: the machine can roll on a round face until its mass centre is over the place that touches, because the mass centre is lower than the centre of this face.
+    // height  the lowest height of the mass centre along the normal of the floor. A wheel rolls only across its axis.
+    public bool CanRollBack(double height, Vector3D centre, Vector3D weight)
+    {
+        if (spots.Count == 0)
+            return false;
+        var middle = centre + weight * (up.Dot(spots[0] - centre) / up.Dot(weight));
+        var nearest = edges.Select(edge => SolidShape.Nearest(edge.From, edge.To, middle)).Append(spots[0]).MinBy(place => (middle - place).Length());
+        var away = middle - nearest;
+        away -= up * up.Dot(away);
+        return rounds.Any(round => height < up.Dot(round.Centre) - Touch
+            && (round.Axis is not { } axis || !(away.Length() > PlaceError) || Math.Abs(axis.Dot(away.Unit())) < ToTheSide));
     }
 
     // The tangent of the angle by which a machine that tips turns, until another place touches the floor. Null: no other place stops it.

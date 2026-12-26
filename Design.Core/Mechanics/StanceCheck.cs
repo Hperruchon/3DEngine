@@ -218,9 +218,8 @@ internal sealed class StanceCheck
         var stands = places.HasArea && sides.All(side => worst[side].Inside > slack[side]);
         var outside = sides.Length == 0 ? unsure.Length == 0 : sides.Any(side => End(side, -1).Inside < (places.HasArea ? -slack[side] : 0));
 
-        // On a round face, a machine with a mass centre lower than the centre of this face rolls until it is over the place that touches.
         var lowest = manyMasses ? up.Dot(centre) - shift : centres.Min(up.Dot);
-        var settles = places.HighestRound is { } top && lowest < top - StandPlaces.Touch;
+        var settles = places.CanRollBack(lowest, centre, weight);
         var falls = outside && !settles;
 
         // The joints: what holds each one.
@@ -349,7 +348,7 @@ internal sealed class StanceCheck
         Slides(typicalAnswer, slips, grip, most, isKnown);
         foreach (var (joint, name) in held)
             Joint(joint, name, motors.Single(motor => motor.Joint == joint).Rated, answers[0], answers[cases.Count..], manyMasses,
-                Common(item => item.Limit == StandLimit.Motor && item.Place == joint) is { } hold ? Said(hold) : null);
+                Common(item => item.Limit == StandLimit.Motor && item.Place == joint), Said);
         if (typicalAnswer.Feet.Count is > 0 and <= MostLoads)
             Add(Loads, tips, Loads, [.. places.Points.Select((point, i) => (point, Load: typicalAnswer.Feet[i])).Where(one => one.point.IsFoot).SelectMany(one => new ResultNumber[]
             {
@@ -385,9 +384,9 @@ internal sealed class StanceCheck
 
     // The effort is a bent curve of the masses with its highest value inside of their ranges, and no line through two of its places goes above it. So twice its value at the
     // middle, less its lowest value at a corner, is above each value.
-    private void Joint(int joint, string name, LowHigh rated, StandAnswer typical, StandAnswer[] corners, bool manyMasses, Verdict? found)
+    private void Joint(int joint, string name, LowHigh rated, StandAnswer typical, StandAnswer[] corners, bool manyMasses, Verdict? found, Func<Verdict, Verdict> said)
     {
-        if (found is not { } word || corners.Append(typical).Any(answer => joint >= answer.Efforts.Count))
+        if (found is not { } own || corners.Append(typical).Any(answer => joint >= answer.Efforts.Count))
         {
             Add(name, found ?? Verdict.Depends, "the machine does not surely stand, so nobody knows the load of this joint");
             return;
@@ -400,8 +399,9 @@ internal sealed class StanceCheck
             high = Math.Max(high, 2 * corners[0].Efforts[joint].High!.Value - corners[1..].Min(answer => answer.Efforts[joint].High!.Value));
         }
         var need = Math.Max(Math.Abs(low), Math.Abs(high));
-        if (word != Verdict.NotVerified && (manyMasses || word == Verdict.Good && !(need <= rated.Low) || word == Verdict.Refused && !(Math.Max(low, -high) > rated.High)))
-            word = Verdict.Depends;
+        if (own != Verdict.NotVerified && (manyMasses || own == Verdict.Good && !(need <= rated.Low) || own == Verdict.Refused && !(Math.Max(low, -high) > rated.High)))
+            own = Verdict.Depends;
+        var (isChanged, word) = (said(own) != own, said(own));
         var numbers = new List<ResultNumber> { new("the lowest effort of the joint", low, unit), new("the highest effort of the joint", high, unit) };
         if (rated.Low is { } sure)
             numbers.Add(new("the effort that the motor surely gives", sure, unit));
@@ -410,6 +410,7 @@ internal sealed class StanceCheck
             Verdict.Good => $"the motor holds the joint: it needs {Text(need, 4, true)} {unit} at most, and it can give {Text(rated.Low!.Value, 4)} {unit} with no end",
             Verdict.Refused => $"the motor cannot hold the joint: it needs up to {Text(need, 4, true)} {unit}, and it can give {Text(rated.High!.Value, 4)} {unit} with no end",
             Verdict.NotVerified => $"it needs up to {Text(need, 4, true)} {unit}, and a thing that is not known can change this",
+            _ when isChanged => $"the motor cannot hold the joint: it needs up to {Text(need, 4, true)} {unit}, and another line can change this",
             _ => $"the motor holds the joint in some cases only: it needs up to {Text(need, 4, true)} {unit}",
         }, numbers);
     }
