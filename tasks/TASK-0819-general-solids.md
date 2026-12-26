@@ -78,6 +78,7 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 - 2026-12-26: opened.
 - 2026-12-26: any closed surface of triangles cuts the bricks, and SOL-29 and SOL-30 hold. The three grids of a cut solid stay to do.
 - 2026-12-26: The calculation chooses its three grids for any closed solid, sees thin walls and necks, and has a limit of memory. Judge: no true step above the error.
+- 2026-12-26: the judge of 200 random solids ended: 129 have an error, and no step to the next grid is above it. The reason for two pieces that touch at a face is clear.
 
 ## Outcome
 
