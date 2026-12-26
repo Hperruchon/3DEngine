@@ -420,7 +420,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
     {
         ArgumentNullException.ThrowIfNull(record);
         var id = record.Handle.Id;
-        if (record.Kind != Commands.ImportStlCommandHandler.MeshKind)
+        if (record.HasExactSolid())
         {
             var (solid, error) = MeasureTarget.SolidOf(document, record);
             return solid is null ? (null, error) : (new Part(id, record, solid, null, solid.Polygons.Count), null);

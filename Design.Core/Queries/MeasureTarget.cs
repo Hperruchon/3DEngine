@@ -44,7 +44,7 @@ internal static class MeasureTarget
     {
         ArgumentNullException.ThrowIfNull(record);
         var bodyId = record.Handle.Id;
-        if (record.Kind == Commands.ImportStlCommandHandler.MeshKind)
+        if (!record.HasExactSolid())
             return (null, new ErrorDetail(DiagnosticCodes.MeshUnsupported,
                 $"The body '{bodyId}' is a mesh body of an STL file, which the owned kernel does not hold."));
         if (record.OwnFault() is { } fault)

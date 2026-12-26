@@ -144,16 +144,6 @@ and a hole can come after the cut.
 Exit: the STEP export keeps the facets of a hole whose circle
 crosses another edge, with a test of a chamfer beside a hole.
 
-### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Design.Core/Commands/ImportStlCommandHandler.cs` (`MeshKind`), TASK-1203, ADR-0602
-Eighteen files of `Design.Core` name `ImportStlCommandHandler.MeshKind`, and most compare the kind of a body with it. The question is about a body with
-no exact solid, and not about a step. A second step that makes such a body must change each of these files, and no test names a forgotten one.
-Exit: one member of the engine answers if a body has an exact solid, and a gate refuses another comparison with the kind.
-
 ### R-0700 · A person cannot choose the language in the window
 - class: debt
 - opened: 2026-12-25
@@ -461,3 +451,7 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 The cleanings of TASK-0653 and TASK-1218 deleted the closed entries. `git show e4ded768:docs/register.md` and
 `git show c22b41cf:docs/register.md` give them.
+
+### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
+Closed 2026-12-26 (Resolve): TASK-1651.
+`Design.Core/ExactSolid.cs` answers if a body has an exact solid, and `ExactSolidGateTests` refuses another comparison with the kind.

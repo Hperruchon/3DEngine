@@ -32,5 +32,5 @@ internal sealed class PlaceControls(WindowTexts texts)
     public bool Chooses(Guid body) => _chooses == body;
 
     // ADR-0212 item 1: a mesh takes no move (E-MESH-UNSUPPORTED), and snaps with no selected face.
-    public static bool Mesh(LiveBody body) => body.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind;
+    public static bool Mesh(LiveBody body) => !Design.Core.ExactSolid.HasExactSolid(body.Kind);
 }

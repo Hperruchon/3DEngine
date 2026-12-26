@@ -22,7 +22,7 @@ internal static class SheetPlacement
         Box? union = null;
         foreach (var (body, box) in bodies)
         {
-            if (body.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
+            if (!Design.Core.ExactSolid.HasExactSolid(body.Kind))
                 continue;
             union = union is not { } u ? box : new Box(
                 (Math.Min(u.Min.X, box.Min.X), Math.Min(u.Min.Y, box.Min.Y), Math.Min(u.Min.Z, box.Min.Z)),

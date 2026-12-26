@@ -104,7 +104,7 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
                 // no solid; a mesh body or a body with a fault gets the code of the measure queries, as a body that does not move.
                 if (body.RoleOrPrint == BodyRecord.Excluded)
                     continue;
-                if (body.Kind == ImportStlCommandHandler.MeshKind || body.OwnFault() is not null)
+                if (!body.HasExactSolid() || body.OwnFault() is not null)
                     return Failure(MeasureTarget.SolidOf(document, body.Handle.Id).Error!);
                 var (shape, reason) = KernelProjection.OfRecord(document, body, local: true);
                 if (shape is null)

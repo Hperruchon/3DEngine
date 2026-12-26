@@ -22,7 +22,7 @@ internal static class EdgeCutHandler
         var operand = document.Bodies.FirstOrDefault(body => body.Handle.Id == bodyId);
         if (operand is null)
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{bodyId}' exists in the Document.");
-        if (operand.Kind == ImportStlCommandHandler.MeshKind)
+        if (!operand.HasExactSolid())
             return Failure(DiagnosticCodes.EdgeInvalid, $"The body '{operand.Handle.Id}' is a mesh body of an STL file: it has triangles, and no face or edge with a name.");
         if (operand.OwnFault() is { } broken)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{operand.Handle.Id}' has the fault {broken.Code}, so its solid comes from an earlier state and it takes no {noun}.");

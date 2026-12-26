@@ -180,7 +180,7 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     // codebase review of 2026-11-21): the visible bodies only, because a hidden body is not drawn.
     public IReadOnlyList<SectionBody> SectionBodies
         => [.. _live.Where(body => _triangles.ContainsKey(body.Id) && _entities.ContainsKey(body.Id.ToString()) && IsVisible(body.Id.ToString())).Select(body => new SectionBody(
-            body.Id, new MeshKey(_geometry.GetValueOrDefault(body.Id).Key, _geometry.GetValueOrDefault(body.Id).Placement), body.Kind != Design.Core.Commands.ImportStlCommandHandler.MeshKind,
+            body.Id, new MeshKey(_geometry.GetValueOrDefault(body.Id).Key, _geometry.GetValueOrDefault(body.Id).Placement), Design.Core.ExactSolid.HasExactSolid(body.Kind),
             _entities[body.Id.ToString()].Origin, _triangles[body.Id].Positions, _triangles[body.Id].Indices))];
 
     // On the render loop: one entity and one mesh for each live body. The mesh is

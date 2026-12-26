@@ -136,7 +136,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         {
             ct.ThrowIfCancellationRequested();
             var id = body.Handle.Id;
-            if (!parts.ContainsKey(id) && (body.Role != BodyRecord.Excluded || body.Kind != ImportStlCommandHandler.MeshKind) && CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is { } part)
+            if (!parts.ContainsKey(id) && (body.Role != BodyRecord.Excluded || body.HasExactSolid()) && CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is { } part)
                 parts.Add(id, new Shape(part, part.Mesh is null ? KernelProjection.Curves(document, id) : new Dictionary<FaceTag, SideCurve>()));
             if (body.Role != BodyRecord.Excluded)
                 live.Add(id);
