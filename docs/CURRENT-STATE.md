@@ -1968,3 +1968,14 @@ Over 16 ms for one frame, the shadow waits until the view stops. Three frames ov
 
 Proofs, on Windows only: a block of 20 has a shadow of 20 within 2 pixels, and an agent looked at 16 pictures. A frame needs 0.1 to 1.9 ms on the PC. The phone was not tried (R-0127).
 New tests: 8. New diagnostic codes: none. Open entries: R-0127.
+
+## v0.804 — A stepper keeps its place, or it is refused (S6.9, TASK-0829)
+
+The sheet of a stepper has the table `curve`: its torque at each speed, for each voltage. `CheckMotion` gives a word with it (ADR-0412).
+More than the curve is `refused`, and the reason says that the stepper loses its place. At most 10 % below the curve is `depends`. With no curve, or faster than its last speed, the word is `not-verified`.
+The review found two false "good". One sheet can have a voltage two times, as "24 V" and "24.0 V"; a servo had the same fault. A servo beside a stepper on a driver was "good", but nobody calculates the current of that driver.
+
+Each one is now `not-verified`.
+
+Proofs, on Windows only: the case MOT-38, `CheckMotionTests` and `ComponentSheetTests`. Missing: a stepper on a floor, in `CheckStance` and in its circuit, and the resonance.
+New tests: 12. New diagnostic codes: none. Open findings: none.
