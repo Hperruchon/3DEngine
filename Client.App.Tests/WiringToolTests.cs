@@ -199,7 +199,7 @@ public sealed class WiringToolTests
         Settle(screen);
     }
 
-    private static void Keys(StartScreen screen, string number)
+    internal static void Keys(StartScreen screen, string number)
     {
         foreach (var key in number)
             screen.Press(NumberPad.Item(key.ToString()));

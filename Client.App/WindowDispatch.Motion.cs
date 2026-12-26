@@ -69,6 +69,9 @@ internal sealed partial class WindowDispatch
         var here = _ui.Pieces.SpaceBar.Current == Space.Animate;
         if (pulls || !here)
             bar.Rewind();
+        // A hand on the machine ends the travel of a wire (S6.4).
+        if (pulls)
+            _ui.Pieces.WiringTool.Rest();
         var shown = _motion.Motion;
         tool.Show(shown);
         bar.Show(shown?.Course, shown?.Rows.Count > 0);
@@ -85,7 +88,7 @@ internal sealed partial class WindowDispatch
         }
 
         MotionChecks.Show(_host.Session, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
-        return here && bar.Time > 0 ? _motion.Poses(bar.Time, _scene.PlacementOf) : null;
+        return here && bar.Time > 0 ? _motion.Poses(bar.Time, _scene.PlacementOf) : pulls ? null : WirePoses;
 
         ((double, double, double), double, double, double) View() => (Camera.Target, Camera.Distance, Camera.YawDegrees, Camera.PitchDegrees);
     }

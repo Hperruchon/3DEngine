@@ -9,7 +9,7 @@ namespace Client.App.Ui;
 
 // The tool « Câbler »: the parts, the pins of one, the other part, its pin, the wire, then the answer. Each step is a list, so a finger does the same as the mouse
 // and nothing needs a drag. A tap on a part in the scene is the same as its line. The tool calculates nothing: it shows the words that Show gives.
-internal sealed class WiringTool(WindowTexts texts)
+internal sealed partial class WiringTool(WindowTexts texts)
 {
     // The room that the column takes from the left of the scene of a PC.
     public const float Room = 344f;
@@ -33,7 +33,8 @@ internal sealed class WiringTool(WindowTexts texts)
     // Used is true for a pin with a wire. Needed is true for a pin that waits for its wire. Plug is the plug of the pin.
     public sealed record Pin(string Id, string Name, string Role, string RoleName, bool Used, bool Needed, string? Plug);
 
-    public sealed record Reason(string Text, Verdict Word, bool OnPath = false);
+    // At is the place of the travel that a reason is about: the first point of its section and the angle of the joint.
+    public sealed record Reason(string Text, Verdict Word, bool OnPath = false, (int First, double Angle)? At = null);
 
     // Word is null while the check runs. MayPlace is true for a part whose sheet gives its shape and that has no body.
     public sealed record Part(Guid Id, string Name, string Kind, bool Motor, Guid? Body, bool MayPlace, Verdict? Word, IReadOnlyList<Pin> Pins, string? Unseen, IReadOnlyList<Reason> Reasons);
@@ -49,7 +50,11 @@ internal sealed class WiringTool(WindowTexts texts)
 
     // Guide says what to do next. First is the part or the wire of the worst line.
     public sealed record State(bool Running, bool Stopped, bool Old, string Guide, Guid? First, IReadOnlyList<Part> Parts, IReadOnlyList<Wire> Wires, IReadOnlyList<Choice> Choices, IReadOnlyList<Choice> Sheets,
-        IReadOnlyList<Choice> Cables, IReadOnlyList<Stage> Stages);
+        IReadOnlyList<Choice> Cables, IReadOnlyList<Stage> Stages)
+    {
+        // The answer about the travel of each path. It is empty while the check runs.
+        public IReadOnlyDictionary<Guid, WireMotionInfo> Motions { get; init; } = new Dictionary<Guid, WireMotionInfo>();
+    }
 
     // Row S5.16 (TASK-1689): one step of the notice, with the name that the device keeps.
     public sealed record Stage(string Key, string Title, string About);
@@ -433,7 +438,7 @@ internal sealed class WiringTool(WindowTexts texts)
                 rows.Add(new(null, texts.Get("wiring.not-counted"), Whole: true));
                 break;
             case Page.Path when WireOf(_wire) is { } wire:
-                rows.AddRange(PathRows(wire, actions));
+                rows.AddRange(PathRows(wire, local, actions));
                 break;
             case Page.Fixes when FixWaits is not null || Fixes.Count == 0:
                 rows.Add(new(null, FixWaits ?? texts.Get("wiring.fix.none"), Whole: true));
@@ -610,7 +615,11 @@ internal sealed class WiringTool(WindowTexts texts)
             }
 
             if (Drawing is not null)
+            {
+                foreach (var (from, to) in FaultLine)
+                    Theme.Cased(list, from, to, Theme.Refused, 4f);
                 continue;
+            }
 
             var words = wires.Select(wire => wire.Word).ToList();
             var name = words.Contains(null) ? texts.Get("making.stale") : Say(Verdicts.Worst([.. words.OfType<Verdict>()]));
@@ -676,7 +685,7 @@ internal sealed class WiringTool(WindowTexts texts)
 
     private string? ToCut(Wire wire) => PathOf(wire)?.LengthToCut is { } length ? FitCard.With(texts.Get("wiring.mm"), WindowTexts.Number(Math.Round(length, 1).ToString(System.Globalization.CultureInfo.InvariantCulture))) : null;
 
-    private IEnumerable<Row> PathRows(Wire wire, ICollection<WindowAction> actions)
+    private IEnumerable<Row> PathRows(Wire wire, Action<NumericPad, Action<double[]>> local, ICollection<WindowAction> actions)
     {
         var path = PathOf(wire);
         yield return new(null, texts.Get(Moving ? "wiring.draw.place" : path is not null || wire.Ends is not null ? "wiring.draw.tap" : Shown.Running ? "repeat.calculating" : "wiring.draw.no-plug"), Whole: true);
@@ -692,9 +701,10 @@ internal sealed class WiringTool(WindowTexts texts)
         if (ToCut(wire) is { } cut)
             yield return new(null, texts.Get("wiring.draw.cut"), Right: cut);
         // The page of the wire has the other reasons, and this page answers about the way only.
-        foreach (var reason in wire.Reasons.Where(reason => reason.OnPath))
-            yield return new(null, reason.Text, Word: reason.Word, Whole: true);
-        if (path is not null)
+        if (path is null)
+            yield break;
+        foreach (var row in TravelRows(wire, path, local))
+            yield return row;
             yield return new(RemovePathItem, texts.Get("wiring.draw.remove"), Run: () =>
             {
                 (Point, Moving) = (null, false);

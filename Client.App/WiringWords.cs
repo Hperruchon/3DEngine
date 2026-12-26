@@ -61,6 +61,48 @@ internal sealed class WiringWords(WindowTexts texts, Func<Guid, string?> nameOf,
                 _ => "wiring.path.unknown",
             }), Verdicts.Of(finding.Verdict)));
 
+    // Row S6.4 (EL-20): the wire along the travel of the joints that it goes through. A wire that no joint moves has no line.
+    public IEnumerable<WiringTool.Reason> Motion(WireMotionInfo? motion)
+        => motion is null ? [new(texts.Get("wiring.motion.unknown"), Verdict.NotVerified)] : motion.Sections.SelectMany(Section);
+
+    // A word that no finding explains gets its own line, so no section is better in the window than in the check.
+    private IEnumerable<WiringTool.Reason> Section(WireMotionSection section)
+    {
+        var word = Verdicts.Of(section.Verdict);
+        foreach (var finding in section.Findings)
+        {
+            var (from, to) = (finding.FromAngle ?? 0, finding.ToAngle ?? 0);
+            var text = texts.Get(Verdicts.Of(finding.Verdict) == Verdict.Refused && finding.Reason == "bend" ? "wiring.motion.bend-refused" : Key(finding.Reason));
+            yield return new(finding.Reason == "short" ? FitCard.With(text, Said(from), Said(Math.Ceiling(Math.Round((finding.Value ?? 0) * 10, 2)) / 10)) : FitCard.With(text, Said(from), Said(to)),
+                Verdicts.Of(finding.Verdict), At: finding is { FromAngle: not null, ToAngle: not null } ? (section.FirstPoint, (from + to) / 2) : null);
+        }
+
+        if (section.Findings.Count == 0 || Verdicts.Worst([.. section.Findings.Select(finding => Verdicts.Of(finding.Verdict))]) != word)
+            yield return new(texts.Get(word switch { Verdict.Good => "wiring.motion.good", Verdict.Depends => "wiring.motion.supposed", _ => "wiring.motion.unknown" }), word);
+
+        static string Said(double value) => WindowTexts.Number(Math.Round(value, 1).ToString(CultureInfo.InvariantCulture));
+
+        static string Key(string reason) => reason switch
+        {
+            "short" => "wiring.motion.short",
+            "tube" => "wiring.motion.tube",
+            "bend" => "wiring.motion.bend",
+            "twist" => "wiring.motion.twist",
+            "not-flat" => "wiring.motion.not-flat",
+            "other-joints" => "wiring.motion.other-joints",
+            "clamp-direction" => "wiring.motion.clamp-direction",
+            "bend-radius-missing" => "wiring.motion.bend-radius-missing",
+            "diameter-unknown" => "wiring.motion.diameter-unknown",
+            "body-unread" or "body-missing" => "wiring.motion.body-unread",
+            "several-joints" => "wiring.motion.several-joints",
+            "joint-kind" => "wiring.motion.joint-kind",
+            "limits-missing" => "wiring.motion.limits-missing",
+            "joint-loose" => "wiring.motion.joint-loose",
+            "joint-loop" => "wiring.motion.joint-loop",
+            _ => "wiring.motion.unknown",
+        };
+    }
+
     public string Kind(string kind) => texts.Get(kind switch
     {
         "battery" => "wiring.kind.battery",
