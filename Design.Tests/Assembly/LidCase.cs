@@ -74,6 +74,47 @@ internal static class LidCase
         return new Dictionary<string, Guid>(StringComparer.Ordinal) { [Box] = plate.Body };
     }
 
+    // Row B2.11 (TASK-0679): the outline that sticks, as the window writes it: a box of 104 x 64 x 32 mm with a hollow that leaves walls of
+    // 2 mm, and a rectangle on its front wall between four edges, with no size of its own. The box goes to 144 mm, and the tongue goes too.
+    internal static async Task<IReadOnlyDictionary<string, Guid>> Stuck(DocumentSession session)
+    {
+        var box = await Made(session, new CreateBoxCommand { SizeX = 104, SizeY = 64, SizeZ = 32 }, "bodyId");
+        await Send(session, new RenameBodyCommand { BodyId = box, NewName = Box });
+        var hollow = await Extruded(session, "Creux", 30, Datums.XY.Id, (-50, -30), (50, -30), (50, 30), (-50, 30));
+        await Send(session, new SubtractCommand { MinuendBodyId = box, SubtrahendBodyId = hollow.Body });
+        var top = (await session.Query<FacesInfo>(new GetFacesQuery { BodyId = box })).Result!.Faces.Single(face => face.Reference?.Element == "+z").Reference!;
+        var datum = await Made(session, new CreateDatumCommand { FeatureId = top.FeatureId, Element = top.Element }, "datumId");
+        var group = Guid.NewGuid();
+        var sketch = await Made(session, new CreateSketchCommand { DatumId = datum, GroupId = group }, "sketchId");
+        async Task<Guid> Edge(Guid feature, string element, Guid? item)
+        {
+            await Send(session, new AddSketchReferenceCommand { SketchId = sketch, FeatureId = feature, Element = element, ItemId = item, GroupId = group });
+            return (await session.Query<SketchInfo>(new GetSketchQuery { SketchId = sketch })).Result!.References[^1].Line!.Value;
+        }
+
+        var corners = new List<Guid>();
+        foreach (var (x, y) in new[] { (-52d, -32d), (52, -32), (52, -30), (-52, -30) })
+            corners.Add(await Made(session, new AddSketchPointCommand { SketchId = sketch, X = x, Y = y, GroupId = group }, "pointId"));
+        for (var side = 0; side < 4; side++)
+        {
+            var line = await Made(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = corners[side], EndPointId = corners[(side + 1) % 4], GroupId = group }, "lineId");
+            await Send(session, new AddSketchConstraintCommand { SketchId = sketch, Kind = side % 2 == 0 ? "horizontal" : "vertical", First = line, GroupId = group });
+        }
+
+        // The wall of the hollow has the name "face:<feature>:side:<line>".
+        var inner = hollow.Faces[0].Split(':');
+        foreach (var (corner, edge) in new[]
+        {
+            (0, await Edge(box, "-x+z", null)), (1, await Edge(box, "+x+z", null)), (1, await Edge(box, "-y+z", null)),
+            (2, await Edge(Guid.Parse(inner[1]), "startEdge", Guid.Parse(inner[3]))),
+        })
+            await Send(session, new AddSketchConstraintCommand { SketchId = sketch, Kind = "pointOn", First = corners[corner], Second = edge, GroupId = group });
+        var tongue = await Made(session, new ExtrudeCommand { SketchId = sketch, Distance = 5 }, "bodyId");
+        await Send(session, new RenameBodyCommand { BodyId = tongue, NewName = Lid });
+        await Send(session, new SetBoxSizeCommand { BoxId = box, SizeX = 144, SizeY = 64, SizeZ = 32 });
+        return new Dictionary<string, Guid>(StringComparer.Ordinal) { [Box] = box, [Lid] = tongue };
+    }
+
     // One bar on the plane XZ: its body, and its face on each side of the outline, in the order of the corners.
     private static Task<(Guid Body, List<string> Faces)> Extruded(DocumentSession session, string name, double length, params (double X, double Z)[] corners)
         => Extruded(session, name, length, Datums.XZ.Id, corners);

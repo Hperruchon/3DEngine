@@ -495,7 +495,7 @@ public sealed class SessionScreen : IDisposable
                 continue;
 
             // Row B2.10 (TASK-0677): the end of the drag draws the shape.
-            if (_dispatch is not null && _shapeDrag.Apply(intent, _shapeShown, Camera, window.width, window.height, _dispatch.DrawShape, out var shapeText))
+            if (_dispatch is not null && _shapeDrag.Apply(intent, _shapeShown, Camera, window.width, window.height, _dispatch.StickPlaces, _dispatch.DrawShape, out var shapeText))
             {
                 _line.Text = shapeText ?? _line.Text;
                 continue;

@@ -77,14 +77,17 @@ internal sealed partial class WindowDispatch
         return SketchOverlay.PlaneOf(_sketchActions.Lift?.Apply(sketch) ?? sketch) is { } plane ? new ShapeDrag.Target(_sketchActions.Tool.Kind, plane, active) : null;
     }
 
-    // The end of the drag. It gives the refusal, or null.
-    public string? DrawShape(ShapeDrag.Target target, (double X, double Y) from, (double X, double Y) to)
+    // The places of the face where the outline sticks. The empty sheet has none.
+    public IReadOnlyList<StickEdges.Place> StickPlaces(ShapeDrag.Target target) => target.Sketch is { } sketch ? _sketchActions.Places(sketch) : [];
+
+    // The end of the drag. It gives the refusal or the note, or null.
+    public string? DrawShape(ShapeDrag.Target target, ShapeDrag.Shape shape)
     {
         var text = WindowTexts.Say(target.Kind == SketchToolKind.Circle ? "step.circle" : "step.rectangle");
-        var refused = _sketchActions.Draw(target.Kind, target.Sketch, from, to, (command, group) => _steps.ExpectGroup([command], group, text));
+        var (refused, note) = _sketchActions.Draw(target.Kind, target.Sketch, shape, (command, group) => _steps.ExpectGroup([command], group, text));
         if (refused is not null)
             _steps.Forget();
-        return refused;
+        return refused ?? note;
     }
 
     // An example is a group of ordinary commands, so one Undo takes it back and each part can change.

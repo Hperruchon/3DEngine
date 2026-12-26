@@ -139,12 +139,31 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
 
     // Row B2.10 (TASK-0677): a rectangle or a circle from one gesture, as one group of commands and one step of Undo. With no sketch it
     // makes one on the plane XY. The constraints of the size give the values that the person can type. expect gets the identifier of
-    // each command before it goes. A refusal takes the whole group back. It gives the text of the refusal, or null.
-    public string? Draw(SketchToolKind kind, Guid? onto, (double X, double Y) from, (double X, double Y) to, Action<Guid, Guid> expect)
+    // each command before it goes. A refusal takes the whole group back. It gives the text of the refusal, or null, and a note.
+    // Row B2.11 (TASK-0679): each end that sticks is a reference to its edge (ADR-0052) and a constraint, so the outline follows the part.
+    // When the sketch cannot keep an edge, the shape has the same place with its two sizes, and the note says that it does not follow.
+    public (string? Refused, string? Note) Draw(SketchToolKind kind, Guid? onto, ShapeDrag.Shape shape, Action<Guid, Guid> expect)
     {
+        ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(expect);
+        StickEdges.Place?[] ends = [shape.First.X, shape.First.Y, shape.Last.X, shape.Last.Y];
+        // No constraint keeps the centre of a circle on the middle of a face: it needs a line there, and a line in the sketch is a part of
+        // the outline.
+        var middle = kind == SketchToolKind.Circle && ends.Any(end => end is { Middle: true });
+        var kept = !middle ? shape : shape with { First = new(Edge(shape.First.X), Edge(shape.First.Y)) };
+        static StickEdges.Place? Edge(StickEdges.Place? place) => place is { Middle: true } ? null : place;
+        if (Trace(kind, onto, kept, expect) is not { } refused)
+            return (null, middle ? WindowTexts.Say("draw.middle-now") : null);
+        if (kept.First == default && kept.Last == default)
+            return (refused, null);
+        return Trace(kind, onto, shape with { First = default, Last = default }, expect) is { } plain ? (plain, null) : (null, WindowTexts.Say("draw.loose"));
+    }
+
+    private string? Trace(SketchToolKind kind, Guid? onto, ShapeDrag.Shape shape, Action<Guid, Guid> expect)
+    {
+        var (from, to, first, last) = shape;
         var group = Guid.NewGuid();
-        var sent = 0;
+        long? version = null;
         string? refused = null;
         Guid Send(Command command, string? output)
         {
@@ -154,34 +173,77 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
             expect(grouped.CommandId, group);
             var result = Run(grouped);
             refused = Rejection(result);
-            sent += refused is null ? 1 : 0;
+            version = refused is null ? result.DocumentVersion : version;
             return output is null ? default : Output(result, output) ?? default;
         }
 
         var sketch = onto ?? Send(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
         Guid Point(double x, double y) => Send(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId");
         void Constrain(string constraint, Guid item, double? value) => Send(new AddSketchConstraintCommand { SketchId = sketch, Kind = constraint, First = item, Value = value }, null);
+        // The edge as an item of the sketch. An edge that the sketch has already is not there two times.
+        SketchReference? Edge(StickEdges.Place place)
+        {
+            SketchReference? Known() => Ask<SketchInfo>(new GetSketchQuery { SketchId = sketch })?.References.FirstOrDefault(item => item.Target == place.Reference && item.Fault is null);
+            if (Known() is { } known)
+                return known;
+            Send(new AddSketchReferenceCommand { SketchId = sketch, FeatureId = place.Reference.FeatureId, Element = place.Reference.Element, ItemId = place.Reference.ItemId }, null);
+            return refused is null ? Known() : null;
+        }
+
+        // The point goes on the edge. For the middle, the side of the outline is the line between the two halves of the edge.
+        void Stick(StickEdges.Place? place, Guid point, Guid side)
+        {
+            if (place is null || Edge(place) is not { Line: { } line } edge)
+                return;
+            Send(place.Middle
+                ? new AddSketchConstraintCommand { SketchId = sketch, Kind = "symmetric", First = edge.Points[0], Second = edge.Points[1], Third = side }
+                : new AddSketchConstraintCommand { SketchId = sketch, Kind = "pointOn", First = point, Second = line }, null);
+        }
+
+        List<(Guid Point, (double X, double Y) At)> placed = [];
         if (kind == SketchToolKind.Circle)
         {
             var centre = Point(from.X, from.Y);
-            var circle = Send(new AddSketchCircleCommand { SketchId = sketch, CenterPointId = centre, Radius = to.X - from.X }, "circleId");
-            Constrain("radius", circle, to.X - from.X);
+            var circle = Send(new AddSketchCircleCommand { SketchId = sketch, CenterPointId = centre, Radius = ShapeDrag.Clean(to.X - from.X) }, "circleId");
+            Constrain("radius", circle, ShapeDrag.Clean(to.X - from.X));
+            Stick(first.X, centre, default);
+            Stick(first.Y, centre, default);
+            placed.Add((centre, from));
         }
         else
         {
             Guid[] corners = [Point(from.X, from.Y), Point(to.X, from.Y), Point(to.X, to.Y), Point(from.X, to.Y)];
             var sides = Enumerable.Range(0, 4)
                 .Select(side => Send(new AddSketchLineCommand { SketchId = sketch, StartPointId = corners[side], EndPointId = corners[(side + 1) % 4] }, "lineId")).ToArray();
+            // The constraint of the middle gives the direction of its side too.
+            StickEdges.Place?[] across = [first.Y, last.X, last.Y, first.X];
             for (var side = 0; side < 4; side++)
-                Constrain(side % 2 == 0 ? "horizontal" : "vertical", sides[side], null);
-            Constrain("distance", sides[0], Math.Abs(to.X - from.X));
-            Constrain("distance", sides[1], Math.Abs(to.Y - from.Y));
+            {
+                if (across[side] is not { Middle: true })
+                    Constrain(side % 2 == 0 ? "horizontal" : "vertical", sides[side], null);
+            }
+
+            // The ends of the two sides that carry the sizes stick, so a size that the person types frees one end.
+            Stick(first.X, corners[0], sides[3]);
+            Stick(last.X, corners[1], sides[1]);
+            Stick(first.Y, corners[1], sides[0]);
+            Stick(last.Y, corners[2], sides[2]);
+            if (first.X is null || last.X is null)
+                Constrain("distance", sides[0], ShapeDrag.Clean(Math.Abs(to.X - from.X)));
+            if (first.Y is null || last.Y is null)
+                Constrain("distance", sides[1], ShapeDrag.Clean(Math.Abs(to.Y - from.Y)));
+            placed.AddRange([(corners[0], from), (corners[2], to)]);
         }
+
+        // The person saw this outline and no other.
+        if (refused is null && (first != default || last != default) && !Shown(sketch, placed))
+            refused = WindowTexts.Say("draw.loose");
 
         if (refused is not null)
         {
-            if (sent > 0)
-                Run(new UndoCommand { GroupId = group });
+            // One Undo takes the whole group, and it has no group itself. The version holds a step of another client.
+            if (version is not null)
+                Run(new UndoCommand { ExpectedDocumentVersion = version });
             Message = refused;
             return refused;
         }
@@ -192,6 +254,12 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
         Tool.Kind = kind;
         return null;
     }
+
+    public IReadOnlyList<StickEdges.Place> Places(Guid sketch) => StickEdges.Of(session, sketch);
+
+    private bool Shown(Guid sketch, IReadOnlyList<(Guid Point, (double X, double Y) At)> placed)
+        => Ask<SketchInfo>(new GetSketchQuery { SketchId = sketch }) is { Solved: true } info
+            && placed.All(item => info.Points.FirstOrDefault(point => point.Id == item.Point) is { } now && Math.Abs(now.X - item.At.X) <= 1e-6 && Math.Abs(now.Y - item.At.Y) <= 1e-6);
 
     // ADR-0034 item 7: the next point from the pad, and Close.
     public string? Next(double a, double b)
@@ -240,7 +308,30 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
     public string? SetValueOf(Guid sketch, Guid constraint, double value, Guid? command = null)
         => Rejection(Run(new SetSketchConstraintValueCommand { CommandId = command ?? Guid.NewGuid(), SketchId = sketch, ConstraintId = constraint, Value = value }));
 
-    public string? SetValue(Guid constraint, IReadOnlyList<double> values, Guid? command = null)
+    // Row B2.11: the value of a line between two edges is a new size of this line, and its last end leaves its edge. One step of Undo.
+    public string? SetValue(Guid constraint, IReadOnlyList<double> values, Guid? command = null, Action<IReadOnlyList<Guid>, Guid>? expect = null)
+    {
+        if (Active is not { } active || values.Count == 0 || Ask<SketchInfo>(new GetSketchQuery { SketchId = active }) is not { } info || StickEdges.Held(info, constraint) is not { } held)
+            return SetOwnValue(constraint, values, command);
+        var group = Guid.NewGuid();
+        // The constraint of the middle gave its direction to the side of the outline, so the side gets the plain one.
+        var (line, points) = (info.Lines.First(item => item.Id == constraint), info.Points.ToDictionary(point => point.Id));
+        var flat = Math.Abs(points[line.End].X - points[line.Start].X) > Math.Abs(points[line.End].Y - points[line.Start].Y);
+        Command[] side = info.Constraints.First(item => item.Id == held.End) is { Kind: "symmetric", Items: [_, _, var turned] }
+            ? [new AddSketchConstraintCommand { SketchId = active, Kind = flat ? "vertical" : "horizontal", First = turned, GroupId = group }]
+            : [];
+        Command[] commands =
+        [
+            new DeleteSketchItemCommand { SketchId = active, ItemId = StickEdges.Freed(info, held.End), GroupId = group },
+            .. side,
+            new AddSketchConstraintCommand { CommandId = command ?? Guid.NewGuid(), SketchId = active, Kind = "distance", First = constraint, Value = values[0], GroupId = group },
+        ];
+        expect?.Invoke([.. commands.Select(item => item.CommandId)], group);
+        var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
+        return Message = outcome.FailedIndex is null ? null : outcome.Results.LastOrDefault() is { } failed ? Text(failed) : WindowTexts.Say("draw.loose");
+    }
+
+    private string? SetOwnValue(Guid constraint, IReadOnlyList<double> values, Guid? command)
         => Active is { } sketch && values.Count > 0
             ? Rejection(Run(new SetSketchConstraintValueCommand { CommandId = command ?? Guid.NewGuid(), SketchId = sketch, ConstraintId = constraint, Value = values[0], SecondValue = values.Count > 1 ? values[1] : null }))
             : null;

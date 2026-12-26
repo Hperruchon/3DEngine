@@ -253,7 +253,7 @@ internal static class SketchOverlay
         return frame.Segment(frame.ToCamera(a), frame.ToCamera(b));
     }
 
-    private static Vector2? Pixel(DatumFrame? plane, Camera camera, double width, double height, (double X, double Y) position)
+    internal static Vector2? Pixel(DatumFrame? plane, Camera camera, double width, double height, (double X, double Y) position)
     {
         ArgumentNullException.ThrowIfNull(camera);
         if (!(width > 0 && height > 0) || plane is not { } datum)
