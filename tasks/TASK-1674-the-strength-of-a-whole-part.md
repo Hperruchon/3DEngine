@@ -24,7 +24,9 @@ writes:
     - Design.Core/**
     - Design.Kernel/Brep.cs
     - Design.Mechanics/Solid/**
-    - Design.Tests/**
+    - Design.Tests/Mechanics/MotionInputsTests.cs
+    - Design.Tests/Mechanics/Solids/SolidStudyTests.cs
+    - Design.Tests/Queries/BodyWithAFaultTests.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - docs/**
@@ -53,6 +55,8 @@ A person or an agent asks how far a whole part bends and if it breaks, and both 
 ## Progress
 - 2026-12-26: the question, the query, its tests and the documents.
 - 2026-12-26: the review found four faults. The bend uses the worst of all instants, a stop ends the reading of the part, and two new lines tell a joint with no motor and a force on a held face.
+
+- 2026-12-26: the second look found no false "good". Instants with the same loads are compared one time, and the comparison shows its progress.
 
 ## Outcome
 Status: Active

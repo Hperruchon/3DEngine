@@ -63,7 +63,7 @@ public sealed class CheckStrengthTests : IDisposable
     }
 
     private static double Number(CalculationAnswer answer, string name)
-        => answer.Lines.SingleOrDefault(line => line.Name == StrengthWords.Bend) is { Numbers: [_, ..] } bend ? bend.Numbers.Single(number => number.Name == name).Value : throw new Xunit.Sdk.XunitException(string.Join(", ", answer.Lines.Select(line => line.Reason)));
+        => answer.Lines.SingleOrDefault(line => line.Name == StrengthWords.Bend) is { Numbers: [_, ..] } bend ? bend.Numbers.Single(number => number.Name == name).Value : throw new InvalidOperationException(string.Join(", ", answer.Lines.Select(line => line.Reason)));
 
     // The second way: the formula of a bar that is held at one end, with its slip. The edge of the end moves along the bar too, since the end turns.
     private static double Formula(double atTheEnd, double spread)
@@ -127,21 +127,23 @@ public sealed class CheckStrengthTests : IDisposable
         }
     }
 
-    // A load of 1 kg goes slowly along a bar, from x = 5 to x = 90 mm. The bend is the largest at the end of the way, where the moment about the middle of the bar is not the largest: at the start
-    // it is 45 N.mm for each N, and 40 at the end. The second way: the force of the face goes along the bar as an even one and one that grows, and the slip is the one of a beam.
+    // A load of 1 kg goes slowly along a bar, from x = 5 to x = 50 mm. The bend is the largest at the end of the way, where the moment about the middle of the bar is not the largest: at the start
+    // it is 25 N.mm for each N, and 20 at the end. The second way: the force of the face goes along the bar as an even one and one that grows, and the slip is the one of a beam.
     [Fact]
     public async Task A_Load_That_Goes_Along_The_Bar_Counts_At_Its_Worst_Place()
     {
         var project = new Project();
         var (bar, load) = (await Bar(project, length: 60), await project.Box((0, 0, -10), (10, 30, 10), "1000"));
         var joint = await project.Join(JointRecord.Slider, bar, "+x", load);
-        var motion = await project.Motion([bar], $"[{{'do':'moveBy','axis':'joint:{joint}','by':'45','unit':'mm','in':'10'}}]");
+        var motion = await project.Motion([bar], $"[{{'do':'moveBy','axis':'joint:{joint}','by':'45','unit':'mm','in':'10'}},{{'do':'moveBy','axis':'joint:{joint}','by':'-45','unit':'mm','in':'10'}}]");
         var answer = await Answer(project, await Ask(project, bar, Fixed(bar), $"[{Face(bar, "-z")},\"joint\":\"{joint}\"}}]", motion));
 
         double force = FreeFall.Gravity, own = 0.0225 * FreeFall.Gravity, stiff = E * Width * Height * Height * Height / 12, slip = 5.0 / 6 * Width * Height * E / 2;
         var wanted = ((force + own) / 8 * 216000 + 0.35 * force * 20 * 3600) / stiff + (force * 50 + own * 30) / slip;
         Assert.InRange(Number(answer, StrengthWords.MovementHigh) / wanted, 0.995, 1.03);
         Assert.InRange(Number(answer, StrengthWords.Instant), 9.9, 10);
+        // The way back gives the loads of the way out again, and each different load counts one time.
+        Assert.InRange(Number(answer, StrengthWords.Instants), 9, 30);
         Assert.Contains(StrengthWords.NoMotor, answer.Lines.Select(line => line.Reason));
     }
 

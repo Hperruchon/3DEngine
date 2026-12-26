@@ -27,8 +27,8 @@ internal sealed record WholePart(
     public sealed record Bend(ResultLine Line, SelfCheck? Check, SolidFault? NeedsMemory);
 
     // The line about the bend, at the load that moves the part the most. A coarse grid finds this load, and three grids then study it. The mass is the one of the high density, or atLeastKg when
-    // that is more. tell: how many of the three grids have an answer.
-    public Bend Of(IReadOnlyList<PartLoad> loads, double atLeastKg, long mostBytes, Action<int> tell, CancellationToken stop)
+    // that is more. tell: the part of the work that is done, in %, and how many of the three grids have an answer.
+    public Bend Of(IReadOnlyList<PartLoad> loads, double atLeastKg, long mostBytes, Action<double, int> tell, CancellationToken stop)
     {
         static Bend None(string reason, SolidFault? needsMemory = null) => new(new(StrengthWords.Bend, Verdict.NotVerified, reason, []), null, needsMemory);
         if (Soft() is not var (stiffness, contraction))
@@ -47,16 +47,18 @@ internal sealed record WholePart(
 
         var density = Math.Max(Matter.Density.High!.Value * 1e-9, atLeastKg / solid.VolumeMm3);
         var faces = Held.Select(face => face.Face).Concat(loads.SelectMany(load => load.Forces).Select(FaceOf)).Distinct().ToDictionary(tag => tag, tag => new PartFace(Solid, tag));
+        loads = Different(loads);
         var load = loads[0];
+        var compared = loads.Count == 1 ? 0 : 50.0;
         GridStudy? study = null;
         SolidFault? fault = null;
         try
         {
-            var coarse = loads.Count == 1 ? [0] : GridStudy.Compare(solid, [.. loads.Select(one => (Func<Grid, SolidQuestion>)(grid => Ask(one, grid)))], mostBytes, Environment.ProcessorCount, out fault, stop);
+            var coarse = loads.Count == 1 ? [0] : GridStudy.Compare(solid, [.. loads.Select(one => (Func<Grid, SolidQuestion>)(grid => Ask(one, grid)))], mostBytes, Environment.ProcessorCount, out fault, stop, done => tell(compared * done / loads.Count, 0));
             if (coarse is not null)
             {
                 load = loads[Enumerable.Range(0, loads.Count).MaxBy(at => coarse[at])];
-                study = GridStudy.Of(solid, grid => Ask(load, grid), mostBytes, Environment.ProcessorCount, out fault, stop, tell);
+                study = GridStudy.Of(solid, grid => Ask(load, grid), mostBytes, Environment.ProcessorCount, out fault, stop, done => tell(compared + (100 - compared) * done / 3, done));
             }
         }
         catch (FaceNotFoundException)
@@ -112,6 +114,18 @@ internal sealed record WholePart(
     {
         var points = grid.Surface(face.Has);
         return Math.Abs(points.Sum(point => point.AreaMm2) - face.AreaMm2) <= SameArea * face.AreaMm2 ? points : throw new FaceNotFoundException();
+    }
+
+    // An order that comes again gives the same loads again, up to the rounding. Each number counts here up to one part in 10^9 of the largest one of its kind.
+    private static List<PartLoad> Different(IReadOnlyList<PartLoad> loads)
+    {
+        double Most(Func<PartLoad, IEnumerable<Vector3D>> of) => loads.SelectMany(of).Select(one => one.Length()).Append(double.Epsilon).Max();
+        var (weight, turn, place) = (Most(its => [its.WeightNPerKg]), Most(its => its.TurnRate is { } rate ? [rate] : []), Most(its => its.Forces.Select(force => force.PlaceMm)));
+        var (force, moment) = (Most(its => its.Forces.Select(one => one.ForceN)), Most(its => its.Forces.Select(one => one.MomentNmm)));
+        return [.. loads.DistinctBy(its => string.Join(' ', its.Forces.Select(one => (one.Source, Whole(one.PlaceMm, place), Whole(one.ForceN, force), Whole(one.MomentNmm, moment)))
+            .Prepend(("", Whole(its.WeightNPerKg, weight), Whole(its.TurnRate ?? default, turn), default))))];
+
+        static (long, long, long) Whole(Vector3D its, double most) => ((long)Math.Round(its.X / most * 1e9), (long)Math.Round(its.Y / most * 1e9), (long)Math.Round(its.Z / most * 1e9));
     }
 
     private static Vector3D Sum(IEnumerable<Vector3D> all) => all.Aggregate(new Vector3D(0, 0, 0), (sum, one) => sum + one);

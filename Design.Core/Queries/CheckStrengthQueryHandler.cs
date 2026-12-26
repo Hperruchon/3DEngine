@@ -205,7 +205,7 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
 
     private CalculationAnswer Bend(List<ResultLine> lines, WholePart part, MotionOnPart on, CalculationProgress tell, CancellationToken stop)
     {
-        var bend = part.Of(on.Loads, on.MassKg, MostBytes, done => tell(100.0 * done / 3, new([new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NotEnded,
+        var bend = part.Of(on.Loads, on.MassKg, MostBytes, (percent, done) => tell(percent, new([new(StrengthWords.Bend, Verdict.NotVerified, StrengthWords.NotEnded,
             [new(StrengthWords.GridsDone, done, "1"), new(StrengthWords.GridsInAll, 3, "1")])])), stop);
         if (bend.NeedsMemory is not null && MostBytes < GridStudy.MostBytesOnPc)
             throw new CalculationRefused(new(DiagnosticCodes.StrengthMemory,

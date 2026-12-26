@@ -109,8 +109,8 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
     }
 
     // The largest movement of one part for each of many questions about it, all on one grid with few bricks. It has no error, thus it only says which question gets a study: it needs about one
-    // hundredth of the time. When one question has no answer, none has one.
-    public static double[]? Compare(ClosedSolid solid, IReadOnlyList<Func<Grid, SolidQuestion>> asks, long mostBytes, int threads, out SolidFault? fault, CancellationToken stop = default)
+    // hundredth of the time. When one question has no answer, none has one. tell: how many questions have an answer.
+    public static double[]? Compare(ClosedSolid solid, IReadOnlyList<Func<Grid, SolidQuestion>> asks, long mostBytes, int threads, out SolidFault? fault, CancellationToken stop, Action<int> tell)
     {
         fault = null;
         for (var lines = FirstGrid.Of(solid, stop); ; lines = Grid.Halved(lines))
@@ -138,6 +138,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, St
                 }
                 if (fault is not null)
                     return null;
+                tell(at + 1);
             }
             return largest;
         }
