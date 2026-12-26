@@ -20,7 +20,10 @@ internal static class EdgeValues
     // ADR-0148 item 1 (phase R22b, TASK-0383): InView is false for a value whose length the flat view does not show true; it
     // keeps its row and has no chip. Reference is true for the reference of a chain, which has a chip and no row and no pad.
     public sealed record Value(string Key, string Text, Vector2 At, double Number, Guid Body, Guid? Sketch, Guid? Constraint, string Label = "Value", Measure? Line = null, string? Name = null,
-        bool InView = true, bool Reference = false, bool Free = false, (DatumPoint A, DatumPoint B)? Model = null);
+        bool InView = true, bool Reference = false, bool Free = false, (DatumPoint A, DatumPoint B)? Model = null,
+        Vector4? Around = null);
+
+    // Row B2.12: Around is the rectangle of the part on the screen, that no label covers while another place is free.
 
     // ADR-0176 item 1 (phase R30e, TASK-0421): Model is the two ends of the measured edge in the design, for "Put on sheet": the
     // middle of the curve two times for a radius, and null for a value with no edge of a body.
@@ -73,9 +76,34 @@ internal static class EdgeValues
         return new Measure(a, b, normal, reach + Gap);
     }
 
+    // The text of a chip whose value the proposal changes: the text of the chip with the arrow
+    // and the proposed value before the unit, "C3  60 → 75 mm". The unit is the last word of the text of the chip.
+    internal static string PendingText(string text, double proposed)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var unit = text.LastIndexOf(' ');
+        return unit < 0
+            ? $"{text} {Theme.Arrow} {Exact(proposed)}"
+            : $"{text[..unit]} {Theme.Arrow} {Exact(proposed)}{text[unit..]}";
+    }
+
     public static string DistanceKey(Guid body) => $"Value:{body:N}:distance";
 
     public static string ConstraintKey(Guid constraint) => $"Value:{constraint:N}";
+
+    // A round body has no edge along its height: the lines from its first circle to its last one take that place.
+    private static IEnumerable<EdgeEntry> Round(Guid body, IReadOnlyList<EdgeEntry> edges)
+    {
+        EdgeEntry? Rim(string end) => edges.FirstOrDefault(edge => edge.First.FeatureId == body && edge.Second.FeatureId == body
+            && ((edge.First.Element == "side" && edge.Second.Element == end) || (edge.First.Element == end && edge.Second.Element == "side")));
+        if (Rim("start") is not { } low || Rim("end") is not { } high)
+            yield break;
+        double Middle(EdgeEntry rim, Func<DatumPoint, double> of) => rim.Segments.Average(segment => (of(segment.Start) + of(segment.End)) / 2);
+        double Way(Func<DatumPoint, double> of) => Middle(high, of) - Middle(low, of);
+        var (x, y, z) = (Way(point => point.X), Way(point => point.Y), Way(point => point.Z));
+        foreach (var segment in low.Segments)
+            yield return low with { Segments = [segment with { End = new(segment.Start.X + x, segment.Start.Y + y, segment.Start.Z + z) }] };
+    }
 
     // Item 1: the distance on an edge between two side faces, and each length and radius of the sketch on its edge
     // between the face "end" and the side face of its item. The sketch is the sketch whose items name the side faces.
@@ -103,7 +131,7 @@ internal static class EdgeValues
         bool Side(DatumReference face) => face.FeatureId == body && face.Element == "side";
         if (distance is { } d)
         {
-            var along = edges.Where(edge => Side(edge.First) && Side(edge.Second))
+            var along = edges.Where(edge => Side(edge.First) && Side(edge.Second)).DefaultIfEmpty().SelectMany(edge => edge is null ? Round(body, edges) : [edge])
                 .Select(edge => (Edge: edge, At: Middle(edge, camera, width, height)))
                 .Where(pair => pair.At is not null)
                 .OrderByDescending(pair => Vector2.DistanceSquared(pair.At.GetValueOrDefault(), centre))
@@ -118,7 +146,7 @@ internal static class EdgeValues
 
         var items = edges.SelectMany(edge => new[] { edge.First, edge.Second }).Where(Side).Select(face => face.ItemId).OfType<Guid>().ToHashSet();
         if (sketches.FirstOrDefault(sketch => sketch.Lines.Any(line => items.Contains(line.Id)) || sketch.Circles.Any(circle => items.Contains(circle.Id)) || sketch.Arcs.Any(arc => items.Contains(arc.Id))) is not { } of)
-            return values;
+            return Around(values, outline);
 
         // ADR-0117 item 3 (phase R18d, TASK-0342): the name of each constraint in its sketch, as "C3".
         var names = SketchText.Labels(of);
@@ -152,7 +180,15 @@ internal static class EdgeValues
 
         if (camera.Flat is not null)
             values.AddRange(References(body, of, edges, measured, camera, MeasureOf, edge => Middle(edge, camera, width, height), unit));
-        return values;
+        return Around(values, outline);
+    }
+
+    internal static IReadOnlyList<Value> Around(List<Value> values, IReadOnlyList<Vector2> outline)
+    {
+        if (outline.Count == 0)
+            return values;
+        var (low, high) = (outline.Aggregate(Vector2.Min), outline.Aggregate(Vector2.Max));
+        return [.. values.Select(value => value with { Around = new(low.X, low.Y, high.X, high.Y) })];
     }
 
     // ADR-0149 item 2: the length of a line of the sketch, from its two points, or null.
@@ -225,7 +261,7 @@ internal static class EdgeValues
                 {
                     var measure = measureOf(edge, at);
                     given.Add(edge);
-                    yield return new Value(FreeKey(free), $"{Exact(sketched)} {unit} not fixed", Placed(measure), sketched, body, sketch.SketchId, null, "Not fixed", measure, Free: true);
+                    yield return new Value(FreeKey(free), $"{Exact(sketched)} {unit}", Placed(measure), sketched, body, sketch.SketchId, null, "Not fixed", measure, Free: true);
                 }
 
                 continue;

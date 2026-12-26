@@ -115,8 +115,8 @@ public sealed class DimensionLineTests
             ui.Frame(1f / 60f, Display, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values);
         }
 
-        Assert.Equal(values.Count, ui.DimensionLines.Count);
-        foreach (var (key, from, to, pill) in ui.DimensionLines)
+        Assert.Equal(values.Count, ui.Pieces.SizeLabels.Lines.Count);
+        foreach (var (key, from, to, pill) in ui.Pieces.SizeLabels.Lines)
         {
             var line = values.Single(value => value.Key == key).Line!;
             var centre = new Vector2((pill.X + pill.Z) / 2f, (pill.Y + pill.W) / 2f);
@@ -127,8 +127,8 @@ public sealed class DimensionLineTests
             Assert.True(nearest >= line.Offset - 0.5f, $"The pill of {key} at {pill} comes {line.Offset - nearest} pixels into the outline and the gap.");
 
             var target = ui.ItemRectangle(key) ?? throw new InvalidOperationException($"No chip {key}.");
-            Assert.True(pill.W - pill.Y < WindowUi.ValueSize, $"The pill of {key} at {pill} is as high as its target.");
-            Assert.True(target.Z - target.X >= WindowUi.ValueSize && target.W - target.Y >= WindowUi.ValueSize, $"The target of {key} at {target} is smaller than 44 pixels.");
+            Assert.True(pill.W - pill.Y < SizeLabels.Least, $"The pill of {key} at {pill} is as high as its target.");
+            Assert.True(target.Z - target.X >= SizeLabels.Least && target.W - target.Y >= SizeLabels.Least, $"The target of {key} at {target} is smaller than 44 pixels.");
             Assert.True(target.X <= pill.X && target.Y <= pill.Y && target.Z >= pill.Z && target.W >= pill.W, $"The pill of {key} at {pill} is not inside its target {target}.");
         }
     }

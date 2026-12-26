@@ -20,8 +20,12 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("circle", Space.Draw, "circle", 2, "tool.circle", 2, InputKey.O),
         new("extrude", Space.Draw, "extrude", 3, "tool.extrude", 0, InputKey.E),
         new("line", Space.Draw, "line", 0, "tool.line"),
-        new("finish", Space.Draw, "finish", 0, "tool.finish"),
         new("arc", Space.Draw, "arc", 0, "tool.arc"),
+        new("constraint", Space.Draw, "joints", 0, "tool.constraint", 2),
+        new("finish", Space.Draw, "finish", 0, "tool.finish"),
+        new("end-line", Space.Draw, "line", 0, "tool.end-line"),
+        new("close-contour", Space.Draw, "finish", 0, "tool.close-contour"),
+        new(DrillCircle, Space.Draw, "drill", 0, "tool.drill-circle", 4),
         new("select", Space.Draw, "choose", 0, "tool.select"),
         new("next-point", Space.Draw, "point", 0, "tool.next-point"),
         new("set-distance", Space.Draw, "pull", 0, "tool.set-distance"),
@@ -70,6 +74,14 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("export-dxf", Space.Make, "export", 0, "tool.export-dxf"),
     ];
 
+    private const string DrillCircle = "drill-circle";
+
+    // Row B2.12 (TASK-0678, screens.md 2.2): the bar with a sketch in the hand, on a computer, on a phone, and on a phone while a contour is
+    // open. Each other tool of the sketch is in « Plus ».
+    private static readonly string[] SketchBar = ["rectangle", "circle", "line", "arc", "constraint", "extrude", "finish"];
+    private static readonly string[] PhoneSketchBar = ["extrude", "constraint", "rectangle", "finish"];
+    private static readonly string[] PhoneContourBar = ["line", "arc", "constraint", "finish"];
+
     // The frames in which a tool that opened a sketch waits for it.
     private const int Patience = 120;
 
@@ -107,7 +119,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     }
 
     // The tools of each space, in the order of the table. A tool of a bar stays when it cannot act, and then it says what it waits for.
-    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, bool parts = false)
+    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, bool parts = false, bool small = false, bool contour = false)
     {
         var known = commands.Select(command => (Key: KeyOf(command.Name), command.Run)).ToList();
         if (_waiting is { } waiting && known.FirstOrDefault(command => command.Key == waiting) is { Run: { } now })
@@ -120,14 +132,16 @@ internal sealed class SpaceTools(WindowTexts texts)
             _waiting = null;
         }
 
+        var bar = !sketching ? null : !small ? SketchBar : contour ? PhoneContourBar : PhoneSketchBar;
         var tools = new List<SpaceTool>();
-        foreach (var entry in Table)
+        foreach (var line in Table)
         {
+            var entry = bar is null || line.Space != Space.Draw ? line : line with { Slot = Array.IndexOf(bar, line.Command) + 1 };
             var found = known.Where(command => command.Key == entry.Command).Select(command => command.Run).ToList();
             foreach (var run in found)
                 tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command), "", entry.Ring, entry.Letter));
 
-            if (found.Count > 0 || entry.Slot == 0)
+            if (found.Count > 0 || (entry.Slot == 0 && !(sketching && entry.Command == DrillCircle)))
                 continue;
             // On the empty sheet the rectangle is in the hand already, and its first drag makes the sketch.
             if (entry.Command == "rectangle" && on.Contains(entry.Command))
@@ -141,9 +155,10 @@ internal sealed class SpaceTools(WindowTexts texts)
             tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching, parts), entry.Ring, entry.Letter));
         }
 
-        // The two share the direction up: « Rectangle » until a drawing can become a part, and then « Extruder ».
+        // The two share the direction up: « Rectangle » until a drawing can become a part, and then « Extruder ». In a sketch
+        // « Contrainte » has the direction of « Cercle ».
         var other = tools.Any(tool => tool.Key == "extrude" && tool.Run is not null) ? "rectangle" : "extrude";
-        return [.. tools.Select(tool => tool.Key == other ? tool with { Ring = null } : tool)];
+        return [.. tools.Select(tool => tool.Key == other || (sketching && tool.Key == "circle") ? tool with { Ring = null } : tool)];
     }
 
     // The tools of the ring of a space. « Cacher » is in the ring of each space that has one.
@@ -165,6 +180,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private string Hint(string tool, bool sketching, bool parts) => tool switch
     {
         "extrude" => texts.Get("hint.extrude"),
+        DrillCircle => texts.Get("hint.drill-circle"),
         "rectangle" or "circle" => texts.Get("hint.wait"),
         "export-stl" or "sheet-page" or "standard-views" when !parts => texts.Get("hint.make"),
         _ when sketching => texts.Get("hint.finish"),

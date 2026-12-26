@@ -46,18 +46,6 @@ internal sealed class CommandField(WindowTexts texts)
     // Row B2.8: macOS shows "Cmd K", because its Command key gives the modifier of the shortcuts.
     public string KeyTextFor(bool macOS) => texts.Get(macOS ? "field.keys-mac" : "field.keys");
 
-    // The text of the name of a value of the scene, in the language file.
-    public static string ValueKey(string name) => name switch
-    {
-        "Width" => "value.width",
-        "Depth" => "value.depth",
-        "Height" => "value.height",
-        "Length" or "Distance" => "value.length",
-        "Radius" => "value.radius",
-        "Not fixed" => "value.not-fixed",
-        _ => "value.value",
-    };
-
     public static string ListItem(string name) => $"Command:{name}";
 
     public static string OptionItem(int index) => $"Command option {index}";

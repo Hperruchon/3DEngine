@@ -48,16 +48,6 @@ public sealed class SketchGapUiTests
         return ui;
     }
 
-    private static void Tap(WindowUi ui, string item, SketchPanel? panel)
-    {
-        var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The user interface has no control {item}.");
-        var (x, y) = ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
-        Step(ui, panel, null, new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(ui, panel, null, new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Step(ui, panel);
-        Step(ui, panel);
-    }
-
     // V40: the Next point pad closes when the chain ends, when the tool changes and when another
     // sketch becomes active, because each one changes what its numbers mean.
     [Theory]
@@ -107,18 +97,17 @@ public sealed class SketchGapUiTests
     {
         var panel = Line(chainOpen: false);
         using var ui = Opened(panel);
-        Tap(ui, WindowUi.SketchItem(WindowUi.ExtrudeLabel), panel);
-        Assert.Equal(WindowUi.ExtrudeLabel, ui.Pad!.Title);
+        BarHand.Tool(ui, Space.Draw, "extrude", samples => Step(ui, panel, null, samples), DeviceKind.Touch);
+        Assert.Equal("Extrude", ui.Pad!.Title);
 
         Step(ui, other ? Line(chainOpen: false, active: OtherId) : new SketchPanel([Sketch(SketchId)], null, SketchToolKind.Line, false, [], null));
 
         Assert.Null(ui.Pad);
     }
 
-    // V42: on a portrait tablet display the pad of a sketch opens below the row of Next point, End
-    // and Close, so it covers neither End nor Close.
+    // V42: on a portrait display the bar waits while the pad of a sketch is open, so the pad covers no tool. The bar comes back after it.
     [Fact]
-    public void On_A_Portrait_Display_The_Pad_Leaves_End_And_Close_Visible()
+    public void On_A_Portrait_Display_The_Bar_Waits_For_The_Pad()
     {
         var portrait = new Vector2(768, 1024);
         var panel = Line(chainOpen: true);
@@ -126,16 +115,13 @@ public sealed class SketchGapUiTests
         ui.OpenNextPointPad(chainOpen: true);
         Step(ui, panel, portrait);
         Step(ui, panel, portrait);
+        Assert.Null(ui.ItemRectangle(SpaceBar.ToolItem("finish")));
+        Assert.True(ui.PanelRectangles[^1].W <= portrait.Y, $"The pad ends at {ui.PanelRectangles[^1].W}, below the display.");
 
-        var pad = ui.PanelRectangles.Last();
-        foreach (var label in new[] { WindowUi.EndLabel, WindowUi.CloseLabel })
-        {
-            var control = ui.ItemRectangle(WindowUi.SketchItem(label))!.Value;
-            var covered = control.X < pad.Z && pad.X < control.Z && control.Y < pad.W && pad.Y < control.W;
-            Assert.False(covered, $"The pad {pad} covers {label} {control}.");
-        }
-
-        Assert.True(pad.W <= portrait.Y, $"The pad ends at {pad.W}, below the display.");
+        Step(ui, panel, portrait, new KeySample(InputKey.Escape, true, KeyModifiers.None, 0));
+        Step(ui, panel, portrait);
+        Assert.Null(ui.Pad);
+        Assert.All(new[] { SpaceBar.ToolItem("line"), SpaceBar.ToolItem("finish"), SpaceBar.MoreItem }, item => Assert.NotNull(ui.ItemRectangle(item)));
     }
 
     // V43: a selection with the origin gives no Fixed, Move point or Delete, and a selection of
@@ -143,15 +129,15 @@ public sealed class SketchGapUiTests
     [Fact]
     public void The_Origin_Has_No_Fixed_No_Move_Point_And_No_Delete()
     {
-        string[] labels = ["Fixed", WindowUi.MovePointLabel, WindowUi.DeleteLabel];
+        string[] labels = ["Fixed", SketchControls.MovePointLabel, SketchControls.DeleteLabel];
         var origin = Line(chainOpen: false) with { Tool = SketchToolKind.Select, Selection = [SketchId] };
         var point = Line(chainOpen: false) with { Tool = SketchToolKind.Select, Selection = [A] };
 
         using var onOrigin = Opened(origin);
         using var onPoint = Opened(point);
 
-        Assert.All(labels, label => Assert.Null(onOrigin.ItemRectangle(WindowUi.SketchItem(label))));
-        Assert.All(labels, label => Assert.NotNull(onPoint.ItemRectangle(WindowUi.SketchItem(label))));
+        Assert.All(labels, label => Assert.Null(onOrigin.ItemRectangle(SketchControls.Item(label))));
+        Assert.All(labels, label => Assert.NotNull(onPoint.ItemRectangle(SketchControls.Item(label))));
     }
 
     // V44: twenty moves of one sketch in one frame give one read of it.

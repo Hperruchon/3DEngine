@@ -132,11 +132,11 @@ public sealed class FlatViewValuesTests
     }
 
     // Item 1: the radius of a disc shows with perspective and from the top, where its circle faces the view, and not from the
-    // front, where its circle is a line. A disc has no edge between two side faces, so its distance has no edge in any view.
+    // front, where its circle is a line. The distance of the disc is on a line of its round face (TASK-0678): not from the top.
     [Theory]
-    [InlineData(null, new[] { 4.0 })]
+    [InlineData(null, new[] { 2.0, 4.0 })]
     [InlineData(FlatView.Top, new[] { 4.0 })]
-    [InlineData(FlatView.Front, new double[0])]
+    [InlineData(FlatView.Front, new[] { 2.0 })]
     public async Task A_Radius_Shows_Where_Its_Circle_Faces_The_View(FlatView? view, double[] expected)
     {
         using var host = new DesignHost(new ManifoldGeometryBackend());

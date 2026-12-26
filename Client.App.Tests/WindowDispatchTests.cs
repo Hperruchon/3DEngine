@@ -426,7 +426,7 @@ public sealed class WindowDispatchTests
         var cylinder = Output(await Applied(window.Host.Session, new CreateCylinderCommand { Radius = 6, Height = 5 }), "bodyId");
 
         window.Dispatch.Apply([new EditSizeAction(cylinder)], window.Bodies.Live);
-        Assert.Equal([new PadField("diameter", "12"), new PadField("height", "5")], window.Ui.Pad!.Fields);
+        Assert.Equal([new PadField("Diameter", "12"), new PadField("Height", "5")], window.Ui.Pad!.Fields);
 
         window.Dispatch.Apply([new SetCylinderSizeAction(cylinder, 0, 5)], window.Bodies.Live);
         Assert.NotNull(window.Ui.Pad);

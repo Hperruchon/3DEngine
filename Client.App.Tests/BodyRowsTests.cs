@@ -177,8 +177,8 @@ public sealed class BodyRowsTests
         Assert.Equal([new EditDistanceAction(Plate)], ui.TakeActions());
 
         Tap(ui, Extrude, Centre(ui.ItemRectangle(WindowUi.RowItem(Values[1].Key))!.Value), kind);
-        Assert.Equal(WindowUi.EdgeValueLabel, ui.Pad?.Title);
-        Assert.Equal(Values[1].Key, ui.PendingValue);
+        Assert.Equal("Length", ui.Pad?.Title);
+        Assert.Equal(Values[1].Key, ui.Pieces.SizeLabels.Pending);
         Assert.Empty(ui.TakeActions());
     }
 
@@ -223,8 +223,8 @@ public sealed class BodyRowsTests
         Step(new PointerSample(DeviceKind.Touch, 1, 3, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
         Step();
 
-        Assert.Equal(WindowUi.EdgeValueLabel, ui.Pad?.Title);
-        Assert.Equal(Values[1].Key, ui.PendingValue);
+        Assert.Equal("Length", ui.Pad?.Title);
+        Assert.Equal(Values[1].Key, ui.Pieces.SizeLabels.Pending);
     }
 
     // Finding V129 of the codebase review of 2026-11-07 (b) (TASK-0271): the name and the state each fit the column, on two

@@ -147,6 +147,7 @@ internal sealed class StartScreen : IDisposable
         _dispatch = new WindowDispatch(new WindowParts(_host, _bodies, port, Ui, Actions, Line, Steps, new TurnActions(session), _sketches, Sketch,
             Own(new SessionSheets(_host)), new SheetActions(session), new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null),
             Projects: _projects, Document: _files));
+        Ui.Pieces.SizeLabels.OnPart = (x, y) => Under(x, y) is not null;
         SessionScreen.ShowStartHome(Ui, _files);
         Frames(4);
     }
@@ -170,6 +171,8 @@ internal sealed class StartScreen : IDisposable
     public StepTexts Steps { get; } = new();
 
     public List<DialogPurpose> Dialogs { get; } = [];
+
+    public Design.Core.DocumentSession Session => _host.Session;
 
     public IReadOnlyList<LiveBody> Live => _bodies.LiveBodies;
 
@@ -195,10 +198,15 @@ internal sealed class StartScreen : IDisposable
         });
     }
 
-    public void Send(Command command)
+    public void Send(Command command) => Sent(command);
+
+    // A command of an agent, with one of its outputs.
+    public Guid Sent(Command command, string output = "")
     {
-        Assert.Equal(CommandStatus.Applied, _host.Session.Apply(command).GetAwaiter().GetResult().Status);
+        var result = _host.Session.Apply(command).GetAwaiter().GetResult();
+        Assert.True(result.Status == CommandStatus.Applied, $"{result.Error?.Code} {result.Error?.Message}");
         Frames(4);
+        return result.Outputs.TryGet<Guid>(output, out var id) ? id : Guid.Empty;
     }
 
     public Design.Contracts.BodyPlacement Placement(Guid body) => _bodies.PlacementOf(body);
@@ -239,6 +247,7 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         _data = Ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, _bodies.LiveBodies, Actions.Selection, new DocumentLine("Sans nom", Line.Text, Files: true), strokes,
             new SketchPanel(_sketches.Live, active, Sketch.Tool.Kind, Sketch.Tool.Last is not null, Sketch.Tool.Selection, Sketch.Message),
+            values: SessionScreen.EdgeValuesOf(Actions, _bodies.LiveBodies, _bodies.KeyOf, _sketches.Live, Camera, Width, Height, Document.Millimetre),
             sketchValues: SessionScreen.SketchValuesOf(Sketch, _sketches.Live, Camera, Width, Height, Document.Millimetre));
         _dispatch.Apply(Ui.TakeActions(), _bodies.LiveBodies);
         _time += 16;

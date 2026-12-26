@@ -261,6 +261,97 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
         return (null, body);
     }
 
+    // Row B2.12 (TASK-0678): « Percer »: the hole of a circle of the sketch in the part that has the face of the sketch, as one group with
+    // the end of the circle, so one Undo gives the circle back. The hole goes through the part. Expect gets the commands and their group
+    // before they run. It gives the new body, or the reason in Message. A sketch with nothing left closes.
+    public Guid? Drill(Guid circle, Action<IReadOnlyList<Guid>, Guid> expect)
+    {
+        ArgumentNullException.ThrowIfNull(expect);
+        Message = null;
+        // The record of the session, because Current may show the sketch at its lifted place.
+        if (Active is not { } active || Ask<SketchInfo>(new GetSketchQuery { SketchId = active }) is not { Frame: { } frame } sketch
+            || sketch.Circles.FirstOrDefault(item => item.Id == circle) is not { } round || sketch.Points.FirstOrDefault(point => point.Id == round.Center) is not { } centre)
+            return null;
+        if (MakesPart(active))
+        {
+            Message = WindowTexts.Say("sketch.already-part");
+            return null;
+        }
+
+        var (o, u, v) = (frame.Origin, frame.U, frame.V);
+        var (x, y, z) = (o.X + (centre.X * u.X) + (centre.Y * v.X), o.Y + (centre.X * u.Y) + (centre.Y * v.Y), o.Z + (centre.X * u.Z) + (centre.Y * v.Z));
+        if (Ask<DatumRecord>(new GetDatumQuery { DatumId = sketch.DatumId }) is not { Fault: null } datum || PartWith(datum.Reference, x, y, z) is not { } part)
+        {
+            Message = WindowTexts.Say("sketch.no-part");
+            return null;
+        }
+
+        var group = Guid.NewGuid();
+        var hole = new HoleCommand
+        {
+            BodyId = part, FeatureId = datum.Reference.FeatureId, Element = datum.Reference.Element, ItemId = datum.Reference.ItemId,
+            X = x, Y = y, Z = z, Diameter = 2 * round.Radius, GroupId = group,
+        };
+        // The centre leaves with the circle, unless another item uses it. The removal of a point removes each item on it.
+        var shared = sketch.Circles.Any(item => item.Id != circle && item.Center == centre.Id) || sketch.Lines.Any(line => line.Start == centre.Id || line.End == centre.Id)
+            || sketch.Arcs.Any(arc => arc.Center == centre.Id || arc.Start == centre.Id || arc.End == centre.Id);
+        Command[] commands = [hole, new DeleteSketchItemCommand { SketchId = active, ItemId = shared ? circle : centre.Id, GroupId = group }];
+        expect([.. commands.Select(command => command.CommandId)], group);
+        var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
+        if (outcome.FailedIndex is not null)
+        {
+            Message = outcome.Results.LastOrDefault() is { } failed ? Text(failed) : WindowTexts.Say("sketch.no-part");
+            return null;
+        }
+
+        Tool.ClearSelection();
+        if (Ask<SketchInfo>(new GetSketchQuery { SketchId = active }) is { } left && left.Circles.Count + left.Lines.Count + left.Arcs.Count == 0)
+            Finish();
+        return hole.CommandId;
+    }
+
+    // The ring opens on a circle of the sketch: the circle becomes the selection, so « Percer » of the ring takes it. Elsewhere the
+    // selection stays.
+    public void TakeForRing(Camera camera, double x, double y, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if (Current() is not { } sketch || !(width > 0 && height > 0))
+            return;
+        if (SketchTool.NearestCurve(x, y, SketchOverlay.Picture(sketch, camera, width, height)) is not { } near || !sketch.Circles.Any(circle => circle.Id == near))
+            return;
+        Tool.ClearSelection();
+        Tool.Toggle(near);
+    }
+
+    // True when a feature in effect uses the sketch. A part that the person removed does not count.
+    private bool MakesPart(Guid sketch)
+    {
+        var features = Ask<FeaturesInfo>(new GetFeaturesQuery())?.Features ?? [];
+        return features.Any(feature => feature.Inputs.Contains(sketch) && feature.State != "removed"
+            && !features.Any(other => other.FeatureId == feature.ConsumedBy && other.Kind == "RemoveBody"));
+    }
+
+    // The part that has the face, with the point in the plane of this face. A copy can have the same face at another place.
+    private Guid? PartWith(DatumReference face, double x, double y, double z)
+    {
+        const double inPlane = 1e-6;
+        foreach (var body in Ask<BodiesInfo>(new GetBodiesQuery())?.Bodies ?? [])
+        {
+            foreach (var entry in Ask<FacesInfo>(new GetFacesQuery { BodyId = body.BodyId })?.Faces ?? [])
+            {
+                if (entry.Reference == face && entry.Normal is { } n
+                    && Math.Abs(((x - entry.Point.X) * n.X) + ((y - entry.Point.Y) * n.Y) + ((z - entry.Point.Z) * n.Z)) <= inPlane)
+                    return body.BodyId;
+            }
+        }
+
+        return null;
+    }
+
+    private T? Ask<T>(Query query)
+        where T : class
+        => session.Query<T>(query).GetAwaiter().GetResult().Result;
+
     // One command for each item. An item that an earlier delete removed with its point is gone
     // already, so its refusal is not shown.
     public void Delete(IReadOnlyList<Guid> items)

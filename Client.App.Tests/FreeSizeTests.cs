@@ -73,7 +73,7 @@ public sealed class FreeSizeTests
 
         var free = values.Where(value => value.Free).ToArray();
         Assert.Equal(count, free.Length);
-        Assert.All(free, value => Assert.Equal("20.000 mm not fixed", value.Text));
+        Assert.All(free, value => Assert.Equal("20.000 mm", value.Text));
         Assert.All(free, value => Assert.True(value.InView && value.Constraint is null && !value.Reference));
         Assert.DoesNotContain(values, value => value.Reference);
     }
@@ -127,7 +127,7 @@ public sealed class FreeSizeTests
         IReadOnlyList<EdgeValues.Value> values =
         [
             new(EdgeValues.ConstraintKey(width), "60.000 mm", new Vector2(700, 600), 60, plate, sketch, width, "Width"),
-            new(EdgeValues.FreeKey(line), "20.000 mm not fixed", new Vector2(900, 400), 20, plate, sketch, null, "Not fixed", Free: true),
+            new(EdgeValues.FreeKey(line), "20.000 mm", new Vector2(900, 400), 20, plate, sketch, null, "Not fixed", Free: true),
         ];
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         void Frame(params InputSample[] samples)

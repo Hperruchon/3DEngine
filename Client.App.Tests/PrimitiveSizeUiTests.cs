@@ -67,15 +67,15 @@ public sealed class PrimitiveSizeUiTests
         using var ui = Opened(OfCollar);
         ui.OpenSizePad(box, WindowUi.BoxKind, new Dictionary<string, double> { ["sizeX"] = 10, ["sizeY"] = 20, ["sizeZ"] = 30 });
         Step(ui, OfCollar);
-        Assert.Equal(WindowUi.SetSizeLabel, ui.Pad!.Title);
-        Assert.Equal([new PadField("x", "10"), new PadField("y", "20"), new PadField("z", "30")], ui.Pad.Fields);
+        Assert.Equal("Size", ui.Pad!.Title);
+        Assert.Equal([new PadField("Width", "10"), new PadField("Depth", "20"), new PadField("Height", "30")], ui.Pad.Fields);
         foreach (var label in new[] { "Clear", "1", "2", "Apply" })
             Tap(ui, OfCollar, WindowUi.PadItem(label));
         Assert.Equal([new SetBoxSizeAction(box, 12, 20, 30)], ui.TakeActions());
 
         ui.OpenSizePad(Collar, WindowUi.CylinderKind, new Dictionary<string, double> { ["radius"] = 6, ["height"] = 5 });
         Step(ui, OfCollar);
-        Assert.Equal([new PadField("diameter", "12"), new PadField("height", "5")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Diameter", "12"), new PadField("Height", "5")], ui.Pad!.Fields);
         foreach (var label in new[] { "Clear", "2", "0", "Apply" })
             Tap(ui, OfCollar, WindowUi.PadItem(label));
         Assert.Equal([new SetCylinderSizeAction(Collar, 10, 5)], ui.TakeActions());

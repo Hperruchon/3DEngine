@@ -40,11 +40,7 @@ internal sealed unsafe partial class WindowUi
         var commands = new List<(string Name, Action Run)>();
         if (_sketchActive)
         {
-            foreach (var (label, _) in SketchRingTools)
-                commands.Add((label, () => UseSketchTool(label)));
-            commands.Add((NextPointLabel, () => OpenNextPointPad(_sketchPanel?.ChainOpen ?? false)));
-            // ADR-0120 item 2 (phase R18f, TASK-0347): the pad of an extrude of the active sketch.
-            commands.Add((ExtrudeLabel, OpenExtrudePad));
+            commands.AddRange(Pieces.SketchControls.Commands(_actions, _unit, OpenNextPointPad));
         }
         else
         {
@@ -182,16 +178,16 @@ internal sealed unsafe partial class WindowUi
         var (word, number) = (ClearOrder.Plain(typed[..first]), typed[first..]);
         var shown = $"{EdgeValues.Exact(result.Value)} {_unit}";
         var commands = new List<FieldCommand>();
-        foreach (var (value, _) in _chips)
+        foreach (var value in Pieces.SizeLabels.Values)
         {
             var (name, own) = (ValueName(value), value.Name ?? value.Label);
             // The same name in the language of the person. A value of the open sketch has its label, as C3.
-            var said = name == own ? _texts.Get(CommandField.ValueKey(own)) : SketchText.Labels(_sketchPanel!.Active!)[value.Constraint!.Value];
-            commands.Add(new($"{name} = {shown}", $"{said} = {WindowTexts.Number(shown)}", () => Use(value, number)));
+            var said = name == own ? _texts.Get(SizeLabels.ValueKey(own)) : SketchText.Labels(_sketchPanel!.Active!)[value.Constraint!.Value];
+            commands.Add(new($"{name} = {shown}", $"{said} = {WindowTexts.Number(shown)}", () => Pieces.SizeLabels.Use(value, number, _sketchActive, _unit, _actions)));
         }
 
         if (_sketchActive)
-            commands.Add(new($"{ExtrudeLabel} {shown}", $"{_texts.Get("tool.extrude")} {WindowTexts.Number(shown)}", () => OpenExtrudePad(number)));
+            commands.Add(new($"Extrude {shown}", $"{_texts.Get("tool.extrude")} {WindowTexts.Number(shown)}", () => Pieces.SketchControls.Extrude(number, _unit)));
         return [.. commands.Where(command => ClearOrder.Plain(command.Name).Contains(word, StringComparison.Ordinal) || ClearOrder.Plain(command.Key).Contains(word, StringComparison.Ordinal))];
     }
 

@@ -111,8 +111,8 @@ public sealed class SheetValueTests
         var distanceValue = values.Single(candidate => candidate.Key == EdgeValues.DistanceKey(body));
         var actions = new SheetActions(host.Session);
 
-        Assert.Equal("Put 10.000 mm on the front view of Sheet 1.", actions.PutOnSheet(FlatView.Front, lengthValue with { Text = WindowUi.PendingText(lengthValue.Text, 12) }));
-        Assert.Equal("Put 3.000 mm on the front view of Sheet 1.", actions.PutOnSheet(FlatView.Front, distanceValue with { Text = WindowUi.PendingText(distanceValue.Text, 4) }));
+        Assert.Equal("Put 10.000 mm on the front view of Sheet 1.", actions.PutOnSheet(FlatView.Front, lengthValue with { Text = EdgeValues.PendingText(lengthValue.Text, 12) }));
+        Assert.Equal("Put 3.000 mm on the front view of Sheet 1.", actions.PutOnSheet(FlatView.Front, distanceValue with { Text = EdgeValues.PendingText(distanceValue.Text, 4) }));
     }
 
     // Item 5: a value that the sheet shows already gives a text and no command.
@@ -228,7 +228,7 @@ public sealed class SheetValueTests
 
         Tap(ui, values, body, values[0].Key);
         var line = ui.ItemRectangle(WindowUi.PadItem(WindowUi.PutOnSheetLabel)) ?? throw new InvalidOperationException("No line Put on sheet.");
-        Assert.True(line.W - line.Y >= WindowUi.ValueSize, $"The line {line} is lower than 44 pixels.");
+        Assert.True(line.W - line.Y >= SizeLabels.Least, $"The line {line} is lower than 44 pixels.");
         ui.TakeActions();
         Tap(ui, values, body, WindowUi.PadItem(WindowUi.PutOnSheetLabel));
 
@@ -292,7 +292,7 @@ public sealed class SheetValueTests
         }
 
         var pad = ui.PanelRectangles[^1];
-        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Append("distance").Append(WindowUi.PutOnSheetLabel))
+        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Append("Length").Append(WindowUi.PutOnSheetLabel))
         {
             var box = ui.ItemRectangle(WindowUi.PadItem(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
             Assert.True(box.X >= pad.X - 0.5f && box.Y >= pad.Y - 0.5f && box.Z <= pad.Z + 0.5f && box.W <= pad.W + 0.5f,

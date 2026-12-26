@@ -80,7 +80,7 @@ public class SketchLiftImageTests
                     sketchPanel: panel);
 
             // ADR-0097 (the redesign, slice n, TASK-0308): the rows of the sketch are at the left in the place of the panel.
-            var rows = ui.SketchWindowRectangle ?? throw new InvalidOperationException("No rows of the sketch.");
+            var rows = ui.Pieces.SketchControls.Box ?? throw new InvalidOperationException("No rows of the sketch.");
             Assert.Equal(16f, rows.X);
 
 

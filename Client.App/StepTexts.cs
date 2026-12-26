@@ -290,7 +290,7 @@ internal sealed class StepTexts
     }
 
     // The text of a new value of a constraint, with its label in its sketch (ADR-0034 item 8): "C3 = 75", "C4 = 10, 20" for
-    // two values, and "C1 = 45 deg"
+    // two values, and "C1 = 45 °"
     // for an angle, which holds its cosine and its sine (ADR-0033 item 3). Null when no live sketch holds the constraint.
     // Presentation: nothing of it enters the log (determinism rule 1 covers code that writes to the log only).
     internal static string? ValueText(IEnumerable<SketchInfo> sketches, Guid constraint, IReadOnlyList<double> values)
@@ -303,7 +303,7 @@ internal sealed class StepTexts
                 continue;
             var label = SketchText.Labels(sketch)[constraint];
             return found.Kind == "angle" && values is [var cosine, var sine]
-                ? $"{label} = {SketchText.Short(Math.Atan2(sine, cosine) * 180 / Math.PI)} {WindowUi.AngleUnit}"
+                ? $"{label} = {SketchText.Short(Math.Atan2(sine, cosine) * 180 / Math.PI)} {SketchControls.AngleUnit}"
                 : values.Count > 0 ? $"{label} = {string.Join(", ", values.Select(SketchText.Short))}" : null;
         }
 

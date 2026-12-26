@@ -547,7 +547,8 @@ public sealed class SketchTool
         return ToSegment(x, y, (a.PixelX!.Value, a.PixelY!.Value), (b.PixelX!.Value, b.PixelY!.Value));
     }
 
-    private static Guid? NearestCurve(double x, double y, SketchPicture picture)
+    // The curve whose picture is nearest to a pixel, within HitPixels, or null.
+    public static Guid? NearestCurve(double x, double y, SketchPicture picture)
     {
         Guid? nearest = null;
         var best = HitPixels;

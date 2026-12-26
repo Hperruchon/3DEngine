@@ -72,7 +72,7 @@ public sealed class PendingChipTests
         Frame(ui, cards, display, values, sketchPanel, sketchValues);
     }
 
-    private static (string Key, string Text, bool Pending) Chip(WindowUi ui, string key) => ui.Chips.Single(chip => chip.Key == key);
+    private static (string Key, string Text, bool Pending) Chip(WindowUi ui, string key) => ui.Pieces.SizeLabels.Shown.Single(chip => chip.Key == key);
 
     // Item 1: SetSketchConstraintValue gives the value of its constraint, and SetExtrudeDistance the distance of its extrude.
     // A number as a text binds, as the binder of the handlers reads it. Another command gives no value.
@@ -149,7 +149,7 @@ public sealed class PendingChipTests
             [.. commands.Select(command => ProposalCard.Line(command.Item1, Parameters(command.Item2)))],
             Values: [.. commands.Select(command => ProposedValues.Of(command.Item1, Parameters(command.Item2)))])], [sketch], [], null)![0];
 
-        Assert.Equal("Rib C1  60 → 45 deg", WindowUi.ProposalLine(card, 0, "mm"));
+        Assert.Equal("Rib C1  60 → 45 °", WindowUi.ProposalLine(card, 0, "mm"));
         foreach (var index in new[] { 1, 2, 3 })
             Assert.Equal(card.Commands[index], WindowUi.ProposalLine(card, index, "mm"));
         Assert.Equal("Rib C4  25 → 30 mm", WindowUi.ProposalLine(card, 4, "mm"));
@@ -225,8 +225,8 @@ public sealed class PendingChipTests
             Frame(ui, cards, samples: new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, phase, 0));
         Frames(ui, cards);
 
-        Assert.Equal([new PadField("value", "60")], ui.Pad!.Fields);
-        Assert.Equal(EdgeValues.ConstraintKey(Width), ui.PendingValue);
+        Assert.Equal([new PadField("Length", "60")], ui.Pad!.Fields);
+        Assert.Equal(EdgeValues.ConstraintKey(Width), ui.Pieces.SizeLabels.Pending);
         Assert.DoesNotContain(ui.TakeActions(), action => action is AcceptProposalAction or RejectProposalAction);
     }
 
@@ -266,7 +266,7 @@ public sealed class PendingChipTests
 
         Assert.Equal("CreateBox 75 40 10", ui.ProposalTexts[WindowUi.ProposalLineItem(0)]);
         Assert.Equal("SetSketchConstraintValue 75000000 9e8d7c6b 75", ui.ProposalTexts[WindowUi.ProposalLineItem(1)]);
-        Assert.All(ui.Chips, chip => Assert.False(chip.Pending, $"The chip {chip.Key} is pending."));
+        Assert.All(ui.Pieces.SizeLabels.Shown, chip => Assert.False(chip.Pending, $"The chip {chip.Key} is pending."));
     }
 
     // Item 1: a proposal that an agent posts to the desktop reaches the window through HostedSession with the proposed value
