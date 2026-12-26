@@ -218,7 +218,7 @@
   "fit.why-one-body": "The two faces are on the same part.",
   "fit.why-other": "The app does not know why yet.",
   "fit.why-round": "The app does not judge this round face.",
-  "fit.why-turn": "The app calculates this only for two forms with flat sides, one in the other, with the same number of sides.",
+  "fit.why-turn": "The app calculates this only for two forms with flat sides, one in the other, with the same number of sides. A gap that is too wide also lets the part turn.",
   "fit.why-two-bodies": "A face is on two parts.",
   "fit.why-work": "The calculation is too large and stopped.",
   "fit.width": "{0}: {1} mm between its two faces",

@@ -283,7 +283,7 @@ internal sealed class MakingSheetExport
         [FitReason.NoRange] = ("l'app n'a pas de limites pour cette taille", "the app has no range for this size"),
         [FitReason.NotInLine] = ("les axes ne sont pas alignés", "the axes are not in line"),
         [FitReason.HoldNotCalculated] = ("la tenue n'est pas calculée", "the hold is not calculated"),
-        [FitReason.TurnNotCalculated] = ("la rotation n'est pas calculée : il faut deux formes à côtés plats, avec le même nombre de côtés", "the turn is not calculated: it needs two forms with flat sides, and the same number of sides"),
+        [FitReason.TurnNotCalculated] = ("la rotation n'est pas calculée : il faut deux formes à côtés plats, avec le même nombre de côtés, et un jeu assez petit", "the turn is not calculated: it needs two forms with flat sides, the same number of sides, and a gap that is small enough"),
         [FitReason.JointOpen] = ("une articulation est ouverte : fermez-la pour vérifier", "a joint is open: close it to check"),
         [FitReason.DeclaredOverlap] = ("quelqu'un a permis que les pièces entrent l'une dans l'autre", "a person permitted this overlap"),
         [FitReason.HiddenPart] = ("un morceau peut entrer dans le bord du trou", "a part can be hidden by the facets of the hole"),

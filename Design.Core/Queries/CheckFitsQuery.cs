@@ -84,6 +84,8 @@ public sealed record FitLine(string Verdict, string? Reason)
 
     // For "lock-turn": each pair of opposite sides, with the faces that it measures. This line is then the worst one of them.
     internal IReadOnlyList<(FitRecord Fit, FitLine Line)>? Pairs { get; init; }
+
+    internal FlatSides? Sides { get; init; }
 }
 
 public sealed record OppositeFaces(DatumReference FaceA, DatumReference FaceB, double WidthA, double WidthB);

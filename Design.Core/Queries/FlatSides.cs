@@ -62,12 +62,15 @@ internal sealed class FlatSides
     }
 
     // True when no turn is free, wherever the shaft is: the shaft has two corners that are farther from each other than the widest pocket of the range. A shaft
-    // that is nearly round, or a range that is too wide, stays without a word.
-    public bool Locks(IEnumerable<double> widestPockets)
+    // that is nearly round, or a range that is too wide, stays without a word. "smaller" is how much a made shaft can be below its drawn width: the made shaft
+    // then holds the drawn one at a smaller scale, and that one gives its corners.
+    public bool Locks(IEnumerable<double> widestPockets, double smaller = 0)
     {
         var corners = _shaft.SelectMany(side => side.Ends).ToList();
         var longest = Math.Sqrt(corners.Max(one => corners.Max(two => two.Less(one).Dot(two.Less(one)))));
-        return longest > widestPockets.Min() + FitTable.OnLimit;
+        var middle = new Point(corners.Average(at => at.X), corners.Average(at => at.Y), corners.Average(at => at.Z));
+        var scale = 1 - (smaller / 2 / _shaft.Min(side => side.Normal.Dot(side.Ends[0].Less(middle))));
+        return scale * longest > widestPockets.Min() + FitTable.OnLimit;
     }
 
     private static (double Low, double High) Length(FlatGap.Face face, Point axis)

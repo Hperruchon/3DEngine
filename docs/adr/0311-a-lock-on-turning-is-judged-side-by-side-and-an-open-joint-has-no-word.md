@@ -25,10 +25,11 @@ The function `lock-turn` had no calculation: each pocket with flat sides was "no
 1. **The pairs.** The shaft and the pocket must be convex, on one axis, with the same even number of flat sides, at least 4. Each two opposite sides of the shaft are
    judged with the two sides of the pocket. The worst pair gives the word. Another shape is "not verified".
 2. **The turn.** Gaps in the range do not prove that the shaft is held. The shaft must not turn in the widest pocket that the range permits. If it can, there is no "good".
+   `CheckMaking` does this again with the smallest made shaft and the largest made pocket. A size from the height of the layers is "not verified".
 3. **The corners.** The gap at the corners is not counted, and the answer says so.
 4. **The making.** `CheckMaking` judges each pair with the errors of the two parts, and it keeps the worst.
-5. **The open joint.** When a joint between the two bodies is not at its start, a gap that is too wide or too tight is "not verified", with the reason `joint open`.
-   An overlap stays refused. At the start of the joint, each fault stays refused.
+5. **The open joint.** When a joint between the two bodies is not at its start, a gap has no word, good or bad: it is "not verified", with the reason `joint open`.
+   An overlap stays refused, also when it is on one pair of sides only. At the start of the joint, each fault stays refused.
 
 ## Alternatives considered
 
@@ -37,5 +38,5 @@ The function `lock-turn` had no calculation: each pocket with flat sides was "no
 
 ## Consequences
 
-- An open lid must be closed to read its gap.
+- An open lid must be closed to read its gap. An axis or a pivot that is moved must go back to its start.
 - The free turn in degrees is not shown.

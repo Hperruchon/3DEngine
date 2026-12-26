@@ -86,12 +86,41 @@ public sealed class LockTurnTests
         }
     }
 
+    // The review: each gap is in the range, but the smallest made shaft turns in the largest made pocket. A better maker holds it.
+    [NativeManifoldTheory]
+    [InlineData(6, 11, 10, 0.5, 1.5, 0.05, 0.45, "not-verified", FitReason.TurnNotCalculated)]
+    [InlineData(12, 10.225, 10, 0.1, 0.35, 0.005, 0.12, "not-verified", FitReason.TurnNotCalculated)]
+    [InlineData(12, 10.225, 10, 0.1, 0.35, 0.005, 0.02, "good", null)]
+    public async Task The_Smallest_Made_Shaft_Is_Also_Held(int sides, double pocket, double shaft, double low, double high, double pocketError, double shaftError, string verdict, string? reason)
+    {
+        using var objects = new PlantedObjects();
+        var (block, bar) = await Pocket(objects, Corners(sides, pocket), Corners(sides, shaft), low, high);
+        await CheckMakingTests.Material(objects, block, bar);
+        foreach (var (body, way, error) in new[] { (block, "inside", pocketError), (bar, "outside", shaftError) })
+            await CheckMakingTests.Way(objects, body, await CheckMakingTests.Own(objects, CheckMakingTests.Value(way + "Low", FormattableString.Invariant($"{-error}")), CheckMakingTests.Value(way + "High", FormattableString.Invariant($"{error}"))));
+
+        var line = Assert.Single((await objects.Asked<MakingCheckInfo>(new CheckMakingQuery())).Lines);
+
+        Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
+    }
+
+    // The review: one pair of sides is too wide and the other one is an overlap. The overlap gives the word, so an open joint does not hide it.
+    [NativeManifoldFact]
+    public async Task An_Overlap_Of_One_Pair_Comes_First()
+    {
+        using var objects = new PlantedObjects();
+        await Pocket(objects, [(-5.25, -4.05), (5.25, -4.05), (5.25, 4.05), (-5.25, 4.05)], [(-5, -4.1), (5, -4.1), (5, 4.1), (-5, 4.1)], 0.05, 0.2);
+
+        Assert.Equal(("refused", FitReason.Overlap), (await CheckFitsTests.Check(objects)).Lines.Where(line => line.FitId is not null).Select(line => (line.Verdict, line.Reason)).Single());
+    }
+
     // R-0502: a lid that is open has no word, and a fault of the closed lid stays refused.
     [NativeManifoldTheory]
     [InlineData(0, 0, "good", null)]
     [InlineData(0, 5, "not-verified", FitReason.JointOpen)]
     [InlineData(0.5, 0, "refused", FitReason.TooWide)]
     [InlineData(0.5, 5, "not-verified", FitReason.JointOpen)]
+    [InlineData(-3, 3, "not-verified", FitReason.JointOpen)]
     public async Task An_Open_Lid_Has_No_Word(double gap, double open, string verdict, string? reason)
     {
         using var objects = new PlantedObjects();

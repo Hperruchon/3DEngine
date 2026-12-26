@@ -218,7 +218,7 @@
   "fit.why-one-body": "Les deux faces sont sur la même pièce.",
   "fit.why-other": "L’app ne sait pas encore dire pourquoi.",
   "fit.why-round": "L’app ne juge pas cette face ronde.",
-  "fit.why-turn": "L’app calcule cela seulement pour deux formes à côtés plats, l’une dans l’autre, avec le même nombre de côtés.",
+  "fit.why-turn": "L’app calcule cela seulement pour deux formes à côtés plats, l’une dans l’autre, avec le même nombre de côtés. Un jeu trop large laisse aussi la pièce tourner.",
   "fit.why-two-bodies": "Une face est sur deux pièces.",
   "fit.why-work": "Le calcul est trop grand et s’est arrêté.",
   "fit.width": "{0} : {1} mm entre ses deux faces",

@@ -288,8 +288,9 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 others.Add(Unknown(FitReason.WorkLimit) with { BodyIdA = pair.Key.Item1, BodyIdB = pair.Key.Item2 });
             work += test.Work;
 
-            // R-0502: a lid that is open leaves its faces, and this says nothing of the design. An overlap stays refused: it is in the place that the person sees.
-            foreach (var i in pair.Where(i => open.Contains(pair.Key) && lines[i].Reason is FitReason.TooWide or FitReason.TooTight))
+            // R-0502: a lid that is open leaves its faces, and this says nothing of the design, good or bad. An overlap stays refused: it is in the place that
+            // the person sees.
+            foreach (var i in pair.Where(i => open.Contains(pair.Key) && (lines[i].Verdict == good || lines[i].Reason is FitReason.TooWide or FitReason.TooTight)))
                 lines[i] = lines[i] with { Verdict = Verdicts.Token(Verdict.NotVerified), Reason = FitReason.JointOpen, TooTightBy = null, TooWideBy = null };
         }
 
@@ -470,14 +471,15 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         {
             var own = fit with { FaceA = Reference(pair.A), FaceB = Reference(pair.B), OppositeA = Reference(pair.OppositeA), OppositeB = Reference(pair.OppositeB) };
             List<FlatGap.Face> faces = [FaceOf(bodyA.Solid, pair.A), FaceOf(bodyB.Solid, pair.B), FaceOf(bodyA.Solid, pair.OppositeA), FaceOf(bodyB.Solid, pair.OppositeB)];
-            (faces[0], faces[1]) = (FaceOf(bodyA.Solid, pair.A), FaceOf(bodyB.Solid, pair.B));
             pairs.Add((own, Placed(TwoSides(own, faces[0], faces[1], faces[2], faces[3]), faces, bodyA, bodyB)));
         }
 
         var worst = Verdicts.Worst([.. pairs.Select(pair => Verdicts.Of(pair.Line.Verdict))]);
         if (worst == Verdict.Good && !sides.Locks(pairs.Select(pair => pair.Line.Size!.Value - pair.Line.TotalGap!.Value + high)))
             return Line(fit, FitReason.TurnNotCalculated);
-        return pairs.First(pair => pair.Line.Verdict == Verdicts.Token(worst)).Line with { Pairs = pairs };
+        // An overlap comes before a gap that is too wide: an open joint takes the word of the gap away, and never the one of the overlap.
+        var found = pairs.Where(pair => pair.Line.Verdict == Verdicts.Token(worst)).ToList();
+        return (found.Find(pair => pair.Line.Reason == FitReason.Overlap).Line ?? found[0].Line) with { Pairs = pairs, Sides = sides };
     }
 
     // The faces that a line measured: those of the function, or each pair of sides of "lock-turn".
