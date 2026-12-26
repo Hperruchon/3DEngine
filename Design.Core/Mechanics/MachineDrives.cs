@@ -16,6 +16,7 @@ internal static class MachineDrives
     public const string NoRotorInertia = "the sheet has no inertia of the rotor";
     public const string NoFriction = "the sheet has no friction";
     public const string NoGearRatio = "the sheet has no gear ratio";
+    public const string NoStep = "the sheet does not say how far a stepper turns in one step";
     public const string NoGearLimit = "the sheet does not say which torque breaks the gears";
     public const string NoLargest = "the sheet does not say the largest effort of the spring";
     public const string UnknownValue = "a value of the sheet is written as unknown";
@@ -34,6 +35,9 @@ internal static class MachineDrives
     private static readonly string[] NotForHere =
         ["idleAmps", "windingOhms", "torquePerAmp", "step", "mass", "freeLength"];
 
+    // The curve of a stepper takes the place of these. Its driver gives the rated current all the time, so this current is no limit of an effort.
+    private static readonly string[] NotForStepper = ["stallTorque", "stallAmps", "freeSpeed", "freeAmps", "ratedAmps"];
+
     public static (List<MachineMotor> Motors, List<MachineSpring> Springs, List<MachineTransmission> Transmissions) Of(Document document, Func<Guid, int?> placeOf, Find find)
     {
         var (motors, springs, transmissions) = (new List<MachineMotor>(), new List<MachineSpring>(), new List<MachineTransmission>());
@@ -44,10 +48,12 @@ internal static class MachineDrives
             var read = new Values(entry.Values);
             if (placeOf(motor.JointId) is { } joint)
             {
-                motors.Add(new(motor.Id, joint, motor.Reverse, DataSheetText.Read(DataSheetResults.Find(document, motor.SheetId)!.Text).Sheet!.Kind == "stepper", [.. entry.Voltages.Select(read.Point)]));
+                var sheet = DataSheetText.Read(DataSheetResults.Find(document, motor.SheetId)!.Text).Sheet!;
+                var isStepper = sheet.Kind == DataKeys.Stepper;
+                motors.Add(new(motor.Id, joint, motor.Reverse, isStepper, isStepper ? [.. MechanicsValues.Curves(sheet).Select(read.StepperPoint)] : [.. entry.Voltages.Select(read.Point)]));
                 // With no voltage there is no point to read, and the word of the sheet says it.
                 if (entry.Voltages.Count > 0)
-                    read.NameTheRest();
+                    read.NameTheRest(isStepper ? NotForStepper : []);
                 Named(motor.Id, entry.Word, entry.Reasons, read);
             }
             else
@@ -152,16 +158,34 @@ internal static class MachineDrives
 
         public MotorPoint Point(string voltage)
         {
-            LowHigh? At(string key, string unit) => MechanicsValues.At(values, key, voltage) is { } value ? Read(value, unit) : null;
+            return new(Number(voltage[..^2], "V", "V"), At("stallTorque", "N.m", voltage)!, At("stallAmps", "A", voltage)!, At("freeSpeed", "deg/s", voltage)!.Times(Degree), At("freeAmps", "A", voltage)!, At("ratedTorque", "N.m", voltage),
+                Of("rotorInertia", "kg.m2", NoRotorInertia, voltage), Of("gearRatio", "1", NoGearRatio, voltage), Of("holdFriction", "N.m", NoFriction, voltage), Of("slideFriction", "N.m", NoFriction, voltage), LimitsAt(voltage, Limits));
+        }
+
+        // ADR-0412: a stepper can be one step from its place with no loss of its place, so its step is a limit as its play.
+        public MotorPoint StepperPoint(SheetTable curve)
+        {
+            var (voltage, line, state) = (curve.Condition!, ComponentParts.LineOf(curve), ValueStates.Read(curve.State)!.Value);
+            IsUnconfirmed |= state <= ValueState.Unconfirmed;
+            IsSupposed |= state == ValueState.Supposed;
+            LowHigh Exact(double value) => new(value, value, value, state);
+            return new(Number(voltage[..^2], "V", "V"), Exact(line.Stall), null, Exact(line.LastSpeed), null, At("ratedTorque", "N.m", voltage),
+                Of("rotorInertia", "kg.m2", NoRotorInertia, voltage), Of("gearRatio", "1", NoGearRatio, voltage), Of("holdFriction", "N.m", NoFriction, voltage), Of("slideFriction", "N.m", NoFriction, voltage),
+                LimitsAt(voltage, [.. Limits.Where(limit => !NotForStepper.Contains(limit.Key)), ("step", "deg")]), line);
+        }
+
+        private LowHigh? At(string key, string unit, string voltage) => MechanicsValues.At(values, key, voltage) is { } value ? Read(value, unit) : null;
+
+        private Dictionary<string, LowHigh> LimitsAt(string voltage, IEnumerable<(string Key, string Unit)> keys)
+        {
             var limits = new Dictionary<string, LowHigh>();
-            foreach (var (key, unit) in Limits)
+            foreach (var (key, unit) in keys)
             {
-                if (Of(key, unit, key == "gearLimit" ? NoGearLimit : null, voltage) is { } limit)
+                if (Of(key, unit, key switch { "gearLimit" => NoGearLimit, "step" => NoStep, _ => null }, voltage) is { } limit)
                     limits.Add(key, unit == "deg" ? limit.Times(Degree) : limit);
             }
 
-            return new(Number(voltage[..^2], "V", "V"), At("stallTorque", "N.m")!, At("stallAmps", "A")!, At("freeSpeed", "deg/s")!.Times(Degree), At("freeAmps", "A")!, At("ratedTorque", "N.m"),
-                Of("rotorInertia", "kg.m2", NoRotorInertia, voltage), Of("gearRatio", "1", NoGearRatio, voltage), Of("holdFriction", "N.m", NoFriction, voltage), Of("slideFriction", "N.m", NoFriction, voltage), limits);
+            return limits;
         }
 
         // A value that the reader did not use, and that is not for another kind of joint, has a condition that the calculation does not have.

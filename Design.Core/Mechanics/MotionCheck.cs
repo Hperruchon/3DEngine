@@ -27,7 +27,12 @@ internal sealed class MotionCheck
     public const string NoFrictionValue = "the friction is needed for the word";
     public const string NoInertiaValue = "the inertia of the rotor and the gear ratio are needed for the word";
     public const string NoRatedEffort = "the sheet does not say which effort the motor can give with no end";
-    public const string NoCurve = "a stepper loses its place above its curve, and its sheet cannot give this curve yet";
+    public const string NoCurve = "a stepper loses its place above its curve, and its sheet does not give this curve";
+    public const string LosesPlace = "the motion asks the stepper for more than its curve, so it loses its place";
+    public const string AboveCurve = "the stepper turns faster than the last speed of its curve";
+    public const string StepperOnFloor = "a stepper is not calculated on the floor yet";
+    public const string StepperAtRest = "the driver of a stepper can lower its current at rest, and this is not calculated yet";
+    public const string StepperNotCounted = "the resonance of a stepper and the setting of its driver: the driver gives the current and the voltage of the curve all the time, also at rest";
     public const string NoEffortForCurrent = "the free current of the motor can be as high as its blocked current, so nobody knows the effort of a current";
     public const string NearLimit = DiagnosticCodes.MotionNearLimit + ": the numbers are too near to a limit";
     public const string NoMotor = "no motor moves or holds this joint";
@@ -102,6 +107,8 @@ internal sealed class MotionCheck
         List<ResultLine> lines = [.. machine.Findings.Where(finding => finding.Best != Verdict.Good).Select(LineOf)];
         List<string> notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
             .. query.IntendedPairs is { Length: > 0 } pairs ? [$"the contact of the pairs that the caller gave: {pairs}"] : Array.Empty<string>(), .. AlwaysNotCounted];
+        if (machine.Motors.Any(motor => motor.IsStepper))
+            notCounted.Add(StepperNotCounted);
         IReadOnlyList<SelfCheck> checks = [];
         // A hot wire and a short time of the battery do not change this motion, so they change no other line.
         List<ResultLine> others = [];
@@ -184,7 +191,7 @@ internal sealed class MotionCheck
     {
         var drive = drives[motor.Joint];
         var known = steps.GetValueOrDefault(motor.Joint);
-        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, known.Runs ?? [], drive?.Fault ?? (known.Runs is null ? MotorSupplyCheck.OtherMotor : null), known.IsSure);
+        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, known.Runs ?? [], drive?.Fault ?? (motor.IsStepper ? MotorSupplyCheck.Stepper : known.Runs is null ? MotorSupplyCheck.OtherMotor : null), known.IsSure);
     })], orders.End, stop).Lines();
 
     private static int WorstFirst(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
@@ -195,7 +202,7 @@ internal sealed class MotionCheck
 
     // Each joint that can move, for the run on the ground. A joint with no motor and no order goes as the forces say. A motor with no order holds its joint.
     private List<GroundDrive> OnGround() => [.. drives.OfType<Drive>().Select(drive => machine.Motors.Any(motor => motor.Joint == drive.Joint) || orders.Joints.ContainsKey(drive.Joint)
-        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null ? side => drive.Motor(OrderOf(drive.Joint), true, side[0], side[1], side[2], side[3], side[4], side[5]) : null, drive.Fault) : new(NameOf(drive), drive.Joint, true, null, null))];
+        ? new GroundDrive(NameOf(drive), drive.Joint, false, drive.Fault is null && drive.Values?.Curve is null ? side => drive.Motor(OrderOf(drive.Joint), true, side[0], side[1], side[2], side[3], side[4], side[5]) : null, drive.Fault ?? (drive.Values?.Curve is null ? null : StepperOnFloor)) : new(NameOf(drive), drive.Joint, true, null, null))];
 
     private string NameOf(Drive drive) => drive.MotorId is { } motor ? $"motor {motor}" : $"joint {machine.Joints[drive.Joint].JointId}";
 
@@ -244,7 +251,7 @@ internal sealed class MotionCheck
         (int? Stiffness, int? Damping)[] springs = [.. spring.Select(item => (Add("stiffness of the spring " + item.Id, IsRange(item.Stiffness), StateOf(item.Stiffness)),
             Add("damping of the spring " + item.Id, IsRange(item.Damping), StateOf(item.Damping))))];
         var own = drive.Values is { } values
-            ? (Stall: Add("stall torque", true, values.Stall.State), Free: Add("free speed", true, values.Free.State), Friction: Add("friction", values.MostFriction > 0, values.FrictionState),
+            ? (Stall: Add(values.Curve is null ? "stall torque" : "curve of the stepper", true, values.Stall.State), Free: Add("free speed", values.Curve is null, values.Free.State), Friction: Add("friction", values.MostFriction > 0, values.FrictionState),
                 Rotor: Add("inertia of the rotor", IsRange(values.Rotor), values.Rotor.State), Forward: Add("efficiency", IsRange(values.Forward), values.Forward.State),
                 Back: Add("efficiency when the load drives", IsRange(values.Back), values.Back.State))
             : default;
@@ -269,12 +276,12 @@ internal sealed class MotionCheck
 
         var (word, reason) = (runs.Word, (string?)null);
         if (word == Verdict.NotVerified)
-            reason = drive.Fault ?? (tooMany ? TooManyValues : fault is { } why ? TextOf(why) : drive.Values?.Rated is null ? NoRatedEffort : Supposed);
+            reason = drive.Fault ?? (tooMany ? TooManyValues : fault is { } why ? TextOf(why) : drive.Values?.Curve is not null && !hasEach ? AboveCurve : drive.Values?.Rated is null ? NoRatedEffort : Supposed);
         else if (word == Verdict.Refused)
-            reason = late ? DoesNotFollow : TooMuchEffort;
+            reason = !late ? TooMuchEffort : drive.Values?.Curve is null ? DoesNotFollow : LosesPlace;
         else if (word == Verdict.Depends)
             reason = someFail && runs.Decides is { } decides ? $"it depends on the {numbers[decides].Name}" : (drive.Values!.IsNotSure || numbers.Any(number => number.State <= ValueState.Supposed)) ? Supposed
-                : heavy ? TooMuchEffort : late ? motion.AcceptedDelay is null || GapOf(joint) is null ? IsLate : DoesNotFollow : NearLimit;
+                : heavy ? TooMuchEffort : late && drive.Values!.Curve is null ? motion.AcceptedDelay is null || GapOf(joint) is null ? IsLate : DoesNotFollow : NearLimit;
         else if (drive.Values!.IsNotSure || spring.Any(item => item.Stiffness is null || item.Damping is null))
             (word, reason) = (Verdict.Depends, Supposed);
         else if (HasGapForPlay(drive) is false)
@@ -289,7 +296,8 @@ internal sealed class MotionCheck
             if (drive.Values is { } sheet)
             {
                 found.Add(new("highest effort of the motor with the values that are not exact", highest * size, unit));
-                found.Add(new("effort that the weakest motor gives at the top speed", SpeedLine.Of(sheet.Stall.Low!.Value, sheet.Free.Low!.Value).At(topSpeed / size).Effort, unit));
+                if (sheet.Curve is null || topSpeed / size <= sheet.Curve.LastSpeed)
+                    found.Add(new("effort that the weakest motor gives at the top speed", sheet.Line(-1, -1).At(topSpeed / size).Effort, unit));
                 if (load.Share is { } share && double.IsFinite(share))
                     found.Add(new("part of the motor that the motion uses", share, "1"));
                 // The blocked effort and the speed, or the effort that the motor gives with no end: the one that is nearer to its limit.
@@ -372,6 +380,9 @@ internal sealed class MotionCheck
             var hasRoom = share < 1 - NearTheEnd;
             if (!isMiddle && hasRoom)
                 return Verdict.Good;
+            // A stepper is never late: it follows, or it loses its place.
+            if (!hasRoom && drive.Values!.Curve is not null)
+                return EffortInTime.StepperWord(share);
             // One run fails and one does not, or one run is late: the word is "depends" already.
             if (!isMiddle && ((someFail && someFollow) || someLate))
                 return Verdict.Depends;
@@ -520,6 +531,8 @@ internal sealed class MotionCheck
         var bad = permitted.Length == 0 ? drives[0] : permitted.FirstOrDefault(drive => drive.Fault is not null);
         if (bad is not null)
             return (null, bad.Fault);
+        if (permitted.Any(drive => drive.Values!.Curve is not null))
+            return (null, StepperAtRest);
         if (permitted.Any(drive => drive.Values!.Rated is null))
             return (null, NoRatedEffort);
         LowHigh[] efforts = [.. permitted.Select(drive => drive.Values!.HeldAtJoint)];
@@ -551,8 +564,8 @@ internal sealed class MotionCheck
             if (!isReal || Values is not { } sheet)
                 return new(Joint, new(0, 0), SpeedLine.Of(AnyEffort, AnyEffort), order, ValueState.Standard);
             var (side, line) = new Transmission(sheet.Ratio, Of(sheet.Forward, forward), Of(sheet.Back, back))
-                .AtJoint(SpeedLine.Of(Of(sheet.Stall, stall), Of(sheet.Free, free)), Of(sheet.Rotor, rotor), friction >= 1 ? sheet.MostFriction : sheet.Friction + friction * (friction < 0 ? sheet.Friction : sheet.MostFriction - sheet.Friction));
-            return new(Joint, side, line, order, sheet.State);
+                .AtJoint(sheet.Line(stall, free), Of(sheet.Rotor, rotor), friction >= 1 ? sheet.MostFriction : sheet.Friction + friction * (friction < 0 ? sheet.Friction : sheet.MostFriction - sheet.Friction));
+            return new(Joint, side, line, order, sheet.State) { IsStepper = sheet.Curve is not null };
         }
 
         private static (Sheet? Values, string? Fault) Read(Machine machine, int joint, List<MachineMotor> motors, double? volts)
@@ -564,11 +577,9 @@ internal sealed class MotionCheck
                 return (null, motors.Count == 0 ? NoMotor : SeveralMotors);
             if (transmissions.Count > 1)
                 return (null, SeveralTransmissions);
-            if (motors[0].IsStepper)
-                return (null, NoCurve);
             var points = motors[0].Points;
             if (points.Count == 0)
-                return (null, NoVoltage);
+                return (null, motors[0].IsStepper ? NoCurve : NoVoltage);
             if (volts is null && points.Count > 1)
                 return (null, ChooseVoltage);
             if (points.FirstOrDefault(point => volts is null || point.Volts == volts) is not { } point
@@ -597,7 +608,10 @@ internal sealed class MotionCheck
         public Sheet(MotorPoint point, MachineTransmission? transmission)
         {
             (Ratio, Forward, Back) = (transmission?.Ratio ?? 1, transmission?.Forward ?? LowHigh.Exact(1), transmission?.Back ?? LowHigh.Exact(1));
-            (Stall, Free) = (WithSpread(point.StallTorque), WithSpread(point.FreeSpeed));
+            Curve = point.Curve;
+            // Above its curve, a stepper is refused. Below it, the usual spread can still be missing, so the low side alone gives "good" (ADR-0412 item 3).
+            var curve = new LowHigh((1 - Spread) * Of(point.StallTorque, 0), Of(point.StallTorque, 0), Of(point.StallTorque, 0), point.StallTorque.State);
+            (Stall, Free) = (Curve is null ? WithSpread(point.StallTorque) : curve, WithSpread(point.FreeSpeed));
             // The inertia of the sheet is before the gears.
             Rotor = Product(Product(point.GearRatio!, point.GearRatio!), point.RotorInertia!);
             MostFriction = Math.Max(Of(point.HoldFriction, 1), Of(point.SlideFriction, 1));
@@ -611,12 +625,15 @@ internal sealed class MotionCheck
                 double At(double amperes, double torque, double stall, double free) => (Of(current, amperes) - Of(point.FreeAmps, free)) * Of(point.StallTorque, torque) / (Of(point.StallAmps, stall) - Of(point.FreeAmps, free));
                 double[] sides = [-1, 1];
                 return AtLeastSpread(At(0, 0, 0, 0), [.. from amperes in sides from torque in sides from stall in sides from free in sides select At(amperes, torque, stall, free)],
-                    Weakest(current.State, Weakest(point.StallAmps.State, point.FreeAmps.State)));
+                    Weakest(current.State, Weakest(StateOf(point.StallAmps), StateOf(point.FreeAmps))));
             }
             var amperes = all.TryGetValue("ratedAmps", out var rated) ? Effort(rated) : null;
             var torque = point.RatedTorque is { } typed ? new LowHigh(Of(typed, -1), Of(typed, 0), Of(typed, 1), typed.State) : null;
             Rated = torque is null ? amperes : amperes is null ? torque
                 : new(Math.Min(torque.Low!.Value, amperes.Low!.Value), null, Math.Min(torque.High!.Value, amperes.High!.Value), Weakest(torque.State, amperes.State));
+            // The current of a stepper does not change with its effort. So with no rated torque in its sheet, it can give its curve with no end.
+            if (Curve is not null)
+                Rated ??= curve;
 
             // A limit with no time acts at once.
             var atOnce = LowHigh.Exact(0);
@@ -632,11 +649,19 @@ internal sealed class MotionCheck
                 shortEffort = new(Of(most, -1), Of(time, -1));
 
             Play = Slack(transmission is null ? LowHigh.Exact(0) : transmission.Play) + Slack(all.GetValueOrDefault("play")) * Math.Abs(Ratio);
+            // The load can hold a stepper back by up to one step, and it does not lose its place.
+            if (Curve is not null)
+                Play += Slack(all.GetValueOrDefault("step")) * Math.Abs(Ratio);
             State = new[] { Stall, Free, Rotor, Forward, Back }.Min(value => value.State);
             State = Weakest(State, FrictionState);
             LowHigh?[] used = [Rotor, Forward, Back, point.HoldFriction, point.SlideFriction, point.RatedTorque, .. all.Values];
             IsNotSure = State <= ValueState.Supposed || used.OfType<LowHigh>().Any(value => value.Low is null || value.High is null || value.State <= ValueState.Supposed);
         }
+
+        public SpeedLine? Curve { get; }
+
+        // The line of the motor at a side of its two numbers.
+        public SpeedLine Line(double stall, double free) => Curve is null ? SpeedLine.Of(Of(Stall, stall), Of(Free, free)) : Curve.Times(Of(Stall, stall) / Of(Stall, 0), 1);
 
         public double Ratio { get; }
         public LowHigh Forward { get; }

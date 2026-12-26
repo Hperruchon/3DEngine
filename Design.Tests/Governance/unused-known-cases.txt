@@ -109,7 +109,6 @@ Design.Mechanics.Ground.BounceRuns : used by row S7.21
 Design.Mechanics.Ground.FrictionRun : used by row S7.21
 Design.Mechanics.Ground.ShockForce : used by row S7.21
 Design.Mechanics.IMedium.At(Design.Mechanics.Vector3D, double) : used by row S3.11
-Design.Mechanics.Motors.EffortInTime.StepperWord(Design.Mechanics.Motors.SpeedLine, double, double) : used by row S6.9
 Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S3.10
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.1

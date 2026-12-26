@@ -28,7 +28,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
     // The carriage of the case MOT-14 on its screw, at 40 mm. A tilt of the weight gives the 12 N against the motion.
     internal sealed record Carriage(MachineReaderTests.Project Project, Guid Rail, Guid Body, Guid Slider, Guid Motor, Guid Motion);
 
-    internal static async Task<Carriage> Build(string stall = "0.4", bool block = false, string? mass = "2000", string massState = "measured", string? order = null, IReadOnlyList<string>? sheet = null, double? gap = 0.1, MachineReaderTests.Project? given = null, string kind = "servo")
+    internal static async Task<Carriage> Build(string stall = "0.4", bool block = false, string? mass = "2000", string massState = "measured", string? order = null, IReadOnlyList<string>? sheet = null, double? gap = 0.1, MachineReaderTests.Project? given = null, string kind = "servo", string tables = "")
     {
         var project = given ?? new MachineReaderTests.Project();
         var rail = await project.Box((0, 0, 0), (20, 20, 20));
@@ -37,7 +37,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         await project.Do(new SetJointValueCommand { JointId = slider, Distance = 40 });
         if (block)
             await project.Join(JointRecord.Fixed, rail, "-x", await project.Box((130, 0, 0), (20, 20, 20)));
-        var motor = await project.Do(new AddMotorCommand { SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', sheet ?? Motor(stall, "750", "1/min", "0.2")), "\"reference\":\"ST-3215-C046\",").Replace("servo", kind) }, "sheetId"), JointId = slider }, "motorId");
+        var motor = await project.Do(new AddMotorCommand { SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', sheet ?? Motor(stall, "750", "1/min", "0.2")), "\"reference\":\"ST-3215-C046\",").Replace("\"servo\",", $"\"{kind}\",{tables}") }, "sheetId"), JointId = slider }, "motorId");
         await project.Do(new AddTransmissionCommand
         {
             SheetId = await project.Sheet("transmission", Value("eta", "0.5", "1"), Value("etaBack", "0.5", "1"), Value("play", "0.001", "mm")), DriverJointId = slider, DrivenJointId = slider, Lead = "8",
@@ -104,6 +104,38 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         var carriage = await Build(kind: "stepper");
         var motor = Line(await Check(carriage.Project, carriage.Motion), "motor");
         Assert.Equal(("not-verified", MotionCheck.NoCurve), (Verdicts.Token(motor.Verdict), motor.Reason));
+    }
+
+    // Case 38 in the answer of the query. The parts are of the effort that the motion needs, at rest and at 3000 and 4000 deg/s. The motion comes to 3375 deg/s, and it needs its highest effort there.
+    [Theory]
+    [InlineData(2, 1.13, 1.13, "good", null)]
+    [InlineData(2, 1.05, 1.05, "depends", "it depends on the curve of the stepper")]
+    [InlineData(2, 1 / 1.01, 1 / 1.01, "refused", MotionCheck.LosesPlace)]
+    // The torque at rest does not help at a speed.
+    [InlineData(20, 5, 0, "good", null)]
+    [InlineData(20, 1.2, 0, "refused", MotionCheck.LosesPlace)]
+    [InlineData(2, 2, 2, "not-verified", MotionCheck.AboveCurve, "3300")]
+    // One step is 0.2 mm on the screw, and the motion permits 0.1 mm.
+    [InlineData(2, 2, 2, "depends", MotionCheck.HasPlay, "4000", "9")]
+    [InlineData(2, 2, 2, "depends", MotionCheck.Supposed, "4000", "1.8", "supposed")]
+    [InlineData(2, 2, 2, "not-verified", MotionCheck.Supposed, "4000", "1.8", "unconfirmed")]
+    public async Task A_Stepper_Keeps_Its_Place_Below_Its_Curve(double rest, double middle, double end, string word, string? reason, string last = "4000", string step = "1.8", string state = "sheet")
+    {
+        const double needed = 0.0305577; // 12 N on the screw of 8 mm with an efficiency of 0.5.
+        var line = Line(await Check(await StepperOf(1, 1, 1)), "motor");
+        var most = Number(line, "highest effort of the motor with");
+        Assert.InRange(most, needed, 1.1 * needed);
+        line = Line(await Check(await StepperOf(rest * most, middle * most, end * most, last, step, state)), "motor");
+        Assert.Equal((word, reason), (Verdicts.Token(line.Verdict), line.Reason));
+
+        async Task<CalculationAnswer> Check(Carriage carriage) => await this.Check(carriage.Project, carriage.Motion);
+    }
+
+    private static Task<Carriage> StepperOf(double rest, double middle, double end, string last = "4000", string step = "1.8", string state = "sheet")
+    {
+        string Row(string speed, double torque) => $"[\"{speed}\",\"{torque:F12}\"]";
+        return Build(kind: "stepper", sheet: [.. Motor("0.4", "750", "1/min", "0.2").Where(value => !value.Contains("7.4 V", StringComparison.Ordinal)), Value("step", step, "deg"), Value("ratedAmps", "2", "A")],
+            tables: $$""" "tables":[{"key":"curve","condition":"24 V","columns":[{"key":"speed","unit":"deg/s"},{"key":"torque","unit":"N.m"}],"rows":[{{Row("0", rest)}},{{Row("3000", middle)}},{{Row(last, end)}}],"state":"{{state}}","source":"Test."}], """);
     }
 
     // The part of the answer that a client sees when the motors have their words and the contact has none yet.

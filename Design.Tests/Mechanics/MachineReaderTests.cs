@@ -552,7 +552,7 @@ public sealed class MachineReaderTests
         var pivot = machine.Joints.ToList().FindIndex(joint => joint.JointId == arm.Pivot);
         var read = Assert.Single(machine.Motors);
         var point = Assert.Single(read.Points);
-        Assert.Equal((motor, pivot, 7.4, 1.41, 3.3, 0.24, 0.45), (read.Id, read.Joint, point.Volts, point.StallTorque.Value, point.StallAmps.Value, point.FreeAmps.Value, point.RatedTorque!.Value));
+        Assert.Equal((motor, pivot, 7.4, 1.41, 3.3, 0.24, 0.45), (read.Id, read.Joint, point.Volts, point.StallTorque.Value, point.StallAmps!.Value, point.FreeAmps!.Value, point.RatedTorque!.Value));
         Assert.Equal(600 * Degree, point.FreeSpeed.Value!.Value, 1e-12);
         Assert.Equal(-725.5 * Degree, Assert.Single(machine.Springs).FreePlace, 1e-12);
         Assert.Equal((0.5, null), (machine.Springs[0].Stiffness!.Value, machine.Springs[0].Damping));

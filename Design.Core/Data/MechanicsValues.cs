@@ -16,6 +16,10 @@ internal static class MechanicsValues
             .Select(value => value.Condition!)
             .OrderBy(condition => VoltsOf(condition))];
 
+    // ADR-0412 (row S6.9, TASK-0829): the curves of a stepper, one for each voltage, from the lowest to the highest.
+    public static IReadOnlyList<SheetTable> Curves(DataSheetText.Content sheet)
+        => sheet.Kind == DataKeys.Stepper ? [.. sheet.Parts.Tables.OrderBy(curve => VoltsOf(curve.Condition))] : [];
+
     // The values that the word of a motor reads: those of each voltage of the list.
     public static IReadOnlyList<DataValue> OfMotor(IReadOnlyList<DataValue> values, IReadOnlyList<string> voltages)
         => [.. values.Where(value => IsKnown(value) && voltages.Contains(value.Condition) && (AtEachVoltage.Contains(value.Key) || value.Key == "ratedTorque"))];

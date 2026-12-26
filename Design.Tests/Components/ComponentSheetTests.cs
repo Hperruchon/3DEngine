@@ -193,4 +193,37 @@ public sealed class ComponentSheetTests
         })
             Assert.Contains(reason, Reason(sheet), StringComparison.Ordinal);
     }
+
+    private static string Curve(string rows, string volts = "24 V", string columns = """{"key":"speed","unit":"1/min"},{"key":"torque","unit":"N.mm"}""")
+        => $$"""{"key":"curve","condition":"{{volts}}","columns":[{{columns}}],"rows":[{{rows}}],{{Known}}}""";
+
+    private static string Stepper(params string[] curves) => Sheet("stepper", $""" "tables":[{string.Join(',', curves)}]""");
+
+    // ADR-0412 item 1.
+    [Fact]
+    public void A_Stepper_Has_One_Curve_For_Each_Voltage()
+    {
+        const string rows = """["0","40"],["300","40"],["600","10"]""";
+        var tables = Read(Stepper(Curve(rows), Curve(rows, "12 V"))).Parts.Tables;
+        Assert.Equal(["24 V", "12 V"], tables.Select(table => table.Condition));
+        var last = ComponentParts.LineOf(tables[0]).Points[^1];
+        Assert.Equal((20 * Math.PI, 0.01), (last.Speed, last.Effort), (a, b) => Math.Abs(a.Item1 - b.Item1) < 1e-9 && Math.Abs(a.Item2 - b.Item2) < 1e-12);
+        foreach (var (sheet, reason) in new[]
+        {
+            (Stepper(Curve(rows), Curve(rows)), "two times"),
+            (Stepper(Curve(rows, "")), "needs the voltage"),
+            (Stepper(Curve(rows, "hot")), "needs the voltage"),
+            (Stepper(Curve("""["0","40"]""")), "two rows"),
+            (Stepper(Curve("""["10","40"],["300","20"]""")), "starts at the speed 0"),
+            (Stepper(Curve("""["0","40"],["300","41"]""")), "torques never rise"),
+            (Stepper(Curve("""["0","40"],["300","30"],["300","20"]""")), "speeds rise"),
+            (Stepper(Curve("""["0","0"],["300","0"]""")), "two rows"),
+            (Stepper(Curve("""["0","40"],["300",""]""")), "needs a speed and a torque"),
+            (Stepper(Curve("""["0","40"],["300","-1"]""")), "0 or more"),
+            (Stepper(Curve(rows, columns: """{"key":"speed","unit":"s"},{"key":"torque","unit":"N.m"}""")), "'speed'"),
+            (Stepper(Curve(rows, columns: """{"key":"speed","unit":"deg/s"}""")), "needs the columns"),
+            (Sheet("servo", $""" "tables":[{Curve(rows)}]"""), "has no table 'curve'"),
+        })
+            Assert.Contains(reason, Reason(sheet), StringComparison.Ordinal);
+    }
 }

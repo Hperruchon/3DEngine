@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using Design.Contracts.Data;
+using Design.Mechanics;
+using Design.Mechanics.Motors;
 using Design.Values;
 
 namespace Design.Core.Data;
@@ -66,7 +68,7 @@ internal static class ComponentParts
 
     private static readonly string[] Axes = ["x", "y", "z"];
 
-    private static readonly string[] TableMembers = ["key", "columns", "rows", "state", "source"];
+    private static readonly string[] TableMembers = ["key", "condition", "columns", "rows", "state", "source"];
 
     private static readonly string[] ColumnMembers = ["key", "unit"];
 
@@ -79,7 +81,7 @@ internal static class ComponentParts
 
     private static readonly string[] Ways = ["+x", "-x", "+y", "-y", "+z", "-z"];
 
-    // The one table that is open: the time that a fuse needs at each part of its current. A maker gives the longest time, and sometimes the shortest one too.
+    // The time that a fuse needs at each part of its current. A maker gives the longest time, and sometimes the shortest one too.
     private const string FuseRows = "rows";
     private const string Shortest = "shortestSeconds";
     private const string Longest = "longestSeconds";
@@ -90,6 +92,17 @@ internal static class ComponentParts
         [Percent] = new("%"),
         [Shortest] = new("s", DataKeys.Range.ZeroOrMore),
         [Longest] = new("s"),
+    };
+
+    // ADR-0412 item 1 (row S6.9, TASK-0829): the largest torque of a stepper at each speed, at its output, for one voltage.
+    private const string Curve = "curve";
+    private const string Speed = "speed";
+    private const string Torque = "torque";
+
+    private static readonly Dictionary<string, DataKeys.Rule> CurveColumns = new(StringComparer.Ordinal)
+    {
+        [Speed] = new("deg/s", DataKeys.Range.ZeroOrMore),
+        [Torque] = new("N.m", DataKeys.Range.ZeroOrMore),
     };
 
     // An address of a bus is a whole number with no zero before it.
@@ -136,7 +149,7 @@ internal static class ComponentParts
 
         Once(links.Select(link => string.CompareOrdinal(link.FromPin, link.ToPin) < 0 ? $"{link.FromPin}' to '{link.ToPin}" : $"{link.ToPin}' to '{link.FromPin}"), "link");
         var tables = Items(root, TableList, lines, (item, place) => Table(item, place, kind));
-        Once(tables.Select(table => table.Key), "table");
+        Once(tables.Select(table => table.Condition is { } volts ? $"{table.Key}' for '{volts}" : table.Key), "table");
         var shape = Items(root, ShapeList, lines, Form);
         if (shape.Count > MostForms)
             throw Fault($"The shape has {shape.Count} forms, and {MostForms} is the limit");
@@ -229,13 +242,17 @@ internal static class ComponentParts
         return new(form, Of("x"), Of("y"), Of("z"), Of("sizeX"), Of("sizeY"), Of("sizeZ"), Of("axis"), Of("diameter"), Of("height"), Of("state")!, Of("source")!);
     }
 
-    // The numbers of a motor are values with their voltage as the condition, so a motor has no table: a number has one place.
+    // The numbers of a motor are values with their voltage as the condition, so a motor has no table: a number has one place. A stepper has its curve.
     private static SheetTable Table(JsonElement item, string place, string? kind)
     {
         DataSheetText.Members(item, TableMembers, place);
         var key = DataSheetText.Text(item, "key", place);
+        if (kind == DataKeys.Stepper && key == Curve)
+            return CurveTable(item, place);
         if (kind != "fuse" || key != FuseRows)
-            throw Fault($"{place}: a component of the kind '{kind}' has no table '{key}'. Only a fuse has one, with the key '{FuseRows}'");
+            throw Fault($"{place}: a component of the kind '{kind}' has no table '{key}'. A fuse has the table '{FuseRows}', and a stepper has the table '{Curve}'");
+        if (DataSheetText.Text(item, "condition", place) is not null)
+            throw Fault($"{place}: the table of a fuse has no condition");
         var (state, source) = (DataSheetText.Text(item, "state", place) ?? string.Empty, DataSheetText.Text(item, "source", place) ?? string.Empty);
         var columns = new List<SheetColumn>();
         foreach (var column in DataSheetText.List(item, "columns") ?? [])
@@ -279,6 +296,57 @@ internal static class ComponentParts
 
         // A table with no row says nothing. A fuse with no known time has no table, and a check then does not say "good".
         return rows.Count > 0 ? new(key, columns, rows, state, source) : throw Fault($"{place}: the table has no row");
+    }
+
+    private static SheetTable CurveTable(JsonElement item, string place)
+    {
+        string Of(string name) => DataSheetText.Text(item, name, place) ?? string.Empty;
+        var volts = Of("condition");
+        if (MechanicsValues.VoltsOf(volts) is null)
+            throw Fault($"{place}: the curve needs the voltage that it is for in 'condition', such as \"24 V\"");
+        var columns = new List<SheetColumn>();
+        foreach (var column in DataSheetText.List(item, "columns") ?? [])
+        {
+            DataSheetText.Members(column, ColumnMembers, $"{place}, a column");
+            columns.Add(new(DataSheetText.Text(column, "key", place) ?? string.Empty, DataSheetText.Text(column, "unit", place) ?? string.Empty));
+        }
+
+        if (!columns.Select(column => column.Key).Order(StringComparer.Ordinal).SequenceEqual(CurveColumns.Keys))
+            throw Fault($"{place}: the curve needs the columns '{Speed}' and '{Torque}', one time each");
+        var table = new SheetTable(Curve, columns, [.. (DataSheetText.List(item, "rows") ?? []).Select((row, at) => Cells(row, $"{place}, the row {at + 1}"))], Of("state"), Of("source"), volts);
+        foreach (var (row, at) in table.Rows.Select((row, at) => (row, at)))
+        {
+            if (row.Count != columns.Count || row.Contains(string.Empty))
+                throw Fault($"{place}: the row {at + 1} needs a speed and a torque");
+            foreach (var (column, cell) in columns.Zip(row))
+            {
+                if (DataValues.Fault(CurveColumns[column.Key], new DataValue(column.Key, cell, null, null, null, column.Unit, null, table.State, table.Source, null)) is { } fault)
+                    throw Fault($"{place}, the row {at + 1}: '{column.Key}': {fault}");
+            }
+        }
+
+        try
+        {
+            LineOf(table);
+        }
+        catch (ArgumentException)
+        {
+            throw Fault($"{place}: a curve has two rows or more and starts at the speed 0. Its speeds rise and its torques never rise. Where the maker shows a torque that rises, write the lowest torque up to that speed");
+        }
+
+        return table;
+    }
+
+    // The curve in rad/s and N.m.
+    public static SpeedLine LineOf(SheetTable curve)
+    {
+        double[] Column(string key, string unit)
+        {
+            var at = curve.Columns.ToList().FindIndex(column => column.Key == key);
+            return [.. curve.Rows.Select(row => DataValues.Numbers(new DataValue(key, row[at], null, null, null, curve.Columns[at].Unit, null, curve.State, curve.Source, null), unit).Value!.Value)];
+        }
+
+        return new([.. Column(Speed, "deg/s").Select(speed => speed * SineCosine.Degree).Zip(Column(Torque, "N.m"))]);
     }
 
     private static List<T> Items<T>(JsonElement root, string list, Func<string, IReadOnlyList<int>> lines, Func<JsonElement, string, T> read)

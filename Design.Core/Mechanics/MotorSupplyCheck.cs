@@ -52,6 +52,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
     public const string NoCircuit = "the circuit of the motor is not calculated: see CheckElectric";
     public const string BehindRegulator = "a motor behind a regulator is not calculated in its motion yet";
     public const string OtherMotor = "another motor of the circuit has no known effort in this motion";
+    public const string Stepper = "a stepper takes its current from its driver, and this is not calculated in its motion yet";
     public const string BadSheet = "the sheet of the motor has no complete row for one voltage, or its rows contradict each other";
     public const string TooManyInstants = "the motion needs too many instants";
     public const string NotSure = "the circuit has a number that nobody knows or that is only supposed: ";
@@ -114,7 +115,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
                 lines.AddRange(Circuit(solved, here, others));
         }
 
-        return ([.. lines, .. left.Select(motor => NotVerified(motor, NoCircuit))], others);
+        return ([.. lines, .. left.Select(motor => NotVerified(motor, motor.Fault == Stepper ? Stepper : NoCircuit))], others);
     }
 
     private int LoadOf(PowerIsland island, SuppliedMotor motor) => island.Loads.ToList().FindIndex(load => load.Part.Id == wiring.PartOf[motor.Id]);

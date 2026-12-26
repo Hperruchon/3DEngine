@@ -145,7 +145,9 @@ internal static class DataKeys
     };
 
     // ADR-0807 item 1 (row S3.2, TASK-1626): the kinds of a component that have the keys of the family "component".
-    public static readonly string[] MotorKinds = ["motor", "servo", "stepper"];
+    public static readonly string[] MotorKinds = ["motor", "servo", Stepper];
+
+    public const string Stepper = "stepper";
 
     public const string PinMap = "pinMap";
 
