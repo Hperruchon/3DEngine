@@ -6,7 +6,7 @@ topic: Clients, rendering
 date: 2026-11-12
 supersedes: []
 superseded-by: []
-amends: ['0104', '0117', '0119']
+amends: ['0104', '0119']
 amended-by: []
 affects:
   - Client.App/HistorySteps.cs

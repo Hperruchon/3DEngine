@@ -24,7 +24,7 @@ public sealed class PartsListTests
     public void A_Press_On_A_Line_Takes_The_Part(int width, int height, float least)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre, width < 1000);
+        using var ui = new AppWindow(Document.Millimetre, width < 1000);
         var bodies = Bodies(3);
         ui.Pieces.PartsList.Restore(true);
         Frames(ui, display, bodies);
@@ -39,7 +39,7 @@ public sealed class PartsListTests
     [Fact]
     public void The_Field_Filters_The_Lines_And_The_List_Closes()
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.PartsList.Restore(true);
         Frames(ui, Wide, Bodies(PartsList.FilterFrom - 1));
         Assert.Null(ui.ItemRectangle(PartsList.FilterItem));
@@ -62,7 +62,7 @@ public sealed class PartsListTests
     {
         foreach (var display in new[] { Wide, Phone, new Vector2(823, 384) })
         {
-            using var ui = new WindowUi(string.Empty, Document.Millimetre);
+            using var ui = new AppWindow(Document.Millimetre);
             var bodies = Bodies(60);
             ui.Pieces.PartsList.Restore(true);
             Frames(ui, display, bodies);
@@ -73,20 +73,20 @@ public sealed class PartsListTests
             Assert.True(close.Y > 0f && end < (display == Wide ? display.Y - SpaceBar.WideTools : bottom), $"{display}: the list ends at {end}.");
         }
 
-        using var wide = new WindowUi(string.Empty, Document.Millimetre);
+        using var wide = new AppWindow(Document.Millimetre);
         var before = wide.Pieces.Reserve(Vector4.Zero, Wide, home: false, waits: false);
         wide.Pieces.PartsList.Restore(true);
         Assert.Equal(before + new Vector4(PartsList.Room, 0f, 0f, 0f), wide.Pieces.Reserve(Vector4.Zero, Wide, home: false, waits: false));
         Assert.Equal(Vector4.Zero, wide.Pieces.Reserve(Vector4.Zero, Wide, home: true, waits: false));
     }
 
-    private static void Frames(WindowUi ui, Vector2 display, List<LiveBody> bodies)
+    private static void Frames(AppWindow ui, Vector2 display, List<LiveBody> bodies)
     {
         for (var i = 0; i < 4; i++)
             Step(ui, display, bodies);
     }
 
-    private static void Step(WindowUi ui, Vector2 display, List<LiveBody> bodies, params InputSample[] samples)
+    private static void Step(AppWindow ui, Vector2 display, List<LiveBody> bodies, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, bodies, null, new DocumentLine("boite.3de", null));

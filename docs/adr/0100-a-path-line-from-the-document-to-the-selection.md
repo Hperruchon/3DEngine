@@ -6,7 +6,7 @@ topic: Clients, selection
 date: 2026-11-09
 supersedes: []
 superseded-by: []
-amends: ['0075', '0077', '0093', '0099', '0102']
+amends: ['0075', '0077', '0102']
 amended-by: ['0101', '0138', '0174', '0229', '0307', '0308']
 affects:
   - Client.App/BodyActions.cs

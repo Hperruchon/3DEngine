@@ -14,11 +14,10 @@ namespace Client.App;
 internal static class EdgeValues
 {
     // A value on an edge. Constraint is null for the distance of the extrude; Sketch is the sketch of the constraint.
-    // ADR-0084 item 2 (TASK-0267): Label names the value in its row: "Distance", "Length" or "Radius".
-    // ADR-0115 item 2 (phase R18c, TASK-0340): Line is the measured edge on the screen and the side of its dimension line, or
-    // null for a value with no edge.
-    // ADR-0148 item 1 (phase R22b, TASK-0383): InView is false for a value whose length the flat view does not show true; it
-    // keeps its row and has no chip. Reference is true for the reference of a chain, which has a chip and no row and no pad.
+    // Label names the value in its row: "Distance", "Length" or "Radius". ADR-0115 item 2 (phase R18c, TASK-0340): Line
+    // is the measured edge on the screen and the side of its dimension line, or null for a value with no edge. ADR-0148
+    // item 1 (phase R22b, TASK-0383): InView is false for a value whose length the flat view does not show true; it keeps
+    // its row and has no chip. Reference is true for the reference of a chain, which has a chip and no row and no pad.
     public sealed record Value(string Key, string Text, Vector2 At, double Number, Guid Body, Guid? Sketch, Guid? Constraint, string Label = "Value", Measure? Line = null, string? Name = null,
         bool InView = true, bool Reference = false, bool Free = false, (DatumPoint A, DatumPoint B)? Model = null,
         Vector4? Around = null);
@@ -148,7 +147,7 @@ internal static class EdgeValues
         if (sketches.FirstOrDefault(sketch => sketch.Lines.Any(line => items.Contains(line.Id)) || sketch.Circles.Any(circle => items.Contains(circle.Id)) || sketch.Arcs.Any(arc => items.Contains(arc.Id))) is not { } of)
             return Around(values, outline);
 
-        // ADR-0117 item 3 (phase R18d, TASK-0342): the name of each constraint in its sketch, as "C3".
+        // the name of each constraint in its sketch, as "C3".
         var names = SketchText.Labels(of);
         var measured = new Dictionary<Guid, (EdgeEntry Edge, double Number)>();
         foreach (var constraint in of.Constraints)
@@ -168,7 +167,7 @@ internal static class EdgeValues
             if (edge is not null && Middle(edge, camera, width, height) is { } at)
             {
                 var line = constraint.Kind == "radius" ? Outside(at, at, centre, outline) : MeasureOf(edge, at);
-                // ADR-0117 item 3: a length along an axis is a width, a depth or a height.
+                // a length along an axis is a width, a depth or a height.
                 var named = constraint.Kind == "distance" ? Direction(edge) : label;
                 values.Add(new Value(ConstraintKey(constraint.Id), $"{prefix}{Exact(constraint.Values[0])} {unit}", Placed(line), constraint.Values[0], body, of.SketchId, constraint.Id, named, line,
                     names.TryGetValue(constraint.Id, out var name) ? name : null, InView: TrueLength(edge, camera, constraint.Kind == "radius"),
@@ -375,10 +374,9 @@ internal static class EdgeValues
         return new((segment.Start.X + segment.End.X) / 2, (segment.Start.Y + segment.End.Y) / 2, (segment.Start.Z + segment.End.Z) / 2);
     }
 
-    // ADR-0117 item 3 (phase R18d, TASK-0342): the label of a length from the direction of its edge in the Document: along
-    // the x axis "Width", along the y axis "Depth", along the z axis "Height" (the z axis is up), else "Length".
-    // An edge is along an axis when that part of its direction is at least 0.999 of its length; the test squares both
-    // sides, so it needs no square root.
+    // the label of a length from the direction of its edge in the Document: along the x axis "Width", along the y axis
+    // "Depth", along the z axis "Height" (the z axis is up), else "Length". An edge is along an axis when that part of
+    // its direction is at least 0.999 of its length; the test squares both sides, so it needs no square root.
     internal static string Direction(EdgeEntry edge)
     {
         ArgumentNullException.ThrowIfNull(edge);

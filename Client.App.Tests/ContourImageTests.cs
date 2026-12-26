@@ -58,7 +58,7 @@ public sealed class ContourImageTests : IDisposable
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var store = new AssetStore(Path.Combine(_folder, "store"));
         var actions = new ImageActions(host.Session, store);
         using var images = new SessionImages(new HostedSession(host), store);
@@ -103,7 +103,7 @@ public sealed class ContourImageTests : IDisposable
             + string.Join("\n", GraphicsDevice.ValidationMessages.Skip(messagesBefore)));
 
         // The middle of each side of the sketch has the colour of a sketch within two pixels: 0xFF30C8F0 of
-        // WindowUi.SketchColour is (240, 200, 48) in RGBA.
+        // SceneMarks.SketchColour is (240, 200, 48) in RGBA.
         var corners = sketch.Points.Skip(1).ToList();
         Assert.Equal(6, corners.Count);
         for (var i = 0; i < corners.Count; i++)

@@ -9,7 +9,7 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class FileMessagesTests
 {
-    private static void Step(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Step(AppWindow ui, Vector2 display, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, []);
@@ -22,7 +22,7 @@ public sealed class FileMessagesTests
     public void A_Message_Of_A_File_Has_Its_Way_On_And_Its_Way_Out(float width, float height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.FileMessages.Show(("E-FILE-READ", "Le fichier ne se lit pas."), project: true);
         Step(ui, display);
         Step(ui, display);
@@ -42,10 +42,11 @@ public sealed class FileMessagesTests
     public void The_Question_Gives_Each_Answer(float width, float height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
-        foreach (var answer in Enum.GetValues<ChangeAnswer>())
+        using var ui = new AppWindow(Document.Millimetre);
+        string[][] questions = [[], [.. Enumerable.Range(1, 30).Select(number => $"lampe-Bras du support {number}.stl")]];
+        foreach (var (answer, replaces) in Enum.GetValues<ChangeAnswer>().SelectMany(answer => questions.Select(files => (answer, files))))
         {
-            ui.Pieces.FileMessages.Ask(true);
+            ui.Pieces.FileMessages.Ask(true, replaces);
             Step(ui, display);
             Step(ui, display);
             var place = ui.ItemRectangle(FileMessages.AnswerItem(answer)) ?? throw new InvalidOperationException($"No {answer}.");

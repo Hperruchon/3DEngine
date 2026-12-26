@@ -143,7 +143,7 @@ internal sealed class StartScreen : IDisposable
         Steps.Seed(session.Read<IReadOnlyList<(string, Guid?, Guid)>>((document, _) => [.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]).GetAwaiter().GetResult());
         _owned.Add(_host.Subscribe(Steps.Take));
         _bodies = new Bodies(_host);
-        Ui = Own(new WindowUi(string.Empty, Document.Millimetre, phone));
+        Ui = Own(new AppWindow(Document.Millimetre, phone));
         _sketches = Own(new SessionSketches(_host));
         Sketch = new SketchActions(session);
         Actions = new BodyActions(session);
@@ -174,7 +174,7 @@ internal sealed class StartScreen : IDisposable
 
     public Camera Camera { get; } = new() { ZUp = true, FarPlane = 20000f };
 
-    public WindowUi Ui { get; }
+    public AppWindow Ui { get; }
 
     public StartSheet Start => Ui.Pieces.StartSheet;
 

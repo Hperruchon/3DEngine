@@ -31,7 +31,7 @@ public class CurveImageTests
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var actions = new SketchActions(host.Session);
         actions.Create(Datums.XY.Id);
 
@@ -92,7 +92,7 @@ public class CurveImageTests
             $"The validation layer gave {GraphicsDevice.ValidationMessageCount - messagesBefore} messages:\n"
             + string.Join("\n", GraphicsDevice.ValidationMessages.Skip(messagesBefore)));
 
-        // The colour 0xFF30C8F0 of WindowUi.SketchColour is (240, 200, 48) in RGBA. A window of the
+        // The colour 0xFF30C8F0 of SceneMarks.SketchColour is (240, 200, 48) in RGBA. A window of the
         // panel covers the strokes under it.
         var curves = SketchOverlay.Picture(sketch, camera, Width, Height).Curves;
         Assert.Equal(2, curves.Count);
@@ -110,7 +110,7 @@ public class CurveImageTests
 
         Assert.Equal(SketchOverlay.TurnSegments + (SketchOverlay.TurnSegments / 4), seen);
 
-        // The colour of WindowUi.SnapColour is (237, 108, 213) in RGBA since ADR-0078 (TASK-0246), on the edge of a
+        // The colour of SceneMarks.SnapColour is (237, 108, 213) in RGBA since ADR-0078 (TASK-0246), on the edge of a
         // square of 12 pixels about the mark; until TASK-0246 it was cyan.
         var magenta = 0;
         for (var row = (int)mark.Y - 8; row <= (int)mark.Y + 8; row++)

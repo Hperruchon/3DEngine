@@ -1495,3 +1495,30 @@ Not done here: the changes of the friction, the place and the angle for each run
 the plan asks for: the owner adds it.
 
 New tests: 31. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.764 — The old window left, and an export asks before it replaces a file (B2.15, TASK-0683)
+
+No file `WindowUi*` is left. `Ui/AppWindow.cs` takes the input and holds the frame, `Ui/LibraryContext.cs` holds the fonts, and
+`Ui/WindowCommands.cs` gives the commands. New pieces hold the last functions: `NumberPad`, `SceneMarks`, `OuterSizes`, `LinePaper` and
+`PartFold`. TASK-0683 lists each function of the old window and its new place. Two switches left with no place: "Compact rows" and "Touch rows".
+
+The rows of values no longer cover the part on a phone. The sizes are on the part, and a small closed fold holds the name, the state and the
+sizes in words. Each text of the window comes from the language files.
+
+An export of STL, STEP or a drawing asks before it replaces a file that the person did not name: Replace, Choose another name, or Back.
+
+The eleven decisions that governed only the old window left. `docs/INDEX.md` gives the commit that holds them. The list of its known faults
+is deleted, and `WindowPiecesGateTests` judges the new head.
+
+The window sends 54 of the 123 commands. `docs/limits.md` gives the row of each other command, or says that only the agent and old projects use it.
+
+Another agent compared the two windows. Its medium finding is corrected: the export of a drawing asked nothing. Three low ones are corrected too:
+the reason of a fault under the pointer, the free part below an open fold on a phone, and two questions that meet. One stays as it was: a name that
+is typed and not applied goes with no word when the person presses elsewhere or a proposal arrives. The same is true for a number in an open pad.
+
+Proof B passes in tests: task 1 with a box that is cut out, the change of space, and the STL file of task 5, on PC and phone size. The two kept
+old projects with a picture, the lamp and the bookcase, open at both sizes.
+
+Not verified: a finger on a real phone, and Linux and macOS.
+
+New diagnostic codes: none. Open entries: none. Open findings: V262 is corrected.

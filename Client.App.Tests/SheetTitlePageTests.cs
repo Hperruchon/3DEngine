@@ -49,7 +49,7 @@ public sealed class SheetTitlePageTests
     public void The_Page_Draws_Each_Line_And_Each_Text_Of_The_Layout(bool landscape, bool thirdAngle)
     {
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var id = Guid.NewGuid();
         var (width, height) = landscape ? (420.0, 297.0) : (297.0, 420.0);
         var record = new SheetRecord(id, "Sheet 1", "A3", landscape, thirdAngle, [], []);
@@ -112,7 +112,7 @@ public sealed class SheetTitlePageTests
     public void Each_Text_Of_The_Block_Is_Clipped_To_Its_Cell(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var id = Guid.NewGuid();
         var record = new SheetRecord(id, "Sheet 1", "A3", true, false, [], []);
         var sheet = new SheetInfo(id, "Sheet 1", "A3", true, false, 420, 297, [], [])

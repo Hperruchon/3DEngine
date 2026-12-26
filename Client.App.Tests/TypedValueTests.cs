@@ -28,7 +28,7 @@ public sealed class TypedValueTests
 
     private sealed record State(IReadOnlyList<EdgeValues.Value>? Values, Guid? Selection, SketchPanel? Sketch, IReadOnlyList<EdgeValues.Value>? SketchValues);
 
-    private static void Frame(WindowUi ui, State state, params InputSample[] samples)
+    private static void Frame(AppWindow ui, State state, params InputSample[] samples)
     {
         ui.Route(samples);
         LiveBody[] bodies = state.Selection is { } body ? [new LiveBody(body, "Extrude", "Plate", true)] : [];
@@ -38,7 +38,7 @@ public sealed class TypedValueTests
     private static KeySample Key(InputKey key, bool down = true) => new(key, down, KeyModifiers.None, 0);
 
     // Types the text after Control and K, then each key with its release, one frame each.
-    private static void Type(WindowUi ui, State state, string text, params InputKey[] keys)
+    private static void Type(AppWindow ui, State state, string text, params InputKey[] keys)
     {
         Frame(ui, state, new KeySample(InputKey.K, true, KeyModifiers.Control, 0));
         // The focus of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
@@ -61,15 +61,15 @@ public sealed class TypedValueTests
     [Fact]
     public void A_Typed_Expression_Opens_The_Pad_Of_A_Value_With_The_Text()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var state = new State(BodyValues, Body, null, null);
         Frame(ui, state);
         Frame(ui, state);
 
-        Assert.Equal(["Distance = 75.000 mm", "C3 = 75.000 mm"], ui.ValueCommands("40+35").Select(command => command.Key));
+        Assert.Equal(["Distance = 75.000 mm", "C3 = 75.000 mm"], ui.Commands.Values("40+35").Select(command => command.Key));
 
         Type(ui, state, "40+35", InputKey.Enter);
-        Assert.Equal([new PadField("Length", "40+35")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Length", "40+35")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(EdgeValues.DistanceKey(Body), ui.Pieces.SizeLabels.Pending);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
@@ -82,12 +82,12 @@ public sealed class TypedValueTests
     [Fact]
     public void A_Comma_Is_The_Decimal_Sign_Of_The_Command_Line_And_The_Calibration()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var state = new State(BodyValues, Body, null, null);
         Frame(ui, state);
         Frame(ui, state);
 
-        Assert.Equal(["Distance = 12.500 mm", "C3 = 12.500 mm"], ui.ValueCommands("12,5").Select(command => command.Key));
+        Assert.Equal(["Distance = 12.500 mm", "C3 = 12.500 mm"], ui.Commands.Values("12,5").Select(command => command.Key));
         Assert.Equal(12.5, ImageControls.CalibrationDistance(" 12,5 "));
         Assert.Equal(12.5, ImageControls.CalibrationDistance("12.5"));
         Assert.True(double.IsNaN(ImageControls.CalibrationDistance("12 mm")));
@@ -97,13 +97,13 @@ public sealed class TypedValueTests
     [Fact]
     public void The_Arrows_Choose_The_Value_Of_A_Constraint()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var state = new State(BodyValues, Body, null, null);
         Frame(ui, state);
         Frame(ui, state);
 
         Type(ui, state, "2*40", InputKey.ArrowDown, InputKey.Enter);
-        Assert.Equal([new PadField("Width", "2*40")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Width", "2*40")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(EdgeValues.ConstraintKey(Constraint), ui.Pieces.SizeLabels.Pending);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
@@ -120,15 +120,15 @@ public sealed class TypedValueTests
             [new(Guid.NewGuid(), "fixed", [a], [], 0), new(Guid.NewGuid(), "horizontal", [a, b], [], 0), new(Constraint, "distance", [a, b], [60], 0)], true, 0);
         var panel = new SketchPanel([sketch], sketch, SketchToolKind.Select, false, [], null);
         IReadOnlyList<EdgeValues.Value> sketchValues = [new(SketchValues.Key(Constraint), "C3  60.000 mm", new Vector2(700, 400), 60, Guid.Empty, Sketch, Constraint, "Length")];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var state = new State(null, null, panel, sketchValues);
         Frame(ui, state);
         Frame(ui, state);
 
-        Assert.Equal(["C3 = 30.000 mm", "Extrude 30.000 mm"], ui.ValueCommands("30").Select(command => command.Key));
+        Assert.Equal(["C3 = 30.000 mm", "Extrude 30.000 mm"], ui.Commands.Values("30").Select(command => command.Key));
 
         Type(ui, state, "30", InputKey.ArrowDown, InputKey.Enter);
-        Assert.Equal([new PadField("Distance", "30")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Distance", "30")], ui.Pieces.NumberPad.Pad!.Fields);
         Frame(ui, state, Key(InputKey.Enter));
         Frame(ui, state, Key(InputKey.Enter, false));
         Assert.Contains(ui.TakeActions(), action => action == new ExtrudeAction(30));
@@ -139,20 +139,20 @@ public sealed class TypedValueTests
     [Fact]
     public void A_Text_That_Is_Not_A_Number_Lists_No_Value()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var state = new State(BodyValues, Body, null, null);
         Frame(ui, state);
         Frame(ui, state);
         foreach (var text in new[] { "", "fra", "2*", "40 mm" })
-            Assert.Empty(ui.ValueCommands(text));
+            Assert.Empty(ui.Commands.Values(text));
 
         Type(ui, state, "fra");
         Assert.NotNull(ui.ItemRectangle(CommandField.ListItem("Frame")));
 
-        using var empty = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var empty = new AppWindow(Design.Contracts.Document.Millimetre);
         var none = new State(null, null, null, null);
         Frame(empty, none);
         Frame(empty, none);
-        Assert.Empty(empty.ValueCommands("5"));
+        Assert.Empty(empty.Commands.Values("5"));
     }
 }

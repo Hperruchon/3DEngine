@@ -84,25 +84,21 @@ public sealed class EdgeValueTests
         Assert.Empty(await ValuesOf(host, box, null));
     }
 
-    private static void Step(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
+    private static void Step(AppWindow ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values);
     }
 
-    // ADR-0099 item 1 (the redesign, slice p, TASK-0313): on a landscape display the rows take the place of the panel, and the
-    // ring does not show while a pad is open. ADR-0131 item 1 (phase R18k, TASK-0360): on a portrait display the rows show
-    // too, so the other tool of the tests of V119 is the segment Move of the ring, or the pad of the distance that the host
-    // opens. Until TASK-0360 it was the button Move of the panel on a portrait display.
     private static readonly Vector2 Portrait = new(1000, 1280);
 
-    private static void PortraitStep(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
+    private static void PortraitStep(AppWindow ui, IReadOnlyList<EdgeValues.Value> values, Guid body, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Portrait, Vector2.One, [new LiveBody(body, "Extrude", null, true)], body, values: values);
     }
 
-    private static void PortraitTap(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, string item)
+    private static void PortraitTap(AppWindow ui, IReadOnlyList<EdgeValues.Value> values, Guid body, string item)
     {
         var (x, y) = Centre(ui, item);
         foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
@@ -111,13 +107,13 @@ public sealed class EdgeValueTests
         PortraitStep(ui, values, body);
     }
 
-    private static (float X, float Y) Centre(WindowUi ui, string item)
+    private static (float X, float Y) Centre(AppWindow ui, string item)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static List<InputSample> Tap(WindowUi ui, IReadOnlyList<EdgeValues.Value> values, Guid body, DeviceKind kind, string item)
+    private static List<InputSample> Tap(AppWindow ui, IReadOnlyList<EdgeValues.Value> values, Guid body, DeviceKind kind, string item)
     {
         var at = Centre(ui, item);
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
@@ -141,7 +137,7 @@ public sealed class EdgeValueTests
     {
         var body = Guid.NewGuid();
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.DistanceKey(body), "3.000 mm", new Vector2(700, 300), 3, body, null, null)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, values, body);
         Step(ui, values, body);
         var chip = ui.ItemRectangle(values[0].Key) ?? throw new InvalidOperationException("No chip.");
@@ -151,7 +147,7 @@ public sealed class EdgeValueTests
 
         Assert.Empty(scene);
         Assert.Equal([new EditDistanceAction(body)], ui.TakeActions());
-        ui.OpenDistancePad(body, 3);
+        ui.Pieces.SizeLabels.Distance(body, "3", "mm");
         Step(ui, values, body);
         Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
     }
@@ -163,15 +159,15 @@ public sealed class EdgeValueTests
     {
         var (body, sketch, constraint) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.ConstraintKey(constraint), "10.000 mm", new Vector2(700, 300), 10, body, sketch, constraint)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, values, body);
         Step(ui, values, body);
 
         Tap(ui, values, body, DeviceKind.Touch, values[0].Key);
-        Assert.Equal([new PadField("Value", "10")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Value", "10")], ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
         foreach (var label in new[] { "Clear", "1", "2", "Apply" })
-            Tap(ui, values, body, DeviceKind.Mouse, WindowUi.PadItem(label));
+            Tap(ui, values, body, DeviceKind.Mouse, NumberPad.Item(label));
 
         Assert.Equal([new SetBodyValueAction(sketch, constraint, 12)], ui.TakeActions());
     }
@@ -182,38 +178,35 @@ public sealed class EdgeValueTests
     {
         var body = Guid.NewGuid();
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.DistanceKey(body), "3.000 mm", new Vector2(400, 700), 3, body, null, null)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         PortraitStep(ui, values, body);
         PortraitStep(ui, values, body);
         Assert.NotNull(ui.ItemRectangle(values[0].Key));
-        ui.Run([new LiveBody(body, "Extrude", null, true)], body, WindowUi.MoveLabel);
+        ui.Run([new LiveBody(body, "Extrude", null, true)], body, WindowCommands.MoveLabel);
         PortraitStep(ui, values, body);
         PortraitStep(ui, values, body);
 
-        Assert.Equal(WindowUi.MoveLabel, ui.Pad?.Title);
+        Assert.Equal(WindowCommands.MoveLabel, ui.Pieces.NumberPad.Pad?.Title);
         Assert.Null(ui.ItemRectangle(values[0].Key));
     }
 
-    // Finding V119 of the codebase review of 2026-11-07 (TASK-0264), items 1 and 4: the pad of another tool from the panel,
-    // while the pad of a chip is open, ends the pending state, and no chip shows. Until TASK-0264 the chip stayed pending
-    // for a pad that was not open. ADR-0131 item 1 (phase R18k, TASK-0360): the panel does not show with a selected body, and
-    // the ring, the rows and the chips take no tap while a pad is open; so the other pad is the pad of the distance that the
-    // host opens, and the chip of the length is no longer pending.
+    // Finding V119 of the codebase review of 2026-11-07 (TASK-0264), items 1 and 4: the pad of another tool from the
+    // panel, while the pad of a chip is open, ends the pending state, and no chip shows.
     [Fact]
     public void The_Pad_Of_Another_Tool_Ends_The_Pending_Chip()
     {
         var (body, sketch, constraint) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         IReadOnlyList<EdgeValues.Value> values = [new EdgeValues.Value(EdgeValues.ConstraintKey(constraint), "10.000 mm", new Vector2(400, 700), 10, body, sketch, constraint)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         PortraitStep(ui, values, body);
         PortraitStep(ui, values, body);
         PortraitTap(ui, values, body, values[0].Key);
         Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
 
-        ui.OpenDistancePad(body, 3);
+        ui.Pieces.SizeLabels.Distance(body, "3", "mm");
         PortraitStep(ui, values, body);
 
-        Assert.Equal("Exact length", ui.Pad!.Title);
+        Assert.Equal("Exact length", ui.Pieces.NumberPad.Pad!.Title);
         Assert.Equal(EdgeValues.DistanceKey(body), ui.Pieces.SizeLabels.Pending);
     }
 }

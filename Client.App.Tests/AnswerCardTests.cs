@@ -77,7 +77,7 @@ public sealed class AnswerCardTests
 
         public uint Height { get; }
 
-        public WindowUi Ui { get; private set; } = null!;
+        public AppWindow Ui { get; private set; } = null!;
 
         public AnswerCard Card => Ui.Pieces.AnswerCard;
 
@@ -163,7 +163,7 @@ public sealed class AnswerCardTests
 
             var session = _host.Session;
             Camera = new Camera { ZUp = true, YawDegrees = -60, PitchDegrees = 25, FarPlane = 20000f };
-            Ui = Own(new WindowUi(string.Empty, Document.Millimetre, _phone));
+            Ui = Own(new AppWindow(Document.Millimetre, _phone));
             Card.Restore(Device.AnswerCard);
             _dispatch = new WindowDispatch(new WindowParts(_host, _bodies, new Port(Camera, Width, Height), Ui, new BodyActions(session), new MessageLine(), new StepTexts(),
                 new TurnActions(session), Own(new SessionSketches(_host)), new SketchActions(session), Own(new SessionSheets(_host)), new SheetActions(session),
@@ -484,7 +484,7 @@ public sealed class AnswerCardTests
     {
         LiveBody held = new(Guid.NewGuid(), "Box", "Arm", true), other = new(Guid.NewGuid(), "Box", "Base", true);
         IReadOnlyList<LiveBody> bodies = [other, held];
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var card = ui.Pieces.AnswerCard;
         var status = ConstraintCard.Label(ui.Pieces.Texts);
         void Step(Guid selection, params InputSample[] samples)

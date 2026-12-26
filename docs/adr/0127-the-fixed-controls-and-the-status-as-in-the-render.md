@@ -6,7 +6,7 @@ topic: Clients, rendering
 date: 2026-11-12
 supersedes: []
 superseded-by: []
-amends: ['0083', '0093', '0098']
+amends: ['0083', '0098']
 amended-by: ['0129', '0138', '0222', '0229', '0308']
 affects:
   - Client.App/StepTexts.cs

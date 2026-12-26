@@ -22,7 +22,7 @@ public sealed class AssemblyMarksTests
     {
         LiveBody[] bodies = [new(Guid.NewGuid(), "Box", "Plate", true)];
         var screws = await ScrewMarksTests.Screws(ScrewRecord.ButtonHead);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var lines = ScrewMarks.Layout(ScrewMarksTests.Seen(), 1280, 720, screws);
         for (var i = 0; i < 3; i++)
         {
@@ -53,7 +53,7 @@ public sealed class AssemblyMarksTests
         const uint Width = 1280, Height = 720;
         var lines = ScrewMarks.Layout(ScrewMarksTests.Seen(), Width, Height, await ScrewMarksTests.Screws(ScrewRecord.SocketHead));
         using var host = new DesignHost(new ManifoldGeometryBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var scene = SessionScene.Create();
         byte[] pixels;
         using (var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true))

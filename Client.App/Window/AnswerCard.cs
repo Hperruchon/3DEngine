@@ -63,7 +63,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     // True after the camera of the person took the room near the part: the card docks, and the camera stays.
     private bool _pushed;
 
-    // The top of the controls at the bottom, and the room that the docked card takes from the view.
+    // The top of the bars at the bottom, and the room that the docked card takes from the view.
     private float _bottom;
     private Vector4? _docked;
     private (AnswerPlace, bool, Vector2)? _framed;
@@ -115,13 +115,6 @@ internal sealed class AnswerCard(WindowTexts texts)
 
     public bool Covers(double x, double y) => Rectangle is { } box && x >= box.X && x < box.Z && y >= box.Y && y < box.W;
 
-    // The top of the controls at the bottom of the window; the card docks above them, and a tool of the window stays above the card.
-    public float Above(float bottom)
-    {
-        _bottom = bottom;
-        return _docked is { } docked && Place == AnswerPlace.Bottom ? Math.Min(bottom, docked.Y) : bottom;
-    }
-
     // screens.md 5.4: a docked card pushes the view, so it takes its room from the free part of the scene.
     public Vector4 Room(Vector4 free)
     {
@@ -137,6 +130,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     public Vector4? Draw(Around around, ICollection<WindowAction> actions)
     {
         _items.Clear();
+        _bottom = around.Display.Y - 16f - around.Inset.W;
         if (Body is null || _answer is not { } answer)
         {
             (Rectangle, _docked) = (null, null);

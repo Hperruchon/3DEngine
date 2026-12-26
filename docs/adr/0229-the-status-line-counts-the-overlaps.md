@@ -6,7 +6,7 @@ topic: Window, assembly
 date: 2026-12-10
 supersedes: []
 superseded-by: []
-amends: ['0093', '0100', '0108', '0124', '0127', '0188']
+amends: ['0100', '0108', '0124', '0127', '0188']
 amended-by: ['0240', '0245', '0306', '0308']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs

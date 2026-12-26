@@ -59,7 +59,7 @@ Design.Tests.Queries.CheckInterferenceQueryTests | Design.Core/Queries
 Design.Tests.Hosting.DocumentWriteGateTests | Design.Core Design.Api.Http Design.Cli
 Client.App.Tests.BuildOutputRuntimeTests | Client.Desktop
 Client.App.Tests.DeviceCollectionTests | Client.App.Tests
-Client.App.Tests.FlatViewLinesTests | Client.App
+Client.App.Tests.LinePaperTests | Client.App
 Client.App.Tests.HomeStateCollectionTests | Client.App.Tests
 Client.App.Tests.PhoneLifecycleTests | Client.Android Client.Vulkan
 Client.App.Tests.SectionViewTests | Design.Tests/Assembly/BookcaseCase.cs

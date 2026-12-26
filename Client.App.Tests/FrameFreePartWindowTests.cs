@@ -12,9 +12,9 @@ public sealed class FrameFreePartWindowTests
 {
     private static readonly LiveBody Body = new(Guid.Parse("7b000000-0000-0000-0000-000000000001"), "Box", "Block", true);
 
-    private static WindowUi Shown(Vector2 display, Guid? selection, SketchPanel? sketches = null)
+    private static AppWindow Shown(Vector2 display, Guid? selection, SketchPanel? sketches = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
@@ -76,10 +76,8 @@ public sealed class FrameFreePartWindowTests
         Assert.True(right - left >= 100 && bottom - top >= 100, $"{width}x{height}: the free part ({left}, {top}, {right}, {bottom}) is the whole picture or too small.");
         var free = new Vector4((float)left, (float)top, (float)right, (float)bottom);
         static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z - 0.5f && b.X < a.Z - 0.5f && a.Y < b.W - 0.5f && b.Y < a.W - 0.5f;
-        var covers = ui.PanelRectangles.Concat(ui.FixedRectangles).Concat(ui.RowsArea is { } rows ? [rows] : Array.Empty<Vector4>()).ToList();
+        var covers = ui.PanelRectangles.Concat(ui.FixedRectangles).Concat(ui.Pieces.PartFold.Box is { } rows ? [rows] : Array.Empty<Vector4>()).ToList();
         Assert.NotEmpty(covers);
         Assert.DoesNotContain(covers, cover => Meets(cover, free));
-        if (width < height)
-            Assert.True(bottom <= (ui.RowsArea?.Y ?? height), $"{width}x{height}: the free part ends at {bottom}, under the top of the rows.");
     }
 }

@@ -398,7 +398,7 @@ public sealed class ProposedSheetTests
         [new SheetProposal.Box(Front, FlatView.Front, "2:1", 90, 140, 110, 160), new SheetProposal.Box(Top, FlatView.Top, "2:1", 90, 60, 110, 100)],
         [new SheetProposal.Value(LengthValue, "10", 100, 170)]);
 
-    private static void Step(WindowUi ui, IReadOnlyList<SheetRecord> sheets, SheetProposal? proposal, SheetInfo? read, params InputSample[] samples)
+    private static void Step(AppWindow ui, IReadOnlyList<SheetRecord> sheets, SheetProposal? proposal, SheetInfo? read, params InputSample[] samples)
     {
         // The order of the host: the proposals, then the live sheets.
         ui.Pieces.DrawingPage.ShowSheetProposal(proposal);
@@ -411,7 +411,7 @@ public sealed class ProposedSheetTests
     private static PointerSample Pointer(Vector2 at, PointerButtons buttons, PointerPhase phase, ulong time)
         => new(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, buttons, KeyModifiers.None, phase, time);
 
-    private static void Tap(WindowUi ui, IReadOnlyList<SheetRecord> sheets, SheetProposal? proposal, SheetInfo? read, Vector2 at)
+    private static void Tap(AppWindow ui, IReadOnlyList<SheetRecord> sheets, SheetProposal? proposal, SheetInfo? read, Vector2 at)
     {
         Step(ui, sheets, proposal, read, Pointer(at, PointerButtons.None, PointerPhase.Move, 0));
         Step(ui, sheets, proposal, read, Pointer(at, PointerButtons.Left, PointerPhase.Down, 50_000_000));
@@ -428,7 +428,7 @@ public sealed class ProposedSheetTests
     [Fact]
     public void The_Page_Shows_The_New_Sheet_Of_A_Proposal_And_Takes_No_Tap()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var proposal = NewSheetProposal(Guid.NewGuid());
         Step(ui, [], null, null);
         Step(ui, [], null, null);
@@ -493,7 +493,7 @@ public sealed class ProposedSheetTests
     {
         foreach (var accept in new[] { true, false })
         {
-            using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+            using var ui = new AppWindow(Document.Millimetre);
             var proposal = NewSheetProposal(Guid.NewGuid());
             // Finding V222 (TASK-0426): the two commands are sheet items of the sheet of the page, so the arc has no line of them.
             var card = new ProposalCard(proposal.Proposal, "3 views at 2:1 on A4", ["CreateSheet Proposed A4 true", "AddSheetView 7e000000 1 0 0"],
@@ -541,7 +541,7 @@ public sealed class ProposedSheetTests
     [Fact]
     public void On_The_Page_The_Card_Keeps_The_Line_Of_Each_Command_That_The_Page_Does_Not_Show()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var proposal = NewSheetProposal(Guid.NewGuid());
         var card = new ProposalCard(proposal.Proposal, "A sheet and a wider plate", ["CreateSheet Proposed A4 true", "AddSheetView 7e000000 1 0 0", "SetExtrudeDistance 7d000000 12"],
             Sheet: [new ProposedNewSheet(Sheet, "Proposed", "A4", true, false), new ProposedView(Front, Sheet, SheetPlacement.FrameOf(FlatView.Front), 2, 1, 100, 150), null]);
@@ -578,7 +578,7 @@ public sealed class ProposedSheetTests
     public void On_The_Page_The_Card_Is_Over_The_Paper_And_Accept_Takes_The_Tap(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var record = new SheetRecord(Sheet, "Sheet 1", "A4", true, false, [], []);
         var live = new SheetInfo(Sheet, "Sheet 1", "A4", true, false, 297, 210, [], []);
         var proposal = NewSheetProposal(Guid.NewGuid()) with { NewSheet = null };
@@ -621,7 +621,7 @@ public sealed class ProposedSheetTests
     [Fact]
     public void A_Proposal_For_A_Live_Sheet_Shows_Over_That_Sheet()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var record = new SheetRecord(Sheet, "Sheet 1", "A4", true, false, [], []);
         var live = new SheetInfo(Sheet, "Sheet 1", "A4", true, false, 297, 210, [], []);
         var proposal = NewSheetProposal(Guid.NewGuid()) with { NewSheet = null };
@@ -643,7 +643,7 @@ public sealed class ProposedSheetTests
     [Fact]
     public void A_New_Proposal_Takes_The_Page_To_Its_Sheet_Once()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var (first, second) = (Guid.NewGuid(), Guid.NewGuid());
         SheetRecord[] sheets = [new(first, "Sheet 1", "A4", true, false, [], []), new(second, "Sheet 2", "A4", true, false, [], [])];
         var read = new SheetInfo(second, "Sheet 2", "A4", true, false, 297, 210, [], []);

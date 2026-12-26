@@ -90,7 +90,7 @@ public sealed class SheetSectionPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -137,7 +137,7 @@ public sealed class SheetSectionPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -185,7 +185,7 @@ public sealed class SheetSectionPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -247,7 +247,7 @@ public sealed class SheetSectionPageTests
         var (host, sheet, record) = await Setup();
         using var _ = host;
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, record);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, record);
@@ -282,7 +282,7 @@ public sealed class SheetSectionPageTests
         Assert.Equal(CommandStatus.Applied, slant.Status);
         var (sheet, withSlant) = await Read(host);
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display, sheet, withSlant);
         ui.Pieces.DrawingPage.OpenPage();
         Frame(ui, display, sheet, withSlant);
@@ -298,7 +298,7 @@ public sealed class SheetSectionPageTests
         Assert.NotNull(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.SectionLabel)));
     }
 
-    private static void Frame(WindowUi ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, SheetInfo? sheet, SheetRecord? record, params InputSample[] samples)
     {
         ui.Pieces.DrawingPage.ShowSheets(record is null ? [] : [record]);
         ui.Pieces.DrawingPage.ShowPage(sheet, false);
@@ -309,7 +309,7 @@ public sealed class SheetSectionPageTests
     private static PointerSample Pointer(Vector2 at, PointerButtons buttons, PointerPhase phase, ulong time)
         => new(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, buttons, KeyModifiers.None, phase, time);
 
-    private static void Tap(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector2 at)
+    private static void Tap(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector2 at)
     {
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.None, PointerPhase.Move, 0));
         Frame(ui, display, sheet, record, Pointer(at, PointerButtons.Left, PointerPhase.Down, 50_000_000));
@@ -319,7 +319,7 @@ public sealed class SheetSectionPageTests
     }
 
     // A drag from one place to another; true when a view moved during it.
-    private static bool Drag(WindowUi ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector2 from, Vector2 to)
+    private static bool Drag(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector2 from, Vector2 to)
     {
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.None, PointerPhase.Move, 0));
         Frame(ui, display, sheet, record, Pointer(from, PointerButtons.Left, PointerPhase.Down, 10_000_000));
@@ -335,7 +335,7 @@ public sealed class SheetSectionPageTests
         return moved;
     }
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     private static Vector2 Middle(Vector4 box) => new((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
 }

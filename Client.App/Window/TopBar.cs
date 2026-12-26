@@ -14,6 +14,7 @@ internal sealed class TopBar(WindowTexts texts)
     public const string BackItem = "Start";
     public const string PartsItem = "Parts";
     public const string NameItem = "Title";
+    public const string MessageItem = "Document message";
     public const string UndoItem = "Undo";
     public const string RedoItem = "Redo";
 
@@ -210,7 +211,7 @@ internal sealed class TopBar(WindowTexts texts)
         var at = new Vector2(MathF.Round((state.Display.X - size.X) / 2f), state.Safe.Y + (small ? SmallRoom + 6f : WideRoom));
         var box = Theme.BeginBar("###Message of the file", at, size, 10f);
         _boxes.Add(box);
-        items["Document message"] = box;
+        items[MessageItem] = box;
         ImGui.SetCursorScreenPos(at + new Vector2(14f, 8f));
         ImGui.PushStyleColor(ImGuiCol.Text, Theme.BarText);
         ImGui.PushTextWrapPos(14f + most + 1f);

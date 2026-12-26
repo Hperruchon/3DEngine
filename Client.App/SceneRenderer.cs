@@ -74,14 +74,14 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
     // ADR-0187 item 5 (phase R25, TASK-0462): the preview of the shown proposal that the window gives before each frame, or
     // null; the meshes of its shapes; and the draws of its shapes in one frame. The new shapes are dashed lines in the amber of
-    // a proposal (WindowUi.DimensionColour, #ffa040), at full alpha where they are in front of the scene and at
+    // a proposal (Theme.Amber, #ffa040), at full alpha where they are in front of the scene and at
     // PreviewHiddenAlpha behind it, so a shape inside a body still shows. Until TASK-0470 a shape had no fill.
     public PreviewDraw? ProposalPreview { get; set; }
 
     private readonly PreviewMeshes _preview = new();
     private readonly DrawList _previewList = new();
     internal static readonly System.Numerics.Vector4 PreviewColour = new(
-        (Ui.WindowUi.DimensionColour & 0xFF) / 255f, ((Ui.WindowUi.DimensionColour >> 8) & 0xFF) / 255f, ((Ui.WindowUi.DimensionColour >> 16) & 0xFF) / 255f, 1f);
+        (Ui.Theme.Amber & 0xFF) / 255f, ((Ui.Theme.Amber >> 8) & 0xFF) / 255f, ((Ui.Theme.Amber >> 16) & 0xFF) / 255f, 1f);
     internal const float PreviewHalfWidth = 1.0f;
     internal const float PreviewDash = 5f;
     internal const float PreviewHiddenAlpha = 0.45f;

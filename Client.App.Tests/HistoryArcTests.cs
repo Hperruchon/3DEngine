@@ -41,7 +41,7 @@ public sealed class HistoryArcTests
 
     private static readonly LiveBody BracketBody = new(Bracket, "Extrude", "Bracket", true);
 
-    private static void Frame(WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection, IReadOnlyList<HistoryStep> steps, Vector2 display, SketchPanel? sketch = null, params InputSample[] samples)
+    private static void Frame(AppWindow ui, IReadOnlyList<LiveBody> bodies, Guid? selection, IReadOnlyList<HistoryStep> steps, Vector2 display, SketchPanel? sketch = null, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, null, sketchPanel: sketch, history: steps);
@@ -154,13 +154,14 @@ public sealed class HistoryArcTests
         Assert.Equal([cut3, box3, cut2, box2, cut1, box1], three.Take(HistorySteps.Most).Select(step => step.Id));
         Assert.Equal(new HistoryStep(Sketch, "CreateSketch", "Plate on XY", GetFeaturesQueryHandler.Correct, null, HistoryTap.EditSketch, MadeFrom: true), three[^1]);
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var plate = new LiveBody(cut3, "Solid", "Plate", true);
+        ui.Pieces.PartFold.Open = true;
         Frame(ui, [plate], cut3, three, Display);
         Frame(ui, [plate], cut3, three, Display);
-        Assert.Equal(three[^1], ui.SketchStep);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.MadeFromItem));
-        Assert.Contains(WindowUi.EditSketchLabel, ui.Names([plate], cut3));
+        Assert.Equal(three[^1], ui.Commands.SketchStep);
+        Assert.NotNull(ui.ItemRectangle(PartFold.MadeFromItem));
+        Assert.Contains(WindowCommands.EditSketchLabel, ui.Names([plate], cut3));
     }
 
     // V168: a cut whose tool is an extrude of a newer sketch is made from the sketch of the body that it cuts, not from the

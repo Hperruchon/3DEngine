@@ -8,9 +8,9 @@ internal static class CommandRun
     // The English name of a tool, from its key.
     internal static string Named(string key) => WindowTexts.Of(System.Globalization.CultureInfo.GetCultureInfo("en")).Get(key);
 
-    internal static IReadOnlyList<string> Names(this WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection)
-        => ui.Commands(bodies, selection).Select(command => command.Name).ToList();
+    internal static IReadOnlyList<string> Names(this AppWindow ui, IReadOnlyList<LiveBody> bodies, Guid? selection)
+        => ui.Commands.Of(bodies, selection).Select(command => command.Name).ToList();
 
-    internal static void Run(this WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection, string name)
-        => ui.Commands(bodies, selection).Single(command => command.Name == name).Run();
+    internal static void Run(this AppWindow ui, IReadOnlyList<LiveBody> bodies, Guid? selection, string name)
+        => ui.Commands.Of(bodies, selection).Single(command => command.Name == name).Run();
 }

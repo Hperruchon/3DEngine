@@ -20,8 +20,6 @@ public sealed class FaceSelectionTests
 {
     private static readonly Guid A = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");
     private static readonly Guid B = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
-    // ADR-0131 item 1 (phase R18k, TASK-0360): on this portrait display the rows of a selected body are under the part. Until
-    // TASK-0360 the panel kept the controls of the selected body on a portrait display.
     private static readonly Vector2 Display = new(768, 1024);
 
     private static PickHit? Top(double x, double y) => new PickHit(A, 1) { Point = (0, 0, 0.5), Normal = (0, 0, 1) };
@@ -57,13 +55,13 @@ public sealed class FaceSelectionTests
     }
 
     // The line of the face and its button are in the panel; a curved face has no button; a tap on the button gives a
-    // sketch on the selected face. ADR-0131 item 1 (phase R18k, TASK-0360): the line of the face is in the rows, and the
-    // button is the segment "Sketch on face" of the ring. Until TASK-0360 both were in the panel on a portrait display.
+    // sketch on the selected face.
     [Fact]
     public void The_Panel_Shows_The_Face()
     {
         LiveBody[] bodies = [new(A, "Box", "Plate", true)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         void Step(FaceLine? face, params InputSample[] frame)
         {
             ui.Route(frame);
@@ -73,14 +71,14 @@ public sealed class FaceSelectionTests
         var curved = new FaceLine("Face side: 314 square mm", false, []);
         Step(curved);
         Step(curved);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.FaceLabel));
+        Assert.NotNull(ui.ItemRectangle(WindowCommands.FaceLabel));
 
         var flat = new FaceLine("Face +z: 1 square mm", true, [(new Vector2(500, 300), new Vector2(600, 300))]);
         Step(flat);
         Step(flat);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.FaceLabel));
+        Assert.NotNull(ui.ItemRectangle(WindowCommands.FaceLabel));
         Step(null);
-        Assert.Null(ui.ItemRectangle(WindowUi.FaceLabel));
+        Assert.Null(ui.ItemRectangle(WindowCommands.FaceLabel));
     }
 
     // The outline in pixels: an edge in front of the eye gives one line, and the text names the element and the area.
@@ -95,6 +93,6 @@ public sealed class FaceSelectionTests
 
         var (a, b) = Assert.Single(lines);
         Assert.True(a.X < b.X && Math.Abs(a.Y - Display.Y / 2) < 1 && Math.Abs(b.Y - Display.Y / 2) < 1, $"{a} {b}");
-        Assert.Equal("Face +z: 60 square mm", FaceOverlay.Text(entry, "mm"));
+        Assert.Equal("Face: 60 square mm", FaceOverlay.Text(entry, "mm"));
     }
 }

@@ -153,12 +153,8 @@ internal sealed class FaceDrag
         ];
     }
 
-    // Item 2: the text of the drag, as "sizeX = 52 mm".
-    public static string Text(Target target, double value, string unit)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        return $"{target.Field} = {SketchText.Number(value)} {unit}";
-    }
+    // Item 2: the text of the drag, as "52 mm". The arrow says which size it is.
+    public static string Text(double value, string unit) => $"{WindowTexts.Number(SketchText.Number(value))} {unit}";
 
     private Target? _target;
     private (Vector2 Foot, Vector2 Tip, double PointsPerUnit) _arrow;

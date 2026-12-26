@@ -7,7 +7,7 @@ date: 2026-10-27
 supersedes: []
 superseded-by: []
 amends: ['0026']
-amended-by: ['0029', '0061', '0072', '0091', '0175', '0802']
+amended-by: ['0029', '0061', '0072', '0091', '0802']
 affects:
   - Client.App/Ui/**
   - Client.App/Window/**

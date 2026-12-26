@@ -160,7 +160,7 @@ public sealed class ConstraintViewTests
         using var scene = await Built();
         var bodies = Live(scene);
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.PartsList.Open = true;
         ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(await Joints(scene.Host.Session), bodies));
         for (var i = 0; i < 3; i++)
@@ -260,7 +260,7 @@ public sealed class ConstraintViewTests
         var placed = await Placed(scene.Host.Session);
         var display = new Vector2(width, height);
         var bodies = Live(scene);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         void Step(params InputSample[] frame)
         {
             ui.Route(frame);

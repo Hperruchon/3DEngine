@@ -112,7 +112,7 @@ The folder `Window/` uses the namespace `Client.App`, because no namespace has t
 | `ServerEngine` | `ServerDesign` |
 | `EngineWait` | `ScreenWait` |
 | `DesktopEngineHost` | `DesktopHost` |
-| `DesktopUi` | `WindowUi`. It leaves later, piece by piece (`order.md` 5.1) |
+| `DesktopUi` | It left with row B2.15. `Client.App/Ui/AppWindow.cs` is the window |
 
 **Also decided by him (one "oui" for these lines):**
 

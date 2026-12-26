@@ -39,11 +39,10 @@ public sealed class SessionScreen : IDisposable
 
     // ADR-0102 (phase P9g, TASK-0316): the project path of the window, for a host with files.
     private readonly ProjectFiles? _projects;
-    private readonly string _address;
     private GraphicsDevice? _graphicsDevice;
     private SceneRenderer? _renderer;
     private UiRenderer? _uiRenderer;
-    private WindowUi? _ui;
+    private AppWindow? _ui;
 
     // ADR-0038: the drag of the translate gizmo, and the overlay pipeline that draws it.
     private readonly GizmoActions _gizmo = new();
@@ -114,7 +113,7 @@ public sealed class SessionScreen : IDisposable
     // ADR-0601 item 4 (row B2.3, TASK-1202): the settings that this device keeps.
     private readonly DeviceSettings? _device;
 
-    internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, string address = "", IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null, DeviceSettings? device = null)
+    internal SessionScreen(Window window, ISessionHost host, IntentSettings? settings = null, bool synchronizationValidation = false, IDocumentFiles? document = null, Design.Core.Assets.AssetStore? assets = null, DeviceSettings? device = null)
     {
         _window = window;
         _document = document;
@@ -125,7 +124,6 @@ public sealed class SessionScreen : IDisposable
         // ADR-0092 item 8 (TASK-0326): the host of the desktop gives the queue of the proposals with its session; the phone has
         // no HTTP surface, so it gives none.
         _proposalDesk = host as IProposalDesk;
-        _address = address;
         _intents = new IntentMachine(settings);
         _synchronizationValidation = synchronizationValidation;
     }
@@ -227,7 +225,7 @@ public sealed class SessionScreen : IDisposable
         _overlay = new OverlayRenderer(_graphicsDevice, _graphicsDevice.Presenter.RenderPass);
         // ADR-0221 items 1 and 2 (phase R47, TASK-0531): a phone gets the controls of a phone and letters at the pixels of its
         // display.
-        _ui = new WindowUi(_address, _host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
+        _ui = new AppWindow(_host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
         _ui.Pieces.SizeLabels.OnPart = (x, y) => _dispatch?.Pick(x, y) is not null;
         if (_device is { } device)
         {
@@ -280,7 +278,7 @@ public sealed class SessionScreen : IDisposable
 
     // Row B2.10 (TASK-0677): the start at the beginning of an engine: the sheet over an empty document, or the page over another one.
     // Row P0.502 (TASK-0665): the start screen also offers the work that is not saved.
-    internal static void ShowStartHome(WindowUi ui, IDocumentFiles files)
+    internal static void ShowStartHome(AppWindow ui, IDocumentFiles files)
     {
         ui.Pieces.KeptWork.Show(files.Kept());
         ui.Pieces.StartSheet.Show(files.Recent(RecentCount), files.HasFolder);
@@ -299,7 +297,8 @@ public sealed class SessionScreen : IDisposable
         if (body is { } imported)
         {
             _actions?.Select(imported);
-            _ui?.ShowDimensionsOn();
+            if (_ui is { } window)
+                window.Commands.Dimensions = true;
             _line.Text = WindowTexts.Say("file.opened", import.Name);
         }
         else
@@ -333,7 +332,11 @@ public sealed class SessionScreen : IDisposable
             if (waiting is { } export && export.Format == format)
             {
                 var session = _host.Session;
-                _sheetQueue.Send(() => SheetExports.Write(session, export.Sheet, format, path, Window.WriteFile));
+                void Write(string target) => _sheetQueue.Send(() => SheetExports.Write(session, export.Sheet, format, target, Window.WriteFile));
+                if (_projects is null)
+                    Write(path);
+                else
+                    _projects.ExportSheet(format, path, Write, () => _dispatch.ExportWaiting = export);
             }
 
             return;
@@ -598,8 +601,8 @@ public sealed class SessionScreen : IDisposable
     private FaceDrag.Target? FaceShown()
     {
         var window = _window.Extent;
-        if (_renderer is null || _actions is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
-            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
+        if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
         if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || live.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
             return null;
@@ -635,7 +638,7 @@ public sealed class SessionScreen : IDisposable
     private GizmoLayout? GizmoLayout()
     {
         var window = _window.Extent;
-        if (_renderer is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
             || window.width == 0 || window.height == 0)
             return null;
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): no gizmo behind the home screen, and none on a
@@ -643,7 +646,7 @@ public sealed class SessionScreen : IDisposable
         if (_ui?.Pieces.StartSheet.Page == true || _renderer.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
             return null;
         // Finding V198 of the codebase review of 2026-11-18 (TASK-0410): no gizmo while the paper of the lines covers the body.
-        if (ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
+        if (ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
         // ADR-0199 item 1 (phase R23, TASK-0497): no gizmo on a body that a joint holds; a Translate would consume it and leave the
         // joint.
@@ -668,8 +671,8 @@ public sealed class SessionScreen : IDisposable
     private Guid? HandleBody()
     {
         var window = _window.Extent;
-        if (_renderer is null || _joints is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
-            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera)
+        if (_renderer is null || _joints is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+            || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera)
             || _renderer.Pivot(body) is null)
             return null;
         return body;
@@ -871,7 +874,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0101 item 2 (phase R17b, TASK-0315): the renderer draws and picks the body of the focus only, and the window shows
         // the focus on the ring, in the command line and in the path line.
         _renderer.Focus = _actions?.Focus;
-        _ui.Focus = _actions?.Focus;
+        _ui.Commands.Focus = _actions?.Focus;
         // ADR-0184 item 2: the box of the visible bodies for the offset of a new section, and the named datums while a section
         // lasts.
         _ui.Pieces.SectionControls.SectionBox = _renderer.Union(hiddenToo: false);
@@ -943,17 +946,17 @@ public sealed class SessionScreen : IDisposable
         // ADR-0056 items 3 to 6 (phase R13): the dimension overlay while its toggle in the panel is on.
         DimensionOverlay.Strokes? dimensions = null;
         string? size = null;
-        if (_ui.ShowDimensions)
+        if (_ui.Commands.Dimensions)
         {
             var unit = _host.Session.LengthUnit;
             var selectedBox = Selection is { } body ? _renderer.BoxOf(body) : null;
             // ADR-0083 D4 (TASK-0259): STL has no unit, so the size of a mesh body says that millimetres are assumed.
             var sizeUnit = Selection is { } meshBody && _renderer.LiveBodies.FirstOrDefault(live => live.Id == meshBody)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind
-                ? $"{unit} (assumed)"
+                ? WindowTexts.Say("body.assumed-unit", unit)
                 : unit;
             // ADR-0234 (phase R40, TASK-0546): the kind of each line, and the openings and the spacings of the selected body.
-            var (board, gaps) = Selection is { } measured && selectedBox is { } measuredBox ? GapsOf(measured, measuredBox, _ui.HiddenToo) : (false, null);
-            dimensions = DimensionOverlay.Of(_renderer.Union(_ui.HiddenToo), selectedBox, Camera, window.width, window.height, unit, board, gaps);
+            var (board, gaps) = Selection is { } measured && selectedBox is { } measuredBox ? GapsOf(measured, measuredBox, _ui.Commands.HiddenToo) : (false, null);
+            dimensions = DimensionOverlay.Of(_renderer.Union(_ui.Commands.HiddenToo), selectedBox, Camera, window.width, window.height, unit, board, gaps);
             if (Selection is { } chosen && selectedBox is { } box && _renderer.RestBoxOf(chosen) is { } rest && _actions is { } actions)
             {
                 _sizeOf = SizeOf(_sizeOf, chosen, rest, actions.Distance);
@@ -972,7 +975,7 @@ public sealed class SessionScreen : IDisposable
                 drag = (dragged.Normal.X * _faceDrag.Offset, dragged.Normal.Y * _faceDrag.Offset, dragged.Normal.Z * _faceDrag.Offset);
             var arrowShown = _faceDrag.Active ?? _faceShown;
             var faceArrow = arrowShown is null ? null : FaceDrag.Arrow(arrowShown, Camera, window.width, window.height, _faceDrag.Active is null ? 0 : _faceDrag.Offset);
-            var arrowText = _faceDrag.Active is { } moving ? FaceDrag.Text(moving, FaceDrag.Next(moving, _faceDrag.Offset) ?? 0, _host.Session.LengthUnit) : null;
+            var arrowText = _faceDrag.Active is { } moving ? FaceDrag.Text(FaceDrag.Next(moving, _faceDrag.Offset) ?? 0, _host.Session.LengthUnit) : null;
             var selectedEdge = _actions.SelectedEdge(_renderer.KeyOf(faceBody));
             faceLine = new FaceLine(FaceOverlay.Text(selectedFace, _host.Session.LengthUnit), selectedFace.Normal is not null,
                 FaceOverlay.Of(selectedFace.Outline, Camera, window.width, window.height, drag),
@@ -1084,12 +1087,12 @@ public sealed class SessionScreen : IDisposable
             .ToList());
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
-        _ui.Pieces.FileMessages.Ask(_projects?.Asking ?? false);
+        _ui.Pieces.FileMessages.Ask(_projects?.Asking ?? false, _projects?.Replaces);
         _ui.Pieces.SaveNotice.Show(_document?.Notice);
         // ADR-0127 items 1 to 3 (phase R18g, TASK-0354): the log, the agent, the step of Undo, and "saved" when the document has
         // its own file; a host with no folder of documents says nothing of a save.
         // ADR-0138 (phase R21b, TASK-0370): the view of the camera, for the cell of the net that has the colour of a tool in use.
-        _ui.ShowView(Camera.Flat);
+        _ui.Commands.View = Camera.Flat;
         // ADR-0167 item 2 (TASK-0407): the first live sheet, for the commands of a sheet.
         _sheets?.Apply();
         _ui.Pieces.DrawingPage.ShowSheets(_sheets?.Live ?? []);
@@ -1106,18 +1109,18 @@ public sealed class SessionScreen : IDisposable
         }
         // ADR-0166 items 2 and 3 (phase R30a, TASK-0406): with the switch "Lines" on in a flat view, the lines of its exact frame
         // from GetViewLines, read on the thread pool; the frame does not wait, and keeps the last lines until the new ones come.
-        if (_ui.LinesOn && ViewLines.FrameOf(Camera) is { } lineFrame)
+        if (_ui.Pieces.LinePaper.On && ViewLines.FrameOf(Camera) is { } lineFrame)
         {
             var query = ViewLines.Query(lineFrame);
             // Finding V196 (TASK-0410): a new read for a new version of the bodies only. Finding V201 (TASK-0410): the text of
             // each body that the view skips.
             var (lines, pending) = _viewLines.Lines(Interlocked.Read(ref _lineChanges), lineFrame, () => Task.Run(async () =>
                 (await _host.Session.Query<Design.Core.Queries.ViewLinesInfo>(query).ConfigureAwait(false)).Result));
-            _ui.ShowLines(lines is null ? [] : ViewLines.Of(lines, Camera, window.width, window.height), pending,
+            _ui.Pieces.LinePaper.Show(lines is null ? [] : ViewLines.Of(lines, Camera, window.width, window.height), pending,
                 lines is null ? [] : ViewLines.Notes(lines, _renderer.LiveBodies));
         }
         else
-            _ui.ShowLines(null);
+            _ui.Pieces.LinePaper.Show(null);
         // ADR-0199 (phase R23, TASK-0497): the joint of the selected body, its turn handle and its travel.
         _joints?.Apply();
         // Finding V242 (TASK-0553): the travel is read again only after a change of a shape, a place or a joint.

@@ -6,7 +6,7 @@ topic: Window, checks
 date: 2026-12-25
 supersedes: []
 superseded-by: []
-amends: ['0084', '0100', '0108', '0117', '0226', '0252', '0306', '0403']
+amends: ['0100', '0108', '0226', '0252', '0306', '0403']
 amended-by: ['0308']
 affects:
   - Design.Contracts/Requirements/RequirementRecord.cs

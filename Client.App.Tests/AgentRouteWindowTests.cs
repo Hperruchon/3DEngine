@@ -22,7 +22,7 @@ public sealed class AgentRouteWindowTests
 
     private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
 
-    private static void Frames(WindowUi ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, DocumentLine? line = null)
+    private static void Frames(AppWindow ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, DocumentLine? line = null)
     {
         var size = display ?? Display;
         for (var frame = 0; frame < 3; frame++)
@@ -70,7 +70,7 @@ public sealed class AgentRouteWindowTests
     [Fact]
     public void The_Top_Bar_Says_The_Agent_Changes_Directly()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frames(ui, []);
         Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
 
@@ -108,7 +108,7 @@ public sealed class AgentRouteWindowTests
     public void The_Direct_Word_Lies_On_No_Text_And_No_Panel(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5199", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.ProposalPanel.Direct = true;
         Frames(ui, [], display, new DocumentLine("r25.3de", null, Files: true, Folder: LongFolder));
 

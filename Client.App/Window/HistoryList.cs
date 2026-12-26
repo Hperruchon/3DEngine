@@ -105,7 +105,7 @@ internal sealed class HistoryList(WindowTexts texts)
             Open = !Open;
     }
 
-    private static float Least(BarsState state) => Theme.Small(state.Display) || state.On.Contains("Touch rows") ? Theme.Finger : 30f;
+    private static float Least(BarsState state) => Theme.Small(state.Display) ? Theme.Finger : 30f;
 
     private void Lines(BarsState state, Vector2 at, Vector2 room, float least, bool small, bool fresh, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {

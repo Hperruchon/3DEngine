@@ -24,21 +24,21 @@ public sealed class RemoveCardTests
     private static readonly DependantEntry Spacing = new(Dependants.SheetDimension, Guid.Parse("88000000-0000-0000-0000-000000000013"), null, Back.Id,
         Guid.Parse("88000000-0000-0000-0000-000000000014"));
 
-    private static void Step(WindowUi ui, Guid? selection, params InputSample[] frame)
+    private static void Step(AppWindow ui, Guid? selection, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [Back], selection, new DocumentLine("shelf.3de", null));
     }
 
-    private static WindowUi Opened(Guid? selection = null)
+    private static AppWindow Opened(Guid? selection = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         for (var i = 0; i < 3; i++)
             Step(ui, selection ?? Back.Id);
         return ui;
     }
 
-    private static void Tap(WindowUi ui, string item, Guid? selection = null)
+    private static void Tap(AppWindow ui, string item, Guid? selection = null)
     {
         selection ??= Back.Id;
         var box = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The window has no control {item}.");
@@ -56,7 +56,7 @@ public sealed class RemoveCardTests
     public void Remove_Is_A_Tool_Of_The_Selected_Body()
     {
         using var ui = Opened();
-        var (_, run) = Assert.Single(ui.Commands([Back], Back.Id), command => command.Name == CommandRun.Named(RemoveCard.Label));
+        var (_, run) = Assert.Single(ui.Commands.Of([Back], Back.Id), command => command.Name == CommandRun.Named(RemoveCard.Label));
         run();
         Assert.Equal([new RemoveBodyAction(Back.Id)], ui.TakeActions());
     }

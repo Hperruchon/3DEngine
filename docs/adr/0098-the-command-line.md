@@ -6,8 +6,8 @@ topic: Clients, rendering
 date: 2026-11-08
 supersedes: []
 superseded-by: []
-amends: ['0032', '0084']
-amended-by: ['0099', '0101', '0108', '0113', '0119', '0120', '0127', '0128', '0308']
+amends: ['0032']
+amended-by: ['0101', '0108', '0113', '0119', '0120', '0127', '0128', '0308']
 affects:
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.cs

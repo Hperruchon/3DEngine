@@ -19,7 +19,7 @@ internal static class BarHand
         ViewControls.ViewsItem, ViewControls.MoreItem, ViewControls.SettingsItem, HiddenChip.BackItem, .. Enum.GetValues<Space>().Select(SpaceBar.SpaceItem),
     ];
 
-    public static void Press(WindowUi ui, string item, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)
+    public static void Press(AppWindow ui, string item, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)
     {
         var box = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The window has no control {item}.");
         var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
@@ -30,7 +30,7 @@ internal static class BarHand
     }
 
     // A tool of a space: its slot in the bar, or its line in "Plus" when it has no slot.
-    public static void Tool(WindowUi ui, Space space, string key, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)
+    public static void Tool(AppWindow ui, Space space, string key, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)
     {
         if (ui.Pieces.SpaceBar.Current != space)
             Press(ui, SpaceBar.SpaceItem(space), step, kind);
@@ -46,7 +46,7 @@ internal static class BarHand
     }
 
     // A control of the view: a control of its own on a wide display, a line of the menu on each other one.
-    public static void View(WindowUi ui, string item, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)
+    public static void View(AppWindow ui, string item, Action<InputSample[]> step, DeviceKind kind = DeviceKind.Mouse)
     {
         if (ui.ItemRectangle(item) is null)
         {

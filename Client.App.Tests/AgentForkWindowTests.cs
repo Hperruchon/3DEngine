@@ -26,7 +26,7 @@ public sealed class AgentForkWindowTests
 
     private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
 
-    private static UiDrawData Frames(WindowUi ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, DocumentLine? line = null)
+    private static UiDrawData Frames(AppWindow ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, DocumentLine? line = null)
     {
         var size = display ?? Display;
         var data = UiDrawData.Empty;
@@ -44,7 +44,7 @@ public sealed class AgentForkWindowTests
     [Fact]
     public void The_Top_Bar_Says_The_Agent_Works()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.ProposalPanel.Working = 3;
         Frames(ui, []);
         Assert.Equal("The assistant works · 3 changes", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WorkingItem]);
@@ -79,7 +79,7 @@ public sealed class AgentForkWindowTests
     public void The_Longest_Word_Lies_On_No_Text_And_No_Panel(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5199", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.ProposalPanel.Working = AgentFork.MostCommands;
         Frames(ui, [], display, new DocumentLine("r25.3de", null, Files: true, Folder: LongFolder));
 

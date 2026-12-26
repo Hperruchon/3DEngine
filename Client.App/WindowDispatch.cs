@@ -55,7 +55,7 @@ internal sealed record WindowParts(
     ISessionHost Host,
     IWindowScene Scene,
     IWindowPort Port,
-    WindowUi Ui,
+    AppWindow Ui,
     BodyActions Actions,
     MessageLine Line,
     StepTexts Steps,
@@ -81,7 +81,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     private readonly ISessionHost _host = parts.Host;
     private readonly IWindowScene _scene = parts.Scene;
     private readonly IWindowPort _port = parts.Port;
-    private readonly WindowUi _ui = parts.Ui;
+    private readonly AppWindow _ui = parts.Ui;
     private readonly BodyActions _actions = parts.Actions;
     private readonly MessageLine _line = parts.Line;
     private readonly StepTexts _steps = parts.Steps;
@@ -151,7 +151,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     internal OrderRun Orders => _orders ??= new OrderRun(_host, _actions, _sketchActions, _sketches, _steps, _ui.Pieces.CommandField, () =>
     {
         EndArms();
-        _ui.EndPad(null);
+        _ui.Pieces.NumberPad.End(null);
         _ui.Pieces.AnswerCard.Close();
         SizeNote?.Start();
     }, text => _line.Text = text);
@@ -297,13 +297,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 JoinArm.End();
                 HoleArm.End();
                 // A number pad that is open would send its command during the sketch.
-                _ui.EndPad(null);
+                _ui.Pieces.NumberPad.End(null);
             }
 
             if (AcceptHold.Held(action, ProposalAccept))
             {
                 _line.Text = AcceptHold.Text;
-                _ui.EndPad(AcceptHold.Text);
+                _ui.Pieces.NumberPad.End(AcceptHold.Text);
                 continue;
             }
 
@@ -540,22 +540,22 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = _actions.Redo();
                     break;
                 case CreateBoxAction box:
-                    _ui.EndPad(_actions.CreateBox(box.X, box.Y, box.Z));
+                    _ui.Pieces.NumberPad.End(_actions.CreateBox(box.X, box.Y, box.Z));
                     break;
                 case CreateCylinderAction cylinder:
-                    _ui.EndPad(_actions.CreateCylinder(cylinder.Radius, cylinder.Height));
+                    _ui.Pieces.NumberPad.End(_actions.CreateCylinder(cylinder.Radius, cylinder.Height));
                     break;
                 case CreateConeAction cone:
-                    _ui.EndPad(_actions.CreateCone(cone.Radius, cone.Height));
+                    _ui.Pieces.NumberPad.End(_actions.CreateCone(cone.Radius, cone.Height));
                     break;
                 case CreateSphereAction sphere:
-                    _ui.EndPad(_actions.CreateSphere(sphere.Radius));
+                    _ui.Pieces.NumberPad.End(_actions.CreateSphere(sphere.Radius));
                     break;
                 case CreateTorusAction torus:
-                    _ui.EndPad(_actions.CreateTorus(torus.Radius, torus.TubeRadius));
+                    _ui.Pieces.NumberPad.End(_actions.CreateTorus(torus.Radius, torus.TubeRadius));
                     break;
                 case MoveBodyAction move:
-                    _ui.EndPad(_actions.Move(move.Body, move.Dx, move.Dy, move.Dz));
+                    _ui.Pieces.NumberPad.End(_actions.Move(move.Body, move.Dx, move.Dy, move.Dz));
                     break;
                 case JoinAction join:
                     EndArms();
@@ -577,14 +577,14 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = WindowTexts.Say(drill.Ribs ? "repeat.armed" : "hole.armed");
                     break;
                 case DrillAction hole:
-                    _ui.EndPad(_scene.PlacementOf(hole.Body) != hole.At ? WindowTexts.Say("hole.moved")
+                    _ui.Pieces.NumberPad.End(_scene.PlacementOf(hole.Body) != hole.At ? WindowTexts.Say("hole.moved")
                         : _actions.Hole(hole.Body, hole.Face, hole.Point, hole.Diameter, hole.Depth));
                     break;
                 case RibsAction ribs:
                     // A refusal stays in the pad with its three values (ADR-0032 item 8).
                     var (refused, made) = _scene.PlacementOf(ribs.Body) != ribs.At ? (WindowTexts.Say("hole.moved"), null)
                         : _actions.Ribs(ribs.Body, ribs.Face, ribs.At, ribs.Width, ribs.Height, ribs.Pitch);
-                    _ui.EndPad(refused);
+                    _ui.Pieces.NumberPad.End(refused);
                     if (refused is null)
                         _line.Text = made;
                     break;
@@ -592,11 +592,11 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = SketchOnSelectedFace();
                     break;
                 case EditDistanceAction editDistance when _actions.Distance(editDistance.Body) is { } distance:
-                    _ui.OpenDistancePad(editDistance.Body, distance);
+                    _ui.Pieces.SizeLabels.Distance(editDistance.Body, SketchText.Number(distance), _host.Session.LengthUnit);
                     break;
                 // ADR-0245 item 7 (phase P12, TASK-0558): the pad of the size in effect, and the new size from it.
                 case EditSizeAction editSize when _actions.Size(editSize.Feature) is { } size:
-                    _ui.OpenSizePad(editSize.Feature, size.Kind, size.Values);
+                    _ui.Pieces.NumberPad.OpenSize(editSize.Feature, size.Kind, size.Values);
                     break;
                 case SetBoxSizeAction setBox:
                     SendSize(StepTexts.BoxSizeText(setBox.SizeX, setBox.SizeY, setBox.SizeZ),
@@ -610,16 +610,16 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 // identifier of its command.
                 // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.
                 case SetJointValueAction setJoint:
-                    _ui.EndPad(_turn.Send(setJoint.Joint, new Design.Contracts.Joints.JointValue(setJoint.Cos, setJoint.Sin, 0)));
+                    _ui.Pieces.NumberPad.End(_turn.Send(setJoint.Joint, new Design.Contracts.Joints.JointValue(setJoint.Cos, setJoint.Sin, 0)));
                     break;
                 // ADR-0202 items 2 and 3 (phase R27, TASK-0503): the pad "Turn" of a body sends one PlaceBody, and "Snap" arms the
                 // next tap.
                 case TurnBodyAction turnBody:
-                    _ui.EndPad(TurnBody(turnBody));
+                    _ui.Pieces.NumberPad.End(TurnBody(turnBody));
                     break;
                 case AskBendingAction ask:
                     var valid = ask.ForceN is > 0 and <= 1e6;
-                    _ui.EndPad(valid ? null : WindowTexts.Say("strength.force-invalid"));
+                    _ui.Pieces.NumberPad.End(valid ? null : WindowTexts.Say("strength.force-invalid"));
                     if (valid)
                     {
                         SnapArm.End();
@@ -702,14 +702,14 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case SetDistanceAction setDistance:
                     var distanceCommand = Guid.NewGuid();
                     _steps.Expect(distanceCommand, StepTexts.DistanceText(setDistance.Distance));
-                    _ui.EndPad(_actions.SetDistance(setDistance.Body, setDistance.Distance, distanceCommand));
+                    _ui.Pieces.NumberPad.End(_actions.SetDistance(setDistance.Body, setDistance.Distance, distanceCommand));
                     _steps.Forget();
                     break;
                 case SetBodyValueAction bodyValue:
                     var bodyCommand = Guid.NewGuid();
                     if (StepTexts.ValueText(_sketches.Live, bodyValue.Constraint, [bodyValue.Value]) is { } bodyText)
                         _steps.Expect(bodyCommand, bodyText);
-                    _ui.EndPad(_sketchActions.SetValueOf(bodyValue.Sketch, bodyValue.Constraint, bodyValue.Value, bodyCommand));
+                    _ui.Pieces.NumberPad.End(_sketchActions.SetValueOf(bodyValue.Sketch, bodyValue.Constraint, bodyValue.Value, bodyCommand));
                     _steps.Forget();
                     break;
                 case PlaceImageAction place:
@@ -779,13 +779,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         var (placement, point) = (_scene.PlacementOf(body), hit.Point);
         if (HoleArm.Ribs)
         {
-            _ui.OpenPad(new NumericPad(WindowTexts.Say("tool.repeat"), _host.Session.LengthUnit, new(WindowTexts.Say("repeat.width"), "2"), new(WindowTexts.Say("repeat.height"), "2"),
-                new(WindowTexts.Say("repeat.pitch"), "10")), values => new RibsAction(body, face, values[0], values[1], values[2], placement), scope: WindowUi.PadScope.Body);
+            _ui.Pieces.NumberPad.Open(new NumericPad(WindowTexts.Say("tool.repeat"), _host.Session.LengthUnit, new(WindowTexts.Say("repeat.width"), "2"), new(WindowTexts.Say("repeat.height"), "2"),
+                new(WindowTexts.Say("repeat.pitch"), "10")), values => new RibsAction(body, face, values[0], values[1], values[2], placement), NumberPad.Scope.Body);
             return null;
         }
 
-        _ui.OpenPad(new NumericPad(WindowTexts.Say("tool.hole"), _host.Session.LengthUnit, new(WindowTexts.Say("hole.diameter"), "5"), new(WindowTexts.Say("hole.depth"), "0")),
-            values => new DrillAction(body, face, point, values[0], values[1], placement), scope: WindowUi.PadScope.Body);
+        _ui.Pieces.NumberPad.Open(new NumericPad(WindowTexts.Say("tool.hole"), _host.Session.LengthUnit, new(WindowTexts.Say("hole.diameter"), "5"), new(WindowTexts.Say("hole.depth"), "0")),
+            values => new DrillAction(body, face, point, values[0], values[1], placement), NumberPad.Scope.Body);
         return null;
     }
 
@@ -830,7 +830,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         var rejection = send(command);
         if (rejection is null)
             SizeNote?.Start();
-        _ui.EndPad(rejection);
+        _ui.Pieces.NumberPad.End(rejection);
         _steps.Forget();
     }
 
@@ -990,7 +990,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         if (_sketchActions.CreateOnFace(hit.Id, hit.Point, hit.Normal) is not { } created)
             return _sketchActions.Message;
         // The touch of a face starts a sketch with no sketch action, so a number pad that is open ends here.
-        _ui.EndPad(null);
+        _ui.Pieces.NumberPad.End(null);
         Face(created.Frame);
         return null;
     }
@@ -1014,7 +1014,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         switch (action)
         {
             case SketchOnFaceAction:
-                // The panel applied the action to the arm (WindowUi.TakeActions).
+                // The panel applied the action to the arm (AppWindow.TakeActions).
                 break;
             case NewSketchAction create:
                 if (sketch.Create(create.Datum) is not null)
@@ -1044,9 +1044,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             case NextPointAction next:
                 // The pad stays open for the next point of the chain.
                 var rejection = sketch.Next(next.A, next.B);
-                _ui.EndPad(rejection);
+                _ui.Pieces.NumberPad.End(rejection);
                 if (rejection is null && sketch.Tool.Last is not null)
-                    _ui.OpenNextPointPad(chainOpen: true);
+                    _ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
                 break;
             case ToggleSketchItemAction toggle:
                 sketch.Tool.Toggle(toggle.Item);
@@ -1054,18 +1054,18 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             case AddConstraintAction constraint:
                 var refused = sketch.AddConstraint(constraint.Kind, constraint.Items, constraint.Values);
                 if (constraint.Values.Count > 0)
-                    _ui.EndPad(refused);
+                    _ui.Pieces.NumberPad.End(refused);
                 break;
             case SetConstraintValueAction value:
                 var valueCommand = Guid.NewGuid();
                 var valueText = StepTexts.ValueText(_sketches.Live, value.Constraint, value.Values);
                 if (valueText is not null)
                     _steps.Expect(valueCommand, valueText);
-                _ui.EndPad(sketch.SetValue(value.Constraint, value.Values, valueCommand, (commands, group) => _steps.ExpectGroup(commands, group, valueText)));
+                _ui.Pieces.NumberPad.End(sketch.SetValue(value.Constraint, value.Values, valueCommand, (commands, group) => _steps.ExpectGroup(commands, group, valueText)));
                 _steps.Forget();
                 break;
             case MoveSketchPointAction move:
-                _ui.EndPad(sketch.MovePoint(move.Point, move.X, move.Y));
+                _ui.Pieces.NumberPad.End(sketch.MovePoint(move.Point, move.X, move.Y));
                 break;
             case DeleteSketchItemsAction delete:
                 sketch.Delete(delete.Items);
@@ -1082,7 +1082,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             case ExtrudeAction extrude:
                 // ADR-0036 item 9: a success ends the mode, and the new body becomes the selection.
                 var (extrudeRejection, body) = sketch.Extrude(extrude.Distance);
-                _ui.EndPad(extrudeRejection);
+                _ui.Pieces.NumberPad.End(extrudeRejection);
                 if (body is { } extruded)
                     _actions.Select(extruded);
                 break;

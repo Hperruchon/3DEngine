@@ -19,7 +19,7 @@ namespace Client.App.Tests;
 // the views and on the key L. ADR-0166 names this file in its enforced-by field. The tests with no GPU check the frame, the
 // strokes, the dashes, the read off the frame thread and the switch; the picture checks the paper, the ink and the dashes.
 [Collection(DearImGui.Collection)]
-public sealed class FlatViewLinesTests
+public sealed class LinePaperTests
 {
     private const uint Width = 1280;
     private const uint Height = 720;
@@ -107,13 +107,13 @@ public sealed class FlatViewLinesTests
         Assert.Equal(2, cache.Computed);
     }
 
-    private static void Frame(WindowUi ui, Vector2 display, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
 
-    private static void Tap(WindowUi ui, Vector2 display, Vector4 target)
+    private static void Tap(AppWindow ui, Vector2 display, Vector4 target)
     {
         var at = new Vector2((target.X + target.Z) / 2f, (target.Y + target.W) / 2f);
         Frame(ui, display, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
@@ -131,11 +131,11 @@ public sealed class FlatViewLinesTests
     public void The_Menu_Of_The_Views_Has_The_Switch_Lines(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Frame(ui, display);
         Frame(ui, display);
-        Assert.False(ui.LinesOn);
-        ui.ShowView(FlatView.Front);
+        Assert.False(ui.Pieces.LinePaper.On);
+        ui.Commands.View = FlatView.Front;
         Frame(ui, display);
 
         foreach (var expected in new[] { true, false })
@@ -148,12 +148,12 @@ public sealed class FlatViewLinesTests
             var line = Shown(ui, ViewControls.LineItem("lines"));
             Assert.True(line.X >= 0f && line.Z <= width && line.Y >= 0f && line.W <= height, $"{width}x{height}: Lines {line} is out of the display.");
             Tap(ui, display, line);
-            Assert.Equal(expected, ui.LinesOn);
+            Assert.Equal(expected, ui.Pieces.LinePaper.On);
             Assert.False(ui.Pieces.ViewControls.MenuOpen, "The menu stays open after the switch.");
         }
     }
 
-    private static Vector4 Shown(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No control {item}.");
+    private static Vector4 Shown(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No control {item}.");
 
     // Item 3: with lines, the paper lies on the free part of the scene of the last frame, right of the panel and above the
     // anchors, and the outline of a sketch does not show; with no lines there is no paper and the sketch shows. ADR-0174 item 3
@@ -162,29 +162,29 @@ public sealed class FlatViewLinesTests
     public void The_Paper_Lies_On_The_Free_Part_And_Hides_The_Sketch()
     {
         var display = new Vector2(Width, Height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var sketch = new SketchOverlay.Strokes([new(new Vector2(700, 300), new Vector2(900, 300), SketchOverlay.Mark.Active)], [], [], []);
+        bool SketchShows() => ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch).Vertices.Any(vertex => vertex.Colour == SceneMarks.SketchColour);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch);
-        ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch);
-        Assert.Null(ui.PaperShown);
-        Assert.True(ui.SketchesShown, "The sketch does not show with no lines.");
+        Assert.Null(ui.Pieces.LinePaper.Shown);
+        Assert.True(SketchShows(), "The sketch does not show with no lines.");
 
-        ui.ShowLines([new ViewLines.Stroke([new Vector2(700, 400), new Vector2(900, 400)], true)], pending: true);
+        ui.Pieces.LinePaper.Show([new ViewLines.Stroke([new Vector2(700, 400), new Vector2(900, 400)], true)], pending: true);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch);
 
-        var paper = ui.PaperShown ?? throw new InvalidOperationException("No paper.");
+        var paper = ui.Pieces.LinePaper.Shown ?? throw new InvalidOperationException("No paper.");
         var free = ui.FreePart();
         Assert.Equal((free.X0 + 1) / 2 * Width, paper.X, 1);
         Assert.Equal((free.X1 + 1) / 2 * Width, paper.Z, 1);
         Assert.Equal((1 - free.Y1) / 2 * Height, paper.Y, 1);
         Assert.Equal((1 - free.Y0) / 2 * Height, paper.W, 1);
         Assert.True(paper.Y >= TopBar.WideRoom && paper.W <= Height - SpaceBar.WideTools, $"The paper {paper} is not between the top bar and the bar of the tools.");
-        Assert.False(ui.SketchesShown, "The outline of a sketch shows over the lines.");
+        Assert.False(SketchShows(), "The outline of a sketch shows over the lines.");
 
-        ui.ShowLines(null);
+        ui.Pieces.LinePaper.Show(null);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), sketch);
-        Assert.Null(ui.PaperShown);
-        Assert.True(ui.SketchesShown, "The sketch does not show with no lines.");
+        Assert.Null(ui.Pieces.LinePaper.Shown);
+        Assert.True(SketchShows(), "The sketch does not show with no lines.");
     }
 
     // The plate of 2026-11-17: 60 x 40 x 10 from a sketch on XY, with a through-hole of radius 8 at (20, 20).
@@ -219,7 +219,7 @@ public sealed class FlatViewLinesTests
         using var host = new DesignHost(new ManifoldGeometryBackend());
         await Plate(host);
         var display = new Vector2(Width, Height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         byte[] lined, shaded;
@@ -246,7 +246,7 @@ public sealed class FlatViewLinesTests
 
             byte[] Picture(IReadOnlyList<ViewLines.Stroke>? lines)
             {
-                ui.ShowLines(lines);
+                ui.Pieces.LinePaper.Show(lines);
                 var data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
                 return target.Render((commandBuffer, framebuffer, frameExtent) =>
                     renderer.Record(commandBuffer, framebuffer, frameExtent, scene, camera,
@@ -399,7 +399,7 @@ public sealed class FlatViewLinesTests
         var start = frame.IndexOf("private GizmoLayout? GizmoLayout()", StringComparison.Ordinal);
         Assert.True(start >= 0, "SessionScreen.cs has no method GizmoLayout.");
         var body = frame[start..frame.IndexOf("\n    }", start, StringComparison.Ordinal)];
-        Assert.Matches(@"if \(ViewLines\.PaperShows\(_ui\?\.LinesOn == true, Camera\)\)\s*return null;", body);
+        Assert.Matches(@"if \(ViewLines\.PaperShows\(_ui\?\.Pieces\.LinePaper\.On == true, Camera\)\)\s*return null;", body);
     }
 
     // Findings E220 and V201 of the codebase review of 2026-11-18 (TASK-0410): a centre line of the read is a stroke with Centre
@@ -422,13 +422,13 @@ public sealed class FlatViewLinesTests
         Assert.Equal(["Scan gives no lines: a mesh body has no faces of the kernel", "A body gives no lines: a fault"], notes);
 
         var display = new Vector2(Width, Height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowLines(strokes, notes: notes);
+        using var ui = new AppWindow(Document.Millimetre);
+        ui.Pieces.LinePaper.Show(strokes, notes: notes);
         Frame(ui, display);
-        Assert.Equal(notes, ui.PaperNotes);
-        ui.ShowLines(null, notes: notes);
+        Assert.Equal(notes, ui.Pieces.LinePaper.Notes);
+        ui.Pieces.LinePaper.Show(null, notes: notes);
         Frame(ui, display);
-        Assert.Empty(ui.PaperNotes);
+        Assert.Empty(ui.Pieces.LinePaper.Notes);
     }
 
     // Finding E220 (TASK-0410): the chain of a centre line: a long dash, a gap, a short dash and a gap, along the whole path. A
@@ -436,7 +436,7 @@ public sealed class FlatViewLinesTests
     [Fact]
     public void A_Centre_Line_Is_A_Chain()
     {
-        var dashes = ViewLines.Dashes([new Vector2(0, 0), new Vector2(30, 0)], WindowUi.CentreChain);
+        var dashes = ViewLines.Dashes([new Vector2(0, 0), new Vector2(30, 0)], LinePaper.CentreChain);
 
         Assert.Equal([(new Vector2(0, 0), new Vector2(12, 0)), (new Vector2(15, 0), new Vector2(17, 0)), (new Vector2(20, 0), new Vector2(30, 0))], dashes);
         Assert.Throws<ArgumentException>(() => ViewLines.Dashes([new Vector2(0, 0), new Vector2(30, 0)], [12f, 3f, 2f]));

@@ -41,7 +41,7 @@ public class SketchLiftImageTests
         var body = Out(await host.Session.Apply(new ExtrudeCommand { SketchId = sketch, Distance = 10 }), "bodyId");
         var info = (await host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = sketch })).Result!;
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         byte[] pixels;
@@ -79,7 +79,6 @@ public class SketchLiftImageTests
                 data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies, null, sketches: strokes,
                     sketchPanel: panel);
 
-            // ADR-0097 (the redesign, slice n, TASK-0308): the rows of the sketch are at the left in the place of the panel.
             var rows = ui.Pieces.SketchControls.Box ?? throw new InvalidOperationException("No rows of the sketch.");
             Assert.Equal(16f, rows.X);
 

@@ -32,21 +32,21 @@ public sealed class DesktopFormsTests
     private static SketchPanel Selected(double ax, double ay, SketchToolKind tool = SketchToolKind.Select)
         => new([Sketch(ax, ay)], Sketch(ax, ay), tool, false, [A], null);
 
-    private static void Step(WindowUi ui, SketchPanel? panel, params InputSample[] frame)
+    private static void Step(AppWindow ui, SketchPanel? panel, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, null, panel);
     }
 
-    private static WindowUi Opened(SketchPanel panel)
+    private static AppWindow Opened(SketchPanel panel)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui, panel);
         Step(ui, panel);
         return ui;
     }
 
-    private static void Tap(WindowUi ui, string item, SketchPanel panel)
+    private static void Tap(AppWindow ui, string item, SketchPanel panel)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The user interface has no control {item}.");
         var (x, y) = ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
@@ -63,13 +63,13 @@ public sealed class DesktopFormsTests
     {
         using var ui = Opened(Selected(3, 4));
         Tap(ui, SketchControls.Item(SketchControls.MovePointLabel), Selected(3, 4));
-        Assert.Equal(SketchControls.MovePointLabel, ui.Pad?.Title);
+        Assert.Equal(SketchControls.MovePointLabel, ui.Pieces.NumberPad.Pad?.Title);
 
         Step(ui, Selected(3, 4));
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
 
         Step(ui, Selected(7, 8));
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
     }
 
     // V47: an Enter in the frame where the chain ends gives no action of the Next point pad.
@@ -78,13 +78,13 @@ public sealed class DesktopFormsTests
     {
         var open = new SketchPanel([Sketch(3, 4)], Sketch(3, 4), SketchToolKind.Line, true, [], null);
         using var ui = Opened(open);
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, open);
         ui.TakeActions();
 
         Step(ui, open with { ChainOpen = false }, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
 
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.DoesNotContain(ui.TakeActions(), action => action is NextPointAction);
     }
 
@@ -94,7 +94,7 @@ public sealed class DesktopFormsTests
     {
         var open = new SketchPanel([Sketch(3, 4)], Sketch(3, 4), SketchToolKind.Line, true, [], null);
         using var ui = Opened(open);
-        ui.OpenNextPointPad(chainOpen: true);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
         Step(ui, open);
         ui.TakeActions();
 
@@ -141,28 +141,25 @@ public sealed class DesktopFormsTests
         Assert.True(a.X >= 0 && a.X <= Display.X || b.X >= 0 && b.X <= Display.X, $"{a} {b}");
     }
 
-    // V50: the fault of a selected body takes one line, so Show all stays in the panel on a display
-    // of 1024 × 768 with two bodies. ADR-0099 item 1 (TASK-0313): on a landscape display the rows take the place of the
-    // panel, so the test uses the display of 768 × 1024. ADR-0131 item 1 (phase R18k, TASK-0360): the rows of the selected
-    // body show on this display too, and their first row gives the code of the fault on one line under the name, with the
-    // reason in its tooltip. Until TASK-0360 the panel gave a line "Fault". Show all is in the panel with no selection.
-    // ADR-0174 item 3 (TASK-0419): "Show all" is in the open structure view while a body is hidden.
+    // V50: the fault of a selected body takes one line, so Show all stays in the panel on a display of 1024 × 768 with
+    // two bodies. Show all is in the panel with no selection. ADR-0174 item 3 (TASK-0419): "Show all" is in the open
+    // structure view while a body is hidden.
     [Fact]
     public void The_Fault_Takes_One_Line()
     {
         var small = new Vector2(768, 1024);
         var fault = new BodyFault("W-SKETCH-REBUILD-FAILED", "The body '0fe4ab0b-8d7a-5381-a0e5-152a7ab115b6' keeps its last solid: the point 'a0000000-0000-0000-0000-000000000000' is the end of 1 line, and a closed profile has 2 lines at each point.");
         LiveBody[] bodies = [new(Guid.NewGuid(), "Extrude", "Plate", true, fault), new(Guid.NewGuid(), "Box", null, true)];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
             ui.Frame(1f / 60f, small, Vector2.One, bodies, bodies[0].Id);
         }
 
-        var line = ui.ItemRectangle(WindowUi.RowsTitleItem)!.Value;
-        Assert.True(line.W - line.Y < 2 * ui.ControlHeight, $"The name and the fault take {line.W - line.Y} pixels.");
-        Assert.Contains(ui.RowTitle(bodies[0]).State, part => part.Red && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
+        var line = ui.ItemRectangle(PartFold.TitleItem)!.Value;
+        Assert.True(line.W - line.Y < 2 * AppWindow.LeastHeight, $"The name and the fault take {line.W - line.Y} pixels.");
+        Assert.Contains(ui.Pieces.PartFold.State(bodies[0]), part => part.Colour == Theme.Wrong && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
     }
 
     // V48: twenty changes of one body in one frame give one mesh.

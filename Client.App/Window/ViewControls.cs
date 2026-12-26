@@ -50,8 +50,6 @@ internal sealed class ViewControls(WindowTexts texts)
 
     private static readonly (string Command, string Icon, string Text)[] Settings =
     [
-        ("compact-rows", "rows", "view.compact"),
-        ("touch-rows", "rows", "view.touch"),
         ("ring-only", "more", "view.ring-only"),
     ];
 

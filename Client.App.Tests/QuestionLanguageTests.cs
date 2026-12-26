@@ -101,13 +101,13 @@ public sealed class QuestionLanguageTests
         return pixels;
     }
 
-    private static WindowUi InLanguage(string language, bool phone)
+    private static AppWindow InLanguage(string language, bool phone)
     {
         var before = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
         try
         {
-            return new WindowUi(string.Empty, Design.Contracts.Document.Millimetre, phone);
+            return new AppWindow(Design.Contracts.Document.Millimetre, phone);
         }
         finally
         {

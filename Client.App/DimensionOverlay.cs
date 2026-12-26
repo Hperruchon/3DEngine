@@ -22,10 +22,23 @@ internal static class DimensionOverlay
 
     // ADR-0125 item 3 (phase R20c, TASK-0352): one dimension of a box: the measured edge on the screen, the side of its
     // dimension line away from the outline of the box, and the distance to the outside of that outline, as a value on an edge,
-    // with the axis and the value ("X 1200 mm"). The window adds the word of the box, the plate and the lines.
+    // with the word of its kind and the value ("Outside 1200 mm"). The window adds the word of the box, the plate and the lines.
     public sealed record Measured(EdgeValues.Measure Line, string Text, Mark Mark);
 
     public sealed record Strokes(IReadOnlyList<Measured> Measures);
+
+    // The text of a dimension: the word of its kind first, as "Outside 1200 mm". The line shows the direction (ADR-0234 item 1).
+    public static string Words(Dimensions.Kind kind, double value, string unit)
+    {
+        var number = WindowTexts.Number(Dimensions.Format(value));
+        return kind switch
+        {
+            Dimensions.Kind.Thickness => WindowTexts.Say("body.thickness", number, unit),
+            Dimensions.Kind.Opening => WindowTexts.Say("body.opening", number, unit),
+            Dimensions.Kind.Spacing => WindowTexts.Say("body.spacing", number, unit),
+            _ => WindowTexts.Say("body.outside", number, unit),
+        };
+    }
 
     // The dimensions of each box that is not null, seen from the camera. Until TASK-0352 a dimension line was out from its
     // edge by one twentieth of the largest extent in the space of the Document, and the label was 20 pixels over its middle,
@@ -50,7 +63,7 @@ internal static class DimensionOverlay
                 || Inside(seen.A, seen.B, (float)width, (float)height) is not { } part
                 || Vector2.Distance(part.A, part.B) < 1f)
                 continue;
-            measures.Add(new Measured(Across(part.A, part.B), Dimensions.Label(gap.Kind, gap.Value, unit), Mark.Gap));
+            measures.Add(new Measured(Across(part.A, part.B), Words(gap.Kind, gap.Value, unit), Mark.Gap));
         }
 
         return new Strokes(measures);
@@ -79,7 +92,7 @@ internal static class DimensionOverlay
                     || Inside(edge.A, edge.B, (float)width, (float)height) is not { } shown)
                     continue;
                 var kind = dimension.Along == thin ? Dimensions.Kind.Thickness : Dimensions.Kind.Outside;
-                measures.Add(new Measured(EdgeValues.Outside(shown.A, shown.B, centre, outline), Dimensions.Label(kind, dimension.Value, unit), mark));
+                measures.Add(new Measured(EdgeValues.Outside(shown.A, shown.B, centre, outline), Words(kind, dimension.Value, unit), mark));
             }
         }
     }
@@ -238,9 +251,11 @@ internal static class DimensionOverlay
     {
         ArgumentNullException.ThrowIfNull(unit);
         var (min, max) = box;
-        var size = $"Size {Dimensions.Format(max.X - min.X)} x {Dimensions.Format(max.Y - min.Y)} x {Dimensions.Format(max.Z - min.Z)} {unit}";
+        var size = WindowTexts.Say("body.size", Number(max.X - min.X), Number(max.Y - min.Y), Number(max.Z - min.Z), unit);
         var thickness = Dimensions.Thickness(min, max, distance);
-        return Board(min, max, thickness) ? $"{size}\nThickness {Dimensions.Format(thickness)} {unit}" : size;
+        return Board(min, max, thickness) ? $"{size}\n{WindowTexts.Say("body.thickness", Number(thickness), unit)}" : size;
+
+        static string Number(double value) => WindowTexts.Number(Dimensions.Format(value));
     }
 
     // ADR-0125 item 5: a body is a board when its thickness is more than zero and at most a quarter of the middle extent of

@@ -80,8 +80,15 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     private List<Design.Core.Export.StlExport.PrintPart> _left = [];
     private List<string> _written = [];
 
-    // True while the question before a change of project waits for its answer.
+    // True while the question before a change of project, or before an export over other files, waits for its answer.
     public bool Asking { get; private set; }
+
+    // The export that waits because its files exist and the person did not name them in a dialog of the system: the names, the write
+    // over them, and the dialog for another name (V262).
+    private (IReadOnlyList<string> Names, Func<FileOutcome> Write, Func<FileOutcome> Other)? _replace;
+
+    // The names of the files that the question is about, or none for the question before a change of project.
+    public IReadOnlyList<string> Replaces => _replace?.Names ?? [];
 
     // Finding V155 of the codebase review of 2026-11-09 (TASK-0324): true while the save dialog that "Save as..." of the
     // question opened is open. Only the result of that dialog runs or drops the waiting change; a save that the panel or the
@@ -108,6 +115,15 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     public FileOutcome Answer(ChangeAnswer answer)
     {
         Asking = false;
+        if (_replace is { } replace)
+        {
+            _replace = null;
+            var answered = answer switch { ChangeAnswer.Discard => replace.Write(), ChangeAnswer.SaveAs => replace.Other(), _ => default };
+            // A change of project that waits behind this question asks its own question after it.
+            Asking |= _waiting is not null && !_saveForChange;
+            return answered;
+        }
+
         var waiting = _waiting;
         switch (answer)
         {
@@ -236,9 +252,9 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
                 (_waiting, _saveForChange) = (null, false);
                 return done && waiting is not null && waiting() is { Line: not null } next ? next : saved;
             case DialogPurpose.ExportStl:
-                return Write(path);
+                return Write(path, []);
             case DialogPurpose.ExportStep:
-                return WriteStep(path);
+                return WriteStep(path, false);
             default:
                 return default;
         }
@@ -272,9 +288,11 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // change. One part takes the name of the dialog. More parts go beside it, as "name-part.stl". The phone gives one content
     // address for each dialog, so each next part has its own dialog. ADR-0205 item 6: a content address takes the bytes
     // through SDL, as the export of a sheet (ADR-0170 item 3).
-    private FileOutcome Write(string path)
+    // The dialog of the system asks before it replaces the file that it names. It does not know the file with the extension that the
+    // window adds, and not the files of the parts, so the window asks for these. `agreed` holds the files of that answer.
+    private FileOutcome Write(string chosen, IReadOnlyCollection<string> agreed)
     {
-        path = WithExtension(path, ".stl");
+        var path = WithExtension(chosen, ".stl");
         if (_parts is { } waiting)
         {
             _parts = null;
@@ -287,6 +305,13 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         var good = parts.Where(part => part.Content is not null).ToList();
         if (good.Count == 0)
             return _left.Count > 0 ? Refused(_left[0].Error!) : new FileOutcome(WindowTexts.Say("file.no-part"), (string.Empty, WindowTexts.Say("file.no-part")));
+        if (!IsContent(path))
+        {
+            string[] files = [.. (parts.Count > 1 ? good.Select(PartFile) : new[] { path }.Where(_ => path != chosen)).Where(File.Exists)];
+            if (files.Except(agreed).Any())
+                return AskReplace(files, () => Write(chosen, files), Export);
+        }
+
         if (parts.Count == 1)
             return WriteBytes(path, good[0].Content!) ?? new FileOutcome(WindowTexts.Say("file.exported-triangles", good[0].Triangles, NameOf(path)));
         if (IsContent(path))
@@ -294,13 +319,48 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
         for (var i = 0; i < good.Count; i++)
         {
-            var file = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(path)}-{good[i].File}");
+            var file = PartFile(good[i]);
             if (WriteBytes(file, good[i].Content!) is { } failed)
                 return Exported(_written, good.Skip(i), failed.Line);
             _written.Add(Path.GetFileName(file));
         }
 
         return Exported(_written);
+
+        string PartFile(Design.Core.Export.StlExport.PrintPart part)
+            => Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(path)}-{part.File}");
+    }
+
+    private FileOutcome AskReplace(IEnumerable<string> files, Func<FileOutcome> write, Func<FileOutcome> other)
+    {
+        (_replace, Asking) = (([.. files.Select(NameOf)], write, other), true);
+        return default;
+    }
+
+    // The file of a drawing sheet. Write starts the export to the path; again keeps the export for the second dialog.
+    public FileOutcome ExportSheet(SheetFormat format, string chosen, Action<string> write, Action again)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        ArgumentNullException.ThrowIfNull(again);
+        var (filter, pattern) = SheetExports.Filter(format);
+        var path = WithExtension(chosen, "." + pattern);
+        if (path != chosen && File.Exists(path))
+            return AskReplace([path], Write, Other);
+        return Write();
+
+        FileOutcome Write()
+        {
+            write(path);
+            return default;
+        }
+
+        FileOutcome Other()
+        {
+            if (!dialogs.Save(filter, pattern, SheetExports.Purpose(format), path))
+                return BusyOutcome;
+            again();
+            return default;
+        }
     }
 
     // The part at the head of the list has its file. The next part asks for its own file.
@@ -332,9 +392,11 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     // ADR-0268 item 2: the live bodies as one STEP file at the path (ADR-0070); the file of the project does not change. A body that
     // the export refuses gives E-EXPORT-BODY-FAILED with its reason, and no file.
-    private FileOutcome WriteStep(string path)
+    private FileOutcome WriteStep(string chosen, bool agreed)
     {
-        path = WithExtension(path, ".step");
+        var path = WithExtension(chosen, ".step");
+        if (!agreed && path != chosen && File.Exists(path))
+            return AskReplace([path], () => WriteStep(chosen, true), ExportStep);
         var (content, error) = host.Session.ReadGeometry((document, _) => Design.Core.Export.StepExport.Write(document)).GetAwaiter().GetResult();
         if (error is not null)
             return Refused(error);

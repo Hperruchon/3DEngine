@@ -479,15 +479,15 @@ public sealed class JointTurnTests
     private static readonly Guid PivotId = Guid.Parse("85000000-0000-0000-0000-000000000003");
     private static readonly IReadOnlyList<LiveBody> Bodies = [Base, Arm];
 
-    private static void Step(WindowUi ui, Vector2 display, Guid? selection, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, Guid? selection, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null));
     }
 
-    private static WindowUi Selected(Vector2 display, JointShown? joint)
+    private static AppWindow Selected(Vector2 display, JointShown? joint)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.JointControls.Show(joint);
         for (var i = 0; i < 3; i++)
             Step(ui, display, Arm.Id);
@@ -504,22 +504,22 @@ public sealed class JointTurnTests
         var display = new Vector2(width, height);
         using (var ui = Selected(display, new JointShown(Arm.Id, PivotId, JointRecord.Pivot, TurnHandle.FromDegrees(30)!)))
         {
-            var names = ui.Commands(Bodies, Arm.Id).Select(command => command.Name).ToList();
+            var names = ui.Commands.Of(Bodies, Arm.Id).Select(command => command.Name).ToList();
             Assert.Contains(CommandRun.Named(JointControls.TurnLabel), names);
-            Assert.DoesNotContain(WindowUi.MoveLabel, names);
+            Assert.DoesNotContain(WindowCommands.MoveLabel, names);
             Assert.True(FontTests.HasGlyph('°'));
         }
 
         using (var ui = Selected(display, new JointShown(Arm.Id, PivotId, JointRecord.Fixed, JointValue.None)))
         {
             Assert.DoesNotContain(CommandRun.Named(JointControls.TurnLabel), ui.Names(Bodies, Arm.Id));
-            Assert.DoesNotContain(WindowUi.MoveLabel, ui.Commands(Bodies, Arm.Id).Select(command => command.Name));
+            Assert.DoesNotContain(WindowCommands.MoveLabel, ui.Commands.Of(Bodies, Arm.Id).Select(command => command.Name));
         }
 
         // Phase R27 (TASK-0503): the "Turn" of a body that no joint holds is the turn of the body, in BodyPlaceTests.
         using (var ui = Selected(display, null))
         {
-            Assert.Contains(WindowUi.MoveLabel, ui.Names(Bodies, Arm.Id));
+            Assert.Contains(WindowCommands.MoveLabel, ui.Names(Bodies, Arm.Id));
         }
     }
 
@@ -536,7 +536,7 @@ public sealed class JointTurnTests
         ui.Run(Bodies, Arm.Id, CommandRun.Named(JointControls.TurnLabel));
         Step(ui, display, Arm.Id);
         Assert.Empty(ui.TakeActions());
-        var pad = ui.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
         Assert.Equal(CommandRun.Named(JointControls.TurnLabel), pad.Title);
         Assert.Equal(JointControls.DegreeUnit, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("angle", "30")], pad.Fields);
