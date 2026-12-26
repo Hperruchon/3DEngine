@@ -21,6 +21,8 @@ writes:
     - Design.Core/Mechanics/MotionCheck.cs
     - Design.Core/Mechanics/MotionInputs.cs
     - Design.Core/Mechanics/MotorSupplyCheck.cs
+    - Design.Core/Queries/CheckMotionQueryHandler.cs
+    - Design.Core/Queries/CheckStanceQueryHandler.cs
     - Design.Core/Queries/GetMotorsQueryHandler.cs
     - Design.Core/Queries/MechanicsWords.cs
     - Design.Mechanics/Motion/MotionStep.cs
