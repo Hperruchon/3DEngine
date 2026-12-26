@@ -52,6 +52,7 @@ The person keeps views with a name, a lens and a light. They come back the same 
 
 ## Progress
 - 2026-12-26: the record, the three commands, the query, the lens, the light and the card (ADR-0317).
+- 2026-12-26: the kept project `saved-views`, and the empty lens or height in the event.
 
 ## Method
 Pictures at 1280 x 800, 384 x 823 and 360 x 640: the far plane cut the floor in a view with no perspective, corrected.

@@ -9,5 +9,5 @@ internal sealed class SavedViewKind : RecordKind<SavedViewRecord>
     public override string IdField => "savedViewId";
     public override string Decisions => "ADR-0317 item 1";
 
-    protected override Dictionary<string, object?> CreatedFields(SavedViewRecord record) => new(SavedViewResults.Encode(record)) { ["savedViewId"] = record.Id };
+    protected override Dictionary<string, object?> CreatedFields(SavedViewRecord record) => new(SavedViewResults.Encode(record)) { ["savedViewId"] = record.Id, ["lens"] = record.Lens, ["height"] = record.Height };
 }

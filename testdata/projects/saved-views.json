@@ -1,0 +1,192 @@
+{
+  "Version": 6,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "3bb373a6-7a0c-45b9-b505-dbf25a7de884"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "3bb373a6-7a0c-45b9-b505-dbf25a7de884"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Fits": [],
+  "DataSheets": [],
+  "Motors": [],
+  "Springs": [],
+  "Transmissions": [],
+  "Motions": [],
+  "Floor": null,
+  "ContactShapes": [],
+  "Components": [],
+  "Connections": [],
+  "WirePaths": [],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [],
+  "SavedViews": [
+    {
+      "Id": "a7623d31-2b74-445f-8ab4-07817bc22363",
+      "Name": "De c\u00F4t\u00E9, de pr\u00E8s",
+      "Eye": {
+        "X": 0.1,
+        "Y": -300,
+        "Z": 150
+      },
+      "Target": {
+        "X": 50,
+        "Y": 30,
+        "Z": 15
+      },
+      "Up": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1
+      },
+      "Lens": 85,
+      "Height": null,
+      "LightDirection": {
+        "X": -1,
+        "Y": -1,
+        "Z": 2
+      },
+      "LightForce": 0.7,
+      "Shadow": 1
+    },
+    {
+      "Id": "d0aa2dc8-af59-4a55-bbbf-ffe4136babf5",
+      "Name": "Dessus",
+      "Eye": {
+        "X": 50,
+        "Y": 30,
+        "Z": 400
+      },
+      "Target": {
+        "X": 50,
+        "Y": 30,
+        "Z": 15
+      },
+      "Up": {
+        "X": 0,
+        "Y": 1,
+        "Z": 0
+      },
+      "Lens": null,
+      "Height": 150.5,
+      "LightDirection": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1
+      },
+      "LightForce": 1,
+      "Shadow": 0
+    }
+  ],
+  "Makings": [],
+  "Shapes": {
+    "3bb373a6-7a0c-45b9-b505-dbf25a7de884": {
+      "Box": {
+        "MinX": -50,
+        "MinY": -30,
+        "MinZ": -15,
+        "MaxX": 50,
+        "MaxY": 30,
+        "MaxZ": 15
+      },
+      "Mass": {
+        "Volume": 180000,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "774bb4c0325c4e21bd3b2545ded013d941b097d30da06a41c926faba8b884af5"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "3bb373a6-7a0c-45b9-b505-dbf25a7de884",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": []
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "3bb373a6-7a0c-45b9-b505-dbf25a7de884",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

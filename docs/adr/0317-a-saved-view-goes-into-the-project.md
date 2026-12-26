@@ -1,14 +1,14 @@
 ---
-id: '0317'
+id: 0317
 title: A saved view goes into the project with its light, and the camera in hand stays out
 status: Accepted
 topic: Clients, rendering
 date: 2026-12-26
 supersedes: []
 superseded-by: []
-amends: ['0009', '0023']
+amends: [0009, 0023]
 amended-by: []
-enforced-by: Design.Tests/View/SavedViewCommandTests.cs, Client.App.Tests/CameraAndLightTests.cs
+enforced-by: Design.Tests/View/SavedViewCommandTests.cs
 notes: Row B7.13, TASK-0695.
 ---
 
