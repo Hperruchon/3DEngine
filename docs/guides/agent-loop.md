@@ -88,6 +88,10 @@ refused, or an answer does not have its shape, the test fails.
 - **Hold a lid that slides, with `catch` = `arms` in `CutForLid` or `SetLid`.** Give `armLength`, `armWidth`, `slitWidth`, `hookLength`, `notchLength`, `notchDepth`,
   `bumpHeight` and `bumpCrest`. For a lid of about 105 by 63 mm, start with 55, 5.6, 1.6, 2, 3.2, 1.4, 1 and 0.4. Leave out all nine fields for a lid that can fall. `catches` in the
   answer of `CheckTravel` and `CheckAssemblyOrder` gives the touch and the overlap of each hook. It does not say that the arms hold the lid (ADR-0618).
+- **Read if the catch of a lid holds.** `AddStrengthCheck` takes `checkName`, `kind` = `catch`, the lid as `bodyId`, the box as `otherBodyId`, and `contentsMass` in grams for the things that lie on the
+  lid when the box is upside down. Leave it out if the person does not say it. `CheckCatch` takes the `strengthCheckId`. The lines are `falls`, `opens`, `breaks`, `contents` and `gap`. `reason`
+  names the value that decides, or what is missing. The lid needs its material and its filling: with no filling the word is `depends` at best. `unverified` names what the check supposes:
+  say it to the person (ADR-0814).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of

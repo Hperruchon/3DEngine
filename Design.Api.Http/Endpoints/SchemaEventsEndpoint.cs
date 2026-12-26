@@ -132,6 +132,14 @@ internal static class SchemaEventsEndpoint
         ["bodyId"] = new FieldSchema("guid", Required: false),
     };
 
+    // ADR-0814 item 1 (row B5.6, TASK-1639): the record of a question about the strength.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> StrengthCheckFields = new Dictionary<string, FieldSchema>(Fields(
+        ("strengthCheckId", "guid"), ("name", "string"), ("kind", "string"), ("bodyId", "guid")), StringComparer.Ordinal)
+    {
+        ["otherBodyId"] = new FieldSchema("guid", Required: false),
+        ["contentsMass"] = new FieldSchema("string", Required: false),
+    };
+
     // ADR-0813 items 1 to 3 (row S5.6, TASK-1635): the records of a connection, of a look at the pins of a plug, and of the electric conditions.
     private static readonly IReadOnlyDictionary<string, FieldSchema> ConnectionFields = new Dictionary<string, FieldSchema>(Fields(
         ("connectionId", "guid"), ("componentA", "guid"), ("pinA", "string"), ("componentB", "guid"), ("pinB", "string"), ("carrier", "string")), StringComparer.Ordinal)
@@ -280,6 +288,9 @@ internal static class SchemaEventsEndpoint
         new("electric-conditions.created", ElectricConditionsFields), // ADR-0813 item 3, TASK-1635
         new("electric-conditions.changed", ElectricConditionsFields), // ADR-0813 item 3, TASK-1635
         new("electric-conditions.removed", Fields(("conditionsId", "guid"))), // ADR-0813 item 3, TASK-1635
+        new("strength-check.created", StrengthCheckFields), // ADR-0814 item 1, TASK-1639
+        new("strength-check.changed", StrengthCheckFields), // ADR-0814 item 1, TASK-1639
+        new("strength-check.removed", Fields(("strengthCheckId", "guid"))), // ADR-0814 item 1, TASK-1639
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

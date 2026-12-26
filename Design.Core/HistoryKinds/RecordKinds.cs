@@ -33,6 +33,7 @@ internal sealed class RecordKinds
         new ConnectionKind(),
         new PinOrderKind(),
         new ElectricConditionsKind(),
+        new StrengthCheckKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

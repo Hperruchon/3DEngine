@@ -184,8 +184,11 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         var wire = await Added(new ConnectPinsCommand { ComponentA = left, PinA = "p", ComponentB = right, PinB = "p", Carrier = "plug" }, "connectionId");
         // A motion, its change and its removal (ADR-0808, TASK-1627).
         var motion = await Added(new AddMotionCommand { MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1 }, "motionId");
+        // A question about the strength, its change and its removal (ADR-0814, TASK-1639).
+        var strength = await Added(new AddStrengthCheckCommand { CheckName = "C", Kind = "catch", BodyId = child, OtherBodyId = parent, ContentsMass = "20" }, "strengthCheckId");
         foreach (var step in new Command[]
         {
+            new SetStrengthCheckCommand { StrengthCheckId = strength, CheckName = "C", Kind = "catch", BodyId = child, OtherBodyId = parent }, new RemoveStrengthCheckCommand { StrengthCheckId = strength },
             new SetMotionCommand { MotionId = motion, MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 1, WeightY = 0, WeightZ = 0, AcceptedDelay = 1, AllowedGap = 1, AllowedTurn = "1" },
             new RemoveMotionCommand { MotionId = motion },
             new SetConnectionCommand { ConnectionId = wire, Carrier = "wire", LengthMillimetres = "100", ConnectionName = "W", Color = "red" }, new DisconnectPinsCommand { ConnectionId = wire },
@@ -211,7 +214,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "connection.changed", "connection.created", "connection.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
                 "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
                 "making.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "pin-order.changed", "pin-order.created", "pin-order.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
-                "sketch.removed", "spring.changed", "spring.created", "spring.removed", "transmission.changed", "transmission.created", "transmission.removed"],
+                "sketch.removed", "spring.changed", "spring.created", "spring.removed", "strength-check.changed", "strength-check.created", "strength-check.removed", "transmission.changed", "transmission.created", "transmission.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));

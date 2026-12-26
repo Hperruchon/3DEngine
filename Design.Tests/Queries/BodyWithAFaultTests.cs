@@ -174,10 +174,12 @@ public sealed class BodyWithAFaultTests : IDisposable
         }
 
         const string Answer = "an answer";
+        var question = await _objects.Made(new AddStrengthCheckCommand { CheckName = "Lid", Kind = "catch", BodyId = part.Body, OtherBodyId = plate }, "strengthCheckId");
         var checks = new Dictionary<string, (Func<Task<string>> Ask, string Expected)>
         {
             ["CheckAssemblyOrder"] = (() => Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckBending"] = (() => Asked<BendingInfo>(new CheckBendingQuery { BodyId = part.Body, HeldFeatureId = part.Body, HeldElement = "end", X = 105, Y = 5, Z = 0, Dx = 1, Dy = 0, Dz = 0, ForceLow = 1, ForceHigh = 2 }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckCatch"] = (() => Asked<CatchCheckInfo>(new CheckCatchQuery { StrengthCheckId = question }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckEnvelope"] = (async () => { var face = await First(plate); return await Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = face, Element = "+x" }, _ => Answer); }, DiagnosticCodes.GeomBodyFaulted),
             ["CheckFits"] = (() => Asked<FitsCheckInfo>(new CheckFitsQuery(), info => info.Lines[0].Reason ?? Answer), FitReason.BodyFault),
             ["CheckInterference"] = (() => Asked<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),

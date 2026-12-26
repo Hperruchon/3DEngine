@@ -143,6 +143,9 @@ public sealed class DocumentFileTests : IDisposable
         ["DisconnectPins"] = new DisconnectPinsCommand { ConnectionId = Guid.NewGuid() },
         ["ConfirmPinOrder"] = new ConfirmPinOrderCommand { OwnerId = Guid.NewGuid(), ConnectorId = "j1", Method = "meter", Date = "2026-12-26", Note = "à la main" },
         ["SetElectricConditions"] = new SetElectricConditionsCommand { AmbientCelsius = "25", WantedMinutes = "10" },
+        ["AddStrengthCheck"] = new AddStrengthCheckCommand { CheckName = "Couvercle", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "12.50" },
+        ["SetStrengthCheck"] = new SetStrengthCheckCommand { StrengthCheckId = Guid.NewGuid(), CheckName = "Lid", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "0" },
+        ["RemoveStrengthCheck"] = new RemoveStrengthCheckCommand { StrengthCheckId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).

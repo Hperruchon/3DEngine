@@ -1,0 +1,276 @@
+using Design.Contracts;
+using Design.Contracts.Handlers;
+using Design.Core.Data;
+using Design.Core.Persistence;
+using Design.Kernel;
+using Design.Mechanics.Bars;
+using Design.Values;
+
+namespace Design.Core.Queries;
+
+// What the calculation of a catch reads besides CatchReading: the two solids, how the two parts are made, and the check of the gaps.
+internal sealed record CatchParts(KernelSolid Lid, KernelSolid Box, MadePart LidMade, MadePart BoxMade, Func<CancellationToken, QueryHandlerResult> Gaps);
+
+// ADR-0814 items 4 to 7 (row B5.6, TASK-1639): the words of a catch. The sizes come from the two solids (CatchShape), the law from Design.Mechanics
+// (SideArms), and the play from the check of the gaps.
+internal sealed class CatchAnswer
+{
+    // The force of a hand at the edge of a part (docs/design/sheets/resistance.md, A7).
+    private static readonly LowHigh Hand = new(22.2, 22.2, 22.2, ValueState.Published);
+
+    // How much a printed corner loses, in mm (docs/design/sheets/resistance.md, A6).
+    private static readonly LowHigh PrintedCorners = new(0, null, 0.12, ValueState.Published);
+
+    // The friction of the unknown things on the lid. Above 1 the pull changes only a little.
+    private static readonly LowHigh ThingsFriction = new(0, null, 1, ValueState.Chosen);
+
+    private const int NoProcessGrade = 14;
+
+    private readonly CatchReading _reading;
+    private readonly CatchParts _parts;
+    private readonly CatchMatter _matter;
+    private readonly CancellationToken _ct;
+    private readonly HashSet<string> _unverified = [];
+
+    private CatchAnswer(CatchReading reading, CatchParts parts, CancellationToken ct) => (_reading, _parts, _matter, _ct) = (reading, parts, reading.Matter, ct);
+
+    public static CatchCheckInfo Of(CatchReading reading, CatchParts? parts, CancellationToken ct)
+        => parts is null ? Info([NotKnown(CatchWords.NoBody)], []) : new CatchAnswer(reading, parts, ct).Answer();
+
+    // The long form has one number in each member, and one list for what the word leaves out.
+    public static CalculationAnswer Kept(CatchCheckInfo info) => new([.. info.Lines.Select(line => new ResultLine(line.Name, Verdicts.Of(line.Verdict), line.Reason,
+        [.. line.Numbers.SelectMany(number => new (string Name, double? Side)[] { (number.Name + "-low", number.Low), (number.Name + "-high", number.High) }
+            .Where(side => side.Side is not null).Select(side => new ResultNumber(side.Name, side.Side!.Value, number.Unit)))]))])
+    {
+        NotCounted = [.. info.NotCounted, .. info.Unverified.Select(word => "supposed-" + word)],
+    };
+
+    private static CatchCheckInfo Info(IReadOnlyList<CatchLine> lines, IEnumerable<string> unverified)
+        => new(Verdicts.Token(Verdicts.Worst([.. lines.Select(line => Verdicts.Of(line.Verdict))])), lines, [.. unverified.Order(StringComparer.Ordinal)], CatchWords.NotCounted);
+
+    private static CatchLine Line(string name, Verdict word, string? reason, params CatchNumber[] numbers) => new(name, Verdicts.Token(word), word == Verdict.Good ? null : reason, numbers);
+
+    private static CatchLine NotKnown(string reason, params CatchNumber[] numbers) => Line(CatchWords.Falls, Verdict.NotVerified, reason, numbers);
+
+    private static CatchNumber Number(string name, LowHigh range, string unit) => new(name, range.Low, range.High, unit);
+
+    private CatchCheckInfo Answer()
+    {
+        if (_reading.HasOtherJoint)
+            return Stop(CatchWords.OtherJoint);
+        if (_reading.WayOut is not { } way)
+            return Stop(CatchWords.NoWay);
+        if (_matter.Missing is { } missing)
+            return Stop(missing);
+        if (_reading.Friction is not { Low: >= 0, High: not null, State: > ValueState.Unconfirmed })
+            return Stop(_reading.Box!.HasMaterial ? CatchWords.MissingValue : CatchWords.NoMaterial);
+
+        var shape = new CatchShape(_parts.Lid, _parts.Box, Vector3R.FromDoubles(way.X, way.Y, way.Z), _ct);
+        if (shape.Reason is { } fault)
+            return Stop(fault);
+        if (_reading.IsFrictionFromLibrary)
+            _unverified.Add(CatchWords.LibraryFriction);
+        var gap = GapOf(shape);
+        if (gap.Play is not { High: { } widest } play)
+            return Stop(CatchWords.NoError, gap.Line);
+        if (!shape.IsHeld(widest))
+            return Stop(CatchWords.NotHeld, gap.Line);
+
+        if (!shape.HasBumps)
+            return play.Low > 0
+                ? Info([Line(CatchWords.Falls, Verdict.Refused, CatchWords.NoCatch, Number(CatchWords.Slides, Catch.SlideDegrees(_reading.Friction), "deg")), gap.Line], _unverified)
+                : Stop(CatchWords.SidePlay, gap.Line);
+        if (Around(shape.Bump, _parts.BoxMade) is not { } bump)
+            return Stop(CatchWords.NoError, gap.Line);
+        if (!shape.HasArms)
+        {
+            var stuck = SideArms.StuckMm(bump, play);
+            var number = Number(CatchWords.Stuck, stuck, "mm");
+            return stuck.Low > 0 ? Info([Line(CatchWords.Falls, Verdict.Refused, CatchWords.NothingBends, number), gap.Line], _unverified) : Info([NotKnown(CatchWords.ArmShape, number), gap.Line], _unverified);
+        }
+
+        if (LayersFault(shape) is { } layers)
+            return Stop(layers, gap.Line);
+        if (Around(shape.Length, _parts.LidMade) is not { } length || Around(shape.Along, _parts.LidMade) is not { } along || Around(shape.Across, _parts.LidMade) is not { } across)
+            return Stop(CatchWords.NoError, gap.Line);
+        var arms = new SideArms
+        {
+            LengthMm = length,
+            AlongBendMm = along,
+            AcrossBendMm = across,
+            RootRadiusMm = LowHigh.Exact(shape.Radius),
+            BumpMm = bump,
+            SidePlayMm = play,
+            PrintedCornersMm = PrintedCorners,
+            StiffnessMPa = _matter.Stiffness!,
+            SideContraction = _matter.SideContraction!,
+            Friction = _reading.Friction,
+        };
+        return Info(Decide(shape, arms, WeightKg(), gap.Line), _unverified);
+    }
+
+    // No word comes from a part that the check cannot read. The line of the gap stays, because it is right without the catch.
+    private CatchCheckInfo Stop(string reason, params CatchLine[] rest) => Info([NotKnown(reason), .. rest], _unverified);
+
+    private List<CatchLine> Decide(CatchShape shape, SideArms arms, LowHigh mass, CatchLine gap)
+    {
+        var (weight, hold) = (Catch.WeightN(mass), arms.HoldN);
+        var gapWord = Verdicts.Of(gap.Verdict);
+        var law = shape.Length < 6.25 * shape.Along && !SideArms.IsInRange(shape.Length, shape.Along) ? CatchWords.TooShort : CatchWords.OutsideLaw;
+
+        // The value that decides, for a word that is not "good". Margin is larger for a better word.
+        string Reason(Verdict word, Func<SideArms, double?> margin) => word == Verdict.NotVerified ? law : arms.Decides(margin) switch
+        {
+            CatchInput.Stiffness => CatchWords.Stiffness,
+            CatchInput.Friction => CatchWords.Friction,
+            CatchInput.Bump => CatchWords.Bump,
+            CatchInput.SidePlay => CatchWords.SidePlay,
+            CatchInput.PrintedCorners => CatchWords.Corners,
+            CatchInput.Length => CatchWords.Length,
+            CatchInput.AlongBend => CatchWords.Along,
+            _ => CatchWords.Across,
+        };
+
+        // A hold is never better than the play of the lid, and never "good" with a filling that nobody named.
+        (Verdict, string?) Held(LowHigh pull, string? otherReason)
+        {
+            var word = Catch.WordOfHold(pull, hold);
+            var reason = otherReason ?? Reason(word, changed => changed.HoldN.Low);
+            if (word is Verdict.Good or Verdict.Depends && _matter is { Condition: "part", Filling: null })
+                (word, reason) = (Verdict.Depends, CatchWords.Filling);
+            return Verdicts.Worst([word, gapWord]) == word ? (word, reason) : (gapWord, gapWord == Verdict.NotVerified ? gap.Reason : CatchWords.SidePlay);
+        }
+
+        // With no low side of the weight, only the safe side of these numbers is known: the heaviest lid gives it.
+        LowHigh Safe(Func<LowHigh, LowHigh> of)
+        {
+            if (weight.Low > 0)
+                return of(weight);
+            var number = of(new(weight.High, null, weight.High, weight.State));
+            return new(number.Low, null, null, number.State);
+        }
+
+        var (falls, why) = Held(weight, null);
+        var work = arms.WorkMJ(weight, LowHigh.Exact(shape.Hook), LowHigh.Exact(shape.Crest), LowHigh.Exact(shape.Way));
+        var (opening, closing) = (arms.OpeningN(weight), arms.ClosingN(weight));
+        var (opens, closes) = (Bar.Word(opening, Hand), Bar.Word(closing, Hand));
+        var hand = Verdicts.Worst([opens, closes]);
+        var stretch = arms.Stretch;
+        var breaks = Bar.Word(stretch, _matter.StretchLimit!);
+        return
+        [
+            Line(CatchWords.Falls, falls, why, Number(CatchWords.Hold, hold, "N"), Number(CatchWords.Weight, weight, "N"), Number(CatchWords.Times, Safe(hold.DividedBy), "1"),
+                Number(CatchWords.Slow, Safe(heavy => arms.SureAcceleration(heavy, false)), "m/s2"), Number(CatchWords.AtOnce, Safe(heavy => arms.SureAcceleration(heavy, true)), "m/s2"),
+                Number(CatchWords.FlatSpeed, Safe(heavy => arms.SpeedThatOpens(heavy, work, false)), "m/s"), Number(CatchWords.DownSpeed, Safe(heavy => arms.SpeedThatOpens(heavy, work, true)), "m/s")),
+            Line(CatchWords.Opens, hand, Reason(hand, changed => -(opens == hand ? changed.OpeningN(weight) : changed.ClosingN(weight)).High),
+                Number(CatchWords.OpeningForce, opening, "N"), Number(CatchWords.ClosingForce, closing, "N"), Number(CatchWords.Hand, Hand, "N")),
+            Line(CatchWords.Breaks, breaks, breaks == Verdict.Depends && stretch.High is null ? CatchWords.SlitEnd : Reason(breaks, changed => -changed.Stretch.High),
+                Number(CatchWords.Stretch, stretch, "1"), Number(CatchWords.Limit, _matter.StretchLimit!, "1")),
+            Contents(arms, mass, weight, Held),
+            gap,
+        ];
+    }
+
+    // The things in the box lie on the lid of a box that is upside down (docs/design/objects.md, section 3.4).
+    private CatchLine Contents(SideArms arms, LowHigh lid, LowHigh weight, Func<LowHigh, string?, (Verdict, string?)> held)
+    {
+        var sure = Number(CatchWords.SureMass, arms.SureMassKg(weight).Times(LowHigh.Exact(1000)), "g");
+        if (_reading.Check.ContentsMass is not { } grams || DecimalText.Read(grams) is not { } typed)
+            return Line(CatchWords.Contents, Verdict.Depends, CatchWords.Load, sure);
+        var things = Units.Read(null, typed, null, ValueState.Typed, "g", "kg") is { Value: { } mass, State: var state } ? new LowHigh(mass, mass, mass, state) : throw new InvalidOperationException("A mass in grams has a value.");
+        var (word, reason) = held(new(weight.Low, null, weight.Plus(Catch.WeightN(things)).High, weight.State), CatchWords.Load);
+        var numbers = new List<CatchNumber> { sure };
+        if (Catch.WorstTiltDegrees(lid, things, ThingsFriction, _reading.Friction) is { } tilt)
+        {
+            numbers.Add(new(CatchWords.WorstTilt, tilt, tilt, "deg"));
+            numbers.Add(Number(CatchWords.Pull, Catch.PullN(lid, things, ThingsFriction, _reading.Friction, LowHigh.Exact(tilt)), "N"));
+        }
+        return Line(CatchWords.Contents, word, reason, [.. numbers]);
+    }
+
+    // A filling that is not full takes away a part of the mass that nobody knows better than its percent: the walls are full. With no low side of the
+    // density, the low side of the mass is 0, as in GetInertia. It only says that no smaller mass is known.
+    private LowHigh WeightKg()
+    {
+        if (_matter.TypedGrams is { } typed)
+            return (typed.Low ?? typed.Value) is { } low && (typed.High ?? typed.Value) is { } high && low >= 0 ? new(low / 1000, null, high / 1000, typed.State) : new(null, null, null, ValueState.Unknown);
+        var density = _matter.Density!;
+        var most = Catch.MassKg(LowHigh.Exact(_parts.Lid.Volume().ToDouble()), density.Low is null ? new(density.High, null, density.High, density.State) : density);
+        var full = density.Low is null ? new(0, null, most.High, most.State) : most;
+        if (_matter.Condition != "part")
+            return full;
+        var least = _matter.Filling is { } filling && Units.Read(null, DecimalText.Read(filling), null, ValueState.Typed, "%", "1").Value is { } part ? Math.Clamp(part, 0, 1) : 0;
+        return full.Times(new(least, null, 1, ValueState.Standard));
+    }
+
+    // The arms bend in the plane of the layers. For another direction the sheet has no stretch that the layers stand.
+    private string? LayersFault(CatchShape shape)
+    {
+        if (_matter.Condition is null && !_parts.LidMade.Layered)
+            return null;
+        if (_parts.LidMade.Down is not { } down)
+        {
+            _unverified.Add(CatchWords.Layers);
+            return null;
+        }
+        var (x, y, z) = shape.Normal;
+        return Math.Abs(x * down.X + y * down.Y + z * down.Z) < 1 - 1e-6 ? CatchWords.LayersAcross : null;
+    }
+
+    // A drawn size with the largest errors of its process. With no process it is the grade that a home printer reaches.
+    private LowHigh? Around(double size, MadePart part)
+    {
+        var band = Math.Max(size, 2);
+        LowHigh? error;
+        if (part.ProcessId is null)
+        {
+            _unverified.Add(CatchWords.Process);
+            error = FitTable.Width(NoProcessGrade, band) is { } width ? new(-width / 2, 0, width / 2, ValueState.Chosen) : null;
+        }
+        else
+            error = part.ErrorOf(MadePart.Outside, band, []).Error?.Worst;
+        return error is { Low: { } low, High: { } high, State: > ValueState.Unconfirmed } ? new(size + Math.Min(0, low), size, size + Math.Max(0, high), error.State) : null;
+    }
+
+    // The play of the two sides, and its word. The check of the gaps gives the word when the project has a function for this gap. Play is null when
+    // a process does not give its error.
+    private (LowHigh? Play, CatchLine Line) GapOf(CatchShape shape)
+    {
+        var drawn = LowHigh.Exact(shape.Play);
+        var isMade = _parts.LidMade.ProcessId is not null && _parts.BoxMade.ProcessId is not null;
+        var made = isMade && _parts.BoxMade.ErrorOf(MadePart.Inside, shape.BoxWidth, []).Error?.Worst is { } slot && _parts.LidMade.ErrorOf(MadePart.Outside, shape.LidWidth, []).Error?.Worst is { } plate
+            ? drawn.Plus(slot).Minus(plate) : null;
+
+        var (word, limits) = _parts.Gaps(_ct).Result switch
+        {
+            FitsCheckInfo fits => FitWord([.. fits.Lines.Select(line => (line.FitId, line.BodyIdA, line.BodyIdB, line.TotalGap, line.Minimum, line.Maximum, line.Verdict))], shape.Play),
+            MakingCheckInfo making => FitWord([.. making.Lines.Select(line => (line.FitId, line.BodyIdA, line.BodyIdB, line.TotalGap, line.Minimum, line.Maximum, line.Verdict))], shape.Play),
+            _ => (Verdict.NotVerified, null),
+        };
+
+        // Nobody typed the function of this gap, so the range of a wide slide judges it, and a play that is too large only depends.
+        var range = limits ?? FitTable.Range(FitTable.Wide, shape.BoxWidth);
+        if (!isMade && range is not null)
+        {
+            _unverified.Add(CatchWords.Process);
+            made = new(Math.Min(range.Minimum, shape.Play), null, Math.Max(range.Maximum, shape.Play), ValueState.Chosen);
+        }
+        word ??= (isMade ? made : drawn) is not { Low: { } low, High: { } high } play || range is null ? Verdict.NotVerified
+            : range.VerdictOf(play) == Verdict.Good ? Verdict.Good
+            : high < 0 ? Verdict.Refused : Verdict.Depends;
+        return (made, Line(CatchWords.Gap, word.Value, word == Verdict.NotVerified ? CatchWords.NoError : CatchWords.SidePlay,
+            Number(CatchWords.DrawnPlay, drawn, "mm"), Number(CatchWords.MadePlay, made ?? new(null, null, null, ValueState.Unknown), "mm")));
+    }
+
+    // The function that measured this play between the lid and the box. Its other lines, such as a surface in the air, count too.
+    private (Verdict? Word, FitRange? Limits) FitWord(
+        IReadOnlyList<(Guid? Fit, Guid? A, Guid? B, double? Gap, double? Minimum, double? Maximum, string Verdict)> lines, double play)
+    {
+        var (lid, box) = (_reading.Lid!.Id, _reading.Box!.Id);
+        var pair = lines.Where(line => line.Fit is not null && (line.A == lid && line.B == box || line.A == box && line.B == lid)).ToList();
+        if (pair.FirstOrDefault(line => line.Gap is { } gap && Math.Abs(gap - play) <= FitTable.OnLimit) is not { Fit: { } fit } found)
+            return (null, null);
+        return (Verdicts.Worst([.. pair.Where(line => line.Fit == fit).Select(line => Verdicts.Of(line.Verdict))]),
+            found is { Minimum: { } low, Maximum: { } high } ? new(low, high) : null);
+    }
+}

@@ -153,6 +153,9 @@ public static class HandlerCatalog
         new DisconnectPinsCommandHandler(), // ADR-0813 item 6, TASK-1635
         new ConfirmPinOrderCommandHandler(), // ADR-0813 item 2, TASK-1635
         new SetElectricConditionsCommandHandler(), // ADR-0813 item 3, TASK-1635
+        new AddStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
+        new SetStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
+        new RemoveStrengthCheckCommandHandler(), // ADR-0814 item 1, TASK-1639
     ];
 
     public static IReadOnlyList<IQueryHandler> QueryHandlers() =>
@@ -208,6 +211,8 @@ public static class HandlerCatalog
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634
         new GetElectricNetsQueryHandler(), // ADR-0813 item 8, TASK-1635
         new CheckElectricQueryHandler(), // ADR-0813 item 9, TASK-1635
+        new GetStrengthChecksQueryHandler(), // ADR-0814 item 3, TASK-1639
+        new CheckCatchQueryHandler(), // ADR-0814 item 4, TASK-1639
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)

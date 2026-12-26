@@ -176,6 +176,10 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
 Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
 lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
+Progress 2026-12-26: TASK-1639 calculated this point again. The factor 1.31 to 1.37 is for a given force, and the law of the arms has a given overlap with the force of a perfect
+clamp. The real end gives way, so the largest factor is 1.29 in the range of the law, and 1.3 stays. The reviewer
+calculated it in a second way, a plane calculation with a real round and a given overlap: 1.08 for box 1, 1.20 at L/t 17.2 and 0.94 at 6.25. So 1.3 is the high side.
+The smaller round and the tooth of B5.10 stay open.
 
 ### R-0702 · Two joints that hit their stops in turn often get no number
 - class: debt

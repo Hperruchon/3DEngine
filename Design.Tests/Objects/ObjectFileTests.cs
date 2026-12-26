@@ -34,6 +34,8 @@ public sealed class ObjectFileTests
     private const string FarCorner = "farthest corner of a bit from the axis";
     private const string FrontPass = "nearest pass at the front wall";
 
+    // Row B5.6: the lines of the catch.
+    private const string CatchLines = "catch, ";
     private const string Sag = "sag of the lips";
     private const string Plate = "both parts on a plate of 256 x 256";
 
@@ -166,7 +168,9 @@ public sealed class ObjectFileTests
     // The answers of the file against the numbers of the program. A number of a later row is not here: "later" names it.
     private static async Task Compare(ObjectFile file, Said said, JsonElement answers, JsonElement later)
     {
-        foreach (var answer in answers.EnumerateArray().Where(answer => !later.TryGetProperty(answer.GetProperty("name").GetString()!, out _)))
+        // The words of the catch are for a box with no printer, and the answer about the plate gives the parts one. So the catch is first.
+        foreach (var answer in answers.EnumerateArray().Where(answer => !later.TryGetProperty(answer.GetProperty("name").GetString()!, out _))
+            .OrderBy(answer => !answer.GetProperty("name").GetString()!.StartsWith(CatchLines, StringComparison.Ordinal)))
         {
             var name = answer.GetProperty("name").GetString()!;
             if (name == "order")
@@ -184,6 +188,13 @@ public sealed class ObjectFileTests
             if (name == Sag)
             {
                 await SagOf(file, answer.GetProperty("verdict").GetString()!);
+                continue;
+            }
+
+            if (name.StartsWith(CatchLines, StringComparison.Ordinal))
+            {
+                var line = (await CatchOf(file)).Lines.SingleOrDefault(line => line.Name == name[CatchLines.Length..]);
+                Assert.True(answer.GetProperty("verdict").GetString() == line?.Verdict, $"{name}: {line}");
                 continue;
             }
 
@@ -364,7 +375,14 @@ public sealed class ObjectFileTests
         Assert.Equal((106.4, 66.4, 104.8, 62.87), (Math.Round(parts[file.Body("box")].Length!.Value, 9), Math.Round(parts[file.Body("box")].Width!.Value, 9), Math.Round(parts[file.Body("lid")].Length!.Value, 9), Math.Round(parts[file.Body("lid")].Width!.Value, 9)));
     }
 
-    private static bool IsMeasured(string answer) => answer is Sag or Plate || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
+    // Row B5.6: the saved question about the catch of the lid, and its answer.
+    private static async Task<CatchCheckInfo> CatchOf(ObjectFile file)
+        => await file.Objects.Asked<CatchCheckInfo>(new CheckCatchQuery
+        {
+            StrengthCheckId = await file.Objects.Made(new AddStrengthCheckCommand { CheckName = "Catch", Kind = "catch", BodyId = file.Body("lid"), OtherBodyId = file.Body("box") }, "strengthCheckId"),
+        });
+
+    private static bool IsMeasured(string answer) => answer is Sag or Plate || answer.StartsWith(CatchLines, StringComparison.Ordinal) || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
 
     private static string CheckOf(string answer) => answer switch
     {
