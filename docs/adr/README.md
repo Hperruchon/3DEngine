@@ -291,6 +291,7 @@ names. Do not read all of them.
 | [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | 0030, 0044 | — |
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
+| [0316](0316-grooves-holes-and-grids-of-a-repeat.md) | A repeat makes grooves, holes and grids, and leaves copies out | Accepted | Geometry, commands | 0606 | — |
 | [0400](0400-the-calculation-of-electricity-and-the-form-of-its-drawing.md) | The calculation of electricity has one module, and the wiring has no schematic | Accepted | Calculation, electricity | 0118 | — |
 | [0401](0401-one-rule-for-a-body-with-a-fault.md) | One rule for a body with a fault, and a check that did not look does not pass | Amended | Queries, geometry | 0037, 0048, 0197, 0252, 0253, 0256, 0264 | 0305, 0403, 0817 |
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
@@ -326,7 +327,7 @@ names. Do not read all of them.
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
 | [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805, 0807, 0812 |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
-| [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
+| [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Amended | Geometry, commands | — | 0316 |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608, 0314 |
 | [0608](0608-a-hollow-contour-with-its-rounds.md) | A hollow contour with its rounds | Accepted | Geometry, commands | 0607 | — |
 | [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Amended | Geometry, commands | 0054, 0245, 0265 | 0314 |

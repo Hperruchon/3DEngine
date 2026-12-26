@@ -452,7 +452,7 @@ public sealed class RepeatShapeTests
         var row = Row(body, body, "+z");
         foreach (var wrong in new[]
         {
-            row with { Shape = "groove" }, row with { Section = "round" }, row with { Mode = "grid", Count = 3 }, row with { Width = 0.0009 }, row with { Height = 0 }, row with { Width = double.NaN },
+            row with { Shape = "tongue" }, row with { Section = "round" }, row with { Mode = "grid", Count = 3 }, row with { Width = 0.0009 }, row with { Height = 0 }, row with { Width = double.NaN },
             row with { Margin = -1 }, row with { MarginLow = -1 }, row with { MarginHigh = -1 }, row with { Clearance = -0.1 }, row with { Margin = double.PositiveInfinity },
             row with { DirectionX = 0 }, row with { DirectionX = 0, DirectionZ = 1 }, row with { DirectionX = 1e-7, DirectionZ = 1 }, row with { DirectionY = double.NaN },
             row with { Pitch = null }, row with { Count = 3 }, row with { Mode = "count", Pitch = null }, row with { Mode = "count", Count = 3 }, row with { Mode = "fixed" },

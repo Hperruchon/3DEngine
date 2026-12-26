@@ -20,12 +20,13 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
     // Item 12: the values in effect, with the names of the parameters of SetRepeat. A value that the row does not give is not there.
     public override IReadOnlyDictionary<string, double>? Sizes => Given(
         ("width", repeat.Width), ("height", repeat.Height), ("directionX", repeat.DirectionX), ("directionY", repeat.DirectionY), ("directionZ", repeat.DirectionZ),
-        ("pitch", repeat.Pitch), ("count", repeat.Count), ("margin", repeat.Margin), ("marginLow", repeat.MarginLow), ("marginHigh", repeat.MarginHigh), ("clearance", repeat.Clearance));
+        ("pitch", repeat.Pitch), ("count", repeat.Count), ("margin", repeat.Margin), ("marginLow", repeat.MarginLow), ("marginHigh", repeat.MarginHigh), ("clearance", repeat.Clearance),
+        ("pitch2", repeat.Pitch2), ("count2", repeat.Count2));
 
     public RepeatShapeCommand Values => repeat;
 
     public IReadOnlyDictionary<string, string> Words
-        => new[] { ("shape", repeat.Shape), ("section", repeat.Section), ("mode", repeat.Mode) }
+        => new[] { ("shape", repeat.Shape), ("section", repeat.Section), ("mode", repeat.Mode), ("skip", repeat.Skip) }
             .Where(word => word.Item2 is not null).ToDictionary(word => word.Item1, word => word.Item2!, StringComparer.Ordinal);
 
     private static Dictionary<string, double> Given(params (string Name, double? Value)[] values)
@@ -48,6 +49,9 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
         MarginLow = set.MarginLow,
         MarginHigh = set.MarginHigh,
         Clearance = set.Clearance,
+        Pitch2 = set.Pitch2,
+        Count2 = set.Count2,
+        Skip = set.Skip,
     };
 
     public override IEnumerable<Guid> Copies => [];
@@ -65,7 +69,8 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
 
     public override bool Turns(Guid operand) => false;
 
-    public override Func<KernelSolid, KernelSolid, KernelSolid?>? Combine => PlanarBoolean.Union;
+    public override Func<KernelSolid, KernelSolid, KernelSolid?>? Combine
+        => repeat.Shape == RepeatShapeCommand.Rib ? PlanarBoolean.Union : PlanarBoolean.Subtract;
 
     // Item 10: the row, its pieces and the two checks again in the state after the edit.
     public override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key)

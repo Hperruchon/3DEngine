@@ -74,6 +74,10 @@ internal sealed partial class WindowDispatch
                 return true;
             }
 
+            // Row B6.5: a tap on a copy leaves it out.
+            if (!held && intent is SelectIntent copy && Pick(copy.X, copy.Y) is { } struck && struck.Id == place.Body && RepeatArm.LeaveOut(struck.Point, _scene.PlacementOf(place.Body)))
+                return true;
+
             // The row goes to another face of the same part with the same choice.
             if (!held && place.Row is null && intent is SelectIntent next && Pick(next.X, next.Y) is { } on && on.Id == place.Body)
             {
@@ -113,7 +117,7 @@ internal sealed partial class WindowDispatch
     {
         if (RepeatArm.Place is not null)
         {
-            _ui.Pieces.NumberPad.Open(new NumericPad(WindowTexts.Say("tool.repeat"), field == RepeatField.Count ? "" : _host.Session.LengthUnit, new PadField(RepeatArm.Name(field), RepeatTrial.Shown(RepeatArm.Choice.Value(field)))),
+            _ui.Pieces.NumberPad.Open(new NumericPad(WindowTexts.Say("tool.repeat"), RepeatChoice.IsCount(field) ? "" : _host.Session.LengthUnit, new PadField(RepeatArm.Name(field, RepeatArm.Choice.Shape), RepeatTrial.Shown(RepeatArm.Choice.Value(field)))),
                 values => new RepeatNumberAction(field, values[0]), NumberPad.Scope.Body);
         }
     }
@@ -150,7 +154,7 @@ internal sealed partial class WindowDispatch
                     break;
                 }
 
-                _line.Text = WindowTexts.Say(copies == 1 ? "repeat.made-one" : "repeat.made", copies) + (cut == 0 ? "" : " " + WindowTexts.Say("repeat.cut", cut));
+                _line.Text = RepeatCopies.Made(RepeatArm.Choice.Shape, copies) + (cut == 0 ? "" : " " + WindowTexts.Say("repeat.cut", cut));
                 RepeatArm.End();
                 break;
         }

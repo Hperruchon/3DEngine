@@ -38,6 +38,9 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
             ["marginLow"] = new("number", Unit: UnitKinds.Length),
             ["marginHigh"] = new("number", Unit: UnitKinds.Length),
             ["clearance"] = new("number", Unit: UnitKinds.Length),
+            ["pitch2"] = new("number", Unit: UnitKinds.Length),
+            ["count2"] = new("integer", Unit: UnitKinds.Count),
+            ["skip"] = new("string"),
         };
 
     // The row that the engine made, as RepeatShape gives it.
@@ -48,6 +51,9 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
             ["copies"] = new("integer", Unit: UnitKinds.Count),
             ["pitch"] = new("number", Unit: UnitKinds.Length),
             ["space"] = new("number", Unit: UnitKinds.Length),
+            ["along"] = new("integer", Unit: UnitKinds.Count),
+            ["across"] = new("integer", Unit: UnitKinds.Count),
+            ["pitch2"] = new("number", Unit: UnitKinds.Length),
         };
 
     // ADR-0015 item 11: the parameters that Create reads.
@@ -71,6 +77,9 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
             ["marginLow"] = typed.MarginLow,
             ["marginHigh"] = typed.MarginHigh,
             ["clearance"] = typed.Clearance,
+            ["pitch2"] = typed.Pitch2,
+            ["count2"] = typed.Count2,
+            ["skip"] = typed.Skip,
         };
     }
 
@@ -94,6 +103,9 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
         MarginLow = input.Parameters.GetValueOrDefault("marginLow") as double?,
         MarginHigh = input.Parameters.GetValueOrDefault("marginHigh") as double?,
         Clearance = input.Parameters.GetValueOrDefault("clearance") as double?,
+        Pitch2 = input.Parameters.GetValueOrDefault("pitch2") as double?,
+        Count2 = input.Parameters.GetValueOrDefault("count2") as long?,
+        Skip = input.Parameters.GetValueOrDefault("skip") as string,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -125,9 +137,12 @@ public sealed class SetRepeatCommandHandler : ICommandHandler, ICommandEncoder
             Outputs = new Outputs(new Dictionary<string, object?>
             {
                 ["repeatId"] = target,
-                ["copies"] = (long)ribs.Row.Copies,
+                ["copies"] = (long)ribs.Copies.Count,
                 ["pitch"] = ribs.Row.Pitch?.ToDouble(),
                 ["space"] = ribs.Row.Space?.ToDouble(),
+                ["along"] = ribs.Second is null ? null : (long)ribs.Row.Copies,
+                ["across"] = (long?)ribs.Second?.Copies,
+                ["pitch2"] = ribs.Second?.Pitch?.ToDouble(),
             }),
         });
 

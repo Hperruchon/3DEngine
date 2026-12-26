@@ -1,5 +1,6 @@
 using System.Numerics;
 using Client.Core.Models;
+using Design.Core.Commands;
 using Design.Core.Queries;
 using ImGuiNET;
 
@@ -11,7 +12,7 @@ internal sealed class RepeatTool
 {
     private const float Width = 1.5f;
 
-    // Above this count of ribs, only their tops draw.
+    // Above this count of ribs, only their tops, their floors or one side of each hole draw.
     private const int MostWhole = 100;
 
     private IReadOnlyList<(Vector2 A, Vector2 B)> _lines = [];
@@ -27,7 +28,7 @@ internal sealed class RepeatTool
             return;
         }
 
-        _lines = [.. trial.Ribs.Where(face => (trial.Copies <= MostWhole || RepeatTrial.IsTop(face)) && FaceOverlay.Seen(face, camera)).SelectMany(face => FaceOverlay.Of(face.Outline, camera, width, height))];
+        _lines = [.. trial.Ribs.Where(face => (trial.Copies <= MostWhole || RepeatTrial.IsTop(face) || (trial.Shape == RepeatShapeCommand.Hole && face.Reference.Element.EndsWith("/side-a", StringComparison.Ordinal))) && FaceOverlay.Seen(face, camera)).SelectMany(face => FaceOverlay.Of(face.Outline, camera, width, height))];
     }
 
     public void Draw()

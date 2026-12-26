@@ -1,3 +1,4 @@
+using System.Globalization;
 using static System.FormattableString;
 using Design.Contracts;
 using Design.Contracts.Geometry;
@@ -10,7 +11,8 @@ namespace Design.Core.ShapeSteps;
 
 // ADR-0606 (row B6.2, TASK-1209): the ribs of a RepeatShape on one flat face of a solid, in the frame of the body. The first apply, the walk of
 // the kernel and the rebuild use it, so each one makes the same ribs. The places are exact rational numbers. This class uses + - * / and
-// Math.Sqrt only (CLAUDE.md, determinism rules 1 to 4).
+// Math.Sqrt only (CLAUDE.md, determinism rules 1 to 4). ADR-0316: it makes the grooves and the holes too, as ribs that go down from the face, and the
+// squares of a grid.
 internal sealed class RaisedRibs
 {
     // Item 6: a smaller rib has corners that the numbers of the backend and of a STEP file cannot keep apart.
@@ -24,7 +26,7 @@ internal sealed class RaisedRibs
 
     // A length that misses its limit by this number or less is on the limit, as in RepeatLayout.
     private const double NearLimit = 1e-6;
-    private static readonly Rational Near = new(1, 1_000_000);
+    private static readonly Rational Near = Rational.FromDouble(NearLimit);
 
     // A direction with a smaller part along the face, as a square, is square to the face.
     private static readonly Rational Square = new(1, 1_000_000_000_000);
@@ -37,6 +39,7 @@ internal sealed class RaisedRibs
 
     private const string Top = "top";
     private const string Base = "base";
+    private const string Bottom = "bottom";
 
     // One piece of one copy: the start of the names of its faces, its corners on the face, counter-clockwise from the low end, the planes of its
     // four sides, and its solid from the face to its top.
@@ -89,20 +92,31 @@ internal sealed class RaisedRibs
     private readonly IReadOnlyList<Rib> _ribs;
     private (KernelSolid? Body, List<Place> Faces) _places = (null, []);
 
-    private RaisedRibs(RepeatShapeCommand repeat, Frame frame, RepeatLayout row, IReadOnlyList<RepeatCopy> copies, IReadOnlyList<Rib> ribs, Rational fullLength)
+    private RaisedRibs(RepeatShapeCommand repeat, Frame frame, RepeatLayout row, RepeatLayout? second, IReadOnlyList<RepeatCopy> copies, IReadOnlyList<Rib> ribs, Rational fullLength)
     {
-        (_repeat, _frame, Row, Copies, _ribs, FullLength) = (repeat, frame, row, copies, ribs, fullLength);
+        (_repeat, _frame, Row, Second, Copies, _ribs, FullLength) = (repeat, frame, row, second, copies, ribs, fullLength);
         Kernel = KernelSolid.Apart(ribs.Select(rib => rib.Solid));
     }
 
     public RepeatLayout Row { get; }
 
+    // The row across the first one, in a grid.
+    public RepeatLayout? Second { get; }
+
+    // The copies that the person did not leave out. The number of a square of a grid counts through each line across the row.
     public IReadOnlyList<RepeatCopy> Copies { get; }
 
     // The length of a copy that no sloped edge makes short.
     private Rational FullLength { get; }
 
-    // Item 4: the ribs as one solid of the owned kernel. They stand on the face, with no part inside the body.
+    private bool IsSunk => _repeat.Shape != RepeatShapeCommand.Rib;
+
+    private bool IsHole => _repeat.Shape == RepeatShapeCommand.Hole;
+
+    // Two lengths from the face to the end of a rib, as heights. A groove goes the other way.
+    private (double Low, double High) Band(double from, double to) => IsSunk ? (-to, -from) : (from, to);
+
+    // Item 4: the ribs as one solid of the owned kernel. They stand on the face, with no part inside the body. Grooves are the space that leaves it.
     public KernelSolid Kernel { get; }
 
     // Item 6: the reason that the values of the command are wrong on each face, or null.
@@ -110,8 +124,8 @@ internal sealed class RaisedRibs
     {
         ArgumentNullException.ThrowIfNull(repeat);
         var mode = repeat.Mode ?? RepeatShapeCommand.Spacing;
-        if (repeat.Shape != RepeatShapeCommand.Rib)
-            return $"The shape '{repeat.Shape}' is not known: the shape is '{RepeatShapeCommand.Rib}'.";
+        if (repeat.Shape is not (RepeatShapeCommand.Rib or RepeatShapeCommand.Groove or RepeatShapeCommand.Hole))
+            return $"The shape '{repeat.Shape}' is not known: the shape is '{RepeatShapeCommand.Rib}', '{RepeatShapeCommand.Groove}' or '{RepeatShapeCommand.Hole}'.";
         if (repeat.Section is { } section && section != RepeatShapeCommand.Rectangle)
             return $"The section '{section}' is not known: the section is '{RepeatShapeCommand.Rectangle}'.";
         if (mode is not (RepeatShapeCommand.Spacing or RepeatShapeCommand.FixedCount or RepeatShapeCommand.Fixed))
@@ -123,14 +137,43 @@ internal sealed class RaisedRibs
         if (!(double.IsFinite(repeat.DirectionX) && double.IsFinite(repeat.DirectionY) && double.IsFinite(repeat.DirectionZ)))
             return "The direction must be finite.";
 
+        if (IsGrid(repeat) && (repeat.MarginLow ?? repeat.MarginHigh) is not null)
+            return "A grid takes no low margin and no high margin: its margin is the same at each edge.";
+        if (LeftOut(repeat) is null)
+            return "The copies to leave out are numbers with commas, as '2,5' in a row and '2:3,4:1' in a grid. The first copy is 0.";
+        return RowFault(repeat.Pitch, repeat.Count, "") ?? (IsGrid(repeat) ? RowFault(repeat.Pitch2, repeat.Count2, " across the row") : null);
+
         // A value that the mode does not use is refused, so no number of the person is left out in silence.
-        if ((mode == RepeatShapeCommand.FixedCount) == repeat.Pitch is not null)
-            return mode == RepeatShapeCommand.FixedCount ? "The mode 'count' takes no pitch: the pitch follows the count." : $"The mode '{mode}' needs a pitch.";
-        if ((mode == RepeatShapeCommand.Spacing) == repeat.Count is not null)
-            return mode == RepeatShapeCommand.Spacing ? "The mode 'spacing' takes no count: the count follows the pitch." : $"The mode '{mode}' needs a count.";
-        if (repeat.Pitch is { } pitch && !double.IsFinite(pitch))
-            return "The pitch must be finite.";
-        return repeat.Count < 1 ? "The count must be at least 1." : null;
+        string? RowFault(double? pitch, long? count, string across)
+        {
+            if ((mode == RepeatShapeCommand.FixedCount) == pitch is not null)
+                return mode == RepeatShapeCommand.FixedCount ? $"The mode 'count' takes no pitch{across}: the pitch follows the count." : $"The mode '{mode}' needs a pitch{across}.";
+            if ((mode == RepeatShapeCommand.Spacing) == count is not null)
+                return mode == RepeatShapeCommand.Spacing ? $"The mode 'spacing' takes no count{across}: the count follows the pitch." : $"The mode '{mode}' needs a count{across}.";
+            if (pitch is { } length && !double.IsFinite(length))
+                return $"The pitch{across} must be finite.";
+            return count < 1 ? $"The count{across} must be at least 1." : null;
+        }
+    }
+
+    private static bool IsGrid(RepeatShapeCommand repeat) => repeat.Pitch2 is not null || repeat.Count2 is not null;
+
+    // The copies that the person leaves out, or null when the text is wrong. The second number of a copy of a row is 0.
+    private static IReadOnlyList<(int Along, int Across)>? LeftOut(RepeatShapeCommand repeat)
+    {
+        List<(int, int)> copies = [];
+        foreach (var text in repeat.Skip?.Split(',', StringSplitOptions.TrimEntries) ?? [])
+        {
+            var parts = text.Split(':');
+            var second = 0;
+            if (parts.Length != (IsGrid(repeat) ? 2 : 1) || !IsNumber(parts[0], out var first) || (parts.Length == 2 && !IsNumber(parts[1], out second)))
+                return null;
+            copies.Add((first, second));
+        }
+
+        return copies;
+
+        static bool IsNumber(string text, out int number) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
     }
 
     // Items 5 and 8: the ribs and the new solid of the kernel, or the code and the reason of the refusal. The first apply and the rebuild call it.
@@ -176,59 +219,90 @@ internal sealed class RaisedRibs
         var border = Brep.Loops(body, tag);
         var loops = border.Select(loop => (IReadOnlyList<(Rational X, Rational Y)>)[.. loop.Select(frame.Place)]).ToList();
         var corners = loops.SelectMany(loop => loop).ToList();
-        var length = corners.Max(corner => corner.X) - corners.Min(corner => corner.X);
-        var (width, margin) = (Rational.FromDouble(repeat.Width), Rational.FromDouble(repeat.Margin));
-        var count = (int)Math.Min(repeat.Count ?? 0, PatternSteps.MostCopies + 1L);
-        RepeatRefusal? refusal;
-        var row = repeat.Mode switch
-        {
-            RepeatShapeCommand.FixedCount => RepeatLayout.Count(length, margin, width, count, PatternSteps.MostCopies, out refusal),
-            RepeatShapeCommand.Fixed => RepeatLayout.Fixed(length, margin, width, Rational.FromDouble(repeat.Pitch!.Value), count, PatternSteps.MostCopies, out refusal),
-            _ => RepeatLayout.Spacing(length, margin, width, Rational.FromDouble(repeat.Pitch!.Value), PatternSteps.MostCopies, out refusal),
-        };
+        var (bottom, height) = (corners.Min(corner => corner.Y), corners.Max(corner => corner.Y) - corners.Min(corner => corner.Y));
+        var width = Rational.FromDouble(repeat.Width);
+        var row = Layout(repeat, corners.Max(corner => corner.X) - corners.Min(corner => corner.X), repeat.Pitch, repeat.Count, out var refusal);
         if (row is null)
-            return Refused(repeat, refusal!);
+            return Refused(repeat, repeat.Count, refusal!);
+        var second = IsGrid(repeat) ? Layout(repeat, height, repeat.Pitch2, repeat.Count2, out refusal) : null;
+        if (refusal is not null)
+            return Refused(repeat, repeat.Count2, refusal);
+        if (second is not null && (long)row.Copies * second.Copies > PatternSteps.MostCopies)
+            return Refused(repeat, null, new RepeatRefusal(RepeatRefusalReason.TooMany));
 
         var (low, high) = (Rational.FromDouble(repeat.MarginLow ?? 0), Rational.FromDouble(repeat.MarginHigh ?? 0));
-        var copies = row.Pieces(loops, Rational.FromDouble(repeat.Clearance ?? repeat.Width), low, high);
+        var made = row.Pieces(loops, Rational.FromDouble(repeat.Clearance ?? repeat.Width), low, high, second is null ? null : width);
+        if (second is not null)
+            made = [.. made.SelectMany(line => Enumerable.Range(0, second.Copies).Select(across => Cell(line, across)))];
+
+        // ADR-0316: a square of a grid is there when it has its whole place on the face.
+        RepeatCopy Cell(RepeatCopy line, int across)
+        {
+            var from = bottom + second.StartOf(across);
+            var hasPlace = line.Pieces.Any(piece => piece.From <= from + Near && from + width <= piece.To + Near);
+            return new RepeatCopy((line.Number * second.Copies) + across, line.Start, hasPlace ? [(from, from + width)] : [], line.IsCut && !hasPlace);
+        }
+
+        var leftOut = LeftOut(repeat)!.Where(copy => copy.Along < row.Copies && copy.Across < (second?.Copies ?? 1)).Select(copy => (copy.Along * (second?.Copies ?? 1)) + copy.Across).ToHashSet();
+        if (leftOut.Count == made.Count)
+            return (null, DiagnosticCodes.RepeatValueInvalid, "Each copy is left out. At least one copy must stay.");
+        IReadOnlyList<RepeatCopy> copies = [.. made.Where(copy => !leftOut.Contains(copy.Number))];
         var stops = new Stops(frame, body, border);
-        var ribs = copies.SelectMany(copy => copy.Pieces.Select((piece, i) => Made(repeat, frame, stops, copy.Number, $"r{copy.Number}/{i}",
+        var ribs = copies.SelectMany(copy => copy.Pieces.Select((piece, i) => Made(repeat, frame, stops, copy.Number, second is null ? $"r{copy.Number}/{i}" : $"r{copy.Number / second.Copies}/{copy.Number % second.Copies}",
             [(copy.Start, End(copy, piece.From)), (copy.Start + width, End(copy, piece.From)), (copy.Start + width, End(copy, piece.To)), (copy.Start, End(copy, piece.To))]))).ToList();
 
         // RepeatLayout does not read the last 0.000001 mm of a face, so a rib at a corner with a sloped edge would go beyond the corner by a part of that.
         Rational End(RepeatCopy copy, Rational place) => corners.Where(corner => IsNear(corner.Y, place) && (IsNear(corner.X, copy.Start) || IsNear(corner.X, copy.Start + width)))
             .Select(corner => corner.Y).Append(place).First();
         return ribs.Count == 0
-            ? (null, DiagnosticCodes.RepeatNoRoom, "No rib has a free piece of two widths on this face.")
-            : (new RaisedRibs(repeat, frame, row, copies, ribs, corners.Max(corner => corner.Y) - corners.Min(corner => corner.Y) - low - high), null, null);
+            ? (null, DiagnosticCodes.RepeatNoRoom, second is null ? $"No {repeat.Shape} has a free piece of two widths on this face." : $"No {repeat.Shape} of the grid has its whole place on this face.")
+            : (new RaisedRibs(repeat, frame, row, second, copies, ribs, second is null ? height - low - high : width), null, null);
     }
 
-    private static (RaisedRibs? Ribs, string? Code, string? Message) Refused(RepeatShapeCommand repeat, RepeatRefusal refusal) => refusal.Reason switch
+    private static RepeatLayout? Layout(RepeatShapeCommand repeat, Rational length, double? pitch, long? given, out RepeatRefusal? refusal)
     {
-        RepeatRefusalReason.TooMany => (null, DiagnosticCodes.RepeatTooMany, $"A row has at most {PatternSteps.MostCopies} ribs."),
+        var (width, margin) = (Rational.FromDouble(repeat.Width), Rational.FromDouble(repeat.Margin));
+        var count = (int)Math.Min(given ?? 0, PatternSteps.MostCopies + 1L);
+        return repeat.Mode switch
+        {
+            RepeatShapeCommand.FixedCount => RepeatLayout.Count(length, margin, width, count, PatternSteps.MostCopies, out refusal),
+            RepeatShapeCommand.Fixed => RepeatLayout.Fixed(length, margin, width, Rational.FromDouble(pitch!.Value), count, PatternSteps.MostCopies, out refusal),
+            _ => RepeatLayout.Spacing(length, margin, width, Rational.FromDouble(pitch!.Value), PatternSteps.MostCopies, out refusal),
+        };
+    }
+
+    private static (RaisedRibs? Ribs, string? Code, string? Message) Refused(RepeatShapeCommand repeat, long? count, RepeatRefusal refusal) => refusal.Reason switch
+    {
+        RepeatRefusalReason.TooMany => (null, DiagnosticCodes.RepeatTooMany, $"A row or a grid has at most {PatternSteps.MostCopies} {repeat.Shape}s."),
         RepeatRefusalReason.NoRoom => (null, DiagnosticCodes.RepeatNoRoom, refusal.Fits is { } fits
-            ? Invariant($"{repeat.Count} ribs would touch: their pitch would be {Millimetres(refusal.Pitch!.Value)} mm, and the width is {repeat.Width} mm. There is room for {fits}.")
+            ? Invariant($"{count} {repeat.Shape}s would touch: their pitch would be {Millimetres(refusal.Pitch!.Value)} mm, and the width is {repeat.Width} mm. There is room for {fits}.")
             : $"The row needs {Millimetres(refusal.Needs!.Value)} mm, and the face has {Millimetres(refusal.Has!.Value)} mm between its two margins."),
-        _ => (null, DiagnosticCodes.RepeatValueInvalid, "The pitch goes from the start of one rib to the start of the next one, so it must be larger than the width."),
+        _ => (null, DiagnosticCodes.RepeatValueInvalid, $"The pitch goes from the start of one {repeat.Shape} to the start of the next one, so it must be larger than the width."),
     };
 
     // Item 8: the code and the reason that the ribs are not whole on the body, or null. Result is the solid of the kernel with the ribs.
     public (string Code, string Message)? Fault(KernelSolid body, KernelSolid? result)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var met = Met(body, NearLimit, _repeat.Height + NearLimit);
+        var met = IsHole ? NotThrough(body) : Met(body, NearLimit, _repeat.Height + NearLimit);
         if (met.Count == 0 && result is not null)
             met = BrokenRibs(result);
         if (met.Count > 0 || result is null || !HasTheVolume(body, result))
-            return (DiagnosticCodes.RepeatNotWhole, "A rib goes into another shape of the body, or it touches one with its top" + Where(met));
+            return (DiagnosticCodes.RepeatNotWhole, (IsHole
+                ? Invariant($"A hole does not go through one flat wall. Its depth goes at least {Hidden} mm out of the wall, and it stops before the next shape of the body")
+                : IsSunk ? "A groove goes through the wall, or into another shape of the body"
+                : "A rib goes into another shape of the body, or it touches one with its top") + Where(met));
         var pinched = Pinched(body);
         if (pinched.Count > 0)
-            return (DiagnosticCodes.RepeatNotWhole, "A rib touches a wall of the body with an edge only. A margin at its ends or a clearance keeps it away from the wall" + Where(pinched));
+            return (DiagnosticCodes.RepeatNotWhole, (IsSunk
+                ? $"A {_repeat.Shape} is open at a side, and not on the whole of it. A margin keeps it away from the edge and from the other shapes of the body"
+                : "A rib touches a wall of the body with an edge only. A margin at its ends or a clearance keeps it away from the wall") + Where(pinched));
 
         // Item 7: the kernel needs no part inside the body, and the backend does.
         var thin = Met(body, -Hidden, -NearLimit);
-        return thin.Count == 0 ? null : (DiagnosticCodes.RepeatNotWhole, Invariant(
-            $"Behind the face, the body is thinner than {Hidden} mm, or an edge of the face is sharper than a right angle and needs a margin{Where(thin)}"));
+        return thin.Count == 0 ? null : (DiagnosticCodes.RepeatNotWhole, IsSunk
+            ? Invariant($"Above the face, a shape of the body is nearer than {Hidden} mm{Where(thin)}")
+            : Invariant($"Behind the face, the body is thinner than {Hidden} mm, or an edge of the face is sharper than a right angle and needs a margin{Where(thin)}"));
     }
 
     private double Skipped => Math.Min(LeastSize, _repeat.Height / 3);
@@ -241,19 +315,33 @@ internal sealed class RaisedRibs
             return ".";
         var (x, y) = ribs[0].Corners.Aggregate((a, b) => (a.X + b.X, a.Y + b.Y));
         var (px, py, pz) = _frame.Point((x / 4, y / 4), Rational.Zero).ToDoubles();
-        return Invariant($": {Numbers(ribs.Select(rib => rib.Copy))}. The middle of the foot of the first one is ({px:0.###}, {py:0.###}, {pz:0.###}) in the frame of the body.");
+        return Invariant($": {Numbers(ribs.Select(rib => rib.Copy))}. The middle of the {(IsSunk ? "mouth" : "foot")} of the first one is ({px:0.###}, {py:0.###}, {pz:0.###}) in the frame of the body.");
     }
 
-    // Item 8, check 1: the body gets the volume of the ribs above the face. The two sides are fractions with no rounding.
-    internal bool HasTheVolume(KernelSolid body, KernelSolid result) => result.Volume() - body.Volume() == Kernel.Volume();
+    // Item 8, check 1: the body gets the volume of the ribs above the face, or it loses the volume of the grooves. The two sides are fractions with no
+    // rounding. A hole goes out of the wall, so NotThrough holds its volume.
+    internal bool HasTheVolume(KernelSolid body, KernelSolid result)
+        => IsHole || (IsSunk ? body.Volume() - result.Volume() : result.Volume() - body.Volume()) == Kernel.Volume();
 
-    // Item 8, check 2: the ribs whose top is not whole in the result, or whose foot is not on the body.
+    // ADR-0316: the holes that do not leave the wall by one flat face as large as the hole. An other face of the body on the way is another shape.
+    private IReadOnlyList<Rib> NotThrough(KernelSolid body)
+        => [.. Parts(body, NearLimit, _repeat.Height + NearLimit, -NearLimit).Where(met =>
+        {
+            var heights = met.Parts.SelectMany(part => part.Corners).Select(corner => corner.Z).ToList();
+            var (from, to) = (met.Rib.Corners[0], met.Rib.Corners[2]);
+            var area = met.Parts.Aggregate(Rational.Zero, (sum, part) => sum + AreaOf([.. part.Corners.Select(corner => (corner.X, corner.Y))]));
+            return heights.Count == 0 || heights.Max() - heights.Min() > Near || heights.Min() < Rational.FromDouble(Hidden - _repeat.Height)
+                || area != (to.X - from.X - (2 * Near)) * (to.Y - from.Y - (2 * Near));
+        }).Select(met => met.Rib)];
+
+    // Item 8, check 2: the ribs whose top is not whole in the result, or whose foot is not on the body. The floor of a groove is its top, and a hole has none.
     internal IReadOnlyList<Rib> BrokenRibs(KernelSolid result)
     {
         var areas = result.Polygons.Where(polygon => polygon.Tag.Feature == _repeat.CommandId).GroupBy(polygon => polygon.Tag.Element)
             .ToDictionary(group => group.Key, group => Area(group));
-        return [.. _ribs.Where(rib => areas.ContainsKey($"{rib.Name}/{Base}")
-            || areas.GetValueOrDefault($"{rib.Name}/{Top}") != Area(rib.Solid.Polygons.Where(polygon => polygon.Tag.Element == $"{rib.Name}/{Top}")))];
+        return [.. _ribs.Where(rib => (IsSunk ? $"{rib.Name}/{Bottom}" : $"{rib.Name}/{Top}") is var top && (areas.ContainsKey($"{rib.Name}/{Base}") || (IsHole
+            ? areas.ContainsKey(top)
+            : areas.GetValueOrDefault(top) != Area(rib.Solid.Polygons.Where(polygon => polygon.Tag.Element == top)) * (IsSunk ? -1 : 1))))];
     }
 
     // The area of polygons of the top of a rib.
@@ -274,17 +362,42 @@ internal sealed class RaisedRibs
         {
             var common = met.Parts.Where(part => met.Rib.Sides.Any(side => IsOn(part.Plane, side)) && Extent(part.Corners, corner => corner.Z) > Rational.FromDouble(Skipped)
                 && (Extent(part.Corners, corner => corner.X) > Least || Extent(part.Corners, corner => corner.Y) > Least)).ToList();
-            return met.Parts.Except(common).Any(part => part.Corners.Append(part.Corners.Aggregate((a, b) => a + b) * (Rational.One / part.Corners.Count))
+            if (IsSunk && Enumerable.Range(0, 4).Any(side => IsOpenInPart(met.Rib, side, met.Parts)))
+                return true;
+
+            // The hole leaves the wall by a level face, and NotThrough reads it.
+            return met.Parts.Except(common).Where(part => !IsHole || Extent(part.Corners, corner => corner.Z) > Near).Any(part => part.Corners.Append(part.Corners.Aggregate((a, b) => a + b) * (Rational.One / part.Corners.Count))
                 .Any(corner => !common.Any(side => InBox(side.Corners, corner - Step, corner + Step) is not null)));
 
             static Rational Extent(IReadOnlyList<Vector3R> corners, Func<Vector3R, Rational> of) => corners.Max(of) - corners.Min(of);
         }).Select(met => met.Rib)];
 
-    // For each rib, the parts of the faces of the body that are in its box between two heights, in the numbers of the frame. The sides of the box are
+    // ADR-0316: a side of a groove is closed, or it leaves the body on the whole of it. A side of a hole is closed. The body ends at a face that looks away from the groove.
+    private bool IsOpenInPart(Rib rib, int side, IEnumerable<(PlaneR Plane, IReadOnlyList<Vector3R> Corners)> parts)
+    {
+        var isAlongRow = side % 2 == 0;
+        var outward = (isAlongRow ? _frame.V : _frame.U) * (side is 0 or 3 ? -Rational.One : Rational.One);
+        var open = parts.Where(part => IsOn(part.Plane, rib.Sides[side]) && part.Plane.Normal.Dot(outward).Sign > 0)
+            .Aggregate(Rational.Zero, (sum, part) => sum + AreaOf([.. part.Corners.Select(corner => (isAlongRow ? corner.X : corner.Y, corner.Z))]));
+        var (from, to) = (rib.Corners[0], rib.Corners[2]);
+        var (length, height) = (isAlongRow ? to.X - from.X : to.Y - from.Y, Rational.FromDouble(_repeat.Height - Skipped));
+        var least = Near * 4 * (length + height);
+        return open > least && (IsHole || open < (length * height) - least);
+    }
+
+    // The area of a flat polygon, with no sign.
+    private static Rational AreaOf(IReadOnlyList<(Rational X, Rational Y)> corners)
+    {
+        var twice = Enumerable.Range(0, corners.Count).Aggregate(Rational.Zero, (sum, i) => corners[(i + 1) % corners.Count] is var next ? sum + (corners[i].X * next.Y) - (corners[i].Y * next.X) : sum);
+        return (twice.Sign < 0 ? -twice : twice) / 2;
+    }
+
+    // For each rib, the parts of the faces of the body that are in its box between two lengths from the face, in the numbers of the frame. The sides of the box are
     // moved out by a length. The doubles only leave out the faces that are far from the box, and the exact corners of a face are calculated once.
     private IEnumerable<(Rib Rib, List<(PlaneR Plane, IReadOnlyList<Vector3R> Corners)> Parts)> Parts(KernelSolid body, double low, double high, double grown)
     {
         var moved = Rational.FromDouble(grown);
+        (low, high) = Band(low, high);
         var faces = Places(body);
         foreach (var rib in _ribs)
         {
@@ -333,6 +446,7 @@ internal sealed class RaisedRibs
     public Diagnostic? CutWarning(Guid body)
     {
         var cut = Copies.Where(copy => copy.IsCut && copy.Pieces.Count > 0).Select(copy => copy.Number).ToList();
+        var noCopy = LeftOut(_repeat)!.Where(copy => copy.Along >= Row.Copies || copy.Across >= (Second?.Copies ?? 1)).Select(copy => Second is null ? $"{copy.Along}" : $"{copy.Along}:{copy.Across}").Distinct().ToList();
         var leftOut = Copies.Where(copy => copy.IsCut && copy.Pieces.Count == 0).Select(copy => copy.Number).ToList();
         var noPlace = Copies.Where(copy => !copy.IsCut && copy.Pieces.Count == 0).Select(copy => copy.Number).ToList();
         var shorter = Copies.Where(copy => !copy.IsCut && copy.Pieces.Count == 1 && copy.Pieces[0].To - copy.Pieces[0].From + (2 * Near) < FullLength).Select(copy => copy.Number).ToList();
@@ -342,11 +456,21 @@ internal sealed class RaisedRibs
             (shorter, "a sloped edge of the face makes shorter"), (noPlace, "a sloped edge of the face leaves no place for"),
         ];
         var said = parts.Where(part => part.Numbers.Count > 0).Select(part => $"{part.Text} {Numbers(part.Numbers)}").ToList();
-        return said.Count == 0 ? null : new Diagnostic(Severity.Warning, DiagnosticCodes.RepeatCut, $"Not each rib is whole: {string.Join("; ", said)}. The first rib is 0.",
-            Data: new Dictionary<string, object?> { ["bodyId"] = body, ["cutCopies"] = cut, ["leftOutCopies"] = leftOut, ["shorterCopies"] = shorter, ["noPlaceCopies"] = noPlace });
+        List<string> texts = said.Count == 0 ? [] : [$"Not each {_repeat.Shape} is whole: {string.Join("; ", said)}."];
+        if (noCopy.Count > 0)
+            texts.Add($"The {_repeat.Shape}s to leave out name a copy that is not there: {Few(noCopy)}.");
+        return texts.Count == 0 ? null : new Diagnostic(Severity.Warning, DiagnosticCodes.RepeatCut, $"{string.Join(" ", texts)} The first {_repeat.Shape} is {(Second is null ? "0" : "0:0")}.",
+            Data: new Dictionary<string, object?> { ["bodyId"] = body, ["cutCopies"] = Named(cut), ["leftOutCopies"] = Named(leftOut), ["shorterCopies"] = Named(shorter), ["noPlaceCopies"] = Named(noPlace), ["noCopyToLeaveOut"] = noCopy });
+
+        object Named(List<int> copies) => Second is null ? copies : copies.ConvertAll(Label);
     }
 
-    // Item 7: the ribs in the backend: one tool of separate prisms with 8 corners and 12 triangles each, and one union. Body is the solid of the source.
+    private string Label(int copy) => Second is null ? $"{copy}" : $"{copy / Second.Copies}:{copy % Second.Copies}";
+
+    private static string Few(IReadOnlyList<string> texts)
+        => texts.Count > 12 ? $"{string.Join(", ", texts.Take(10))} and {texts.Count - 10} more" : texts.Count == 1 ? texts[0] : $"{string.Join(", ", texts.SkipLast(1))} and {texts[^1]}";
+
+    // Item 7: the ribs in the backend: one tool of separate prisms with 8 corners and 12 triangles each, and one union or one cut. Body is the solid of the source.
     public void Run(ISolidMeshOps mesh, IBooleanOps boolean, KernelSolid body, Guid source, Guid result)
     {
         ArgumentNullException.ThrowIfNull(mesh);
@@ -354,13 +478,16 @@ internal sealed class RaisedRibs
         var (positions, triangles) = Mesh(body);
         var tool = new BodyHandle(GeometryKeys.Derive(result, ToolKey));
         mesh.CreateSolid(tool, positions, triangles);
-        boolean.Union(new BodyHandle(result), new BodyHandle(source), tool);
+        if (IsSunk)
+            boolean.Subtract(new BodyHandle(result), new BodyHandle(source), tool);
+        else
+            boolean.Union(new BodyHandle(result), new BodyHandle(source), tool);
     }
 
     internal (double[] Positions, int[] Triangles) Mesh(KernelSolid body)
     {
         int[] prism = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
-        var (foot, top) = (Rational.FromDouble(-Hidden), Rational.FromDouble(_repeat.Height));
+        var (foot, top) = Band(-Hidden, _repeat.Height) is var (down, up) ? (Rational.FromDouble(down), Rational.FromDouble(up)) : default;
         double[] positions = [.. Parts(body, -Hidden, _repeat.Height + NearLimit, Hidden).Select(InTheWalls)
             .SelectMany(corners => new[] { foot, top }.SelectMany(height => corners.Select(corner => _frame.Point(corner, height).ToDoubles())))
             .SelectMany(point => new[] { point.X, point.Y, point.Z })];
@@ -368,13 +495,13 @@ internal sealed class RaisedRibs
     }
 
     // Item 7: the corners of a rib for the backend. A side on a wall goes into the wall by the same length as the foot goes into the body, when no
-    // other face of the body is there. The numbers of the backend would else leave a slit between the rib and a wall of a turned body.
+    // other face of the body is there. A groove goes out of the body at an open side in the same way. The numbers of the backend would else leave a slit between the rib and a wall of a turned body.
     private (Rational X, Rational Y)[] InTheWalls((Rib Rib, List<(PlaneR Plane, IReadOnlyList<Vector3R> Corners)> Parts) near)
     {
         var (a, b, deep) = (near.Rib.Corners[0], near.Rib.Corners[2], Rational.FromDouble(Hidden));
-        var (foot, top) = (-deep, Rational.FromDouble(_repeat.Height) + Near);
+        var (foot, top) = IsSunk ? (-Rational.FromDouble(_repeat.Height) - Near, deep) : (-deep, Rational.FromDouble(_repeat.Height) + Near);
         bool Deep(int side, Vector3R outward, Vector3R from, Vector3R to)
-            => near.Parts.Any(part => IsOn(part.Plane, near.Rib.Sides[side]) && part.Plane.Normal.Dot(outward).Sign < 0) && near.Parts.All(part => InBox(part.Corners, from, to) is null);
+            => near.Parts.Any(part => IsOn(part.Plane, near.Rib.Sides[side]) && part.Plane.Normal.Dot(outward).Sign == (IsSunk ? 1 : -1)) && near.Parts.All(part => InBox(part.Corners, from, to) is null);
 
         var low = Deep(0, -_frame.V, new(a.X - deep, a.Y - deep, foot), new(b.X + deep, a.Y - Near, top)) ? a.Y - deep : a.Y;
         var high = Deep(2, _frame.V, new(a.X - deep, b.Y + Near, foot), new(b.X + deep, b.Y + deep, top)) ? b.Y + deep : b.Y;
@@ -391,17 +518,20 @@ internal sealed class RaisedRibs
     // meet have the same plane, and two ribs that meet have the same corner.
     private static Rib Made(RepeatShapeCommand repeat, Frame frame, Stops stops, int copy, string name, (Rational X, Rational Y)[] corners)
     {
-        var height = Rational.FromDouble(repeat.Height);
+        var sunk = repeat.Shape != RepeatShapeCommand.Rib;
+        var end = sunk ? -repeat.Height : repeat.Height;
         var at = corners.Select(corner => (X: corner.X.ToDouble(), Y: corner.Y.ToDouble())).ToArray();
         PlaneR Own(Vector3R normal, Vector3R point) => new(normal, normal.Dot(point));
         var foot = Own(frame.N, frame.Origin);
-        var top = stops.Or(Own(frame.N, frame.Point(corners[0], height)), [.. at.Select(corner => (corner.X, corner.Y, repeat.Height))]);
+        var top = stops.Or(Own(frame.N, frame.Point(corners[0], Rational.FromDouble(end))), [.. at.Select(corner => (corner.X, corner.Y, end))]);
         PlaneR[] sides = [.. corners.Select((corner, i) => ((i + 1) % 4) is var next
-            ? stops.Or(Own(i % 2 == 0 ? frame.V : frame.U, frame.Point(corner, Rational.Zero)), (at[i].X, at[i].Y, 0), (at[next].X, at[next].Y, 0), (at[i].X, at[i].Y, repeat.Height), (at[next].X, at[next].Y, repeat.Height))
+            ? stops.Or(Own(i % 2 == 0 ? frame.V : frame.U, frame.Point(corner, Rational.Zero)), (at[i].X, at[i].Y, 0), (at[next].X, at[next].Y, 0), (at[i].X, at[i].Y, end), (at[next].X, at[next].Y, end))
             : default)];
+        if (sunk)
+            (foot, top) = (top, foot);
         Vector3R[] low = [.. sides.Select((side, i) => PlaneR.Common(sides[(i + 3) % 4], side, foot))], high = [.. sides.Select((side, i) => PlaneR.Common(sides[(i + 3) % 4], side, top))];
         var faces = SideNames.Select((side, i) => ($"{name}/{side}", (Guid?)null, (IReadOnlyList<Vector3R>)[low[i], low[(i + 1) % 4], high[(i + 1) % 4], high[i]]))
-            .Append(($"{name}/{Base}", null, [.. low.Reverse()])).Append(($"{name}/{Top}", null, high));
+            .Append(($"{name}/{(sunk ? Bottom : Base)}", null, [.. low.Reverse()])).Append(($"{name}/{(sunk ? Base : Top)}", null, high));
         return new Rib(copy, name, corners, sides, KernelSolid.Closed(repeat.CommandId, faces));
     }
 
@@ -410,8 +540,12 @@ internal sealed class RaisedRibs
     private static string Millimetres(Rational length) => Invariant($"{length.ToDouble():0.######}");
 
     // The numbers of the copies as a short text: "ribs 0 to 12 and 15".
-    private static string Numbers(IEnumerable<int> copies)
+    private string Numbers(IEnumerable<int> copies)
     {
+        var (one, more) = ($"{_repeat.Shape} ", $"{_repeat.Shape}s ");
+        if (Second is not null)
+            return copies.Distinct().Order().Select(Label).ToList() is var labels ? (labels.Count == 1 ? one : more) + Few(labels) : "";
+
         List<(int From, int To)> runs = [];
         foreach (var copy in copies.Distinct().Order())
         {
@@ -422,6 +556,6 @@ internal sealed class RaisedRibs
         }
 
         var texts = runs.SelectMany(run => run.To > run.From + 1 ? new[] { $"{run.From} to {run.To}" } : Enumerable.Range(run.From, run.To - run.From + 1).Select(copy => $"{copy}")).ToList();
-        return (texts.Count == 1 && runs[0].From == runs[0].To ? "rib " : "ribs ") + (texts.Count == 1 ? texts[0] : $"{string.Join(", ", texts.SkipLast(1))} and {texts[^1]}");
+        return (texts.Count == 1 && runs[0].From == runs[0].To ? one : more) + (texts.Count == 1 ? texts[0] : $"{string.Join(", ", texts.SkipLast(1))} and {texts[^1]}");
     }
 }

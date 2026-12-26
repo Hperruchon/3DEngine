@@ -81,7 +81,7 @@ The current of a motion is not in it (S6.5). Its texts are not in the window yet
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 
-« Répéter » in the window makes and changes ribs on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. It repeats ribs only, no other shape. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
+« Répéter » in the window makes and changes ribs, grooves and holes on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. In a row, a hole is a long slot; in a grid, each shape is a square. There is no round hole and no pointed or round section. A hole goes through one flat wall. A square with a cut place is left out. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
 

@@ -1,13 +1,13 @@
 ---
 id: 0606
 title: The ribs of a row on a flat face
-status: Accepted
+status: Amended
 topic: Geometry, commands
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0316']
 enforced-by: Design.Tests/Repeat/RepeatShapeTests.cs
 notes: Rows B6.2 (TASK-1209) and B6.3 (TASK-1219). It adds two commands and changes no old project. No change of Design.Contracts.
 ---

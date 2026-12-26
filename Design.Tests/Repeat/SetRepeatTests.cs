@@ -261,7 +261,7 @@ public sealed class SetRepeatTests
 
         foreach (var (bad, text) in new (SetRepeatCommand, string)[]
         {
-            (set with { Shape = "groove" }, "'groove' is not known"), (set with { Section = "round" }, "'round' is not known"), (set with { Mode = "many" }, "'many' is not known"),
+            (set with { Shape = "tongue" }, "'tongue' is not known"), (set with { Section = "round" }, "'round' is not known"), (set with { Mode = "many" }, "'many' is not known"),
             (set with { Width = 0 }, "width"), (set with { Height = double.NaN }, "height"), (set with { Margin = -1 }, "margins"), (set with { MarginLow = -1 }, "margins"),
             (set with { MarginHigh = double.PositiveInfinity }, "margins"), (set with { Clearance = -0.5 }, "clearance"), (set with { DirectionZ = double.NaN }, "direction"),
             (set with { Mode = "count" }, "takes no pitch"), (set with { Mode = "count", Pitch = null, Count = 0 }, "at least 1"), (set with { Count = 4 }, "takes no count"),

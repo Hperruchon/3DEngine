@@ -50,7 +50,9 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi, ou l'enlever, sans défaire la suite | Fenêtre |
 | Enlever un trou, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
-| Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
+| Rangée de rainures ou de trous dans une face plate, avec la paroi qui reste sous une rainure (« Répéter ») | Fenêtre |
+| Grille de carrés sur une face plate, en relief, en creux ou à travers. Tu touches une copie pour l’enlever (« Répéter », « Grille ») | Fenêtre |
+| Changer une rangée ou une grille déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
