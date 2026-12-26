@@ -1,7 +1,7 @@
 ---
 id: 1691
 title: The window shows how a whole part bends and where it is loaded
-status: Active
+status: Done
 phase: S8.11
 opened: 2026-12-26
 depends-on: [1674]
@@ -22,7 +22,7 @@ writes:
     - Design.Tests/Mechanics/*.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/**
-    - eng/**
+    - eng/test-floor.txt
   forbid:
     - Design.Tests/Mechanics/Cases/**
     - Design.Contracts/**
@@ -49,5 +49,9 @@ A person sees how far a whole part bends, where it is loaded most, and what the 
 - 2026-12-26: the window has the card, the five colours, the bent shape and the slider. Pictures at three sizes are looked at.
 - 2026-12-26: the four failures of the gates are corrected; the free place beside a card is in the shared theme.
 
+## Outcome
+Status: Done · the commit that closes this task · v0.832
+
 ## Method
 Self-review: the stress is compared with the formula of a bar at the place that the answer names.
+Weakest: no real phone ran it, and no picture shows a part that is moved or turned.

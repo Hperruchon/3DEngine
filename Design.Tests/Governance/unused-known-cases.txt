@@ -116,7 +116,6 @@ Design.Mechanics.Solid.Grid.ThinnestBrick() : used by row S8.14
 Design.Mechanics.Solid.Grid.WallBehind(Design.Mechanics.Vector3D, Design.Mechanics.Vector3D, double) : used by row S8.14
 Design.Mechanics.Solid.HeldSolid.Holds(Design.Mechanics.Solid.Grid, Design.Mechanics.Solid.Spring[], double, double, int, Design.Mechanics.Solid.LayeredMaterial, System.Func<int, double[]>) : used by row S8.14
 Design.Mechanics.Solid.SolidQuestion.Springs() : used by row S8.14
-Design.Mechanics.Solid.HighestStress : used by row S8.11
 Design.Core.Mechanics.MachineInstant.Of(Design.Mechanics.Motion.LinkedParts, Design.Mechanics.Motion.StepResult, System.Collections.Generic.IEnumerable<Design.Mechanics.ForceRecord>) : used by row S8.14
 Design.Mechanics.Solid.Grid.Node(int, int, int) : used by row S8.14
 Design.Mechanics.Solid.GridStudy.Of(System.Collections.Generic.IReadOnlyList<Design.Mechanics.Solid.SolidQuestion>, int, Design.Mechanics.Solid.SolidFault?) : used by row S8.14
