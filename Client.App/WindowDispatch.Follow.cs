@@ -12,15 +12,20 @@ internal sealed partial class WindowDispatch
     // The part that the person had chosen when the tool opened.
     private Guid? _toFollow;
 
-    // Shift null: the follow starts here, where the part is now. Told: the window said that the part left.
-    private sealed record FollowedPart(object Session, Guid Body, Vector3? Shift, bool Told);
+    // Shift null: the follow starts here, where the part is now. Told: the window said that the part left. Lost: the way of the part when it left, which the camera
+    // still has.
+    private sealed record FollowedPart(object Session, Guid Body, Vector3? Shift, bool Told, Vector3 Lost = default);
 
     private Guid? FollowedLive => _followed is { } part && LiveOf(part.Body) is not null ? part.Body : null;
 
     private void SetFollowed(Guid? body) => _followed = body is { } part ? new(_host.Session, part, null, false) : null;
 
     // Each writer of the point that the camera looks at gives it for the part at rest.
-    private void WithFollowed() => Move(_followed?.Shift ?? default);
+    private void WithFollowed()
+    {
+        _followed = _followed is { } part ? part with { Lost = default } : null;
+        Move(_followed?.Shift ?? default);
+    }
 
     private void Move(Vector3 way)
         => Camera.Target = (Camera.Target.X + way.X, Camera.Target.Y + way.Y, Camera.Target.Z + way.Z);
@@ -37,15 +42,16 @@ internal sealed partial class WindowDispatch
         else if (LiveOf(part.Body) is not { } live)
         {
             // The part left: the camera stays where it is, and an undo that brings the part back continues the follow.
-            _followed = part with { Shift = default(Vector3), Told = true };
-            if (!part.Told)
-                _line.Text = WindowTexts.Say("camera-light.follow-gone");
+            if (part.Told)
+                return poses;
+            _followed = part with { Shift = default(Vector3), Told = true, Lost = part.Shift ?? default };
+            _line.Text = WindowTexts.Say("camera-light.follow-gone");
         }
         else
         {
             var way = Way(live, poses) ?? part.Shift ?? default;
-            Move(way - (part.Shift ?? way));
-            _followed = part with { Shift = way, Told = false };
+            Move(way - (part.Shift ?? way) - part.Lost);
+            _followed = part with { Shift = way, Told = false, Lost = default };
         }
 
         return poses;

@@ -77,8 +77,9 @@ internal sealed partial class WindowDispatch
             : new SetSavedViewCommand { CommandId = id, GroupId = Guid.NewGuid(), View = view };
         if (SendLid([command], kept is null ? "step.add-saved-view" : "step.set-saved-view") is { } refused)
             return refused;
+        var ended = kept is not null && _followed is not null && view.FollowsBodyId is null;
         Place(view with { Id = kept ?? id });
-        return null;
+        return ended ? WindowTexts.Say("camera-light.follow-ended", name) : null;
     }
 
     private void ShowView(Guid id)

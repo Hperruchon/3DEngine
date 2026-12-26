@@ -113,7 +113,8 @@ public sealed class CameraAndLightTests : IDisposable
         screen.Frames(3);
         Assert.InRange(Vector2.Distance(middle, Place(screen, body)), 0f, 2f);
 
-        // The part leaves: one sentence, and the view stays where it is. The part that an undo brings back is followed again.
+        // The part leaves in the middle of its way: one sentence, and the view stays where it is. The part that an undo brings back is at its place again.
+        Halfway(screen, body);
         var target = screen.Camera.Target;
         screen.Send(new RemoveBodyCommand { BodyId = body });
         screen.Frames(3);
@@ -124,8 +125,18 @@ public sealed class CameraAndLightTests : IDisposable
         Assert.Equal("", screen.Line.Text);
         screen.Do(new UndoAction());
         OrdersToolTests.Settle(screen);
+        bar.Go(0);
+        screen.Frames(3);
+        Assert.InRange(Vector3.Distance(Of(views[0].Target), new Vector3((float)screen.Camera.Target.X, (float)screen.Camera.Target.Y, (float)screen.Camera.Target.Z)), 0f, 0.01f);
         Halfway(screen, body);
         Assert.InRange(Vector2.Distance(middle, Place(screen, body)), 0f, 2f);
+
+        // A view that is replaced after its part left follows no part, and the window says it.
+        screen.Send(new RemoveBodyCommand { BodyId = body });
+        screen.Frames(3);
+        screen.Do(new KeepViewAction(views[0].Id, "Seule"));
+        Assert.Null(Views(screen)[0].FollowsBodyId);
+        Assert.StartsWith("La vue « Seule » ne suit plus de pièce", screen.Line.Text.Replace('\u00A0', ' '), StringComparison.Ordinal);
     });
 
     [VulkanImageFact]

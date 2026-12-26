@@ -40,6 +40,7 @@ A camera that turns with the part, and a part that a hand pulls.
 
 ## Progress
 - 2026-12-26: the field of the record, the line « Suivre » and the follow of the camera (ADR-0852).
+- 2026-12-26: the review accepted ADR-0852 with two low findings, both corrected: a part that comes back after it left on its way, and a view that is replaced without its part.
 
 ## Outcome
 Status: Active
