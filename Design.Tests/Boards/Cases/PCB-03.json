@@ -1,0 +1,23 @@
+{
+  "case": "PCB-03",
+  "title": "Copper to the edge of the board",
+  "source": "circuit-imprime, case 3; section 6",
+  "rows": ["S9.2", "S9.7"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },
+    { "name": "tracks, 0.5 wide", "value": "+5V (5, 11.27) (5, 14) (6, 15) (12, 15); LED_A (22.16, 15) (29, 15) (30, 14) (30, 11.27); GND (30, 8.73) (30, 6) (29, 5) (6, 5) (5, 6) (5, 8.73)", "unit": "mm" },
+    { "name": "smallest distance, maker sheet \"Prudent\"", "value": 0.3, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "smallest distance from copper to the edge", "unit": "mm", "value": 4, "tolerance": 1e-9, "sheet": "4.0", "how": "5 - 1.0, the left side of the pads of J1" },
+    { "name": "distance to the lower edge", "unit": "mm", "value": 4.75, "tolerance": 1e-9, "added": true, "how": "5 - 0.25, the GND track" },
+    { "name": "distance to the upper edge", "unit": "mm", "value": 4.15, "tolerance": 1e-9, "added": true, "how": "20 - 15 - 0.85, the pads of R1" },
+    { "name": "distance to the right edge", "unit": "mm", "value": 9.05, "tolerance": 1e-9, "added": true, "how": "40 - 30 - 0.95, the pads of D1" },
+    { "name": "copper to the edge", "verdict": "good", "how": "4.0 >= 0.30" }
+  ],
+  "plantedErrors": [
+    { "error": "The distance starts at the centre of the pad.", "name": "smallest distance from copper to the edge", "unit": "mm", "value": 5 }
+  ]
+}

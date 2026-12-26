@@ -1,0 +1,30 @@
+{
+  "case": "PCB-23",
+  "title": "A result that is out of date",
+  "source": "circuit-imprime, case 23; section 4, results",
+  "rows": ["S9.7", "S9.13", "S9.19"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "first result", "value": "good" },
+    { "name": "inputs of the fingerprint", "value": "board, footprints, list of the connections, maker sheet, currents, air, parts of the box that the height check used" }
+  ],
+  "answers": [
+    { "name": "the box is 0.1 mm lower", "property": "stale", "how": "the fingerprint changes" },
+    { "name": "a current changes", "property": "stale", "how": "the fingerprint changes" },
+    { "name": "the air changes", "property": "stale", "how": "the fingerprint changes" },
+    { "name": "the maker sheet changes", "property": "stale", "how": "the fingerprint changes" },
+    { "name": "a footprint changes", "property": "stale", "how": "the fingerprint changes" },
+    { "name": "a connection changes", "property": "stale", "how": "the fingerprint changes" },
+    { "name": "the change is undone: fingerprint", "property": "equal", "how": "the same inputs" },
+    { "name": "the change is undone: answer", "verdict": "good", "how": "the first result is valid again" },
+    { "name": "stale result: pack before the button", "property": "absent", "how": "the app shows the list first" },
+    { "name": "stale result: word in the name of the pack after the button", "property": "REFUSE", "how": "section 8" }
+  ],
+  "plantedErrors": [
+    { "error": "The maker sheet is not in the fingerprint.", "name": "the maker sheet changes", "property": "valid" },
+    { "error": "An undo gives a new fingerprint.", "name": "the change is undone: fingerprint", "property": "different" }
+  ],
+  "readings": [
+    "\"stale\" is the name of the registry (6) for « périmé ». S9.7 checks the current, the air and the maker sheet. S9.13 checks the box, and S9.19 the pack."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "case": "PCB-07",
+  "title": "Current of the LED",
+  "source": "circuit-imprime, case 7; section 6, track heat",
+  "rows": ["S9.8"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "supply", "value": "5, from 4.75 to 5.25", "unit": "V" },
+    { "name": "resistor", "value": "330, from 313.5 to 346.5", "unit": "ohm" },
+    { "name": "LED", "value": "2.0, from 1.8 to 2.2: a set value", "unit": "V" },
+    { "name": "track", "value": "0.5 wide, 0.035 thick", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "current", "unit": "mA", "value": 9.09090909091, "tolerance": 0.01, "sheet": "9.09", "how": "(5 - 2.0) / 330" },
+    { "name": "current, low", "unit": "mA", "value": 7.35930735931, "tolerance": 0.01, "sheet": "7.36", "how": "(4.75 - 2.2) / 346.5" },
+    { "name": "current, high", "unit": "mA", "value": 11.004784689, "tolerance": 0.01, "sheet": "11.01", "how": "(5.25 - 1.8) / 313.5" },
+    { "name": "heat in the resistor", "unit": "mW", "value": 27.2727272727, "tolerance": 0.1, "sheet": "27.3", "how": "3.0^2 / 330" },
+    { "name": "heat in the resistor, low", "unit": "mW", "value": 18.7662337662, "tolerance": 0.1, "sheet": "18.8", "how": "2.55^2 / 346.5" },
+    { "name": "heat in the resistor, high", "unit": "mW", "value": 37.966507177, "tolerance": 0.1, "sheet": "38.0", "how": "3.45^2 / 313.5" },
+    { "name": "heat of the track at the high current, high", "unit": "K", "value": 0.00120518225332, "tolerance": 0.0001, "added": true, "how": "1.3 x the formula of case 12, with 0.4 mm and 0.030 mm: below 0.01" },
+    { "name": "heat of the track", "verdict": "good", "how": "below 10 degrees" },
+    { "name": "LED reversed: current", "unit": "mA", "value": 0, "tolerance": 0, "sheet": "0", "how": "no current in reverse" }
+  ],
+  "plantedErrors": [
+    { "error": "The voltage of the LED is forgotten.", "name": "current", "unit": "mA", "value": 15.1515151515 },
+    { "error": "The LED conducts in reverse.", "name": "LED reversed: current", "unit": "mA", "value": 9.09090909091 },
+    { "error": "The low current takes the low voltage of the LED.", "name": "current, low", "unit": "mA", "value": 8.51370851371 }
+  ],
+  "readings": [
+    "The high current is 11.0048 mA. The sheet shows 11.01, which is the rounding to the careful side."
+  ]
+}

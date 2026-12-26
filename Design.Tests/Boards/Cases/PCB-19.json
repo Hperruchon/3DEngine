@@ -1,0 +1,30 @@
+{
+  "case": "PCB-19",
+  "title": "Footprint of the motor driver, HSOP-8",
+  "source": "circuit-imprime, case 19; section 5, DRV8871",
+  "rows": ["S9.3"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "pads", "value": "1.55 x 0.6, pitch 1.27, rows 5.4 apart from centre to centre", "unit": "mm" },
+    { "name": "heat pad", "value": "copper 2.95 x 4.9, mask 2.71 x 3.40", "unit": "mm" },
+    { "name": "mask opening of a pad", "value": "pad + 0.05 on each side", "unit": "mm" },
+    { "name": "limits", "value": "gap 0.30, mask bridge 0.10", "unit": "mm" },
+    { "name": "pins", "value": "1 GND, 2 IN2, 3 IN1, 4 ILIM, 5 VM, 6 OUT1, 7 PGND, 8 OUT2, heat pad GND" }
+  ],
+  "answers": [
+    { "name": "gap from pad to pad", "unit": "mm", "value": 0.67, "tolerance": 1e-9, "sheet": "0.670", "how": "1.27 - 0.6" },
+    { "name": "gap from pad to heat pad", "unit": "mm", "value": 0.45, "tolerance": 1e-9, "sheet": "0.450", "how": "5.4 / 2 - 1.55 / 2 - 2.95 / 2" },
+    { "name": "mask bridge between two pads", "unit": "mm", "value": 0.57, "tolerance": 1e-9, "sheet": "0.570", "how": "0.67 - 2 x 0.05" },
+    { "name": "mask bridge from pad to heat pad", "unit": "mm", "value": 0.52, "tolerance": 1e-9, "added": true, "how": "5.4 / 2 - 1.55 / 2 - 0.05 - 2.71 / 2" },
+    { "name": "the gaps and the bridge", "verdict": "good", "how": "0.45 >= 0.30 and 0.52 >= 0.10" },
+    { "name": "role of pin 2", "property": "IN2", "how": "sheet of the maker" },
+    { "name": "role of pin 3", "property": "IN1", "how": "sheet of the maker" }
+  ],
+  "plantedErrors": [
+    { "error": "IN1 and IN2 are exchanged.", "name": "role of pin 2", "property": "IN1" },
+    { "error": "The rows are measured from outside to outside.", "name": "gap from pad to heat pad", "unit": "mm", "value": -0.325 }
+  ],
+  "readings": [
+    "The pads and the pins come from the design sheet, which names SLVSCY9B. This row did not open the sheet of the maker again: a fresh agent compares the footprint with it in S9.3."
+  ]
+}

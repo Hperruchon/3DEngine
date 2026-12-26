@@ -1,0 +1,28 @@
+{
+  "case": "PCB-01",
+  "title": "Gap between two pads",
+  "source": "circuit-imprime, case 1; section 3, one shape type",
+  "rows": ["S9.2", "S9.7"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },
+    { "name": "tracks, 0.5 wide", "value": "+5V (5, 11.27) (5, 14) (6, 15) (12, 15); LED_A (22.16, 15) (29, 15) (30, 14) (30, 11.27); GND (30, 8.73) (30, 6) (29, 5) (6, 5) (5, 6) (5, 8.73)", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "smallest gap of the board, at J1", "unit": "mm", "value": 0.54, "tolerance": 1e-9, "sheet": "0.540", "how": "(11.27 - 8.73) - 1.0 - 1.0" },
+    { "name": "gap of the pads of D1", "unit": "mm", "value": 0.64, "tolerance": 1e-9, "sheet": "0.640", "how": "2.54 - 0.95 - 0.95" },
+    { "name": "next gap of the board", "unit": "mm", "value": 1.29, "tolerance": 1e-9, "sheet": "1.290", "how": "2.54 - 1.0 - 0.25: the end of the GND track at J1.2 against the pad J1.1, and the end of the +5V track against J1.2" },
+    { "name": "J1, gap of 0.540000 asked", "verdict": "good", "how": "whole numbers: equal is enough" },
+    { "name": "J1, gap of 0.540001 asked", "verdict": "refused", "how": "whole numbers: 0.000001 mm is missing" }
+  ],
+  "plantedErrors": [
+    { "error": "The radius is used as the diameter.", "name": "smallest gap of the board, at J1", "unit": "mm", "value": 1.54 },
+    { "error": "The gap of one net is counted: J1.1 and its own track.", "name": "smallest gap of the board, at J1", "unit": "mm", "value": -1.25 },
+    { "error": "The comparison has a tolerance of 0.000001 mm.", "name": "J1, gap of 0.540001 asked", "verdict": "good" }
+  ],
+  "readings": [
+    "The registry (11.5) accepts a length that misses its limit by 0.000001 mm. A gap in copper is exact: section 3 of the sheet and this case win, because they give fewer \"good\".",
+    "A gap is the exact decimal number. A program that gives it as a double can differ in the last digit: compare after a rounding to 0.000001 mm."
+  ]
+}

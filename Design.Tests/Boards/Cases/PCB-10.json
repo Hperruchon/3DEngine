@@ -1,0 +1,34 @@
+{
+  "case": "PCB-10",
+  "title": "Height of the board in the box",
+  "source": "circuit-imprime, case 10; section 6, height",
+  "rows": ["S9.13"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "height inside the box", "value": 20, "unit": "mm" },
+    { "name": "posts", "value": 5, "unit": "mm" },
+    { "name": "board", "value": "1.6, from 1.44 to 1.76", "unit": "mm" },
+    { "name": "highest part above the board", "value": "11.0, then 13.5, then 14", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "part of 11: free height", "unit": "mm", "value": 2.4, "tolerance": 0.000001, "sheet": "2.40", "how": "20 - 5 - 1.6 - 11" },
+    { "name": "part of 11: free height, low", "unit": "mm", "value": 2.24, "tolerance": 0.000001, "sheet": "2.24", "how": "the board is 1.76 thick" },
+    { "name": "part of 11: free height, high", "unit": "mm", "value": 2.56, "tolerance": 0.000001, "sheet": "2.56", "how": "the board is 1.44 thick" },
+    { "name": "part of 11: answer", "verdict": "good", "how": "the low value is above 0" },
+    { "name": "part of 13.5: free height", "unit": "mm", "value": -0.1, "tolerance": 0.000001, "added": true, "how": "20 - 5 - 1.6 - 13.5" },
+    { "name": "part of 13.5: free height, low", "unit": "mm", "value": -0.26, "tolerance": 0.000001, "sheet": "-0.26", "how": "the board is 1.76 thick" },
+    { "name": "part of 13.5: free height, high", "unit": "mm", "value": 0.06, "tolerance": 0.000001, "sheet": "0.06", "how": "the board is 1.44 thick" },
+    { "name": "part of 13.5: answer", "verdict": "depends", "place": "the thickness of the board", "how": "the thickness of the board decides" },
+    { "name": "part of 14: free height", "unit": "mm", "value": -0.6, "tolerance": 0.000001, "added": true, "how": "20 - 5 - 1.6 - 14" },
+    { "name": "part of 14: free height, low", "unit": "mm", "value": -0.76, "tolerance": 0.000001, "sheet": "-0.76", "how": "the board is 1.76 thick" },
+    { "name": "part of 14: free height, high", "unit": "mm", "value": -0.44, "tolerance": 0.000001, "sheet": "-0.44", "how": "the board is 1.44 thick" },
+    { "name": "part of 14: answer", "verdict": "refused", "how": "the high value is below 0" }
+  ],
+  "plantedErrors": [
+    { "error": "The thickness of the board is forgotten.", "name": "part of 11: free height", "unit": "mm", "value": 4 },
+    { "error": "Only the usual thickness is used.", "name": "part of 13.5: answer", "verdict": "refused" }
+  ],
+  "readings": [
+    "The heights of the box and of the posts have no error here, as in the sheet. S9.13 adds their errors from the way that the box is made."
+  ]
+}

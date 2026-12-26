@@ -1,0 +1,39 @@
+{
+  "case": "PCB-26",
+  "title": "Gap for a voltage",
+  "source": "circuit-imprime, case 26; section 6, gap between nets",
+  "rows": ["S9.7", "S10.4"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "table of the gaps", "value": "0.13 up to 15 V; 0.25 above 15 V, up to 30 V", "unit": "mm" },
+    { "name": "state of the table", "value": "unconfirmed: one copy" },
+    { "name": "gap of the maker, state \"sheet\"", "value": 0.15, "unit": "mm" },
+    { "name": "made-up table", "value": "the same numbers, with the state \"standard\"" }
+  ],
+  "answers": [
+    { "name": "24 V, gap of 0.20", "verdict": "not-verified", "sentence": "Distance pour cette tension : une seule source", "how": "the table decides, and it has one source" },
+    { "name": "24 V, gap of 0.14", "verdict": "refused", "how": "smaller than the gap of the maker, state \"sheet\"" },
+    { "name": "24 V, gap of 0.25", "verdict": "not-verified", "sentence": "Distance pour cette tension : une seule source", "how": "the same as for 0.20" },
+    { "name": "12 V: gap that decides", "unit": "mm", "value": 0.15, "tolerance": 1e-9, "sheet": "0.15", "how": "the maker, larger than 0.13" },
+    { "name": "12 V, gap of 0.15", "verdict": "good", "how": "the gap of the maker, state \"sheet\"" },
+    { "name": "12 V, gap of 0.14", "verdict": "refused", "how": "smaller than the gap of the maker" },
+    { "name": "made-up table, 24 V, gap of 0.20", "verdict": "refused", "how": "0.20 < 0.25" },
+    { "name": "made-up table, 24 V, gap of 0.25", "verdict": "good", "how": "exactly the limit" },
+    { "name": "made-up table alone, 12 V, gap of 0.13", "verdict": "good", "how": "exactly the limit of the table" },
+    { "name": "gap of the table at 15.5 V", "unit": "mm", "value": 0.25, "tolerance": 1e-9, "added": true, "how": "above 15 V: the larger gap" },
+    { "name": "net of 30 V, a track", "property": "accepted", "how": "the limit is \"above 30 V\"" },
+    { "name": "net of 31 V, a track", "property": "E-BOARD-VOLTAGE", "how": "above 30 V" }
+  ],
+  "plantedErrors": [
+    { "error": "0.13 is used up to 30 V.", "name": "gap of the table at 15.5 V", "unit": "mm", "value": 0.13 },
+    { "error": "0.13 is used up to 30 V.", "name": "made-up table, 24 V, gap of 0.20", "verdict": "good" },
+    { "error": "A table of state \"unconfirmed\" gives \"good\".", "name": "24 V, gap of 0.25", "verdict": "good" },
+    { "error": "The limit of 30 V is forgotten.", "name": "net of 31 V, a track", "property": "accepted" }
+  ],
+  "readings": [
+    "The sheet gives \"to 15 V\" and \"from 16 to 30 V\". Between 15 and 16 V the larger gap counts, because it gives fewer \"good\".",
+    "These lines are the line `voltage` of the check. The gap that the board asks (0.30 mm if nothing is chosen) is another line, and it also decides.",
+    "A gap below the one of the maker is refused at each voltage: the maker sheet has the state \"sheet\". The table of the voltage can only make the word worse.",
+    "The voltage is the highest one between the two nets, with the high side of the supply."
+  ]
+}

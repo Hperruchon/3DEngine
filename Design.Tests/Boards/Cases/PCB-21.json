@@ -1,0 +1,41 @@
+{
+  "case": "PCB-21",
+  "title": "Go to KiCad and return",
+  "source": "circuit-imprime, case 21; section 9",
+  "rows": ["S9.14", "S10.7"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },
+    { "name": "tracks, 0.5 wide", "value": "+5V (5, 11.27) (5, 14) (6, 15) (12, 15); LED_A (22.16, 15) (29, 15) (30, 14) (30, 11.27); GND (30, 8.73) (30, 6) (29, 5) (6, 5) (5, 6) (5, 8.73)", "unit": "mm" },
+    { "name": "place in the file", "value": "x + 100, 100 - y", "unit": "mm" },
+    { "name": "versions that are read", "value": "20241229 and 20260206" },
+    { "name": "limits of a file", "value": "16 MiB and 64 levels of brackets" }
+  ],
+  "answers": [
+    { "name": "J1.1 in the file, x", "unit": "mm", "value": 105, "tolerance": 1e-9, "sheet": "105", "how": "5 + 100" },
+    { "name": "J1.1 in the file, y", "unit": "mm", "value": 88.73, "tolerance": 1e-9, "sheet": "88.73", "how": "100 - 11.27" },
+    { "name": "written, then read: differences", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "the same board" },
+    { "name": "J1 moved by 1 mm in the file: differences", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "one part" },
+    { "name": "pins of J1 exchanged: differences", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "one part" },
+    { "name": "outline 41 mm wide: proposals", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "one outline" },
+    { "name": "outline 41 mm wide: changes of the project", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "nothing is applied without the person" },
+    { "name": "version 20241229", "property": "read", "how": "KiCad 9" },
+    { "name": "version 20260206", "property": "read", "how": "KiCad 10" },
+    { "name": "version 20990101", "property": "E-KICAD-VERSION", "how": "not one of the two versions" },
+    { "name": "version 20251028", "property": "E-KICAD-VERSION", "how": "a test version between the two" },
+    { "name": "file of one byte more than 16 MiB", "property": "E-KICAD-READ", "how": "above the limit" },
+    { "name": "file with 65 levels", "property": "E-KICAD-READ", "how": "above the limit" },
+    { "name": "nets by number and name, and by name only", "property": "read", "how": "KiCad 9 and 10" },
+    { "name": "identities at a second export", "property": "equal", "how": "they are the ones of the project" }
+  ],
+  "plantedErrors": [
+    { "error": "y is not reversed.", "name": "J1.1 in the file, y", "unit": "mm", "value": 111.27 },
+    { "error": "New identities at each export.", "name": "identities at a second export", "property": "different" },
+    { "error": "A version between the two is read.", "name": "version 20251028", "property": "read" }
+  ],
+  "readings": [
+    "The sheet gives no code for a file that is too large or too deep. The registry has two codes for KiCad, and E-KICAD-READ is the one that fits.",
+    "The row S9.14 checks the place in the file and the identities. The row S10.7 checks the rest."
+  ]
+}

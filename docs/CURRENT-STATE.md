@@ -2061,3 +2061,17 @@ The solver lets the contacts come in one at a time when its loop fails, and a th
 Proofs, on Windows only: 19 motions against MuJoCo inside 5 %, 150 throws (GND-41), and a search for second answers.
 Open: a flat face that slides and turns (R-0709), and two stops in turn (R-0702), which has another cause.
 New tests: 11. New diagnostic codes: none. Open entries: R-0709. Open findings: none.
+
+## v0.814 — The answers of the printed board with one layer exist before their code (S9.0, TASK-0830)
+
+22 files in `Design.Tests/Boards/Cases/` hold the cases 1 to 14, 19, 21 to 26 and 33 of `circuit-imprime`: gaps, joints, holes, heat of a track, files for the maker and KiCad. No code uses them yet: S9.2 is the first row that does.
+
+A second agent calculated them again with its own program: 145 of 145 numbers, 49 of 51 words and each planted error agree. It found no false "good". Its twelve findings are corrected: for example, a missing connection had no word, and a current did not say that it is exact.
+Two choices: between 15 and 16 V the larger gap (0.25 mm) counts, and a gap in copper has no tolerance, not even 0.000001 mm.
+
+Corrected in the sheet: the example of case 24 is 10 mm, not 20 mm, and the planted "+ 0.08" of case 8 shows on the LED only.
+`done.json` did not have the row S5.14, which is merged since v0.802. It has it now.
+
+Not verified: no KiCad ran, so the names of its faults come from the sheet, and nobody knows here if it checks the ring of a bare hole (S9.15). No maker read a file. The sheet of the DRV8871 was not opened again (S9.3).
+The runs 51949588067 and 51955966314 of `main` are red only because GitHub gave no macOS runner. Each other job is green, and the comparison between the systems did not run.
+New tests: 0. New diagnostic codes: none. Open findings: none.
