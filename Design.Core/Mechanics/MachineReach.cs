@@ -1,9 +1,11 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
+using Design.Core.Exact;
 using Design.Core.Queries;
 using Design.Kernel;
 using Design.Mechanics;
+using Design.Mechanics.Air;
 using Design.Mechanics.Ground;
 
 namespace Design.Core.Mechanics;
@@ -25,8 +27,29 @@ internal sealed record MachineReach(Vector3D Centre, Vector3D Joint, double Arm)
     // The box of the body at its place, or null when no shape gives one.
     public static (Vector3D Low, Vector3D High)? BoxOf(Document document, IGeometryBackend backend, BodyRecord body)
     {
-        if (body.Fault is not null || CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is not { } part)
+        return PartOf(document, backend, body) is { } part ? BoxOf(part) : null;
+    }
+
+    // The shape for the high estimate of the air, or null when no shape gives one. The facets of a curve are inside it, so its surface gets more, as its box does.
+    public static AirShape? AirOf(Document document, IGeometryBackend backend, BodyRecord body)
+    {
+        if (PartOf(document, backend, body) is not { } part || BoxOf(part) is not { } box)
             return null;
+        var surface = part.Solid is { } solid ? LengthTolerance.Area(solid) * (MeasureTarget.HasCurve(solid) ? 1 + 2 * ForFacets : 1) : AreaOf(part.Mesh!);
+        return surface > 0 && double.IsFinite(surface) ? new(surface * 1e-6, Corners(box)) : null;
+    }
+
+    private static double AreaOf(Tessellation mesh)
+    {
+        return mesh.Indices.Chunk(3).Sum(facet => (Point(facet[1]) - Point(facet[0])).Cross(Point(facet[2]) - Point(facet[0])).Length() / 2);
+        Vector3D Point(uint at) => new(mesh.Positions[3 * at], mesh.Positions[3 * at + 1], mesh.Positions[3 * at + 2]);
+    }
+
+    private static CheckInterferenceQueryHandler.Part? PartOf(Document document, IGeometryBackend backend, BodyRecord body)
+        => body.Fault is null ? CheckInterferenceQueryHandler.Prepare(document, backend, body).Part : null;
+
+    private static (Vector3D Low, Vector3D High)? BoxOf(CheckInterferenceQueryHandler.Part part)
+    {
         if (part.Solid is { } solid)
         {
             var (least, most) = CheckInterferenceQueryHandler.BoxOf(solid);

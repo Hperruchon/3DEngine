@@ -38,6 +38,7 @@ internal static partial class MotionCard
         ("the stepper turns faster", "motion.why-steps"),
         ("the motor does not follow its order", "motion.why-weak"),
         ("the motor is late on the way", "motion.why-late"),
+        ("the high estimate of the air", "motion.why-air"),
         ("the motor gives more than its sheet permits", "motion.why-long"),
         ("a value is only supposed", "motion.why-supposed"),
         ("the play of the gears", "motion.why-play"),
@@ -98,6 +99,7 @@ internal static partial class MotionCard
     private static readonly (string Start, string Text)[] Left =
     [
         ("the wires", "motion.left-wires"), ("the plugs", "motion.left-wires"), ("the contact of the floor", "motion.left-floor"), ("a pause between two motions", "motion.left-pause"),
+        ("the air (its high estimate", "motion.left-air-small"), ("the air", "motion.left-air"),
     ];
 
     internal static string Title(SessionMotion motion, WindowTexts texts)

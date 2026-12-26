@@ -194,6 +194,44 @@ public sealed class LinkedParts
         };
     }
 
+    // A joint, with the direction of its value in the world.
+    internal (LinkedJoint Joint, Vector3D Axis) JointAt(ReadOnlySpan<BodyMotion> bodies, int index)
+        => (joints[index], bodies[joints[index].Parent].Turn * (joints[index].InParent.Turn * Axis));
+
+    // The effort that the weight of all the parts gives to each joint.
+    internal double[] WeightOnJoints(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var efforts = new double[joints.Length];
+        for (var part = 0; part < parts.Length; part++)
+        {
+            foreach (var (joint, column) in Columns(bodies, part, bodies[part].Position + bodies[part].Turn * parts[part].Mass.Centre).Index())
+                efforts[joint] += column.Velocity.Dot(gravity) * parts[part].Mass.Mass;
+        }
+
+        return efforts;
+    }
+
+    // The acceleration of the origin of each part, and that of its turn, when each joint keeps its speed and the held part stands still.
+    internal (Vector3D Origin, Vector3D Turn)[] SpeedAccelerations(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var all = new (Vector3D Origin, Vector3D Turn)[parts.Length];
+        foreach (var (index, near, far) in order)
+        {
+            var ((origin, turn), from, to) = (all[near], bodies[near], bodies[far]);
+
+            // The point of the near part where the joint gives the motion to the far part: the axis of a pivot, or the place of the far part on a slider.
+            var parent = bodies[joints[index].Parent];
+            var joint = joints[index].Kind == JointKind.Slider ? to.Position : parent.Position + parent.Turn * joints[index].InParent.Position;
+            var (arm, back) = (joint - from.Position, to.Position - joint);
+            var slide = joints[index].Kind == JointKind.Slider ? to.Velocity - from.Velocity - from.TurnRate.Cross(arm) : default;
+            var farTurn = turn + from.TurnRate.Cross(to.TurnRate - from.TurnRate);
+            all[far] = (origin + turn.Cross(arm) + from.TurnRate.Cross(from.TurnRate.Cross(arm)) + from.TurnRate.Cross(slide) * 2
+                + farTurn.Cross(back) + to.TurnRate.Cross(to.TurnRate.Cross(back)), farTurn);
+        }
+
+        return all;
+    }
+
     // The mass that the joints feel (3.6): the effort of a joint for the acceleration 1 of another one. Each joint moves the parts that it carries as one
     // body. A fixed joint moves nothing, so its row and its column are 0.
     public double[,] MassMatrix(ReadOnlySpan<BodyMotion> bodies) => MassMatrix(bodies, null);

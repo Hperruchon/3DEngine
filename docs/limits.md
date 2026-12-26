@@ -59,7 +59,7 @@ It makes one motion for a project that has none. It shows and changes each other
 A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).
 The drawing plays at most 1000 orders with their repeats.
 
-`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper with no curve or faster than its curve, and a sheet with no rated effort. It does not count the resonance of a stepper. A stepper has no word on a floor, in `CheckStance` and in its circuit (ADR-0412). It does not count the air (S3.11), the heat, the
+`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper with no curve or faster than its curve, and a sheet with no rated effort. It does not count the resonance of a stepper. A stepper has no word on a floor, in `CheckStance` and in its circuit (ADR-0412). It counts the air with a high estimate only (S3.11, ADR-0853): still air, no wing, no propeller, no two parts very near. The estimate uses the speeds of each moment and the largest acceleration of the orders. It does not calculate the push of the air on a whole machine on a floor, and the card then names « air » as not counted. It does not count the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
 The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuses, the heat of the wires and the time of
 the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
@@ -274,7 +274,7 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
 | Saved views | Opened by the go of 2026-12-24: a view that the person saves goes into the project, with its light (ADR-0317). A view follows one part while a motion plays or when a wire moves with it, not while a hand pulls the part (ADR-0852). | Judgement |
 | Turned shapes: the revolve of a sketch | The estimate is 40 to 65 evenings (row K7). No box and no tool needs it now. | At the end of the boxes and the tools |
 | STEP import | An imported file is often not valid, and an exact import needs shape healing. Shape healing is 93,110 lines in OCCT. | At the start of the machines |
-| Calculation of air | No printed box needs it. The design takes it into account: a force from the air must be able to enter later with no rewrite. | At the start of the drones |
+| Calculation of air | No printed box needs it. `CheckMotion` has a high estimate only (S3.11). The design takes it into account: a force from the air must be able to enter later with no rewrite. | At the start of the drones |
 | Chemistry and the data of living things | They have no dataset and no workflow now. | At the start of the human body |
 | Installation by other people | The app must first make one machine for the owner. | After the first machine |
 | Work by several persons at the same time, and their presence | One person works on one project. | Only if the owner needs it |

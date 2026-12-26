@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Mechanics;
+using Design.Mechanics.Air;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
 using Design.Values;
@@ -48,7 +49,11 @@ internal sealed record Machine(
 
 // A mass that is not known is null. The ground and a body that does not count in the mass have the mass 0. Low is also 0 when no low side is known. A finding names each such body, and each body
 // that has no typical mass.
-internal sealed record MachinePart(Guid? BodyId, BodyMass? Low, BodyMass? Value, BodyMass? High, ValueState Status, bool Moves);
+internal sealed record MachinePart(Guid? BodyId, BodyMass? Low, BodyMass? Value, BodyMass? High, ValueState Status, bool Moves)
+{
+    // The shape for the high estimate of the air. Null: the part does not move, or nobody knows its shape.
+    public AirShape? Air { get; init; }
+}
 
 // The joint at the same place of the list that LinkedParts takes. JointId is null for the hold of a held body. Now, Low and High are in rad or in m, and Low and High are infinite
 // with no stop. The record of a pivot keeps no full turn, so the reader chooses it: the stops hold 0 when a turn of them does, else Low is above -180 and at most 180 degrees. Now is between

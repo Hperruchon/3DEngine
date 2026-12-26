@@ -40,6 +40,11 @@ internal static class MotionInputs
             Flag(body.HasFault);
             Flag(body.Moves);
             Maybe(body.Mass, Mass);
+            Maybe(body.Air, air =>
+            {
+                key.Add(air!.Surface);
+                List(air.Corners, Vector);
+            });
         });
         List(reading.Joints, joint =>
         {

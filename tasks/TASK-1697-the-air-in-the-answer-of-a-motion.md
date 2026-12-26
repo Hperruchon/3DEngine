@@ -1,0 +1,59 @@
+---
+id: 1697
+title: The card of a motion names the air, and the air can take away the word "good"
+status: Active
+phase: S3.11
+opened: 2026-12-26
+depends-on: [1693]
+governed-by: [0801, 0815, 0824, 0853]
+writes:
+  create:
+    - Design.Mechanics/Air/**
+    - Design.Tests/Mechanics/AirTests.cs
+    - docs/adr/0853-the-air-of-a-motion-has-a-high-estimate.md
+    - tasks/TASK-1697-the-air-in-the-answer-of-a-motion.md
+  modify:
+    - Client.App/MotionCard.cs
+    - Client.App/Texts/**
+    - Design.Core/Mechanics/**
+    - Design.Core/Queries/CheckMotionQueryHandler.cs
+    - Design.Mechanics/Motion/LinkedParts.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Mechanics/MotionInputsTests.cs
+    - docs/**
+    - eng/**
+  forbid:
+    - Design.Contracts/**
+---
+
+## Goal
+
+The card of a motion names the air as not counted, with a high estimate of its force. If that force can change the answer,
+the word is "it depends".
+
+## Scope (in)
+
+The high estimate of the force, its effort on the joints, the comparison in `CheckMotion`, and the item of the card.
+
+## Scope (out)
+
+A real calculation of the air, a wing, a propeller, and the push on a whole machine on a floor.
+
+## Acceptance criteria
+
+- [x] The numbers of AIR-01 and AIR-13 come from the case files and agree.
+- [x] A second way (finite differences on 60 random trees) shows that the four pushes are high enough.
+- [x] A motor whose "good" the air can change gets "it depends". A stronger motor keeps "good".
+
+## Progress
+
+- 2026-12-26: the code, the tests and the documents are complete. The review starts.
+
+## Outcome
+
+Not closed.
+
+## Method
+
+Self-review: two planted faults (the comparison of the air, the acceleration of the orders) made three tests fail.
+Weakest: the acceleration. A late motor, or a wheel with a speed order at its start, can accelerate more than its order.

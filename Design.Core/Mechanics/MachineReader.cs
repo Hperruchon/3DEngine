@@ -87,7 +87,8 @@ internal static class MachineReader
             find(near.Count == 0 ? MachineWords.StandsStill : MachineWords.CanTouch, near.Count == 0 ? Verdict.Good : Verdict.NotVerified, [body, .. near]);
         }
 
-        var bodies = tree.Bodies.Select(id => new MachineBody(id, live[id].Fault is not null, Moves(id), CountsInTheMass(live[id]) ? GetInertiaQueryHandler.Read(document, backend, live[id]) : null));
+        var bodies = tree.Bodies.Select(id => new MachineBody(id, live[id].Fault is not null, Moves(id), CountsInTheMass(live[id]) ? GetInertiaQueryHandler.Read(document, backend, live[id]) : null,
+            Moves(id) ? MachineReach.AirOf(document, backend, live[id]) : null));
         return new(motion, held, [.. bodies], tree.Joints, weight, drives.Motors, drives.Springs, drives.Transmissions, floor, contacts, findings);
     }
 

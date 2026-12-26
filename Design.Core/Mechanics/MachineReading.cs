@@ -3,6 +3,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Mechanics;
 using Design.Core.Queries;
 using Design.Mechanics;
+using Design.Mechanics.Air;
 using Design.Mechanics.Motion;
 using Design.Values;
 
@@ -48,14 +49,14 @@ internal sealed record MachineReading(
 
     private static MachinePart Part(MachineBody body, QueryHandlerResult? answer, Find find)
     {
-        var (id, hasFault, moves, _) = body;
+        var (id, hasFault, moves, _, air) = body;
         if (hasFault)
             find(MachineWords.ShapeFault, Verdict.NotVerified, [id]);
         if (answer is null)
         {
             // The part moves with no mass, and it can have one.
             find(MachineWords.NotCounted, moves ? Verdict.Depends : Verdict.Good, [id]);
-            return new(id, default(BodyMass), default(BodyMass), default(BodyMass), ValueState.Standard, moves);
+            return new(id, default(BodyMass), default(BodyMass), default(BodyMass), ValueState.Standard, moves) { Air = air };
         }
 
         var info = (InertiaInfo)answer.Result!;
@@ -65,7 +66,7 @@ internal sealed record MachineReading(
             find(MachineWords.NoMass, Verdict.NotVerified, [id], info.Reasons);
         else if (info.Reasons.Count > 0 || value is null)
             find(MachineWords.MassNotSure, Verdict.Depends, [id], [.. info.Reasons, .. value is null ? new[] { NoTypicalMass } : []]);
-        return new(id, low, value, high, status, moves);
+        return new(id, low, value, high, status, moves) { Air = air };
 
         BodyMass? Mass(double? grams, InertiaMatrix? inertia)
             => grams is { } known && inertia is { } about && info.Centre is { } centre
@@ -76,4 +77,4 @@ internal sealed record MachineReading(
 }
 
 // A body of the tree. Mass is null for a body that does not count in the mass because of its role.
-internal sealed record MachineBody(Guid Id, bool HasFault, bool Moves, GetInertiaQueryHandler.Inputs? Mass);
+internal sealed record MachineBody(Guid Id, bool HasFault, bool Moves, GetInertiaQueryHandler.Inputs? Mass, AirShape? Air);
