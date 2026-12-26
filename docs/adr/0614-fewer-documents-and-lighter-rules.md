@@ -1,13 +1,13 @@
 ---
 id: 0614
 title: The plan has fewer documents, and only a few changes need another agent or a planted fault
-status: Accepted
+status: Amended
 topic: Process, run
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0288', '0290']
-amended-by: []
+amended-by: ['0824']
 enforced-by: Design.Tests/Governance/CodebaseReviewGateTests.cs
 ---
 
@@ -39,3 +39,4 @@ is paid again at each later turn. The owner wants to keep the speed of the run. 
 ## History
 
 - 2026-12-25 · TASK-1223 · The record is written.
+- 2026-12-26 · TASK-1657 · ADR-0824 amends items 4 and 5: one look, and at most two planted faults.
