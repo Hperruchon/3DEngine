@@ -82,7 +82,7 @@ public sealed class RotateCommandHandler : ICommandHandler, ICommandEncoder
                 DiagnosticCodes.GeomBodyNotFound, $"No body with id '{rotate.BodyId}' exists in the Document.")));
 
         // ADR-0112 item 1: a mesh body of an STL file does not move, so it does not turn.
-        if (source.Kind == ImportStlCommandHandler.MeshKind)
+        if (!source.HasExactSolid())
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{rotate.BodyId}' is a mesh body of an STL file, which does not turn (ADR-0112 item 1).")));
 

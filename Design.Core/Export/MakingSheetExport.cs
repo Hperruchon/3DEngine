@@ -31,7 +31,7 @@ internal sealed class MakingSheetExport
         _names = document.Bodies.ToDictionary(body => body.Handle.Id, body => string.IsNullOrWhiteSpace(body.Name) ? $"{Say("pièce", "part")} {body.Handle.Id.ToString("N")[..8]}" : body.Name);
         _sheets = DataSheetResults.All(document).ToDictionary(sheet => sheet.Id);
         _checks = ((IDocumentView)document).Records<StrengthCheckRecord>().ToDictionary(check => check.Id);
-        _meshes = [.. document.Bodies.Where(body => body.Kind == ImportStlCommandHandler.MeshKind).Select(body => body.Handle.Id)];
+        _meshes = [.. document.Bodies.Where(body => !body.HasExactSolid()).Select(body => body.Handle.Id)];
         _bought = [.. bought.Select(body => body.Handle.Id)];
     }
 

@@ -604,7 +604,7 @@ public sealed class SessionScreen : IDisposable
         if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
             || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
-        if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || live.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
+        if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || !Design.Core.ExactSolid.HasExactSolid(live.Kind))
             return null;
         var key = _renderer.KeyOf(body);
         if (_actions.SelectedFace(key) is not { } face)
@@ -643,7 +643,7 @@ public sealed class SessionScreen : IDisposable
             return null;
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): no gizmo behind the home screen, and none on a
         // mesh body, which no move takes (ADR-0083 item 4).
-        if (_ui?.Pieces.StartSheet.Page == true || _renderer.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind)
+        if (_ui?.Pieces.StartSheet.Page == true || _renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is { } shown && !Design.Core.ExactSolid.HasExactSolid(shown.Kind))
             return null;
         // Finding V198 of the codebase review of 2026-11-18 (TASK-0410): no gizmo while the paper of the lines covers the body.
         if (ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
@@ -951,7 +951,7 @@ public sealed class SessionScreen : IDisposable
             var unit = _host.Session.LengthUnit;
             var selectedBox = Selection is { } body ? _renderer.BoxOf(body) : null;
             // ADR-0083 D4 (TASK-0259): STL has no unit, so the size of a mesh body says that millimetres are assumed.
-            var sizeUnit = Selection is { } meshBody && _renderer.LiveBodies.FirstOrDefault(live => live.Id == meshBody)?.Kind == Design.Core.Commands.ImportStlCommandHandler.MeshKind
+            var sizeUnit = Selection is { } meshBody && _renderer.LiveBodies.FirstOrDefault(live => live.Id == meshBody) is { } picked && !Design.Core.ExactSolid.HasExactSolid(picked.Kind)
                 ? WindowTexts.Say("body.assumed-unit", unit)
                 : unit;
             // ADR-0234 (phase R40, TASK-0546): the kind of each line, and the openings and the spacings of the selected body.

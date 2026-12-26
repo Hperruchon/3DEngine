@@ -106,7 +106,7 @@ public sealed class MirrorBodyCommandHandler : ICommandHandler, ICommandEncoder
             : named;
         if (source is null)
             return Refused(DiagnosticCodes.InstanceSourceGone, $"The instance '{bodyId}' has no live source, so it gives no copy.");
-        if (source.Kind == ImportStlCommandHandler.MeshKind)
+        if (!source.HasExactSolid())
             return Refused(DiagnosticCodes.MeshUnsupported, $"The body '{bodyId}' is a mesh body of an STL file, and a mirror needs a solid with faces.");
         if ((named.OwnFault() ?? source.OwnFault()) is { } broken)
             return Refused(DiagnosticCodes.GeomBodyFaulted, $"The body '{bodyId}' has the fault {broken.Code}, so its solid comes from an earlier state and it gives no copy.");
@@ -138,7 +138,7 @@ public sealed class MirrorBodyCommandHandler : ICommandHandler, ICommandEncoder
     {
         if (document.Bodies.FirstOrDefault(body => body.Handle.Id == mirror.BodyId) is not { } operand)
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No live body has the id '{mirror.BodyId}'.");
-        if (operand.Kind == ImportStlCommandHandler.MeshKind)
+        if (!operand.HasExactSolid())
             return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{mirror.BodyId}' is a mesh body of an STL file, and a mirror needs a solid with faces.");
         if (operand.OwnFault() is { } broken)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{mirror.BodyId}' has the fault {broken.Code}, so its solid comes from an earlier state and it takes no mirror.");

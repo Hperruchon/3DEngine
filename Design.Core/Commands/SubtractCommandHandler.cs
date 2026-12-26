@@ -74,7 +74,7 @@ public sealed class SubtractCommandHandler : ICommandHandler, ICommandEncoder
         }
 
         // ADR-0083 item 4 (TASK-0258): a mesh body is no operand of a cut, as the body or as the tool.
-        if (new[] { minuend, subtrahend }.FirstOrDefault(body => body.Kind == ImportStlCommandHandler.MeshKind) is { } meshBody)
+        if (new[] { minuend, subtrahend }.FirstOrDefault(body => !body.HasExactSolid()) is { } meshBody)
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{meshBody.Handle.Id}' is a mesh body of an STL file, which takes no part in a cut (ADR-0083 item 4).")));
 

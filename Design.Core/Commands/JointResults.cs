@@ -58,7 +58,7 @@ internal static class JointResults
         }
 
         if (featureId is not { } feature || element is not { } name)
-            return (null, Bad(body.Kind == ImportStlCommandHandler.MeshKind
+            return (null, Bad(!body.HasExactSolid()
                 ? $"The {side} connector names no face and no datum, and the body '{body.Handle.Id}' is a mesh body: its connector is a mode and nine numbers (ADR-0209 item 2)."
                 : $"The {side} connector names no face and no datum: a face needs its featureId and its element (ADR-0193 item 2)."));
         var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
