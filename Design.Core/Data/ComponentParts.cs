@@ -149,7 +149,8 @@ internal static class ComponentParts
 
         Once(links.Select(link => string.CompareOrdinal(link.FromPin, link.ToPin) < 0 ? $"{link.FromPin}' to '{link.ToPin}" : $"{link.ToPin}' to '{link.FromPin}"), "link");
         var tables = Items(root, TableList, lines, (item, place) => Table(item, place, kind));
-        Once(tables.Select(table => table.Condition is { } volts ? $"{table.Key}' for '{volts}" : table.Key), "table");
+        // "24 V" and "24.0 V" are one voltage.
+        Once(tables.Select(table => MechanicsValues.VoltsOf(table.Condition) is { } volts ? FormattableString.Invariant($"{table.Key}' for '{volts} V") : table.Key), "table");
         var shape = Items(root, ShapeList, lines, Form);
         if (shape.Count > MostForms)
             throw Fault($"The shape has {shape.Count} forms, and {MostForms} is the limit");

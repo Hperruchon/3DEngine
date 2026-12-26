@@ -23,15 +23,18 @@ only, so the word of a stepper was always "not verified".
 
 ## Decision
 
-1. **The table.** The sheet of a stepper has the table `curve`, one time for each voltage. `condition` is the voltage, such as "24 V". The columns are `speed` and `torque`, at the output of the motor.
+1. **The table.** The sheet of a stepper has the table `curve`, one time for each voltage. `condition` is the voltage, such as "24 V", and "24.0 V" is the same one. The columns are `speed` and `torque`, at the output of the motor.
    The first speed is 0, the speeds rise and the torques never rise. When the maker shows a torque that rises, the sheet has the lowest torque up to that speed. The last torque can be above 0.
 2. **No late stepper.** A stepper follows its order or loses its place. The curve is its limit when it pushes and also when it brakes. Above the last speed of the curve, nobody knows the torque, so the
    word is "not verified".
 3. **The margin.** Above the curve, the word is "refused". A maker gives one line with no tolerance, so the low side is 10 % below the curve. Between the two, the word is "depends".
 4. **One step counts.** The load can hold a stepper back by up to one step with no loss of its place. The play of the joint thus has one full step more. With no `step` in the sheet, the word is "depends".
+   The step is at the output. With gears, the step of the bare motor is longer, so it only makes the word stricter.
 5. **The current.** The driver gives the same current for each effort. So a sheet with no rated torque takes its curve as the effort with no end. `notCounted` names the resonance and the setting of the
-   driver, also at rest.
-6. **What stays "not verified".** A stepper on a floor, in `CheckStance` and in its circuit. Each one says its reason.
+   driver, also at rest. A protection that cuts at a current gives "not verified".
+6. **No gears.** With `gearRatio` 1, the sheet of a stepper needs no `gearLimit`. No other motor changes.
+7. **One voltage, one motor.** When the sheet of any motor has the calculated voltage two times, with two texts, its word is "not verified". Before, the first line gave the word, and a false "good" was possible.
+8. **What stays "not verified".** A stepper on a floor, in `CheckStance` and in its circuit. Each one says its reason.
 
 ## Alternatives considered
 

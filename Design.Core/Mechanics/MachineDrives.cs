@@ -169,19 +169,20 @@ internal static class MachineDrives
             IsUnconfirmed |= state <= ValueState.Unconfirmed;
             IsSupposed |= state == ValueState.Supposed;
             LowHigh Exact(double value) => new(value, value, value, state);
+            var ratio = Of("gearRatio", "1", NoGearRatio, voltage);
             return new(Number(voltage[..^2], "V", "V"), Exact(line.Stall), null, Exact(line.LastSpeed), null, At("ratedTorque", "N.m", voltage),
-                Of("rotorInertia", "kg.m2", NoRotorInertia, voltage), Of("gearRatio", "1", NoGearRatio, voltage), Of("holdFriction", "N.m", NoFriction, voltage), Of("slideFriction", "N.m", NoFriction, voltage),
-                LimitsAt(voltage, [.. Limits.Where(limit => !NotForStepper.Contains(limit.Key)), ("step", "deg")]), line);
+                Of("rotorInertia", "kg.m2", NoRotorInertia, voltage), ratio, Of("holdFriction", "N.m", NoFriction, voltage), Of("slideFriction", "N.m", NoFriction, voltage),
+                LimitsAt(voltage, [.. Limits.Where(limit => !NotForStepper.Contains(limit.Key)), ("step", "deg")], hasGears: ratio is not { Low: 1, High: 1 }), line);
         }
 
         private LowHigh? At(string key, string unit, string voltage) => MechanicsValues.At(values, key, voltage) is { } value ? Read(value, unit) : null;
 
-        private Dictionary<string, LowHigh> LimitsAt(string voltage, IEnumerable<(string Key, string Unit)> keys)
+        private Dictionary<string, LowHigh> LimitsAt(string voltage, IEnumerable<(string Key, string Unit)> keys, bool hasGears = true)
         {
             var limits = new Dictionary<string, LowHigh>();
             foreach (var (key, unit) in keys)
             {
-                if (Of(key, unit, key switch { "gearLimit" => NoGearLimit, "step" => NoStep, _ => null }, voltage) is { } limit)
+                if (Of(key, unit, key switch { "gearLimit" when hasGears => NoGearLimit, "step" => NoStep, _ => null }, voltage) is { } limit)
                     limits.Add(key, unit == "deg" ? limit.Times(Degree) : limit);
             }
 

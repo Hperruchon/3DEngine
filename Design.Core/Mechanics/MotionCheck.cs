@@ -28,6 +28,8 @@ internal sealed class MotionCheck
     public const string NoInertiaValue = "the inertia of the rotor and the gear ratio are needed for the word";
     public const string NoRatedEffort = "the sheet does not say which effort the motor can give with no end";
     public const string NoCurve = "a stepper loses its place above its curve, and its sheet does not give this curve";
+    public const string StepperProtection = "a protection of the stepper cuts at a current, and the current that its driver gives is not calculated yet";
+    public const string SameVoltage = "the sheet of the motor has this voltage two times";
     public const string LosesPlace = "the motion asks the stepper for more than its curve, so it loses its place";
     public const string AboveCurve = "the stepper turns faster than the last speed of its curve";
     public const string StepperOnFloor = "a stepper is not calculated on the floor yet";
@@ -582,6 +584,9 @@ internal sealed class MotionCheck
                 return (null, motors[0].IsStepper ? NoCurve : NoVoltage);
             if (volts is null && points.Count > 1)
                 return (null, ChooseVoltage);
+            // Two texts such as "24 V" and "24.0 V" are one voltage, and nobody knows which line is the true one.
+            if (points.Count(point => point.Volts == volts) > 1)
+                return (null, SameVoltage);
             if (points.FirstOrDefault(point => volts is null || point.Volts == volts) is not { } point
                 || point.Volts < point.Limits.GetValueOrDefault("voltsLow")?.Value * (1 - Same) || point.Volts > point.Limits.GetValueOrDefault("voltsHigh")?.Value * (1 + Same))
                 return (null, OtherVoltage);
@@ -594,6 +599,8 @@ internal sealed class MotionCheck
                 return (null, NoInertiaValue);
             if (point.HoldFriction is null || point.SlideFriction is null)
                 return (null, NoFrictionValue);
+            if (point.Curve is not null && point.Limits.ContainsKey("protectionAmps"))
+                return (null, StepperProtection);
             return !(Of(point.StallAmps, -1) > Of(point.FreeAmps, 1)) && (point.Limits.ContainsKey("ratedAmps") || point.Limits.ContainsKey("protectionAmps")) ? (null, NoEffortForCurrent)
                 : (new Sheet(point, transmission), null);
         }

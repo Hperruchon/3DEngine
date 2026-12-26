@@ -210,7 +210,7 @@ public sealed class ComponentSheetTests
         Assert.Equal((20 * Math.PI, 0.01), (last.Speed, last.Effort), (a, b) => Math.Abs(a.Item1 - b.Item1) < 1e-9 && Math.Abs(a.Item2 - b.Item2) < 1e-12);
         foreach (var (sheet, reason) in new[]
         {
-            (Stepper(Curve(rows), Curve(rows)), "two times"),
+            (Stepper(Curve(rows), Curve(rows, "24.0 V")), "two times"),
             (Stepper(Curve(rows, "")), "needs the voltage"),
             (Stepper(Curve(rows, "hot")), "needs the voltage"),
             (Stepper(Curve("""["0","40"]""")), "two rows"),

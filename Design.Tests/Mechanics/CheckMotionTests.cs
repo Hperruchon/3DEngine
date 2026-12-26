@@ -131,10 +131,27 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         async Task<CalculationAnswer> Check(Carriage carriage) => await this.Check(carriage.Project, carriage.Motion);
     }
 
-    private static Task<Carriage> StepperOf(double rest, double middle, double end, string last = "4000", string step = "1.8", string state = "sheet")
+    // Two sheets that give no sure motor: one voltage with two texts and two motors, and a stepper with a protection at a current.
+    [Fact]
+    public async Task A_Sheet_With_One_Voltage_Two_Times_Or_A_Protection_Of_A_Stepper_Is_Not_Verified()
     {
+        var strong = Motor("0.4", "750", "1/min", "0.2");
+        var weak = Motor("0.01", "750", "1/min", "0.005").Where(value => value.Contains("7.4 V", StringComparison.Ordinal)).Select(value => value.Replace("7.4 V", "7.40 V", StringComparison.Ordinal));
+        Assert.Equal(("not-verified", MotionCheck.SameVoltage), await WordOf(await Build(sheet: [.. strong, .. weak]), 7.4));
+        Assert.Equal(("not-verified", MotionCheck.StepperProtection), await WordOf(await StepperOf(2, 2, 2, more: Value("protectionAmps", "3", "A")), null));
+
+        async Task<(string, string?)> WordOf(Carriage carriage, double? volts)
+        {
+            var line = Line(await Check(carriage.Project, carriage.Motion, volts), "motor");
+            return (Verdicts.Token(line.Verdict), line.Reason);
+        }
+    }
+
+    private static Task<Carriage> StepperOf(double rest, double middle, double end, string last = "4000", string step = "1.8", string state = "sheet", params string[] more)
+    {
+        // It has no gears, so its sheet gives no limit for them.
         string Row(string speed, double torque) => FormattableString.Invariant($"[\"{speed}\",\"{torque:F12}\"]");
-        return Build(kind: "stepper", sheet: [.. Motor("0.4", "750", "1/min", "0.2").Where(value => !value.Contains("7.4 V", StringComparison.Ordinal)), Value("step", step, "deg"), Value("ratedAmps", "2", "A")],
+        return Build(kind: "stepper", sheet: [.. Motor("0.4", "750", "1/min", "0.2").Where(value => !value.Contains("7.4 V", StringComparison.Ordinal) && !value.Contains("gearLimit", StringComparison.Ordinal)), .. more, Value("step", step, "deg"), Value("ratedAmps", "2", "A")],
             tables: $$""" "tables":[{"key":"curve","condition":"24 V","columns":[{"key":"speed","unit":"deg/s"},{"key":"torque","unit":"N.m"}],"rows":[{{Row("0", rest)}},{{Row("3000", middle)}},{{Row(last, end)}}],"state":"{{state}}","source":"Test."}], """);
     }
 
