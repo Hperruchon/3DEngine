@@ -2256,3 +2256,13 @@ While it calculates, the card has « Arrêter ». A change of the project makes 
 A reason that the window does not know is "pas vérifié". The project never changes when a motion plays.
 Not done, and permitted by the row: a curve. The calculation keeps no point of it, so the asked and the calculated motion are not side by side.
 Local result on Windows, with pictures at four sizes. Not tried on the real phone. New tests: 11, and 1 with pictures. New diagnostic codes: none. Open findings: none.
+
+## v0.835 — The page Fabriquer writes a picture of a saved view, with its light and its shadow (B7.8, TASK-0697)
+
+The button « Image » gives a PNG of 1920 x 1080 with no control on it. It takes the last view that the person chose in « Caméra et lumière ».
+With no chosen view, or if that view is removed, it takes the view and the light of the screen. The message names the view.
+A dialog that the system refuses no longer replaces the file that waits.
+A window with the same short side shows the same pixels: fewer than 1 of 1,000 can differ. A section, a selection and a preview are not in the picture.
+The PC and the phone use the same way as the other files. `Png.cs` is now in `Client.Core`.
+Not done: the sheet of ADR-0817 has no picture of each part, and no row does it. Its line that named B7.8 is corrected.
+Local result on Windows. Not tried on the real phone. New tests: 5. New diagnostic codes: none. Open findings: none.

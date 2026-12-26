@@ -1,7 +1,7 @@
 ---
 id: 0697
 title: The page Fabriquer writes a picture of a view
-status: Active
+status: Done
 phase: B7.8
 opened: 2026-12-26
 depends-on: [0695]
@@ -43,7 +43,7 @@ The picture for the assistant (B16.12), and a picture of each part on the sheet 
 - 2026-12-26: the picture, the button and the file.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.835
 
 ## Method
 Pictures of three views and of the page at 1440 x 900 and 384 x 823, read by eye.
