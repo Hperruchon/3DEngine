@@ -17,7 +17,7 @@ public enum AirPush
 //
 // Nobody knows the direction of the force, or its place on the part. So each joint gets the largest effort that this force can give it, from any direction
 // and at any place in the box of the part, and the efforts of all the parts that the joint carries add up. This is at least the effort of each direction of the sheet.
-// The acceleration has the speeds of the moment and the largest acceleration of each order. A late motor can have a larger one.
+// The acceleration has the speeds of the moment and the largest acceleration of each order. The caller compares both with its runs: a late motor can be faster.
 //
 // Parts      the shape of each part, or null when it has none that moves.
 // The force is not a value of the machine, so its state does not change a word by itself: the caller compares the words with it and without it.

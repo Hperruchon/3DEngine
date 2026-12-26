@@ -18,6 +18,7 @@ writes:
     - Design.Core/Mechanics/**
     - Design.Core/Queries/CheckMotionQueryHandler.cs
     - Design.Mechanics/Motion/LinkedParts.cs
+    - Design.Mechanics/Motors/FollowedOrder.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Mechanics/CheckMotionSupplyTests.cs
     - Design.Tests/Mechanics/MotionInputsTests.cs
@@ -52,6 +53,8 @@ A real calculation of the air, a wing, a propeller, and the push on a whole mach
 - 2026-12-26: the review gave three findings, and each one is corrected. A shared supply could stay "good", because no push
   is the worst one for two motors: 1.05 A was "good" and is "it depends". The card said "does not change the answer" when a
   line was not good. A part with no shape had a false reason. No input is known that reaches the last two.
+- 2026-12-26: the second look accepts this correction and the ADR. The main session asked that the speed and the
+  acceleration of the runs decide too. A run that is faster than its order now takes away the word "good".
 
 ## Outcome
 
@@ -60,4 +63,4 @@ Not closed.
 ## Method
 
 Self-review: two planted faults (the comparison of the air, the acceleration of the orders) made three tests fail.
-Weakest: the acceleration. A late motor, or a wheel with a speed order at its start, can accelerate more than its order.
+Weakest: the four pushes stand in place of the six directions of the sheet.

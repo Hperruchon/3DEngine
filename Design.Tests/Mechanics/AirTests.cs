@@ -123,4 +123,16 @@ public sealed class AirTests
         Assert.Equal(reason, answer.Lines[0].Reason ?? "");
         Assert.Contains(notCounted, answer.NotCounted);
     }
+
+    // The estimate has the speed and the acceleration of the order. A late motor runs after its order, faster than it (0.91 m/s for 0.75 m/s), and brakes harder (13.7 m/s² for 11.25 m/s²).
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(0.035, false)]
+    public void The_Run_Of_A_Late_Motor_Is_Not_Within_The_Numbers_Of_Its_Order(double effort, bool isWithin)
+    {
+        var order = JointOrder.Hold(0).GoTo(0.1, 0.2);
+        var step = MotorTests.With(MotionInTimeTests.Sliding(2), MotorTests.Motor(Transmission.Screw(8e-3, 0.9, 1), SpeedLine.Of(effort, 1000), 0, order));
+        var run = FollowedOrder.Of(step, OutsideTimes.None, MotionInTimeTests.Start([0]), 0.3, 1e-4).Motors![0]!;
+        Assert.True(isWithin == run.IsWithin(0.75, order.LargestAcceleration));
+    }
 }

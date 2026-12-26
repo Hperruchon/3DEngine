@@ -35,7 +35,9 @@ calculation again with this force in six directions. A direction in space can mi
 5. If a moving part has no known shape, there is no estimate, and its good lines are "it depends" with this reason.
 6. The estimate is not a proof. The card names the air as not counted in each case. It adds "does not change the answer"
    only when each line is good and the four pushes changed no line.
-7. The push on a whole machine on a floor has no estimate. The card then names the air with no other statement.
+7. The force has the largest speed and acceleration of the order. If a calculated run with a push has a larger speed or
+   acceleration, the line is "it depends". With no result of the run, the line is not good.
+8. The push on a whole machine on a floor has no estimate. The card then names the air with no other statement.
 
 ## Alternatives considered
 
@@ -44,5 +46,5 @@ calculation again with this force in six directions. A direction in space can mi
 
 ## Consequences
 
-- `CheckMotion` runs more calculations for a good answer. The method number of its kept results is 6.
+- `CheckMotion` runs more calculations for a good answer. The method number of its kept results is 7.
 - A real calculation of the air enters later as an `IForceSource` (ADR-0801) and replaces the estimate.

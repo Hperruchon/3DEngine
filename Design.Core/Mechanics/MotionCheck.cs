@@ -471,7 +471,7 @@ internal sealed class MotionCheck
                     stop.ThrowIfCancellationRequested();
                     found = list?[joint];
                     fault ??= why;
-                    word = found is null ? Verdict.NotVerified : WordOf(found);
+                    word = found is null ? Verdict.NotVerified : InAir(found, WordOf(found));
                     // Only "refused" can come before the exact calculation.
                     if (word is Verdict.NotVerified or Verdict.Refused)
                         break;
@@ -501,7 +501,11 @@ internal sealed class MotionCheck
             // With no limit, a lag inside the error is no lag. A motor with room has only a rounding.
             var agrees = (found.Word(null, null) == Verdict.Good && found.LargestLag <= FollowedOrder.NoLag) || found.Status <= ValueState.Supposed;
             checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
-            return agrees ? Verdict.Good : Verdict.NotVerified;
+            return agrees ? InAir(found, Verdict.Good) : Verdict.NotVerified;
+
+            // The air has the largest speed and acceleration of the order. A run that is faster has more air than that, so it proves no "good" (row S3.11).
+            Verdict InAir(FollowedOrder of, Verdict word) =>
+                word == Verdict.Good && air is not null && !of.IsWithin(topSpeed, OrderOf(joint).LargestAcceleration) ? Verdict.Depends : word;
 
             // A joint that only holds is at the end of its order at each instant.
             Verdict WordOf(FollowedOrder of) => of.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);

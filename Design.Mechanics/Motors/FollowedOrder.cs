@@ -30,6 +30,16 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
     // A lag below this, in rad or m, is a rounding.
     public const double NoLag = 1e-9;
 
+    private const double SameMotion = 1e-6;
+
+    // The largest speed and the largest acceleration of the joint in the calculated runs. A late motor can have larger ones than its order.
+    public double LargestSpeed { get; private init; }
+    public double LargestAcceleration { get; private init; }
+
+    // True: no run is faster than these two numbers, so a force that was calculated with them is large enough.
+    public bool IsWithin(double speed, double acceleration) =>
+        LargestSpeed <= speed * (1 + SameMotion) + NoLag && LargestAcceleration <= acceleration * (1 + SameMotion) + NoLag;
+
     // Nearer than this to a limit, the word is "depends".
     public double Near => Math.Max(Errors * Error, NoLag);
 
@@ -58,10 +68,15 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
         if (MotorLoad.Of(motion, outside, end, out var fault, stop) is not { } loads)
             return (null, fault);
         double[][] planned = [.. motors.Select(motor => motor is null ? [] : motor.Order.Ends.ToArray())];
+        var (speeds, accelerations) = (new double[motors.Count], new double[motors.Count]);
         void Read(StepResult step, double[] found)
         {
             for (var joint = 0; joint < motors.Count; joint++)
             {
+                // A change of speed below NoLag is a rounding, and a cut can make a very short part.
+                var (from, to) = (step.Start.Speeds[joint], step.End.Speeds[joint]);
+                speeds[joint] = Math.Max(speeds[joint], Math.Abs(to));
+                accelerations[joint] = Math.Max(accelerations[joint], (Math.Abs(to - from) - NoLag) / (step.End.Time - step.Start.Time));
                 if (motors[joint] is not { } motor || motor.Lag(step) is not { } lag)
                     continue;
                 var at = numbers * joint;
@@ -80,6 +95,7 @@ public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double S
         return settled.Numbers is not { } found
             ? (null, settled.Fault)
             : ([.. motors.Select((motor, joint) => motor is null ? null : new FollowedOrder(
-                found[numbers * joint], found[numbers * joint + 1], found[numbers * joint + 2], ErrorOf(joint), loads[joint]!.Share, settled.Status))], null);
+                found[numbers * joint], found[numbers * joint + 1], found[numbers * joint + 2], ErrorOf(joint), loads[joint]!.Share, settled.Status)
+                { LargestSpeed = speeds[joint], LargestAcceleration = accelerations[joint] })], null);
     }
 }
