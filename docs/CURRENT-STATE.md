@@ -2266,3 +2266,12 @@ A window with the same short side shows the same pixels: fewer than 1 of 1,000 c
 The PC and the phone use the same way as the other files. `Png.cs` is now in `Client.Core`.
 Not done: the sheet of ADR-0817 has no picture of each part, and no row does it. Its line that named B7.8 is corrected.
 Local result on Windows. Not tried on the real phone. New tests: 5. New diagnostic codes: none. Open findings: none.
+
+## v0.836 — A wire through a joint, in the window (S6.4, TASK-1694)
+
+The page « Dessiner le chemin » gives the answer of `CheckWireMotion`: the fault, its angle and the missing length, for example « À 180°, il manque 10 mm de fil. ».
+A touch on the sentence shows the machine at that angle, with the refused part of the wire in red. A button plays the travel with the parts and the wire. The project does not change.
+A person types the free length between the two clamps. The project does not keep it. Between the clamps the wire is a straight line.
+Corrected (S5.15): after a move of the second part, a drag of a point in the window put its points on the first part.
+Local result on Windows, with pictures at 1440 x 900, 384 x 823 and 360 x 640. Not tried on the real phone.
+New tests: 4. New diagnostic codes: none. Open findings: none.

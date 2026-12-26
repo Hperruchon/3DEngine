@@ -1,7 +1,7 @@
 ---
 id: 1694
 title: A wire through a joint, in the window
-status: Active
+status: Done
 phase: S6.4
 opened: 2026-12-26
 depends-on: [0833, 1690]
@@ -42,11 +42,16 @@ Row S6.4 of `docs/design/order.md`. The page « Dessiner le chemin » shows the 
 
 - 2026-12-26: The page says what is wrong and at which angle, takes the free length, and plays the travel.
 
+## Outcome
+
+Status: Done · the commit that closes this task · v0.836
+
 ## Method
 
 - Mechanical: `WireTravelTests` types the length of the case, touches the sentence and plays the travel at three sizes.
 - Pictures: the refused place and the travel, at the three sizes. The first ones showed a part that did not turn. A point of a path keeps the first id of its part, and a joint names the present id. This is corrected.
 - Found: after a move of the second part, a drag of a point in the window put its points on the first part (S5.15). This is corrected.
+- The gate of the pieces of the window refused a class in two files, so the code of the travel is in `WiringTool.cs`.
 - Weakest: between two clamps, the wire shows as a straight line. Nobody knows how a loose wire hangs.
 - Not verified: the real phone. The three cases take more than one second on a busy PC, because the calculation of S6.3 takes 0.4 to 0.9 seconds.
 Self-review: the diff was read. No calculation of a word changed, so no planted fault and no reviewer.
