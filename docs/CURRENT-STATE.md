@@ -1768,3 +1768,13 @@ second look found two smaller ones: a motor that sends current back, and a full 
 
 Not verified: a motor behind a regulator, a machine on the floor, and the phone. New row S6.9: the fuse, the heat of the wires and the time of the battery with the motion.
 Proofs, on Windows only: ELE-41 to ELE-44, ELE-46, ELE-50, and 400 random machines. New tests: 19. New diagnostic codes: none. Open findings: none.
+
+## v0.783 — CheckFits is fast again, and main can be green (P0.528, TASK-0827)
+
+The run 51932101927 of `main` at v0.781 was red on Windows and on Linux: `ObjectFileTests` ran longer than 2 minutes. Since P0.519, one `CheckFits` of the hinge box took 29 s in place of 4 s,
+because each round face looked at each flat face again, with exact numbers.
+
+Each flat face is now prepared one time for each body. A box test with normal numbers and the space of the true surface go before the exact distance. They only leave out pairs that the
+exact test leaves out too, so no word changes. Measured on the PC: 4.4 s for one check, and 48 s in place of 100 s for the whole test.
+
+New tests: none, because the object files hold each word. New diagnostic codes: none. Open findings: none. The proof on GitHub comes with the next run of `main`.
