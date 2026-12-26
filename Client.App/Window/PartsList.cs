@@ -20,6 +20,7 @@ internal sealed class PartsList(WindowTexts texts)
 
     private Vector4? _box;
     private bool _open, _fresh;
+    private IReadOnlyList<ConstraintRow>? _tree;
     private string _filter = string.Empty;
 
     // True after the person opened or closed the list. The device keeps the new value.
@@ -52,6 +53,12 @@ internal sealed class PartsList(WindowTexts texts)
         Changed = false;
         return changed;
     }
+
+    // The tree of the joints and of the groups (ADR-0232 item 2, ADR-0235 item 9), or null; then each part is a line with no depth.
+    public void ShowTree(IReadOnlyList<ConstraintRow>? rows) => _tree = rows;
+
+    // The box of the frame, or null when the list is closed.
+    public Vector4? Box => _box;
 
     public bool Covers(double x, double y) => _box is { } box && Theme.Within(box, x, y);
 
@@ -150,12 +157,22 @@ internal sealed class PartsList(WindowTexts texts)
     // One line for each part and for each group, with what the person must know of it.
     private List<PartLine> Parts(BarsState state) =>
     [
-        .. state.Rows.Select(row => row.Body is { } body
+        .. Rows(state.Bodies).Select(row => row.Body is { } body
             ? new PartLine(body.Id, body.Id, body.Label, row.Depth,
                 body.Fault is not null ? texts.Get("parts.failed") : row.Tag?.Contains("fails", StringComparison.Ordinal) == true ? texts.Get("parts.loose") : !body.Visible ? texts.Get("body.hidden") : null,
                 body.Fault is not null || row.Tag?.Contains("fails", StringComparison.Ordinal) == true, !body.Visible, body.Id == state.Selection)
             : new PartLine(row.Id, null, row.Group ?? string.Empty, row.Depth, null, false, false, false)),
     ];
+
+    private IEnumerable<(LiveBody? Body, Guid Id, string? Group, int Depth, string? Tag)> Rows(IReadOnlyList<LiveBody> bodies)
+    {
+        var rows = _tree ?? [];
+        var byId = bodies.ToDictionary(body => body.Id);
+        var inTree = rows.Select(row => row.Body).ToHashSet();
+        // A part that is newer than the tree goes at the end.
+        return rows.Where(row => row.Group is not null || byId.ContainsKey(row.Body)).Select(row => (row.Group is null ? byId[row.Body] : null, row.Body, row.Group, row.Depth, row.Tag))
+            .Concat(bodies.Where(body => !inTree.Contains(body.Id)).Select(body => ((LiveBody?)body, body.Id, (string?)null, 0, (string?)null)));
+    }
 
     private static float TopRoom(Vector2 display) => Theme.Low(display) ? 58f : 64f;
 

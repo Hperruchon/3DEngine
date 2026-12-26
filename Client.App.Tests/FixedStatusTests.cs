@@ -60,7 +60,7 @@ public sealed class FixedStatusTests
 
         // A new step clears the undone steps, so a Redo is rejected and adds no entry.
         await Apply(new NoOpCommand { Echo = "a" });
-        Assert.Equal((7, "No op"), (steps.LogCount, steps.Undo));
+        Assert.Equal((7, "No change"), (steps.LogCount, steps.Undo));
         await Apply(new RedoCommand(), CommandStatus.Rejected);
         Assert.Equal(7, steps.LogCount);
 
@@ -68,14 +68,14 @@ public sealed class FixedStatusTests
         steps.Expect(refused, "never");
         await Apply(new NoOpCommand { CommandId = refused, Echo = "b", ExpectedDocumentVersion = 999 }, CommandStatus.Rejected);
         await Apply(new NoOpCommand { Echo = "c" });
-        Assert.Equal((8, "No op"), (steps.LogCount, steps.Undo));
+        Assert.Equal((8, "No change"), (steps.LogCount, steps.Undo));
 
         // A text waits for its own command. Finding V177 of the codebase review of 2026-11-14 (TASK-0356, ADR-0129 item 3): a
         // command of another client with the same name does not take it.
         var third = Guid.NewGuid();
         steps.Expect(third, "Box 3");
         await Apply(new NoOpCommand { Echo = "d" });
-        Assert.Equal("No op", steps.Undo);
+        Assert.Equal("No change", steps.Undo);
         await Apply(new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 5 });
         Assert.Equal((10, "Create box"), (steps.LogCount, steps.Undo));
         await Apply(new CreateBoxCommand { CommandId = third, SizeX = 3, SizeY = 3, SizeZ = 3 });
@@ -148,7 +148,7 @@ public sealed class FixedStatusTests
         var steps = new StepTexts();
         using var subscription = await host.Session.Read((document, _) =>
         {
-            steps.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId))]);
+            steps.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]);
             return host.Subscribe(steps.Take);
         });
 
@@ -167,14 +167,14 @@ public sealed class FixedStatusTests
         var seeded = new StepTexts();
         await host.Session.Read((document, _) =>
         {
-            seeded.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId))]);
+            seeded.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]);
             return 0;
         });
-        Assert.Equal((6, "No op"), (seeded.LogCount, seeded.Undo));
+        Assert.Equal((6, "No change"), (seeded.LogCount, seeded.Undo));
         Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new UndoCommand())).Status);
         await host.Session.Read((document, _) =>
         {
-            seeded.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId))]);
+            seeded.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]);
             return 0;
         });
         Assert.Equal((7, "Create box"), (seeded.LogCount, seeded.Undo));

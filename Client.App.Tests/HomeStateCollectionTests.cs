@@ -29,7 +29,7 @@ public sealed class HomeStateCollectionTests
         Assert.True(offences.Count == 0, $"Each class that changes the home state of the process must be in the collection of DearImGui: {string.Join(", ", offences)}.");
     }
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {

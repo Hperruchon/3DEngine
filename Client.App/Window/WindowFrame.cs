@@ -59,6 +59,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row B2.8 (TASK-0673): the ring around the finger, and the line of the hidden parts.
     public ToolRing ToolRing { get; } = new();
 
+    // Row B2.18 (TASK-0681).
+    public HistoryList HistoryList { get; } = new(texts);
+
     public HiddenChip HiddenChip { get; } = new(texts);
 
     public FieldKeys FieldKeys { get; } = new();
@@ -136,13 +139,13 @@ internal sealed class WindowFrame(WindowTexts texts)
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
+    public bool Covers(double x, double y) => ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
     public bool TakeEscape(IEnumerable<InputSample> samples, Vector2 display)
     {
-        var sheet = Theme.Small(display) && PartsList.Open;
+        var sheet = Theme.Small(display) && (PartsList.Open || HistoryList.Open);
         var list = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen;
         var menu = list || sheet;
         if (!samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
@@ -154,9 +157,13 @@ internal sealed class WindowFrame(WindowTexts texts)
             SpaceBar.Close();
             TopBar.Close();
             ViewControls.Close();
-            // One press closes one thing: the parts stay under a menu.
+            // One press closes one thing: the parts and the steps stay under a menu.
             if (sheet && !list)
+            {
                 PartsList.Restore(false);
+                HistoryList.Open = false;
+            }
+
             return true;
         }
 
@@ -203,6 +210,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             TopBar.Hide();
             ViewControls.Hide();
             PartsList.Hide();
+            HistoryList.Hide();
             HiddenChip.Hide();
             ToolRing.Close();
             (RingMay, _key, InField) = (false, null, null);
@@ -213,9 +221,9 @@ internal sealed class WindowFrame(WindowTexts texts)
         var state = shown with
         {
             Summary = CheckList.Summary,
-            Commands = [.. shown.Commands, ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
+            Commands = [.. shown.Commands, ("History", () => Steps(shown.Display)), ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
                 .. shown.Bodies.Count > 1 ? [("Stop at contact", () => Choose(_choices with { StopAtContact = !_choices.StopAtContact }, actions))] : Array.Empty<(string, Action)>()],
-            On = [.. shown.On, .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
+            On = [.. shown.On, .. HistoryList.Open ? ["History"] : Array.Empty<string>(), .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
         };
         if (state.Sketching != _sketching || !state.RingMay)
             ToolRing.Close();
@@ -260,7 +268,12 @@ internal sealed class WindowFrame(WindowTexts texts)
         parts |= ViewControls.Draw(state, run, on, PartsList.Open, items);
         if (parts)
             PartsList.Open = !PartsList.Open;
-        PartsList.Draw(state, Bottom(state.Display), actions, items);
+        // A phone has room for one list, and on a PC the steps go with the column.
+        if (Theme.Small(state.Display) == PartsList.Open)
+            HistoryList.Open = false;
+        var bottom = Bottom(state.Display);
+        PartsList.Draw(state, bottom + (Theme.Small(state.Display) ? 0f : HistoryList.Foot(state, state.Display.Y - state.Safe.Y - state.Safe.W - bottom - 80f)), actions, items);
+        HistoryList.Draw(state, PartsList.Box, bottom, actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
         if (ViewControls.HintShown)
@@ -273,7 +286,7 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     // The text of a command, in the language file.
     public static string? TextOf(string command) => SpaceTools.TextOf(command) ?? ViewControls.TextOf(command) ?? FileCommands.TextOf(command)
-        ?? command switch { "start" => "bar.back", "undo" => "bar.undo", "redo" => "bar.redo", "3d-view" => "command.view-3d", _ => null };
+        ?? command switch { "start" => "bar.back", "undo" => "bar.undo", "redo" => "bar.redo", "3d-view" => "command.view-3d", "history" => "bar.history", _ => null };
 
     // Each command of the frame with the name that the person reads, then the tools that wait for something, the spaces, and the places of the answer card.
     private List<FieldCommand> FieldCommands(BarsState state, IReadOnlyList<SpaceTool> tools, ICollection<WindowAction> actions)
@@ -305,7 +318,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         var phone = CommandField.OnPhone(display);
         var asking = ProposalPanel.Asking;
         var hides = phone
-            ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
+            ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || HistoryList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
             : display.X < display.Y || Theme.Low(display);
         if (hides)
         {
@@ -349,6 +362,20 @@ internal sealed class WindowFrame(WindowTexts texts)
         else if (!state.Page && tools.FirstOrDefault(tool => tool.Letter == key) is { } tool)
             SpaceBar.Take(tool);
         ToolRing.Close();
+    }
+
+    // Row B2.18: the steps open or fold. On a PC they are at the foot of the parts, so the parts open with them.
+    private void Steps(Vector2 display)
+    {
+        if (Theme.Small(display))
+        {
+            HistoryList.Open = !HistoryList.Open;
+            PartsList.Restore(false);
+            return;
+        }
+
+        HistoryList.Open = !HistoryList.Open || !PartsList.Open;
+        PartsList.Open |= HistoryList.Open;
     }
 
     private void Choose(WindowChoices choices, ICollection<WindowAction> actions)

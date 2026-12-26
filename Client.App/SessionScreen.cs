@@ -154,6 +154,9 @@ public sealed class SessionScreen : IDisposable
     // Document or a new selection.
     private readonly HistoryCache _history = new();
 
+    // Row B2.18 (TASK-0681): the steps of the project, which the window reads only while « Histoire » is open.
+    private readonly HistoryCache _projectHistory = new();
+
     // ADR-0166 item 2 (phase R30a, TASK-0406): the lines of the flat view, read off the thread of the frame.
     private readonly ViewLinesCache _viewLines = new();
 
@@ -247,7 +250,7 @@ public sealed class SessionScreen : IDisposable
         // event counts two times (DesignHost.Subscribe). A document that the host opened holds the log of its file.
         _stepsSubscription = _host.Session.Read((document, _) =>
         {
-            _steps.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId))]);
+            _steps.Seed([.. document.Log.Select(entry => (entry.Command.Name, entry.Command.GroupId, entry.Command.CommandId))]);
             return _host.Subscribe(_steps.Take);
         }).GetAwaiter().GetResult();
         _sketches = new SessionSketches(_host);
@@ -998,6 +1001,13 @@ public sealed class SessionScreen : IDisposable
                 (await _host.Session.Query<Design.Core.Queries.FeaturesInfo>(new Design.Core.Queries.GetFeaturesQuery()).ConfigureAwait(false)).Result,
                 bodies, sketched, selected));
         });
+        var projectSteps = _projectHistory.Steps(version, _ui.Pieces.HistoryList.Open ? Guid.Empty : null, () =>
+        {
+            var (bodies, sketched, done) = (_renderer.LiveBodies.ToList(), (_sketches?.Live ?? []).ToList(), _steps.Done);
+            return Task.Run(async () => HistorySteps.OfProject(await HistorySteps.Project(_host.Session, done).ConfigureAwait(false),
+                (await _host.Session.Query<Design.Core.Queries.FeaturesInfo>(new Design.Core.Queries.GetFeaturesQuery()).ConfigureAwait(false)).Result, bodies, sketched));
+        });
+        _ui.Pieces.HistoryList.Show(projectSteps, _projectHistory.Waits);
 
         // ADR-0092 items 6 and 7 (TASK-0326): the outcome of a complete accept, and the waiting proposals, which the queue gives
         // with no read of the session.
@@ -1128,8 +1138,8 @@ public sealed class SessionScreen : IDisposable
             // ADR-0240 item 5 (phase R38b1, TASK-0553) and ADR-0601: the answer "Status" of the body whose card is open.
             if (_ui.Pieces.AnswerCard.Body is { } statusBody)
                 _ui.Pieces.AnswerCard.Show(ConstraintCard.Of(statusBody, joints, live, marksScene?.Motions, _host.Session.LengthUnit, _ui.Pieces.Texts), ScreenBox(statusBody));
-            _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions),
-                joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
+            _ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions));
+            _ui.Pieces.AssemblyMarks.ShowConstraints(joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
         // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold" of the selected body, after the answer "Status".
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);

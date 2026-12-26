@@ -200,6 +200,8 @@ internal sealed class ViewControls(WindowTexts texts)
                 lines.Add(new(ToParts, "parts", texts.Get("bar.parts"), parts));
             lines.AddRange(Shows.Select(line => new Theme.MenuLine(line.Command, line.Icon, Text(line.Command, line.Text, on), run.ContainsKey(line.Command) && on.Contains(line.Command), !run.ContainsKey(line.Command))));
             lines.Add(new(ToViews, "views", texts.Get("view.views"), false));
+            if (small)
+                lines.Add(new("history", "undo", texts.Get("bar.history"), on.Contains("history")));
             if (small && Settings.Any(line => run.ContainsKey(line.Command)))
                 lines.Add(new(ToSettings, "settings", texts.Get("view.settings"), false));
             if (small)

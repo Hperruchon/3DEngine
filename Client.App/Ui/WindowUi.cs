@@ -642,8 +642,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         // ADR-0232 item 4 (phase R38a, TASK-0544): the marks of the constraints, under the outline of a selected face.
         if (!page && !Pieces.StartSheet.Page)
         {
-            ConstraintPicture();
-            Pieces.AssemblyMarks.Draw(_constraintMarks); Pieces.BendingTool.Draw(); Pieces.FunctionTool.DrawMarks();
+            Pieces.AssemblyMarks.Draw(); Pieces.BendingTool.Draw(); Pieces.FunctionTool.DrawMarks();
         }
         if (face is not null && !page)
             FaceOutline(face);
@@ -687,7 +686,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             if (_view is not null)
                 bars.Add(("Lines", () => _lines = !_lines));
             if (bodies.Count > 0 && !_sketchActive)
-                bars.AddRange([("Section", () => UseSection(SectionLabel)), ("Joints", () => _constraintMarks = !_constraintMarks)]);
+                bars.AddRange([("Section", () => UseSection(SectionLabel)), ("Joints", () => Pieces.AssemblyMarks.Shown = !Pieces.AssemblyMarks.Shown)]);
             if (_section is not null)
                 bars.AddRange([("Section plane", () => UseSection(SectionPlaneLabel)), ("Section offset", () => UseSection(SectionOffsetLabel)), ("Section flip", () => UseSection(SectionFlipLabel))]);
             // Row B2.8 (TASK-0673): the ring opens when nothing else waits for an answer.
@@ -696,9 +695,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 bars.Add(("Sheet page", () => { if (page) ClosePage(); else OpenPage(); }));
             if (!Theme.Small(displaySize))
                 bars.AddRange([("Compact rows", () => _density = RowDensity.Compact), ("Touch rows", () => _density = RowDensity.ForTouch)]);
-            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, _constraintMarks ? "Joints" : null, _lines ? "Lines" : null, _section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
+            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, Pieces.AssemblyMarks.Shown ? "Joints" : null, _lines ? "Lines" : null, _section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
                 _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, Pieces.StartSheet.InHand ? "Rectangle" : null, .. Pieces.SketchControls.On];
-            Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, TreeRows(bodies), selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
+            Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
             _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
             _dropFocus |= Pieces.DrawField(displaySize, _inset, safeInsets.W, _pad is not null || _sheetPad is not null || page || _imagesShown || Pieces.FileMessages.Waits, ValueCommands, _actions, _items); if (Pieces.CommandField.Panel is { } field) _fixed.Add(field);
