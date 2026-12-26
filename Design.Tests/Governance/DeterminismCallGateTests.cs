@@ -36,7 +36,8 @@ namespace Design.Tests.Governance;
 // reflection on Math. Since TASK-0073 the gate refuses each one.
 //
 // ADR-0811 (row S7.10): work that starts in parallel is an offence, except in the file that keeps each result by the number of its run, in the file of the
-// fronts of the strength calculation, whose sums have one order, and in the two files that start one worker beside the document. A sum in a parallel loop has
+// fronts of the strength calculation, whose sums have one order, in the two files that start one worker beside the document, and in the file that waits before it
+// writes an asset again. A sum in a parallel loop has
 // other last digits in each run.
 public class DeterminismCallGateTests
 {
@@ -54,15 +55,18 @@ public class DeterminismCallGateTests
         ("Design.Mechanics/Solid/Front.cs", "System.Threading.Tasks.Task.Factory"),
         ("Design.Mechanics/Solid/Front.cs", "System.Threading.Tasks.TaskFactory"),
         ("Design.Core/Analysis/CalculationRunner.cs", "System.Threading.Thread"),
+        ("Design.Core/Assets/AssetStore.cs", "System.Threading.Tasks.Task.Delay"),
         ("Design.Core/Proposing/Proposals.Preview.cs", "System.Threading.Tasks.Task.Run"),
     ];
 
-    // The types and the methods of the framework that start work beside the present one.
+    // The types and the methods of the framework that start work beside the present one, or that continue it on another thread. A generic type has its name with no argument.
     private static readonly HashSet<string> StartersOfWork = new(StringComparer.Ordinal)
     {
         "System.Threading.Tasks.Parallel", "System.Linq.ParallelEnumerable", "System.Threading.Thread", "System.Threading.ThreadPool", "System.Threading.Timer",
         "System.Threading.PeriodicTimer", "System.Timers.Timer", "System.Threading.Tasks.TaskFactory", "System.Threading.Tasks.Task.Run", "System.Threading.Tasks.Task.Start",
         "System.Threading.Tasks.Task.ContinueWith", "System.Threading.Tasks.Task.Factory", "System.ComponentModel.BackgroundWorker",
+        "System.Threading.Tasks.Task.Yield", "System.Threading.Tasks.Task.Delay", "System.Threading.Tasks.TaskScheduler", "System.Progress", "System.Threading.SynchronizationContext",
+        "System.Threading.CancellationToken.Register", "System.Threading.CancellationToken.UnsafeRegister",
     };
 
     // Rule 1: each transcendental function, and each function whose result is an
@@ -176,6 +180,14 @@ public class DeterminismCallGateTests
     [InlineData("Design.Core/Other.cs", "Task.Factory.StartNew(F)", "System.Threading.Tasks.Task")]
     [InlineData("Design.Core/Other.cs", "Task.CompletedTask.ContinueWith(_ => F())", "System.Threading.Tasks.Task.ContinueWith")]
     [InlineData("Design.Core/Other.cs", "System.Threading.Tasks.Parallel.ForEach(new[] { 1 }, i => F())", "System.Threading.Tasks.Parallel")]
+    [InlineData("Design.Core/Assets/AssetStore.cs", "Task.Delay(1)", null)]
+    [InlineData("Design.Core/Other.cs", "Task.Delay(1)", "System.Threading.Tasks.Task.Delay")]
+    [InlineData("Design.Core/Other.cs", "Task.FromResult(1).ContinueWith(_ => F())", "System.Threading.Tasks.Task.ContinueWith")]
+    [InlineData("Design.Core/Other.cs", "Task<int>.Factory.StartNew(() => 1)", "System.Threading.Tasks.Task.Factory")]
+    [InlineData("Design.Core/Other.cs", "Task.Yield()", "System.Threading.Tasks.Task.Yield")]
+    [InlineData("Design.Core/Other.cs", "new Progress<int>(_ => F())", "System.Progress")]
+    [InlineData("Design.Core/Other.cs", "new CancellationTokenSource(1).Token.Register(F)", "System.Threading.CancellationToken.Register")]
+    [InlineData("Design.Core/Other.cs", "((Func<object?>)(() => { new SynchronizationContext().Post(_ => F(), null); return null; }))()", "System.Threading.SynchronizationContext")]
     public void Work_In_Parallel_Starts_In_Its_Own_Files_Only(string path, string call, string? expected)
     {
         var offences = CallOffences([(path, $"internal static class L {{ private static void F() {{ }} internal static object? G() => {call}; }}")]);
@@ -290,7 +302,8 @@ public class DeterminismCallGateTests
 
                 var space = used.ContainingNamespace?.ToDisplayString() ?? string.Empty;
                 var owner = used is INamedTypeSymbol type ? type.ToDisplayString() : $"{used.ContainingType?.ToDisplayString()}.{used.Name}";
-                var starter = StartersOfWork.Contains(owner) ? owner : used.ContainingType is { } inside && StartersOfWork.Contains($"{space}.{inside.Name}") ? $"{space}.{inside.Name}" : null;
+                var plain = $"{space}.{(used as INamedTypeSymbol ?? used.ContainingType)?.Name}";
+                var starter = StartersOfWork.Contains(plain) ? plain : StartersOfWork.Contains($"{plain}.{used.Name}") ? $"{plain}.{used.Name}" : null;
                 if (starter is not null && !ParallelStarts.Contains((tree.FilePath, starter)))
                     offences.Add($"{tree.FilePath}:{line} uses {starter}, which starts work in parallel outside its own files (ADR-0811)");
                 else if (text.EndsWith("Native", StringComparison.Ordinal) && used is IMethodSymbol or IPropertySymbol)

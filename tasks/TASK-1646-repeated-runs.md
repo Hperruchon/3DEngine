@@ -55,16 +55,19 @@ A small change of the start can change the word of a motion. The section 6.8 of 
 - [x] The bytes are the same with 1, 3 and 8 threads, and with slices of 1, 4 and 40 steps.
 - [x] The word is never "good", and each run with no answer is counted and named.
 - [x] The gate refuses a parallel loop that no other rule sees.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range.
 
 ## Progress
-- 2026-12-26: the code exists. The 300 throws of GND-23 all come to rest. The sides have 56, 41, 55, 54, 57 and 37 cubes: chi-square 7.5, below 20.5. The largest
+- 2026-12-26: the code exists. The 300 throws of GND-23 all come to rest. The sides have 56, 41, 55, 54, 57 and 37 cubes: chi-square 7.5, below 15.09. The largest
   gain of energy is 1.2e-15 J.
 - 2026-12-26: a parallel sum in `GroundRun` passed each old gate. The new rule of `DeterminismCallGateTests` refuses it. The rule also found the parallel work of
   `Solid/Front.cs`, which was there before. Its sums have one order and its tests compare the bits, so it is on the list with its reason.
 - 2026-12-26: three planted faults, each caught: a run with no answer that does not make the risk larger, 60 good runs that give "good", and results in the order of their ends.
 - 2026-12-26: the three slow tests take 0.8, 0.5 and 0.7 s (the last one 1.1 s when it is the first test of a program). The bar starts with a smaller tilt, the ball does not turn, and the second bar is 20 mm long with 8 places
   to check. The tests fail with the same planted faults as before: slow bounces that count, and a way that takes the two turns together.
+- 2026-12-26: the reviewer found no critical and no high fault. It calculated GND-24 and GND-48 again with its own program and other throws: the same numbers and the
+  same bytes. Its findings are corrected: the gate now also sees a generic task, a delay and four more tools, a value that nobody knows gives the range 0 to 1, and a
+  run that somebody stops comes out as a stop.
 
 ## Outcome
 Status: Active
@@ -72,5 +75,5 @@ Status: Active
 ## Method
 Mechanical: the documents, the long cases and the three faster tests.
 Judgement:  a run with no number can be good or refused, so it makes the range of the risk wider on its two sides.
-Weakest:    the gate reads the names of the parallel tools of .NET. A new tool with another name passes until somebody adds it.
+Weakest:    no agent read the corrections after the review. The gate reads the names of the parallel tools of .NET. A new tool with another name passes until somebody adds it.
 Self-review: the diff was read before the review.

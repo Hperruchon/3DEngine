@@ -7,6 +7,7 @@ namespace Design.Mechanics.Ground;
 // Words        the word of each run, by its number, from 0.
 // Seed         it gives the numbers of each run again.
 // LowestRisk   the true part of the starts that fail is between the two, at 95 %. A run with no number can be good or refused, so it makes the range wider.
+//              With a value that nobody knows, the range is from 0 to 1. With a supposed value, the range is only true if that value is.
 public sealed record RepeatedRuns(Verdict Word, long Seed, IReadOnlyList<Verdict> Words, double LowestRisk, double HighestRisk)
 {
     private const int Count = 60;
@@ -43,7 +44,9 @@ public sealed record RepeatedRuns(Verdict Word, long Seed, IReadOnlyList<Verdict
 
         var words = ParallelRuns.Of(Count, workers, number => run(starts[number]));
         var refused = words.Count(word => word == Verdict.Refused);
-        var word = state <= ValueState.Unconfirmed ? Verdict.NotVerified : FrictionRuns.Common(words, state == ValueState.Supposed, false);
+        if (state <= ValueState.Unconfirmed)
+            return new(Verdict.NotVerified, seed, words, 0, 1);
+        var word = FrictionRuns.Common(words, state == ValueState.Supposed, false);
         return new(word, seed, words, Risk(refused, Count).Low, Risk(Count - words.Count(one => one == Verdict.Good), Count).High);
     }
 

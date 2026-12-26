@@ -77,7 +77,9 @@ public class RepeatedRunsTests
         Assert.Equal(Verdict.NotVerified, Words(run => run == 0 ? Verdict.NotVerified : Verdict.Refused).Word);
         Assert.Equal(Verdict.Depends, Words(run => run == 0 ? Verdict.Depends : Verdict.Refused).Word);
         Assert.Equal(Verdict.Depends, Words(_ => Verdict.Refused, ValueState.Supposed).Word);
-        Assert.Equal(Verdict.NotVerified, Words(_ => Verdict.Refused, ValueState.Unconfirmed).Word);
+        var unconfirmed = Words(_ => Verdict.Good, ValueState.Unconfirmed);
+        Assert.Equal((Verdict.NotVerified, 0.0, 1.0), (unconfirmed.Word, unconfirmed.LowestRisk, unconfirmed.HighestRisk));
+        Assert.Throws<OperationCanceledException>(() => Words(run => run < 9 ? Verdict.Good : throw new OperationCanceledException()));
     }
 
     // The word against its rule in one line for each word, for random lists.

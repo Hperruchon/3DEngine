@@ -27,8 +27,9 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 1. Parallel runs are permitted. Each run is serial. Its result is stored by its run number, and no sum depends on the order in which the runs end.
 2. `ParallelRuns.Of` is the place for this. The random numbers of all the runs come from one row, before the first run.
-3. `DeterminismCallGateTests` refuses each other start of parallel work in the log path. Its list names three files that had one before, each with its reason:
-   `Solid/Front.cs` (its sums have one order, and its tests compare the bits), `CalculationRunner.cs` and `Proposals.Preview.cs` (they move one whole calculation to another thread).
+3. `DeterminismCallGateTests` refuses each other start of parallel work in the log path. Its list names the four files that had one before, each with its reason:
+   `Solid/Front.cs` (its sums have one order, and its tests compare the bits), `CalculationRunner.cs` and `Proposals.Preview.cs` (they move one whole calculation to another thread), and `AssetStore.cs`
+   (it waits before it writes a file again).
 4. The number of threads is an input that changes only the time.
 
 ## Alternatives considered
