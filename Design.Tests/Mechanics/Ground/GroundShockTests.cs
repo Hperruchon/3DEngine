@@ -106,14 +106,29 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     // The second way looks for another answer of the press from other starts. It finds some with much friction, and never where the proof says that there is none.
-    [Fact]
-    public void A_Shock_With_A_Proof_Has_No_Second_Answer()
+    // On a face: a block lands on the four corners of one side, so its load on each corner has many answers.
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public void A_Shock_With_A_Proof_Has_No_Second_Answer(bool isOnFace, bool hasBounce)
     {
         var shocks = new RandomShocks();
         var (proved, open, others) = (0, 0, 0);
         for (var i = 1; i <= 600; i++)
         {
-            var (answers, speeds, contacts) = shocks.Next().Rows();
+            var shock = shocks.Next();
+            if (isOnFace)
+            {
+                // The corners of a square around the first place. In one of two shocks, the block does not turn before it.
+                var place = shock.Places[0] with { Other = -1 };
+                var side = place.Normal.Cross(Math.Abs(place.Normal.X) < 0.5 ? new(1, 0, 0) : new(0, 1, 0)).Unit() * 0.05;
+                shock.Places.Clear();
+                shock.Places.AddRange(new[] { side, -side, place.Normal.Cross(side), side.Cross(place.Normal) }.Select(arm => place with { Arm = place.Arm + arm }));
+                if (i % 2 == 0)
+                    shock.Bodies[place.Body] = shock.Bodies[place.Body] with { TurnRate = default };
+            }
+            var (answers, speeds, contacts) = shock.Rows();
             if (contacts.Length == 1 || ContactSolver.Solve(answers, speeds, contacts, ValueState.Typed) is not { IsSolved: true } first)
                 continue;
             double[] After(double[] pushes) => [.. speeds.Select((speed, row) => speed + pushes.Select((push, column) => answers[row, column] * push).Sum())];
@@ -125,7 +140,8 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
                 double[] from = [.. speeds.Select((_, row) => row % 3 == 0 ? size * (row / 3 == start / 2 ? 3 : start % 2) : 0)];
                 return ContactSolver.Solve(answers, speeds, contacts, ValueState.Typed, from) is { IsSolved: true } found && After(found.Pushes).Zip(after, (one, two) => Math.Abs(one - two)).Max() > 1e-4;
             });
-            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, true, ValueState.Typed);
+            var none = new double[speeds.Length];
+            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, new(first.Pushes, hasBounce ? first.Pushes : none, none), [.. contacts.Select((_, i) => isOnFace ? 0 : i)], ValueState.Typed);
             Assert.False(isProved && hasOther, $"shock {i}");
             (proved, open, others) = (proved + (isProved ? 1 : 0), open + (isProved ? 0 : 1), others + (hasOther ? 1 : 0));
         }
@@ -265,7 +281,7 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(open <= Answer("GND-19", "first 500 shocks: shocks with no solution").GetProperty("atMost").GetDouble());
         Assert.True(most <= Answer("GND-20", "largest closing speed of a contact after a solved shock").GetProperty("atMost").GetDouble());
         // The same bits on each system of the pipeline.
-        Assert.Equal("CCBB283A456F1A2D", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(found.SelectMany(BitConverter.GetBytes).ToArray()))[..16]);
+        Assert.Equal("D692EF509C86C786", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(found.SelectMany(BitConverter.GetBytes).ToArray()))[..16]);
     }
 
     // A flat box falls on two corners at one instant. Nobody knows which shock comes first.

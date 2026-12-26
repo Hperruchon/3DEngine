@@ -30,6 +30,14 @@ public class WalkTests
         Assert.Equal((Verdict.Depends, Verdict.Good), (walk.Word(80), walk.Word(80, 0.75, 0.02)));
     }
 
+    // Three feet that hold and the motors have more pushes than the robot has motions. Each size of the step has an answer when the feet change (R-0708).
+    [Theory]
+    [InlineData(false, 0.52, 104)]
+    [InlineData(false, 0.52, 78)]
+    [InlineData(true, 0.02, 20)]
+    public void The_Feet_Change_With_Each_Size_Of_The_Step(bool hasPointFeet, double duration, int steps) =>
+        Assert.Equal(duration, new WalkRobot { HasPointFeet = hasPointFeet }.Go(duration, steps).Time);
+
     // GND-31: the last steps before the robot brakes the most. At 22 mm the robot does not tip, but it has less than 1 mm, so the word is not "good".
     [Fact]
     public void A_Mass_Centre_Too_Far_Forward_Is_Refused()

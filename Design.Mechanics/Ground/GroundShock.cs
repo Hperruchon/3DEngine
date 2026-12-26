@@ -31,7 +31,7 @@ public static class GroundShock
     private const double Rounding = 1e-9;
 
     // The proof of one answer (HasOneAnswer): the part of the matrix that must stay, the smallest number that is not rounding, and the most contacts with a friction
-    // that push on each other. With one more, the proof takes eight times longer. A shock with more of them has no proof.
+    // that push on each other in a shock with a bounce. With one more, that proof takes eight times longer. A shock with more of them has no proof.
     private const double Sure = 1e-3;
     private const double Smallest = 1e-12;
     private const int MostProved = 4;
@@ -81,9 +81,14 @@ public static class GroundShock
     }
 
     // The proof of section 6.5: no other pushes of the press follow the law of the contacts, so the speeds after the shock are the only ones. False: nobody knows,
-    // because the condition is enough, but a shock without it can also have one answer. The arguments are those of Of.
-    public static bool HasOneAnswer(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, bool hasBounce, ValueState status)
+    // because the condition is enough, but a shock without it can also have one answer. The arguments are those of Of, with its answer. Faces: contacts with the same
+    // number are between the same two rigid parts, on one plane.
+    public static bool HasOneAnswer(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, ShockPushes found, IReadOnlyList<int> faces, ValueState status)
     {
+        // The return depends on the push of each contact, and not only on the speeds after the press. This needs the proof for all ways.
+        var hasBounce = found.Return.Any(push => push > 0);
+        var ways = hasBounce ? null : Ways(answers, speeds, contacts, found.Press, faces);
+
         // Pushes along the normals alone that leave no slip are an answer with any friction, and then the only one. With a bounce, how the load goes around counts too.
         double[]? straight = null;
         if (!hasBounce && ContactSolver.Solve(answers, speeds, [.. contacts.Select(push => push with { Limit = 0 })], status) is { IsSolved: true } smooth)
@@ -105,7 +110,7 @@ public static class GroundShock
             // One contact alone has one answer, and contacts that stand still get no push.
             if (linked.Count > 1 && linked.Any(i => -speeds[3 * i] >= Slowest) 
                 && !(straight is not null && linked.All(i => Math.Abs(straight[3 * i + 1]) <= Smallest && Math.Abs(straight[3 * i + 2]) <= Smallest))
-                && !HasOneAnswer(answers, contacts, linked))
+                && !HasOneAnswer(answers, contacts, linked, ways))
                 return false;
         }
         return true;
@@ -114,17 +119,56 @@ public static class GroundShock
             Math.Abs(answers[3 * one + at / 3, 3 * two + at % 3]) > Smallest * Math.Sqrt(answers[3 * one, 3 * one] * answers[3 * two, 3 * two]));
     }
 
-    // Two answers differ by D, with DᵀWD + sum of f g·(slip of D) D along the normal <= 0, and each g is in a disc of radius 1. The sum is a matrix that is linear in
-    // each g, so it is positive for the whole discs when it is positive at the corners of a polygon around each one.
-    private static bool HasOneAnswer(double[,] answers, IReadOnlyList<Push> contacts, List<int> linked)
+    // The way g of each contact of one answer: against its friction, with the length friction / (f push). A contact that slips has the way of its slip. Then
+    //   (P - P')·(u - u') + f (Pn - P'n) g·(ut - u't) <= 0
+    // for each contact, with P', u' of each other answer: the friction of P' takes at most f P'n |u't|, and g·u't is not more than |u't|.
+    //
+    // The contacts of one face that stick can share their friction in many ways with the same speeds. Here each one gets the same part of its push, when the part does
+    // not turn on the face. A load that only goes from corner to corner then changes nothing.
+    private static (double X, double Y)[] Ways(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, double[] press, IReadOnlyList<int> faces)
     {
-        if (linked.Count(i => contacts[i].Limit > 0) > MostProved)
+        var after = After(answers, speeds, press);
+        var ways = new (double X, double Y)[contacts.Count];
+        var sticks = new List<int>();
+        for (var i = 0; i < ways.Length; i++)
+        {
+            var slip = Math.Sqrt(after[3 * i + 1] * after[3 * i + 1] + after[3 * i + 2] * after[3 * i + 2]);
+            if (slip > Slowest)
+                ways[i] = (after[3 * i + 1] / slip, after[3 * i + 2] / slip);
+            else if (contacts[i].Limit > 0)
+            {
+                sticks.Add(i);
+                ways[i] = press[3 * i] > 0 ? Shorter(-press[3 * i + 1] / press[3 * i] / contacts[i].Limit, -press[3 * i + 2] / press[3 * i] / contacts[i].Limit) : (0, 0);
+            }
+        }
+
+        foreach (var face in sticks.GroupBy(i => faces[i]).Where(face => face.Count() > 1))
+        {
+            var load = face.Sum(i => press[3 * i]);
+            var (x, y) = (face.Sum(i => press[3 * i + 1]) / load, face.Sum(i => press[3 * i + 2]) / load);
+            var other = new double[press.Length];
+            foreach (var i in face)
+                (other[3 * i + 1], other[3 * i + 2]) = (press[3 * i] * x - press[3 * i + 1], press[3 * i] * y - press[3 * i + 2]);
+            if (load > 0 && Math.Sqrt(x * x + y * y) <= face.Min(i => contacts[i].Limit) && other.Select((_, row) => Math.Abs(Along(answers, row, other))).Max() < Slowest)
+                foreach (var i in face)
+                    ways[i] = (-x / contacts[i].Limit, -y / contacts[i].Limit);
+        }
+        return ways;
+
+        static (double, double) Shorter(double x, double y) => Math.Max(1, Math.Sqrt(x * x + y * y)) is var length ? (x / length, y / length) : default;
+    }
+
+    // Two answers differ by D, with DᵀWD + sum of f g·(slip of D) D along the normal <= 0. Ways: each g, when one answer is known. Null: each g is in a disc of
+    // radius 1. The sum is a matrix that is linear in each g, so it is positive for the whole discs when it is positive at the corners of a polygon around each one.
+    private static bool HasOneAnswer(double[,] answers, IReadOnlyList<Push> contacts, List<int> linked, (double X, double Y)[]? ways)
+    {
+        if (ways is null && linked.Count(i => contacts[i].Limit > 0) > MostProved)
             return false;
         int[] rows = [.. linked.SelectMany(i => new[] { 3 * i, 3 * i + 1, 3 * i + 2 })];
         double[] sizes = [.. linked.SelectMany(i => Enumerable.Repeat(1 / Math.Sqrt((answers[3 * i, 3 * i] + answers[3 * i + 1, 3 * i + 1] + answers[3 * i + 2, 3 * i + 2]) / 3), 3))];
         double Own(int row, int column) => answers[rows[row], rows[column]] * sizes[row] * sizes[column];
 
-        var count = linked.Aggregate(1, (all, i) => contacts[i].Limit > 0 ? all * Corners.Length : all);
+        var count = ways is null ? linked.Aggregate(1, (all, i) => contacts[i].Limit > 0 ? all * Corners.Length : all) : 1;
         for (var at = 0; at < count; at++)
         {
             var matrix = new double[rows.Length, rows.Length];
@@ -136,7 +180,7 @@ public static class GroundShock
             {
                 if (!(contacts[linked[normal / 3]].Limit is > 0 and var friction))
                     continue;
-                var (x, y) = Corners[rest % Corners.Length];
+                var (x, y) = ways?[linked[normal / 3]] ?? Corners[rest % Corners.Length];
                 rest /= Corners.Length;
                 for (var column = 0; column < rows.Length; column++)
                 {

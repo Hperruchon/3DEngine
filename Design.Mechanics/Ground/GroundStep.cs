@@ -8,7 +8,8 @@ namespace Design.Mechanics.Ground;
 // the step, so a part that holds has the speed 0 and does not creep.
 public sealed partial class GroundStep : GroundMotion
 {
-    // A point touches its plane below the first gap. A point that touched in the last step stays a contact up to the second one. In m.
+    // A point touches its plane below the first gap. A point that touched in the last step stays a contact up to the second one, because its small bounces have no
+    // end. A point with no bounce lands again at its instant: without it, the correction of the step takes the rest of its fall, and the energy is wrong. In m.
     private const double Touch = 1e-7;
     private const double StillTouch = 1e-5;
 
@@ -212,7 +213,7 @@ public sealed partial class GroundStep : GroundMotion
         for (var i = 0; i < count; i++)
         {
             var (lowest, last) = (shapes.At(i, GroundShapes.Lowest, state.Time, bodies), state.Contacts[i]);
-            closed[i] = lowest.Gap <= Touch ? !last.IsLeaving || shapes.Speed(i, lowest, state.Time, bodies) <= 0 : last.IsClosed && lowest.Gap < StillTouch;
+            closed[i] = lowest.Gap <= Touch ? !last.IsLeaving || shapes.Speed(i, lowest, state.Time, bodies) <= 0 : last.IsClosed && lowest.Gap < StillTouch && points[i].Bounce is not 0;
             if (!closed[i])
                 under[i] = Math.Min(0, lowest.Gap);
             if (!closed[i] || !shapes.IsRim(i))
@@ -349,12 +350,13 @@ public sealed partial class GroundStep : GroundMotion
             return null;
         var first = Bodies(state.Groups);
         var (spots, mean, places, bodies, half) = (FirstOf(state, closed, first), start, state.Groups, first, first);
+        var ahead = default(BodyMotion[][]);
         for (var pass = 0; pass < 2; pass++)
         {
             var (middle, tries) = (Moved(state.Groups, mean, size / 2), 0);
             do
             {
-                (rows, answer, fault) = Try(spots, ref tries, () => (Solved(state, middle, spots, end, whole, out var why), why));
+                (rows, answer, fault) = Try(spots, ref tries, () => (Solved(state, middle, spots, ahead is null ? null : (speeds, ahead), end, whole, out var why), why));
                 if (answer is null)
                     return null;
                 bodies = Bodies([.. middle.Zip(answer.Speeds, (group, speed) => group with { Speeds = speed })]);
@@ -364,13 +366,16 @@ public sealed partial class GroundStep : GroundMotion
             if (!IsSmall(speeds, size, out fault))
                 return null;
             mean = Mean(start, speeds);
+            places = [.. Moved(state.Groups, mean, size).Zip(speeds, (group, speed) => group with { Speeds = speed })];
+            ahead = Bodies(places);
         }
-        places = [.. Moved(state.Groups, mean, size).Zip(speeds, (group, speed) => group with { Speeds = speed })];
-        bodies = Bodies(places);
+        bodies = ahead!;
 
         // The same law as that of a push: the speed at the end of the piece, and the gap that it can still use.
-        double Entry(int i, int spot) =>
-            shapes.Speed(i, shapes.At(i, spot, state.Time + size / 2, bodies), end, bodies) + Math.Max(0, shapes.At(i, spot, state.Time, first).Gap) / size;
+        double Entry(int i, int spot) => SpeedOf(i, spot, state.Time + size / 2, bodies) + Math.Max(0, shapes.At(i, spot, state.Time, first).Gap) / size
+            + (ahead is null ? 0 : SpeedOf(i, spot, end, ahead) - SpeedOf(i, spot, state.Time + size / 2, half));
+
+        double SpeedOf(int i, int spot, double at, BodyMotion[][] all) => shapes.Speed(i, shapes.At(i, spot, at, all), end, all);
 
         var pushes = answer!.Pushes;
         // A piece that goes through a plane is only a trial (UpToPlane). A rim that falls flat goes through when its lowest place is on the other side.
@@ -636,7 +641,9 @@ public sealed partial class GroundStep : GroundMotion
         // it, because a rim is one point.
         var twist = rows.Select((row, i) => row.IsNormal && closed.Flat[row.Point!.Value] && pushes!.All[i] * answer.Rows[i, i] > SmallestHit).Any(isHit => isHit);
         var hasSlow = closing < slow && closing >= GroundShock.Slowest && rows.Any(row => row.IsNormal && points[row.Point!.Value].Bounce is null or > 0);
-        var hasOther = hit.Length > 1 && !GroundShock.HasOneAnswer(answer.Rows, Speeds(rows, start.Speeds), Pushes(rows), pushes!.Return.Any(push => push > 0), Status);
+        Row[] normals = [.. rows.Where(row => row.Push is not null)];
+        int[] faces = [.. normals.Select(row => Array.FindIndex(normals, first => first.Group == row.Group && first.OtherGroup == row.OtherGroup && first.Axis == row.Axis))];
+        var hasOther = hit.Length > 1 && !GroundShock.HasOneAnswer(answer.Rows, Speeds(rows, start.Speeds), Pushes(rows), pushes!, faces, Status);
         return new(answer.Speeds, start.Work + pushes!.All.Select((push, i) => push * rows[i].Speed(mean)).Sum(),
             start.HasUnknownTwist || twist, start.HasOther || hasOther, start.HasSlow || hasSlow, start.IsFast || closing >= GroundShock.Slow);
     }
@@ -670,12 +677,12 @@ public sealed partial class GroundStep : GroundMotion
 
     // The rows and the answer of a piece, from the machine at its middle. The losses of each motor act in the way that agrees with the answer.
     private (List<Row> Rows, Answer? Answer) Solved(
-        GroundState state, GroupState[] middle, List<Spot>[] spots, double end, double whole, out MotionFault? fault)
+        GroundState state, GroupState[] middle, List<Spot>[] spots, (double[][] Speeds, BodyMotion[][] Bodies)? ahead, double end, double whole, out MotionFault? fault)
     {
         var (ways, changes) = (FirstWays(state), new int[joints.Length]);
         while (true)
         {
-            var found = Solved(state, middle, spots, end, whole, Parts(ways), [.. ways.Select(way => way == Way.Held)], out fault);
+            var found = Solved(state, middle, spots, ahead, end, whole, Parts(ways), [.. ways.Select(way => way == Way.Held)], out fault);
             if (found.Answer is null || HasChanged(ways, changes, state, found.Rows, found.Answer, end - state.Time) is not { } hasChanged)
             {
                 fault ??= MotionFault.NotSolved;
@@ -687,7 +694,7 @@ public sealed partial class GroundStep : GroundMotion
     }
 
     private (List<Row> Rows, Answer? Answer) Solved(
-        GroundState state, GroupState[] middle, List<Spot>[] spots, double end, double whole, double[] parts, bool[] stands, out MotionFault? fault)
+        GroundState state, GroupState[] middle, List<Spot>[] spots, (double[][] Speeds, BodyMotion[][] Bodies)? ahead, double end, double whole, double[] parts, bool[] stands, out MotionFault? fault)
     {
         var size = end - state.Time;
         var bodies = Bodies(middle);
@@ -717,6 +724,12 @@ public sealed partial class GroundStep : GroundMotion
         }
 
         var rows = ContactRows(state, bodies, spots, state.Time + size / 2, end, size);
+
+        // The pushes act at the middle of the piece, and the law of a contact holds at its end. A part that turns on its contact has another row there: without the
+        // difference, the contact slips by a part of each step, and the size of the last piece decides the speed. The pass before gives the end.
+        if (ahead is { } then)
+            foreach (var (last, row) in ContactRows(state, then.Bodies, spots, end, end, size).Select((last, row) => (last, row)))
+                rows[row] = rows[row] with { Target = last.Target + rows[row].Speed(then.Speeds) - last.Speed(then.Speeds) };
         var first = Bodies(state.Groups);
         for (var row = 0; row < rows.Count; row++)
             if (rows[row].IsNormal)

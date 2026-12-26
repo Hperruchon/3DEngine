@@ -143,7 +143,7 @@ Three kinds of rows in one solve:
 1. s = friction x |z tangent|, on the normal row of each cone. It is 0 for the other rows.
 2. Solve (W + rho I) x' = -(b + s) + rho y + z, with the factor of the first round.
 3. y' = projection of (x' - z / rho). z = z - rho (x' - y').
-4. After 1,500 iterations with no answer, start again with rho = 0.01. Do not change rho inside the loop. Of 300,000 shocks, a rule that changed it left 38 with no answer, a fixed rho 18, and this one 7. Each of 24,001 machines with six legs has an answer (S7.1).
+4. After 160 iterations with no answer, start again from the best impulses with rho = 1e-4, then 1e-5, 0.1, 0.01 and 0.001, each for 1,500 iterations at most. Do not change rho inside the loop. The small rho are for three feet that hold a robot with motors: the feet and the motors then fix more speeds than the robot has. One iteration moves the tension between the feet by a speed of 1e-7 m/s divided by rho, and the tension must grow to the limit of the friction (P0.530, R-0708). Of 300,000 shocks, a rule that changed it left 38 with no answer, a fixed rho 18, and this one 7. Each of 24,001 machines with six legs has an answer (S7.1).
 
 **Projection.** Cone: inside (n >= 0 and |t| <= friction x n), no change; if friction x |t| <= -n, the result is 0, also with no friction; else n' = (n + friction x |t|) / (1 + friction²), and |t'| = friction x n'. One-sided: max(0, value). Bounded: clamp.
 
@@ -165,7 +165,7 @@ Results of a prototype in Node.js on this PC:
 ### 6.3 Step
 
 The step h is 1 ms, with values at the middle of the step.
-1. Find the closed contacts: gap <= 1e-7 m, or a contact of the last step with a gap below 1e-5 m.
+1. Find the closed contacts: gap <= 1e-7 m, or a contact of the last step with a gap below 1e-5 m. A contact with the bounce 0 does not stay closed above 1e-7 m: it falls again and lands at its instant (6.4). If not, the correction of the drift takes the rest of its fall, and the energy account does not close (P0.530).
 2. Free speed = speed + h M⁻¹ F. Solve at the middle position. Do it two times: predict, then correct.
 3. Each contact point enters with its own gap: un >= -gap / h when the gap is positive.
 4. New place = place + h (old speed + new speed) / 2.
@@ -176,7 +176,7 @@ Do each run again at h / 2, and one time more at h / 4. The last difference must
 
 Expected ratio of the errors between h and h/2: 3.5 to 4.5 for a smooth movement. About 2 when the direction of slip turns, or with shocks. Do not use the 14 to 18 of C3 here.
 
-The friction acts on the speed at the end of the step, so its error is in proportion to the step (`GND-11`). A floor that moves gives its speed at the end too. One step of the turn uses products and a square root only: q + (h / 2) w q, made unit again (S7.2).
+The law of a contact holds at the end of the step: the free speed of its row is the speed that the middle row gives, plus the difference between the end row and the middle row at the speeds of the first pass. Without this difference, a part that turns on one corner slips by a part of each step, and the runs do not settle (P0.530, R-0707). The friction acts on the speed at the end of the step, so its error is in proportion to the step (`GND-11`). A floor that moves gives its speed at the end too. One step of the turn uses products and a square root only: q + (h / 2) w q, made unit again (S7.2).
 
 ### 6.4 Instant of a contact
 
@@ -206,11 +206,13 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
 - A point that a shock throws away is open again. It counts as an arrival only when it comes nearer. More than 1,000 shocks at one instant in one order, or more than 200 landings in one step, give no number.
 - With friction, one press can have two answers: 258 of 20,000 random shocks, 24 of them with two contacts. The three orders do not show each one. Thus a press
   of two or more linked contacts needs a proof that it has one answer (S7.9). Without a proof there is no number, and the word is "ça dépend".
-- The proof has two ways. First: with no bounce, a press with no friction that leaves no slip is the only answer. Second: the matrix of the contacts, with the friction
-  at each corner of an octagon around each disc, is positive definite. The second way takes at most four contacts. 5,000 random shocks were solved from 40 starts
+- The proof has three ways. First: with no bounce, a press with no friction that leaves no slip is the only answer. Second: the matrix of the contacts, with the friction
+  at each corner of an octagon around each disc, is positive definite. The second way takes at most four contacts.
+  Third, with no bounce (P0.530): the same matrix, with one way of the friction for each contact. This is the way of the answer that was found: against its slip, or its friction divided by the largest one when it sticks.
+  Contacts of one rigid face that stick share their friction in proportion to their loads, when this changes no speed. Of 867 shocks of two contacts with two answers, none got this proof. 5,000 random shocks were solved from 40 starts
   each: no shock with a proof had a second answer.
-- The cost of the proof: a rigid part that lands on four corners while it slides has no number. Its load on each corner is not known. The same part has a number when it
-  falls straight with no bounce. On two feet, the largest friction with a proof is 1.36 at a height of 2 cm, and 0.07 at 20 cm (1.5 kg, 10 x 8 cm). Of 263 random
+- The cost of the proof: a rigid part with a bounce that lands on four corners while it slides has no number. Its load on each corner is not known. The same part has a number with no
+  bounce, because each split of the loads gives the same speeds. When the part also turns on its face, the split changes the turn, and the runs do not settle (R-0709). On two feet, the largest friction with a proof is 1.36 at a height of 2 cm, and 0.07 at 20 cm (1.5 kg, 10 x 8 cm). Of 263 random
   machines with a number, 6 lost it.
 - `GroundRun` compares the points of each shock, in their order, between its runs. It leaves out the shocks slower than 0.01 m/s, because slow bounces are never the same in two runs. When they differ, the two runs did not see the same motion, and their numbers do not count as settled.
 - A shock of 1e-6 m/s or more at a contact with no known bounce has no number. A slower shock has no bounce and needs none. `BounceRuns` runs the two ends of the bounce, and the word is then at most "ça dépend" (6.7).
@@ -329,7 +331,7 @@ Only in tests, on the PC. Licence Apache-2.0. Use the version and the folder of 
 Compare: slide distance, roll, time of a fall, walk distance, sum of the forces. Use the round cone, a high `impratio` and two steps.
 Do not compare: a held block, a hole, a thin or fast part.
 A difference of more than 5 % opens a question in the register. The closed formula decides.
-Row S7.11 compares 16 motions of one free body, with a friction of 0.1 or less in a bounce. With more friction, MuJoCo misses the closed formula of a ball (R-0706).
+Row S7.11 compares 16 motions of one free body, with a friction of 0.1 or less in a bounce. P0.530 adds a box that sticks on one corner, a box that lands flat with the friction 0.5 and a high box that rocks. With more friction, MuJoCo misses the closed formula of a ball (R-0706).
 
 ## 9. Limits that the person reads
 

@@ -82,7 +82,7 @@ public class ContactSolverTests
         Assert.Equal(Answer("GND-19", "row of random numbers after 500 shocks").GetProperty("property").GetString(), $"x = {shocks.State}");
         Assert.True(open <= Answer("GND-19", "first 500 shocks: shocks with no solution").GetProperty("atMost").GetDouble());
         // The same bits on each system of the pipeline.
-        Assert.Equal("873DF6E8CA0ABC52", Convert.ToHexString(SHA256.HashData(found.SelectMany(BitConverter.GetBytes).ToArray()))[..16]);
+        Assert.Equal("2A838A4915E5664E", Convert.ToHexString(SHA256.HashData(found.SelectMany(BitConverter.GetBytes).ToArray()))[..16]);
     }
 
     // One row that gives 2 m/s for each N.s. Without a push it has the speed b.

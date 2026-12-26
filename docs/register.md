@@ -134,6 +134,7 @@ The smaller round and the tooth of B5.10 stay open.
 - refs: `Design.Mechanics/Motion/MotionStep.cs` (`MostCuts`), `docs/design/sheets/pieces-reliees.md` (sections 3.8 and 8.1), TASK-1624
 Two linked joints that hit their stops in turn hit more and more weakly, without an end. A step has at most 8 cuts, so the motion gets "pas vérifié". The word is safe,
 but 8 of 100 random machines got it. With 200 cuts, the 8 machines settled and agreed with MuJoCo. Two of them needed a smaller step.
+The corrections of the floor in P0.530 do not change it: its cause is the count of the cuts in the motion with no floor.
 Exit: a step can end such hits with a rule that the outside judge confirms, or the row S3.6 says to the person why there is no number.
 
 ### R-0113 · Each command starts all the checks of the window again
@@ -187,25 +188,15 @@ friction of 0.2. Our run gives it. MuJoCo gives 1.547 to 1.895 m/s, and its soft
 The second way of S7.9 (`GroundShockJudgeTests`) holds our shocks with friction.
 Exit: a judge that is not MuJoCo compares the box that bounces with a friction of 0.2, or the owner accepts the second way of S7.9.
 
-### R-0707 · A box that lands on one corner sometimes gets no number
+### R-0709 · Four corners of one face that slide and turn have no single load
 - class: debt
 - opened: 2026-12-26
 - due: 2027-06-24
 - extended: no
-- refs: S7.11, TASK-1672, `Design.Mechanics/Ground/GroundRun.cs`, `SettledMotion.HasSettled`
-A box of 40 x 50 x 30 mm falls 100 mm on one corner, turned by 35 degrees, with a friction of 0.5 or more and no bounce. The run ends with `NotSettled`. The last change of its numbers is below 0.1 % of the largest
-value, but it is not smaller than the change before it. From 80 mm the same box gets its numbers. The word is "not verified", so no false "good" comes from it.
-Exit: the run gives a number for this box, or `docs/limits.md` names the case.
-
-### R-0708 · The calculation on the floor finds no answer for some steps of a walk
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: `Design.Mechanics/Ground/GroundStep.cs`, `eng/long-cases/Program.cs` (GND-26), TASK-1665, row S7.15
-A robot with point feet, legs with almost no mass and the friction 0.5 stops with `NotSolved` just before its feet change, with steps of 1 ms or less. Steps of 2 ms and 4 ms have an answer.
-The robot with round feet stops in the same way with steps of 4 to 6.7 ms. The calculation says that it has no number, so no bad machine becomes good.
-Exit: the walks of GND-26 and GND-27 have an answer with each step from 0.1 ms to 10 ms, or the run takes another step size by itself.
+- refs: P0.530, TASK-1677, `Design.Mechanics/Ground/ContactSolver.cs`, `docs/design/sheets/sol-chocs-marche.md` (section 6.5)
+A rigid face slides on four corners and turns at the same time. Three equations give four loads, so the friction that brakes the turn has many answers, 5 % apart. The solver takes another
+split from step to step, and the runs end with `NotSettled`: "not verified". Two cases show it: a high box that rocks with the friction 0.8, and a flat foot that lands with a small turn.
+Exit: the step takes one rule for the split, and the runs look at the two ends of the splits, or `docs/limits.md` names the case.
 
 ## Accepted compromises
 

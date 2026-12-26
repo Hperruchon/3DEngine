@@ -49,8 +49,11 @@ public static class ContactSolver
     // 2^-52, the step between 1 and the next double.
     private const double Rounding = 2.220446049250313e-16;
 
-    // How strongly the loop holds the answer near the limits of the pushes. The next weights are for the few machines that the first one leaves open.
-    private static readonly double[] Weights = [0.1, 0.01, 0.001];
+    // How strongly the loop holds the answer near the limits of the pushes, and the most rounds. Most machines need less than 160 rounds of the first weight. The next
+    // two are for feet that hold a machine more often than it can move, while its motors turn a little too much: the law then needs a tension that is as large as the
+    // friction. One round moves the tension by this small speed divided by the weight, so only a small weight comes there.
+    private static readonly (double Weight, int Most)[] Weights =
+        [(0.1, 160), (1e-4, MostRounds), (1e-5, MostRounds), (0.1, MostRounds), (0.01, MostRounds), (0.001, MostRounds)];
 
     // Status: the weakest state of the numbers of the caller. Start: the pushes of the last step, or null. A machine that stands keeps them.
     public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, ValueState status, double[]? start = null)
@@ -105,24 +108,25 @@ public static class ContactSolver
                     best[row] = start[row] / scale[row];
             var error = Finish(best);
             var rounds = 0;
-            foreach (var weight in Weights)
-                if (error > Aim)
-                    (best, error, rounds) = Loop(weight, best, error, rounds);
+            // The first weight goes to the aim. The next ones start from its best pushes, and only when the error is above the limit of an answer.
+            foreach (var (weight, most) in Weights)
+                if (error > (rounds == 0 ? Aim : PushAnswer.LargestError))
+                    (best, error, rounds) = Loop(weight, most, best, error, rounds);
             for (var row = 0; row < size; row++)
                 best[row] *= scale[row];
             return new(best, error, rounds, ValueState.Unknown);
         }
 
         // Many small rounds find which pushes are at a limit. The Newton steps then finish. The best pushes come out.
-        private (double[] Best, double Error, int Rounds) Loop(double weight, double[] best, double error, int rounds)
+        private (double[] Best, double Error, int Rounds) Loop(double weight, int most, double[] best, double error, int rounds)
         {
             // Null: a row that nothing can move, or a number that is not finite.
             if (SymmetricSolver.Of(Weighted(weight)) is not { } solver)
                 return (best, error, rounds);
             // Y: the pushes inside their limits. Z: the speeds.
-            var (y, z, right) = (new double[size], new double[size], new double[size]);
+            var (y, z, right) = ((double[])best.Clone(), new double[size], new double[size]);
             var next = 10;
-            for (var round = 1; round <= MostRounds && error > Aim; round++, rounds++)
+            for (var round = 1; round <= most && error > Aim; round++, rounds++)
             {
                 for (var row = 0; row < size; row++)
                     right[row] = weight * y[row] + z[row] - b[row];
