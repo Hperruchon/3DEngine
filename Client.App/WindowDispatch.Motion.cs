@@ -1,5 +1,6 @@
 using Client.App.Ui;
 using Design.Contracts.Joints;
+using Design.Core.Mechanics;
 
 namespace Client.App;
 
@@ -13,8 +14,11 @@ internal sealed partial class WindowDispatch
     internal MotionChecks MotionChecks { get; } = new();
 
     // The box of each part on the whole way of the motion, so the card stays at one place while the parts move.
+    // Row S7.15: the motion on the floor that the bar plays, or null for the motion that the orders ask.
+    private FloorMotion? _walk;
+
     private readonly Dictionary<Guid, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)> _swept = [];
-    private (MotionCourse? Course, long Version) _sweptOf;
+    private (MotionCourse? Course, FloorMotion? Walk, long Version) _sweptOf;
 
     // The view that the list gave on a phone. Its end gives the whole scene back if the person did not turn it.
     private ((double, double, double) Target, double Distance, double Yaw, double Pitch)? _ordersView;
@@ -74,7 +78,9 @@ internal sealed partial class WindowDispatch
             _ui.Pieces.WiringTool.Rest();
         var shown = _motion.Motion;
         tool.Show(shown);
-        bar.Show(shown?.Course, shown?.Rows.Count > 0);
+        // A calculation that ends while the bar plays waits for the next start, so no part jumps.
+        _walk = MotionChecks.Walk is not { } walk || !here ? null : bar.Time <= 0 ? walk : _walk;
+        bar.Show(shown?.Course, shown?.Rows.Count > 0, _walk is not null);
         if (!tool.Open && _ordersView is { } given)
         {
             _ordersView = null;
@@ -88,10 +94,15 @@ internal sealed partial class WindowDispatch
         }
 
         MotionChecks.Show(_host.Session, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
-        return here && bar.Time > 0 ? _motion.Poses(bar.Time, _scene.PlacementOf) : pulls ? null : WirePoses;
+        if (here && _walk is { } plays)
+            _ui.Pieces.FloorMarks.Play(plays, WalkPlay.At(plays, bar.Time), Camera, width, height);
+        return here && bar.Time > 0 ? PosesAt(bar.Time) : pulls ? null : WirePoses;
 
         ((double, double, double), double, double, double) View() => (Camera.Target, Camera.Distance, Camera.YawDegrees, Camera.PitchDegrees);
     }
+
+    private IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)> PosesAt(double time)
+        => _walk is { } walk ? WalkPlay.Poses(walk, time) : _motion.Poses(time, _scene.PlacementOf);
 
     // The visible parts on the window, at nine times of the motion.
     // A limit: a part that turns more than 45 degrees between two of these times can pass a little outside the box. Take more times if a card covers a part.
@@ -99,13 +110,13 @@ internal sealed partial class WindowDispatch
     {
         const int steps = 8;
         var course = _motion.Motion?.Course;
-        if (_sweptOf != (course, version))
+        if (_sweptOf != (course, _walk, version))
             _swept.Clear();
-        _sweptOf = (course, version);
+        _sweptOf = (course, _walk, version);
         var seen = _scene.LiveBodies.Where(body => _scene.BoxOf(body.Id) is not null).Select(body => body.Id).ToList();
         if (seen.Any(body => !_swept.ContainsKey(body)))
         {
-            var poses = Enumerable.Range(0, steps + 1).Select(step => _motion.Poses((course?.End ?? 0) * step / steps, _scene.PlacementOf)).ToList();
+            var poses = Enumerable.Range(0, steps + 1).Select(step => PosesAt((course?.End ?? 0) * step / steps)).ToList();
             foreach (var body in seen)
             {
                 if (_scene.RestBoxOf(body) is not { } rest)

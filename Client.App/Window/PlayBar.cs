@@ -18,7 +18,7 @@ internal sealed class PlayBar(WindowTexts texts)
     private static readonly (double Rate, string Text)[] Speeds = [(1, "1"), (0.5, "1/2"), (0.25, "1/4"), (0.1, "1/10")];
 
     private MotionCourse? _course;
-    private bool _any, _rail, _orders, _asked;
+    private bool _any, _calculated, _rail, _orders, _asked;
     private int _speed;
 
     // The time of the drawing, in seconds. Zero is the project as it is.
@@ -37,11 +37,12 @@ internal sealed class PlayBar(WindowTexts texts)
     public void Rewind() => (Time, Playing) = (0, false);
 
     // Another motion starts at its start.
-    public void Show(MotionCourse? course, bool any)
+    // Calculated is true for the motion of the calculation, and false for the one that the orders ask.
+    public void Show(MotionCourse? course, bool any, bool calculated = false)
     {
         if (!ReferenceEquals(course, _course))
             Rewind();
-        (_course, _any) = (course, any);
+        (_course, _any, _calculated) = (course, any, calculated);
     }
 
     public void Run()
@@ -103,7 +104,7 @@ internal sealed class PlayBar(WindowTexts texts)
         Middle(OrderWords.Amount(Time.ToString("0.0", CultureInfo.InvariantCulture), "s"), right + (time / 2f), middle - 9f);
         ImGui.PushFont(Theme.LabelFont);
         if (_any)
-            Middle(Theme.Fit(texts.Get(_course?.Watching == true ? "play.watch" : "play.asked"), time), right + (time / 2f), middle + 10f, Theme.BarQuiet);
+            Middle(Theme.Fit(texts.Get(_calculated ? "play.calculated" : _course?.Watching == true ? "play.watch" : "play.asked"), time), right + (time / 2f), middle + 10f, Theme.BarQuiet);
         if (!May)
         {
             // The place of the rail says what is missing.

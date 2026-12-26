@@ -95,7 +95,7 @@ public sealed class StrengthToolTests
         Assert.StartsWith("Pas vérifié.", screen.Bending.Card!.Sentence, StringComparison.Ordinal);
 
         screen.Do(new ExaggerateAction(20));
-        screen.Tap(screen.Place(-15, -5, 0));
+        screen.Tap(screen.Place(0, 0, 2.5));
         screen.Do(new StrengthDetailAction());
         Assert.Contains(screen.Bending.Card!.Rows, row => row.Text.StartsWith("Calcul 3", StringComparison.Ordinal));
         Assert.Equal((20.0, before + 1), (screen.Bending.Whole.Drawing!.Factor, screen.Log().Count));
