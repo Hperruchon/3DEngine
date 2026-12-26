@@ -201,14 +201,15 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             if (job.Stopped is not null || document.Bodies.Any(body => (body.Handle.Id == job.BodyA || body.Handle.Id == job.BodyB) && body.Role == BodyRecord.Excluded)
                 || solidOf(job.BodyA) is not { } solidA || solidOf(job.BodyB) is not { } solidB)
                 continue;
-            RoundGap.Shape Of(Guid id, KernelSolid solid) => new(solid, KernelProjection.Curves(document, id), new Dictionary<FaceTag, List<HiddenParts.Meet>>());
-            var (a, b) = (Of(job.BodyA, solidA), Of(job.BodyB, solidB));
+            var (a, b) = (Of(document, job.BodyA, solidA), Of(document, job.BodyB, solidB));
             RoundFace? Face(RoundGap.Shape body, DatumReference face) => RoundFace.Of(body.Solid, Tag(face), body.Curves.GetValueOrDefault(Tag(face)));
             if (RoundGap.Between(Face(a, fit.FaceA), a, Face(b, fit.FaceB), b).Gap is not { } gap
                 || OneAxis(fit, gap) is not { Reason: FitReason.HoldNotCalculated })
                 continue;
             yield return gap.IsHole(solidA) ? (job.BodyA, job.BodyB, gap) : (job.BodyB, job.BodyA, gap);
         }
+
+        static RoundGap.Shape Of(Document document, Guid id, KernelSolid solid) => new(solid, KernelProjection.Curves(document, id), new Dictionary<FaceTag, List<HiddenParts.Meet>>());
     }
 
     private static List<DatumReference> Faces(FitRecord fit)

@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Fits;
+using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Exact;
 using Design.Core.ShapeSteps;
@@ -57,8 +58,8 @@ internal static class PressedPins
         var past = Rational.FromDouble(outer - inner);
         double[] centre = [gap.Hole.Curve.Base.X.ToDouble(), gap.Hole.Curve.Base.Y.ToDouble(), gap.Hole.Curve.Base.Z.ToDouble()];
         var frame = new LidFrame(((index + 1) % 3, 1), (index, 1));
-        KernelSolid Bar(double radius, (Rational, Rational) heights) => frame.Prism(RingKey, [.. CylinderStep.Circle(radius).Select(corner
-            => (corner.X + Rational.FromDouble(centre[frame.Way.Index]), corner.Y + Rational.FromDouble(centre[frame.Side])))], heights, _ => "side");
+        KernelSolid Bar(double radius, (Rational, Rational) heights) => frame.Prism(RingKey, [.. CreateCylinderCommandHandler.Circle(radius).Select(corner
+            => (Rational.FromDouble(corner.X) + Rational.FromDouble(centre[frame.Way.Index]), Rational.FromDouble(corner.Y) + Rational.FromDouble(centre[frame.Side])))], heights, _ => "side");
         foreach (var (low, high) in Walls(gap.Hole, index))
         {
             var (from, to) = (Rational.FromDouble(low) - past, Rational.FromDouble(high) + past);

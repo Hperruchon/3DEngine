@@ -94,3 +94,4 @@ Self-review: I read the diff of each file. The read found that two sizes of the 
   changes no word: it opens only what is within 0.01 mm of the pin.
 - 2026-12-26: the review found one high fault. The ring for the pin is 0.5 % larger than the pin, so a head of 60.2 mm on a pin of 60 mm left. Now such a head keeps
   the hole closed and the pin is stuck. Five heads of the review are a test.
+- 2026-12-26: the quick check found two rules that the code broke: a file outside `ShapeSteps` named the type of a step, and a part of `CheckFits` kept the document. Both are corrected.
