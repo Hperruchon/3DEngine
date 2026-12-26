@@ -1185,3 +1185,17 @@ Not verified: the phone, and the two other systems.
 
 New tests: 52. New diagnostic codes: E-WIRING-PIN-NOT-FOUND, E-WIRING-SAME-PIN, E-WIRING-EXISTS, E-WIRING-NOT-FOUND, E-WIRING-CARRIER, E-WIRING-LIMIT,
 E-WIRING-INVALID. Open entries: none. Open findings: none.
+
+## v0.746 — The sizes on the part and the sketch are in the new window, and « Percer » makes a hole of a circle (B2.12, TASK-0678)
+
+Each size that the window gave is still read and changed on PC and phone, with the same commands. The height of a round part has its label too. Labels do not cover each other. A
+label with no room goes above or below the part, with a line.
+
+With a sketch in hand the bar has the tools of `screens.md` 2.2. The list of the constraints opens from « Contrainte ». « Percer » makes a hole through the part from a circle
+that is drawn on it, and one undo gives the circle back. The scenario "circle-drilled" does the same by commands. `WindowUi.Sketch.cs` and `WindowUi.Values.cs` left.
+
+On a phone, the rows of the details of a part are still in English and cover a part of the drawing until rows B2.11 and B2.15.
+
+No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
+
+Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: none new. Open findings: none.

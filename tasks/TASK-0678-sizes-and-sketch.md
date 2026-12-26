@@ -1,7 +1,7 @@
 ---
 id: 0678
 title: The sizes on the part and the sketch in the new window
-status: Active
+status: Done
 phase: B2.12
 opened: 2026-12-26
 depends-on: [0677]
@@ -73,10 +73,14 @@ writes:
     - Design.Tests/Governance/window-old-files.txt
     - Design.Tests/Governance/window-text-known-places.txt
     - Design.Tests/Scenarios/ScenarioFixtures.cs
+    - docs/CURRENT-STATE.md
     - docs/android-test-sheet.md
+    - docs/design/lane/done.json
     - docs/fr/ce-que-l-app-sait-faire.md
     - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
     - docs/limits.md
+    - eng/test-floor.txt
   forbid:
     - testdata/**
 ---
@@ -106,7 +110,7 @@ The labels of the sizes and the window of the sketch were in the old window (row
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.746
 
 ## Method
 

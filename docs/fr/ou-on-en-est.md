@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.745.
+Mis à jour le 26 décembre 2026, à la version v0.746.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -53,6 +53,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Bilan et champ « Écris ce que tu veux » | fait, sauf l’essai avec le clavier d’un vrai téléphone |
 | Le cran du couvercle | Fait, par l'agent : la boîte reçoit deux petites bosses et le couvercle deux petits bras qui passent dessus. L'app vérifie que le couvercle passe, et elle montre toute autre pièce qui le bloque. Elle ne dit pas encore si le cran tient : c'est le calcul de la tâche B5.6. Sans cran, la fiche dit que le couvercle peut tomber |
 | Feuille de départ : tracer d’un geste, deux exemples | fait, sauf l’essai au doigt sur un vrai téléphone ; « Boîte à couvercle » attend B5.3 |
+| Cotes sur la pièce, dessin et « Percer » dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone ; les lignes de détail d’une pièce attendent B2.11 et B2.15 |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
