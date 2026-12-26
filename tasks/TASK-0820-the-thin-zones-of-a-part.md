@@ -1,7 +1,7 @@
 ---
 id: 0820
 title: The app lists the thin zones of a part, and says how far a plate bends and when a bar buckles
-status: Active
+status: Done
 phase: S4.2
 opened: 2026-12-26
 depends-on: [1617]
@@ -93,7 +93,7 @@ An agent asks for the thin zones of a body, and gets each one with its faces, it
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.760
+Status: Done · the commit that closes this task · v0.761
 
 ## Method
 

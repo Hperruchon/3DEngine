@@ -1428,3 +1428,30 @@ The marks now have the character `@`, which no identifier has. The calculation o
 Proofs, on Windows only: the failure of the quick check of S4.2 shows the two identifiers in one text. The class passes after the change.
 
 New tests: none. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.761 — The app lists the thin zones of a part, and gives a bend and a buckling force only when a law covers them (S4.2, TASK-0820)
+
+`GetThinZones` lists the flat thin zones of a body with their faces, their sizes and their held edges (`ThinZones.cs`, `Plate.cs`, ADR-0407). Box 1 gives four walls, one floor,
+one lid and two arms. Each number is a low and a high side, and the answer has no word "good".
+
+- A panel with four held edges has a bend when its short side is at least 10 thicknesses and thick material goes round it with its four corners.
+- A bridge between two holders has a bend from 5 thicknesses. Its high side is an arm with one free end, because the other holder can hang on a soft link. When both holders are
+  stiff, it is more than 50 times the bend with two held ends.
+- A tongue and a bridge have a buckling force. If the material gives way first, there is no number.
+- Above half of the thickness, a bend has the reason `large-bend` and no number.
+
+What has no number: a zone with three held edges or with two adjacent ones, a tongue (use `CheckBending`), a hole, a step, a slope, a round corner, a side that is held in part, and a thin or
+loose holder. Each one has its reason. A round wall and a wedge are not in the list. An empty list with `complete` false does not say that the body has no thin zone.
+
+Proofs, on Windows only. STR-21 and STR-22 pass, and five planted faults are caught. A test also fails when one of the three small terms of the holders is 0. The high side of a bridge has a reason by energy, and 30,000 random springs for each of three widths stay
+below it. For a panel the high side is a trial and not a proof: 210 random panels in bricks with 27 nodes reach 0.32 of it at most. 210 random bridges reach 0.84.
+
+The review found bends that were too small when a holder was free, or hung on a soft link. They are corrected. The third look accepted ADR-0407. Its two medium findings and its low finding are
+corrected, and these last corrections had no further look.
+
+The numbers suppose one holder that is still at its two ends, or one side of the ring that is still and does not turn. The movement of the whole part is not in them (`holder-moves`). A
+tray that is held below one corner only can move 10 times the high side.
+
+Not verified: a printed part, Linux and macOS, and a body whose support is not at the ends of a holder.
+
+New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.
