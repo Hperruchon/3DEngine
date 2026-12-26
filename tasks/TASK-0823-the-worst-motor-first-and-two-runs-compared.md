@@ -1,7 +1,7 @@
 ---
 id: 0823
 title: The worst motor of a motion is first, with its instant, and two runs can be compared
-status: Active
+status: Done
 phase: S4.3
 opened: 2026-12-26
 depends-on: [1640]
@@ -81,12 +81,18 @@ A machine with several motors gives its worst motor first, with the instant. An 
 - 2026-12-26: The first run of the leg took 4.8 minutes and gave "not verified". A late motor now has its own runs. The code, the tests and ADR-0408 exist. The review is next.
 - 2026-12-26: `main` at v0.763 was taken in, with no conflict. The review found one high, three medium and one low finding. All are corrected.
 - 2026-12-26: Two gates asked for the code in the register and for two files in the decision. `main` at v0.766 is taken in, with a conflict in the page of the choices: the lines of the two rows stay. The second look goes on.
+- 2026-12-26: The second look accepted ADR-0408. The quick check passes.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.767
 
 ## Method
 
 Self-review: another agent looked at the diff. It found no false "good", one high, three medium and one low finding: a less exact calculation refused a motor near its limit, the
 last change of a lag had the name "possible error", a self check passed with a motor that was not real, a sheet with no rated effort gave a wrong first motor, and two texts promised
-an instant that is not always there. All are corrected. Its cases are tests, except the texts.
+an instant that is not always there. All are corrected. Its cases are tests, except the texts. The second look read the correction,
+tried 910 random machines, and accepted ADR-0408. It left one low finding, older than this row, which is in the ledger and in ADR-0408.
 Eight faults were planted, and each one fails a test: the order of the motors (two), a late joint in the run of the others, an instant with no search, an absent number as 0, the small change as
 the error, a rated effort of 1 N.m, and a run that throws in place of the own run of a motor. The first run of two of them was not caught, so two tests are new.
 120 random motors were compared with the formula by hand: 48 good, 42 "depends", 30 refused, and no word disagrees.

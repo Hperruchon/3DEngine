@@ -59,7 +59,9 @@ An agent that changes a motor reads two results, and it had to compare each numb
 
 Good: an agent reads the weak motor in the first line, with its instant. It sees what another motor changes with one request. The leg of case 25 takes 36 s in place of 4.8 minutes in a debug build.
 
-Bad: the lag of a very late motor is less exact than before. A lag above its limit by less than the margin gives "depends". Each late motor has its own runs, so many late motors take the sum of their times. The
+Bad: the error of the last calculation can also be a little larger than its margin. The second look found one machine of 531, near a known bad one, with 1.6 times the margin. It is
+"refused" in place of "depends" in a band of 0.0034 degree at the limit. This is older than this decision. The correction belongs in `SettledMotion.cs`: more than one small change before it stops.
+The lag of a very late motor is less exact than before. A lag above its limit by less than the margin gives "depends". Each late motor has its own runs, so many late motors take the sum of their times. The
 host keeps the last 32 runs only, so an older run cannot be compared. A comparison after a new motor with a new identifier shows two lines: use `SetMotor`, which keeps the identifier.
 
 Next: S3.9 and S4.4 show the first line on the card. S6.1 compares two kept tests.

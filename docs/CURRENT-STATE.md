@@ -1554,3 +1554,25 @@ The app does not change.
 
 Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
 codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.767 — The worst motor of a motion is first with its instant, and two runs can be compared (S4.3, TASK-0823)
+
+`CheckMotion` gives its worst line first, and the motors go from the worst one to the best one (`MotionCheck.cs`, ADR-0408). The line of a motor gives the instant of its worst
+moment, and the first instant at which the motion asks more than the motor gives.
+
+- The leg of the case MOT-25 is refused, with its knee first: it is too weak from the start. Before this change, the query needed 4.8 minutes in a debug build and said "not verified".
+- A late motor has its own runs, in which the other joints do what their orders say. So a joint that falls does not disturb the check of the others.
+- `GET /runs/{id}?against={other}` gives each word and each number before and after, for each query with a long form. It does not say which result is better.
+
+Proofs, on Windows only: the peaks and the word of MOT-25 through the commands of an agent, and 120 random motors against the formula by hand, with no word that disagrees. Eight planted
+faults are caught. Two of them needed a new test.
+
+The review found no false "good". It found a false "refused" near a limit (high), a wrong name for the error of a lag, a self check that checked nothing, and a wrong first motor when
+the sheet has no effort with no end (medium), and two texts (low). All are corrected with the cases of the reviewer. The second look accepts
+ADR-0408.
+
+What is missing: the leg of three steps takes about half a minute in a debug build, because each late motor has 15 runs or more. The phone was not tried. A motor that moves
+another joint through a transmission stays "not verified". The card in the window comes with S3.9 and S4.4.
+
+New tests: 16. New diagnostic codes: `E-API-RUN-COMPARE`. Open entries: none. Open findings: one, low, older than this row. The last calculation of a motion
+can have an error of 1.6 times its margin, so a motor can be "refused" in place of "depends" in a band of 0.0034 degree at the limit. A task that changes `SettledMotion.cs` corrects it.
