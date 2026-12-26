@@ -1,7 +1,7 @@
 ---
 id: 0827
 title: CheckFits takes the same time as before P0.519, with the same words
-status: Active
+status: Done
 phase: P0.528
 opened: 2026-12-26
 depends-on: [1650]
@@ -55,7 +55,7 @@ between two flat faces to its end. On the hinge box, one check took 29 s in plac
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.783
 
 ## Method
 
