@@ -25,7 +25,7 @@ settings: `watchJoint`, `watchBody` and `activeWhen`. It permits a sensor on a f
    refused. An older `watchJoint` that cannot be read counts as a contact that is not calculated.
 2. A fourth setting, `touchAt`, gives the instant of the trial: "0.8" touches at 0.8 s and stays, "0.2 to 0.3" touches between.
 3. The wait ends at the touch. With no touch before the maximum, the word is "refused" and the whole list stops at the
-   maximum. A touch at the last instant does not count. A sensor with a signal pin that goes nowhere is "refused".
+   maximum. A touch in the last microsecond does not count. A sensor with a signal pin that goes nowhere is "refused".
 4. Only `touchAt` can give "good", and the answer says that the person gave the instant. `watchJoint` uses the asked motion
    and not the calculated one, so it is "it depends", and it comes before `touchAt`. The contact of a body is not
    calculated, so `watchBody` is "it depends", also with an instant.

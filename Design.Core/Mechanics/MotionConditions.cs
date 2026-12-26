@@ -1,6 +1,6 @@
 // The conditions of the motions, applied to the reading of a machine (ADR-0854 item 1, S6.1, TASK-1700).
 // - The gravity replaces 9.81 m/s2. The motion keeps its direction.
-// - The two factors make the ranges of the friction wider: on the floor and in the motors.
+// - The two factors make the ranges of the friction wider: on the floor, in the motors and between two bodies (MotionGround asks for Widened).
 // - The accepted delay is for a motion that has none.
 // All of them are in the reading, so each of them is a part of the key of the result.
 
@@ -25,17 +25,20 @@ internal static class MotionConditions
             Motion = reading.Motion with { AcceptedDelay = reading.Motion.AcceptedDelay ?? conditions.AcceptedDelay },
             Gravity = reading.Gravity * (conditions.Gravity / FreeFall.Gravity),
         };
-        // Two factors of 1 change nothing, and the state of the values also stays.
-        if (conditions is { FrictionLow: 1, FrictionHigh: 1 })
-            return reading;
-        var factor = new LowHigh(conditions.FrictionLow, 1, conditions.FrictionHigh, ValueState.Standard);
         return reading with
         {
-            Contacts = [.. reading.Contacts.Select(contact => contact with { Start = contact.Start.Times(factor), Slide = contact.Slide.Times(factor) })],
+            Contacts = [.. reading.Contacts.Select(contact => contact with { Start = Widened(contact.Start, conditions), Slide = Widened(contact.Slide, conditions) })],
             Motors = [.. reading.Motors.Select(motor => motor with
             {
-                Points = [.. motor.Points.Select(point => point with { HoldFriction = point.HoldFriction?.Times(factor), SlideFriction = point.SlideFriction?.Times(factor) })],
+                Points = [.. motor.Points.Select(point => point with { HoldFriction = Wider(point.HoldFriction), SlideFriction = Wider(point.SlideFriction) })],
             })],
         };
+
+        LowHigh? Wider(LowHigh? friction) => friction is null ? null : Widened(friction, conditions);
     }
+
+    // Two factors of 1 change nothing, and the state of the value also stays.
+    public static LowHigh Widened(LowHigh friction, MotionConditionsRecord? conditions)
+        => conditions is null or { FrictionLow: 1, FrictionHigh: 1 } ? friction
+            : friction.Times(new LowHigh(conditions.FrictionLow, 1, conditions.FrictionHigh, ValueState.Standard));
 }

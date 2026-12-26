@@ -22,8 +22,8 @@ ADR-0808 keeps the orders of a motion. S7.15 keeps two results of a walk in file
 ## Decision
 
 1. `MotionConditionsRecord` is one for each document. Gravity is in m/s2, more than 0 and at most 100. FrictionLow is more
-   than 0 and at most 1. FrictionHigh is at least 1 and at most 10. The two factors can only widen a range of a sheet, so
-   they never add a "good". The accepted delay serves a motion that has none. With no record, each result stays the same.
+   than 0 and at most 1. FrictionHigh is at least 1 and at most 10. The two factors can only widen a range of friction (floor,
+   motors, two bodies), so they never add a "good". The accepted delay serves a motion that has none. With no record, each result stays the same.
 2. The reading of the machine applies the conditions, so the calculation counts them and the key of the result has them.
 3. An order can wait for a component with a maximum, and can switch a component on or off. The component must exist when the
    command runs. The order holds the identifier, not the name. While the calculation does not count such an order, the word

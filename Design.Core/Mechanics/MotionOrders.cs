@@ -42,6 +42,9 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
     private const double TopOfMean = 1.5;
 
     private const double SameTime = 1e-12;
+
+    // In seconds. A touch must be this long before the maximum of its wait, and it must last this long in the wait. If not, the rounding decides.
+    private const double SureTime = 1e-6;
     private const double SamePlace = 1e-9;
 
     private sealed class FaultException(string reason, Guid? joint, Verdict word = Verdict.NotVerified, Guid? part = null) : Exception(reason)
@@ -204,8 +207,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
             }
             else if (sensor is { Touches: { } touches, Leaves: { } leaves })
             {
-                // A touch at the last instant of the wait is not sure.
-                touch = touches < limit - SameTime * Math.Max(1, limit) && leaves > start ? Math.Max(touches, start) : null;
+                touch = leaves > start + SureTime ? Math.Max(touches, start) : null;
                 (word, reason) = sensor.WatchesBody ? (Verdict.Depends, OnBody) : (Verdict.Good, TouchesInTime);
             }
             else
@@ -213,6 +215,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
                 throw new FaultException(sensor.WatchesBody ? OnBody : Waits, null, Verdict.Depends, id);
             }
 
+            touch = touch < limit - SureTime ? touch : null;
             notes.Add(touch is null ? (start, id, Verdict.Refused, NeverTouched) : (start, id, word, reason));
             return touch ?? throw new StopException(limit);
         }

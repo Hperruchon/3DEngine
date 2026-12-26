@@ -1,7 +1,7 @@
 ---
 id: 1701
 title: The sensors in the orders
-status: Done
+status: Active
 phase: S6.2
 opened: 2026-12-26
 depends-on: [1700]
@@ -53,3 +53,5 @@ Status: Done · the commit that closes this task · v0.844
 - Weakest: the instant of a sensor is given by the person, not calculated.
 
 Self-review: a pad with an empty field never applied, so a condition of S6.1 could not go back to « no value ». Corrected.
+The review found a false "good" (a sensor that leaves when the wait starts, after some waits of 0.1 s) and three smaller
+faults. All are corrected, each input is a test case.

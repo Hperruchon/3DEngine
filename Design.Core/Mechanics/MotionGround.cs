@@ -115,11 +115,13 @@ internal sealed class MotionGround
         foreach (var link in reading.Joints.Select(joint => joint.Link).Where(link => link.Kind == JointKind.Fixed))
             pieces = Joined(pieces, link);
         var intended = CheckInterferenceQueryHandler.Intended(intendedPairs, [.. live.Keys]).Pairs ?? [];
+        var conditions = MotionConditions.Of(document);
         for (var first = 1; first < pieces.Length; first++)
             for (var second = first + 1; second < pieces.Length; second++)
                 if (pieces[first] != pieces[second] && !reading.Joints.Any(joint => (joint.Link.Parent, joint.Link.Child) == (first, second) || (joint.Link.Child, joint.Link.Parent) == (first, second))
                     && !intended.Contains(CheckInterferenceQueryHandler.Key(reading.Bodies[first - 1].Id, reading.Bodies[second - 1].Id)))
-                    ground.between.Add((first, second, SurfaceFriction.BetweenParts(document, live[reading.Bodies[first - 1].Id], live[reading.Bodies[second - 1].Id]).Friction));
+                    ground.between.Add((first, second, MotionConditions.Widened(
+                        SurfaceFriction.BetweenParts(document, live[reading.Bodies[first - 1].Id], live[reading.Bodies[second - 1].Id]).Friction, conditions)));
 
         ground.others.AddRange(document.Bodies.Where(body => body.RoleOrPrint != BodyRecord.Excluded && !reading.Bodies.Any(own => own.Id == body.Handle.Id))
             .Select(body => (body.Handle.Id, MachineReach.BoxOf(document, backend, body))));
