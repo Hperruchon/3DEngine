@@ -1,7 +1,7 @@
 ---
 id: 1646
 title: The repeated runs of a throw
-status: Active
+status: Done
 phase: S7.10
 opened: 2026-12-26
 depends-on: [1642]
@@ -28,6 +28,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/templates.md
     - eng/long-cases/Program.cs
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
@@ -70,7 +71,7 @@ A small change of the start can change the word of a motion. The section 6.8 of 
   run that somebody stops comes out as a stop.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.763
 
 ## Method
 Mechanical: the documents, the long cases and the three faster tests.
