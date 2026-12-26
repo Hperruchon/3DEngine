@@ -1,7 +1,7 @@
 ---
 id: 0676
 title: The line « Bilan » and the command field that runs an order alone
-status: Active
+status: Done
 phase: B2.9
 opened: 2026-12-25
 depends-on: [0675]
@@ -98,7 +98,7 @@ Row B2.9 of `docs/design/order.md`. The window said nothing of the whole design,
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.737
 
 ## Method
 
@@ -117,3 +117,4 @@ changed « Socle » when no part « Socle 3 » exists. Both ask first now.
 - 2026-12-26: opened on the branch `b2-9-bilan`, from main at v0.725. The two pieces, the reader of an order, their tests and the documents.
 - 2026-12-26: the corrections of the review.
 - 2026-12-26: the corrections of the second look.
+- 2026-12-26: done, v0.737. The quick check ran on the last content.
