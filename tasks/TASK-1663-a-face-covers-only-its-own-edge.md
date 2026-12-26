@@ -1,7 +1,7 @@
 ---
 id: 1663
 title: A face covers only an edge that is on its plane
-status: Active
+status: Done
 phase: P0.527
 opened: 2026-12-26
 depends-on: [1650]
@@ -38,7 +38,7 @@ Only a polygon whose plane has the edge covers it.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.789
 
 ## Method
 

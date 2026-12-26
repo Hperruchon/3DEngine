@@ -1829,3 +1829,10 @@ New tests: 23. New diagnostic codes: none. Open entries: R-0504. Open findings: 
 Two planted faults of two made a test fail. Proofs, on Windows only. No person opened a complete project on a real phone, and no test ran its dialogs.
 
 New tests: 25. New diagnostic codes: `E-IO-COMPLETE-REFUSED`. Open findings: none.
+
+## v0.789 — A face covers only an edge that is on its plane (P0.527, TASK-1663)
+
+In `CheckFits`, a flat face can stop a true round surface at an edge (`TrueRoundSpace.cs`). A polygon of the same name on another parallel plane does not count for this edge now.
+This rule can only take a "good" away. No shape is known where the old rule gave a false "good". The test of the space fails without the rule. Proofs, on Windows only.
+
+New tests: 2. New diagnostic codes: none. Open findings: none.
