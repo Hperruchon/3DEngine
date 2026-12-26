@@ -1,7 +1,7 @@
 ---
 id: 1679
 title: The wiring on the phone
-status: Active
+status: Done
 phase: S5.9
 opened: 2026-12-26
 depends-on: [1678]
@@ -35,7 +35,7 @@ Row S5.9 of `docs/design/order.md`. Five touches and no drag make a wire on a di
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.808
 
 ## Method
 

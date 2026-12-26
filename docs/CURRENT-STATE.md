@@ -2001,7 +2001,7 @@ Proofs, on Windows only: RND-31, 57, 58, 59 and 60 through the window (`RoundToo
 Missing: the handle that a person pulls for the size, and an edge that is not straight.
 New tests: 12. New diagnostic codes: none. Open entries: none new.
 
-## v0.804 — The wiring in the window (S5.8, TASK-1678)
+## v0.806 — The wiring in the window (S5.8, TASK-1678)
 
 The tool « Câbler » of the space « Assembler » adds an electric part from the library, puts its body in the scene, connects two pins, takes the length of a wire, and confirms the order of the pins of a plug.
 Each part and each wire has its word, with the worst reason first. A wire holds also what its two ends say. The window calculates nothing.
@@ -2009,3 +2009,11 @@ Each part and each wire has its word, with the worst reason first. A wire holds 
 Proofs, on Windows only: case 2 and a circuit that is good, each by hand in the test window at three sizes, and 42 pictures. What is missing: the ready-made cable, the list of the connections and « Corriger » (S5.10).
 
 New tests: 7. New diagnostic codes: none. Open findings: none.
+
+## v0.807 — The wiring on the phone (S5.9, TASK-1679)
+
+Five touches and no drag make a wire at 360 x 640: a part, its pin, the other part, its pin, « Créer ». Each target has 48 units. The view moves up when the tool opens, so its sheet hides no part.
+
+Proofs, on Windows only: `PhoneTargetTests`. Not tried on the real phone.
+
+New tests: 1. New diagnostic codes: none. Open findings: none.
