@@ -1,0 +1,37 @@
+{
+  "case": "PCB-32",
+  "title": "Supply and connector of the robot",
+  "source": "circuit-imprime, case 32; section 6",
+  "rows": ["S10.4", "S10.8"],
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
+  "given": [
+    { "name": "servo, supply", "value": "4 to 7.4", "unit": "V" },
+    { "name": "batteries", "value": "lithium-ion, 2 cells: 6.0 to 8.4; LiFePO4, 2 cells: 5.0 to 7.3", "unit": "V" },
+    { "name": "current of the connector", "value": "1.95, high side 2.145", "unit": "A" },
+    { "name": "limits of the servo connector 5264", "value": "AWG 22: 3.0; 24: 2.5; 26: 2.0; 28: 1.5; one source, state `unconfirmed`", "unit": "A" },
+    { "name": "made-up sheet", "value": "the same four limits, state `sheet`" }
+  ],
+  "answers": [
+    { "name": "battery up to 8.4 V", "verdict": "refused", "how": "8.4 > 7.4" },
+    { "name": "battery from 5.0 to 7.3 V", "verdict": "good", "how": "inside 4 to 7.4" },
+    { "name": "present data, AWG 22", "verdict": "not-verified", "how": "one source" },
+    { "name": "present data, AWG 24", "verdict": "not-verified", "how": "one source" },
+    { "name": "present data, AWG 26", "verdict": "not-verified", "how": "one source" },
+    { "name": "present data, AWG 28", "verdict": "not-verified", "how": "one source" },
+    { "name": "made-up sheet, wire limit 3.0 A", "verdict": "good", "how": "2.145 <= 3.0" },
+    { "name": "made-up sheet, wire limit 2.5 A", "verdict": "good", "how": "2.145 <= 2.5" },
+    { "name": "made-up sheet, wire limit 2.0 A", "verdict": "depends", "how": "1.95 <= 2.0 < 2.145" },
+    { "name": "made-up sheet, wire limit 1.5 A", "verdict": "refused", "how": "1.95 > 1.5" }
+  ],
+  "plantedErrors": [
+    { "error": "Only the nominal voltage of 7.4 V is compared.", "name": "battery up to 8.4 V", "verdict": "good" },
+    { "error": "3.0 A is used for each wire.", "name": "made-up sheet, wire limit 1.5 A", "verdict": "good" },
+    { "error": "1.95 A is used as the high side.", "name": "made-up sheet, wire limit 2.0 A", "verdict": "good" },
+    { "error": "A limit of state `unconfirmed` gives \"good\".", "name": "present data, AWG 22", "verdict": "good" }
+  ],
+  "readings": [
+    "A full battery is a voltage that comes for sure, so 8.4 V is refused and does not depend. The low value of 6.0 V is a set value and decides nothing.",
+    "The low side of the current is the rated current itself, 1.95 A.",
+    "The wire of 1.5 A stays \"not-verified\" with the present data: one source proves no refusal either (registry, 11.3)."
+  ]
+}
