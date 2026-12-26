@@ -157,16 +157,6 @@ Exit: a command on a sheet starts no check, and a new wall limit starts the wall
 The design is good, and the word is only true for the open place. No bad object becomes good.
 Exit: a function between the two sides of a joint is judged at the start of the joint, or the title says that a joint is open.
 
-### R-0703 · The check of the stance does not see that a body goes into the floor beside its given ball or wheel
-- class: debt
-- opened: 2026-12-26
-- due: 2027-01-26
-- extended: no
-- refs: `Design.Core/Mechanics/StanceReader.cs` (the method `Begin`), TASK-1652, ADR-0818
-`CheckStance` puts the ball or the wheel that a person gave in the place of the faces of the body. A box that is 20 mm deep in the floor, with a wheel on its top that
-touches the floor, gives "it depends", and no line names the fault. With enough of such bodies the word could be "good". `CheckMotion` had the same fault, and TASK-1652 corrected it.
-Exit: a body whose faces go into the floor gives "not verified" or "refused" in `CheckStance`, and a test shows it.
-
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

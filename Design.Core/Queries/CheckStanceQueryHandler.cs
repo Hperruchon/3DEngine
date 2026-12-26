@@ -12,7 +12,7 @@ namespace Design.Core.Queries;
 public sealed class CheckStanceQueryHandler : IQueryHandler, ICalculationHandler
 {
     // Another number makes each kept result out of date.
-    private const int Method = 1;
+    private const int Method = 2;
 
     public string QueryName => "CheckStance";
     public int SchemaVersion => 1;

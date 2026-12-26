@@ -9,8 +9,22 @@ using Design.Values;
 namespace Design.Core.Mechanics;
 
 // One body of the machine. With no shape, Word says why, and Corners are the corners of its box, when it has one. Friction is the one before a slip.
+// Beside is null when nobody gave a ball or a wheel for the body.
 internal sealed record StanceBody(Guid Id, bool CountsInTheMass, SolidShape? Shape, string? Word, IReadOnlyList<Vector3D> Corners, UnitQuaternion Turn, Vector3D Position,
-    string? Pair, string? Surface, LowHigh? Friction);
+    string? Pair, string? Surface, LowHigh? Friction, FacesBeside? Beside);
+
+// The faces of a body that are not inside of its given ball or wheel, at their place in the project, in m. The person said that the ball or the wheel touches, and these faces can touch
+// before it. With no places, Word says why nobody knows them.
+internal sealed record FacesBeside(IReadOnlyList<ShapeRound>? Places, string? Word)
+{
+    public static FacesBeside? Of(Document document, IGeometryBackend backend, BodyRecord body)
+    {
+        if (ContactShapeResults.Of(document, body).Shape?.Radius is null || RealShape.InProject(document, backend, body).Shape is not { } given)
+            return null;
+        var faces = RealShape.FacesInProject(document, backend, body);
+        return new(faces.Shape?.Beside(given, StandPlaces.Touch), faces.Word);
+    }
+}
 
 // ADR-0818 (row S7.12): what the check of a machine at rest reads from the project, in the section of the session. The machine is the one of a motion that holds the body and
 // has no order. Near names the other bodies that can touch the machine, and Excluded the ones among them that a person took out with the role "excluded".
@@ -55,7 +69,7 @@ internal static class StanceReader
             var contact = machine.Contacts.FirstOrDefault(contact => contact.BodyId == one.Handle.Id);
             bodies.Add(new(one.Handle.Id, one.RoleOrPrint == BodyRecord.Print, shape.Shape, shape.Face is null ? shape.Word : $"{shape.Word} ({shape.Face})",
                 box is { } known ? MachineReach.Corners(known) : [], new(place.Qw / length, place.Qx / length, place.Qy / length, place.Qz / length), new Vector3D(place.Dx, place.Dy, place.Dz) * 1e-3,
-                contact?.Pair, contact?.Surface, contact?.Start));
+                contact?.Pair, contact?.Surface, contact?.Start, machine.Floor is null ? null : FacesBeside.Of(document, backend, one)));
         }
 
         var near = document.Bodies.Where(body => !own.Contains(body.Handle.Id))
