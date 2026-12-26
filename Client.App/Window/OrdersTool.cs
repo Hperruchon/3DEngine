@@ -19,10 +19,10 @@ internal sealed class OrdersTool(WindowTexts texts)
     public SessionMotion.Shown? Motion { get; private set; }
 
     // The text of the field, and the whole text of the page. Turn gives the field a new name in ImGui, because a field that has the focus keeps its own copy of its text.
-    private string _text = string.Empty, _draft = string.Empty;
+    private string _text = string.Empty, _written = string.Empty;
     private int _turn;
 
-    // The orders that the person saw when the draft, or the change of a line, started.
+    // The orders that the person saw when the text of the page, or the change of a line, started.
     private string? _seen;
 
     // The change that waits for its answer, with the text that asked for it.
@@ -62,7 +62,7 @@ internal sealed class OrdersTool(WindowTexts texts)
 
     public void Close() => (Open, Box, Ceiling, Writes, _up, _focus) = (false, null, null, false, false, false);
 
-    // Back leaves the draft of the page, then it closes the tool. X keeps the draft.
+    // Back leaves the text of the page, then it closes the tool. X keeps the text.
     public void Back()
     {
         if (!_page)
@@ -147,7 +147,7 @@ internal sealed class OrdersTool(WindowTexts texts)
         Writes = false;
         if (_page)
         {
-            Input(() => ImGui.InputTextMultiline($"##orders{_turn}", ref _draft, 65536u, middle), PageItem, place, middle, items);
+            Input(() => ImGui.InputTextMultiline($"##orders{_turn}", ref _written, 65536u, middle), PageItem, place, middle, items);
         }
         else
         {
@@ -239,7 +239,7 @@ internal sealed class OrdersTool(WindowTexts texts)
             if (known.Return is { } back && Icon(ReturnItem, "undo", texts.Get("orders.add-return")))
                 Write(back, true);
             if (Icon(TextItem, "draw", texts.Get("orders.write-all")))
-                (_page, _draft, _seen, _faults, _turn, _edit) = (true, OrderWords.Text(rows), known.Orders, [], _turn + 1, null);
+                (_page, _written, _seen, _faults, _turn, _edit) = (true, OrderWords.Text(rows), known.Orders, [], _turn + 1, null);
         }
 
         return y;
@@ -370,25 +370,25 @@ internal sealed class OrdersTool(WindowTexts texts)
             return;
         }
 
-        var lines = _draft.Split('\n');
+        var lines = _written.Split('\n');
         var old = lines[fault.Line];
         lines[fault.Line] = old[..^old.TrimStart().Length] + choice.Line;
-        (_draft, _turn) = (string.Join('\n', lines), _turn + 1);
-        _faults = OrderWords.Read(_draft, Motion!.Joints).Faults;
+        (_written, _turn) = (string.Join('\n', lines), _turn + 1);
+        _faults = OrderWords.Read(_written, Motion!.Joints).Faults;
     }
 
     private void Done(ICollection<WindowAction> actions)
     {
         if (Motion is not { } shown)
             return;
-        var read = OrderWords.Read(_draft, shown.Joints);
+        var read = OrderWords.Read(_written, shown.Joints);
         _faults = read.Faults;
         if (_faults.Count > 0)
             return;
         if (_seen != shown.Orders)
         {
             // Another change came while the person wrote. A second press keeps the text of the person.
-            (_seen, _faults) = (shown.Orders, [new(0, texts.Get("orders.draft-old"), [])]);
+            (_seen, _faults) = (shown.Orders, [new(0, texts.Get("orders.text-old"), [])]);
             return;
         }
 

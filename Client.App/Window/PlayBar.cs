@@ -18,7 +18,7 @@ internal sealed class PlayBar(WindowTexts texts)
     private static readonly (double Rate, string Text)[] Speeds = [(1, "1"), (0.5, "1/2"), (0.25, "1/4"), (0.1, "1/10")];
 
     private MotionCourse? _course;
-    private bool _any, _playing, _rail, _orders;
+    private bool _any, _rail, _orders;
     private int _speed;
 
     // The time of the drawing, in seconds. Zero is the project as it is.
@@ -26,7 +26,7 @@ internal sealed class PlayBar(WindowTexts texts)
 
     public Vector4? Box { get; private set; }
 
-    public bool Playing => _playing;
+    public bool Playing { get; private set; }
 
     private bool May => _course is { End: > 0, Refused.Count: 0 } && _any;
 
@@ -34,7 +34,7 @@ internal sealed class PlayBar(WindowTexts texts)
 
     public void Hide() => (Box, _rail) = (null, false);
 
-    public void Rewind() => (Time, _playing) = (0, false);
+    public void Rewind() => (Time, Playing) = (0, false);
 
     // Another motion starts at its start.
     public void Show(MotionCourse? course, bool any)
@@ -44,7 +44,7 @@ internal sealed class PlayBar(WindowTexts texts)
         (_course, _any) = (course, any);
     }
 
-    public void Run() => _playing = May && !_playing;
+    public void Run() => Playing = May && !Playing;
 
     // True one time after a press on « Ordres ».
     public bool TakeOrders()
@@ -60,7 +60,7 @@ internal sealed class PlayBar(WindowTexts texts)
         var io = ImGui.GetIO();
         if (!May)
             Rewind();
-        else if (_playing)
+        else if (Playing)
         {
             Time += io.DeltaTime * Speeds[_speed].Rate;
             if (Time >= _course!.End)
@@ -76,7 +76,7 @@ internal sealed class PlayBar(WindowTexts texts)
         var list = ImGui.GetWindowDrawList();
         var (top, middle) = (at.Y + ((height - side) / 2f), at.Y + (height / 2f));
         var left = at.X + 4f;
-        if (Theme.Round(RunItem, _playing ? "pause" : "animate", texts.Get(_playing ? "play.pause" : "play.run"), new Vector2(left, top), side, false, items, waits: !May))
+        if (Theme.Round(RunItem, Playing ? "pause" : "animate", texts.Get(Playing ? "play.pause" : "play.run"), new Vector2(left, top), side, false, items, waits: !May))
             Run();
         left += side + 6f;
         var right = at.X + width - 4f - side;
@@ -117,12 +117,12 @@ internal sealed class PlayBar(WindowTexts texts)
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
             _rail = ImGui.IsItemActive();
         if (ImGui.IsItemActive())
-            (Time, _playing) = (Math.Clamp((io.MousePos.X - from) / way, 0f, 1f) * _course!.End, false);
+            (Time, Playing) = (Math.Clamp((io.MousePos.X - from) / way, 0f, 1f) * _course!.End, false);
         else if (_rail && !io.WantTextInput)
         {
             var step = (ImGui.IsKeyPressed(ImGuiKey.RightArrow) ? Step : 0) - (ImGui.IsKeyPressed(ImGuiKey.LeftArrow) ? Step : 0);
             if (step != 0)
-                (Time, _playing) = (Math.Clamp(Time + step, 0, _course!.End), false);
+                (Time, Playing) = (Math.Clamp(Time + step, 0, _course!.End), false);
         }
 
         list.AddLine(new Vector2(from, y), new Vector2(from + way, y), Theme.BarLine, 4f);

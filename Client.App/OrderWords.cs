@@ -68,7 +68,7 @@ internal static class OrderWords
 
     public static JsonArray Parse(string? orders) => orders is null ? [] : JsonNode.Parse(orders)!.AsArray();
 
-    public static string? Member(JsonObject order, string name) => order[name]?.GetValue<string>();
+    public static string? Member(JsonObject order, string name) => order[name] is JsonValue value && value.TryGetValue(out string? text) ? text : null;
 
     public static Guid? JointOf(JsonObject order) => Member(order, "axis") is { } axis && Guid.TryParse(axis[(axis.IndexOf(':', StringComparison.Ordinal) + 1)..], out var id) ? id : null;
 
@@ -380,7 +380,7 @@ internal static class OrderWords
         // « 1.234 » in French is 1,234 or 1234: the person says which one. A mark of the language itself is the decimal mark.
         private string Digit(Group number)
         {
-            var typed = number.Value.TrimStart('+');
+            var typed = text.Substring(number.Index, number.Length).TrimStart('+');
             var at = typed.IndexOfAny([',', '.']);
             if (at < 0)
                 return typed;

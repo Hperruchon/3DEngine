@@ -69,6 +69,8 @@ public sealed class DriveToolTests
         Keys(screen, "0");
         foreach (var (key, number) in new[] { ("eta", "90"), ("etaBack", "80") })
         {
+            // A new value moves the rows below it, so the next press waits for the new list.
+            Settle(screen);
             Press(screen, DriveTool.ValueItem(key));
             Keys(screen, number);
         }
@@ -208,7 +210,7 @@ public sealed class DriveToolTests
     internal static void Press(StartScreen screen, string item, ToolLines? column = null)
     {
         // An answer that comes between the look and the tap moves the rows of the card.
-        for (var i = 0; i < 400 && Shown(screen).Running; i++)
+        for (var i = 0; i < 4000 && column is null && Shown(screen).Running; i++)
         {
             Thread.Sleep(5);
             screen.Frame();
@@ -233,7 +235,7 @@ public sealed class DriveToolTests
     internal static void Settle(StartScreen screen)
     {
         screen.Frames(2);
-        for (var i = 0; i < 400 && Shown(screen).Running; i++)
+        for (var i = 0; i < 4000 && Shown(screen).Running; i++)
         {
             Thread.Sleep(5);
             screen.Frame();

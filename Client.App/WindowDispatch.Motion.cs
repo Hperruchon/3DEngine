@@ -55,7 +55,8 @@ internal sealed partial class WindowDispatch
 
             _line.Text = refusal ?? _pulled;
             _pulled = null;
-            tool.Answer(refusal, next.Row);
+            // The answer card gives the reason of the project. The tool says where it is.
+            tool.Answer(next.Refusal ?? (refusal is null ? null : WindowTexts.Say("orders.refused")), next.Row);
         }
 
         var here = _ui.Pieces.SpaceBar.Current == Space.Animate;

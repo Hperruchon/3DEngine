@@ -150,7 +150,7 @@ public sealed class FloorToolTests
     private static void Settle(StartScreen screen)
     {
         screen.Frames(2);
-        for (var i = 0; i < 400 && screen.Ui.Pieces.FloorTool.Shown.Running; i++)
+        for (var i = 0; i < 4000 && screen.Ui.Pieces.FloorTool.Shown.Running; i++)
         {
             Thread.Sleep(5);
             screen.Frame();

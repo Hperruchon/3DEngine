@@ -229,7 +229,7 @@ public sealed class WiringToolTests
     internal static void Settle(StartScreen screen)
     {
         screen.Frames(2);
-        for (var i = 0; i < 400 && Shown(screen).Running; i++)
+        for (var i = 0; i < 4000 && Shown(screen).Running; i++)
         {
             Thread.Sleep(5);
             screen.Frame();

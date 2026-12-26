@@ -259,7 +259,7 @@ public unsafe class SdlInputTests
 
         input.Translate(Key(SDL_EventType.SDL_EVENT_KEY_DOWN, SDL_Scancode.SDL_SCANCODE_LCTRL), 800, 600);
         input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_SEMICOLON, SDLK_K), 800, 600);
-        input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_K, SDLK_J), 800, 600);
+        input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_K, SDLK_B), 800, 600);
 
         Assert.Collection(
             input.TakeFrame(),

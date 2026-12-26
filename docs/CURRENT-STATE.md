@@ -2183,3 +2183,13 @@ The window cannot write the mass of a body yet. So a part that has only its mate
 The marks during the play are not made: row S7.15. S7.15 waits for S7.21 again, and S7.13 did not wait for S3.9.
 Proofs, on Windows only: pictures on the four sizes. No try on a real phone.
 New tests: 14. New diagnostic codes: none. Open entries: none new.
+
+## v0.827 — The space « Animer », with its play bar and one list of orders (S3.8, TASK-1687)
+
+The space « Animer » has a play bar and one list « Ordres ». A person types a line, waits, pulls a part and undoes.
+The hand, the typed text and the agent store the same orders. A pull adds one order of 1 s at the end of the list.
+Playing changes nothing in the project. With no speed, the bar plays at 40 mm/s or 90° each second, and says « pour regarder ».
+A phone found one fault: a press on a line was lost when the sheet moved in the same frame. It is corrected.
+Proofs, on Windows only: `OrdersToolTests` at three sizes, `OrderWordsTests`, `PlayBarTests`, and 15 pictures. Not tried on the real phone.
+Open: the window makes one motion, and it does not play an order that waits for a sensor. The check of the motion is S3.9.
+New tests: 41. New diagnostic codes: none. Open findings: none.
