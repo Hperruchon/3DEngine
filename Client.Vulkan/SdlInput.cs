@@ -180,6 +180,7 @@ public sealed unsafe class SdlInput
         else
             key = (uint)keycode switch
             {
+                SDLK_A => InputKey.A,
                 SDLK_C => InputKey.C,
                 SDLK_E => InputKey.E,
                 SDLK_G => InputKey.G,

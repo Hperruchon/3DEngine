@@ -391,3 +391,6 @@ rendez-vous.
 | 26 décembre 2026 | B4.4 | « Vider » prend la place de « Couvercle » dans la barre et sur l'anneau tant que la pièce n'est pas creuse. « Couvercle » reste dans « Plus ». | Une pièce pleine ne peut pas encore avoir de couvercle. | Un bouton de plus dans la barre. |
 | 26 décembre 2026 | B4.4 | Écrire une taille du dedans garde cette taille, et le dehors suit. Le dessus est ouvert au départ. | On fait une boîte pour ce qui va dedans. | Demander le dedans ou le dehors à chaque fois. |
 | 26 décembre 2026 | B4.4 | Sur un téléphone, la pièce monte toute seule au-dessus d'une fiche ouverte. | Sinon la fiche cache la pièce que l'on touche. | Laisser bouger la vue à la main. |
+| 26 décembre 2026 | B3.4 | Chaque touche sur une arête agit tout de suite, et la flèche « annuler » reprend une seule touche. La taille de départ est 3 mm. | On voit le résultat sur la pièce, sans bouton de plus. | Choisir les arêtes d'abord, puis accepter. |
+| 26 décembre 2026 | B3.4 | Changer le rayon ne change pas les arêtes déjà faites. Le bouton « Tout passer à » les change toutes. | Une même pièce peut avoir deux rayons. | Changer toujours toutes les arêtes. |
+| 26 décembre 2026 | B3.4 | La taille s'écrit sur le pavé. Il n'y a pas encore de poignée à tirer. | Le pavé donne un nombre exact. | Faire la poignée dans cette étape. |

@@ -51,6 +51,8 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public HollowTool HollowTool { get; } = new();
 
+    public RoundTool RoundTool { get; } = new();
+
     public CheckList CheckList { get; } = new(texts);
 
     // Row B2.7 (TASK-0672): the five spaces and their bar, the bar at the top, the parts, and the controls of the view.
@@ -184,6 +186,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             FunctionTool.DrawMarks();
             RepeatTool.Draw();
             HollowTool.Draw();
+            RoundTool.Draw();
         }
 
         if (face is not null && !page)

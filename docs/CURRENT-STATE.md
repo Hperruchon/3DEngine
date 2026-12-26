@@ -1990,3 +1990,13 @@ On an upright display the part goes above the card. Milestone 4 is complete.
 Proofs, on Windows only: `hollow.json`, a chain of changes against a new hollow, `HollowToolTests`, and the pictures on PC and phone size.
 Two looks of a reviewer at `SetHollow`. Missing: a hollow with holes, and one wall of another thickness.
 New tests: 33. New diagnostic codes: none. Open entries: none new.
+
+## v0.805 — One tap rounds one edge (B3.4, TASK-0691)
+
+« Arrondir » is in the bar and on the ring (key A), with one card for a round and a bevel. A tap on an edge adds it to the step, and a tap on a chosen edge takes it out.
+« Tout le tour » takes the outline of the side in the hand, and « Les 4 coins » the four standing edges. At a round corner the card tells that the line comes too.
+Another size at a corner that has one is refused with that reason. « Tout passer à » changes the whole step, and « Enlever » removes it. The history opens a step again.
+
+Proofs, on Windows only: RND-31, 57, 58, 59 and 60 through the window (`RoundToolTests`), and the pictures on PC and phone size.
+Missing: the handle that a person pulls for the size, and an edge that is not straight.
+New tests: 12. New diagnostic codes: none. Open entries: none new.

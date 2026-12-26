@@ -116,6 +116,22 @@ internal enum RepeatButton
     Close,
 }
 
+// Row B3.4 (TASK-0691): the card « Arrondir ». Step is the step of the list that the person pressed, or null.
+internal sealed record RoundAction(Guid Body, Guid? Step = null) : WindowAction;
+internal sealed record RoundKindAction(bool Bevel) : WindowAction;
+internal sealed record RoundNumberAction(double Value) : WindowAction;
+internal sealed record RoundButtonAction(RoundButton Button) : WindowAction;
+
+internal enum RoundButton
+{
+    Number,
+    Outline,
+    Corners,
+    All,
+    Remove,
+    Done,
+}
+
 // Row B4.4 (TASK-0690): the card « Vider ». Step is the step of the list that the person pressed, or null.
 internal sealed record HollowAction(Guid Body, Guid? Step = null) : WindowAction;
 internal sealed record HollowFieldAction(HollowField Field) : WindowAction;

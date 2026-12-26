@@ -419,6 +419,6 @@ internal sealed class FitChecks
         => (fit.FaceA == a && fit.FaceB == b) || (fit.FaceA == b && fit.FaceB == a) || (fit.OppositeA == a && fit.OppositeB == b) || (fit.OppositeA == b && fit.OppositeB == a);
 
     // The field "faces" of the two commands.
-    private static string Names(params DatumReference?[] faces)
+    internal static string Names(params DatumReference?[] faces)
         => string.Join(",", faces.OfType<DatumReference>().Select(face => $"face:{face.FeatureId}:{face.Element}{(face.ItemId is { } item ? $":{item}" : "")}"));
 }

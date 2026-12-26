@@ -89,6 +89,7 @@ public enum InputKey
 
     // Row B2.8 (ADR-0309 item 3): the letters of the tools and of the view, by the letter of the layout. A row that adds a tool
     // adds its letter.
+    A,
     C,
     E,
     G,
