@@ -115,7 +115,9 @@ internal sealed record GrooveShape(KernelSolid Body, IReadOnlyList<KernelSolid> 
 
             if (Thin(roof, above, up.Axis, up.Sign) is { } top)
                 return ("above", top);
-            if (PlanarBoolean.Subtract(slab.Solid(Guid.Empty), above) is { } open)
+            // A block of the tongue that is not under the body has a slab with no size, and no roof to judge.
+            var under = Enumerable.Range(0, 3).All(axis => (slab.Side(axis, 1) - slab.Side(axis, -1)).Sign > 0);
+            if (under && PlanarBoolean.Subtract(slab.Solid(Guid.Empty), above) is { } open)
                 return ("above", Thin(roof.To(up.Axis, -up.Sign, cut.Side(up.Axis, -up.Sign)), above, up.Axis, up.Sign) ?? TongueBlock.Centre(open.Polygons.SelectMany(face => face.Vertices)));
             for (var axis = 0; axis < 3; axis++)
             {

@@ -1,7 +1,7 @@
 ---
 id: 0693
 title: The tongue and its groove in one tool
-status: Active
+status: Done
 phase: B5.12
 opened: 2026-12-26
 depends-on: [0692]
@@ -30,6 +30,7 @@ writes:
     - tasks/TASK-0693-tongue.md
   modify:
     - Client.App.Tests/FitScreen.cs
+    - Client.App.Tests/LidTextsTests.cs
     - Client.App.Tests/StartScreen.cs
     - Client.App/FaceArm.cs
     - Client.App/HistorySteps.cs
@@ -65,6 +66,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   delete: []
   forbid:
@@ -94,7 +96,7 @@ Two printed parts need a tongue and a groove to stay in line, and a person must 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.809
 
 ## Method
 
@@ -107,3 +109,6 @@ Self-review: the author read the diff.
 
 - 2026-12-26: the case file, the three commands, the tool, the tests, the pictures, ADR-0315 and the documents.
 - 2026-12-26: the review found a false "good" of `SetTongue` after a later cut, a missing roof and a false refusal. The code, six tests, ADR items 3 and 7 and the limits are corrected.
+- 2026-12-26: the second look found an exception and a false refusal when a part of the tongue is not under the other body. The code and three tests are
+  corrected. The end of the judgement at a move or a union is in ADR item 7 and in the limits. A text test of B5.7 follows the new text.
+- 2026-12-26: the heading of the ledger and the list of the tests that read files are corrected. The task is done.

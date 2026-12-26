@@ -166,6 +166,21 @@ public sealed class TongueTests
         Assert.Equal(good ? null : DiagnosticCodes.TongueNoRoom, last.Error?.Code);
     }
 
+    // The second look of the review: the tongue has two parts, and the other body ends at the second one or before it.
+    [NativeManifoldTheory]
+    [InlineData(-11.8)]
+    [InlineData(-10)]
+    [InlineData(0)]
+    public async Task A_Part_Of_The_Tongue_That_Is_Not_Under_The_Other_Body_Has_No_Roof_To_Judge(double from)
+    {
+        using var objects = new PlantedObjects();
+        var a = await objects.Made(new HollowBodyCommand { BodyId = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 20 }), Thickness = 3.2, OpenFaces = "+z", Keep = "outside" });
+        var b = await objects.Block(-20, 20, from, 15, 10, 14);
+        var item = JsonNode.Parse("""{ "a": { "size": [40, 30, 20], "wall": 3.2 }, "edges": [{ "side": "+y", "loop": "opening" }, { "side": "-y", "loop": "opening" }] }""")!;
+        var tongue = await objects.Made(new AddTongueCommand { BodyId = a, Edges = Edges(await objects.Solid(a), item, 10), Thickness = 1.6, Height = 2 });
+        Assert.Null((await objects.Session.Apply(new CutTongueGrooveCommand { CommandId = Guid.NewGuid(), TongueId = tongue, BodyId = b, GapFunction = "drop-in" })).Error);
+    }
+
     // One group is one undo. The commands come back from a file with the same bodies.
     [NativeManifoldFact]
     public async Task One_Undo_Removes_Both_And_A_Thin_Wall_Is_A_Fault_And_A_File_Keeps_Them()

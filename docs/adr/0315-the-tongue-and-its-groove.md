@@ -33,7 +33,7 @@ code (`Design.Tests/Lids/Cases/tongue.json`).
 6. **The other part.** It touches the tongue in its closed place and does not go into the wall under it. It can be turned in quarters.
 7. **The least wall.** 0.8 mm of material stays beside the groove and above the whole tongue. A side with no material at all is an open groove, which is permitted; an open top is refused. The message of a
    refusal holds the place in the frame of the Document. A later size that breaks this law gives the step a fault with the same message.
-   `SetTongue` also judges the body after the later cuts of the two parts. A cut that comes after the groove or the tongue gets no judgement itself: its author is not stopped.
+   `SetTongue` also judges the body after the later cuts of the two parts, up to the first move, union or other step. What comes after that step is not judged. A cut that comes after the groove or the tongue gets no judgement itself: its author is not stopped.
 8. **The shared step.** The two steps add or cut blocks with the exact kernel. The faces of the groove carry the names of the faces of the tongue that they receive.
 
 ## Alternatives considered
