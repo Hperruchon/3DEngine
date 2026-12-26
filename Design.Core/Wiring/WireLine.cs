@@ -14,6 +14,9 @@ internal sealed class WireLine
     // The lengths have rounded numbers, so a corner that has exactly its room is not refused.
     private const double Rounding = 1e-9;
     private const double CutStep = 5;
+
+    // Below this turn the corner is nearer to its arc than an eighth of a millionth of the radius, and the centre of the arc has no digits.
+    private const double SmallTurn = 1e-3;
     private const double ArcPart = Math.PI / 16;
 
     private readonly IReadOnlyList<(double X, double Y, double Z)> _points;
@@ -64,19 +67,22 @@ internal sealed class WireLine
     // The length of the wire from the roll: the slack at each end, then the next 5 mm. An exact step adds nothing.
     public static double ToCut(double length, double slack) => Math.Ceiling(((length + (2 * slack)) / CutStep) - Rounding) * CutStep;
 
-    // The line in its order. A corner with no turn has no arc, and a straight part with no length is not there.
+    // The line in its order. A corner that is on the straight line between its two neighbours, but for the rounding, has no arc. A straight part with no length is not there.
     public IReadOnlyList<WireStretch> Stretches()
     {
         List<WireStretch> line = [];
         var from = _points[0];
-        foreach (var bend in Bends.Where(bend => bend.Start > 0))
+        foreach (var bend in Bends.Where(bend => bend.Turn * Far(_points[bend.Point - 1], _points[bend.Point]) > Rounding))
         {
             var corner = _points[bend.Point];
             var (start, end) = (Toward(corner, _points[bend.Point - 1], bend.Start), Toward(corner, _points[bend.Point + 1], bend.Start));
             if (Far(from, start) > Rounding)
                 line.Add(new([from, start], false));
-            line.Add(new(Cut(start, corner, end, bend), true));
-            from = end;
+            // An arc with nearly no length is its corner.
+            var isPoint = bend.Start <= Rounding;
+            if (!isPoint)
+                line.Add(new(Cut(start, corner, end, bend), true));
+            from = isPoint ? start : end;
         }
 
         if (Far(from, _points[^1]) > Rounding || line.Count == 0)
@@ -87,6 +93,8 @@ internal sealed class WireLine
     // The middle direction of two directions with one length needs a square root only, so each step cuts the parts in two halves.
     private static IReadOnlyList<(double X, double Y, double Z)> Cut((double X, double Y, double Z) start, (double X, double Y, double Z) corner, (double X, double Y, double Z) end, WireBend bend)
     {
+        if (bend.Turn < SmallTurn)
+            return [start, corner, end];
         // The centre is on the line from the corner through the middle of the two ends: its distance from the middle is to the half chord as the half chord is to the distance of the corner.
         var middle = Between(start, end, 0.5);
         var (rise, half) = (Far(corner, middle), Far(start, end) / 2);

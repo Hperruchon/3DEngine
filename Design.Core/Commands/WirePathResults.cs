@@ -51,6 +51,8 @@ internal static class WirePathResults
         List<WirePathRecord> old = [.. Paths(document).Where(path => path.ConnectionIds.Any(ids.Contains))];
         if (old.Count > 1)
             return Invalid($"The wires have {old.Count} different paths. Remove a path first");
+        if (old.Count == 1 && old[0].ConnectionIds.Any(id => !ids.Contains(id)))
+            return Invalid("The present path has other wires too, and they would lose it. Name all of its wires, or remove the path first");
 
         var after = new WirePathRecord(old.Count == 0 ? set.CommandId : old[0].Id, ids, points, set.BendRadius, set.Slack);
         if (WirePlan.Of(document, after) is { State: WirePlan.NoRoom, PointIndex: var corner })

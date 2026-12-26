@@ -23,6 +23,7 @@ A person typed the length of each wire. A drawn path gives this length, and a ch
 1. **Record.** `WirePathRecord` has the wires (`ConnectionIds`: the id of a wire, or the id of a cable), the points, the bend radius and the slack. A point has the origin id of a body, its place in the
    frame of this body, and says if a clamp holds the wire there. A path is a line. It is not a solid, and no export has it.
 2. **Commands.** `SetWirePath` makes or replaces the path of its wires. All of them join the same two components. Two pins that touch have no path. A corner with no room for its arc is refused.
+   A new path for only some of the wires of a path is refused, because the others would lose it.
    `RemoveWirePath` removes a path. A path leaves with its last wire, and the answer names it.
 3. **Follow.** A point is in the frame of a body, so it follows each new place of the body. A step that moves the shape in its body, or that puts the body in another one, moves the
    point in the same step, so one Undo reverses both. When a body is absent, its point stays in the record and the length is not known.
@@ -32,7 +33,7 @@ A person typed the length of each wire. A drawn path gives this length, and a ch
 5. **Clearance.** `CheckWirePath` measures from the line to each body. An arc is cut in parts of at most 11.25 degrees, and 0.00482 of its radius is taken away. A body in the wire is
    `refused`. A round face or an arc that can be in the wire is `depends`. A contact is permitted. A body with no closed shape near the wire is `not-verified`.
 6. **The two parts of the wire.** The line must start in its plug and go straight out of it. From there, the shape of its own part is rough, so a contact is `depends`. An outer edge that turns by more
-   than 45 degrees, nearer than one diameter, is `depends`. A typed bend radius below the one of item 4 is `depends`.
+   than 45 degrees, or the tip of a cone, nearer than one diameter, is `depends`. So is a cable that is shorter than the line, or that has no typed length. A typed bend radius below the one of item 4 is `depends`.
 7. **The plug goes along the wire.** One of the two plugs must pass along the whole line, or along a line beside it with a sideways move of the wire. Near an arc, a ball around the plug must pass.
    If not, the word is `depends`, and never `refused`: another way can exist. The reason is `wire-then-plug` when a person can mount the plug after.
 

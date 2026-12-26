@@ -1954,8 +1954,8 @@ New tests: 6. New diagnostic codes: `E-WIRING-PATH-INVALID`. Open findings: none
 ## v0.792 — The clearance of a wire (S5.14, TASK-1670)
 
 `CheckWirePath` says if the wire of a path passes between the bodies: the free distance, the sharp edges, the bend radius, and the way of its plug along the wire. A body that nobody can read near the wire gives
-"not-verified". A plug with no sure way gives "depends". ADR-0834, items 5 to 7, gives the rules.
+"not-verified". A plug with no sure way, or a cable that is too short, gives "depends". ADR-0834, items 5 to 7, gives the rules.
 
 Proofs, on Windows only: case 34, the hole of case 29, the scenes of the words, and 60 random boxes against points on the true arc. What is missing: the window (S5.8). `docs/limits.md` gives the other limits.
 
-New tests: 21. New diagnostic codes: none. Open findings: none.
+New tests: 27. New diagnostic codes: none. Open findings: none.

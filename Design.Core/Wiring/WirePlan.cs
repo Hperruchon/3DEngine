@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Wiring;
 using Design.Core.Commands;
 using Design.Core.Data;
+using Design.Values;
 
 namespace Design.Core.Wiring;
 
@@ -45,6 +46,10 @@ internal sealed record WirePlan(
         var drawn = Of(document, path).LengthToCut;
         return wire.CableId is null || typed is null ? drawn : Math.Max(typed.Value, drawn ?? 0);
     }
+
+    // A ready-made cable of the path that is shorter than the line, or whose length nobody typed.
+    public static bool HasShortCable(Document document, WirePathRecord path, double length)
+        => path.ConnectionIds.Select(id => WiringResults.Wires(document, id)[0]).Any(wire => wire.CableId is not null && !(ElectricSheet.Real(wire.LengthMillimetres) >= length - FitTable.OnLimit));
 
     // The sheets of the wires of a path, one for each wire and one for each cable. Null: the wire has no sheet.
     public static IReadOnlyList<ElectricSheet?> Sheets(Document document, WirePathRecord path)

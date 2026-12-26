@@ -5,11 +5,14 @@ using Design.Kernel;
 
 namespace Design.Core.Wiring;
 
-// The edges that can cut the jacket of a wire (ADR-0834 item 6): an outer edge where the face turns by more than 45 degrees. A chamfer of 45 degrees and the small faces of a round edge are not sharp.
+// The edges that can cut the jacket of a wire (ADR-0834 item 6): an outer edge where the face turns by more than 45 degrees. A chamfer of 45 degrees and the small faces of a round edge are not sharp. The tip of a cone is a sharp point.
 internal static class SharpEdges
 {
     private const double CosineOfSharp = 0.7;
     private const double OnLine = 1e-7;
+
+    // A tip is this first part of its edge, because a piece has two different points.
+    private static readonly Rational TipPart = Rational.FromDouble(1.0 / 1024);
 
     // Above this count of edges near the wire, the answer is the careful one.
     private const int MostEdges = 3000;
@@ -54,6 +57,8 @@ internal static class SharpEdges
             ct.ThrowIfCancellationRequested();
             if (edges.Exists(other => IsSharp(edge, other)))
                 sharp.Add(new([edge.Start, edge.End]));
+            else if (edges.Exists(other => IsTip(edge, other)))
+                sharp.Add(new([edge.Start, edge.Start + ((edge.End - edge.Start) * TipPart)]));
         }
 
         return sharp.Count > 0 && NearestPoints.Nearest(line, sharp, ct) is { } pair && Math.Sqrt(pair.Squared.ToDouble()) < reach - FitTable.OnLimit;
@@ -70,6 +75,10 @@ internal static class SharpEdges
             return false;
         return Math.Min(a.Length, from.Dot(a.Way)) - Math.Max(0, to.Dot(a.Way)) > OnLine;
     }
+
+    // Two faces that share a corner only, and each one goes away behind the plane of the other one.
+    private static bool IsTip(Edge a, Edge b)
+        => a.Face != b.Face && a.From == b.From && a.Normal.Dot(b.Normal) < CosineOfSharp && a.Way.Dot(b.Normal) < -OnLine && b.Way.Dot(a.Normal) < -OnLine;
 
     private static V Of(Vector3R point)
     {

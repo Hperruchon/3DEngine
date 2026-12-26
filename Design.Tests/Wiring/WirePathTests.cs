@@ -191,6 +191,11 @@ public sealed class WirePathTests
             ("slack", $"{bench.Wire}", straight, null, "-1"),
         })
             await project.Refused("E-WIRING-PATH-INVALID", reason, new SetWirePathCommand { ConnectionIds = wires, Points = points, BendRadius = radius, Slack = slack });
+        await bench.Project.Applied(new DisconnectPinsCommand { ConnectionId = plug });
+        var second = await project.Wire(bench.Left, "m", bench.Right, "m");
+        var both = await bench.Draw(straight, wires: $"{bench.Wire},{second}");
+        await project.Refused("E-WIRING-PATH-INVALID", "has other wires too", new SetWirePathCommand { ConnectionIds = $"{bench.Wire}", Points = straight });
+        await project.Applied(new RemoveWirePathCommand { WirePathId = both });
         await bench.Draw(straight);
         await project.Refused("E-WIRING-PATH-INVALID", "changes nothing", new SetWirePathCommand { ConnectionIds = $"{bench.Wire}", Points = straight });
         await project.Refused("E-WIRING-CARRIER", "path", new SetConnectionCommand { ConnectionId = bench.Wire, Carrier = ConnectionRecord.Plug });

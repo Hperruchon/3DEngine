@@ -35,6 +35,7 @@ internal sealed class WireClearance
     private readonly double _margin;
     private readonly SheetNumber _size;
     private readonly bool _isTight;
+    private readonly bool _isShort;
     private readonly (End First, End Last)? _ends;
     private readonly string? _endFault;
     private readonly List<Obstacle> _others = [];
@@ -52,6 +53,7 @@ internal sealed class WireClearance
         _line = line.Stretches();
         _margin = _line.Any(part => part.IsArc) ? ArcMargin * _plan.Radius!.Value : 0;
         _isTight = _margin > 0 && WirePlan.SheetRadius(document, path).Radius is { } least && _plan.Radius < least - FitTable.OnLimit;
+        _isShort = WirePlan.HasShortCable(document, path, line.Length);
         List<ConnectionRecord> wires = [.. path.ConnectionIds.SelectMany(id => WiringResults.Wires(document, id))];
         List<Guid> pair = [wires[0].ComponentA, wires[0].ComponentB];
         var plugs = pair.ConvertAll(id => Plug(document, parts.Single(part => part.Id == id), wires, inputs));
@@ -161,6 +163,8 @@ internal sealed class WireClearance
         Add(Verdict.Depends, "sharp-edge", sharp);
         if (_isTight)
             findings.Add(new(Verdicts.Token(Verdict.Depends), "bend-tight", []));
+        if (_isShort)
+            findings.Add(new(Verdicts.Token(Verdict.Depends), "cable-short", []));
         if (_endFault is { } fault)
             findings.Add(new(Verdicts.Token(Verdict.Depends), fault, []));
         else if (blocked.Count + heavy.Count + near.Count == 0 && (isPlugUnread || !PlugPasses(read, thick, ct)))

@@ -14,7 +14,7 @@ namespace Design.Tests.Wiring;
 // ADR-0834 items 5 to 7 (row S5.14, TASK-1670): a wire of 1.7 mm between two plugs that look at each other, 100 mm apart. The scene is at y = 500, away from the small body that holds the points.
 public sealed class WireClearanceTests
 {
-    private const string Pins = "a plus, b minus, c none";
+    private const string Pins = "a plus number=1, b minus number=2, c none number=3";
     private const string Plug = "j a b c plugX=0 plugY=0 plugZ=0 plugOut=+x plugUp=+z plugLength=10 plugWidth=9.8 plugHeight=5.7";
     private const string Straight = "0 0 0|100 0 0";
 
@@ -22,7 +22,7 @@ public sealed class WireClearanceTests
     {
         public Guid First { get; private init; }
 
-        public static async Task<Bench> Of(string plug = Plug, string state = "published", string diameter = "outerDiameter 1.7 mm")
+        public static async Task<Bench> Of(string plug = Plug, string state = "published", string diameter = "outerDiameter 1.7 mm", string? cable = null)
         {
             var assets = new AssetBytes();
             WiringProject project = new(new(DesignHosting.CreateDefault(new ManifoldGeometryBackend(), assets: assets)));
@@ -39,7 +39,9 @@ public sealed class WireClearanceTests
                 cards.Add(card);
             }
 
-            var wire = await project.Wire(cards[0], "a", cards[1], "a", await project.Sheet(WiringProject.Text("wire", values: diameter)));
+            var carrier = await project.Sheet(WiringProject.Text(cable is null ? "wire" : "cable", values: diameter));
+            var wire = cable is null ? await project.Wire(cards[0], "a", cards[1], "a", carrier) : await project.Applied(
+                new ConnectPlugsCommand { ComponentA = cards[0], ConnectorA = "j", ComponentB = cards[1], ConnectorB = "j", CableSheetId = carrier, PinMap = "1-1", LengthMillimetres = cable == "" ? null : cable }, "cableId");
             return new(project, assets, wire, await project.Applied(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 }, "bodyId")) { First = cards[0] };
         }
 
@@ -132,6 +134,12 @@ public sealed class WireClearanceTests
         { "turned back", "good" },
         { "bend", "depends bend-tight" },
         { "own body", "depends own-shape bend-tight" },
+        { "tip", "depends sharp-edge" },
+        { "one slope", "good" }, // Three points on one sloped line: the turn is only a rounding.
+        { "small turn", "good" },
+        { "cable 50", "depends cable-short" },
+        { "cable", "depends cable-short" },
+        { "cable 100", "good" },
     };
 
     [NativeManifoldTheory]
@@ -144,6 +152,7 @@ public sealed class WireClearanceTests
             "supposed" => await Bench.Of(state: "supposed"),
             "no diameter" => await Bench.Of(diameter: "bendRadius 10 mm"),
             "no place" => await Bench.Of(Plug.Replace(" plugLength=10", "", StringComparison.Ordinal)),
+            "cable" or "cable 50" or "cable 100" => await Bench.Of(cable: scene[5..].Trim()),
             _ => await Bench.Of(),
         };
         await (scene switch
@@ -154,6 +163,8 @@ public sealed class WireClearanceTests
             "edge" => bench.Box([48, 1.5, -60], [52, 60, 60]),
             "beside" => bench.Box([40, 5, -60], [60, 60, 60]),
             "round" => Round(bench),
+            "tip" => Tip(bench),
+            "small turn" => bench.Box([40, 6, -5], [60, 9, 5]),
             "mesh" => bench.Mesh(true, 45, -5),
             "mesh beside" => bench.Mesh(true, 45, 15),
             "open mesh" => bench.Mesh(false, 45, 2),
@@ -166,10 +177,16 @@ public sealed class WireClearanceTests
             "turned back" => bench.Ask("100 0 0|0 0 0"),
             "bend" => bench.Ask("0 0 0|40 0 0|40 40 0|60 40 0|60 0 0|100 0 0", "5"),
             "own body" => bench.Ask("0 0 0|40 0 0|40 0 40|-5 0 40|-5 0 -40|50 0 -40|50 0 0|100 0 0", "5"),
+            "one slope" => bench.Ask("0 0 0|15 0 0|33.3 6.1 0|51.6 12.2 0|85 0 0|100 0 0", "17"),
+            "small turn" => bench.Ask("0 0 0|33.3 0.000003 0|100 0 0"),
             _ => bench.Ask(),
         });
         Assert.Equal(expected, string.Join(' ', answer.Findings.Select(finding => finding.Reason).Prepend(answer.Verdict)));
         Assert.Equal(scene is "supposed" or "no diameter" or "no place", answer.Inputs.Count > 0);
+
+        // The tip is 0.15 mm from the wire.
+        static async Task Tip(Bench bench)
+            => await Bench.Moved(bench.Project, await bench.Project.Applied(new CreateConeCommand { Radius = 3, Height = 20 }, "bodyId"), 50, 500, -11);
 
         // The flat faces of a cylinder are inside its true face, and the wire is between the two.
         static async Task Round(Bench bench)
