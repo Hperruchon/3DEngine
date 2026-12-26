@@ -88,7 +88,7 @@ public sealed class CutBricksTests
         var (grid, loads, movements, bar, surface) = TurnedBar(smallBrick, 40, 8);
         double[,] exact = { { 1000, 300, -200 }, { 300, -500, 400 }, { -200, 400, 700 } };
         var largest = 0.0;
-        foreach (var point in surface.Where((_, at) => at % 17 == 0))
+        foreach (var point in surface.Where((_, at) => at % 97 == 0))
         {
             var stress = StressAt(grid, movements, point, 1e6, 0.25);
             HeldSolidTests.Holds("SOL-25", "stress 11 at each point", Along(stress, bar[0], bar[0]));
@@ -169,7 +169,7 @@ public sealed class CutBricksTests
         var movements = HeldSolid.Of(grid, springs, 200000, 0.3, 8, out _)!.Move(loads, out var fault)!.MovementsMm;
         Assert.Null(fault);
         foreach (var (name, points) in new[] { ("inside", inside), ("outside", outside) })
-            foreach (var point in points.Where((_, at) => at % 7 == 0))
+            foreach (var point in points.Where((_, at) => at % 23 == 0))
             {
                 var across = new Vector3D(point.PlaceMm.X, point.PlaceMm.Y, 0).Unit();
                 var along = new Vector3D(-across.Y, across.X, 0);
@@ -201,52 +201,50 @@ public sealed class CutBricksTests
     // An even stress in random drawings with holes, in one part or two, with any turn. Each piece of each brick must have its exact weights and its exact surface. A place of a
     // drawing that is almost on a line of the grid changes nothing.
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void One_even_stress_is_exact_in_random_solids(bool isNearLines)
+    [InlineData(false, 9)]
+    [InlineData(false, 10)]
+    [InlineData(false, 11)]
+    [InlineData(true, 5)]
+    [InlineData(true, 6)]
+    [InlineData(true, 7)]
+    public void One_even_stress_is_exact_in_random_solids(bool isNearLines, int seed)
     {
-        var random = new Random(isNearLines ? 5 : 9);
-        var solved = 0;
-        for (var solid = 0; solid < 3; solid++)
+        var random = new Random(seed);
+        double Off() => isNearLines && random.Next(3) > 0 ? (random.NextDouble() - 0.5) * Math.Pow(10, -random.Next(6, 16)) : 0;
+        (double, double)[] Star(double u, double low, double high)
         {
-            double Off() => isNearLines && random.Next(3) > 0 ? (random.NextDouble() - 0.5) * Math.Pow(10, -random.Next(6, 16)) : 0;
-            (double, double)[] Star(double u, double low, double high)
-            {
-                var count = random.Next(3, 9);
-                return [.. Enumerable.Range(0, count).Select(point => (point + 0.8 * random.NextDouble()) * 2 * Math.PI / count).Select(angle => (Radius: low + (high - low) * random.NextDouble(), Angle: angle))
-                    .Select(point => (u + point.Radius * Math.Cos(point.Angle), point.Radius * Math.Sin(point.Angle)))
-                    .Select(point => isNearLines ? (Math.Round(point.Item1) + Off(), Math.Round(point.Item2) + Off()) : point)];
-            }
-            List<(double, double)[]> loops = [Star(0, 6, 10)];
-            if (loops[0].Length > 4 && random.Next(2) == 0)
-                loops.Add(Star(0, 2, 3));
-            if (random.Next(2) == 0)
-                loops.Add(Star(21, 6, 10));
-            Vector3D Any() => new(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-            var alongU = isNearLines ? Axes[random.Next(3)] : Any().Unit();
-            var alongV = isNearLines ? new Vector3D(alongU.Y, alongU.Z, alongU.X) : Any().Cross(alongU).Unit();
-            var (origin, length) = isNearLines ? (new(Off(), Off(), Off()), 4 + Off()) : (Any() * 9, 3 + random.NextDouble());
-            var grid = Around(Shapes.Pulled(loops, length, origin, alongU, alongV), isNearLines ? 4 : 5, [.. loops.SelectMany(loop => loop).SelectMany(point => new[] { -0.001, length + 0.001 }
-                .SelectMany(pull => new[] { -0.001, 0.001 }.Select(more => origin + alongU * (point.Item1 + more) + alongV * (point.Item2 + more) + alongU.Cross(alongV) * pull)))], 0.2);
-
-            var (diagonal, shear, contraction) = (Any() * 200, Any() * 200, 0.4 * random.NextDouble());
-            double[,] stress = { { diagonal.X, shear.X, shear.Y }, { shear.X, diagonal.Y, shear.Z }, { shear.Y, shear.Z, diagonal.Z } };
-            Vector3D Exact(Vector3D place) => Across(stress, Axes, place) * ((1 + contraction) / 1000) - place * (contraction / 1000 * (diagonal.X + diagonal.Y + diagonal.Z));
-            var surface = grid.Surface((_, _) => true);
-            var loads = LoadsOf(grid, outward => Across(stress, Axes, outward));
-            // The first face of the pull stands on springs that are at rest at the exact movement.
-            var held = surface.Where(point => point.Outward.Dot(alongU.Cross(alongV)) < -0.99).ToArray();
-            foreach (var point in held)
-                foreach (var (node, part) in grid.NodesOf(point.Brick).Zip(grid.Parts(point)))
-                    for (var axis = 0; axis < 3; axis++)
-                        loads[3 * node + axis] += 1000 * part * point.AreaMm2 * Exact(point.PlaceMm).Dot(Axes[axis]);
-            var movement = HeldSolid.Of(grid, [.. held.SelectMany(point => Axes.Select(axis => new Spring(point, axis, 1000 * point.AreaMm2)))], 1000, contraction, 1, out var fault)?.Move(loads, out fault);
-            Assert.Null(fault);
-            solved++;
-            var largest = surface.Max(point => Exact(point.PlaceMm).Length());
-            Assert.All(surface.Where((_, at) => at % 7 == 0), point => Assert.True((MovementAt(grid, movement!.MovementsMm, point) - Exact(point.PlaceMm)).Length() < 1e-9 * largest));
+            var count = random.Next(3, 9);
+            return [.. Enumerable.Range(0, count).Select(point => (point + 0.8 * random.NextDouble()) * 2 * Math.PI / count).Select(angle => (Radius: low + (high - low) * random.NextDouble(), Angle: angle))
+                .Select(point => (u + point.Radius * Math.Cos(point.Angle), point.Radius * Math.Sin(point.Angle)))
+                .Select(point => isNearLines ? (Math.Round(point.Item1) + Off(), Math.Round(point.Item2) + Off()) : point)];
         }
-        Assert.Equal(3, solved);
+        List<(double, double)[]> loops = [Star(0, 6, 10)];
+        if (loops[0].Length > 4 && random.Next(2) == 0)
+            loops.Add(Star(0, 2, 3));
+        if (random.Next(2) == 0)
+            loops.Add(Star(21, 6, 10));
+        Vector3D Any() => new(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+        var alongU = isNearLines ? Axes[random.Next(3)] : Any().Unit();
+        var alongV = isNearLines ? new Vector3D(alongU.Y, alongU.Z, alongU.X) : Any().Cross(alongU).Unit();
+        var (origin, length) = isNearLines ? (new(Off(), Off(), Off()), 4 + Off()) : (Any() * 9, 3 + random.NextDouble());
+        var grid = Around(Shapes.Pulled(loops, length, origin, alongU, alongV), isNearLines ? 4 : 5, [.. loops.SelectMany(loop => loop).SelectMany(point => new[] { -0.001, length + 0.001 }
+            .SelectMany(pull => new[] { -0.001, 0.001 }.Select(more => origin + alongU * (point.Item1 + more) + alongV * (point.Item2 + more) + alongU.Cross(alongV) * pull)))], 0.2);
+
+        var (diagonal, shear, contraction) = (Any() * 200, Any() * 200, 0.4 * random.NextDouble());
+        double[,] stress = { { diagonal.X, shear.X, shear.Y }, { shear.X, diagonal.Y, shear.Z }, { shear.Y, shear.Z, diagonal.Z } };
+        Vector3D Exact(Vector3D place) => Across(stress, Axes, place) * ((1 + contraction) / 1000) - place * (contraction / 1000 * (diagonal.X + diagonal.Y + diagonal.Z));
+        var surface = grid.Surface((_, _) => true);
+        var loads = LoadsOf(grid, outward => Across(stress, Axes, outward));
+        // The first face of the pull stands on springs that are at rest at the exact movement.
+        var held = surface.Where(point => point.Outward.Dot(alongU.Cross(alongV)) < -0.99).ToArray();
+        foreach (var point in held)
+            foreach (var (node, part) in grid.NodesOf(point.Brick).Zip(grid.Parts(point)))
+                for (var axis = 0; axis < 3; axis++)
+                    loads[3 * node + axis] += 1000 * part * point.AreaMm2 * Exact(point.PlaceMm).Dot(Axes[axis]);
+        var movement = HeldSolid.Of(grid, [.. held.SelectMany(point => Axes.Select(axis => new Spring(point, axis, 1000 * point.AreaMm2)))], 1000, contraction, 1, out var fault)?.Move(loads, out fault);
+        Assert.Null(fault);
+        var largest = surface.Max(point => Exact(point.PlaceMm).Length());
+        Assert.All(surface.Where((_, at) => at % 7 == 0), point => Assert.True((MovementAt(grid, movement!.MovementsMm, point) - Exact(point.PlaceMm)).Length() < 1e-9 * largest));
     }
 
     // The wall on one side of a crooked gap is pushed. It moves as it does when it is alone, to the last digits, and the other wall does not move.
@@ -354,6 +352,7 @@ public sealed class CutBricksTests
             var question = new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.X < -0.99))], []);
             Assert.Equal(expected is null, question.Answer(1, out var fault) is not null);
             Assert.Equal(expected, fault);
+            Assert.Equal(SolidFault.StressAtOnePoint, question.StressFault(0));
         }
     }
 

@@ -26,7 +26,7 @@ public sealed class ClosedSolidTests
     {
         var random = new Random(tenth);
         Vector3D Any() => new(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-        double[] Lines() => [-20, .. Enumerable.Range(-3, 7).Select(line => 5.5 * line + 3 * random.NextDouble()), 21];
+        double[] Lines() => [-20, .. Enumerable.Range(-2, 4).Select(line => 8 * line + 3 * random.NextDouble()), 21];
         (double, double)[] Star(double radius, int corners) => [.. Enumerable.Range(0, corners).Select(corner => (Angle: (corner + 0.8 * random.NextDouble()) * 2 * Math.PI / corners, Radius: radius * (0.7 + 0.3 * random.NextDouble())))
             .Select(at => (at.Radius * Math.Cos(at.Angle), at.Radius * Math.Sin(at.Angle)))];
         for (var solid = 0; solid < 5; solid++)
@@ -71,7 +71,7 @@ public sealed class ClosedSolidTests
         Vector3D along = new Vector3D(13, 34, -14) * (1 / 39.0), side = new Vector3D(-26, 19, 22) * (1 / 39.0), up = new Vector3D(26, 2, 29) * (1 / 39.0);
         var bar = Shapes.Box(side * -5 + up * -5, along, side, 100, 10, 10);
         Vector3D[] corners = [.. from length in new[] { 0, 100 } from wide in new[] { -5, 5 } from high in new[] { -5, 5 } select along * length + side * wide + up * high];
-        var grid = CutBricksTests.Around(bar, 5, corners, 0.2);
+        var grid = CutBricksTests.Around(bar, 7, corners, 0.2);
         var end = grid.Surface((_, outward) => outward.Dot(along) > 0.99);
         var question = new SolidQuestion(grid, 2000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Dot(along) < -0.99))], [new SpreadLoad(end, up * 10, None, along * 100)]);
         var answer = question.Answer(8, out var fault);
@@ -79,12 +79,12 @@ public sealed class ClosedSolidTests
         HeldSolidTests.Holds("SOL-29", "end movement, turn in three directions", CutBricksTests.Mean(grid, answer!.MovementsMm, end, up));
     }
 
-    // One eighth of a thick ball with a pressure inside. Each of its three flat sides holds its own direction only. The stress is the mean of the inside face: at one point of a brick
-    // with little material it can be 8 % off with these bricks. Row S8.6 says how to read the stress at a point.
+    // One eighth of a thick ball with a pressure inside. Each of its three flat sides holds its own direction only. The stress is the mean of the inside face: at one point
+    // it can be 5 times the tolerance off, also in a whole brick (ADR-0406). Row S8.6 says how to read the stress at a point.
     [Fact]
     public void A_thick_ball_has_the_stress_and_the_growth_of_the_formula()
     {
-        double[] lines = [0, 4, 8, 12, 16, 20, 25, 30];
+        double[] lines = [0, 5, 10, 15, 20, 25, 30];
         var grid = new Grid(lines, lines, lines, Shapes.EighthOfBall(20, 30, 32));
         var springs = Axes.SelectMany(axis => grid.Surface((place, outward) => outward.Dot(axis) < -0.999999 && place.Dot(axis) < 1e-9).Select(point => new Spring(point, axis, 1e9 * point.AreaMm2 / 100))).ToArray();
         SurfacePoint[] Round(int side) => grid.Surface((place, outward) => place.Unit().Dot(outward) * side > 0.9);

@@ -67,10 +67,11 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 ## Acceptance criteria
 
 - [ ] 50 turned solids have their volume and their first moments to 1e-10.
-- [ ] The case 29 with the turn in three directions and the case 30 pass. The cases of row S8.4 pass on the new solid.
+- [ ] The case 29 with the turn in three directions and the case 30 pass. The case 30 holds for the growth and for the mean stress of the inside face, and not for the stress at one point (S8.6). The cases of row S8.4 pass on the new solid.
 - [ ] A judge on random solids counts the errors of three grids that are too small.
 - [ ] The fin and the neck of ADR-0405 have the right movement or no number. The count of false refusals is known.
 - [ ] A calculation that is too large has a reason and does not start.
+- [ ] The stress at one point of a cut solid has a reason, and no result gives it as good.
 - [ ] Planted faults each make a test fail.
 
 ## Progress
@@ -80,6 +81,7 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 - 2026-12-26: The calculation chooses its three grids for any closed solid, sees thin walls and necks, and has a limit of memory. Judge: no true step above the error.
 - 2026-12-26: the judge of 200 random solids ended: 129 have an error, and no step to the next grid is above it. The reason for two pieces that touch at a face is clear.
 - 2026-12-26: ADR-0406 and the pages of the limits are written. The review stays to come.
+- 2026-12-26: the stress at one point of a cut solid has the reason `StressAtOnePoint`, the row S8.6 names it, and the tests are smaller. Planted faults so far: 4, each caught.
 
 ## Outcome
 

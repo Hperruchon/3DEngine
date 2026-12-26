@@ -47,6 +47,9 @@ public enum SolidFault
 
     // A calculation of this part needs more memory than the machine gives.
     TooLarge,
+
+    // The stress at one point of a solid that cuts bricks. It can be far off, also in a whole brick, and three grids do not give its error. Row S8.6 reads it.
+    StressAtOnePoint,
 }
 
 // A support at one point of the part, as a spring along one direction of length 1. A spring of stiffness 0 holds nothing.

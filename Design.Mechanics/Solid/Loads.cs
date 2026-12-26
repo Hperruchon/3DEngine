@@ -182,8 +182,11 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
 
     // The reason why nobody reads a stress in a full brick that touches a brick of a support, or null. The stress has no limit at the edge of a held face, and at the edge
     // of a pad when the material goes on past it. A smaller brick makes this zone smaller: a study of more than one grid keeps the zone of its largest bricks.
+    // Null is no proof that a stress is right: no error of a stress is known before row S8.6. A solid that cuts bricks has the reason in each brick.
     public SolidFault? StressFault(int brick)
     {
+        if (Grid.IsCut)
+            return SolidFault.StressAtOnePoint;
         var around = Grid.NodesOf(brick).Concat(Grid.UnknownsOf(brick)).SelectMany(Grid.CopiesWith).ToHashSet();
         return Supports.SelectMany(support => support.Points).Any(point => around.Contains(point.Brick)) ? SolidFault.BesideASupport : null;
     }

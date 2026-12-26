@@ -102,7 +102,7 @@ module.exports=[
   ["S8.3","Three grids and the error","S52; B6",["S8.2","S7.0"],"","`Solid/GridStudy.cs`","Case 36: two grids in the pipeline, all grids in `eng/long-cases`","-"],
   ["S8.4","Cut bricks, drawing pulled along one axis","S53; B3",["S8.3"],"","`Solid/CutCell.cs`, `Pieces.cs`","Cases 25, 26, 28, 29 in the plane, 31","Faces parallel to the axes"],
   ["S8.5","General solids","S54",["S8.4"],"","Same files","50 turned solids to 1e-10. Cases 29, 30. Three grids of a cut solid give its error, and the calculation chooses the first grid. The fin and the neck of ADR-0405 have the right movement or no number","Drawings pulled along one axis"],
-  ["S8.6","Highest stress, sharp corners","S55",["S8.4"],"","`Solid/Corner.cs`","Cases 27, 32, 33, 37, 38","Bending only, no stress"],
+  ["S8.6","Highest stress, sharp corners","S55",["S8.4"],"","`Solid/Corner.cs`","Cases 27, 32, 33, 37, 38. The stress at one point of a cut solid has an error (ADR-0406): the ball SOL-30 at each point, then `StressAtOnePoint` leaves","Bending only, no stress"],
   ["S8.7","Layers of a print","S56; B5",["S8.3"],"","`Solid/Layers.cs`","Case 35","Worst direction"],
   ["S8.8","Forces from joints, contacts and motion","S57",["S8.2","S7.12","S3.4"],"","`Design.Core/Mechanics/`","Thrown bar: reactions zero within 1e-6","Typed forces"],
   ["S8.9","Speed, memory, cancel","S58; B7",["S8.1","S7.0"],"T","`Design.Mechanics/Solid/`, `PhoneMeasure.cs`","Forecast within 5 %. Stop within 0.5 s. The large grids run in `eng/long-cases`. No phone: write « pas essayé sur le téléphone », and the next stop row measures it","Smaller limit on the phone"],

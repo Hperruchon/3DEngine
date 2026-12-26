@@ -45,10 +45,15 @@ it. The movement is then up to 6800 times too small, and three grids agree on it
 
 - A judge made 200 random solids: turned boxes, L shapes, notches, tubes, plates with a hole, and stars. They started from only 3 bricks in place of 12. 129 had an error, and the step to
   the next grid was never above it: the median is 0.14 of the error and the largest is 0.62. The others had a reason. The error stays an estimate.
-- With 12 bricks and 2 GB, 30 of 41 random solids have an answer, in 1 to 10 seconds. The other 11 are not orderly at the limit of memory. No one was called thin.
+- With 12 bricks and 2 GB, 30 of 41 random solids have an answer, in 1 to 15 seconds. The other 11 are not orderly at the limit of memory. No one was called thin.
   With 40 bricks nearly each turned solid is above 2 GB.
-- The turned fin of 0.5 mm and the turned neck of 0.1 mm have the reason `TooThinForTheGrid`. The straight fin has a number, because its faces are lines of the grid.
+- The turned fin of 0.5 mm has the reason `TooThinForTheGrid`. The turned neck of 0.1 mm has no number at each turn from 0 to 25 degrees: the reason is
+  `TooThinForTheGrid`, `NotOrderly` or `NotAccurate`. The straight fin has a number, because its faces are lines of the grid.
 - A sharp edge below 15 degrees is a thin wall for this rule, thus such a part has no answer. Small letters or ribs in relief can be refused although they carry no force.
+- **The stress at one point is not known.** In the thick ball `SOL-30` with bricks of 4 to 5 mm, the growth of the two radii and the mean stress of the inside face hold the 2 % of the
+  case. The stress at one point does not: it is up to 5.1 times this tolerance in a cut brick, and up to 3.8 times in a whole one. About one point in eight is above the
+  tolerance in a cut brick, and one in three in a whole one. The three grids do not see it. The result `StressFault` thus gives `StressAtOnePoint` in each brick of a cut
+  solid. Row S8.6 must solve this before the app shows a highest stress.
 - A support or a load that ends inside a face, between two lines of the grid, has no error.
 - With no limit for the heap, the .NET runtime can hold 2.4 times the estimate before it collects. The program that uses this calculation gives the limit to the runtime (S8.9, S8.10).
 

@@ -752,6 +752,7 @@
   "strength.solid-not-held": "Nothing holds this part. Choose a face.",
   "strength.solid-not-steady": "The result still changes too much when the calculation looks closer. It is not certain.",
   "strength.solid-one-point": "A support or a force on one point, or on one line, has no answer. Choose a face.",
+  "strength.solid-point-stress": "This part has slanted or round faces. The calculation cannot read the stress at one point of such a part yet.",
   "strength.solid-support-edge": "At the edge of a support, the stress goes up with no end when you look closer.",
   "strength.solid-thin-for-grid": "A wall of this part is too thin for this calculation grid.",
   "strength.solid-too-large": "The calculation of this part needs more memory than this device gives.",
