@@ -2017,3 +2017,12 @@ Five touches and no drag make a wire at 360 x 640: a part, its pin, the other pa
 Proofs, on Windows only: `PhoneTargetTests`. Not tried on the real phone.
 
 New tests: 1. New diagnostic codes: none. Open findings: none.
+
+## v0.808 — The word "good" for a machine that stands on the floor (S7.21, TASK-1676)
+
+`CheckMotion` can say "good" for a machine that nobody holds and that stands on the floor, and gives the friction that it needs. The lowest friction, both ends of each value with a range,
+and a start 0.1 mm higher and turned by 0.1 degrees must all stand (ADR-0839). A shock has a force from a lowest one to a highest one, and its word is "it depends".
+A walk, several feet, a held machine, and the bounces and the orders of the shocks have no "good" yet: row S7.22, and S7.15 waits for it.
+Limits: a narrow machine, or a small one that moves a heavy arm far, is "it depends" also when it stands well. A factor 2 on the energy of the start is a choice.
+Proofs, on Windows only: the closed forms, two planted faults, and a review that found eight faults in the proofs, each one now corrected.
+New tests: 8. New diagnostic codes: none. Open entries: none new. Open findings: none.

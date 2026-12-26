@@ -1,7 +1,7 @@
 ---
 id: 1676
 title: The word "good" and the force of a shock on the floor
-status: Active
+status: Done
 phase: S7.21
 opened: 2026-12-26
 depends-on: [1664, 1665]
@@ -49,6 +49,7 @@ A machine that stands can be "good", only when each condition of the sheet 6.7 t
   the calculation. The reviewer checked this correction and found no wrong "good". A ball beside the mass centre had a lowest force that was too high: it is 0 now.
 
 ## Outcome
+Status: Done · the commit that closes this task · v0.809
 
 ## Method
 Second way of the tests: the tangent of a slope, the distance to the border by hand, and the laws of Hertz.
