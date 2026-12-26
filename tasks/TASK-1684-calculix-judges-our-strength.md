@@ -1,7 +1,7 @@
 ---
 id: 1684
 title: CalculiX judges our strength of a solid part
-status: Active
+status: Done
 phase: S8.13
 opened: 2026-12-26
 depends-on: [1671]
@@ -46,6 +46,10 @@ The parts of the cases 17, 20, 26, 27, 31, 32, 36 and 41, two fine grooves of 8 
 
 - 2026-12-26: 21 answers of the cases agree. No fault of S8.6 was found, and no code of the engine changed.
 - 2026-12-26: on the three new parts our number is too small (12.8 against 14.9, 13.5 against 17.1, 1.470 against 1.481), and each one says "not accurate". With bricks of 10 mm the corner has 1.59 at most, which holds the judge, and it is still "not accurate".
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.824
 
 ## Method
 

@@ -2154,3 +2154,12 @@ Finding E307 is corrected. A motor that arrives late could have a false lag with
 `CheckMotion` shows this estimate. 531 machines keep their words, and their time goes from 5.6 s to 6.3 s. Proofs, on Windows only: 650 random arms against 16 times more steps, and a reviewer with 7913.
 Open: in 25 of 7913 arms the error is still above the estimate (R-0710). The motor of such an arm is above its limit, so "good" is not possible. R-0702 has another cause.
 New tests: 6. New diagnostic codes: none. Open entries: R-0710. Open findings: none.
+
+## v0.819 — CalculiX judges our strength of a solid part (S8.13, TASK-1684) (S8.13, TASK-1684)
+
+The window shows no change. A person runs `eng/calculix-judge/run.js` on the PC, and CalculiX 2.24 does not run in a test (ADR-0600).
+
+- 21 expected answers of the cases 17, 20, 26, 27, 31, 32, 36 and 41 agree with CalculiX, with two elements on three grids. JUD-9 to JUD-12 pass.
+- On two fine grooves of 8 and 10 degrees and one round inside corner our stress is too small, and it says "not accurate" each time. No false "good", and no fault of S8.6.
+
+Proofs, on Windows only. On these three parts we refuse, so they do not show that an accurate number of ours is right. Tests: 24 more. New diagnostic codes: 0.
