@@ -9,10 +9,11 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
+  - Design.Mechanics/Solid/FirstGrid.cs
   - Design.Mechanics/Solid/GridStudy.cs
   - docs/design/sheets/resistance.md
 enforced-by: Design.Tests/Mechanics/Solids/GridStudyTests.cs
-notes: Phase S8.3, TASK-0816.
+notes: Phase S8.3, TASK-0816. S8.5 added FirstGrid.cs to affects.
 ---
 
 # ADR-0404 — The error of three grids comes from the whole part and the slowest order
@@ -52,7 +53,7 @@ A judge compared the rules on random plane parts with a held face, before the fi
 
 - On box 1, the movement is 0.2148 mm and the error 0.0223 mm. B6 gives 0.0070 mm. The movement with no grid error is 0.2194 mm, and both bars hold it.
 - The error is an estimate and not a proof. With one or two long bricks at the start and a contraction of 0.45, some plane parts had a true error of up to three
-  times the error given. Row S8.4 or S8.5 must not start from such a grid when it chooses the bricks.
+  times the error given. ADR-0406 chooses a first grid with at least four bricks along the longest direction.
 - A result near its limit is "ça dépend" more often. A finer first grid makes the error smaller.
 - A part that lifts from a piece of its table has no error yet. The row that needs it must first find a rule with a judge.
 - The first grid must have a line at each edge of a support and of a load. A round support or load on straight bricks has no error.

@@ -10,7 +10,10 @@ internal static class SolidTexts
         SolidFault.NotHeld => "strength.solid-not-held",
         SolidFault.CanStillMove => "strength.solid-can-move",
         SolidFault.TooThinForTheGrid => "strength.solid-thin-for-grid",
+        SolidFault.TooManyFaces => "strength.solid-many-faces",
         SolidFault.TooNearALine => "strength.solid-near-line",
+        SolidFault.TooRough => "strength.solid-rough",
+        SolidFault.CrossesItself => "strength.solid-crosses",
         SolidFault.OnOnePoint => "strength.solid-one-point",
         SolidFault.NotRound => "strength.solid-axis",
         SolidFault.LiftsOff => "strength.solid-lifts",
@@ -20,6 +23,8 @@ internal static class SolidTexts
         SolidFault.GridsDoNotMatch => "strength.solid-grids",
         SolidFault.NotOrderly => "strength.solid-not-steady",
         SolidFault.LetsGoInPart => "strength.solid-lets-go",
+        SolidFault.TooLarge => "strength.solid-too-large",
+        SolidFault.StressAtOnePoint => "strength.solid-point-stress",
         _ => throw new ArgumentOutOfRangeException(nameof(fault)),
     });
 }

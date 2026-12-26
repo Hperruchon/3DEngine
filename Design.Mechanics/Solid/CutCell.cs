@@ -1,21 +1,20 @@
 namespace Design.Mechanics.Solid;
 
 // One face of a block: its corners in their order seen from outside the block, the direction out of the block, and the number of the wall that it shares with
-// another block of the same solid.
+// another block of the same brick.
 internal sealed record BlockFace(int[] Corners, Vector3D Outward, int Wall);
 
 // A piece of material with flat faces and no hollow, that a brick can cut.
 internal sealed record Block(Vector3D[] Corners, BlockFace[] Faces)
 {
-    // In place of the number of a wall: the face is on the surface of the solid, or a brick cut it.
-    public const int Surface = -1;
-    public const int Cut = -2;
+    // In place of the number of a wall: the face is on a side of the brick.
+    public const int Cut = -1;
 
     public Vector3D[] CornersOf(BlockFace face) => [.. face.Corners.Select(corner => Corners[corner])];
 
     // The piece of the block where the direction gives less than the limit, or null. A corner nearer than `near` to the plane is on it. isLost: the corners on the
     // plane do not go round one face, thus the piece has no shape. A block that is almost as thin as `near` does this.
-    public Block? Below(Vector3D direction, double limit, double near, ref bool isLost)
+    public Block? Below(Vector3D direction, double limit, double near, int wall, ref bool isLost)
     {
         var over = Array.ConvertAll(Corners, corner => corner.Dot(direction) - limit);
         var sides = Array.ConvertAll(over, distance => distance > near ? 1 : distance < -near ? -1 : 0);
@@ -71,7 +70,7 @@ internal sealed record Block(Vector3D[] Corners, BlockFace[] Faces)
             isLost = true;
             return null;
         }
-        faces.Add(new([.. around], direction, Cut));
+        faces.Add(new([.. around], direction, wall));
         return new([.. corners], [.. faces]);
 
         void Add(Vector3D corner, bool isOnThePlane)
@@ -80,6 +79,12 @@ internal sealed record Block(Vector3D[] Corners, BlockFace[] Faces)
             isOn.Add(isOnThePlane);
         }
     }
+
+    public double VolumeMm3() => Pyramids().Sum(pyramid => pyramid.SixVolumes) / 6;
+
+    // The faces on one side of the brick, the plane where the direction gives the limit.
+    public IEnumerable<Vector3D[]> OnSide(Vector3D direction, double limit, double near)
+        => Faces.Where(face => face.Wall == Cut).Select(CornersOf).Where(corners => corners.All(corner => Math.Abs(corner.Dot(direction) - limit) <= 2 * near));
 
     // The block as pyramids with three sides, from its first corner to each face that does not have it. Six times the volume of each one.
     public IEnumerable<(Vector3D Top, Vector3D A, Vector3D B, Vector3D C, double SixVolumes)> Pyramids()
@@ -139,7 +144,7 @@ internal static class CutCell
         for (var at = 1; at + 1 < corners.Length; at++)
         {
             var (a, b, c) = (corners[0], corners[at], corners[at + 1]);
-            // Three corners can be on one line, where a hole of the drawing cuts the blocks beside it.
+            // Three corners can be on one line, where a plane cuts through a corner.
             var twice = (b - a).Cross(c - a).Length();
             if (!(twice > 0))
                 continue;
@@ -154,9 +159,12 @@ internal static class CutCell
     // The curve of each point: 1 at its point and 0 at the four others.
     private static void Curves(double at, Span<double> curves)
     {
-        for (var point = 0; point < Along; point++)
-            curves[point] = CurveOf(point, at);
+        var (a, b, c, d, e) = (at - Places[0], at - Places[1], at - Places[2], at - Places[3], at - Places[4]);
+        var (low, high) = (a * b, d * e);
+        (curves[0], curves[1], curves[2], curves[3], curves[4]) = (b * c * high * Heights[0], a * c * high * Heights[1], low * high * Heights[2], low * c * e * Heights[3], low * c * d * Heights[4]);
     }
+
+    private static readonly double[] Heights = [.. Places.Select((at, point) => 1 / Places.Where((_, other) => other != point).Aggregate(1.0, (product, other) => product * (at - other)))];
 
     private static double CurveOf(int point, double at)
     {

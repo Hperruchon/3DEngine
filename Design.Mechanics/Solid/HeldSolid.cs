@@ -18,8 +18,17 @@ public enum SolidFault
     // The support "axis" is not on a round face.
     NotRound,
 
+    // The surface of the part goes through itself, or two pieces of it are on each other or touch. Nobody knows where the material is.
+    CrossesItself,
+
     // A face of the part is so near to a line of the grid that its area is not sure. Other lines can give an answer.
     TooNearALine,
+
+    // The corners of the part are too rounded for flat faces, and the cuts then lose a piece of a face, or faces cross. A part with more digits can have an answer.
+    TooRough,
+
+    // One brick has so many small faces that the cuts stop. Smaller bricks can give an answer.
+    TooManyFaces,
 
     // The supports that only push do not find a place where the part stays: it lifts, it falls over or it slides.
     LiftsOff,
@@ -41,6 +50,12 @@ public enum SolidFault
 
     // The part lifts from a piece of a support that only pushes. The place that is left changes with the bricks, so three grids do not give the error.
     LetsGoInPart,
+
+    // A calculation of this part needs more memory than the machine gives.
+    TooLarge,
+
+    // The stress at one point of a solid that cuts bricks. It can be far off, also in a whole brick, and three grids do not give its error. Row S8.6 reads it.
+    StressAtOnePoint,
 }
 
 // A support at one point of the part, as a spring along one direction of length 1. A spring of stiffness 0 holds nothing.
@@ -98,8 +113,8 @@ public sealed class HeldSolid
         double[][] parts = [.. springs.Select(spring => grid.Parts(spring.Point)
             .SelectMany(part => new[] { part * spring.Direction.X, part * spring.Direction.Y, part * spring.Direction.Z }).ToArray())];
 
-        fault = grid.IsLostOnALine ? SolidFault.TooNearALine : grid.IsTooThin ? SolidFault.TooThinForTheGrid : FreeMovements(grid, springs) == 0 ? null
-            : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld;
+        fault = grid.Fault ?? (FreeMovements(grid, springs) == 0 ? null
+            : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld);
         if (fault is not null)
             return null;
         var solid = new HeldSolid(grid, [.. springs], parts, stiffnessMPa, sideContraction);

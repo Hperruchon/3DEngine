@@ -53,6 +53,10 @@ internal sealed class Front
         return fronts;
     }
 
+    // The bytes that the solver needs for a grid: the rows of each front, and the largest part that waits for the front around it.
+    public static double BytesOf(Grid grid) => Of(grid).Aggregate((Rows: 0.0, Waits: 0.0), (sum, front) => (sum.Rows + (double)front.leaving * front.movements.Length,
+        Math.Max(sum.Waits, 4.0 * front.movements.Length * front.movements.Length)), sum => sizeof(double) * (sum.Rows + sum.Waits));
+
     // The front of the bricks from `from` up to `to`, or null when each one is empty.
     private static Front? Of(Grid grid, int[] from, int[] to, List<Front> fronts)
     {

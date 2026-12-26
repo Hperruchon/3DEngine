@@ -22,6 +22,8 @@
     <Compile Include="..\..\Design.Tests\Mechanics\Ground\ShockLaw.cs" Link="ShockLaw.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\Ground\GroundScenes.cs" Link="GroundScenes.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\Solids\BoxGrids.cs" Link="BoxGrids.cs" />
+    <Compile Include="..\..\Design.Tests\Mechanics\Solids\Shapes.cs" Link="Shapes.cs" />
+    <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-29.json" LogicalName="SOL-29.json" />
     <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-36.json" LogicalName="SOL-36.json" />
   </ItemGroup>
 

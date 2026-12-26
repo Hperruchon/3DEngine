@@ -173,12 +173,17 @@ lies on another one at a limit of the pivot, as a closed lid on its box, and tha
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).
-- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.4) gives movements, their error and the forces of the supports only, and no program uses it. The error comes from three
+- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.5) gives movements, their error and the forces of the supports only, and no program uses it. The error comes from three
   grids (ADR-0404). It is an estimate and not a proof, and no outside program checked it. A part that lifts from a piece of its support has no error, and a
-  support or a load that does not end on the lines of the grid has none. A part with slanted or round faces must be one drawing that is pulled along one direction. It has a
-  movement and no error yet, and this movement can be far too small when a wall or a neck is thinner than a brick (ADR-0405). A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
+  support or a load that does not end on the lines of the grid has none. A part can have any closed surface of flat faces (ADR-0406). A wall or a neck that is thinner than the smallest brick
+  has a reason and no number. The same is true for a sharp edge below 15 degrees, and for small letters in relief. The search for thin places does not see a
+  pin of 3 or 5 sides: later checks refused each one that was tried, with no proof. A turned part whose corners have 6 digits or fewer, or a round part with 7 decimal digits, often has a reason
+  and no number. The same is true for a part with more than 300 small faces in one brick, at the limit of memory. A step
+  on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
+  with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
-  read beside a support. No phone and no emulator ran it.
+  read beside a support. In a part with slanted or round faces, the stress at one point is not known before row S8.6: in a thick ball it was up to 10 % off, although
+  its growth and its mean stress hold 2 % (ADR-0406). No phone and no emulator ran it.
 - The green count of the window is for the gaps and for the thinnest wall of each part (ADR-0306, ADR-0307). It says nothing about the screws and the
   assembly, and the window says that these checks did not run. An agent gives the least wall, and the window has no field for it. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 
