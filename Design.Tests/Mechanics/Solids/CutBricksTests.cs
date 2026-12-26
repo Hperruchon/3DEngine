@@ -14,16 +14,16 @@ public sealed class CutBricksTests
 
     public static TheoryData<double> SmallBricks => [0.2, 0.4];
 
-    private static double[] Every(double size, double from, double to)
+    internal static double[] Every(double size, double from, double to)
         => [.. Enumerable.Range((int)Math.Floor(from / size), (int)Math.Ceiling(to / size) - (int)Math.Floor(from / size) + 1).Select(line => line * size)];
 
     // Lines around a turned box, at the multiples of the size.
-    private static Grid Around(PulledDrawing solid, double size, IReadOnlyList<Vector3D> corners, double smallBrick)
+    internal static Grid Around(ClosedSolid solid, double size, IReadOnlyList<Vector3D> corners, double smallBrick)
         => new(Every(size, corners.Min(at => at.X), corners.Max(at => at.X)), Every(size, corners.Min(at => at.Y), corners.Max(at => at.Y)), Every(size, corners.Min(at => at.Z), corners.Max(at => at.Z)), solid, smallBrick);
 
     private static (double, double)[] Box(double fromU, double toU, double fromV, double toV) => [(fromU, fromV), (toU, fromV), (toU, toV), (fromU, toV)];
 
-    private static double[] LoadsOf(Grid grid, Func<Vector3D, Vector3D> stressAcross)
+    internal static double[] LoadsOf(Grid grid, Func<Vector3D, Vector3D> stressAcross)
     {
         var loads = new double[3 * grid.NodeCount];
         foreach (var point in grid.Surface((_, _) => true))
@@ -35,11 +35,11 @@ public sealed class CutBricksTests
         return loads;
     }
 
-    private static Vector3D MovementAt(Grid grid, double[] movements, SurfacePoint point) => grid.NodesOf(point.Brick).Zip(grid.Parts(point))
+    internal static Vector3D MovementAt(Grid grid, double[] movements, SurfacePoint point) => grid.NodesOf(point.Brick).Zip(grid.Parts(point))
         .Aggregate(None, (sum, one) => sum + new Vector3D(movements[3 * one.First], movements[3 * one.First + 1], movements[3 * one.First + 2]) * one.Second);
 
     // The stress as a matrix at a point. The movement in a brick has the power 2 along each axis, so three places of the brick give its slope with no error.
-    private static double[,] StressAt(Grid grid, double[] movements, SurfacePoint point, double stiffness, double contraction)
+    internal static double[,] StressAt(Grid grid, double[] movements, SurfacePoint point, double stiffness, double contraction)
     {
         var nodes = grid.NodesOf(point.Brick);
         var (from, to) = (grid.PlaceMm(nodes[0]), grid.PlaceMm(nodes[^1]));
@@ -58,7 +58,7 @@ public sealed class CutBricksTests
         return stress;
     }
 
-    private static double Along(double[,] stress, Vector3D one, Vector3D other) => Enumerable.Range(0, 9).Sum(at => one.Dot(Axes[at / 3]) * stress[at / 3, at % 3] * other.Dot(Axes[at % 3]));
+    internal static double Along(double[,] stress, Vector3D one, Vector3D other) => Enumerable.Range(0, 9).Sum(at => one.Dot(Axes[at / 3]) * stress[at / 3, at % 3] * other.Dot(Axes[at % 3]));
 
     // The force on 1 mm2 that a stress in some directions gives across a face.
     private static Vector3D Across(double[,] stress, Vector3D[] directions, Vector3D outward)
@@ -69,7 +69,7 @@ public sealed class CutBricksTests
         Vector3D[] bar = [new Vector3D(13, 34, -14) * (1 / 39.0), new Vector3D(-26, 19, 22) * (1 / 39.0), new Vector3D(26, 2, 29) * (1 / 39.0)];
         var from = new Vector3D(1, 2, 3);
         Vector3D Corner(int corner) => from + bar[0] * (length * (corner & 1)) + bar[1] * (8 * (corner >> 1 & 1)) + bar[2] * (6 * (corner >> 2));
-        var grid = Around(new([Box(0, length, 0, 8)], 6, from, bar[0], bar[1]), 3, [.. Enumerable.Range(0, 8).Select(Corner)], smallBrick);
+        var grid = Around(Shapes.Pulled([Box(0, length, 0, 8)], 6, from, bar[0], bar[1]), 3, [.. Enumerable.Range(0, 8).Select(Corner)], smallBrick);
         double[,] stress = { { 1000, 300, -200 }, { 300, -500, 400 }, { -200, 400, 700 } };
         var surface = grid.Surface((_, _) => true);
         SurfacePoint Near(Vector3D place) => surface.MinBy(point => (point.PlaceMm - place).Length());
@@ -112,7 +112,7 @@ public sealed class CutBricksTests
     [MemberData(nameof(SmallBricks))]
     public void A_gap_inside_a_brick_keeps_two_leaves_apart(double smallBrick)
     {
-        var solid = new PulledDrawing([Box(0, 60, 0, 1), Box(0, 60, 1.4, 2.4)], 10, new(0, 10, 0), Axes[0], Axes[2]);
+        var solid = Shapes.Pulled([Box(0, 60, 0, 1), Box(0, 60, 1.4, 2.4)], 10, new(0, 10, 0), Axes[0], Axes[2]);
         var grid = new Grid(BrickPart.Lines(60, 12), [0, 10], [0, 2.4], solid, smallBrick);
         SurfacePoint[] End(double low) => grid.Surface((place, outward) => outward.X > 0.9 && place.Z >= low && place.Z <= low + 1);
         var question = new SolidQuestion(grid, 2000, 0, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.X < -0.9))], [new SpreadLoad(End(1.4), new(0, 0, 0.1), None, new(60, 5, 1.9))]);
@@ -122,7 +122,7 @@ public sealed class CutBricksTests
         HeldSolidTests.Holds("SOL-28", "end movement of the lower leaf", Mean(grid, movements, End(0), Axes[2]));
     }
 
-    private static double Mean(Grid grid, double[] movements, SurfacePoint[] points, Vector3D direction)
+    internal static double Mean(Grid grid, double[] movements, SurfacePoint[] points, Vector3D direction)
         => points.Sum(point => MovementAt(grid, movements, point).Dot(direction) * point.AreaMm2) / points.Sum(point => point.AreaMm2);
 
     [Theory]
@@ -134,7 +134,7 @@ public sealed class CutBricksTests
             // The rows of the case have nine digits. The direction gets the length 1 again.
             var along = new Vector3D(turn.Item1, 0, turn.Item2).Unit();
             var up = new Vector3D(-along.Z, 0, along.X);
-            var solid = new PulledDrawing([Box(0, 100, -5, 5)], 10, new(0, 5, 0), along, up);
+            var solid = Shapes.Pulled([Box(0, 100, -5, 5)], 10, new(0, 5, 0), along, up);
             var grid = Around(solid, 5, [.. new[] { (0, -5), (0, 5), (100, -5), (100, 5) }.SelectMany(at => new[] { -5, 5 }.Select(y => along * at.Item1 + up * at.Item2 + new Vector3D(0, y, 0)))], smallBrick);
             var end = grid.Surface((_, outward) => outward.Dot(along) > 0.99);
             var question = new SolidQuestion(grid, 2000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Dot(along) < -0.99))], [new SpreadLoad(end, up * 10, None, along * 100)]);
@@ -155,7 +155,7 @@ public sealed class CutBricksTests
     [MemberData(nameof(SmallBricks))]
     public void A_thick_tube_has_the_stress_and_the_growth_of_the_formula(double smallBrick)
     {
-        var solid = new PulledDrawing([[.. Arc(0, 0, 200, 32, 0, Math.PI / 2), .. Arc(0, 0, 100, 32, Math.PI / 2, 0)]], 100, None, Axes[0], Axes[1]);
+        var solid = Shapes.Pulled([[.. Arc(0, 0, 200, 32, 0, Math.PI / 2), .. Arc(0, 0, 100, 32, Math.PI / 2, 0)]], 100, None, Axes[0], Axes[1]);
         double[] lines = [0, 14, 28, 42, 56, 70, 84, 98, 112, 130, 150, 175, 200];
         var grid = new Grid(lines, lines, [0, 100], solid, smallBrick);
         var springs = Axes.SelectMany(axis => grid.Surface((place, outward) => outward.Dot(axis) < -0.999999 && place.Dot(axis) < 1e-9).Select(point => new Spring(point, axis, 1e9 * point.AreaMm2 / 100))).ToArray();
@@ -187,7 +187,7 @@ public sealed class CutBricksTests
         var turn = Math.Atan2(0.5, reach);
         var upper = Arc(71.2, 12.5, 2, 16, 2 * Math.PI - turn, turn);
         var lower = Arc(71.2, -12.5, 2, 16, 2 * Math.PI - turn, turn);
-        var solid = new PulledDrawing([[(0, -31.435), (104.8, -31.435), (104.8, -13), .. lower, (104.8, -12), (104.8, 12), .. upper, (104.8, 13), (104.8, 31.435), (0, 31.435)]], 2.4, None, Axes[0], Axes[1]);
+        var solid = Shapes.Pulled([[(0, -31.435), (104.8, -31.435), (104.8, -13), .. lower, (104.8, -12), (104.8, 12), .. upper, (104.8, 13), (104.8, 31.435), (0, 31.435)]], 2.4, None, Axes[0], Axes[1]);
         // A line of the grid goes along the middle of each slit, so the bricks on its two sides have one face between them and no material there.
         double[] half = [6.25, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 17, 23, 29.835, 31.435];
         var grid = new Grid([0, 15, 30, 42, 52, 60, 66, 68, 69.2, 70.2, 71.2, 72.2, 73.2, 75, 79, 86, 95, 104.8], [.. half.Reverse().Select(line => -line), 0, .. half], [0, 2.4], solid, smallBrick);
@@ -226,7 +226,7 @@ public sealed class CutBricksTests
             var alongU = isNearLines ? Axes[random.Next(3)] : Any().Unit();
             var alongV = isNearLines ? new Vector3D(alongU.Y, alongU.Z, alongU.X) : Any().Cross(alongU).Unit();
             var (origin, length) = isNearLines ? (new(Off(), Off(), Off()), 4 + Off()) : (Any() * 9, 3 + random.NextDouble());
-            var grid = Around(new(loops, length, origin, alongU, alongV), isNearLines ? 4 : 5, [.. loops.SelectMany(loop => loop).SelectMany(point => new[] { -0.001, length + 0.001 }
+            var grid = Around(Shapes.Pulled(loops, length, origin, alongU, alongV), isNearLines ? 4 : 5, [.. loops.SelectMany(loop => loop).SelectMany(point => new[] { -0.001, length + 0.001 }
                 .SelectMany(pull => new[] { -0.001, 0.001 }.Select(more => origin + alongU * (point.Item1 + more) + alongV * (point.Item2 + more) + alongU.Cross(alongV) * pull)))], 0.2);
 
             var (diagonal, shear, contraction) = (Any() * 200, Any() * 200, 0.4 * random.NextDouble());
@@ -267,7 +267,7 @@ public sealed class CutBricksTests
 
             (double Upper, double Lower) Push((double, double)[][] loops)
             {
-                var grid = Around(new(loops, 5, None, along, up), 5, [.. low.Concat(high).SelectMany(point => new[] { 0, 5 }.Select(pull => along * point.Item1 + up * point.Item2 + Axes[2] * pull))], 0.2);
+                var grid = Around(Shapes.Pulled(loops, 5, None, along, up), 5, [.. low.Concat(high).SelectMany(point => new[] { 0, 5 }.Select(pull => along * point.Item1 + up * point.Item2 + Axes[2] * pull))], 0.2);
                 var end = grid.Surface((_, outward) => outward.Dot(along) > 0.9999).ToLookup(point => point.PlaceMm.Dot(up) > line[^1].V + gap / 2);
                 var question = new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Dot(along) < -0.9999))], [new SpreadLoad([.. end[true]], up, None, along * 30)]);
                 var movements = question.Answer(1, out var fault)!.MovementsMm;
@@ -283,7 +283,7 @@ public sealed class CutBricksTests
     {
         foreach (var (second, freedom) in new[] { (Box(3, 6, 3, 6), 6), (Box(3, 6, 0, 3), 0), (Box(0, 3, 3, 6), 0) })
         {
-            var grid = new Grid([-1, 2, 7], [-1, 2, 7], [0, 3], new PulledDrawing([Box(0, 3, 0, 3), second], 3, None, Axes[0], Axes[1]));
+            var grid = new Grid([-1, 2, 7], [-1, 2, 7], [0, 3], Shapes.Pulled([Box(0, 3, 0, 3), second], 3, None, Axes[0], Axes[1]));
             Spring[] springs = [.. grid.Surface((place, outward) => outward.Z < -0.99 && place.X < 2 && place.Y < 2).SelectMany(point => Axes.Select(axis => new Spring(point, axis, 1000)))];
             Assert.Equal(freedom, HeldSolid.FreeMovements(grid, springs));
         }
@@ -297,7 +297,7 @@ public sealed class CutBricksTests
             ([Arc(5, 5, 5, 16, 0, 2 * Math.PI).SkipLast(1), Arc(5, 5, 4, 16, 0, 2 * Math.PI).SkipLast(1)], 9 * 8 * Math.Sin(Math.PI / 8)) })
             foreach (var bricks in new[] { 1, 3 })
             {
-                var grid = new Grid(BrickPart.Lines(10, bricks), BrickPart.Lines(10, bricks), BrickPart.Lines(10, bricks), new PulledDrawing(loops, 10, None, Axes[0], Axes[1]));
+                var grid = new Grid(BrickPart.Lines(10, bricks), BrickPart.Lines(10, bricks), BrickPart.Lines(10, bricks), Shapes.Pulled(loops, 10, None, Axes[0], Axes[1]));
                 SurfacePoint[] low = grid.Surface((_, outward) => outward.Z < -0.99), high = grid.Surface((_, outward) => outward.Z > 0.99);
                 Assert.Equal(area, low.Sum(point => point.AreaMm2), 1e-9);
                 var answer = new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, low)], [new SpreadLoad(high, new(1, 2, 3), None, new(5, 5, 10))]).Answer(1, out var fault);
@@ -306,9 +306,9 @@ public sealed class CutBricksTests
             }
     }
 
-    // A side that leans across a line of the grid by some rounding of the places. The cut can lose the side, or count a wall inside the part. The review of S8.4 found the first four.
+    // A side that leans across a line of the grid by some rounding of the places. The cut can lose the side, or count a wall inside the part. The review of S8.4 found the first four. The first one lost its side when a drawing cut the bricks.
     [Theory]
-    [InlineData(4e-12, 4.5e-11, 0, true)]
+    [InlineData(4e-12, 4.5e-11, 0, false)]
     [InlineData(4e-12, 2e-11, 0, false)]
     [InlineData(-8e-12, 0, 2e-12, null)]
     [InlineData(0, 0, -4e-12, true)]
@@ -316,7 +316,7 @@ public sealed class CutBricksTests
     public void A_side_that_leans_across_a_line_keeps_its_area_or_has_no_number(double off, double lean, double turn, bool? isRefused)
     {
         var (loop, area) = turn == 0 ? ([(3 + off, -4), (30, -4), (30, 4), (3 + off - lean, 4)], 2 * 27 * 8 + 70 * 4) : (new (double, double)[] { (0, 0), (3 + off, 0), (3 + off, -1), (6, -1), (6, 3), (0, 3) }, 102);
-        var solid = new PulledDrawing([loop], turn == 0 ? 4 : 3, None, new(1, -turn, 0), new(turn, 1, 0));
+        var solid = Shapes.Pulled([loop], turn == 0 ? 4 : 3, None, new(1, -turn, 0), new(turn, 1, 0));
         var grid = turn == 0 ? new Grid(BrickPart.Lines(30, 10), [-4, 0, 4], [0, 4], solid) : new Grid([-3, 0, 3, 6, 9], [-3, 6], [0, 3], solid);
         var surface = grid.Surface((_, _) => true);
         Assert.Null(HeldSolid.Of(grid, [], 1000, 0.3, 1, out var fault));
@@ -334,7 +334,7 @@ public sealed class CutBricksTests
     [Fact]
     public void Three_corners_of_a_drawing_do_not_push_it()
     {
-        var grid = new Grid([0, 5, 10], [0, 5, 10], [0, 5, 10], new PulledDrawing([Box(0, 10, 0, 10)], 10, None, Axes[0], Axes[1]));
+        var grid = new Grid([0, 5, 10], [0, 5, 10], [0, 5, 10], Shapes.Pulled([Box(0, 10, 0, 10)], 10, None, Axes[0], Axes[1]));
         var high = grid.Surface((_, outward) => outward.Z > 0.99);
         SurfacePoint[] corners = [.. new Vector3D[] { new(0, 0, 10), new(10, 0, 10), new(0, 10, 10) }.Select(corner => high.MinBy(point => (point.PlaceMm - corner).Length()))];
         foreach (var (points, expected) in new[] { (high, (SolidFault?)null), (corners, SolidFault.OnOnePoint), ([.. high[1..]], SolidFault.OnOnePoint), ([.. high, high[0] with { AreaMm2 = 1 }], SolidFault.OnOnePoint) })
@@ -347,7 +347,7 @@ public sealed class CutBricksTests
     [Fact]
     public void A_wall_that_is_too_thin_for_the_bricks_has_no_number()
     {
-        var wall = new PulledDrawing([Box(0, 30, 0, 0.4)], 10, new(0, 1, 0), Axes[0], Axes[1]);
+        var wall = Shapes.Pulled([Box(0, 30, 0, 0.4)], 10, new(0, 1, 0), Axes[0], Axes[1]);
         foreach (var (size, expected) in new[] { (5.0, SolidFault.TooThinForTheGrid), (0.5, (SolidFault?)null) })
         {
             var grid = new Grid([0, 15, 30], Every(size, 0, 5), [0, 10], wall);
@@ -361,7 +361,7 @@ public sealed class CutBricksTests
     [Fact]
     public void Three_grids_of_a_cut_solid_give_no_error_yet()
     {
-        var first = new Grid([0, 5, 10], [0, 4], [0, 4], new PulledDrawing([Box(0, 10, 0, 3)], 4, None, Axes[0], Axes[1]));
+        var first = new Grid([0, 5, 10], [0, 4], [0, 4], Shapes.Pulled([Box(0, 10, 0, 3)], 4, None, Axes[0], Axes[1]));
         SolidQuestion[] questions = [.. new[] { first, first.Halved(), first.Halved().Halved() }.Select(grid => new SolidQuestion(grid, 1000, 0.3,
             [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.X < -0.99))], [new SpreadLoad(grid.Surface((_, outward) => outward.X > 0.99), new(0, 0, 1), None, new(10, 1.5, 2))]))];
         Assert.All(questions, question => Assert.Equal(120, question.Grid.Surface((_, _) => true).Sum(point => point.PlaceMm.Dot(point.Outward) * point.AreaMm2) / 3, 1e-9));
@@ -370,22 +370,18 @@ public sealed class CutBricksTests
     }
 
     [Fact]
-    public void Input_that_is_not_a_drawing_is_not_accepted()
+    public void Input_that_is_not_a_closed_surface_is_not_accepted()
     {
-        PulledDrawing Drawn(params (double, double)[][] loops) => new(loops, 1, None, Axes[0], Axes[1]);
-        Grid Cut(PulledDrawing drawing) => new([0, 5, 10], [0, 10], [0, 1], drawing);
-        Assert.Throws<ArgumentException>(() => Drawn());
-        Assert.Throws<ArgumentException>(() => Drawn([(0, 0), (1, 1)]));
-        Assert.Throws<ArgumentException>(() => Drawn([(0, 0), (1, 1), (double.NaN, 0)]));
-        foreach (var length in new[] { 0, -1, double.NaN, double.PositiveInfinity })
-            Assert.Throws<ArgumentOutOfRangeException>(() => new PulledDrawing([Box(0, 1, 0, 1)], length, None, Axes[0], Axes[1]));
-        foreach (var second in new Vector3D[] { new(0, 2, 0), new(0.1, 1, 0), new(double.NaN, 1, 0) })
-            Assert.Throws<ArgumentException>(() => new PulledDrawing([Box(0, 1, 0, 1)], 1, None, Axes[0], second));
-        // Two sides cross, no material, and a drawing outside the lines on each side.
-        Assert.Throws<ArgumentException>(() => Cut(Drawn([(1, 1), (9, 9), (9, 1), (1, 8)])));
-        Assert.Throws<ArgumentException>(() => Cut(Drawn([(1, 1), (5, 1), (9, 1)])));
+        Vector3D[] corners = [None, new(4, 0, 0), new(0, 4, 0), new(0, 0, 4), new(4, 4, 4)];
+        (int, int, int)[] pyramid = [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)];
+        Assert.Equal(32.0 / 3, new ClosedSolid(corners, pyramid).VolumeMm3, 1e-12);
+        // Open, empty, one triangle that looks to the wrong side, all of them, a corner that is not there, a corner two times, and a corner that is not a number.
+        foreach (var wrong in new (int, int, int)[][] { pyramid[1..], [], [(0, 1, 2), .. pyramid[1..]], [.. pyramid.Select(one => (one.Item1, one.Item3, one.Item2))], [.. pyramid[1..], (0, 2, 9)], [.. pyramid, (1, 1, 2)], [(0, 1, 2), (0, 2, 1)] })
+            Assert.Throws<ArgumentException>(() => new ClosedSolid(corners, wrong));
+        Assert.Throws<ArgumentException>(() => new ClosedSolid([new(double.NaN, 0, 0), .. corners[1..]], pyramid));
+        // A solid outside the lines on each side.
         foreach (var box in new[] { Box(-1, 5, 0, 5), Box(0, 11, 0, 5), Box(0, 5, -1, 5), Box(0, 5, 0, 11) })
-            Assert.Throws<ArgumentException>(() => Cut(Drawn(box)));
+            Assert.Throws<ArgumentException>(() => new Grid([0, 5, 10], [0, 10], [0, 1], Shapes.Pulled([box], 1, None, Axes[0], Axes[1])));
     }
 
     // SOL-39 on a short piece of the bar of SOL-25, that needs no sine. GitHub runs this test on the three systems of the pipeline.
@@ -402,7 +398,7 @@ public sealed class CutBricksTests
                 BinaryPrimitives.WriteDoubleLittleEndian(number, movement);
                 hash.AppendData(number);
             }
-            Assert.Equal("e5756793d3b8b72d685c63e7d8b3301e6186acfb5b39889ce643500d2c459134", Convert.ToHexStringLower(hash.GetHashAndReset()));
+            Assert.Equal("65432a3d25700eee7b105ea018a271a52539cc5c7c807eb33b628c1ac95fa24f", Convert.ToHexStringLower(hash.GetHashAndReset()));
         }
     }
 }

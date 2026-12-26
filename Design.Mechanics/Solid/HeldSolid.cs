@@ -18,6 +18,9 @@ public enum SolidFault
     // The support "axis" is not on a round face.
     NotRound,
 
+    // The surface of the part goes through itself, or two pieces of it are on each other. Nobody knows where the material is.
+    CrossesItself,
+
     // A face of the part is so near to a line of the grid that its area is not sure. Other lines can give an answer.
     TooNearALine,
 
@@ -98,8 +101,8 @@ public sealed class HeldSolid
         double[][] parts = [.. springs.Select(spring => grid.Parts(spring.Point)
             .SelectMany(part => new[] { part * spring.Direction.X, part * spring.Direction.Y, part * spring.Direction.Z }).ToArray())];
 
-        fault = grid.IsLostOnALine ? SolidFault.TooNearALine : grid.IsTooThin ? SolidFault.TooThinForTheGrid : FreeMovements(grid, springs) == 0 ? null
-            : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld;
+        fault = grid.Fault ?? (FreeMovements(grid, springs) == 0 ? null
+            : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld);
         if (fault is not null)
             return null;
         var solid = new HeldSolid(grid, [.. springs], parts, stiffnessMPa, sideContraction);

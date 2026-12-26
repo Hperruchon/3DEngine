@@ -710,6 +710,7 @@
   "strength.running": "Calculating…",
   "strength.solid-axis": "An axis needs a round hole or a round pin.",
   "strength.solid-can-move": "This part can still move. Choose another face that holds it.",
+  "strength.solid-crosses": "The surface of this part goes through itself, or two pieces of it are at one place. The calculation does not know where the material is.",
   "strength.solid-grids": "A force or a support of this part is between two lines of the calculation grid. The error stays unknown.",
   "strength.solid-lets-go": "This part lifts from a piece of its support. The error of the calculation stays unknown in this case.",
   "strength.solid-lifts": "I do not find how this part stays in place. It can lift, fall over or slide. Choose another face that holds it.",

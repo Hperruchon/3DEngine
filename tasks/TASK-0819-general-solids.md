@@ -76,6 +76,7 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 ## Progress
 
 - 2026-12-26: opened.
+- 2026-12-26: any closed surface of triangles cuts the bricks, and SOL-29 and SOL-30 hold. The three grids of a cut solid stay to do.
 
 ## Outcome
 

@@ -20,16 +20,13 @@ public sealed class Grid
     // How far inside a face its corners are looked at, as a part of the half of the face.
     private const double Inside = 1e-6;
 
-    // Two places that are nearer than this part of the largest coordinate are one place, when a solid cuts the bricks (choice). It is far above the rounding.
-    private const double Near = 1e-12;
-
     // A brick that is less full than this has no nodes of its own (choice, ADR-0405).
     private const double SmallBrick = 0.2;
 
     private readonly double[][] lines;
 
     // What cuts the bricks, or null. A piece for each copy, or null for a whole brick.
-    private readonly PulledDrawing? solid;
+    private readonly ClosedSolid? solid;
     private readonly double smallBrick;
     private readonly Piece?[] pieces = [];
 
@@ -55,7 +52,7 @@ public sealed class Grid
             throw new ArgumentException("The grid has no full brick.", nameof(isFull));
         links = Array.ConvertAll(brickOf, brick => brick < 0 ? [] : BricksBeside(brick).Where(IsFull).ToList());
         copiesOf = Enumerable.Range(0, CopyCount).Where(IsFull).ToLookup(copy => brickOf[copy]);
-        (nodesOf, unknownsOf, copiesWith) = Nodes();
+        (nodesOf, unknownsOf, copiesWith) = Nodes(out _);
     }
 
     private static double[][] Lines(double[] x, double[] y, double[] z)
@@ -69,12 +66,12 @@ public sealed class Grid
     }
 
     // A solid that the lines cut. The lines go around the whole solid. A brick that is less full than smallBrick follows a fuller one.
-    public Grid(double[] x, double[] y, double[] z, PulledDrawing solid, double smallBrick = SmallBrick)
+    public Grid(double[] x, double[] y, double[] z, ClosedSolid solid, double smallBrick = SmallBrick)
     {
         (lines, this.solid, this.smallBrick) = (Lines(x, y, z), solid, smallBrick);
-        var near = Near * lines.Max(along => Math.Max(Math.Abs(along[0]), Math.Abs(along[^1])));
-        var all = Piece.Of(solid.Blocks(near), lines, near, out var isLost);
-        IsLostOnALine = isLost;
+        var near = ClosedSolid.Near * lines.Max(along => Math.Max(Math.Abs(along[0]), Math.Abs(along[^1])));
+        var cut = new SolidCut(solid, lines, near);
+        var all = Piece.Of(cut, lines, near);
         var linksOfPieces = Piece.Links(all, lines, near);
         // The first piece of each brick, then the others.
         var others = Enumerable.Range(0, all.Count).Where(piece => piece > 0 && all[piece - 1].Brick == all[piece].Brick).ToList();
@@ -86,7 +83,33 @@ public sealed class Grid
         for (var piece = 0; piece < all.Count; piece++)
             (pieces[numbers[piece]], brickOf[numbers[piece]], links[numbers[piece]]) = (all[piece], all[piece].Brick, linksOfPieces[piece].ConvertAll(other => numbers[other]));
         copiesOf = Enumerable.Range(0, CopyCount).Where(IsFull).ToLookup(copy => brickOf[copy]);
-        (nodesOf, unknownsOf, copiesWith) = Nodes();
+        (nodesOf, unknownsOf, copiesWith) = Nodes(out var isTooThin);
+        var ((volume, moment), length) = (Material(), (solid.Most - solid.Least).Length());
+        var isLost = cut.IsLost || !(Math.Abs(volume - solid.VolumeMm3) <= SolidCut.LargestLoss * solid.VolumeMm3)
+            || !((moment - solid.FirstMomentMm4 - solid.Least * (volume - solid.VolumeMm3)).Length() <= SolidCut.LargestLoss * solid.VolumeMm3 * length);
+        Fault = cut.IsCrossed ? SolidFault.CrossesItself : isLost ? SolidFault.TooNearALine : isTooThin ? SolidFault.TooThinForTheGrid : null;
+    }
+
+    // The volume of the material in the bricks, and the integral of the place over it, about the point 0.
+    public (double VolumeMm3, Vector3D FirstMomentMm4) Material()
+    {
+        var (volume, moment) = (0.0, new Vector3D(0, 0, 0));
+        foreach (var copy in Enumerable.Range(0, CopyCount).Where(IsFull))
+        {
+            var (from, size, weights) = (FromMm(copy), SizeMm(copy), WeightsOf(copy));
+            var (its, middle) = (0.0, new Vector3D(0, 0, 0));
+            for (var point = 0; point < weights?.Length; point++)
+            {
+                var (i, j, k) = (point % CutCell.Along, point / CutCell.Along % CutCell.Along, point / CutCell.Along / CutCell.Along);
+                its += weights[point];
+                middle += new Vector3D(CutCell.Places[i] * size.X, CutCell.Places[j] * size.Y, CutCell.Places[k] * size.Z) * weights[point];
+            }
+            if (weights is null)
+                (its, middle) = (size.X * size.Y * size.Z, size * (size.X * size.Y * size.Z / 2));
+            volume += its;
+            moment += from * its + middle;
+        }
+        return (volume, moment);
     }
 
     // Each line and each middle between two lines has a node: 2 n + 1 nodes for n bricks. The number of a node goes up along x first, then y, then z. A second
@@ -96,11 +119,9 @@ public sealed class Grid
     // A node that is only on bricks that a solid fills too little. Its movement is the one of the root, a fuller copy beside it, that goes on to this place.
     internal List<(int Node, int Root, double[] Parts)> Followers { get; } = [];
 
-    // True when a face of the solid is so near to a line of the grid that a piece of it is lost, or counted where there is no surface.
-    internal bool IsLostOnALine { get; }
-
-    // True when a brick that a solid fills too little has no fuller one beside it: a wall is too thin for the bricks.
-    internal bool IsTooThin { get; private set; }
+    // Why no number of these bricks is sure, or null: the surface goes through itself, a face is so near to a line of the grid that a piece of it is lost or
+    // counted two times, or a brick that a solid fills too little has no fuller one beside it.
+    internal SolidFault? Fault { get; }
 
     public int Nodes(int direction) => 2 * Bricks(direction) + 1;
 
@@ -177,7 +198,7 @@ public sealed class Grid
 
     internal List<int> CopiesWith(int node) => copiesWith[node];
 
-    private (int[][] NodesOf, int[][] UnknownsOf, List<int>[] CopiesWith) Nodes()
+    private (int[][] NodesOf, int[][] UnknownsOf, List<int>[] CopiesWith) Nodes(out bool isTooThin)
     {
         var places = Nodes(0) * Nodes(1) * Nodes(2);
         var nodes = Array.ConvertAll(brickOf, brick => brick < 0 ? [] : new int[Element27.Nodes]);
@@ -206,11 +227,12 @@ public sealed class Grid
 
         // One owner for each node that has no full copy, so all the copies with this node agree about it: the one with the most material, and the lowest number of two equal ones.
         var roots = new Dictionary<int, int>();
+        isTooThin = false;
         for (var node = 0; node < copies.Count; node++)
             if (copies[node].Count > 0 && copies[node].All(IsSmall))
             {
                 var root = RootOf(copies[node].MaxBy(copy => SizeMm(copy) is var size ? pieces[copy]!.Filled * (size.X * size.Y * size.Z) : 0));
-                IsTooThin |= root is null;
+                isTooThin |= root is null;
                 if (root is null)
                     continue;
                 var (at, size) = (PlaceMm(node) - FromMm(root.Value), SizeMm(root.Value));
