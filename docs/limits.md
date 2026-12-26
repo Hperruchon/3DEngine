@@ -62,9 +62,9 @@ The voltage of a motor in its motion is `not-verified` behind a regulator, on a 
 the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
 pins and the drivers do not use the motion.
 Its answer is not in the window yet (S3.7).
-On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The masses, the places and the motors keep their middle. A flat foot that
-turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). "Good" is row S7.20, and also "refusé" for a machine with a motor or with a range of mass. It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
-the machine and a hit with no known bounce. The two bodies of one joint do not touch in this calculation.
+On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
+turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. "Good" and the force of a shock are row S7.21. It gives no word for a transmission that
+holds its load alone, a spring with no sure stiffness, a body near the machine and a hit with no known bounce. A hit at a stop has no bounce, and the losses of the gears do not count in a shock. The two bodies of one joint do not touch in this calculation.
 It does not judge the rated effort of a motor on the floor. A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine

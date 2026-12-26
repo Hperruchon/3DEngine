@@ -20,6 +20,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     private const double Degree = Math.PI / 180;
 
     // A motion that does nothing for a time.
+    private const string Lift = "[{'do':'moveTo','axis':'joint:@','to':'42','unit':'mm','in':'0.1'}]";
     private const string Short = "[{'do':'wait','for':'0.2'}]";
 
     // A floor of steel. With no sheet, nobody knows its friction.
@@ -159,11 +160,11 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Assert.Contains(MotionGround.MiddleInRuns, answer.NotCounted);
     }
 
-    // A counterweight on the leaning foot. With 13 g the machine does not fall, so the range from 2 g to 13 g refuses nothing.
+    // A counterweight on the leaning foot. With 13 g the machine does not fall, and the runs take the whole range from 2 g to 13 g.
     [Theory]
     [InlineData("2", "2", Verdict.Refused, MotionGround.EachFalls)]
-    [InlineData("2", "13", Verdict.Depends, MotionGround.EachFallsMiddle)]
-    public async Task The_Middle_Of_A_Mass_Refuses_Nothing(string mass, string high, Verdict word, string reason)
+    [InlineData("2", "13", Verdict.Depends, MotionGround.StartDecides)]
+    public async Task The_Runs_Take_The_Range_Of_A_Mass(string mass, string high, Verdict word, string reason)
     {
         var (project, foot) = await BallFoot((4, 4, 4), 2, "1");
         await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (-1.4, -3, 4), (10, 10, 3), "41"));
@@ -271,6 +272,35 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
             Assert.InRange(Number(Line(answer), "distance"), 1.99, 2.01);
     }
 
+    // A spring of 0.2 N.m/rad wants the arm at 30 degrees, and its damping takes each swing away. The motor of 0.02 N.m wants 0. So the arm goes to 30 degrees less motor / stiffness, or to
+    // its stop. When the load drives, half of the losses are with the motor: it holds 0.02 / 0.5 N.m.
+    [Theory]
+    [InlineData("spring", 30 - 0.02 / 0.2 / Degree)]
+    [InlineData("stop", 5)]
+    [InlineData("gear", 30 - 0.04 / 0.2 / Degree)]
+    public async Task A_Spring_A_Stop_And_A_Gear_Move_The_Joint(string what, double gap)
+    {
+        static string Value(string key, string value, string unit) => MotorRecordTests.Value(key, value, unit, null, "sheet", true);
+        var project = await Floor(bounce: "0");
+        // The stop is hit in the air: a hit that goes to four corners with friction has no single answer (MotionFault.Shock).
+        var up = what == "stop" ? 300 : 0;
+        var box = await Box(project, (0, 0, up), (40, 20, 40), "5000");
+        var pivot = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (-10, 20, up + 15), (60, 10, 10), "50"));
+        await project.Do(new AddMotorCommand
+        {
+            JointId = pivot,
+            SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("0.02", "750", "1/min", "0.02")), "\"reference\":\"ST-3215-C046\",") }, "sheetId"),
+        }, "motorId");
+        await project.Do(new AddSpringCommand { SheetId = await project.Sheet("spring", Value("turnStiffness", "0.2", "N.m/rad"), Value("turnDamping", "0.004", "N.m.s/rad")), JointId = pivot, FreePlace = "30" }, "springId");
+        if (what == "stop")
+            await project.Do(new SetJointLimitsCommand { JointId = pivot, LowerCos = Math.Cos(5 * Degree), LowerSin = -Math.Sin(5 * Degree), UpperCos = Math.Cos(5 * Degree), UpperSin = Math.Sin(5 * Degree) });
+        if (what == "gear")
+            await project.Do(new AddTransmissionCommand { SheetId = await project.Sheet("transmission", Value("eta", "0.5", "1"), Value("etaBack", "0.5", "1"), Value("turnPlay", "0.001", "deg")), DriverJointId = pivot, DrivenJointId = pivot, RatioTop = "1", RatioBottom = "1" }, "transmissionId");
+        var answer = await Check(project, await project.Motion([], "[{'do':'wait','for':'0.2'}]"));
+        Assert.Equal(Verdict.Depends, Line(answer).Verdict);
+        Assert.Equal(gap, Number(Line(answer, "motor "), "largest gap"), 0.1);
+    }
+
     // Each thing that the run on the ground does not know.
     [Theory]
     [InlineData("friction", MotionGround.UnknownFriction)]
@@ -281,7 +311,6 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     [InlineData("mass", MotionGround.NoMassHere)]
     [InlineData("shape", MachineWords.OldContactShape)]
     [InlineData("motor", "joint ")]
-    [InlineData("stop", MotionGround.PassesStop)]
     public async Task What_Is_Not_Known_Is_Not_Verified(string what, string reason)
     {
         if (what == "near")
@@ -305,7 +334,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         }
 
         var project = await Floor(what is "below" ? 1 : 0, what != "friction");
-        var box = await Box(project, (0, 0, 0), (20, 20, what == "stop" ? 100 : 20));
+        var box = await Box(project, (0, 0, 0), (20, 20, 20));
         var orders = Short;
         if (what is "spring" or "motor" or "mass")
         {
@@ -314,7 +343,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
             if (what == "mass")
                 await project.Do(new SetBodyRoleCommand { BodyId = arm, Role = BodyRecord.Excluded });
             if (what == "spring")
-                await project.Do(new AddSpringCommand { SheetId = await project.Sheet("spring", MotorRecordTests.Value("turnStiffness", "0.01", "N.m/rad", null, "sheet", true)), JointId = pivot, FreePlace = "0" }, "springId");
+                await project.Do(new AddSpringCommand { SheetId = await project.Sheet("spring", MotorRecordTests.Value("turnStiffness", "0.01", "N.m/rad", null, "unconfirmed", true)), JointId = pivot, FreePlace = "0" }, "springId");
             if (what == "motor")
                 orders = $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'1','unit':'deg','in':'0.1'}}]";
         }
@@ -325,24 +354,17 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
             await project.Do(new SetContactShapeCommand { BodyId = box, Kind = ContactShapeRecord.Wheel, CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 0, AxisY = 1, AxisZ = 0, Radius = 10, Width = 20, Surface = "pla" });
             await project.Do(new SetBoxSizeCommand { BoxId = box, SizeX = 20, SizeY = 20, SizeZ = 21 });
         }
-
-        // The arm hangs on a tall box and swings down to its stop at 5 degrees.
-        if (what == "stop")
-        {
-            var swing = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (10, 20, 45), (60, 10, 10), "5"));
-            await project.Do(new SetJointLimitsCommand { JointId = swing, LowerCos = Math.Cos(5 * Degree), LowerSin = -Math.Sin(5 * Degree), UpperCos = Math.Cos(5 * Degree), UpperSin = Math.Sin(5 * Degree) });
-        }
         Says(await Check(project, await project.Motion([], orders)), Verdict.NotVerified, reason);
     }
 
-    // The machine that a person holds is calculated with no floor, so its bodies must stay above it, with the gap of the motion.
+    // The machine that a person holds is calculated with no floor when its bodies stay above it, with the gap of the motion. If not, the floor is in the calculation.
     [Theory]
-    [InlineData(-1.05, Verdict.NotVerified)]
+    [InlineData(-1.05, Verdict.Depends)]
     [InlineData(-1.2, Verdict.Good)]
     public async Task A_Held_Machine_Must_Stay_Above_The_Floor(double height, Verdict word)
     {
         var project = await Floor(height);
-        var carriage = await CheckMotionTests.Build(given: project);
+        var carriage = await CheckMotionTests.Build(given: project, order: Lift);
         // The lowest face of the carriage is at 0. It needs the 1 mm between two places and the 0.1 mm that the motion permits.
         var answer = await Check(project, carriage.Motion);
         Assert.Equal(word, Line(answer).Verdict);
@@ -350,20 +372,20 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
 
     // The carriage of the test before, 1.2 mm above the floor, with a ball that a person gave. Its faces count still, and a ball that is larger than the body too.
     [Theory]
-    [InlineData(5, 2, 20, FloorWalk.TooNear)]
-    [InlineData(-1.2, 2, 20, null)]
-    [InlineData(-1.2, 12, 20, FloorWalk.TooNear)]
-    [InlineData(-1.2, 2, 21, MachineWords.OldContactShape)]
-    public async Task A_Given_Ball_Does_Not_Hide_The_Body(double height, double radius, double size, string? reason)
+    [InlineData(5, 2, 20, Verdict.Depends, MotionGround.OneRun)]
+    [InlineData(-1.2, 2, 20, Verdict.Good, "")]
+    [InlineData(-1.2, 12, 20, Verdict.NotVerified, MotionGround.StartsBelow)]
+    [InlineData(-1.2, 2, 21, Verdict.NotVerified, MachineWords.OldContactShape)]
+    public async Task A_Given_Ball_Does_Not_Hide_The_Body(double height, double radius, double size, Verdict word, string reason)
     {
         var project = await Floor(height);
-        var carriage = await CheckMotionTests.Build(given: project);
+        var carriage = await CheckMotionTests.Build(given: project, order: Lift);
         await project.Do(new SetContactShapeCommand { BodyId = carriage.Body, Kind = ContactShapeRecord.Ball, CentreX = 0, CentreY = 0, CentreZ = 0, Radius = radius, Surface = "pla" });
         if (size != 20)
             await project.Do(new SetBoxSizeCommand { BoxId = carriage.Body, SizeX = 20, SizeY = 20, SizeZ = size });
         var line = Line(await Check(project, carriage.Motion));
-        Assert.Equal(reason is null ? Verdict.Good : Verdict.NotVerified, line.Verdict);
-        Assert.StartsWith(reason ?? string.Empty, line.Reason ?? string.Empty, StringComparison.Ordinal);
+        Assert.Equal(word, line.Verdict);
+        Assert.StartsWith(reason, line.Reason ?? string.Empty, StringComparison.Ordinal);
     }
 
     // The leg turns and its long end goes about 10 mm below the floor. The ball that the person gave is at its short end.
@@ -431,7 +453,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     [Fact]
     public async Task The_Slices_Change_No_Byte()
     {
-        var (project, motion) = await FlatFoot();
+        var (project, motion) = await Leaning("0.061", "measured");
         var query = new CheckMotionQuery { MotionId = motion };
         var (machine, record, orders, contact, ground) = await project.Session.Read((view, _) =>
         {

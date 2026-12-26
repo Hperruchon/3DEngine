@@ -15,7 +15,7 @@ internal sealed record GroundBody(Guid Id, RealShape Shape, Vector3D[] Corners, 
 // OtherSide   a body that stood on the floor touches it with another side. The words "falls" and "does not fall" say nothing of it.
 // Last        the last look at a body that comes down to the floor for the first time: the instant, its gap in m and its speed in m/s.
 internal sealed record GroundLook(
-    SettledMotion Motion, bool StartsBelow, bool HasUnknown, bool IsPastStop, IReadOnlyList<Guid> Close, bool OtherSide, (double Time, double Gap, double Speed)? Last, ValueState Status, UnknownPair? Unknown);
+    SettledMotion Motion, bool StartsBelow, bool HasUnknown, IReadOnlyList<Guid> Close, bool OtherSide, (double Time, double Gap, double Speed)? Last, ValueState Status, UnknownPair? Unknown);
 
 // ADR-0829 (row S7.19, TASK-1662; docs/design/sheets/sol-chocs-marche.md, sections 3, 5 and 6.8): one machine with its floor, for each of its runs. It does not change after its
 // construction, so runs can use it at the same time. Each run makes its own step and keeps what it saw for itself.
@@ -43,9 +43,8 @@ internal sealed class GroundScene
     private const int Looks = 16;
     private const double LongestLook = 0.01;
 
-    // In m: a start that is lower than this is in the floor. A stop that a joint passes by this, in m or rad, is passed. Two boxes nearer than Near can touch.
+    // In m: a start that is lower than this is in the floor. Two boxes nearer than Near can touch.
     private const double Below = 1e-6;
-    private const double PastStop = 1e-3;
     private const double Near = 1e-3;
 
     // The distance to the limit that decides the word is not known, because nothing gives a limit. So each number settles to this, in m and in rad.
@@ -64,11 +63,15 @@ internal sealed class GroundScene
     // The ground of a held machine is its part 0. A free machine has no such part: its first body is part 0.
     private readonly int first;
     private readonly Vector3D[] centres;
-    private readonly LinkedPart[] masses;
     private readonly LinkedJoint[] links;
     private readonly TouchingPart[] parts;
     private readonly (int First, int Second, LowHigh Friction, LowHigh? Bounce)[] pairs;
-    private readonly GroundJoint[] joints;
+
+    // The masses, the springs and the motors that have a range. Each one has its first number of a run, after those of the pairs.
+    private readonly int[] ranged;
+    private readonly int springsAt;
+    private readonly int motorsAt;
+    private readonly double[] middles;
     private readonly double shortest;
     private readonly double[] margins;
     private readonly BodyMotion[] places;
@@ -85,7 +88,10 @@ internal sealed class GroundScene
 
         // The frame of each body is at its mass centre, as the ground solver needs it.
         centres = [default, .. machine.Parts.Skip(1).Select(part => part.Value!.Value.Centre)];
-        masses = [.. machine.Parts.Skip(1 - first).Select(part => new LinkedPart(part.Value!.Value with { Centre = default }, part.Status))];
+        ranged = [.. machine.Parts.Index().Where(part => part.Index > 0 && part.Item.Low != part.Item.High).Select(part => part.Index)];
+        springsAt = 3 + 2 * (bodies.Count + between.Count) + ranged.Length;
+        motorsAt = springsAt + 2 * machine.Springs.Count;
+        middles = [.. Enumerable.Repeat(0.5, motorsAt + GroundDrive.Sides * moved.Count)];
         links = [.. machine.Joints.Skip(1 - first).Select(joint => joint.Link).Select(link => link with
         {
             Parent = link.Parent - 1 + first,
@@ -98,13 +104,11 @@ internal sealed class GroundScene
         // The held bodies stand still, so the floor does not move them.
         pairs = [.. bodies.Select((body, index) => (0, index + 1, body.Contact.Slide, (LowHigh?)body.Contact.Bounce)).Where(pair => isFree || machine.Parts[pair.Item2].Moves),
             .. between.Select(pair => (pair.First, pair.Second, pair.Friction, (LowHigh?)null))];
-        joints = [.. moved.Select(drive => new GroundJoint(0, drive.Joint - 1 + first, drive.Motor!.Side.Friction,
-            new(drive.Motor.Line.Stall, drive.Motor.Line.LastSpeed, time => drive.Motor.Order.Wanted(time, time)!.Value), drive.Motor.Status))];
         shortest = orders.Joints.Values.Select(order => order.Instants.Append(0).Append(orders.End).Distinct().Order().ToList()).SelectMany(times => times.Zip(times.Skip(1), (one, next) => next - one))
             .Where(time => time > 1e-9).Append(orders.End).Min();
         margins = [Turn, Length, .. bodies.Select(_ => Length), .. moved.Select(drive => machine.Joints[drive.Joint].Link.Kind == JointKind.Pivot ? Turn : Length), 0.5];
 
-        var step = StepOf(Middles, new(centres[1], new(1, 0, 0, 0)));
+        var step = StepOf(Middles, new(centres[1], new(1, 0, 0, 0)), middles);
         var at = step.Bodies(StartOf(step))[0];
         (places, heights) = ([.. at.Skip(first)], Heights(at));
         var lowest = LowestOfOrders(step);
@@ -116,8 +120,8 @@ internal sealed class GroundScene
 
     public bool HasUnknownFriction => pairs.Any(pair => !IsKnown(pair.Friction));
 
-    // How many numbers from 0 to 1 a run of Word takes: the height, two turns, and the friction and the bounce of each pair.
-    public int Numbers => 3 + 2 * pairs.Length;
+    // How many numbers from 0 to 1 a run of Word takes: the height, two turns, the friction and the bounce of each pair, each mass with a range, two for each spring and those of each motor.
+    public int Numbers => middles.Length;
 
     // The start of a run, from its numbers: how much higher it is, in m, and its turns around two axes of the floor, in rad.
     public static (double Lift, double One, double Two) Change(IReadOnlyList<double> numbers) => (MostLift * numbers[0], MostTurn * (2 * numbers[1] - 1), MostTurn * (2 * numbers[2] - 1));
@@ -126,7 +130,7 @@ internal sealed class GroundScene
     public ValueState StateOf(ValueState middle) => (ValueState)Math.Min((int)middle, (int)(pairs.Any(pair => pair.First == 0 && !IsKnown(pair.Bounce)) ? ValueState.Supposed : middle));
 
     // The middle of each value. A friction that nobody knows is marked, and a bounce that nobody knows gives no answer.
-    public GroundLook Middle(CancellationToken stop, Action<double> tell, int slice) => Look(StepOf(Middles, new(centres[1], new(1, 0, 0, 0))), orders.End, stop, tell, slice);
+    public GroundLook Middle(CancellationToken stop, Action<double> tell, int slice) => Look(StepOf(Middles, new(centres[1], new(1, 0, 0, 0)), middles), orders.End, stop, tell, slice);
 
     // One of the 60 runs: "refused" when a body falls, "good" when none does, and another word when the run does not say it.
     public Verdict Word(IReadOnlyList<double> numbers, CancellationToken stop, int slice)
@@ -140,13 +144,13 @@ internal sealed class GroundScene
         var half = (one * first + normal.Cross(one) * second) * 0.5;
         var size = Math.Sqrt(1 + half.Dot(half));
         var turn = new UnitQuaternion(1 / size, half.X / size, half.Y / size, half.Z / size);
-        var step = StepOf(values, new(centres[1], turn));
+        var step = StepOf(values, new(centres[1], turn), numbers);
         var lowest = Heights(step.Bodies(StartOf(step))[0]).Min();
-        step = StepOf(values, new(centres[1] + normal * (lift - lowest), turn));
+        step = StepOf(values, new(centres[1] + normal * (lift - lowest), turn), numbers);
 
         var look = Look(step, orders.End, stop, null, slice);
         stop.ThrowIfCancellationRequested();
-        if (look.StartsBelow || look.HasUnknown || look.IsPastStop || look.Close.Count > 0)
+        if (look.StartsBelow || look.HasUnknown || look.Close.Count > 0)
             return Verdict.NotVerified;
         if (look.Motion.Numbers is { } all)
             return all[^1] > 0.5 ? Verdict.Refused : look.OtherSide ? Verdict.Depends : Verdict.Good;
@@ -164,7 +168,7 @@ internal sealed class GroundScene
                 return false;
             var next = Look(step, last.Time + 0.9 * last.Gap / last.Speed, stop, null, slice);
             stop.ThrowIfCancellationRequested();
-            if (next is not { Motion.Numbers: not null, HasUnknown: false, IsPastStop: false, OtherSide: false, Close.Count: 0, Last: { } now })
+            if (next is not { Motion.Numbers: not null, HasUnknown: false, OtherSide: false, Close.Count: 0, Last: { } now })
                 return false;
             last = now;
         }
@@ -181,8 +185,46 @@ internal sealed class GroundScene
 
     private static double In(LowHigh value, double most, double part) => (value.Low ?? 0) + part * ((value.High ?? most) - (value.Low ?? 0));
 
-    private SolidStep StepOf(TouchingPair[] values, (Vector3D Position, UnitQuaternion Turn) place)
-        => new([new(new([.. masses], [.. links], 0, isFree ? new(place.Position, place.Turn) : new(default, new(1, 0, 0, 0)), machine.Gravity), isFree)], parts, values, joints);
+    private SolidStep StepOf(TouchingPair[] values, (Vector3D Position, UnitQuaternion Turn) place, IReadOnlyList<double> numbers)
+        => new([new(new([.. machine.Parts.Index().Skip(1 - first).Select(part => MassOf(part.Index, part.Item, numbers))], [.. links], 0,
+            isFree ? new(place.Position, place.Turn) : new(default, new(1, 0, 0, 0)), machine.Gravity), isFree)], parts, values, [.. JointsOf(numbers)]);
+
+    // A mass and its inertia change together, and its centre stays at the middle.
+    private LinkedPart MassOf(int part, MachinePart from, IReadOnlyList<double> numbers)
+    {
+        var (value, at) = (from.Value!.Value, Array.IndexOf(ranged, part));
+        var side = at < 0 ? 0 : 2 * numbers[springsAt - ranged.Length + at] - 1;
+        if ((side < 0 ? from.Low : from.High) is { } end)
+            value = value with { Mass = value.Mass + Math.Abs(side) * (end.Mass - value.Mass), Inertia = value.Inertia * (1 - Math.Abs(side)) + end.Inertia * Math.Abs(side) };
+        return new(value with { Centre = default }, from.Status);
+    }
+
+    // Each joint that moves, with its stops, its springs and its motor. Two springs of one joint act as one.
+    private IEnumerable<GroundJoint> JointsOf(IReadOnlyList<double> numbers)
+    {
+        foreach (var (index, joint) in machine.Joints.Index().Where(item => item.Item.Link.Kind != JointKind.Fixed))
+        {
+            var state = ValueState.Standard;
+            var (stiffness, pull, damping) = (0.0, 0.0, 0.0);
+            foreach (var (at, spring) in machine.Springs.Index().Where(item => item.Item.Joint == index))
+            {
+                var size = MotionCheck.Of(spring.Stiffness, 2 * numbers[springsAt + 2 * at] - 1);
+                (stiffness, pull, damping) = (stiffness + size, pull + size * spring.FreePlace, damping + MotionCheck.Of(spring.Damping, 2 * numbers[springsAt + 2 * at + 1] - 1));
+                state = Weakest(state, Weakest(spring.Stiffness!.State, IsKnown(spring.Damping) ? spring.Damping!.State : ValueState.Supposed));
+            }
+
+            var motor = moved.Index().Where(item => item.Item.Joint == index).Select(item => item.Item.Motor!([.. Enumerable.Range(motorsAt + GroundDrive.Sides * item.Index, GroundDrive.Sides).Select(at => 2 * numbers[at] - 1)]))
+                .FirstOrDefault();
+            yield return new(0, index - 1 + first, motor?.Side.Friction ?? 0, motor is null ? null
+                : new(motor.Line.Stall, motor.Line.LastSpeed, time => motor.Order.Wanted(time, time)!.Value, 0, motor.Side.Forward, motor.Side.Back) { LargestAcceleration = motor.Order.LargestAcceleration },
+                motor is null ? state : Weakest(state, motor.Status))
+            {
+                Low = joint.Low, High = joint.High, Rotor = motor?.Side.RotorInertia ?? 0, Stiffness = stiffness, Rest = stiffness > 0 ? pull / stiffness : 0, Damping = damping,
+            };
+        }
+    }
+
+    private static ValueState Weakest(ValueState one, ValueState two) => one < two ? one : two;
 
     private GroundState StartOf(SolidStep step, double time = 0) => step.Start([[.. machine.Joints.Skip(1 - first).Select((_, index) => WantedAt(index + 1 - first, time))]]);
 
@@ -212,17 +254,17 @@ internal sealed class GroundScene
         var start = StartOf(step);
         BodyMotion[] atStart = [.. step.Bodies(start)[0].Skip(first)];
         if (Heights(step.Bodies(start)[0]).Where((height, body) => height < -Below && pairs.Any(pair => pair.First == 0 && pair.Second == body + 1)).Any())
-            return new(new(null, [], 0, ValueState.Unknown, null), true, false, false, [], false, null, step.Status, null);
+            return new(new(null, [], 0, ValueState.Unknown, null), true, false, [], false, null, step.Status, null);
 
         // What one look at the motion cannot forget: a number of a later run does not take it away.
-        var (hasUnknown, isPastStop, otherSide, largestStep) = (false, false, false, 0.0);
+        var (hasUnknown, otherSide, largestStep) = (false, false, 0.0);
         var last = default((double Time, double Gap, double Speed)?);
         var swept = bodies.Select(body => (Low: body.Corners[0], High: body.Corners[0])).ToArray();
         Sweep(atStart, 0);
 
         var run = GroundRun.Of(step, start, end, Math.Min(shortest, end), margins, Read, stop, tell, slice);
         var room = Near + 2 * largestStep;
-        return new(run, false, hasUnknown, isPastStop, [.. others.Where(other => other.Box is not { } box || swept.Any(own => IsNear(own, box, room))).Select(other => other.Id)], otherSide, last, step.Status, step.Unknown);
+        return new(run, false, hasUnknown, [.. others.Where(other => other.Box is not { } box || swept.Any(own => IsNear(own, box, room))).Select(other => other.Id)], otherSide, last, step.Status, step.Unknown);
 
         void Read(GroundPiece piece, double[] all)
         {
@@ -264,8 +306,6 @@ internal sealed class GroundScene
 
             for (var index = 0; index < moved.Count; index++)
                 all[FirstSlip + bodies.Count + index] = Math.Max(all[FirstSlip + bodies.Count + index], Math.Abs(now.Groups[0].Values[moved[index].Joint - 1 + first] - WantedAt(moved[index].Joint, now.Time)));
-            isPastStop |= machine.Joints.Skip(1 - first).Zip(now.Groups[0].Values).Any(joint => joint.First.Link.Kind != JointKind.Fixed
-                && (joint.Second < joint.First.Low - PastStop || joint.Second > joint.First.High + PastStop));
         }
 
         // The body that reaches the floor first, from the way of its lowest point in this piece.

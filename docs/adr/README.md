@@ -352,12 +352,13 @@ names. Do not read all of them.
 | [0822](0822-a-long-walk-continues-on-a-new-stack.md) | A long walk over the steps of a body continues on a new stack | Accepted | Geometry | 0811 | — |
 | [0823](0823-a-review-after-thirty-milestones-and-no-list-of-files.md) | A review follows thirty product milestones, and a record lists no files | Accepted | Process | — | — |
 | [0824](0824-most-of-a-row-is-its-code.md) | Most of the work of a row is its code, with fewer tests, reviews and planted faults | Accepted | Process, run | 0614 | — |
-| [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Accepted | Calculation, queries | 0821 | — |
+| [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Amended | Calculation, queries | 0821 | 0830 |
 | [0827](0827-the-measures-of-a-person.md) | A person can measure his own parts, and the measures give the errors of his process | Accepted | Contracts, calculation | 0613 | — |
 | [0826](0826-a-complete-project-is-one-zip-file.md) | A complete project is one ZIP file, and only the bytes that the app writes open | Accepted | Persistence, clients | 0044 | — |
 | [0828](0828-the-way-of-a-plug-and-the-air-in-a-box.md) | A sheet gives the place of a mounted plug, and two queries check its way out and the heat of a closed box | Accepted | Contracts, calculation, queries | 0409, 0812 | — |
 | [0831](0831-a-print-with-its-layers.md) | A print has the stiffness of its layers, and an unknown print direction gives the worst answer | Accepted | Calculation, strength | — | — |
 | [0832](0832-the-forces-of-a-motion-on-one-part.md) | A strength check reads the forces of a motion at ten instants at most, and the mass of a free part holds it | Accepted | Calculation, strength | — | — |
+| [0830](0830-the-ranges-the-stops-and-the-losses-on-the-floor.md) | The runs on the floor take the ranges, the stops, the springs and the losses | Accepted | Calculation, queries | 0829 | — |
 
 ## Topics
 

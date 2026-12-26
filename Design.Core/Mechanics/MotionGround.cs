@@ -14,23 +14,26 @@ using Design.Values;
 namespace Design.Core.Mechanics;
 
 // A joint that can move, for the run on the ground. Joint is its place in the list of the machine. IsFree: it has no motor and no order, so it moves as the forces say.
-internal sealed record GroundDrive(string Name, int Joint, bool IsFree, JointMotor? Motor, string? Fault);
+// Motor gives the motor for the side of each of its values, from -1 to 1: the stall torque, the free speed, the friction, the rotor, and the two efficiencies.
+internal sealed record GroundDrive(string Name, int Joint, bool IsFree, Func<IReadOnlyList<double>, JointMotor>? Motor, string? Fault)
+{
+    public const int Sides = 6;
+}
 
 // ADR-0821 (row S7.18, TASK-1652; docs/design/sheets/sol-chocs-marche.md, sections 6.2 to 6.6): the motion of a machine that nobody holds, on the floor of the project.
 //
 // One run has the middle of each value, and other values can give another motion. So no line is better than "it depends". When a body can come down to the floor, 60 more runs change the
-// start, the frictions and the bounces (ADR-0829), and a machine that falls in each of them is refused. Begin reads the project in the section of the session, and Judge is the long part.
+// start and each value that has a range (ADR-0829), and a machine that falls in each of them is refused. Begin reads the project in the section of the session, and Judge is the long part.
 internal sealed class MotionGround
 {
     public const string Line = "floor";
     public const string OneRun = "one calculation with the middle of each value: another value, or a small change of the start, can give another motion";
     public const string NoNumbers = "the motion on the floor has no numbers: see the line of the floor";
-    public const string HasSpring = "a spring is not calculated yet for a machine that moves on the floor";
-    public const string HasLosses = "the losses of a transmission are not calculated yet for a machine that moves on the floor";
+    public const string HasSpring = "the stiffness of a spring is not known";
+    public const string HasLosses = "a transmission that can hold its load alone is not calculated yet for a machine that moves on the floor";
     public const string NoMassHere = "a body of the machine has no mass that counts";
     public const string StartsBelow = "the machine starts below the floor";
     public const string UnknownFriction = "bodies touch, and their friction is not known";
-    public const string PassesStop = "a joint goes past its stop, and this calculation has no stops";
     public const string HasShock = "a shock decides: the order of its contacts changes the motion, and nobody knows it";
     public const string NoBounce = "a body hits another one, and their bounce is not known";
     public const string OwnJoint = "the contact between the two bodies of a joint that moves";
@@ -43,11 +46,10 @@ internal sealed class MotionGround
     public const string StartDecides = "a small change of the start decides if the machine falls";
     public const string EachFalls = "the machine falls in each of 60 runs: a body that does not stand on the floor comes down to it";
     public const string EachFallsSupposed = EachFalls + "; but a value is supposed";
-    public const string EachFallsMiddle = EachFalls + "; but a mass or a motor has a range, and the runs have only its middle";
     public const string WithNoFloor = "this word is for a machine with no floor, and what the floor does is not calculated";
     public const string RunNotVerified = "one or more of the 60 runs have no numbers that a person can use";
-    public const string MiddleInRuns = "the ranges of the masses, of the places and of the motors: each of the 60 runs has their middle";
-    public const string RotorOnGround = "the inertia of the rotors and the play of the gears, for a machine that moves on the floor";
+    public const string MiddleInRuns = "the ranges of the places and of the mass centres: each of the 60 runs has their middle";
+    public const string RotorOnGround = "the play of the gears, and the losses of a transmission in a shock, for a machine that moves on the floor";
 
     // The row of the random numbers starts here for each machine, so each run of a check gives the same bytes.
     private const long Seed = 1;
@@ -135,8 +137,6 @@ internal sealed class MotionGround
             return Without(Verdict.NotVerified, StartsBelow);
         if (middle.HasUnknown)
             return Without(Verdict.NotVerified, UnknownFriction);
-        if (middle.IsPastStop)
-            return Without(Verdict.NotVerified, PassesStop);
         if (middle.Close.Count > 0)
             return Without(Verdict.NotVerified, $"{MachineWords.CanTouch}: {string.Join(", ", middle.Close)}");
 
@@ -158,8 +158,7 @@ internal sealed class MotionGround
         {
             // The end of a range can give another motion than its middle, so the middle alone refuses nothing.
             var (state, ready) = (scene.StateOf(middle.Status), 0);
-            var isMiddle = state > ValueState.Supposed && (moved.Count > 0 || machine.Parts.Skip(1).Any(part => !HasOneMass(part)));
-            var runs = RepeatedRuns.Of(Seed, scene.Numbers, isMiddle ? ValueState.Supposed : state, workers, numbers =>
+            var runs = RepeatedRuns.Of(Seed, scene.Numbers, state, workers, numbers =>
             {
                 var one = scene.Word(numbers, stop, slice);
                 lock (scene)
@@ -168,7 +167,7 @@ internal sealed class MotionGround
             });
             var falls = runs.Refused;
             (word, reason) = (runs.Word, runs.Word == Verdict.NotVerified ? RunNotVerified : falls.Count == 0 ? NoFall : runs.Words.Contains(Verdict.Good) ? StartDecides : falls.Count < runs.Words.Count ? SomeFall
-                : runs.Word == Verdict.Refused ? EachFalls : isMiddle ? EachFallsMiddle : EachFallsSupposed);
+                : runs.Word == Verdict.Refused ? EachFalls : EachFallsSupposed);
             shown.AddRange([new("runs", runs.Words.Count, "1"), new("falls", falls.Count, "1"), new("runs with no answer", runs.WithoutAnswer.Count, "1"), new("lowest risk", runs.LowestRisk * 100, "%"),
                 new("highest risk", runs.HighestRisk * 100, "%"), new("seed of the runs", runs.Seed, "1")]);
             if (falls.Count > 0)
@@ -190,14 +189,12 @@ internal sealed class MotionGround
             .. drives.Where(drive => !drive.IsFree).Select(drive => new ResultLine(drive.Name, drive.Fault is null ? word : Verdict.NotVerified, drive.Fault ?? NoNumbers, []))];
     }
 
-    private static bool HasOneMass(MachinePart part) => part is { Low: { } low, Value: { } value, High: { } high } && low == value && value == high;
-
     // What this calculation needs and does not have, or does not calculate.
     public string? Missing(Machine machine, IReadOnlyList<GroundDrive> drives)
         => drives.FirstOrDefault(drive => drive is { IsFree: false, Fault: not null }) is { } bad ? $"{bad.Name}: {bad.Fault}"
-            : machine.Springs.Count > 0 ? HasSpring
+            : machine.Springs.Any(spring => spring.Stiffness is not { State: > ValueState.Unconfirmed }) ? HasSpring
             : drives.Any(drive => drive.IsFree && machine.Transmissions.Any(item => item.Driver == drive.Joint || item.Driven == drive.Joint)) ? HasCoupling
-            : drives.Any(drive => drive.Motor is { } motor && (motor.Side.Forward != 1 || motor.Side.Back != 1)) ? HasLosses
+            : drives.Any(drive => drive.Motor is { } motor && motor([-1, -1, -1, -1, -1, -1]).Side is not { Forward: > 0, Back: > 0 }) ? HasLosses
             : machine.Parts.Skip(1).Any(part => part.Value is not { Mass: > 0 }) ? NoMassHere
             : bodies.FirstOrDefault(body => body.Shape.Shape is null || body.Corners.Length == 0) is { } body
                 ? $"{body.Shape.Word ?? MachineWords.ShapeFault}{(body.Shape.Face is { } face ? $" ({face})" : string.Empty)}: {body.Id}" : null;

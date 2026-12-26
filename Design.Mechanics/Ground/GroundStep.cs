@@ -6,7 +6,7 @@ namespace Design.Mechanics.Ground;
 // The motion of free machines that touch the ground, one step at a time (docs/design/sheets/sol-chocs-marche.md, section 6.3). It takes the forces at the middle
 // of the step. All the pushes of the step come from one solve: the contacts, the frictions of the joints and the motors. A push acts on the speed at the end of
 // the step, so a part that holds has the speed 0 and does not creep.
-public sealed class GroundStep : GroundMotion
+public sealed partial class GroundStep : GroundMotion
 {
     // A point touches its plane below the first gap. A point that touched in the last step stays a contact up to the second one. In m.
     private const double Touch = 1e-7;
@@ -55,6 +55,9 @@ public sealed class GroundStep : GroundMotion
     // A part turns at most 1/16 of a turn in a step.
     private const double LargestTurn = Math.PI / 8;
 
+    // The place of a row that is no friction and no order in the efforts of the state.
+    private const int NoEffort = -1;
+
     // In rad, m, rad/s or m/s. Our own sine refuses a larger angle.
     private const double LargestNumber = 1e6;
 
@@ -88,9 +91,9 @@ public sealed class GroundStep : GroundMotion
         if (!joints.All(joint => joint.Group >= 0 && joint.Group < groups.Count && joint.Joint >= 0 && joint.Joint < groups[joint.Group].Linked.Moves.Count
             && groups[joint.Group].Linked.Moves[joint.Joint]) || joints.DistinctBy(joint => (joint.Group, joint.Joint)).Count() != joints.Count)
             throw new ArgumentException("A joint is not in the list, is fixed or has two lines.", nameof(joints));
-        if (!joints.All(joint => joint.Friction >= 0 && double.IsFinite(joint.Friction) && (joint.Motor is not { } motor
-            || motor.Stall > 0 && motor.FreeSpeed > 0 && double.IsFinite(motor.Stall + motor.Brake) && Math.Abs(motor.Command) <= motor.Stall)))
-            throw new ArgumentException("A friction is 0 or more. A motor has a largest effort and a free speed, and its command is not above this effort.", nameof(joints));
+        if (!joints.All(IsRight))
+            throw new ArgumentException("A friction, a rotor and a spring are 0 or more, and the lowest stop is not above the highest one. A motor has a largest effort and a free speed. "
+                + "Its command is not above this effort, and its losses need an order.", nameof(joints));
 
         // An unknown friction has no number to run with, so the word of its run is "not verified".
         Status = groups.Select(group => group.Linked.Status).Concat(points.Select(point => point.Status)).Concat(joints.Select(joint => joint.Status))
@@ -131,7 +134,7 @@ public sealed class GroundStep : GroundMotion
     public BodyMotion[][] Bodies(GroundState state) => Bodies(state.Groups);
 
     // The energy of the motion, in J.
-    public override double Kinetic(GroundState state) => Kinetic(Bodies(state));
+    public override double Kinetic(GroundState state) => Kinetic(Bodies(state), state.Groups);
 
     // The same without the speed of the whole machine: the energy that a person who moves with its mass centre sees.
     internal override double OwnKinetic(GroundState state)
@@ -143,7 +146,7 @@ public sealed class GroundStep : GroundMotion
             var (own, part) = groups[i].Linked.Momentum(bodies[i]);
             (mass, momentum) = (mass + own, momentum + part);
         }
-        return Kinetic(bodies) - momentum.Dot(momentum) / (2 * mass);
+        return Kinetic(bodies, state.Groups) - momentum.Dot(momentum) / (2 * mass);
     }
 
     // The pieces of the step that ends at the given time, in their order. Null with the reason: the step has no answer, and the word is "not verified".
@@ -182,7 +185,7 @@ public sealed class GroundStep : GroundMotion
                 {
                     whole ??= fault;
                     var time = halvings == 0 ? end : state.Time + (end - state.Time) / (1 << halvings);
-                    piece = UpToLanding(state, gaps, closed, time, step, ref tests, out fault);
+                    piece = UpToStop(state, gaps, closed, time, step, ref tests, out fault);
                 }
                 if (piece is null)
                     return pieces;
@@ -398,15 +401,14 @@ public sealed class GroundStep : GroundMotion
         {
             if (rows[row].Point is { } point)
                 contacts[point] = contacts[point] with { Force = contacts[point].Force + rows[row].Axis * (pushes[row] / size) };
-            else
-                efforts[rows[row].Effort] = pushes[row] / size;
+            else if (rows[row].Effort != NoEffort)
+                efforts[rows[row].Effort] = pushes[row] / size / answer.Parts[rows[row].Effort / 2];
         }
-        var work = rows.Select((row, i) => pushes[i] * row.Speed(mean)).Sum() + joints.Where(joint => joint.Motor is not null).Sum(joint =>
-            size * (Command(joint.Motor!) - joint.Motor!.Brake * speeds[joint.Group][joint.Joint]) * mean[joint.Group][joint.Joint])
+        var work = rows.Select((row, i) => pushes[i] * row.Speed(mean)).Sum() + joints.Select((_, i) => Work(i, answer.Parts[i], state, size, speeds, mean)).Sum()
             + size * this.pushes.Sum(push => Power(push, half, mean));
         var slips = rows.Any(row => row.Point is not null && !row.IsNormal && Math.Abs(row.Speed(speeds) - row.Target) > LargestSlip);
         var twist = Enumerable.Range(0, points.Length).Any(i => closed.Flat[i] && HasUnknownTwist(i, closed, rows, pushes, contacts, end, bodies, 1e-9 * WeightSize * size));
-        return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies), twist, slips);
+        return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies, corrected), twist, slips);
     }
 
     // The solve puts the load of a flat rim on a few spots, and nobody knows how it really goes around the rim, or between two rims of one end. The size N of the
@@ -527,14 +529,15 @@ public sealed class GroundStep : GroundMotion
     {
         fault = null;
         var bodies = Bodies(state.Groups);
+        var stops = Stops(state.Groups, true);
         if (!Enumerable.Range(0, points.Length).Any(i => closed.Closed[i] && !(closed.Flat[i] ? state.Contacts[i].IsFlat : state.Contacts[i].IsClosed)
-            && Slowest(i, closed, state.Time, bodies) < -Closing))
+            && Slowest(i, closed, state.Time, bodies) < -Closing) && !stops.Any(stop => Speed(stop, [.. state.Groups.Select(group => group.Speeds)]) < -Closing))
             return null;
-        if (Masses(state.Groups, bodies, 0, out fault) is not { } masses || Shocks(state, closed, bodies, masses, order, out fault) is not { } found)
+        if (Masses(state.Groups, bodies, 0, [.. joints.Select(_ => 1.0)], out fault) is not { } masses || Shocks(state, closed, bodies, masses, order, out fault) is not { } found)
             return null;
 
         // Nobody knows which shock of one instant comes first (section 6.5). The run looks if the other orders change its numbers.
-        var depends = order == ShockOrder.Together && closed.Closed.Count(isClosed => isClosed) > 1 && new[] { ShockOrder.FirstToLast, ShockOrder.LastToFirst }.Any(other =>
+        var depends = order == ShockOrder.Together && closed.Closed.Count(isClosed => isClosed) + stops.Length > 1 && new[] { ShockOrder.FirstToLast, ShockOrder.LastToFirst }.Any(other =>
             Shocks(state, closed, bodies, masses, other, out _) is not { } second
             || second.Speeds.Zip(found.Speeds, (one, two) => one.Zip(two, (a, b) => Math.Abs(a - b)).DefaultIfEmpty(0).Max()).Max() > SameSpeed);
 
@@ -545,7 +548,7 @@ public sealed class GroundStep : GroundMotion
             var leaves = closed.Closed[i] && Slowest(i, closed, state.Time, bodies) > slow;
             return contact with { IsClosed = closed.Closed[i] && !leaves, IsFlat = closed.Flat[i] && !leaves, IsLeaving = leaves || contact.IsLeaving && !closed.Closed[i] };
         });
-        return new(state, state with { Groups = groups, Contacts = [.. contacts] }, true, new(0, 0, found.Work, 0), Kinetic(bodies), found.HasUnknownTwist, HasSlip: true)
+        return new(state, state with { Groups = groups, Contacts = [.. contacts] }, true, new(0, 0, found.Work, 0), Kinetic(bodies, groups), found.HasUnknownTwist, HasSlip: true)
         {
             DependsOnOrder = depends,
             HasOtherAnswer = found.HasOther,
@@ -566,7 +569,7 @@ public sealed class GroundStep : GroundMotion
     private ShockEnd? Shocks(GroundState state, Touching closed, BodyMotion[][] bodies, SymmetricSolver[] masses, ShockOrder order, out MotionFault? fault)
     {
         fault = null;
-        int[] touching = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i])];
+        int[] touching = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i]), .. Stops(state.Groups, true).Select(Number)];
         var end = new ShockEnd([.. state.Groups.Select(group => group.Speeds)], 0, false, false, false, false);
         if (order == ShockOrder.Together)
             return Shock(state, closed, touching, bodies, masses, end, out fault);
@@ -577,7 +580,7 @@ public sealed class GroundStep : GroundMotion
             last = count;
             foreach (var point in touching)
             {
-                if (Slowest(point, closed, state.Time, Bodies(With(state, end.Speeds))) >= Enters)
+                if ((point < points.Length ? Slowest(point, closed, state.Time, Bodies(With(state, end.Speeds))) : Speed(StopOf(point), end.Speeds)) >= Enters)
                     continue;
                 if (count++ == MostShocks)
                 {
@@ -592,7 +595,7 @@ public sealed class GroundStep : GroundMotion
         return end;
     }
 
-    // One shock at some of the points that touch.
+    // One shock at some of the points and the stops that touch.
     private ShockEnd? Shock(GroundState state, Touching closed, int[] hit, BodyMotion[][] bodies, SymmetricSolver[] masses, ShockEnd start, out MotionFault? fault)
     {
         List<Spot>[] spots = [.. FirstOf(state, closed, bodies).Select((own, i) => hit.Contains(i) ? own : [])];
@@ -612,17 +615,17 @@ public sealed class GroundStep : GroundMotion
 
         (List<Row>, Answer?) Solve(out MotionFault? why)
         {
-            var all = ContactRows(state, bodies, spots, state.Time, state.Time, 0);
+            List<Row> all = [.. ContactRows(state, bodies, spots, state.Time, state.Time, 0), .. hit.Where(at => at >= points.Length).SelectMany(at => StopRows(StopOf(at), state, true))];
             var (matrix, own, other) = Answers(all, masses);
             var speeds = Speeds(all, start.Speeds);
-            int[] normals = [.. Enumerable.Range(0, all.Count).Where(row => all[row].IsNormal)];
+            int[] normals = [.. Enumerable.Range(0, all.Count).Where(row => all[row].Push is not null)];
             pushes = null;
             why = MotionFault.UnknownValue;
             // A shock that has no bounce needs none from the user.
             closing = -normals.Min(row => speeds[row]);
-            if (closing >= slow && normals.Any(row => points[all[row].Point!.Value].Bounce is null))
+            if (closing >= slow && normals.Any(row => all[row].Point is { } point && points[point].Bounce is null))
                 return (all, null);
-            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => points[all[row].Point!.Value].Bounce ?? 0)], Status, slow: slow);
+            pushes = GroundShock.Of(matrix, speeds, Pushes(all), [.. normals.Select(row => all[row].Point is { } point ? points[point].Bounce ?? 0 : 0)], Status, slow: slow);
             why = pushes is null ? MotionFault.NotSolved : null;
             return (all, pushes is null ? null : new(Changed(start.Speeds, pushes.All, own, other, all), pushes.Press, matrix, own, other));
         }
@@ -639,7 +642,7 @@ public sealed class GroundStep : GroundMotion
     }
 
     // One push: how it acts on the speeds of one group or of two, and the speed that it wants along its axis. A point has three rows: along the normal, and
-    // along two sides. Point and Axis are for a contact, Effort is the place of a friction or of an order in the state.
+    // along two sides. Point and Axis are for a contact, Effort is the place of a friction or of an order in the state (NoEffort: a stop).
     private sealed record Row(int Group, double[] Column, int OtherGroup, double[]? OtherColumn, double Target, Push? Push, double Start)
     {
         public int? Point { get; init; }
@@ -650,21 +653,45 @@ public sealed class GroundStep : GroundMotion
 
         public int Effort { get; init; }
 
+        // The speed that an order wants, also when the joint stands.
+        public double Wanted { get; init; }
+
         public bool IsNormal => Point is not null && Push is not null;
 
         public double Speed(double[][] speeds) => Dot(Column, speeds[Group]) + (OtherColumn is null ? 0 : Dot(OtherColumn, speeds[OtherGroup]));
     }
 
     // The speeds after the pushes, the pushes in N.s or N.m.s, the speed along each row for each push, and what each push does to its one or two groups.
-    private sealed record Answer(double[][] Speeds, double[] Pushes, double[,] Rows, double[][] Own, double[]?[] Other);
+    private sealed record Answer(double[][] Speeds, double[] Pushes, double[,] Rows, double[][] Own, double[]?[] Other)
+    {
+        // The part of the effort of each motor that its load gets.
+        public double[] Parts { get; init; } = [];
+    }
 
-    // The rows and the answer of a piece, from the machine at its middle.
+    // The rows and the answer of a piece, from the machine at its middle. The losses of each motor act in the way that agrees with the answer.
     private (List<Row> Rows, Answer? Answer) Solved(
         GroundState state, GroupState[] middle, List<Spot>[] spots, double end, double whole, out MotionFault? fault)
     {
+        var (ways, changes) = (FirstWays(state), new int[joints.Length]);
+        while (true)
+        {
+            var found = Solved(state, middle, spots, end, whole, Parts(ways), [.. ways.Select(way => way == Way.Held)], out fault);
+            if (found.Answer is null || HasChanged(ways, changes, state, found.Rows, found.Answer, end - state.Time) is not { } hasChanged)
+            {
+                fault ??= MotionFault.NotSolved;
+                return (found.Rows, null);
+            }
+            if (!hasChanged)
+                return found;
+        }
+    }
+
+    private (List<Row> Rows, Answer? Answer) Solved(
+        GroundState state, GroupState[] middle, List<Spot>[] spots, double end, double whole, double[] parts, bool[] stands, out MotionFault? fault)
+    {
         var size = end - state.Time;
         var bodies = Bodies(middle);
-        if (Masses(middle, bodies, size, out fault) is not { } masses)
+        if (Masses(middle, bodies, size, parts, out fault) is not { } masses)
             return ([], null);
 
         var free = new double[groups.Length][];
@@ -676,8 +703,9 @@ public sealed class GroundStep : GroundMotion
             var change = new double[speeds.Length];
             for (var joint = 0; joint < needed.Length; joint++)
                 change[joint] = linked.Moves[joint] ? -size * needed[joint].Effort : 0;
-            foreach (var joint in joints.Where(joint => joint.Group == i && joint.Motor is not null))
-                change[joint.Joint] += size * (Command(joint.Motor!) - joint.Motor!.Brake * speeds[joint.Joint]);
+            for (var line = 0; line < joints.Length; line++)
+                if (joints[line].Group == i)
+                    change[joints[line].Joint] += Impulse(line, parts[line], state, size);
             if (groups[i].IsFree)
             {
                 moment -= (middle[i].Base.Position - root.Position).Cross(force);
@@ -696,18 +724,18 @@ public sealed class GroundStep : GroundMotion
         for (var i = 0; i < joints.Length; i++)
         {
             var (group, joint, friction, motor, _) = joints[i];
-            var column = new double[state.Groups[group].Speeds.Length];
-            column[joint] = 1;
+            var (column, most) = (Column(i, 1, state), size * parts[i]);
             if (friction > 0)
-                rows.Add(new(group, column, 0, null, 0, new Push(PushKind.Bounded, size * friction), state.Efforts[2 * i] * size) { Effort = 2 * i });
+                rows.Add(new(group, column, 0, null, 0, new Push(PushKind.Bounded, most * friction), state.Efforts[2 * i] * most) { Effort = 2 * i });
             if (motor?.Order is { } order)
             {
                 // The speed that the program wants at the end, and what is missing at the start, closed in one whole step.
-                var target = order(end).Speed + (order(state.Time).Value - state.Groups[group].Values[joint]) / whole;
-                rows.Add(new(group, column, 0, null, target, new Push(PushKind.Bounded, size * motor.Stall), state.Efforts[2 * i + 1] * size) { Effort = 2 * i + 1 });
+                var wanted = order(end).Speed + motor.Closing(order(state.Time).Value - state.Groups[group].Values[joint], whole);
+                rows.Add(new(group, column, 0, null, stands[i] ? 0 : wanted, new Push(PushKind.Bounded, most * motor.Stall), state.Efforts[2 * i + 1] * most) { Effort = 2 * i + 1, Wanted = wanted });
             }
         }
-        return (rows, Push(rows, masses, free, Status, out fault));
+        rows.AddRange(Stops(state.Groups, true).SelectMany(stop => StopRows(stop, state, false)));
+        return (rows, Push(rows, masses, free, Status, out fault) is { } answer ? answer with { Parts = parts } : null);
     }
 
     private ForceRecord[] Outside(int group) => [.. pushes.Where(push => push.Group == group).Select(push => push.Force)];
@@ -767,8 +795,8 @@ public sealed class GroundStep : GroundMotion
         return [.. joined, .. Enumerable.Range(0, 6).Select(speed => LinkedParts.FreeColumn(speed, arm))];
     }
 
-    // The mass that each group feels, with the brake of its motors: it acts on the speed at the end of the step.
-    private SymmetricSolver[]? Masses(GroupState[] places, BodyMotion[][] bodies, double size, out MotionFault? fault)
+    // The mass that each group feels, with its rotors, the brake of its motors and its springs: they act on the speed at the end of the step.
+    private SymmetricSolver[]? Masses(GroupState[] places, BodyMotion[][] bodies, double size, double[] parts, out MotionFault? fault)
     {
         fault = null;
         var masses = new SymmetricSolver[groups.Length];
@@ -779,8 +807,9 @@ public sealed class GroundStep : GroundMotion
             for (var joint = 0; joint < linked.Moves.Count; joint++)
                 if (!linked.Moves[joint])
                     matrix[joint, joint] = 1;
-            foreach (var joint in joints.Where(joint => joint.Group == i && joint.Motor is not null))
-                matrix[joint.Joint, joint.Joint] += size * joint.Motor!.Brake;
+            for (var line = 0; line < joints.Length; line++)
+                if (joints[line] is var joint && joint.Group == i)
+                    matrix[joint.Joint, joint.Joint] += Mass(joint, parts[line], size);
             if (SymmetricSolver.Of(matrix) is not { } solver)
             {
                 fault = MotionFault.AlmostNoMass;
@@ -916,7 +945,8 @@ public sealed class GroundStep : GroundMotion
     private double[] GapSpeeds(double time, BodyMotion[][] bodies, Touching closed) =>
         [.. points.Select((_, i) => Open(i, time, bodies, closed) is { } place ? shapes.Speed(i, place, time, bodies) : 0)];
 
-    private double Kinetic(BodyMotion[][] bodies) => groups.Select((group, i) => group.Linked.Energy(bodies[i]).Kinetic).Sum();
+    private double Kinetic(BodyMotion[][] bodies, GroupState[] states) =>
+        groups.Select((group, i) => group.Linked.Energy(bodies[i]).Kinetic).Sum() + Rotors([.. states.Select(state => state.Speeds)]);
 
     // What the weight gave since the machine was at the origin, in J.
     private double Fall(BodyMotion[][] bodies) => groups.Select((group, i) => group.Linked.Fall(bodies[i])).Sum();
