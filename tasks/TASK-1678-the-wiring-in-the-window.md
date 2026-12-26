@@ -1,7 +1,7 @@
 ---
 id: 1678
 title: The wiring in the window
-status: Active
+status: Done
 phase: S5.8
 opened: 2026-12-26
 depends-on: [1670]
@@ -46,7 +46,7 @@ Row S5.8 of `docs/design/order.md`. The tool « Câbler » of the space « Assem
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.807
 
 ## Method
 
