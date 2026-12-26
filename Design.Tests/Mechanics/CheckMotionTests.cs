@@ -15,7 +15,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
 {
     private const double G = 9.81;
 
-    private static string Value(string key, string value, string unit, string? condition = null, string state = "sheet") => MotorRecordTests.Value(key, value, unit, condition, state);
+    private static string Value(string key, string value, string unit, string? condition = null, string state = "sheet", bool sides = true) => MotorRecordTests.Value(key, value, unit, condition, state, sides);
 
     // The values of a motor with no loss, whose sheet names each limit that it does not have as a large one.
     internal static string[] Motor(string stall, string speed, string speedUnit, string rated, string rotor = "0.000001", params string[] more) =>
@@ -162,6 +162,13 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
     [InlineData("0.02", "shortTorque 1 N.m,shortTime 10 s,protectionAmps 0.15 A,protectionAmpsTime 0.5 s", "refused", MotionCheck.TooMuchEffort)]
     [InlineData("0.2", "protectionPart 0.05 1,protectionTime 0.5 s", "refused", MotionCheck.TooMuchEffort)]
     [InlineData("0.2", "gearLimit 0.02 N.m", "refused", MotionCheck.TooMuchEffort)]
+    // The low side of a value of the sheet decides, also through a current or a part of the blocked effort: 0.4 N.m / 3 A x 0.22 A = 0.0293 N.m.
+    [InlineData("0.2", "ratedAmps 0.22/0.28/0.34 A", "depends", MotionCheck.TooMuchEffort)]
+    [InlineData("0.2", "ratedAmps 0.4 A,stallAmps 1/3/9 A", "depends", MotionCheck.TooMuchEffort)]
+    [InlineData("0.2", "ratedAmps 0.4 A,freeAmps 0.1/0.2/3 A", "not-verified", MotionCheck.NoEffortForCurrent)]
+    [InlineData("0.2", "protectionAmps 0.1/0.5/0.9 A", "depends", MotionCheck.TooMuchEffort)]
+    [InlineData("0.2", "protectionPart 0.03/0.2/0.3 1", "depends", MotionCheck.TooMuchEffort)]
+    [InlineData("0.2", "protectionAmps 0.15 A,protectionAmpsTime 0.5/5/9 s", "depends", MotionCheck.TooMuchEffort)]
     [InlineData("0.0306", "", "depends", MotionCheck.TooMuchEffort)]
     [InlineData("-", "", "not-verified", MotionCheck.NoRatedEffort)]
     [InlineData("0.2", "-play", "depends", MotionCheck.HasPlay)]
@@ -176,10 +183,46 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         var keys = lines.Split(',', StringSplitOptions.RemoveEmptyEntries);
         var more = keys.Where(key => key[0] != '-').Select(key => key.Split(' ')).ToList();
         string[] sheet = [.. Without(Motor("0.4", "750", "1/min", rated == "-" ? "1" : rated), [.. keys.Where(key => key[0] == '-').Select(key => key[1..]), .. more.Select(line => line[0]), .. rated == "-" ? ["ratedTorque"] : Array.Empty<string>()]),
-            .. more.Select(line => Value(line[0], line[1], line[2], state: line.Length > 3 ? line[3] : "sheet"))];
+            .. more.Select(line => Value(line[0], line[1].Split('/') is { Length: 3 } sides ? $"{sides[1]}\",\"low\":\"{sides[0]}\",\"high\":\"{sides[2]}" : line[1], line[2], line[0] is "stallAmps" or "freeAmps" ? "7.4 V" : null,
+                line.Length > 3 ? line[3] : "sheet", sides: !line[1].Contains('/', StringComparison.Ordinal)))];
         var carriage = await Build(sheet: sheet, gap: keys.Contains("-gap") ? null : 0.1);
         var line = Line(await Check(carriage.Project, carriage.Motion), "motor");
         Assert.Equal((word, reason), (Verdicts.Token(line.Verdict), line.Reason));
+    }
+
+    // Two pivots on one line turn in opposite ways. The far end of the bar comes back to its place, and between the two instants it goes through a body.
+    [Fact]
+    public async Task A_Contact_Between_Two_Equal_Places_Is_Seen()
+    {
+        var project = new MachineReaderTests.Project();
+        var rail = await project.Box((0, 0, 0), (20, 20, 20));
+        var hand = await project.Box((20, 6, 6), (4, 8, 8), "1");
+        var bar = await project.Box((24, 6, 7), (4, 300, 6), "1");
+        await project.Join(JointRecord.Fixed, rail, "-x", await project.Box((24, 280, -20.5), (4, 20, 20)));
+        var (one, two) = (await project.Join(JointRecord.Pivot, rail, "+x", hand), await project.Join(JointRecord.Pivot, hand, "+x", bar));
+        var motion = await project.Motion([rail], ("[{'do':'together','lines':[[{'do':'wait','for':'1'},{'do':'moveTo','axis':'joint:1','to':'9','unit':'deg','in':'3'}],"
+            + "[{'do':'moveTo','axis':'joint:2','to':'-4.5','unit':'deg','in':'3'}]]}]").Replace("joint:1", "joint:" + one, StringComparison.Ordinal).Replace("joint:2", "joint:" + two, StringComparison.Ordinal));
+        var contact = Line(await Check(project, motion), "contact");
+        Assert.Equal("refused", Verdicts.Token(contact.Verdict));
+        // By hand: the bar turns by -1.125 degrees at 1 s and at 2 s, and by -1.6875 degrees at 1.5 s. Its corner is then 1.7 mm below 0, and the body is 0.5 mm below 0.
+        Assert.InRange(Number(contact, "instant"), 1.1, 1.5);
+    }
+
+    [Fact]
+    public async Task A_Run_With_No_File_Says_That_Nobody_Kept_It()
+    {
+        var carriage = await Build(order: "[]");
+        var runs = carriage.Project.Session.Runs;
+        var (started, _) = await runs.Start(carriage.Project.Session, new CheckMotionQuery { MotionId = carriage.Motion });
+        var run = started!;
+        for (var look = 0; run.State != RunState.Done; look++)
+        {
+            Assert.True(look < 3000, $"The run stays {run.State}.");
+            await Task.Delay(5);
+            run = (await runs.Get(run.Id))!;
+        }
+
+        Assert.StartsWith(DiagnosticCodes.MotionResultNotSaved, run.NotSaved, StringComparison.Ordinal);
     }
 
     [Fact]

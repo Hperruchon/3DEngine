@@ -99,3 +99,6 @@ Self-review: I read the diff of each file. The read found that a stepper got the
 
 - 2026-12-26: opened on the branch `s3-6-motion`. A judge with the formulas of a slider compares the word of 250 random motors. Five planted faults on the word: the
   first tests did not see three of them (a play with no permitted gap, the friction, a supposed limit), so three new lines of a test hold them now.
+- 2026-12-26: the reviewer found two false words "good" and two small faults, and they are corrected. A limit from a current or a part of the blocked effort did not
+  use the low side of the sheet. The contact did not see a body between two places when two joints turn in opposite ways. The time of a protection now has its two sides.
+  A test reads `W-MOTION-RESULT-NOT-SAVED` in a run.

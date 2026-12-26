@@ -27,6 +27,7 @@ internal sealed class MotionCheck
     public const string NoInertiaValue = "the inertia of the rotor and the gear ratio are needed for the word";
     public const string NoRatedEffort = "the sheet does not say which effort the motor can give with no end";
     public const string NoCurve = "a stepper loses its place above its curve, and its sheet cannot give this curve yet";
+    public const string NoEffortForCurrent = "the free current of the motor can be as high as its blocked current, so nobody knows the effort of a current";
     public const string NearLimit = DiagnosticCodes.MotionNearLimit + ": the numbers are too near to a limit";
     public const string NoMotor = "no motor moves or holds this joint";
     public const string DoesNotFollow = "the motor does not follow its order";
@@ -442,14 +443,17 @@ internal sealed class MotionCheck
                 return (null, MechanicsWords.NoEfficiency);
             if (point.RotorInertia is null || point.GearRatio is null)
                 return (null, NoInertiaValue);
-            return point.HoldFriction is null || point.SlideFriction is null ? (null, NoFrictionValue) : (new Sheet(point, transmission), null);
+            if (point.HoldFriction is null || point.SlideFriction is null)
+                return (null, NoFrictionValue);
+            return !(Of(point.StallAmps, -1) > Of(point.FreeAmps, 1)) && (point.Limits.ContainsKey("ratedAmps") || point.Limits.ContainsKey("protectionAmps")) ? (null, NoEffortForCurrent)
+                : (new Sheet(point, transmission), null);
         }
     }
 
     // The values of a motor for one joint, at the shaft of the motor.
     private sealed class Sheet
     {
-        private readonly IReadOnlyList<(LowHigh Effort, bool PartOfStall, double Seconds)> limits;
+        private readonly IReadOnlyList<(LowHigh Effort, bool PartOfStall, LowHigh Seconds)> limits;
         private readonly ShortEffort? shortEffort;
 
         public Sheet(MotorPoint point, MachineTransmission? transmission)
@@ -464,23 +468,27 @@ internal sealed class MotionCheck
 
             // In N.m for each A. The free current gives no effort.
             var all = point.Limits;
-            var free = Of(point.FreeAmps, 0);
-            var forEachAmpere = Of(point.StallTorque, 0) / (Of(point.StallAmps, 0) - free);
-            LowHigh Effort(LowHigh current) => WithSpread(new(null, (Of(current, 0) - free) * forEachAmpere, null,
-                Weakest(current.State, Weakest(point.StallAmps.State, point.FreeAmps.State))));
+            LowHigh Effort(LowHigh current)
+            {
+                double At(double amperes, double torque, double stall, double free) => (Of(current, amperes) - Of(point.FreeAmps, free)) * Of(point.StallTorque, torque) / (Of(point.StallAmps, stall) - Of(point.FreeAmps, free));
+                double[] sides = [-1, 1];
+                return AtLeastSpread(At(0, 0, 0, 0), [.. from amperes in sides from torque in sides from stall in sides from free in sides select At(amperes, torque, stall, free)],
+                    Weakest(current.State, Weakest(point.StallAmps.State, point.FreeAmps.State)));
+            }
             var amperes = all.TryGetValue("ratedAmps", out var rated) ? Effort(rated) : null;
             var torque = point.RatedTorque is { } typed ? new LowHigh(Of(typed, -1), Of(typed, 0), Of(typed, 1), typed.State) : null;
             Rated = torque is null ? amperes : amperes is null ? torque
                 : new(Math.Min(torque.Low!.Value, amperes.Low!.Value), null, Math.Min(torque.High!.Value, amperes.High!.Value), Weakest(torque.State, amperes.State));
 
             // A limit with no time acts at once.
-            List<(LowHigh, bool, double)> found = [];
+            var atOnce = LowHigh.Exact(0);
+            List<(LowHigh, bool, LowHigh)> found = [];
             if (all.TryGetValue("gearLimit", out var gears))
-                found.Add((new(Of(gears, -1), Of(gears, 0), Of(gears, 1), gears.State), false, 0));
+                found.Add((new(Of(gears, -1), Of(gears, 0), Of(gears, 1), gears.State), false, atOnce));
             if (all.TryGetValue("protectionPart", out var part))
-                found.Add((part, true, all.TryGetValue("protectionTime", out var seconds) ? Of(seconds, -1) : 0));
+                found.Add((part, true, all.GetValueOrDefault("protectionTime") ?? atOnce));
             if (all.TryGetValue("protectionAmps", out var cut))
-                found.Add((Effort(cut), false, all.TryGetValue("protectionAmpsTime", out var seconds) ? Of(seconds, -1) : 0));
+                found.Add((Effort(cut), false, all.GetValueOrDefault("protectionAmpsTime") ?? atOnce));
             limits = found;
             if (all.TryGetValue("shortTorque", out var most) && all.TryGetValue("shortTime", out var time) && Weakest(most.State, time.State) > ValueState.Supposed)
                 shortEffort = new(Of(most, -1), Of(time, -1));
@@ -511,13 +519,18 @@ internal sealed class MotionCheck
 
         public double RatedAtJoint => (Rated is null ? 1 : Of(Rated, 0)) / Math.Abs(Ratio);
 
-        // The word for the efforts in time. The protection that cuts at a part of the blocked effort has the blocked effort of the run.
+        // The word for the efforts in time. A protection cuts after a time that has two sides: a motor that only its low side refuses is not refused.
         public Verdict TimeWord(MotorLoad load, double stall)
+            => TimeWord(load, stall, -1) is var first && first == Verdict.Refused && TimeWord(load, stall, 1) != Verdict.Refused ? Verdict.Depends : first;
+
+        // The protection that cuts at a part of the blocked effort has the blocked effort of the run.
+        private Verdict TimeWord(MotorLoad load, double stall, double seconds)
         {
             var gear = new Transmission(Ratio);
             var forShort = shortEffort is { } effort ? effort with { Effort = effort.Effort / Math.Abs(Ratio) } : (ShortEffort?)null;
-            var timed = limits.Select(limit => gear.AtJoint(new TimedLimit(limit.PartOfStall ? WithSpread(new(null, Of(limit.Effort, 0) * Of(Stall, stall), null, Weakest(limit.Effort.State, Stall.State)))
-                : limit.Effort, limit.Seconds))).ToList();
+            var timed = limits.Select(limit => gear.AtJoint(new TimedLimit(limit.PartOfStall
+                ? AtLeastSpread(Of(limit.Effort, 0) * Of(Stall, stall), [Of(limit.Effort, -1) * Of(Stall, stall), Of(limit.Effort, 1) * Of(Stall, stall)], Weakest(limit.Effort.State, Stall.State))
+                : limit.Effort, Of(limit.Seconds, seconds)))).ToList();
             // A limit with no time is for the highest effort, also when it is there for one instant.
             Verdict[] words = [EffortInTime.Word(load.Efforts, load.Status, Rated is null ? null : gear.AtJoint(Rated), [.. timed.Where(limit => limit.Seconds > 0)], false, forShort),
                 .. timed.Where(limit => !(limit.Seconds > 0)).Select(limit => EffortInTime.Word(load.Efforts, load.Status, limit.Effort, [], true))];
@@ -529,6 +542,10 @@ internal sealed class MotionCheck
         // The sides of the sheet, or the usual spread. The state stays: a supposed value stays supposed.
         private static LowHigh WithSpread(LowHigh value) => IsRange(value) ? value
             : new((1 - Spread) * Of(value, 0), Of(value, 0), (1 + Spread) * Of(value, 0), value.State);
+
+        // An effort that comes from other lines of the sheet: the sides that these lines give, and at least the usual spread.
+        private static LowHigh AtLeastSpread(double middle, double[] sides, ValueState state)
+            => new(sides.Append((1 - Spread) * middle).Append((1 + Spread) * middle).Min(), middle, sides.Append((1 - Spread) * middle).Append((1 + Spread) * middle).Max(), state);
 
         // The product keeps an absent side absent.
         private static LowHigh Product(LowHigh one, LowHigh two) => one.Times(two);

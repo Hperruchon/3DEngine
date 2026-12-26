@@ -41,12 +41,14 @@ motion. `docs/design/sheets/pieces-reliees.md`, section 4, gives the words. This
    that is refused at a known place.
 3. **The word of a motor.** The motor runs with each value at its low side and at its high side, and with each corner of these sides: mass, spring, blocked effort, free speed, friction, rotor and the two efficiencies.
    Its other joints do what their orders say. One run fails and one does not: "depends", with the name of the value that decides. A sheet with no side of the
-   effort and the speed gets a spread of 10 %. More than ten values with two sides give "not verified". The effort for each time and the place that the
+   effort and the speed gets a spread of 10 %. A limit that comes from a current, or from a part of the blocked effort, uses each side that the
+   sheet writes, and at least 10 %. The time of a protection has its two sides too. More than ten values with two sides give "not verified". The effort for each time and the place that the
    motor follows must both be good. A joint that only holds uses the permitted gap at each instant.
 4. **What is "not verified".** A motor that moves another joint through a transmission, a stepper (its sheet cannot hold a curve yet), a sheet with no rated effort, no friction, no
-   rotor or no gear ratio, a slider with no transmission, and a sheet with several voltages when the caller gives none. A play that nobody knows, or that is not below the
+   rotor or no gear ratio, a free current that can be as high as the blocked current, a slider with no transmission, and a sheet with several voltages when the caller gives none. A play that nobody knows, or that is not below the
    permitted gap, gives "depends".
-5. **The contact.** The places come from the orders. Between two places, a corner of a moving body moves at most 1 mm and a pivot turns at most 10 degrees.
+5. **The contact.** The places come from the orders. Between two places, the way of a corner of a moving body is at most 1 mm long and a pivot turns at most 10 degrees.
+   The way is the sum of the parts of each joint, because two joints can bring a corner back to its place.
    `CheckPoses` gives the class of each pair, and an overlap is "refused" with its place and its instant. A motion has at most 400 places and 100,000 pieces of shape in this check. Above it,
    the line is "not verified" and says how many places it read. The same is true when it stops early.
 6. **The kept answer.** The key has the machine, the orders, the voltage, the pairs, and the shape and the place of each body. When the file is not written, the run says so with `W-MOTION-RESULT-NOT-SAVED`.

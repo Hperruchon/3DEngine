@@ -14,8 +14,9 @@ namespace Design.Core.Mechanics;
 
 // ADR-0815 item 5 (row S3.6, TASK-1640; docs/design/sheets/pieces-reliees.md, section 4): if a body passes through another one at the places of the orders.
 //
-// The places come from the orders, and CheckPoses gives the class of each pair. Between two places that follow each other, a corner of the box of a moving body moves at most 1 mm
-// and a pivot turns at most 10 degrees. The first part runs in the section of the session, because it copies each shape at each place.
+// The places come from the orders, and CheckPoses gives the class of each pair. Between two places that follow each other, the way of a corner of the box of a moving body is at most
+// 1 mm long and a pivot turns at most 10 degrees. The way counts, not its two ends: two joints can bring a corner back to its place.
+// The first part runs in the section of the session, because it copies each shape at each place.
 internal sealed class MotionContact
 {
     public const string Line = "contact";
@@ -64,20 +65,20 @@ internal sealed class MotionContact
             joints.Add((reading.Joints[place].JointId!.Value, place, reading.Joints[place].Link.Kind, order));
 
         var bodies = document.Bodies.ToDictionary(body => body.Handle.Id);
-        var moving = new Dictionary<Guid, (BodyPlacement Now, Vector3D[] Corners)>();
+        var moving = new List<(Guid Id, BodyPlacement Now, Vector3D[] Corners, List<int> Joints)>();
         var pieces = 1L;
         foreach (var body in reading.Bodies.Where(body => body.Moves))
         {
             if (MachineReach.BoxOf(document, backend, bodies[body.Id]) is not { } box)
                 return ShapeNotKnown;
             pieces += CheckInterferenceQueryHandler.Prepare(document, backend, bodies[body.Id]).Part!.Pieces;
-            moving.Add(body.Id, (Placements.Of(bodies[body.Id]), [.. Enumerable.Range(0, 8).Select(corner => new Vector3D(
-                ((corner & 1) == 0 ? box.Low : box.High).X, ((corner & 2) == 0 ? box.Low : box.High).Y, ((corner & 4) == 0 ? box.Low : box.High).Z) * 1000)]));
+            moving.Add((body.Id, Placements.Of(bodies[body.Id]), [.. Enumerable.Range(0, 8).Select(corner => new Vector3D(
+                ((corner & 1) == 0 ? box.Low : box.High).X, ((corner & 2) == 0 ? box.Low : box.High).Y, ((corner & 4) == 0 ? box.Low : box.High).Z) * 1000)], JointsOf(body.Id)));
         }
 
         var most = Math.Clamp(MostPieces / pieces, 1, MostPlaces);
 
-        // Each time with the corners of the moving bodies and the values of the joints.
+        // Each time with the values of the joints and, for each corner of a moving body, how far one unit of each joint moves it.
         var (count, last) = (0, At(0));
         if (last.Fault is not null)
             return last.Fault;
@@ -142,19 +143,62 @@ internal sealed class MotionContact
             var placed = CheckPosesQueryHandler.Place(document, read[0]);
             if (reading.Held.Any(id => placed.TryGetValue(id, out var place) && Difference(Placements.Of(bodies[id]), place) > SamePlace))
                 return new(time, pose, values, [], HeldMoves);
-            return new(time, pose, values, [.. moving.SelectMany(body => placed.TryGetValue(body.Key, out var place)
-                ? body.Value.Corners.Select(corner => To(place, From(body.Value.Now, corner))) : body.Value.Corners)], null);
+            return new(time, pose, values, [.. from body in moving from corner in body.Corners select Levers(placed, body.Joints, Moved(placed, body.Id, corner))], null);
         }
 
+        // The point goes with the body, in mm.
+        Vector3D Moved(IReadOnlyDictionary<Guid, BodyPlacement> placed, Guid body, Vector3D point) => placed.TryGetValue(body, out var place) ? To(place, From(Placements.Of(bodies[body]), point)) : point;
+
+        // In mm for each rad, or for each m. A pivot moves a corner by its distance to the axis.
+        (int Joint, double Lever)[] Levers(IReadOnlyDictionary<Guid, BodyPlacement> placed, List<int> chain, Vector3D corner)
+        {
+            var levers = new (int, double)[chain.Count];
+            for (var at = 0; at < chain.Count; at++)
+            {
+                var link = reading.Joints[joints[chain[at]].Place].Link;
+                if (link.Kind != JointKind.Pivot)
+                {
+                    levers[at] = (chain[at], 1000);
+                    continue;
+                }
+
+                var (body, start) = (reading.Bodies[link.Parent - 1].Id, link.InParent.Position * 1000);
+                var (from, to) = (Moved(placed, body, start), Moved(placed, body, start + link.InParent.Turn * new Vector3D(0, 0, 1)));
+                levers[at] = (chain[at], (corner - from).Cross(to - from).Length());
+            }
+
+            return levers;
+        }
+
+        // The joints with an order between a body and the held one. In the walk of the reader, the joint n brings the body n + 1.
+        List<int> JointsOf(Guid body)
+        {
+            List<int> chain = [];
+            for (var part = reading.Bodies.ToList().FindIndex(item => item.Id == body) + 1; part > 0;)
+            {
+                var link = reading.Joints[part - 1].Link;
+                if (joints.FindIndex(joint => joint.Place == part - 1) is var index and >= 0)
+                    chain.Add(index);
+                part = link.Child == part ? link.Parent : link.Child;
+            }
+
+            return chain;
+        }
+
+        // Each joint goes one way between two instants of the orders, so the way of a corner is at most the sum of its parts. During this way, the corner comes nearer to an axis or goes
+        // away from it by no more than the way itself: the turns take this from the 1 mm.
         bool IsNear(Moment one, Moment two)
-            => joints.Select((joint, index) => Math.Abs(one.Values[index] - two.Values[index]) <= (joint.Kind == JointKind.Pivot ? Turn : Step / 1000)).All(near => near)
-                && one.Corners.Zip(two.Corners).All(pair => (pair.Second - pair.First).Length() <= Step);
+        {
+            double Change(int joint) => Math.Abs(one.Values[joint] - two.Values[joint]);
+            return Enumerable.Range(0, joints.Count).All(joint => joints[joint].Kind != JointKind.Pivot || Change(joint) <= Turn)
+                && one.Levers.All(corner => corner.Sum(item => Change(item.Joint) * item.Lever) <= Step * (1 - corner.Sum(item => joints[item.Joint].Kind == JointKind.Pivot ? Change(item.Joint) : 0)));
+        }
     }
 
     // The places of the whole motion. The ones above the limit are not checked.
     public int Total { get; private set; }
 
-    private sealed record Moment(double Time, string Pose, double[] Values, Vector3D[] Corners, string? Fault);
+    private sealed record Moment(double Time, string Pose, double[] Values, (int Joint, double Lever)[][] Levers, string? Fault);
 
     // The word of the check. A place that the check does not read gives no "good", and a contact in a place that it reads is a contact.
     public ResultLine Check(Action<double> tell, CancellationToken stop)
