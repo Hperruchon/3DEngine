@@ -42,7 +42,7 @@ internal static class WalkCard
         (run.Step ?? run.Slip) is { } slip ? BendingCard.With(texts.Get("walk.kept-slip"), Up(slip, 10)) : null,
         run.Tilt is { } tilt ? BendingCard.With(texts.Get("walk.kept-tilt"), Up(tilt, 10)) : null,
         run.Motor is { } motor ? BendingCard.With(texts.Get("walk.kept-motor"), Up(motor * 100, 1)) : null,
-        run.Falls is { } falls ? BendingCard.With(texts.Get("walk.kept-falls"), falls) : null,
+        run.Risk is { } risk ? BendingCard.With(texts.Get("walk.kept-risk"), Up(risk, 1)) : null,
     }.OfType<string>());
 
     // The friction that the motion needs, or null.

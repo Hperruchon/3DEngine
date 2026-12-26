@@ -23,6 +23,7 @@ writes:
     - Client.App.Tests/**
     - Design.Tests/Mechanics/**
     - eng/test-floor.txt
+    - eng/quick-check/slow-tests.txt
   forbid:
     - Design.Contracts/**
     - Design.Tests/Mechanics/Cases/**
@@ -51,4 +52,4 @@ The card gives the distance, the slip, the tilt, the motor margin, the count of 
 
 ## Progress
 
-- 2026-12-26: Opened.
+- 2026-12-26: The calculation gives the places and the feet of its middle run. The window plays them, and the card has the numbers and two kept runs.

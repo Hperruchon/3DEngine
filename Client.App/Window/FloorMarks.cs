@@ -17,7 +17,7 @@ internal sealed class FloorMarks
 
     private readonly List<(Vector2 A, Vector2 B)> _edge = [], _outline = [], _arrows = [];
     private readonly List<(Vector2 At, bool Touches)> _feet = [];
-    private readonly List<(Vector2 At, string Text)> _slips = [];
+    private readonly List<(Vector2 At, string Text, bool Over)> _slips = [];
     private (Vector2 At, bool Inside)? _centre;
 
     // The marks of the last frame, for a test.
@@ -41,9 +41,15 @@ internal sealed class FloorMarks
             _feet.Add((at, foot.Touches));
             if (!foot.Touches || foot.Slip < Seen)
                 continue;
-            _slips.Add((at, WindowTexts.Say("walk.mark", WindowTexts.Number(foot.Slip.ToString("0", System.Globalization.CultureInfo.InvariantCulture)))));
+            // The text is on the other side of the arrow.
+            var isOver = false;
             if (foot.Slide.Length() > 0.1 && PixelOf(Of(foot.At + foot.Slide * (20 / foot.Slide.Length())), up, camera, width, height) is { } end && Vector2.Distance(at, end) > 1f)
+            {
                 Arrow(at, end);
+                isOver = end.Y > at.Y;
+            }
+
+            _slips.Add((at, WindowTexts.Say("walk.mark", WindowTexts.Number(foot.Slip.ToString("0", System.Globalization.CultureInfo.InvariantCulture))), isOver));
         }
 
         Drawn = (0, 0, _feet.Count, _arrows.Count / 3, null);
@@ -135,10 +141,10 @@ internal sealed class FloorMarks
 
         foreach (var (a, b) in _arrows)
             Theme.Cased(list, a, b, Theme.Accent, 2f);
-        foreach (var (at, text) in _slips)
+        foreach (var (at, text, isOver) in _slips)
         {
             var size = ImGui.CalcTextSize(text);
-            var from = at + new Vector2(-size.X / 2f, Foot + 4f);
+            var from = at + new Vector2(-size.X / 2f, isOver ? -Foot - 4f - size.Y : Foot + 4f);
             list.AddRectFilled(from - new Vector2(4f, 1f), from + size + new Vector2(4f, 1f), Theme.Bar | 0xFF000000, 4f);
             list.AddText(from, Theme.BarText, text);
         }

@@ -64,7 +64,7 @@ public sealed class WalkTests
         Assert.Equal(new Vector3(10, 0, 0), WalkPlay.Poses(motion, 9)[body].Shift);
     });
 
-    // The block slides down its slope: the first press asks, the next one plays the calculated motion with its marks. Two kept runs stay for the comparison. The project does not change.
+    // The block slides down its slope: « Jouer » asks, and then the bar shows the calculated motion with its marks. Two kept runs stay for the comparison. The project does not change.
     [Theory]
     [MemberData(nameof(Sizes))]
     public void The_Window_Plays_The_Walk_And_Keeps_Two_Runs(uint width, uint height, bool phone) => TestLanguage.In("fr", () => Play(width, height, phone, null));
@@ -86,17 +86,17 @@ public sealed class WalkTests
         pieces.PlayBar.Rewind();
         Settle(screen);
         var card = screen.Motion.Card!;
-        Assert.StartsWith("Se déplace de 1", card.Rows[0].Text);
+        Assert.StartsWith("Se déplace de 5", card.Rows[0].Text);
         Assert.Contains("Le moteur le plus chargé donne", card.Rows[0].Text);
         Look("answer");
+        Assert.False(MotionCardTests.Crosses(screen.Ui.ItemRectangle(nameof(AnswerCard))!.Value, screen.Around(block)), $"{width}: the card {screen.Ui.ItemRectangle(nameof(AnswerCard))} hides the block {screen.Around(block)}.");
 
-        Press(screen, PlayBar.RunItem);
-        for (var i = 0; i < 400 && pieces.PlayBar.Time < 0.12; i++)
-            screen.Frame();
-        Assert.InRange(pieces.PlayBar.Time, 0.12, 0.2);
+        var rail = screen.Ui.ItemRectangle(PlayBar.RailItem)!.Value;
+        screen.Tap(new Vector2(rail.X + ((rail.Z - rail.X) * 0.7f), (rail.Y + rail.W) / 2f));
+        Settle(screen);
+        Assert.InRange(pieces.PlayBar.Time, 0.06, 0.08);
         Assert.Equal((1, 1, 0), (pieces.FloorMarks.Drawn.Feet, pieces.FloorMarks.Drawn.Arrows, pieces.FloorMarks.Played.InAir));
         Assert.Single(pieces.FloorMarks.Played.Slips);
-        pieces.PlayBar.Run();
         Look("plays");
         Assert.Equal(steps, screen.Log().Count);
 
@@ -104,8 +104,17 @@ public sealed class WalkTests
         Change(0.4);
         Keep("Garder l’essai", 2);
         Look("kept");
+        // One size is enough for the third run.
+        if (width != 384 || device is not null)
+            return;
         Change(0.42);
         Keep("Garder, à la place du plus ancien", 2);
+
+        // The two runs are files beside the project, so they are there after an open.
+        var folder = Directory.CreateTempSubdirectory("walk-").FullName;
+        screen.Session.Results.MoveTo(folder);
+        Assert.Equal(2, Directory.GetFiles(folder, "trial-*.json").Select(file => ResultText.Read(File.ReadAllBytes(file))).Count(result => result is not null && WalkCard.Has(result.Answer)));
+        Directory.Delete(folder, recursive: true);
 
         void Change(double lean)
         {
@@ -162,7 +171,7 @@ public sealed class WalkTests
         var motion = new AddMotionCommand
         {
             MotionName = "Marche", HeldBodyIds = "", WeightX = 0.41, WeightY = 0, WeightZ = -1, AllowedGap = 1, AllowedTurn = "1",
-            Orders = $$"""[{"do":"moveTo","axis":"joint:{{pivot}}","to":"5","unit":"deg","in":"0.2"}]""",
+            Orders = $$"""[{"do":"moveTo","axis":"joint:{{pivot}}","to":"3","unit":"deg","in":"0.1"}]""",
         };
         orders = new SetMotionCommand
         {

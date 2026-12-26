@@ -53,7 +53,7 @@ The others have no row. Only the agent and the old projects use them: `Rotate`, 
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
 
 The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and the label « demandé » says so.
-« Jouer » also asks `CheckMotion` for its word and shows it on the card (S3.9). The card has no curve, and the window does not play the calculated motion beside the asked one: the calculation keeps no point of them. The kept answer replaces the query `GetMotionResult`.
+« Jouer » also asks `CheckMotion` for its word and shows it on the card (S3.9). The card has no curve. On a floor, the window plays the calculated motion with the marks of the feet, and the asked one before the calculation ends (S7.15). It is one run with the middle of each value, and a kept answer does not have it. In the air, the window plays only the asked motion. The kept answer replaces the query `GetMotionResult`.
 The card gives no voltage to the check, so the motors take the one of their circuit. A change of the project makes the answer old, and only « Jouer » calculates again.
 It makes one motion for a project that has none. It shows and changes each other motion of the agent, and it makes, names and copies none.
 A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).
