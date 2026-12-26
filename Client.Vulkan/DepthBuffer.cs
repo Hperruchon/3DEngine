@@ -16,7 +16,8 @@ public sealed unsafe class DepthBuffer : IDisposable
     private readonly VkImage _image;
     private readonly VkDeviceMemory _memory;
 
-    public DepthBuffer(GraphicsDevice device, VkExtent2D extent)
+    // sampled: a shader reads the depths after the pass, for the shadow of the sun (ADR-0838).
+    public DepthBuffer(GraphicsDevice device, VkExtent2D extent, bool sampled = false)
     {
         _device = device;
 
@@ -29,7 +30,7 @@ public sealed unsafe class DepthBuffer : IDisposable
             arrayLayers = 1,
             samples = VkSampleCountFlags.Count1,
             tiling = VkImageTiling.Optimal,
-            usage = VkImageUsageFlags.DepthStencilAttachment,
+            usage = VkImageUsageFlags.DepthStencilAttachment | (sampled ? VkImageUsageFlags.Sampled : VkImageUsageFlags.None),
             sharingMode = VkSharingMode.Exclusive,
             initialLayout = VkImageLayout.Undefined,
         };

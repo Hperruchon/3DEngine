@@ -294,6 +294,6 @@ internal sealed class PowerIsland
         var (area, core, outer) = (sheet.Number("coreMm2").Low, sheet.Number("coreDiameter").Low, sheet.Number("outerDiameter").Low);
         WireKind? kind = ohm.High is { } perMetre && area is { } mm2 && core is { } inside && outer is { } outside ? new(perMetre, mm2, inside, outside) : null;
         var wires = record.CableId is { } cable ? WiringResults.Wires(document, cable).Count : 1;
-        return new(kind, ohm, ElectricSheet.Real(record.LengthMillimetres) / 1000, Math.Max(2, wires), sheet.Number("insulationCelsius").Low);
+        return new(kind, ohm, WirePlan.LengthOf(document, record) / 1000, Math.Max(2, wires), sheet.Number("insulationCelsius").Low);
     }
 }

@@ -43,8 +43,8 @@ public sealed unsafe class RenderPipeline : IDisposable
     private readonly GraphicsDevice _device;
     private readonly bool _tinted;
 
-    public RenderPipeline(GraphicsDevice device, VkRenderPass renderPass, string vertexShader, string fragmentShader, bool highlight = false, bool depthOnly = false)
-        : this(device, renderPass, vertexShader, fragmentShader, highlight, depthOnly, fail: null)
+    public RenderPipeline(GraphicsDevice device, VkRenderPass renderPass, string vertexShader, string? fragmentShader, bool highlight = false, bool depthOnly = false, VkDescriptorSetLayout light = default)
+        : this(device, renderPass, vertexShader, fragmentShader, highlight, depthOnly, fail: null, light)
     {
     }
 
@@ -52,7 +52,9 @@ public sealed unsafe class RenderPipeline : IDisposable
     // and a pipeline that fails frees its layout, so a failed start frees each object that it made. Until TASK-0473 a failed
     // module leaked the other module, and a failed pipeline leaked the layout. A test gives fail, which runs before each object
     // ("vertex", "fragment", "layout", "pipeline") and can throw there.
-    internal RenderPipeline(GraphicsDevice device, VkRenderPass renderPass, string vertexShader, string fragmentShader, bool highlight, bool depthOnly, Action<string>? fail)
+    // ADR-0838 (row B7.12): with no fragment shader the pipeline draws the depths that the sun sees: its pass has no colour, and an
+    // open mesh of a section casts from both sides. light is the layout of the set that sun.frag reads.
+    internal RenderPipeline(GraphicsDevice device, VkRenderPass renderPass, string vertexShader, string? fragmentShader, bool highlight, bool depthOnly, Action<string>? fail, VkDescriptorSetLayout light = default)
     {
         _device = device;
         _tinted = highlight;
@@ -65,11 +67,12 @@ public sealed unsafe class RenderPipeline : IDisposable
             fail?.Invoke("vertex");
             vertex = device.CreateShaderModule(ShaderLibrary.Load(vertexShader));
             fail?.Invoke("fragment");
-            fragment = device.CreateShaderModule(ShaderLibrary.Load(fragmentShader));
+            if (fragmentShader is not null)
+                fragment = device.CreateShaderModule(ShaderLibrary.Load(fragmentShader));
             VkPushConstantRange* pushConstants = stackalloc VkPushConstantRange[2];
             pushConstants[0] = new() { stageFlags = VkShaderStageFlags.Vertex, offset = 0, size = PushConstantSize };
             pushConstants[1] = new() { stageFlags = VkShaderStageFlags.Fragment, offset = TintOffset, size = TintSize };
-            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = highlight ? 2u : 1u, pPushConstantRanges = pushConstants };
+            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = highlight ? 2u : 1u, pPushConstantRanges = pushConstants, setLayoutCount = light.IsNull ? 0u : 1u, pSetLayouts = &light };
             fail?.Invoke("layout");
             device.DeviceApi.vkCreatePipelineLayout(&layoutInfo, null, out VkPipelineLayout layout).CheckResult();
             Layout = layout;
@@ -94,7 +97,7 @@ public sealed unsafe class RenderPipeline : IDisposable
                 VkPipelineRasterizationStateCreateInfo rasterization = new()
                 {
                     polygonMode = VkPolygonMode.Fill,
-                    cullMode = CullMode,
+                    cullMode = fragmentShader is null ? VkCullModeFlags.None : CullMode,
                     frontFace = FrontFace,
                     lineWidth = 1.0f,
                 };
@@ -118,13 +121,13 @@ public sealed unsafe class RenderPipeline : IDisposable
                         colorWriteMask = VkColorComponentFlags.All,
                     }
                     : new() { colorWriteMask = depthOnly ? VkColorComponentFlags.None : VkColorComponentFlags.All };
-                VkPipelineColorBlendStateCreateInfo colorBlend = new() { attachmentCount = 1, pAttachments = &blendAttachment };
+                VkPipelineColorBlendStateCreateInfo colorBlend = new() { attachmentCount = fragmentShader is null ? 0u : 1u, pAttachments = &blendAttachment };
                 VkDynamicState* dynamicStates = stackalloc VkDynamicState[] { VkDynamicState.Viewport, VkDynamicState.Scissor };
                 VkPipelineDynamicStateCreateInfo dynamicState = new() { dynamicStateCount = 2, pDynamicStates = dynamicStates };
 
                 VkGraphicsPipelineCreateInfo pipelineInfo = new()
                 {
-                    stageCount = 2,
+                    stageCount = fragmentShader is null ? 1u : 2u,
                     pStages = stages,
                     pVertexInputState = &vertexInput,
                     pInputAssemblyState = &inputAssembly,

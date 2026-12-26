@@ -31,4 +31,16 @@ internal static class GroundPixels
         var index = ((row * width) + column) * 4;
         return Math.Abs(rgba[index] - r) <= tolerance && Math.Abs(rgba[index + 1] - g) <= tolerance && Math.Abs(rgba[index + 2] - b) <= tolerance;
     }
+
+    // ADR-0838 (row B7.12): true when the pixel is the ground there, or the floor over it: from the ground to the floor in the
+    // sun, or to the floor in the shadow. Each body is lighter than that.
+    internal static bool IsGroundOrFloor(byte[] rgba, int column, int row, int width, int height)
+    {
+        var ground = At(column, row, width, height);
+        var index = ((row * width) + column) * 4;
+        bool Between(int channel, byte ground, byte lit, byte shade)
+            => rgba[index + channel] >= Math.Min(ground, shade) - 1 && rgba[index + channel] <= Math.Max(ground, lit) + 1;
+        return Between(0, ground.R, Theme.FloorLit.R, Theme.FloorShade.R) && Between(1, ground.G, Theme.FloorLit.G, Theme.FloorShade.G)
+            && Between(2, ground.B, Theme.FloorLit.B, Theme.FloorShade.B);
+    }
 }

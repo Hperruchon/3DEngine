@@ -228,6 +228,9 @@ refused, or an answer does not have its shape, the test fails.
   as "1-3, 2-2, 3-1". `SetConnection` replaces each value, so give all of them. `ConfirmPinOrder` is for a person who looked at the plug: do not call it for a person who did not look.
   `SetElectricConditions` takes `ambientCelsius` and `wantedMinutes`. Then read `CheckElectric`: each line has a `kind`, a `verdict`, and the missing inputs. Never say "good" when the word is
   "not-verified": say what is missing (ADR-0813).
+- **Draw the path of a wire.** `SetWirePath` takes `connectionIds` (one id, or more with commas) and `points`, as "bodyId:x:y:z:clamp|bodyId:x:y:z:clamp", in the frame of each body. `GetWirePaths` gives
+  the length to cut. `CheckElectric` then takes this length (ADR-0834).
+  `CheckWirePath` takes `wirePathId` and says if the wire is free. Start and end the line in the two plugs, and go straight out of each one. `wire-then-plug` has the same meaning as in the next item.
 - **Ask if a plug can leave, and if a box is too warm.** Write `plugX`, `plugY`, `plugZ`, `plugOut`, `plugUp`, `plugLength`, `plugWidth` and `plugHeight` in the connector of the sheet, only from the maker or from a
   measurement. `CheckPlugAccess` takes `componentId`, `connectorId`, `holeDiameter` and `awayBodyIds` (the lid, for example). `wire-then-plug` means: the wires go in the hole first, then a person mounts the plug.
   `CheckBoxHeat` takes `bodyIds` (the box and its lid) and `watts`. For the wires in the box, put its air in `SetElectricConditions` and read `CheckElectric` again. The space for the hand is not in the answer: say it (ADR-0828).

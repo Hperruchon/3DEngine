@@ -4,7 +4,7 @@ using Design.Values;
 
 namespace Design.Core.Exact;
 
-// The walls of a box with one space in it, for its heat (ADR-0828 items 6 and 7). Walls in mm, areas in mm2. IsClosed: each of the six sides has an inside face, and nothing goes through its outside face.
+// The walls of a box with one space in it, for its heat (ADR-0828 items 6 and 7). Walls in mm, areas in mm2. SmallArea has the faces of the space, without the one against the table, and LargeArea has each outside face. IsClosed: each of the six sides has an inside face, and nothing goes through its outside face.
 internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallArea, double LargeArea, bool IsClosed)
 {
     // A round edge or a hole takes a part of a side. A side with less than this part of its rectangle does not count, and two of them are not a box.
@@ -46,18 +46,32 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
         var counted = sides.Where(side => side.Outside >= Covered * side.Rectangle && side.HasInside).ToList();
         if (counted.Count < 5 || !IsOneSpace(solid, axes, spans, sides, ct))
             return null;
-        // The largest side is against the table. The bosses and the ribs of the outside make the large area larger.
+        // The heat goes straight through the walls behind the faces of the space, at least. The part of a side that is not there takes no heat, and the largest side is against the table.
+        var inside = Space(spans, sides);
+        List<double> faces = [.. Enumerable.Range(0, 6).Where(i => counted.Contains(sides[i])).Select(i => Math.Max(0, Across(inside, i) - (sides[i].Rectangle - sides[i].Outside)))];
+        // The bosses and the ribs of the outside make the large area larger.
         var whole = sides.Sum(side => side.Rectangle);
         var isPlain = sides.All(side => side.Outside >= side.Rectangle * (1 - 1e-6));
-        return new(counted.Min(side => side.Near), counted.Max(side => side.Far), counted.Sum(side => side.Outside) - counted.Max(side => side.Outside),
+        return new(counted.Min(side => side.Near), counted.Max(side => side.Far), faces.Sum() - faces.Max(),
             isPlain ? whole : Math.Max(whole, LengthTolerance.Area(solid.Polygons)), isPlain && counted.Count == 6);
+    }
+
+    // The two ends of the space on each axis, from the deepest inside faces.
+    private static List<(double Low, double High)> Space(List<(double Low, double High)> spans, List<Side> sides)
+        => [.. spans.Select((span, i) => (span.Low + sides[(2 * i) + 1].Far, span.High - sides[2 * i].Far))];
+
+    // The area of the space at one side.
+    private static double Across(List<(double Low, double High)> inside, int side)
+    {
+        var (a, b) = (inside[((side / 2) + 1) % 3], inside[((side / 2) + 2) % 3]);
+        return (a.High - a.Low) * (b.High - b.Low);
     }
 
     private static bool IsOneSpace(KernelSolid solid, List<(double X, double Y, double Z)> axes, List<(double Low, double High)> spans, List<Side> sides, CancellationToken ct)
     {
-        List<(double Low, double High)> inside = [.. spans.Select((span, i) => (span.Low + sides[(2 * i) + 1].Far, span.High - sides[2 * i].Far))];
+        var inside = Space(spans, sides);
         List<double> lengths = [.. inside.Select(span => span.High - span.Low)];
-        if (lengths.Any(length => length <= FitTable.OnLimit) || sides.Exists(side => side.HasPocket) || Enumerable.Range(0, 6).Any(side => sides[side].Second > InsideMost * lengths[((side / 2) + 1) % 3] * lengths[((side / 2) + 2) % 3]))
+        if (lengths.Any(length => length <= FitTable.OnLimit) || sides.Exists(side => side.HasPocket) || Enumerable.Range(0, 6).Any(side => sides[side].Second > InsideMost * Across(inside, side)))
             return false;
         var free = lengths.Select(length => Rational.FromDouble(length - (2 * Math.Min(NearWall, length / 4)))).ToList();
         var centre = inside.Select(span => (span.Low + span.High) / 2).ToList();

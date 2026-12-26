@@ -63,6 +63,15 @@ internal sealed class PlugPlace
         return (Start + way).ToDoubles();
     }
 
+    // The place of a point in the plug: along its way out, across it, and up. It is in the sides of the plug when the two last numbers are at most half of the width and of the height.
+    public (double Along, double Across, double Up, bool IsInSides) In((double X, double Y, double Z) point)
+    {
+        var from = Vector3R.FromDoubles(point.X, point.Y, point.Z);
+        double On(int axis) => ((from - Start).Dot(Column(_part, axis)) / Column(_part, axis).Dot(Column(_part, axis))).ToDouble();
+        var (across, up) = (On(3 - _out.Axis - _up), On(_up));
+        return (Along(from), across, up, Math.Abs(across) <= _width / 2 && Math.Abs(up) <= _height / 2);
+    }
+
     // The radius of the round space around the way.
     public double Radius => Design.Electric.RoundHole.PlugDiagonal(_width, _height) / 2;
 

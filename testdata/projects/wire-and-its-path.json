@@ -1,0 +1,377 @@
+{
+  "Version": 15,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "841bc908-b33d-4166-9cf7-3ba47721a1d9"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "a810a5fd-01d6-4fd9-ab9a-a732ea4320db",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "841bc908-b33d-4166-9cf7-3ba47721a1d9"
+    },
+    {
+      "Handle": {
+        "Id": "b267f22e-190e-4691-a693-7669ba964875"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 0.6,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0.8,
+        "Dx": 100,
+        "Dy": 20,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "b267f22e-190e-4691-a693-7669ba964875"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Fits": [],
+  "DataSheets": [
+    {
+      "Id": "2d89af24-1368-4dc5-95e6-82226531f484",
+      "Family": "component",
+      "Key": "k-b4854be2f6f54417a071acd14b4d7ed5",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "854be78db45611c76f670e708f5d68a9d0c93a4259d6a223cbdfecd4081a07d3",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022sensor\u0022,\u0022key\u0022:\u0022k-b4854be2f6f54417a071acd14b4d7ed5\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[{\u0022id\u0022:\u0022c\u0022,\u0022pinIds\u0022:[\u0022p\u0022,\u0022m\u0022],\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "44c55348-3a40-47a5-bd61-98c892d4febe",
+      "Family": "component",
+      "Key": "k-1c0f5cb00c4946f090f5debdd12631c4",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "e898d83bd1385245e2a3bd6be0e131b490d64fc5d18e4bccc5c2f5ac84c3d1dc",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022wire\u0022,\u0022key\u0022:\u0022k-1c0f5cb00c4946f090f5debdd12631c4\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022outerDiameter\u0022,\u0022value\u0022:\u00221.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "75e3a2b7-28a6-44ef-9e60-783fc6bfc1af",
+      "Family": "component",
+      "Key": "k-5612b90644284f00be44039898400194",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "59f3d2653bb40e912eb0dbde7e2f82a1818976639646d6813bcfe6716f6d1503",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022sensor\u0022,\u0022key\u0022:\u0022k-5612b90644284f00be44039898400194\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[{\u0022id\u0022:\u0022c\u0022,\u0022pinIds\u0022:[\u0022p\u0022,\u0022m\u0022],\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022links\u0022:[]}",
+      "Changes": []
+    }
+  ],
+  "Motors": [],
+  "Springs": [],
+  "Transmissions": [],
+  "Motions": [],
+  "Floor": null,
+  "ContactShapes": [],
+  "Components": [
+    {
+      "Id": "035807a9-5896-4c36-96c6-82bfca65a5ee",
+      "Name": "Part",
+      "SheetId": "75e3a2b7-28a6-44ef-9e60-783fc6bfc1af",
+      "BodyId": null,
+      "Settings": []
+    },
+    {
+      "Id": "05fbb88a-4c99-4718-ab12-95dd067a1630",
+      "Name": "Part",
+      "SheetId": "2d89af24-1368-4dc5-95e6-82226531f484",
+      "BodyId": null,
+      "Settings": []
+    }
+  ],
+  "Connections": [
+    {
+      "Id": "9e22ad2a-964c-4603-89fa-129accd12678",
+      "ComponentA": "035807a9-5896-4c36-96c6-82bfca65a5ee",
+      "PinA": "p",
+      "ComponentB": "05fbb88a-4c99-4718-ab12-95dd067a1630",
+      "PinB": "p",
+      "Name": null,
+      "Carrier": "wire",
+      "WireSheetId": "44c55348-3a40-47a5-bd61-98c892d4febe",
+      "CableId": null,
+      "LengthMillimetres": null,
+      "Color": null
+    },
+    {
+      "Id": "e68ceb0f-be04-4c7a-bc81-80c84e0699e6",
+      "ComponentA": "035807a9-5896-4c36-96c6-82bfca65a5ee",
+      "PinA": "m",
+      "ComponentB": "05fbb88a-4c99-4718-ab12-95dd067a1630",
+      "PinB": "m",
+      "Name": null,
+      "Carrier": "wire",
+      "WireSheetId": "44c55348-3a40-47a5-bd61-98c892d4febe",
+      "CableId": null,
+      "LengthMillimetres": null,
+      "Color": null
+    }
+  ],
+  "WirePaths": [
+    {
+      "Id": "d6b35303-32ef-4169-8fcb-e7d455185fdf",
+      "ConnectionIds": [
+        "9e22ad2a-964c-4603-89fa-129accd12678",
+        "e68ceb0f-be04-4c7a-bc81-80c84e0699e6"
+      ],
+      "Points": [
+        {
+          "BodyId": "a810a5fd-01d6-4fd9-ab9a-a732ea4320db",
+          "X": 8.120000000000001,
+          "Y": 0,
+          "Z": -2.839999999999999,
+          "Clamp": false
+        },
+        {
+          "BodyId": "a810a5fd-01d6-4fd9-ab9a-a732ea4320db",
+          "X": 17.920000000000005,
+          "Y": 0,
+          "Z": -36.44,
+          "Clamp": true
+        },
+        {
+          "BodyId": "b267f22e-190e-4691-a693-7669ba964875",
+          "X": 0,
+          "Y": 0,
+          "Z": 5,
+          "Clamp": false
+        }
+      ],
+      "BendRadius": "12.5",
+      "Slack": "15"
+    }
+  ],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [],
+  "Makings": [],
+  "Shapes": {
+    "841bc908-b33d-4166-9cf7-3ba47721a1d9": {
+      "Box": {
+        "MinX": 0.5199999999999991,
+        "MinY": -5,
+        "MinZ": -4.239999999999999,
+        "MaxX": 12.92,
+        "MaxY": 5,
+        "MaxZ": 8.160000000000002
+      },
+      "Mass": {
+        "Volume": 1000,
+        "Centre": {
+          "X": 6.72,
+          "Y": 0,
+          "Z": 1.9600000000000009
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "1c4a891a8e35c34df334da759ec6555bc6f25637a75fd6d2c561343c30521ed7"
+      }
+    },
+    "b267f22e-190e-4691-a693-7669ba964875": {
+      "Box": {
+        "MinX": 93.8,
+        "MinY": 13.799999999999999,
+        "MinZ": -5,
+        "MaxX": 106.2,
+        "MaxY": 26.200000000000003,
+        "MaxZ": 5
+      },
+      "Mass": {
+        "Volume": 1000,
+        "Centre": {
+          "X": 100,
+          "Y": 20,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "896b05c47f1670ce356f51d0d127cec3b6f0025c924bd1c43d81bb2f29b28411"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "b267f22e-190e-4691-a693-7669ba964875",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 0.6,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0.8,
+          "Dx": 100,
+          "Dy": 20,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "841bc908-b33d-4166-9cf7-3ba47721a1d9",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "a810a5fd-01d6-4fd9-ab9a-a732ea4320db",
+          "Kind": "Box"
+        },
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": [
+      {
+        "Sheet": {
+          "Id": "75e3a2b7-28a6-44ef-9e60-783fc6bfc1af",
+          "Family": "component",
+          "Key": "k-5612b90644284f00be44039898400194",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "59f3d2653bb40e912eb0dbde7e2f82a1818976639646d6813bcfe6716f6d1503",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022sensor\u0022,\u0022key\u0022:\u0022k-5612b90644284f00be44039898400194\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[{\u0022id\u0022:\u0022c\u0022,\u0022pinIds\u0022:[\u0022p\u0022,\u0022m\u0022],\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": []
+      },
+      {
+        "Sheet": {
+          "Id": "2d89af24-1368-4dc5-95e6-82226531f484",
+          "Family": "component",
+          "Key": "k-b4854be2f6f54417a071acd14b4d7ed5",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "854be78db45611c76f670e708f5d68a9d0c93a4259d6a223cbdfecd4081a07d3",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022sensor\u0022,\u0022key\u0022:\u0022k-b4854be2f6f54417a071acd14b4d7ed5\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[{\u0022id\u0022:\u0022c\u0022,\u0022pinIds\u0022:[\u0022p\u0022,\u0022m\u0022],\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": []
+      },
+      {
+        "Sheet": {
+          "Id": "44c55348-3a40-47a5-bd61-98c892d4febe",
+          "Family": "component",
+          "Key": "k-1c0f5cb00c4946f090f5debdd12631c4",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "e898d83bd1385245e2a3bd6be0e131b490d64fc5d18e4bccc5c2f5ac84c3d1dc",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022wire\u0022,\u0022key\u0022:\u0022k-1c0f5cb00c4946f090f5debdd12631c4\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022T-1\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022outerDiameter\u0022,\u0022value\u0022:\u00221.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "outerDiameter",
+            "Value": "1.7",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          }
+        ]
+      }
+    ]
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "b267f22e-190e-4691-a693-7669ba964875",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "841bc908-b33d-4166-9cf7-3ba47721a1d9",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

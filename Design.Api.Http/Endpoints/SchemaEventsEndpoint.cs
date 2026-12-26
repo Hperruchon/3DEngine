@@ -151,6 +151,13 @@ internal static class SchemaEventsEndpoint
         ["color"] = new FieldSchema("string", Required: false),
     };
 
+    private static readonly IReadOnlyDictionary<string, FieldSchema> WirePathFields = new Dictionary<string, FieldSchema>(Fields(
+        ("wirePathId", "guid"), ("connectionIds", "array"), ("points", "array")), StringComparer.Ordinal)
+    {
+        ["bendRadius"] = new FieldSchema("string", Required: false),
+        ["slack"] = new FieldSchema("string", Required: false),
+    };
+
     private static readonly IReadOnlyDictionary<string, FieldSchema> PinOrderFields = new Dictionary<string, FieldSchema>(Fields(
         ("pinOrderId", "guid"), ("ownerId", "guid"), ("sheetId", "guid"), ("method", "string"), ("date", "string")), StringComparer.Ordinal)
     {
@@ -282,6 +289,9 @@ internal static class SchemaEventsEndpoint
         new("connection.created", ConnectionFields), // ADR-0813 item 1, TASK-1635
         new("connection.changed", ConnectionFields), // ADR-0813 item 1, TASK-1635
         new("connection.removed", Fields(("connectionId", "guid"))), // ADR-0813 item 1, TASK-1635
+        new("wire-path.created", WirePathFields), // ADR-0834 item 1, TASK-1669
+        new("wire-path.changed", WirePathFields), // ADR-0834 item 1, TASK-1669
+        new("wire-path.removed", Fields(("wirePathId", "guid"))), // ADR-0834 item 1, TASK-1669
         new("pin-order.created", PinOrderFields), // ADR-0813 item 2, TASK-1635
         new("pin-order.changed", PinOrderFields), // ADR-0813 item 2, TASK-1635
         new("pin-order.removed", Fields(("pinOrderId", "guid"))), // ADR-0813 item 2, TASK-1635

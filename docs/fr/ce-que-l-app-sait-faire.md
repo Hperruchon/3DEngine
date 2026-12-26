@@ -2,7 +2,7 @@
 
 État de la version v0.793. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 125 commandes, qui changent le dessin, et 59 questions, qui le lisent ou le vérifient. La fenêtre utilise 65
+L'app compte 127 commandes, qui changent le dessin, et 61 questions, qui le lisent ou le vérifient. La fenêtre utilise 65
 commandes et 27 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -18,6 +18,7 @@ Deux tapes montrent une pièce seule. Une pièce cachée laisse un signe, et cha
 Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il attend quand tu le touches. Animer est encore vide.
 Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas vérifié » ou « Contrôles en cours ». Une touche dessus ouvre la liste. Il dit « Bon » seulement si chaque contrôle de la liste a tourné et a répondu « bon ».
 Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
+Un **soleil** donne aux pièces une ombre douce, sur elles et sur le sol. Les couleurs des signes et les cotes ne sont jamais dans l'ombre.
 À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
 la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».
@@ -81,6 +82,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
 | Dessiner une pièce électrique avec les tailles de sa fiche, en une seule étape à annuler. L'app ne donne pas de fichier à imprimer pour ce dessin. Tu peux mettre une vraie forme à sa place, et les fils restent | Agent |
 | Dire si une prise peut sortir tout droit, ou quelle pièce la bloque et après combien de mm. Dire aussi si elle passe dans un trou rond, ou si seuls ses fils passent. La place pour ta main n'est pas comptée | Agent |
+| Dire si un fil dessiné passe entre les pièces : la place libre autour de lui, les bords coupants, et si sa prise peut suivre le même trajet. Les autres fils ne sont pas comptés | Agent |
 | Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
 | Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |

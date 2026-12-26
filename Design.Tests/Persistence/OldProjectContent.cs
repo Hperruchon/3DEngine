@@ -97,6 +97,7 @@ internal static class OldProjectContent
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
             Connections = document.Records<ConnectionRecord>().OrderBy(wire => wire.Id).ToList(),
+            WirePaths = document.Records<WirePathRecord>().OrderBy(path => path.Id).ToList(),
             PinOrders = document.Records<PinOrderRecord>().OrderBy(order => order.Id).ToList(),
             ElectricConditions = document.Records<ElectricConditionsRecord>().SingleOrDefault(),
             StrengthChecks = document.Records<StrengthCheckRecord>().OrderBy(check => check.Id).ToList(),

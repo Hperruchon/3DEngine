@@ -461,6 +461,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `CheckPlugAccess` | the straight way of a mounted plug, and a round hole for the plug and its wires (ADR-0828) | S5.12 |
 | `CheckBoxHeat` | the air in a closed box of PLA from its walls and its watts (ADR-0828) | S5.12 |
 | `GetWirePaths` | paths with length and bends | S5.13 |
+| `CheckWirePath` | the free space around the wire of a path, and the way of its plug along it (ADR-0834) | S5.14 |
 | `GetWiringSteps` | pictures of the wiring | S5.16 |
 | `CheckWireMotion` | a wire through a joint | S6.3 |
 | `GetBoards`, `GetBoard` | circuit-imprime §4 | S9.4 |

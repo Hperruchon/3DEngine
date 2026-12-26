@@ -191,7 +191,9 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new SetStrengthCheckCommand { StrengthCheckId = strength, CheckName = "C", Kind = "catch", BodyId = child, OtherBodyId = parent }, new RemoveStrengthCheckCommand { StrengthCheckId = strength },
             new SetMotionCommand { MotionId = motion, MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 1, WeightY = 0, WeightZ = 0, AcceptedDelay = 1, AllowedGap = 1, AllowedTurn = "1" },
             new RemoveMotionCommand { MotionId = motion },
-            new SetConnectionCommand { ConnectionId = wire, Carrier = "wire", LengthMillimetres = "100", ConnectionName = "W", Color = "red" }, new DisconnectPinsCommand { ConnectionId = wire },
+            new SetConnectionCommand { ConnectionId = wire, Carrier = "wire", LengthMillimetres = "100", ConnectionName = "W", Color = "red" },
+            new SetWirePathCommand { ConnectionIds = $"{wire}", Points = $"{parent}:0:0:0:false|{parent}:9:0:0:true" }, new SetWirePathCommand { ConnectionIds = $"{wire}", Points = $"{parent}:0:0:0:false|{parent}:9:0:0:true", BendRadius = "3", Slack = "5" },
+            new DisconnectPinsCommand { ConnectionId = wire },
             new ConfirmPinOrderCommand { OwnerId = left, ConnectorId = "a", Method = "marking", Date = "2026-12-26" },
             new ConfirmPinOrderCommand { OwnerId = left, ConnectorId = "a", Method = "meter", Date = "2026-12-27", Note = "N" }, new RemoveComponentCommand { ComponentId = left },
             new SetElectricConditionsCommand { AmbientCelsius = "30", WantedMinutes = "10" }, new SetElectricConditionsCommand { AmbientCelsius = "25" },
@@ -214,7 +216,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "connection.changed", "connection.created", "connection.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
                 "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
                 "making.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "pin-order.changed", "pin-order.created", "pin-order.removed", "requirement.changed", "requirement.created", "requirement.removed", "sketch.changed", "sketch.created",
-                "sketch.removed", "spring.changed", "spring.created", "spring.removed", "strength-check.changed", "strength-check.created", "strength-check.removed", "transmission.changed", "transmission.created", "transmission.removed"],
+                "sketch.removed", "spring.changed", "spring.created", "spring.removed", "strength-check.changed", "strength-check.created", "strength-check.removed", "transmission.changed", "transmission.created", "transmission.removed", "wire-path.changed", "wire-path.created", "wire-path.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));

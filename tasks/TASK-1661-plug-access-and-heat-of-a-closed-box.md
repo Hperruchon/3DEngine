@@ -31,6 +31,7 @@ writes:
     - Design.Core/Wiring/PowerCheck.cs
     - Design.Electric/WireHeat.cs
     - Design.Tests/Components/ComponentBodyTests.cs
+    - Design.Tests/Electric/Cases/ELE-31.json
     - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - Design.Tests/Queries/BodyWithAFaultTests.cs
     - Design.Tests/Wiring/WiringProject.cs
@@ -39,7 +40,8 @@ writes:
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
-    - Design.Tests/Electric/Cases/**
+    - Design.Tests/Electric/Cases/ELE-29.json
+    - Design.Tests/Electric/Cases/ELE-30.json
 ---
 
 # TASK-1661 — The way of a plug, its hole, and the heat of a closed box
@@ -65,6 +67,7 @@ Row S5.12 of `docs/design/order.md` (EL-13). Two queries say if the plug of a pa
 - 2026-12-26: The review found one false "good" (a divided box) and three medium faults. Each one is corrected, and its input is a test.
 - 2026-12-26: The second look found a pocket in a thick floor and a round part of the own body. Both are corrected and are tests. The formula of section 4.9 stays: it is too low for thick walls.
 - 2026-12-26: The quick check found numbers with no unit, and the two queries were not in the test of a body with a fault. Both are corrected.
+- 2026-12-26: The coordinator asked for the correction of section 4.9 and permitted the change of case 31. The high side takes the area of the space. The case keeps each old value.
 
 ## Outcome
 

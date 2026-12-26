@@ -235,7 +235,7 @@ A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it 
 - A wire inside foam is not covered: pas vérifié. The same for a bundle outside 1 to 15 mm and for air outside 0 to 70 °C. When the low value has no limit, the word is refusé.
 
 **4.9 Closed box.** The person taps the bodies that make the box. Area = sum of the outside faces (`GetFaces` gives each area). `rise = W/(U*area)`.
-- High: `U = 1/(1/5 + t/0.13 + 1/8)`, t = **thickest** wall in metres, area without the face on the table. Reason: a thick wall lets less heat out.
+- High: `U = 1/(1/5 + t/0.13 + 1/8)`, t = **thickest** wall in metres, area of the inside faces without the face on the table (ADR-0828; it was the outside area). Reason: a thick wall lets less heat out.
 - Low: `U = 1/(1/15 + t/0.25 + 1/15)`, t = **thinnest** wall, whole area.
 - An opening is ignored, which is the careful side. Count the heat of cards, regulators, wires and motors inside: electric power minus mechanical power.
 
@@ -486,7 +486,7 @@ The charter is done in `main` (v0.623 and v0.624). Lines of the other files are 
 - 28. Mean and heat. 6 A for 1 s, 1 A for 9 s: mean 1.500 A for the battery, 2.121 A for the heat. 2.2 Ah: 158 to 220 min at 0.6 A, 79 to 110 at 1.2 A. 30 min at 0.6 A uses 13.6 %. Plant: use the mean for the heat.
 - 29. Plug access. Housing 9.8 x 5.7 mm: diagonal 11.337 mm. Hole 12 passes, hole 10 refusé. Three wires of 1.7 mm need 3.663 mm, so the wire alone passes a hole of 4. Tolerance 0.001 mm. Plant: test the wire only.
 - 30. Plug in front of its hole, a wall 5 mm behind it: the straight way out is blocked, refusé. No wall: bon. Plant: test only the final place.
-- 31. NEW. "Boîtier fermé", wall 2, not box 1. Closed box 100 x 60 x 30 mm, wall 2 mm, air 25 C. U 2.938 and 7.075 W/m2K, area 0.0156 and 0.0216 m2. 1 W: rise 6.5 to 21.8 K. 2 W: 13.1 to 43.6 K; a published formula gives 20.1, inside. PLA 54 to 57 C: bon to 1.32 W, refusé from 4.89 W, ça dépend between. Plant: 57 as the limit of bon (1.47 W). 31b: the same box with one wall of 5 mm: U high side 2.751, 1 W gives a rise of at most 23.3 K. Plant: the thinnest wall for the high side (21.8 K). Plant: room air for a wire in this box. AWG 22, two wires, 4.05 A: 29.8 to 51.8 C in air of 25 C, but 50.1 to 73.9 C in air of 45 C.
+- 31. NEW. "Boîtier fermé", wall 2, not box 1. (ADR-0828 changed the high side to the area of the space: bon to 1.13 W. The case file has both.) Closed box 100 x 60 x 30 mm, wall 2 mm, air 25 C. U 2.938 and 7.075 W/m2K, area 0.0156 and 0.0216 m2. 1 W: rise 6.5 to 21.8 K. 2 W: 13.1 to 43.6 K; a published formula gives 20.1, inside. PLA 54 to 57 C: bon to 1.32 W, refusé from 4.89 W, ça dépend between. Plant: 57 as the limit of bon (1.47 W). 31b: the same box with one wall of 5 mm: U high side 2.751, 1 W gives a rise of at most 23.3 K. Plant: the thinnest wall for the high side (21.8 K). Plant: room air for a wire in this box. AWG 22, two wires, 4.05 A: 29.8 to 51.8 C in air of 25 C, but 50.1 to 73.9 C in air of 45 C.
 - 32. Path 100 mm, right angle of radius 10 mm, 50 mm: 145.708 mm. Length to cut 170 mm. Plant: 150 mm.
 - 33. Path 80 mm, turn of 60 degrees of radius 15 mm, 60 mm: tangent 8.660, arc 15.708, total 138.387 mm. Plant: use the inside angle.
 - 34. Clearance. Wire 1.7 mm, line 1.5 mm from a wall: 0.65 mm. An arc of radius 10 mm cut in 8 parts hides 0.048 mm. Plant: forget the radius of the wire.

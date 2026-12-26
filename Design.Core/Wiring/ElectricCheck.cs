@@ -155,6 +155,8 @@ internal static class ElectricCheck
         {
             foreach (var text in new[] { record.Id.ToString(), record.CableId?.ToString(), record.ComponentA.ToString(), record.PinA, record.ComponentB.ToString(), record.PinB, record.Carrier, record.LengthMillimetres })
                 key.Add(text ?? string.Empty);
+            if (WirePathResults.Of(document, record) is not null)
+                key.Add($"path {WirePlan.LengthOf(document, record):R}");
             Sheet(record.WireSheetId);
         }
 

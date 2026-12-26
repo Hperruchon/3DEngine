@@ -2,8 +2,9 @@
 
 These files are for a test. Each file `.3de` is a project that an older version of the program wrote. The file `.json` beside it is the design
 that the same version read from it. The program of v0.622 made each project on 2026-12-25 (commit `d617d28f`). The exceptions are
-`machine-and-electrics`, which the program of v0.751 made on 2026-12-26 (commit `691a5491`), and
-`lid-and-its-question`, which the program of v0.755 made on 2026-12-26 (TASK-1639). `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
+`machine-and-electrics`, which the program of v0.751 made on 2026-12-26 (commit `691a5491`),
+`lid-and-its-question`, which the program of v0.755 made on 2026-12-26 (TASK-1639), and
+`wire-and-its-path`, which the program of v0.791 made on 2026-12-26 (commit `69d0d2db`). `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
 
 | Project | Content |
 |---|---|
@@ -17,6 +18,7 @@ that the same version read from it. The program of v0.622 made each project on 2
 | `part-references` | An assembly of two part references, with an undo and a redo. |
 | `machine-and-electrics` | A lid with its catch, a motor, a spring, a transmission, a motion, the floor, a contact shape, a mirror, a fit, two electric parts, their connections, the order of the pins and the electric conditions. |
 | `lid-and-its-question` | A box and its lid with a catch, a slider, a material, and the saved question of the catch. |
+| `wire-and-its-path` | Two wires between two electric parts on one drawn path: a step that moves its body, a turned body, a typed radius and a typed slack. |
 
 The eight files of v0.622 hold each command of v0.622. `OldProjectTests` fails when no file holds one kind of record. The STL file of `shapes` is `testdata/stl/bracket.stl`.
 

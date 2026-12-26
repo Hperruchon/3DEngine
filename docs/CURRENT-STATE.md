@@ -1939,3 +1939,32 @@ The card tries the command on a copy of the project, off the frame. A refusal gi
 Proofs, on Windows only: `RepeatToolTests`, and the pictures of each state on PC and phone size. Missing: the drag of the space and of the height,
 the choice of another shape than a rib, and the full time of a long calculation (the card shows the seconds only).
 New tests: 4. New diagnostic codes: none. Open entries: none new.
+
+## v0.801 — The drawn path of a wire (S5.13, TASK-1669)
+
+A project keeps the drawn path of one wire or of several wires. `SetWirePath` and `RemoveWirePath` change it, `GetWirePaths` reads it. The points stay on their parts. The length of the path, with its bends and its slack, replaces the
+typed length in the electric check. An unknown length of the path stays unknown there. ADR-0834 gives the rules. The saved form only gets a new kind of record.
+
+A correction of v0.790 (TASK-1661): the heat of a small box with thick walls now gives a temperature that is not too low.
+
+Proofs, on Windows only: cases 32 and 33, each kind of step that moves a point, and the kept project `wire-and-its-path`. What is missing: the clearance of the path (S5.14) and the window (S5.8).
+
+New tests: 6. New diagnostic codes: `E-WIRING-PATH-INVALID`. Open findings: none.
+
+## v0.802 — The clearance of a wire (S5.14, TASK-1670)
+
+`CheckWirePath` says if the wire of a path passes between the bodies: the free distance, the sharp edges, the bend radius, and the way of its plug along the wire. A body that nobody can read near the wire gives
+"not-verified". A plug with no sure way, or a cable that is too short, gives "depends". ADR-0834, items 5 to 7, gives the rules.
+
+Proofs, on Windows only: case 34, the hole of case 29, the scenes of the words, and 60 random boxes against points on the true arc. What is missing: the window (S5.8). `docs/limits.md` gives the other limits.
+
+New tests: 27. New diagnostic codes: none. Open findings: none.
+
+## v0.803 — Light and shadow in the drawing (B7.12, TASK-1675)
+
+One sun gives a soft shadow on the parts and on a round floor of light, and the sky gives a soft light to the faces in the shadow (ADR-0838).
+A face in the sun, a mark, an edge and a dimension keep their colour. `SunLight.Work` holds the direction, the force and the softness, for the row B7.13.
+Over 16 ms for one frame, the shadow waits until the view stops. Three frames over 100 ms, one after the other, end it.
+
+Proofs, on Windows only: a block of 20 has a shadow of 20 within 2 pixels, and an agent looked at 16 pictures. A frame needs 0.1 to 1.9 ms on the PC. The phone was not tried (R-0127).
+New tests: 8. New diagnostic codes: none. Open entries: R-0127.

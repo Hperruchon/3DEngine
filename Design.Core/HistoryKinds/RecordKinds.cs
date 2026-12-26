@@ -32,6 +32,7 @@ internal sealed class RecordKinds
         new ComponentKind(),
         new ConnectionKind(),
         new PinOrderKind(),
+        new WirePathKind(),
         new ElectricConditionsKind(),
         new StrengthCheckKind(),
     ]);
