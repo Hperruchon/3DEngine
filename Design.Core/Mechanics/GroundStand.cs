@@ -42,12 +42,15 @@ internal sealed record StandCase(ValueState State, LowHigh Friction, double Boun
     public const string Moves = "nothing slips, but a body that stands on the floor does not stay at its place";
 
     // The inputs of the tests of this calculation (section 6.9). A shock has its own limit there, and a machine that stands has no shock.
-    private const double MostRatio = 100, MostPoints = 40;
+    public const double MostRatio = 100, MostPoints = 40;
     public const double MostFriction = 1.5;
+    public const double MostShock = 4.43;
 
     // A friction that a person did not write or measure for this floor needs this much more. The room to a limit is more than ten times the error of the calculation.
     private const double PublishedMargin = 1.2;
-    private const double Errors = 10;
+
+    public static double LowestOf(LowHigh friction) => friction.Low!.Value / (friction.State is ValueState.Typed or ValueState.Measured ? 1 : PublishedMargin);
+    public const double Errors = 10;
 
     // Nobody calculated what is between the two ends of a range, or two values that change together. So all the changes add up, and they count two times.
     private const double Curve = 2;
@@ -71,7 +74,7 @@ internal sealed record StandCase(ValueState State, LowHigh Friction, double Boun
             return (Verdict.Depends, OutsideTested);
         if (Runs.Count % 2 == 0 || Runs.Any(run => run is null))
             return (Verdict.Depends, RangeDecides);
-        var lowest = Friction.Low!.Value / (Friction.State is ValueState.Typed or ValueState.Measured ? 1 : PublishedMargin);
+        var lowest = LowestOf(Friction);
         var (friction, size) = (Worst(all => all.Friction, 1), Worst(all => all.Size, 1));
 
         // The machine can stand at each place that the play of its legs permits, and it can fall from one to the other.
@@ -151,6 +154,10 @@ internal sealed class GroundWatch(Vector3D normal, double weight, bool isOnLegs)
         return true;
     }
 
+    // The fastest shock on the floor of each run, in m/s, and one landing or more, also a slow one.
+    public double Fastest { get; set; }
+    public bool HasLanding { get; private set; }
+
     public void Hits(double low, double high) => shocks[^1] = (Math.Max(shocks[^1].Low, low), Math.Max(shocks[^1].High, high));
 
     // The friction that the pushes need, how far the load is inside the border, and the whole force over the weight. No contact: the machine does not stand.
@@ -159,6 +166,7 @@ internal sealed class GroundWatch(Vector3D normal, double weight, bool isOnLegs)
         var closed = piece.End.Contacts.Index().Where(contact => contact.Item.IsClosed).ToList();
         IsStill &= !piece.HasSlip && !piece.IsLanding && closed.Count > 0 && closed.All(contact => isFloor(contact.Index) && !contact.Item.IsFlat) && !piece.End.Contacts.Any(contact => contact.IsLeaving);
         MostPoints = Math.Max(MostPoints, closed.Count);
+        HasLanding |= piece.IsLanding;
         var (load, along, centre) = (0.0, default(Vector3D), default(Vector3D));
         foreach (var (_, contact) in closed)
         {
@@ -168,9 +176,11 @@ internal sealed class GroundWatch(Vector3D normal, double weight, bool isOnLegs)
             centre += contact.Place * push;
         }
 
-        if (!IsStill || !(load > 0))
+        if (!(load > 0))
             return (double.MaxValue, 0, 0, 0, default);
         centre *= 1 / load;
+        if (!IsStill)
+            return (double.MaxValue, Inside([.. closed.Select(contact => contact.Item.Place)], centre), 0, 0, default);
 
         // Many forces of the contacts of one rigid piece hold it, and the solver gives one of them. This one is always the same: each contact takes the force along the floor in the ratio
         // of its push, and the turning effort around the load centre in the ratio of its push times its distance. On legs, the worst division has all the push at the nearest distance.

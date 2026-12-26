@@ -6,8 +6,8 @@ namespace Design.Core.Mechanics;
 // leaves the floor. Gaps: the largest distance of each motor to its order, in rad or m.
 internal readonly record struct FrictionLook(double Friction, double? Slip, bool IsStill, IReadOnlyList<double> Gaps);
 
-// ADR-0843 (row S7.22; docs/design/sheets/sol-chocs-marche.md, section 6.7): the friction that a motion needs, when something slips. It gives numbers and no "good": a motion that slips has a
-// landing or a slip that another start can change.
+// ADR-0843 (row S7.22; docs/design/sheets/sol-chocs-marche.md, section 6.7): the friction that a motion needs, when something slips. It gives numbers and no "good": GroundScene.Walks gives
+// the "good" of a motion that slips (ADR-0849).
 internal sealed record GroundFrictions(IReadOnlyList<FrictionLook> Runs, double? Gap)
 {
     // Seven frictions from the lowest to the highest, and the six between them. All of them run at the same time, because the first one already slips.

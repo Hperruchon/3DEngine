@@ -209,6 +209,15 @@ A rigid face slides on four corners and turns at the same time. Three equations 
 split from step to step, and the runs end with `NotSettled`: "not verified". Two cases show it: a high box that rocks with the friction 0.8, and a flat foot that lands with a small turn.
 Exit: the step takes one rule for the split, and the runs look at the two ends of the splits, or `docs/limits.md` names the case.
 
+### R-0711 · A machine that walks with its motors has no "good"
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: S7.23, ADR-0849, TASK-1692, `Design.Core/Mechanics/GroundScene.cs`
+Nobody calculates the effort of a motor in a machine that moves on the floor: its slips and its shocks change it. A motor that is too weak changes the motion. So a walk with legs stays "it depends".
+Exit: `CheckMotion` compares the effort of each motor on the floor with its sheet, for each friction, bounce and order of the shocks, or `docs/limits.md` keeps the limit.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

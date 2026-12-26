@@ -25,12 +25,13 @@ internal sealed record GroundDrive(string Name, int Joint, bool IsFree, Func<IRe
 
 // ADR-0821 (row S7.18, TASK-1652; docs/design/sheets/sol-chocs-marche.md, sections 6.2 to 6.6): the motion of a machine that nobody holds, on the floor of the project.
 //
-// One run has the middle of each value, and other values can give another motion. So a line is "good" only for a machine that stands, after each check of StandCase (ADR-0839). When a body can come down to the floor, 60 more runs change the
+// One run has the middle of each value, and other values can give another motion. So a line is "good" only for a machine that stands, after each check of StandCase (ADR-0839), or that slides the same way in each run of Walks (ADR-0849). When a body can come down to the floor, 60 more runs change the
 // start and each value that has a range (ADR-0829), and a machine that falls in each of them is refused. Begin reads the project in the section of the session, and Judge is the long part.
 internal sealed class MotionGround
 {
     public const string Line = "floor";
     public const string OneRun = "one calculation with the middle of each value: another value, or a small change of the start, can give another motion";
+    public const string Walks = "the machine moves on the floor by less than the gap of the motion and ends on its feet, for each friction, bounce and order of the shocks, and from 60 other starts";
     public const string EachFriction = "each friction of the floor that has a run gives the same answer, but something slips, lands or leaves the floor, and a small change of the start can give another motion";
     public const string FrictionDecides = "the friction of the floor decides: with some of its values the machine falls, slips farther than the motion permits, or has no numbers";
     public const string NoNumbers = "the motion on the floor has no numbers: see the line of the floor";
@@ -62,7 +63,7 @@ internal sealed class MotionGround
     public const string PushInShock = "the push of the motors during a shock, in the force of the shock";
 
     // The row of the random numbers starts here for each machine, so each run of a check gives the same bytes.
-    private const long Seed = 1;
+    public const long Seed = 1;
 
     private readonly List<GroundBody> bodies = [];
     private readonly List<(int First, int Second, LowHigh Friction)> between = [];
@@ -151,6 +152,9 @@ internal sealed class MotionGround
     // Judge writes it, with the bodies that it proved to be far away.
     public IReadOnlyList<string> NotCounted { get; private set; } = [];
 
+    // True after a "good" of a machine that moves on the floor: its legs have no share of the load of a machine that stands.
+    public bool IsWalk { get; private set; }
+
     // For a machine that stands: the highest effort that the floor can give to the motor of each leg, by the place of its joint, in N.m or N.
     public IReadOnlyDictionary<int, double> Legs { get; private set; } = new Dictionary<int, double>();
 
@@ -187,6 +191,20 @@ internal sealed class MotionGround
 
         List<ResultNumber> shown = run.Numbers is not { } numbers ? [] : [.. isFree ? [new($"largest tilt of the body {bodies[0].Id}", numbers[0] / SineCosine.Degree, "deg"), new($"distance of the body {bodies[0].Id} from its start, at the end", numbers[1] * 1000, "mm")]
             : Array.Empty<ResultNumber>(), new("longest slip of a body on the floor", numbers.Skip(GroundScene.FirstSlip).Take(bodies.Count).Max() * 1000, "mm")];
+        // One run has the middle of each value, and the hardest shock of its last step sizes.
+        ResultLine[] shocks = middle.Watch?.Shock is { } shock && run.Numbers is not null ? [new(ShockLine, Verdict.Depends, double.IsPositiveInfinity(shock.High) ? NoHighest : Softness,
+            [new("lowest force", shock.Low, "N"), .. double.IsPositiveInfinity(shock.High) ? Array.Empty<ResultNumber>() : [new("highest force", shock.High, "N")]])] : [];
+        if (shocks.Length > 0)
+            NotCounted = [.. NotCounted, PushInShock];
+
+        // A machine that slides or lands is "good" only here: each run gives the same answer (ADR-0849).
+        if (gap is { } limit && run.Numbers is not null && middle is { OtherSide: false, Watch.IsStill: false } && scene.Walks(limit, stop, slice, workers))
+        {
+            IsWalk = true;
+            NotCounted = [.. NotCounted.Except([MotorLimits])];
+            return [new(Line, Verdict.Good, Walks, shown), .. shocks];
+        }
+
         var (word, reason) = (Verdict.Depends, run.Numbers is null ? HasShock : OneRun);
         if (scene.CanFall)
         {
@@ -236,12 +254,6 @@ internal sealed class MotionGround
         shown.AddRange(Needs(frictions));
         if (frictions is { IsNone: false } && reason is OneRun)
             reason = frictions.IsEach ? EachFriction : FrictionDecides;
-
-        // One run has the middle of each value, and the hardest shock of its last step sizes.
-        ResultLine[] shocks = middle.Watch?.Shock is { } shock && run.Numbers is not null ? [new(ShockLine, Verdict.Depends, double.IsPositiveInfinity(shock.High) ? NoHighest : Softness,
-            [new("lowest force", shock.Low, "N"), .. double.IsPositiveInfinity(shock.High) ? Array.Empty<ResultNumber>() : [new("highest force", shock.High, "N")]])] : [];
-        if (shocks.Length > 0)
-            NotCounted = [.. NotCounted, PushInShock];
 
         return [new(Line, word, reason, shown), .. shocks,
             .. moved.Select((drive, index) => run.Numbers is null ? new(drive.Name, Verdict.Depends, NoNumbers, [])

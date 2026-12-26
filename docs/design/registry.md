@@ -452,7 +452,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetMotionConditions`, `GetMotionTrials` | the records; a trial whose key has no result is « périmé ». The battery stays in `ElectricConditionsRecord` | S6.1 |
 | `GetRequiredEffort` | the effort for a wanted motion. No query of its own: the lines of `CheckMotion` give it (ADR-0815) | — |
 | `GetMotionResult` | not made: `GET /runs/{id}` and the kept answer give the result (ADR-0815) | S3.9 |
-| `CheckMotion` | one motion. A machine that no body holds uses the ground solver when the project has a floor, and a held one when it touches the floor (ADR-0821, ADR-0829) | S3.6; floor S7.18; 60 runs S7.19; ranges, stops, losses, springs S7.20; "good" for a machine that stands S7.21, on several feet S7.22, for a walk S7.23 |
+| `CheckMotion` | one motion. A machine that no body holds uses the ground solver when the project has a floor, and a held one when it touches the floor (ADR-0821, ADR-0829) | S3.6; floor S7.18; 60 runs S7.19; ranges, stops, losses, springs S7.20; "good" for a machine that stands S7.21, on several feet S7.22, for a rigid machine that slides S7.23 |
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the machine of one body, at rest on the floor: the first line has the word, the limit and the reason (ADR-0818) | S7.12 |
 | `GetStanceMarks` | the places of one machine that touch the floor or are near it, their outline and the point below the mass centre, for a drawing. No word (ADR-0846) | S7.13 |

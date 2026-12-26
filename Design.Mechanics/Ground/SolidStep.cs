@@ -64,8 +64,6 @@ public sealed class SolidStep : GroundMotion
     // The two parts that gave no number, after MotionFault.UnknownShape or LooksRound, or when one part is in the other one.
     public UnknownPair? Unknown => touch.Unknown;
 
-    public int GroupCount => groups.Length;
-
     public GroundState Start(IReadOnlyList<double[]> values, IReadOnlyList<double[]>? speeds = null) => machine.Start(values, speeds) with { Names = [] };
 
     // Where each part of each group is, and how it moves.
@@ -78,10 +76,6 @@ public sealed class SolidStep : GroundMotion
     public override GroundMotion InOrder(ShockOrder other) => new SolidStep(groups, parts, pairs, joints, pushes, other, hasSlowBounces, touch);
 
     internal override GroundMotion WithSlowBounces() => new SolidStep(groups, parts, pairs, joints, pushes, order, true, touch);
-
-    // The force on the first part of a pair at the end of a piece, in N, in the world.
-    public static Vector3D ForceOf(GroundState state, int pair) => state.Contacts.Zip(state.Names ?? []).Where(contact => contact.Second.Pair == pair)
-        .Aggregate(default(Vector3D), (sum, contact) => sum + (contact.Second.IsOnFirst ? contact.First.Force : -contact.First.Force));
 
     public override List<GroundPiece>? Next(GroundState state, double end, out MotionFault? fault)
     {

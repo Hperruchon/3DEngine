@@ -208,9 +208,9 @@ public class SolidStepTests
         for (var cube = 0; cube < 3; cube++)
             Holds("GND-40", "move of each cube", 1000 * (Place(end, cube) - Place(start, cube)).Length());
         Slope(5, 0, out var normal);
-        Holds("GND-40", "force on the slope", SolidStep.ForceOf(end, 0).Dot(normal));
-        Holds("GND-40", "force between the first and the second cube", SolidStep.ForceOf(end, 1).Dot(normal));
-        Holds("GND-40", "force between the second and the third cube", SolidStep.ForceOf(end, 2).Dot(normal));
+        Holds("GND-40", "force on the slope", SolidScenes.ForceOf(end, 0).Dot(normal));
+        Holds("GND-40", "force between the first and the second cube", SolidScenes.ForceOf(end, 1).Dot(normal));
+        Holds("GND-40", "force between the second and the third cube", SolidScenes.ForceOf(end, 2).Dot(normal));
     }
 
     // No corner is in the other part: the four upright edges of the cube go through the plate.

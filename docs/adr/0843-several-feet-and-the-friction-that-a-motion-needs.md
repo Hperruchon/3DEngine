@@ -1,13 +1,13 @@
 ---
 id: 0843
 title: A machine on several feet with motors can be "good", and a motion that slips gives the friction that it needs
-status: Accepted
+status: Amended
 topic: Calculation, queries
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0839']
-amended-by: []
+amended-by: ['0849']
 enforced-by: Design.Tests/Mechanics/CheckMotionGroundTests.cs
 notes: Row S7.22, TASK-1683. Another agent reviews it, because it makes a "good" possible (ADR-0824).
 ---
