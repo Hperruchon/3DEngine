@@ -2075,3 +2075,11 @@ Corrected in the sheet: the example of case 24 is 10 mm, not 20 mm, and the plan
 Not verified: no KiCad ran, so the names of its faults come from the sheet, and nobody knows here if it checks the ring of a bare hole (S9.15). No maker read a file. The sheet of the DRV8871 was not opened again (S9.3).
 The runs 51949588067 and 51955966314 of `main` are red only because GitHub gave no macOS runner. Each other job is green, and the comparison between the systems did not run.
 New tests: 0. New diagnostic codes: none. Open findings: none.
+
+## v0.814 — A motor, a spring and a transmission in the window (S3.7, TASK-1682)
+
+The card of a joint has its transmission, its motor and its springs. The window sends the commands of S3.1 to S3.6 and calculates nothing. The five kinds of transmission give one ratio, and a loss with no value is « Pas vérifié ». A number that a person types is « Supposé » until he says its origin. Another motor keeps its place, and « Annuler » gives the old one back.
+
+Proofs, on Windows only: `DriveToolTests` presses each target at three sizes, and 30 pictures. Not tried on the real phone. The window has no field for the direction of a spring, a second motor of a joint, or a chain of transmissions.
+
+New tests: 12. New diagnostic codes: none. Open findings: none.

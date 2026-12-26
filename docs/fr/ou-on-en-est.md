@@ -67,6 +67,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La lumière et l'ombre | Fait : un soleil donne une ombre douce sur les pièces et sur le sol. Les faces au soleil et les signes gardent leur couleur. Sur un appareil lent, l'ombre attend que la vue s'arrête. Le temps sur le téléphone reste à mesurer |
 | Moteur pas à pas | Calculé (agent) : avec la courbe de sa fiche, l'app dit s'il garde sa place pendant un mouvement. Pas encore sur le sol, ni pour son courant |
 | Câbler dans la fenêtre | Fait, sur le PC et au téléphone : ajouter une pièce électrique, relier deux broches en cinq touches, et lire pourquoi un fil est faux. Pas essayé sur le téléphone. Les câbles tout faits et « Corriger » viennent avec S5.10 |
+| Moteur, ressort et transmission dans la fenêtre | Fait, sur le PC et à la taille du téléphone : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, ajouter un ressort, et lire ce qui manque. Pas essayé sur le vrai téléphone. Jouer le mouvement vient avec S3.8 et S3.9 |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

@@ -207,6 +207,13 @@ public sealed class DriveToolTests
     // The finger moves the list until the row is in sight, then up again for a row above.
     internal static void Press(StartScreen screen, string item)
     {
+        // An answer that comes between the look and the tap moves the rows of the card.
+        for (var i = 0; i < 400 && Shown(screen).Running; i++)
+        {
+            Thread.Sleep(5);
+            screen.Frame();
+        }
+
         for (var i = 0; i < 20 && screen.Ui.ItemRectangle(item) is null && screen.Ui.Pieces.DriveTool.Column.Box is { } box; i++)
         {
             var (at, step) = (new Vector2(box.X + 60f, (box.Y + box.W) / 2f), i < 8 ? 40f : -40f);

@@ -1,7 +1,7 @@
 ---
 id: 1682
 title: Place a motor, a spring and a transmission in the window
-status: Active
+status: Done
 phase: S3.7
 opened: 2026-12-26
 depends-on: [1626, 1679]
@@ -44,6 +44,10 @@ and the queries of S3.1 to S3.6 exist: the window sends them, and shows their wo
 
 - 2026-12-26: the code, the texts and the tests.
 - 2026-12-26: 30 pictures at three sizes. Corrections: a small phone shows the part above the sheet, « Appliquer » is whole.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.815
 
 ## Method
 
