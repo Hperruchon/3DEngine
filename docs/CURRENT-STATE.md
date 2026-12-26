@@ -2283,3 +2283,12 @@ The machine must be rigid: each joint is fixed, it has no spring and nobody hold
 A machine that walks with its motors, and a held machine that presses on the floor, stay "it depends" (R-0711).
 The review found one false "good" of the line of the floor: the top of a high body moved more than the gap. It is corrected, its input is a test, and the second look is sound.
 Local result on Windows. New diagnostic codes: none. Open findings: none.
+
+## v0.838 — The fifth codebase review of 2026-12-26 is a record (P0.533, TASK-1696)
+
+`docs/reviews/2026-12-26-e-codebase-review.md` examines v0.809 to v0.836. It found nothing critical and nothing high.
+One new medium finding, E308: the check of a tongue does not see a cut that comes after a move of the part, so it can accept a wall that is too thin. A run confirms it.
+Two new low findings, V265 and V266. E294 and E307 are fixed. Open now: 8 medium and 16 low.
+Corrected: `docs/limits.md` and `docs/fr/ce-que-l-app-sait-faire.md` had false counts. The window sends 105 of the 134 commands and 48 of the 67 queries.
+Not examined: the app, the phone, and the runs of `main` on GitHub.
+New tests: none. New diagnostic codes: none.
