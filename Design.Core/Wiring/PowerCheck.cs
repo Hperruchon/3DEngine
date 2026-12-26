@@ -423,6 +423,8 @@ internal sealed class PowerCheck
         }
 
         // Without a fuse, the wires must hold the largest current of the source. With one, FuseWires compares it with each wire.
+        private bool _hasFuseWires;
+
         private void Protection(PowerSource source)
         {
             if (source.IsOutput)
@@ -459,7 +461,10 @@ internal sealed class PowerCheck
                 var (place, near) = fuses.AtSource();
                 place = Capped(place);
                 check._lines.OfPart("protection", place.Word, source.Part, source.Plus, near, place.Inputs);
-                foreach (var (wire, behind, amps) in fuses.Wires())
+                // One line for each wire, also when the group has two sources.
+                var isDone = _hasFuseWires;
+                _hasFuseWires = true;
+                foreach (var (wire, behind, amps) in isDone ? [] : fuses.Wires())
                 {
                     var late = Capped(behind);
                     check._lines.OfWire("wire-fuse", late.Word, wire.Id, amps, late.Inputs);

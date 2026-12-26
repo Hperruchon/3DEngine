@@ -52,6 +52,7 @@ Row S5.10 of `docs/design/order.md`. The tool « Câbler » lists the connection
 - 2026-12-26: E294 is corrected in the pins, the fuse and the heat of a wire, and also in two more tests of the fuse with the same fault.
 - 2026-12-26: The review found a false "good" in the short circuit of a fuse: rounding put a current between two rows of the table. It and four smaller findings are corrected, and each input is in the table.
 - 2026-12-26: The check has a word for each wire behind a fuse, for the place of the fuse, and for the current of all pins of a card.
+- 2026-12-26: The review of the words of the fuse found four false "good" (a second fuse, a shared minus wire, a near wire with no sheet, a pin that is input and output). They and the smaller findings are corrected, with each input in a table.
 
 ## Outcome
 

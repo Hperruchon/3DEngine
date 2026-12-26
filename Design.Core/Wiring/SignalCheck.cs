@@ -54,31 +54,45 @@ internal sealed class SignalCheck
     // sheet gives, so the word is then not good.
     private void PinCurrents(ElectricPart part)
     {
-        List<double> known = [];
+        // The most and the least that the parts take: "refused" needs the least.
+        List<(double Most, double Least)> known = [];
         List<ElectricInput> missing = [];
         var words = new List<Verdict>();
-        List<PartPin> outputs = [.. _nets.PinsOf(part).Where(pin => Outputs.Contains(pin.Pin.Role) && _nets.ConnectedPins.Contains(pin.Index))];
+        void Compare(IEnumerable<(double Most, double Least)> amps, double limit)
+        {
+            Verdict Word(IEnumerable<double> all) => global::Design.Electric.Signals.PinCurrents([.. all], limit, limit);
+            var most = Word(amps.Select(one => one.Most));
+            words.Add(most == Verdict.Refused && Word(amps.Select(one => one.Least)) != Verdict.Refused ? Verdict.Depends : most);
+        }
+
+        List<PartPin> outputs = [.. _nets.PinsOf(part).Where(pin => IsOutput(pin) && _nets.ConnectedPins.Contains(pin.Index))];
         if (!outputs.Any(output => Fed(output).Any()))
             return;
         foreach (var output in outputs)
         {
-            var amps = Fed(output).Sum(taker => taker.Sheet.Number("amps").High ?? 0);
-            known.Add(amps);
+            var takers = Fed(output).ToList();
+            var numbers = takers.Select(taker => taker.Sheet.Number("amps")).ToList();
+            known.Add((numbers.Sum(one => one.High ?? 0), numbers.Sum(one => one.Low ?? 0)));
             if (part.Sheet.OfPin(output.Pin, output.Pin.AmpsMax) is { } limit)
-                words.Add(global::Design.Electric.Signals.PinCurrents([amps], limit, limit));
+                Compare([known[^1]], limit);
             else
                 missing.Add(Input(output));
-            missing.AddRange(Fed(output).Where(taker => taker.Sheet.Number("amps").High is null).Select(taker => taker.Sheet.Input("amps")));
+            // What a part gives further is not in its own current.
+            missing.AddRange(takers.SelectMany(taker => _nets.PinsOf(taker)).Where(pin => pin.Pin.Role != "plus" && pin.Pin.Role != "minus" && (pin.Pin.Role == "plusOut" || IsOutput(pin) && Fed(pin).Any()) && _nets.ConnectedPins.Contains(pin.Index)).Select(Input));
+            missing.AddRange(takers.Where(taker => taker.Sheet.Number("amps").High is null).Select(taker => taker.Sheet.Input("amps")));
             if (_nets.Pins.Any(pin => pin != output && _nets.Net(pin.Index) == _nets.Net(output.Index) && pin.Pin.Role != "plus"))
                 missing.Add(Input(output));
         }
 
         var all = outputs.Select(output => part.Sheet.OfPin(output.Pin, output.Pin.AmpsMaxAll)).Min();
-        words.Add(all is { } most ? global::Design.Electric.Signals.PinCurrents(known, most, most) : Verdict.NotVerified);
-        if (all is null)
+        if (all is { } most)
+            Compare(known, most);
+        else
             missing.Add(part.Sheet.Input("ampsMaxAll"));
-        var word = words.Contains(Verdict.Refused) ? Verdict.Refused : missing.Count > 0 ? Verdict.NotVerified : Verdicts.Worst(words);
-        _lines.OfPart("pin-currents", word, part, null, new("A", known.Sum(), High: all), missing);
+        // A sheet knows what is supposed only after its number was read.
+        List<ElectricInput> supposed = [.. part.Sheet.Supposed.Where(outputs.Select(Input).Contains), .. outputs.SelectMany(Fed).SelectMany(taker => taker.Sheet.Supposed.Where(one => one == taker.Sheet.Input("amps")))];
+        var word = words.Contains(Verdict.Refused) ? Verdict.Refused : missing.Count > 0 ? Verdict.NotVerified : supposed.Count > 0 ? Verdicts.Worst([Verdict.Depends, .. words]) : Verdicts.Worst(words);
+        _lines.OfPart("pin-currents", word, part, null, new("A", known.Sum(one => one.Most), High: all), missing.Count > 0 ? missing : supposed);
     }
 
     // The parts whose plus is on this output.
