@@ -111,5 +111,5 @@ internal static class WirePathResults
     private static double? Millimetres(string text)
         => DecimalText.Read(text) is not null && double.Parse(text, CultureInfo.InvariantCulture) is var number && Math.Abs(number) <= WiringResults.LongestMillimetres ? number : null;
 
-    private static CommandHandlerResult Invalid(string message) => MechanicsResults.Failure(DiagnosticCodes.WiringPathInvalid, message + " (ADR-0834 item 2).");
+    internal static CommandHandlerResult Invalid(string message) => MechanicsResults.Failure(DiagnosticCodes.WiringPathInvalid, message + " (ADR-0834 item 2).");
 }

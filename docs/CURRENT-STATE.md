@@ -2238,3 +2238,12 @@ The drawing is in the answer in memory only. A project and a kept answer do not 
 Proofs, on Windows only: the formula of a bar, one reviewer for the stress, pictures at 1440 x 900, 384 x 823 and 360 x 640. Not tried on the real phone.
 Not done: a section does not cut the bent shape, and a sharp corner has no button that shows it.
 New tests: 2. New diagnostic codes: none. Open findings: none.
+
+## v0.833 — A wire through a joint: long enough, not bent too much, and free, for the whole travel (S6.3, TASK-0833)
+
+The query `CheckWireMotion` judges each section of a wire path between two clamps that one joint moves (ADR-0414).
+It gives the missing length, the largest bend and the bodies that the wire can touch, with the angles of the joint.
+It needs the free length of the wire. Without it, the word is "depends" at best. The life of the wire is always "unknown".
+Clamps out of one plane and a second joint that moves give "depends". Several joints in one section give "not verified".
+The review found no false "good". It found a locked joint that counted as a full turn, and it is corrected.
+Local result on Windows. The window comes with S6.4. New tests: 35. New diagnostic codes: none. Open findings: none.
