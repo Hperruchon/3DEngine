@@ -10,10 +10,13 @@ writes:
   create:
     - tasks/TASK-1658-stance-faces-beside-a-wheel.md
   modify:
+    - Design.Core/Mechanics/RealShape.cs
     - Design.Core/Mechanics/StanceCheck.cs
     - Design.Core/Mechanics/StanceReader.cs
     - Design.Core/Queries/CheckStanceQueryHandler.cs
+    - Design.Core/Queries/MeasureCurve.cs
     - Design.Mechanics/Ground/SolidShape.cs
+    - Design.Mechanics/Ground/StandPlaces.cs
     - Design.Tests/Mechanics/CheckStanceTests.cs
     - docs/CURRENT-STATE.md
     - docs/fr/choix-faits-sans-toi.md
@@ -34,7 +37,7 @@ writes:
 The faces beside a given ball or wheel count in `CheckStance`.
 
 ## Scope (in)
-- The faces that are not inside the ball or the wheel. In the floor or less than 1 mm over it, or not known: "not verified".
+- The faces that are not inside the ball or the wheel. In the floor or not more than 1 mm over it, or not known: "not verified".
 - Higher faces: a machine that rocks onto them does not "fall".
 
 ## Scope (out)
@@ -46,6 +49,8 @@ The faces beside a given ball or wheel count in `CheckStance`.
 
 ## Progress
 - 2026-12-26: with the old rule, a machine on four wheels with one box 20 mm in the floor was "good". The new test shows it.
+- 2026-12-26: the review found no false "good" on a real machine. Corrected with a test each: a tread with a hole was always "not verified", and feet with an error could rock onto the faces.
+- 2026-12-26: a half ball under a leg has the same correction. It was tried by hand only, because its Subtract takes 4 s. The try found R-0704.
 
 ## Method
 Mechanical: the heights and the diagonals of the test are calculated by hand.

@@ -67,7 +67,7 @@ It does not judge the rated effort of a motor on the floor. A body with a given 
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
-The faces of a body outside its given ball or wheel must be 1 mm or more over the floor. If not, or if nobody knows them, it gives "pas vérifié".
+The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` does not compare a fuse with its wire in a short circuit: the word is "pas vérifié" (S5.10). It does not add the currents of the signal pins of a card.
 It gives the heat of a linear regulator but does not judge it (S5.12), and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.

@@ -24,7 +24,7 @@ internal sealed class StanceCheck
     public const string Loads = "the load on each place that touches, with the typical masses";
     public const string NoFloor = "the project has no floor: add one first";
     public const string InTheFloor = "a part goes into the floor";
-    public const string FacesInTheWay = "the faces of a body are in the floor or less than 1 mm over it, beside its given ball or wheel";
+    public const string FacesInTheWay = "the faces of a body are in the floor or not more than 1 mm over it, beside its given ball or wheel";
     public const string OverTheFloor = "no part touches the floor";
     public const string SeemsRound = "a body seems round, and its file has only flat faces: say if it is a wheel, a ball or really flat";
     public const string UnknownShape = "nobody knows with which shape a body near the floor touches it";

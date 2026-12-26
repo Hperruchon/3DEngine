@@ -6,6 +6,8 @@ using Design.Core.Commands;
 using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Design.Mechanics;
 using Design.Values;
 using Xunit.Abstractions;
 
@@ -234,6 +236,41 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
         Says(answer, word, start);
         if (word == Verdict.NotVerified)
             Assert.Contains(last.ToString(), Line(answer, StanceCheck.FacesInTheWay).Name, StringComparison.Ordinal);
+    }
+
+    // A wheel with a hole in its tread: the round face is cut, and the whole wheel is around it.
+    [Fact]
+    public async Task A_Cut_Round_Face_Is_Inside_Its_Given_Wheel()
+    {
+        var project = new MachineReaderTests.Project(own: new ManifoldGeometryBackend());
+        var lies = new UnitQuaternion(Math.Sqrt(0.5), Math.Sqrt(0.5), 0, 0);
+        async Task<Guid> Lying(Guid body)
+            => await project.Do(new PlaceBodyCommand { BodyId = body, Qw = lies.W, Qx = lies.X, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 0 }) is var moved && moved != Guid.Empty ? moved : body;
+        var hole = await Lying(await project.Do(new CreateCylinderCommand { Radius = 3, Height = 100 }));
+        var body = await Lying(await project.Do(new SubtractCommand { MinuendBodyId = await project.Do(new CreateCylinderCommand { Radius = 20, Height = 20 }), SubtrahendBodyId = hole }));
+        await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, Radius = 20, AxisX = 0, AxisY = 0, AxisZ = 1, Width = 20, Surface = "pla" });
+        var beside = await project.Session.Read((document, _) => FacesBeside.Of(SectionView.Live(document), new ManifoldGeometryBackend(), document.Bodies.Single(one => one.Handle.Id == body)));
+        Assert.Null(beside!.Word);
+        Assert.All(beside.Places!, place => Assert.True(place.Lowest(new(0, 0, 1)) > -0.0101, "only the wall of the hole is beside"));
+    }
+
+    // Three feet with 3 mm around the mass centre, and one foot is 0.01 mm high. The first one is under a bar of 400 mm, 1.1 mm over the floor: it can touch when the machine rocks.
+    [Theory]
+    [InlineData(400, Verdict.Depends)]
+    [InlineData(4, Verdict.Good)]
+    public async Task Feet_With_An_Error_Can_Rock_Onto_The_Faces_Beside(int length, Verdict word)
+    {
+        var project = await Floor();
+        var bodies = new List<Guid>();
+        foreach (var (x, y, size, low, error) in new[] { (0.0, -6.0, length, 1.1, 0.0), (-8, 3, 4, 5, 0), (8, 3, 4, 5, 0.01) })
+        {
+            var body = await project.Box((x - size / 2, y - 2, low), (size, 4, 4), "100");
+            await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "ball", CentreX = 0, CentreY = 0, CentreZ = 3 + error - low, Radius = 5, Surface = "pla" });
+            bodies.Add(body);
+        }
+        foreach (var other in bodies.Skip(1))
+            await project.Join(JointRecord.Fixed, bodies[0], "+x", other);
+        Assert.Equal(word, (await Check(project, bodies[0])).Verdict);
     }
 
     // Four wheels with their axes along y. The machine rolls along x only, so a heavy box at the side makes it fall over the edges of the wheels.

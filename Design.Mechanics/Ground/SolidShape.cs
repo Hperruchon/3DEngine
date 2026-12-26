@@ -127,13 +127,13 @@ public sealed class SolidShape
         .Concat(Rounds.Select(round => round.Lowest(direction)))
         .DefaultIfEmpty(double.PositiveInfinity).Min();
 
-    // The faces that are not wholly inside a ball or a wheel, as their corners (with the radius 0) and their circles. The other faces are only the drawing of this ball or this wheel, or are
-    // behind its surface: a ball and a wheel have no hollow, so a face with all its corners inside is inside.
-    // given      one ball, or the two circles of a wheel, at the same place and in the same axes as this shape.
-    // tolerance  a corner this far outside is still inside, in m.
-    public IReadOnlyList<ShapeRound> Beside(SolidShape given, double tolerance)
+    // The faces of a body that are not wholly inside this shape, which is one ball or the two circles of a wheel. The other faces are only the drawing of this ball or this wheel, or are
+    // behind its surface: a ball and a wheel have no hollow, so a face with all its places inside is inside.
+    // faces      each face as its corners (with the radius 0) or its circles, in the axes of this shape.
+    // tolerance  a place this far outside is still inside, in m.
+    public IReadOnlyList<ShapeRound> Beside(IEnumerable<IReadOnlyList<ShapeRound>> faces, double tolerance)
     {
-        var (first, last) = (given.Rounds[0], given.Rounds[^1]);
+        var (first, last) = (Rounds[0], Rounds[^1]);
         var middle = (first.Centre + last.Centre) * 0.5;
         var (most, half) = (first.Radius + tolerance, (last.Centre - first.Centre).Length() / 2 + tolerance);
         bool IsInside(ShapeRound one)
@@ -151,8 +151,7 @@ public sealed class SolidShape
             return new Vector3D(over, (from - own * over).Length() + one.Radius, 0).Length() <= most;
         }
 
-        return [.. tiles.Select(tile => tile.Loops.SelectMany(loop => loop).Distinct().Select(corner => new ShapeRound(tile.Name, Corners[corner], 0)).ToList())
-            .Concat(Rounds.GroupBy(round => round.Name).Select(face => face.ToList())).Where(face => !face.All(IsInside)).SelectMany(face => face)];
+        return [.. faces.Where(face => !face.All(IsInside)).SelectMany(face => face)];
     }
 
     // The same shape, seen from another place of the part.

@@ -21,8 +21,8 @@ internal sealed record FacesBeside(IReadOnlyList<ShapeRound>? Places, string? Wo
     {
         if (ContactShapeResults.Of(document, body).Shape?.Radius is null || RealShape.InProject(document, backend, body).Shape is not { } given)
             return null;
-        var faces = RealShape.FacesInProject(document, backend, body);
-        return new(faces.Shape?.Beside(given, StandPlaces.Touch), faces.Word);
+        var faces = RealShape.AroundInProject(document, backend, body);
+        return new(faces.Around is { } around ? given.Beside(around, StandPlaces.Touch) : null, faces.Word);
     }
 }
 
