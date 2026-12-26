@@ -98,7 +98,7 @@ internal sealed class ExtrudeStep(ExtrudeCommand extrude) : FirstStep(extrude)
             if (points.TryGetValue(arc.Center, out var c) && points.TryGetValue(arc.Start, out var s))
             {
                 var (dx, dy) = (s.X - c.X, s.Y - c.Y);
-                curves[new FaceTag(extrude.CommandId, "side", arc.Id)] = new(SideCurveKind.Cylinder, At(c), axis, Rational.FromDouble(Math.Sqrt((dx * dx) + (dy * dy))));
+                curves[new FaceTag(extrude.CommandId, "side", arc.Id)] = new(SideCurveKind.Cylinder, At(c), axis, Rational.FromDouble(Math.Sqrt((dx * dx) + (dy * dy))), IsArc: true);
             }
         }
 

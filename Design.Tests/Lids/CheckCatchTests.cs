@@ -131,7 +131,7 @@ public sealed class CheckCatchTests
         Near(13.23, Number(info, CatchWords.Opens, CatchWords.OpeningForce).High, 0.01);
         Near(-0.41, Number(info, CatchWords.Gap, CatchWords.MadePlay).Low, 0.01);
         Near(1.07, Number(info, CatchWords.Gap, CatchWords.MadePlay).High, 0.01);
-        Assert.Equal([CatchWords.LibraryFriction], info.Unverified);
+        Assert.Equal([CatchWords.LayerHeight, CatchWords.LibraryFriction], info.Unverified);
 
         // A lid that is printed on its side bends its layers apart, and the sheet has no value for that.
         await Sent(objects, new SetBodyProcessCommand { BodyId = lid, ProcessId = print, DownX = 1, DownY = 0, DownZ = 0 });

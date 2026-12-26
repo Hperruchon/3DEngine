@@ -3,6 +3,7 @@ using Design.Contracts.Handlers;
 using Design.Core.Data;
 using Design.Core.Persistence;
 using Design.Kernel;
+using Design.Making;
 using Design.Mechanics.Bars;
 using Design.Values;
 
@@ -31,6 +32,9 @@ internal sealed class CatchAnswer
     private readonly CatchMatter _matter;
     private readonly CancellationToken _ct;
     private readonly HashSet<string> _unverified = [];
+
+    // The layers of the lid, when they lie flat in it and each value is known.
+    private (LayerHeight Height, ValueState State)? _layers;
 
     private CatchAnswer(CatchReading reading, CatchParts parts, CancellationToken ct) => (_reading, _parts, _matter, _ct) = (reading, parts, reading.Matter, ct);
 
@@ -91,7 +95,7 @@ internal sealed class CatchAnswer
 
         if (LayersFault(shape) is { } layers)
             return Stop(layers, gap.Line);
-        if (Around(shape.Length, _parts.LidMade) is not { } length || Around(shape.Along, _parts.LidMade) is not { } along || Around(shape.Across, _parts.LidMade) is not { } across)
+        if (Around(shape.Length, _parts.LidMade) is not { } length || Around(shape.Along, _parts.LidMade) is not { } along || HeightOf(shape.Across) is not { } across)
             return Stop(CatchWords.NoError, gap.Line);
         var arms = new SideArms
         {
@@ -195,7 +199,7 @@ internal sealed class CatchAnswer
         if (_matter.TypedGrams is { } typed)
             return (typed.Low ?? typed.Value) is { } low && (typed.High ?? typed.Value) is { } high && low >= 0 ? new(low / 1000, null, high / 1000, typed.State) : new(null, null, null, ValueState.Unknown);
         var density = _matter.Density!;
-        var most = Catch.MassKg(LowHigh.Exact(_parts.Lid.Volume().ToDouble()), density.Low is null ? new(density.High, null, density.High, density.State) : density);
+        var most = Catch.MassKg(Volume(), density.Low is null ? new(density.High, null, density.High, density.State) : density);
         var full = density.Low is null ? new(0, null, most.High, most.State) : most;
         if (_matter.Condition != "part")
             return full;
@@ -214,7 +218,34 @@ internal sealed class CatchAnswer
             return null;
         }
         var (x, y, z) = shape.Normal;
-        return Math.Abs(x * down.X + y * down.Y + z * down.Z) < 1 - 1e-6 ? CatchWords.LayersAcross : null;
+        if (Math.Abs(x * down.X + y * down.Y + z * down.Z) < 1 - 1e-6)
+            return CatchWords.LayersAcross;
+
+        // ADR-0816 item 6: the height of a printed lid is a whole number of layers.
+        if (_parts.LidMade is { Bought: true } or { ProcessId: null })
+            return null;
+        if (_parts.LidMade is { Plate.Reason: null } lid && lid.Layers([]) is { State: > ValueState.Unconfirmed } layers)
+            _layers = layers;
+        else
+            _unverified.Add(CatchWords.LayerHeight);
+        return null;
+    }
+
+    private LowHigh? HeightOf(double drawn)
+    {
+        var around = Around(drawn, _parts.LidMade);
+        if (_layers is not { } layers || around is not { Low: { } low, High: { } high })
+            return around;
+        var printed = layers.Height.Printed(drawn, drawn);
+        return new((double)printed[0] + low - drawn, null, (double)printed[^1] + high - drawn, layers.State < around.State ? layers.State : around.State);
+    }
+
+    private LowHigh Volume()
+    {
+        if (_layers is not { } layers || _parts.LidMade.Down is not { } down)
+            return LowHigh.Exact(_parts.Lid.Volume().ToDouble());
+        var made = layers.Height.Volume(PlateFaces.PiecesOf(_parts.Lid), (down.X, down.Y, down.Z));
+        return new(made.Low, null, made.High, layers.State);
     }
 
     // A drawn size with the largest errors of its process. With no process it is the grade that a home printer reaches.

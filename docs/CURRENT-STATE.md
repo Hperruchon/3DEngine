@@ -1455,3 +1455,24 @@ tray that is held below one corner only can move 10 times the high side.
 Not verified: a printed part, Linux and macOS, and a body whose support is not at the ends of a holder.
 
 New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.762 — CheckMaking counts the layers of a printed part (B7.3, TASK-1644)
+
+A gap in height now has a word, from each printed height that the layers can give (ADR-0816). The answer has the gap for each usual thickness of the layers, and
+it says when no height of the slot can work.
+
+- The app names the face on the plate. When nobody chose one, it calculates it: the whole part on one side, the least surface in the air, then the largest face. It saves nothing.
+- The lip in the air has its own line. It stays "not verified" until a person types the measured drop (`lipDrop`), and it gives the drop that is permitted.
+- Each question of a catch has its line in `catches`. `CheckCatch` now uses the printed height of the arm, so the two queries give one word.
+
+Limits: a file of triangles has no sure face on the plate. A round face that can come under the plate takes the word of each height away. A tilted gap has no word.
+
+Proofs, on Windows only: the cases M7-8, M7-9, M7-23, M7-25, M7-28, DAT-116 and the box of M7-20. The face is compared with all sides on 3,000 random parts, and the word with
+each printed height on 4,000 random gaps. Five planted faults.
+
+The review found two high faults: a round face with no facet left on the body gave "good", and a tilted round bar with its low end cut away did too. It also found a medium
+and a low one. The four are corrected, each with a test. No agent read the last correction.
+
+Not verified: no screen shows this before B7.7, and no printed part was measured.
+
+New tests: 22. New diagnostic codes: none. Open entries: none. Open findings: none.

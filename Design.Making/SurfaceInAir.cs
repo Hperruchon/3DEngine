@@ -14,8 +14,13 @@ public static class SurfaceInAir
     public static double Area(IReadOnlyList<(double X, double Y, double Z)> piece, (double X, double Y, double Z) normal, (double X, double Y, double Z) down, double plate, double onPlate)
     {
         ArgumentNullException.ThrowIfNull(piece);
-        if (!Hangs(normal, down, 1 + 1e-9) || piece.All(point => Dot(point, down) >= plate - onPlate))
-            return 0;
+        return !Hangs(normal, down, 1 + 1e-9) || piece.All(point => Dot(point, down) >= plate - onPlate) ? 0 : Area(piece);
+    }
+
+    // The area of one flat piece, in the square of its unit.
+    public static double Area(IReadOnlyList<(double X, double Y, double Z)> piece)
+    {
+        ArgumentNullException.ThrowIfNull(piece);
         var (x, y, z) = (0.0, 0.0, 0.0);
         for (var i = 2; i < piece.Count; i++)
         {

@@ -235,7 +235,7 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
             {
                 var (c, s) = (points[arc.Center], points[arc.Start]);
                 var (dx, dy) = (s.X - c.X, s.Y - c.Y);
-                curves[new FaceTag(creator, "side", arc.Id)] = new(SideCurveKind.Cylinder, At(c.X, c.Y), n * distance, Rational.FromDouble(Math.Sqrt((dx * dx) + (dy * dy))));
+                curves[new FaceTag(creator, "side", arc.Id)] = new(SideCurveKind.Cylinder, At(c.X, c.Y), n * distance, Rational.FromDouble(Math.Sqrt((dx * dx) + (dy * dy))), IsArc: true);
             }
 
             var low = forward ? origin : origin + (n * distance);
