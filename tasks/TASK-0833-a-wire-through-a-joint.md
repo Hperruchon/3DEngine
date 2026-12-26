@@ -1,7 +1,7 @@
 ---
 id: 0833
 title: CheckWireMotion says if a wire is long enough, bends enough and stays free during the whole travel of a joint
-status: Active
+status: Done
 phase: S6.3
 opened: 2026-12-26
 depends-on: [1670]
@@ -64,6 +64,7 @@ A person knows if a wire between two parts of a joint is too short, bends too mu
 - 2026-12-26: The query, its calculation blocks and its tests exist.
 - 2026-12-26: The two findings of the review are corrected.
 - 2026-12-26: `main` at v0.832 is taken. Six lists had a conflict: both sides stay, and the count of queries is 66.
+- 2026-12-26: The full quick check passes on the merged content, on Windows. The count of `Design.Tests` has 35 more tests.
 
 ## Outcome
 
