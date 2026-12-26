@@ -309,6 +309,7 @@ names. Do not read all of them.
 | [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Amended | Contracts, geometry, export | 0812 | 0828 |
 | [0410](0410-the-voltage-of-a-motor-in-its-motion.md) | CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor | Amended | Calculation, electricity | 0815 | 0411 |
 | [0411](0411-the-fuse-the-wires-and-the-battery-in-a-motion.md) | A motion starts again with no pause for its fuses, its wires and its battery, and only a proof is refused | Accepted | Calculation, electricity | 0410 | — |
+| [0412](0412-the-curve-of-a-stepper.md) | The sheet of a stepper has its curve, and a stepper follows its order or loses its place | Accepted | Contracts, calculation | 0812, 0815 | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
 | [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Amended | Window, assembly | 0229 | 0307 |
@@ -340,11 +341,11 @@ names. Do not read all of them.
 | [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Amended | Contracts, calculation | — | 0810 |
 | [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Accepted | Calculation | — | — |
 | [0810](0810-the-floor-and-the-shape-of-a-contact.md) | A project has one floor, and a body has the shape and the surface of its contact with it | Accepted | Contracts, calculation | 0808 | — |
-| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409, 0828 |
+| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409, 0828, 0412 |
 | [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Amended | Calculation | — | 0822 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Accepted | Contracts, calculation | 0812 | — |
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816 |
-| [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Amended | Calculation, queries | — | 0410 |
+| [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Amended | Calculation, queries | — | 0410, 0412 |
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
 | [0818](0818-the-word-of-a-machine-at-rest.md) | A machine stands only when no small change of its place, of its masses or of its floor makes it fall | Accepted | Calculation, queries | — | — |

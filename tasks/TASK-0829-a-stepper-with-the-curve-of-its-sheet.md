@@ -5,7 +5,7 @@ status: Active
 phase: S6.9
 opened: 2026-12-26
 depends-on: [0828]
-governed-by: []
+governed-by: [0289, 0290, 0412, 0614, 0807, 0812, 0815, 0824]
 writes:
   create:
     - tasks/TASK-0829-a-stepper-with-the-curve-of-its-sheet.md

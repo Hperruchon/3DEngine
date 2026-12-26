@@ -7,7 +7,7 @@ date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0410']
+amended-by: ['0410', '0412']
 enforced-by: Design.Tests/Mechanics/CheckMotionTests.cs
 notes: Row S3.6, TASK-1640. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---
@@ -33,7 +33,7 @@ motion. `docs/design/sheets/pieces-reliees.md`, section 4, gives the words. This
    effort and the speed gets a spread of 10 %. A limit that comes from a current, or from a part of the blocked effort, uses each side that the
    sheet writes, and at least 10 %. The time of a protection has its two sides too. More than ten values with two sides give "not verified". The effort for each time and the place that the
    motor follows must both be good. A joint that only holds uses the permitted gap at each instant.
-4. **What is "not verified".** A motor that moves another joint through a transmission, a stepper (its sheet cannot hold a curve yet), a sheet with no rated effort, no friction, no
+4. **What is "not verified".** A motor that moves another joint through a transmission, a stepper with no curve, or faster than its curve (ADR-0412), a sheet with no rated effort, no friction, no
    rotor or no gear ratio, a free current that can be as high as the blocked current, a slider with no transmission, and a sheet with several voltages when the caller gives none. A play that nobody knows, or that is not below the
    permitted gap, gives "depends".
 5. **The contact.** The places come from the orders. Between two places, the way of a corner of a moving body is at most 1 mm long and a pivot turns at most 10 degrees.
@@ -67,3 +67,4 @@ Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the oth
 - 2026-12-26 · TASK-0823 · No decision changes. The worst line is first, and each late motor has its own runs, as item 3 says (ADR-0408).
 - 2026-12-26 · TASK-1652 · Item 2: the floor has its line, and it is no longer always "not verified" (ADR-0821).
 - 2026-12-26 · TASK-0826 · Item 2: a motor that has a wire has a second line, for its voltage (ADR-0410).
+- 2026-12-26 · TASK-0829 · Item 4: a stepper with a curve has its word (ADR-0412).
