@@ -3,7 +3,6 @@ using Client.App.Ui;
 using Client.Core.Models;
 using Client.Vulkan;
 using Design.Mechanics.Solid;
-using ImGuiNET;
 
 namespace Client.App;
 
@@ -28,7 +27,10 @@ internal sealed class BentMeshes
     public static string MeshId(int? band) => $"strength:{band ?? BentPart.Bands}";
 
     public static IEnumerable<(string MeshId, Vector4 Colour)> Fills
-        => Enumerable.Range(0, BentPart.Bands + 1).Select(band => (MeshId(band), ImGui.ColorConvertU32ToFloat4(Colour(band)) with { W = 0.9f }));
+        => Enumerable.Range(0, BentPart.Bands + 1).Select(band => (MeshId(band), Fill(Colour(band))));
+
+    // The packed colour has its red in the low byte.
+    private static Vector4 Fill(uint colour) => new((colour & 0xFF) / 255f, ((colour >> 8) & 0xFF) / 255f, ((colour >> 16) & 0xFF) / 255f, 0.9f);
 
     public void Follow(BentDrawing? wanted, IDictionary<string, GpuMesh> meshes, GraphicsDevice device)
     {

@@ -30,7 +30,7 @@ internal sealed class StrengthTool
         ImGui.PushFont(font);
         var lineHeight = ImGui.GetTextLineHeight() + 4f;
         var most = least + (4 * lineHeight) + 16f;
-        free = CatchTool.Room(free, card, most);
+        free = Theme.Room(free, card, most);
         var width = Math.Min(Wide, free.Z - free.X - 8f);
         var inner = width - 16f;
         // One line of six colours, or two lines of three on a narrow window.
@@ -51,7 +51,15 @@ internal sealed class StrengthTool
                 var corner = start + new Vector2(at % columns * (inner / columns), at / columns * lineHeight);
                 var side = lineHeight - 6f;
                 draw.AddRectFilled(corner + new Vector2(0f, 1f), corner + new Vector2(side, side + 1f), BentMeshes.Colour(at < BentPart.Bands ? at : null), 3f);
-                draw.AddText(corner + new Vector2(side + 5f, 0f), Theme.BarText, texts.Get(at < BentPart.Bands ? $"strength.load-{at + 1}" : "strength.load-none"));
+                draw.AddText(corner + new Vector2(side + 5f, 0f), Theme.BarText, texts.Get(at switch
+                {
+                    0 => "strength.load-1",
+                    1 => "strength.load-2",
+                    2 => "strength.load-3",
+                    3 => "strength.load-4",
+                    4 => "strength.load-5",
+                    _ => "strength.load-none",
+                }));
             }
 
             ImGui.SetCursorScreenPos(start + new Vector2(0f, lines * lineHeight));

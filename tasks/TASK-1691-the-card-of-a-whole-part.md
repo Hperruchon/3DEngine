@@ -13,13 +13,13 @@ writes:
     - Client.App.Tests/**
     - Design.Core/Mechanics/**
     - Design.Mechanics/Solid/**
-    - Design.Tests/Mechanics/**
+    - Design.Tests/Mechanics/*.cs
   modify:
     - Client.App/**
     - Client.App.Tests/**
     - Design.Core/**
     - Design.Mechanics/Solid/**
-    - Design.Tests/Mechanics/**
+    - Design.Tests/Mechanics/*.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/**
     - eng/**
@@ -47,6 +47,7 @@ A person sees how far a whole part bends, where it is loaded most, and what the 
 - 2026-12-26: the stress is in the answer.
 - 2026-12-26: the answer in memory has the picture of the bent part, and the four findings of the review are corrected.
 - 2026-12-26: the window has the card, the five colours, the bent shape and the slider. Pictures at three sizes are looked at.
+- 2026-12-26: the four failures of the gates are corrected; the free place beside a card is in the shared theme.
 
 ## Method
 Self-review: the stress is compared with the formula of a bar at the place that the answer names.
