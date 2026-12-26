@@ -7,16 +7,15 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0136', '0137']
-amended-by: ['0152']
+amended-by: ['0152', '0310']
 affects:
   - Client.Core/Models/Camera.cs
   - Client.Core/Sketching/SketchCamera.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.Core.Tests/FlatViewTests.cs
-  - Client.App.Tests/ProposalPlaceTests.cs
-  - Client.App.Tests/ProposalArcTests.cs
-enforced-by: Client.App.Tests/ProposalPlaceTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0139 — A sketch leaves a flat view, and a tool under an end of the arc of a proposal hides while the proposal waits
@@ -65,3 +64,4 @@ types the command. No person used it.
   order of the owner of 2026-11-14.
 - 2026-11-14 · TASK-0373 · Shipped at v0.357.
 - 2026-11-14 · TASK-0388 · ADR-0152 item 2 amends item 2: each rectangle of a proposal hides the tools under it.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

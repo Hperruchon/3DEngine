@@ -23,7 +23,7 @@ namespace Client.App.Tests;
 // under its body, with its rows at the left, its ring, and a chip on each of its two lengths.
 // Phase R16t (TASK-0334): a fourth picture holds the proposal of the second picture with the proposed value of its command,
 // as the host gives it: the chip of the width shows "60.000 → 75.000 mm" as a pending chip, and the line of the arc names the value,
-// "Plate C1  60 → 75 mm"; the chip has three decimals (ADR-0115 item 1, TASK-0340), and the line keeps its form.
+// "Plate · C1 : 60 → 75 mm"; the chip has three decimals (ADR-0115 item 1, TASK-0340), and the line keeps its form.
 [Collection(DearImGui.Collection)]
 public class MixImageTests
 {
@@ -224,14 +224,14 @@ public class MixImageTests
         {
             // Finding V180 of the codebase review of 2026-11-14 (b) (TASK-0362): the arc of a landscape display and the sheet
             // of a portrait display both give Reject and Accept.
-            Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalRejectItem));
-            Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalAcceptItem));
+            Assert.NotNull(ui.ItemRectangle(ProposalPanel.RejectItem));
+            Assert.NotNull(ui.ItemRectangle(ProposalPanel.AcceptItem));
 
             if (pending)
             {
                 // TASK-0334: the chip of the width is pending with the change, and the line names the value.
                 Assert.Contains((EdgeValues.ConstraintKey(width), "60.000 → 75.000 mm", true), ui.Pieces.SizeLabels.Shown);
-                Assert.Equal("Plate C1  60 → 75 mm", ui.ProposalTexts[WindowUi.ProposalLineItem(0)]);
+                Assert.Equal("Plate · C1 : 60 → 75 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
 
                 // ADR-0135 item 4 (phase R18o, TASK-0368): on a portrait display the chip of the width lies on no window and
                 // on no row, so the person reads the change. Until TASK-0368 the sheet lay on it.
@@ -243,7 +243,7 @@ public class MixImageTests
                 }
             }
             else
-                Assert.StartsWith("SetSketchConstraintValue ", ui.ProposalTexts[WindowUi.ProposalLineItem(0)], StringComparison.Ordinal);
+                Assert.StartsWith("Set sketch constraint value", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)], StringComparison.Ordinal);
         }
     }
 }

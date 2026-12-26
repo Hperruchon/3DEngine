@@ -102,14 +102,13 @@ public sealed class WindowFrameTests
         Assert.Equal((true, false, false), (pieces.PartsList.Open, pieces.CheckList.Open, pieces.PartsList.Changed));
     }
 
-    // The bars wait on a phone with an open pad, and on a short phone or a phone on its side with a proposal. A PC keeps them.
+    // The bars wait on a phone with an open pad. A PC keeps them.
     [Fact]
     public void The_Bars_Wait_Only_Where_There_Is_No_Room()
     {
         Vector2 wide = new(1440, 900), phone = new(384, 823), low = new(384, 640), side = new(823, 384);
-        Assert.Equal([false, true, true, true], new[] { wide, phone, low, side }.Select(display => WindowFrame.Waits(display, pad: true, proposal: false)));
-        Assert.Equal([false, false, true, true], new[] { wide, phone, low, side }.Select(display => WindowFrame.Waits(display, pad: false, proposal: true)));
-        Assert.DoesNotContain(true, new[] { wide, phone, low, side }.Select(display => WindowFrame.Waits(display, pad: false, proposal: false)));
+        Assert.Equal([false, true, true, true], new[] { wide, phone, low, side }.Select(display => WindowFrame.Waits(display, pad: true)));
+        Assert.DoesNotContain(true, new[] { wide, phone, low, side }.Select(display => WindowFrame.Waits(display, pad: false)));
         var pieces = new WindowFrame(WindowTexts.Of(CultureInfo.CurrentUICulture));
         Assert.Equal(new Vector4(0f, 52f, 0f, 114f), pieces.Reserve(Vector4.Zero, phone, home: false, waits: false));
         Assert.Equal(new Vector4(0f, 52f, 0f, 60f), pieces.Reserve(Vector4.Zero, side, home: false, waits: false));

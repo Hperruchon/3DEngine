@@ -242,6 +242,25 @@ internal static class Theme
         return pressed && !fresh;
     }
 
+    // The top of a text on its plate that meets no obstacle: first above, then below when the top of the display is in the way.
+    internal static float FreeHeight(Vector2 corner, Vector2 size, IReadOnlyList<Vector4> obstacles)
+    {
+        List<Vector4> Met(float y) => [.. obstacles.Where(box => corner.X - 6f < box.Z && box.X < corner.X + size.X + 6f && y - 2f < box.W && box.Y < y + size.Y + 2f)];
+        foreach (var up in new[] { true, false })
+        {
+            var y = corner.Y;
+            for (var i = 0; i <= obstacles.Count && y - 2f >= 0f; i++)
+            {
+                var met = Met(y);
+                if (met.Count == 0)
+                    return y;
+                y = up ? met.Min(box => box.Y) - 8f - size.Y : met.Max(box => box.W) + 8f;
+            }
+        }
+
+        return corner.Y;
+    }
+
     internal static bool Within(Vector4 box, double x, double y) => x >= box.X && x < box.Z && y >= box.Y && y < box.W;
 
     // A control of a bar: a press on its box. The ground shows the pointer over it.

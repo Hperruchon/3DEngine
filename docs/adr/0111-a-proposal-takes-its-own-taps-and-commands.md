@@ -7,17 +7,17 @@ date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: ['0114', '0135']
+amended-by: ['0114', '0135', '0310']
 affects:
   - Design.Api.Http/Proposals.cs
   - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
   - Design.Tests/Http/ProposalsEndpointTests.cs
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/AcceptHold.cs
   - Client.App/SessionScreen.cs
-  - Client.App.Tests/ProposalArcTests.cs
-enforced-by: Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0111 — A proposal takes its own taps, its own command identifiers and its own steps
@@ -78,3 +78,4 @@ again. On a small portrait display the sheet still covers the ring.
   accept (finding V165). ADR-0114 item 4: AcceptHold.Held and AcceptHold.Pass make the decision of the host (T181).
 - 2026-11-14 · TASK-0368 · ADR-0135 item 3 amends item 4: the sheet of a portrait display is under the arc at the top, so
   it no longer ends above the ring or above the anchors.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

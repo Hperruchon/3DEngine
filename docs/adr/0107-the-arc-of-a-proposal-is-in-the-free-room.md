@@ -1,18 +1,18 @@
 ---
 id: 0107
 title: With no ring of a body, the arc of a proposal is in the room right of the panel
-status: Accepted
+status: Amended
 topic: Clients
 date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: []
+amended-by: ['0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Window/ProposalPanel.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App.Tests/ProposalArcTests.cs
-enforced-by: Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0107 — With no ring of a body, the arc of a proposal is in the room right of the panel
@@ -51,3 +51,4 @@ room can be too narrow for a ring of 100 pixels, and an end can still be under t
 
 - 2026-11-10 · TASK-0330 · The record, for finding V159 of the codebase review of 2026-11-09 (b).
 - 2026-11-10 · TASK-0330 · Shipped at v0.313.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

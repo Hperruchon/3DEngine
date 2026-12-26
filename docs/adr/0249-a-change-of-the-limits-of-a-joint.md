@@ -18,7 +18,7 @@ affects:
   - Design.Core/Proposing/PreviewContent.cs
   - Client.Desktop/HostedSession.cs
   - Client.App/ProposalPreview.cs
-  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Window/ProposalView.cs
   - Design.Tests/Commands/JointLimitsTests.cs
   - Design.Tests/Http/ProposalAcceptTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
@@ -100,3 +100,4 @@ the checks of `AddJoint`, so a limit has one rule.
   ADR-0185 item 4 and ADR-0187 item 6 for the preview.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

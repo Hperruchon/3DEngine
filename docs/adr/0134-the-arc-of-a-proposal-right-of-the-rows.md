@@ -7,11 +7,11 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0092', '0133']
-amended-by: ['0152']
+amended-by: ['0152', '0310']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
-  - Client.App.Tests/ProposalPlaceTests.cs
-enforced-by: Client.App.Tests/ProposalPlaceTests.cs
+  - Client.App/Window/ProposalPanel.cs
+  - Client.App.Tests/ProposalPanelTests.cs
+enforced-by: Client.App.Tests/ProposalPanelTests.cs
 ---
 
 # ADR-0134 — The arc of a proposal moves right of the rows of the selected body, and its lines keep off the tools of the ring
@@ -62,3 +62,4 @@ the tools. Under 1024 pixels wide, as at 900 by 600, the arc still lies on the r
   2026-11-14.
 - 2026-11-14 · TASK-0365 · Shipped at v0.350.
 - 2026-11-14 · TASK-0388 · ADR-0152 item 1 amends item 1: when the moved ring does not fit, a smaller ring right of the rows does.
+- 2026-12-26 · TASK-0680 · Amended by ADR-0310: the proposal is a card near the part, and no arc.

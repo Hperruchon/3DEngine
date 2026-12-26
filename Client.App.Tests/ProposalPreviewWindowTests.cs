@@ -144,13 +144,11 @@ public sealed class ProposalPreviewWindowTests
             // The lines of the panel, with the name of the sketch from the frame. A pair is in the order of its identifiers.
             string Named(Guid body) => body == bracket.Body ? "Bracket" : "Post";
             var named = card with { SketchNames = new Dictionary<Guid, string> { [bracket.Sketch] = "Plate" } };
-            var proposal = Assert.Single(desk.Waiting());
-            var lines = WindowUi.PreviewLinesOf(named, proposal, [new LiveBody(bracket.Body, "Extrude", "Bracket", true), new LiveBody(bracket.Post, "Box", "Post", true)], "mm");
+            var lines = PreviewTexts.LinesOf(named, [new LiveBody(bracket.Body, "Extrude", "Bracket", true), new LiveBody(bracket.Post, "Box", "Post", true)], "mm");
+            var shownVolume = Math.Round(volume, MidpointRounding.AwayFromZero).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '\u00A0');
             Assert.Equal(
-                ["Measure", "Bracket", "Size 60 x 40 x 10 → 75 x 40 x 25", "Measure: volume in cubic mm, size in mm", "Solver after", $"Plate: under, {sketch.After.Freedom} free", "Checks that change", $"{Named(pair.BodyIdA)} · {Named(pair.BodyIdB)}: apart → overlapping"],
+                [$"Bracket: 24\u00A0000 → {shownVolume}", "Size: 60 x 40 x 10 → 75 x 40 x 25", "Volumes in cubic mm, sizes in mm.", "Sketches after the proposal", $"Plate: not fixed yet, {sketch.After.Freedom} free motions", "Contacts and overlaps that change", $"{Named(pair.BodyIdA)} and {Named(pair.BodyIdB)}: apart → overlap"],
                 lines.Select(line => line.Text));
-            var shownVolume = Math.Round(volume, MidpointRounding.AwayFromZero).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
-            Assert.Equal(("24 000", shownVolume), (lines[1].Before, lines[1].After));
 
             // The shape is the tessellation of the bracket after the accept: the fork and the Document give one solid.
             var shape = Assert.Single(card.Shapes);
@@ -197,25 +195,25 @@ public sealed class ProposalPreviewWindowTests
             var held = await desk.Accept(id, shown.Version);
 
             Assert.Equal(("open", Design.Core.DiagnosticCodes.ApiProposalResultChanged), (held.State, held.Held));
-            Assert.Equal(ProposalOutcome.ChangedText, held.Text);
+            Assert.Equal(WindowTexts.Say("proposal.changed"), held.Text);
             var card = desk.Preview(id) ?? throw new InvalidOperationException("No preview.");
             Assert.Equal(Design.Core.DiagnosticCodes.ApiProposalResultChanged, card.Held);
             Assert.True(card.Version > shown.Version);
             Assert.Equal([bracket.Body], card.Shapes.Select(shape => shape.BodyId));
             Assert.Equal(before, await surface.Host.Session.Read((document, _) => document.Bodies.OrderBy(body => body.Handle.Id).ToArray()));
-            var lines = WindowUi.PreviewLinesOf(card, Assert.Single(desk.Waiting()), [new LiveBody(bracket.Body, "Extrude", "Bracket 2", true)], "mm");
-            Assert.Equal((WindowUi.PreviewChangedItem, WindowUi.PreviewChangedText, true), (lines[0].Item, lines[0].Text, lines[0].Amber));
+            var lines = PreviewTexts.LinesOf(card, [new LiveBody(bracket.Body, "Extrude", "Bracket 2", true)], "mm");
+            Assert.Equal((PreviewTexts.ChangedItem, WindowTexts.Say("proposal.changed"), true), (lines[0].Item, lines[0].Text, lines[0].Amber));
 
             var accepted = await desk.Accept(id, card.Version);
             Assert.Equal(("accepted", 2), (accepted.State, accepted.Applied));
-            Assert.Equal("Proposal accepted: 2 commands applied, 1 step of undo", accepted.Text);
+            Assert.Equal("Proposal accepted: 2 changes, in one step.", accepted.Text);
             Assert.Equal(CommandStatus.Applied, (await surface.Host.Session.Apply(new UndoCommand())).Status);
             Assert.Equal(before, await surface.Host.Session.Read((document, _) => document.Bodies.OrderBy(body => body.Handle.Id).ToArray()));
         });
     }
 
-    // ADR-0188 item 9: the picture of the window after an accept whose result changed, at 1280 by 720: the arc, the new shape in
-    // dashed amber lines and the panel with the note first. The validation layer gives no message.
+    // ADR-0188 item 9: the picture of the window after an accept whose result changed, at 1280 by 720: the new shape in
+    // dashed amber lines and the panel with the note. The validation layer gives no message.
     [VulkanImageFact]
     public async Task The_Picture_Of_A_Changed_Result_Shows_The_Note_Over_The_New_Preview()
     {
@@ -260,18 +258,16 @@ public sealed class ProposalPreviewWindowTests
                 var data = UiDrawData.Empty;
                 for (var frame = 0; frame < 3; frame++)
                 {
-                    ui.ShowProposalPreview(preview);
-                    ui.ShowProposalOutcome(ProposalOutcome.ChangedText);
+                    ui.Pieces.ProposalView.Show(preview);
+                    ui.Pieces.ProposalPanel.Say(WindowTexts.Say("proposal.changed"));
                     ui.Route([]);
                     data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, bracket.Body, File, proposals: cards);
                 }
 
-                Assert.Equal(WindowUi.PreviewChangedText, ui.PreviewTexts[WindowUi.PreviewChangedItem]);
-                var note = ui.ItemRectangle(WindowUi.PreviewChangedItem) ?? throw new InvalidOperationException("The note has no rectangle.");
-                var title = ui.ItemRectangle(WindowUi.PreviewTitleItem) ?? throw new InvalidOperationException("The title has no rectangle.");
-                Assert.True(note.Y > title.Y, $"The note {note} is not under the title {title}.");
-                var panel = ui.PreviewRectangle ?? throw new InvalidOperationException("No panel.");
-                var line = ui.ItemRectangle(WindowUi.ProposalOutcomeItem) ?? throw new InvalidOperationException("No line of the outcome.");
+                Assert.Equal(WindowTexts.Say("proposal.changed"), ui.Pieces.ProposalPanel.Shown[PreviewTexts.ChangedItem]);
+                var note = ui.ItemRectangle(PreviewTexts.ChangedItem) ?? throw new InvalidOperationException("The note has no rectangle.");
+                var panel = ui.Pieces.ProposalPanel.Rectangle ?? throw new InvalidOperationException("No panel.");
+                var line = ui.ItemRectangle(ProposalPanel.OutcomeItem) ?? throw new InvalidOperationException("No line of the outcome.");
                 Assert.False(Meets(panel, line), $"The panel {panel} lies on the line of the outcome {line}.");
                 picture = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
                     overlay => panelRenderer.Record(overlay, extent, data, 0), bracket.Body));
@@ -284,32 +280,6 @@ public sealed class ProposalPreviewWindowTests
         Assert.True(GraphicsDevice.ValidationMessageCount == messagesBefore,
             $"The validation layer gave {GraphicsDevice.ValidationMessageCount - messagesBefore} messages:\n"
             + string.Join("\n", GraphicsDevice.ValidationMessages.Skip(messagesBefore)));
-    }
-
-    // ADR-0188 item 9: the line of the outcome and the panel show together after an accept whose result changed; the panel ends
-    // above that line, and the line ends at the right of the display, so the two never lie on each other. With no line, the panel
-    // ends 6 pixels above the status line, as before.
-    [Theory]
-    [InlineData(1280, 720)]
-    [InlineData(1024, 768)]
-    public void The_Panel_Ends_Above_The_Line_Of_The_Outcome(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var proposal = Guid.NewGuid();
-        for (var i = 0; i < 3; i++)
-            Step(ui, display, proposal, Card(proposal) with { Held = Design.Core.DiagnosticCodes.ApiProposalResultChanged });
-        var alone = ui.PreviewRectangle ?? throw new InvalidOperationException("No panel.");
-        Assert.Equal(WindowUi.PreviewChangedText, ui.PreviewTexts[WindowUi.PreviewChangedItem]);
-
-        ui.ShowProposalOutcome(ProposalOutcome.ChangedText);
-        for (var i = 0; i < 3; i++)
-            Step(ui, display, proposal, Card(proposal) with { Held = Design.Core.DiagnosticCodes.ApiProposalResultChanged });
-        var panel = ui.PreviewRectangle ?? throw new InvalidOperationException("No panel.");
-        var line = ui.ItemRectangle(WindowUi.ProposalOutcomeItem) ?? throw new InvalidOperationException("No line of the outcome.");
-        Assert.False(Meets(panel, line), $"The panel {panel} lies on the line of the outcome {line}.");
-        Assert.True(panel.W <= line.Y - 6f + 0.5f, $"The panel {panel} does not end 6 pixels above the line {line}.");
-        Assert.True(panel.W < alone.W, $"The panel {panel} did not go up from {alone}.");
     }
 
     // A preview of one changed body for the tests of the panel, with no host.
@@ -329,7 +299,7 @@ public sealed class ProposalPreviewWindowTests
 
     private static void Step(WindowUi ui, Vector2 display, Guid proposal, PreviewCard? card, params InputSample[] frame)
     {
-        ui.ShowProposalPreview(card);
+        ui.Pieces.ProposalView.Show(card);
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, [new LiveBody(Plate, "Extrude", "Plate", true)], null, File, proposals: [Waiting(proposal)]);
     }
@@ -339,8 +309,7 @@ public sealed class ProposalPreviewWindowTests
 
     private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
 
-    // Items 4 and 6: at 1280 by 720 the panel is at the lower right, inside the display and above the status line, on no part of
-    // the arc. It starts in the mode Both; a tap on a segment of the switch sets its mode and gives no action, so nothing goes to
+    // Items 4 and 6: the panel is inside the display. It starts in the mode Both; a tap on a segment of the switch sets its mode and gives no action, so nothing goes to
     // the engine. Another proposal starts in Both again. "updating" shows while a later version waits for its preview.
     [Theory]
     [InlineData(1280, 720)]
@@ -354,18 +323,15 @@ public sealed class ProposalPreviewWindowTests
         for (var i = 0; i < 3; i++)
             Step(ui, display, proposal, Card(proposal));
 
-        var panel = ui.PreviewRectangle ?? throw new InvalidOperationException($"No panel at {display}.");
+        var panel = ui.Pieces.ProposalPanel.Rectangle ?? throw new InvalidOperationException($"No panel at {display}.");
         Assert.True(panel.X >= 0f && panel.Y >= 0f && panel.Z <= display.X && panel.W <= display.Y, $"The panel {panel} is outside the display {display}.");
-        Assert.True(panel.W <= display.Y - SpaceBar.WideTools, $"The panel {panel} is not above the bar of the tools.");
-        Assert.DoesNotContain(ui.ProposalCovers, cover => Meets(cover, panel));
-        Assert.Equal(PreviewMode.Both, ui.PreviewMode);
-        Assert.Equal(WindowUi.PreviewTitleText, ui.PreviewTexts[WindowUi.PreviewTitleItem]);
-        Assert.Equal(("Plate", "24 000", "30 000"), (ui.PreviewTexts["Preview:measure:0"], ui.PreviewTexts["Preview:measure:0:before"], ui.PreviewTexts["Preview:measure:0:after"]));
+        Assert.Equal(PreviewMode.Both, ui.Pieces.ProposalView.Mode);
+        Assert.Equal("Plate: 24 000 → 30 000", ui.Pieces.ProposalPanel.Shown["Preview:measure:0"]);
 
-        foreach (var (mode, _) in WindowUi.PreviewModes)
+        foreach (var (mode, _) in ProposalPanel.Modes)
         {
-            var segment = ui.ItemRectangle(WindowUi.PreviewSwitchItem(mode)) ?? throw new InvalidOperationException($"No segment {mode}.");
-            Assert.True(segment.W - segment.Y >= WindowUi.MinimumControlHeight - 0.5f);
+            var segment = ui.ItemRectangle(ProposalPanel.SwitchItem(mode)) ?? throw new InvalidOperationException($"No segment {mode}.");
+            Assert.True(segment.W - segment.Y >= Theme.Pointer - 0.5f);
             Assert.True(segment.X >= panel.X && segment.Z <= panel.Z);
             var at = new Vector2((segment.X + segment.Z) / 2f, (segment.Y + segment.W) / 2f);
             Assert.True(ui.OverPanel(at.X, at.Y));
@@ -374,64 +340,28 @@ public sealed class ProposalPreviewWindowTests
             Step(ui, display, proposal, Card(proposal), Pointer(at, PointerPhase.Up, 50));
             Step(ui, display, proposal, Card(proposal));
             Assert.Empty(ui.TakeActions());
-            Assert.Equal(mode, ui.PreviewMode);
+            Assert.Equal(mode, ui.Pieces.ProposalView.Mode);
         }
 
         // "updating" while a later version waits.
         Step(ui, display, proposal, Card(proposal, current: false));
-        Assert.Equal($"{WindowUi.PreviewTitleText} · {WindowUi.PreviewUpdatingText}", ui.PreviewTexts[WindowUi.PreviewTitleItem]);
-        Assert.Equal(PreviewMode.Both, ui.PreviewMode);
+        Assert.Equal("The new result is being calculated…", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WarningItem]);
+        Assert.Equal(PreviewMode.Both, ui.Pieces.ProposalView.Mode);
 
         // Another proposal starts in Both.
-        var tap = ui.ItemRectangle(WindowUi.PreviewSwitchItem(PreviewMode.After))!.Value;
+        var tap = ui.ItemRectangle(ProposalPanel.SwitchItem(PreviewMode.After))!.Value;
         var middle = new Vector2((tap.X + tap.Z) / 2f, (tap.Y + tap.W) / 2f);
         Step(ui, display, proposal, Card(proposal), Pointer(middle, PointerPhase.Down, 100));
         Step(ui, display, proposal, Card(proposal), Pointer(middle, PointerPhase.Up, 150));
-        Assert.Equal(PreviewMode.After, ui.PreviewMode);
-        // A small window shows no panel and draws Both; the mode of the switch comes back with the panel.
-        Step(ui, new Vector2(900, 600), proposal, Card(proposal));
-        Assert.Equal(PreviewMode.Both, ui.PreviewMode);
-        Step(ui, display, proposal, Card(proposal));
-        Assert.Equal(PreviewMode.After, ui.PreviewMode);
+        Assert.Equal(PreviewMode.After, ui.Pieces.ProposalView.Mode);
         var other = Guid.NewGuid();
         Step(ui, display, other, Card(other));
-        Assert.Equal(PreviewMode.Both, ui.PreviewMode);
+        Assert.Equal(PreviewMode.Both, ui.Pieces.ProposalView.Mode);
 
         // A failed preview says so, with no table.
         Step(ui, display, other, Card(other, error: DiagnosticCodes.ApiPreviewFailed));
-        Assert.Equal(("The preview failed", DiagnosticCodes.ApiPreviewFailed), (ui.PreviewTexts["Preview:failed"], ui.PreviewTexts["Preview:failed:code"]));
-        Assert.False(ui.PreviewTexts.ContainsKey("Preview:header"));
-    }
-
-    // Item 6 (desktop first): a portrait display, a small window and the sheet page show no panel, and the scene draws the mode
-    // Both. A preview of another proposal than the shown one shows no panel.
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(768, 1024)]
-    [InlineData(900, 600)]
-    [InlineData(1280, 560)]
-    public void A_Phone_And_A_Small_Window_Show_No_Panel_And_Draw_Both(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var proposal = Guid.NewGuid();
-        for (var i = 0; i < 3; i++)
-            Step(ui, display, proposal, Card(proposal));
-
-        Assert.Null(ui.PreviewRectangle);
-        Assert.Empty(ui.PreviewTexts);
-        Assert.Equal(PreviewMode.Both, ui.PreviewMode);
-    }
-
-    [Fact]
-    public void A_Preview_Of_Another_Proposal_Shows_No_Panel()
-    {
-        var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var proposal = Guid.NewGuid();
-        for (var i = 0; i < 3; i++)
-            Step(ui, display, proposal, Card(Guid.NewGuid()));
-        Assert.Null(ui.PreviewRectangle);
+        Assert.StartsWith("Unknown result: the preview failed.", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WarningItem], StringComparison.Ordinal);
+        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey("Preview:measure:0"));
     }
 
     // ADR-0249 item 4 (phase K31, TASK-0564): the host gives the window the change of limits of the preview, with the child of the
@@ -463,7 +393,7 @@ public sealed class ProposalPreviewWindowTests
     }
 
     // ADR-0249 item 4 (phase K31, TASK-0564, the answer Q4 A of 2026-12-17): a proposal that changes the limits of joints and moves
-    // no body shows "No body changes" and one amber line for each joint, with the name of its child and the limits in degrees or
+    // no body shows "No part changes." and one amber line for each joint, with the name of its child and the limits in degrees or
     // in the unit, and a quiet line with the limits before; four joints and "and 1 more" for five joints.
     [Fact]
     public void The_Panel_Gives_Each_Joint_Whose_Limits_Change()
@@ -484,39 +414,38 @@ public sealed class ProposalPreviewWindowTests
             ],
         };
 
-        var lines = WindowUi.PreviewLinesOf(card, Waiting(proposal), [new LiveBody(Plate, "Extrude", "Plate", true)], "mm");
-        Assert.Equal("No body changes", Assert.Single(lines, line => line.Item == "Preview:measure:none").Text);
-        Assert.Equal("Limits that change", Assert.Single(lines, line => line.Item == "Preview:limits").Text);
+        var lines = PreviewTexts.LinesOf(card, [new LiveBody(Plate, "Extrude", "Plate", true)], "mm");
+        Assert.Equal("No part changes.", Assert.Single(lines, line => line.Item == "Preview:measure:none").Text);
+        Assert.Equal("Limits of motion that change", Assert.Single(lines, line => line.Item == "Preview:limits").Text);
         var changes = lines.Where(line => line.Item.StartsWith("Preview:limits:", StringComparison.Ordinal) && line.Item != "Preview:limits:more").ToList();
         Assert.Equal(
             [
-                "Joint Plate: -90° to 90°", "was none",
-                "Joint Plate: 0° to 45°", "was -90° to 90°",
-                "Joint Plate: no limits", "was -2.5 to 40 mm",
-                "Joint Plate: 0 to 1 250 mm", "was none",
+                "Joint Plate: no limit → -90° to 90°",
+                "Joint Plate: -90° to 90° → 0° to 45°",
+                "Joint Plate: -2.5 to 40 mm → no limit",
+                "Joint Plate: no limit → 0 to 1\u00A0250 mm",
             ],
             changes.Select(line => line.Text));
-        Assert.All(changes, line => Assert.True(line.Item.EndsWith(":was", StringComparison.Ordinal) ? line.Quiet : line.Amber));
+        Assert.All(changes, line => Assert.True(line.Amber));
         Assert.Equal("and 1 more", Assert.Single(lines, line => line.Item == "Preview:limits:more").Text);
 
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         for (var i = 0; i < 3; i++)
             Step(ui, new Vector2(1280, 720), proposal, card);
-        Assert.Equal(("Joint Plate: -90° to 90°", "was none"), (ui.PreviewTexts["Preview:limits:0"], ui.PreviewTexts["Preview:limits:0:was"]));
-        Assert.Equal("Joint Plate: 0 to 1 250 mm", ui.PreviewTexts["Preview:limits:3"]);
-        Assert.Equal("and 1 more", ui.PreviewTexts["Preview:limits:more"]);
+        Assert.Equal("Joint Plate: no limit → 0 to 1\u00A0250 mm", ui.Pieces.ProposalPanel.Shown["Preview:limits:3"]);
+        Assert.Equal("and 1 more", ui.Pieces.ProposalPanel.Shown["Preview:limits:more"]);
     }
 
     // Item 6: a number of the table has groups of three digits, no decimal from 100 and at most two below it.
     [Theory]
-    [InlineData(320000000d, "320 000 000")]
-    [InlineData(66948.75, "66 949")]
+    [InlineData(320000000d, "320 000 000")]
+    [InlineData(66948.75, "66 949")]
     [InlineData(100d, "100")]
     [InlineData(12.345, "12.35")]
     [InlineData(0.5, "0.5")]
-    [InlineData(-2500d, "-2 500")]
+    [InlineData(-2500d, "-2 500")]
     public void A_Number_Of_The_Table_Has_Groups_Of_Three_Digits(double value, string shown)
-        => Assert.Equal(shown, WindowUi.Number(value));
+        => Assert.Equal(shown, PreviewTexts.Number(value));
 
     // Item 4: "After" does not draw each removed body, each changed body with a new solid and each changed body that the commands
     // hide; a rename keeps the body.
@@ -668,12 +597,12 @@ public sealed class ProposalPreviewWindowTests
                 var data = UiDrawData.Empty;
                 for (var frame = 0; frame < 3; frame++)
                 {
-                    ui.ShowProposalPreview(preview);
+                    ui.Pieces.ProposalView.Show(preview);
                     ui.Route([]);
                     data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, bracket.Body, File, proposals: cards);
                 }
 
-                renderer.ProposalPreview = new PreviewDraw(preview, ui.PreviewMode);
+                renderer.ProposalPreview = new PreviewDraw(preview, ui.Pieces.ProposalView.Mode);
                 pictures["window"] = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
                     overlay => panelRenderer.Record(overlay, extent, data, 0), bracket.Body));
             }

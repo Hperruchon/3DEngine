@@ -308,7 +308,7 @@ public sealed class ResponsiveLayoutTests
 
         inspect?.Invoke(ui);
         var panels = ui.PanelRectangles.ToList();
-        var accept = ui.ItemRectangle(WindowUi.ProposalAcceptItem);
+        var accept = ui.ItemRectangle(ProposalPanel.AcceptItem);
         // The sheet is the smallest panel that holds Accept; on a phone the panel of the bodies holds it too.
         Vector4? sheet = accept is { } a ? panels.Where(panel => Holds(panel, a)).Cast<Vector4?>().MinBy(panel => panel!.Value.W - panel.Value.Y) : null;
         var windows = panels.Concat(ui.FixedRectangles).ToList();

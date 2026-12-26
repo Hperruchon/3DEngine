@@ -9,8 +9,8 @@ superseded-by: []
 amends: ['0092', '0136', '0187']
 amended-by: ['0243', '0246', '0260']
 affects:
-  - Client.App/Ui/WindowUi.Proposal.cs
-  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Window/ProposalPanel.cs
+  - Client.App/Window/ProposalView.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/SceneRenderer.cs
   - Client.App/SessionScreen.cs
@@ -116,3 +116,4 @@ goes and a new shape, which is what the Document records.
 - 2026-12-16 · TASK-0559 · ADR-0246 item 6 amends item 1: the label of Accept adds "· N become unresolved" after the count of
   the bodies that go.
 - 2026-12-18 · TASK-0576 · ADR-0260 item 1 amends item 3: the word "goes" moves up past each text and control of the proposal.
+- 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.

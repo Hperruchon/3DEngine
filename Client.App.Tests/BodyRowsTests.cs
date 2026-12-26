@@ -260,7 +260,7 @@ public sealed class BodyRowsTests
 
         var rows = values.Select(value => ui.ItemRectangle(WindowUi.RowItem(value.Key))).OfType<Vector4>().ToList();
         Assert.InRange(rows.Count, 1, values.Count - 1);
-        Assert.True(rows.Max(row => row.W) <= Display.Y - 32 - WindowUi.AnchorSize, $"A row ends at {rows.Max(row => row.W)}.");
+        Assert.True(rows.Max(row => row.W) <= Display.Y - 32 - 48f, $"A row ends at {rows.Max(row => row.W)}.");
     }
 
     // ADR-0084 item 6 and ADR-0099 item 1: while the rows show, neither the panel nor the window of the live sketches shows;

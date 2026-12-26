@@ -1292,3 +1292,18 @@ The app does not change.
 
 Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
 codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.752 — The proposal of the assistant is a card near the part, and the work goes on while it waits (B2.13, TASK-0680)
+
+A proposal shows on one amber card near the part, or at the bottom of a phone. The person accepts it, refuses it with one touch, or asks a change with a reason or with words.
+"Avant", "Après" and "Les deux" change the view. The card says the changes in words, in both languages, and folds to one line. After the answer one sentence says what changed, with "Annuler".
+
+Nothing stops while a proposal waits. An edit by hand calculates the preview again. If the edit makes an order impossible, the card says it, and an accept changes nothing.
+"Accepter" stays usable with a warning. A result that is not calculated is never "no fault". The answer of a part folds under the proposal, so no card covers "Accepter": finding V254 is closed.
+
+The arc of the older window left, with `WindowUi.Proposal.cs`, `WindowUi.Preview.cs` and the tests of the arc. ADR-0310 amends eleven decisions about it. The tests of the four examples of R45 pass.
+
+No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
+
+Not verified: a finger on a real phone, a real agent that sends the proposal, and the two other systems. On a phone the open list of reasons covers the parts. New diagnostic codes: none.
+Open entries: R-0501, a new size of a removed part is accepted and changes nothing. Open findings: none.
