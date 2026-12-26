@@ -162,10 +162,10 @@ public sealed class OrdersToolTests
         Type(screen, "Chariot va à 90 mm");
         Enter(screen, "Attends Butée au plus 2 s");
         Press(screen, ProgramLines.SensorsItem);
-        Assert.Equal("Touche quand ?", Beside());
+        Assert.Equal("Touche quand\u00a0?", Beside());
         foreach (var (first, last, beside, kept) in new (string, string, string, string?)[]
         {
-            ("0.8", "", "Touche à 0,8 s", "0.8"), ("0.5", "1.5", "Touche à 0,5 s", "0.5 to 1.5"), ("", "1", "Touche quand ?", null),
+            ("0.8", "", "Touche à 0,8 s", "0.8"), ("0.5", "1.5", "Touche à 0,5 s", "0.5 to 1.5"), ("", "1", "Touche quand\u00a0?", null),
         })
         {
             Press(screen, ProgramLines.SensorItem(stop));

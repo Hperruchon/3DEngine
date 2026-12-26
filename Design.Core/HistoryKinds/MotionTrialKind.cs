@@ -13,6 +13,8 @@ internal sealed class MotionTrialKind : RecordKind<MotionTrialRecord>
 
     public override string Decisions => "ADR-0854 item 3";
 
+    public override bool CommandChanges => false;
+
     protected override Dictionary<string, object?> CreatedFields(MotionTrialRecord trial) => new()
     {
         [IdField] = trial.Id,

@@ -2351,7 +2351,7 @@ Two motors of one source have the four pushes together. A run faster than its or
 A machine on a floor keeps its words, and the card says that the air is not counted (R-0712). The method number of `CheckMotion` is 7.
 Local result on Windows. New diagnostic codes: none. Open entries: R-0712. Open findings: none.
 
-## v0.843 — The column « Programmer », with its conditions and its trials (S6.1, TASK-1700)
+## v0.845 — The column « Programmer », with its conditions and its trials (S6.1, TASK-1700)
 
 The column of the motion has four folded lines: Scène, Capteurs, Conditions, Essais. The list of orders has now a group, a repeat, a wait for a component with its maximum and an output on or off (ADR-0854).
 `SetMotionConditions` keeps the gravity, the friction factors and the accepted delay of a project. The calculation counts them, and they are in the key of its result.
@@ -2361,7 +2361,7 @@ The schema test of the event payloads failed since B7.14, because `FollowsBodyId
 Local result on Windows, with pictures at the sizes of the window, but not at 800 x 1280 with the hand. Not tried on the real phone. New tests: 6.
 New diagnostic codes: `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND`. The review of this row is made with the one of S6.2.
 
-## v0.844 — An order waits for a sensor that has a name (S6.2, TASK-1701)
+## v0.846 — An order waits for a sensor that has a name (S6.2, TASK-1701)
 
 « Attends Butée au plus 2 s » ends when the sensor touches. With no touch in time, the word is "refused" and the whole list stops at the maximum (ADR-0855).
 A sensor is a component with four settings: `watchJoint`, `watchBody`, `activeWhen` and `touchAt`. There is no new record, and a motion with no wait keeps the key of its result.

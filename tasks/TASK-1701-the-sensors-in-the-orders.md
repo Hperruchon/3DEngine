@@ -1,7 +1,7 @@
 ---
 id: 1701
 title: The sensors in the orders
-status: Active
+status: Done
 phase: S6.2
 opened: 2026-12-26
 depends-on: [1700]
@@ -14,6 +14,8 @@ writes:
     - Design.Tests/Mechanics/MotionInputsTests.cs
     - Design.Tests/Mechanics/MotionSensorTests.cs
   modify:
+    - eng/test-floor.txt
+    - Design.Tests/Governance/unused-known-cases.txt
     - tasks/TASK-1701-the-sensors-in-the-orders.md
     - Client.App/**
     - Client.App.Tests/**
@@ -45,7 +47,7 @@ Row S6.2 of `docs/design/order.md`. An order that waits for a sensor ends when t
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.844
+Status: Done · the commit that closes this task · v0.846
 
 ## Method
 
@@ -54,4 +56,4 @@ Status: Done · the commit that closes this task · v0.844
 
 Self-review: a pad with an empty field never applied, so a condition of S6.1 could not go back to « no value ». Corrected.
 The review found a false "good" (a sensor that leaves when the wait starts, after some waits of 0.1 s) and three smaller
-faults. All are corrected, each input is a test case.
+faults. All are corrected, each input is a test case. The second look at the correction has no finding.

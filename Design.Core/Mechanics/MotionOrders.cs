@@ -43,7 +43,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
 
     private const double SameTime = 1e-12;
 
-    // In seconds. A touch must be this long before the maximum of its wait, and it must last this long in the wait. If not, the rounding decides.
+    // In seconds. A touch must be this long before the maximum of its wait, and it must leave this long after the start of the wait. If not, the rounding decides.
     private const double SureTime = 1e-6;
     private const double SamePlace = 1e-9;
 
