@@ -37,7 +37,7 @@ internal static class StepRings
             .GroupBy(f => brep.Faces[f].Tag);
         foreach (var group in groups.OrderBy(group => group.Min()))
         {
-            if (Find(brep, [.. group], curves[group.Key], turned) is { } ring)
+            if (Find(brep, [.. group], curves[group.Key], turned) is { } ring && !ring.Boundaries.Any(loop => Crossed(brep, curves, loop.Face, [.. loop.Vertices, loop.Vertices[0]], ring.Curve, [])))
                 rings.Add(ring);
         }
 
@@ -382,7 +382,64 @@ internal static class StepRings
                 return null;
         }
 
-        return new Band(facets, curve, runs) { Moved = moved };
+        return runs.Any(run => run.Arc && run.Side is null && Crossed(brep, curves, run.Face, run.Vertices, curve, moved.Keys)) ? null : new Band(facets, curve, runs) { Moved = moved };
+    }
+
+    // ADR-0304 items 4 and 8 (TASK-1650): true when the true arc goes past another edge of its plane face, or past the true arc of that edge. The arc
+    // goes past each of its chords, so an edge of a chamfer beside a hole can be between the chord and the arc.
+    private static bool Crossed(Brep brep, IReadOnlyDictionary<FaceTag, SideCurve> curves, int face, IReadOnlyList<int> arc, SideCurve curve, IReadOnlyCollection<int> moved)
+    {
+        var axisLength = curve.Axis.Dot(curve.Axis);
+        var centre = Centre(curve, Along(curve, brep.Vertices[arc[0]], axisLength));
+        var radius = curve.Radius.ToDouble();
+        var chords = arc.Zip(arc.Skip(1)).ToList();
+        var own = chords.Select(chord => Key(chord.First, chord.Second)).ToHashSet();
+        var others = brep.Faces[face].Loops.SelectMany(loop => loop.Vertices.Select((v, i) => (From: v, To: loop.Vertices[(i + 1) % loop.Vertices.Count])))
+            .Where(edge => !own.Contains(Key(edge.From, edge.To)) && !moved.Contains(edge.From) && !moved.Contains(edge.To))
+            .Select(edge => (edge.From, edge.To, A: At(edge.From), B: At(edge.To))).ToList();
+        foreach (var (from, to) in chords)
+        {
+            // The direction out of the circle at a right angle to the chord.
+            var (a, b) = (At(from), At(to));
+            var outward = (X: a.X + b.X, Y: a.Y + b.Y, Z: a.Z + b.Z);
+            var limit = Dot(outward, a);
+            foreach (var (first, second, p, q) in others)
+            {
+                // The part of the edge past the chord, and its nearest point to the centre.
+                var (h, k) = (Dot(outward, p) - limit, Dot(outward, q) - limit);
+                if (h <= 0 && k <= 0)
+                    continue;
+                var along = (X: q.X - p.X, Y: q.Y - p.Y, Z: q.Z - p.Z);
+                var length = Dot(along, along);
+                var (low, high) = (h < 0 ? h / (h - k) : 0, k < 0 ? h / (h - k) : 1);
+                var part = Math.Min(high, Math.Max(low, -Dot(p, along) / length));
+                var near = (X: p.X + (part * along.X), Y: p.Y + (part * along.Y), Z: p.Z + (part * along.Z));
+                var gap = Math.Sqrt(Dot(near, near)) - radius;
+                if (gap < -RadiusTolerance * radius)
+                    return true;
+                if (gap * gap * 4 < length && !arc.Contains(first) && !arc.Contains(second) && gap < Depth(first, second, length))
+                    return true;
+            }
+        }
+
+        return false;
+
+        (double X, double Y, double Z) At(int v) => (brep.Vertices[v] - centre).ToDoubles();
+
+        static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
+
+        // How far the true round of the other face of an edge can go past the edge.
+        double Depth(int first, int second, double length)
+        {
+            var depth = 0.0;
+            foreach (var f in brep.Edges.Where(edge => Key(edge.From, edge.To) == Key(first, second)).SelectMany(edge => edge.Faces))
+            {
+                if (curves.TryGetValue(brep.Faces[f].Tag, out var other) && other.Radius.ToDouble() is var r and > 0)
+                    depth = Math.Max(depth, r * r * 4 > length ? r - Math.Sqrt((r * r) - (length / 4)) : r);
+            }
+
+            return depth;
+        }
     }
 
     // P0.225: true when each face that holds the vertex is a facet of the band, the face of its arc or the face of its line.

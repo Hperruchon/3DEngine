@@ -87,3 +87,4 @@ Self-review: I read the diff of each file. The read found that the test of the b
 ## Progress
 
 - 2026-12-26: opened on the branch `p0-519-five`, and the five repairs are written.
+- 2026-12-26: the STEP file keeps the facets of a round face whose circle crosses another edge.

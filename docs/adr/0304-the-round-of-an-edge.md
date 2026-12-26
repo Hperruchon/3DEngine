@@ -46,7 +46,8 @@ code (`Design.Tests/Rounds/Cases/`).
 8. **The STEP file.** The face is one `CYLINDRICAL_SURFACE` between two arcs (ADR-0271). A turned body has the rounding of nine doubles, so the corners of an arc are not
    exactly in one plane at a right angle to the axis. `StepRings` accepts a difference of 1e-14 of the radius there. This changes the file of each cylinder on a
    turned body: it was 64 planes, and it is one true cylinder now. Two cylinders can meet on one line, as a hole through a round. When one of them moves an
-   end of this line (ADR-0272 item 1), the first one in the file is a cylinder, and the other one stays planes.
+   end of this line (ADR-0272 item 1), the first one in the file is a cylinder, and the other one stays planes. When the true circle of a
+   round face crosses another edge of a flat face, or another true circle, the round face stays planes.
 9. **An earlier round.** An edge that ends at an earlier round gives `E-EDGE-CORNER`. So two radii cannot meet, and the edges of one corner are in one step.
 10. **The corners of one step** (row B3.3).
     - **Two edges.** The two cylinders meet on a mitre, the plane at the same angle to the two axes. The two cuts one after the other give this shape.
@@ -89,3 +90,4 @@ hole has no true volume.
 
 - 2026-12-25 · TASK-0666 · Written.
 - 2026-12-25 · TASK-0668 · Item 10: two edges on a mitre and three edges on a ball, and the file of a turned body. Item 9 keeps the refusal of an earlier round only.
+- 2026-12-26 · TASK-1650 · Item 8: a round face whose true circle crosses another edge stays planes in the STEP file (R-0110).
