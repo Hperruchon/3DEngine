@@ -1796,3 +1796,12 @@ An open joint makes a gap "not verified", and the title does not say « Refusé 
 
 Proofs, on Windows only: a second judge turns each shaft in small steps. One planted fault made a test fail. The review found two false "good" (a small made shaft, an open joint) and two smaller faults. Each is corrected, with its test. What is missing: a field for the numbers in the window, and the free turn in degrees.
 New tests: 19. New diagnostic codes: none. Open entries: R-0503 is new (a joint through a third body can still hide an overlap). R-0502 is closed.
+
+## v0.782 — Sixty runs say if a machine falls on its floor (S7.19, TASK-1662)
+
+`CheckMotion` makes 60 runs, with other starts, frictions and bounces, when a body can come down to the floor. The line "floor" gives the count of falls, the range of the risk and the first start that falls (ADR-0829).
+Each run falls: "refused". All else: "depends", never "good". 1 and 8 workers give the same bytes. A held machine that touches the floor is calculated too.
+The result is smaller than the row: the stops, the losses, the springs, the rotors and "good" are the new row S7.20. A flat foot often has no answer, because the order of its shock is not known.
+An own calculation of a ball that rolls agrees with 28 of 28 random cases. Local on Windows. Not verified: Linux, Arm, Android, the time on the phone.
+
+New tests: 8. New diagnostic codes: none. Open entries: none new. Open findings: none.

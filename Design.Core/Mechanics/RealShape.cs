@@ -15,6 +15,9 @@ namespace Design.Core.Mechanics;
 // the face that the method does not know.
 internal sealed record RealShape(SolidShape? Shape, string? Word = null, string? Face = null, IReadOnlyList<IReadOnlyList<ShapeRound>>? Around = null)
 {
+    // The direction of the axle of a wheel that a person gave.
+    public Vector3D? Axle { get; init; }
+
     // The kernel rounds the corners of a round face. They are this near to their circle, in m.
     private const double OnCircle = 1e-8;
 
@@ -62,7 +65,7 @@ internal sealed record RealShape(SolidShape? Shape, string? Word = null, string?
 
             // The side between the two rims is a curved face too: a rail or another round part can touch it.
             return new(new SolidShape([], [], [new(given.Kind, middle - half, radius * 1e-3, along), new(given.Kind, middle + half, radius * 1e-3, along)],
-                [new(given.Kind, middle, new Vector3D(width * 0.5e-3, radius * 1e-3, 0).Length() + OnCircle)]));
+                [new(given.Kind, middle, new Vector3D(width * 0.5e-3, radius * 1e-3, 0).Length() + OnCircle)])) { Axle = along };
         }
 
         return Faces(document, backend, body, given, way, at);

@@ -17,6 +17,9 @@ public sealed record RepeatedRuns(Verdict Word, long Seed, IReadOnlyList<Verdict
     private const double Normal = 1.959964;
     private const double LeftOut = 0.05;
 
+    // The random numbers of each run, by its number.
+    public IReadOnlyList<IReadOnlyList<double>> Starts { get; private init; } = [];
+
     // The numbers of the runs that are refused.
     public IReadOnlyList<int> Refused => Numbers(word => word == Verdict.Refused);
 
@@ -45,9 +48,9 @@ public sealed record RepeatedRuns(Verdict Word, long Seed, IReadOnlyList<Verdict
         var words = ParallelRuns.Of(Count, workers, number => run(starts[number]));
         var refused = words.Count(word => word == Verdict.Refused);
         if (state <= ValueState.Unconfirmed)
-            return new(Verdict.NotVerified, seed, words, 0, 1);
+            return new(Verdict.NotVerified, seed, words, 0, 1) { Starts = starts };
         var word = FrictionRuns.Common(words, state == ValueState.Supposed, false);
-        return new(word, seed, words, Risk(refused, Count).Low, Risk(Count - words.Count(one => one == Verdict.Good), Count).High);
+        return new(word, seed, words, Risk(refused, Count).Low, Risk(Count - words.Count(one => one == Verdict.Good), Count).High) { Starts = starts };
     }
 
     // The true part that can be behind some failed runs of a count, at 95 %. The limits of Wilson are for the counts between the ends. At 0 they give too much, so

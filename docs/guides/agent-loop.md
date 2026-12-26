@@ -240,8 +240,9 @@ refused, or an answer does not have its shape, the test fails.
   transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
   the word is `depends` or `not-verified`: say the reason.
-  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most: one run proves nothing about another start
-  (ADR-0821). When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
+  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most. When a body can come down to the
+  floor, 60 more runs change the start, the friction and the bounce: `falls` and `runs with no answer` count them, and the line is `refused` when each run falls (ADR-0829). A held machine that
+  touches the floor has this line too. When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
 - **Check the voltage of a motor in its motion.** Give `componentId` to `AddMotor`, connect the wires, then use `CheckMotion`. Each such motor has a line `supply of the motor`, with its voltage, the voltage that it needs and
   the instant of the worst moment (ADR-0410). `refused`: the strongest motor of this sheet is also late. `depends`: read the reason. With a battery, the line can give the lowest voltage that works. With no wire, `notCounted`
   says that the voltage of the sheet counts.

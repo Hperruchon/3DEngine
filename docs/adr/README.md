@@ -346,10 +346,11 @@ names. Do not read all of them.
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
 | [0818](0818-the-word-of-a-machine-at-rest.md) | A machine stands only when no small change of its place, of its masses or of its floor makes it fall | Accepted | Calculation, queries | — | — |
-| [0821](0821-the-ground-in-the-check-of-a-motion.md) | One run of a machine on its floor gives its numbers, and never the word "good" | Accepted | Calculation, queries | — | — |
+| [0821](0821-the-ground-in-the-check-of-a-motion.md) | One run of a machine on its floor gives its numbers, and never the word "good" | Amended | Calculation, queries | — | 0829 |
 | [0822](0822-a-long-walk-continues-on-a-new-stack.md) | A long walk over the steps of a body continues on a new stack | Accepted | Geometry | 0811 | — |
 | [0823](0823-a-review-after-thirty-milestones-and-no-list-of-files.md) | A review follows thirty product milestones, and a record lists no files | Accepted | Process | — | — |
 | [0824](0824-most-of-a-row-is-its-code.md) | Most of the work of a row is its code, with fewer tests, reviews and planted faults | Accepted | Process, run | 0614 | — |
+| [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Accepted | Calculation, queries | 0821 | — |
 
 ## Topics
 

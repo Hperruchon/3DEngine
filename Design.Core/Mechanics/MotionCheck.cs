@@ -97,12 +97,13 @@ internal sealed class MotionCheck
     private JointOrder OrderOf(int joint) => orders.Joints.TryGetValue(joint, out var order) ? order : JointOrder.Hold(machine.Joints[joint].Now);
 
     // tell gets the percent and the lines that are ready. The contact is not ready before its check ends.
-    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, MotionGround? ground, MotionWiring? wiring, CalculationProgress tell, CancellationToken stop, int slice = GroundRun.StepsInSlice)
+    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, MotionGround? ground, MotionWiring? wiring, CalculationProgress tell, CancellationToken stop, int slice = GroundRun.StepsInSlice, int? workers = null)
     {
         List<ResultLine> lines = [.. machine.Findings.Where(finding => finding.Best != Verdict.Good).Select(LineOf)];
         List<string> notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
             .. query.IntendedPairs is { Length: > 0 } pairs ? [$"the contact of the pairs that the caller gave: {pairs}"] : Array.Empty<string>(), .. AlwaysNotCounted];
         IReadOnlyList<SelfCheck> checks = [];
+        var (isOnGround, missing) = (false, (string?)null);
         if (orders.Fault is { } fault)
         {
             lines.Add(new($"orders{(orders.FaultJoint is { } joint ? " of the joint " + joint : string.Empty)}", orders.FaultWord, fault, []));
@@ -114,11 +115,16 @@ internal sealed class MotionCheck
         else
         {
             var check = new MotionCheck(machine, motion, orders, query.Volts, stop);
-            if (ground is not null)
+            var onGround = check.OnGround();
+
+            // A held machine that the ground does not calculate keeps the check of its motors.
+            missing = contact.IsAtFloor ? ground?.Missing(machine, onGround) : null;
+            if (ground is not null && (contact.Floor is null || contact.IsAtFloor && missing is null))
             {
-                lines.AddRange(ground.Judge(machine, orders, check.OnGround(), done => tell(60 * done), stop, slice));
+                lines.AddRange(ground.Judge(machine, orders, onGround, done => tell(60 * done), stop, slice, workers ?? Environment.ProcessorCount));
                 notCounted.AddRange(ground.NotCounted);
                 lines.AddRange(machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, [])));
+                isOnGround = true;
             }
             else
             {
@@ -144,7 +150,8 @@ internal sealed class MotionCheck
         if (contact.Floor is { } floor)
         {
             notCounted.Add(FloorWalk.StillOnFloor);
-            lines.Add(AsSure(floor, "the moving bodies stay above the floor at the places of the orders, and it is not sure that the machine is there"));
+            if (!isOnGround)
+                lines.Add(AsSure(missing is null ? floor : floor with { Reason = $"{floor.Reason}: {missing}" }, "the moving bodies stay above the floor at the places of the orders, and it is not sure that the machine is there"));
         }
 
         tell(60, Of([.. lines, new(MotionContact.Line, Verdict.NotVerified, MotionContact.NotFinished, [])]));
