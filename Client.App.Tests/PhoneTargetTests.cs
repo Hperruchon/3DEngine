@@ -39,7 +39,6 @@ public sealed class PhoneTargetTests
             Assert.Equal(WindowUi.PhoneControlHeight, Theme.FontSize + (2f * phone.StyleSizes().FramePadding.Y));
             Assert.Equal(48f, phone.LeastControlHeight);
             Assert.Equal(48f, phone.TargetSize);
-            Assert.Equal(WindowUi.RowDensity.ForTouch, phone.Density);
         }
 
         using var desktop = new WindowUi(string.Empty, Document.Millimetre);

@@ -90,7 +90,7 @@ public class DimensionImageTests
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, selected, dimensions: strokes, size: size);
-            panels = [.. ui.PanelRectangles, .. ui.FixedRectangles, .. ui.RowsArea is { } rows ? [rows] : Array.Empty<Vector4>()];
+            panels = [.. ui.PanelRectangles, .. ui.FixedRectangles, .. ui.Pieces.PartFold.Box is { } rows ? [rows] : Array.Empty<Vector4>()];
             // ADR-0125 (TASK-0352): the board and the whole on the screen, so that the test counts the colours of the
             // dimensions outside them, where the tint of the selection and the grey of the bodies are not.
             (boardArea, wholeArea) = (Area(camera, box), Area(camera, renderer.Union(ui.HiddenToo)!.Value));

@@ -79,7 +79,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
     // ADR-0268 item 1 (phase K6c, TASK-0584).
     public const string ExportStepLabel = "Export STEP...";
-    public const string DocumentMessageLabel = "Document message";
     public const string UndoLabel = "Undo";
     public const string RedoLabel = "Redo";
     // Phase K5b (ADR-0076 item 7, TASK-0244): the list "New" has one entry for each primitive. The key of an entry is
@@ -139,9 +138,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     private readonly (uint Width, uint Height, byte[] Rgba) _atlas;
     private readonly List<WindowAction> _actions = new();
 
-    // The text of the name field of the rows (ADR-0099 item 2). ADR-0131 item 1 (phase R18k, TASK-0360): until TASK-0360 the
-    // panel had a name field too, and a field held the body that it was filled for.
-    private string _name = string.Empty;
 
     // ADR-0102 item 1 (TASK-0316): true when the host of this frame has files, so the command line holds their controls.
     private bool _files;
@@ -177,7 +173,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
         _texts = Pieces.Texts;
         _unit = lengthUnit;
         Phone = phone;
-        _density = phone ? RowDensity.ForTouch : DeviceDensity;
         _context = ImGui.CreateContext();
         ImGui.SetCurrentContext(_context);
 
@@ -304,7 +299,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public bool OverPanel(double x, double y)
         => Pieces.Covers(x, y)
             || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
-            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || OverRows(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y);
 
     // The font atlas as RGBA pixels, for the renderer to upload. It is built once.
     public (uint Width, uint Height, byte[] Rgba) FontAtlas() => _atlas;
@@ -514,7 +509,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             // of its focus does not wait for the document. Until TASK-0324 the field took the keys after the home screen.
             Pieces.CommandField.Hide();
             Pieces.SizeLabels.Hide();
-            (_rows, _rowsArea) = ([], null);
+            Pieces.PartFold.Hide();
         }
         else
         {
@@ -541,32 +536,27 @@ internal sealed unsafe partial class WindowUi : IDisposable
             var ringMay = Pieces.NumberPad.Pad is null && Pieces.DrawingPage.SheetPadShown is null && !page && !Pieces.ImageControls.Shown && !Pieces.FileMessages.Waits && !_textActive;
             if (Pieces.DrawingPage.HasSheet)
                 bars.Add(("Sheet page", () => { if (page) Pieces.DrawingPage.ClosePage(); else Pieces.DrawingPage.OpenPage(); }));
-            if (!Theme.Small(displaySize))
-                bars.AddRange([("Compact rows", () => _density = RowDensity.Compact), ("Touch rows", () => _density = RowDensity.ForTouch)]);
-            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, Pieces.AssemblyMarks.Shown ? "Joints" : null, Pieces.LinePaper.On ? "Lines" : null, Pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
-                _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, Pieces.StartSheet.InHand ? "Rectangle" : null, .. Pieces.SketchControls.On];
+            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, Pieces.AssemblyMarks.Shown ? "Joints" : null, Pieces.LinePaper.On ? "Lines" : null, Pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel, FlatViews.First(flat => flat.View == _view).Label, Pieces.StartSheet.InHand ? "Rectangle" : null, .. Pieces.SketchControls.On];
             Pieces.DrawBars(WindowFrame.Waits(displaySize, Pieces.NumberPad.Pad is not null) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, selection, bars, [.. on.OfType<string>()], Pieces.RemoveCard.Unresolved) { Focus = Focus, RingMay = ringMay }, _actions, _items);
             _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
             _dropFocus |= Pieces.DrawField(displaySize, _inset, safeInsets.W, Pieces.NumberPad.Pad is not null || Pieces.DrawingPage.SheetPadShown is not null || page || Pieces.ImageControls.Shown || Pieces.FileMessages.Waits, ValueCommands, _actions, _items); if (Pieces.CommandField.Panel is { } field) _fixed.Add(field);
             // ADR-0084 (TASK-0267): the rows of the selected body come first, so that the ring and the chips read them.
-            PlaceRows(displaySize, selectedBody, selection is null ? null : values, bodies, document, history);
+            Fold(displaySize, selectedBody, values ?? []);
             // ADR-0125 item 4: the dimensions on the first channel, with the rectangles of the controls drawn so far.
             if (dimensions is not null)
             {
                 background.ChannelsSetCurrent(0);
-                Pieces.OuterSizes.Draw(dimensions, displaySize, selectedBody, Pieces.ProposalView.Card is not null, [.. _fixed, .. _lastFixed, .. _panels, .. _lastPanels, .. new[] { _rowsArea, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()], _monoFont);
+                Pieces.OuterSizes.Draw(dimensions, displaySize, selectedBody, Pieces.ProposalView.Card is not null, [.. _fixed, .. _lastFixed, .. _panels, .. _lastPanels, .. new[] { Pieces.PartFold.Box, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()], _monoFont);
                 background.ChannelsSetCurrent(1);
             }
-            Vector4[] taken = [.. new[] { _rowsArea, ItemRectangle(SceneMarks.PlateLabelItem), Pieces.SketchControls.Box, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()];
-            Pieces.SizeLabels.Draw(new(new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), _monoFont, Theme.FontSize, TargetSize, _sketchActive ? sketchValues : selection is null ? null : values, Pieces.NumberPad.Pad is not null, Pieces.ProposalPanel.Cards.FirstOrDefault()?.Values, taken, point => !OverWindowAtRelease() && RowAt(point) is null, _sketchActive, _unit), _items, _actions);
-            // ADR-0084 (TASK-0267): the rows of the selected body, with no panel, over the chips.
-            Rows(selectedBody);
+            Vector4[] taken = [.. new[] { Pieces.PartFold.Box, ItemRectangle(SceneMarks.PlateLabelItem), Pieces.SketchControls.Box, Pieces.ProposalPanel.Rectangle }.OfType<Vector4>()];
+            Pieces.SizeLabels.Draw(new(new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), _monoFont, Theme.FontSize, TargetSize, _sketchActive ? sketchValues : selection is null ? null : values, Pieces.NumberPad.Pad is not null, Pieces.ProposalPanel.Cards.FirstOrDefault()?.Values, taken, point => !OverWindowAtRelease(), _sketchActive, _unit), _items, _actions);
             // Row B2.13 (TASK-0680): the proposal of the assistant, near the part.
             var held = CameraGesture || ImGui.IsMouseDown(ImGuiMouseButton.Left);
-            Pieces.DrawProposal(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), [.. _panels, .. _fixed, .. _rowsArea is { } rows ? [rows] : Array.Empty<Vector4>()],
+            Pieces.DrawProposal(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), [.. _panels, .. _fixed, .. Pieces.PartFold.Box is { } fold ? [fold] : Array.Empty<Vector4>()],
                 bodies, _unit, Pieces.ProposalPanel.Cards.FirstOrDefault() is { } shown && page && Pieces.DrawingPage.ProposalOnPage(shown) ? Pieces.DrawingPage.PageSheetId : null, Pieces.NumberPad.Pad is not null || Pieces.DrawingPage.SheetPadShown is not null || Pieces.ImageControls.Shown, _sketchActive, held, _status?.Log), _actions, _items);
-            Pieces.SketchControls.Draw(new(displaySize, _inset, PanelTop, CommandLeft(displaySize) - 12f, Pieces.CommandField.Panel?.W, _monoFont, Theme.FontSize, _titleFont, Theme.TitleSize, TargetSize, _unit, Pieces.NumberPad.Pad is not null, _rowsArea is null && !(Phone && Pieces.ProposalPanel.Open)), _items, _actions);
+            Pieces.SketchControls.Draw(new(displaySize, _inset, PanelTop, CommandLeft(displaySize) - 12f, Pieces.CommandField.Panel?.W, _monoFont, Theme.FontSize, _titleFont, Theme.TitleSize, TargetSize, _unit, Pieces.NumberPad.Pad is not null, Pieces.PartFold.Box is null && !(Phone && Pieces.ProposalPanel.Open)), _items, _actions);
             if (Pieces.SketchControls.Box is { } sketchBox)
                 _panels.Add(sketchBox);
             Pieces.ImageControls.Draw(Pieces.ImageControls.Shown ? imagePanel : null, new(16f + _inset.X, PanelTop, _portrait ? displaySize.X - 16f - _inset.Z : CommandLeft(displaySize) - 12f, displaySize.Y - 16f - _inset.W, LeastControlHeight, _unit), _items, _actions);

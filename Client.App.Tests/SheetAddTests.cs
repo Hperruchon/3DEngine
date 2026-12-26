@@ -273,12 +273,12 @@ public sealed class SheetAddTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", "Added."));
-        var one = Item(ui, WindowUi.DocumentMessageLabel);
+        var one = Item(ui, TopBar.MessageItem);
         var line = new DocumentLine("plate", "Added the top and the right view to Sheet 1 at 2:1. Sheet 1 has the front view already.");
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, display, Vector2.One, [Body], null, line);
 
-        var message = Item(ui, WindowUi.DocumentMessageLabel);
+        var message = Item(ui, TopBar.MessageItem);
         Assert.True(message.X >= 0f && message.Z <= display.X, $"The message {message} goes past the display.");
         Assert.True(message.W - message.Y > 1.5f * (one.W - one.Y), $"The message {message} is one line, as {one}.");
     }

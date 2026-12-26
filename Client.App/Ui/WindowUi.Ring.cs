@@ -52,7 +52,7 @@ internal sealed unsafe partial class WindowUi
         else if (Pieces.PlaceControls.Chooses(body.Id) && PlaceControls.JointKinds.FirstOrDefault(kind => kind.Label == label) is { Kind: { } jointKind })
             _actions.Add(new JointKindAction(jointKind));
         else if (label == MoveLabel)
-            Pieces.NumberPad.Open(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), NumberPad.Scope.Body);
+            Pieces.NumberPad.Open(new NumericPad(MoveLabel, _unit, new(_texts.Get("pad.step-x"), "0"), new(_texts.Get("pad.step-y"), "0"), new(_texts.Get("pad.step-z"), "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), NumberPad.Scope.Body);
         else if (label == SetDistanceLabel)
             _actions.Add(new EditDistanceAction(body.Id));
         else if (label == SetSizeLabel && _face?.Primitive is { } primitive)
@@ -70,7 +70,7 @@ internal sealed unsafe partial class WindowUi
         else if (label == EditSketchLabel && SketchStep is { } sketch)
             _actions.Add(new EditSketchAction(sketch.Id));
         else if (label == RenameLabel)
-            StartRename(body);
+            Pieces.PartFold.Rename(body);
         // ADR-0122 item 1: "Dimensions" turns the dimensions on or off, as the toggle of the panel does.
         else if (label == DimensionsLabel)
             _dimensions = !_dimensions;

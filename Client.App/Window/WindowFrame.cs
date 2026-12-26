@@ -101,6 +101,8 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public LinePaper LinePaper { get; } = new(texts);
 
+    public PartFold PartFold { get; } = new(texts);
+
     public NumberPad NumberPad { get; } = new(texts);
 
     // ADR-0176 item 2: the value of the open pad that can go on a sheet: a value of the selected body with an edge, while a sheet has a

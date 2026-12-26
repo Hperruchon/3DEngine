@@ -72,7 +72,7 @@ internal sealed unsafe partial class WindowUi
                 commands.Add((HiddenTooLabel, () => _hiddenToo = !_hiddenToo));
             if (bodies.FirstOrDefault(body => body.Id == selection) is { } body)
             {
-                commands.Add((RenameLabel, () => StartRename(body)));
+                commands.Add((RenameLabel, () => Pieces.PartFold.Rename(body)));
                 // ADR-0119 item 1 (phase R18e, TASK-0346): "Edit sketch" for a body that a sketch made.
                 if (SketchStep is { } sketch)
                     commands.Add((EditSketchLabel, () => _actions.Add(new EditSketchAction(sketch.Id))));

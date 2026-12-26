@@ -109,6 +109,7 @@ public sealed class EdgeSelectionTests
         LiveBody[] bodies = [new(A, "Box", "Plate", true)];
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var face = new FaceLine("Face +z: 1 square mm", true, [], "Edge +x | +z: 1 mm", []);
+        ui.Pieces.PartFold.Open = true;
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
 

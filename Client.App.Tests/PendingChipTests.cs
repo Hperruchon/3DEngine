@@ -179,13 +179,8 @@ public sealed class PendingChipTests
         Assert.Equal((EdgeValues.ConstraintKey(Width), "60.000 → 75.000 mm", true), Chip(ui, EdgeValues.ConstraintKey(Width)));
         Assert.Equal((EdgeValues.DistanceKey(Bracket), "10.000 mm", false), Chip(ui, EdgeValues.DistanceKey(Bracket)));
 
-        // The row of the details gives the same two values, and only for the value that the proposal changes.
-        Assert.Equal(("60.000 mm", "75.000 mm"), ui.RowProposals[EdgeValues.ConstraintKey(Width)]);
-        Assert.False(ui.RowProposals.ContainsKey(EdgeValues.DistanceKey(Bracket)));
-
         Frames(ui, []);
         Assert.Equal((EdgeValues.ConstraintKey(Width), "60.000 mm", false), Chip(ui, EdgeValues.ConstraintKey(Width)));
-        Assert.Empty(ui.RowProposals);
     }
 
     // Item 2: the chip of the distance of the selected extrude shows the change of SetExtrudeDistance.

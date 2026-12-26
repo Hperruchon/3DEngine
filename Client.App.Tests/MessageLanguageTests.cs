@@ -63,7 +63,7 @@ public sealed class MessageLanguageTests
         {
             using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
             Frames(ui, scene, width, height);
-            var place = ui.ItemRectangle(WindowUi.DocumentMessageLabel) ?? throw new InvalidOperationException($"{scene}: no message.");
+            var place = ui.ItemRectangle(TopBar.MessageItem) ?? throw new InvalidOperationException($"{scene}: no message.");
             var lines = MathF.Ceiling(ui.TextWidths(Text(scene)).Sans / (place.Z - place.X));
             Assert.True(place.W - place.Y >= lines * 14f && place.Z <= width && place.W <= height, $"{language}, {scene}: the message of {lines} lines has {place} at {width} x {height}.");
         }

@@ -50,6 +50,7 @@ public sealed class DimensionLabelsTests
         // ADR-0234 item 1 (TASK-0546): the side is a board, so the line of its thin axis says "Thickness".
         var strokes = DimensionOverlay.Of(Whole, Board, camera, size.X, size.Y, "mm", board: true);
         var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         LiveBody[] bodies = [selected, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, size, Vector2.One, bodies, selected.Id, dimensions: strokes, history: Steps);
@@ -158,7 +159,7 @@ public sealed class DimensionLabelsTests
             using (ui)
             {
                 var covers = new List<Vector4>([.. ui.FixedRectangles, .. ui.PanelRectangles]);
-                if (ui.RowsArea is { } rows)
+                if (ui.Pieces.PartFold.Box is { } rows)
                     covers.Add(rows);
                 // Where each plate starts before the placement: the place of ADR-0115 item 2.
                 under += strokes.Measures.Where((measured, i) =>

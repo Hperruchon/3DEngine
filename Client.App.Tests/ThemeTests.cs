@@ -58,7 +58,7 @@ public sealed class ThemeTests
             ("text", Style(look.Text), 4.5),
             ("quiet text", Style(look.Quiet), 4.5),
             ("correct", Packed(Theme.Correct), 4.5),
-            ("failed", Packed(WindowUi.FailedColour), 4.5),
+            ("failed", Packed(Theme.Wrong), 4.5),
             ("amber", Packed(Theme.Amber), 4.5),
             ("accent", Packed(Theme.Accent), 3.0),
             ("outline", Style(look.Outline), 3.0),

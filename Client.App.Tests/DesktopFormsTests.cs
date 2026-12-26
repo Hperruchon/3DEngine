@@ -160,9 +160,9 @@ public sealed class DesktopFormsTests
             ui.Frame(1f / 60f, small, Vector2.One, bodies, bodies[0].Id);
         }
 
-        var line = ui.ItemRectangle(WindowUi.RowsTitleItem)!.Value;
+        var line = ui.ItemRectangle(PartFold.TitleItem)!.Value;
         Assert.True(line.W - line.Y < 2 * ui.ControlHeight, $"The name and the fault take {line.W - line.Y} pixels.");
-        Assert.Contains(ui.RowTitle(bodies[0]).State, part => part.Red && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
+        Assert.Contains(ui.Pieces.PartFold.State(bodies[0]), part => part.Colour == Theme.Wrong && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
     }
 
     // V48: twenty changes of one body in one frame give one mesh.

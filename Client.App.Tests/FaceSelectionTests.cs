@@ -64,6 +64,7 @@ public sealed class FaceSelectionTests
     {
         LiveBody[] bodies = [new(A, "Box", "Plate", true)];
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         void Step(FaceLine? face, params InputSample[] frame)
         {
             ui.Route(frame);

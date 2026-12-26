@@ -203,6 +203,8 @@ internal static partial class HistorySteps
         "CreateDatum" => WindowTexts.Say("step.kind-datum"),
         "CreateSketch" => WindowTexts.Say("step.kind-sketch"),
         "PlaceImage" => WindowTexts.Say("step.kind-image"),
+        "Solid" => WindowTexts.Say("step.kind-solid"),
+        "Instance" => WindowTexts.Say("step.kind-copy"),
         // Row B2.18: another kind has the text of its step.
         _ => StepTexts.StepName(kind),
     };

@@ -43,6 +43,7 @@ public class DimensionOverlayTests
     private static WindowUi Opened(Guid? selection = null)
     {
         var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         StepWith(ui, selection ?? Selected);
         StepWith(ui, selection ?? Selected);
         return ui;
@@ -89,16 +90,16 @@ public class DimensionOverlayTests
 
         Step(ui);
         Step(ui);
-        Assert.Null(ui.ItemRectangle(WindowUi.HiddenTooItem));
+        Assert.Null(ui.ItemRectangle(PartFold.HiddenTooItem));
         ToggleDimensions(ui, kind);
         Assert.True(ui.ShowDimensions);
         Step(ui);
         Step(ui);
-        Tap(ui, kind, WindowUi.HiddenTooItem);
+        Tap(ui, kind, PartFold.HiddenTooItem);
         Assert.True(ui.HiddenToo);
         ToggleDimensions(ui, kind);
         Assert.False(ui.ShowDimensions);
-        Assert.Null(ui.ItemRectangle(WindowUi.HiddenTooItem));
+        Assert.Null(ui.ItemRectangle(PartFold.HiddenTooItem));
     }
 
     // Item 2 and ADR-0027 item 6: each toggle is at least 44 pixels high and inside the panel. ADR-0174 item 5 (TASK-0419): inside
@@ -111,8 +112,8 @@ public class DimensionOverlayTests
         ui.ShowDimensionsOn();
         Step(ui);
         Step(ui);
-        var row = ui.ItemRectangle(WindowUi.HiddenTooItem) ?? throw new InvalidOperationException("The rows have no row Hidden too.");
-        var rows = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
+        var row = ui.ItemRectangle(PartFold.HiddenTooItem) ?? throw new InvalidOperationException("The rows have no row Hidden too.");
+        var rows = ui.Pieces.PartFold.Box ?? throw new InvalidOperationException("No rows.");
         Assert.True(row.W - row.Y >= WindowUi.MinimumControlHeight, $"The row Hidden too is {row.W - row.Y} pixels high.");
         Assert.True(row.X >= rows.X && row.Z <= rows.Z && row.Y >= rows.Y && row.W <= rows.W, $"The row Hidden too at {row} is not inside the rows {rows}.");
         Assert.True(row.X >= 0 && row.Z <= Portrait.X && row.W <= Portrait.Y, $"The row Hidden too at {row} leaves the display.");

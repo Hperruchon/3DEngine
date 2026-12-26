@@ -156,10 +156,11 @@ public sealed class HistoryArcTests
 
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var plate = new LiveBody(cut3, "Solid", "Plate", true);
+        ui.Pieces.PartFold.Open = true;
         Frame(ui, [plate], cut3, three, Display);
         Frame(ui, [plate], cut3, three, Display);
         Assert.Equal(three[^1], ui.SketchStep);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.MadeFromItem));
+        Assert.NotNull(ui.ItemRectangle(PartFold.MadeFromItem));
         Assert.Contains(WindowUi.EditSketchLabel, ui.Names([plate], cut3));
     }
 

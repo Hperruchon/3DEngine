@@ -111,6 +111,7 @@ public sealed class ChainReferenceTests
             new(EdgeValues.ReferenceKey(line), "(20.000 mm)", new Vector2(900, 400), 20, plate, sketch, null, "Reference", Reference: true),
         ];
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         void Frame(params InputSample[] samples)
         {
             ui.Route(samples);
@@ -121,9 +122,9 @@ public sealed class ChainReferenceTests
         Frame();
         ui.TakeActions();
 
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RowItem(values[0].Key)));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RowItem(values[1].Key)));
-        Assert.Null(ui.ItemRectangle(WindowUi.RowItem(values[2].Key)));
+        Assert.NotNull(ui.ItemRectangle(PartFold.RowItem(values[0].Key)));
+        Assert.NotNull(ui.ItemRectangle(PartFold.RowItem(values[1].Key)));
+        Assert.Null(ui.ItemRectangle(PartFold.RowItem(values[2].Key)));
         Assert.Null(ui.ItemRectangle(values[0].Key));
         var chip = ui.ItemRectangle(values[2].Key);
         Assert.NotNull(chip);

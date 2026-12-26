@@ -33,9 +33,8 @@ public sealed class ResponsiveLayoutTests
     // the history arc, the button "Images..." in the panel, and the open images with a selected body. ADR-0174 item 7
     // (TASK-0419): the state Images is the ring of the part with "Images", and the open structure view and the open file menu
     // are two more states. The state of the open structure view has a centre of the part from the host, the other states with
-    // no selection have none. The open net of the views is a state too, because it holds "Dimensions" now. ADR-0175 item 5
-    // (TASK-0420): the state StructureOpen has the density of the device ("Compact" on each runner), and StructureForTouch is
-    // the open structure view with the density "For touch". ADR-0178 item 2 (TASK-0424): the state Hidden has a hidden body
+    // no selection have none. The open net of the views is a state too, because it holds "Dimensions" now.
+    // ADR-0178 item 2 (TASK-0424): the state Hidden has a hidden body
     // and no selection, so the ring of the part has "Show hidden", and on a portrait phone the path line counts the hidden body.
     // ADR-0184 item 1 (TASK-0447): the state Section has a section and no selection, so the ring of the part holds the tools of
     // the section, with the name of the plane and the offset on their segments. TASK-0449 (finding T189 of the third codebase
@@ -56,7 +55,6 @@ public sealed class ResponsiveLayoutTests
         Images,
         ImagesOpen,
         StructureOpen,
-        StructureForTouch,
         FileMenu,
         ViewsOpen,
         Hidden,
@@ -248,7 +246,7 @@ public sealed class ResponsiveLayoutTests
         Interlocked.Increment(ref _layouts);
         using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
         var display = new Vector2(width, height);
-        Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.StructureForTouch or State.FileMenu or State.ViewsOpen or State.Section ? null : A;
+        Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.FileMenu or State.ViewsOpen or State.Section ? null : A;
         var face = state == State.Face ? new FaceLine("Face +z: 100 square mm", true, [], null, null, "Face +z", null) : null;
         IReadOnlyList<ProposalCard>? cards = state == State.Proposal
             ? [new ProposalCard(Guid.NewGuid(), "Widen the plate to 75 mm", ["SetExtrudeDistance 1", "SetExtrudeDistance 2"])]
@@ -277,10 +275,8 @@ public sealed class ResponsiveLayoutTests
                 ui.Pieces.SizeLabels.Distance(A, "10", "mm");
             if (state == State.ImagesOpen && i == 1)
                 ui.Pieces.ImageControls.OpenImages();
-            if (state is State.StructureOpen or State.StructureForTouch && i == 1)
+            if (state == State.StructureOpen && i == 1)
                 ui.Pieces.PartsList.Open = true;
-            if (state == State.StructureForTouch && i == 0)
-                ui.Density = WindowUi.RowDensity.ForTouch;
             // A box of the bodies with a long offset of the plane, so the segment of the offset has its widest text.
             if (state == State.Section && i == 1)
             {
@@ -306,7 +302,7 @@ public sealed class ResponsiveLayoutTests
         Vector4? sheet = accept is { } a ? panels.Where(panel => Holds(panel, a)).Cast<Vector4?>().MinBy(panel => panel!.Value.W - panel.Value.Y) : null;
         var windows = panels.Concat(ui.FixedRectangles).ToList();
         // Row B2.7 (TASK-0672): an open menu, and the list of the parts on a small display, lie over each window and take each tap.
-        var menu = state is State.FileMenu or State.ViewsOpen || (state is State.StructureOpen or State.StructureForTouch && Theme.Small(display));
+        var menu = state is State.FileMenu or State.ViewsOpen || (state == State.StructureOpen && Theme.Small(display));
         var faults = new List<string>();
         foreach (var (name, r) in ui.ItemRectangles)
         {

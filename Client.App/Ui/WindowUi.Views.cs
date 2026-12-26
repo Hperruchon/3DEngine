@@ -46,7 +46,7 @@ internal sealed unsafe partial class WindowUi
             return null;
         var portrait = width < height;
         var (left, top, right, bottom) = (16f + _inset.X, 16f + _inset.Y, width - 16f - _inset.Z, height - 16f - _inset.W);
-        foreach (var box in windows.Concat(_rowsArea is { } rows ? [rows] : Array.Empty<Vector4>()))
+        foreach (var box in windows.Concat(Pieces.PartFold.Box is { } fold ? [fold] : Array.Empty<Vector4>()))
         {
             if (!portrait && box.X < width * 0.25f && box.Z < width * 0.6f && box.Y < height * 0.6f && box.W > height * 0.2f)
                 left = Math.Max(left, box.Z + 16f);
@@ -62,7 +62,6 @@ internal sealed unsafe partial class WindowUi
                 bottom = Math.Min(bottom, box.Y - 8f);
         }
 
-        bottom = portrait && _rowsUnder && _rowsArea is { } under ? Math.Min(bottom, under.Y - 8f) : bottom;
         (left, top, right, bottom) = Pieces.AnswerCard.Room(new(left, top, right, bottom)) is var room ? (room.X, room.Y, room.Z, room.W) : default;
         if (right - left < 100f || bottom - top < 100f)
             return null;

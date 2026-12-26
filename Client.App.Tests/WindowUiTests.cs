@@ -132,10 +132,10 @@ public class WindowUiTests
             withNone.Frame(1f / 60f, Display, Vector2.One, sound, id);
         }
 
-        Assert.NotNull(withFault.ItemRectangle(WindowUi.RowsTitleItem));
-        Assert.NotNull(withNone.ItemRectangle(WindowUi.RowsTitleItem));
-        Assert.Contains(withFault.RowTitle(faulty[0]).State, part => part.Red && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
-        Assert.DoesNotContain(withNone.RowTitle(sound[0]).State, part => part.Red || part.Text.StartsWith("failed", StringComparison.Ordinal));
+        Assert.NotNull(withFault.ItemRectangle(PartFold.TitleItem));
+        Assert.NotNull(withNone.ItemRectangle(PartFold.TitleItem));
+        Assert.Contains(withFault.Pieces.PartFold.State(faulty[0]), part => part.Colour == Theme.Wrong && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
+        Assert.Empty(withNone.Pieces.PartFold.State(sound[0]));
     }
 
     // The controls of the selected body give a rename, a hide and a show all, and the panel
@@ -164,7 +164,7 @@ public class WindowUiTests
     // of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
     private static void Rename(WindowUi ui, string text, Guid selection)
     {
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), selection);
+        Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), selection);
         StepWith(ui, selection);
         if (text.Length > 0)
             StepWith(ui, selection, new TextSample(text, 0));
@@ -182,7 +182,7 @@ public class WindowUiTests
         var selected = Bodies[0].Id;
         StepWith(ui, selected);
         StepWith(ui, selected);
-        foreach (var (label, rectangle) in new[] { (WindowUi.RowsTitleItem, ui.ItemRectangle(WindowUi.RowsTitleItem)) })
+        foreach (var (label, rectangle) in new[] { (PartFold.TitleItem, ui.ItemRectangle(PartFold.TitleItem)) })
         {
             var shown = rectangle ?? throw new InvalidOperationException($"The window has no control {label}.");
             Assert.True(shown.W - shown.Y >= WindowUi.MinimumControlHeight, $"{label} is {shown.W - shown.Y} pixels high.");
@@ -209,9 +209,9 @@ public class WindowUiTests
         var body = Bodies[0].Id;
         StepWith(ui, body);
         StepWith(ui, body);
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), body);
+        Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), body);
         StepWith(ui, body, new TextSample("a", 0));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RenameItem));
+        Assert.NotNull(ui.ItemRectangle(PartFold.RenameItem));
 
         Tap(ui, DeviceKind.Mouse, (360, 300), body);
         var key = new KeySample(InputKey.H, true, KeyModifiers.None, 0);
@@ -231,13 +231,13 @@ public class WindowUiTests
         var second = Bodies[1].Id;
         StepWith(ui, first);
         StepWith(ui, first);
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), first);
+        Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), first);
         StepWith(ui, first);
         StepWith(ui, first, new TextSample("X", 0));
         StepWith(ui, first);
 
         Tap(ui, DeviceKind.Mouse, (360, 300), first);
-        Assert.Null(ui.ItemRectangle(WindowUi.RenameItem));
+        Assert.Null(ui.ItemRectangle(PartFold.RenameItem));
         StepWith(ui, second);
         StepWith(ui, second);
         Rename(ui, string.Empty, second);

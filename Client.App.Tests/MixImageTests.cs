@@ -239,7 +239,7 @@ public class MixImageTests
                 {
                     static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
                     Assert.DoesNotContain(ui.PanelRectangles, panel => Meets(chip, panel));
-                    Assert.False(ui.RowsArea is { } rows && Meets(chip, rows), $"The chip {chip} lies on the rows {ui.RowsArea}.");
+                    Assert.False(ui.Pieces.PartFold.Box is { } rows && Meets(chip, rows), $"The chip {chip} lies on the rows {ui.Pieces.PartFold.Box}.");
                 }
             }
             else
