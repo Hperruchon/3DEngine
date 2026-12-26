@@ -72,6 +72,7 @@ Row S5.16 of `docs/design/order.md`. The app says in which order a person makes 
 
 - 2026-12-26: The row is open.
 - 2026-12-26: The query, the pages, the three files and « Fait » work. Two readers with no knowledge of the project made the list of the 14 connections again. They found that the list before the first power spoke of power too early, and its texts are corrected.
+- 2026-12-26: This branch is not merged. Another lane made the same row on the branch `s5-16-export` (TASK-1689), and its version goes to `main`. The full quick check never ended here. Left out there, if it is wanted: compare the turned plug of case 18, the pages of a refused wiring and « Fait » on the device.
 
 ## Outcome
 
