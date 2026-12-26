@@ -1167,3 +1167,21 @@ Another agent looked two times. Its three grave findings (a flat rim, the weight
 correction, which holds the proof of one answer.
 
 New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.745 — A project keeps its connections, and the check of the electricity gives a word to each line (S5.6, TASK-1635)
+
+A project joins the pins of its electric parts with `ConnectPins` and `ConnectPlugs`, and it keeps the order of the pins that a person looked at (ADR-0813).
+`GetElectricNets` gives the groups of pins. `CheckElectric` gives a word for each question: voltage, current, heat of a wire, protection, time of the battery, signals.
+A free pin, a part with no sheet, an unknown value, two sources on one net and an order that nobody confirmed each have a line, and none is "good".
+A part that leaves takes its connections away, and the answer names them.
+
+Limits. The word of a fuse against its wire and the sum of the signal currents wait for S5.10. The heat of a linear regulator has a number and no judgement (S5.12).
+A power pin with no highest current in its sheet has no line of current. No page of the window shows the answer (S5.8).
+
+Proofs, on Windows only. The cases 8, 17, 18 and 45 pass through the commands. A second calculation gives the same words for random circuits. Three planted faults
+are caught. The kept old projects open with the same bytes. Another agent accepts ADR-0813; its nine findings are corrected, and its two low points of the second look too. No agent read the last correction.
+
+Not verified: the phone, and the two other systems.
+
+New tests: 52. New diagnostic codes: E-WIRING-PIN-NOT-FOUND, E-WIRING-SAME-PIN, E-WIRING-EXISTS, E-WIRING-NOT-FOUND, E-WIRING-CARRIER, E-WIRING-LIMIT,
+E-WIRING-INVALID. Open entries: none. Open findings: none.

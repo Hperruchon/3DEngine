@@ -74,7 +74,6 @@ internal sealed class PowerParts
     public List<(PartPin Pin, ElectricInput Input)> Doubts { get; } = [];
 
     // The parts whose current and power do not agree. The check calculates with the current.
-    public List<ElectricPart> Disagree { get; } = [];
 
     private bool IsConnected(ElectricPart part) => _nets.PinsOf(part).Any(pin => _nets.ConnectedPins.Contains(pin.Index));
 
@@ -105,8 +104,6 @@ internal sealed class PowerParts
         var (amps, watts) = (part.Sheet.Number("amps"), part.Sheet.Number("watts"));
         var inWatts = amps.High is null && watts.High is not null;
         var used = inWatts ? watts : amps;
-        if (inWatts is false && watts.High is { } power && !(power <= amps.High * Inputs(part).Min(input => Load(part, input, minus, LoadKind.Amps, 0, 0, "amps").Accepted) * 1.001))
-            Disagree.Add(part);
         // A part with two inputs takes its current through one or the other, or through the two.
         var inputs = Inputs(part);
         foreach (var input in inputs)

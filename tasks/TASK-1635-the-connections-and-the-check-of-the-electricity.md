@@ -1,7 +1,7 @@
 ---
 id: 1635
 title: A project keeps its connections, and the check of the electricity gives a word to each line
-status: Active
+status: Done
 phase: S5.6
 opened: 2026-12-26
 depends-on: [1634]
@@ -114,17 +114,17 @@ A person or an agent joins the pins of a project and gets a word for each questi
 - [x] The removal of a part names its connections, and a removed body changes no electric answer.
 - [x] A free pin, a part with no sheet, an unknown value, two sources on one net and an order of pins that nobody confirmed each have a word, and none is "good".
 - [x] Each kept old project opens with the same design and keeps its bytes.
-- [ ] Another agent accepts ADR-0813.
+- [x] Another agent accepts ADR-0813.
 
 ## Progress
 
 - 2026-12-26 — The records, the commands, the queries, the check and the tests are written.
 - 2026-12-26 — The codes, the texts and the documents are written.
-- 2026-12-26 — The review found nine faults in the lines. All are corrected, with a test for each.
+- 2026-12-26 — The review found nine faults in the lines. All are corrected, with a test for each. Its second look accepted ADR-0813 and gave two low points, corrected too.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.745
 
 ## Method
 

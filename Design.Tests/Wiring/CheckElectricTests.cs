@@ -464,13 +464,14 @@ public sealed class CheckElectricTests
 
     // Two outputs of one card, each below its own limit, and an input pin that takes more than it holds.
     [Theory]
-    [InlineData("0.6", "refused")]
-    [InlineData("1.1", "good")]
-    public async Task The_outputs_of_a_card_have_one_limit_together(string all, string word)
+    [InlineData("0.6", " ampsMaxAll=0.6", "refused")]
+    [InlineData("1.1", " ampsMaxAll=1.1", "good")]
+    [InlineData("0.6", "", "not-verified")]
+    public async Task The_outputs_of_a_card_have_one_limit_together(string all, string other, string word)
     {
         WiringProject project = new();
         var supply = await project.Part("supply", BatteryPins, Supply);
-        var card = await project.Part("card", $"p plus voltsMin=4 voltsMax=7, m minus, x plusOut voltsMin=3.2 voltsMax=3.4 ampsMax=0.6 ampsMaxAll={all}, y plusOut voltsMin=3.2 voltsMax=3.4 ampsMax=0.6 ampsMaxAll={all}", "amps 0.1 A");
+        var card = await project.Part("card", $"p plus voltsMin=4 voltsMax=7, m minus, x plusOut voltsMin=3.2 voltsMax=3.4 ampsMax=0.6 ampsMaxAll={all}, y plusOut voltsMin=3.2 voltsMax=3.4 ampsMax=0.6{other}", "amps 0.1 A");
         await Both(project, supply, "p", card, "p");
         foreach (var output in new[] { "x", "y" })
             await Both(project, card, output, await project.Part("sensor", "p plus voltsMin=3 voltsMax=3.6, m minus", "amps 0.5 A"), "p");
@@ -538,7 +539,7 @@ public sealed class CheckElectricTests
         var motor = await project.Part("servo", BatteryPins, "voltsLow 5 V, voltsHigh 7.4..8.4 V, stallAmps 1 A @6 V");
         await Both(project, supply, "p", motor, "p");
         Assert.NotEqual("good", (await project.Line("voltage", motor)).Verdict);
-        var card = await project.Part("card", "p plus voltsMin=4 voltsMax=9, g minus, m minus", "amps 0.1 A, watts 30 W");
+        var card = await project.Part("card", "p plus voltsMin=4 voltsMax=36, g minus, m minus", "amps 0.1 A, watts 3 W");
         await Both(project, supply, "p", card, "p");
         Assert.Equal(["amps", "watts"], (await project.Line("values-disagree", card)).Inputs.Select(input => input.Key));
         Assert.DoesNotContain((await project.Check()).Lines, line => line.Subject == card && line.Kind == "no-return");

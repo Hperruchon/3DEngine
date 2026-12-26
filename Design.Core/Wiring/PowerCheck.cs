@@ -41,8 +41,6 @@ internal sealed class PowerCheck
     {
         foreach (var part in _parts.Opaque.Distinct())
             _lines.OfPart("not-calculated", Verdict.NotVerified, part, null, new(null, Situation: "no-model"));
-        foreach (var part in _parts.Disagree)
-            _lines.OfPart("values-disagree", Verdict.NotVerified, part, null, default, [part.Sheet.Input("amps"), part.Sheet.Input("watts")]);
         foreach (var source in _parts.Sources)
         {
             _lines.OfPart("source-voltage", source.Volts.High is { } volts ? CircuitChecks.SourceVoltage(volts) : Verdict.NotVerified, source.Part, source.Plus,
@@ -199,6 +197,10 @@ internal sealed class PowerCheck
             PinCurrents();
             for (var i = 0; i < island.Loads.Count; i++)
                 RegulatorHeat(i, island.Loads[i]);
+            // A card with its two values takes its power at the lowest voltage that it gets, or one of the two values is false.
+            foreach (var part in island.Loads.Where((load, i) => load is { Kind: LoadKind.Amps, IsSecond: false, Part.Kind: not "regulator" } && load.Part.Sheet.Number("watts").High is { } watts
+                         && !(watts <= load.Most * Solved(i).Low.Together.Volts * 1.001)).Select(load => load.Part).Distinct())
+                check._lines.OfPart("values-disagree", Verdict.NotVerified, part, null, default, [part.Sheet.Input("amps"), part.Sheet.Input("watts")]);
             foreach (var motor in island.Loads.Where(load => load.Part.IsMotor))
                 check._lines.OfPart("motion", Verdict.NotVerified, motor.Part);
         }
@@ -210,19 +212,21 @@ internal sealed class PowerCheck
             List<int> At(PartPin pin) => [.. wires.Where(one => one.Wire!.A == pin || one.Wire.B == pin).Select(one => one.i)];
             var pins = check._nets.Pins.Where(pin => pin.Pin.Role is "plus" or "minus" or "plusOut" or "motorOut").Select(pin => (Pin: pin, Wires: At(pin))).Where(one => one.Wires.Count > 0).ToList();
             foreach (var (pin, at) in pins.Where(one => one.Pin.Pin.AmpsMax is not null && island.Sources.All(source => source.Plus != one.Pin || source.LimitKey != ElectricSheet.OfPin(one.Pin.Pin))))
-                Limit(pin, at, [pin.Part.Sheet.OfPin(pin.Pin, pin.Pin.AmpsMax)], isMost: at.Count > 1, null);
+                Limit(pin, at, [pin.Part.Sheet.OfPin(pin.Pin, pin.Pin.AmpsMax)], at.Count > 1 ? pin : null, null);
             foreach (var group in pins.Where(one => one.Pin.Pin is { Role: "plusOut", AmpsMaxAll: not null }).GroupBy(one => one.Pin.Part))
             {
+                // An output with no limit of its own can stand on another regulator of the card, so the sum is only the most.
+                var other = pins.Select(one => one.Pin).FirstOrDefault(pin => ReferenceEquals(pin.Part, group.Key) && pin.Pin is { Role: "plusOut", AmpsMaxAll: null });
                 var through = group.Where(one => check._parts.GivesOn(one.Pin)).ToList();
                 Limit(group.First().Pin, [.. island.Sources.Where(source => source.IsOutput && ReferenceEquals(source.Part, group.Key)).Select(source => island.SourceBranch[source]), .. through.SelectMany(one => one.Wires)],
-                    [.. group.Select(one => group.Key.Sheet.OfPin(one.Pin.Pin, one.Pin.Pin.AmpsMaxAll))], isMost: through.Count > 0, "all-outputs");
+                    [.. group.Select(one => group.Key.Sheet.OfPin(one.Pin.Pin, one.Pin.Pin.AmpsMaxAll))], other ?? (through.Count > 0 ? group.First().Pin : null), "all-outputs");
             }
 
-            void Limit(PartPin pin, IReadOnlyList<int> branches, IReadOnlyList<double?> limits, bool isMost, string? situation)
+            void Limit(PartPin pin, IReadOnlyList<int> branches, IReadOnlyList<double?> limits, PartPin? most, string? situation)
             {
                 ElectricInput input = new(ElectricSheet.OfPin(pin.Pin), pin.Part.Id);
                 Current(branches, limits.Contains(null) ? null : limits.Min(), limits.Contains(null) ? [input] : [],
-                    (word, numbers, inputs) => check._lines.OfPart("current", word, pin.Part, pin, numbers with { Situation = situation }, inputs), isMost ? input : null);
+                    (word, numbers, inputs) => check._lines.OfPart("current", word, pin.Part, pin, numbers with { Situation = situation }, inputs), most is null ? null : new(ElectricSheet.OfPin(most.Pin), most.Part.Id));
             }
         }
 
