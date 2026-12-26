@@ -1,7 +1,7 @@
 ---
 id: 1703
 title: The current on the card of a motion
-status: Active
+status: Done
 phase: S6.6
 opened: 2026-12-26
 depends-on: [1701]
@@ -40,10 +40,11 @@ In: the lines, the reasons and « Voir » of the card, and the voltage that the 
 ## Progress
 
 - 2026-12-26: the lines of the circuit, the voltage of the check, the tests and eleven pictures. No text is cut.
+- 2026-12-26: the texts of the circuit are in a table that the gate of the texts can read. All 1737 window tests passed before this move.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.850
 
 ## Method
 

@@ -2393,11 +2393,11 @@ There is one sequence of checks (step 10). One person closes with `close.js`, wi
 Five finished lines left the plan: the old rule on the order of the tasks, the corrected rule on a new command, and three lines on the checks of the plan before the go.
 The profiles of the agents, the scheduled instructions and the measuring tools are local files. Git does not hold them.
 
-## v0.847 — The current on the card of a motion (S6.6, TASK-1703)
+## v0.850 — The current on the card of a motion (S6.6, TASK-1703)
 
 The card of a motion shows, for each motor, the lowest voltage, the voltage that the motion needs and the highest current. It also shows the fuse, the heat of a wire and the time of the battery.
 One line of the circuit is always on the card. The other ones are behind « Autres lignes » when there are too many. « Voir » goes to the instant and selects the part.
 « Jouer » now gives the check the voltage of the sheet that is nearest to the one source (ADR-0858). Before, a motor with several voltages had no word.
 Machine A is "good" for a slow motion and "it depends" for a quick one. Machine B is "it depends" at best. Its lever is shorter in the test, because the contact reads at most 400 places.
 There are no curves of voltage and current: the answer of `CheckMotion` has none.
-Local result on Windows, with pictures at 1440 x 900, 384 x 823, 823 x 384 and 360 x 640. Not tried on the real phone. New diagnostic codes: none.
+Local result on Windows, with pictures at 1440 x 900, 384 x 823, 823 x 384 and 360 x 640. Not tried on the real phone. New diagnostic codes: none. New tests: 20.

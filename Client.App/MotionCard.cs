@@ -111,14 +111,20 @@ internal static partial class MotionCard
         ("a motor, a spring or a transmission has a value", "motion.of-values"),
     ];
 
+    // The text of a line of the circuit with its numbers.
+    private static readonly (string Start, string Text)[] Numbers =
+    [
+        ("supply of the motor ", "motion.now-supply"), ("fuse ", "motion.now-fuse"), ("heat of the wire ", "motion.now-wire"), ("time of the battery ", "motion.now-battery"),
+    ];
+
     // The numbers of a line of the circuit. First is what the circuit gives, and Second is what the part needs or permits. A line without them has no such text.
     // Each number is rounded to the side that looks worse. IsLimit says that the second number is the limit of the first one.
-    private static readonly (string Name, string Text, string First, string Second, string? More, bool IsLimit, string Form)[] Circuit =
+    private static readonly (string Name, string First, string Second, string? More, bool IsLimit, string Form)[] Circuit =
     [
-        ("supply of the motor ", "motion.now-supply", "lowest voltage of the motor against its need", "voltage that the motion needs at this instant", "highest current of the motor", false, "0.##"),
-        ("fuse ", "motion.now-fuse", "highest current of the fuse", "rating of the fuse", null, true, "0.##"),
-        ("heat of the wire ", "motion.now-wire", "highest temperature of the wire", "highest temperature that is permitted", null, true, "0"),
-        ("time of the battery ", "motion.now-battery", "time of the battery, at least", "time that the project wants", null, false, "0"),
+        ("supply of the motor ", "lowest voltage of the motor against its need", "voltage that the motion needs at this instant", "highest current of the motor", false, "0.##"),
+        ("fuse ", "highest current of the fuse", "rating of the fuse", null, true, "0.##"),
+        ("heat of the wire ", "highest temperature of the wire", "highest temperature that is permitted", null, true, "0"),
+        ("time of the battery ", "time of the battery, at least", "time that the project wants", null, false, "0"),
     ];
 
     // What each calculation of a motion leaves out, and the text of the card says it.
@@ -234,15 +240,15 @@ internal static partial class MotionCard
         string kind = Known(Names, line.Name) ?? "motion.of-other";
         var name = BendingCard.With(texts.Get(kind), Who(line, partOf, texts));
         var word = texts.Get(WordOf(line.Verdict));
-        if (Shown(line) is { } shown)
-            return BendingCard.With(texts.Get(shown.Row.Text), name, word,
+        if (Shown(line) is { } shown && Known(Numbers, line.Name) is { } numbers)
+            return BendingCard.With(texts.Get(numbers), name, word,
                 Rounded(shown.First, shown.Row.IsLimit, shown.Row.Form), Rounded(shown.Second, !shown.Row.IsLimit, shown.Row.Form), Value(line, shown.Row.More ?? string.Empty) is { } more ? Rounded(more, true, "0.##") : string.Empty);
         return line.Verdict == Verdict.Good && Value(line, Part) is { } part ? BendingCard.With(texts.Get("motion.line-part"), name, word, BendingCard.Number(Math.Ceiling(part * 100), "0"))
             : BendingCard.With(texts.Get("motion.line"), name, word);
     }
 
     // The text and the two numbers of a line of the circuit, or null when the answer does not give them.
-    private static ((string Name, string Text, string First, string Second, string? More, bool IsLimit, string Form) Row, double First, double Second)? Shown(ResultLine line)
+    private static ((string Name, string First, string Second, string? More, bool IsLimit, string Form) Row, double First, double Second)? Shown(ResultLine line)
         => Circuit.FirstOrDefault(row => line.Name.StartsWith(row.Name, StringComparison.Ordinal)) is { Name: not null } row && Value(line, row.First) is { } first && Value(line, row.Second) is { } second
             && double.IsFinite(first) && double.IsFinite(second) && (row.More is null || Value(line, row.More) is not null) ? (row, first, second) : null;
 
