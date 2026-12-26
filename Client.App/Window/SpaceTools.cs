@@ -43,6 +43,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("hole", Space.Draw, "drill", 6, "tool.hole", 3, InputKey.T),
         new("repeat", Space.Draw, "repeat", 7, "tool.repeat", 6, InputKey.G),
         new("join", Space.Draw, "join", 0, "tool.join"),
+        new(LidInDraw, Space.Draw, "lid", 5, "tool.lid", 5),
         new("images", Space.Draw, "picture", 0, "tool.images"),
         new("import-stl", Space.Draw, "import", 0, "tool.import-stl"),
         new("rename", Space.Draw, "name", 0, "tool.rename"),
@@ -50,6 +51,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("snap", Space.Assemble, "place", 1, "tool.snap", 0, InputKey.P),
         new("function", Space.Assemble, "function", 2, "fit.open", 1, InputKey.N),
         new("joint", Space.Assemble, "pivot", 3, "tool.joint", 2, InputKey.L),
+        new("lid", Space.Assemble, "lid", 4, "tool.lid", 4),
         new("fix-here", Space.Assemble, "fix", 5, "tool.fix-here", 3),
         new("fixed", Space.Assemble, "fix", 0, "tool.fixed"),
         new("pivot", Space.Assemble, "pivot", 0, "tool.pivot"),
@@ -76,6 +78,9 @@ internal sealed class SpaceTools(WindowTexts texts)
 
     private const string DrillCircle = "drill-circle";
 
+    // Row B5.3: « Couvercle » has the place of « Vider » in Dessiner, only while the hollow part in the hand has no lid.
+    public const string LidInDraw = "lid-in-draw";
+
     // Row B2.12 (TASK-0678, screens.md 2.2): the bar with a sketch in the hand, on a computer, on a phone, and on a phone while a contour is
     // open. Each other tool of the sketch is in « Plus ».
     private static readonly string[] SketchBar = ["rectangle", "circle", "line", "arc", "constraint", "extrude", "finish"];
@@ -89,7 +94,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private int _left;
 
     // The commands of the placing and joint pieces have the words of the person too.
-    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat"];
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid"];
 
     // The text of a tool for the person, or null for a command that is not a tool.
     public static string? TextOf(string key)
@@ -141,7 +146,7 @@ internal sealed class SpaceTools(WindowTexts texts)
             foreach (var run in found)
                 tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, () => Start(run), on.Contains(entry.Command), "", entry.Ring, entry.Letter));
 
-            if (found.Count > 0 || (entry.Slot == 0 && !(sketching && entry.Command == DrillCircle)))
+            if (found.Count > 0 || entry.Command == LidInDraw || (entry.Slot == 0 && !(sketching && entry.Command == DrillCircle)))
                 continue;
             // On the empty sheet the rectangle is in the hand already, and its first drag makes the sketch.
             if (entry.Command == "rectangle" && on.Contains(entry.Command))
@@ -187,6 +192,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         "sheet-page" => texts.Get("hint.sheet"),
         "export-stl" or "standard-views" => texts.Get("hint.wait"),
         "snap" => texts.Get("hint.snap"),
+        "lid" => texts.Get("hint.lid"),
         "fix-here" or "joint" => texts.Get("hint.free-part"),
         _ => texts.Get("hint.part"),
     };

@@ -36,3 +36,7 @@ Design.Tests.Mechanics.SeveralMotorsTests.The_Leg_Of_Case_MOT_25_Has_Its_Knee_Fi
 
 # The window.
 Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
+
+# A lid on a hinge takes about one second to make (row B5.3), so the card has its slide for the other tests.
+Client.App.Tests.LidCardTests.A_Change_Of_Kind_Keeps_The_Lid | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Client.App/LidArm.cs Client.App/WindowDispatch.Lid.cs Design.Core/Commands/CreateLidCommandHandler.cs Design.Core/Commands/CutForLidCommandHandler.cs
+Client.App.Tests.LidCardTests.An_Open_Hinge_Follows_The_Box | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Client.App/LidArm.cs Client.App/WindowDispatch.Lid.cs Design.Core/Commands/CreateLidCommandHandler.cs Design.Core/Commands/CutForLidCommandHandler.cs

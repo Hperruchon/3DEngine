@@ -159,7 +159,6 @@ Design.Mechanics.Solid.SupportKind : used by row S8.10
 Design.Mechanics.Solid.SurfacePoint : used by row S8.10
 Design.Mechanics.Solid.ThinMaterial : used by row S8.10
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
-Client.App.LidTexts : used by row B5.3
 Client.App.MadeList : used by row B7.7
 Client.App.MadeState : used by row B7.7
 Client.App.MakingDialogs : used by row B7.7

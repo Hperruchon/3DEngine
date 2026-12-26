@@ -60,6 +60,9 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
     public bool Dimensions { get; set; }
     public bool HiddenToo { get; set; }
 
+    // Row B5.3: true when the part in the hand is hollow and has no lid. The host gives it.
+    public bool LidInDraw { get; set; }
+
     // What the host gives before each frame: the body of the focus, the flat view of the camera, the open sketch, the selected face, the
     // steps of the selected body, and what the document can do with files.
     public Guid? Focus { get; set; }
@@ -116,7 +119,9 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 if (SketchStep is { } sketch)
                     commands.Add((EditSketchLabel, () => actions.Add(new EditSketchAction(sketch.Id))));
                 if (!PlaceControls.Mesh(body))
-                    commands.AddRange([(_texts.Get("tool.hole"), () => actions.Add(new HoleAction(body.Id))), (_texts.Get("tool.repeat"), () => actions.Add(new HoleAction(body.Id, true)))]);
+                    commands.AddRange([(_texts.Get("tool.hole"), () => actions.Add(new HoleAction(body.Id))), (_texts.Get("tool.repeat"), () => actions.Add(new HoleAction(body.Id, true))), (_texts.Get("tool.lid"), () => actions.Add(new LidAction(body.Id)))]);
+                if (LidInDraw)
+                    commands.Add((SpaceTools.LidInDraw, () => actions.Add(new LidAction(body.Id))));
                 if (!PlaceControls.Mesh(body) && bodies.Any(other => other.Id != body.Id && other.Visible && !PlaceControls.Mesh(other)))
                     commands.Add((_texts.Get("tool.join"), () => actions.Add(new JoinAction(body.Id))));
                 if (pieces.PlaceControls.Chooses(body.Id))

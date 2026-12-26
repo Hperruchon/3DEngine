@@ -9,7 +9,7 @@ namespace Client.App.Ui;
 internal sealed class StartSheet(WindowTexts texts)
 {
     // The keys of the drawn items.
-    public const string BackItem = "Start back", OpenItem = "Start open", NewItem = "Start new", AxisItem = "Start axis", ArmItem = "Start arm";
+    public const string BackItem = "Start back", OpenItem = "Start open", NewItem = "Start new", AxisItem = "Start axis", ArmItem = "Start arm", LidItem = "Start lid";
 
     private const float Widest = 560f, SideWidth = 280f, Margin = 8f, Pad = 10f;
     private const int RecentOnSheet = 3, RecentOnPhone = 1;
@@ -104,7 +104,7 @@ internal sealed class StartSheet(WindowTexts texts)
         return box;
     }
 
-    // The examples open and work with no assistant. The box with a lid is absent until a lid exists.
+    // The examples open and work with no assistant. The box with a lid has its own line.
     private void Ideas(float least, bool still, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         ImGui.PushTextWrapPos(0f);
@@ -120,6 +120,8 @@ internal sealed class StartSheet(WindowTexts texts)
             ImGui.SameLine();
         if (Pressed(arm, ArmItem, least, items, fits ? half : -1f) && still)
             actions.Add(new ExampleAction(StartExample.Arm));
+        if (Pressed(texts.Get("start.lid"), LidItem, least, items) && still)
+            actions.Add(new ExampleAction(StartExample.Lid));
     }
 
     private void Objects(int rows, int recent, float least, bool still, Action<int> kept, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
