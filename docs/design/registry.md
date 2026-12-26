@@ -574,7 +574,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `ACCESS` | `E-ACCESS-KEY`, `E-ACCESS-RIGHT`, `E-ACCESS-LIMIT`, `E-ACCESS-FORWARDED`, `W-ACCESS-FILE` | B16.13, B16.14 |
 | `API` [REPO] | `E-API-PICTURE-LATE` (B16.12), `E-API-FORK-BUSY` (B16.15) | see cell |
 | `JOINT` [REPO] | no new code. `E-JOINT-INVALID`, `E-JOINT-LIMIT`, `E-JOINT-CONNECTOR-INVALID` and `E-JOINT-KIND-UNSUPPORTED` gain the two kinds in their texts | S11.2 |
-| `RUN` | `E-RUN-NOT-FOUND`, `E-RUN-QUERY` (this query has no long form), `E-RUN-BUSY` (16 calculations wait), `E-RUN-FAILED` (a fault of the calculation) | B2.2 |
+| `RUN` | `E-RUN-NOT-FOUND`, `E-RUN-QUERY` (this query has no long form), `E-RUN-BUSY` (16 calculations wait), `E-RUN-FAILED` (a fault of the calculation). Of the route: `E-API-RUN-COMPARE` (two runs that cannot be compared, S4.3) | B2.2 |
 
 Dropped codes: `E-CATALOGUE-SHEET-INVALID`, `E-CATALOGUE-SHEET-HASH`, `E-CATALOGUE-SHEET-TOO-LARGE`, `E-COMPONENT-SHEET-INVALID`, `E-COMPONENT-SHEET-IN-USE`, `E-MOTOR-SHEET-INVALID`, `E-MAKING-PROCESS-NOT-FOUND`, `E-MAKING-VALUE-INVALID`, `E-SURFACE-INVALID` (all become `E-DATA-*`); `E-SHAPE-INVALID`; `E-TEXT-GLYPH-MISSING`; `E-FACE-TOO-CURVED`; `E-DOWEL-INVALID` and `E-WOOD-SCREW-INVALID` (become `E-HARDWARE-INVALID`); `E-BOARD-FILES-REFUSED`; `W-MOTION-NOT-VERIFIED` (a verdict is not a code).
 

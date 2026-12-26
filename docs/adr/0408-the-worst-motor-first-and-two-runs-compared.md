@@ -10,6 +10,8 @@ amends: []
 amended-by: []
 affects:
   - Design.Api.Http/Endpoints/RunsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Core/DiagnosticCodes.cs
   - Design.Core/Mechanics/MotionCheck.cs
   - Design.Core/Persistence/ResultComparison.cs
   - Design.Mechanics/Motors/MotorLoad.cs

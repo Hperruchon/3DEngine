@@ -80,6 +80,7 @@ A machine with several motors gives its worst motor first, with the instant. An 
 - 2026-12-26: The row is open.
 - 2026-12-26: The first run of the leg took 4.8 minutes and gave "not verified". A late motor now has its own runs. The code, the tests and ADR-0408 exist. The review is next.
 - 2026-12-26: `main` at v0.763 was taken in, with no conflict. The review found one high, three medium and one low finding. All are corrected.
+- 2026-12-26: Two gates asked for the code in the register and for two files in the decision. `main` at v0.766 is taken in. The second look goes on.
 
 ## Method
 
