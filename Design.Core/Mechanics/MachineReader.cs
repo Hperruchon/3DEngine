@@ -32,13 +32,13 @@ internal static class MachineReader
         var joints = document.Joints.OrderBy(joint => order.GetValueOrDefault(joint.Id, JointTree.Last)).ToList();
         var (edges, others) = Edges(joints, order, live, find);
         var held = motion.HeldBodyIds.Select(body => MotionResults.BodyOf(document, body)?.Handle.Id).OfType<Guid>().Distinct().ToList();
-        // ADR-0810 item 6 (row S7.5, TASK-1632): the calculation of a machine on its floor comes later, so a motion with a floor is not judged.
         var floor = FloorResults.Of(document);
         List<FloorContact> contacts = floor is null ? [] : [.. document.Bodies.Select(body => SurfaceFriction.Between(document, body, floor.Surface))];
-        if (floor is not null)
-            find(MachineWords.FloorNotUsed, Verdict.NotVerified, []);
         if (contacts.Any(contact => !contact.ShapeIsCurrent))
             find(MachineWords.OldContactShape, Verdict.NotVerified, contacts.Where(contact => !contact.ShapeIsCurrent).Select(contact => contact.BodyId));
+        // ADR-0821 item 1: with a floor, a motion that holds no body is the motion of a machine that is free. Its first body then stands for the held one.
+        if (motion.HeldBodyIds.Count == 0 && floor is not null && FreeRoot(motion, edges, live) is { } root)
+            held = [root];
         if (held.Count == 0)
         {
             find(MachineWords.NothingHeld, Verdict.NotVerified, []);
@@ -73,7 +73,12 @@ internal static class MachineReader
                 find(MachineWords.TurnNotKnown, best, [spring.Id, joint.JointId!.Value]);
         }
 
+        var isFree = motion.HeldBodyIds.Count == 0;
+        // Each body of a free machine moves. MotionGround looks how near it comes to a body that is alone.
+        bool Moves(Guid id) => isFree || tree.Moves(id);
         var alone = Alone(edges, live, tree, find);
+        if (isFree)
+            alone = [];
         var boxes = tree.Bodies.Where(tree.Moves).Concat(alone).ToDictionary(body => body, body => MachineReach.BoxOf(document, backend, live[body]));
         var weight = new Vector3D(motion.WeightX, motion.WeightY, motion.WeightZ).Unit() * FreeFall.Gravity;
         foreach (var body in alone)
@@ -82,7 +87,7 @@ internal static class MachineReader
             find(near.Count == 0 ? MachineWords.StandsStill : MachineWords.CanTouch, near.Count == 0 ? Verdict.Good : Verdict.NotVerified, [body, .. near]);
         }
 
-        var bodies = tree.Bodies.Select(id => new MachineBody(id, live[id].Fault is not null, tree.Moves(id), CountsInTheMass(live[id]) ? GetInertiaQueryHandler.Read(document, backend, live[id]) : null));
+        var bodies = tree.Bodies.Select(id => new MachineBody(id, live[id].Fault is not null, Moves(id), CountsInTheMass(live[id]) ? GetInertiaQueryHandler.Read(document, backend, live[id]) : null));
         return new(motion, held, [.. bodies], tree.Joints, weight, drives.Motors, drives.Springs, drives.Transmissions, floor, contacts, findings);
     }
 
@@ -108,6 +113,28 @@ internal static class MachineReader
         }
 
         return (edges, others);
+    }
+
+    // The first body of the only machine that the motion can speak of: the one with all the joints of the orders, or the only one of the project. Null: there is none, or there are several.
+    private static Guid? FreeRoot(MotionRecord motion, List<JointRecord> edges, Dictionary<Guid, BodyRecord> live)
+    {
+        var parents = edges.ToDictionary(edge => edge.ChildBodyId, edge => edge.ParentBodyId);
+        Guid? RootOf(Guid body)
+        {
+            for (var steps = 0; steps <= parents.Count; steps++)
+            {
+                if (!parents.TryGetValue(body, out var parent))
+                    return body;
+                body = parent;
+            }
+
+            return null;
+        }
+
+        var ordered = OrderText.Joints(motion.Orders).ToList();
+        var roots = ordered.Count > 0 ? ordered.Select(joint => edges.FirstOrDefault(edge => edge.Id == joint) is { } edge ? RootOf(edge.ChildBodyId) : null)
+            : live.Values.Where(body => body.RoleOrPrint != BodyRecord.Excluded).Select(body => RootOf(body.Handle.Id));
+        return roots.Distinct().ToList() is [{ } root] ? root : null;
     }
 
     // The bodies that no tight joint ties to a held body. Joined bodies that can move between them do not stand still, and nothing says how they move.

@@ -344,7 +344,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         Assert.True(best < TimeSpan.FromSeconds(0.2), $"The stop took {best}.");
     }
 
-    // The floor waits for S7.18, and a motor that moves another joint waits too: no word is "good" without them.
+    // A motor that moves another joint waits for its row: no word is "good" without it. The floor is far away, and it is not good while the motor is not.
     [Fact]
     public async Task What_The_Calculation_Does_Not_Know_Is_A_Line()
     {
@@ -357,8 +357,7 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
 
         await project.Do(new SetFloorCommand { Height = -100, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "wood" });
         answer = await Check(project, carriage.Motion);
-        Assert.Contains(answer.Lines, line => line.Name == MachineWords.FloorNotUsed && line.Verdict == Verdict.NotVerified);
-        Assert.Equal(Verdict.NotVerified, answer.Verdict);
+        Assert.Contains(answer.Lines, line => line.Name == MotionGround.Line && line.Verdict == answer.Lines.First(other => other.Name.StartsWith("motor", StringComparison.Ordinal)).Verdict);
 
         var hand = await project.Box((20, 20, 0), (10, 10, 10));
         var pivot = await project.Join(JointRecord.Pivot, carriage.Body, "+y", hand);

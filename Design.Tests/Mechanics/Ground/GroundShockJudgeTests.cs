@@ -1,5 +1,6 @@
 using Design.Mechanics.Ground;
 using static Design.Tests.Mechanics.Ground.GroundScenes;
+using Design.Values;
 
 namespace Design.Tests.Mechanics.Ground;
 
@@ -45,7 +46,7 @@ public class GroundShockJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
                     continue;
 
                 (shocks, linked, order) = (shocks + 1, linked + (second.Held.Count > 0 ? 1 : 0), order + (landing.DependsOnOrder ? 1 : 0));
-                var expected = second.After(GroundShock.Of(answers, speeds, pushes, [.. second.Places.Select(place => place.Bounce)])!.All);
+                var expected = second.After(GroundShock.Of(answers, speeds, pushes, [.. second.Places.Select(place => place.Bounce)], ValueState.Typed)!.All);
                 var found = masses.Zip(step.Bodies(landing.End)).SelectMany(group => group.First.Zip(group.Second,
                     (mass, body) => (Velocity: body.Velocity + body.TurnRate.Cross(body.Turn * mass.Centre), body.TurnRate)));
                 var far = expected.Zip(found, (one, two) => Math.Max((one.Velocity - two.Velocity).Length(), 0.05 * (one.TurnRate - two.TurnRate).Length())).Max();

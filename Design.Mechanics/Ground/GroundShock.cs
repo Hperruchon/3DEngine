@@ -1,3 +1,5 @@
+using Design.Values;
+
 namespace Design.Mechanics.Ground;
 
 // The pushes of one shock, in N.s, one number for each row. Press: they stop the parts. Return: they throw the parts back. Last: they stop what the return pushed
@@ -34,8 +36,7 @@ public static class GroundShock
     private const double Smallest = 1e-12;
     private const int MostProved = 4;
 
-    // The corners of the polygon of eight sides around a disc of radius 1: 1/cos 22.5° = sqrt(4 - 2 sqrt 2).
-    private static readonly double Corner = Math.Sqrt(4 - 2 * Math.Sqrt(2));
+    // The corners of the polygon of eight sides around a disc of radius 1.
     private static readonly (double X, double Y)[] Corners =
         [.. from x in new[] { 1.0, -1.0 } from y in new[] { 1.0, -1.0 } from tall in new[] { false, true } select tall ? (x * (Math.Sqrt(2) - 1), y) : (x, y * (Math.Sqrt(2) - 1))];
 
@@ -43,14 +44,15 @@ public static class GroundShock
     // speeds    the speed of each row before the shock. A contact has three rows: the normal, then its two tangents.
     // contacts  each one is a contact, with its friction.
     // bounces   the push of the return for the push of the press, from 0 to 1, for each contact.
+    // status    the weakest state of these numbers.
     // start     where the search of the press starts, or null.
     // slow      a slower shock has no bounce, in m/s.
     // Null: the shock has no solution, and the caller has no number.
-    public static ShockPushes? Of(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces, double[]? start = null, double slow = Slow)
+    public static ShockPushes? Of(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces, ValueState status, double[]? start = null, double slow = Slow)
     {
         if (contacts.Any(push => push.Kind != PushKind.Contact) || bounces.Count != contacts.Count || !bounces.All(bounce => bounce is >= 0 and <= 1))
             throw new ArgumentException("A shock has contacts only, and each one has a bounce from 0 to 1.");
-        var press = ContactSolver.Solve(answers, speeds, contacts, start);
+        var press = ContactSolver.Solve(answers, speeds, contacts, status, start);
         if (!press.IsSolved)
             return null;
 
@@ -59,13 +61,13 @@ public static class GroundShock
         if (contacts.Select((_, i) => -speeds[3 * i]).DefaultIfEmpty(0).Max() >= slow && bounces.Any(bounce => bounce > 0))
         {
             var after = After(answers, speeds, press.Pushes);
-            if (Return(answers, after, press.Pushes, contacts, bounces) is not { } back)
+            if (Return(answers, after, press.Pushes, contacts, bounces, status) is not { } back)
                 return null;
             after = After(answers, after, back);
             found = found with { Return = back };
             if (contacts.Where((_, i) => after[3 * i] < -Closing).Any())
             {
-                var last = ContactSolver.Solve(answers, after, contacts);
+                var last = ContactSolver.Solve(answers, after, contacts, status);
                 if (!last.IsSolved)
                     return null;
                 found = found with { Last = last.Pushes };
@@ -80,11 +82,11 @@ public static class GroundShock
 
     // The proof of section 6.5: no other pushes of the press follow the law of the contacts, so the speeds after the shock are the only ones. False: nobody knows,
     // because the condition is enough, but a shock without it can also have one answer. The arguments are those of Of.
-    public static bool HasOneAnswer(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, bool hasBounce)
+    public static bool HasOneAnswer(double[,] answers, double[] speeds, IReadOnlyList<Push> contacts, bool hasBounce, ValueState status)
     {
         // Pushes along the normals alone that leave no slip are an answer with any friction, and then the only one. With a bounce, how the load goes around counts too.
         double[]? straight = null;
-        if (!hasBounce && ContactSolver.Solve(answers, speeds, [.. contacts.Select(push => push with { Limit = 0 })]) is { IsSolved: true } smooth)
+        if (!hasBounce && ContactSolver.Solve(answers, speeds, [.. contacts.Select(push => push with { Limit = 0 })], status) is { IsSolved: true } smooth)
             straight = After(answers, speeds, smooth.Pushes);
 
         var left = Enumerable.Range(0, contacts.Count).ToHashSet();
@@ -164,7 +166,7 @@ public static class GroundShock
         return true;
     }
 
-    private static double[]? Return(double[,] answers, double[] speeds, double[] press, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces)
+    private static double[]? Return(double[,] answers, double[] speeds, double[] press, IReadOnlyList<Push> contacts, IReadOnlyList<double> bounces, ValueState status)
     {
         var back = new double[press.Length];
         for (var i = 0; i < contacts.Count; i++)
@@ -181,7 +183,7 @@ public static class GroundShock
         for (var row = 0; row < rows.Length; row++)
             for (var column = 0; column < rows.Length; column++)
                 own[row, column] = answers[rows[row], rows[column]];
-        var friction = ContactSolver.Solve(own, [.. rows.Select(row => slips[row])], [.. rubs.Select(i => new Push(PushKind.Disc, contacts[i].Limit * back[3 * i]))]);
+        var friction = ContactSolver.Solve(own, [.. rows.Select(row => slips[row])], [.. rubs.Select(i => new Push(PushKind.Disc, contacts[i].Limit * back[3 * i]))], status);
         for (var row = 0; row < rows.Length; row++)
             back[rows[row]] = friction.Pushes[row];
         return friction.IsSolved ? back : null;

@@ -340,7 +340,7 @@ public sealed class FloorRecordTests
         Assert.Null(Assert.Single((await FloorOf(session)).Contacts).Pair);
     }
 
-    // The key of the kept result holds the floor and its friction, and a motion with a floor has no word "good" until the calculation uses it.
+    // The key of the kept result holds the floor and its friction, and a motion that holds no body is the one of a free machine (ADR-0821).
     [Fact]
     public async Task A_Changed_Floor_Changes_The_Key_Of_A_Motion()
     {
@@ -353,9 +353,7 @@ public sealed class FloorRecordTests
         async Task<MachineReading> Reading(Guid motion) => await project.Session.Read((document, _) =>
             MachineReader.Begin(SectionView.Live(document), new InProcessMeshBackend(), document.Records<MotionRecord>().Single(item => item.Id == motion), CancellationToken.None));
         async Task<string> Key() => MotionInputs.Of("Test", 1, await Reading(held)).Key();
-        static bool Waits(MachineReading reading) => reading.Findings.Any(finding => finding is { Kind: MachineWords.FloorNotUsed, Best: Verdict.NotVerified });
 
-        Assert.False(Waits(await Reading(held)));
         var keys = new List<string> { await Key() };
         foreach (var change in new Command[]
         {
@@ -367,12 +365,16 @@ public sealed class FloorRecordTests
             await Applied(project.Session, change);
             keys.Add(await Key());
             Assert.True(keys[^1] != keys[^2], $"{change.Name} keeps the key.");
-            Assert.True(Waits(await Reading(held)));
         }
 
         // The second floor of steel gives the first key again.
         Assert.Equal(keys[1], keys[5]);
         var stands = await project.Motion([]);
+        Assert.Equal((true, 1), ((await Reading(stands)).IsFree, (await Reading(stands)).Bodies.Count));
+        Assert.False((await Reading(held)).IsFree);
+
+        // With two bodies that no joint ties, nobody knows which one the motion speaks of.
+        await project.Box((100, 0, 0), (20, 20, 20));
         Assert.Contains((await Reading(stands)).Findings, finding => finding is { Kind: MachineWords.NothingHeld, Best: Verdict.NotVerified });
         await Applied(project.Session, Wheel(box));
         await Applied(project.Session, new SetBoxSizeCommand { BoxId = box, SizeX = 20, SizeY = 20, SizeZ = 21 });

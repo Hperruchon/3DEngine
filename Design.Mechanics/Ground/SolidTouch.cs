@@ -510,9 +510,6 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
     private static (Vector3D Low, Vector3D High) Box(Vector3D one, Vector3D two) =>
         (new(Math.Min(one.X, two.X), Math.Min(one.Y, two.Y), Math.Min(one.Z, two.Z)), new(Math.Max(one.X, two.X), Math.Max(one.Y, two.Y), Math.Max(one.Z, two.Z)));
 
-    private static (Vector3D Low, Vector3D High) Box(Vector3D[] at) =>
-        at.Length == 0 ? default : (new(at.Min(one => one.X), at.Min(one => one.Y), at.Min(one => one.Z)), new(at.Max(one => one.X), at.Max(one => one.Y), at.Max(one => one.Z)));
-
     private static bool AreNear((Vector3D Low, Vector3D High) one, (Vector3D Low, Vector3D High) two, double reach) =>
         one.Low.X <= two.High.X + reach && two.Low.X <= one.High.X + reach && one.Low.Y <= two.High.Y + reach && two.Low.Y <= one.High.Y + reach
         && one.Low.Z <= two.High.Z + reach && two.Low.Z <= one.High.Z + reach;

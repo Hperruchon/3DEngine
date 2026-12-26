@@ -68,6 +68,9 @@ public sealed class SolidStep : GroundMotion
 
     public GroundState Start(IReadOnlyList<double[]> values, IReadOnlyList<double[]>? speeds = null) => machine.Start(values, speeds) with { Names = [] };
 
+    // Where each part of each group is, and how it moves.
+    public BodyMotion[][] Bodies(GroundState state) => machine.Bodies(state);
+
     public override double Kinetic(GroundState state) => machine.Kinetic(state);
 
     internal override double OwnKinetic(GroundState state) => machine.OwnKinetic(state);

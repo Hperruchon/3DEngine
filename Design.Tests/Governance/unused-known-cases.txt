@@ -106,59 +106,13 @@ Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.
 Design.Mechanics.Bars.Catch.RoundedDown(double, int) : used by row B5.7
 Design.Mechanics.Bars.SideArms.WordOfRepeatedShake : used by row B5.7
 Design.Mechanics.Bars.Clip : used by row B5.10
-Design.Mechanics.Ground.FrictionRuns.Of(System.Collections.Generic.IReadOnlyList<double>, Design.Values.ValueState, System.Func<double, (Design.Values.Verdict Word, bool HasSlip)>) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.Around(int, Design.Mechanics.Vector3D, Design.Mechanics.BodyMotion[][]) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.Centre(int, Design.Mechanics.BodyMotion[][]) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.GapLimit(int, bool, double, double, Design.Mechanics.BodyMotion[][], Design.Mechanics.Motion.PathLimit[][]) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.LimitOf(System.Func<double, Design.Mechanics.BodyMotion>, double, double) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.Opposite(int, Design.Mechanics.Vector3D, double, Design.Mechanics.BodyMotion[][]) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.Speed(int, Design.Mechanics.Ground.ShapePlace, double, Design.Mechanics.BodyMotion[][]) : used by row S7.18
-Design.Mechanics.Ground.GroundShapes.SpeedAt(Design.Mechanics.BodyMotion, Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.DistanceTo(Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.Drawn(Design.Mechanics.Vector3D, Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.From(Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.Inside(int, Design.Mechanics.Vector3D, double) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.IsIn(Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.Lines : used by row S7.18
-Design.Mechanics.Ground.SolidShape.LooksRound(int, Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.Lowest(Design.Mechanics.Vector3D) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.MeetOutside(int, int) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.Plane(Design.Mechanics.Vector3D, Design.Mechanics.Vector3D, string) : used by row S7.18
-Design.Mechanics.Ground.SolidShape.RoundCosine : used by row S7.18
-Design.Mechanics.Ground.BounceRuns : used by row S7.18
-Design.Mechanics.Ground.ContactName : used by row S7.18
-Design.Mechanics.Ground.ContactSolver : used by row S7.18
-Design.Mechanics.Ground.ContactState : used by row S7.18
-Design.Mechanics.Ground.FrictionRun : used by row S7.18
-Design.Mechanics.Ground.GapWalk : used by row S7.18
-Design.Mechanics.Ground.GroundGroup : used by row S7.18
-Design.Mechanics.Ground.GroundJoint : used by row S7.18
-Design.Mechanics.Ground.GroundMotion : used by row S7.18
-Design.Mechanics.Ground.GroundMotor : used by row S7.18
-Design.Mechanics.Ground.GroundPiece : used by row S7.18
-Design.Mechanics.Ground.GroundPush : used by row S7.18
-Design.Mechanics.Ground.GroundRun : used by row S7.18
-Design.Mechanics.Ground.GroundShock : used by row S7.18
-Design.Mechanics.Ground.GroundState : used by row S7.18
-Design.Mechanics.Ground.GroundStep : used by row S7.18
-Design.Mechanics.Ground.GroundWork : used by row S7.18
-Design.Mechanics.Ground.GroupState : used by row S7.18
-Design.Mechanics.Ground.Push : used by row S7.18
-Design.Mechanics.Ground.PushAnswer : used by row S7.18
-Design.Mechanics.Ground.PushKind : used by row S7.18
-Design.Mechanics.Ground.ShockForce : used by row S7.18
-Design.Mechanics.Ground.ShockOrder : used by row S7.18
-Design.Mechanics.Ground.ShockPushes : used by row S7.18
-Design.Mechanics.Ground.SolidStep : used by row S7.18
-Design.Mechanics.Ground.UnknownPair : used by row S7.18
-Design.Mechanics.Ground.SolidTouch : used by row S7.18
-Design.Mechanics.Ground.TouchingPair : used by row S7.18
-Design.Mechanics.Ground.TouchingPart : used by row S7.18
-Design.Mechanics.Motion.PathLimit : used by row S7.18
+Design.Mechanics.Ground.FrictionRuns.Of(System.Collections.Generic.IReadOnlyList<double>, Design.Values.ValueState, System.Func<double, (Design.Values.Verdict Word, bool HasSlip)>) : used by row S7.19
+Design.Mechanics.Ground.SolidStep.ForceOf(Design.Mechanics.Ground.GroundState, int) : used by row S7.19
+Design.Mechanics.Ground.SolidStep.GroupCount : used by row S7.19
+Design.Mechanics.Ground.BounceRuns : used by row S7.19
+Design.Mechanics.Ground.FrictionRun : used by row S7.19
+Design.Mechanics.Ground.ShockForce : used by row S7.19
 Design.Mechanics.IMedium.At(Design.Mechanics.Vector3D, double) : used by row S3.11
-Design.Mechanics.Motion.LinkedParts.Fall(System.ReadOnlySpan<Design.Mechanics.BodyMotion>) : used by row S7.18
-Design.Mechanics.Motion.LinkedParts.Limits(double[], double[], double[], double, bool) : used by row S7.18
-Design.Mechanics.Motion.LinkedParts.Momentum(System.ReadOnlySpan<Design.Mechanics.BodyMotion>) : used by row S7.18
 Design.Mechanics.Motors.EffortInTime.StepperWord(Design.Mechanics.Motors.SpeedLine, double, double) : used by row S6.5
 Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S3.10
@@ -204,7 +158,6 @@ Design.Mechanics.Solid.Spring : used by row S8.10
 Design.Mechanics.Solid.SupportKind : used by row S8.10
 Design.Mechanics.Solid.SurfacePoint : used by row S8.10
 Design.Mechanics.Solid.ThinMaterial : used by row S8.10
-Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.18
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9
 Client.App.LidTexts : used by row B5.3
 Client.App.MadeList : used by row B7.7

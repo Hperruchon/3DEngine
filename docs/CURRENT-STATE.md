@@ -1709,3 +1709,13 @@ The Pico H, the board TB6612 and the switch D2F have none: two readers did not f
 
 Not there: a body that `AddComponent` gets keeps its role and can be printed, as the guide says. The mass of a body with the role `context` is not in the mass of a machine.
 Android : pas encore vérifié. The fork with more than 16 steps was not run. Nothing is in the window yet (S5.8).
+
+## v0.779 — The check of a motion calculates a machine on its floor (S7.18, TASK-1652)
+
+`CheckMotion` moves a machine that nobody holds: contacts, friction, shocks, real faces, and two of its parts that touch. It gives the largest tilt and the distance of each body (ADR-0821).
+The result is smaller than the row: one run only, so the word on a floor is at most "it depends". The 60 runs with small changes, and "good", are the new row S7.19. Slices of 1 to 100000 steps give the same bytes (K48).
+E296 of `docs/reviews/2026-12-26-c-codebase-review.md` is corrected: the answer of the contact solver has the state of its numbers.
+The review found one false "good" (a given ball hid a held body in the floor) and seven smaller faults. All are corrected. `CheckStance` still does not name such a body: R-0703.
+Local on Windows. Not verified: Linux, Arm, Android.
+
+New tests: 29. New diagnostic codes: none. Open entries: R-0703. Open findings: none.

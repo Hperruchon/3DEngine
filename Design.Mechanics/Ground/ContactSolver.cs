@@ -1,3 +1,5 @@
+using Design.Values;
+
 namespace Design.Mechanics.Ground;
 
 // What one push can be. A contact has three rows: its normal, then its two tangents. A disc has the two tangents. Each other push has one row.
@@ -22,14 +24,15 @@ public readonly record struct Push(PushKind Kind, double Limit = 0)
     public int Rows => Kind switch { PushKind.Contact => 3, PushKind.Disc => 2, _ => 1 };
 }
 
-// Pushes: one number for each row, in N.s or N.m.s. Error: how far the answer is from the law, in m/s or rad/s. Not solved: the numbers have no use,
-// and the caller takes a smaller step or says "not verified".
-public sealed record PushAnswer(double[] Pushes, double Error, int Rounds)
+// Pushes: one number for each row, in N.s or N.m.s. Error: how far the answer is from the law, in m/s or rad/s. Status: the weakest state of the numbers
+// that the pushes come from: the masses, the speeds, the frictions. Not solved, or from a number that nobody knows: the pushes have no use, and the caller
+// takes a smaller step or says "not verified".
+public sealed record PushAnswer(double[] Pushes, double Error, int Rounds, ValueState Status)
 {
     // 1e-7 m/s is 0.001 mm in 10 s.
     public const double LargestError = 1e-7;
 
-    public bool IsSolved => Error <= LargestError;
+    public bool IsSolved => Error <= LargestError && Status != ValueState.Unknown;
 }
 
 // Finds all pushes at one instant (ADR-0402, docs/design/sheets/sol-chocs-marche.md, section 6.2). The speed after them is u = W p + b, with W the
@@ -49,15 +52,15 @@ public static class ContactSolver
     // How strongly the loop holds the answer near the limits of the pushes. The next weights are for the few machines that the first one leaves open.
     private static readonly double[] Weights = [0.1, 0.01, 0.001];
 
-    // Start: the pushes of the last step, or null. A machine that stands keeps them.
-    public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, double[]? start = null)
+    // Status: the weakest state of the numbers of the caller. Start: the pushes of the last step, or null. A machine that stands keeps them.
+    public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, ValueState status, double[]? start = null)
     {
         var rows = pushes.Sum(push => push.Rows);
         if (answers.GetLength(0) != rows || answers.GetLength(1) != rows || speeds.Length != rows || start is not null && start.Length != rows)
             throw new ArgumentException("The matrix, the speeds and the pushes do not have the same rows.");
         if (pushes.Any(push => !(push.Limit >= 0 && (push.Kind != PushKind.Contact || push.Limit <= MostFriction))))
             throw new ArgumentException("The limit of a push is a number of 0 or more, and a friction is at most 5.");
-        return rows == 0 ? new([], 0, 0) : new Scaled(answers, speeds, pushes).Solve(start);
+        return rows == 0 ? new([], 0, 0, status) : new Scaled(answers, speeds, pushes).Solve(start) with { Status = status };
     }
 
     // The same law with each push divided by its scale and each speed multiplied by it. Each push then has an answer near 1, so a light part and a heavy
@@ -107,7 +110,7 @@ public static class ContactSolver
                     (best, error, rounds) = Loop(weight, best, error, rounds);
             for (var row = 0; row < size; row++)
                 best[row] *= scale[row];
-            return new(best, error, rounds);
+            return new(best, error, rounds, ValueState.Unknown);
         }
 
         // Many small rounds find which pushes are at a limit. The Newton steps then finish. The best pushes come out.
