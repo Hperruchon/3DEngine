@@ -17,8 +17,7 @@
       { "line": "order | fail | base | +x pin 0, -x pin 0, +y pin 0, -y pin 0, +z lid 0, -z pin 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
       { "line": "order | fail | lid | +x base 0.1025, -x base 0.1025, +y pin 0.0565, -y pin 0.0565, +z pin 0.0565, -z base 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
       { "line": "order | fail | pin | +x base 0, -x base 0, +y base 0, -y base 0, +z base 0, -z base 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
-      { "line": "order | fail | bits | +x base 0.07, -x base 0.07, +y base 0.0808, -y base 0.0808, +z lid 2, -z base 0 | 10 times", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
-      { "line": "travel | contact at 0 degrees", "why": "the rim of the lid lies on the base when the box is closed, and the check counts this touch as a contact", "removedBy": "B5.11" }
+      { "line": "order | fail | bits | +x base 0.07, -x base 0.07, +y base 0.0808, -y base 0.0808, +z lid 2, -z base 0 | 10 times", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" }
     ]
   },
   "later": {
@@ -29,9 +28,6 @@
     },
     "hinge-box": {
       "order": "B5.8",
-      "hinge: free": "B5.11",
-      "hinge: farthest corner of a bit from the axis": "B5.11",
-      "hinge: nearest pass at the front wall": "B5.11",
       "hinge: balance of the lid": "B5.8",
       "hinge: touches the table with no limit": "B5.8",
       "open box: moment that holds it": "B5.8",
@@ -92,14 +88,17 @@
       ], "gone": [
         "fit | bit below the roof | not-verified | round face near the other body | 2 | 10 times"
       ], "later": {} },
-      "2-C": { "lines": [], "later": { "hinge: contact": "B5.11" } },
+      "2-C": { "lines": [
+        "travel | contact at 5.0371 degrees"
+      ], "later": {} },
       "2-D": { "lines": [
         "fit | knuckle in its slot | refused | overlap | 0.205",
-        "fit | rim | refused | overlap | 0"
+        "fit | rim | refused | overlap | 0",
+        "travel | contact at 0 degrees"
       ], "gone": [
         "fit | knuckle in its slot | not-verified | round face near the other body | 0.205",
         "fit | no function | not-verified | contact with no function | 2 contacts"
-      ], "later": { "hinge: contact": "B5.11" } },
+      ], "later": {} },
       "2-E": { "lines": [
         "fit | pin in the lid | refused | too tight | 0"
       ], "later": { "pin in the lid: total gap, sizes of the bought part": "B5.8" } },

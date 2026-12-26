@@ -902,6 +902,7 @@
   "travel.not-verified": "Travel not verified: a linked part did not follow",
   "travel.reading": "Checking the travel",
   "travel.refused": "Travel not checked: {0}",
+  "travel.verified-to": "Travel verified from {0} to {1} only",
   "unsaved.back": "Back to the part",
   "unsaved.continue": "Continue without saving",
   "unsaved.save-as": "Save as…",

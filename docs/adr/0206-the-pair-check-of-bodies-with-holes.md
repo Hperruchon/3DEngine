@@ -7,7 +7,7 @@ date: 2026-12-04
 supersedes: []
 superseded-by: []
 amends: ['0182', '0188', '0195', '0196', '0200']
-amended-by: ['0611']
+amended-by: ['0611', '0619']
 affects:
   - Design.Kernel/Bsp.cs
   - Design.Kernel/KernelSolid.cs
@@ -95,6 +95,7 @@ The measures of TASK-0493 (2026-12-04, a Debug build on the computer of the owne
    whose count passes the limit refuses the travel with `E-CHECK-WORK-LIMIT`. Before the join, the count of the pieces of the
    bodies has the limit of item 4. The test of the contacts of a slider at its lower limit has one count with the limit of one
    check.
+   Since ADR-0619 a pivot has cells and no samples: only its exact overlap tests use this count.
 7. **The sweeps keep their own limit (amends ADR-0196 item 3 and ADR-0200 item 5).** A sweep of a slider and the sweeps and the
    intersections of the order of assembly count products of features, as before. Their limit is `ExactSweep.SweepLimit`,
    100,000, the value of the old limit of the pair check. The new count of item 3 does not count them. Finding E262 (one round
@@ -137,3 +138,4 @@ the box and the square of the gap are the same. A check stops at a count, so eac
 - 2026-12-24 · TASK-0645 · The tests of the lamp case are gone (ADR-0290 item 3). `NearestTreeTests` and `PairCheckWorkTests` hold the tree of boxes on
   small pieces. No change of the decision.
 - 2026-12-25 · TASK-1217 · ADR-0611 amends item 7: the order of assembly has its own three limits.
+- 2026-12-26 · TASK-1637 · ADR-0619 amends item 6: the turn of a pivot is cells, with their own two limits.

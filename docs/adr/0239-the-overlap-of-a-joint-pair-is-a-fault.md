@@ -7,7 +7,7 @@ date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0157', '0182', '0194', '0195', '0196', '0210', '0215']
-amended-by: ['0616', '0618']
+amended-by: ['0616', '0618', '0619']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -68,6 +68,7 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
    contact does not stop it.
    - For a pivot, the step of the conservative advance also keeps the chord of each step, times the radius, at most
      `JointStep`, 1 mm, when the travel has a joint pair. So no point turns more than 1 mm between two samples.
+     ADR-0619 item 5 replaces this step: the cells test each place where two pieces of the pair cross deeper than 0.0025 mm.
    - For a slider, a joint pair gives no event of the sweep. The travel tests it at samples from the lower distance, at most
      1 mm apart, up to the first contact of the sweep. `samples` gives the count of these samples, at least 1.
 
@@ -107,3 +108,4 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
   item 2 and ADR-0215 item 3. Closes R-0098.
 - 2026-12-25 · TASK-1225 · Amended by ADR-0616: item 2, the place of the overlap.
 - 2026-12-26 · TASK-1229 · Amended by ADR-0618: item 2, the hook of a lid and its bump.
+- 2026-12-26 · TASK-1637 · Amended by ADR-0619: item 2, the joint pair of a pivot.

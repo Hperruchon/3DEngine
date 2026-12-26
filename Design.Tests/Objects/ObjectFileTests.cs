@@ -16,7 +16,7 @@ namespace Design.Tests.Objects;
 public sealed class ObjectFileTests
 {
     private static readonly string[] Names = ["box-1", "hinge-box"];
-    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops, HookOverlap, WayOut, NoWayToBend];
+    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops, HookOverlap, WayOut, NoWayToBend, TurnFree, TurnContact, FarCorner, FrontPass];
 
     // Row B5.2: the two places where a slide stops. CheckTravel finds each one to 0.001 mm, also when the sheet has more digits.
     private const string HookTouches = "way before a hook touches";
@@ -27,6 +27,12 @@ public sealed class ObjectFileTests
     private const string WayOut = "way out";
     private const string NoWayToBend = "overlap with no way to bend";
     private const double PlaceStep = 0.001;
+
+    // Row B5.11: the turn of the lid of the hinge box.
+    private const string TurnFree = "free";
+    private const string TurnContact = "contact";
+    private const string FarCorner = "farthest corner of a bit from the axis";
+    private const string FrontPass = "nearest pass at the front wall";
 
     private const string Sag = "sag of the lips";
     private const string Plate = "both parts on a plate of 256 x 256";
@@ -222,6 +228,26 @@ public sealed class ObjectFileTests
                     var corners2 = bumps.Polygons.SelectMany(piece => piece.Vertices).Select(corner => corner.Y.ToDouble()).ToList();
                     Near(value.GetDouble(), 62.87 - (corners2.Where(y => y > 33.2).Min() - corners2.Where(y => y < 33.2).Max()));
                     break;
+                case TurnFree:
+                    var turn = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+                    Assert.True(turn.Free);
+                    Assert.Equal(value.EnumerateArray().Select(end => end.GetDouble()), [Degrees(turn.Lower), Degrees(turn.Upper)]);
+                    break;
+                case TurnContact:
+                    var stop = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+                    // 2-C: the front wall of the lid comes to a front bit. 2-D: the back edge of the lid goes into the base at once.
+                    Assert.False(stop.Free);
+                    Assert.StartsWith(value.GetDouble() > 0 ? "bits" : "base", file.PartOf(stop.FixedBodyId!.Value), StringComparison.Ordinal);
+                    Near(value.GetDouble(), Degrees(stop.Contact!));
+                    break;
+                case FarCorner:
+                    Near(value.GetDouble(), await Farthest(file));
+                    break;
+                case FrontPass:
+                    // The inner side of the front wall is the end of the lid in a thin bar across that wall.
+                    var wall2 = PlanarBoolean.Intersect(await file.Objects.Solid(file.Body("lid")), KernelSolid.Box(Guid.NewGuid(), 1, 4, 1).Translate(Vector3R.FromDoubles(40, 2, 25)))!;
+                    Near(value.GetDouble(), (await Axis(file)).Y - wall2.Polygons.SelectMany(piece => piece.Vertices).Max(corner => corner.Y.ToDouble()) - await Farthest(file));
+                    break;
                 case LidStops:
                     foreach (var way in new[] { 110, 104.8 })
                     {
@@ -272,6 +298,29 @@ public sealed class ObjectFileTests
         var hooks = (await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches!;
         Assert.Equal(2, hooks.Count);
         Assert.All(hooks, check);
+    }
+
+    private static double Degrees(Design.Contracts.Joints.JointValue value) => Math.Round(Math.Atan2(value.Sin, value.Cos) * 180 / Math.PI, 9);
+
+    // The axis of the hinge goes along x through the middle of the pin.
+    private static async Task<(double Y, double Z)> Axis(ObjectFile file)
+    {
+        var corners = (await file.Objects.Solid(file.Body("pin"))).Polygons.SelectMany(piece => piece.Vertices).ToList();
+        double Middle(Func<Vector3R, double> along) => (corners.Min(along) + corners.Max(along)) / 2;
+        return (Middle(corner => corner.Y.ToDouble()), Middle(corner => corner.Z.ToDouble()));
+    }
+
+    private static async Task<double> Farthest(ObjectFile file)
+    {
+        var (y, z) = await Axis(file);
+        var most = 0.0;
+        foreach (var bit in file.Bodies("bits"))
+        {
+            most = (await file.Objects.Solid(bit)).Polygons.SelectMany(piece => piece.Vertices).Select(corner => (Y: corner.Y.ToDouble() - y, Z: corner.Z.ToDouble() - z))
+                .Max(corner => Math.Max(most, Math.Sqrt((corner.Y * corner.Y) + (corner.Z * corner.Z))));
+        }
+
+        return most;
     }
 
     // The end of a part along x, or along -x.
