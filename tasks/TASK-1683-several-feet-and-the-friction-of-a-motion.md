@@ -44,7 +44,8 @@ A machine on several feet with motors can be "good". A motion that slips gives t
 - [x] An unknown friction gives the friction that the motion needs, equal to the closed form of a slide.
 
 ## Progress
-- 2026-12-26: the feet, the frictions and their tests (ADR-0843).
+- 2026-12-26: the feet, the frictions and their tests (ADR-0843). Two planted faults, each one caught: a short reach of the leg, and a need that skips a fall.
+- 2026-12-26: the review found one false "good" (a motor that turns fast gives less effort) and one wide range of frictions (a body that never touches the floor). Both are corrected and have a case.
 
 ## Outcome
 Status: Active

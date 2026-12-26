@@ -161,6 +161,33 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         }
     }
 
+    // The review of S7.22. The two motors of the leg turn against each other, so the machine stands still on its wide foot. Each motor turns at up to 9 turns a minute, and it gives almost nothing there when its
+    // free speed is 10: it cannot hold the machine alone, although it holds it when it does not turn.
+    [Theory]
+    [InlineData("750", Verdict.Good)]
+    [InlineData("10", Verdict.Depends)]
+    public async Task A_Leg_That_Turns_Has_The_Effort_Of_Its_Speed(string free, Verdict word)
+    {
+        var project = await Floor();
+        var body = await Box(project, (0, 0, 15), (20, 20, 20), "10");
+        List<string> lines = [];
+        var middle = await Box(project, (0, 20, 15), (20, 5, 20), "20");
+        await Turns(body, middle, "1");
+        await Turns(middle, await Box(project, (-20, -20, 0), (60, 60, 10), "80"), "-1");
+
+        var orders = $"[{{\"do\":\"together\",\"lines\":[{string.Join(',', lines)}]}}]";
+        var answer = await Check(project, await project.Do(new AddMotionCommand { MotionName = "Turn", Orders = orders, HeldBodyIds = "", WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 0.1, AllowedTurn = "0.1" }, "motionId"));
+        Assert.Equal((word, word), (Line(answer).Verdict, answer.Verdict));
+        Assert.All(answer.Lines.Where(line => line.Name.StartsWith("motor", StringComparison.Ordinal)), line => Assert.Equal((word, word == Verdict.Good ? null : MotionCheck.OneLegCarries), (line.Verdict, line.Reason)));
+
+        async Task Turns(Guid parent, Guid child, string to)
+        {
+            var pivot = await project.Join(JointRecord.Pivot, parent, "+y", child);
+            await project.Do(new AddMotorCommand { JointId = pivot, SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("0.4", free, "1/min", "0.3")), "\"reference\":\"ST-3215-C046\",") }, "sheetId") }, "motorId");
+            lines.Add($"[{{\"do\":\"moveTo\",\"axis\":\"joint:{pivot}\",\"to\":\"{to}\",\"unit\":\"deg\",\"in\":\"0.03\"}}]");
+        }
+    }
+
     // The review of S7.21. A light foot with a heavy box above it, held by a fixed joint. The weight leans, so its way to the border is less than the one on the floor: a start of 0.1 mm and
     // 0.1 degrees has more energy than it needs to turn over (0.135 mm against 0.112 mm in the first case, calculated by the reviewer).
     [Theory]
@@ -424,6 +451,20 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Says(answer, word, reason);
         var need = Math.Max(tangent - gap / 1000 / (G / Math.Sqrt(1 + tangent * tangent) * 0.05 * 0.05 / 2), state == "published" && isKnown ? 0.14 : 0);
         Assert.InRange(Number(Line(answer), "lowest friction with which the slip"), need - 0.001, need + 0.003);
+    }
+
+    // The review of S7.22. The upper body never touches the floor, so nobody needs its friction there.
+    [Fact]
+    public async Task A_Body_That_Does_Not_Touch_The_Floor_Has_No_Friction_To_Try()
+    {
+        var project = await Floor();
+        var foot = await Box(project, (0, 0, 0), (40, 40, 10));
+        var upper = await project.Box((10, 10, 10), (20, 20, 10), "10");
+        await project.Do(new SetContactShapeCommand { BodyId = upper, Kind = ContactShapeRecord.Faces, Surface = "rubber" });
+        await project.Join(JointRecord.Fixed, foot, "+z", upper);
+        var line = Line(await Check(project, await project.Do(new AddMotionCommand { MotionName = "Slide", Orders = "[{\"do\":\"wait\",\"for\":\"0.05\"}]", HeldBodyIds = "", WeightX = 0.3, WeightY = 0, WeightZ = -1 }, "motionId")));
+        Assert.InRange(Number(line, "lowest friction with a run"), 0.1399, 0.1401);
+        Assert.InRange(Number(line, "highest friction with a run"), 0.2299, 0.2301);
     }
 
     // The floor is 1 m lower. The machine falls by g t^2 / 2, and the arm turns the box back by its part of the inertia: no other thing turns the machine.

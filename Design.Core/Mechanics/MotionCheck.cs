@@ -314,7 +314,7 @@ internal sealed class MotionCheck
             (word, reason) = (Verdict.Depends, Supposed);
         else if (HasGapForPlay(drive) is false)
             (word, reason) = (Verdict.Depends, HasPlay);
-        else if (onLeg is { } more && !(PushMargin * (highest + more) <= drive.Values.HeldAtJoint.Low))
+        else if (onLeg is { } more && !(PushMargin * (highest + more) <= Math.Min(drive.Values.HeldAtJoint.Low ?? 0, drive.Values.AtSpeed(topSpeed))))
             (word, reason) = (Verdict.Depends, OneLegCarries);
 
         var size = drive.Values is { } known ? Math.Abs(known.Ratio) : 1;
@@ -722,6 +722,9 @@ internal sealed class MotionCheck
                     IsNotSure ? Weakest(state, ValueState.Supposed) : state);
             }
         }
+
+        // The effort at the joint that the weakest motor gives at a speed of the joint, after its losses.
+        public double AtSpeed(double speed) => Math.Max(0, SpeedLine.Of(Of(Stall, -1), Of(Free, -1)).At(speed / Math.Abs(Ratio)).Effort - MostFriction) * Of(Forward, -1) / Math.Abs(Ratio);
 
         // The word for the efforts in time. A protection cuts after a time that has two sides: a motor that only its low side refuses is not refused.
         public Verdict TimeWord(MotorLoad load, double stall)

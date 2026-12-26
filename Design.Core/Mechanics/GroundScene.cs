@@ -235,14 +235,18 @@ internal sealed class GroundScene
 
     // The motion with each friction of the floor, with the middle of each other value. A friction that is not known or that is supposed is between 0 and 1. Null: one friction only, or two bodies
     // with no known friction between them touch.
-    public GroundFrictions? Frictions(double? gap, CancellationToken stop, int slice, int workers)
+    public GroundFrictions? Frictions(IReadOnlySet<int> touched, double? gap, CancellationToken stop, int slice, int workers)
     {
-        var floor = pairs.Where(pair => pair.First == 0).Select(pair => pair.Friction).ToList();
+        // Only the bodies that touch the floor count. Another friction can bring another body to it, and then its range counts too.
+        var (own, all) = (touched, new HashSet<int>(touched));
+        if (own.Count == 0)
+            return null;
+        var floor = own.Select(pair => pairs[pair].Friction).ToList();
         var isSure = floor.All(value => value is { State: > ValueState.Supposed, Low: not null, High: not null });
         var (low, high) = isSure ? (floor.Min(value => value.Low!.Value), floor.Max(value => value.High!.Value)) : (0, GroundFrictions.Highest);
         var hasUnknown = false;
         var found = high - low > 1e-9 ? GroundFrictions.Of(low, high, gap, Run, workers) : null;
-        return hasUnknown ? null : found;
+        return hasUnknown ? null : all.Count > own.Count ? Frictions(all, gap, stop, slice, workers) : found;
 
         FrictionLook Run(double friction)
         {
@@ -250,8 +254,10 @@ internal sealed class GroundScene
             stop.ThrowIfCancellationRequested();
             if (look is { Watch.HasUnknownPair: true })
                 Volatile.Write(ref hasUnknown, true);
-            var all = look is { StartsBelow: false, Close.Count: 0, OtherSide: false } ? look.Motion.Numbers : null;
-            return new(friction, all is null || CanFall && all[margins.Length - 1] > 0.5 ? null : all.Skip(FirstSlip).Take(bodies.Count).Max(), look is { Watch.IsStill: true }, [.. (all ?? []).Skip(FirstSlip + bodies.Count).Take(moved.Count)]);
+            lock (all)
+                all.UnionWith(look.Watch?.Touched ?? []);
+            var numbers = look is { StartsBelow: false, Close.Count: 0, OtherSide: false } ? look.Motion.Numbers : null;
+            return new(friction, numbers is null || CanFall && numbers[margins.Length - 1] > 0.5 ? null : numbers.Skip(FirstSlip).Take(bodies.Count).Max(), look is { Watch.IsStill: true }, [.. (numbers ?? []).Skip(FirstSlip + bodies.Count).Take(moved.Count)]);
         }
     }
 
@@ -438,7 +444,7 @@ internal sealed class GroundScene
                 watch.HasUnknownPair |= pair.First != 0 && !IsKnown(pair.Friction);
                 if (pair.First != 0)
                     continue;
-                watch.HasTouched = true;
+                watch.Touched.Add(now.Names![at].Pair);
                 var body = pair.Second - 1;
                 if (hangs[body])
                     all[margins.Length - 1] = 1;

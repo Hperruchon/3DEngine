@@ -130,8 +130,8 @@ internal sealed class GroundWatch(Vector3D normal, double weight, bool isOnLegs)
 
     public int MostPoints { get; private set; }
 
-    // The machine touches the floor.
-    public bool HasTouched { get; set; }
+    // The pairs of the floor and a body that touched.
+    public HashSet<int> Touched { get; } = [];
 
     // Two bodies of the machine touch, and nobody knows their friction.
     public bool HasUnknownPair { get; set; }

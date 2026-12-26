@@ -170,7 +170,7 @@ internal sealed class MotionGround
         if (middle.StartsBelow)
             return Without(Verdict.NotVerified, StartsBelow);
         if (middle.HasUnknown)
-            return Without(Verdict.NotVerified, UnknownFriction, Needs(scene.Frictions(gap, stop, slice, workers)));
+            return Without(Verdict.NotVerified, UnknownFriction, Needs(scene.Frictions(middle.Watch?.Touched ?? [], gap, stop, slice, workers)));
         if (middle.Close.Count > 0)
             return Without(Verdict.NotVerified, $"{MachineWords.CanTouch}: {string.Join(", ", middle.Close)}");
 
@@ -178,7 +178,7 @@ internal sealed class MotionGround
         if (others.Count > 0)
             NotCounted = [.. NotCounted, $"{(run.Numbers is null ? AfterStop : MachineWords.StandsStill)}: {string.Join(", ", others.Select(other => other.Id))}"];
         if (run.Numbers is null && scene.HasUnknownFriction && GroundRun.WordWithout(run.Fault!.Value) != Verdict.NotVerified)
-            return Without(Verdict.NotVerified, UnknownFriction, Needs(scene.Frictions(gap, stop, slice, workers)));
+            return Without(Verdict.NotVerified, UnknownFriction, Needs(scene.Frictions(middle.Watch?.Touched ?? [], gap, stop, slice, workers)));
         if (run.Numbers is null && run.Fault != MotionFault.Shock)
             return run.Fault == MotionFault.UnknownValue && middle.Status != ValueState.Unknown ? Without(Verdict.NotVerified, NoBounce)
                 : run.Fault == MotionFault.UnknownShape && middle.Unknown is { } pair
@@ -232,7 +232,7 @@ internal sealed class MotionGround
         }
 
         // Something slips, or the friction is supposed: the other frictions of the floor can give another motion.
-        var frictions = run.Numbers is not null && middle is { Watch.HasTouched: true } and not { OtherSide: false, Watch.IsStill: true } ? scene.Frictions(gap, stop, slice, workers) : null;
+        var frictions = run.Numbers is not null && middle is not { OtherSide: false, Watch.IsStill: true } ? scene.Frictions(middle.Watch?.Touched ?? [], gap, stop, slice, workers) : null;
         shown.AddRange(Needs(frictions));
         if (frictions is { IsNone: false } && reason is OneRun)
             reason = frictions.IsEach ? EachFriction : FrictionDecides;
