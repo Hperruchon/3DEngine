@@ -2211,3 +2211,13 @@ A lens counts on the short side of the picture. Thus a long part framed on the P
 Proofs, on Windows only: the kept project `saved-views`, pictures in three sizes, and one review of the saved form. It found a light too short for the window, now refused. Not tried on the real phone.
 ADR-0817 gave the picture of the sheet to B7.13. The row B7.8 does it, and the line is corrected.
 New tests: 7. New diagnostic codes: 3. Open findings: none.
+
+## v0.830 — Draw the path of a wire by hand (S5.15, TASK-1690)
+
+The tool « Câbler » has the page « Dessiner le chemin ». A touch on a hole gives a point before it and one behind it, and a touch on a part gives one point above its side. A drag moves a point, and a long press opens its ring: move, clip, delete. The two ends come from the plugs. The page shows the length to cut and the word of `CheckWirePath`.
+
+A path of a cable now gets its word in the window. Before, the window looked for it with the wrong id. `CheckPlugAccess` gives the place of the plug.
+
+Proofs, on Windows only: a path through two holes by touch only, in the test window at three sizes, with pictures. Not tried on the real phone. With no plug place, there is no drawing.
+
+New tests: 4. New diagnostic codes: none. Open findings: none.

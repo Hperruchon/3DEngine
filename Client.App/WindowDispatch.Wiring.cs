@@ -18,6 +18,8 @@ internal sealed partial class WindowDispatch
     {
         var tool = _ui.Pieces.WiringTool;
         Components.Show(tool, _host.Session, version, _ui.Pieces.Texts, boxOf);
+        _screenBox = boxOf;
+        ShowPaths(tool, version);
         WiringFixes.Follow(tool, _host, version, _ui.Pieces.Texts, Components.Words(_ui.Pieces.Texts));
         if (!tool.Open && _wiringView is { } given)
         {
@@ -39,6 +41,12 @@ internal sealed partial class WindowDispatch
         if (action is WiringAgainAction)
         {
             Components.Again();
+            return;
+        }
+
+        if (action is WirePointAction point)
+        {
+            Change(point);
             return;
         }
 
@@ -68,6 +76,7 @@ internal sealed partial class WindowDispatch
                 ConnectAction or ConnectCableAction => "wiring.connect",
                 FixAction => "wiring.fix",
                 WireLengthAction => "wiring.step-length",
+                WirePathAction => "wiring.draw",
                 DisconnectAction => "wiring.disconnect",
                 RemovePartAction => "wiring.remove",
                 ConfirmOrderAction => "wiring.confirm",

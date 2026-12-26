@@ -472,7 +472,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             HiddenChip.Hide();
         else
             HiddenChip.Draw(state, run, items);
-        if (ToolRing.Draw(state.Display, Bottom(state.Display) + state.Safe.W, SpaceTools.RingOf(tools, SpaceBar.Current), items) is { } taken)
+        if (ToolRing.Draw(state.Display, Bottom(state.Display) + state.Safe.W, WiringTool.PointTools(actions) ?? SpaceTools.RingOf(tools, SpaceBar.Current), items) is { } taken)
             SpaceBar.Use(taken);
     }
 

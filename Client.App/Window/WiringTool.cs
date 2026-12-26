@@ -1,5 +1,6 @@
 using System.Numerics;
 using Client.Core.Numeric;
+using Design.Core.Queries;
 using Design.Contracts.Wiring;
 using Design.Values;
 using ImGuiNET;
@@ -20,7 +21,7 @@ internal sealed class WiringTool(WindowTexts texts)
 
     private static readonly string[] Colors = ["red", "black", "yellow", "green", "blue", "white"];
 
-    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Why, Fixes, Notice }
+    private enum Page { Parts, Library, Pins, Others, OtherPins, Wire, Answer, Path, Why, Fixes, Notice }
 
     private Func<Guid, Vector4?> _boxOf = _ => null;
     private Page _page, _fixFrom;
@@ -32,12 +33,14 @@ internal sealed class WiringTool(WindowTexts texts)
     // Used is true for a pin with a wire. Needed is true for a pin that waits for its wire. Plug is the plug of the pin.
     public sealed record Pin(string Id, string Name, string Role, string RoleName, bool Used, bool Needed, string? Plug);
 
-    public sealed record Reason(string Text, Verdict Word);
+    public sealed record Reason(string Text, Verdict Word, bool OnPath = false);
 
     // Word is null while the check runs. MayPlace is true for a part whose sheet gives its shape and that has no body.
     public sealed record Part(Guid Id, string Name, string Kind, bool Motor, Guid? Body, bool MayPlace, Verdict? Word, IReadOnlyList<Pin> Pins, string? Unseen, IReadOnlyList<Reason> Reasons);
 
-    public sealed record Wire(Guid Id, string Label, Guid A, Guid B, string? Color, string? Length, string? Sheet, Verdict? Word, IReadOnlyList<Reason> Reasons, Guid? Cable);
+    // Ends is the place of the two plugs, or null while the check runs or when a plug has no place.
+    public sealed record Wire(Guid Id, string Label, Guid A, Guid B, string? Color, string? Length, string? Sheet, Verdict? Word, IReadOnlyList<Reason> Reasons, Guid? Cable,
+        Guid? SheetId = null, IReadOnlyList<PlugSpot?>? Ends = null);
 
     // Row S5.10: one correction of « Corriger », with its words before and after.
     public sealed record Fix(string Name, string About, Reason Before, Reason After, string Count);
@@ -144,6 +147,12 @@ internal sealed class WiringTool(WindowTexts texts)
             case Page.Fixes:
                 _page = _fixFrom;
                 break;
+            case Page.Path when Moving:
+                Moving = false;
+                break;
+            case Page.Path:
+                _page = Page.Answer;
+                break;
             case Page.Answer when WireOf(_wire) is null && _otherPin is not null:
                 _page = Page.Wire;
                 break;
@@ -165,10 +174,10 @@ internal sealed class WiringTool(WindowTexts texts)
         _ => false,
     };
 
-    private Part? PartOf(Guid? id) => Shown.Parts.FirstOrDefault(part => part.Id == id);
+    public Part? PartOf(Guid? id) => Shown.Parts.FirstOrDefault(part => part.Id == id);
 
     // The wire, or the worst wire of the cable.
-    private Wire? WireOf(Guid? id) => id is null ? null : Shown.Wires.Where(wire => wire.Id == id || wire.Cable == id).MinBy(wire => wire.Word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 });
+    public Wire? WireOf(Guid? id) => id is null ? null : Shown.Wires.Where(wire => wire.Id == id || wire.Cable == id).MinBy(wire => wire.Word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 });
 
     private Pin? PinOf(Guid? part, string? pin) => PartOf(part)?.Pins.FirstOrDefault(line => line.Id == pin);
 
@@ -196,7 +205,7 @@ internal sealed class WiringTool(WindowTexts texts)
         {
             Page.Pins or Page.Others or Page.Why => PartOf(_part) is null,
             Page.OtherPins or Page.Wire => PartOf(_part) is null || PartOf(_other) is null,
-            Page.Answer => !Shown.Running && WireOf(_wire) is null,
+            Page.Answer or Page.Path => !Shown.Running && WireOf(_wire) is null,
             Page.Fixes => PartOf(_fixing) is null && WireOf(_fixing) is null,
             _ => false,
         };
@@ -280,6 +289,7 @@ internal sealed class WiringTool(WindowTexts texts)
         Page.Wire => texts.Get("wiring.new"),
         Page.Fixes => texts.Get("wiring.fix"),
         Page.Notice => texts.Get("wiring.notice"),
+        Page.Path => texts.Get("wiring.draw"),
         Page.Answer => WireOf(_wire)?.Label ?? texts.Get("wiring.new"),
         _ => texts.Get("tool.wire"),
     };
@@ -288,7 +298,7 @@ internal sealed class WiringTool(WindowTexts texts)
 
     private (string Name, Action Run)? Main(ICollection<WindowAction> actions)
     {
-        if (Shown.Stopped && _page is (Page.Parts or Page.Answer or Page.Why))
+        if (Shown.Stopped && _page is (Page.Parts or Page.Answer or Page.Path or Page.Why))
             return (texts.Get("wiring.again"), () => actions.Add(new WiringAgainAction()));
         return _page switch
         {
@@ -325,7 +335,7 @@ internal sealed class WiringTool(WindowTexts texts)
     private List<Row> Rows(Action<NumericPad, Action<double[]>> local, Action<NumericPad, Func<double[], WindowAction>> ask, ICollection<WindowAction> actions)
     {
         var rows = new List<Row>();
-        if (_page is Page.Parts or Page.Pins or Page.Answer or Page.Why && (Shown.Running || Shown.Stopped))
+        if (_page is Page.Parts or Page.Pins or Page.Answer or Page.Path or Page.Why && (Shown.Running || Shown.Stopped))
             rows.Add(new(null, texts.Get(Shown.Stopped ? "wiring.stopped" : Shown.Old ? "wiring.old" : "making.running"), Word: Shown.Stopped ? Verdict.NotVerified : null, Whole: true));
         switch (_page)
         {
@@ -408,7 +418,12 @@ internal sealed class WiringTool(WindowTexts texts)
                 // The length stands before the other reasons: it is what the person changes here.
                 var why = Reasons(wire.Reasons, wire.Word).ToList();
                 rows.AddRange(why.Take(2));
-                rows.Add(new(LengthItem, texts.Get("wiring.length"), Right: wire.Length ?? texts.Get("wiring.no-length"), Marked: wire.Length is null, Run: () => ask(LengthPad(), values => new WireLengthAction(wire.Id, values[0]))));
+                // A drawn path gives the length of a wire. A cable that a person buys keeps its own.
+                var cut = ToCut(wire);
+                if (cut is null || wire.Cable is not null)
+                    rows.Add(new(LengthItem, texts.Get("wiring.length"), Right: wire.Length ?? texts.Get("wiring.no-length"), Marked: wire.Length is null, Run: () => ask(LengthPad(), values => new WireLengthAction(wire.Id, values[0]))));
+                if (MayDraw(wire))
+                    rows.Add(new(DrawItem, texts.Get("wiring.draw"), Right: cut, Run: () => (_page, Point, Moving) = (Page.Path, null, false)));
                 rows.AddRange(why.Skip(2));
                 rows.Add(new(CutItem, texts.Get("wiring.disconnect"), wire.Cable is null ? null : texts.Get("wiring.whole-cable"), Run: () =>
                 {
@@ -416,6 +431,9 @@ internal sealed class WiringTool(WindowTexts texts)
                     _page = Page.Parts;
                 }));
                 rows.Add(new(null, texts.Get("wiring.not-counted"), Whole: true));
+                break;
+            case Page.Path when WireOf(_wire) is { } wire:
+                rows.AddRange(PathRows(wire, actions));
                 break;
             case Page.Fixes when FixWaits is not null || Fixes.Count == 0:
                 rows.Add(new(null, FixWaits ?? texts.Get("wiring.fix.none"), Whole: true));
@@ -580,8 +598,19 @@ internal sealed class WiringTool(WindowTexts texts)
             for (var i = 0; i < wires.Count; i++)
             {
                 var shift = across * ((i - ((wires.Count - 1) / 2f)) * 9f);
-                Theme.Cased(list, a + shift, b + shift, Ink(wires[i].Color), 3f);
+                if (Drawing is { } drawn && WireOf(drawn)?.Id != wires[i].Id)
+                    continue;
+                if (PathOf(wires[i]) is { } path && Lines.TryGetValue(path.WirePathId, out var lines))
+                {
+                    foreach (var (from, to) in lines)
+                        Theme.Cased(list, from, to, Ink(wires[i].Color), 3f);
+                }
+                else
+                    Theme.Cased(list, a + shift, b + shift, Ink(wires[i].Color), 3f);
             }
+
+            if (Drawing is not null)
+                continue;
 
             var words = wires.Select(wire => wire.Word).ToList();
             var name = words.Contains(null) ? texts.Get("making.stale") : Say(Verdicts.Worst([.. words.OfType<Verdict>()]));
@@ -596,13 +625,100 @@ internal sealed class WiringTool(WindowTexts texts)
             ImGui.PopFont();
         }
 
+        if (Drawing is not null)
+            PathMarks(list);
         foreach (var part in Shown.Parts)
         {
-            var hand = _page is not (Page.Parts or Page.Library or Page.Answer) && part.Id == _part;
+            var hand = _page is not (Page.Parts or Page.Library or Page.Answer or Page.Path) && part.Id == _part;
             if ((hand || (_page == Page.Others && part.Pins.Any(pin => !pin.Used && FitsHand(part, pin)))) && part.Body is { } body && _boxOf(body) is { } box)
                 list.AddRect(new Vector2(box.X, box.Y) - new Vector2(4f), new Vector2(box.Z, box.W) + new Vector2(4f), Theme.Accent, 6f, ImDrawFlags.None, hand ? 3f : 1.5f);
         }
 
         Vector2? Centre(Guid part) => PartOf(part)?.Body is { } body && _boxOf(body) is { } box ? new Vector2(box.X + box.Z, box.Y + box.W) / 2f : null;
+    }
+
+    // Row S5.15 (TASK-1690, sheet electronique.md 5): the page « Dessiner le chemin ». The scene takes the touches (WindowDispatch.WirePath), and this page says what to do and what the check answers.
+    public const string DrawItem = "Wiring draw", MovePointItem = "Wiring point move", ClampPointItem = "Wiring point clamp", DeletePointItem = "Wiring point delete", RemovePathItem = "Wiring path remove";
+
+    // The wire whose path the person draws, or null.
+    public Guid? Drawing => Open && _page == Page.Path ? _wire : null;
+
+    // The point in the hand, and true when the next touch gives its new place.
+    public int? Point { get; set; }
+
+    public bool Moving { get; set; }
+
+    // The ring of a long press has the tools of the point, and not those of the space.
+    public bool RingOnPoint { get; set; }
+
+    public IReadOnlyList<WirePathInfo> Paths { get; set; } = [];
+
+    // The drawn wires in pixels, with the id of their path, and the points that a finger can take.
+    public IReadOnlyDictionary<Guid, IReadOnlyList<(Vector2 A, Vector2 B)>> Lines { get; set; } = new Dictionary<Guid, IReadOnlyList<(Vector2, Vector2)>>();
+
+    public IReadOnlyList<WireMarks.Mark> Points { get; set; } = [];
+
+    // A cable has one path for all its wires.
+    public WirePathInfo? PathOf(Wire wire) => Paths.FirstOrDefault(path => path.ConnectionIds.Contains(wire.Cable ?? wire.Id));
+
+    public IEnumerable<SpaceTool>? PointTools(ICollection<WindowAction> actions) => Drawing is null || !RingOnPoint || Mark() is not { } mark ? null :
+    [
+        new(Space.Assemble, "wire-move", texts.Get("wiring.draw.move"), "place", 0, () => Moving = true, Ring: 0),
+        new(Space.Assemble, "wire-clamp", texts.Get(ClampKey(mark)), "fix", 0, () => actions.Add(new WirePointAction(mark.Index, Remove: false)), Ring: 3),
+        new(Space.Assemble, "wire-delete", texts.Get("wiring.draw.delete"), "remove", 0, () => actions.Add(new WirePointAction(mark.Index, Remove: true)), Ring: 5),
+    ];
+
+    private WireMarks.Mark? Mark() => Points.Where(mark => mark.Index == Point).Select(mark => (WireMarks.Mark?)mark).FirstOrDefault();
+
+    private static string ClampKey(WireMarks.Mark mark) => mark.Clamp ? "wiring.draw.unclamp" : "wiring.draw.clamp";
+
+    private bool MayDraw(Wire wire) => PartOf(wire.A)?.Body is not null && PartOf(wire.B)?.Body is not null;
+
+    private string? ToCut(Wire wire) => PathOf(wire)?.LengthToCut is { } length ? FitCard.With(texts.Get("wiring.mm"), WindowTexts.Number(Math.Round(length, 1).ToString(System.Globalization.CultureInfo.InvariantCulture))) : null;
+
+    private IEnumerable<Row> PathRows(Wire wire, ICollection<WindowAction> actions)
+    {
+        var path = PathOf(wire);
+        yield return new(null, texts.Get(Moving ? "wiring.draw.place" : path is not null || wire.Ends is not null ? "wiring.draw.tap" : Shown.Running ? "repeat.calculating" : "wiring.draw.no-plug"), Whole: true);
+        if (path is { State: "no-room" })
+            yield return new(null, texts.Get("wiring.draw.no-room"), Word: Verdict.NotVerified, Whole: true);
+        if (Mark() is { } mark)
+        {
+            yield return new(MovePointItem, texts.Get("wiring.draw.move"), Marked: true, Run: () => Moving = true);
+            yield return new(ClampPointItem, texts.Get(ClampKey(mark)), Marked: true, Run: () => actions.Add(new WirePointAction(mark.Index, Remove: false)));
+            yield return new(DeletePointItem, texts.Get("wiring.draw.delete"), Marked: true, Run: () => actions.Add(new WirePointAction(mark.Index, Remove: true)));
+        }
+
+        if (ToCut(wire) is { } cut)
+            yield return new(null, texts.Get("wiring.draw.cut"), Right: cut);
+        // The page of the wire has the other reasons, and this page answers about the way only.
+        foreach (var reason in wire.Reasons.Where(reason => reason.OnPath))
+            yield return new(null, reason.Text, Word: reason.Word, Whole: true);
+        if (path is not null)
+            yield return new(RemovePathItem, texts.Get("wiring.draw.remove"), Run: () =>
+            {
+                (Point, Moving) = (null, false);
+                actions.Add(new WirePathAction(wire.Id, string.Empty));
+            });
+    }
+
+    // A round mark is a point, and a square one is a point that a clip holds.
+    private void PathMarks(ImDrawListPtr list)
+    {
+        foreach (var mark in Points)
+        {
+            var ink = mark.Fault ? Theme.Refused : mark.Index == Point ? Theme.Accent : 0xFFFFFFFF;
+            var half = new Vector2(8f);
+            if (mark.Clamp)
+            {
+                list.AddRectFilled(mark.At - half, mark.At + half, ink, 2f);
+                list.AddRect(mark.At - half, mark.At + half, 0xFF202020, 2f, ImDrawFlags.None, 2f);
+            }
+            else
+            {
+                list.AddCircleFilled(mark.At, 8f, ink);
+                list.AddCircle(mark.At, 8f, 0xFF202020, 0, 2f);
+            }
+        }
     }
 }

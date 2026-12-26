@@ -600,6 +600,11 @@ internal sealed record ExportNoticeAction(string Format) : WiringAction;
 
 internal sealed record KeepStepsAction(IReadOnlyList<string> Done) : WiringAction;
 
+// Row S5.15 (TASK-1690): the path of a wire, with the points of SetWirePath, and what the person does with one point: it leaves, or its clip changes. No point removes the path.
+internal sealed record WirePathAction(Guid Wire, string Points) : WiringAction;
+
+internal sealed record WirePointAction(int Point, bool Remove) : WiringAction;
+
 // Row S3.7 (TASK-1682): what the person asks of the motor, the springs and the transmission of a joint. Origin is a word of ValueStates.
 internal abstract record DriveAction : WindowAction;
 

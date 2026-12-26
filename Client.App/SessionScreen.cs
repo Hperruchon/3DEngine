@@ -489,6 +489,9 @@ public sealed class SessionScreen : IDisposable
         _shapeShown = _dispatch?.ShapeTarget();
         if (_shapeShown is not null)
             _intents.HitTest = (_, _) => GizmoHandle.Draw;
+        // Row S5.15 (TASK-1690): a point of the wire that the person draws wins over the handles of a body.
+        if (_dispatch?.WireHit is { } wireHit)
+            _intents.HitTest = wireHit;
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
@@ -503,6 +506,8 @@ public sealed class SessionScreen : IDisposable
             if (hold)
                 _line.Text = AcceptHold.Text;
             if (passed is not { } intent)
+                continue;
+            if (_dispatch?.TakeWire(intent, held) == true)
                 continue;
 
             // Row B2.10 (TASK-0677): the end of the drag draws the shape.

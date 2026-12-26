@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Sketch;
 
 namespace Design.Core.Queries;
 
@@ -26,4 +27,7 @@ public sealed record PlugWay(string Verdict, string Reason, double? Travel, doub
 public sealed record PlugHole(string Verdict, string? WayOut, string PlugVerdict, double? PlugDiagonal, string WiresVerdict, int Wires, double? WiresDiameter);
 
 // The verdict is the worst one of the way and of the hole. The space for the hand and for the wires behind the plug is not in it. Inputs holds the numbers that limit the word.
-public sealed record PlugAccessInfo(string Verdict, PlugWay Way, PlugHole? Hole, IReadOnlyList<ElectricInput> Inputs);
+public sealed record PlugAccessInfo(string Verdict, PlugWay Way, PlugHole? Hole, IReadOnlyList<ElectricInput> Inputs, PlugSpot? Place = null);
+
+// Row S5.15 (TASK-1690): where a wire starts in the plug and where it leaves it, in the project. It is null when the sheet or the body does not give the place.
+public sealed record PlugSpot(DatumPoint Start, DatumPoint Tip);
