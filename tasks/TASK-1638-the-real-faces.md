@@ -75,7 +75,7 @@ A part touches the floor with its real faces, edges and corners, or it has a rea
 - 2026-12-26: the code and the judge exist. 3,000 random machines: 2,720 have a number, 222 never touch, 58 have no number. No number hides a depth. The dense
   sample had 204 random parts with 20 directions each: no place was lower than the shape. Four of the five planted faults are caught: one circle only, no
   question for a round file, no look at the pieces of a step, and no look at an overlap. The fifth one, a cut ball that is read as a ball, cannot occur now.
-- 2026-12-26: a stop in `CalculationRunnerTests` counts the steps that begin after it. The clock of 0.5 s measured the load of the PC.
+- 2026-12-26: a stop in `CalculationRunnerTests` counts the steps that begin after it. The clock of 0.5 s measured the load of the PC. At most one step can begin after a stop.
 
 ## Outcome
 Status: Active

@@ -190,13 +190,22 @@ public sealed class CalculationRunnerTests : IDisposable
         var kept = Path.Combine(_folder, "box.3de-results", LengthCalculation.KeptAs + ".json");
         var old = File.ReadAllBytes(kept);
 
+        var (steps, ended) = (0, new TaskCompletionSource());
         calculation.During = (progress, _) =>
         {
-            while (true)
+            try
             {
-                progress(40, LengthCalculation.Answer([1]));
-                progress(30);
-                Thread.Sleep(1);
+                while (true)
+                {
+                    Interlocked.Increment(ref steps);
+                    progress(40, LengthCalculation.Answer([1]));
+                    progress(30);
+                    Thread.Sleep(1);
+                }
+            }
+            finally
+            {
+                ended.TrySetResult();
             }
         };
         var run = await Started(session);
@@ -208,12 +217,13 @@ public sealed class CalculationRunnerTests : IDisposable
         Assert.Equal((40, Verdict.Good, Verdict.NotVerified), (running.Percent, running.Partial!.Lines[0].Verdict, running.Partial.Verdict));
         var waiting = await Started(session);
 
-        var clock = Stopwatch.StartNew();
+        // A stop is quick when the calculation begins no more than one step after it. A clock would measure the load of the PC.
         Assert.Equal(RunState.Stopped, session.Runs.Stop(waiting.Id)!.State);
         session.Runs.Stop(run.Id);
+        var before = Volatile.Read(ref steps);
         var stopped = await Until(session, run.Id, RunState.Stopped);
-
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(0.5), $"The stop took {clock.Elapsed}.");
+        await ended.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.InRange(steps - before, 0, 1);
         Assert.Equal((null, null, null), (stopped.Result, stopped.Partial, stopped.Error));
         Assert.Equal(old, File.ReadAllBytes(kept));
         Assert.Null(session.Runs.Stop(Guid.NewGuid()));
