@@ -64,6 +64,40 @@ public sealed class NumberPadTests
         Step(ui, selection);
     }
 
+    // Row B2.17: a press elsewhere applies a typed number and does nothing else; a wrong number stays with its reason.
+    [Theory]
+    [InlineData(DeviceKind.Mouse)]
+    [InlineData(DeviceKind.Touch)]
+    public void A_Press_Elsewhere_Applies_A_Typed_Number_And_Keeps_A_Wrong_One_With_Its_Reason(DeviceKind kind)
+    {
+        using var ui = WithNewBoxPad();
+        IReadOnlyList<InputSample> Elsewhere()
+        {
+            var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
+            var down = Step(ui, null, new PointerSample(kind, 1, pointer, 360, 1150, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0));
+            return [.. down, .. Step(ui, null, new PointerSample(kind, 1, pointer, 360, 1150, 1, buttons, KeyModifiers.None, PointerPhase.Up, 0))];
+        }
+
+        Step(ui, null, new TextSample("+", 0));
+        Assert.DoesNotContain(Elsewhere(), sample => sample is PointerSample { Phase: PointerPhase.Down });
+        Assert.Empty(ui.TakeActions());
+        Assert.NotNull(ui.Pieces.NumberPad.Pad!.Message);
+
+        Step(ui, null, new TextSample("2", 0));
+        Assert.DoesNotContain(Elsewhere(), sample => sample is PointerSample { Phase: PointerPhase.Down });
+        Assert.IsType<CreateBoxAction>(Assert.Single(ui.TakeActions()));
+        ui.Pieces.NumberPad.End(null);
+        Assert.Contains(Elsewhere(), sample => sample is PointerSample { Phase: PointerPhase.Down });
+    }
+
+    [Fact]
+    public void A_Press_Elsewhere_With_No_Typed_Number_Goes_To_The_Scene()
+    {
+        using var ui = WithNewBoxPad();
+        Assert.Contains(Step(ui, null, new PointerSample(DeviceKind.Mouse, 1, 0, 360, 1150, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0)), sample => sample is PointerSample);
+        Assert.Empty(ui.TakeActions());
+    }
+
     private static AppWindow WithNewBoxPad()
     {
         var ui = Opened();

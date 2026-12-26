@@ -110,6 +110,8 @@ internal sealed class AppWindow : IDisposable
     {
         Library.MakeCurrent();
         var samples = frame as IReadOnlyList<InputSample> ?? frame.ToList();
+        if (samples.OfType<PointerSample>().Any(press => press.Phase == PointerPhase.Down && Pieces.NumberPad.TakesPress(press.X, press.Y, _actions)))
+            samples = [.. samples.Where(sample => sample is not PointerSample { Phase: PointerPhase.Down })];
         if (_textActive && samples.Any(sample => sample is PointerSample { Phase: PointerPhase.Down } press && !OverPanel(press.X, press.Y)))
         {
             _textActive = false;
@@ -212,7 +214,7 @@ internal sealed class AppWindow : IDisposable
             Pieces.DrawBars(null, _actions, ItemRectangles);
             Pieces.CommandField.Hide();
             Pieces.SizeLabels.Hide();
-            Pieces.PartFold.Hide();
+            Pieces.PartFold.Hide(_actions);
         }
         else
         {
@@ -312,7 +314,7 @@ internal sealed class AppWindow : IDisposable
         if (body is null || Commands.SketchActive || Pieces.NumberPad.Pad is not null || Pieces.ImageControls.Shown
             || (Theme.Small(displaySize) && (Pieces.AnswerCard.Body is not null || Pieces.FunctionTool.Body is not null || Pieces.ProposalPanel.Open)))
         {
-            Pieces.PartFold.Hide();
+            Pieces.PartFold.Hide(_actions);
             return;
         }
 

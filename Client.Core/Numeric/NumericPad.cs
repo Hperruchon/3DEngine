@@ -16,6 +16,7 @@ public sealed class NumericPad
 
     private readonly string[] _texts;
     private readonly string[] _names;
+    private string[]? _first;
 
     public NumericPad(string title, string unit, params PadField[] fields)
     {
@@ -46,6 +47,9 @@ public sealed class NumericPad
     // The value or the error of the active field, as the pad shows it while the person types.
     public ExpressionResult Preview => Expression.Evaluate(_texts[Active]);
 
+    /// <summary>True when a field has another text than at the opening.</summary>
+    public bool Changed => _first is not null && !_texts.SequenceEqual(_first);
+
     public void Append(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -53,6 +57,7 @@ public sealed class NumericPad
         // of the keyboard of many locales, so it appends a point. The grammar of Expression has no comma, and each field of a pad
         // is a field of its own. Until TASK-0502 the pad dropped the comma, so "12,5" gave 125 (ADR-0032, History).
         var accepted = new string(text.Replace(',', '.').Where(Characters.Contains).ToArray());
+        _first ??= [.. _texts];
         var room = Expression.MaximumLength - _texts[Active].Length;
         _texts[Active] += accepted[..Math.Min(accepted.Length, Math.Max(room, 0))];
         Message = null;
@@ -60,6 +65,7 @@ public sealed class NumericPad
 
     public void Delete()
     {
+        _first ??= [.. _texts];
         if (_texts[Active].Length > 0)
             _texts[Active] = _texts[Active][..^1];
         Message = null;
@@ -67,6 +73,7 @@ public sealed class NumericPad
 
     public void Clear()
     {
+        _first ??= [.. _texts];
         _texts[Active] = string.Empty;
         Message = null;
     }
