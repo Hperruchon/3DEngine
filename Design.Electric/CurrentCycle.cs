@@ -6,6 +6,10 @@ public readonly record struct CurrentPart(double Seconds, double Amps);
 // One current for a cycle that repeats (docs/design/sheets/electronique.md, sections 4.8 and 4.10).
 public static class CurrentCycle
 {
+    // The cycle of a current that is known at some instants. Side gives the current between two of them: the larger one is for a limit, and the smaller one for a proof.
+    public static CurrentPart[] Of(IReadOnlyList<(double Time, double Amps)> instants, Func<double, double, double> side)
+        => [.. instants.Zip(instants.Skip(1)).Where(two => two.Second.Time > two.First.Time).Select(two => new CurrentPart(two.Second.Time - two.First.Time, side(two.First.Amps, two.Second.Amps)))];
+
     // The battery empties with this mean.
     public static double Mean(IReadOnlyCollection<CurrentPart> cycle) => cycle.Sum(part => part.Seconds * part.Amps) / cycle.Sum(part => part.Seconds);
 

@@ -7,24 +7,6 @@ namespace Design.Mechanics.Motors;
 // Effort  the low side is for "good" and the high side for "refused".
 public readonly record struct TimedLimit(LowHigh Effort, double Seconds)
 {
-    // The usual spread of an effort of a motor, when its sheet has no tolerance (docs/design/registry.md, section 11.3).
-    private const double Spread = 0.1;
-
-    public static LowHigh WithSpread(double effort) => WithSpread(effort, effort);
-
-    private static LowHigh WithSpread(double least, double most) => new((1 - Spread) * least, null, (1 + Spread) * most, ValueState.Sheet);
-
-    // A protection that cuts when the effort is above a part of the blocked effort.
-    public static TimedLimit PartOfBlocked(MotorRow row, double part, double seconds) => new(WithSpread(part * row.BlockedEffort), seconds);
-
-    // A protection that cuts above a current. Printed is the effort for each ampere that the sheet prints: it can disagree with the one of the row. The free current
-    // gives no effort.
-    public static TimedLimit Current(MotorRow row, double amperes, double printed, double seconds)
-    {
-        var useful = amperes - row.FreeCurrent;
-        return new(WithSpread(useful * Math.Min(printed, row.EffortForEachAmpere), useful * Math.Max(printed, row.EffortForEachAmpere)), seconds);
-    }
-
     // The word of this limit alone, for the efforts one after the other. Null: the limit does not act.
     public Verdict? Word(params IReadOnlyList<(double Effort, double Seconds)> efforts)
     {

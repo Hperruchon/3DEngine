@@ -307,7 +307,8 @@ names. Do not read all of them.
 | [0407](0407-the-thin-zones-of-a-part.md) | The app lists the thin zones of a part, and gives a number only when a law covers the zone | Accepted | Calculation, strength | — | — |
 | [0408](0408-the-worst-motor-first-and-two-runs-compared.md) | The worst motor of a motion is first, a late motor has its own runs, and two runs can be compared | Accepted | Calculation, queries | — | — |
 | [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Amended | Contracts, geometry, export | 0812 | 0828 |
-| [0410](0410-the-voltage-of-a-motor-in-its-motion.md) | CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor | Accepted | Calculation, electricity | 0815 | — |
+| [0410](0410-the-voltage-of-a-motor-in-its-motion.md) | CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor | Amended | Calculation, electricity | 0815 | 0411 |
+| [0411](0411-the-fuse-the-wires-and-the-battery-in-a-motion.md) | A motion starts again with no pause for its fuses, its wires and its battery, and only a proof is refused | Accepted | Calculation, electricity | 0410 | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
 | [0306](0306-the-function-of-a-gap-in-the-window.md) | The window has the tool "Fonction" and three counts for the gaps, and the words "all correct" go away | Amended | Window, assembly | 0229 | 0307 |

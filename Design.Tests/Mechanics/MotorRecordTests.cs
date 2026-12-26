@@ -10,7 +10,7 @@ using Design.Core.Geometry;
 using Design.Core.Hosting;
 using Design.Core.Persistence;
 using Design.Core.Queries;
-using Design.Mechanics.Motors;
+using Design.Electric;
 using Design.Tests.Geometry;
 using Design.Tests.Governance;
 using Design.Values;
@@ -78,7 +78,7 @@ public sealed class MotorRecordTests
     });
 
     // What the calculation of a motor takes. The two units with no line in the table are the revolution in radians only.
-    private static MotorRow Row(IReadOnlyList<DataValue> values, string condition)
+    private static (MotorRow Row, double Rated) Row(IReadOnlyList<DataValue> values, string condition)
     {
         double Of(string key, string unit)
         {
@@ -86,7 +86,7 @@ public sealed class MotorRecordTests
             return Units.Read(null, DecimalText.Read(value.Value!), null, ValueState.Sheet, value.Unit!, unit).Value!.Value;
         }
 
-        return new MotorRow(double.Parse(condition[..^2], CultureInfo.InvariantCulture), Of("stallAmps", "A"), Of("freeAmps", "A"), Of("stallTorque", "N.m"), Of("freeSpeed", "deg/s") * Math.PI / 180, Of("ratedTorque", "N.m"));
+        return (new MotorRow(double.Parse(condition[..^2], CultureInfo.InvariantCulture), Of("stallAmps", "A"), Of("stallTorque", "N.m"), Of("freeAmps", "A"), Of("freeSpeed", "deg/s") * Math.PI / 180), Of("ratedTorque", "N.m"));
     }
 
     // DAT-104: the name STS3215 has several versions with other efforts, so a sheet with no exact model is "not-verified", and the version C046 has its own effort.
@@ -106,7 +106,7 @@ public sealed class MotorRecordTests
 
         var known = await Motor(session, exact);
         Assert.Equal(("depends", 0), (known.Word, known.Reasons.Count));
-        Assert.InRange(new MotorSheet([Row(known.Values, "7.4 V")]).RowOf(7.4)!.BlockedEffort - answers[1].GetProperty("value").GetDouble(), -answers[1].GetProperty("tolerance").GetDouble(), answers[1].GetProperty("tolerance").GetDouble());
+        Assert.InRange(Row(known.Values, "7.4 V").Row.StallTorque - answers[1].GetProperty("value").GetDouble(), -answers[1].GetProperty("tolerance").GetDouble(), answers[1].GetProperty("tolerance").GetDouble());
 
         // The same numbers with no exact model lose the word.
         await Applied(session, new SetMotorCommand { MotorId = exact, JointId = scene.B, SheetId = await Sheet(session, C046("")) });
@@ -122,10 +122,10 @@ public sealed class MotorRecordTests
     {
         var session = NewSession();
         await Sheet(session, Library("component", key));
-        var row = Row((await session.Query<DataSheetsInfo>(new GetDataSheetsQuery())).Result!.Sheets[0].Values, condition);
-        Assert.Equal((amps, free), (row.BlockedCurrent, row.FreeCurrent));
-        Assert.Equal(stall * 0.0980665, row.BlockedEffort, 3);
-        Assert.Equal(rated * 0.0980665, row.RatedEffort!.Value, 3);
+        var (row, given) = Row((await session.Query<DataSheetsInfo>(new GetDataSheetsQuery())).Result!.Sheets[0].Values, condition);
+        Assert.Equal((amps, free), (row.StallAmps, row.FreeAmps));
+        Assert.Equal(stall * 0.0980665, row.StallTorque, 3);
+        Assert.Equal(rated * 0.0980665, given, 3);
         Assert.Equal(Math.PI / 3 / time, row.FreeSpeed, 2);
     }
 

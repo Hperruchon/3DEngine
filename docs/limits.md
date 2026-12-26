@@ -56,10 +56,11 @@ The others have no row. Only the agent and the old projects use them: `Rotate`, 
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
-`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
+`CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper (S6.9) and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
-The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuse, the heat of the wires and the time of the battery do
-not use the motion yet (S6.9).
+The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuses, the heat of the wires and the time of
+the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
+pins and the drivers do not use the motion.
 Its answer is not in the window yet (S3.7).
 On a floor, the best word is "ça dépend". When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The masses, the places and the motors keep their middle. A flat foot that
 turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). "Good" is row S7.20, and also "refusé" for a machine with a motor or with a range of mass. It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near

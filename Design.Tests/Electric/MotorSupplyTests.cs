@@ -224,6 +224,10 @@ public class MotorSupplyTests
         var small = MotorEnds.Of([.. SmallServo.Select(row => (row.Weak(), row.Strong()))], false)!;
         Assert.True(small.Weak.At(4, 1).VoltsFor(-0.5, 1) < 4 && small.Need(4, -0.5, 1) > 4);
 
+        // The review of S6.10: a motor that stands still has its friction as a help, and a free current that is not in the sheet can be highest between two rows.
+        Assert.InRange(MotorEnds.Of([(new(12, 10, 1, 0.5, 5), new(12, 10, 1, 0.5, 5))], true)!.LeastAmps(12, 12, 0.5, 0), 0, 1.8063);
+        Assert.InRange(MotorRows.Of([new(1, 1, 0.25, 0, 2), new(4, 1, 0.5, 0, 4)], false)!.MostAmps(1, 4, 0, 1) * 1.01, 0.333, 0.36);
+
         // A motor between the two sends current back, when the weak one and the strong one do not. At the voltage of a full battery, a sheet with a flat torque can fail alone.
         Assert.True(small.CanGiveBack(4.904, 0.156, 0.156, 2.8));
         Assert.False(MotorEnds.Of([(At7.Weak(), At7.Strong())], true)!.CanGiveBack(7.4, 1, 1, 0.1));
@@ -259,13 +263,24 @@ public class MotorSupplyTests
             }
 
             double[] here = [volts, volts, volts, volts];
+            IReadOnlyList<double?> wires = [];
             for (var turn = 0; turn < 40 && here.All(one => one > 1); turn++)
             {
                 double[] amps = [.. here.Select((now, motor) => Real(motor, now).SupplyAmps(at.Torque, at.Speed, now))];
-                here = [.. CircuitSolver.Solve(circuit with { Loads = [.. circuit.Loads.Select((load, i) => i < 4 ? load with { Amount = amps[i] } : load)] }).LoadVolts.Take(4).Select(one => one ?? 0)];
+                var solved = CircuitSolver.Solve(circuit with { Loads = [.. circuit.Loads.Select((load, i) => i < 4 ? load with { Amount = amps[i] } : load)] });
+                (here, wires) = ([.. solved.LoadVolts.Take(4).Select(one => one ?? 0)], solved.ConductorAmps);
             }
 
             var works = here.Select((now, motor) => now > 1 && now >= Real(motor, now).VoltsFor(at.Torque, at.Speed)).ToArray();
+
+            // Each wire of a machine that follows its order has a current between the two that the fuses, the heat and the battery use (ADR-0411).
+            if (worst is not null && works.All(one => one))
+            {
+                var most = supply.ConductorAmps(worst, [.. worst.Motors.Select(motor => ends.Weak.MostAmps(motor.Volts, volts, at.Torque, 1))]);
+                var least = supply.ConductorAmps(supply.At(new TurningMotor?[4])!, [.. worst.Motors.Select(motor => at.Torque * at.Speed < 0 ? 0 : ends.LeastAmps(motor.Volts, volts, at.Torque, at.Speed))]);
+                Assert.All(wires, (amps, i) => Assert.InRange(Math.Abs(amps!.Value), least[i] / 1.01, most[i] * 1.01));
+            }
+
             if (worst is not null && worst.Motors.All(motor => motor.Volts >= ends.Need(motor.Volts, at.Torque, at.Speed)))
             {
                 (goods, braking) = (goods + 1, braking + (at.Torque * at.Speed < 0 ? 1 : 0));

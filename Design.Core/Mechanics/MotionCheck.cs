@@ -103,6 +103,8 @@ internal sealed class MotionCheck
         List<string> notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
             .. query.IntendedPairs is { Length: > 0 } pairs ? [$"the contact of the pairs that the caller gave: {pairs}"] : Array.Empty<string>(), .. AlwaysNotCounted];
         IReadOnlyList<SelfCheck> checks = [];
+        // A hot wire and a short time of the battery do not change this motion, so they change no other line.
+        List<ResultLine> others = [];
         var (isOnGround, missing) = (false, (string?)null);
         if (orders.Fault is { } fault)
         {
@@ -140,20 +142,22 @@ internal sealed class MotionCheck
                 lines.AddRange(check.Springs(motors));
                 if (wiring is not null)
                 {
-                    var supplies = check.Supplies(wiring);
+                    (var supplies, others) = check.Supplies(wiring);
                     var bad = lines.Any(line => line.Verdict != Verdict.Good);
                     lines = supplies.Any(line => line.Verdict != Verdict.Good) ? [.. lines.Select(NotAlone)] : lines;
                     lines.AddRange(bad ? supplies.Select(NotAlone) : supplies);
+                    others = lines.Any(line => line.Verdict != Verdict.Good) ? [.. others.Select(NotAlone)] : others;
                 }
                 checks = check.checks;
             }
         }
 
         notCounted.AddRange(wiring is null || !machine.Motors.Any(motor => wiring.PartOf.ContainsKey(motor.Id)) ? [MotorSupplyCheck.NoWire]
-            : [MotorSupplyCheck.NotInMotion, .. machine.Motors.Where(motor => !wiring.PartOf.ContainsKey(motor.Id)).Select(motor => MotorSupplyCheck.OneNoWire + motor.Id)]);
+            : [MotorSupplyCheck.NotInMotion, MotionCurrents.NoPause, .. machine.Motors.Where(motor => !wiring.PartOf.ContainsKey(motor.Id)).Select(motor => MotorSupplyCheck.OneNoWire + motor.Id)]);
 
         // The places of the contact are the ones of the orders. A motor that is late or that nobody checked does not have them.
         var follows = lines.Count == 0 ? Verdict.Good : lines.Any(line => line.Verdict is Verdict.NotVerified or Verdict.Refused) ? Verdict.NotVerified : Verdicts.Worst([.. lines.Select(line => line.Verdict)]);
+        lines.AddRange(others);
         if (contact.Floor is { } floor)
         {
             notCounted.Add(FloorWalk.StillOnFloor);
@@ -165,16 +169,16 @@ internal sealed class MotionCheck
         var place = contact.Check(done => tell(60 + 40 * done), stop);
         return Of([.. lines, AsSure(place, "the bodies are free at the places of the orders, and it is not sure that the machine is there")]);
 
-        static ResultLine NotAlone(ResultLine line) => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line;
-
         ResultLine AsSure(ResultLine line, string reason) => line.Verdict == Verdict.Good && follows != Verdict.Good ? line with { Verdict = follows, Reason = reason } : line;
 
         // The worst line is the first one. Lines with the same word keep their order.
         CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = [.. notCounted], SelfChecks = checks };
     }
 
-    // The voltage of each motor that has a wire. The efforts come from the runs of the words of the motors.
-    private List<ResultLine> Supplies(MotionWiring wiring) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
+    internal static ResultLine NotAlone(ResultLine line) => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line;
+
+    // The circuit of each motor that has a wire. The efforts come from the runs of the words of the motors.
+    private (List<ResultLine> Needed, List<ResultLine> Others) Supplies(MotionWiring wiring) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
     {
         var drive = drives[motor.Joint];
         var known = steps.GetValueOrDefault(motor.Joint);

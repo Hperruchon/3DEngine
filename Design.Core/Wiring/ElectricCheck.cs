@@ -40,7 +40,7 @@ internal static class ElectricCheck
     {
         var nets = ElectricNets.Of(document);
         var conditions = WiringResults.Conditions(document);
-        return (PowerOf(document, nets, WireSheets(document, nets), new()), Key(document, nets, [], conditions?.AmbientCelsius ?? ElectricNets.UsualAir, null));
+        return (PowerOf(document, nets, WireSheets(document, nets), new()), Key(document, nets, [], conditions?.AmbientCelsius ?? ElectricNets.UsualAir, conditions?.WantedMinutes));
     }
 
     private static PowerCheck PowerOf(Document document, ElectricNets nets, Dictionary<Guid, ElectricSheet> wireSheets, ElectricLines lines)
