@@ -4,22 +4,27 @@ using Design.Values;
 
 namespace Design.Core.Exact;
 
-// The walls of a box with one space in it, for its heat (ADR-0828 items 6 and 7). Walls in mm, areas in mm2. IsClosed: each of the six sides has an outside face and an inside face.
+// The walls of a box with one space in it, for its heat (ADR-0828 items 6 and 7). Walls in mm, areas in mm2. IsClosed: each of the six sides has an inside face, and nothing goes through its outside face.
 internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallArea, double LargeArea, bool IsClosed)
 {
     // A round edge or a hole takes a part of a side. A side with less than this part of its rectangle does not count, and two of them are not a box.
     private const double Covered = 0.75;
 
-    // The inside of a side is smaller than its outside. Less than this part is a pocket, and more than the other one is a second wall or a second space.
+    // The wall is known where this part of the side has its inside face.
     private const double InsideLeast = 0.5;
-    private const double InsideMost = 1.25;
+
+    // The faces that look the same way in one space cover it one time. The rim of a lid adds a small part. More is a second wall.
+    private const double InsideMost = 1.15;
+
+    // The middle of the space has no material, so nothing divides it. Only bosses and ribs can be nearer to a wall than this, in mm, or than a quarter of a small space.
+    private const double NearWall = 5;
 
     private sealed record Flat((double X, double Y, double Z) Normal, double Offset, double Area);
 
-    private sealed record Side(double Outside, double Rectangle, bool HasInside, double Near, double Far);
+    private sealed record Side(double Outside, double Rectangle, bool HasInside, double Near, double Far, double Second);
 
     // Null: the shape is not a box with one space, so the calculation does not cover it.
-    public static BoxWalls? Of(KernelSolid solid)
+    public static BoxWalls? Of(KernelSolid solid, CancellationToken ct)
     {
         var flats = solid.Polygons.Select(Read).ToList();
         if (Axes(flats) is not { } axes)
@@ -32,25 +37,36 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
         {
             var rectangle = lengths[(i + 1) % 3] * lengths[(i + 2) % 3];
             foreach (var (way, end) in new[] { (axes[i], spans[i].High), (Minus(axes[i]), -spans[i].Low) })
-            {
-                if (Of(flats, way, end, lengths[i], rectangle) is not { } side)
-                    return null;
-                sides.Add(side);
-            }
+                sides.Add(Of(flats, way, end, lengths[i], rectangle));
         }
 
         var counted = sides.Where(side => side.Outside >= Covered * side.Rectangle && side.HasInside).ToList();
-        if (counted.Count < 5)
+        if (counted.Count < 5 || !IsOneSpace(solid, axes, spans, sides, ct))
             return null;
         // The largest side is against the table. The bosses and the ribs of the outside make the large area larger.
         var whole = sides.Sum(side => side.Rectangle);
         var isPlain = sides.All(side => side.Outside >= side.Rectangle * (1 - 1e-6));
         return new(counted.Min(side => side.Near), counted.Max(side => side.Far), counted.Sum(side => side.Outside) - counted.Max(side => side.Outside),
-            isPlain ? whole : Math.Max(whole, LengthTolerance.Area(solid.Polygons)), counted.Count == 6);
+            isPlain ? whole : Math.Max(whole, LengthTolerance.Area(solid.Polygons)), isPlain && counted.Count == 6);
     }
 
-    // One side of the box. Null: two walls or two spaces are behind it.
-    private static Side? Of(List<Flat> flats, (double X, double Y, double Z) way, double end, double length, double rectangle)
+    private static bool IsOneSpace(KernelSolid solid, List<(double X, double Y, double Z)> axes, List<(double Low, double High)> spans, List<Side> sides, CancellationToken ct)
+    {
+        List<(double Low, double High)> inside = [.. spans.Select((span, i) => (span.Low + sides[(2 * i) + 1].Far, span.High - sides[2 * i].Far))];
+        List<double> lengths = [.. inside.Select(span => span.High - span.Low)];
+        if (lengths.Any(length => length <= FitTable.OnLimit) || Enumerable.Range(0, 6).Any(side => sides[side].Second > InsideMost * lengths[((side / 2) + 1) % 3] * lengths[((side / 2) + 2) % 3]))
+            return false;
+        var free = lengths.Select(length => Rational.FromDouble(length - (2 * Math.Min(NearWall, length / 4)))).ToList();
+        var centre = inside.Select(span => (span.Low + span.High) / 2).ToList();
+        var middle = KernelSolid.Box(Guid.Empty, free[0], free[1], free[2]).Translate(Vector3R.FromDoubles(centre[0], centre[1], centre[2]))
+            .Rotate(Exact(axes[0]), Exact(axes[1]), Exact(axes[2]));
+        return CheckInterferenceQueryHandler.Boolean(count => PlanarBoolean.Intersect(middle, solid, count, ct), new(CheckInterferenceQueryHandler.WorkLimit)) is (true, null);
+    }
+
+    private static Vector3R Exact((double X, double Y, double Z) way) => Vector3R.FromDoubles(way.X, way.Y, way.Z);
+
+    // One side of the box. Second is the area of the faces behind it that look the same way.
+    private static Side Of(List<Flat> flats, (double X, double Y, double Z) way, double end, double length, double rectangle)
     {
         var outside = 0.0;
         var second = 0.0;
@@ -62,20 +78,17 @@ internal sealed record BoxWalls(double Thinnest, double Thickest, double SmallAr
                 second += flat.Area;
         }
 
-        if (second > InsideMost * rectangle)
-            return null;
         var inside = flats.Where(flat => LengthTolerance.Parallel(flat.Normal, way) == LengthTolerance.Direction.Opposite)
             .Select(flat => (Depth: end + flat.Offset, flat.Area)).Where(flat => flat.Depth < length - FitTable.OnLimit).OrderBy(flat => flat.Depth).ToList();
-        // The wall is known where one half of the side has its inside face.
         var sum = 0.0;
         foreach (var (depth, area) in inside)
         {
             sum += area;
             if (sum >= InsideLeast * rectangle)
-                return new(outside, rectangle, true, inside[0].Depth, depth);
+                return new(outside, rectangle, true, inside[0].Depth, depth, second);
         }
 
-        return new(outside, rectangle, false, 0, 0);
+        return new(outside, rectangle, false, 0, 0, second);
     }
 
     // The three directions of the sides: the two largest flat faces at a right angle, and the direction across them.

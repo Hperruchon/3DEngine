@@ -57,11 +57,20 @@ public sealed class CheckPlugAccessQueryHandler : IQueryHandler, ISplitQueryHand
             return SplitQuery.Done(QueryHandlerResult.Failure(unknown));
 
         var body = part.Component.BodyId is { } origin ? MotionResults.BodyOf(document, origin) : null;
+        if (body is not null && away.Contains(body))
+            return Refused("'awayBodyIds' has the body of the component itself.");
         var place = PlugPlace.Of(document, part.Sheet, connector, body);
         PlugTravel travel = new(document, backend, place, part.Sheet.OfConnector(connector, connector.Plug?.Length), body, away.Select(one => one.Handle.Id).ToHashSet());
         HashSet<ElectricInput> inputs = [.. Missing(part.Sheet, connector, body)];
         var passage = asked.HoleDiameter is { } diameter ? Hole(document, nets, part, connector, diameter, inputs) : null;
         inputs.UnionWith(part.Sheet.Supposed);
+        // The size of each drawn part decides if the way is free.
+        foreach (var sheet in nets.Parts.Where(one => one.Component.BodyId is { } id && MotionResults.BodyOf(document, id) is { } drawn && !away.Contains(drawn)).Select(one => one.Sheet))
+        {
+            if (sheet.Parts.Shape.Count(form => !sheet.HasForm(form)) > 0)
+                inputs.Add(sheet.Input("shape"));
+            inputs.UnionWith(sheet.Supposed.Where(input => input.Key == "shape"));
+        }
         var isSupposed = inputs.Count > 0;
         return token =>
         {

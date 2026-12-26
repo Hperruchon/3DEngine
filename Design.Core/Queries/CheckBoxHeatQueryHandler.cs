@@ -100,7 +100,7 @@ public sealed class CheckBoxHeatQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         // The sides give the wall behind the most of each side. The other search finds a place that is thinner or thicker.
-        if (BoxWalls.Of(whole) is not { } walls)
+        if (BoxWalls.Of(whole, ct) is not { } walls)
             return Unknown("walls-unknown");
         var range = FlatWalls.Range(Guid.Empty, whole, round, FlatWalls.WorkLimit, ct);
         if (!range.Complete)

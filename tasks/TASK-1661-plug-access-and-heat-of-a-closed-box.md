@@ -61,6 +61,7 @@ Row S5.12 of `docs/design/order.md` (EL-13). Two queries say if the plug of a pa
 ## Progress
 
 - 2026-12-26: The code and its tests are written. The random judges agree with the code.
+- 2026-12-26: The review found one false "good" (a divided box) and three medium faults. Each one is corrected, and its input is a test.
 
 ## Outcome
 

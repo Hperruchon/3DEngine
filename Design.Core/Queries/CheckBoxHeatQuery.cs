@@ -13,7 +13,7 @@ public sealed record CheckBoxHeatQuery : Query
     public double? Watts { get; init; }
 }
 
-// Reason is "calculated", "no-watts", "not-closed" (a flat outside face has no inside face, so the box can be open and colder), "walls-unknown", "bodies-apart" or "too-much-work". Temperatures in °C,
+// Reason is "calculated", "no-watts", "not-closed" (an outside side has an opening, a round edge or no wall, so the box can be open and colder), "walls-unknown", "bodies-apart" or "too-much-work". Temperatures in °C,
 // walls in mm, areas in m2. GoodWatts is the largest heat that is good, and RefusedWatts is the heat above which the box bends.
 public sealed record BoxHeatInfo(string Verdict, string Reason, double RoomCelsius, bool RoomIsDefault)
 {

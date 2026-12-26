@@ -46,6 +46,8 @@ public sealed class PlugAccessTests
             return await Project.Applied(new TranslateCommand { BodyId = body, Dx = 7, Dy = -31, Dz = 12.5 }, "bodyId");
         }
 
+        public async Task<Guid> Body() => (await Project.Session.Query<ComponentsInfo>(new GetComponentsQuery())).Result!.Components.Single(entry => entry.Component.Id == Part).LiveBodyId!.Value;
+
         public async Task<PlugAccessInfo> Ask(double? hole = null, string? away = null)
             => (await Project.Session.Query<PlugAccessInfo>(new CheckPlugAccessQuery { ComponentId = Part, ConnectorId = "j", HoleDiameter = hole, AwayBodyIds = away })).Result!;
     }
@@ -135,8 +137,19 @@ public sealed class PlugAccessTests
 
         Assert.Equal(("not-verified", "place-unknown", "connector j plugLength"), await Answer(await Bench.Of(Plug.Replace(" plugLength=10", "", StringComparison.Ordinal))));
         Assert.Equal(("depends", "free", "connector j shape"), await Answer(await Bench.Of(state: "supposed")));
-        // Another box than the one of the sheet does not say how the part is turned.
+        // The body of the part itself is never away. A second part with a supposed size is 0.1 mm behind the way.
         var bench = await Bench.Of();
+        var own = await bench.Project.Session.Query<PlugAccessInfo>(new CheckPlugAccessQuery { ComponentId = bench.Part, ConnectorId = "j", AwayBodyIds = $"{await bench.Body()}" });
+        Assert.Equal("E-COMPONENT-INVALID", own.Error?.Code);
+        var near = await bench.Box([21.1, 0, 0], [2, 9, 9]);
+        Assert.Equal(("good", "free", ""), await Answer(bench));
+        var shape = "\"shape\":[{\"form\":\"box\",\"x\":\"0\",\"y\":\"0\",\"z\":\"0\",\"sizeX\":\"2\",\"sizeY\":\"9\",\"sizeZ\":\"9\",\"state\":\"supposed\",\"source\":\"test\"}],";
+        var second = await bench.Project.Applied(new AddComponentCommand { ComponentName = "Second", SheetId = await bench.Project.Sheet(WiringProject.Text("card", Pins, more: shape)) }, "componentId");
+        await bench.Project.Applied(new SetComponentBodyCommand { ComponentId = second, BodyId = near });
+        Assert.Equal(("depends", "free", "shape"), await Answer(bench));
+        Assert.Equal("good", (await bench.Ask(away: $"{near}")).Verdict);
+        // Another box than the one of the sheet does not say how the part is turned.
+        bench = await Bench.Of();
         await bench.Project.Applied(new SetComponentBodyCommand { ComponentId = bench.Part, BodyId = await bench.Box([-5, 0, 0], [20, 10, 10]) });
         Assert.Equal(("not-verified", "place-unknown", ""), await Answer(bench));
         // One wire of three, and no wire.

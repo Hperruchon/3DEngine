@@ -61,6 +61,19 @@ public sealed class BoxHeatTests
         }
 
         ElectricCase.Check("ELE-31", results, "2 W: rise of a published formula");
+        // A turned box has the same answer, and a turned box with a wall in its middle has none.
+        foreach (var reason in new[] { "calculated", "walls-unknown" })
+        {
+            List<Guid> turned = [];
+            var body = await Hollow(project, [100, 60, 30], [5, 2, 2, 2, 2, 2]) + (reason == "calculated" ? "" : $",{await Box(project, [2, 56, 26], [50, 30, 15])}");
+            foreach (var id in body.Split(',').Select(Guid.Parse))
+                turned.Add(await project.Applied(new RotateCommand { BodyId = id, Qw = 0.75, Qx = 0.25, Qy = 0.5, Qz = -0.375 }, "bodyId"));
+            var answer = await Ask(project, string.Join(',', turned), 1);
+            Assert.Equal(reason, answer.Reason);
+            if (reason == "calculated")
+                Assert.Equal(five.AirHigh.Value, answer.AirHigh!.Value, 1e-6);
+        }
+
         // The air of the project counts, and no heat gives no word.
         var none = await Ask(project, box);
         Assert.Equal(("not-verified", "no-watts", true, 25.0), (none.Verdict, none.Reason, none.RoomIsDefault, none.RoomCelsius));
@@ -115,5 +128,12 @@ public sealed class BoxHeatTests
         var closed = await Hollow(project, size, walls);
         await Expect($"{closed},{await Box(project, [2, 46, 36], [30, 25, 20])}", 0.1, "not-verified", "walls-unknown");
         await Expect($"{closed},{await Box(project, [200, 200, 2], [30, 25, -1])}", 0.1, "not-verified", "walls-unknown");
+        // The inputs of the reviewer: a small space in one corner, a wall in the middle of thick walls, and a large opening in the top and the bottom.
+        size = [100, 60, 30];
+        var corner = $"{await Box(project, [2, 28, 26], [29, 16, 15])},{await Box(project, [26, 2, 26], [15, 29, 15])}";
+        await Expect($"{await Hollow(project, size, walls)},{corner}", 1.3, "not-verified", "walls-unknown");
+        await Expect($"{await Hollow(project, size, [5, 5, 5, 5, 5, 5])},{await Box(project, [2, 50, 20], [50, 30, 15])}", 1.2, "not-verified", "walls-unknown");
+        var open = new SubtractCommand { MinuendBodyId = Guid.Parse(await Hollow(project, size, walls)), SubtrahendBodyId = await Box(project, [35, 40, 50], [50, 30, 15]) };
+        await Expect($"{await project.Applied(open, "bodyId")}", 8.5, "depends", "not-closed");
     }
 }
