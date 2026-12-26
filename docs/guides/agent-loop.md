@@ -203,6 +203,11 @@ refused, or an answer does not have its shape, the test fails.
   and the worst parts, in mm. `permittedGap` gives the drawn gaps that the errors permit. `sizes` gives the errors of each part, its `permittedError`, and `decides` for the size
   that decides. Read `missing` first: it names the body and the value that the project does not have, such as `process`, `material`, `layer` or `lipDrop`. Ask the person for it.
   A line with `surfaceBodyId` is for a face that hangs in a print. `bodyIds` selects bodies. `processId` compares another process and changes nothing (ADR-0613).
+- **Measure the parts of the person.** It is never necessary: offer it when `CheckMaking` says `depends`. `GetMeasuredErrors` with `processId` gives in `piece` the commands of a measuring
+  piece with five slots and seven tongues of 10 mm. Use the fork, because the list is long. The person prints it and measures with a calliper. Then give `slots` and `tongues`, such as "9.94, 9.96", and put
+  `steps` in one proposal. Never write a length that the person did not measure. `more` says how many parts to measure for a better answer, to a limit of 20. When the reason is
+  `longer than the measured parts`, ask for five long parts, and give their drawn length in `size`. Always measure the parts of 10 mm too: a smaller `size` is refused. When the reason is
+  `measured errors larger than the range` and `more` is 0, no other measure helps: change the drawn gap or the process. `calliper` is the error of the calliper in mm (ADR-0827).
 - **Read a gap in height of a print.** Each layer has one thickness: `firstLayer` and `layer` in the values of the process. `printedGaps` gives the gaps that the layers can make.
   `layers` gives the word for each usual thickness, so tell the person which ones are good. `noHeightWorks` says that no other height of the groove helps with this thickness.
   `plateFaces` names the face on the plate, and `calculated` says that the app chose it: say this face to the person. For a lip in the air, `permittedDrop` is the drop in mm
@@ -223,6 +228,9 @@ refused, or an answer does not have its shape, the test fails.
   as "1-3, 2-2, 3-1". `SetConnection` replaces each value, so give all of them. `ConfirmPinOrder` is for a person who looked at the plug: do not call it for a person who did not look.
   `SetElectricConditions` takes `ambientCelsius` and `wantedMinutes`. Then read `CheckElectric`: each line has a `kind`, a `verdict`, and the missing inputs. Never say "good" when the word is
   "not-verified": say what is missing (ADR-0813).
+- **Ask if a plug can leave, and if a box is too warm.** Write `plugX`, `plugY`, `plugZ`, `plugOut`, `plugUp`, `plugLength`, `plugWidth` and `plugHeight` in the connector of the sheet, only from the maker or from a
+  measurement. `CheckPlugAccess` takes `componentId`, `connectorId`, `holeDiameter` and `awayBodyIds` (the lid, for example). `wire-then-plug` means: the wires go in the hole first, then a person mounts the plug.
+  `CheckBoxHeat` takes `bodyIds` (the box and its lid) and `watts`. For the wires in the box, put its air in `SetElectricConditions` and read `CheckElectric` again. The space for the hand is not in the answer: say it (ADR-0828).
 - **Write a motion.** `AddMotion` takes `name`, `orders`, `heldBodyIds` (with commas), and the direction of the weight in `weightX`, `weightY` and
   `weightZ`: 0, 0, -1 pulls down. `acceptedDelay` in s, `allowedGap` in mm and `allowedTurn` in degrees are optional: ask the person, and do not guess them.
   `orders` is one JSON text, and each number in it is a text. An angle keeps its full turns: 370 is not 10. The forms are:
@@ -240,8 +248,9 @@ refused, or an answer does not have its shape, the test fails.
   transmission with its lead, its two efficiencies and its play. Do not guess a value: ask the person for it, or say what is missing. The motion needs `allowedGap` or `allowedTurn` when a motor
   has a play or can be late. The line `contact` gives the place and the instant where one body goes through another one; `intendedPairs` has the form of `CheckPoses`. Never say "good" when
   the word is `depends` or `not-verified`: say the reason.
-  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most: one run proves nothing about another start
-  (ADR-0821). When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
+  With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most. When a body can come down to the
+  floor, 60 more runs change the start, the friction and the bounce: `falls` and `runs with no answer` count them, and the line is `refused` when each run falls and no mass and no motor has a range (ADR-0829). A held machine that
+  touches the floor has this line too. When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
 - **Check the voltage of a motor in its motion.** Give `componentId` to `AddMotor`, connect the wires, then use `CheckMotion`. Each such motor has a line `supply of the motor`, with its voltage, the voltage that it needs and
   the instant of the worst moment (ADR-0410). `refused`: the strongest motor of this sheet is also late. `depends`: read the reason. With a battery, the line can give the lowest voltage that works. With no wire, `notCounted`
   says that the voltage of the sheet counts.

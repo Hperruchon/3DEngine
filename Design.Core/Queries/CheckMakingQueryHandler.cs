@@ -98,7 +98,20 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
             FitId = drawn.FitId, Function = drawn.Function, BodyIdA = drawn.BodyIdA, BodyIdB = drawn.BodyIdB, Size = drawn.Size, Minimum = drawn.Minimum,
             Maximum = drawn.Maximum, TotalGap = drawn.TotalGap, DrawnVerdict = drawn.Verdict, DrawnReason = drawn.Reason, NotCounted = drawn.NotCounted,
         };
-        if (drawn.Function is FitRecord.Rest or FitRecord.NeverTouch or FitRecord.LockTurn)
+        // ADR-0311 item 4: each pair of sides has its own size, so its own error. The worst one gives the line, and the worst one of each surface in the air too.
+        if (drawn.Pairs is { } pairs)
+        {
+            var lines = pairs.SelectMany(pair => LinesOf(pair.Line with
+            {
+                BodyIdA = drawn.BodyIdA, BodyIdB = drawn.BodyIdB, Verdict = drawn.Verdict, Reason = drawn.Reason, NotCounted = drawn.NotCounted, OverlapPlace = drawn.OverlapPlace,
+            }, partOf)).ToList();
+            var held = Holds(drawn, lines, partOf);
+            return lines.GroupBy(one => one.SurfaceBodyId).Select(group => group.First(one => one.Verdict == Verdicts.Token(Verdicts.Worst([.. group.Select(two => Verdicts.Of(two.Verdict))]))))
+                .Select(one => held || one.SurfaceBodyId is not null || one.Verdict != Verdicts.Token(Verdict.Good) ? one
+                    : one with { Verdict = Verdicts.Token(Verdict.NotVerified), Reason = FitReason.TurnNotCalculated });
+        }
+
+        if (drawn.Function is FitRecord.Rest or FitRecord.NeverTouch)
             return [line with { Reason = MakingReason.NoRule }];
 
         // Another fault of the drawing, such as an overlap in another place, has no gap that the making can change.
@@ -108,6 +121,24 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         var (partA, partB) = (partOf(drawn.BodyIdA!.Value), partOf(drawn.BodyIdB!.Value));
         var (made, state) = Made(line, gap, slotIsA, (total, size, low, high), partA, partB);
         return [made, .. InAir(line, made, state, gap, partA, partB)];
+    }
+
+    // ADR-0311 item 2 for the made parts: the smallest shaft does not turn in the largest pocket. A size that comes from the height of the layers has no limit here.
+    private static bool Holds(FitLine drawn, List<MakingLine> made, Func<Guid, MadePart> partOf)
+    {
+        var (smaller, widest) = (0.0, new List<double>());
+        foreach (var (_, pair) in drawn.Pairs!)
+        {
+            if (drawn.Sides is null || pair is not { Gap: { SlotIsA: { } slotIsA } gap, Size: { } size }
+                || TiltOf(gap, partOf(drawn.BodyIdA!.Value)) == Tilt.Height || TiltOf(gap, partOf(drawn.BodyIdB!.Value)) == Tilt.Height
+                || made.Find(line => line.SurfaceBodyId is null && line.Size == size) is not { Sizes: [var a, var b] }
+                || (slotIsA ? (a.Worst, b.Worst) : (b.Worst, a.Worst)) is not ({ } pocket, { } shaft))
+                return false;
+            smaller = Math.Max(smaller, -shaft.Low);
+            widest.Add(size + pocket.High);
+        }
+
+        return drawn.Sides!.Locks(widest, smaller);
     }
 
     // One line, and the weakest state of the values that made its gap.
@@ -138,6 +169,14 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
             : tilted ? (Verdict.NotVerified, MakingReason.Tilted)
             : heights is not null ? heights.Word(line.DrawnVerdict!, made.Word())
             : Word(made.Word(), IsGuessed(made), line.DrawnVerdict!);
+
+        // ADR-0827 items 4 and 5.
+        PartError?[] errors = [own.Error, other.Error];
+        if (word == Verdict.Depends && errors.Any(error => error is { Kind: ErrorKind.Joined, Worst.State: ValueState.Supposed }))
+            reason = MakingReason.LongSize;
+        else if (reason == MakingReason.PartsDecide && heights is null && errors.Any(error => error!.Kind is ErrorKind.Measured or ErrorKind.Joined)
+            && errors.All(error => error is not { Kind: ErrorKind.Joined, Worst.State: not ValueState.Measured }) && made!.PermittedDrawn() is null)
+            reason = MakingReason.MeasuredErrors;
 
         var decides = made is not null && word is Verdict.Depends or Verdict.Refused ? Math.Max(Spread(own.Error!), Spread(other.Error!)) : double.PositiveInfinity;
         MadeSize SizeOf(MadePart part, bool isInside)

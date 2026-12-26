@@ -24,6 +24,7 @@ internal sealed class StanceCheck
     public const string Loads = "the load on each place that touches, with the typical masses";
     public const string NoFloor = "the project has no floor: add one first";
     public const string InTheFloor = "a part goes into the floor";
+    public const string FacesInTheWay = "the faces of a body are in the floor or not more than 1 mm over it, beside its given ball or wheel";
     public const string OverTheFloor = "no part touches the floor";
     public const string SeemsRound = "a body seems round, and its file has only flat faces: say if it is a wheel, a ball or really flat";
     public const string UnknownShape = "nobody knows with which shape a body near the floor touches it";
@@ -123,16 +124,26 @@ internal sealed class StanceCheck
         var plane = new GroundPlane(null, new(0, 0, floor.Height * 1e-3), up);
 
         // The shapes that can touch the floor.
-        var (solids, others, hidden) = (new List<StandSolid>(), new List<Vector3D>(), new List<StanceBody>());
+        var (solids, others, hidden, inTheWay) = (new List<StandSolid>(), new List<Vector3D>(), new List<StanceBody>(), new List<StanceBody>());
         foreach (var body in reading.Bodies)
         {
             var grip = body.Friction!;
+            var isOver = body.Corners.Count > 0 && body.Corners.All(corner => up.Dot(corner - plane.Point) > Clear);
+
+            // The machine can also rock onto the faces beside a given ball or wheel.
+            if (body.Beside is { } beside)
+            {
+                if (beside.Places?.All(place => place.Lowest(up) - up.Dot(plane.Point) > Clear) ?? isOver)
+                    others.AddRange(beside.Places?.Where(place => place.Radius == 0).Select(place => place.Centre) ?? body.Corners);
+                else
+                    inTheWay.Add(body);
+            }
             if (body.Shape is { } shape)
                 solids.Add(new(shape, machine.Parts.ToList().FindIndex(part => part.BodyId == body.Id), body.Id.ToString(), body.Turn, body.Position, grip.Low ?? 0,
 
                     // A floor that nobody knows gives "it depends" with the friction that the machine needs, and never "not verified" (K46).
                     grip.High is { } most && most < 1 ? most : null, grip.State <= ValueState.Unconfirmed ? ValueState.Supposed : grip.State));
-            else if (body.Corners.Count > 0 && body.Corners.All(corner => up.Dot(corner - plane.Point) > Clear))
+            else if (isOver)
                 others.AddRange(body.Corners);
             else
                 hidden.Add(body);
@@ -140,6 +151,12 @@ internal sealed class StanceCheck
         if (hidden.Count > 0)
         {
             Add(Names(UnknownShape, hidden.Select(body => body.Id)), Verdict.NotVerified, $"{UnknownShape}: {string.Join("; ", hidden.Select(body => body.Word).Distinct())}");
+            return null;
+        }
+        if (inTheWay.Count > 0)
+        {
+            Add(Names(FacesInTheWay, inTheWay.Select(body => body.Id)), Verdict.NotVerified, inTheWay.Any(body => body.Beside!.Places is null)
+                ? $"{UnknownShape}: {string.Join("; ", inTheWay.Select(body => body.Beside!.Word).OfType<string>().Distinct())}" : FacesInTheWay);
             return null;
         }
         if (solids.Count == 0)

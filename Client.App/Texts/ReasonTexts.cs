@@ -46,6 +46,7 @@ internal static class ReasonTexts
         Codes.IoWriteFailed => "reason.write-failed",
         Codes.IoLoadFailed => "reason.load-failed",
         Codes.IoSaveFailed => "reason.save-failed",
+        Codes.IoCompleteRefused => "reason.complete-refused",
         Codes.IoTruncated => "reason.truncated",
         Codes.IoBackendVersion => "reason.backend-version",
         Codes.IoOldFileKept => "reason.old-file-kept",

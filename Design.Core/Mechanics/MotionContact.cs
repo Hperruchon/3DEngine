@@ -224,6 +224,12 @@ internal sealed class MotionContact
     // How the moving bodies of a held machine are away from the floor. Null: there is no floor, or MotionGround has its line.
     public ResultLine? Floor => floor?.Line(fault);
 
+    // A held machine that comes to the floor gets the motion on the floor (MotionGround).
+    public bool IsAtFloor => fault is null && floor?.IsNear == true;
+
+    // The floor can carry a part of the load of its motors, at the places of the orders.
+    public bool CanLeanOnFloor => fault is not null || floor?.IsTouching == true;
+
     // The word of the check. A place that the check does not read gives no "good", and a contact in a place that it reads is a contact.
     public ResultLine Check(Action<double> tell, CancellationToken stop)
     {

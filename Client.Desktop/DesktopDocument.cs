@@ -39,7 +39,23 @@ internal sealed class DesktopDocument : IDocumentFiles
     // ADR-0072 item 3 (TASK-0222): the files of the application are the names of the document folder.
     public string? Resolve(string name, out string? refusal) => Folder.Resolve(name, out refusal);
 
-    public Task<ErrorDetail?> Open(string path, CancellationToken ct) => Folder.Open(path, ct);
+    // ADR-0826 item 4: a complete project gives a new project file beside it, which then opens as each other file.
+    public async Task<ErrorDetail?> Open(string path, CancellationToken ct)
+    {
+        if (_assets is not Design.Core.Assets.AssetStore store || !CompleteProject.Is(path))
+            return await Folder.Open(path, ct).ConfigureAwait(false);
+        if (Volatile.Read(ref _pending) is { } pending)
+            return InProgress(pending);
+
+        using var backend = new ManifoldGeometryBackend();
+        var target = CompleteProject.Beside(path);
+        if (await CompleteProject.Unpack(path, target, store, (document, assets, token) => DocumentFile.Check(document, backend, hold: true, token, assets), ct).ConfigureAwait(false) is { } error)
+            return error;
+        if (await Folder.Open(target, ct).ConfigureAwait(false) is not { } refused)
+            return null;
+        File.Delete(target);
+        return refused;
+    }
 
     // The path of the file to open after the window closes, or null. NewDocument asks for a new part document.
     public string? RequestedOpen => Volatile.Read(ref _requested);

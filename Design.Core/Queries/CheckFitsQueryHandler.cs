@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Joints;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
@@ -176,7 +177,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         var declared = ContactResults.Pairs(document, [.. parts.Keys]);
-        return token => Rest(jobs, parts, declared, live, twice, token);
+        var open = document.Joints.Where(joint => joint.Value != JointValue.None).Select(joint => CheckInterferenceQueryHandler.Key(joint.ParentBodyId, joint.ChildBodyId)).ToHashSet();
+        return token => Rest(jobs, parts, declared, open, live, twice, token);
     }
 
     // Item 8.6: for each wall of a hole on the axis of the function, the steps that can hide a part behind its facets.
@@ -246,7 +248,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     private static FaceTag Tag(DatumReference face) => new(face.FeatureId, face.Element, face.ItemId);
 
     // ADR-0276 item 4: the part after the section. It reads no Document and no backend.
-    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, List<Guid> live, HashSet<FaceTag> twice, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, HashSet<(Guid, Guid)> open, List<Guid> live, HashSet<FaceTag> twice, CancellationToken ct)
     {
         var (others, contacts) = (new List<FitLine>(), new List<FitContact>());
         var work = 0L;
@@ -258,19 +260,19 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         foreach (var pair in Enumerable.Range(0, jobs.Count).Where(i => jobs[i].Stopped is null).GroupBy(i => CheckInterferenceQueryHandler.Key(jobs[i].BodyA, jobs[i].BodyB)).ToList())
         {
             ct.ThrowIfCancellationRequested();
-            var layers = pair.SelectMany(i => Layers(jobs[i].Fit, lines[i], parts[jobs[i].BodyA].Solid, parts[jobs[i].BodyB].Solid)).ToList();
+            var layers = pair.SelectMany(i => Measured(jobs[i].Fit, lines[i])).SelectMany(one => Layers(one.Fit, one.Line, parts[one.Line.BodyIdA!.Value].Solid, parts[one.Line.BodyIdB!.Value].Solid)).ToList();
             var round = pair.Where(i => rounds[i] is not null).Select(i => rounds[i]!).ToList();
             foreach (var gap in round)
                 gap.Group = round;
             var test = new BodyTest(parts[pair.Key.Item1], parts[pair.Key.Item2], declared.Contains(pair.Key), layers, round, ct);
             foreach (var i in pair.Where(i => lines[i].Verdict == good))
             {
-                if (test.Fault(jobs[i].Fit, lines[i], rounds[i]) is { } fault)
+                if (Measured(jobs[i].Fit, lines[i]).Select(one => test.Fault(one.Fit, one.Line, rounds[i])).FirstOrDefault(found => found is not null) is { } fault)
                     lines[i] = lines[i] with { Verdict = fault.Verdict, Reason = fault.Reason, NotCounted = null, OverlapPlace = fault.OverlapPlace, OverlapVolume = fault.OverlapVolume };
             }
 
             // ADR-0303 item 3: the two bodies also touch or overlap in a place with no function. No line of the pair is good when Shared gives a line.
-            var facts = Facts([.. pair.Select(i => (jobs[i].Fit, lines[i], jobs[i].BodyA == pair.Key.Item1))], round, parts[pair.Key.Item1], parts[pair.Key.Item2]);
+            var facts = Facts([.. pair.SelectMany(i => Measured(jobs[i].Fit, lines[i])).Select(one => (one.Fit, one.Line, one.Line.BodyIdA == pair.Key.Item1))], round, parts[pair.Key.Item1], parts[pair.Key.Item2]);
             if (test.Shared() is { } overlap)
             {
                 if (overlap.Verdict == Verdicts.Token(Verdict.Refused) && pair.All(i => lines[i].OverlapPlace is null))
@@ -285,6 +287,11 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             else
                 others.Add(Unknown(FitReason.WorkLimit) with { BodyIdA = pair.Key.Item1, BodyIdB = pair.Key.Item2 });
             work += test.Work;
+
+            // R-0502: a lid that is open leaves its faces, and this says nothing of the design, good or bad. An overlap stays refused: it is in the place that
+            // the person sees.
+            foreach (var i in pair.Where(i => open.Contains(pair.Key) && (lines[i].Verdict == good || lines[i].Reason is FitReason.TooWide or FitReason.TooTight)))
+                lines[i] = lines[i] with { Verdict = Verdicts.Token(Verdict.NotVerified), Reason = FitReason.JointOpen, TooTightBy = null, TooWideBy = null };
         }
 
         // ADR-0303 item 1: each pair of bodies with no function. A function whose faces are lost leaves its bodies with no function.
@@ -428,11 +435,9 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     private static FitLine Measure(FitRecord fit, Shape bodyA, Shape bodyB, out RoundGap? round)
     {
         round = null;
-        if (fit.Function == FitRecord.LockTurn)
-            return Line(fit, FitReason.TurnNotCalculated);
         var references = Faces(fit);
         var turned = references.Where((face, i) => (i % 2 == 0 ? bodyA : bodyB).IsRound(Tag(face))).Count();
-        if (turned == 2 && references.Count == 2)
+        if (turned == 2 && references.Count == 2 && fit.Function != FitRecord.LockTurn)
         {
             (round, var reason, var distance) = RoundGap.Between(FaceOf(bodyA, Tag(fit.FaceA)), bodyA.Round, FaceOf(bodyB, Tag(fit.FaceB)), bodyB.Round);
             return round is null ? Line(fit, reason!) with { AxisDistance = distance } : OneAxis(fit, round) with { Gap = new MeasuredGap(round.Hole.View.Normal, round.IsHole(bodyA.Solid)) { Round = true } };
@@ -444,12 +449,42 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         var (a, b) = (faces[0], faces[1]);
         if (Look(a, b) is { } look)
             return Line(fit, look);
+        if (fit.Function == FitRecord.LockTurn)
+            return Turn(fit, bodyA, bodyB, a, b);
         if (faces.Count == 2 && fit.Function is not (FitRecord.Rest or FitRecord.NeverTouch))
             return Line(fit, FitReason.NoOppositeFace) with { Opposite = OppositeOf(bodyA, bodyB, a, b) };
 
-        var line = faces.Count == 2 ? OneSide(fit, a, b) : TwoSides(fit, a, b, faces[2], faces[3]);
-        return line.Gap is { } gap ? line with { Gap = gap with { A = [.. faces.Where((_, i) => i % 2 == 0)], B = [.. faces.Where((_, i) => i % 2 == 1)], SolidA = bodyA.Solid, SolidB = bodyB.Solid } } : line;
+        return Placed(faces.Count == 2 ? OneSide(fit, a, b) : TwoSides(fit, a, b, faces[2], faces[3]), faces, bodyA, bodyB);
     }
+
+    private static FitLine Placed(FitLine line, List<FlatGap.Face> faces, Shape bodyA, Shape bodyB)
+        => line.Gap is { } gap ? line with { Gap = gap with { A = [.. faces.Where((_, i) => i % 2 == 0)], B = [.. faces.Where((_, i) => i % 2 == 1)], SolidA = bodyA.Solid, SolidB = bodyB.Solid } } : line;
+
+    // ADR-0311 (row B7.5): each pair of opposite sides is a part in a slot with the range of the function, and the worst pair gives the line.
+    private static FitLine Turn(FitRecord fit, Shape bodyA, Shape bodyB, FlatGap.Face a, FlatGap.Face b)
+    {
+        if (fit is not { Maximum: { } high } || FlatSides.Of(bodyA.Solid, bodyA.IsRound, a, bodyB.Solid, bodyB.IsRound, b) is not { } sides
+            || (fit is { OppositeA: { } c, OppositeB: { } d } && (Tag(c), Tag(d)) != (sides.Pairs[0].OppositeA, sides.Pairs[0].OppositeB)))
+            return Line(fit, FitReason.TurnNotCalculated);
+        var pairs = new List<(FitRecord Fit, FitLine Line)>();
+        foreach (var pair in sides.Pairs)
+        {
+            var own = fit with { FaceA = Reference(pair.A), FaceB = Reference(pair.B), OppositeA = Reference(pair.OppositeA), OppositeB = Reference(pair.OppositeB) };
+            List<FlatGap.Face> faces = [FaceOf(bodyA.Solid, pair.A), FaceOf(bodyB.Solid, pair.B), FaceOf(bodyA.Solid, pair.OppositeA), FaceOf(bodyB.Solid, pair.OppositeB)];
+            pairs.Add((own, Placed(TwoSides(own, faces[0], faces[1], faces[2], faces[3]), faces, bodyA, bodyB)));
+        }
+
+        var worst = Verdicts.Worst([.. pairs.Select(pair => Verdicts.Of(pair.Line.Verdict))]);
+        if (worst == Verdict.Good && !sides.Locks(pairs.Select(pair => pair.Line.Size!.Value - pair.Line.TotalGap!.Value + high)))
+            return Line(fit, FitReason.TurnNotCalculated);
+        // An overlap comes before a gap that is too wide: an open joint takes the word of the gap away, and never the one of the overlap.
+        var found = pairs.Where(pair => pair.Line.Verdict == Verdicts.Token(worst)).ToList();
+        return (found.Find(pair => pair.Line.Reason == FitReason.Overlap).Line ?? found[0].Line) with { Pairs = pairs, Sides = sides };
+    }
+
+    // The faces that a line measured: those of the function, or each pair of sides of "lock-turn".
+    private static IEnumerable<(FitRecord Fit, FitLine Line)> Measured(FitRecord fit, FitLine line)
+        => line.Pairs is { } pairs ? pairs.Select(pair => (pair.Fit, pair.Line with { BodyIdA = line.BodyIdA, BodyIdB = line.BodyIdB })) : [(fit, line)];
 
     private static RoundFace? FaceOf(Shape body, FaceTag tag) => RoundFace.Of(body.Solid, tag, body.Curves.GetValueOrDefault(tag));
 
@@ -579,6 +614,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 FitRecord.TurnFine or FitRecord.TurnWide => "the turn",
                 FitRecord.DropIn => "the way in",
                 FitRecord.NeverTouch => "the movement",
+                FitRecord.LockTurn => "the corners",
                 _ => null,
             },
         };

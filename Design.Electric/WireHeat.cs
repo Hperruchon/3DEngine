@@ -77,7 +77,7 @@ public static class WireHeat
     }
 
     // The diameter of the smallest circle around N equal circles, for a circle of 1.
-    private static double? BundleFactor(int together) => together switch
+    internal static double? BundleFactor(int together) => together switch
     {
         1 => 1,
         2 => 2,

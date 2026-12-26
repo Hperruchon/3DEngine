@@ -1,13 +1,13 @@
 ---
 id: 0821
 title: One run of a machine on its floor gives its numbers, and never the word "good"
-status: Accepted
+status: Amended
 topic: Calculation, queries
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0829']
 enforced-by: Design.Tests/Mechanics/CheckMotionGroundTests.cs
 notes: Row S7.18, TASK-1652. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---
@@ -56,3 +56,4 @@ Next: S7.19 adds the 60 runs, the stops, the losses, the springs and the words "
 ## History
 
 - 2026-12-26 · TASK-1652 · Written.
+- 2026-12-26 · TASK-1662 · Items 2 and 4: a held machine can touch the floor, and 60 runs can refuse a machine that falls (ADR-0829).

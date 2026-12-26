@@ -13,6 +13,9 @@ internal sealed class WiringProject(DocumentSession? opened = null)
 {
     public DocumentSession Session { get; } = opened ?? new(DesignHosting.CreateDefault(new InProcessMeshBackend()));
 
+    // The same project with the kernel that moves and cuts bodies.
+    public static WiringProject WithRealBodies() => new(new(DesignHosting.CreateDefault(new Design.Geometry.Manifold.ManifoldGeometryBackend())));
+
     // Two pins that touch.
     public Task<Guid> Plug(Guid a, string pinA, Guid b, string pinB) => Applied(new ConnectPinsCommand { ComponentA = a, PinA = pinA, ComponentB = b, PinB = pinB, Carrier = "plug" });
 

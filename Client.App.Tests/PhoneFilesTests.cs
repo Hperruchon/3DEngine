@@ -35,9 +35,8 @@ public sealed class PhoneFilesTests : IDisposable
 
     private PhoneFiles Files() => new(
         Private,
-        (address, maximum) => _store.TryGetValue(address, out var content)
-            ? content.Length > maximum ? (null, "too large") : (content, null)
-            : (null, "no such file"),
+        Assets,
+        Read,
         (address, content) =>
         {
             _writes++;
@@ -45,11 +44,23 @@ public sealed class PhoneFilesTests : IDisposable
                 _store[address] = _writeFails is null ? content : content[..Math.Min(_stops!.Value, content.Length)];
             return _writeFails;
         },
-        async (path, ct) =>
+        async (path, assets, ct) =>
         {
             using var backend = new ManifoldGeometryBackend();
-            return await DocumentFile.Check(path, backend, hold: true, ct);
+            return await DocumentFile.Check(path, backend, hold: true, ct, assets);
         });
+
+    private Design.Core.Assets.AssetStore Assets => new(Path.Combine(_folder, "assets"));
+
+    private string? Read(string address, Stream to, long maximum)
+    {
+        if (!_store.TryGetValue(address, out var content))
+            return "no such file";
+        if (content.Length > maximum)
+            return "too large";
+        to.Write(content);
+        return null;
+    }
 
     // A project file of one box, made on the desktop path, as its bytes.
     private byte[] Project(double width)
@@ -192,6 +203,29 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Empty(Directory.EnumerateFiles(Private));
     }
 
+    // ADR-0826 item 4 (row B11.21): a complete project opens on the phone as work with no origin, so nothing writes over the ZIP file.
+    [Fact]
+    public async Task A_Complete_Project_Opens_With_Its_Stl_File_And_The_Zip_Stays()
+    {
+        var (zip, asset) = await CompleteProjectFilesTests.Made(_folder);
+        _store[Origin] = zip;
+        var files = Files();
+
+        _store[Other] = [.. zip[..^1], 1];
+        Assert.Equal(DiagnosticCodes.IoCompleteRefused, (await files.Open(Other, CancellationToken.None))?.Code);
+        Assert.Empty(Directory.EnumerateFiles(Private));
+        Assert.False(Directory.Exists(Assets.Folder));
+
+        Assert.Null(await files.Open(Origin, CancellationToken.None));
+        Assert.True(files.TakeRequestedNew());
+        var open = files.TakeOpen();
+        Assert.Equal((null, true), (open!.Origin, open.Kept));
+        Assert.Equal([open.Path], Directory.EnumerateFiles(Private));
+        Assert.NotNull((await Assets.Read(asset)).Content);
+        Assert.Equal(zip, _store[Origin]);
+        Assert.Equal(0, _writes);
+    }
+
     // ADR-0205 item 2: "Save as..." of a new part moves its journal from the unsaved folder to a working file and writes it
     // to the content address. "Save" then writes each later change to the same address, and the last save wins (item 5).
     [Fact]
@@ -290,11 +324,11 @@ public sealed class PhoneFilesTests : IDisposable
     [Fact]
     public void A_Write_That_Leaves_Another_Content_Is_Not_Saved()
     {
-        var files = new PhoneFiles(Private, (address, _) => (_store.GetValueOrDefault(address), null), (address, content) =>
+        var files = new PhoneFiles(Private, Assets, Read, (address, content) =>
         {
             _store[address] = [.. content, 0];
             return null;
-        }, (_, _) => Task.FromResult<ErrorDetail?>(null));
+        }, (_, _, _) => Task.FromResult<ErrorDetail?>(null));
         using var host = Begin(files);
         Change(host);
 
@@ -506,11 +540,11 @@ public sealed class PhoneFilesTests : IDisposable
     public async Task An_End_In_The_Middle_Of_A_Write_Is_In_The_Record_Before_It()
     {
         _store[Origin] = Project(4);
-        var ends = new PhoneFiles(Private, (address, _) => (_store.GetValueOrDefault(address), null), (address, _) =>
+        var ends = new PhoneFiles(Private, Assets, Read, (address, _) =>
         {
             _store[address] = [];
             throw new OperationCanceledException();
-        }, (_, _) => Task.FromResult<ErrorDetail?>(null));
+        }, (_, _, _) => Task.FromResult<ErrorDetail?>(null));
         var host = await Opened(ends);
         _store[Origin] = Project(9);
         Assert.Throws<OperationCanceledException>(() => ends.Save(host.Session));

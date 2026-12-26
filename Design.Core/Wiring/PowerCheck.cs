@@ -12,8 +12,8 @@ internal sealed record SolvedIsland(PowerIsland Island, Func<Judged, Judged> Cap
 internal sealed class PowerCheck
 {
     // What a wire touches: the plastic of a print, for a long time and at the most. A wire with a weaker insulation has its own limit.
-    private const double PrintKeeps = 54;
-    private const double PrintBends = 57;
+    private const double PrintKeeps = ClosedBoxHeat.PlaKeeps;
+    private const double PrintBends = ClosedBoxHeat.PlaBends;
 
     private readonly ElectricNets _nets;
     private readonly PowerParts _parts;

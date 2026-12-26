@@ -6,6 +6,8 @@ using Design.Core.Commands;
 using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Design.Mechanics;
 using Design.Values;
 using Xunit.Abstractions;
 
@@ -190,16 +192,85 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
         Assert.EndsWith("it needs up to 1.0784 N.m, and another line can change this", Line(await Check(thin, post), "the hold of a joint").Reason, StringComparison.Ordinal);
     }
 
-    // The mass centre is 40 mm below the centre of the ball and 1 mm beside it: the body turns by atan(1/40) and stays. Over the centre of the ball, it falls.
+    // The mass centre is 30 mm below the centre of the ball and 1 mm beside it: the body turns by atan(1/30) and stays. Over the centre of the ball, it falls.
+    // The wide body is 2 mm over the floor: it turns by atan(2/31), 3.7 degrees, and its own edge stops it.
     [Theory]
-    [InlineData(40, 50, Verdict.Depends, "It depends: it can roll on its round face")]
-    [InlineData(-10, 5, Verdict.Refused, "It falls: ")]
-    public async Task A_Ball_With_A_Low_Mass_Centre_Rolls_Back(double centre, double radius, Verdict word, string start)
+    [InlineData(30, 50, 10, Verdict.Depends, "It depends: it can roll on its round face")]
+    [InlineData(-10, 5, 10, Verdict.Refused, "It falls: ")]
+    [InlineData(-7, 5, 30, Verdict.Depends, "It depends: ")]
+    public async Task A_Ball_With_A_Low_Mass_Centre_Rolls_Back(double centre, double radius, int half, Verdict word, string start)
     {
         var project = await Floor();
-        var body = await Box(project, (-10, -10, radius - centre - 10), (20, 20, 20));
+        var body = await Box(project, (-half, -half, radius - centre - 10), (2 * half, 2 * half, 20));
         await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "ball", CentreX = 1, CentreY = 0, CentreZ = centre, Radius = radius, Surface = "pla" });
         Says(await Check(project, body), word, start);
+    }
+
+    // R-0703. The box of one wheel of radius 50 goes to the height low over the floor. Nearer than 1 mm, nobody can say that only the wheel touches. A box of 14 x 99 is inside the wheel:
+    // half of its diagonal is 49.99 mm. It is wider than a wheel of 4 mm. On the slope of 10 degrees, the wheel is alone, and the low corner of its box is (low + 0.7713) cos 10 - 20 sin 10 over the floor: 0.73 mm and 1.23 mm.
+    [Theory]
+    [InlineData(-20, 20, 10, 0, Verdict.NotVerified, "Not known: " + StanceCheck.FacesInTheWay)]
+    [InlineData(0.5, 20, 10, 0, Verdict.NotVerified, "Not known: " + StanceCheck.FacesInTheWay)]
+    [InlineData(0.5, 14, 4, 0, Verdict.NotVerified, "Not known: " + StanceCheck.FacesInTheWay)]
+    [InlineData(0.5, 14, 10, 0, Verdict.Good, "It stands: ")]
+    [InlineData(2, 40, 10, 0, Verdict.Good, "It stands: ")]
+    [InlineData(3.5, 40, 10, 10, Verdict.NotVerified, "Not known: " + StanceCheck.FacesInTheWay)]
+    [InlineData(4, 40, 10, 10, Verdict.Depends, "It depends: ")]
+    public async Task The_Faces_Beside_A_Given_Wheel_Count(double low, int wide, double width, double slope, Verdict word, string start)
+    {
+        var project = await Floor(slope, height: 50 - 50 / Math.Cos(slope * Degree));
+        async Task<Guid> Wheel(double x, double y, double from, int size, double width)
+        {
+            var wheel = await project.Box((x - size / 2, y - 5, from), (size, 10, (int)(100 - 2 * from)), "10");
+            await project.Do(new SetContactShapeCommand { BodyId = wheel, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 0, AxisY = 1, AxisZ = 0, Radius = 50, Width = width, Surface = "pla" });
+            return wheel;
+        }
+        var last = await Wheel(slope == 0 ? 40 : 0, slope == 0 ? 30 : 0, low, wide, width);
+        if (slope == 0)
+        {
+            var frame = await Box(project, (-10, -10, 40), (20, 20, 20));
+            foreach (var wheel in new[] { last, await Wheel(-40, -30, 45, 10, 10), await Wheel(40, -30, 45, 10, 10), await Wheel(-40, 30, 45, 10, 10) })
+                await project.Join(JointRecord.Fixed, frame, "+x", wheel);
+        }
+        var answer = await Check(project, last);
+        Says(answer, word, start);
+        if (word == Verdict.NotVerified)
+            Assert.Contains(last.ToString(), Line(answer, StanceCheck.FacesInTheWay).Name, StringComparison.Ordinal);
+    }
+
+    // A wheel with a hole in its tread: the round face is cut, and the whole wheel is around it.
+    [Fact]
+    public async Task A_Cut_Round_Face_Is_Inside_Its_Given_Wheel()
+    {
+        var project = new MachineReaderTests.Project(own: new ManifoldGeometryBackend());
+        var lies = new UnitQuaternion(Math.Sqrt(0.5), Math.Sqrt(0.5), 0, 0);
+        async Task<Guid> Lying(Guid body)
+            => await project.Do(new PlaceBodyCommand { BodyId = body, Qw = lies.W, Qx = lies.X, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 0 }) is var moved && moved != Guid.Empty ? moved : body;
+        var hole = await Lying(await project.Do(new CreateCylinderCommand { Radius = 3, Height = 100 }));
+        var body = await Lying(await project.Do(new SubtractCommand { MinuendBodyId = await project.Do(new CreateCylinderCommand { Radius = 20, Height = 20 }), SubtrahendBodyId = hole }));
+        await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, Radius = 20, AxisX = 0, AxisY = 0, AxisZ = 1, Width = 20, Surface = "pla" });
+        var beside = await project.Session.Read((document, _) => FacesBeside.Of(SectionView.Live(document), new ManifoldGeometryBackend(), document.Bodies.Single(one => one.Handle.Id == body)));
+        Assert.Null(beside!.Word);
+        Assert.All(beside.Places!, place => Assert.True(place.Lowest(new(0, 0, 1)) > -0.0101, "only the wall of the hole is beside"));
+    }
+
+    // Three feet with 3 mm around the mass centre, and one foot is 0.01 mm high. The first one is under a bar of 400 mm, 1.1 mm over the floor: it can touch when the machine rocks.
+    [Theory]
+    [InlineData(400, Verdict.Depends)]
+    [InlineData(4, Verdict.Good)]
+    public async Task Feet_With_An_Error_Can_Rock_Onto_The_Faces_Beside(int length, Verdict word)
+    {
+        var project = await Floor();
+        var bodies = new List<Guid>();
+        foreach (var (x, y, size, low, error) in new[] { (0.0, -6.0, length, 1.1, 0.0), (-8, 3, 4, 5, 0), (8, 3, 4, 5, 0.01) })
+        {
+            var body = await project.Box((x - size / 2, y - 2, low), (size, 4, 4), "100");
+            await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "ball", CentreX = 0, CentreY = 0, CentreZ = 3 + error - low, Radius = 5, Surface = "pla" });
+            bodies.Add(body);
+        }
+        foreach (var other in bodies.Skip(1))
+            await project.Join(JointRecord.Fixed, bodies[0], "+x", other);
+        Assert.Equal(word, (await Check(project, bodies[0])).Verdict);
     }
 
     // Four wheels with their axes along y. The machine rolls along x only, so a heavy box at the side makes it fall over the edges of the wheels.
@@ -264,13 +335,15 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
         Says(await Check(project, body), Verdict.NotVerified, $"Not known: {StanceCheck.InTheFloor}: the lowest place is 0.5 mm deep");
 
         // A wheel alone rolls, and a body beside it can hold it.
-        await project.Do(new SetFloorCommand { Height = 1, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" });
-        await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 0, AxisY = 1, AxisZ = 0, Radius = 10, Width = 5, Surface = "pla" });
+        await project.Do(new SetFloorCommand { Height = -4, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" });
+        await project.Do(new SetContactShapeCommand { BodyId = body, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 0, AxisY = 1, AxisZ = 0, Radius = 15, Width = 5, Surface = "pla" });
         Says(await Check(project, body), Verdict.Depends, "It depends: it touches the floor on one line");
         var wall = await Box(project, (20.5, 0, 1), (20, 20, 20), "100");
         var beside = await Check(project, body);
         Says(beside, Verdict.NotVerified, "Not known: " + StanceCheck.Neighbour);
         Assert.Contains(wall.ToString(), Line(beside, StanceCheck.Neighbour).Name, StringComparison.Ordinal);
+
+        await project.Do(new SetFloorCommand { Height = 1, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" });
 
         // A machine that falls when it is alone, with a body near its heavy end that can hold it.
         var foot = await Box(project, (400, 0, 1), (20, 20, 20));

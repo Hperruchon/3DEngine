@@ -37,10 +37,12 @@ internal sealed class TrueRoundSpace
         for (var i = 0; i < corners.Count; i++)
         {
             var (from, to) = (corners[i], corners[(i + 1) % corners.Count]);
-            foreach (var wall in beside.Where(wall => Above(wall, from) >= -Touch && Above(wall, to) >= -Touch))
+            // Only a polygon whose plane has the edge covers it. A face of the same name can be on another parallel plane.
+            var onEdge = beside.Where(wall => Above(wall, from) >= -Touch && Above(wall, to) >= -Touch).ToList();
+            foreach (var wall in onEdge)
             {
                 // The drawing can cut one flat face in more than one polygon.
-                var parts = beside.Where(other => other.Tag == wall.Tag && other.Normal.Dot(wall.Normal) > 1 - 1e-12).Select(other => Within(other, from, to));
+                var parts = onEdge.Where(other => other.Tag == wall.Tag && other.Normal.Dot(wall.Normal) > 1 - 1e-12).Select(other => Within(other, from, to));
                 if (Covers(parts, to.Less(from)))
                     Add(wall.Normal, wall.Pieces[0][0], -FitTable.OnLimit);
             }

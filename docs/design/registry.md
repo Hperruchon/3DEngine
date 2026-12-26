@@ -431,6 +431,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetMaking` | the making record of each body, with its values in effect | B2.1 |
 | `GetStrengthChecks`, `CheckCatch` | saved questions; resistance A8 | B5.6 |
 | `CheckMaking` | bodyIds?, processId?. Lines of the making: gap, layers, plate, walls. One query from milestone 7 to 15 | B7.2; families at B15.3 |
+| `GetMeasuredErrors` | processId, slots?, tongues?, size?, calliper?. The commands that write the errors of a process from measured parts, or the measuring piece (ADR-0827) | B7.9 |
 | `GetCage`, `GetUnfreedZones` | forme-libre §8. The second one gives the zones that keep their original faces | B9.3, B9.4 |
 | `GetHardware` | hardware and old screws together | B11.4 |
 | `GetFastenings` | fixings with their pieces | B11.6 |
@@ -451,13 +452,14 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetMotionConditions`, `GetMotionTrials` | the records; a trial whose key has no result is « périmé ». The battery stays in `ElectricConditionsRecord` | S6.1 |
 | `GetRequiredEffort` | the effort for a wanted motion. No query of its own: the lines of `CheckMotion` give it (ADR-0815) | — |
 | `GetMotionResult` | reads a saved result, with `stale` | S3.9 |
-| `CheckMotion` | one motion. A machine that no body holds uses the ground solver when the project has a floor (ADR-0821) | S3.6; floor S7.18; 60 runs S7.19 |
+| `CheckMotion` | one motion. A machine that no body holds uses the ground solver when the project has a floor, and a held one when it touches the floor (ADR-0821, ADR-0829) | S3.6; floor S7.18; 60 runs S7.19; rest S7.20 |
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the machine of one body, at rest on the floor: the first line has the word, the limit and the reason (ADR-0818) | S7.12 |
 | `GetComponents` | components with their sheets, their living bodies and their motors. No word before S5.6 | S5.5 |
 | `GetComponentBodySteps` | the commands that give an electric part its body, from the list `shape` of its sheet or with a living body (ADR-0409) | S5.11 |
 | `GetElectricNets`, `CheckElectric` | electronique §2. The first one gives the nets, the conditions and the pin orders | S5.6 |
-| `CheckPlugAccess` | room for the plug and the hand | S5.12 |
+| `CheckPlugAccess` | the straight way of a mounted plug, and a round hole for the plug and its wires (ADR-0828) | S5.12 |
+| `CheckBoxHeat` | the air in a closed box of PLA from its walls and its watts (ADR-0828) | S5.12 |
 | `GetWirePaths` | paths with length and bends | S5.13 |
 | `GetWiringSteps` | pictures of the wiring | S5.16 |
 | `CheckWireMotion` | a wire through a joint | S6.3 |
@@ -542,6 +544,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `DATA` | `E-DATA-NOT-FOUND`, `E-DATA-IN-USE`, `E-DATA-ID-IN-USE`, `E-DATA-VALUE-INVALID`, `E-DATA-SHEET-INVALID`, `E-DATA-SHEET-TOO-LARGE` | B2.1 |
 | `MAKING` | `E-MAKING-BODY-NOT-FOUND` (B2.1), `E-MAKING-DOWN-INVALID` (B7.1), `E-MAKING-GRAIN-INVALID` (B15.7), `E-MAKING-MASS-INVALID` (S3.1) | see cell |
 | `STRENGTH` | `E-STRENGTH-INVALID`, `E-STRENGTH-NOT-FOUND`, `E-STRENGTH-ID-IN-USE` (B5.6), `W-STRENGTH-MEMORY` (S8.9) | see cell |
+| `IO` [REPO] | `E-IO-COMPLETE-REFUSED` | B11.21 |
 | `GEOM` [REPO] | `W-GEOM-OPERAND-FAULTED` | P0.501 |
 | `REPEAT` | `E-REPEAT-FACE-NOT-FOUND`, `E-REPEAT-FACE-CURVED`, `E-REPEAT-VALUE-INVALID`, `E-REPEAT-NO-ROOM`, `E-REPEAT-TOO-MANY`, `E-REPEAT-NOT-WHOLE`, `E-REPEAT-NOT-FOUND`, `E-REPEAT-ID-IN-USE`, `W-REPEAT-CUT` | B6.2, B6.3 |
 | `MIRROR` | `E-MIRROR-PLANE`, `E-MIRROR-EMPTY`, `E-MIRROR-APART` | B6.6 |
@@ -859,7 +862,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | linked parts M1, M2, M3 to M9 | S1.1, S1.0, S2.1 to S2.7 |
 | linked parts M10 to M16, M17, M18, M19, M20, M21 | S3.1 to S3.7, S3.9, S3.10, S3.12, S4.3, S4.4 |
 | ground S0 to S4 | S7.0 to S7.4 |
-| ground S10a, S6, S5a, S5b, S7, S8, S9, S10b, S11 to S15 | S7.5 to S7.12, S7.18 and S7.19, then S7.13 to S7.17 |
+| ground S10a, S6, S5a, S5b, S7, S8, S9, S10b, S11 to S15 | S7.5 to S7.12, S7.18 to S7.20, then S7.13 to S7.17 |
 | strength S20, S21, S25, S26 | S1.2, S1.3, S4.1, S4.2 |
 | strength S50 to S62 | S8.1 to S8.13 |
 | EL-01, EL-02, EL-03 to EL-17 | S5.1, S5.0, S5.2 to S5.16 |
@@ -881,7 +884,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | Solid from an asset (door by hash) | B10.1 | B19.3, B19.5 |
 | Quaternion step | S7.2 (`UnitQuaternion.Turned`) | S11.7 |
 | `DataValue`, data sheets, unit kinds, `MakingRecord` | B2.1 | B5.4, S3.1, S3.2, S5.5, S7.5, S9.3, B7.1, B11.2 |
-| Runner, `/runs`, store of results | B2.2 | B5.6, S3.5, S3.6, S7.18, S7.19, S8.10, B11.9 |
+| Runner, `/runs`, store of results | B2.2 | B5.6, S3.5, S3.6, S7.18, S7.19, S7.20, S8.10, B11.9 |
 | Card; Bilan | B2.3; B2.9 | all windows of the two lists |
 | `RemoveFeature` | B3.5 | B4, B5, B6, B10, B11 |
 | `SineCosine` | S1.3, in `Design.Values` | S2.1, S2.3, B15.13 |

@@ -3,12 +3,14 @@ using Design.Values;
 namespace Design.Making;
 
 // Where the error of a size comes from. A class gives how wrong the best and the worst parts are. Limits are the smallest and the largest size of a
-// product that a seller gives. A measured error comes from parts that a person made and measured.
+// product that a seller gives. A measured error comes from parts that a person made and measured. A joined one holds the errors of shorter and of longer
+// parts, so it says where the error is and not where its middle is.
 public enum ErrorKind
 {
     Class,
     Limits,
     Measured,
+    Joined,
 }
 
 // ADR-0613 item 2 (row B7.2, TASK-1221): how much a made size is below or above its drawn size, in mm, for the best parts and for the worst ones.
@@ -31,9 +33,14 @@ public sealed class PartError
     }
 
     // The error from the low side to the high side. The best and the worst part have the same limits.
-    public static PartError OfLimits(double low, double high, ValueState state, bool measured)
+    public static PartError OfLimits(double low, double high, ValueState state, bool measured) => Between(low, high, state, measured ? ErrorKind.Measured : ErrorKind.Limits);
+
+    // ADR-0827 item 4.
+    public static PartError OfJoined(double low, double high, ValueState state) => Between(low, high, state, ErrorKind.Joined);
+
+    private static PartError Between(double low, double high, ValueState state, ErrorKind kind)
     {
         var limits = new LowHigh(low, null, high, state);
-        return new PartError(limits, limits, measured ? ErrorKind.Measured : ErrorKind.Limits);
+        return new PartError(limits, limits, kind);
     }
 }

@@ -117,7 +117,7 @@ public sealed class SessionScreen : IDisposable
     {
         _window = window;
         _document = document;
-        _projects = document is { HasFolder: true } ? new ProjectFiles(host, document, new WindowDialogs(window)) : null;
+        _projects = document is { HasFolder: true } ? new ProjectFiles(host, document, new WindowDialogs(window), assets) : null;
         _assets = assets;
         _device = device;
         _host = host;

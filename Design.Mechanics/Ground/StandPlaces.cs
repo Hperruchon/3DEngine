@@ -27,7 +27,7 @@ public sealed class StandPlaces
     private readonly List<(Vector3D Centre, Vector3D? Axis)> rounds = [];
     private readonly List<(Vector3D From, Vector3D To)> edges = [];
 
-    // others  places of parts whose shape is not known. They are not near the floor, and they say only where the machine can rock to.
+    // others  places of parts that must not touch: the shape is not known, or a ball or a wheel touches in its place. They are over the floor, and the machine can rock onto them.
     public StandPlaces(IReadOnlyList<StandSolid> solids, IReadOnlyList<Vector3D> others, GroundPlane floor)
     {
         up = floor.Normal;
@@ -61,6 +61,8 @@ public sealed class StandPlaces
                 LooksRound ??= i;
         }
         all.AddRange(found.Where(one => one.Point.Radius == 0).Select(one => (one.Point.Centre, one.Gap)));
+        if (solids.Count > 0)
+            found.AddRange(others.Select(place => (0, new GroundPoint("a place over the floor", new(0, solids[0].Part), place, 0, floor, solids[0].Friction, solids[0].Status), GapOf(place))));
         Lowest = all.Select(one => one.Gap).Concat(found.Select(one => one.Gap)).DefaultIfEmpty(double.PositiveInfinity).Min();
 
         var feet = found.Where(one => one.Gap <= Touch).ToList();

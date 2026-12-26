@@ -203,18 +203,15 @@ internal static class PhoneHost
     {
         var files = new PhoneFiles(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "3DEngine", "projects"),
-            (path, maximum) =>
-            {
-                var (content, error, over) = Window.LoadFile(path, maximum);
-                return (content, over ? $"The file has more than {maximum} bytes." : error);
-            },
+            assets,
+            (path, to, maximum) => Window.CopyFile(path, to, maximum).Error,
             Window.WriteFile,
-            async (path, ct) =>
+            async (path, source, ct) =>
             {
                 var backend = create();
                 try
                 {
-                    return await DocumentFile.Check(path, backend, hold: true, ct, assets).ConfigureAwait(false);
+                    return await DocumentFile.Check(path, backend, hold: true, ct, source).ConfigureAwait(false);
                 }
                 finally
                 {
