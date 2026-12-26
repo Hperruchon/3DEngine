@@ -1,0 +1,1788 @@
+{
+  "Version": 46,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "051f8908-454f-4e08-ad67-a56a9d76f7c2"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "fd80c768-61b1-5276-991d-624dbf648732",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": -50,
+        "Dy": 110,
+        "Dz": 110
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+      "Mirror": {
+        "X": 1,
+        "Y": 0,
+        "Z": 0
+      },
+      "GeometryKey": "fd80c768-61b1-5276-991d-624dbf648732"
+    },
+    {
+      "Handle": {
+        "Id": "12852ec7-091d-4b15-80df-628a6ec1ccf8"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 50,
+        "Dy": 110,
+        "Dz": 110
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "12852ec7-091d-4b15-80df-628a6ec1ccf8"
+    },
+    {
+      "Handle": {
+        "Id": "37814b38-05ca-4c87-a453-306542be6fce"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "7dd2d379-396a-4769-af7e-e028f17af2a3",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "37814b38-05ca-4c87-a453-306542be6fce"
+    },
+    {
+      "Handle": {
+        "Id": "433a08a3-c17d-44cb-a528-64480077915f"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 10,
+        "Dy": 110,
+        "Dz": 110
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "433a08a3-c17d-44cb-a528-64480077915f"
+    },
+    {
+      "Handle": {
+        "Id": "49de978d-2d9f-499d-aba1-14aeb7a49083"
+      },
+      "Kind": "Solid",
+      "Name": "lid",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "49de978d-2d9f-499d-aba1-14aeb7a49083"
+    },
+    {
+      "Handle": {
+        "Id": "5612728c-0cd5-4ca9-ba82-f0d876105b41"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": -30,
+        "Dy": 110,
+        "Dz": 110
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "5612728c-0cd5-4ca9-ba82-f0d876105b41"
+    },
+    {
+      "Handle": {
+        "Id": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 10,
+        "Dy": 110,
+        "Dz": 150
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca"
+    },
+    {
+      "Handle": {
+        "Id": "b5d8746b-b506-4ab3-8f91-a0c9c21bed5e"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "701a8a70-6095-4780-9749-3ef0f9e89a16",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "b5d8746b-b506-4ab3-8f91-a0c9c21bed5e"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [
+    {
+      "Id": "3bbe941b-00b7-4837-a673-38cd4d8329f3",
+      "Kind": "pivot",
+      "ParentBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+      "Parent": {
+        "Face": {
+          "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+          "Element": "\u002Bx",
+          "ItemId": null
+        },
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": 10,
+            "Y": 0,
+            "Z": 0
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1
+          },
+          "Normal": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "ChildBodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+      "Child": {
+        "Face": null,
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": -30,
+            "Y": 0,
+            "Z": 0
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": -1
+          },
+          "Normal": {
+            "X": -1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "Value": {
+        "Cos": 1,
+        "Sin": 0,
+        "Distance": 0,
+        "U": 0,
+        "V": 0
+      },
+      "Limits": null,
+      "State": "tight",
+      "Alignment": "opposite",
+      "AsPlaced": true
+    },
+    {
+      "Id": "66a8a493-e83f-45aa-aaf8-5ab1d38c8da4",
+      "Kind": "pivot",
+      "ParentBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+      "Parent": {
+        "Face": {
+          "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+          "Element": "\u002Bz",
+          "ItemId": null
+        },
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": 0,
+            "Y": 0,
+            "Z": 10
+          },
+          "U": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "Normal": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1
+          }
+        }
+      },
+      "ChildBodyId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+      "Child": {
+        "Face": null,
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": 0,
+            "Y": 0,
+            "Z": -30
+          },
+          "U": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": -1,
+            "Z": 0
+          },
+          "Normal": {
+            "X": 0,
+            "Y": 0,
+            "Z": -1
+          }
+        }
+      },
+      "Value": {
+        "Cos": 1,
+        "Sin": 0,
+        "Distance": 0,
+        "U": 0,
+        "V": 0
+      },
+      "Limits": null,
+      "State": "tight",
+      "Alignment": "opposite",
+      "AsPlaced": true
+    },
+    {
+      "Id": "e926725e-0237-49e2-89d7-5e022a5cbfad",
+      "Kind": "slider",
+      "ParentBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+      "Parent": {
+        "Face": {
+          "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+          "Element": "-x",
+          "ItemId": null
+        },
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": -10,
+            "Y": 0,
+            "Z": 0
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": -1
+          },
+          "Normal": {
+            "X": -1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "ChildBodyId": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+      "Child": {
+        "Face": null,
+        "DatumId": null,
+        "Frame": {
+          "Origin": {
+            "X": 30,
+            "Y": 0,
+            "Z": 0
+          },
+          "U": {
+            "X": 0,
+            "Y": 1,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1
+          },
+          "Normal": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          }
+        }
+      },
+      "Value": {
+        "Cos": 1,
+        "Sin": 0,
+        "Distance": 0,
+        "U": 0,
+        "V": 0
+      },
+      "Limits": null,
+      "State": "tight",
+      "Alignment": "opposite",
+      "AsPlaced": true
+    }
+  ],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Fits": [
+    {
+      "Id": "8e34d149-f675-4ad6-bbd4-c84d9cb7ee2d",
+      "Function": "rest",
+      "FaceA": {
+        "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "Element": "\u002By",
+        "ItemId": null
+      },
+      "FaceB": {
+        "FeatureId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+        "Element": "-y",
+        "ItemId": null
+      },
+      "OppositeA": null,
+      "OppositeB": null,
+      "Minimum": null,
+      "Maximum": null,
+      "Source": null
+    }
+  ],
+  "DataSheets": [
+    {
+      "Id": "34b3d89a-0335-4eea-abe8-f4624b364cb4",
+      "Family": "component",
+      "Key": "k-f36ac4152ff54660b5a0ae9439a59044",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "d469260ff2e9cdfb9f0beb6475fb51a1baf8c947a940b4ed9bcd05426e8874e9",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022battery\u0022,\u0022key\u0022:\u0022k-f36ac4152ff54660b5a0ae9439a59044\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022voltsMin\u0022:\u00224\u0022,\u0022voltsMax\u0022:\u00226\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[{\u0022id\u0022:\u0022c\u0022,\u0022pinIds\u0022:[\u0022p\u0022,\u0022m\u0022],\u0022contactOhmMax\u0022:\u00220.02\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "75253163-503c-4e78-9829-f4920f7f8cac",
+      "Family": "component",
+      "Key": "k-206c493a43874835bf17be812c1121ef",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "ade9c2d08c50abea99c2661f6a5edd4c8503674a38c2f49cfcc9617c8aa1103f",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022servo\u0022,\u0022key\u0022:\u0022k-206c493a43874835bf17be812c1121ef\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022freeAmps\u0022,\u0022low\u0022:\u0022240\u0022,\u0022value\u0022:\u0022240\u0022,\u0022high\u0022:\u0022240\u0022,\u0022unit\u0022:\u0022mA\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022freeSpeed\u0022,\u0022low\u0022:\u0022600\u0022,\u0022value\u0022:\u0022600\u0022,\u0022high\u0022:\u0022600\u0022,\u0022unit\u0022:\u0022deg/s\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022ratedTorque\u0022,\u0022low\u0022:\u00220.45\u0022,\u0022value\u0022:\u00220.45\u0022,\u0022high\u0022:\u00220.45\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022stallAmps\u0022,\u0022low\u0022:\u00223.3\u0022,\u0022value\u0022:\u00223.3\u0022,\u0022high\u0022:\u00223.3\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022stallTorque\u0022,\u0022low\u0022:\u00221.41\u0022,\u0022value\u0022:\u00221.41\u0022,\u0022high\u0022:\u00221.41\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+      "Changes": []
+    },
+    {
+      "Id": "82f3ba24-8759-43f9-91d7-14bf12c8a842",
+      "Family": "component",
+      "Key": "k-db95ea514eca47abb6c90824c49ea853",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "87183ebd38b5640eb70c15f01a5911046382b8b3dc62b45c4c6f8ac77520c078",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022servo\u0022,\u0022key\u0022:\u0022k-db95ea514eca47abb6c90824c49ea853\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022stallAmps\u0022,\u0022value\u0022:\u00222\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00226 V\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022freeAmps\u0022,\u0022value\u0022:\u00220.2\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022state\u0022:\u0022supposed\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022voltsMin\u0022:\u00224\u0022,\u0022voltsMax\u0022:\u00226\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "90d8ef4f-e82c-4450-b00e-bd8c9a7714bf",
+      "Family": "component",
+      "Key": "k-439898aef8264fc89a9230db7dcbcd87",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "aa085b82bc29b156ae3d1b291666c9753f4bd22bde1404a4910f2274261b29f3",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022wire\u0022,\u0022key\u0022:\u0022k-439898aef8264fc89a9230db7dcbcd87\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022ohmPerMetre20\u0022,\u0022value\u0022:\u00220.05\u0022,\u0022unit\u0022:\u0022ohm/m\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreMm2\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022unit\u0022:\u0022mm2\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreDiameter\u0022,\u0022value\u0022:\u00221\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022outerDiameter\u0022,\u0022value\u0022:\u00222\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022insulationCelsius\u0022,\u0022value\u0022:\u002290\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "b1d961b1-88e9-4fbf-a47a-a7a3fd366998",
+      "Family": "component",
+      "Key": "k-0a76c96aa1ea46d98cc2fbe47473b451",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "5672f4e02d3221093f7ca0df73355322d02a1b1a94e5f2192c10994ec0d02dc5",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022wire\u0022,\u0022key\u0022:\u0022k-0a76c96aa1ea46d98cc2fbe47473b451\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022ohmPerMetre20\u0022,\u0022value\u0022:\u00220.001\u0022,\u0022unit\u0022:\u0022ohm/m\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreMm2\u0022,\u0022value\u0022:\u002220\u0022,\u0022unit\u0022:\u0022mm2\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreDiameter\u0022,\u0022value\u0022:\u00227\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022outerDiameter\u0022,\u0022value\u0022:\u00227.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022insulationCelsius\u0022,\u0022value\u0022:\u0022200\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+      "Changes": []
+    },
+    {
+      "Id": "e7c068ef-6c60-448b-952d-d509ce2bcd24",
+      "Family": "spring",
+      "Key": "k-459c7f30d9a345b29df366721ab978ee",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "bc2c09b2fbc4718c1b1ca535fe3c5e9f848a546421e3076292b9c332475a418e",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022spring\u0022,\u0022key\u0022:\u0022k-459c7f30d9a345b29df366721ab978ee\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022turnStiffness\u0022,\u0022low\u0022:\u00220.5\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022high\u0022:\u00220.5\u0022,\u0022unit\u0022:\u0022N.m/rad\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+      "Changes": []
+    },
+    {
+      "Id": "fd4b66b8-67ef-4f1a-ad9b-3910c2f09c7b",
+      "Family": "transmission",
+      "Key": "k-380ccbeb8aa54f499a902845e7250779",
+      "Version": 1,
+      "Name": "Test",
+      "Hash": "31021505b0ccf42f7cbbdadeefa28d85f83cd5597db5c3e24f69f1e657b48a5f",
+      "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022transmission\u0022,\u0022key\u0022:\u0022k-380ccbeb8aa54f499a902845e7250779\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022eta\u0022,\u0022low\u0022:\u00220.9\u0022,\u0022value\u0022:\u00220.9\u0022,\u0022high\u0022:\u00220.9\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+      "Changes": []
+    }
+  ],
+  "Motors": [
+    {
+      "Id": "78b875b8-d33c-4d8a-ae7f-c75a6db02d63",
+      "JointId": "3bbe941b-00b7-4837-a673-38cd4d8329f3",
+      "SheetId": "75253163-503c-4e78-9829-f4920f7f8cac",
+      "Reverse": false,
+      "ComponentId": null
+    }
+  ],
+  "Springs": [
+    {
+      "Id": "77c4167f-9e3e-4566-be0e-f47222680865",
+      "SheetId": "e7c068ef-6c60-448b-952d-d509ce2bcd24",
+      "JointId": "66a8a493-e83f-45aa-aaf8-5ab1d38c8da4",
+      "FreePlace": "-725.5"
+    }
+  ],
+  "Transmissions": [
+    {
+      "Id": "91c76fcd-8a17-48e6-aa1f-26bc67f7319b",
+      "SheetId": "fd4b66b8-67ef-4f1a-ad9b-3910c2f09c7b",
+      "DriverJointId": "3bbe941b-00b7-4837-a673-38cd4d8329f3",
+      "DrivenJointId": "66a8a493-e83f-45aa-aaf8-5ab1d38c8da4",
+      "RatioTop": "-20",
+      "RatioBottom": "60",
+      "Lead": null
+    }
+  ],
+  "Motions": [
+    {
+      "Id": "18de8584-37b1-4f97-85af-4811e386523e",
+      "Name": "Walk",
+      "Orders": "[]",
+      "HeldBodyIds": [
+        "433a08a3-c17d-44cb-a528-64480077915f"
+      ],
+      "WeightX": 0,
+      "WeightY": 0,
+      "WeightZ": -1,
+      "AcceptedDelay": null,
+      "AllowedGap": null,
+      "AllowedTurn": null
+    }
+  ],
+  "Floor": {
+    "Height": -12.5,
+    "NormalX": 0,
+    "NormalY": 0,
+    "NormalZ": 1,
+    "Surface": "steel"
+  },
+  "ContactShapes": [
+    {
+      "BodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+      "Kind": "wheel",
+      "Centre": {
+        "X": 1,
+        "Y": 2,
+        "Z": 3
+      },
+      "Axis": {
+        "X": 0,
+        "Y": 1,
+        "Z": 0
+      },
+      "Radius": 20,
+      "Width": 8,
+      "Surface": null,
+      "Geometry": "12852ec7-091d-4b15-80df-628a6ec1ccf8"
+    }
+  ],
+  "Components": [
+    {
+      "Id": "4b0acf9c-12d1-4821-a1a7-221d38285e50",
+      "Name": "Part",
+      "SheetId": "82f3ba24-8759-43f9-91d7-14bf12c8a842",
+      "BodyId": null,
+      "Settings": []
+    },
+    {
+      "Id": "e2a99659-0d37-42d0-82d4-c1b9cfdc9e40",
+      "Name": "Part",
+      "SheetId": "34b3d89a-0335-4eea-abe8-f4624b364cb4",
+      "BodyId": null,
+      "Settings": []
+    }
+  ],
+  "Connections": [
+    {
+      "Id": "1caf7762-c469-40d2-9b45-eee05703401f",
+      "ComponentA": "e2a99659-0d37-42d0-82d4-c1b9cfdc9e40",
+      "PinA": "m",
+      "ComponentB": "4b0acf9c-12d1-4821-a1a7-221d38285e50",
+      "PinB": "m",
+      "Name": null,
+      "Carrier": "wire",
+      "WireSheetId": "b1d961b1-88e9-4fbf-a47a-a7a3fd366998",
+      "CableId": null,
+      "LengthMillimetres": "1",
+      "Color": null
+    },
+    {
+      "Id": "78307258-d661-410e-a4ce-0e6fd68046c0",
+      "ComponentA": "e2a99659-0d37-42d0-82d4-c1b9cfdc9e40",
+      "PinA": "p",
+      "ComponentB": "4b0acf9c-12d1-4821-a1a7-221d38285e50",
+      "PinB": "p",
+      "Name": null,
+      "Carrier": "wire",
+      "WireSheetId": "90d8ef4f-e82c-4450-b00e-bd8c9a7714bf",
+      "CableId": null,
+      "LengthMillimetres": "120",
+      "Color": null
+    }
+  ],
+  "PinOrders": [
+    {
+      "Id": "4e6852a7-3d95-46e0-9ffc-33ec1cfd5a40",
+      "OwnerId": "e2a99659-0d37-42d0-82d4-c1b9cfdc9e40",
+      "ConnectorId": "c",
+      "SheetId": "34b3d89a-0335-4eea-abe8-f4624b364cb4",
+      "Method": "marking",
+      "Date": "2026-12-26",
+      "Note": "Seen"
+    }
+  ],
+  "ElectricConditions": {
+    "Id": "1c426b3f-4272-4597-826b-27fcf1138c22",
+    "AmbientCelsius": "30",
+    "WantedMinutes": "10"
+  },
+  "Makings": [
+    {
+      "BodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+      "MaterialId": null,
+      "Filling": "full",
+      "Mass": {
+        "Key": "mass",
+        "Value": "10",
+        "Low": "10",
+        "High": "10",
+        "Text": null,
+        "Unit": "g",
+        "Condition": null,
+        "State": "measured",
+        "Source": "Written for the test.",
+        "Date": null
+      },
+      "MassGeometry": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+      "ProcessId": null,
+      "Down": null
+    },
+    {
+      "BodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+      "MaterialId": null,
+      "Filling": "full",
+      "Mass": {
+        "Key": "mass",
+        "Value": "10",
+        "Low": "10",
+        "High": "10",
+        "Text": null,
+        "Unit": "g",
+        "Condition": null,
+        "State": "measured",
+        "Source": "Written for the test.",
+        "Date": null
+      },
+      "MassGeometry": "433a08a3-c17d-44cb-a528-64480077915f",
+      "ProcessId": null,
+      "Down": null
+    },
+    {
+      "BodyId": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+      "MaterialId": null,
+      "Filling": "full",
+      "Mass": {
+        "Key": "mass",
+        "Value": "10",
+        "Low": "10",
+        "High": "10",
+        "Text": null,
+        "Unit": "g",
+        "Condition": null,
+        "State": "measured",
+        "Source": "Written for the test.",
+        "Date": null
+      },
+      "MassGeometry": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+      "ProcessId": null,
+      "Down": null
+    },
+    {
+      "BodyId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+      "MaterialId": null,
+      "Filling": "full",
+      "Mass": {
+        "Key": "mass",
+        "Value": "10",
+        "Low": "10",
+        "High": "10",
+        "Text": null,
+        "Unit": "g",
+        "Condition": null,
+        "State": "measured",
+        "Source": "Written for the test.",
+        "Date": null
+      },
+      "MassGeometry": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+      "ProcessId": null,
+      "Down": null
+    }
+  ],
+  "Shapes": {
+    "051f8908-454f-4e08-ad67-a56a9d76f7c2": {
+      "Box": {
+        "MinX": -60,
+        "MinY": 100,
+        "MinZ": 100,
+        "MaxX": -40,
+        "MaxY": 120,
+        "MaxZ": 120
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": -50,
+          "Y": 110,
+          "Z": 110
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "e47dcc31e7c84040fcf4472d9f510c743b093c3cea0810494cb067138ad8c932"
+      }
+    },
+    "12852ec7-091d-4b15-80df-628a6ec1ccf8": {
+      "Box": {
+        "MinX": 40,
+        "MinY": 100,
+        "MinZ": 100,
+        "MaxX": 60,
+        "MaxY": 120,
+        "MaxZ": 120
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": 50,
+          "Y": 110,
+          "Z": 110
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "5f7cbe0edfc2c3153806789277600431ceb1c7f5589f671f6e30ea178c8b5289"
+      }
+    },
+    "37814b38-05ca-4c87-a453-306542be6fce": {
+      "Box": {
+        "MinX": -6,
+        "MinY": -4,
+        "MinZ": -3,
+        "MaxX": 6,
+        "MaxY": 4,
+        "MaxZ": 3
+      },
+      "Mass": {
+        "Volume": 573,
+        "Centre": {
+          "X": -0.029668411867364748,
+          "Y": -0.019197207678883072,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 16,
+        "Hash": "63142b1461534bdcba2a187fe76d7452064a5c5f6504ebdb17dbe58f55df47f3"
+      }
+    },
+    "433a08a3-c17d-44cb-a528-64480077915f": {
+      "Box": {
+        "MinX": 0,
+        "MinY": 100,
+        "MinZ": 100,
+        "MaxX": 20,
+        "MaxY": 120,
+        "MaxZ": 120
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": 10,
+          "Y": 110,
+          "Z": 110
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "b0ae5d2716bd6bf1ab4a41143ea7a888b0e20f3054334b9912e0dc793f5a359f"
+      }
+    },
+    "49de978d-2d9f-499d-aba1-14aeb7a49083": {
+      "Box": {
+        "MinX": -51.6,
+        "MinY": -31.435,
+        "MinZ": 15,
+        "MaxX": 53.2,
+        "MaxY": 31.435,
+        "MaxZ": 17.4
+      },
+      "Mass": {
+        "Volume": 15089.666164190074,
+        "Centre": {
+          "X": 1.2015312669549312,
+          "Y": -5.492758589065462E-18,
+          "Z": 16.191517373637875
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 508,
+        "Hash": "32133b60a35ea335857c09c4e58ce85e7f60af9ce767f230c29c67508a57ac10"
+      }
+    },
+    "5612728c-0cd5-4ca9-ba82-f0d876105b41": {
+      "Box": {
+        "MinX": -40,
+        "MinY": 100,
+        "MinZ": 100,
+        "MaxX": -20,
+        "MaxY": 120,
+        "MaxZ": 120
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": -30,
+          "Y": 110,
+          "Z": 110
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "82cc75f5bae6de6d27d64847f6e688bb58edf70724990f7ca995130d2dc6e8bb"
+      }
+    },
+    "ac3fd3b6-2b17-41d1-9384-c48f501f27ca": {
+      "Box": {
+        "MinX": 0,
+        "MinY": 100,
+        "MinZ": 140,
+        "MaxX": 20,
+        "MaxY": 120,
+        "MaxZ": 160
+      },
+      "Mass": {
+        "Volume": 8000,
+        "Centre": {
+          "X": 10,
+          "Y": 110,
+          "Z": 150
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "5f6b171ba03aa523b19c08a638b8fd780f358c9a03f57cb27846675532ca5dc7"
+      }
+    },
+    "b5d8746b-b506-4ab3-8f91-a0c9c21bed5e": {
+      "Box": {
+        "MinX": -53.2,
+        "MinY": -33.2,
+        "MinZ": -17.4,
+        "MaxX": 53.2,
+        "MaxY": 33.2,
+        "MaxZ": 19.92
+      },
+      "Mass": {
+        "Volume": 52119.696,
+        "Centre": {
+          "X": -0.718896398781758,
+          "Y": 0,
+          "Z": -4.168403419697612
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 92,
+        "Hash": "6389e0b3e31a41bef29bb5e260e1f53570961847be9abc8d3f07c94c0c835985"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "b5d8746b-b506-4ab3-8f91-a0c9c21bed5e",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "701a8a70-6095-4780-9749-3ef0f9e89a16",
+          "Kind": "Box"
+        },
+        "Mirrored": false
+      },
+      {
+        "BodyId": "49de978d-2d9f-499d-aba1-14aeb7a49083",
+        "Kind": "Solid",
+        "Name": "lid",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 10,
+          "Dy": 110,
+          "Dz": 110
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 50,
+          "Dy": 110,
+          "Dz": 110
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 10,
+          "Dy": 110,
+          "Dz": 150
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": -30,
+          "Dy": 110,
+          "Dz": 110
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "37814b38-05ca-4c87-a453-306542be6fce",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "7dd2d379-396a-4769-af7e-e028f17af2a3",
+          "Kind": "Box"
+        },
+        "Mirrored": false
+      },
+      {
+        "BodyId": "051f8908-454f-4e08-ad67-a56a9d76f7c2",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": -50,
+          "Dy": 110,
+          "Dz": 110
+        },
+        "Role": "print",
+        "Source": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+        "Origin": null,
+        "Mirrored": true
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [
+      {
+        "Id": "3bbe941b-00b7-4837-a673-38cd4d8329f3",
+        "Kind": "pivot",
+        "ParentBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "Parent": {
+          "Face": {
+            "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+            "Element": "\u002Bx",
+            "ItemId": null
+          },
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": 10,
+              "Y": 0,
+              "Z": 0
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": 1
+            },
+            "Normal": {
+              "X": 1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "ChildBodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+        "Child": {
+          "Face": null,
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": -30,
+              "Y": 0,
+              "Z": 0
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": -1
+            },
+            "Normal": {
+              "X": -1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "Value": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 0,
+          "U": 0,
+          "V": 0
+        },
+        "Limits": null,
+        "State": "tight",
+        "Alignment": "opposite",
+        "AsPlaced": true
+      },
+      {
+        "Id": "66a8a493-e83f-45aa-aaf8-5ab1d38c8da4",
+        "Kind": "pivot",
+        "ParentBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "Parent": {
+          "Face": {
+            "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+            "Element": "\u002Bz",
+            "ItemId": null
+          },
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": 0,
+              "Y": 0,
+              "Z": 10
+            },
+            "U": {
+              "X": 1,
+              "Y": 0,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "Normal": {
+              "X": 0,
+              "Y": 0,
+              "Z": 1
+            }
+          }
+        },
+        "ChildBodyId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+        "Child": {
+          "Face": null,
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": 0,
+              "Y": 0,
+              "Z": -30
+            },
+            "U": {
+              "X": 1,
+              "Y": 0,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": -1,
+              "Z": 0
+            },
+            "Normal": {
+              "X": 0,
+              "Y": 0,
+              "Z": -1
+            }
+          }
+        },
+        "Value": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 0,
+          "U": 0,
+          "V": 0
+        },
+        "Limits": null,
+        "State": "tight",
+        "Alignment": "opposite",
+        "AsPlaced": true
+      },
+      {
+        "Id": "e926725e-0237-49e2-89d7-5e022a5cbfad",
+        "Kind": "slider",
+        "ParentBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "Parent": {
+          "Face": {
+            "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+            "Element": "-x",
+            "ItemId": null
+          },
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": -10,
+              "Y": 0,
+              "Z": 0
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": -1
+            },
+            "Normal": {
+              "X": -1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "ChildBodyId": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+        "Child": {
+          "Face": null,
+          "DatumId": null,
+          "Frame": {
+            "Origin": {
+              "X": 30,
+              "Y": 0,
+              "Z": 0
+            },
+            "U": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "V": {
+              "X": 0,
+              "Y": 0,
+              "Z": 1
+            },
+            "Normal": {
+              "X": 1,
+              "Y": 0,
+              "Z": 0
+            }
+          }
+        },
+        "Value": {
+          "Cos": 1,
+          "Sin": 0,
+          "Distance": 0,
+          "U": 0,
+          "V": 0
+        },
+        "Limits": null,
+        "State": "tight",
+        "Alignment": "opposite",
+        "AsPlaced": true
+      }
+    ],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": [
+      {
+        "Fit": {
+          "Id": "8e34d149-f675-4ad6-bbd4-c84d9cb7ee2d",
+          "Function": "rest",
+          "FaceA": {
+            "FeatureId": "433a08a3-c17d-44cb-a528-64480077915f",
+            "Element": "\u002By",
+            "ItemId": null
+          },
+          "FaceB": {
+            "FeatureId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+            "Element": "-y",
+            "ItemId": null
+          },
+          "OppositeA": null,
+          "OppositeB": null,
+          "Minimum": null,
+          "Maximum": null,
+          "Source": null
+        },
+        "FitClass": null
+      }
+    ]
+  },
+  "DataSheetAnswers": {
+    "Sheets": [
+      {
+        "Sheet": {
+          "Id": "75253163-503c-4e78-9829-f4920f7f8cac",
+          "Family": "component",
+          "Key": "k-206c493a43874835bf17be812c1121ef",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "ade9c2d08c50abea99c2661f6a5edd4c8503674a38c2f49cfcc9617c8aa1103f",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022servo\u0022,\u0022key\u0022:\u0022k-206c493a43874835bf17be812c1121ef\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022freeAmps\u0022,\u0022low\u0022:\u0022240\u0022,\u0022value\u0022:\u0022240\u0022,\u0022high\u0022:\u0022240\u0022,\u0022unit\u0022:\u0022mA\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022freeSpeed\u0022,\u0022low\u0022:\u0022600\u0022,\u0022value\u0022:\u0022600\u0022,\u0022high\u0022:\u0022600\u0022,\u0022unit\u0022:\u0022deg/s\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022ratedTorque\u0022,\u0022low\u0022:\u00220.45\u0022,\u0022value\u0022:\u00220.45\u0022,\u0022high\u0022:\u00220.45\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022stallAmps\u0022,\u0022low\u0022:\u00223.3\u0022,\u0022value\u0022:\u00223.3\u0022,\u0022high\u0022:\u00223.3\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022},{\u0022key\u0022:\u0022stallTorque\u0022,\u0022low\u0022:\u00221.41\u0022,\u0022value\u0022:\u00221.41\u0022,\u0022high\u0022:\u00221.41\u0022,\u0022unit\u0022:\u0022N.m\u0022,\u0022condition\u0022:\u00227.4 V\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "freeAmps",
+            "Value": "240",
+            "Low": "240",
+            "High": "240",
+            "Text": null,
+            "Unit": "mA",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "freeSpeed",
+            "Value": "600",
+            "Low": "600",
+            "High": "600",
+            "Text": null,
+            "Unit": "deg/s",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "ratedTorque",
+            "Value": "0.45",
+            "Low": "0.45",
+            "High": "0.45",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "stallAmps",
+            "Value": "3.3",
+            "Low": "3.3",
+            "High": "3.3",
+            "Text": null,
+            "Unit": "A",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          },
+          {
+            "Key": "stallTorque",
+            "Value": "1.41",
+            "Low": "1.41",
+            "High": "1.41",
+            "Text": null,
+            "Unit": "N.m",
+            "Condition": "7.4 V",
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "e7c068ef-6c60-448b-952d-d509ce2bcd24",
+          "Family": "spring",
+          "Key": "k-459c7f30d9a345b29df366721ab978ee",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "bc2c09b2fbc4718c1b1ca535fe3c5e9f848a546421e3076292b9c332475a418e",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022spring\u0022,\u0022key\u0022:\u0022k-459c7f30d9a345b29df366721ab978ee\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022turnStiffness\u0022,\u0022low\u0022:\u00220.5\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022high\u0022:\u00220.5\u0022,\u0022unit\u0022:\u0022N.m/rad\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "turnStiffness",
+            "Value": "0.5",
+            "Low": "0.5",
+            "High": "0.5",
+            "Text": null,
+            "Unit": "N.m/rad",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "fd4b66b8-67ef-4f1a-ad9b-3910c2f09c7b",
+          "Family": "transmission",
+          "Key": "k-380ccbeb8aa54f499a902845e7250779",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "31021505b0ccf42f7cbbdadeefa28d85f83cd5597db5c3e24f69f1e657b48a5f",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022transmission\u0022,\u0022key\u0022:\u0022k-380ccbeb8aa54f499a902845e7250779\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022reference\u0022:\u0022ST-3215-C046\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022eta\u0022,\u0022low\u0022:\u00220.9\u0022,\u0022value\u0022:\u00220.9\u0022,\u0022high\u0022:\u00220.9\u0022,\u0022unit\u0022:\u00221\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Written for the test.\u0022}]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "eta",
+            "Value": "0.9",
+            "Low": "0.9",
+            "High": "0.9",
+            "Text": null,
+            "Unit": "1",
+            "Condition": null,
+            "State": "sheet",
+            "Source": "Written for the test.",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "34b3d89a-0335-4eea-abe8-f4624b364cb4",
+          "Family": "component",
+          "Key": "k-f36ac4152ff54660b5a0ae9439a59044",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "d469260ff2e9cdfb9f0beb6475fb51a1baf8c947a940b4ed9bcd05426e8874e9",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022battery\u0022,\u0022key\u0022:\u0022k-f36ac4152ff54660b5a0ae9439a59044\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022voltsMin\u0022:\u00224\u0022,\u0022voltsMax\u0022:\u00226\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[{\u0022id\u0022:\u0022c\u0022,\u0022pinIds\u0022:[\u0022p\u0022,\u0022m\u0022],\u0022contactOhmMax\u0022:\u00220.02\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": []
+      },
+      {
+        "Sheet": {
+          "Id": "82f3ba24-8759-43f9-91d7-14bf12c8a842",
+          "Family": "component",
+          "Key": "k-db95ea514eca47abb6c90824c49ea853",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "87183ebd38b5640eb70c15f01a5911046382b8b3dc62b45c4c6f8ac77520c078",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022servo\u0022,\u0022key\u0022:\u0022k-db95ea514eca47abb6c90824c49ea853\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022stallAmps\u0022,\u0022value\u0022:\u00222\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022condition\u0022:\u00226 V\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022freeAmps\u0022,\u0022value\u0022:\u00220.2\u0022,\u0022unit\u0022:\u0022A\u0022,\u0022state\u0022:\u0022supposed\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[{\u0022id\u0022:\u0022p\u0022,\u0022role\u0022:\u0022plus\u0022,\u0022voltsMin\u0022:\u00224\u0022,\u0022voltsMax\u0022:\u00226\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022id\u0022:\u0022m\u0022,\u0022role\u0022:\u0022minus\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "freeAmps",
+            "Value": "0.2",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "A",
+            "Condition": null,
+            "State": "supposed",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "stallAmps",
+            "Value": "2",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "A",
+            "Condition": "6 V",
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "b1d961b1-88e9-4fbf-a47a-a7a3fd366998",
+          "Family": "component",
+          "Key": "k-0a76c96aa1ea46d98cc2fbe47473b451",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "5672f4e02d3221093f7ca0df73355322d02a1b1a94e5f2192c10994ec0d02dc5",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022wire\u0022,\u0022key\u0022:\u0022k-0a76c96aa1ea46d98cc2fbe47473b451\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022ohmPerMetre20\u0022,\u0022value\u0022:\u00220.001\u0022,\u0022unit\u0022:\u0022ohm/m\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreMm2\u0022,\u0022value\u0022:\u002220\u0022,\u0022unit\u0022:\u0022mm2\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreDiameter\u0022,\u0022value\u0022:\u00227\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022outerDiameter\u0022,\u0022value\u0022:\u00227.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022insulationCelsius\u0022,\u0022value\u0022:\u0022200\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "coreDiameter",
+            "Value": "7",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "coreMm2",
+            "Value": "20",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm2",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "insulationCelsius",
+            "Value": "200",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "C",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "ohmPerMetre20",
+            "Value": "0.001",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "ohm/m",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "outerDiameter",
+            "Value": "7.4",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "90d8ef4f-e82c-4450-b00e-bd8c9a7714bf",
+          "Family": "component",
+          "Key": "k-439898aef8264fc89a9230db7dcbcd87",
+          "Version": 1,
+          "Name": "Test",
+          "Hash": "aa085b82bc29b156ae3d1b291666c9753f4bd22bde1404a4910f2274261b29f3",
+          "Text": "{\u0022format\u0022:1,\u0022family\u0022:\u0022component\u0022,\u0022kind\u0022:\u0022wire\u0022,\u0022key\u0022:\u0022k-439898aef8264fc89a9230db7dcbcd87\u0022,\u0022version\u0022:1,\u0022name\u0022:\u0022Test\u0022,\u0022values\u0022:[{\u0022key\u0022:\u0022ohmPerMetre20\u0022,\u0022value\u0022:\u00220.05\u0022,\u0022unit\u0022:\u0022ohm/m\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreMm2\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022unit\u0022:\u0022mm2\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022coreDiameter\u0022,\u0022value\u0022:\u00221\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022outerDiameter\u0022,\u0022value\u0022:\u00222\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022},{\u0022key\u0022:\u0022insulationCelsius\u0022,\u0022value\u0022:\u002290\u0022,\u0022unit\u0022:\u0022C\u0022,\u0022state\u0022:\u0022published\u0022,\u0022source\u0022:\u0022test\u0022}],\u0022pins\u0022:[],\u0022connectors\u0022:[],\u0022links\u0022:[]}",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "coreDiameter",
+            "Value": "1",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "coreMm2",
+            "Value": "0.5",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm2",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "insulationCelsius",
+            "Value": "90",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "C",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "ohmPerMetre20",
+            "Value": "0.05",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "ohm/m",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          },
+          {
+            "Key": "outerDiameter",
+            "Value": "2",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": null,
+            "State": "published",
+            "Source": "test",
+            "Date": null
+          }
+        ]
+      }
+    ]
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "b5d8746b-b506-4ab3-8f91-a0c9c21bed5e",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "49de978d-2d9f-499d-aba1-14aeb7a49083",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "433a08a3-c17d-44cb-a528-64480077915f",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": {
+          "Key": "mass",
+          "Value": "10",
+          "Low": "10",
+          "High": "10",
+          "Text": null,
+          "Unit": "g",
+          "Condition": null,
+          "State": "measured",
+          "Source": "Written for the test.",
+          "Date": null
+        },
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": {
+          "Key": "mass",
+          "Value": "10",
+          "Low": "10",
+          "High": "10",
+          "Text": null,
+          "Unit": "g",
+          "Condition": null,
+          "State": "measured",
+          "Source": "Written for the test.",
+          "Date": null
+        },
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "ac3fd3b6-2b17-41d1-9384-c48f501f27ca",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": {
+          "Key": "mass",
+          "Value": "10",
+          "Low": "10",
+          "High": "10",
+          "Text": null,
+          "Unit": "g",
+          "Condition": null,
+          "State": "measured",
+          "Source": "Written for the test.",
+          "Date": null
+        },
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "5612728c-0cd5-4ca9-ba82-f0d876105b41",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": {
+          "Key": "mass",
+          "Value": "10",
+          "Low": "10",
+          "High": "10",
+          "Text": null,
+          "Unit": "g",
+          "Condition": null,
+          "State": "measured",
+          "Source": "Written for the test.",
+          "Date": null
+        },
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "37814b38-05ca-4c87-a453-306542be6fce",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "051f8908-454f-4e08-ad67-a56a9d76f7c2",
+        "MaterialId": null,
+        "Filling": "full",
+        "FromBodyId": "12852ec7-091d-4b15-80df-628a6ec1ccf8",
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

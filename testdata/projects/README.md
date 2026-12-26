@@ -1,7 +1,8 @@
 # Projects of older versions
 
-These files are for a test. Each file `.3de` is a project that the program of v0.622 wrote on 2026-12-25 (commit `d617d28f`). The file `.json` beside it is the design
-that v0.622 read from it. `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
+These files are for a test. Each file `.3de` is a project that an older version of the program wrote. The file `.json` beside it is the design
+that the same version read from it. The program of v0.622 made each project on 2026-12-25 (commit `d617d28f`). The exception is
+`machine-and-electrics`, which the program of v0.751 made on 2026-12-26 (commit `691a5491`). `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
 
 | Project | Content |
 |---|---|
@@ -13,8 +14,9 @@ that v0.622 read from it. `Design.Tests/Persistence/OldProjectTests.cs` opens a 
 | `assembly-of-bodies` | Each kind of joint, instances, the three patterns, groups, contacts and screws. |
 | `undo-and-faults` | An undo and a redo of each kind of record and of a group of commands; a body, a datum, a reference and a dimension that are lost. |
 | `part-references` | An assembly of two part references, with an undo and a redo. |
+| `machine-and-electrics` | A lid with its catch, a motor, a spring, a transmission, a motion, the floor, a contact shape, a mirror, a fit, two electric parts, their connections, the order of the pins and the electric conditions. |
 
-The eight files hold each command of v0.622. The STL file of `shapes` is `testdata/stl/bracket.stl`.
+The eight files of v0.622 hold each command of v0.622. `OldProjectTests` fails when no file holds one kind of record. The STL file of `shapes` is `testdata/stl/bracket.stl`.
 
 Rules:
 
