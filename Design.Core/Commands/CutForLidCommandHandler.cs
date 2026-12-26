@@ -35,10 +35,15 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             fields[size] = new("number", Required: true, Unit: UnitKinds.Length);
         foreach (var extra in (string[])["lidLengthExtra", "lidWidthExtra"])
             fields[extra] = new("number", Required: false, Unit: UnitKinds.Length);
+        fields["catch"] = new("string", Required: false);
+        foreach (var size in Catches)
+            fields[size] = new("number", Required: false, Unit: UnitKinds.Length);
         return fields;
     }
 
-    // ADR-0015 item 11: the parameters that Create reads. An absent difference writes nothing.
+    private static readonly string[] Catches = ["armLength", "armWidth", "slitWidth", "hookLength", "notchLength", "notchDepth", "bumpHeight", "bumpCrest"];
+
+    // ADR-0015 item 11: the parameters that Create reads. An absent difference and an absent catch write nothing.
     public IReadOnlyDictionary<string, object?> Encode(Command command)
     {
         var typed = (CutForLidCommand)command;
@@ -66,6 +71,15 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             fields["lidLengthExtra"] = length;
         if (typed.LidWidthExtra is { } width)
             fields["lidWidthExtra"] = width;
+        if (typed.Catch is { } word)
+            fields["catch"] = word;
+        double?[] sizes = [typed.ArmLength, typed.ArmWidth, typed.SlitWidth, typed.HookLength, typed.NotchLength, typed.NotchDepth, typed.BumpHeight, typed.BumpCrest];
+        for (var i = 0; i < sizes.Length; i++)
+        {
+            if (sizes[i] is { } size)
+                fields[Catches[i]] = size;
+        }
+
         return fields;
     }
 
@@ -90,6 +104,15 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         GapFunction = (string)input.Parameters["gapFunction"]!,
         LidLengthExtra = input.Parameters.GetValueOrDefault("lidLengthExtra") as double?,
         LidWidthExtra = input.Parameters.GetValueOrDefault("lidWidthExtra") as double?,
+        Catch = input.Parameters.GetValueOrDefault("catch") as string,
+        ArmLength = input.Parameters.GetValueOrDefault("armLength") as double?,
+        ArmWidth = input.Parameters.GetValueOrDefault("armWidth") as double?,
+        SlitWidth = input.Parameters.GetValueOrDefault("slitWidth") as double?,
+        HookLength = input.Parameters.GetValueOrDefault("hookLength") as double?,
+        NotchLength = input.Parameters.GetValueOrDefault("notchLength") as double?,
+        NotchDepth = input.Parameters.GetValueOrDefault("notchDepth") as double?,
+        BumpHeight = input.Parameters.GetValueOrDefault("bumpHeight") as double?,
+        BumpCrest = input.Parameters.GetValueOrDefault("bumpCrest") as double?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)

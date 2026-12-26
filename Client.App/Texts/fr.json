@@ -253,6 +253,8 @@
   "kept.no-name": "Pièce sans nom",
   "kept.question": "Supprimer pour toujours ?",
   "kept.title": "Travail pas enregistré",
+  "lid.arms": "Avec un cran : deux petits bras sur les côtés. Deux fentes se voient. L’app n’a pas encore vérifié que le cran tient.",
+  "lid.free": "Couvercle libre : il peut tomber quand tu penches ou retournes la boîte.",
   "lines.no-lines": "{0} ne donne pas de traits. Détail : {1}",
   "notice.close": "Fermer",
   "notice.damaged": "Fichier abîmé",

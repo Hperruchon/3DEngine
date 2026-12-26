@@ -44,6 +44,15 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             GapFunction = typed.GapFunction,
             LidLengthExtra = typed.LidLengthExtra,
             LidWidthExtra = typed.LidWidthExtra,
+            Catch = typed.Catch,
+            ArmLength = typed.ArmLength,
+            ArmWidth = typed.ArmWidth,
+            SlitWidth = typed.SlitWidth,
+            HookLength = typed.HookLength,
+            NotchLength = typed.NotchLength,
+            NotchDepth = typed.NotchDepth,
+            BumpHeight = typed.BumpHeight,
+            BumpCrest = typed.BumpCrest,
         });
     }
 
@@ -69,6 +78,15 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             GapFunction = cut.GapFunction,
             LidLengthExtra = cut.LidLengthExtra,
             LidWidthExtra = cut.LidWidthExtra,
+            Catch = cut.Catch,
+            ArmLength = cut.ArmLength,
+            ArmWidth = cut.ArmWidth,
+            SlitWidth = cut.SlitWidth,
+            HookLength = cut.HookLength,
+            NotchLength = cut.NotchLength,
+            NotchDepth = cut.NotchDepth,
+            BumpHeight = cut.BumpHeight,
+            BumpCrest = cut.BumpCrest,
         };
     }
 

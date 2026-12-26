@@ -7,7 +7,7 @@ date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0157', '0182', '0194', '0195', '0196', '0210', '0215']
-amended-by: ['0616']
+amended-by: ['0616', '0618']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -74,6 +74,7 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
    Each other pair keeps the exact first contact of ADR-0195 and ADR-0196. The answer for a joint pair is the first sample
    with an overlap, not the exact start of the overlap. This amends ADR-0195 item 2 and ADR-0196 items 1 and 3.
    ADR-0616 item 7 amends this item: the travel halves the step before that sample, and gives the start of the overlap to 0.001 mm.
+   ADR-0618 item 6 amends this item: the hook of a lid goes past its bump, and nothing else of the two bodies.
 3. **A joint pair of meshes that cross.** A joint pair whose class comes from the crossings of a mesh body keeps the class
    `Overlapping` and the basis `Crossings`, with `fault` false. The crossings give no thickness, and the triangles of two meshes
    that a joint puts in contact cross from the rounding of their files. So the 22 joined pairs of the SIXpack give no fault, as
@@ -105,3 +106,4 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
   2026-12-14. Amends ADR-0157 item 5, ADR-0182 item 5, ADR-0194 item 3, ADR-0195 item 2, ADR-0196 items 1 and 3, ADR-0210
   item 2 and ADR-0215 item 3. Closes R-0098.
 - 2026-12-25 · TASK-1225 · Amended by ADR-0616: item 2, the place of the overlap.
+- 2026-12-26 · TASK-1229 · Amended by ADR-0618: item 2, the hook of a lid and its bump.

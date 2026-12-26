@@ -43,6 +43,7 @@ Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demand
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change | Agent |
+| Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app ne dit pas encore s'il tient assez | Agent |
 
 ## Assembler
 

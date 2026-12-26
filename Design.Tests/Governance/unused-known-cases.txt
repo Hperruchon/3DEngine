@@ -283,3 +283,4 @@ Design.Core.Mechanics.MachineTree : used by row S3.6
 Design.Core.Mechanics.MachineWords : used by row S3.6
 Design.Core.Mechanics.MotionInputs : used by row S3.6
 Design.Core.Mechanics.MotorPoint : used by row S3.6
+Client.App.LidTexts : used by row B5.3

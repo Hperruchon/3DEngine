@@ -47,4 +47,9 @@ public sealed record TravelInfo(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<Guid>? Transmissions { get; init; }
+
+    // ADR-0618 item 6 (row B5.5, TASK-1229): the hooks of a lid that bend past their bumps on the way, up to the contact when there is one. The two bodies
+    // overlap there on purpose. The travel does not say that the arms hold it.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CatchTouch>? Catches { get; init; }
 }
