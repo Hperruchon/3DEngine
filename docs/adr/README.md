@@ -306,7 +306,7 @@ names. Do not read all of them.
 | [0406](0406-any-closed-solid-in-bricks.md) | Any closed solid cuts the bricks, and the calculation chooses its grids | Accepted | Calculation, strength | 0405 | — |
 | [0407](0407-the-thin-zones-of-a-part.md) | The app lists the thin zones of a part, and gives a number only when a law covers the zone | Accepted | Calculation, strength | — | — |
 | [0408](0408-the-worst-motor-first-and-two-runs-compared.md) | The worst motor of a motion is first, a late motor has its own runs, and two runs can be compared | Accepted | Calculation, queries | — | — |
-| [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Accepted | Contracts, geometry, export | 0812 | — |
+| [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Amended | Contracts, geometry, export | 0812 | 0828 |
 | [0410](0410-the-voltage-of-a-motor-in-its-motion.md) | CheckMotion gives the voltage of each motor that has a wire, with the weakest and the strongest motor | Accepted | Calculation, electricity | 0815 | — |
 | [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Amended | Geometry, assembly, calculation | 0253, 0299 | 0403 |
 | [0305](0305-no-good-word-without-a-proof.md) | No word "good" for a shape that a check cannot judge | Accepted | Geometry, assembly, calculation | 0200, 0250, 0252, 0256, 0264, 0283, 0401 | — |
@@ -338,7 +338,7 @@ names. Do not read all of them.
 | [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Amended | Contracts, calculation | — | 0810 |
 | [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Accepted | Calculation | — | — |
 | [0810](0810-the-floor-and-the-shape-of-a-contact.md) | A project has one floor, and a body has the shape and the surface of its contact with it | Accepted | Contracts, calculation | 0808 | — |
-| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409 |
+| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409, 0828 |
 | [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Amended | Calculation | — | 0822 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Accepted | Contracts, calculation | 0812 | — |
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816 |
@@ -353,6 +353,7 @@ names. Do not read all of them.
 | [0829](0829-sixty-runs-and-the-word-of-a-fall.md) | Sixty runs say if a machine falls, and a held machine can touch the floor | Accepted | Calculation, queries | 0821 | — |
 | [0827](0827-the-measures-of-a-person.md) | A person can measure his own parts, and the measures give the errors of his process | Accepted | Contracts, calculation | 0613 | — |
 | [0826](0826-a-complete-project-is-one-zip-file.md) | A complete project is one ZIP file, and only the bytes that the app writes open | Accepted | Persistence, clients | 0044 | — |
+| [0828](0828-the-way-of-a-plug-and-the-air-in-a-box.md) | A sheet gives the place of a mounted plug, and two queries check its way out and the heat of a closed box | Accepted | Contracts, calculation, queries | 0409, 0812 | — |
 
 ## Topics
 

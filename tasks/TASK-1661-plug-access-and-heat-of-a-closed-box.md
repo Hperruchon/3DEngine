@@ -1,0 +1,75 @@
+---
+id: 1661
+title: The way of a plug, its hole, and the heat of a closed box
+status: Active
+phase: S5.12
+opened: 2026-12-26
+depends-on: [0825]
+governed-by: [0289, 0409, 0614, 0812, 0824, 0828]
+writes:
+  create:
+    - tasks/TASK-1661-plug-access-and-heat-of-a-closed-box.md
+    - docs/adr/0828-the-way-of-a-plug-and-the-air-in-a-box.md
+    - Design.Core/Exact/BoxWalls.cs
+    - Design.Core/Queries/CheckBoxHeatQuery.cs
+    - Design.Core/Queries/CheckBoxHeatQueryHandler.cs
+    - Design.Core/Queries/CheckPlugAccessQuery.cs
+    - Design.Core/Queries/CheckPlugAccessQueryHandler.cs
+    - Design.Core/Wiring/PlugPlace.cs
+    - Design.Core/Wiring/PlugTravel.cs
+    - Design.Electric/ClosedBoxHeat.cs
+    - Design.Electric/RoundHole.cs
+    - Design.Tests/Wiring/BoxHeatTests.cs
+    - Design.Tests/Wiring/PlugAccessTests.cs
+  modify:
+    - tasks/TASK-1661-plug-access-and-heat-of-a-closed-box.md
+    - Design.Core/Data/ComponentParts.cs
+    - Design.Core/Data/SheetParts.cs
+    - Design.Core/Exact/LengthTolerance.cs
+    - Design.Core/Hosting/HandlerCatalog.cs
+    - Design.Core/Wiring/ElectricSheet.cs
+    - Design.Core/Wiring/PowerCheck.cs
+    - Design.Electric/WireHeat.cs
+    - Design.Tests/Components/ComponentBodyTests.cs
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
+    - Design.Tests/Wiring/WiringProject.cs
+    - docs/**
+    - eng/quick-check/readers.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Electric/Cases/**
+---
+
+# TASK-1661 — The way of a plug, its hole, and the heat of a closed box
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Goal
+
+Row S5.12 of `docs/design/order.md` (EL-13). Two queries say if the plug of a part can leave, if it passes in a hole, and if a closed box is too warm for PLA. ADR-0828 gives the rules.
+
+## Scope (out)
+
+- The window (S5.8). The space for the hand. The openings of a box.
+
+## Acceptance criteria
+
+- [x] Cases 29, 30 and 31 have their answers, from real bodies.
+- [x] What nobody knows never gives "good".
+
+## Progress
+
+- 2026-12-26: The code and its tests are written. The random judges agree with the code.
+
+## Outcome
+
+Status: Active
+
+## Method
+
+- Mechanical: the three cases, and two judges on random boxes. One judge has intervals of numbers and no solid, and one half of its projects is turned. The other one adds the heat of each side.
+- Planted faults: two. A way that is too short, and an area that counts the side against the table. The cases and the judges failed for each one.
+- Weakest: item 7 of ADR-0828, because the limits that say what a box is are a choice.
+
+Self-review: the diff has no code that only a test uses, and no contract changed.

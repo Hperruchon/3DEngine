@@ -458,7 +458,8 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetComponents` | components with their sheets, their living bodies and their motors. No word before S5.6 | S5.5 |
 | `GetComponentBodySteps` | the commands that give an electric part its body, from the list `shape` of its sheet or with a living body (ADR-0409) | S5.11 |
 | `GetElectricNets`, `CheckElectric` | electronique §2. The first one gives the nets, the conditions and the pin orders | S5.6 |
-| `CheckPlugAccess` | room for the plug and the hand | S5.12 |
+| `CheckPlugAccess` | the straight way of a mounted plug, and a round hole for the plug and its wires (ADR-0828) | S5.12 |
+| `CheckBoxHeat` | the air in a closed box of PLA from its walls and its watts (ADR-0828) | S5.12 |
 | `GetWirePaths` | paths with length and bends | S5.13 |
 | `GetWiringSteps` | pictures of the wiring | S5.16 |
 | `CheckWireMotion` | a wire through a joint | S6.3 |

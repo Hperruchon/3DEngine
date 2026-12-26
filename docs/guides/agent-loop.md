@@ -228,6 +228,9 @@ refused, or an answer does not have its shape, the test fails.
   as "1-3, 2-2, 3-1". `SetConnection` replaces each value, so give all of them. `ConfirmPinOrder` is for a person who looked at the plug: do not call it for a person who did not look.
   `SetElectricConditions` takes `ambientCelsius` and `wantedMinutes`. Then read `CheckElectric`: each line has a `kind`, a `verdict`, and the missing inputs. Never say "good" when the word is
   "not-verified": say what is missing (ADR-0813).
+- **Ask if a plug can leave, and if a box is too warm.** Write `plugX`, `plugY`, `plugZ`, `plugOut`, `plugUp`, `plugLength`, `plugWidth` and `plugHeight` in the connector of the sheet, only from the maker or from a
+  measurement. `CheckPlugAccess` takes `componentId`, `connectorId`, `holeDiameter` and `awayBodyIds` (the lid, for example). `wire-then-plug` means: the wires go in the hole first, then a person mounts the plug.
+  `CheckBoxHeat` takes `bodyIds` (the box and its lid) and `watts`. For the wires in the box, put its air in `SetElectricConditions` and read `CheckElectric` again. The space for the hand is not in the answer: say it (ADR-0828).
 - **Write a motion.** `AddMotion` takes `name`, `orders`, `heldBodyIds` (with commas), and the direction of the weight in `weightX`, `weightY` and
   `weightZ`: 0, 0, -1 pulls down. `acceptedDelay` in s, `allowedGap` in mm and `allowedTurn` in degrees are optional: ask the person, and do not guess them.
   `orders` is one JSON text, and each number in it is a text. An angle keeps its full turns: 370 is not 10. The forms are:

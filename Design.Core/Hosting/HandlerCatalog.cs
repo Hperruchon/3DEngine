@@ -213,6 +213,8 @@ public static class HandlerCatalog
         new GetContactShapesQueryHandler(), // ADR-0810 item 5, TASK-1632
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634
         new GetComponentBodyStepsQueryHandler(), // ADR-0409 item 2, TASK-0825
+        new CheckPlugAccessQueryHandler(), // ADR-0828, TASK-1661
+        new CheckBoxHeatQueryHandler(), // ADR-0828 item 6, TASK-1661
         new GetElectricNetsQueryHandler(), // ADR-0813 item 8, TASK-1635
         new CheckElectricQueryHandler(), // ADR-0813 item 9, TASK-1635
         new GetStrengthChecksQueryHandler(), // ADR-0814 item 3, TASK-1639

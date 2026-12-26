@@ -148,6 +148,28 @@ public sealed class ComponentBodyTests
         Assert.Equal(JsonValueKind.Null, again.GetProperty("oldBodyId").ValueKind);
     }
 
+    // ADR-0828 item 2 (row S5.12): the real steps of the body give the frame of the part back, also for a cylinder that lies along X or Y. A small box is 3 mm in front of each plug.
+    [NativeManifoldTheory]
+    [InlineData("x")]
+    [InlineData("y")]
+    [InlineData("z")]
+    public async Task The_Body_Of_The_Sheet_Shows_The_Place_Of_A_Plug(string axis)
+    {
+        await using var bench = await Bench.Start();
+        var shape = $"\"shape\":[{{\"form\":\"cylinder\",\"axis\":\"{axis}\",\"x\":\"5\",\"y\":\"6\",\"z\":\"7\",\"diameter\":\"8\",\"height\":\"20\",\"state\":\"sheet\",\"source\":\"test\"}}],";
+        const string size = "plugLength=4 plugWidth=2 plugHeight=2";
+        var sheet = await bench.Project.Sheet(WiringProject.Text("battery", "p plus, m minus", connectors: $"a p plugX=40 plugY=1 plugZ=2 plugOut=+x plugUp=+z {size}, b m plugX=3 plugY=-50 plugZ=4 plugOut=-y plugUp=+x {size}", more: shape));
+        var component = await bench.Project.Applied(new AddComponentCommand { ComponentName = "Motor", SheetId = sheet }, "componentId");
+        await bench.Make(component);
+        foreach (var (connector, x, y, z) in new[] { ("a", 48, 1, 2), ("b", 3, -58, 4) })
+        {
+            var small = await bench.Project.Applied(new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 }, "bodyId");
+            small = await bench.Project.Applied(new TranslateCommand { BodyId = small, Dx = x, Dy = y, Dz = z }, "bodyId");
+            var way = (await bench.Host.Session.Query<PlugAccessInfo>(new CheckPlugAccessQuery { ComponentId = component, ConnectorId = connector })).Result!.Way;
+            Assert.Equal((small, 3.0), (Assert.Single(way.BodyIds), Math.Round(way.Travel!.Value, 6)));
+        }
+    }
+
     [NativeManifoldFact]
     public async Task A_Servo_Of_The_Library_Has_The_Size_Of_Its_Drawing()
     {

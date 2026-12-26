@@ -6,7 +6,7 @@ using Design.Values;
 namespace Design.Core.Data;
 
 // ADR-0812 item 5 (row S5.5, TASK-1634): the reader of the connectors, the pins, the links and the tables of the sheet of a component. It refuses each thing that it
-// does not know, as DataSheetText does. ADR-0409 item 1 (row S5.11, TASK-0825) adds the shape. The place of a plug comes with S5.12, so it is refused now.
+// does not know, as DataSheetText does. ADR-0409 item 1 (row S5.11, TASK-0825) adds the shape. ADR-0828 item 1 (row S5.12, TASK-1661) adds the place of a plug.
 internal static class ComponentParts
 {
     public const int LastAddress = 1023;
@@ -35,7 +35,11 @@ internal static class ComponentParts
         ["pullUpOhm"] = new("ohm"),
     };
 
-    private static readonly Dictionary<string, DataKeys.Rule> ConnectorNumbers = new(StringComparer.Ordinal) { ["contactOhmMax"] = new("ohm", DataKeys.Range.ZeroOrMore), ["contactAmpMax"] = new("A") };
+    private static readonly Dictionary<string, DataKeys.Rule> ConnectorNumbers = new(StringComparer.Ordinal)
+    {
+        ["contactOhmMax"] = new("ohm", DataKeys.Range.ZeroOrMore), ["contactAmpMax"] = new("A"),
+        ["plugX"] = new("mm", DataKeys.Range.Each), ["plugY"] = new("mm", DataKeys.Range.Each), ["plugZ"] = new("mm", DataKeys.Range.Each), ["plugLength"] = new("mm"), ["plugWidth"] = new("mm"), ["plugHeight"] = new("mm"),
+    };
 
     private static readonly Dictionary<string, DataKeys.Rule> LinkNumbers = new(StringComparer.Ordinal) { ["ohm"] = new("ohm", DataKeys.Range.ZeroOrMore), ["ampMax"] = new("A") };
 
@@ -54,7 +58,7 @@ internal static class ComponentParts
     // Each number of the lists. Two texts of one number give one canonical text of the sheet.
     public static readonly string[] NumberMembers = [.. PinNumbers.Keys, .. ConnectorNumbers.Keys, .. LinkNumbers.Keys, .. FormNumbers.Keys, "rows"];
 
-    private static readonly string[] ConnectorMembers = ["id", "name", "family", "pinIds", "viewSide", .. ConnectorNumbers.Keys, "removable", "state", "source"];
+    private static readonly string[] ConnectorMembers = ["id", "name", "family", "pinIds", "viewSide", .. ConnectorNumbers.Keys, "plugOut", "plugUp", "removable", "state", "source"];
 
     private static readonly string[] PinMembers = ["id", "number", "name", "role", "connectorId", .. PinNumbers.Keys, "addressDefault", "addressChoices", "state", "source"];
 
@@ -72,6 +76,8 @@ internal static class ComponentParts
     ];
 
     private static readonly string[] ViewSides = ["mating", "wire"];
+
+    private static readonly string[] Ways = ["+x", "-x", "+y", "-y", "+z", "-z"];
 
     // The one table that is open: the time that a fuse needs at each part of its current. A maker gives the longest time, and sometimes the shortest one too.
     private const string FuseRows = "rows";
@@ -152,10 +158,22 @@ internal static class ComponentParts
         Numbers(item, place, ConnectorNumbers);
         if (Of("viewSide") is { } side && !ViewSides.Contains(side))
             throw Fault($"{place}: the side '{side}' is not in the list: {string.Join(", ", ViewSides)}");
+        foreach (var way in new[] { "plugOut", "plugUp" })
+        {
+            if (Of(way) is { } word && !Ways.Contains(word))
+                throw Fault($"{place}: '{way}': the direction '{word}' is not in the list: {string.Join(", ", Ways)}");
+        }
+
+        if (Of("plugOut") is { } along && Of("plugUp") is { } up && along[1] == up[1])
+            throw Fault($"{place}: the directions 'plugOut' and 'plugUp' are along one axis");
         bool? removable = !item.TryGetProperty("removable", out var flag) ? null
             : flag.ValueKind is JsonValueKind.True or JsonValueKind.False ? flag.GetBoolean()
             : throw Fault($"{place}: the member 'removable' is not true or false");
-        return new(Identity(item, "id", place), Of("name"), Of("family"), Texts(item, "pinIds", place), Of("viewSide"), Of("contactOhmMax"), Of("contactAmpMax"), removable, Of("state"), Of("source"));
+        return new(Identity(item, "id", place), Of("name"), Of("family"), Texts(item, "pinIds", place), Of("viewSide"), Of("contactOhmMax"), Of("contactAmpMax"), removable, Of("state"), Of("source"))
+        {
+            Plug = new[] { "plugX", "plugY", "plugZ", "plugOut", "plugUp", "plugLength", "plugWidth", "plugHeight" }.All(name => Of(name) is null) ? null
+                : new(Of("plugX"), Of("plugY"), Of("plugZ"), Of("plugOut"), Of("plugUp"), Of("plugLength"), Of("plugWidth"), Of("plugHeight")),
+        };
     }
 
     private static SheetPin Pin(JsonElement item, string place)
