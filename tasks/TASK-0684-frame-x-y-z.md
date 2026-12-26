@@ -1,7 +1,7 @@
 ---
 id: 0684
 title: The frame X, Y, Z in the window
-status: Active
+status: Done
 phase: B2.17
 opened: 2026-12-26
 depends-on: [0683]
@@ -29,7 +29,10 @@ writes:
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md
     - docs/design/lane/done.json
+    - docs/fr/ce-que-l-app-sait-faire.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
+    - docs/limits.md
     - eng/test-floor.txt
   delete:
 
@@ -61,8 +64,13 @@ The owner asked for the axes in each space, with the place of the thing in hand 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · 2026-12-26
 
 ## Method
 
 - The values of the mock-up are the judge of the calculation.
+- Five planted faults in `AxesPlace` (a side that changes, the start for the middle, a minus zero, a turned part, the sign of Z): each one made a
+  test fail.
+- The pictures showed the axes over the part on a phone, and a control of 42 pixels. Both are corrected.
+
+Self-review: the author read the diff. The origin is in the memory of the window only. The axes on the part follow a drag at its end.

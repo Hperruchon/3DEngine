@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.767.
+Mis à jour le 26 décembre 2026, à la version v0.768.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -53,7 +53,8 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Bilan et champ « Écris ce que tu veux » | fait, sauf l’essai avec le clavier d’un vrai téléphone |
 | Le cran du couvercle | Fait, par l'agent : la boîte reçoit deux petites bosses et le couvercle deux petits bras qui passent dessus. L'app vérifie que le couvercle passe, et elle montre toute autre pièce qui le bloque. Elle dit aussi si le cran tient, si une main l'ouvre et si les bras cassent. Sans cran, la fiche dit que le couvercle peut tomber |
 | Feuille de départ : tracer d’un geste, deux exemples | fait, sauf l’essai au doigt sur un vrai téléphone ; « Boîte à couvercle » attend B5.3 |
-| Cotes sur la pièce, dessin et « Percer » dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone ; les lignes de détail d’une pièce attendent B2.15 |
+| Cotes sur la pièce, dessin et « Percer » dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone |
+| Le repère X, Y, Z et l’origine sur une face | fait, sauf l’essai au doigt sur un vrai téléphone |
 | La proposition de l’assistant dans la nouvelle fenêtre : accepter, refuser, demander un changement | fait, sauf l’essai au doigt sur un vrai téléphone |
 | L’histoire du projet dans la nouvelle fenêtre, et les marques des liaisons, des vis et des contraintes | fait, sauf l’essai au doigt sur un vrai téléphone |
 | Le plan coté, la coupe et les images dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone |

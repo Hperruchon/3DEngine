@@ -1,6 +1,6 @@
 # Ce que l'app sait faire
 
-État de la version v0.764. Les nombres ont été recomptés dans le code le 26 décembre 2026.
+État de la version v0.768. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
 L'app compte 123 commandes, qui changent le dessin, et 55 questions, qui le lisent ou le vérifient. La fenêtre utilise 54
 commandes et 21 questions. Le reste passe par l'agent.
@@ -17,6 +17,9 @@ Un appui long, ou un clic droit, ouvre un **anneau** d'outils sous le doigt. Cha
 Deux tapes montrent une pièce seule. Une pièce cachée laisse un signe, et chaque ligne de la liste des pièces a un œil.
 Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il attend quand tu le touches. Animer est encore vide.
 Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas vérifié » ou « Contrôles en cours ». Une touche dessus ouvre la liste. Il dit « Bon » seulement si chaque contrôle de la liste a tourné et a répondu « bon ».
+Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
+À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
+la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».
 Si l'ordre va à deux pièces ou à deux tailles, rien ne change et l'app demande laquelle. « Un peu moins », « Un peu plus » et « Annuler » restent sous la réponse.
 « Vérifier » ouvre la liste des contrôles, et « Fabriquer » la liste des pièces. Si tu fermes une liste, l'appareil s'en souvient.
