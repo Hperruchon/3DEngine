@@ -17,7 +17,6 @@ writes:
     - Design.Mechanics/Motors/LimitSearch.cs
     - Design.Mechanics/Motors/LowAndHighRuns.cs
     - Design.Mechanics/Motors/MotorLoad.cs
-    - Design.Mechanics/Motors/MotorSheet.cs
     - Design.Mechanics/Motors/OutsideTimes.cs
     - Design.Mechanics/Motors/SpeedLine.cs
     - Design.Mechanics/Motors/Transmission.cs

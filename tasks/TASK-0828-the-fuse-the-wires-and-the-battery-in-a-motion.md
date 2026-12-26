@@ -43,6 +43,7 @@ writes:
     - docs/guides/agent-loop.md
     - docs/limits.md
     - eng/test-floor.txt
+    - tasks/TASK-1621-a-motor-follows-its-order-or-says-why-not.md
   forbid:
     - Design.Contracts/**
     - Design.Tests/Electric/Cases/**
