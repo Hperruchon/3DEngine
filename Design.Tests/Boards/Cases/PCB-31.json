@@ -7,6 +7,7 @@
   "given": [
     { "name": "speed on the board", "value": 141, "unit": "mm/ns" },
     { "name": "line of the servo", "value": "1 Mbit/s, 200 mm, no clock, rise time not known" },
+    { "name": "clock line", "value": "1 MHz, rise of 2 ns" },
     { "name": "rule 1", "value": "rise time known, and length <= rise x 141 / 6: good" },
     { "name": "rule 2", "value": "no clock, and half a bit >= 20 round trips: good" },
     { "name": "rule 4", "value": "a clock, USB or radio: not verified. It goes before rule 1" }

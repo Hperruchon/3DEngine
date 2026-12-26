@@ -20,7 +20,7 @@
     { "name": "spokes: each GND hole, with the smallest neck", "property": "joined", "added": true, "how": "the same" },
     { "name": "area of the plane", "unit": "mm2", "value": 652.5, "tolerance": 0.5, "sheet": "652.5", "how": "converged: 653.0, 652.4, 652.5 at steps 0.1, 0.05, 0.02" },
     { "name": "all copper below", "unit": "mm2", "value": 672.1, "tolerance": 0.5, "sheet": "672.1", "how": "the plane and the pads of other nets" },
-    { "name": "all copper above", "unit": "mm2", "value": 92.71, "tolerance": 0.5, "sheet": "92.9", "how": "pads, vias and tracks" },
+    { "name": "all copper above", "unit": "mm2", "value": 92.71, "tolerance": 0.5, "sheet": "92.7", "how": "pads, vias and tracks" },
     { "name": "spokes: area of the plane", "unit": "mm2", "value": 648.3, "tolerance": 0.5, "added": true, "how": "at step 0.02; the three pads count, their gaps do not" }
   ],
   "plantedErrors": [

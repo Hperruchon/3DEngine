@@ -26,16 +26,16 @@
   "answers": [
     { "name": "resistance at the posts, high", "unit": "K/W", "value": 83.1499538121, "tolerance": 6.65, "added": true, "how": "hot case, one watt" },
     { "name": "resistance at the posts, low", "unit": "K/W", "value": 1.14614940338, "tolerance": 0.2, "added": true, "how": "cool case, one watt" },
-    { "name": "0 A: hottest post, high", "unit": "C", "value": 50.4768941803, "tolerance": 0.838, "added": true, "how": "40 + hot power x highest value of the three places" },
+    { "name": "0 A: hottest post, high", "unit": "C", "value": 50.4768941803, "tolerance": 0.838, "sheet": "50.5", "how": "40 + hot power x highest value of the three places" },
     { "name": "motor stopped: answer", "verdict": "good", "how": "high <= 54" },
     { "name": "0.22 A: hottest post, high", "unit": "C", "value": 56.407481486, "tolerance": 1.31, "added": true, "how": "40 + hot power x highest value of the three places" },
     { "name": "0.22 A: answer", "verdict": "depends", "added": true, "how": "low <= 57, and high > 54" },
-    { "name": "0.25 A: hottest post, high", "unit": "C", "value": 57.9084213023, "tolerance": 1.43, "added": true, "how": "40 + hot power x highest value of the three places" },
+    { "name": "0.25 A: hottest post, high", "unit": "C", "value": 57.9084213023, "tolerance": 1.43, "sheet": "57.9", "how": "40 + hot power x highest value of the three places" },
     { "name": "0.25 A: answer", "verdict": "depends", "how": "low <= 57, and high > 54" },
-    { "name": "0.65 A: hottest post, high", "unit": "C", "value": 93.7959413676, "tolerance": 4.3, "added": true, "how": "40 + hot power x highest value of the three places" },
+    { "name": "0.65 A: hottest post, high", "unit": "C", "value": 93.7959413676, "tolerance": 4.3, "sheet": "94", "how": "40 + hot power x highest value of the three places" },
     { "name": "0.65 A: coolest post, low", "unit": "C", "value": 40.2736001895, "tolerance": 0.5, "sheet": "40", "how": "40 + cool power x lowest value" },
     { "name": "0.65 A: answer", "verdict": "depends", "place": "La matière des pieds. En PETG, refais le calcul.", "how": "low <= 57, and high > 54" },
-    { "name": "last current that is good", "unit": "A", "value": 0.162635112139, "tolerance": 0.012, "added": true, "how": "hot power x resistance = 14" }
+    { "name": "last current that is good", "unit": "A", "value": 0.154, "tolerance": 0.009, "sheet": "0.15", "how": "hot power x resistance = 14: 0.1626 without the holes and the spokes, 0.149 with them. Nothing above 0.163" }
   ],
   "plantedErrors": [
     { "error": "Only the chip is checked.", "name": "0.65 A: answer", "verdict": "good" },
@@ -46,6 +46,7 @@
   ],
   "readings": [
     "The sheet had 50, 56 and 89 degrees C and 0.19 A: these are the values at the centre of the hole. The plate that the post touches is hotter. The sheet is corrected.",
+    "The map has a full plate at the holes of 3.2 and no spokes. Without the plate and the air in the holes, the high resistance is 86 K/W, and the last good current is 0.149 A. The tolerance accepts both, and no higher current.",
     "The word \"refused\" asks for a low value above 57. No current of this driver reaches it: at 3.6 A the coolest post is at 48 degrees C."
   ]
 }

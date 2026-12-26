@@ -38,12 +38,12 @@
     { "name": "2.13 A: chip, low", "unit": "C", "value": 131.619399476, "tolerance": 7.33, "sheet": "131", "how": "40 + cool power x cool resistance" },
     { "name": "2.13 A: chip, high, on the screen", "property": "plus de 150 °C", "how": "the chip stops itself; the number is 813" },
     { "name": "2.13 A: answer", "verdict": "depends", "how": "low <= 150 < high" },
-    { "name": "last current that is good", "unit": "A", "value": 0.719764898217, "tolerance": 0.012, "sheet": "0.73", "how": "hot power x resistance = 110" },
+    { "name": "last current that is good", "unit": "A", "value": 0.711, "tolerance": 0.009, "sheet": "0.71", "how": "hot power x resistance = 110: 0.7198 without the four effects of the readings, about 0.71 with them. Nothing above 0.720" },
     { "name": "first current that is refused", "unit": "A", "value": 2.33389990106, "tolerance": 0.1, "sheet": "2.34", "how": "cool power x resistance = 110" },
     { "name": "3 A: answer", "verdict": "refused", "added": true, "how": "low > 150: 222" },
     { "name": "zone above: resistance, low", "unit": "K/W", "value": 23.699794244, "tolerance": 1.9, "sheet": "23.3", "how": "cool case, one watt" },
     { "name": "zone above: resistance, high", "unit": "K/W", "value": 110.270208844, "tolerance": 8.82, "sheet": "110.2", "how": "hot case, one watt" },
-    { "name": "zone above: last current that is good", "unit": "A", "value": 0.850800134548, "tolerance": 0.012, "sheet": "0.85", "how": "hot power x resistance = 110" },
+    { "name": "zone above: last current that is good", "unit": "A", "value": 0.841, "tolerance": 0.01, "sheet": "0.85", "how": "hot power x resistance = 110: 0.8508 without the four effects. Nothing above 0.851" },
     { "name": "zone above: first current that is refused", "unit": "A", "value": 2.86615604133, "tolerance": 0.12, "sheet": "2.89", "how": "cool power x resistance = 110" },
     { "name": "board: resistance, high, from step 0.5 to 0.25", "property": "does not rise", "how": "145.0, then 137.7" },
     { "name": "heat out / heat in - 1", "property": "at most 1e-6", "how": "sum of the exchange with the air" }
@@ -60,6 +60,6 @@
     "The low resistance rises when the step becomes finer: 30.6, 35.7, 42.5 at 1, 0.5 and 0.25. A coarse step is on the safe side for \"refused\".",
     "The sheet gives no size for the bodies. The sizes here are supposed. Without the bodies the low resistance is 41.4.",
     "With the hot value of 1.11 ohm, 41.1 K/W gives 153 degrees C at 1.5 A and no false \"good\". At 1 A it gives 94 and a false \"good\".",
-    "The high side leaves out four effects: the heat of the tracks, the missing plate in the holes of 3.2, no air in these holes, and spokes. Together they add about 3 K at 0.72 A, so the last good current is about 0.01 A lower. The row S10.3 adds them or keeps a margin. A last good current above the tolerance is a false \"good\"."
+    "The high side leaves out four effects: the heat of the tracks, the missing plate in the holes of 3.2, no air in these holes, and spokes. Together they add about 3 K at 0.72 A, so the last good current is about 0.01 A lower. The tolerance accepts a program with them or without them, and no higher current."
   ]
 }
