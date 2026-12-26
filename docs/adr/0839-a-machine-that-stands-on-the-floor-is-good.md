@@ -27,13 +27,15 @@ turned lands on one corner after the other, and nobody knows such a shock, so mo
    row S7.22.
 2. **The friction.** The run uses the lowest friction of the floor. If nothing slips, lands or leaves the floor in the whole run, the same motion is valid for each higher friction, up to 1.5. The
    friction that the machine needs comes from the resultant of the contacts. A friction that is not typed or measured must be 1.2 times this need. A supposed value is never "good".
-3. **The other start.** It is at most 0.1 mm higher and turned by 0.1 degrees. To turn over, a machine must lift its mass centre by sqrt(d² + s²) - s: d is the distance from the load to the border
-   of the contacts, and s is the size of the machine. If this is more than the height of the start, the start has not the energy. The machine can rock, so each other body needs more room to the floor.
+3. **The other start.** It is at most 0.1 mm higher and turned by 0.1 degrees about two axes: its lean is 0.1 mm + sqrt(2) · 0.1° · s. To turn over, a machine must lift its mass centre by
+   sqrt(w² + s²) - s. Here s is the size of the box around all the places of the machine in the whole motion. w is the distance from the load to the border of the contacts, divided by
+   sqrt(1 + friction²), because the load can lean. This lift must be more than 2 · lean / load, where load is the lowest force of the floor over the weight. The factor 2 is a choice: nobody
+   calculated what the arms add while the machine rocks. Each other body needs its room to the floor and to the other objects during this rocking.
 4. **The ranges.** Two runs for each value with a range, at its ends. The changes of all the values add up two times.
 5. **The error.** The room to each limit is more than ten errors. The mass ratio is at most 100, and there are at most 40 contacts.
 6. **The motors** of such a machine have the check of a held machine, because its first body stands still. Each other line that is not "good" takes the "good" from the floor.
 7. **A shock** has a force from a lowest one (the softest leg, with the mass that this body has at least) to a highest one (only the ball bends, with the whole mass). The highest one needs a
-   free machine, a given ball and a known stiffness. The word is "it depends".
+   free machine, a given ball and a known stiffness. The lowest one is 0 when a joint that moves, a holder or another contact can carry a part of the shock. The word is "it depends".
 
 ## Alternatives considered
 
@@ -43,7 +45,7 @@ turned lands on one corner after the other, and nobody knows such a shock, so mo
 ## Consequences
 
 Good: a machine that stands and moves its arms can have a "good" for its whole motion.
-Bad: a narrow machine is "it depends" also when it stands well, because the limit takes the largest height of its mass centre.
+Bad: a narrow machine is "it depends" also when it stands well, because the limit takes the largest size of the machine.
 
 ## History
 

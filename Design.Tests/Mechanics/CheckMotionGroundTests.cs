@@ -46,11 +46,11 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // An arm on the side of a box. The mass centres of the two bodies are on the axis of the pivot, so the arm turns the box and does not push it.
-    private static async Task<(MachineReaderTests.Project Project, Guid Pivot, Guid Motion)> Arm(double height, string mass = "50", string to = "10", string stall = "0.4", string rated = "0.2")
+    private static async Task<(MachineReaderTests.Project Project, Guid Pivot, Guid Motion)> Arm(double height, string mass = "50", string to = "10", string stall = "0.4", string rated = "0.2", bool isShort = false)
     {
         var project = await Floor(height);
         var box = await Box(project, (0, 0, 0), (20, 20, 20));
-        var pivot = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (-20, 20, 5), (60, 10, 10), mass));
+        var pivot = await project.Join(JointRecord.Pivot, box, "+y", await Box(project, (isShort ? 0 : -20, 20, 5), (isShort ? 20 : 60, 10, 10), mass));
         await project.Do(new AddMotorCommand
         {
             JointId = pivot,
@@ -121,31 +121,68 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // The machine of the box and the arm stands, so its motor has the check of a held machine. A motor that is too weak is refused, and the floor is not alone.
+    // Another start rocks the machine by some millimetres. Another object at 2 mm is too near for this.
     [Theory]
-    [InlineData("0.4", "0.2", Verdict.Good, Verdict.Good)]
-    [InlineData("0.000002", "0.000001", Verdict.Refused, Verdict.Depends)]
-    public async Task A_Machine_That_Stands_Has_The_Check_Of_Its_Motors(string stall, string rated, Verdict motor, Verdict floor)
+    [InlineData("0.4", "0.2", 40, Verdict.Good, Verdict.Good)]
+    [InlineData("0.4", "0.2", 2, Verdict.Depends, Verdict.Depends)]
+    [InlineData("0.000002", "0.000001", 40, Verdict.Refused, Verdict.Depends)]
+    public async Task A_Machine_That_Stands_Has_The_Check_Of_Its_Motors(string stall, string rated, int gap, Verdict motor, Verdict floor)
     {
-        var (project, pivot, _) = await Arm(0, "10", stall: stall, rated: rated);
+        var (project, pivot, _) = await Arm(0, "10", stall: stall, rated: rated, isShort: true);
+        await project.Box((0, -20 - gap, 0), (20, 20, 20));
         var orders = $"[{{'do':'moveTo','axis':'joint:{pivot}','to':'1','unit':'deg','in':'0.05'}}]".Replace('\'', '"');
         var motion = await project.Do(new AddMotionCommand { MotionName = "Turn", Orders = orders, HeldBodyIds = "", WeightX = 0, WeightY = 0, WeightZ = -1, AllowedGap = 0.1, AllowedTurn = "0.1" }, "motionId");
         var answer = await Check(project, motion);
         Assert.Equal((motor, floor, motor), (Line(answer, "motor").Verdict, Line(answer).Verdict, answer.Verdict));
     }
 
-    // A foot of 20 mm and 100 g, with a box beside its middle: the load comes (30 mass / (100 + mass)) mm nearer to the border at 10 mm. The low side and the high side of the mass have
-    // their runs: with 11 g nothing changes, with 20 g the load is too near, and with 60 g the machine turns over, so runs with no answer count.
+    // The review of S7.21. A light foot with a heavy box above it, held by a fixed joint. The weight leans, so its way to the border is less than the one on the floor: a start of 0.1 mm and
+    // 0.1 degrees has more energy than it needs to turn over (0.135 mm against 0.112 mm in the first case, calculated by the reviewer).
     [Theory]
-    [InlineData("11", Verdict.Good, StandCase.Stands)]
-    [InlineData("20", Verdict.Depends, StandCase.NearBorder)]
-    [InlineData("60", Verdict.NotVerified, MotionGround.RunNotVerified)]
+    [InlineData("1.5", 1.45, 80, 15.041, 40)]
+    [InlineData("1.5", 1.45, 120, 23.464, 60)]
+    [InlineData("1.4", 1.3, 80, -6.218, 60)]
+    public async Task A_Start_That_Can_Turn_A_Leaning_Machine_Over_Is_Not_Good(string friction, double tangent, int width, double middle, int height)
+    {
+        var project = await Floor(friction: friction, bounce: "0.5");
+        var foot = await Box(project, (0, 0, 0), (width, 20, 5), "5");
+        await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (middle - 5, 5, height - 5), (10, 10, 10), "500"));
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Lean", Orders = "[{\"do\":\"wait\",\"for\":\"0.03\"}]", HeldBodyIds = "", WeightX = tangent, WeightY = 0, WeightZ = -1 }, "motionId");
+        Says(await Check(project, motion), Verdict.Depends, $"{MotionGround.NoFall}; {StandCase.NearBorder}");
+    }
+
+    // The review of S7.21. A slider lifts 500 g by 10 mm above a foot of 10 mm, with 0.8 of the weight on the floor at the least. With the size of the start, 24 mm, it has 0.50 mm to
+    // turn over and needs 0.40 mm. With the largest one, 33 mm, it has 0.38 mm and needs 0.45 mm.
+    [Fact]
+    public async Task A_Machine_That_Becomes_High_Is_Not_Good()
+    {
+        var project = await Floor(bounce: "0.5");
+        var slider = await project.Join(JointRecord.Slider, await Box(project, (0, 0, 0), (10, 10, 5), "5"), "+z", await Box(project, (0, 0, 10), (10, 10, 10), "500"));
+        await project.Do(new AddMotorCommand
+        {
+            JointId = slider,
+            SheetId = await project.Do(new AddDataSheetCommand { Sheet = MotorRecordTests.Text("component", string.Join(',', CheckMotionTests.Motor("4", "60000", "1/min", "2")), "\"reference\":\"ST-3215-C046\",") }, "sheetId"),
+        }, "motorId");
+        await project.Do(new AddTransmissionCommand
+        {
+            SheetId = await project.Sheet("transmission", MotorRecordTests.Value("eta", "0.9", "1"), MotorRecordTests.Value("etaBack", "0.9", "1"), MotorRecordTests.Value("play", "0.001", "mm")),
+            DriverJointId = slider, DrivenJointId = slider, Lead = "8",
+        }, "transmissionId");
+        Says(await Check(project, await project.Motion([], $"[{{'do':'moveTo','axis':'joint:{slider}','to':'10','unit':'mm','in':'0.14'}}]")), Verdict.Depends, $"{MotionGround.NoFall}; {StandCase.NearBorder}");
+    }
+
+    // A foot of 20 mm and 100 g, with a box beside its middle: the load comes (20 mass / (100 + mass)) mm nearer to the border at 10 mm. The low side and the high side of the mass have
+    // their runs: with 6 g nothing changes, and with 12 g the load is too near.
+    [Theory]
+    [InlineData("6", Verdict.Good, StandCase.Stands)]
+    [InlineData("12", Verdict.Depends, StandCase.NearBorder)]
     public async Task Both_Ends_Of_A_Mass_Must_Stand(string high, Verdict word, string reason)
     {
         var project = await Floor();
         var foot = await Box(project, (0, 0, 0), (20, 20, 20));
-        var beside = await Box(project, (10, 5, 20), (60, 10, 10), "10");
+        var beside = await Box(project, (10, 5, 20), (40, 10, 10), "5");
         await project.Join(JointRecord.Fixed, foot, "+z", beside);
-        await project.Do(new SetBodyMassCommand { BodyId = beside, Mass = "10", MassLow = "10", MassHigh = high, State = "measured", Source = "Written for the test." });
+        await project.Do(new SetBodyMassCommand { BodyId = beside, Mass = "5", MassLow = "5", MassHigh = high, State = "measured", Source = "Written for the test." });
         var line = Line(await Check(project, await project.Motion([], "[{'do':'wait','for':'0.03'}]")));
         Assert.Equal(word, line.Verdict);
         Assert.EndsWith(reason, line.Reason!, StringComparison.Ordinal);

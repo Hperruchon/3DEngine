@@ -43,6 +43,8 @@ A machine that stands can be "good", only when each condition of the sheet 6.7 t
 ## Progress
 - 2026-12-26: the word, the friction that the machine needs and the force of a shock (ADR-0839). Two planted faults, each one caught: the highest friction in the place of the lowest one, and
   no other start at the border.
+- 2026-12-26: the review found four faults in the proof behind "good" and in the lowest force: the size at the start only, no lean of the load, a lighter load when an arm goes down, and a
+  force that a joint can carry. Each one is corrected and has its case.
 
 ## Outcome
 
