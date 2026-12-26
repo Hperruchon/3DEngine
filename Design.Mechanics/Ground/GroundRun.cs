@@ -69,7 +69,7 @@ public static class GroundRun
                     settled = InOther(settled, MotionFault.Shock, motion.InOrder(ShockOrder.FirstToLast), motion.InOrder(ShockOrder.LastToFirst));
                 return hasSlowShock && settled.Numbers is not null ? InOther(settled, MotionFault.NotSettled, motion.WithSlowBounces()) : settled;
             }
-            if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Twist || times == MostTimes)
+            if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Twist or MotionFault.Shock || times == MostTimes)
                 return new(null, [.. changes.Take(count)], first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
             if (fault is null or MotionFault.Energy)
                 before = settling;
@@ -94,10 +94,10 @@ public static class GroundRun
         }
     }
 
-    // The word of a motion that has no numbers. When only the order of its shocks decides, the word is "it depends" (section 6.5).
+    // The word of a motion that has no numbers. When only the order of its shocks decides, or when a shock can have another answer, the word is "it depends" (section 6.5).
     public static Verdict WordWithout(MotionFault fault) => fault == MotionFault.Shock ? Verdict.Depends : Verdict.NotVerified;
 
-    // Hits: the points of each shock, in their order, with -1 after each shock.
+    // Hits: the points of each fast shock, in their order, with -1 after each one. The slow bounces before the rest are never the same in two runs.
     private static MotionFault? Run(GroundStep motion, GroundState start, double duration, long first, int times, double[] numbers, double[] lowest, List<int> hits,
         Action<GroundPiece, double[]> read, CancellationToken stop, out bool dependsOnOrder, out bool hasSlowShock)
     {
@@ -127,6 +127,8 @@ public static class GroundRun
             {
                 if (piece.HasUnknownTwist)
                     return MotionFault.Twist;
+                if (piece.HasOtherAnswer)
+                    return MotionFault.Shock;
                 read(piece, numbers);
                 halved ??= piece.Halved;
                 dependsOnOrder |= piece.DependsOnOrder;
@@ -136,14 +138,14 @@ public static class GroundRun
                     if (piece.HasTouched(point))
                     {
                         down[point].Clear();
-                        if (piece.IsLanding)
+                        if (piece.IsFast)
                             hits.Add(point);
                     }
                     else if (piece.LowestGaps?[point] is { } gap && !double.IsPositiveInfinity(gap))
                         down[point].Add((at + point, gap));
                     else if (!piece.IsLanding)
                         Passes(point);
-                if (piece.IsLanding)
+                if (piece.IsFast)
                     hits.Add(-1);
                 state = piece.End;
                 work += piece.Work.Weight + piece.Work.Pushes + piece.Work.Landings;

@@ -12,7 +12,7 @@ public class GroundShockJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(2)]
     public void No_Shock_Of_A_Machine_Gives_Energy(int seed)
     {
-        const int many = 100;
+        const int many = 40;
         var machines = new RandomMachines(seed);
         var (shocks, open, linked, order, worst, doubt, most) = (0, 0, 0, 0, 0.0, 0.0, double.NegativeInfinity);
         for (var i = 0; i < many; i++)

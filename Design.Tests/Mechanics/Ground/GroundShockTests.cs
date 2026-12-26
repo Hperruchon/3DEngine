@@ -83,6 +83,55 @@ public class GroundShockTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(run.Numbers is [var height] && Math.Abs(height - 0.02) < 1e-6, $"{run.Numbers?[0]} {run.Fault}");
     }
 
+    // A bar falls on one end and then on the other. Its last slow bounces are never the same in two runs, and they change nothing.
+    [Fact]
+    public void Slow_Bounces_Before_The_Rest_Leave_The_Number()
+    {
+        GroundPoint[] ends = [.. new[] { -1, 1 }.Select(side => new GroundPoint($"end {side}", new(0, 0), new(side * 0.02, 0, -0.01), 0, Floor, 0, ValueState.Measured, Bounce: 0.1))];
+        var bar = new GroundStep([new(Alone(Solid(0.1, BlockSize), new(0, 0, 0.0111871), new UnitQuaternion(Math.Cos(0.025), 0, Math.Sin(0.025), 0)), true)], ends, []);
+        var run = GroundRun.Of(bar, bar.Start([[]]), 0.06, 0.06, [1e-2], (piece, numbers) => numbers[0] = Place(piece.End).Z);
+        Assert.True(run.Numbers is [var height] && Math.Abs(height - 0.01) < 1e-6, $"{run.Fault}");
+    }
+
+    // A round foot that stands gets a push of rounding when another machine lands far away. It is no hit.
+    [Fact]
+    public void A_Round_Foot_That_Stands_Keeps_Its_Number()
+    {
+        const double Side = 0.1 * (3 * 0.02 * 0.02 + 0.04 * 0.04) / 12;
+        var scene = new GroundStep(
+            [new(Alone(new(0.1, default, new(Side, Side, 2e-5, 0, 0, 0)), new(0, 0, 0.02), NoTurn), true), new(Alone(Solid(0.1, new(0.02, 0.02, 0.02)), new(1, 0, 0.03), NoTurn), true)],
+            [new("foot", new(0, 0), new(0, 0, -0.02), 0.02, Floor, 0.3, ValueState.Measured, new(0, 0, 1), 0), new("ball", new(1, 0), default, 0.02, Floor, 0.3, ValueState.Measured, Bounce: 0.5)], []);
+        var run = GroundRun.Of(scene, scene.Start([[], []]), 0.1, 0.1, [1e-3], (piece, numbers) => numbers[0] = piece.End.Groups[0].Base.Position.Z);
+        Assert.True(run.Numbers is [var height] && Math.Abs(height - 0.02) < 1e-9, $"{run.Fault}");
+    }
+
+    // The second way looks for another answer of the press from other starts. It finds some with much friction, and never where the proof says that there is none.
+    [Fact]
+    public void A_Shock_With_A_Proof_Has_No_Second_Answer()
+    {
+        var shocks = new RandomShocks();
+        var (proved, open, others) = (0, 0, 0);
+        for (var i = 1; i <= 600; i++)
+        {
+            var (answers, speeds, contacts) = shocks.Next().Rows();
+            if (contacts.Length == 1 || ContactSolver.Solve(answers, speeds, contacts) is not { IsSolved: true } first)
+                continue;
+            double[] After(double[] pushes) => [.. speeds.Select((speed, row) => speed + pushes.Select((push, column) => answers[row, column] * push).Sum())];
+            var after = After(first.Pushes);
+            var size = first.Pushes.Max(Math.Abs);
+            var hasOther = Enumerable.Range(0, 2 * contacts.Length).Any(start =>
+            {
+                // One contact gets most of the load.
+                double[] from = [.. speeds.Select((_, row) => row % 3 == 0 ? size * (row / 3 == start / 2 ? 3 : start % 2) : 0)];
+                return ContactSolver.Solve(answers, speeds, contacts, from) is { IsSolved: true } found && After(found.Pushes).Zip(after, (one, two) => Math.Abs(one - two)).Max() > 1e-4;
+            });
+            var isProved = GroundShock.HasOneAnswer(answers, speeds, contacts, true);
+            Assert.False(isProved && hasOther, $"shock {i}");
+            (proved, open, others) = (proved + (isProved ? 1 : 0), open + (isProved ? 0 : 1), others + (hasOther ? 1 : 0));
+        }
+        Assert.True(proved > 50 && open > 50 && others > 0, $"{proved} {open} {others}");
+    }
+
     // Nothing brings the block back to the wall, so also a bounce of a slow shock changes its place: the word cannot forget it.
     [Theory]
     [InlineData(0.0099)]

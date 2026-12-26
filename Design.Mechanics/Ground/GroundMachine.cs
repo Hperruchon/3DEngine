@@ -81,6 +81,12 @@ public sealed record GroundPiece(
     // Other orders of the shocks of this landing give other speeds, or no answer.
     public bool DependsOnOrder { get; init; }
 
+    // Nobody proved that the shock of this landing has one answer only (GroundShock.HasOneAnswer).
+    public bool HasOtherAnswer { get; init; }
+
+    // A shock of this landing was not slow (GroundShock.Slow).
+    public bool IsFast { get; init; }
+
     // A shock of this landing was too slow for a bounce, and one of its points has a bounce, or nobody knows it.
     public bool HasSlowShock { get; init; }
 

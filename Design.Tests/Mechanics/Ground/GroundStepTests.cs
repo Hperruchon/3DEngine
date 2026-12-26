@@ -276,7 +276,8 @@ public class GroundStepTests
     [Fact]
     public void A_Block_Lands_With_No_Bounce()
     {
-        var motion = new GroundStep([new(Alone(Solid(0.1, BlockSize), new(0, 0, 0.011), NoTurn), true)], [.. Corners(0, BlockSize, Floor, 0.3)], []);
+        GroundStep Block(double friction) => new([new(Alone(Solid(0.1, BlockSize), new(0, 0, 0.011), NoTurn), true)], [.. Corners(0, BlockSize, Floor, friction)], []);
+        var motion = Block(0.3);
         var start = motion.Start([[]], [[0.2, 0, 0, 0, 0, 0]]);
         var landings = new List<GroundPiece>();
         var end = Run(motion, start, 0.1, 100, piece =>
@@ -296,9 +297,13 @@ public class GroundStepTests
         Assert.Equal(1000 * (0.2 * fall + slides * slides / (2 * 0.3 * 9.81)), 1000 * Place(end).X, 1e-2);
         Assert.Equal(0, end.Groups[0].Speeds[0], 1e-9);
 
-        var run = GroundRun.Of(motion, start, 0.1, 0.1, [1e-4], (piece, numbers) => numbers[0] = Place(piece.End).X);
-        Assert.Equal((null, ValueState.Standard), (run.Fault, run.Status));
-        Assert.Equal(Place(end).X, run.Numbers![0], 1e-5);
+        // Nobody proved that four corners that slide have one answer only, so the run has no number. Without friction, or when the block falls straight, it has one.
+        SettledMotion Way(double friction, double speed) => GroundRun.Of(
+            Block(friction), Block(friction).Start([[]], [[speed, 0, 0, 0, 0, 0]]), 0.1, 0.1, [1e-4], (piece, numbers) => numbers[0] = Place(piece.End).X);
+        Assert.Equal(MotionFault.Shock, Way(0.3, 0.2).Fault);
+        Assert.Equal(Verdict.Depends, GroundRun.WordWithout(Way(0.3, 0.2).Fault!.Value));
+        Assert.Equal((0.02, ValueState.Standard), (Way(0, 0.2).Numbers![0], Way(0, 0.2).Status), (one, two) => Math.Abs(one.Item1 - two.Item1) < 1e-9 && one.Item2 == two.Item2);
+        Assert.Equal(0, Way(0.3, 0).Numbers![0], 1e-9);
     }
 
     private static SettledMotion Slope(ValueState state, double margin, Action<GroundPiece, double[]> read, CancellationToken stop = default, double shortest = 0.02)
@@ -456,7 +461,7 @@ public class GroundStepTests
     }
 
     // A wheel with its weight 1.06 mm from its axis turns with 876 rad/s: it pulls with 16.3 N, and the cart weighs 6.4 N. The cart is hard to
-    // turn, so its four corners leave together. It jumps 0.063 mm, and it lands.
+    // turn, so its four corners leave together. It jumps 0.063 mm, and it lands. A floor with friction gives no number: the cart slides on four corners.
     [Fact]
     public void A_Wheel_Out_Of_Balance_Throws_Its_Cart()
     {
@@ -465,7 +470,7 @@ public class GroundStepTests
         var linked = new LinkedParts(
             [new(new(0.63, default, new(1, 1, 1, 0, 0, 0)), ValueState.Measured), new(new(0.02, new(0.00106, 0, 0), new(1e-6, 1e-6, 2e-6, 0, 0, 0)), ValueState.Measured)],
             [new("wheel", JointKind.Pivot, 0, 1, new(default, axis), new(default, axis))], 0, new(new(0, 0, 0.01), NoTurn), Weight);
-        var cart = new GroundStep([new(linked, true)], [.. Corners(0, size, Floor, 0.3)], []);
+        var cart = new GroundStep([new(linked, true)], [.. Corners(0, size, Floor, 0)], []);
         var start = cart.Start([[0]], [[876, 0, 0, 0, 0, 0, 0]]);
         var run = GroundRun.Of(cart, start, 0.012, 0.002, [1e-6], (piece, numbers) => numbers[0] = Math.Max(numbers[0], Place(piece.End).Z - 0.01));
 

@@ -71,7 +71,8 @@ A machine that hits the ground has a number, or a reason with no number. The ene
 - [x] `eng/long-cases` runs each shock of GND-20.
 - [x] No shock of a random machine gives energy, with friction, joints and two groups, in each order.
 - [x] Each planted fault makes a test fail.
-- [ ] Another agent reviewed the range.
+- [x] A shock that can have another answer gives no number.
+- [x] Another agent reviewed the range, two times.
 
 ## Progress
 
@@ -81,6 +82,9 @@ A machine that hits the ground has a number, or a reason with no number. The ene
 - 2026-12-26: the reviewer found three grave faults, and they are corrected with a test for each one. A flat round face took a shock with all its places
   together: it has no number now. The high end of the force had no weight and was too low for a slow shock: 2.5 m g is added. A bounce below 0.01 m/s was
   forgotten where no weight presses: the motion is done again with these bounces. The sheet, section 6.5, holds its three low findings as limits.
+- 2026-12-26: the second look found no wrong number. A round foot that stands keeps its number at a shock elsewhere. Slow bounces no longer count in the
+  comparison of the runs: 24 more of 800 random machines have a number. A press with friction needs a proof of one answer: 6 of 263 numbers left. The other
+  numbers are the same. A box that stands on four corners and leans by 0.00001 rad has no number at a shock elsewhere.
 
 ## Outcome
 Status: Active
@@ -88,6 +92,7 @@ Status: Active
 ## Method
 Mechanical: the cases, the lists, the ledger.
 Judgement:  the friction of the return is calculated after the return is made smaller. The shocks of one instant change the whole run, and not one shock.
-Weakest:    a press with high friction can have more than one answer, already with two contacts. The three orders show it in 257 of 258 cases.
+Weakest:    the proof of one answer refuses each rigid part that slides on four corners when it lands. It is safe, but a real machine often lands so.
+            No agent read the changes after the second look.
 Self-review: the diff was read before the review. The first form of two planted faults failed no test. The bounce got two new tests, and the first
              fault got a form that the wheel of GND-16 sees.
