@@ -108,7 +108,7 @@ public class ImageQuadImageTests
             ( < 60, < 60, > 200) => "blue",
             ( > 230, > 230, > 230) => "white",
             // ADR-0186 item 1 (TASK-0458): the ground at the pixel. Until TASK-0458 the one colour of the clear (ADR-0078).
-            _ when GroundPixels.IsGround(pixels, column, row, (int)Width, (int)Height) => "background",
+            _ when GroundPixels.IsGroundOrFloor(pixels, column, row, (int)Width, (int)Height) => "background",
             _ => "other",
         };
     }

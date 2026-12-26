@@ -87,6 +87,7 @@ On a PC, one STL file for each printed part goes beside the chosen name, and the
 A complete project has at most 1000 files and 256 MiB, and 64 MiB of document. Only a ZIP file that the app wrote opens (ADR-0826). No test opened one on a phone.
 The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.13. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
+The shadow of the scene is a picture and no check: the floor under the parts is not the ground of a motion. On a card that needs more than 16 ms, it waits until the view stops (ADR-0838). Nobody measured it on a phone (R-0127).
 
 « Bilan », the line under the name of the project, counts the lines of the list of the checks: the gaps, the walls, the overlaps, the parts that failed and an answer that is open. An answer
 that the person closed does not count, and « ça dépend » counts as « pas vérifié ». The checks that nobody started have no line, and the list says so.

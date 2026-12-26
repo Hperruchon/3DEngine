@@ -26,11 +26,15 @@ public sealed unsafe class DrawListExecutor
         IReadOnlyList<DrawRecord> records,
         IReadOnlyDictionary<string, GpuMesh> meshes,
         Matrix4x4 projection,
-        Vector4? tint = null)
+        Vector4? tint = null,
+        VkDescriptorSet light = default)
     {
         _pipeline.Bind(commandBuffer, extent);
         if (tint is { } colour)
             _pipeline.Tint(commandBuffer, colour);
+        // ADR-0838: the values and the depths of the sun, for sun.frag.
+        if (light.IsNotNull)
+            _device.DeviceApi.vkCmdBindDescriptorSets(commandBuffer, VkPipelineBindPoint.Graphics, _pipeline.Layout, 0, light);
 
         foreach (var record in records)
         {

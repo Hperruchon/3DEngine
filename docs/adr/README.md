@@ -360,6 +360,7 @@ names. Do not read all of them.
 | [0831](0831-a-print-with-its-layers.md) | A print has the stiffness of its layers, and an unknown print direction gives the worst answer | Accepted | Calculation, strength | — | — |
 | [0832](0832-the-forces-of-a-motion-on-one-part.md) | A strength check reads the forces of a motion at ten instants at most, and the mass of a free part holds it | Accepted | Calculation, strength | — | — |
 | [0830](0830-the-ranges-the-stops-and-the-losses-on-the-floor.md) | The runs on the floor take the ranges, the stops, the springs and the losses | Accepted | Calculation, queries | 0829 | — |
+| [0838](0838-the-sun-its-shadow-and-the-light-of-the-sky.md) | One sun gives a soft shadow on the parts and on the floor, and a slow card waits with it | Accepted | Clients, rendering | — | — |
 
 ## Topics
 

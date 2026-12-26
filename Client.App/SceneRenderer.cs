@@ -24,8 +24,15 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
     private readonly SessionBodies _bodies;
     private readonly DrawList _drawList = new();
     private readonly Dictionary<string, GpuMesh> _meshes = new(StringComparer.Ordinal);
-    private readonly RenderPipeline _pipeline;
-    private readonly DrawListExecutor _executor;
+
+    // ADR-0838 (row B7.12): the sun, its shadow on the parts and on the floor, and the time of a frame with it.
+    private readonly SunShadow _sun;
+    private readonly FrameClock _clock;
+
+    // The direction and the force of the light. Pace says when the shadow waits on a slow card; with none it always shows.
+    public SunLight Light { get; set; } = SunLight.Work;
+
+    public ShadowPace? Pace { get; set; }
 
     // The highlight of the selected body (ADR-0029 item 2).
     private readonly RenderPipeline _highlight;
@@ -111,8 +118,8 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
     {
         _device = device;
         _renderPass = renderPass;
-        _pipeline = new RenderPipeline(device, renderPass, "mesh.vert", "mesh.frag");
-        _executor = new DrawListExecutor(device, _pipeline);
+        _sun = new SunShadow(device, renderPass);
+        _clock = new FrameClock(device);
         _highlight = new RenderPipeline(device, renderPass, "mesh.vert", "highlight.frag", highlight: true);
         _highlighter = new DrawListExecutor(device, _highlight);
         // ADR-0187 item 9 (TASK-0470): the depth pipeline writes no colour, so it takes mesh.frag, which reads no tint.
@@ -268,6 +275,18 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         _drawList.Clear();
         SceneWalker.Fill(scene, camera, Focus is { } focus ? new FocusList(_drawList, focus.ToString()) : _drawList);
 
+        var projection = camera.Projection((float)extent.width / extent.height);
+        Sort(selected);
+        // ADR-0838: the depths that the sun sees, before the pass of the picture. With no visible body nothing has a light.
+        var time = _clock.Start(commandBuffer);
+        var share = Pace?.Share(State(projection), time, _clock.CanMeasure) ?? 1;
+        var box = Focus is { } alone ? _bodies.BoxOf(alone) : _bodies.Bounds;
+        var light = box is { } lit ? Light.Fit(lit, camera, share) : default;
+        if (light.Values.Sun.W > 0)
+            _sun.Cast(commandBuffer, light.Values, _meshes, _others, _gone, _caps, _selected);
+        else
+            _sun.Cast(commandBuffer, light.Values, _meshes);
+
         // The colour, and the depth of the far plane of the reversed projection.
         VkClearValue* clearValues = stackalloc VkClearValue[2];
         clearValues[0] = new VkClearValue { color = new VkClearColorValue(Background.R, Background.G, Background.B, 1.0f) };
@@ -290,42 +309,15 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
         // ADR-0186 item 2: the ground first, so each draw below lies over its light. Until TASK-0458 the clear was the ground.
         _ground.Execute(commandBuffer, extent, Ui.Theme.GroundVector(Ui.Theme.GroundMiddle), Ui.Theme.GroundVector(Ui.Theme.GroundCorner));
-        var projection = camera.Projection((float)extent.width / extent.height);
-        _selected.Clear();
-        _others.Clear();
-        _caps.Clear();
-        _gone.Clear();
-        var selectedMesh = selected?.ToString();
-        // ADR-0187 item 4: in the mode "After" each body that the proposal removes or gives a new solid does not draw.
-        var replaced = ProposalPreview is { Mode: PreviewMode.After } after ? after.Card.Replaced : null;
-        // ADR-0218 item 3 (TASK-0527): in the mode "Both" each body that the proposal removes has a dotted grey outline.
-        var going = ProposalPreview is { Mode: PreviewMode.Both, Card.Bodies.Removed: { Count: > 0 } removed }
-            ? removed.Select(body => body.Handle.Id.ToString()).ToHashSet(StringComparer.Ordinal)
-            : null;
-        foreach (var record in _drawList.Records)
-        {
-            if (replaced is { Count: > 0 } && Guid.TryParse(record.MeshId, out var gone) && replaced.Contains(gone))
-                continue;
-            var list = record.MeshId == selectedMesh ? _selected : going is not null && going.Contains(record.MeshId) ? _gone : _others;
-            // ADR-0184 item 4: while a section lasts, a cut body draws its kept part in the place of its mesh, and its cap with
-            // the same model-view matrix; a body on the side that goes draws nothing.
-            if (Section is not null && Guid.TryParse(record.MeshId, out var body) && _section.Draws(body) is { } cut)
-            {
-                if (cut.Kept is { } kept)
-                    list.Add(record with { MeshId = kept });
-                if (cut.Cap is { } cap)
-                    _caps.Add(record with { MeshId = cap });
-                continue;
-            }
+        // ADR-0838: the floor over the ground, when the eye is over it. A part draws over it, so it needs no depth.
+        if (box is { } parts && camera.Eye().Z > parts.Min.Z)
+            _sun.DrawFloor(commandBuffer, extent, projection, light.Centre, light.Right, light.Up);
 
-            list.Add(record);
-        }
-
-        _executor.Execute(commandBuffer, extent, _others, _meshes, projection);
-        _executor.Execute(commandBuffer, extent, _gone, _meshes, projection);
+        _sun.DrawParts(commandBuffer, extent, _others, _meshes, projection);
+        _sun.DrawParts(commandBuffer, extent, _gone, _meshes, projection);
         // ADR-0184 item 5: each cap is opaque with the shading of a body, also the cap of the selected body, and its hatch is in
         // the accent colour.
-        _executor.Execute(commandBuffer, extent, _caps, _meshes, projection);
+        _sun.DrawParts(commandBuffer, extent, _caps, _meshes, projection);
         if (images is { Count: > 0 })
             _images.Record(commandBuffer, extent, images.Select(quad => (quad.ImageId, quad.ModelView(camera))), projection);
         _edges.Execute(commandBuffer, extent, _others, _meshes, projection, EdgeColour, EdgeHalfWidth, 0f);
@@ -365,6 +357,51 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
         overlay?.Invoke(commandBuffer);
         _device.DeviceApi.vkCmdEndRenderPass(commandBuffer);
+        _clock.Stop(commandBuffer, share > 0);
+    }
+
+    // Puts each draw of the frame in the list of its look.
+    private void Sort(Guid? selected)
+    {
+        _selected.Clear();
+        _others.Clear();
+        _caps.Clear();
+        _gone.Clear();
+        var selectedMesh = selected?.ToString();
+        // ADR-0187 item 4: in the mode "After" each body that the proposal removes or gives a new solid does not draw.
+        var replaced = ProposalPreview is { Mode: PreviewMode.After } after ? after.Card.Replaced : null;
+        // ADR-0218 item 3 (TASK-0527): in the mode "Both" each body that the proposal removes has a dotted grey outline.
+        var going = ProposalPreview is { Mode: PreviewMode.Both, Card.Bodies.Removed: { Count: > 0 } removed }
+            ? removed.Select(body => body.Handle.Id.ToString()).ToHashSet(StringComparer.Ordinal)
+            : null;
+        foreach (var record in _drawList.Records)
+        {
+            if (replaced is { Count: > 0 } && Guid.TryParse(record.MeshId, out var gone) && replaced.Contains(gone))
+                continue;
+            var list = record.MeshId == selectedMesh ? _selected : going is not null && going.Contains(record.MeshId) ? _gone : _others;
+            // ADR-0184 item 4: while a section lasts, a cut body draws its kept part in the place of its mesh, and its cap with
+            // the same model-view matrix; a body on the side that goes draws nothing.
+            if (Section is not null && Guid.TryParse(record.MeshId, out var body) && _section.Draws(body) is { } cut)
+            {
+                if (cut.Kept is { } kept)
+                    list.Add(record with { MeshId = kept });
+                if (cut.Cap is { } cap)
+                    _caps.Add(record with { MeshId = cap });
+                continue;
+            }
+
+            list.Add(record);
+        }
+    }
+
+    // A number that changes when the view or a part moves.
+    private int State(System.Numerics.Matrix4x4 projection)
+    {
+        var state = new HashCode();
+        state.Add(projection);
+        foreach (var record in _drawList.Records)
+            state.Add(record);
+        return state.ToHashCode();
     }
 
     // Before TASK-0027 the host released nothing, and the process exit freed each
@@ -386,7 +423,8 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         foreach (var mesh in _meshes.Values)
             mesh.Dispose();
         _meshes.Clear();
-        _pipeline.Dispose();
+        _sun.Dispose();
+        _clock.Dispose();
         _highlight.Dispose();
         _depth.Dispose();
         _edges.Dispose();

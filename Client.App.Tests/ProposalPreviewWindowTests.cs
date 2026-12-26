@@ -650,7 +650,8 @@ public sealed class ProposalPreviewWindowTests
             using (var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true))
             {
                 using var target = new OffscreenTarget(device, new VkExtent2D(width, height));
-                using var renderer = new SceneRenderer(device, target.RenderPass, desk);
+                // ADR-0838: with no shadow, the floor is never darker than the ground.
+                using var renderer = new SceneRenderer(device, target.RenderPass, desk) { Light = SunLight.Work with { Force = 0 } };
                 renderer.Update(scene, camera, (float)width / height);
                 var bounds = renderer.Bounds ?? throw new InvalidOperationException("No bounds.");
                 camera.Frame((bounds.Min.X - 8, bounds.Min.Y, bounds.Min.Z), (bounds.Max.X + 8, bounds.Max.Y, bounds.Max.Z + 15), (float)width / height);
@@ -692,8 +693,10 @@ public sealed class ProposalPreviewWindowTests
                 var ground = GroundPixels.At(column, row, (int)width, (int)height);
                 int Blend(int fill, byte under) => (int)MathF.Round((fill * alpha) + (under * (1 - alpha)));
                 var (r, g, b) = (Blend(amber.R, ground.R), Blend(amber.G, ground.G), Blend(amber.B, ground.B));
+                // ADR-0838: the floor adds its light to the ground.
+                var (litR, litG, litB) = (Blend(amber.R, Theme.FloorLit.R), Blend(amber.G, Theme.FloorLit.G), Blend(amber.B, Theme.FloorLit.B));
                 var after = pictures["after"];
-                Assert.True(Math.Abs(after[i] - r) <= 3 && Math.Abs(after[i + 1] - g) <= 3 && Math.Abs(after[i + 2] - b) <= 3,
+                Assert.True(after[i] >= r - 3 && after[i] <= litR + 3 && after[i + 1] >= g - 3 && after[i + 1] <= litG + 3 && after[i + 2] >= b - 3 && after[i + 2] <= litB + 3,
                     $"After, the point ({column}, {row}) is ({after[i]}, {after[i + 1]}, {after[i + 2]}), not the fill ({r}, {g}, {b}) over the ground {ground}.");
                 Assert.True(pictures["both"].AsSpan(i, 4).SequenceEqual(pictures["before"].AsSpan(i, 4)), $"Both, the point ({column}, {row}) has a fill.");
             }

@@ -11,6 +11,9 @@ public sealed unsafe class GroundPipeline : IDisposable
 {
     public const uint PushConstantSize = (4 + 4 + 2) * sizeof(float);
 
+    // ADR-0838 (row B7.12): the block of floor.vert: the projection, the centre and the two half sides of the floor.
+    public const uint FloorConstantSize = (16 + 4 + 4 + 4) * sizeof(float);
+
     private readonly GraphicsDevice _device;
 
     public GroundPipeline(GraphicsDevice device, VkRenderPass renderPass)
@@ -18,14 +21,21 @@ public sealed unsafe class GroundPipeline : IDisposable
     {
     }
 
+    // ADR-0838: the pipeline of the floor under the parts. sun.frag draws it, with the set of this layout, over the ground.
+    public GroundPipeline(GraphicsDevice device, VkRenderPass renderPass, VkDescriptorSetLayout light)
+        : this(device, renderPass, fail: null, light)
+    {
+    }
+
     // TASK-0461 (finding V234 of the codebase review of 2026-11-23): the modules are made inside the try, and a pipeline that
     // fails frees its layout, so a failed start frees each object that it made. Until TASK-0461 a failed module leaked the other
     // module, and a failed pipeline leaked the layout. A test gives fail, which runs before each object ("vertex", "fragment",
     // "layout", "pipeline") and can throw there.
-    internal GroundPipeline(GraphicsDevice device, VkRenderPass renderPass, Action<string>? fail)
+    internal GroundPipeline(GraphicsDevice device, VkRenderPass renderPass, Action<string>? fail, VkDescriptorSetLayout light = default)
     {
         _device = device;
         var api = device.DeviceApi;
+        var floor = light.IsNotNull;
 
         VkShaderModule vertex = default;
         VkShaderModule fragment = default;
@@ -33,11 +43,11 @@ public sealed unsafe class GroundPipeline : IDisposable
         try
         {
             fail?.Invoke("vertex");
-            vertex = device.CreateShaderModule(ShaderLibrary.Load("ground.vert"));
+            vertex = device.CreateShaderModule(ShaderLibrary.Load(floor ? "floor.vert" : "ground.vert"));
             fail?.Invoke("fragment");
-            fragment = device.CreateShaderModule(ShaderLibrary.Load("ground.frag"));
-            VkPushConstantRange pushConstant = new() { stageFlags = VkShaderStageFlags.Fragment, offset = 0, size = PushConstantSize };
-            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = 1, pPushConstantRanges = &pushConstant };
+            fragment = device.CreateShaderModule(ShaderLibrary.Load(floor ? "sun.frag" : "ground.frag"));
+            VkPushConstantRange pushConstant = new() { stageFlags = floor ? VkShaderStageFlags.Vertex : VkShaderStageFlags.Fragment, offset = 0, size = floor ? FloorConstantSize : PushConstantSize };
+            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = 1, pPushConstantRanges = &pushConstant, setLayoutCount = floor ? 1u : 0u, pSetLayouts = &light };
             fail?.Invoke("layout");
             api.vkCreatePipelineLayout(&layoutInfo, null, out VkPipelineLayout layout).CheckResult();
             Layout = layout;
@@ -48,8 +58,15 @@ public sealed unsafe class GroundPipeline : IDisposable
                 stages[0] = new VkPipelineShaderStageCreateInfo { stage = VkShaderStageFlags.Vertex, module = vertex, pName = main };
                 stages[1] = new VkPipelineShaderStageCreateInfo { stage = VkShaderStageFlags.Fragment, module = fragment, pName = main };
 
+                // sun.frag draws a part, and with its constant 0 the floor.
+                VkBool32 isFloor = true;
+                VkSpecializationMapEntry entry = new() { constantID = 0, offset = 0, size = sizeof(uint) };
+                VkSpecializationInfo constants = new() { mapEntryCount = 1, pMapEntries = &entry, dataSize = sizeof(uint), pData = &isFloor };
+                if (floor)
+                    stages[1].pSpecializationInfo = &constants;
+
                 VkPipelineVertexInputStateCreateInfo vertexInput = new();
-                VkPipelineInputAssemblyStateCreateInfo inputAssembly = new() { topology = VkPrimitiveTopology.TriangleList };
+                VkPipelineInputAssemblyStateCreateInfo inputAssembly = new() { topology = floor ? VkPrimitiveTopology.TriangleStrip : VkPrimitiveTopology.TriangleList };
                 VkPipelineViewportStateCreateInfo viewportState = new() { viewportCount = 1, scissorCount = 1 };
                 VkPipelineRasterizationStateCreateInfo rasterization = new()
                 {
@@ -60,7 +77,17 @@ public sealed unsafe class GroundPipeline : IDisposable
                 };
                 VkPipelineMultisampleStateCreateInfo multisample = new() { rasterizationSamples = VkSampleCountFlags.Count1 };
                 VkPipelineDepthStencilStateCreateInfo depthStencil = new() { depthTestEnable = false, depthWriteEnable = false };
-                VkPipelineColorBlendAttachmentState blendAttachment = new() { blendEnable = false, colorWriteMask = VkColorComponentFlags.All };
+                VkPipelineColorBlendAttachmentState blendAttachment = new()
+                {
+                    blendEnable = floor,
+                    srcColorBlendFactor = VkBlendFactor.One, // sun.frag gives the colour times its cover
+                    dstColorBlendFactor = VkBlendFactor.OneMinusSrcAlpha,
+                    colorBlendOp = VkBlendOp.Add,
+                    srcAlphaBlendFactor = VkBlendFactor.Zero,
+                    dstAlphaBlendFactor = VkBlendFactor.One,
+                    alphaBlendOp = VkBlendOp.Add,
+                    colorWriteMask = VkColorComponentFlags.All,
+                };
                 VkPipelineColorBlendStateCreateInfo colorBlend = new() { attachmentCount = 1, pAttachments = &blendAttachment };
                 VkDynamicState* dynamicStates = stackalloc VkDynamicState[] { VkDynamicState.Viewport, VkDynamicState.Scissor };
                 VkPipelineDynamicStateCreateInfo dynamicState = new() { dynamicStateCount = 2, pDynamicStates = dynamicStates };
@@ -118,6 +145,20 @@ public sealed unsafe class GroundPipeline : IDisposable
         (block[8], block[9]) = (extent.width, extent.height);
         api.vkCmdPushConstants(commandBuffer, Layout, VkShaderStageFlags.Fragment, 0, PushConstantSize, block);
         api.vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+    }
+
+    // Draws the floor after the ground and before each part, so a part draws over it with no depth test. The centre and the two
+    // half sides are in the space of the view.
+    public void Lay(VkCommandBuffer commandBuffer, VkExtent2D extent, VkDescriptorSet light, Matrix4x4 projection, Vector3 centre, Vector3 right, Vector3 up)
+    {
+        var api = _device.DeviceApi;
+        api.vkCmdBindPipeline(commandBuffer, VkPipelineBindPoint.Graphics, Handle);
+        api.vkCmdSetViewport(commandBuffer, 0, RenderPipeline.Viewport(extent));
+        api.vkCmdSetScissor(commandBuffer, 0, new VkRect2D(0, 0, extent.width, extent.height));
+        api.vkCmdBindDescriptorSets(commandBuffer, VkPipelineBindPoint.Graphics, Layout, 0, light);
+        var block = (Projection: projection, Centre: new Vector4(centre, 0), Right: new Vector4(right, 0), Up: new Vector4(up, 0));
+        api.vkCmdPushConstants(commandBuffer, Layout, VkShaderStageFlags.Vertex, 0, FloorConstantSize, &block);
+        api.vkCmdDraw(commandBuffer, 4, 1, 0, 0);
     }
 
     // The caller waits until the device is idle before it disposes a pipeline.
