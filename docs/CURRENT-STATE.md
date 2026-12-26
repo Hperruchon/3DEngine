@@ -1114,3 +1114,24 @@ and 51873532775 of main failed for this cause only. The test now has `VulkanImag
 Proofs: the test passes on Windows with Vulkan. The run of main after the merge is the proof on the other systems.
 
 New tests: none, one less. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.742 — A lid that slides can have a catch, and only a hook and its bump may overlap (B5.5, TASK-1229)
+
+The step of the lid has a catch: two arms in the lid and two bumps in the groove of the box (ADR-0618).
+
+- The sizes are those of `objects.md` 3.2, within 0.01 mm. `CheckWallsAndGaps` gives 1.6 mm for the box with its two bumps and for the lid.
+- `CheckTravel` and `CheckAssemblyOrder` let the lid pass, and `catches` gives the touch and the depth of each side. Only the pair of a hook and its bump is
+  left out, and at most 1.125 mm. A hook that another step moves, or a second part at the place of an arm or of a bump, is a contact.
+- A bump with no hook and arms with no slit are refused with the reason. A lid and a box with no catch open with the same design.
+- The card has the text for a lid with a catch, and for a lid with no catch, which can fall.
+
+What stays: the word that says if the catch holds, and the arms that do not stay whole (B5.6); the window (B5.3). A lid that is a copy or a mirror has no catch
+for the checks, so they say "stuck" (`docs/limits.md`).
+
+Proofs, on Windows only. A second calculation gives the same touch and depth for six random catches in the six directions. Five planted faults: four made a test
+fail, and a new test holds the fifth. Another agent put 168 random blocks near an arm and found no hidden contact.
+It accepts ADR-0618. One high finding (a part near the lid made it "stuck") and two medium ones are corrected or declared. No agent read the last correction: the order
+of assembly now follows the fixed joints, as the reviewer proposed, and a new test holds it.
+Nobody opened the app.
+
+New tests: 26. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -1,7 +1,7 @@
 ---
 id: 1229
 title: The catch of the lid that slides
-status: Active
+status: Done
 phase: B5.5
 opened: 2026-12-26
 depends-on: [1225]
@@ -87,7 +87,7 @@ A lid that slides can have two arms with a hook, its box gets the two bumps, and
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.742
 
 ## Method
 
@@ -95,6 +95,7 @@ Mechanical: the texts, the lists and the counts.
 Judgement:  which part of the lid is a hook after another step cut it, and that a bump with no hook gives a refusal and no free way.
 Weakest:    the catch has a shape but no force. B5.6 gives the word.
 Self-review: I read the diff of each file. I removed a second reading of the arms, and the comment of `CatchTests` now says which test measures the volume.
+             Another agent reviewed the change and the first correction, and it accepts ADR-0618 with the correction of the fixed joints.
 
 ## Progress
 
@@ -107,3 +108,4 @@ Self-review: I read the diff of each file. I removed a second reading of the arm
   After the rebase on v0.736, the floor of the tests is counted again.
 - 2026-12-26: the reviewer looked at the correction on 168 random blocks: no hidden contact, and the high finding is closed. One medium finding: the order of assembly
   knew the groups and not the fixed joints, so a plate that a joint fixes on an arm gave "pass". It now follows the fixed joints, and the test of the plate holds it.
+- 2026-12-26: closed at v0.742, after a rebase on v0.741.
