@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace Client.App;
 
 // Row S3.8 (TASK-1687, C22): the places « Demandé » of a motion in time, for the play bar. It follows the order of MotionOrders, and it calculates no motor: what the motors
-// can do is « Calculé », row S3.9. A line that cannot be asked has its reason by the row of the list, and the motion does not play then.
+// can do is the word of MotionCard. A line that cannot be asked has its reason by the row of the list, and the motion does not play then.
 internal sealed class MotionCourse
 {
     // A move with no time and no speed plays at these speeds, in mm/s and in degrees per second. The bar says « pour regarder ».

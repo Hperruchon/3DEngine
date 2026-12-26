@@ -9,6 +9,13 @@ internal sealed partial class WindowDispatch
     private readonly SessionMotion _motion = new();
     private string? _pulled;
 
+    // Row S3.9: the calculation of the motion.
+    internal MotionChecks MotionChecks { get; } = new();
+
+    // The box of each part on the whole way of the motion, so the card stays at one place while the parts move.
+    private readonly Dictionary<Guid, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)> _swept = [];
+    private (MotionCourse? Course, long Version) _sweptOf;
+
     // The view that the list gave on a phone. Its end gives the whole scene back if the person did not turn it.
     private ((double, double, double) Target, double Distance, double Yaw, double Pitch)? _ordersView;
 
@@ -38,7 +45,7 @@ internal sealed partial class WindowDispatch
     }
 
     // One time in each frame: the place of the drawing of each part that plays, or null. Pulls is true while the hand holds a part: the drawing is then at the place of the project.
-    public IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)>? ShowMotion(long version, bool pulls)
+    public IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)>? ShowMotion(long version, bool pulls, uint width, uint height)
     {
         var (tool, bar) = (_ui.Pieces.OrdersTool, _ui.Pieces.PlayBar);
         _motion.Show(_host.Session, version, id => _scene.LiveBodies.FirstOrDefault(body => body.Id == id)?.Label ?? string.Empty, tool.TakeNext());
@@ -77,8 +84,37 @@ internal sealed partial class WindowDispatch
             _ordersView = View();
         }
 
+        MotionChecks.Show(_host.Session, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
         return here && bar.Time > 0 ? _motion.Poses(bar.Time, _scene.PlacementOf) : null;
 
         ((double, double, double), double, double, double) View() => (Camera.Target, Camera.Distance, Camera.YawDegrees, Camera.PitchDegrees);
+    }
+
+    // The visible parts on the window, at nine times of the motion.
+    // A limit: a part that turns more than 45 degrees between two of these times can pass a little outside the box. Take more times if a card covers a part.
+    private System.Numerics.Vector4? Travel(long version, uint width, uint height)
+    {
+        const int steps = 8;
+        var course = _motion.Motion?.Course;
+        if (_sweptOf != (course, version))
+            _swept.Clear();
+        _sweptOf = (course, version);
+        var seen = _scene.LiveBodies.Where(body => _scene.BoxOf(body.Id) is not null).Select(body => body.Id).ToList();
+        if (seen.Any(body => !_swept.ContainsKey(body)))
+        {
+            var poses = Enumerable.Range(0, steps + 1).Select(step => _motion.Poses((course?.End ?? 0) * step / steps, _scene.PlacementOf)).ToList();
+            foreach (var body in seen)
+            {
+                if (_scene.RestBoxOf(body) is not { } rest)
+                    continue;
+                var corners = new[] { rest.Min.X, rest.Max.X }.SelectMany(x => new[] { rest.Min.Y, rest.Max.Y }.SelectMany(y => new[] { rest.Min.Z, rest.Max.Z }
+                    .Select(z => new System.Numerics.Vector3((float)x, (float)y, (float)z)))).ToList();
+                var places = poses.SelectMany(pose => corners.Select(corner => pose.TryGetValue(body, out var at) ? at.Turn.Of(corner) + at.Shift : corner)).Concat(corners).ToList();
+                _swept[body] = ((places.Min(at => at.X), places.Min(at => at.Y), places.Min(at => at.Z)), (places.Max(at => at.X), places.Max(at => at.Y), places.Max(at => at.Z)));
+            }
+        }
+
+        var boxes = seen.Where(_swept.ContainsKey).Select(body => SessionScreen.ScreenBox(Camera, width, height, _swept[body])).OfType<System.Numerics.Vector4>().ToList();
+        return boxes.Count == 0 ? null : new(boxes.Min(box => box.X), boxes.Min(box => box.Y), boxes.Max(box => box.Z), boxes.Max(box => box.W));
     }
 }

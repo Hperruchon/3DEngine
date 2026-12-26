@@ -233,6 +233,21 @@ internal sealed class StartScreen : IDisposable
     // Row S8.11 (TASK-1691): draws until the calculation of the whole part has its answer.
     internal BendingChecks Bending => _dispatch.Bending;
 
+    internal MotionChecks Motion => _dispatch.MotionChecks;
+
+    // Frames until the calculation of the motion rests.
+    public void SettleMotion()
+    {
+        Frames(2);
+        while (!_dispatch.MotionChecks.Settled)
+        {
+            Thread.Sleep(5);
+            Frame();
+        }
+
+        Frames(3);
+    }
+
     public void SettleStrength()
     {
         Frames(2);
@@ -363,7 +378,7 @@ internal sealed class StartScreen : IDisposable
         // Row S7.13: the floor and « Équilibre ».
         _dispatch.ShowFloor(Steps.LogCount ?? 0, Width, Height);
         // Row S3.8: the motion and its play bar.
-        Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false);
+        Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false, Width, Height);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)

@@ -125,4 +125,3 @@ Design.Mechanics.Solid.LayerStrength.Low(Design.Values.LowHigh) : used by row S8
 Design.Mechanics.Solid.LayerStrength.PartOfPrint : used by row S8.14
 Design.Mechanics.Solid.LayerStrength.Use(Design.Mechanics.SymmetricMatrix, Design.Mechanics.Vector3D?) : used by row S8.14
 Design.Mechanics.Solid.PressureLoad : used by row S8.14
-Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.9

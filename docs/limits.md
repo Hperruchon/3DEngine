@@ -52,7 +52,9 @@ The others have no row. Only the agent and the old projects use them: `Rotate`, 
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
 the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
 
-The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and it says no word on the motion: S3.9 does.
+The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and the label « demandé » says so.
+« Jouer » also asks `CheckMotion` for its word and shows it on the card (S3.9). The card has no curve, and the window does not play the calculated motion beside the asked one: the calculation keeps no point of them. The kept answer replaces the query `GetMotionResult`.
+The card gives no voltage to the check, so the motors take the one of their circuit. A change of the project makes the answer old, and only « Jouer » calculates again.
 It makes one motion for a project that has none. It shows and changes each other motion of the agent, and it makes, names and copies none.
 A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).
 The drawing plays at most 1000 orders with their repeats.
@@ -62,7 +64,7 @@ friction of the guides and the bending of the parts. Its contact reads at most 4
 The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuses, the heat of the wires and the time of
 the battery use the motion with no pause between two motions (ADR-0411). The air of a closed box is not in the heat of a wire: `CheckBoxHeat` gives the heat of the box. The time of the battery is "ça dépend" at best, because no sheet gives the capacity at a current. The plugs, the switches, the
 pins and the drivers do not use the motion.
-Its answer is not in the window yet (S3.9). The tools « Moteur », « Ressort » and « Transmission » of the window (S3.7) give the words of `GetMotors`, `GetSprings` and `GetTransmissions`. They do not check a motion.
+The card of « Animer » shows its answer (S3.9). The tools « Moteur », « Ressort » and « Transmission » of the window (S3.7) give the words of `GetMotors`, `GetSprings` and `GetTransmissions`. They do not check a motion.
 On a floor, only a machine that stands is "bon": nobody holds it, and a motor holds each joint (ADR-0839). When it has several feet with motors, one motor must hold the whole push of the floor, or it is "ça dépend" (ADR-0843). A machine that is narrow for its size stays "ça dépend". A walk is "ça dépend" at best (row S7.23), and the check gives the lowest friction that it needs. When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
 turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. The force of a shock is a range, and it has no highest side when a corner hits, or when the stiffness of the ball is not known. The push of the motors is not in it. It gives no word for a transmission that
 holds its load alone, a spring with no sure stiffness, a body near the machine and a hit with no known bounce. A hit at a stop has no bounce, and the losses of the gears do not count in a shock. The two bodies of one joint do not touch in this calculation.

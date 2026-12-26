@@ -1183,7 +1183,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowWiring(version, ScreenBox);
         _dispatch.ShowDrives(version);
         _dispatch.ShowFloor(version, window.width, window.height);
-        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null));
+        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null, window.width, window.height));
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);

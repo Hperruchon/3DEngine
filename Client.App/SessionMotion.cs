@@ -21,12 +21,19 @@ internal sealed class SessionMotion
     private Known? _known;
     private (Known, Guid?, string)? _shownKey;
 
-    private sealed record Known(IReadOnlyList<JointRecord> Joints, IReadOnlyList<MotionRecord> Motions, IReadOnlyList<TransmissionRecord> Transmissions);
+    private sealed record Known(IReadOnlyList<JointRecord> Joints, IReadOnlyList<MotionRecord> Motions, IReadOnlyList<TransmissionRecord> Transmissions, IReadOnlyList<MotorRecord> Motors);
 
     // Id is null while the project has no motion. Return is the line that brings each part back to its start, or null.
     public sealed record Shown(Guid? Id, string Name, int Count, string Orders, IReadOnlyList<OrderRow> Rows, MotionCourse Course, IReadOnlyList<OrderJoint> Joints, string? Return);
 
     public Shown? Motion { get; private set; }
+
+    // The name of the part that a motor or a joint moves, or null.
+    public string? PartOf(Guid id)
+    {
+        var joint = _known?.Motors.FirstOrDefault(motor => motor.Id == id)?.JointId ?? id;
+        return Motion?.Joints.FirstOrDefault(one => one.Id == joint)?.Name;
+    }
 
     // One time in each frame. Name gives the name of a part, and next asks for the next motion of the project.
     public void Show(DocumentSession session, long changes, Func<Guid, string> name, bool next)
@@ -177,8 +184,10 @@ internal sealed class SessionMotion
         var joints = (await session.Query<JointsInfo>(new GetJointsQuery()).ConfigureAwait(false)).Result;
         var motions = (await session.Query<MotionsInfo>(new GetMotionsQuery()).ConfigureAwait(false)).Result;
         var transmissions = (await session.Query<TransmissionsInfo>(new GetTransmissionsQuery()).ConfigureAwait(false)).Result;
+        var motors = (await session.Query<MotorsInfo>(new GetMotorsQuery()).ConfigureAwait(false)).Result;
         return joints is null || motions is null || transmissions is null ? null
-            : new(joints.Joints, [.. motions.Motions.Select(entry => entry.Motion)], [.. transmissions.Transmissions.Select(entry => entry.Transmission)]);
+            : new(joints.Joints, [.. motions.Motions.Select(entry => entry.Motion)], [.. transmissions.Transmissions.Select(entry => entry.Transmission)],
+                [.. motors?.Motors.Select(entry => entry.Motor) ?? []]);
     }
 
     // A turn of the drawing. The renderer takes its numbers as (W, X, Y, Z).

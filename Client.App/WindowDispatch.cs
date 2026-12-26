@@ -27,6 +27,9 @@ internal interface IWindowScene
 
     ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? BoxOf(Guid bodyId);
 
+    // The box with no offset of a preview.
+    ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? RestBoxOf(Guid bodyId) => BoxOf(bodyId);
+
     ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds { get; }
 
     SheetPlacement.Box? SheetBox { get; }
@@ -798,6 +801,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case ExaggerateAction exaggerate:
                     Bending.Whole.Exaggerate(exaggerate.Factor);
+                    break;
+                case StopMotionAction:
+                    MotionChecks.Stop();
                     break;
                 case StrengthDetailAction:
                     Bending.Whole.Turn();
