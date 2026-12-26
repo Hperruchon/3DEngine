@@ -29,6 +29,7 @@ affects:
   - Design.Core/Commands/SetComponentSheetCommand.cs
   - Design.Core/Commands/SetComponentSheetCommandHandler.cs
   - Design.Core/Commands/SetMotorCommand.cs
+  - Design.Core/Commands/SetMotorCommandHandler.cs
   - Design.Core/Data/ComponentParts.cs
   - Design.Core/Data/DataKeys.cs
   - Design.Core/Data/DataSheetText.cs
@@ -63,7 +64,7 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
    sheet belongs to each part of its model. A setting that the part cannot have is not refused here: a wrong circuit is a word of a check (S5.6), not an error.
    The settings of a sensor come with S6.2.
 3. **One sheet for a motor.** A `MotorRecord` can name its part in `ComponentId`. The two then always name the same sheet: `AddMotor` and `SetMotor`
-   refuse another one, and `SetComponentSheet` changes the two in one step. A part moves one joint at most. A sheet that is not of a motor, a servo or a stepper is
+   refuse another one, and `SetComponentSheet` changes the two in one step. `SetMotor` with no `componentId` keeps the part while the project has it. A part moves one joint at most. A sheet that is not of a motor, a servo or a stepper is
    refused for a motor. The numbers of a motor keep their keys and their place. When the part leaves, the motor stays and its answer is "not-verified".
    A motor from before this decision has no part and stays as it was.
 4. **Body.** The record keeps the origin of its body. It thus follows each edit of this body. When the body leaves, the part stays, and `GetComponents`
@@ -73,6 +74,8 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
    `cable` and `connector`. Each kind has its own list of keys. A sheet can have the lists `connectors`, `pins`, `links` and `tables`, with 120 pins at most. An unknown
    member, kind, key, role or pin is refused with its name. A number needs a state and a source, as each value of ADR-0604. A number that is absent stays
    absent, and no typical one takes its place. A table is for a fuse only. A line of these lists has no command: a new version of the sheet and `SetComponentSheet` change it.
+   A cable says its pins in `links` or in the text `pinMap`, and not in the two. Two keys that contradict each other, such as an empty battery with more volts than a
+   full one, are not refused: S5.6 must answer "not-verified" for them.
    The members of the shape are refused until S5.11 and S5.12, and the parts of a board until S9.5, because nothing reads them.
 6. **Question.** `GetComponents` gives each part, its sheet with the lists, its living body and its motor. It gives no word: the word comes with S5.6.
 
@@ -90,4 +93,4 @@ sheet of the family `component` (ADR-0807). A second place for its current or it
 
 ## History
 
-- 2026-12-26 · TASK-1634 · Written during the run (ADR-0289), before the review of another agent.
+- 2026-12-26 · TASK-1634 · Written during the run (ADR-0289), and accepted by another agent. Its review changed item 3 (`SetMotor` keeps the part) and item 5 (`pinMap`, the addresses).

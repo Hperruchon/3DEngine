@@ -77,7 +77,7 @@ An absent value is not known, never 0. Keys for each kind (unit fixed by the key
 |---|---|
 | battery | voltsFull, voltsNominal, voltsEmpty, ohmLow, ohmHigh, capacityAh (condition: amps), ampsLong, tripAmps, tripSeconds, cutOffVolts |
 | supply | voltsLow, voltsHigh, ampsRated, ampsLimitMax, takesCurrentBack |
-| wire, cable | ohmPerMetre20, coreMm2, coreDiameter, outerDiameter, insulationCelsius, bendRadius, twistMax, pinMap |
+| wire, cable | ohmPerMetre20, coreMm2, coreDiameter, outerDiameter, insulationCelsius, bendRadius, twistMax, pinMap (only for a sheet with no `links`: ADR-0812) |
 | fuse | amps, voltsMax, breakingAmps, ohmCold, voltsAtRating, rows (percent, longest seconds) |
 | switch | ohmMax, ampMax, ampMin, voltsMax |
 | motor, servo | rows (volts, stallAmps, stallTorque, freeAmps, freeSpeed), ratedAmps, ratedTorque |

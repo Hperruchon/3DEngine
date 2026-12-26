@@ -51,7 +51,9 @@ public sealed class SetMotorCommandHandler : ICommandHandler, ICommandEncoder
     {
         if (document.FindRecord(typeof(MotorRecord), set.MotorId) is not MotorRecord before)
             return MechanicsResults.NoMotor(set.MotorId);
-        var (motor, refusal) = MechanicsResults.Motor(document, set.MotorId, set.JointId, set.SheetId, set.Reverse, set.ComponentId);
+        // ADR-0812 item 3: the link goes away only with the part, so a command that does not name the part cannot make two sheets of one motor.
+        var component = set.ComponentId ?? (before.ComponentId is { } part && ComponentResults.Find(document, part) is not null ? part : null);
+        var (motor, refusal) = MechanicsResults.Motor(document, set.MotorId, set.JointId, set.SheetId, set.Reverse, component);
         if (refusal is not null)
             return refusal;
         return motor == before

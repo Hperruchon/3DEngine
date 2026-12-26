@@ -248,6 +248,11 @@ public sealed class ComponentRecordTests
             Assert.Equal((servo, servo), ((await Entry(session, part)).Component.SheetId, (await Motor(session)).Motor.SheetId));
             await Refused(session, "E-MOTOR-INVALID", "has the data sheet", new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = other, ComponentId = part });
 
+            // A command that does not name the component keeps it, so the two still have one sheet.
+            await Refused(session, "E-MOTOR-INVALID", "has the data sheet", new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = other });
+            await Applied(session, new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = servo, Reverse = true });
+            Assert.Equal((part, true), ((await Motor(session)).Motor.ComponentId, (await Motor(session)).Motor.Reverse));
+
             // The motor stays when its component leaves, and it says so.
             await Applied(session, new RemoveComponentCommand { ComponentId = part });
             var left = await Motor(session);

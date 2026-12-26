@@ -94,8 +94,10 @@ internal static class DataSheetText
         if (family == DataSheetRecord.Component && !DataKeys.KindNames.Contains(kind))
             throw new FaultException($"The kind '{kind}' of a component is not in the list: {string.Join(", ", DataKeys.KindNames)}.");
         Sources(root);
-        return new Content(family, kind, key, version, texts["name"]!, texts["reference"], string.Empty, Values(root, DataKeys.ListOf(family, kind), lines("values")),
-            Errors(root, lines("errors")), ComponentParts.Read(root, kind, lines));
+        var (values, parts) = (Values(root, DataKeys.ListOf(family, kind), lines("values")), ComponentParts.Read(root, kind, lines));
+        if (values.Select(value => ComponentParts.PinMapFault(value.Key, parts)).FirstOrDefault(text => text is not null) is { } fault)
+            throw new FaultException($"The key '{DataKeys.PinMap}': {fault}.");
+        return new Content(family, kind, key, version, texts["name"]!, texts["reference"], string.Empty, values, Errors(root, lines("errors")), parts);
     }
 
     private static List<SizeError> Errors(JsonElement root, IReadOnlyList<int> lines)

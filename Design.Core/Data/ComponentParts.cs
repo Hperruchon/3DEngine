@@ -73,6 +73,10 @@ internal static class ComponentParts
     public static bool IsAddress(string text)
         => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number <= LastAddress && number.ToString(CultureInfo.InvariantCulture) == text;
 
+    // The pins that a cable connects have one place: its links, or the text of a sheet that has no links.
+    public static string? PinMapFault(string key, SheetParts parts)
+        => key == DataKeys.PinMap && parts.Links.Count > 0 ? $"the list '{LinkList}' of the sheet already says which pins it connects, so '{key}' would be a second place" : null;
+
     public static SheetParts Read(JsonElement root, string? kind, Func<string, IReadOnlyList<int>> lines)
     {
         var connectors = Items(root, ConnectorList, lines, Connector);
@@ -149,6 +153,9 @@ internal static class ComponentParts
         var address = Of("addressDefault");
         if (choices.Append(address ?? "0").FirstOrDefault(text => !IsAddress(text)) is { } other)
             throw Fault($"{place}: the address '{other}' is not a whole number from 0 to {LastAddress}");
+        Once(choices, "address");
+        if (address is not null && choices.Count > 0 && !choices.Contains(address))
+            throw Fault($"{place}: the address '{address}' is not in 'addressChoices'");
         return new(Identity(item, "id", place), Of("number"), Of("name"), role, Of("connectorId"), Of("voltsMin"), Of("voltsMax"), Of("ampsMax"), Of("ampsMaxAll"), Of("lowInMax"), Of("highInMin"),
             Of("lowOutMax"), Of("highOutMin"), Of("pullUpOhm"), address, choices, Of("state"), Of("source"));
     }

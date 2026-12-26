@@ -13,6 +13,6 @@ public sealed record SetMotorCommand : Command
     public required Guid SheetId { get; init; }
     public bool Reverse { get; init; }
 
-    // ADR-0812 item 3 (row S5.5, TASK-1634): the electric part that is this motor.
+    // ADR-0812 item 3 (row S5.5, TASK-1634): the electric part that is this motor. When it is absent, the motor keeps its part while the project has it.
     public Guid? ComponentId { get; init; }
 }

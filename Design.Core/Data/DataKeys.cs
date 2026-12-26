@@ -147,6 +147,8 @@ internal static class DataKeys
     // ADR-0807 item 1 (row S3.2, TASK-1626): the kinds of a component that have the keys of the family "component".
     public static readonly string[] MotorKinds = ["motor", "servo", "stepper"];
 
+    public const string PinMap = "pinMap";
+
     // ADR-0812 item 5 (row S5.5, TASK-1634): the keys of the other kinds of a component. A kind that is not here is refused: row S9.5 brings the parts of a board.
     private static readonly Dictionary<string, Dictionary<string, Rule>> Kinds = new(StringComparer.Ordinal)
     {
@@ -232,7 +234,7 @@ internal static class DataKeys
         ["insulationCelsius"] = new("C"),
         ["bendRadius"] = new("mm"),
         ["twistMax"] = new("deg/m"),
-        ["pinMap"] = new(null),
+        [PinMap] = new(null),
     };
 
     // ADR-0610 item 4 (row B7.1, TASK-1216): the features of the list "errors" of a process. A length has a half width in mm, and a bend has one in

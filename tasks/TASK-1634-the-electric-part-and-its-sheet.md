@@ -63,6 +63,7 @@ writes:
     - docs/adr/README.md
     - docs/design/lane/done.json
     - docs/design/registry.md
+    - docs/design/sheets/electronique.md
     - docs/diagnostics.md
     - docs/fr/ce-que-l-app-sait-faire.md
     - docs/fr/choix-faits-sans-toi.md
@@ -103,11 +104,12 @@ A project keeps its electric parts, and no number has two places.
 - [x] A sheet with an unknown member is refused, with the name of the member.
 - [x] Each kept old project opens with the same design and keeps its bytes.
 - [x] A project opens again after its body with a part is removed, copied, mirrored, joined, made independent, turned, cut or united, and after an undo.
-- [ ] Another agent accepts ADR-0812.
+- [x] Another agent accepts ADR-0812.
 
 ## Progress
 
 - 2026-12-26 — The record, the sheet, the commands, the query and the tests are written.
+- 2026-12-26 — The review accepts ADR-0812 with two medium and two low findings. Three are corrected in the code. Item 5 gives the last one to S5.6.
 
 ## Method
 

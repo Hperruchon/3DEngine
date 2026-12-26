@@ -107,6 +107,8 @@ public sealed class ComponentSheetTests
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"plus\",\"state\":\"perhaps\",\"source\":\"x\"}]", "'perhaps'")]
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"plus\",\"voltsMax\":5}]", "'voltsMax'")]
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"sda\",\"addressDefault\":\"0x68\"}]", "'0x68'")]
+    [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"sda\",\"addressDefault\":\"64\",\"addressChoices\":[\"65\"]}]", "'64' is not in 'addressChoices'")]
+    [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"sda\",\"addressChoices\":[\"65\",\"65\"]}]", "'65' two times")]
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"plus\",\"voltsMin\":\"6\",\"voltsMax\":\"5\",\"state\":\"sheet\",\"source\":\"x\"}]", "'voltsMin' is above 'voltsMax'")]
     [InlineData("connector", "\"connectors\":[{\"id\":\"J1\",\"pinIds\":[\"a\"]}]", "the pin 'a', and the sheet does not have it")]
     [InlineData("connector", "\"pins\":[{\"id\":\"a\",\"role\":\"plus\",\"connectorId\":\"J1\"}]", "'J1'")]
@@ -130,6 +132,24 @@ public sealed class ComponentSheetTests
     {
         Assert.Equal(word, Assert.Single(Read(Sheet(kind, values: Value(key, $"\"text\":\"{word}\",", "1"))).Values).Text);
         Assert.Contains($"'{other}' is not in the list", Reason(Sheet(kind, values: Value(key, $"\"text\":\"{other}\",", "1"))), StringComparison.Ordinal);
+    }
+
+    // The pins that a cable connects have one place.
+    [Fact]
+    public async Task A_Cable_Has_Its_Links_Or_The_Text_Of_Its_Pins()
+    {
+        var links = """ "pins":[{"id":"a","role":"none"},{"id":"b","role":"none"}],"links":[{"fromPin":"a","toPin":"b"}]""";
+        var map = Value("pinMap", "\"text\":\"a=b\",", "1");
+        Assert.Single(Read(Sheet("cable", values: map)).Values);
+        Assert.Contains("a second place", Reason(Sheet("cable", links, map)), StringComparison.Ordinal);
+
+        var session = new DocumentSession(DesignHosting.CreateDefault(new InProcessMeshBackend()));
+        var added = await session.Apply(new AddDataSheetCommand { Sheet = Sheet("cable", links) });
+        var typed = await session.Apply(new SetDataValueCommand
+        {
+            SheetId = added.Outputs.TryGet<Guid>("sheetId", out var sheet) ? sheet : default, Key = "pinMap", Text = "a=b", Unit = "1", State = "typed", Source = "Test.",
+        });
+        Assert.Contains("a second place", typed.Error?.Message, StringComparison.Ordinal);
     }
 
     private static string Fuse(string rows, string columns = """{"key":"percent","unit":"%"},{"key":"shortestSeconds","unit":"s"},{"key":"longestSeconds","unit":"s"}""")
