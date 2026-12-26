@@ -5,7 +5,7 @@ status: Active
 phase: B5.3
 opened: 2026-12-26
 depends-on: [0684]
-governed-by: [0009, 0016, 0292, 0616, 0620, 0800]
+governed-by: [0009, 0016, 0292, 0602, 0616, 0620, 0800]
 writes:
   create:
     - Client.App.Tests/LidCardTests.cs
@@ -49,7 +49,10 @@ writes:
     - Client.App/Window/WindowAction.cs
     - Client.App/WindowDispatch.Sheet.cs
     - Client.App/WindowDispatch.cs
+    - Design.Core/Features/FeatureList.cs
     - Design.Core/LogOrder.cs
+    - Design.Core/ShapeSteps/HollowStep.cs
+    - Design.Core/ShapeSteps/ShapeStep.cs
     - Design.Tests/Governance/UnusedGateTests.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md

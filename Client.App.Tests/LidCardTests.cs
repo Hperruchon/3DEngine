@@ -186,14 +186,14 @@ public sealed class LidCardTests
     }
 
     // The card reads the box and the gaps off the frame thread.
-    // The words of the gaps and of the travel come later and move the choices of the card, so a finger waits for them.
+    // The words of the gaps come later and move the choices of the card, so a finger waits for them.
     private static void Settle(StartScreen screen)
     {
         screen.SettleLid();
-        if (screen.Actions.Selection is not { } body || LidPlan.Read(screen.Session, body) is not { Lid: not null } plan)
+        if (screen.Ui.Pieces.FunctionTool.Rectangle is null || screen.Actions.Selection is not { } body || LidPlan.Read(screen.Session, body) is not { Lid: not null } plan)
             return;
-        var lines = plan is { Opened: false, Loaded.Kind: CutForLidCommand.Slide } ? 3 : 2;
-        for (var i = 0; i < 200 && (screen.Ui.Pieces.FunctionTool.Lines.Count < lines || screen.Ui.Pieces.FunctionTool.Lines.Contains(WindowTexts.Say("travel.reading"))); i++)
+        var (lines, wait) = plan is { Opened: false, Loaded.Kind: CutForLidCommand.Slide } ? (3, 200) : (2, 30);
+        for (var i = 0; i < wait && screen.Ui.Pieces.FunctionTool.Lines.Count < lines; i++)
         {
             Thread.Sleep(1);
             screen.Frame();

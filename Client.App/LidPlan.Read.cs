@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Joints;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Features;
 using Design.Core.Hosting;
 using Design.Core.Queries;
 
@@ -17,23 +18,26 @@ internal sealed partial record LidPlan
     {
         ArgumentNullException.ThrowIfNull(session);
         var rows = session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features.ToDictionary(row => row.FeatureId) ?? [];
-        var (log, places) = session.Read((document, _) => (
-            document.Log.Select(entry => entry.Command).Where(command => command is HollowBodyCommand or CreateLidCommand or RotateCommand or TranslateCommand).ToDictionary(command => command.CommandId),
-            document.Bodies.ToDictionary(record => record.Handle.Id, record => record.Placement ?? BodyPlacement.Identity))).GetAwaiter().GetResult();
+        var (hollows, cuts, moves, places) = session.Read((document, _) =>
+        {
+            var steps = FeatureList.Of(document);
+            return (rows.Keys.ToDictionary(id => id, steps.Hollow), rows.Keys.ToDictionary(id => id, steps.CutOfLid), rows.Keys.ToDictionary(id => id, steps.Move),
+                document.Bodies.ToDictionary(record => record.Handle.Id, record => record.Placement ?? BodyPlacement.Identity));
+        }).GetAwaiter().GetResult();
         var joints = session.Query<JointsInfo>(new GetJointsQuery()).GetAwaiter().GetResult().Result?.Joints ?? [];
         if (joints.FirstOrDefault(joint => joint.ParentBodyId == body && joint.Kind == JointRecord.Pivot && Chain(rows, joint.ChildBodyId).Any(step => step.Kind == LidKind)) is { } holds)
             body = holds.ChildBodyId;
         body = End(rows, body);
         var chain = Chain(rows, body);
-        if (chain.FirstOrDefault(step => step.Kind == LidKind) is { } made && log.GetValueOrDefault(made.FeatureId) is CreateLidCommand of)
-            (body, chain) = (End(rows, of.CutId), Chain(rows, End(rows, of.CutId)));
+        if (chain.FirstOrDefault(step => step.Kind == LidKind) is { } made && cuts[made.FeatureId] is { } closed)
+            (body, chain) = (End(rows, closed), Chain(rows, End(rows, closed)));
         if (chain.Count == 0 || chain[^1] is not { Kind: PartSizes.Box, Values: { } size } box)
             return null;
         var cut = chain.FirstOrDefault(step => step.Kind == CutKind);
         var before = cut is null ? chain : [.. chain.SkipWhile(step => step != cut).Skip(1)];
         var hollow = before.FirstOrDefault(step => step.Kind == HollowKind);
         var plan = new LidPlan { Body = body, Box = box.FeatureId, Placement = places.GetValueOrDefault(body, BodyPlacement.Identity) };
-        if (hollow is null || log.GetValueOrDefault(hollow.FeatureId) is not HollowBodyCommand shell)
+        if (hollow is null || hollows[hollow.FeatureId] is not { } shell)
             return plan with { Refusal = WindowTexts.Say("lid.hollow-first") };
         if (shell.OpenFaces.Trim() is not [('+' or '-') and var sign, ('x' or 'y' or 'z') and var axis] || before.Any(step => step.Kind is not (HollowKind or PartSizes.Box or "Translate" or "Rotate")))
             return plan with { Refusal = WindowTexts.Say("lid.plain-box") };
@@ -54,7 +58,7 @@ internal sealed partial record LidPlan
             Open = open,
             OpenSign = sign == '-' ? -1 : 1,
             Along = inside[second] > inside[first] ? second : first,
-            Steps = Moves(before, log),
+            Steps = Moves(before, moves),
         };
         if (cut is not { Values: { } values, Choices: { } choices })
             return plan;
@@ -80,7 +84,7 @@ internal sealed partial record LidPlan
                     LengthExtra: At("lidLengthExtra"), WidthExtra: At("lidWidthExtra")),
         };
 
-        var lid = rows.Values.FirstOrDefault(row => row.Kind == LidKind && log.GetValueOrDefault(row.FeatureId) is CreateLidCommand command && command.CutId == cut.FeatureId
+        var lid = rows.Values.FirstOrDefault(row => row.Kind == LidKind && cuts[row.FeatureId] == cut.FeatureId
             && places.ContainsKey(End(rows, row.FeatureId)));
         if (lid is null)
             return plan;
@@ -145,19 +149,12 @@ internal sealed partial record LidPlan
         return step;
     }
 
-    private static BodyPlacement? Move(Command? step) => step switch
-    {
-        RotateCommand turn => new(turn.Qw, turn.Qx, turn.Qy, turn.Qz, 0, 0, 0),
-        TranslateCommand way => BodyPlacement.Identity with { Dx = way.Dx, Dy = way.Dy, Dz = way.Dz },
-        _ => null,
-    };
-
-    private static BodyPlacement Moves(IReadOnlyList<FeatureInfo> steps, Dictionary<Guid, Command> log)
+    private static BodyPlacement Moves(IReadOnlyList<FeatureInfo> steps, Dictionary<Guid, BodyPlacement?> moves)
     {
         var all = BodyPlacement.Identity;
         foreach (var step in steps.Reverse())
         {
-            if (Move(log.GetValueOrDefault(step.FeatureId)) is { } move)
+            if (moves[step.FeatureId] is { } move)
                 all = Placements.Compose(move, all);
         }
 
