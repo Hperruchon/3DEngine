@@ -221,6 +221,10 @@ public class DocumentWriteGateTests
             "shape":[{"form":"box","x":"0","y":"0","z":"0","sizeX":"3","sizeY":"2","sizeZ":"1","state":"sheet","source":"test"}],
             """) }, "sheetId");
         var component = await Applied(session, new AddComponentCommand { ComponentName = "Battery", SheetId = battery }, "componentId");
+        var second = await Applied(session, new AddComponentCommand { ComponentName = "Second battery", SheetId = battery }, "componentId");
+        var gauge = await Applied(session, new AddDataSheetCommand { Sheet = Design.Tests.Wiring.WiringProject.Text("wire", values: "ohmPerMetre20 0.053 ohm/m, coreMm2 0.33 mm2, coreDiameter 0.76 mm, outerDiameter 1.7 mm, insulationCelsius 80 C") }, "sheetId");
+        var wire = await Applied(session, new ConnectPinsCommand { ComponentA = component, PinA = "p", ComponentB = second, PinB = "p", Carrier = "wire", WireSheetId = gauge, LengthMillimetres = "150" }, "connectionId");
+        var wirePath = await Applied(session, new SetWirePathCommand { ConnectionIds = $"{wire}", Points = $"{parent}:0:0:50:false|{parent}:0:0:90:false" }, "wirePathId");
         var process = await Applied(session, new AddDataSheetCommand { Sheet = """{"format":1,"family":"process","key":"test","version":1,"name":"Test","values":[]}""" }, "sheetId");
         var view = await Applied(session, new AddSheetViewCommand
         {
@@ -252,6 +256,7 @@ public class DocumentWriteGateTests
             ["componentId"] = component,
             ["processId"] = process,
             ["connectorId"] = "j",
+            ["wirePathId"] = wirePath,
             ["bodyIds"] = $"{parent}",
             ["viewId"] = view,
             ["x"] = 20.0,

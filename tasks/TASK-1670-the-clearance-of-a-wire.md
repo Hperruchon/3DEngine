@@ -1,7 +1,7 @@
 ---
 id: 1670
 title: The clearance of the path of a wire
-status: Active
+status: Done
 phase: S5.14
 opened: 2026-12-26
 depends-on: [1669]
@@ -19,6 +19,7 @@ writes:
     - Design.Tests/Wiring/WirePathTests.cs
     - Design.Tests/Wiring/PlugAccessTests.cs
     - Design.Tests/Queries/BodyWithAFaultTests.cs
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - docs/**
     - eng/test-floor.txt
   forbid:
@@ -51,7 +52,7 @@ Row S5.14 of `docs/design/order.md`. A check says if the wire of a path and its 
 
 ## Outcome
 
-Status: Active
+Status: Done
 
 ## Method
 

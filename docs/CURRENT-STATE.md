@@ -1940,7 +1940,7 @@ Proofs, on Windows only: `RepeatToolTests`, and the pictures of each state on PC
 the choice of another shape than a rib, and the full time of a long calculation (the card shows the seconds only).
 New tests: 4. New diagnostic codes: none. Open entries: none new.
 
-## v0.791 — The drawn path of a wire (S5.13, TASK-1669)
+## v0.801 — The drawn path of a wire (S5.13, TASK-1669)
 
 A project keeps the drawn path of one wire or of several wires. `SetWirePath` and `RemoveWirePath` change it, `GetWirePaths` reads it. The points stay on their parts. The length of the path, with its bends and its slack, replaces the
 typed length in the electric check. An unknown length of the path stays unknown there. ADR-0834 gives the rules. The saved form only gets a new kind of record.
@@ -1951,7 +1951,7 @@ Proofs, on Windows only: cases 32 and 33, each kind of step that moves a point, 
 
 New tests: 6. New diagnostic codes: `E-WIRING-PATH-INVALID`. Open findings: none.
 
-## v0.792 — The clearance of a wire (S5.14, TASK-1670)
+## v0.802 — The clearance of a wire (S5.14, TASK-1670)
 
 `CheckWirePath` says if the wire of a path passes between the bodies: the free distance, the sharp edges, the bend radius, and the way of its plug along the wire. A body that nobody can read near the wire gives
 "not-verified". A plug with no sure way, or a cable that is too short, gives "depends". ADR-0834, items 5 to 7, gives the rules.
