@@ -73,7 +73,9 @@ Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mi
 
 The start sheet has two examples: a linear axis and an arm of two pivots. The box with a lid waits for row B5.3. The examples have no motor, and only their joints place their parts.
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
-needs the choice of the plane. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
+needs the choice of the plane. An end of an outline within 12 points of an edge or of the middle of the face takes this place and follows the part.
+The centre of a circle on the middle takes the place and does not follow the part: no constraint of today keeps it, and the window says it. An edge that
+the solver cannot hold gives an outline that does not follow, and the window says it too. A part made from an outline that sticks on all its sides has no label of its width. While the start sheet shows, the free part of the display draws, so it does not turn the view. Nobody tried it with a finger on a real phone.
 « Ouvrir un fichier » opens a project. An STL file enters by the command field and by the command line, because the owner asked for two actions (ADR-0224).
 
 "Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The

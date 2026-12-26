@@ -59,6 +59,14 @@ internal sealed class SizeLabels(WindowTexts texts)
         _ => "value.value",
     };
 
+    // The name of a value in the rows of the details. A label with no text in the language file is a name of the drawing, as "L1".
+    public string RowName(EdgeValues.Value value) => value.Label switch
+    {
+        "Reference" => texts.Get("value.reference"),
+        "Value" => texts.Get("value.value"),
+        var label => ValueKey(label) is var key && key != "value.value" ? texts.Get(key) : label,
+    };
+
     // The word of a key of the pad: a figure or a sign is its own word.
     public string KeyWord(string key) => key switch
     {

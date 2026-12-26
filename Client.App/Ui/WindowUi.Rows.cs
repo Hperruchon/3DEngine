@@ -78,14 +78,6 @@ internal sealed unsafe partial class WindowUi
     private EdgeValues.Value? RowAt(Vector2 point)
         => _rows.FirstOrDefault(row => point.X >= row.Rectangle.X && point.X < row.Rectangle.Z && point.Y >= row.Rectangle.Y && point.Y < row.Rectangle.W).Value;
 
-    // The name of a value in its row. A label with no text in the language file is a name of the drawing, as "L1".
-    private static string RowName(EdgeValues.Value value) => value.Label switch
-    {
-        "Reference" => WindowTexts.Say("value.reference"),
-        "Value" => WindowTexts.Say("value.value"),
-        var label => SizeLabels.ValueKey(label) is var key && key != "value.value" ? WindowTexts.Say(key) : label,
-    };
-
     // The state of the body after its kind: nothing, or "failed" and the code of its fault; and "hidden" (ADR-0307 item 8).
     internal static string RowState(LiveBody body)
         => $"{HistorySteps.KindText(body.Kind)}{(body.Fault is { } fault ? $" · {WindowTexts.Say("body.failed", fault.Code)}" : string.Empty)}{(body.Visible ? string.Empty : $" · {WindowTexts.Say("body.hidden")}")}";
@@ -372,9 +364,9 @@ internal sealed unsafe partial class WindowUi
                 var nextWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(next)).X;
                 var nowWidth = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
                 var nowAt = new Vector2(max.X - nextWidth - RowProposalGap - nowWidth, min.Y + middle);
-                list.AddText(new Vector2(min.X, min.Y + middle), text, RowName(value));
+                list.AddText(new Vector2(min.X, min.Y + middle), text, Pieces.SizeLabels.RowName(value));
                 if (value.Name is { } proposedName)
-                    list.AddText(new Vector2(min.X + ImGui.CalcTextSize(RowName(value)).X + 8f, min.Y + middle), quiet, proposedName);
+                    list.AddText(new Vector2(min.X + ImGui.CalcTextSize(Pieces.SizeLabels.RowName(value)).X + 8f, min.Y + middle), quiet, proposedName);
                 list.AddText(_monoFont, FontSize, nowAt, quiet, WindowTexts.Number(value.Text));
                 var strike = nowAt.Y + (FontSize / 2f);
                 list.AddLine(new Vector2(nowAt.X, strike), new Vector2(nowAt.X + nowWidth, strike), quiet, 1.5f);
@@ -393,9 +385,9 @@ internal sealed unsafe partial class WindowUi
                 SizeLabels.Dashed(list, min, max, DimensionColour);
             // ADR-0117 item 3: the label in the colour of the text, the name of its constraint in the quiet colour after it, and
             // the value in the mono font of a value at the right.
-            list.AddText(new Vector2(min.X, min.Y + middle), text, RowName(value));
+            list.AddText(new Vector2(min.X, min.Y + middle), text, Pieces.SizeLabels.RowName(value));
             if (value.Name is { } constraintName)
-                list.AddText(new Vector2(min.X + ImGui.CalcTextSize(RowName(value)).X + 8f, min.Y + middle), quiet, constraintName);
+                list.AddText(new Vector2(min.X + ImGui.CalcTextSize(Pieces.SizeLabels.RowName(value)).X + 8f, min.Y + middle), quiet, constraintName);
             var width = _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, WindowTexts.Number(value.Text)).X;
             list.AddText(_monoFont, FontSize, new Vector2(max.X - width, min.Y + middle), pending ? DimensionColour : text, WindowTexts.Number(value.Text));
             list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);
