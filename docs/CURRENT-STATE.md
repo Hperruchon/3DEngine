@@ -1405,3 +1405,16 @@ thinner than 0.024 mm that start in each other keep a number (`docs/design/sheet
 The two looks of the review found two critical and two high faults: parts that were in each other kept a number. They are corrected, each with a test. No agent read the last correction.
 
 New tests: 39. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.759 — The test of the accept waits for the new preview of the card (P0.516, TASK-0821)
+
+The run 51904091131 of main failed on Linux, and the same test failed one time on a PC with Windows. The test changed the drawing by hand and pressed
+« Accepter » at once. When the new preview arrives, the warning line leaves the card, and on a computer the buttons move 26 pixels. The press then went to
+« Changer ». `The_Person_Works_While_A_Proposal_Waits_And_Then_Accepts` now waits for the preview, as the other tests of its class do.
+
+The movement of the buttons is a true fault of the window, and R-0301 holds it. This repair does not change the window.
+
+Proofs, on Windows only: a probe in 12 windows of each screen found the old middle of « Accepter » on « Changer ». The run of main after the merge is the proof
+on the other systems.
+
+New tests: none. New diagnostic codes: none. Open entries: R-0301. Open findings: none.

@@ -163,7 +163,7 @@ public sealed class ProposalPanelTests
         using var screen = new StartScreen(phone);
         var (body, other) = (Block(screen), Block(screen, 20, at: 70));
         screen.Camera.Distance = phone ? 420 : 300;
-        screen.Offer("Élargir le bloc à 60 mm", Wider(body));
+        var offer = screen.Offer("Élargir le bloc à 60 mm", Wider(body));
         Assert.True(Panel(screen).Open);
 
         screen.Tap(screen.Place(70, 0));
@@ -177,15 +177,12 @@ public sealed class ProposalPanelTests
         screen.Press(ToolRing.ToolItem("hide"));
         Assert.False(screen.Live.Single(part => part.Id == other).Visible);
 
+        // TASK-0821: the change by hand starts a new preview, and the buttons of the card move when it arrives (R-0301). The press waits for it.
+        Assert.Equal(40, Width(screen, body));
+        screen.Look(offer);
         screen.Press(ProposalPanel.AcceptItem);
         screen.Answered();
-        // The preview of before the change by hand and the accept can differ. Then nothing applies, and the person looks and accepts again.
-        if (Panel(screen).Open)
-        {
-            Assert.Equal(40, Width(screen, body));
-            screen.Press(ProposalPanel.AcceptItem);
-            screen.Answered();
-        }
+        Assert.False(Panel(screen).Open);
 
         Assert.Equal(60, Width(screen, body));
         Assert.False(screen.Live.Single(part => part.Id == other).Visible);
