@@ -78,6 +78,18 @@ internal sealed class SpaceTools(WindowTexts texts)
     // The commands of the placing and joint pieces have the words of the person too.
     private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat"];
 
+    // The text of a tool for the person, or null for a command that is not a tool.
+    public static string? TextOf(string key)
+    {
+        foreach (var entry in Table)
+        {
+            if (entry.Command == key)
+                return entry.Text;
+        }
+
+        return null;
+    }
+
     // The key of a command: its name in small letters, with "-" between two words. The tools of the pieces have the texts of the person.
     public string KeyOf(string command)
     {

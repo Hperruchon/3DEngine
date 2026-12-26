@@ -18,6 +18,10 @@ internal sealed class WindowFrame(WindowTexts texts)
     private WindowChoices _choices;
     private InputKey? _key;
 
+    // Row B2.9 (TASK-0676): the commands of the frame for the field, or null while the bars do not show.
+    // Row B2.9: the lines of the command field in this frame, or null when the bars do not show.
+    public IReadOnlyList<FieldCommand>? InField { get; private set; }
+
     // The texts of the language of the person.
     public WindowTexts Texts { get; } = texts;
 
@@ -53,6 +57,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     public HiddenChip HiddenChip { get; } = new(texts);
 
     public FieldKeys FieldKeys { get; } = new();
+
+    // Row B2.9 (TASK-0676).
+    public CommandField CommandField { get; } = new(texts);
 
     // Row B2.8 (TASK-0673): the joint of the selected part, what places it, and the question before a part goes.
     public JointControls JointControls { get; } = new();
@@ -116,7 +123,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         => Theme.Small(display) && (pad || (proposal && (Theme.Low(display) || (display.X < display.Y && display.Y < 696f))));
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
+    public bool Covers(double x, double y) => CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
@@ -135,6 +142,13 @@ internal sealed class WindowFrame(WindowTexts texts)
             // One press closes one thing: the parts stay under a menu.
             if (sheet && !list)
                 PartsList.Restore(false);
+            return true;
+        }
+
+        // The answer of an order closes as a menu does. While the person writes, the field reads Escape itself.
+        if (CommandField is { Answer: not null, Writes: false })
+        {
+            CommandField.Answer = null;
             return true;
         }
 
@@ -162,13 +176,14 @@ internal sealed class WindowFrame(WindowTexts texts)
             PartsList.Hide();
             HiddenChip.Hide();
             ToolRing.Close();
-            (RingMay, _key) = (false, null);
+            (RingMay, _key, InField) = (false, null, null);
             return;
         }
 
+        CheckList.ShowOthers(shown.Bodies, shown.Status);
         var state = shown with
         {
-            Refused = CheckList.Refused, NotVerified = CheckList.NotVerified,
+            Summary = CheckList.Summary,
             Commands = [.. shown.Commands, ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
                 .. shown.Bodies.Count > 1 ? [("Stop at contact", () => Choose(_choices with { StopAtContact = !_choices.StopAtContact }, actions))] : Array.Empty<(string, Action)>()],
             On = [.. shown.On, .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
@@ -188,6 +203,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (_key is { } key)
             Letter(key, tools, run, state);
         _key = null;
+        InField = FieldCommands(state, tools, actions);
         // The page of a drawing belongs to « Fabriquer »: over it, no other tool acts.
         SpaceBar.Draw(state.Display, state.Safe, tools, !state.Page || SpaceBar.Current == Space.Make, items);
         if (SpaceBar.Presses != _presses)
@@ -200,6 +216,18 @@ internal sealed class WindowFrame(WindowTexts texts)
             Choose(_choices with { Faster = SpaceBar.Faster }, actions);
 
         var parts = TopBar.Draw(state, run, SpaceBar.Left, ViewControls.Right(state.Display), PartsList.Open, items);
+        // « Bilan » opens the list of the checks. It never closes it.
+        if (TopBar.TakeSummary())
+        {
+            if (SpaceBar.Current != Space.Check)
+                Enter(Space.Check, state.Display, actions);
+            if (!CheckList.Open)
+            {
+                CheckList.Open = true;
+                Keep(_lists with { Checks = true }, actions);
+            }
+        }
+
         parts |= ViewControls.Draw(state, run, on, PartsList.Open, items);
         if (parts)
             PartsList.Open = !PartsList.Open;
@@ -212,6 +240,53 @@ internal sealed class WindowFrame(WindowTexts texts)
             HiddenChip.Draw(state, run, items);
         if (ToolRing.Draw(state.Display, Bottom(state.Display) + state.Safe.W, SpaceTools.RingOf(tools, SpaceBar.Current), items) is { } taken)
             SpaceBar.Use(taken);
+    }
+
+    // The text of a command, in the language file.
+    public static string? TextOf(string command) => SpaceTools.TextOf(command) ?? ViewControls.TextOf(command) ?? FileCommands.TextOf(command)
+        ?? command switch { "start" => "bar.back", "undo" => "bar.undo", "redo" => "bar.redo", "3d-view" => "command.view-3d", _ => null };
+
+    // Each command of the frame with the name that the person reads, then the tools that wait for something, the spaces, and the places of the answer card.
+    private List<FieldCommand> FieldCommands(BarsState state, IReadOnlyList<SpaceTool> tools, ICollection<WindowAction> actions)
+    {
+        var list = new List<FieldCommand>();
+        // The start of a circle with no sketch is the tool « Cercle ».
+        foreach (var (name, run) in state.Commands.Where(command => command.Name != "Circle here"))
+        {
+            var key = _tools.KeyOf(name);
+            // SpaceToolsTests holds that each command has a text.
+            var text = TextOf(key);
+            if (text is null)
+                continue;
+            // The page of a drawing belongs to « Fabriquer »: a tool of another space does not act over it.
+            var tool = tools.FirstOrDefault(tool => tool.Key == key && tool.Run is not null);
+            list.Add(new FieldCommand(name, Texts.Get(text), tool is null ? run : () => SpaceBar.Take(tool)));
+        }
+
+        list.AddRange(tools.Where(tool => tool.Run is null || tool.Key == "circle").Where(tool => list.All(line => line.Name != tool.Name)).Select(tool => new FieldCommand(tool.Key, tool.Name, () => SpaceBar.Take(tool))));
+        list.AddRange(Enum.GetValues<Space>().Select(space => new FieldCommand($"{space}", SpaceBar.Name(space), () => Enter(space, state.Display, SpaceBar.Current == space ? null : actions))));
+        list.AddRange(Enum.GetValues<AnswerPlace>().Where(place => AnswerCard.Offered(place, state.Display)).Select(place => new FieldCommand($"Answer {place}", WindowTexts.Say("field.answer", Texts.Get(AnswerCard.TextOf(place))), () => AnswerCard.Choose(place, actions))));
+        return list;
+    }
+
+    // The command field of the frame, after the bars. A PC has it in each space, for Ctrl K. A phone has it in the three spaces of screens.md 2.4, while
+    // nothing else waits for an answer. True when the field gives the keys back.
+    public bool DrawField(Vector2 display, Vector4 inset, float safe, FieldReason? reason, bool proposals, bool waits, Func<string, IReadOnlyList<FieldCommand>> values, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        var phone = CommandField.OnPhone(display);
+        var hides = phone
+            ? InField is null || proposals || waits || PartsList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make
+            : display.X < display.Y || Theme.Low(display) || (proposals && reason is null && !CommandField.Asked && !ImGui.GetIO().WantTextInput);
+        if (hides)
+        {
+            CommandField.Hide();
+            FieldKeys.Forget();
+            return false;
+        }
+
+        var drop = CommandField.Draw(new FieldState(display, inset, safe + Bars(display), reason, InField ?? [], values, text => !_sketching && ClearOrder.Reads(text)), actions, items);
+        FieldKeys.Give(CommandField.Writes);
+        return drop;
     }
 
     // A letter runs its tool in the space of that tool, and says what the tool waits for. C shows the parts, I shows one part alone, and Delete removes the part in the hand.
@@ -235,7 +310,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     }
 
     // The height of the bars at the bottom.
-    private static float Bottom(Vector2 display)
+    private float Bottom(Vector2 display) => Bars(display) + CommandField.Room;
+
+    private static float Bars(Vector2 display)
         => !Theme.Small(display) ? SpaceBar.WideTools : Theme.Low(display) ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight;
 
     // The change of space: « Vérifier » opens the list of the checks, and « Fabriquer » opens the parts. A second press on a space opens or

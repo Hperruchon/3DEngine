@@ -9,8 +9,8 @@ public sealed class CommandKeyTests
     [Fact]
     public void The_Command_Line_Shows_The_Keys_Of_Its_Platform()
     {
-        Assert.Equal("Cmd K", WindowUi.CommandKeyTextFor(macOS: true));
-        Assert.Equal("Ctrl K", WindowUi.CommandKeyTextFor(macOS: false));
-        Assert.Equal(WindowUi.CommandKeyTextFor(OperatingSystem.IsMacOS()), WindowUi.CommandKeyText);
+        var field = new CommandField(WindowTexts.Of(new System.Globalization.CultureInfo("fr")));
+        Assert.Equal("Cmd K", field.KeyTextFor(macOS: true));
+        Assert.Equal("Ctrl K", field.KeyTextFor(macOS: false));
     }
 }

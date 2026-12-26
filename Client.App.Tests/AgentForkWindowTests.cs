@@ -88,7 +88,7 @@ public sealed class AgentForkWindowTests
         var word = ui.ItemRectangle(WindowUi.ProposalWorkingItem) ?? throw new InvalidOperationException("The word is not shown.");
         Assert.Equal(width < 400 ? WindowUi.AgentWorkingShortText(AgentFork.MostCommands) : WindowUi.AgentWorkingText(AgentFork.MostCommands), ui.ProposalTexts[WindowUi.ProposalWorkingItem]);
         Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
-        foreach (var item in BarHand.Items.Append(WindowUi.CommandItem))
+        foreach (var item in BarHand.Items.Append(CommandField.Item))
         {
             if (ui.ItemRectangle(item) is { } box)
                 Assert.False(Meets(word, box), $"The word {word} lies on the item {item} {box}.");

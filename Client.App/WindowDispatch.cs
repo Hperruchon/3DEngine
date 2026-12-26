@@ -147,6 +147,17 @@ internal sealed partial class WindowDispatch(WindowParts parts)
 
     private Guid? Selection => _actions.Selection;
 
+    // Row B2.9 (TASK-0676): the orders of the command field. An order ends each arm and each open pad, because the part changes under them.
+    internal OrderRun Orders => _orders ??= new OrderRun(_host, _actions, _sketchActions, _sketches, _steps, _ui.Pieces.CommandField, () =>
+    {
+        EndArms();
+        _ui.EndPad(null);
+        _ui.Pieces.AnswerCard.Close();
+        SizeNote?.Start();
+    }, text => _line.Text = text);
+
+    private OrderRun? _orders;
+
     // Row B1.6: a new question ends each other question and each arm.
     private void EndArms()
     {
@@ -508,6 +519,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case RejectProposalAction reject when _proposalDesk is { } desk && ProposalAccept is null:
                     _ui.ShowProposalOutcome(desk.Reject(reject.Proposal, reject.Reason, reject.Text).Text);
+                    break;
+                case OrderAction order:
+                    Orders.Run(order.Text, live);
+                    break;
+                case OrderChoiceAction choice:
+                    Orders.Choose(choice.Index);
+                    break;
+                case OrderAgainAction again:
+                    Orders.Again(again.Part);
                     break;
                 case UndoAction:
                     _line.Text = _actions.Undo();

@@ -211,7 +211,7 @@ internal sealed class AnswerCard(WindowTexts texts)
     private static float FootHeight(Around around) => (around.Phone ? Theme.Finger : Theme.Pointer) + 10f;
 
     private static bool Offered(AnswerPlace place, Around around)
-        => place switch { AnswerPlace.Right => around.Display.X >= LeastForRight, AnswerPlace.Bottom => around.Display.Y >= LeastForBottom, _ => true };
+        => Offered(place, around.Display);
 
     // A new answer, or a new size of the display: the choice of the person, or the nearest place that this display has.
     private void Start(Around around)
@@ -469,7 +469,14 @@ internal sealed class AnswerCard(WindowTexts texts)
         }
     }
 
-    private void Choose(AnswerPlace place, ICollection<WindowAction> actions)
+    // Row B2.9 (ADR-0601 item 5): the command field gives the three places to the keyboard.
+    public static bool Offered(AnswerPlace place, Vector2 display)
+        => place switch { AnswerPlace.Right => display.X >= LeastForRight, AnswerPlace.Bottom => display.Y >= LeastForBottom, _ => true };
+
+    public static string TextOf(AnswerPlace place)
+        => place switch { AnswerPlace.Right => "answer.place-right", AnswerPlace.Bottom => "answer.place-bottom", _ => "answer.place-near" };
+
+    public void Choose(AnswerPlace place, ICollection<WindowAction> actions)
     {
         (_place, _near, _moved, _docked, _menu) = (place, null, null, null, false);
         _choice = (place, _choice.Folded);
@@ -493,7 +500,7 @@ internal sealed class AnswerCard(WindowTexts texts)
             var ink = place == Place ? Theme.Accent : ImGui.GetColorU32(ImGuiCol.Text);
             PlaceIcon(list, new Vector2(box.X + Left + 9f, at + (height / 2f)), place);
             list.AddText(new Vector2(box.X + Left + 30f, at + ((height - ImGui.GetTextLineHeight()) / 2f)), ink,
-                texts.Get(place switch { AnswerPlace.Right => "answer.place-right", AnswerPlace.Bottom => "answer.place-bottom", _ => "answer.place-near" }));
+                texts.Get(TextOf(place)));
             if (pressed)
                 Choose(place, actions);
             at += height;

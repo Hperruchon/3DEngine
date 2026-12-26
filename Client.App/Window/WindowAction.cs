@@ -364,8 +364,31 @@ internal readonly record struct WindowChoices(bool RingOnly, bool StopAtContact,
 
 internal sealed record KeepChoicesAction(WindowChoices Choices) : WindowAction;
 
+// The state of the session for the fixed controls: the count of the entries of the log (null before the
+// first read), and true when the document has its own file, false while it is in the folder of the unsaved documents, null for a host
+// with no folder of documents.
+// Row B2.9 (TASK-0676): Overlaps is the count of the pairs of live bodies that overlap and that no line of the list of the checks names.
+// It is null when that check stopped with no answer (its limit of work, a body that it cannot read). OverlapsCurrent is false while it runs.
+// ADR-0245 item 8: Change is the note of the last edit of a size (SizeNote), or null.
+internal sealed record SessionStatus(int? Log, bool? Saved, int? Overlaps = 0, bool OverlapsCurrent = true)
+{
+    public string? Change { get; init; }
+}
+
+// Row B2.9 (TASK-0676): « Bilan », the worst word of all the checks, and the count of its lines. Good is only for checks that all ran on the
+// present design and that all gave "good".
+internal enum SummaryWord
+{
+    Refused,
+    Running,
+    NotVerified,
+    Good,
+}
+
+internal sealed record ChecksSummary(SummaryWord Word, int Count);
+
 // Row B2.7: what the bars of a frame show. Commands holds each command that can act now, with its name of the command line, and On the
-// names of the ones that are on. Focus is the part that shows alone, and RingMay is true when a ring may open. Idle is true when no part, no card and no page is open. Refused and NotVerified count the lines of the checks.
+// names of the ones that are on. Focus is the part that shows alone, and RingMay is true when a ring may open. Idle is true when no part, no card and no page is open. Summary is null when the design has nothing to checks.
 internal sealed record BarsState(
     Vector2 Display,
     Vector4 Safe,
@@ -380,10 +403,35 @@ internal sealed record BarsState(
     IReadOnlyList<(string Name, Action Run)> Commands,
     IReadOnlyList<string> On,
     IReadOnlyList<UnresolvedRow> Unresolved,
-    int Refused = 0,
-    int NotVerified = 0,
+    ChecksSummary? Summary = null,
     Guid? Focus = null,
     bool RingMay = false);
+
+// Row B2.9 (TASK-0676): a line of the list of the command field: its first name in the window, its name for the person, and what it does.
+internal sealed record FieldCommand(string Key, string Name, Action Run);
+
+// What the field says after an order: a text, the choices when two parts or two sizes fit, and the three buttons of a change that ran.
+internal sealed record FieldAnswer(string Text, IReadOnlyList<string> Options, bool Again = false);
+
+// The field takes the text of a refusal: its two hints and the bytes that it can have.
+internal sealed record FieldReason(string Hint, string Short, int Bytes);
+
+// What a frame of the field reads. Inset is the room of the bars and of the field, and Safe is the room under the field of a phone.
+internal sealed record FieldState(
+    Vector2 Display,
+    Vector4 Inset,
+    float Safe,
+    FieldReason? Reason,
+    IReadOnlyList<FieldCommand> Commands,
+    Func<string, IReadOnlyList<FieldCommand>> Values,
+    Func<string, bool> Reads);
+
+// screens.md 2.4: a clear order that the person typed, the part or the size that the person chose, and the change done again with a part of it.
+internal sealed record OrderAction(string Text) : WindowAction;
+
+internal sealed record OrderChoiceAction(int Index) : WindowAction;
+
+internal sealed record OrderAgainAction(double Part) : WindowAction;
 
 // ADR-0199 items 1 to 6 (phase R23, TASK-0497): the joint that holds the selected body, as the host gives it to the window: the body,
 // the joint, its kind, its value now (the value of the drag during a drag), the picture of the turn handle or null, the state and the

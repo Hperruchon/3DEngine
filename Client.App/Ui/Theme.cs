@@ -109,6 +109,22 @@ internal static class Theme
         list.AddLine(a, b, colour, width);
     }
 
+    // The sign of a word: a check mark for good, a cross for refused, and "?" for the others. The fonts of the window have no check mark and
+    // no cross, so the signs are lines.
+    internal static void Mark(ImDrawListPtr list, bool? good, Vector2 at, float size, uint colour)
+    {
+        if (good is null)
+        {
+            list.AddText(at + new Vector2(size * 0.25f, -2f), colour, "?");
+            return;
+        }
+
+        var (a, b, c, d) = good.Value ? (new Vector2(0f, size * 0.55f), new Vector2(size * 0.38f, size * 0.9f), new Vector2(size * 0.38f, size * 0.9f), new Vector2(size, size * 0.1f))
+            : (Vector2.Zero, new Vector2(size, size), new Vector2(0f, size), new Vector2(size, 0f));
+        list.AddLine(at + a, at + b, colour, 2f);
+        list.AddLine(at + c, at + d, colour, 2f);
+    }
+
     internal static Vector4 Vector(uint rgba)
         => new(((rgba >> 24) & 0xFF) / 255f, ((rgba >> 16) & 0xFF) / 255f, ((rgba >> 8) & 0xFF) / 255f, (rgba & 0xFF) / 255f);
 
@@ -118,6 +134,7 @@ internal static class Theme
     internal const uint BarLine = 0xFF60412A;       // #2a4160
     internal const uint BarText = 0xFFFBF2EA;       // #eaf2fb
     internal const uint BarQuiet = 0xFFD4BDA9;      // #a9bdd4
+    internal const uint BarGreen = 0xFFB0E67B;      // #7be6b0, checks that all ran and that all gave "good"
     internal const uint BarRed = 0xFF8A8FFF;        // #ff8f8a, a thing that does not hold
     internal const uint OnAccent = 0xFF2A2204;      // #04222a, a text on the accent
     internal const uint Shade = 0x66000000;

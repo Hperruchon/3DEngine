@@ -115,7 +115,7 @@ public sealed class AgentRouteWindowTests
 
         var word = ui.ItemRectangle(WindowUi.ProposalDirectItem) ?? throw new InvalidOperationException("The word is not shown.");
         Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
-        foreach (var item in BarHand.Items.Append(WindowUi.CommandItem))
+        foreach (var item in BarHand.Items.Append(CommandField.Item))
         {
             if (ui.ItemRectangle(item) is { } box)
                 Assert.False(Meets(word, box), $"The word {word} lies on the item {item} {box}.");

@@ -45,9 +45,17 @@ public sealed class TopBarTests
     {
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
         Assert.Equal("Pas encore enregistré", State(new SessionStatus(1, false, 0)));
-        Assert.StartsWith("2 ", State(new SessionStatus(1, false, 2)));
-        Assert.Contains(ui.Pieces.Texts.Get("state.not-checked"), State(new SessionStatus(1, true, null)));
+        Assert.Equal("Refusé (1) · Pas encore enregistré", State(new SessionStatus(1, false, 2)));
+        Assert.StartsWith("Pas vérifié (1)", State(new SessionStatus(1, true, null)));
         Assert.Empty(State(new SessionStatus(1, true, 0)));
+
+        // A check that runs gives no word of a result, and « bon » comes only when each line is good.
+        ui.Pieces.CheckList.Show(new(true, true, [new(CheckList.Sign.Good, "a", null)]));
+        Assert.Equal("Contrôles en cours", State(new SessionStatus(1, true, 0, false)));
+        Assert.StartsWith("Bon", State(new SessionStatus(1, true, 0)));
+        Assert.StartsWith("Pas vérifié (1)", State(new SessionStatus(1, true, null)));
+        ui.Pieces.CheckList.Show(new(false, true, [new(CheckList.Sign.Good, "a", null)]));
+        Assert.Equal("Contrôles en cours", State(new SessionStatus(1, true, 0)));
 
         string State(SessionStatus status)
         {

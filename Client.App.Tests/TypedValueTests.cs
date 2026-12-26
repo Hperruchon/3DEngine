@@ -66,7 +66,7 @@ public sealed class TypedValueTests
         Frame(ui, state);
         Frame(ui, state);
 
-        Assert.Equal(["Distance = 75.000 mm", "C3 = 75.000 mm"], ui.ValueCommands("40+35").Select(command => command.Name));
+        Assert.Equal(["Distance = 75.000 mm", "C3 = 75.000 mm"], ui.ValueCommands("40+35").Select(command => command.Key));
 
         Type(ui, state, "40+35", InputKey.Enter);
         Assert.Equal([new PadField("distance", "40+35")], ui.Pad!.Fields);
@@ -87,7 +87,7 @@ public sealed class TypedValueTests
         Frame(ui, state);
         Frame(ui, state);
 
-        Assert.Equal(["Distance = 12.500 mm", "C3 = 12.500 mm"], ui.ValueCommands("12,5").Select(command => command.Name));
+        Assert.Equal(["Distance = 12.500 mm", "C3 = 12.500 mm"], ui.ValueCommands("12,5").Select(command => command.Key));
         Assert.Equal(12.5, WindowUi.CalibrationDistance(" 12,5 "));
         Assert.Equal(12.5, WindowUi.CalibrationDistance("12.5"));
         Assert.True(double.IsNaN(WindowUi.CalibrationDistance("12 mm")));
@@ -125,7 +125,7 @@ public sealed class TypedValueTests
         Frame(ui, state);
         Frame(ui, state);
 
-        Assert.Equal(["C3 = 30.000 mm", "Extrude 30.000 mm"], ui.ValueCommands("30").Select(command => command.Name));
+        Assert.Equal(["C3 = 30.000 mm", "Extrude 30.000 mm"], ui.ValueCommands("30").Select(command => command.Key));
 
         Type(ui, state, "30", InputKey.ArrowDown, InputKey.Enter);
         Assert.Equal([new PadField("distance", "30")], ui.Pad!.Fields);
@@ -147,7 +147,7 @@ public sealed class TypedValueTests
             Assert.Empty(ui.ValueCommands(text));
 
         Type(ui, state, "fra");
-        Assert.NotNull(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.FrameLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.FrameLabel)));
 
         using var empty = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
         var none = new State(null, null, null, null);

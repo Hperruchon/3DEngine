@@ -27,10 +27,10 @@ public class FieldKeysTests
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
         Frame();
         Frame(new KeySample(InputKey.Space, true, KeyModifiers.None, 0), new TextSample(" ", 0), new TextSample("sho", 0));
-        Assert.Null(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.ShowAllLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.ShowAllLabel)));
         for (var frame = 0; frame < 4; frame++)
             Frame();
-        Assert.NotNull(ui.ItemRectangle(WindowUi.CommandListItem(WindowUi.ShowAllLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.ShowAllLabel)));
 
         void Frame(params InputSample[] samples)
         {

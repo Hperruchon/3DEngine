@@ -33,10 +33,11 @@ internal sealed class CheckList(WindowTexts texts)
     // The height of the counts, with the words under them.
     public const float LeastHeight = 120f;
 
-    private const float LineWidth = 2f;
     private const float Gap = 12f;
 
-    private State? _state;
+    private State? _gaps;
+    private IReadOnlyList<Row> _others = [];
+    private bool _othersCurrent = true;
     private bool _open, _front, _changed;
 
     // Row B2.7: the open lines, which the frame opens with « Vérifier » and which the device keeps.
@@ -46,10 +47,29 @@ internal sealed class CheckList(WindowTexts texts)
         set => _open = value;
     }
 
-    // The refused lines of the present check, for the state in the top bar.
-    public int NotVerified => _state is { Current: true } state ? state.Count(Sign.NotVerified) : 0;
+    // The line of a question that is open on a card, or null.
+    public Row? Asked { get; set; }
 
-    public int Refused => _state is { Current: true } state ? state.Count(Sign.Refused) : 0;
+    // Row B2.9 (TASK-0676): the lines of each check: the gaps and the walls, the parts that failed, the overlaps, and the open question.
+    // Null when the design has nothing to check.
+    private State? All
+    {
+        get
+        {
+            if (_gaps is null && _others.Count == 0)
+                return null;
+            var gaps = _gaps ?? new(true, true, []);
+            var rows = gaps.Rows.Concat(_others).Concat(Asked is { } asked ? [asked] : []);
+            return new(gaps.Current && _othersCurrent, gaps.Whole, [.. rows.OrderBy(row => row.Sign switch { Sign.Refused => 0, Sign.NotVerified => 1, _ => 2 })]);
+        }
+    }
+
+    // « Bilan ». A line that is refused shows while another check runs, because no other line can change that word.
+    public ChecksSummary? Summary => All is not { } state ? null
+        : state.Count(Sign.Refused) is > 0 and var refused ? new(SummaryWord.Refused, refused)
+        : !state.Current ? new(SummaryWord.Running, 0)
+        : state.Green ? new(SummaryWord.Good, state.Rows.Count)
+        : new(SummaryWord.NotVerified, state.Count(Sign.NotVerified));
 
     // True one time after the person opened or closed the lines.
     public bool TakeChange()
@@ -77,7 +97,17 @@ internal sealed class CheckList(WindowTexts texts)
 
     public static string Item(int index) => $"CheckList {index}";
 
-    public void Show(State? state) => _state = state;
+    public void Show(State? state) => _gaps = state;
+
+    // The checks that the list of the gaps does not hold: a part that failed, and two parts that go one into the other.
+    public void ShowOthers(IReadOnlyList<LiveBody> bodies, SessionStatus status)
+    {
+        var overlaps = status.Overlaps is { } count ? count == 0 ? null : new Row(Sign.Refused, count == 1 ? texts.Get("state.overlap-one") : WindowTexts.Say("state.overlaps", count), null)
+            : new Row(Sign.NotVerified, texts.Get("state.not-checked"), null);
+        _others = [.. bodies.Where(body => body.Fault is not null).Select(body => new Row(Sign.Refused, texts.Get("state.failed").Replace("{0}", body.Label, StringComparison.Ordinal), new SelectBodyAction(body.Id))),
+            .. overlaps is null ? Array.Empty<Row>() : [overlaps]];
+        _othersCurrent = status.OverlapsCurrent;
+    }
 
     // A question that takes the scene closes the lines.
     public void Fold() => _open = false;
@@ -87,7 +117,7 @@ internal sealed class CheckList(WindowTexts texts)
     // The open lines go over the other controls down to the bottom, because a phone has no free place for them.
     public void Draw(Vector4? free, float bottom, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
-        if (_state is not { } state || free is not { } room)
+        if (All is not { } state || free is not { } room)
         {
             (Rectangle, Head, Shown, Green) = (null, null, [], false);
             return;
@@ -155,7 +185,7 @@ internal sealed class CheckList(WindowTexts texts)
                 Sign.NotVerified when state.Current && (count > 0 || !state.Whole) => ink,
                 _ => Theme.Quiet,
             };
-            Draw(list, sign, at + new Vector2(0f, 2f), line - 4f, colour);
+            Mark(list, sign, at + new Vector2(0f, 2f), line - 4f, colour);
             list.AddText(at + new Vector2(line + 2f, 0f), colour, number);
             list.AddText(at + new Vector2(0f, line + 2f), colour, word);
             shown.Add($"{number} {word}");
@@ -191,7 +221,7 @@ internal sealed class CheckList(WindowTexts texts)
             if (at.Y >= low && at.Y + size.Y <= high + 1f)
                 items[Item(i)] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
             var colour = row.Sign switch { Sign.Good => Theme.Correct, Sign.Refused => Theme.Refused, _ => Theme.Quiet };
-            Draw(ImGui.GetWindowDrawList(), row.Sign, at + new Vector2(6f, 8f), line - 4f, colour);
+            Mark(ImGui.GetWindowDrawList(), row.Sign, at + new Vector2(6f, 8f), line - 4f, colour);
             ImGui.SetCursorScreenPos(at + new Vector2(line + 12f, 6f));
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
             ImGui.TextUnformatted(row.Text);
@@ -204,22 +234,6 @@ internal sealed class CheckList(WindowTexts texts)
         ImGui.EndChild();
     }
 
-    // The fonts of the window have no check mark and no cross, so the signs are lines.
-    private static void Draw(ImDrawListPtr list, Sign sign, Vector2 at, float size, uint colour)
-    {
-        switch (sign)
-        {
-            case Sign.Good:
-                list.AddLine(at + new Vector2(0f, size * 0.55f), at + new Vector2(size * 0.38f, size * 0.9f), colour, LineWidth);
-                list.AddLine(at + new Vector2(size * 0.38f, size * 0.9f), at + new Vector2(size, size * 0.1f), colour, LineWidth);
-                break;
-            case Sign.Refused:
-                list.AddLine(at, at + new Vector2(size, size), colour, LineWidth);
-                list.AddLine(at + new Vector2(0f, size), at + new Vector2(size, 0f), colour, LineWidth);
-                break;
-            default:
-                list.AddText(at + new Vector2(size * 0.25f, -2f), colour, "?");
-                break;
-        }
-    }
+    private static void Mark(ImDrawListPtr list, Sign sign, Vector2 at, float size, uint colour)
+        => Theme.Mark(list, sign switch { Sign.Good => true, Sign.Refused => false, _ => null }, at, size, colour);
 }

@@ -26,6 +26,7 @@ public sealed class SessionScreen : IDisposable
     private readonly GestureFadeTimer _gesture = new();
 
     private readonly Window _window;
+    private bool _writes;
     private readonly ISessionHost _host;
 
     // ADR-0030 item 3: the document folder and the open of the desktop, and the result
@@ -1102,6 +1103,10 @@ public sealed class SessionScreen : IDisposable
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
         _dispatch!.Bending.Show(_ui.Pieces, _host.Session, _steps.LogCount, askedBody, askedBody is null ? Design.Contracts.BodyPlacement.Identity : _renderer.PlacementOf(askedBody.Id),
             Camera, window.width, window.height, askedBody is null ? null : ScreenBox(askedBody.Id));
+        _dispatch!.Orders.Refresh();
+        if (OperatingSystem.IsAndroid() && _ui.Pieces.CommandField.Writes && !_writes)
+            _window.ShowKeys();
+        _writes = _ui.Pieces.CommandField.Writes;
         // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check, which starts again only after an event
         // that changes a shape, a place or a function. ADR-0307: the walls too.
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
@@ -1124,11 +1129,11 @@ public sealed class SessionScreen : IDisposable
         var session = _host.Session;
         // Finding V242 (TASK-0553): a hide, a rename, a sheet, a requirement and a group start no new check.
         // ADR-0245 item 8 (phase P12, TASK-0558): the check keeps the pairs, so the note of an edit of a size names the new pairs.
-        var overlaps = _overlaps.Check(session, _shapes.Count, () => Task.Run(async () =>
+        _overlaps.Check(session, _shapes.Count, () => Task.Run(async () =>
             OverlapCheck.FaultPairs(await session.Query<Design.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
         // ADR-0246 item 9 (phase P25, TASK-0559): the unresolved dependants of the removed bodies, for the structure view.
         _ui.Pieces.RemoveCard.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
-        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), overlaps)
+        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), !_overlaps.Current ? 0 : _overlaps.Stopped ? null : _overlaps.Pairs!.Count(pair => !_dispatch!.Fits.Names(pair)), _overlaps.Current)
         {
             Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
         });
