@@ -100,8 +100,9 @@ public sealed class SolidStep : GroundMotion
             if (touch.Near(bodies, state.Time, reaches, out fault) is not { } near)
                 return null;
 
-            // A part can go out of another one before the end of the step, so the look at the end does not see it.
-            if (looks == 0 && touch.IsInside(bodies, state.Time))
+            // A part can go out of another one before the end of the step, so the look at the end does not see it. A place that is almost at the end of its edge is not real
+            // for Near, so only this look sees a part that goes in there.
+            if (touch.IsInside(bodies, state.Time))
             {
                 fault = MotionFault.Limits;
                 return null;

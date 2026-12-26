@@ -460,6 +460,11 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
         if (of.Shape is { Corners.Length: 0, Rounds: [{ Axis: not null } one, { Axis: not null } two] })
         {
             var (from, to) = (on.Own(of.World(one.Centre)), on.Own(of.World(two.Centre)));
+
+            // The centre of a rim can lie exactly in a face of the other part, so this look is a little more inside the wheel.
+            var inner = (to - from) * Math.Min(0.5, 3 * Overlap / (to - from).Length());
+            if (IsDeep(on.Shape, from + inner) || IsDeep(on.Shape, to - inner))
+                return true;
             for (var face = 0; face < on.Shape.Faces.Length; face++)
             {
                 var (first, last) = (on.Height(face, from), on.Height(face, to));
@@ -488,10 +493,17 @@ internal sealed class SolidTouch(TouchingPart[] parts, TouchingPair[] pairs)
                 var middle = there[edge.From] + (there[edge.To] - there[edge.From]) * ((crossings[i - 1] + crossings[i]) / 2);
                 if (on.Shape.IsIn(middle) && on.Shape.DistanceTo(middle) > Overlap)
                     return true;
+
+                // The edges of two equal parts can lie exactly in the faces of each other, so this look is a little more inside the part of the edge.
+                if (IsDeep(on.Shape, middle - on.Way(of.Body.Turn * (of.Shape.Faces[edge.Left].Normal + of.Shape.Faces[edge.Right].Normal)) * (3 * Overlap)))
+                    return true;
             }
         }
         return false;
     }
+
+    // Two parts that only touch can overlap by a little, so a place that is moved inside its own part has this larger limit.
+    private static bool IsDeep(SolidShape shape, Vector3D place) => shape.IsIn(place) && shape.DistanceTo(place) > 2 * Overlap;
 
     private static (Vector3D Low, Vector3D High) Box(Vector3D one, Vector3D two) =>
         (new(Math.Min(one.X, two.X), Math.Min(one.Y, two.Y), Math.Min(one.Z, two.Z)), new(Math.Max(one.X, two.X), Math.Max(one.Y, two.Y), Math.Max(one.Z, two.Z)));

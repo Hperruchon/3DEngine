@@ -107,7 +107,8 @@ public class SolidStepTests
 
     [Theory]
     [InlineData(1)]
-    [InlineData(4)]
+    [InlineData(2)]
+    [InlineData(3)]
     [InlineData(5)]
     [InlineData(6)]
     public void Each_Fault_Of_A_Machine_On_A_Free_Plate_Shows_Itself(int fault)
@@ -236,6 +237,53 @@ public class SolidStepTests
         var motion = OnPlate(0, Block(new(1, 1, 1)), Solid(0.1, new(Side, Side, Side)), new([], [], [new("ball", default, 0.01)]), new(0, 0, 0.005), 0);
         Assert.Null(motion.Next(Start(motion), 0.01, out var fault));
         Assert.NotNull(fault);
+    }
+
+    // The edges of the two cubes lie exactly in the faces of each other, so no edge has its middle inside.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(20)]
+    [InlineData(39)]
+    public void Two_Equal_Cubes_That_Start_In_Each_Other_Give_No_Number(double along)
+    {
+        var (cube, mass) = (Block(new(Side, Side, Side)), Solid(0.1, new(Side, Side, Side)));
+        var motion = new SolidStep([new(Alone(mass, default, NoTurn), false), new(Alone(mass, new(along / 1000, 0, 0), NoTurn), true)],
+            [new("first", new(0, 0), cube), new("second", new(1, 0), cube)], [new(1, 0, 0.3, ValueState.Standard, 0)], []);
+        Assert.Null(motion.Next(motion.Start([[], []], [[], [0.5, 0, 0, 0, 0, 0]]), 0.001, out var fault));
+        Assert.Equal(MotionFault.Limits, fault);
+        Assert.Equal(new("second", "first", null), motion.Unknown);
+    }
+
+    // The two rims of the wheel lie exactly in the two sides of the plate, or one of them does.
+    [Theory]
+    [InlineData(0.01)]
+    [InlineData(0.02)]
+    public void A_Wheel_With_A_Rim_In_A_Side_Of_A_Plate_That_It_Goes_Through_Gives_No_Number(double width)
+    {
+        SolidShape wheel = new([], [], [new("rim 1", new(0, 0, -width / 2), 0.02, new(0, 0, 1)), new("rim 2", new(0, 0, width / 2), 0.02, new(0, 0, 1))], [new("side", default, 0.023)]);
+        var motion = OnPlate(0, Plate(), Solid(0.1, new(Side, Side, width)), wheel, new(0, 0, width / 2 - 0.01), 0);
+        Assert.Null(motion.Next(Start(motion), 0.001, out var fault));
+        Assert.NotNull(fault);
+    }
+
+    // An edge of the box comes 2e-10 m from the end of an edge of the other part, so it is not a real place, and the box went 0.12 mm in. The places come from a random run.
+    [Fact]
+    public void An_Edge_That_Goes_In_Almost_At_The_End_Of_Another_Edge_Gives_No_Number()
+    {
+        var open = Prism([[new(-0.025, -0.025, 0), new(0.025, -0.025, 0), new(0.025, 0.025, 0), new(0.01, 0.025, 0), new(0.01, -0.01, 0), new(-0.01, -0.01, 0), new(-0.01, 0.025, 0),
+            new(-0.025, 0.025, 0)]], 0.02);
+        var motion = new SolidStep(
+            [new(Alone(Solid(0.05, new(0.05, 0.05, 0.02)), default, new(0.7071194037285098, 0.0010256692958842846, -0.0010256709582168548, 0.7070926706395833)), true),
+                new(Alone(Solid(0.006, new(0.03, 0.01, 0.02)), new(-0.00999999555883538, 8.053490956694135E-11, 0.026076249130918404),
+                    new(0.7069740928146071, -1.723843020279717E-07, 0.7072394446641799, -1.8953649525193932E-07)), true)],
+            [new("open", new(0, 0), open), new("box", new(1, 0), Block(new(0.03, 0.01, 0.02)))], [new(1, 0, 0.25, ValueState.Standard, 0.6)], []);
+        var state = motion.Start([[], []], [new double[6], [0.5, -0.5, -1, -1.1269674128999878E-08, -6.79770091988441E-05, 3.992317494649111E-06]]);
+        MotionFault? fault = null;
+        while (fault is null && state.Time < 0.0225)
+            state = motion.Next(state, state.Time + 0.001, out fault)?[^1].End ?? state;
+        Assert.Equal(MotionFault.Limits, fault);
+        Assert.Equal(new("box", "open", null), motion.Unknown);
     }
 
     [Fact]

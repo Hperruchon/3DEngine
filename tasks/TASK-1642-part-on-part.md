@@ -36,7 +36,7 @@ writes:
 The row S7.7 moves a part on the real faces of another part. The prototype lost 2 of 150 thrown cubes, and one of its corrections was 0.74 mm.
 
 ## Goal
-Two free parts that touch give a right number, or no number and the names of the two parts.
+Two free parts that touch give a right number, or no number. When the shape is the reason, the names of the two parts are there.
 
 ## Scope (in)
 - The cases GND-22 (K22), GND-41 (K41) and the free plate of GND-51 (K51).
@@ -58,6 +58,11 @@ Two free parts that touch give a right number, or no number and the names of the
 - 2026-12-26: some piles did 400 looks of 1e-16 s each and took minutes. Four looks in a row that take no time now stop the run with their reason.
 - 2026-12-26: five planted faults. Four are caught: no shorter look, no look at parts inside, an edge that never touches an edge, and no check on the way of a
   piece. The fifth one removes the own check of the edges of two flat faces. It changes no number in 6,000 pairs: that check only asks for one more full look.
+- 2026-12-26: the reviewer found one critical fault. Two equal cubes that start in each other, with their edges in one line, went through each other and kept a
+  number. The look at an overlap now also looks a little more inside each part. It found one high fault: an edge that comes 2e-10 m from the end of another edge
+  went in by 0.12 mm. Each look now asks for an overlap, not only the first and the last one. A test fails without each correction. In the program of the
+  reviewer, 3,875 of 3,875 pairs that start in each other have no number, and 11,000 other runs with a number have at most 8.9e-6 m. The two smaller findings
+  are corrected in the sheet and in the list for the owner.
 
 ## Method
 Mechanical: the documents and the long cases.
