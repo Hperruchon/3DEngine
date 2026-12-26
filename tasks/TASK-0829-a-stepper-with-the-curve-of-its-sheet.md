@@ -25,12 +25,14 @@ writes:
     - Design.Core/Queries/CheckStanceQueryHandler.cs
     - Design.Core/Queries/GetMotorsQueryHandler.cs
     - Design.Core/Queries/MechanicsWords.cs
+    - Design.Core/Wiring/PowerParts.cs
     - Design.Mechanics/Motion/MotionStep.cs
     - Design.Mechanics/Motors/EffortInTime.cs
     - Design.Mechanics/Motors/JointMotor.cs
     - Design.Mechanics/Motors/SpeedLine.cs
     - Design.Tests/Components/ComponentSheetTests.cs
     - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Mechanics/CheckMotionSupplyTests.cs
     - Design.Tests/Mechanics/CheckMotionTests.cs
     - Design.Tests/Mechanics/MachineReaderTests.cs
     - Design.Tests/Mechanics/MotorWordTests.cs
@@ -76,24 +78,17 @@ A person knows if a stepper keeps its place during the motion.
 
 ## Acceptance criteria
 
-- [ ] A stepper below its curve is good.
-- [ ] A stepper 1 % above its curve is refused, and not late.
-- [ ] A stepper with no curve, or faster than its curve, is not verified.
+- [x] A stepper below its curve is good.
+- [x] A stepper 1 % above its curve is refused, and not late.
+- [x] A stepper with no curve, or faster than its curve, is not verified.
 
 ## Progress
 
 - 2026-12-26: The task starts.
-- 2026-12-26: The code is written and it builds. The older tests of the motion, the motors, the supply and the sheets pass. The nine cases of `A_Stepper_Keeps_Its_Place_Below_Its_Curve` fail, and
-  nobody looked for the cause yet. No review, no quick check and no merge of this row.
-
-What is left, in this order:
-
-1. Find why the nine cases fail (`CheckMotionTests.cs`, the text of the sheet in `StepperOf` first), and correct the test or the code.
-2. Write ADR-0412. The code cites it already. Its items: (1) the table `curve`, with `condition`, `speed` and `torque`; (2) a stepper follows or loses its place, and it is never late; (3) above the curve
-   is refused, and the low side is 10 % below the curve; (4) one step counts in the play; (5) no word on the floor, in `CheckStance` and in the circuit.
-3. Correct ADR-0812 item 5 ("A table is for a fuse only") and ADR-0815 item 4 (the stepper), the guide of the agent, the limits, and the three French pages. The 10 % goes in `choix-faits-sans-toi.md`.
-4. Fill `governed-by`, plant at most two faults, and ask one review of another agent: this calculation can say "good".
-5. Run the quick check, take `main`, close the row and merge.
+- 2026-12-26: The nine cases failed for two causes. The test wrote its numbers with the comma of the PC. The solver refused a curve that ends above the effort 0.
+- 2026-12-26: The review found a false "good": one sheet with the same voltage two times. A servo had the same fault. The three findings are corrected, and each one has a case.
+- 2026-12-26: The second look found another one: a servo beside a stepper on a driver. The circuit of such a driver is now "not verified".
+- 2026-12-26: `main` at v0.803 is in the branch, with no conflict.
 
 ## Outcome
 
@@ -101,4 +96,11 @@ Status: Active
 
 ## Method
 
-- Mechanical: the quick check.
+- Mechanical: the quick check, and the random judges of the reviewer.
+- Judgement: the curve has no tolerance in a sheet, so the 10 % is the usual spread of the other motors.
+- Weakest: the resonance of a stepper is not counted. The answer says it.
+- Planted faults: two. The torque at rest in place of the curve, and no 10 % below the curve. A test failed for each.
+
+Self-review: another agent read the row. It found one medium and two low findings: a false "good" for one voltage with two texts, a wrong reason for a protection, and a limit of the gears for a
+motor with no gears. Its judges compared 375 random motions on a screw, 228 random arms with gears and 39,586 moves of an arm: no false "good". The second look at the correction found one more medium
+fault, a servo beside a stepper on a driver. It is corrected with a case that failed before, and no agent read this last correction. The same agent accepts ADR-0412, item 8 on the condition of this correction.

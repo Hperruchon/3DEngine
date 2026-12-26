@@ -34,7 +34,8 @@ only, so the word of a stepper was always "not verified".
    driver, also at rest. A protection that cuts at a current gives "not verified".
 6. **No gears.** With `gearRatio` 1, the sheet of a stepper needs no `gearLimit`. No other motor changes.
 7. **One voltage, one motor.** When the sheet of any motor has the calculated voltage two times, with two texts, its word is "not verified". Before, the first line gave the word, and a false "good" was possible.
-8. **What stays "not verified".** A stepper on a floor, in `CheckStance` and in its circuit. Each one says its reason.
+8. **What stays "not verified".** A stepper on a floor, in `CheckStance` and in its circuit. Each one says its reason. Nobody calculates what a driver takes for its stepper, so nothing in the circuit
+   of this driver is "good", also in `CheckElectric` and also when the project has no motor record for the stepper (ADR-0813 item 9).
 
 ## Alternatives considered
 

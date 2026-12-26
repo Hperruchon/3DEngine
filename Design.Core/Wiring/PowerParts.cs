@@ -63,6 +63,9 @@ internal sealed class PowerParts
             if (!Motor(part))
                 Opaque.Add(part);
         }
+
+        // Nobody calculates what a driver takes for its stepper (ADR-0412 item 8), so nothing in the circuit of this driver is good.
+        Opaque.AddRange(nets.Parts.Where(part => part.Kind == DataKeys.Stepper).SelectMany(part => nets.PinsOf(part)).SelectMany(DriverPins).Select(pin => pin.Part));
     }
 
     public List<PowerSource> Sources { get; } = [];
