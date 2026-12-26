@@ -1,7 +1,7 @@
 ---
 id: 1704
 title: The wall of a tongue after a move
-status: Active
+status: Done
 phase: P0.535
 opened: 2026-12-26
 depends-on: []
@@ -17,6 +17,7 @@ writes:
     - Design.Tests/Lids/TongueTests.cs
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Client.App/**
+    - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
     - docs/reviews/**
@@ -50,7 +51,7 @@ A cut, a move or a union that comes after the tongue gets no judgement itself (A
 
 ## Outcome
 
-Status: Active.
+Status: Done · the commit that closes this task · v0.847
 
 ## Method
 

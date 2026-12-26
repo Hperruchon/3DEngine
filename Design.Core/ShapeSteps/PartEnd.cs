@@ -7,7 +7,8 @@ using Design.Kernel;
 namespace Design.Core.ShapeSteps;
 
 // ADR-0315 item 7, finding E308 (TASK-1704): the part of a step after its later cuts, moves and unions. Map takes a point of the frame of that step
-// to the frame of the last body. Stop is the first later step that this walk cannot follow, or null when the part is judged to its end.
+// to the frame of the last body. Unjudged holds the first later step that this walk cannot follow and each
+// joined mirror with a change after it. It is empty when the part is judged to its end.
 internal sealed record PartEnd(Guid Body, KernelProjection.Placement Map, IReadOnlyList<Command> Unjudged)
 {
     public static PartEnd Of(FeatureGraph graph, Command step)

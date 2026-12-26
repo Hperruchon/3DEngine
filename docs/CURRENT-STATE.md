@@ -2368,3 +2368,12 @@ A sensor is a component with four settings: `watchJoint`, `watchBody`, `activeWh
 Only `touchAt`, the instant that the person gives, can give "good", and the answer says so. A sensor on a joint or on a body stays "it depends". A sensor that is not connected is "refused".
 The line « Capteurs » shows each sensor of the motion, and the pad sets its instant. The pad now accepts an empty field where a value can be absent: before, a condition of S6.1 could not lose its value.
 Local result on Windows. Not tried on the real phone. New tests: 6. New diagnostic codes: none. Open finding: R-0714, two other tools have the same fault of the empty field.
+
+## v0.847 — A new size of a tongue judges the wall after a move and a union (P0.535, TASK-1704)
+
+Finding E308 is corrected. `SetTongue` follows the part of the tongue and the part of the groove through later cuts, moves, turns, unions and intersections. A thin wall gives `E-TONGUE-NO-ROOM` with the present place.
+A later union that fills the groove also refuses the size. The review found this case.
+A step that the check cannot follow, or a joined mirror with a change after it, gives the warning `W-TONGUE-NOT-JUDGED`. The size is stored, and the card says "not verified" (ADR-0315 item 7).
+A stored command opens without the new judgement. The lip, the catch, the hinge and the box of the lid do not have this fault.
+Not judged: a union that buries the tongue itself, and a separate copy of the part that is cut later.
+Local result on Windows. New tests: 18 rows of one table. New diagnostic codes: `W-TONGUE-NOT-JUDGED`.
