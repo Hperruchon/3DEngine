@@ -181,6 +181,26 @@ public sealed class LidCatchTests
             Assert.Equal((true, 2), (travel.Free, travel.Catches?.Count));
     }
 
+    // The order of assembly knows the fixed joints, also through a body that it does not get.
+    [NativeManifoldTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_Order_Knows_A_Plate_That_Joints_Fix_To_The_Lid(bool beyond)
+    {
+        using var objects = new PlantedObjects();
+        var (_, cut, lid) = await Made(objects);
+        var holder = beyond ? await Fixed(lid, await objects.Made(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 })) : lid;
+        var plate = await Fixed(holder, await Block(objects, 30, 40, 4, 6, 34.8, 36));
+
+        Assert.Null((await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = $"{cut},{lid},{plate}" })).Catches);
+
+        async Task<Guid> Fixed(Guid parent, Guid child)
+        {
+            await objects.Made(new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+z", ChildBodyId = child, AsPlaced = true }, "jointId");
+            return child;
+        }
+    }
+
     // A second part between the hook and the bump: only the hook and the bump may meet.
     [NativeManifoldFact]
     public async Task A_Second_Part_At_The_Place_Of_The_Bump_Is_A_Contact()

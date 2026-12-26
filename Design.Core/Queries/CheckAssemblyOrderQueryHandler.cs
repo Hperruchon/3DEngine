@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Joints;
 using Design.Contracts.Schema;
 using Design.Core.Exact;
 using Design.Kernel;
@@ -123,6 +124,25 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             .Select(item => (Item: item, Lid: ids.IndexOf(item.LidId), Box: ids.IndexOf(item.BoxId)))
             .Where(item => unitOf[item.Lid] != unitOf[item.Box]).ToList();
 
+        // Item 7 of it: the bodies that go with the body at an index, through the groups of the query and through the fixed joints, also of a body that is not in the query.
+        HashSet<Guid> Together(int index)
+        {
+            HashSet<Guid> found = [ids[index]];
+            for (var before = 0; before != found.Count;)
+            {
+                before = found.Count;
+                foreach (var joint in document.Joints.Where(joint => joint is { Kind: JointRecord.Fixed, State: JointRecord.Tight }))
+                {
+                    if (found.Contains(joint.ParentBodyId) || found.Contains(joint.ChildBodyId))
+                        found.UnionWith([joint.ParentBodyId, joint.ChildBodyId]);
+                }
+
+                found.UnionWith(units.Where(unit => unit.Any(member => found.Contains(ids[member]))).SelectMany(unit => unit).Select(member => ids[member]).ToList());
+            }
+
+            return found;
+        }
+
         // ADR-0283 (TASK-0630, finding E262): the rule of a convex prism in a passage of another body comes before the sweeps. A
         // pair that the rule decides has no sweep. The key of a passage is the pair (prism, other body).
         // ADR-0611 item 4: the rule of the prism, the sweeps and the intersections have each one their own work.
@@ -168,10 +188,11 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             if (bent.TryGetValue((index, d), out var known))
                 return known;
             var (item, lid, box) = catches[index];
+            var together = Together(lid);
             var (axis, sign) = (Directions[d].Axis, Directions[d].Sign);
             BodyPlacement Where(Guid id) => Placements.Of(document.Bodies.First(body => body.Handle.Id == id));
             var touches = Reach(parts[lid], parts[box], axis, sign) is { } span
-                ? item.Touches(Where(item.LidId), Where(item.BoxId), true, Axis(axis, sign), span, Enumerable.Range(0, parts.Count).Where(k => k != lid && k != box).Select(k => (parts[k].Tiles, unitOf[k] == unitOf[lid])), ct)
+                ? item.Touches(Where(item.LidId), Where(item.BoxId), true, Axis(axis, sign), span, Enumerable.Range(0, parts.Count).Where(k => k != lid && k != box).Select(k => (parts[k].Tiles, together.Contains(ids[k]))), ct)
                 : null;
             if (touches is not null && !made.ContainsKey(index) && item.Made(ct) is { } solids)
             {

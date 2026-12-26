@@ -57,7 +57,7 @@ groove. The arms bend when the lid passes. The checks move rigid bodies, so they
    - Only the hook and its own bump are left out. Their overlap is measured alone, on the two real solids, in the place where they are. It must be at most 1.125 mm.
    - The answer gives `catches`: for each hook, the length before the touch and the depth of the overlap.
 7. **No catch in doubt.** The checks use the drawn, rigid bodies when one of these is true: an overlap is over 1.125 mm; another step adds material in the place of an arm or
-   of its slit; a body that goes with the lid is in this place or touches the arm; or the hook and the bump overlap at the start or at the end. Then the bump stops the lid. In the order of
+   of its slit; a body that goes with the lid (by a group or by fixed joints) is in this place or touches the arm; or the hook and the bump overlap at the start or at the end. Then the bump stops the lid. In the order of
    assembly, each other body in this place at the start has the same effect, even one that can leave first. A copy or a mirror of a lid or of its box has no catch for the
    checks, so its bump stops it too.
 8. **The words.** `free` and `pass` with `catches` say that the shape lets the lid pass. They do not say that the arms hold the lid or stay whole. That is the row B5.6. It must
