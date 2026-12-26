@@ -85,17 +85,6 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
-### R-0107 · A square bar in a round hole along another axis than X gets no answer from the check of the order
-- class: debt
-- opened: 2026-12-24
-- due: 2027-06-22
-- extended: no
-- refs: `Design.Core/Queries/PrismPassage.cs` (the method `PrismOf`), TASK-0647
-A box is a prism along each of its three axes, and `PrismOf` always takes the first one, X. When the box goes in a round hole
-along Z, the quick rule does not apply, and the slow method can pass its limit of work. The answer is then `E-CHECK-WORK-LIMIT`: the
-app says that it does not know. It never says "good" when this is false. An agent saw it with a bar of 3 mm × 3 mm × 6 mm.
-Exit: the rule tries each axis of a box, and the bar in the hole gets its answer.
-
 ### R-0109 · The package of Manifold still has its old name in the code
 - class: debt
 - opened: 2026-12-25
@@ -109,19 +98,6 @@ of 14.51. The binaries of macOS and Android have the same bytes. With the two ne
 newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux can refuse them. The code thus keeps `Engine.Geometry.Manifold.Native` 3.5.2.2, and a
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
-
-### R-0110 · The STEP file of a hole beside an edge can be wrong
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Design.Core/Export/StepRings.cs` (`Part`), TASK-0666, ADR-0304 items 4 and 7
-The first half of this entry, the check of the screws that read an outward round as a hole, is corrected by TASK-0667 (ADR-0305 item 3.3).
-The true circle of a hole goes past its facets by 0.0012 of the radius, and more at a shallow groove. When an edge or the slope of a chamfer is
-nearer than that, two sides of a plane face cross in the STEP file, and nothing says it. `RoundEdges` refuses this case beside its cut, but a file can hold a chamfer there,
-and a hole can come after the cut.
-Exit: the STEP export keeps the facets of a hole whose circle
-crosses another edge, with a test of a chamfer beside a hole.
 
 ### R-0700 · A person cannot choose the language in the window
 - class: debt
@@ -170,37 +146,6 @@ Exit: a step can end such hits with a rule that the outside judge confirms, or t
 `command.applied` for each command, and that event counts. A new note on a sheet thus starts the check of the gaps and of the walls again. No word is
 wrong, but the counts show "…" for no reason. A new wall limit must still start the walls again (`A_New_Limit_Starts_The_Walls_Again`).
 Exit: a command on a sheet starts no check, and a new wall limit starts the walls.
-
-### R-0114 · The direction of a round step changes the word of a pressed pin
-- class: debt
-- opened: 2026-12-25
-- due: 2027-06-23
-- extended: no
-- refs: `Design.Core/Queries/CheckFitsQueryHandler.cs`, `Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs`, `Design.Tests/Objects/Cases/hinge-box.json`, TASK-1213, row B5.8
-The good hinge box is made two times, with the round steps drawn along -x and along +x. The solids are the same. Along -x, `CheckFits` says that the
-pin in the base is "not verified, hold not calculated". Along +x, the same pair gets one more line: "refused, overlap", 0.83 mm3 at one end. The thinnest wall
-of the lid also becomes "undecided". So a good object can be refused, and no bad object becomes good. The cause is not known. The good file draws along -x.
-Exit: the two files give the same words, with a test that turns the round steps.
-
-### R-0200 · A round face near a pair stops the check of its function
-- class: interim
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: `Design.Core/Queries/CheckFitsQueryHandler.cs`, `Design.Tests/Objects/Cases/today.json`, ADR-0303, TASK-1645, rows B5.8 and B5.9
-`CheckFits` says "not verified, round face near the other body" for the ten bits in their pockets and for the ends of the knuckles of the good hinge box. It is a refusal to judge,
-not a false "good". Two edges of the arms of box 1 also touch the box, and an edge can have no function. No row of the plan corrects this, so `today.json` gives these lines to the boxes stop B5.9.
-Exit: the good hinge box has a word for each of these pairs, or a row of the plan has this work.
-
-### R-0501 · A new size of a part that is removed is accepted and changes nothing
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: `Design.Core/Commands/SetBoxSizeCommandHandler.cs`, ADR-0245, TASK-0680
-`SetBoxSize` accepts a live part and a consumed part. It also accepts a part that the person removed, and nothing that a person sees changes. So a waiting
-proposal with this order is not said "not possible now" after the removal. A move of a removed part is refused.
-Exit: the order is refused on a removed part, or the preview says that nothing changes, with a test.
 
 ### R-0703 · The check of the stance does not see that a body goes into the floor beside its given ball or wheel
 - class: debt

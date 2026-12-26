@@ -71,7 +71,7 @@ The five entries leave the register, and each one has a test that fails without 
 
 - [x] The ends of the knuckles and the ten bits of the hinge box have a word.
 - [x] The five tests fail without their repairs.
-- [ ] The reviewer accepts the changes of `CheckFits` and of the pins.
+- [x] The reviewer accepts the changes of `CheckFits` and of the pins, after two medium findings that are corrected.
 
 ## Outcome
 
@@ -90,3 +90,5 @@ Self-review: I read the diff of each file. The read found that the test of the b
 - 2026-12-26: the STEP file keeps the facets of a round face whose circle crosses another edge.
 - 2026-12-26: the quick rule of the order tries each axis of a box.
 - 2026-12-26: a new size of a removed part is refused.
+- 2026-12-26: the review of `CheckFits` had two medium findings. The depth of the round faces of the other body counts beside the direction, and
+  each side has its own gap, so a pin that is not in the middle gets its word. The five entries leave the register.

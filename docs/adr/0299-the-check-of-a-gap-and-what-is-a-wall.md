@@ -56,9 +56,10 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
       the fault of that function only.
    2. No round face that turns outward can be nearer than what decides: the largest side gap, or the minimum of `never-touch`. Its facets
       are inside its true surface, so the test adds their depth (ADR-0403 item 1). The design says which face is round, because a cut
-      can leave one flat facet. Between two flat faces, this length counts along the direction of the function only, as in item 6.3. The true
+      can leave one flat facet. Between two flat faces, the gap of each side counts along its own direction only, as in item 6.3. The true
       surface over a facet stays within the depth of the facet, and it stops at a flat face that meets a whole edge of the facet and turns away
-      from it. Beside the direction, this surface must not go into the other body. For `never-touch`, the minimum counts in each direction too.
+      from it. Beside the direction, this surface must not go into the true surface of the other body: the largest depth of its
+      round faces is added. For `never-touch`, the minimum counts in each direction too.
    3. No other place in the direction of the function has a smaller gap. A place with its own function counts too, because it also stops the
       movement. For `never-touch`, no place of the two bodies is nearer than the minimum.
 

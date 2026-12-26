@@ -11,6 +11,9 @@ internal sealed class TrueRoundSpace
 {
     private const double Touch = 1e-6;
 
+    // A direction, with the length that counts along it and the length that counts against it.
+    public readonly record struct Way(Point Along, double Ahead, double Behind);
+
     private readonly List<(Point Normal, double Limit)> _walls = [];
 
     public TrueRoundSpace(KernelPolygon facet, double reach, IReadOnlyList<KernelPolygon> flats)
@@ -45,13 +48,15 @@ internal sealed class TrueRoundSpace
         }
     }
 
-    // True when a flat piece can be nearer to the true surface than a length, along a direction and on its two sides. The length 0 asks for an overlap.
-    public bool Meets(IEnumerable<Vector3R> piece, Point way, double length)
+    // True when a flat piece can be nearer to the true surface than a length along a direction, or than a second length behind it.
+    public bool Meets(IEnumerable<Vector3R> piece, Way way)
     {
         List<Point> area = [.. piece.Select(Point.Of)];
         foreach (var (normal, limit) in _walls)
         {
-            var heights = area.Select(at => at.Dot(normal) - limit - (length * Math.Abs(normal.Dot(way)))).ToList();
+            var toward = normal.Dot(way.Along);
+            var more = toward > 0 ? way.Ahead * toward : -way.Behind * toward;
+            var heights = area.Select(at => at.Dot(normal) - limit - more).ToList();
             if (heights.Exists(double.IsNaN))
                 return true;
             List<Point> kept = [];

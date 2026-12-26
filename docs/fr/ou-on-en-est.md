@@ -133,13 +133,15 @@ est maintenant « refusé » ou « pas vérifié ». Le calcul trop long de la b
   encore « bon » pour elles, et une liste dit quelle tâche enlève chaque réponse.
 - L'ordre de montage de ces deux boîtes se calcule maintenant en quelques secondes. Il est
   complet pour les deux : le cran du couvercle plie, et la goupille serrée sort en poussant le long de son axe.
-- Une goupille serrée peut être « refusée » à tort selon le sens dans lequel le rond est dessiné. La cause n'est pas encore connue.
+- Corrigé : une goupille serrée n'est plus « refusée » à tort selon le sens dans lequel le rond est dessiné. Un arrondi sur le côté ne bloque
+  plus le contrôle du jeu entre deux faces plates.
 - L'ordre de montage met les vis à la fin. Si une vis est cachée par une autre pièce, il dit « pas vérifié ».
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.
 - La flèche qui déplace une face et la fenêtre « Export STEP... » n'ont jamais été essayées dans l'app ouverte. Leurs calculs ont
   des tests.
 - Un dessin avec environ 550 étapes sur une même pièce peut arrêter le programme. Aucun projet n'en a autant.
-- Une barre carrée dans un trou rond peut recevoir « je ne sais pas » pour l'ordre de montage.
+- Corrigé : une barre carrée dans un trou rond reçoit sa réponse pour l'ordre de montage, dans chaque sens.
+- Corrigé : le fichier STEP garde les facettes d'un trou quand son vrai cercle croiserait le bord d'à côté.
 - Une pièce unie à une copie indépendante ne se recalcule pas quand l'autre partie change. L'app montre un défaut.
 - Quelques très anciens projets ne s'ouvrent plus, ou donnent un dessin un peu différent. Un essai automatique
   garde maintenant les projets de la version v0.622. Les projets plus anciens n'ont pas encore d'essai.

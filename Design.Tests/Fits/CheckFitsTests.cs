@@ -273,18 +273,36 @@ public sealed class CheckFitsTests
     // A pin of 4 has 0.1 at its two ends. Its round side does not go past its ends, so it does not change this gap (TASK-1650). Beside a wall at 0.001,
     // the true surface can be in the wall.
     [NativeManifoldTheory]
-    [InlineData(0.05, "good", null)]
-    [InlineData(0.001, "not-verified", FitReason.RoundFaceNear)]
-    public async Task The_Round_Side_Of_A_Pin_Does_Not_Stop_The_Gap_Of_Its_Ends(double beside, string verdict, string? reason)
+    [InlineData(0.05, 0.1, "good", null)]
+    [InlineData(0.05, 0.05, "good", null)]
+    [InlineData(0.05, 0.155, "good", null)]
+    [InlineData(0.001, 0.1, "not-verified", FitReason.RoundFaceNear)]
+    public async Task The_Round_Side_Of_A_Pin_Does_Not_Stop_The_Gap_Of_Its_Ends(double beside, double under, string verdict, string? reason)
     {
         using var objects = new PlantedObjects();
         var block = await objects.Cut(await objects.Block(0, 20, 0, 20, 0, 20), await objects.Block(10 - beside, 21, -1, 21, 5, 15));
-        var pin = await objects.Bar(4, 12, 10, 5.1, 14.9);
-        await Fit(objects, FitRecord.SlideWide, await Face(objects, pin, 'z', -1, 5.1), await Face(objects, block, 'z', 1, 5), await Face(objects, pin, 'z', 1, 14.9), await Face(objects, block, 'z', -1, 15));
+        var pin = await objects.Bar(4, 12, 10, 5 + under, 14.8 + under);
+        await Fit(objects, FitRecord.SlideWide, await Face(objects, pin, 'z', -1, 5 + under), await Face(objects, block, 'z', 1, 5), await Face(objects, pin, 'z', 1, 14.8 + under), await Face(objects, block, 'z', -1, 15));
 
         var line = (await Check(objects)).Lines[0];
 
         Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
+    }
+
+    // Two round sides of 50 face each other with their flat parts. The drawing has 0.07 between them, but the true sides overlap by 0.05 (TASK-1650).
+    [NativeManifoldFact]
+    public async Task Two_Round_Sides_That_Overlap_Beside_The_Gap_Are_Not_Good()
+    {
+        using var objects = new PlantedObjects();
+        var (x, y) = (99.95 * Math.Cos(Math.PI / 64), 99.95 * Math.Sin(Math.PI / 64));
+        var block = await objects.Joined(await objects.Block(-60, 160, -60, 60, -5, 0), await objects.Bar(100, x, y, -1, 11));
+        block = await objects.Joined(block, await objects.Block(-60, 160, -60, 60, 10, 15));
+        var wheel = await objects.Bar(100, 0, 0, 0.1, 9.9);
+        await Fit(objects, FitRecord.SlideWide, await Face(objects, wheel, 'z', -1, 0.1), await Face(objects, block, 'z', 1, 0), await Face(objects, wheel, 'z', 1, 9.9), await Face(objects, block, 'z', -1, 10));
+
+        var line = (await Check(objects)).Lines[0];
+
+        Assert.Equal(("not-verified", FitReason.RoundFaceNear), (line.Verdict, line.Reason));
     }
 
     // Two bumps of the block touch the bar, and each touch has its function "rest". The bar cannot slide by 0.2.
