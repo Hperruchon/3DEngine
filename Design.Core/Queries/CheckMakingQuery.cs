@@ -31,7 +31,7 @@ public sealed record MadeCatch(Guid StrengthCheckId, string Verdict, string? Rea
     // What CheckCatch supposes: words of CatchWords.
     public IReadOnlyList<string> Supposes { get; init; } = [];
 
-    public string NotCounted { get; } = "things that lie on the lid";
+    public string? NotCounted { get; init; }
 }
 
 // The face of a part that lies on the plate of the printer, with the area in mm2 of each flat face there. Face is null when the body has no such face.

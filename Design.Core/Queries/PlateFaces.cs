@@ -66,11 +66,24 @@ internal sealed class PlateFaces
         var found = part.Down is { } typed ? StartFace.On(pieces, (typed.X, typed.Y, typed.Z), Highest) : StartFace.Of(pieces, Highest);
         if (found is null)
             return part.On(new PlateFace(part.BodyId, null, 0, calculated, MakingReason.NoPlateFace), null);
-        var plate = new PlateFace(part.BodyId, Reference(tags[found.Face]), found.Area, calculated, found.Unknown is null ? null : MakingReason.NoPlateFace)
+        var unknown = found.Unknown is { } round ? tags[round] : Hidden(curves, numbers.ContainsKey, solid, new(found.Down.X, found.Down.Y, found.Down.Z));
+        var plate = new PlateFace(part.BodyId, Reference(tags[found.Face]), found.Area, calculated, unknown is null ? null : MakingReason.NoPlateFace)
         {
-            UnknownFace = found.Unknown is { } round ? Reference(tags[round]) : null,
+            UnknownFace = unknown is { } under ? Reference(under) : null,
         };
-        return part.On(plate, found.Unknown is null ? new FlatGap.Point(found.Down.X, found.Down.Y, found.Down.Z) : null);
+        return part.On(plate, unknown is null ? new FlatGap.Point(found.Down.X, found.Down.Y, found.Down.Z) : null);
+    }
+
+    // A round face with no facet on the body, because all of them are inside. Its true surface can come under the plate by less than the depth of a facet.
+    private static FaceTag? Hidden(IReadOnlyDictionary<FaceTag, SideCurve> curves, Func<FaceTag, bool> isSeen, KernelSolid solid, FlatGap.Point down)
+    {
+        var plate = solid.Polygons.Max(polygon => polygon.Vertices.Max(vertex => FlatGap.Point.Of(vertex).Dot(down)));
+        foreach (var (tag, curve) in curves)
+        {
+            if (!isSeen(tag) && Lowest(curve, down) is var lowest && lowest > plate + FitTable.OnLimit && lowest <= plate + RoundGap.FacetDepth(curve, []))
+                return tag;
+        }
+        return null;
     }
 
     // The surface of a body, with no word about which of its faces is round.

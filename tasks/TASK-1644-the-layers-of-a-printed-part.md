@@ -92,3 +92,5 @@ Status: Active
 
 Self-review: five planted faults. The tests found four. The fifth, a round face under the plate that stops nothing, passed first. The new test then found a real fault: a round face
 that is hidden behind its facets gave "good". It is corrected.
+The reviewer found a second one: a round face with no facet left on the body (high). It also found a "good" catch with no known layer (medium), and thicknesses
+that were "good" while the material was missing (low). The three are corrected, each with its test.

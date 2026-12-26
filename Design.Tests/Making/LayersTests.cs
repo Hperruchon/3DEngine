@@ -1,3 +1,4 @@
+using Design.Contracts;
 using Design.Contracts.Fits;
 using Design.Core.Commands;
 using Design.Core.Queries;
@@ -427,5 +428,53 @@ public sealed class LayersTests
         var plate = Assert.Single(line.PlateFaces, plate => plate.BodyId == box);
         Assert.Equal((MakingReason.NoPlateFace, true, true), (plate.Reason, plate.Face is not null, plate.UnknownFace is not null));
         Assert.Equal(("not-verified", MakingReason.NoPlateFace, 0), (line.Verdict, line.Reason, line.PrintedGaps.Count));
+    }
+
+    // The bar has no facet on the block: all of them are inside, and its true face comes 0.021 mm under the floor.
+    [NativeManifoldTheory]
+    [InlineData(0.9, true)]
+    [InlineData(0.0, false)]
+    public async Task A_Round_Face_With_No_Facet_Can_Come_Under_The_Floor(double part, bool isUnder)
+    {
+        using var objects = new PlantedObjects();
+        var print = await Own(objects, [.. Grade(11), .. Layers(0.16)]);
+        var bar = await objects.Bar(39, 0, 0, 0, 60);
+        var step = Math.PI / (await objects.Solid(bar)).Polygons.SelectMany(polygon => polygon.Vertices).Select(FlatGap.Point.Of).Where(point => point.Z < 1).Distinct().Count();
+        var (cos, sin) = (Math.Sqrt(0.5) * Math.Cos(step / 2), Math.Sqrt(0.5) * Math.Sin(step / 2));
+        var lying = await objects.Made(new RotateCommand { BodyId = bar, Qw = cos, Qx = sin, Qy = cos, Qz = sin });
+        var under = 19.5 * (1 - Math.Cos(step)) * part;
+        var body = await objects.Joined(await objects.Block(0, 100, 0, 100, 0, 60), await objects.Moved(lying, 20, 50, 19.5 - under));
+        await Way(objects, body, print, Down);
+        var plate = Assert.Single((await Check(objects)).Parts, made => made.BodyId == body).PlateFace!;
+        Assert.Equal((isUnder ? MakingReason.NoPlateFace : null, isUnder), (plate.Reason, plate.UnknownFace is not null));
+    }
+
+    [NativeManifoldFact]
+    public async Task A_Printed_Lid_With_No_Layer_In_Its_Process_Has_No_Good_Catch()
+    {
+        using var objects = new PlantedObjects();
+        var (box, lid) = await CheckCatchTests.Made(objects);
+        var question = await CheckCatchTests.Asked(objects, lid, box, "0");
+        await CheckCatchTests.Printed(objects, box);
+        await CheckCatchTests.Printed(objects, lid);
+        var process = await Own(objects, Grade(9));
+        await Way(objects, box, process, Down);
+        await Way(objects, lid, process, Down);
+        Assert.Contains(CatchWords.LayerHeight, (await objects.Asked<CatchCheckInfo>(new CheckCatchQuery { StrengthCheckId = question })).Unverified);
+        var made = Assert.Single((await Check(objects)).Catches);
+        Assert.Equal(("not-verified", "firstLayer, layer"), (made.Verdict, string.Join(", ", made.Missing.Select(value => value.Key))));
+    }
+
+    [NativeManifoldFact]
+    public async Task No_Layer_Is_Good_While_The_Material_Is_Missing()
+    {
+        using var objects = new PlantedObjects();
+        var print = await Own(objects, [.. Grade(11), Value("firstLayer", "0.2")]);
+        var (box, lid) = await Closed(objects);
+        foreach (var body in new[] { box, lid })
+            await Way(objects, body, print, Down);
+        Assert.NotEmpty((await Check(objects)).Lines[0].Layers);
+        Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetBodyMaterialCommand { BodyId = lid })).Status);
+        Assert.Empty((await Check(objects)).Lines[0].Layers);
     }
 }

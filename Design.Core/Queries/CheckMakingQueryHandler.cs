@@ -164,7 +164,7 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         {
             PrintedGaps = heights.Gap?.Gaps ?? [],
             Supposes = MakingReason.FixedLayers,
-            Layers = press || word == Verdict.Good ? [] : heights.Choices(line.DrawnVerdict!, made?.Word() ?? Verdict.NotVerified),
+            Layers = press || word == Verdict.Good || missing.Exists(value => value.Key is not ("layer" or "firstLayer")) ? [] : heights.Choices(line.DrawnVerdict!, made?.Word() ?? Verdict.NotVerified),
             NoHeightWorks = !press && word == Verdict.Refused && heights.Gap!.NoHeightWorks(),
             PlateFaces = heights.Plates,
         };

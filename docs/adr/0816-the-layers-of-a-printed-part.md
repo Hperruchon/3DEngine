@@ -44,14 +44,14 @@ A person often types no direction down.
    refused too, with its lower surface where it is.
 3. **The face on the plate.** A typed direction stays. With none, the app takes a flat face with the whole part on one side of it. The order is: the least area in the
    air, the largest area on the plate, the face that is the most down in the drawing. Each line names the face, and says if the app calculated it. The face is not
-   sure when a round face can come under it, also behind the facets of the drawing, and in a file of triangles. Then no height has a word, and the line names the round face.
+   sure when a round face can come under it, also behind the facets of the drawing or with no facet at all, and in a file of triangles. Then no height has a word, and the line names the round face.
 4. **What is not known.** An absent thickness of the layer gives `not-verified`, with the answer for 0.08, 0.12, 0.16, 0.20, 0.24 and 0.28 mm. A thickness that nobody
    confirmed gives `not-verified` too, and a guess gives `depends`. A tilted gap stays `not-verified`: the sheet has no rule for it.
 5. **The lip in the air.** No table says how much the first layer in the air goes down. The line of the lip is `not-verified` until a person types `lipDrop`. It always
    gives the drop that is permitted before the parts touch. The drop then goes off the two sides of the gap. A drop of 0 keeps the word of the gap. A larger drop
    gives `depends`. When the widest gap is below the minimum for each part, it gives `refused`.
 6. **The catch.** Each question of a catch has one line in `catches`, with the word of `CheckCatch` for the lid alone. `CheckCatch` now uses the printed height of the arm
-   and the printed volume of the lid, so the two queries give one word. With an unknown layer, `CheckCatch` keeps its word and names `layer-height` in `unverified`. The
+   and the printed volume of the lid, so the two queries give one word. With an unknown layer of a printed lid, `CheckCatch` keeps its word and names `layer-height` in `unverified`. The
    line in `catches` is then `not-verified`. Arms that are not flat in the layers have no word, as before.
 
 This changes ADR-0613 (a height has a word), ADR-0615 item 9 (the app can choose the direction down for its answer, and saves nothing) and ADR-0814 (the height).

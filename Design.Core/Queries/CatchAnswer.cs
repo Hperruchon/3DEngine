@@ -222,7 +222,7 @@ internal sealed class CatchAnswer
             return CatchWords.LayersAcross;
 
         // ADR-0816 item 6: the height of a printed lid is a whole number of layers.
-        if (!_parts.LidMade.Layered)
+        if (_parts.LidMade is { Bought: true } or { ProcessId: null })
             return null;
         if (_parts.LidMade is { Plate.Reason: null } lid && lid.Layers([]) is { State: > ValueState.Unconfirmed } layers)
             _layers = layers;

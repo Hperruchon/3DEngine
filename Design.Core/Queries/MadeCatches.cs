@@ -51,6 +51,7 @@ internal static class MadeCatches
         return new MadeCatch(check, Verdicts.Token(made), reason)
         {
             Missing = missing,
+            NotCounted = "things that lie on the lid",
             Supposes = [.. caught.Unverified.Where(name => name is not (CatchWords.Process or CatchWords.Layers or CatchWords.LayerHeight))],
         };
     }
