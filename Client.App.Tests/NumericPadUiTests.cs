@@ -186,7 +186,7 @@ public sealed class NumericPadUiTests
 
         ui.OpenDistancePad(Extruded.Id, 5);
         Step(ui, Extruded.Id);
-        Assert.Equal([new PadField("distance", "5")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Length", "5")], ui.Pad!.Fields);
         foreach (var label in new[] { "Clear", "1", "2", "Apply" })
             Tap(ui, DeviceKind.Mouse, WindowUi.PadItem(label), Extruded.Id);
 

@@ -73,11 +73,11 @@ Client.App.SketchOverlay.Normal((double X, double Y, double Z))
 Client.App.StepTexts.Seed(System.Collections.Generic.IReadOnlyList<string>)
 Client.App.TargetLines.IsEmpty
 Client.App.TurnActions.Axis
-Client.App.Ui.WindowUi.Chips
+Client.App.Ui.SizeLabels.Shown
 Client.App.Ui.WindowUi.ConstraintMarksOn
 Client.App.Ui.WindowUi.ControlHeight
 Client.App.Ui.WindowUi.Density
-Client.App.Ui.WindowUi.DimensionLines
+Client.App.Ui.SizeLabels.Lines
 Client.App.Ui.WindowUi.DimensionPlates
 Client.App.Ui.WindowUi.ExportOpen
 Client.App.Ui.WindowUi.FixedRectangles
@@ -92,7 +92,6 @@ Client.App.Ui.WindowUi.PagePlace
 Client.App.Ui.WindowUi.PageSection
 Client.App.Ui.WindowUi.PageView
 Client.App.Ui.WindowUi.PanelRectangles
-Client.App.Ui.WindowUi.PendingValue
 Client.App.Ui.WindowUi.PreviewTexts
 Client.App.Ui.WindowUi.ProposalCovers
 Client.App.Ui.WindowUi.ProposalTexts

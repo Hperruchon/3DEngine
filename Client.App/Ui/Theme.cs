@@ -11,6 +11,43 @@ namespace Client.App.Ui;
 // control had a filled blue ground.
 internal static class Theme
 {
+    // The amber of a value that waits and of a proposal.
+    internal const uint Amber = 0xFF40A0FF;
+
+    // The arrow of a change. The atlas of the fonts holds the glyphs of Latin-1 only, so the window draws
+    // the arrow as a line and a head, in the width of the text "->".
+    internal const string Arrow = "→";
+
+    private static float ArrowWidth(ImFontPtr font, float size) => font.CalcTextSizeA(size, float.MaxValue, 0f, "->").X;
+
+    // The width of a text with arrows, in the font at the size.
+    internal static float ArrowTextWidth(ImFontPtr font, float size, string text)
+    {
+        var parts = text.Split(Arrow);
+        return parts.Sum(part => font.CalcTextSizeA(size, float.MaxValue, 0f, part).X) + ((parts.Length - 1) * ArrowWidth(font, size));
+    }
+
+    // A text with arrows on a draw list: each part as a text, and each arrow as a line with a head at the middle of the line.
+    internal static void ArrowText(ImDrawListPtr list, ImFontPtr font, float size, Vector2 at, uint colour, string text)
+    {
+        var parts = text.Split(Arrow);
+        var x = at.X;
+        var arrow = ArrowWidth(font, size);
+        for (var i = 0; i < parts.Length; i++)
+        {
+            list.AddText(font, size, new Vector2(x, at.Y), colour, parts[i]);
+            x += font.CalcTextSizeA(size, float.MaxValue, 0f, parts[i]).X;
+            if (i == parts.Length - 1)
+                break;
+            var (from, to, y) = (x + (arrow * 0.15f), x + (arrow * 0.85f), at.Y + (size * 0.55f));
+            var head = size * 0.2f;
+            list.AddLine(new Vector2(from, y), new Vector2(to, y), colour, 1.5f);
+            list.AddLine(new Vector2(to - head, y - head), new Vector2(to, y), colour, 1.5f);
+            list.AddLine(new Vector2(to - head, y + head), new Vector2(to, y), colour, 1.5f);
+            x += arrow;
+        }
+    }
+
     // One line of a menu of the bars.
     internal readonly record struct MenuLine(string Item, string Icon, string Name, bool On, bool Waits = false);
 

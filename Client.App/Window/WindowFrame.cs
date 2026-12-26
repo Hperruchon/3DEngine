@@ -69,6 +69,9 @@ internal sealed class WindowFrame(WindowTexts texts)
     // Row B2.8 (TASK-0673): the joint of the selected part, what places it, and the question before a part goes.
     public JointControls JointControls { get; } = new();
 
+    // Row B2.12 (TASK-0678): the sizes on the edges.
+    public SizeLabels SizeLabels { get; } = new(texts);
+
     public PlaceControls PlaceControls { get; } = new(texts);
 
     public RemoveCard RemoveCard { get; } = new(texts);

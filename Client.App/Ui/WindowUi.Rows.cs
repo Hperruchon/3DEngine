@@ -17,7 +17,7 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0172 item 1 (TASK-0418): the width of the column of the rows in this frame.
     private float _rowsWidth = RowsWidth;
-    public const float RowHeight = ValueSize;
+    public const float RowHeight = SizeLabels.Least;
 
     // The item of the first row: the name and the state of the body.
     public const string RowsTitleItem = "Rows:title";
@@ -39,7 +39,7 @@ internal sealed unsafe partial class WindowUi
 
     // ADR-0117 item 1: the height of the first row of this frame: one row, or two lines when the state has no room after the
     // name.
-    private float _titleHeight = ValueSize;
+    private float _titleHeight = SizeLabels.Least;
 
     // ADR-0117 item 1: the gap between the name and the state on one line.
     internal const float TitleGap = 12f;
@@ -282,7 +282,7 @@ internal sealed unsafe partial class WindowUi
         var io = ImGui.GetIO();
         if (_pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
             && RowAt(io.MousePos) is { } released && RowAt(io.MouseClickedPos[0]) is { } pressed && pressed.Key == released.Key)
-            Use(released);
+            Pieces.SizeLabels.Use(released, null, _sketchActive, _unit, _actions);
 
         // ADR-0117 item 2: a press and a release on the row "Made from" open its sketch, as its node of the history arc does.
         if (_madeFrom is { } made && _pad is null && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease()
@@ -378,12 +378,12 @@ internal sealed unsafe partial class WindowUi
                 continue;
             }
 
-            var pending = value.Key == _pendingValue;
+            var pending = value.Key == Pieces.SizeLabels.Pending;
             var hovered = !ImGui.IsWindowHovered(ImGuiHoveredFlags.AnyWindow) && RowAt(io.MousePos)?.Key == value.Key;
             if (hovered)
                 list.AddRectFilled(min, max, ImGui.GetColorU32(colours[(int)ImGuiCol.ButtonHovered]), 6f);
             if (pending)
-                Dashed(list, min, max, DimensionColour);
+                SizeLabels.Dashed(list, min, max, DimensionColour);
             // ADR-0117 item 3: the label in the colour of the text, the name of its constraint in the quiet colour after it, and
             // the value in the mono font of a value at the right.
             list.AddText(new Vector2(min.X, min.Y + middle), text, value.Label);
@@ -476,17 +476,6 @@ internal sealed unsafe partial class WindowUi
         }
 
         return "...";
-    }
-
-    // Item 4: a chip that the placement put on the rows goes under them, at the same x, so that a value shows once in
-    // each place and a tap finds one of them. ADR-0131 item 2 (phase R18k, TASK-0360): above them when the rows are under the
-    // part, because the ring and the anchors are under the rows.
-    private Vector4 OutOfRows(Vector4 chip)
-    {
-        if (_rowsArea is not { } area || chip.Z <= area.X || chip.X >= area.Z || chip.W <= area.Y || chip.Y >= area.W)
-            return chip;
-        var move = _rowsUnder ? area.Y - 8f - chip.W : area.W + 8f - chip.Y;
-        return chip with { Y = chip.Y + move, W = chip.W + move };
     }
 
     // ADR-0131 item 1: moves each rectangle of the rows of this frame down by the distance.

@@ -182,12 +182,12 @@ internal sealed unsafe partial class WindowUi
         var (word, number) = (ClearOrder.Plain(typed[..first]), typed[first..]);
         var shown = $"{EdgeValues.Exact(result.Value)} {_unit}";
         var commands = new List<FieldCommand>();
-        foreach (var (value, _) in _chips)
+        foreach (var value in Pieces.SizeLabels.Values)
         {
             var (name, own) = (ValueName(value), value.Name ?? value.Label);
             // The same name in the language of the person. A value of the open sketch has its label, as C3.
-            var said = name == own ? _texts.Get(CommandField.ValueKey(own)) : SketchText.Labels(_sketchPanel!.Active!)[value.Constraint!.Value];
-            commands.Add(new($"{name} = {shown}", $"{said} = {WindowTexts.Number(shown)}", () => Use(value, number)));
+            var said = name == own ? _texts.Get(SizeLabels.ValueKey(own)) : SketchText.Labels(_sketchPanel!.Active!)[value.Constraint!.Value];
+            commands.Add(new($"{name} = {shown}", $"{said} = {WindowTexts.Number(shown)}", () => Pieces.SizeLabels.Use(value, number, _sketchActive, _unit, _actions)));
         }
 
         if (_sketchActive)

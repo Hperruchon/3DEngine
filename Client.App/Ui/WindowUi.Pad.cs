@@ -48,7 +48,7 @@ internal sealed unsafe partial class WindowUi
         // ADR-0167 item 5 (TASK-0407): one pad at a time.
         _sheetPad = null;
         (_padScope, _padKey) = (scope, key ?? Key(scope));
-        _pendingValue = null;
+        Pieces.SizeLabels.Pending = null;
     }
 
     private void ClosePad() => (_pad, _padApply, _padScope, _padKey, _padApplied, _padLocal) = (null, null, PadScope.None, null, false, null);
@@ -57,14 +57,7 @@ internal sealed unsafe partial class WindowUi
     // distance in effect. A change of the selection closes it, as for Move.
     // ADR-0082 item 4 (TASK-0254): the chip of the distance is pending while this pad is open, from the chip, the ring or
     // the panel, because each of them changes the same value.
-    public void OpenDistancePad(Guid body, double distance) => OpenDistancePad(body, SketchText.Number(distance));
-
-    // ADR-0128 item 2 (phase R18h, TASK-0357): the same pad with a start text, which a value typed in the command line gives.
-    private void OpenDistancePad(Guid body, string start)
-    {
-        OpenPad(new NumericPad(SetDistanceLabel, _unit, new PadField("distance", start)), values => new SetDistanceAction(body, values[0]), scope: PadScope.Body);
-        _pendingValue = EdgeValues.DistanceKey(body);
-    }
+    public void OpenDistancePad(Guid body, double distance) => Pieces.SizeLabels.Distance(body, SketchText.Number(distance), _unit);
 
     // ADR-0245 item 7 (phase P12, TASK-0558): the pad of the size of the box or the cylinder that made the selected face, which
     // starts with the size in effect. A cylinder shows its diameter, and the action sends half of it as the radius. A change of
@@ -73,10 +66,10 @@ internal sealed unsafe partial class WindowUi
     {
         ArgumentNullException.ThrowIfNull(values);
         if (kind == BoxKind)
-            OpenPad(new NumericPad(SetSizeLabel, _unit, new PadField("x", SketchText.Number(values["sizeX"])), new PadField("y", SketchText.Number(values["sizeY"])),
-                new PadField("z", SketchText.Number(values["sizeZ"]))), entered => new SetBoxSizeAction(feature, entered[0], entered[1], entered[2]), scope: PadScope.Body);
+            OpenPad(new NumericPad(_texts.Get("tool.set-size"), _unit, new PadField(_texts.Get("value.width"), SketchText.Number(values["sizeX"])), new PadField(_texts.Get("value.depth"), SketchText.Number(values["sizeY"])),
+                new PadField(_texts.Get("value.height"), SketchText.Number(values["sizeZ"]))), entered => new SetBoxSizeAction(feature, entered[0], entered[1], entered[2]), scope: PadScope.Body);
         else if (kind == CylinderKind)
-            OpenPad(new NumericPad(SetSizeLabel, _unit, new PadField("diameter", SketchText.Number(2 * values["radius"])), new PadField("height", SketchText.Number(values["height"]))),
+            OpenPad(new NumericPad(_texts.Get("tool.set-size"), _unit, new PadField(_texts.Get("value.diameter"), SketchText.Number(2 * values["radius"])), new PadField(_texts.Get("value.height"), SketchText.Number(values["height"]))),
                 entered => new SetCylinderSizeAction(feature, entered[0] / 2, entered[1]), scope: PadScope.Body);
     }
 
@@ -146,9 +139,9 @@ internal sealed unsafe partial class WindowUi
                 {
                     if (column > 0)
                         ImGui.SameLine();
-                    var text = ImGui.CalcTextSize(row[column]).X;
+                    var (word, text) = Pieces.SizeLabels.KeyWord(row[column]) is var said ? (said, ImGui.CalcTextSize(said).X) : default;
                     ImGui.SetWindowFontScale(Math.Clamp((key - (2f * PadKeyMargin)) / Math.Max(text, 1f), PadKeyLeastScale, 1f));
-                    if (ImGui.Button(row[column], new Vector2(key, LeastControlHeight)))
+                    if (ImGui.Button(word, new Vector2(key, LeastControlHeight)))
                         Press(pad, row[column]);
                     ImGui.SetWindowFontScale(1f);
                     Item(PadItem(row[column]));
@@ -252,9 +245,9 @@ internal sealed unsafe partial class WindowUi
     // view with no section. Else null.
     private EdgeValues.Value? SheetValue()
     {
-        if (_view is not { } view || _padScope != PadScope.Body || _pendingValue is not { } key)
+        if (_view is not { } view || _padScope != PadScope.Body || Pieces.SizeLabels.Pending is not { } key)
             return null;
-        var value = _chips.FirstOrDefault(chip => chip.Value.Key == key).Value;
+        var value = Pieces.SizeLabels.Values.FirstOrDefault(size => size.Key == key);
         if (value is not { Model: not null, Reference: false, Free: false })
             return null;
         var frame = SheetPlacement.FrameOf(view);

@@ -145,7 +145,7 @@ public sealed class EdgeValueTests
         Step(ui, values, body);
         Step(ui, values, body);
         var chip = ui.ItemRectangle(values[0].Key) ?? throw new InvalidOperationException("No chip.");
-        Assert.True(chip.Z - chip.X >= WindowUi.ValueSize && chip.W - chip.Y >= WindowUi.ValueSize, $"The chip {chip} is smaller than 44 pixels.");
+        Assert.True(chip.Z - chip.X >= SizeLabels.Least && chip.W - chip.Y >= SizeLabels.Least, $"The chip {chip} is smaller than 44 pixels.");
 
         var scene = Tap(ui, values, body, kind, values[0].Key);
 
@@ -153,7 +153,7 @@ public sealed class EdgeValueTests
         Assert.Equal([new EditDistanceAction(body)], ui.TakeActions());
         ui.OpenDistancePad(body, 3);
         Step(ui, values, body);
-        Assert.Equal(values[0].Key, ui.PendingValue);
+        Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
     }
 
     // Item 3: a tap on the value of a constraint opens its pad, and the apply gives the new value of that constraint of the
@@ -168,8 +168,8 @@ public sealed class EdgeValueTests
         Step(ui, values, body);
 
         Tap(ui, values, body, DeviceKind.Touch, values[0].Key);
-        Assert.Equal([new PadField("value", "10")], ui.Pad!.Fields);
-        Assert.Equal(values[0].Key, ui.PendingValue);
+        Assert.Equal([new PadField("Value", "10")], ui.Pad!.Fields);
+        Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
         foreach (var label in new[] { "Clear", "1", "2", "Apply" })
             Tap(ui, values, body, DeviceKind.Mouse, WindowUi.PadItem(label));
 
@@ -208,12 +208,12 @@ public sealed class EdgeValueTests
         PortraitStep(ui, values, body);
         PortraitStep(ui, values, body);
         PortraitTap(ui, values, body, values[0].Key);
-        Assert.Equal(values[0].Key, ui.PendingValue);
+        Assert.Equal(values[0].Key, ui.Pieces.SizeLabels.Pending);
 
         ui.OpenDistancePad(body, 3);
         PortraitStep(ui, values, body);
 
-        Assert.Equal(WindowUi.SetDistanceLabel, ui.Pad!.Title);
-        Assert.Equal(EdgeValues.DistanceKey(body), ui.PendingValue);
+        Assert.Equal("Exact length", ui.Pad!.Title);
+        Assert.Equal(EdgeValues.DistanceKey(body), ui.Pieces.SizeLabels.Pending);
     }
 }

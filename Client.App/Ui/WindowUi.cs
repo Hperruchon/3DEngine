@@ -53,7 +53,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // ADR-0221 item 2: the least height of a control in this interface, and the least side of a target: a chip of a value, a
     // tool of the ring, a node of the history and a row of a selected body.
     internal float LeastControlHeight => Phone ? PhoneControlHeight : MinimumControlHeight;
-    internal float TargetSize => Phone ? PhoneControlHeight : ValueSize;
+    internal float TargetSize => Phone ? PhoneControlHeight : SizeLabels.Least;
 
     // ADR-0163 item 2 (TASK-0404): the smallest size of the window of the desktop, in the units of the window. The width is
     // the smallest width of ADR-0113 item 1. A probe of TASK-0404 found faults of the layout below a height of 570 when the
@@ -273,6 +273,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             throw new InvalidOperationException("The vertex of Dear ImGui does not have the layout of UiVertex.");
 
         _address = address;
+        Pieces.SizeLabels.Open = (pad, apply, ofSketch) => OpenPad(pad, apply, ofSketch, ofSketch ? PadScope.Sketch : PadScope.Body);
         _texts = Pieces.Texts;
         _unit = lengthUnit;
         Phone = phone;
@@ -459,7 +460,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public bool OverPanel(double x, double y)
         => Pieces.Covers(x, y)
             || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
-            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverProposal(x, y) || OverPage(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || OverRows(x, y) || OverProposal(x, y) || OverPage(x, y);
 
     // The font atlas as RGBA pixels, for the renderer to upload. It is built once.
     public (uint Width, uint Height, byte[] Rgba) FontAtlas() => _atlas;
@@ -692,7 +693,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             TargetPicture();
         // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.
         if (!page && !Pieces.StartSheet.Page)
-            Pieces.JointControls.Draw(_items);
+            Pieces.JointControls.Draw(_items, Pieces.SizeLabels.Places);
 
         // Row B2.10 (TASK-0677): the page of the start takes the place of the controls of a document.
         if (Pieces.StartSheet.Page)
@@ -703,7 +704,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): the home screen has no command line, so a request
             // of its focus does not wait for the document. Until TASK-0324 the field took the keys after the home screen.
             Pieces.CommandField.Hide();
-            _chips = [];
+            Pieces.SizeLabels.Hide();
             (_rows, _rowsArea) = ([], null);
         }
         else
@@ -750,9 +751,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 Dimensions(dimensions, displaySize, selectedBody);
                 background.ChannelsSetCurrent(1);
             }
-            // ADR-0082 (TASK-0254): the values of the selected extrude on its edges. ADR-0105 item 1 (TASK-0327): while a sketch
-            // is active, the values of that sketch on its lines and its curves.
-            Values(displaySize, selection is null ? null : values, sketchValues);
+            Vector4[] taken = [.. _rowsArea is { } area ? [area] : Array.Empty<Vector4>(), .. _portrait && _proposals.Count > 0 ? _lastProposalCovers : [], .. _portrait && _proposals.Count > 0 && _lastSheetBox is { } sheet ? [sheet] : Array.Empty<Vector4>()];
+            Pieces.SizeLabels.Draw(new(new(_inset.X, _inset.Y, displaySize.X - _inset.Z, displaySize.Y - _inset.W), _monoFont, FontSize, TargetSize, _sketchActive ? sketchValues : selection is null ? null : values, _pad is not null, _proposals.Count > 0 ? _proposals[0].Values : null, taken, point => !OverWindowAtRelease() && RowAt(point) is null, _sketchActive, _unit), _items, _actions);
             // ADR-0084 (TASK-0267): the rows of the selected body, with no panel, over the chips.
             Rows(selectedBody);
             // ADR-0092 item 7 (TASK-0326): the proposal of an agent, over the ring, the chips and the rows.

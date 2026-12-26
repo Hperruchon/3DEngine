@@ -451,59 +451,14 @@ internal sealed unsafe partial class WindowUi
     {
         ArgumentNullException.ThrowIfNull(card);
         return card.Values is { } values && index < values.Count && values[index] is { Name: { } name, Label: { } label } value
-            ? $"{name} {label}  {(value.Now is { } now ? $"{Measured(now)} " : string.Empty)}{Arrow} {Measured(value.Shown ?? value.Number)} {value.Unit ?? unit}"
+            ? $"{name} {label}  {(value.Now is { } now ? $"{Measured(now)} " : string.Empty)}{Theme.Arrow} {Measured(value.Shown ?? value.Number)} {value.Unit ?? unit}"
             : card.Commands[index];
     }
 
-    // ADR-0110 item 2 (TASK-0334): the text of a chip whose value the proposal changes: the text of the chip with the arrow
-    // and the proposed value before the unit, "C3  60 → 75 mm". The unit is the last word of the text of the chip.
-    internal static string PendingText(string text, double proposed)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        var unit = text.LastIndexOf(' ');
-        return unit < 0
-            ? $"{text} {Arrow} {EdgeValues.Exact(proposed)}"
-            : $"{text[..unit]} {Arrow} {EdgeValues.Exact(proposed)}{text[unit..]}";
-    }
-
     // A value in a line of a proposal (Dimensions.Format). ADR-0115 item 1 (phase R18c, TASK-0340): a chip shows the proposed
-    // value with three decimals (EdgeValues.Exact, in PendingText); a line keeps this form until the proposal of R18i, because
+    // value with three decimals (EdgeValues.Exact, in EdgeValues.PendingText); a line keeps this form until the proposal of R18i, because
     // the longer form does not fit the sheet of a phone.
     private static string Measured(double value) => Client.Core.Measuring.Dimensions.Format(value);
-
-    // ADR-0110 (TASK-0334): the arrow of a change. The atlas of the fonts holds the glyphs of Latin-1 only, so the window draws
-    // the arrow as a line and a head, in the width of the text "->".
-    internal const string Arrow = "→";
-
-    private static float ArrowWidth(ImFontPtr font, float size) => font.CalcTextSizeA(size, float.MaxValue, 0f, "->").X;
-
-    // The width of a text with arrows, in the font at the size.
-    internal static float ArrowTextWidth(ImFontPtr font, float size, string text)
-    {
-        var parts = text.Split(Arrow);
-        return parts.Sum(part => font.CalcTextSizeA(size, float.MaxValue, 0f, part).X) + ((parts.Length - 1) * ArrowWidth(font, size));
-    }
-
-    // A text with arrows on a draw list: each part as a text, and each arrow as a line with a head at the middle of the line.
-    internal static void ArrowText(ImDrawListPtr list, ImFontPtr font, float size, Vector2 at, uint colour, string text)
-    {
-        var parts = text.Split(Arrow);
-        var x = at.X;
-        var arrow = ArrowWidth(font, size);
-        for (var i = 0; i < parts.Length; i++)
-        {
-            list.AddText(font, size, new Vector2(x, at.Y), colour, parts[i]);
-            x += font.CalcTextSizeA(size, float.MaxValue, 0f, parts[i]).X;
-            if (i == parts.Length - 1)
-                break;
-            var (from, to, y) = (x + (arrow * 0.15f), x + (arrow * 0.85f), at.Y + (size * 0.55f));
-            var head = size * 0.2f;
-            list.AddLine(new Vector2(from, y), new Vector2(to, y), colour, 1.5f);
-            list.AddLine(new Vector2(to - head, y - head), new Vector2(to, y), colour, 1.5f);
-            list.AddLine(new Vector2(to - head, y + head), new Vector2(to, y), colour, 1.5f);
-            x += arrow;
-        }
-    }
 
     // A count and its word: "1 command", "3 commands".
     internal static string Counted(int count, string word) => count == 1 ? $"1 {word}" : $"{count} {word}s";
@@ -605,7 +560,7 @@ internal sealed unsafe partial class WindowUi
         var io = ImGui.GetIO();
         // ADR-0177 item 5 (phase R30f, TASK-0422): the window of the sheet page lies under the arc, so it does not stop a tap; until
         // TASK-0422 the page took each tap on Accept and Reject.
-        if (!card.Applying && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !(OverWindowAtRelease() && !_pageHovered) && ChipAt(io.MousePos) is null && RowAt(io.MousePos) is null
+        if (!card.Applying && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !(OverWindowAtRelease() && !_pageHovered) && Pieces.SizeLabels.At(io.MousePos) is null && RowAt(io.MousePos) is null
             && ProposalTargetAt(io.MousePos) is { } released && ProposalTargetAt(io.MouseClickedPos[0]) == released)
         {
             // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject opens the reasons, and a second tap closes them; a tap on a
@@ -714,7 +669,7 @@ internal sealed unsafe partial class WindowUi
             void Add(string item, string text, bool amber)
             {
                 var shown = FitAt(text, Chord(y));
-                var width = ArrowTextWidth(font, ProposalTextSize, shown);
+                var width = Theme.ArrowTextWidth(font, ProposalTextSize, shown);
                 placed.Add((item, shown, amber, new Vector2(middle - (width / 2f), y), width));
                 y += step;
             }
@@ -735,7 +690,7 @@ internal sealed unsafe partial class WindowUi
                 foreach (var word in text.Split(' '))
                 {
                     var longer = line.Length == 0 ? word : $"{line} {word}";
-                    if (line.Length == 0 || ArrowTextWidth(font, ProposalTextSize, longer) <= Chord(y))
+                    if (line.Length == 0 || Theme.ArrowTextWidth(font, ProposalTextSize, longer) <= Chord(y))
                     {
                         line = longer;
                         continue;
@@ -771,7 +726,7 @@ internal sealed unsafe partial class WindowUi
         // has its middle nearer to the tools. At each height the block first has its middle at the centre of the ring; when it
         // lies on an obstacle, it moves left until it ends 8 pixels left of each obstacle that it meets, while it stays inside the
         // inner circle and right of the rows.
-        var obstacles = _chips.Select(chip => chip.Rectangle).ToList();
+        var obstacles = Pieces.SizeLabels.Places.ToList();
         var block = Block(start);
         for (var y = start; ; y += step)
         {
@@ -800,7 +755,7 @@ internal sealed unsafe partial class WindowUi
         _proposalCovers.Add(plate);
         foreach (var (item, text, amber, at, width) in block.Placed)
         {
-            ArrowText(list, font, ProposalTextSize, at, amber ? DimensionColour : ImGui.GetColorU32(colours[(int)ImGuiCol.Text]), text);
+            Theme.ArrowText(list, font, ProposalTextSize, at, amber ? DimensionColour : ImGui.GetColorU32(colours[(int)ImGuiCol.Text]), text);
             Shown(item, text, new Vector4(at.X, at.Y, at.X + width, at.Y + ProposalTextSize));
         }
     }
@@ -850,13 +805,13 @@ internal sealed unsafe partial class WindowUi
             foreach (var (item, text, isAmber) in lines)
             {
                 // ADR-0110 item 3 (TASK-0334): a line with an arrow draws its arrow as a line and a head.
-                var arrow = text.Contains(Arrow, StringComparison.Ordinal);
+                var arrow = text.Contains(Theme.Arrow, StringComparison.Ordinal);
                 var shown = arrow ? FitWith(ImGui.GetFont(), ImGui.GetFontSize(), text, room) : Fit(text, room);
                 if (arrow)
                 {
                     var at = ImGui.GetCursorScreenPos();
-                    ImGui.Dummy(new Vector2(ArrowTextWidth(ImGui.GetFont(), ImGui.GetFontSize(), shown), ImGui.GetTextLineHeight()));
-                    ArrowText(ImGui.GetWindowDrawList(), ImGui.GetFont(), ImGui.GetFontSize(), at, ImGui.GetColorU32(isAmber ? amber : ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), shown);
+                    ImGui.Dummy(new Vector2(Theme.ArrowTextWidth(ImGui.GetFont(), ImGui.GetFontSize(), shown), ImGui.GetTextLineHeight()));
+                    Theme.ArrowText(ImGui.GetWindowDrawList(), ImGui.GetFont(), ImGui.GetFontSize(), at, ImGui.GetColorU32(isAmber ? amber : ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), shown);
                 }
                 else if (isAmber)
                     ImGui.TextColored(amber, shown);
@@ -1051,7 +1006,7 @@ internal sealed unsafe partial class WindowUi
     // The text, or its start and "...", in the width, in the font at the size. An arrow has the width that ArrowText gives it.
     private static string FitWith(ImFontPtr font, float size, string text, float width)
     {
-        float Width(string shown) => ArrowTextWidth(font, size, shown);
+        float Width(string shown) => Theme.ArrowTextWidth(font, size, shown);
         if (Width(text) <= width)
             return text;
         for (var length = text.Length - 1; length > 0; length--)

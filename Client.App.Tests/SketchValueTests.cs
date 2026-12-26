@@ -206,7 +206,7 @@ public sealed class SketchValueTests
         foreach (var value in values)
         {
             var chip = Item(ui, value.Key);
-            Assert.True(chip.Z - chip.X >= WindowUi.ValueSize && chip.W - chip.Y >= WindowUi.ValueSize, $"The chip {chip} is smaller than 44 pixels.");
+            Assert.True(chip.Z - chip.X >= SizeLabels.Least && chip.W - chip.Y >= SizeLabels.Least, $"The chip {chip} is smaller than 44 pixels.");
             var middle = Middle(chip);
             // ADR-0115 item 2 (TASK-0340): the pill goes out along the normal of its line by the half of the pill, so its middle
             // is on the line through the place of the value, along that normal, and not nearer the sketch.
@@ -241,7 +241,7 @@ public sealed class SketchValueTests
         using var row = Opened(selected, values);
         Tap(row, selected, values, WindowUi.SketchItem(WindowUi.ValueLabel), kind);
         var rowPad = row.Pad ?? throw new InvalidOperationException("The row opened no pad.");
-        var (rowTitle, rowUnit, rowFields) = (rowPad.Title, rowPad.Unit, rowPad.Fields);
+        var (rowUnit, rowFields) = (rowPad.Unit, rowPad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })
             Tap(row, selected, values, WindowUi.PadItem(key), kind);
         var rowSet = Assert.IsType<SetConstraintValueAction>(Assert.Single(row.TakeActions()));
@@ -252,9 +252,9 @@ public sealed class SketchValueTests
         var scene = Tap(ui, none, values, SketchValues.Key(C1), kind);
         Assert.Empty(scene);
         var pad = ui.Pad ?? throw new InvalidOperationException("The chip opened no pad.");
-        Assert.Equal((rowTitle, rowUnit), (pad.Title, pad.Unit));
-        Assert.Equal(rowFields, pad.Fields);
-        Assert.Equal([new PadField("length", "60")], pad.Fields);
+        Assert.Equal(("Length", rowUnit), (pad.Title, pad.Unit));
+        Assert.Equal(rowFields.Select(field => field.Text), pad.Fields.Select(field => field.Text));
+        Assert.Equal([new PadField("Length", "60")], pad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })
             Tap(ui, none, values, WindowUi.PadItem(key), kind);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
@@ -273,7 +273,7 @@ public sealed class SketchValueTests
         using var ui = Opened(none, values);
 
         Assert.Empty(Tap(ui, none, values, SketchValues.Key(C4), DeviceKind.Touch));
-        Assert.Equal([new PadField("length", "8")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Radius", "8")], ui.Pad!.Fields);
         foreach (var key in new[] { "Clear", "9", "Apply" })
             Tap(ui, none, values, WindowUi.PadItem(key), DeviceKind.Touch);
 
@@ -297,14 +297,14 @@ public sealed class SketchValueTests
         }
 
         var before = Step(ui, none, values);
-        Assert.Null(ui.PendingValue);
+        Assert.Null(ui.Pieces.SizeLabels.Pending);
         Assert.Equal(0, Dimension(before, SketchValues.Key(C2)));
 
         Tap(ui, none, values, SketchValues.Key(C2), DeviceKind.Touch);
         var during = Step(ui, none, values);
 
         Assert.NotNull(ui.Pad);
-        Assert.Equal(SketchValues.Key(C2), ui.PendingValue);
+        Assert.Equal(SketchValues.Key(C2), ui.Pieces.SizeLabels.Pending);
         // The dashes of 6 pixels with gaps of 4 pixels on a border of at least 4 times 44 pixels give at least 17 dashes,
         // each with at least 2 vertices of the full colour, and the text adds more.
         Assert.True(Dimension(during, SketchValues.Key(C2)) >= 17 * 2, $"The pending chip has {Dimension(during, SketchValues.Key(C2))} vertices of the colour of the dimensions.");

@@ -32,15 +32,24 @@ internal sealed class JointControls
     public bool Turns(Guid body) => Held(body) && Joint!.Kind == JointRecord.Pivot;
 
     // The handle and the value of a move, on the background list: over the scene and under each window.
-    public void Draw(IDictionary<string, Vector4> items)
+    // Row B2.12: a text of the joint goes above or below the labels of the sizes, never over them (screens.md 2.2, rule 3).
+    public void Draw(IDictionary<string, Vector4> items, IReadOnlyList<Vector4> labels)
     {
-        TurnPicture(items);
-        MovePicture(items);
+        TurnPicture(items, labels);
+        MovePicture(items, labels);
+    }
+
+    // The place of a text: its own place, or the nearest place above or below that is off each label.
+    private static Vector2 Off(Vector2 at, Vector2 size, IReadOnlyList<Vector4> labels)
+    {
+        bool On(float y) => labels.Any(label => at.X - 4f < label.Z && at.X + size.X + 4f > label.X && y - 2f < label.W && y + size.Y + 2f > label.Y);
+        var places = labels.SelectMany(label => new[] { label.Y - size.Y - 4f, label.W + 4f }).Where(y => !On(y)).OrderBy(y => Math.Abs(y - at.Y)).ToList();
+        return On(at.Y) && places.Count > 0 ? at with { Y = places[0] } : at;
     }
 
     // Items 3 and 6: the circle of the whole turn, the arc of the limits, its free part and its part after the first contact, the knob at
     // the value, the mark of the contact, and the note of the travel under the circle.
-    private void TurnPicture(IDictionary<string, Vector4> items)
+    private void TurnPicture(IDictionary<string, Vector4> items, IReadOnlyList<Vector4> labels)
     {
         if (Joint is not { Picture: { } picture } joint)
             return;
@@ -71,6 +80,7 @@ internal sealed class JointControls
             var text = TurnHandle.Text(joint.Value);
             var at = picture.Knob + new Vector2(TurnHandle.KnobPoints + 6f, -ImGui.GetTextLineHeight() / 2f);
             var size = ImGui.CalcTextSize(text);
+            at = Off(at, size, labels);
             list.AddRectFilled(at - new Vector2(4f, 2f), at + size + new Vector2(4f, 2f), ImGui.GetColorU32(Theme.Plate(0.85f)), 4f);
             list.AddText(at, ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), text);
         }
@@ -80,6 +90,7 @@ internal sealed class JointControls
             var size = ImGui.CalcTextSize(note);
             var bottom = picture.Circle.Count > 0 ? picture.Circle.Max(point => point.Y) : picture.Pivot.Y;
             var at = new Vector2(picture.Pivot.X - (size.X / 2f), bottom + 10f);
+            at = Off(at, size, labels);
             list.AddRectFilled(at - new Vector2(4f, 2f), at + size + new Vector2(4f, 2f), ImGui.GetColorU32(Theme.Plate(0.85f)), 4f);
             list.AddText(at, joint.Travel == TurnHandle.Travel.Contact ? ContactColour : ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), note);
             items[TurnNoteItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
@@ -88,13 +99,14 @@ internal sealed class JointControls
 
     // ADR-0240 item 4 (phase R38b1, TASK-0553): during a move drag of the joint gizmo, the value of the joint in the unit of the
     // Document shows beside the origin of the gizmo, as the angle shows beside the knob.
-    private void MovePicture(IDictionary<string, Vector4> items)
+    private void MovePicture(IDictionary<string, Vector4> items, IReadOnlyList<Vector4> labels)
     {
         if (Joint is not { MoveText: { } text, MoveAt: { } origin })
             return;
         var list = ImGui.GetBackgroundDrawList();
         var at = origin + new Vector2(12f, 12f);
         var size = ImGui.CalcTextSize(text);
+        at = Off(at, size, labels);
         list.AddRectFilled(at - new Vector2(4f, 2f), at + size + new Vector2(4f, 2f), ImGui.GetColorU32(Theme.Plate(0.85f)), 4f);
         list.AddText(at, ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), text);
         items[MoveValueItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
