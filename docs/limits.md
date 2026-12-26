@@ -27,25 +27,32 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 123 commands and 17 of the 55 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 72 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 54 of the 123 commands and 21 of the 55 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 69 commands have no place in the window:
 
 - bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
-- copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
+- copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
   `RemoveTransmission`, `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`,
   `RemoveContactShape`;
 - electric parts: `AddComponent`, `RenameComponent`, `SetComponentSheet`, `SetComponentBody`, `SetComponentSetting`, `RemoveComponent`,
   `ConnectPins`, `ConnectPlugs`, `SetConnection`, `DisconnectPins`, `ConfirmPinOrder`, `SetElectricConditions`;
-- checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
+- checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
-Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges`,
-`RoundEdges`), B4.4 (`HollowBody`), B5.3 (`CutForLid`, `CreateLid`, `SetLid`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
+These rows of `docs/design/order.md` give them a place:
+
+- B3.4: the chamfers, the rounds and `RemoveFeature`; B4.4: `HollowBody`; B5.3: the three commands of a lid; B6.4: `SetRepeat`; B6.6: `MirrorBody`, `SetMirror`;
+- S3.7: the motors, the springs and the transmissions; S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, `SetJointLimits`;
+- S5.8, S5.9 and S5.10: the electric parts; S8.11: the strength checks; B7.7: `SetBodyMaterial`, `SetBodyProcess`; B11.18: the screws.
+
+The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
+`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, the data sheets and their values,
+the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
 `CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper, a machine on a floor (S7.12) and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
