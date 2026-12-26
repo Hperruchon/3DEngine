@@ -228,9 +228,11 @@ internal sealed class CatchShape
             var radius = round.Count == 0 ? 0 : round.Min();
 
             // The law of the held end is for a plate that is full behind the two arms. Our plane calculation (TASK-1639) found an end that is as stiff as the law
-            // for a plate of this depth, and a softer one for a plate of two arm widths. So a slot near the held end takes the word away.
-            var behind = Math.Max(3 * thick, LidWidth / 4);
-            if (notchFrom is null || radius > 0 && round.Max() > 1.02 * radius || !IsFull(side, end, end + behind, -_edges[side > 0 ? 1 : 0], edge))
+            // for a plate of this depth, and a softer one for a plate of two arm widths. So a slot near the held end takes the word away. A plate that loses a third
+            // of its thickness in this zone, but not right behind the arm, stays at 0.99 of the softness of the law or under it: the notch of the finger is there.
+            var (behind, across, third) = (Math.Max(3 * thick, LidWidth / 4), -_edges[side > 0 ? 1 : 0], Across / 3);
+            if (notchFrom is null || radius > 0 && round.Max() > 1.02 * radius || !IsFull(side, (end, end + thick), (edge - (2 * thick), edge), (_low, _high))
+                || (!IsFull(side, (end, end + behind), (across, edge), (_low, _high - third)) && !IsFull(side, (end, end + behind), (across, edge), (_low + third, _high))))
                 return (null, CatchWords.ArmShape);
             return (new(edge, inner.Value, Across, root ?? end, radius, notchFrom.Value, notchTo!.Value, depth, slit), null);
         }
@@ -241,10 +243,10 @@ internal sealed class CatchShape
         => Enumerable.Range(0, _slices.Stations.Count - 1).All(slab => _slices.Regions(slab) is [var only]
             && _slices.Cut(only, (_slices.Stations[slab] + _slices.Stations[slab + 1]) / 2) is { HoleAreaMm2: <= SolidSlices.Near });
 
-    private bool IsFull(int side, double from, double to, double low, double high)
+    private bool IsFull(int side, (double From, double To) along, (double Low, double High) across, (double Low, double High) up)
     {
-        var (least, most) = side > 0 ? (_middle + low, _middle + high) : (_middle - high, _middle - low);
-        return _slices.IsFull((from + Alike, _low + Alike, least + Alike), (to - Alike, _high - Alike, most - Alike));
+        var (least, most) = side > 0 ? (_middle + across.Low, _middle + across.High) : (_middle - across.High, _middle - across.Low);
+        return _slices.IsFull((along.From + Alike, up.Low + Alike, least + Alike), (along.To - Alike, up.High - Alike, most - Alike));
     }
 
     // The section when it is a full rectangle on the axes of the lid.

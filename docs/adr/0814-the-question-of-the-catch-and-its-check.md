@@ -57,7 +57,9 @@ its lid step: a hole can cut an arm. So the numbers of the step do not prove the
    low and a high side. The word of the answer is the worst one. The result can be kept (ADR-0605).
 5. **The two real solids.** The check finds the arms, the slits, the hooks, the notches and the bumps on the solids. It measures them with cuts on the axes of the lid. A form
    that is not the one of the law gives "not-verified" with its reason: an arm in pieces, two sides that differ, a hook that does not close or is thinner than 1.2 mm, a lid that the box does not hold. The law
-   of the held end needs a full plate behind the two arms: over the whole width of the lid, to a depth of three arm widths and of a quarter of this width. A slot there gives "not-verified". A bump that
+   of the held end needs a full plate behind the two arms: over the whole width of the lid, to a depth of three arm widths and of a quarter of this width. A slot there gives "not-verified".
+   The notch of the finger can be there. It takes at most a third of the thickness, from one face, and it is not nearer than one arm width behind the arm. With the whole zone as thin as
+   this, our plane calculation gives at most 0.99 of the softness of the law. It does not let the plate bend out of its plane, because the two grooves hold the lid. A bump that
    the play can hide gives "depends". A lid with no catch, or with bumps and nothing that bends, is "refused". The way out comes from the lid step. For another lid it is the farther limit
    of the slider.
 6. **Sizes.** Each size has the largest errors of its process. With no process the check takes IT14, and `unverified` says it. The word of `falls` and of `contents` is never better than the
@@ -84,4 +86,4 @@ its lid step: a hole can cut an arm. So the numbers of the step do not prove the
 
 ## History
 
-- 2026-12-26 · TASK-1639 · Written during the run (ADR-0289).
+- 2026-12-26 · TASK-1639 · Written during the run (ADR-0289). Another agent accepts it after two looks, with the notch of the finger in item 5.

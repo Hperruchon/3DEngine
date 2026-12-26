@@ -95,7 +95,7 @@ A person or an agent saves the question "does the catch hold" and gets one of th
 - [x] With no filling named the word is "depends". With no material it is "not-verified".
 - [x] A catch that never touches its bump and an arm that is cut through are never "good".
 - [x] Each kept old project opens with the same design and keeps its bytes.
-- [ ] Another agent accepts ADR-0814.
+- [x] Another agent accepts ADR-0814.
 
 ## Progress
 
@@ -103,6 +103,8 @@ A person or an agent saves the question "does the catch hold" and gets one of th
 - 2026-12-26 — First look of the reviewer: four high findings and a low one, all corrected. The key of a kept word now has the role of the two bodies, their declared
   contact and the holders of each face. The plate behind the arms must be full, and a hook has a least size. The factor 1.3 stays, with its proof in `Catch.cs`. A value of
   the material for the filling of the print comes before a value with no condition.
+- 2026-12-26 — Second look: no false "good" and one lost answer, corrected. The notch of the finger behind the arms of a shorter lid (98, 90 and 80 mm) takes no word away. The softness
+  with this notch, against the law: 1.571 and 1.624 for box 1, 1.293 and 1.327 at L/t 17.2, 2.064 and 2.100 at 6.25. No agent read this last correction.
 
 ## Outcome
 

@@ -24,9 +24,9 @@ public sealed class CheckCatchTests
     };
 
     // The box, its lid, and the slide between them.
-    internal static async Task<(Guid Box, Guid Lid)> Made(PlantedObjects objects, Func<CutForLidCommand, CutForLidCommand>? change = null)
+    internal static async Task<(Guid Box, Guid Lid)> Made(PlantedObjects objects, Func<CutForLidCommand, CutForLidCommand>? change = null, double length = 100)
     {
-        var (_, hollow) = await Hollowed(objects);
+        var (_, hollow) = await Hollowed(objects, length);
         var box = await objects.Made((change ?? (cut => cut))(Caught(hollow)));
         var lid = await objects.Made(new CreateLidCommand { CutId = box });
         await Slide(objects, box, lid);
@@ -192,6 +192,21 @@ public sealed class CheckCatchTests
         => $"{line.Name} {line.Verdict} {line.Reason} " + string.Join(", ", line.Numbers.Select(number => $"{number.Name} {number.Low:0.#####}..{number.High:0.#####} {number.Unit}")))) + "\n" + string.Join(" ", info.Unverified);
 
     // Bumps of 0.1 are lower than the play of one side can be, so the arms can stay straight.
+    // The notch of the finger comes near the held ends of the arms when the lid is shorter. It takes a third of the plate, and the lid step makes it.
+    [NativeManifoldTheory]
+    [InlineData(98)]
+    [InlineData(90)]
+    [InlineData(80)]
+    public async Task The_Notch_Of_The_Finger_Takes_No_Word_Away(double length)
+    {
+        using var objects = new PlantedObjects();
+        var (box, lid) = await Made(objects, length: length);
+        await Printed(objects, lid);
+        await Printed(objects, box);
+
+        Assert.Equal(("good", null as string), Word(await Check(objects, await Asked(objects, lid, box)), CatchWords.Falls));
+    }
+
     [NativeManifoldFact]
     public async Task Bumps_That_The_Arms_May_Never_Touch_Are_Not_Good()
     {
