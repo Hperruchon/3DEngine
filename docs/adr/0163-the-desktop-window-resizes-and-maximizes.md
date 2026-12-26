@@ -14,7 +14,7 @@ affects:
   - Client.Vulkan/Presenter.cs
   - Client.App/SessionScreen.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.Image.cs
+  - Client.App/Window/ImageControls.cs
   - Client.App.Tests/ResponsiveLayoutTests.cs
 enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
 ---
@@ -87,3 +87,4 @@ events of the queue only after the drag.
 - 2026-11-21 · TASK-0441 · Item 4: the test of the resize is one test for each state. The states of ADR-0172 to ADR-0178
   made one test of 496 sizes in 15 states, about 41 seconds on the computer of the owner and more than the hang limit of 2
   minutes on windows-latest (runs 44758589835 and 44908442870). One test checks at most 1,000 layouts (ADR-0173 item 4).
+- 2026-12-26 · TASK-0682 · No decision changes. The affects field names the piece of row B2.14.

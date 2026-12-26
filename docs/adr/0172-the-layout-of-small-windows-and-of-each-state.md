@@ -17,7 +17,7 @@ affects:
   - Client.App/Ui/WindowUi.Pad.cs
   - Client.App/Ui/WindowUi.Sketch.cs
   - Client.App/Window/StartSheet.cs
-  - Client.App/Ui/WindowUi.Image.cs
+  - Client.App/Window/ImageControls.cs
   - Client.App.Tests/ResponsiveLayoutTests.cs
 enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
 ---
@@ -121,3 +121,4 @@ that is a later task with its own record, and it moves the button "Images..." of
   target of Move at 712 and 720 by 560.
 - 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
 - 2026-12-26 · TASK-0677 · Row B2.10 removes the old start page. The affects field names the start sheet.
+- 2026-12-26 · TASK-0682 · No decision changes. The affects field names the piece of row B2.14.

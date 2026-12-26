@@ -164,15 +164,15 @@ public sealed class ResponsiveLayoutTests
         Step();
         Step();
         Step();
-        Assert.Null(ui.ImagesRectangle);
-        ui.OpenImages();
+        Assert.Null(ui.Pieces.ImageControls.ImagesRectangle);
+        ui.Pieces.ImageControls.OpenImages();
         Step();
         Step();
-        var open = ui.ImagesRectangle ?? throw new InvalidOperationException($"{width}x{height}: the images did not open.");
+        var open = ui.Pieces.ImageControls.ImagesRectangle ?? throw new InvalidOperationException($"{width}x{height}: the images did not open.");
         Assert.True(open.X >= 0f && open.Z <= width && open.Y >= 0f && open.W <= height, $"{width}x{height}: the images {open} are out of the display.");
-        Assert.NotNull(ui.ItemRectangle(WindowUi.ImageFileLabel));
-        Tap(WindowUi.CloseImagesLabel);
-        Assert.Null(ui.ImagesRectangle);
+        Assert.NotNull(ui.ItemRectangle(ImageControls.ImageFileLabel));
+        Tap(ImageControls.CloseImagesLabel);
+        Assert.Null(ui.Pieces.ImageControls.ImagesRectangle);
     }
 
     // ADR-0172 item 2 (TASK-0418): each field and each key of an open pad shows inside the pad, with no scroll, on the phones,
@@ -283,7 +283,7 @@ public sealed class ResponsiveLayoutTests
             if (state == State.Pad && i == 1)
                 ui.OpenDistancePad(A, 10);
             if (state == State.ImagesOpen && i == 1)
-                ui.OpenImages();
+                ui.Pieces.ImageControls.OpenImages();
             if (state is State.StructureOpen or State.StructureForTouch && i == 1)
                 ui.Pieces.PartsList.Open = true;
             if (state == State.StructureForTouch && i == 0)
@@ -291,8 +291,8 @@ public sealed class ResponsiveLayoutTests
             // A box of the bodies with a long offset of the plane, so the segment of the offset has its widest text.
             if (state == State.Section && i == 1)
             {
-                ui.SectionBox = ((-1000, -12345.5, 0), (1000, 0, 300));
-                ui.StartSection();
+                ui.Pieces.SectionControls.SectionBox = ((-1000, -12345.5, 0), (1000, 0, 300));
+                ui.Pieces.SectionControls.StartSection();
             }
             if (state is State.FileMenu or State.ViewsOpen && i == 1)
                 BarHand.Press(ui, state == State.FileMenu ? TopBar.NameItem : ui.ItemRectangle(ViewControls.ViewsItem) is null ? ViewControls.MoreItem : ViewControls.ViewsItem, samples =>

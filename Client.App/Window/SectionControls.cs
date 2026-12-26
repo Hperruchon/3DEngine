@@ -1,23 +1,24 @@
-using System.Numerics;
-using ImGuiNET;
 using Client.Core.Input;
 using Client.Core.Numeric;
 
 namespace Client.App.Ui;
 
-// ADR-0184 (phase R26, TASK-0447): the section view. "Section" on the ring of the part starts a section on the plane XZ through
-// the middle of the visible bodies; while it lasts, the ring of the part holds "Section", "Plane", "Offset" and "Flip". The
-// section is a state of the client (ADR-0007): no tool of it sends an action to the host or a command to the engine. The
-// renderer cuts the bodies (SectionView); the window gives it the plane only.
-internal sealed unsafe partial class WindowUi
+// Row B2.14 (TASK-0682): the section of the parts. « Couper » starts a section on the plane XZ through the middle of the visible bodies, and a
+// second touch ends it. While it lasts, « Tourner la coupe », the distance and the other side change it. The section is a state of the client
+// (ADR-0007): no control of it sends an action to the host. ADR-0184 gives the rules, and they do not change.
+internal sealed class SectionControls(WindowTexts texts)
 {
-    // ADR-0184 item 1: the tool that starts and ends a section, on the ring of the part, has the label SectionLabel, the word
-    // of the action "Section" of the sheet page.
+    // The commands of the section, as the tools name them.
+    public const string SectionLabel = "Section", SectionPlaneLabel = "Plane", SectionOffsetLabel = "Offset", SectionFlipLabel = "Flip";
 
-    // ADR-0184 items 2 and 3: the tools of the ring of the part while a section lasts.
-    public const string SectionPlaneLabel = "Plane";
-    public const string SectionOffsetLabel = "Offset";
-    public const string SectionFlipLabel = "Flip";
+    // The window sets it: it opens the numeric pad, whose value changes this state only.
+    public Action<NumericPad, Action<double[]>> Open { get; set; } = (_, _) => { };
+
+    // The unit of the document, which the window gives.
+    public string Unit { get; set; } = string.Empty;
+
+    // ADR-0184 item 3: the apply of the open pad of the distance, which changes a state of the window only, or null.
+    public Action<double[]>? PadApply { get; set; }
 
     // ADR-0184 item 2: the three origin planes. The direction of each is the side of the eye of the start view (yaw 135 degrees,
     // pitch 30 degrees), so a new section shows its caps: +z for XY, +y for XZ and +x for YZ.
@@ -101,34 +102,24 @@ internal sealed unsafe partial class WindowUi
         }
     }
 
-    // ADR-0184 item 3: the pad of the offset, a value pad as the others in the unit of the document. Its apply sets the offset of
-    // the section and closes the pad; it gives no action to the host.
+    // ADR-0184 item 3: the pad of the distance, in the unit of the document. Its value changes the section and gives no action to the host.
     private void OpenSectionPad(double offset)
     {
-        OpenPad(new NumericPad(SectionOffsetLabel, _unit, new PadField("offset", SketchText.Number(offset))), _ => throw new InvalidOperationException("The pad of a section gives no action."));
-        _padLocal = values =>
+        var name = texts.Get("view.section-offset");
+        Open(new NumericPad(name, Unit, new PadField(name, SketchText.Number(offset))), values =>
         {
             if (_section is { } shown)
                 _section = shown with { Offset = values[0] };
-        };
+        });
     }
 
-    // ADR-0184 item 3: the apply of a pad that changes a state of the window only, or null.
-    private Action<double[]>? _padLocal;
-
-    // ADR-0184 item 6: Escape at the level of the document ends the section: with no selected body and no active sketch. With a
-    // selection Escape goes up to the document first, so a second Escape ends the section.
-    private void WatchSectionKeys(IReadOnlyList<InputSample> samples)
+    // ADR-0184 item 6: Escape ends the section, with no selected body and no active sketch.
+    public void TakeKeys(IReadOnlyList<InputSample> samples)
     {
-        if (_section is not null && _bodyKey.Length == 0 && !_sketchActive
-            && samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
+        if (samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
             _section = null;
     }
 
-    // ADR-0184 item 6: the section ends with no live body, and on the home screen.
-    private void FollowSection(IReadOnlyList<LiveBody> bodies)
-    {
-        if (bodies.Count == 0 || Pieces.StartSheet.Page)
-            _section = null;
-    }
+    // ADR-0184 item 6: the section ends with no live body, and on the start page.
+    public void Leave() => _section = null;
 }

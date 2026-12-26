@@ -60,17 +60,17 @@ public sealed class SheetTitlePageTests
         var drawn = UiDrawData.Empty;
         void Frame()
         {
-            ui.ShowSheets([record]);
-            ui.ShowPage(sheet, false);
+            ui.Pieces.DrawingPage.ShowSheets([record]);
+            ui.Pieces.DrawingPage.ShowPage(sheet, false);
             drawn = ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
         }
 
         Frame();
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame();
         Frame();
         Frame();
-        var paper = ui.PagePaper ?? throw new InvalidOperationException("No paper.");
+        var paper = ui.Pieces.DrawingPage.PagePaper ?? throw new InvalidOperationException("No paper.");
         var layout = TitleBlock.Layout(sheet);
 
         foreach (var line in layout.Lines)
@@ -123,13 +123,13 @@ public sealed class SheetTitlePageTests
         for (var frame = 0; frame < 4; frame++)
         {
             if (frame == 1)
-                ui.OpenPage();
-            ui.ShowSheets([record]);
-            ui.ShowPage(sheet, false);
+                ui.Pieces.DrawingPage.OpenPage();
+            ui.Pieces.DrawingPage.ShowSheets([record]);
+            ui.Pieces.DrawingPage.ShowPage(sheet, false);
             drawn = ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
         }
 
-        var paper = ui.PagePaper ?? throw new InvalidOperationException("No paper.");
+        var paper = ui.Pieces.DrawingPage.PagePaper ?? throw new InvalidOperationException("No paper.");
         var (bx, by, _, _) = TitleBlock.Box(sheet.Width, sheet.Height);
         bool Ink(UiDrawCommand command, Vector4 cell) => Enumerable.Range(0, (int)command.IndexCount)
             .Select(i => drawn.Vertices[command.VertexOffset + drawn.Indices[command.FirstIndex + i]])

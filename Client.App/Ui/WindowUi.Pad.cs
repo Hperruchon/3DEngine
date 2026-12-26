@@ -44,14 +44,14 @@ internal sealed unsafe partial class WindowUi
     // a chip and the pad of the distance set it again after the open (ADR-0082 items 1 and 4).
     internal void OpenPad(NumericPad pad, Func<double[], WindowAction> apply, bool bySketch = false, PadScope scope = PadScope.None, string? key = null)
     {
-        (_pad, _padApply, _padBySketch, _padApplied, _padLocal) = (pad, apply, bySketch, false, null);
+        (_pad, _padApply, _padBySketch, _padApplied, Pieces.SectionControls.PadApply) = (pad, apply, bySketch, false, null);
         // ADR-0167 item 5 (TASK-0407): one pad at a time.
-        _sheetPad = null;
+        Pieces.DrawingPage.ClosePad();
         (_padScope, _padKey) = (scope, key ?? Key(scope));
         Pieces.SizeLabels.Pending = null;
     }
 
-    private void ClosePad() => (_pad, _padApply, _padScope, _padKey, _padApplied, _padLocal) = (null, null, PadScope.None, null, false, null);
+    private void ClosePad() => (_pad, _padApply, _padScope, _padKey, _padApplied, Pieces.SectionControls.PadApply) = (null, null, PadScope.None, null, false, null);
 
     // ADR-0049 item 8: the pad of the distance of the selected extrude, which starts with the
     // distance in effect. A change of the selection closes it, as for Move.
@@ -250,8 +250,7 @@ internal sealed unsafe partial class WindowUi
         var value = Pieces.SizeLabels.Values.FirstOrDefault(size => size.Key == key);
         if (value is not { Model: not null, Reference: false, Free: false })
             return null;
-        var frame = SheetPlacement.FrameOf(view);
-        return _liveSheets.Any(sheet => sheet.Views.Any(shown => shown.Section is null && shown.Direction.SequenceEqual(frame))) ? value : null;
+        return Pieces.DrawingPage.HasView(SheetPlacement.FrameOf(view)) ? value : null;
     }
 
     // ADR-0172 item 2 (TASK-0418): a pad with no room for its title, its fields and five lines of keys above the anchors is
@@ -306,7 +305,7 @@ internal sealed unsafe partial class WindowUi
         if (_padApplied)
             return;
         // ADR-0184 item 3 (phase R26, TASK-0447): the pad of a state of the window applies its numbers and closes, with no action.
-        if (_padLocal is { } local)
+        if (Pieces.SectionControls.PadApply is { } local)
         {
             if (pad.Apply() is { } numbers)
             {

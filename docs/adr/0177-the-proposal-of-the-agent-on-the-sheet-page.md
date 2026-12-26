@@ -14,8 +14,7 @@ affects:
   - Client.Desktop/HostedSession.cs
   - Client.App/SessionScreen.cs
   - Client.App/Window/ProposalPanel.cs
-  - Client.App/Ui/WindowUi.Sheet.cs
-  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App/Window/DrawingPage.cs
   - Client.App.Tests/ProposedSheetTests.cs
   - Client.App/QueueDesk.cs
 enforced-by: Client.App.Tests/ProposedSheetTests.cs
@@ -112,3 +111,4 @@ preview of a proposal on a fork (R25).
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
   parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
 - 2026-12-26 · TASK-0680 · No decision changes. The affects field follows the pieces of ADR-0310.
+- 2026-12-26 · TASK-0682 · No decision changes. The affects field names the piece of row B2.14.

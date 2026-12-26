@@ -39,24 +39,4 @@ internal sealed unsafe partial class WindowUi
     // display, under the path line.
     // Row B2.13 (TASK-0680): and on a phone, under the line of a folded proposal.
     private float PanelTop => 16f + _inset.Y + Pieces.ProposalPanel.PillRoom;
-
-    // The width of the open images on a display that is wide enough (V142, TASK-0302). Until TASK-0419 the panel had it too.
-    private const float PanelWidth = 460f;
-
-    // The width of a button with this label.
-    private static float ButtonWidth(string label)
-        => ImGui.CalcTextSize(label, true).X + 2f * ImGui.GetStyle().FramePadding.X;
-
-    // The width of a check box with this label: the box, the inner spacing and the text.
-    private static float CheckboxWidth(string label)
-        => ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X + ImGui.CalcTextSize(label, true).X;
-
-    // ADR-0113 item 2 (phase R19, TASK-0336): the next item stays on the line when it fits, else it starts a new line, so no
-    // item of the panel goes past its right edge on a narrow display.
-    private static void SameLineIfFits(float width)
-    {
-        ImGui.SameLine();
-        if (ImGui.GetContentRegionAvail().X < width)
-            ImGui.NewLine();
-    }
 }

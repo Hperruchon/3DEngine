@@ -17,7 +17,7 @@ affects:
   - Client.App/SessionSheets.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Sheet.cs
+  - Client.App/Window/DrawingPage.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/Ui/WindowUi.Panel.cs
@@ -116,3 +116,4 @@ the places, so larger views can meet; the sheet page of R30c moves them. The vie
   (V194).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-26 · TASK-0682 · No decision changes. The affects field names the piece of row B2.14.

@@ -291,19 +291,19 @@ public sealed class SheetAddTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         IReadOnlyList<string> Names() => [.. ui.Commands([Body], null).Select(command => command.Name)];
 
-        Assert.DoesNotContain(WindowUi.AddViewToSheetLabel, Names());
-        Assert.Contains(WindowUi.StandardViewsLabel, Names());
-        Assert.DoesNotContain(WindowUi.ScaleSheetLabel, Names());
+        Assert.DoesNotContain(DrawingPage.AddViewToSheetLabel, Names());
+        Assert.Contains(DrawingPage.StandardViewsLabel, Names());
+        Assert.DoesNotContain(DrawingPage.ScaleSheetLabel, Names());
 
         ui.ShowView(FlatView.Top);
-        ui.ShowSheet(SheetWith(ViewOf(FlatView.Front, 100, 100)));
+        ui.Pieces.DrawingPage.ShowSheets([SheetWith(ViewOf(FlatView.Front, 100, 100))]);
         var commands = ui.Commands([Body], null);
         ui.TakeActions();
-        commands.Single(command => command.Name == WindowUi.AddViewToSheetLabel).Run();
+        commands.Single(command => command.Name == DrawingPage.AddViewToSheetLabel).Run();
         Assert.Equal([new AddToSheetAction([FlatView.Top])], ui.TakeActions());
-        commands.Single(command => command.Name == WindowUi.ScaleSheetLabel).Run();
-        Assert.Equal((2L, 1L), ui.SheetPadShown?.Scale);
-        Assert.False(ui.SheetPadShown!.NewSheet);
+        commands.Single(command => command.Name == DrawingPage.ScaleSheetLabel).Run();
+        Assert.Equal((2L, 1L), ui.Pieces.DrawingPage.SheetPadShown?.Scale);
+        Assert.False(ui.Pieces.DrawingPage.SheetPadShown!.NewSheet);
     }
 
     // Item 5: the pad of a new sheet starts on A3 landscape at the scale that fits; a new paper takes its scale that fits until a
@@ -315,17 +315,17 @@ public sealed class SheetAddTests
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display);
-        ui.OpenSheetPad([FlatView.Front], new SheetPlacement.Box((0, 0, 0), (200, 100, 50)));
+        ui.Pieces.DrawingPage.OpenSheetPad([FlatView.Front], new SheetPlacement.Box((0, 0, 0), (200, 100, 50)));
         Frame(ui, display);
         Frame(ui, display);
-        var pad = ui.SheetPadShown ?? throw new InvalidOperationException("No pad.");
+        var pad = ui.Pieces.DrawingPage.SheetPadShown ?? throw new InvalidOperationException("No pad.");
         Assert.Equal(("A3", true, (1L, 1L)), (pad.Paper, pad.Landscape, pad.Scale));
 
-        Tap(ui, display, Item(ui, WindowUi.SheetPadItem("A4")));
+        Tap(ui, display, Item(ui, DrawingPage.SheetPadItem("A4")));
         Assert.Equal(("A4", (1L, 2L)), (pad.Paper, pad.Scale));
-        Tap(ui, display, Item(ui, WindowUi.SheetPadItem(WindowUi.SheetPadPortrait)));
-        Tap(ui, display, Item(ui, WindowUi.SheetPadItem("1:5")));
-        Tap(ui, display, Item(ui, WindowUi.SheetPadItem("A0")));
+        Tap(ui, display, Item(ui, DrawingPage.SheetPadItem(DrawingPage.SheetPadPortrait)));
+        Tap(ui, display, Item(ui, DrawingPage.SheetPadItem("1:5")));
+        Tap(ui, display, Item(ui, DrawingPage.SheetPadItem("A0")));
         Assert.Equal(("A0", false, (1L, 5L)), (pad.Paper, pad.Landscape, pad.Scale));
         pad.TypeRatio("3:4");
         Assert.Equal((3L, 4L), pad.Scale);
@@ -333,17 +333,17 @@ public sealed class SheetAddTests
         ui.TakeActions();
         Frame(ui, display, new KeySample(InputKey.Digit1, true, KeyModifiers.None, 0));
         Assert.DoesNotContain(ui.TakeActions(), action => action is FlatViewAction);
-        Tap(ui, display, Item(ui, WindowUi.SheetPadItem(WindowUi.SheetPadAdd)));
+        Tap(ui, display, Item(ui, DrawingPage.SheetPadItem(DrawingPage.SheetPadAdd)));
         Assert.Equal([new CreateSheetAction("A0", false, 3, 4, [FlatView.Front])], ui.TakeActions().OfType<CreateSheetAction>());
-        Assert.Null(ui.SheetPadShown);
+        Assert.Null(ui.Pieces.DrawingPage.SheetPadShown);
 
         // Enter gives Add, and Escape closes the pad with no action.
-        ui.OpenSheetPad(SheetPlacement.Standard, Plate);
+        ui.Pieces.DrawingPage.OpenSheetPad(SheetPlacement.Standard, Plate);
         Frame(ui, display, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
         Assert.Equal([new CreateSheetAction("A3", true, 2, 1, SheetPlacement.Standard)], ui.TakeActions().OfType<CreateSheetAction>());
-        ui.OpenSheetPad(SheetPlacement.Standard, Plate);
+        ui.Pieces.DrawingPage.OpenSheetPad(SheetPlacement.Standard, Plate);
         Frame(ui, display, new KeySample(InputKey.Escape, true, KeyModifiers.None, 0));
-        Assert.Null(ui.SheetPadShown);
+        Assert.Null(ui.Pieces.DrawingPage.SheetPadShown);
         Assert.Empty(ui.TakeActions().OfType<CreateSheetAction>());
     }
 

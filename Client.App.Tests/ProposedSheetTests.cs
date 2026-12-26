@@ -160,8 +160,6 @@ public sealed class ProposedSheetTests
         // The circle at (6, 1) with the radius 2 takes the box down to v = -1, so the centre is (5, 1).
         Assert.Equal((90.0, 46.0, 110.0, 54.0), ProposedSheet.Box(view, lines));
         Assert.Equal((95.0, 45.0, 105.0, 55.0), ProposedSheet.Box(view, null));
-        Assert.Equal("Front 2:1", ProposedSheet.Name(view));
-        Assert.Equal("View 1:1", ProposedSheet.Name(view with { Direction = [2, 2, -1, -1, 2, 2, 2, -1, 2], ScaleNumerator = 1 }));
 
         var (circle, arc, sketch) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var (diameter, radius, length, angle) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
@@ -272,7 +270,7 @@ public sealed class ProposedSheetTests
                 Assert.Empty(await surface.Host.Session.Read((document, _) => document.Sheets.ToArray()));
 
                 Assert.Equal((Sheet, "Proposed", 297.0, 210.0), (read.NewSheet!.SheetId, read.NewSheet.Name, read.NewSheet.Width, read.NewSheet.Height));
-                Assert.Equal(["Front 2:1", "Top 2:1", "Right 2:1"], read.Boxes.Select(box => box.Name));
+                Assert.Equal([(FlatView.Front, "2:1"), (FlatView.Top, "2:1"), (FlatView.Right, "2:1")], read.Boxes.Select(box => (box.Flat, box.Scale)));
                 Assert.Equal(["10", "3"], read.Values.Select(value => value.Text));
 
                 // ADR-0188 item 6 (TASK-0463): the person saw the preview of the proposal, so the accept compares with it.
@@ -284,7 +282,7 @@ public sealed class ProposedSheetTests
                     var view = after.Views.Single(candidate => candidate.ViewId == box.View);
                     var (x0, y0, x1, y1) = SheetPage.Box(view with { Lines = [.. view.Lines.Where(line => line.Kind != "centre")] });
                     Assert.True(Math.Abs(box.X0 - x0) <= 0.001 && Math.Abs(box.Y0 - y0) <= 0.001 && Math.Abs(box.X1 - x1) <= 0.001 && Math.Abs(box.Y1 - y1) <= 0.001,
-                        $"The box of {box.Name} is ({box.X0}, {box.Y0}, {box.X1}, {box.Y1}), and GetSheet gives ({x0}, {y0}, {x1}, {y1}).");
+                        $"The box of {box.Flat} is ({box.X0}, {box.Y0}, {box.X1}, {box.Y1}), and GetSheet gives ({x0}, {y0}, {x1}, {y1}).");
                 }
 
                 Assert.Equal(read.Values.Select(value => (value.Dimension, value.Text, value.X, value.Y)),
@@ -397,15 +395,15 @@ public sealed class ProposedSheetTests
 
     // A proposal of a new A4 sheet with two boxes and one value, as the host reads it.
     private static SheetProposal NewSheetProposal(Guid proposal) => new(proposal, Sheet, new SheetInfo(Sheet, "Proposed", "A4", true, false, 297, 210, [], []),
-        [new SheetProposal.Box(Front, "Front 2:1", 90, 140, 110, 160), new SheetProposal.Box(Top, "Top 2:1", 90, 60, 110, 100)],
+        [new SheetProposal.Box(Front, FlatView.Front, "2:1", 90, 140, 110, 160), new SheetProposal.Box(Top, FlatView.Top, "2:1", 90, 60, 110, 100)],
         [new SheetProposal.Value(LengthValue, "10", 100, 170)]);
 
     private static void Step(WindowUi ui, IReadOnlyList<SheetRecord> sheets, SheetProposal? proposal, SheetInfo? read, params InputSample[] samples)
     {
         // The order of the host: the proposals, then the live sheets.
-        ui.ShowSheetProposal(proposal);
-        ui.ShowSheets(sheets);
-        ui.ShowPage(read, false);
+        ui.Pieces.DrawingPage.ShowSheetProposal(proposal);
+        ui.Pieces.DrawingPage.ShowSheets(sheets);
+        ui.Pieces.DrawingPage.ShowPage(read, false);
         ui.Route(samples);
         ui.Frame(1f / 60f, Display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
@@ -438,54 +436,54 @@ public sealed class ProposedSheetTests
 
         Step(ui, [], proposal, null);
         BarHand.Tool(ui, Space.Make, "sheet-page", samples => Step(ui, [], proposal, null, samples));
-        Assert.True(ui.PageOpen);
-        Assert.True(ui.PageProposedNew);
-        Assert.Equal(Sheet, ui.PageSheetId);
-        var paper = ui.PagePaper ?? throw new InvalidOperationException("No paper.");
+        Assert.True(ui.Pieces.PageOpen);
+        Assert.True(ui.Pieces.DrawingPage.PageProposedNew);
+        Assert.Equal(Sheet, ui.Pieces.DrawingPage.PageSheetId);
+        var paper = ui.Pieces.DrawingPage.PagePaper ?? throw new InvalidOperationException("No paper.");
         Assert.Equal(297, paper.Width);
-        Assert.Null(ui.ItemRectangle(WindowUi.PageItem(WindowUi.ExportSheetLabel)));
+        Assert.Null(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
 
-        Assert.Equal([Front, Top], ui.ProposedBoxes.Select(box => box.View));
-        foreach (var (view, rectangle) in ui.ProposedBoxes)
+        Assert.Equal([Front, Top], ui.Pieces.DrawingPage.ProposedBoxes.Select(box => box.View));
+        foreach (var (view, rectangle) in ui.Pieces.DrawingPage.ProposedBoxes)
         {
             var box = proposal.Boxes.Single(candidate => candidate.View == view);
             var (from, to) = (paper.Pixel(box.X0, box.Y1), paper.Pixel(box.X1, box.Y0));
             Assert.Equal(new Vector4(from.X, from.Y, to.X, to.Y), rectangle);
         }
 
-        var text = Assert.Single(ui.ProposedTexts);
+        var text = Assert.Single(ui.Pieces.DrawingPage.ProposedTexts);
         Assert.Equal((LengthValue, "10", paper.Pixel(100, 170)), text);
 
         ui.TakeActions();
         Tap(ui, [], proposal, null, paper.Pixel(40, 40));
-        Tap(ui, [], proposal, null, Middle(ui.ProposedBoxes[0].Rectangle));
+        Tap(ui, [], proposal, null, Middle(ui.Pieces.DrawingPage.ProposedBoxes[0].Rectangle));
         Assert.Empty(ui.TakeActions());
-        Assert.Null(ui.PagePlace);
-        Assert.Null(ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PagePlace);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
 
         // The accept: the sheet is live with the identifier of the proposal, and the page reads it.
         var record = new SheetRecord(Sheet, "Proposed", "A4", true, false, [], []);
         var live = new SheetInfo(Sheet, "Proposed", "A4", true, false, 297, 210, [], []);
         Step(ui, [record], null, live);
         Step(ui, [record], null, live);
-        Assert.True(ui.PageOpen);
-        Assert.False(ui.PageProposedNew);
-        Assert.Equal(Sheet, ui.PageSheetId);
-        Assert.Empty(ui.ProposedBoxes);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.PageItem(WindowUi.ExportSheetLabel)));
+        Assert.True(ui.Pieces.PageOpen);
+        Assert.False(ui.Pieces.DrawingPage.PageProposedNew);
+        Assert.Equal(Sheet, ui.Pieces.DrawingPage.PageSheetId);
+        Assert.Empty(ui.Pieces.DrawingPage.ProposedBoxes);
+        Assert.NotNull(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
 
         // A reject of a second proposal of a new sheet: the page goes back to the live sheet; with no live sheet it closes.
         var second = NewSheetProposal(Guid.NewGuid()) with { SheetId = Right, NewSheet = live with { SheetId = Right, Name = "Second" } };
         Step(ui, [record], second, live);
-        Assert.Equal(Right, ui.PageSheetId);
-        Assert.True(ui.PageProposedNew);
+        Assert.Equal(Right, ui.Pieces.DrawingPage.PageSheetId);
+        Assert.True(ui.Pieces.DrawingPage.PageProposedNew);
         Step(ui, [record], null, live);
         Step(ui, [record], null, live);
-        Assert.Equal(Sheet, ui.PageSheetId);
+        Assert.Equal(Sheet, ui.Pieces.DrawingPage.PageSheetId);
         Step(ui, [], second, null);
         Step(ui, [], null, null);
         Step(ui, [], null, null);
-        Assert.False(ui.PageOpen);
+        Assert.False(ui.Pieces.PageOpen);
     }
 
     // Item 5: while the page shows the sheet of the proposal, the arc has no command line, and a tap on Accept or on Reject gives its
@@ -502,9 +500,9 @@ public sealed class ProposedSheetTests
                 Sheet: [new ProposedNewSheet(Sheet, "Proposed", "A4", true, false), new ProposedView(Front, Sheet, SheetPlacement.FrameOf(FlatView.Front), 2, 1, 100, 150)]);
             void Frame(params InputSample[] samples)
             {
-                ui.ShowSheetProposal(proposal);
-                ui.ShowSheets([]);
-                ui.ShowPage(null, false);
+                ui.Pieces.DrawingPage.ShowSheetProposal(proposal);
+                ui.Pieces.DrawingPage.ShowSheets([]);
+                ui.Pieces.DrawingPage.ShowPage(null, false);
                 ui.Route(samples);
                 ui.Frame(1f / 60f, Display, Vector2.One, [Body], null, new DocumentLine("plate", null), proposals: [card]);
             }
@@ -512,16 +510,16 @@ public sealed class ProposedSheetTests
             Frame();
             Frame();
             Assert.NotNull(ui.ItemRectangle(ProposalPanel.LineItem(0)));
-            ui.OpenPage();
+            ui.Pieces.DrawingPage.OpenPage();
             Frame();
             Frame();
-            Assert.True(ui.PageProposedNew);
+            Assert.True(ui.Pieces.DrawingPage.PageProposedNew);
             Assert.Null(ui.ItemRectangle(ProposalPanel.LineItem(0)));
             Assert.NotNull(ui.ItemRectangle(ProposalPanel.SummaryItem));
 
             ui.TakeActions();
             var at = Middle(ui.ItemRectangle(accept ? ProposalPanel.AcceptItem : ProposalPanel.RejectItem) ?? throw new InvalidOperationException("No end of the arc."));
-            Assert.NotNull(ui.PagePaper);
+            Assert.NotNull(ui.Pieces.DrawingPage.PagePaper);
             void Click(Vector2 point)
             {
                 Frame(Pointer(point, PointerButtons.None, PointerPhase.Move, 0));
@@ -533,7 +531,7 @@ public sealed class ProposedSheetTests
             Click(at);
             // screens.md 2.4 (row B2.13): one tap refuses, over the page too.
             Assert.Equal(accept ? [new AcceptProposalAction(proposal.Proposal)] : [new RejectProposalAction(proposal.Proposal)], ui.TakeActions());
-            Assert.True(ui.PageOpen);
+            Assert.True(ui.Pieces.PageOpen);
         }
     }
 
@@ -549,9 +547,9 @@ public sealed class ProposedSheetTests
             Sheet: [new ProposedNewSheet(Sheet, "Proposed", "A4", true, false), new ProposedView(Front, Sheet, SheetPlacement.FrameOf(FlatView.Front), 2, 1, 100, 150), null]);
         void Frame()
         {
-            ui.ShowSheetProposal(proposal);
-            ui.ShowSheets([]);
-            ui.ShowPage(null, false);
+            ui.Pieces.DrawingPage.ShowSheetProposal(proposal);
+            ui.Pieces.DrawingPage.ShowSheets([]);
+            ui.Pieces.DrawingPage.ShowPage(null, false);
             ui.Route([]);
             ui.Frame(1f / 60f, Display, Vector2.One, [Body], null, new DocumentLine("plate", null), proposals: [card]);
         }
@@ -559,10 +557,10 @@ public sealed class ProposedSheetTests
         Frame();
         Frame();
         Assert.NotNull(ui.ItemRectangle(ProposalPanel.LineItem(0)));
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame();
         Frame();
-        Assert.True(ui.ProposalOnPage(card));
+        Assert.True(ui.Pieces.DrawingPage.ProposalOnPage(card));
         Assert.Null(ui.ItemRectangle(ProposalPanel.LineItem(0)));
         Assert.Null(ui.ItemRectangle(ProposalPanel.LineItem(1)));
         Assert.NotNull(ui.ItemRectangle(ProposalPanel.LineItem(2)));
@@ -589,19 +587,19 @@ public sealed class ProposedSheetTests
         UiDrawData drawn = UiDrawData.Empty;
         void Frame(params InputSample[] samples)
         {
-            ui.ShowSheetProposal(proposal);
-            ui.ShowSheets([record]);
-            ui.ShowPage(live, false);
+            ui.Pieces.DrawingPage.ShowSheetProposal(proposal);
+            ui.Pieces.DrawingPage.ShowSheets([record]);
+            ui.Pieces.DrawingPage.ShowPage(live, false);
             ui.Route(samples);
             drawn = ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null), proposals: [card]);
         }
 
         Frame();
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Frame();
         Frame();
         Frame();
-        Assert.NotNull(ui.PagePaper);
+        Assert.NotNull(ui.Pieces.DrawingPage.PagePaper);
         var vertices = drawn.Vertices;
         var lastPaper = Array.FindLastIndex(vertices, vertex => vertex.Colour == Theme.Paper);
         var accept = Array.FindLastIndex(vertices, vertex => vertex.Colour == Theme.Accent);
@@ -615,8 +613,8 @@ public sealed class ProposedSheetTests
         Frame(Pointer(at, PointerButtons.Left, PointerPhase.Up, 100_000_000));
         Frame();
         Assert.Equal([new AcceptProposalAction(proposal.Proposal)], ui.TakeActions());
-        Assert.Null(ui.PagePlace);
-        Assert.Null(ui.PageView);
+        Assert.Null(ui.Pieces.DrawingPage.PagePlace);
+        Assert.Null(ui.Pieces.DrawingPage.PageView);
     }
 
     // Item 3: a proposal for a live sheet shows its boxes over that sheet, and the page still takes a tap on the free paper.
@@ -628,16 +626,16 @@ public sealed class ProposedSheetTests
         var live = new SheetInfo(Sheet, "Sheet 1", "A4", true, false, 297, 210, [], []);
         var proposal = NewSheetProposal(Guid.NewGuid()) with { NewSheet = null };
         Step(ui, [record], proposal, live);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Step(ui, [record], proposal, live);
         Step(ui, [record], proposal, live);
 
-        Assert.False(ui.PageProposedNew);
-        Assert.Equal(2, ui.ProposedBoxes.Count);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.PageItem(WindowUi.ExportSheetLabel)));
-        var paper = ui.PagePaper ?? throw new InvalidOperationException("No paper.");
+        Assert.False(ui.Pieces.DrawingPage.PageProposedNew);
+        Assert.Equal(2, ui.Pieces.DrawingPage.ProposedBoxes.Count);
+        Assert.NotNull(ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
+        var paper = ui.Pieces.DrawingPage.PagePaper ?? throw new InvalidOperationException("No paper.");
         Tap(ui, [record], proposal, live, paper.Pixel(40, 40));
-        Assert.NotNull(ui.PagePlace);
+        Assert.NotNull(ui.Pieces.DrawingPage.PagePlace);
     }
 
     // Item 3: a new proposal takes the page to its sheet once, also from a sheet that the person chose; the person can then choose
@@ -650,29 +648,29 @@ public sealed class ProposedSheetTests
         SheetRecord[] sheets = [new(first, "Sheet 1", "A4", true, false, [], []), new(second, "Sheet 2", "A4", true, false, [], [])];
         var read = new SheetInfo(second, "Sheet 2", "A4", true, false, 297, 210, [], []);
         Step(ui, sheets, null, read);
-        ui.OpenPage();
+        ui.Pieces.DrawingPage.OpenPage();
         Step(ui, sheets, null, read);
         Step(ui, sheets, null, read);
-        Tap(ui, sheets, null, read, Middle(ui.ItemRectangle(WindowUi.PageItem($"Sheet {second:N}")) ?? throw new InvalidOperationException("No button of Sheet 2.")));
-        Assert.Equal(second, ui.PageSheetId);
+        Tap(ui, sheets, null, read, Middle(ui.ItemRectangle(DrawingPage.PageItem($"Sheet {second:N}")) ?? throw new InvalidOperationException("No button of Sheet 2.")));
+        Assert.Equal(second, ui.Pieces.DrawingPage.PageSheetId);
 
         var proposal = NewSheetProposal(Guid.NewGuid());
         Step(ui, sheets, proposal, read);
-        Assert.Equal(Sheet, ui.PageSheetId);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.PageItem($"Sheet {Sheet:N}")));
-        Tap(ui, sheets, proposal, read, Middle(ui.ItemRectangle(WindowUi.PageItem($"Sheet {second:N}")) ?? throw new InvalidOperationException("No button of Sheet 2.")));
-        Assert.Equal(second, ui.PageSheetId);
+        Assert.Equal(Sheet, ui.Pieces.DrawingPage.PageSheetId);
+        Assert.NotNull(ui.ItemRectangle(DrawingPage.PageItem($"Sheet {Sheet:N}")));
+        Tap(ui, sheets, proposal, read, Middle(ui.ItemRectangle(DrawingPage.PageItem($"Sheet {second:N}")) ?? throw new InvalidOperationException("No button of Sheet 2.")));
+        Assert.Equal(second, ui.Pieces.DrawingPage.PageSheetId);
         Step(ui, sheets, proposal, read);
-        Assert.Equal(second, ui.PageSheetId);
-        Assert.Empty(ui.ProposedBoxes);
+        Assert.Equal(second, ui.Pieces.DrawingPage.PageSheetId);
+        Assert.Empty(ui.Pieces.DrawingPage.ProposedBoxes);
 
         // The person chooses the new sheet again, and accepts: the sheet is live after the two others, and the page stays on it.
-        Tap(ui, sheets, proposal, read, Middle(ui.ItemRectangle(WindowUi.PageItem($"Sheet {Sheet:N}")) ?? throw new InvalidOperationException("No button of the new sheet.")));
-        Assert.Equal(Sheet, ui.PageSheetId);
+        Tap(ui, sheets, proposal, read, Middle(ui.ItemRectangle(DrawingPage.PageItem($"Sheet {Sheet:N}")) ?? throw new InvalidOperationException("No button of the new sheet.")));
+        Assert.Equal(Sheet, ui.Pieces.DrawingPage.PageSheetId);
         SheetRecord[] after = [.. sheets, new(Sheet, "Proposed", "A4", true, false, [], [])];
         Step(ui, after, null, null);
         Step(ui, after, null, null);
-        Assert.Equal(Sheet, ui.PageSheetId);
+        Assert.Equal(Sheet, ui.Pieces.DrawingPage.PageSheetId);
     }
 
     // Item 2: one read at a time, for a new proposal or a new version; the last read of the same proposal stays until the new one

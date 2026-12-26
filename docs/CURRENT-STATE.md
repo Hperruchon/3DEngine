@@ -1375,3 +1375,17 @@ The review found two false words "good": the low side of a current was not used,
 accepts the change.
 
 New tests: 49. New diagnostic codes: `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT`, `W-MOTION-RESULT-NOT-SAVED`. Open entries: none. Open findings: none. The findings E295, E296 and E300 to E303 are closed.
+
+## v0.757 — The sheet page, the section and the images are pieces of the new window (B2.14, TASK-0682)
+
+`DrawingPage.cs` holds the page of a sheet with its views, its section, its values, its files in PDF, SVG and DXF, and the pad of a new sheet.
+`SectionControls.cs` holds the section of the view. `ImageControls.cs` holds the images, their scale and the contour. They do what the older window
+did, on a PC and on a phone, and each text comes from the language files. `WindowUi.Sheet.cs`, `WindowUi.SheetPage.cs`, `WindowUi.Section.cs` and
+`WindowUi.Image.cs` are deleted.
+
+Three faults of the display are corrected. The line of a cut no longer shows over the buttons on a phone. A button that is on no longer cuts its
+text. The page of the images no longer moves its buttons for one frame. A proposed view shows its name in the language of the window.
+
+Not verified: a finger on a real phone, and Linux and macOS. No other agent reviewed the change: it changes no calculation (ADR-0614).
+
+New tests: 12, and one picture test on Linux. New diagnostic codes: none. Open entries: none. Open findings: V262 stays open: its file, `ProjectFiles.cs`, does not change here.

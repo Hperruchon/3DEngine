@@ -103,6 +103,8 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 |---|---|
 | Toutes les pièces dans un seul fichier STEP | Fenêtre |
 | Plans cotés en PDF, SVG ou DXF, avec vues et coupes | Fenêtre |
+| Couper la vue pour voir dedans, puis changer la direction, la distance ou le côté | Fenêtre |
+| Poser une image sur un plan, la mettre à l’échelle et en tirer un contour | Fenêtre |
 | Ouvrir un modèle STL | Fenêtre |
 | Un fichier STL par pièce à imprimer | Fenêtre |
 | Un robot au format URDF, pour un simulateur | Agent |

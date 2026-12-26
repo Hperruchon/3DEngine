@@ -421,10 +421,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     else if (_sheets.Live.FirstOrDefault() is { } first)
                         _sheetQueue.Send(() => addToSheet.Add(first, add.Views, bounds));
                     else
-                        _ui.OpenSheetPad(add.Views, bounds);
+                        _ui.Pieces.DrawingPage.OpenSheetPad(add.Views, bounds);
                     break;
                 case CreateSheetAction create when _sheetActions is { } createSheet && _scene.SheetBox is { } box:
-                    var sheetName = $"Sheet {_sheets.Live.Count + 1}";
+                    var sheetName = WindowTexts.Say("sheet.name", _sheets.Live.Count + 1);
                     _sheetQueue.Send(() => createSheet.Create(sheetName, create.Paper, create.Landscape,
                         (create.ScaleNumerator, create.ScaleDenominator), create.Views, box));
                     break;
