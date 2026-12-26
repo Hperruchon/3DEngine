@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 131 commandes, qui changent le dessin, et 64 questions, qui le lisent ou le vérifient. La fenêtre utilise 97
-commandes et 41 questions. Le reste passe par l'agent.
+L'app compte 131 commandes, qui changent le dessin, et 64 questions, qui le lisent ou le vérifient. La fenêtre utilise 100
+commandes et 42 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -72,6 +72,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Moteur, ressort et transmission d'une liaison (espace Assembler) : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, et lire ce qui manque | Fenêtre et agent |
 | Liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
+| Écrire les ordres d'un mouvement (taper une ligne, tirer une pièce, attendre, répéter), les changer dans une seule liste, et les jouer à l'écran. L'app ne dit pas encore si les moteurs suivent | Fenêtre |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si un moteur pas à pas garde sa place pendant un mouvement, avec la courbe de sa fiche | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |

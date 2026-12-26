@@ -521,7 +521,7 @@ public sealed class SessionScreen : IDisposable
 
             // ADR-0199 item 4 (phase R23, TASK-0497): a drag of the turn handle turns the drawing, and its end sends one SetJointValue.
             if (_turn is not null && _renderer is not null
-                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, _turn.Send, out var turnRejection))
+                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, (joint, value) => _dispatch?.Pull(joint, value, out var said) == true ? said : _turn.Send(joint, value), out var turnRejection))
             {
                 _line.Text = turnRejection ?? _line.Text;
                 continue;
@@ -529,7 +529,7 @@ public sealed class SessionScreen : IDisposable
 
             // ADR-0240 item 4 (phase R38b1, TASK-0553): a drag of the joint gizmo moves the drawing, and its end sends one SetJointValue.
             if (_jointMove is not null && _renderer is not null
-                && _jointMove.Apply(intent, Camera, window.width, window.height, _jointShown, PreviewMove, _jointMove.Send, out var moveRejection, BodyPoint))
+                && _jointMove.Apply(intent, Camera, window.width, window.height, _jointShown, PreviewMove, (joint, value) => _dispatch?.Pull(joint.Id, value, out var said) == true ? said : _jointMove.Send(joint, value), out var moveRejection, BodyPoint))
             {
                 _line.Text = moveRejection ?? _line.Text;
                 continue;
@@ -1164,9 +1164,9 @@ public sealed class SessionScreen : IDisposable
         _dispatch!.Bending.Show(_ui.Pieces, _host.Session, _steps.LogCount, askedBody, askedBody is null ? Design.Contracts.BodyPlacement.Identity : _renderer.PlacementOf(askedBody.Id),
             Camera, window.width, window.height, askedBody is null ? null : ScreenBox(askedBody.Id));
         _dispatch!.Orders.Refresh();
-        if (OperatingSystem.IsAndroid() && _ui.Pieces.CommandField.Writes && !_writes)
+        if (OperatingSystem.IsAndroid() && (_ui.Pieces.CommandField.Writes || _ui.Pieces.OrdersTool.Writes) && !_writes)
             _window.ShowKeys();
-        _writes = _ui.Pieces.CommandField.Writes;
+        _writes = _ui.Pieces.CommandField.Writes || _ui.Pieces.OrdersTool.Writes;
         // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check, which starts again only after an event
         // that changes a shape, a place or a function. ADR-0307: the walls too.
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
@@ -1175,6 +1175,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowWiring(version, ScreenBox);
         _dispatch.ShowDrives(version);
         _dispatch.ShowFloor(version, window.width, window.height);
+        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null));
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);

@@ -27,14 +27,14 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 97 of the 131 commands and 42 of the 64 queries
+**Promise 8, the same commands for all.** The window sends 100 of the 131 commands and 43 of the 64 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
-- motion: `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
+- motion: `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
 - electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
@@ -45,13 +45,17 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
-- S3.8: the motions; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
+- S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
-the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
-Animer has no tool yet.
+the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
+
+The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and it says no word on the motion: S3.9 does.
+It makes one motion for a project that has none. It shows and changes each other motion of the agent, and it makes, names and copies none.
+A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).
+The drawing plays at most 1000 orders with their repeats.
 
 `CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper with no curve or faster than its curve, and a sheet with no rated effort. It does not count the resonance of a stepper. A stepper has no word on a floor, in `CheckStance` and in its circuit (ADR-0412). It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.

@@ -341,6 +341,8 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowDrives(Steps.LogCount ?? 0);
         // Row S7.13: the floor and « Équilibre ».
         _dispatch.ShowFloor(Steps.LogCount ?? 0, Width, Height);
+        // Row S3.8: the motion and its play bar.
+        Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -448,6 +450,12 @@ internal sealed class StartScreen : IDisposable
         Frames(4);
     }
 
+    // The end of a pull of a joint by hand, as the window sends it.
+    public bool Pull(Guid joint, Design.Contracts.Joints.JointValue value) => _dispatch.Pull(joint, value, out _);
+
+    // The drawing of the parts that a motion plays.
+    public IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, Vector3 Shift)>? Posed { get; private set; }
+
     public void Tap(Vector2 at)
     {
         Finger(PointerPhase.Down, at);
@@ -458,7 +466,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Balance ", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Balance ", StringComparison.Ordinal) || item.StartsWith("Order ", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
@@ -494,6 +502,7 @@ internal sealed class StartScreen : IDisposable
         renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
         Frame();
         renderer.PreviewTilt(Tilted, Query<JointsInfo>(new GetJointsQuery()).Joints);
+        renderer.PreviewMotion(Posed);
         var pixels = target.Render((commandBuffer, framebuffer, extent) =>
             renderer.Record(commandBuffer, framebuffer, extent, drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Actions.Selection));
         var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");

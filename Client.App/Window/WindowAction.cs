@@ -619,3 +619,6 @@ internal sealed record TouchAction(ContactShapeRecord Shape) : FloorAction;
 
 // The numbers of the person for each pair of a part and the floor. Low alone is « Mon sol accroche assez ».
 internal sealed record GripAction(IReadOnlyList<string> Surfaces, string Key, double? Low, double? Value, double? High) : FloorAction;
+
+// Row S3.8: a change of the list « Ordres ». Seen is the list that the person saw.
+internal sealed record ChangeOrdersAction(string Seen, OrderChange Change) : WindowAction;

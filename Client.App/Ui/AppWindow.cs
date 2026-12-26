@@ -311,7 +311,7 @@ internal sealed class AppWindow : IDisposable
         if (portrait && Pieces.PartFold is { Open: true, Box: { } details } && bottom - details.W >= height * 0.25f)
             top = Math.Max(top, details.W + 8f);
 
-        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling ?? Pieces.FloorTool.Column.Ceiling) is { } ceiling)
+        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling ?? Pieces.FloorTool.Column.Ceiling ?? Pieces.OrdersTool.Ceiling) is { } ceiling)
             bottom = Math.Min(bottom, ceiling - 8f);
         if ((Pieces.DriveTool.Column.Side ?? Pieces.FloorTool.Column.Side) is { } side)
             left = Math.Max(left, side + 8f);
@@ -343,12 +343,15 @@ internal sealed class AppWindow : IDisposable
         _dropFocus |= answer.DropKeys;
     }
 
-    // Control and K, a space or a digit give the command field the keys in the next frame.
+    // Control and K, a space or a digit give the command field the keys in the next frame. In « Animer », they open « Ordres » at its field (screens.md 2.2).
     private void WatchCommandKey(IReadOnlyList<InputSample> samples, bool scene)
     {
-        if (!Pieces.FieldKeys.Asks(samples, scene, Pieces.CommandField.Asked))
+        if (!Pieces.FieldKeys.Asks(samples, scene, Pieces.CommandField.Asked || Pieces.OrdersTool.Asked))
             return;
-        Pieces.CommandField.Ask();
+        if (Pieces.SpaceBar.Current == Space.Animate)
+            Pieces.OrdersTool.Ask();
+        else
+            Pieces.CommandField.Ask();
         _quietKeys = 3;
     }
 

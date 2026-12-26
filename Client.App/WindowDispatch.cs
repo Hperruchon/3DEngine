@@ -428,6 +428,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case WiringAction wiring:
                     Wire(wiring);
                     break;
+                case ChangeOrdersAction change:
+                    _motion.Ask(change);
+                    break;
                 case DriveAction drive:
                     Drive(drive);
                     break;

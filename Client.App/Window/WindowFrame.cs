@@ -79,6 +79,11 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public FloorMarks FloorMarks { get; } = new();
 
+    // Row S3.8 (TASK-1687): the space « Animer ».
+    public PlayBar PlayBar { get; } = new(texts);
+
+    public OrdersTool OrdersTool { get; } = new(texts);
+
     public ViewControls ViewControls { get; } = new(texts);
 
     // Row B2.8 (TASK-0673): the ring around the finger, and the line of the hidden parts.
@@ -228,14 +233,14 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (home || waits)
             return safe;
         var small = Theme.Small(display);
-        return safe + new Vector4(!small && WiringTool.Open ? WiringTool.Room : !small && (DriveTool.Open is not null || FloorTool.Open) ? ToolLines.Room : !small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
+        return safe + new Vector4(!small && WiringTool.Open ? WiringTool.Room : !small && (DriveTool.Open is not null || FloorTool.Open) ? ToolLines.Room : !small && OrdersTool.Open ? OrdersTool.Room : !small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
     // A phone has no room for the bars over an open number pad. The bars wait then, and they come back after the answer.
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || WiringTool.Covers(x, y) || DriveTool.Column.Covers(x, y) || FloorTool.Column.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
+    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || WiringTool.Covers(x, y) || DriveTool.Column.Covers(x, y) || FloorTool.Column.Covers(x, y) || OrdersTool.Covers(x, y) || PlayBar.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
@@ -306,6 +311,14 @@ internal sealed class WindowFrame(WindowTexts texts)
             return true;
         }
 
+        // The field reads Escape itself while the person writes.
+        if (OrdersTool.Open)
+        {
+            if (!OrdersTool.Writes)
+                OrdersTool.Back();
+            return true;
+        }
+
         if (_idle && !FunctionTool.Shown && SpaceBar.Current != Space.Draw)
             Enter(Space.Draw, display, null);
         return false;
@@ -329,6 +342,8 @@ internal sealed class WindowFrame(WindowTexts texts)
             WiringTool.Hide();
             DriveTool.Column.Hide();
             FloorTool.Column.Hide();
+            OrdersTool.Hide();
+            PlayBar.Hide();
             HistoryList.Hide();
             HiddenChip.Hide();
             ToolRing.Close();
@@ -393,11 +408,16 @@ internal sealed class WindowFrame(WindowTexts texts)
 
         if (SpaceBar.Current != Space.Check)
             FloorTool.Close();
+        if (SpaceBar.Current != Space.Animate)
+            OrdersTool.Close();
         if (parts)
         {
             PartsList.Open = ToolOpen || !PartsList.Open;
             CloseTools();
         }
+
+        if (PlayBar.TakeOrders())
+            OrdersTool.Toggle();
 
         // A phone has room for one list, and on a PC the steps go with the column.
         if (Theme.Small(state.Display) == (PartsList.Open || ToolOpen))
@@ -422,6 +442,12 @@ internal sealed class WindowFrame(WindowTexts texts)
             MakingPage.Hide();
             FloorTool.Draw(state, TopBar.SmallRoom, under, (pad, apply) => NumberPad.Open(pad, apply), actions, items);
         }
+        else if (OrdersTool.Open)
+        {
+            PartsList.Hide();
+            MakingPage.Hide();
+            OrdersTool.Draw(state, TopBar.SmallRoom, under, actions, items);
+        }
         else if (SpaceBar.Current == Space.Make && PartsList.Open)
         {
             PartsList.Hide();
@@ -434,7 +460,11 @@ internal sealed class WindowFrame(WindowTexts texts)
             PartsList.Draw(state, under, actions, items);
         }
 
-        HistoryList.Draw(state, WiringTool.Box ?? DriveTool.Column.Box ?? FloorTool.Column.Box ?? MakingPage.Box ?? PartsList.Box, bottom, actions, items);
+        if (SpaceBar.Current == Space.Animate && !state.Page)
+            PlayBar.Draw(state.Display, state.Safe, Theme.Small(state.Display) ? SpaceBar.SpacesHeight : 14f, OrdersTool.Open, items);
+        else
+            PlayBar.Hide();
+        HistoryList.Draw(state, WiringTool.Box ?? DriveTool.Column.Box ?? FloorTool.Column.Box ?? OrdersTool.Box ?? MakingPage.Box ?? PartsList.Box, bottom, actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
         if (ViewControls.HintShown)
@@ -472,16 +502,17 @@ internal sealed class WindowFrame(WindowTexts texts)
         return list;
     }
 
-    private bool ToolOpen => WiringTool.Open || DriveTool.Open is not null || FloorTool.Open;
+    private bool ToolOpen => WiringTool.Open || DriveTool.Open is not null || FloorTool.Open || OrdersTool.Open;
 
     private void CloseTools()
     {
         WiringTool.Close();
         DriveTool.Close();
         FloorTool.Close();
+        OrdersTool.Close();
     }
 
-    // The command field of the frame, after the bars. A PC has it in each space, for Ctrl K. A phone has it in the three spaces of screens.md 2.4, while
+    // The command field of the frame, after the bars. A PC has it in each space but « Animer », where the field of « Ordres » takes its keys. A phone has it in the three spaces of screens.md 2.4, while
     // nothing else waits for an answer. True when the field gives the keys back.
     public bool DrawField(Vector2 display, Vector4 inset, float safe, bool waits, Func<string, IReadOnlyList<FieldCommand>> values, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
@@ -489,11 +520,13 @@ internal sealed class WindowFrame(WindowTexts texts)
         var asking = ProposalPanel.Asking;
         var hides = phone
             ? InField is null || waits || (!asking && (ProposalPanel.Open || PartsList.Open || ToolOpen || HistoryList.Open || FunctionTool.Shown || RemoveCard.Shown is not null || SpaceBar.Current is Space.Animate or Space.Make))
-            : display.X < display.Y || Theme.Low(display);
+            : display.X < display.Y || Theme.Low(display) || SpaceBar.Current == Space.Animate;
         if (hides)
         {
             CommandField.Hide();
-            FieldKeys.Forget();
+            FieldKeys.Give(OrdersTool.Writes);
+            if (!OrdersTool.Asked)
+                FieldKeys.Forget();
             return false;
         }
 
@@ -525,6 +558,8 @@ internal sealed class WindowFrame(WindowTexts texts)
     {
         if (key == InputKey.C)
             PartsList.Open = !PartsList.Open;
+        else if (key == InputKey.J && SpaceBar.Current == Space.Animate)
+            PlayBar.Run();
         else if (key == InputKey.I && run.TryGetValue("focus", out var alone))
             alone();
         else if (key == InputKey.Delete && run.TryGetValue("remove", out var remove))
@@ -557,8 +592,8 @@ internal sealed class WindowFrame(WindowTexts texts)
     // The height of the bars at the bottom.
     private float Bottom(Vector2 display) => Bars(display) + CommandField.Room;
 
-    private static float Bars(Vector2 display)
-        => !Theme.Small(display) ? SpaceBar.WideTools : Theme.Low(display) ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight;
+    private float Bars(Vector2 display)
+        => !Theme.Small(display) ? SpaceBar.WideTools : Theme.Low(display) && SpaceBar.Current != Space.Animate ? SpaceBar.SpacesHeight : SpaceBar.SpacesHeight + SpaceBar.ToolsHeight;
 
     // The change of space: « Vérifier » opens the list of the checks, and « Fabriquer » opens the parts. A second press on a space opens or
     // closes its list. With no actions, no press asked for the change. From is the space before a press.
