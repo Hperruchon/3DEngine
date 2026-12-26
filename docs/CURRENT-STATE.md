@@ -2129,9 +2129,7 @@ With a motion, a coarse grid compares each different instant and three grids stu
 The review found a wrong bend (0.05 mm for 0.53 mm), a stop that was up to 5 s late, and two missing lines. Its second look found a long comparison with no progress, and no false "good". All are corrected.
 New tests: 25. New diagnostic codes: `W-STRENGTH-MEMORY`. Open findings: none. Not verified: the phone.
 
-## v0.809 — « Languette » and its groove in one tool (B5.12, TASK-0693, ADR-0315)
-
-## v0.809 — « Languette » and its groove in one tool (B5.12, TASK-0693)
+## v0.821 — « Languette » and its groove in one tool (B5.12, TASK-0693)
 
 `AddTongue`, `CutTongueGroove` and `SetTongue` put a tongue on one edge, on several edges or on the whole rim, and cut its groove in the other part with the gap of the function (ADR-0315). The two follow a new size of the box. A wall under 0.8 mm is refused with its place. In the window, « Languette » takes the edge, « Tout le tour », the two sizes, the other part and « Créer »; one undo removes the two steps.
 
