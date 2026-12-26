@@ -1179,6 +1179,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowRepeat(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowRound(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
+        _renderer.PreviewTilt(_dispatch.ShowCatch(_ui.Pieces, version, Camera, window.width, window.height, ScreenBox), _joints?.Live);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
         var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);
         _ui.Pieces.AssemblyMarks.ShowCollisions(collided.Count == 0 ? null

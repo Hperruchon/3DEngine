@@ -143,7 +143,7 @@ public sealed class ClosedSolidTests
     }
 
     // One eighth of a thick ball with a pressure inside. Each of its three flat sides holds its own direction only. The stress is the mean of the inside face: at one point
-    // it can be 5 times the tolerance off, also in a whole brick (ADR-0406). Row S8.6 says how to read the stress at a point.
+    // it can be 5 times the tolerance off, also in a whole brick (ADR-0406). CornerTests reads the stress at a point.
     [Fact]
     public void A_thick_ball_has_the_stress_and_the_growth_of_the_formula()
     {

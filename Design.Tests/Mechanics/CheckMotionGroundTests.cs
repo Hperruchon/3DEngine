@@ -316,7 +316,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     // The plate has its middle beside a flat foot.
     private static async Task<(MachineReaderTests.Project Project, Guid Motion)> FlatFoot()
     {
-        var project = await Floor(bounce: "0");
+        var project = await Floor(bounce: "0.3");
         var foot = await Box(project, (0, 0, 0), (20, 20, 20), "10");
         await project.Join(JointRecord.Fixed, foot, "+z", await Box(project, (-6, -20, 20), (60, 60, 10), "1000"));
         return (project, await project.Motion([], Short));

@@ -258,8 +258,8 @@ public class GroundShapeTests(Xunit.Abstractions.ITestOutputHelper output)
         [new("rim", new(0, 0), new(0, 0, -0.02), radius, Floor, 1, ValueState.Standard, new(0, 0, axis))], []));
 
     // The judge: a disc that rolls on a circle and leans to its centre. The equation of the turning speed of the circle comes from the momentum about the mass
-    // centre, not from a step. The tilt, the circle and the speed then stay the same. The push of a step acts on the speed at its end, so half of the step has
-    // half of the error, and two sizes of step together take this error away.
+    // centre, not from a step. The tilt, the circle and the speed then stay the same. The law of a contact holds at the end of the step and its push acts in the
+    // middle, so half of the step has less than half of the error.
     [Theory]
     [InlineData(10, 0.2)]
     [InlineData(25, 0.1)]
@@ -276,9 +276,9 @@ public class GroundShapeTests(Xunit.Abstractions.ITestOutputHelper output)
         var right = new Vector3D(path * Math.Cos(around * 0.3), path * Math.Sin(around * 0.3), radius * cosine);
         Vector3D Off(int steps) => Place(Run(disc, disc.Start([[]], [[0, around * path, 0, spin.X, spin.Y, spin.Z]]), 0.3, steps)) - right;
         var (rough, fine) = (Off(150), Off(300));
-        var found = $"{lean}, {path}: {rough.Length():E3} {fine.Length():E3} {(fine * 2 - rough).Length():E3}";
+        var found = $"{lean}, {path}: {rough.Length():E3} {fine.Length():E3}";
         output.WriteLine(found);
-        Assert.True(fine.Length() < 0.6 * rough.Length() && (fine * 2 - rough).Length() < 0.3 * rough.Length(), found);
+        Assert.True(rough.Length() < 1.3e-4 && fine.Length() < 0.45 * rough.Length(), found);
     }
 
     // Cylinders and flat discs that fall on a slope, roll, tip and come to lie flat. In each step the pushes at the places of the contacts and the weight explain
@@ -306,7 +306,8 @@ public class GroundShapeTests(Xunit.Abstractions.ITestOutputHelper output)
             var motion = new GroundStep([new(Alone(mass, normal * 0.045, NoTurn), true)], rims, []);
             var (push, turn) = inPlane ? (down * Next(-0.3, 0.3), normal.Cross(down) * Next(-5, 5)) : (Any(0.3), Any(8));
             var start = motion.Start([[]], [[push.X, push.Y, push.Z, turn.X, turn.Y, turn.Z]]);
-            Run(motion, start, 0.3, 300, piece =>
+            // A step of 1 ms gives machine 1 a gain of 4e-5 J in one piece, and half of the step 20 times less: its rim turns fast, and the law holds at the end of the step.
+            Run(motion, start, 0.3, 600, piece =>
             {
                 var (from, to) = (piece.Start.Groups[0], piece.End.Groups[0]);
                 double Energy(GroupState at) => 0.05 * At(at.Speeds, 0).Dot(At(at.Speeds, 0)) + At(at.Speeds, 3).Dot(Spin(at)) / 2 - 0.1 * Weight.Dot(at.Base.Position);

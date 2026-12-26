@@ -25,8 +25,13 @@
     <Compile Include="..\..\Design.Tests\Mechanics\Ground\SolidScenes.cs" Link="SolidScenes.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\Solids\BoxGrids.cs" Link="BoxGrids.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\Solids\Shapes.cs" Link="Shapes.cs" />
+    <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-27.json" LogicalName="SOL-27.json" />
     <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-29.json" LogicalName="SOL-29.json" />
+    <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-30.json" LogicalName="SOL-30.json" />
+    <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-32.json" LogicalName="SOL-32.json" />
     <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-36.json" LogicalName="SOL-36.json" />
+    <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-37.json" LogicalName="SOL-37.json" />
+    <EmbeddedResource Include="..\..\Design.Tests\Mechanics\Cases\Solid\SOL-38.json" LogicalName="SOL-38.json" />
   </ItemGroup>
 
   <ItemGroup>

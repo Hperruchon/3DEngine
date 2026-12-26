@@ -212,6 +212,22 @@ internal sealed class StartScreen : IDisposable
     }
 
     // Row B6.4: draws until the card of the repeat, of the hollow or of the round has the answer of its choice.
+    public WindowDispatch.Tilt? Tilted { get; private set; }
+
+    internal CatchChecks Catch => _dispatch.Catch;
+
+    public void SettleCatch()
+    {
+        Frames(2);
+        while (Catch is { Box: not null, Now: null, Stopped: false })
+        {
+            Thread.Sleep(1);
+            Frame();
+        }
+
+        Frames(2);
+    }
+
     public void SettleRepeat()
     {
         Frames(2);
@@ -310,6 +326,8 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowRepeat(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowRound(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
+        // Row B5.7: the card of the catch and the angle of the box.
+        Tilted = _dispatch.ShowCatch(Ui.Pieces, Steps.LogCount ?? 0, Camera, Width, Height, body => _bodies.BoxOf(body) is null ? null : Around(body));
         // Row B7.7: the words of « Fabriquer ».
         _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
         // Row S5.8: the tool « Câbler ».
@@ -468,6 +486,7 @@ internal sealed class StartScreen : IDisposable
         Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
         renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
         Frame();
+        renderer.PreviewTilt(Tilted, Query<JointsInfo>(new GetJointsQuery()).Joints);
         var pixels = target.Render((commandBuffer, framebuffer, extent) =>
             renderer.Record(commandBuffer, framebuffer, extent, drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Actions.Selection));
         var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");

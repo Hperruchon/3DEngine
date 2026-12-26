@@ -4,11 +4,11 @@ namespace Client.App.Tests;
 public sealed class LidTextsTests
 {
     [Theory]
-    [InlineData("fr", "tomber", "pas encore vérifié")]
-    [InlineData("en", "fall", "not verify")]
-    public void A_Lid_With_No_Catch_Can_Fall(string language, string falls, string open) => TestLanguage.In(language, () =>
+    [InlineData("fr", "tomber", "fentes")]
+    [InlineData("en", "fall", "slits")]
+    public void A_Lid_With_No_Catch_Can_Fall(string language, string falls, string cut) => TestLanguage.In(language, () =>
     {
         Assert.Contains(falls, LidTexts.Hold(null), StringComparison.Ordinal);
-        Assert.Contains(open, LidTexts.Hold("arms"), StringComparison.Ordinal);
+        Assert.Contains(cut, LidTexts.Hold("arms"), StringComparison.Ordinal);
     });
 }

@@ -248,7 +248,9 @@ public class GroundStepTests
                 Assert.InRange(force.Z, -1e-6, 100);
                 var side = new Vector3D(force.X, force.Y, 0);
                 Assert.InRange(side.Length(), 0, 0.1 * force.Z + 1e-6);
-                var slip = body.Velocity + body.TurnRate.Cross(low - body.Position);
+                // The law of a contact holds at the end of the step.
+                var last = motion.Bodies(piece.End)[0][3 * foot + 3];
+                var slip = last.Velocity + last.TurnRate.Cross(last.Position + last.Turn * new Vector3D(0.08, 0, 0) - new Vector3D(0, 0, 0.006) - last.Position);
                 if (slip.Length() < 1e-3 || force.Z < 1e-6)
                     continue;
                 slips++;
@@ -297,11 +299,11 @@ public class GroundStepTests
         Assert.Equal(1000 * (0.2 * fall + slides * slides / (2 * 0.3 * 9.81)), 1000 * Place(end).X, 1e-2);
         Assert.Equal(0, end.Groups[0].Speeds[0], 1e-9);
 
-        // Nobody proved that four corners that slide have one answer only, so the run has no number. Without friction, or when the block falls straight, it has one.
+        // Four corners of one face share one push, so the shock has one answer, and the run has the number of the closed formula.
         SettledMotion Way(double friction, double speed) => GroundRun.Of(
             Block(friction), Block(friction).Start([[]], [[speed, 0, 0, 0, 0, 0]]), 0.1, 0.1, [1e-4], (piece, numbers) => numbers[0] = Place(piece.End).X);
-        Assert.Equal(MotionFault.Shock, Way(0.3, 0.2).Fault);
-        Assert.Equal(Verdict.Depends, GroundRun.WordWithout(Way(0.3, 0.2).Fault!.Value));
+        Assert.Equal(0.2 * fall + slides * slides / (2 * 0.3 * 9.81), Way(0.3, 0.2).Numbers![0], 1e-6);
+        Assert.Equal(Verdict.Depends, GroundRun.WordWithout(MotionFault.Shock));
         Assert.Equal((0.02, ValueState.Standard), (Way(0, 0.2).Numbers![0], Way(0, 0.2).Status), (one, two) => Math.Abs(one.Item1 - two.Item1) < 1e-9 && one.Item2 == two.Item2);
         Assert.Equal(0, Way(0.3, 0).Numbers![0], 1e-9);
     }
@@ -348,8 +350,8 @@ public class GroundStepTests
         Assert.Equal((null, MotionFault.TooLarge), (Slope(ValueState.Supposed, 1, (_, numbers) => numbers[0] = double.NaN).Numbers, Slope(ValueState.Supposed, 1, (_, numbers) => numbers[0] = double.NaN).Fault));
     }
 
-    // The three rules that make the step smaller. The robot falls on low friction: at 20 ms the correction is too large even after
-    // three halvings, and at 5 ms the step cuts itself.
+    // The three rules that make the step smaller. The robot falls on low friction: at 40 ms the correction is too large even after
+    // three halvings, and at 10 ms the step cuts itself.
     [Fact]
     public void A_Large_Correction_Makes_The_Step_Smaller()
     {
@@ -357,14 +359,14 @@ public class GroundStepTests
         var state = motion.Start([pose]);
         MotionFault? fault = null;
         for (var i = 1; i <= 4 && fault is null; i++)
-            state = motion.Next(state, 0.02 * i, out fault) is { } pieces ? pieces[^1].End : state;
+            state = motion.Next(state, 0.04 * i, out fault) is { } pieces ? pieces[^1].End : state;
         Assert.Equal(MotionFault.TooFast, fault);
 
         var cut = 0;
         state = motion.Start([pose]);
-        for (var i = 1; i <= 12; i++)
+        for (var i = 1; i <= 6; i++)
         {
-            var pieces = motion.Next(state, 0.005 * i, out _)!;
+            var pieces = motion.Next(state, 0.01 * i, out _)!;
             cut += pieces.Any(piece => piece.IsLanding) ? 0 : pieces.Count - 1;
             state = pieces[^1].End;
         }
@@ -607,7 +609,7 @@ public class GroundStepTests
         var end = Run(motion, motion.Start([[.. pose.Select(angle => Math.Round(angle, 9))]]), 0.05, 50);
         double[] numbers = [.. end.Groups[0].Values, .. end.Groups[0].Speeds, .. end.Efforts, .. end.Contacts.SelectMany(contact => new[] { contact.Force.X, contact.Force.Y, contact.Force.Z })];
         var bits = SHA256.HashData([.. numbers.SelectMany(number => BitConverter.GetBytes(number))]);
-        Assert.Equal("11FD87A35D92D6AC", Convert.ToHexString(bits)[..16]);
+        Assert.Equal("E0320E9BBE79AA20", Convert.ToHexString(bits)[..16]);
     }
 
     // A wheel with a rim of 400 m turns 0.2 micrometres over the floor. Its gap does not change, but the limit of its acceleration is large: the walk needs too many tests.

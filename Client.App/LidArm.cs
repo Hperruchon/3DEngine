@@ -97,7 +97,8 @@ internal sealed class LidArm
         if (slide && !plan.Opened)
             lines.Add(LidTexts.Hold(choice.Held ? CutForLidCommand.Arms : null));
         return new(WindowTexts.Say("tool.lid"), lines,
-            [!made ? new(WindowTexts.Say("lid.create"), new LidChoiceAction(choice, Make: true)) : new(WindowTexts.Say(plan.Opened ? "lid.close" : "lid.open"), new TurnLidAction(!plan.Opened))])
+            [!made ? new(WindowTexts.Say("lid.create"), new LidChoiceAction(choice, Make: true)) : new(WindowTexts.Say(plan.Opened ? "lid.close" : "lid.open"), new TurnLidAction(!plan.Opened)),
+                .. made && slide && !plan.Opened ? [new(WindowTexts.Say("catch.open"), new CatchAction(plan.Body))] : Array.Empty<FunctionTool.Choice>()])
         {
             Cross = new CloseLidAction(),
             Rows = plan.Opened ? [] : rows,

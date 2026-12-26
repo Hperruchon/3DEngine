@@ -180,6 +180,22 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
     public void PreviewTurn(Guid bodyId, (double X, double Y, double Z) pivot, (double W, double X, double Y, double Z)? turn)
         => _bodies.PreviewTurn(bodyId, pivot, turn);
 
+    // Row B5.7: the drawing of a box and of all that its joints hold at the angle of « Pencher la boîte ». Null gives each drawing back.
+    public void PreviewTilt(WindowDispatch.Tilt? tilt, IEnumerable<Design.Contracts.Joints.JointRecord>? joints)
+    {
+        if (tilt is null && _tilted is null)
+            return;
+        var live = joints?.ToList() ?? [];
+        foreach (var body in _tilted ?? [])
+            PreviewTurn(body, default, null);
+        _tilted = tilt is null ? null : TurnHandle.Subtree(live, tilt.Box).ToList();
+        var lid = tilt is null ? [] : TurnHandle.Subtree(live, tilt.Lid).ToHashSet();
+        foreach (var body in _tilted ?? [])
+            _bodies.PreviewTurn(body, tilt!.Pivot, tilt.Turn, lid.Contains(body) ? tilt.Shift : default);
+    }
+
+    private List<Guid>? _tilted;
+
     // The box around the live bodies that the scene holds, or null.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds => _bodies.Bounds;
 

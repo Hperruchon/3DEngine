@@ -2034,3 +2034,30 @@ Fixed: E296, V257, V263. New, both low: the last calculation of a motion can hav
 S8.10 must show that the worst stress is at an instant that `PartForces` keeps. S5.10 corrects E294 first. The register has 11 open entries. The app does not change.
 
 Not verified: no example, no app and no phone ran. No run of `main` was read. New tests: 0. New diagnostic codes: none. Open entries: none. Open findings: the list is in the review.
+
+## v0.811 — The stress at one place has an error, and a sharp corner has no number (S8.6, TASK-1671)
+
+`StressStudy` in `Design.Mechanics/Solid/Corner.cs` gives the stress at a place of a solid part with its error, and the highest stress of the part. A sharp inside corner, and a round form smaller than a brick, have a reason and no number. ADR-0835 gives the rules.
+
+Proofs, on Windows only: cases 27, 30, 32, 33, 37 and 38, a judge at about 33000 places of balls and shafts, two planted faults.
+
+What is missing: no program uses it before S8.10. That row decides what the app says beside a support, and if a small hole gets smaller bricks. The law of B6 for a sharp corner of printed PLA is not done.
+
+A review in two looks found false numbers at shallow grooves inside one brick. They have no number now, and the grooves are tests.
+
+## v0.812 — The card of the catch and « Pencher la boîte » (B5.7, TASK-0692)
+
+« Le cran tient-il ? » in the card of a closed lid opens the answer card with each state of `resistance.md`, A9, and a slider that turns the drawing of the box: the lid stays, trembles or slides out. The slider is for an empty box. Without a number it does not show. The first question of a lid is one saved step. The line « Préparation des fichiers… » stayed after a cancelled dialog: corrected. `Catch.LockDegrees` waits for the row B5.10, which shows a clip.
+
+Proofs, on Windows only: `CatchToolTests`, `MakingDialogsTests`, pictures at 1440 x 900, 384 x 823 and 360 x 640. The state of a stopped calculation has a test and no picture.
+
+New tests: 10. New diagnostic codes: none. Open findings: none.
+
+## v0.813 — The usual landings and the walk get a number (P0.530, TASK-1677)
+
+A box that lands on a corner and sticks, a box that lands flat and slides, and a high box that rocks now have a number.
+The walk of the test robot has the same distance with steps from 0.1 to 10 ms. The law of a contact holds at the end of the step.
+The solver lets the contacts come in one at a time when its loop fails, and a third proof counts the corners of one face together.
+Proofs, on Windows only: 19 motions against MuJoCo inside 5 %, 150 throws (GND-41), and a search for second answers.
+Open: a flat face that slides and turns (R-0709), and two stops in turn (R-0702), which has another cause.
+New tests: 11. New diagnostic codes: none. Open entries: R-0709. Open findings: none.

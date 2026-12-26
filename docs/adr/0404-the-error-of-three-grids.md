@@ -55,7 +55,7 @@ A judge compared the rules on random plane parts with a held face, before the fi
 - The first grid must have a line at each edge of a support and of a load. A round support or load on straight bricks has no error.
 - `Grid.Surface` cannot see a place that holds none of the nine points of a face, or a gap in a place between these points. The review found areas that were wrong by up
   to 9 % of a face, and no error that was too small.
-- The 20 % rule for a stress stays in B6, for row S8.6.
+- The 20 % rule for a stress stays in B6. ADR-0835 uses it.
 
 ## Alternatives considered
 

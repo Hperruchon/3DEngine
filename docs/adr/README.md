@@ -303,7 +303,7 @@ names. Do not read all of them.
 | [0403](0403-the-word-of-a-gap-beside-a-round-face.md) | The word of a gap holds for the true round faces, and one function gives it | Amended | Geometry, assembly, calculation | 0253, 0299, 0303, 0401 | 0307 |
 | [0404](0404-the-error-of-three-grids.md) | The error of three grids comes from the whole part and the slowest order | Accepted | Calculation, strength | — | — |
 | [0405](0405-a-brick-that-a-solid-cuts.md) | A brick that a solid cuts has one copy for each piece of its material | Amended | Calculation, strength | — | 0406 |
-| [0406](0406-any-closed-solid-in-bricks.md) | Any closed solid cuts the bricks, and the calculation chooses its grids | Accepted | Calculation, strength | 0405 | — |
+| [0406](0406-any-closed-solid-in-bricks.md) | Any closed solid cuts the bricks, and the calculation chooses its grids | Amended | Calculation, strength | 0405 | 0835 |
 | [0407](0407-the-thin-zones-of-a-part.md) | The app lists the thin zones of a part, and gives a number only when a law covers the zone | Accepted | Calculation, strength | — | — |
 | [0408](0408-the-worst-motor-first-and-two-runs-compared.md) | The worst motor of a motion is first, a late motor has its own runs, and two runs can be compared | Accepted | Calculation, queries | — | — |
 | [0409](0409-the-body-of-an-electric-part.md) | The sheet of an electric part has its shape, and the app gives the commands of its body | Amended | Contracts, geometry, export | 0812 | 0828 |
@@ -364,6 +364,7 @@ names. Do not read all of them.
 | [0830](0830-the-ranges-the-stops-and-the-losses-on-the-floor.md) | The runs on the floor take the ranges, the stops, the springs and the losses | Amended | Calculation, queries | 0829 | 0839 |
 | [0838](0838-the-sun-its-shadow-and-the-light-of-the-sky.md) | One sun gives a soft shadow on the parts and on the floor, and a slow card waits with it | Accepted | Clients, rendering | — | — |
 | [0839](0839-a-machine-that-stands-on-the-floor-is-good.md) | A machine that stands on the floor can be "good", and the force of a shock is a range | Accepted | Calculation, queries | 0829, 0830 | — |
+| [0835](0835-the-stress-at-one-place-has-an-error.md) | The stress at one place has an error, and an uncertain place has a reason and no number | Accepted | Calculation, strength | 0406 | — |
 
 ## Topics
 

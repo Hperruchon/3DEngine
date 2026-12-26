@@ -64,7 +64,7 @@ Its answer is not in the window yet (S3.7).
 On a floor, only a machine that stands is "bon": nobody holds it, a motor holds each joint, and only its first piece touches the floor (ADR-0839). A machine that is narrow for its size stays "ça dépend". A walk is "ça dépend" at best (row S7.22). When a body can fall, it makes 60 runs with other starts, frictions and bounces, and a long motion can then take some minutes. The runs take the ranges of the masses, the motors, the springs and the losses; the places and the mass centres keep their middle (ADR-0830). A flat foot that
 turns at its start has a shock that nobody knows, so such a run has no answer (ADR-0829). It is the same when a joint hits its stop while the machine stands on more than one point. The force of a shock is a range, and it has no highest side when a corner hits, or when the stiffness of the ball is not known. The push of the motors is not in it. It gives no word for a transmission that
 holds its load alone, a spring with no sure stiffness, a body near the machine and a hit with no known bounce. A hit at a stop has no bounce, and the losses of the gears do not count in a shock. The two bodies of one joint do not touch in this calculation.
-It does not judge the rated effort of a motor on the floor. A walk can stop with no answer when the feet change, for some sizes of step (R-0708). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
+It does not judge the rated effort of a motor on the floor. A machine whose flat foot slides and turns on its corners can have no number, because nobody knows the load of each corner (R-0709). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
@@ -238,8 +238,7 @@ Each other form is "pas vérifié". The word is for a slow push and one stop. A 
   on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
-  read beside a support. In a part with slanted or round faces, the stress at one point is not known before row S8.6: in a thick ball it was up to 10 % off, although
-  its growth and its mean stress hold 2 % (ADR-0406). No phone and no emulator ran it.
+  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
 - The layers of a print and the forces of a motion on a part (S8.7, S8.8) are calculated, and no program uses them before S8.10. An unknown print direction makes the part 2 to 5 % softer than its
   worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). A shock of a joint gives no force, and
   the weight of a part that is held is not counted yet.

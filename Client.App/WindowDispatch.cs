@@ -175,6 +175,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         RepeatArm.End();
         HollowArm.End();
         RoundArm.End();
+        Catch.End();
         _line.Text = null;
     }
 
@@ -623,6 +624,22 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     JoinArm.End();
                     _line.Text = null;
                     break;
+                case CatchAction question:
+                    AskCatch(question.Body);
+                    break;
+                case TiltBoxAction tilt:
+                    Catch.Turn(tilt.Degrees);
+                    break;
+                case AddCatchAction:
+                    AddCatch();
+                    break;
+                case ChooseCatchMaterialAction choose:
+                    _actions.Select(choose.Body);
+                    _ui.Pieces.SpaceBar.Go(Space.Make);
+                    break;
+                case FillingAction filling:
+                    Fill(filling);
+                    break;
                 case LidAction lid:
                     OpenLid(lid.Body);
                     break;
@@ -741,6 +758,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         RepeatArm.End();
                         HollowArm.End();
                         RoundArm.End();
+                        Catch.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }
@@ -1227,7 +1245,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     public void Report(FileOutcome outcome)
     {
         if (outcome.Line is { } line)
-            _line.Text = line;
+            _line.Text = line.Length == 0 ? null : line;
         // P0.502: a failed save has its own notice.
         if (outcome.Refusal is { } refusal && _ui.Pieces.StartSheet.Shown && (refusal.Code != Design.Core.DiagnosticCodes.IoSaveFailed || _document?.Notice is null))
             _ui.Pieces.FileMessages.Show(refusal, outcome.Project);

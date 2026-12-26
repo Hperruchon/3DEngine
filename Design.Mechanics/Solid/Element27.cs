@@ -60,6 +60,20 @@ internal static class Element27
         return [.. Enumerable.Range(0, Nodes).Select(node => x[node % 3] * y[node / 3 % 3] * z[node / 9])];
     }
 
+    // At 3 x node + direction: the slope of the part of each node along the direction, at a place of a brick of this size.
+    public static double[] SlopesAt(Vector3D place, Vector3D sizeMm)
+    {
+        double[] at = [place.X, place.Y, place.Z], size = [sizeMm.X, sizeMm.Y, sizeMm.Z];
+        var (values, slopes) = (Array.ConvertAll(at, Curves), Array.ConvertAll(at, SlopesOfCurves));
+        return [.. Enumerable.Range(0, Movements).Select(number =>
+        {
+            int[] curves = [number / 3 % 3, number / 9 % 3, number / 27];
+            return Enumerable.Range(0, 3).Aggregate(1 / size[number % 3], (product, along) => product * (along == number % 3 ? slopes : values)[along][curves[along]]);
+        })];
+    }
+
+    private static double[] SlopesOfCurves(double at) => [4 * at - 3, 4 - 8 * at, 4 * at - 1];
+
     private static double[] Curves(double at) => [(2 * at - 1) * (at - 1), 4 * at * (1 - at), at * (2 * at - 1)];
 
     // At 3 x node + direction: the slope of the node along the direction, at each point of CutCell.
@@ -67,7 +81,7 @@ internal static class Element27
     {
         double[] size = [sizeMm.X, sizeMm.Y, sizeMm.Z];
         var values = Array.ConvertAll(CutCell.Places, Curves);
-        var slopes = Array.ConvertAll(CutCell.Places, at => new[] { 4 * at - 3, 4 - 8 * at, 4 * at - 1 });
+        var slopes = Array.ConvertAll(CutCell.Places, SlopesOfCurves);
         return [.. Enumerable.Range(0, Movements).Select(number =>
         {
             var (node, direction) = (number / 3, number % 3);

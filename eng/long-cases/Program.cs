@@ -34,8 +34,13 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-42"] = CylinderStands,
     ["GND-48"] = SameBytes,
     ["GND-51"] = CompleteMachine,
+    ["SOL-27"] = () => StressCases.Tongue(Text("SOL-27.json")),
     ["SOL-29"] = BarBends,
+    ["SOL-30"] = () => StressCases.Ball(Text("SOL-30.json")),
+    ["SOL-32"] = () => StressCases.Strip(Text("SOL-32.json")),
     ["SOL-36"] = BoxMoves,
+    ["SOL-37"] = () => StressCases.Shaft(Text("SOL-37.json")),
+    ["SOL-38"] = () => StressCases.Ellipse(Text("SOL-38.json")),
 };
 
 var unknown = args.Where(name => !cases.ContainsKey(name)).ToArray();
@@ -126,12 +131,11 @@ static string? Near(string name, double value, double wanted, double tolerance) 
 static string? Says(string name, Walk walk, Verdict word, double gap = 0, double tilt = 0) =>
     walk.Word(320, gap, tilt) is var own && own == word ? null : $"{name}: the word is {own}, and not {word}";
 
-// With steps of 1 ms and the friction 0.5, a push of the point feet has no answer (R-0708). The steps of 4 ms have one.
 static string? PointFeetWalk()
 {
     var robot = new WalkRobot { HasPointFeet = true };
     double[] Slips(double part) => Walks(robot with { Friction = 0.0767765657 * part }, 0.5).Slips[..3];
-    return Near("distance", Walks(robot, 4, 250).Distance, 320, 0.05) ?? Near("first slip", Walks(robot with { Friction = 0.1 }).Needed, 0.0978593272171, 0.000979)
+    return Near("distance", Walks(robot).Distance, 320, 0.05) ?? Near("first slip", Walks(robot with { Friction = 0.1 }).Needed, 0.0978593272171, 0.000979)
         ?? (Slips(0.99).Min() > 0.5 && Slips(1.01).Max() < 0.5 ? null : "a foot does not slip by 0.5 mm at this friction");
 }
 

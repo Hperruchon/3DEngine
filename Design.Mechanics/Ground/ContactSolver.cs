@@ -45,12 +45,16 @@ public static class ContactSolver
     // Above this friction, the error no longer shows a small fault along the normal. The largest one that somebody read for a robot foot is 0.97.
     private const double MostFriction = 5;
     private const int MostRounds = 1500;
+    private const int MostTurns = 30;
 
     // 2^-52, the step between 1 and the next double.
     private const double Rounding = 2.220446049250313e-16;
 
-    // How strongly the loop holds the answer near the limits of the pushes. The next weights are for the few machines that the first one leaves open.
-    private static readonly double[] Weights = [0.1, 0.01, 0.001];
+    // How strongly the loop holds the answer near the limits of the pushes, and the most rounds. Most machines need less than 160 rounds of the first weight. The next
+    // two are for feet that hold a machine more often than it can move, while its motors turn a little too much: the law then needs a tension that is as large as the
+    // friction. One round moves the tension by this small speed divided by the weight, so only a small weight comes there.
+    private static readonly (double Weight, int Most)[] Weights =
+        [(0.1, 160), (1e-4, MostRounds), (1e-5, MostRounds), (0.1, MostRounds), (0.01, MostRounds), (0.001, MostRounds)];
 
     // Status: the weakest state of the numbers of the caller. Start: the pushes of the last step, or null. A machine that stands keeps them.
     public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, ValueState status, double[]? start = null)
@@ -67,6 +71,8 @@ public static class ContactSolver
     // part count the same. The three rows of a contact have one scale, so its cone stays round.
     private sealed class Scaled
     {
+        private readonly double[,] answers;
+        private readonly double[] speeds;
         private readonly int size;
         private readonly double[] scale;
         private readonly double[,] w;
@@ -75,7 +81,7 @@ public static class ContactSolver
 
         public Scaled(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes)
         {
-            size = speeds.Length;
+            (this.answers, this.speeds, size) = (answers, speeds, speeds.Length);
             (scale, b, w) = (new double[size], new double[size], new double[size, size]);
             blocks = new (Push, int)[pushes.Count];
             var first = 0;
@@ -105,24 +111,27 @@ public static class ContactSolver
                     best[row] = start[row] / scale[row];
             var error = Finish(best);
             var rounds = 0;
-            foreach (var weight in Weights)
-                if (error > Aim)
-                    (best, error, rounds) = Loop(weight, best, error, rounds);
+            // The first weight goes to the aim. The next ones start from its best pushes, and only when the error is above the limit of an answer.
+            foreach (var (weight, most) in Weights)
+                if (error > (rounds == 0 ? Aim : PushAnswer.LargestError))
+                    (best, error, rounds) = Loop(weight, most, best, error, rounds);
+            if (error > PushAnswer.LargestError && blocks.Length > 1)
+                (best, error, rounds) = OneByOne(best, error, rounds);
             for (var row = 0; row < size; row++)
                 best[row] *= scale[row];
             return new(best, error, rounds, ValueState.Unknown);
         }
 
         // Many small rounds find which pushes are at a limit. The Newton steps then finish. The best pushes come out.
-        private (double[] Best, double Error, int Rounds) Loop(double weight, double[] best, double error, int rounds)
+        private (double[] Best, double Error, int Rounds) Loop(double weight, int most, double[] best, double error, int rounds)
         {
             // Null: a row that nothing can move, or a number that is not finite.
             if (SymmetricSolver.Of(Weighted(weight)) is not { } solver)
                 return (best, error, rounds);
             // Y: the pushes inside their limits. Z: the speeds.
-            var (y, z, right) = (new double[size], new double[size], new double[size]);
+            var (y, z, right) = ((double[])best.Clone(), new double[size], new double[size]);
             var next = 10;
-            for (var round = 1; round <= MostRounds && error > Aim; round++, rounds++)
+            for (var round = 1; round <= most && error > Aim; round++, rounds++)
             {
                 for (var row = 0; row < size; row++)
                     right[row] = weight * y[row] + z[row] - b[row];
@@ -144,6 +153,54 @@ public static class ContactSolver
                     (best, error) = (tried, found);
             }
             return (best, error, rounds);
+        }
+
+        // Many contacts along one edge leave it with nearly the same speed, and the loop needs many thousand rounds to find which of them push. Here the contact that
+        // goes in the most comes in, one at a time, and one with no push goes out. When three contacts of one edge cannot share a push, the new one takes the place of
+        // the contact that gives the smallest error. The error counts all contacts, so a wrong choice is never an answer.
+        private (double[] Best, double Error, int Rounds) OneByOne(double[] best, double error, int rounds)
+        {
+            int[] always = [.. Enumerable.Range(0, blocks.Length).Where(at => !IsPushOnly(at))];
+            var (kept, pushes) = (always, Of(always).Pushes);
+            for (var turn = 0; turn < MostTurns; turn++)
+            {
+                var after = Speeds(pushes);
+                int[] others = [.. Enumerable.Range(0, blocks.Length).Except(kept)];
+                if (others.Length == 0)
+                    break;
+                var next = others.MinBy(at => after[blocks[at].First] / scale[blocks[at].First]);
+                var tried = Of([.. kept, next]);
+                if (!tried.IsSolved)
+                    tried = kept.Except(always).Select(gone => Of([.. kept.Where(at => at != gone), next])).Where(few => few.IsSolved).DefaultIfEmpty(tried).MinBy(few => few.Error);
+                pushes = tried.Pushes;
+                kept = [.. tried.Kept.Where(at => !IsPushOnly(at) || pushes[blocks[at].First] > 0)];
+                if (tried.Error < error)
+                    (best, error) = (pushes, tried.Error);
+                if (error <= PushAnswer.LargestError)
+                    break;
+            }
+            return (best, error, rounds);
+
+            bool IsPushOnly(int at) => blocks[at].Push.Kind is PushKind.Contact or PushKind.OneSided;
+
+            // The answer with these pushes only, and its error with all of them.
+            (int[] Kept, double[] Pushes, double Error, bool IsSolved) Of(int[] some)
+            {
+                var all = new double[size];
+                int[] rows = [.. some.SelectMany(at => Enumerable.Range(blocks[at].First, blocks[at].Push.Rows))];
+                if (rows.Length == 0)
+                    return (some, all, Left(all).Error, true);
+                var part = new double[rows.Length, rows.Length];
+                for (var row = 0; row < rows.Length; row++)
+                    for (var column = 0; column < rows.Length; column++)
+                        part[row, column] = answers[rows[row], rows[column]];
+                var (found, own, more) = new Scaled(part, [.. rows.Select(row => speeds[row])], [.. some.Select(at => blocks[at].Push)])
+                    .Loop(Weights[0].Weight, MostRounds, new double[rows.Length], double.PositiveInfinity, 0);
+                rounds += more;
+                for (var row = 0; row < rows.Length; row++)
+                    all[rows[row]] = found[row];
+                return (some, all, Left(all).Error, own <= PushAnswer.LargestError);
+            }
         }
 
         private double[,] Weighted(double weight)

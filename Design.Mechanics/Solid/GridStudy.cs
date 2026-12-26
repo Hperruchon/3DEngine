@@ -3,7 +3,8 @@ namespace Design.Mechanics.Solid;
 // How far is the movement of the finest of three grids from the movement with no grid error (docs/design/sheets/resistance.md, section B6, and ADR-0404)?
 // ErrorMm holds for each place of the material and for each direction: the movement with no grid error is at most this far from the one of Finest. It is an estimate from the
 // steps of the grids, not a proof. Grid: the finest one.
-public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm)
+// Stress: the stress at each place, from the same three grids.
+public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm, StressStudy Stress)
 {
     // The smallest ratio of two steps that has an error, the square root of 2: order 0.5. The end of a held face at an inside corner goes down to about 0.55. Section B6
     // caps the ratio at order 1.09, which is right for a free inside corner only. Thus the error here takes the slowest order that the study accepts.
@@ -123,7 +124,16 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm)
         double[] works = [.. questions.Zip(answers, (question, answer) => WorkNmm(question, answer.MovementsMm))];
         var error = ErrorOf(largest, LargestStep(questions[0].Grid, first, questions[1].Grid, second), LargestStep(questions[1].Grid, second, questions[2].Grid, third), works);
         fault = error is null ? SolidFault.NotOrderly : null;
-        return error is null ? null : new(grid, answers[2], error.Value);
+        return error is null ? null : new(grid, answers[2], error.Value, StressOf(questions, answers));
+    }
+
+    // The push on a point is the share of each load there over its area. A point with no load has no push.
+    private static StressStudy StressOf(IReadOnlyList<SolidQuestion> questions, List<SolidAnswer> answers)
+    {
+        var finest = questions[2];
+        var pushes = finest.Loads.SelectMany(load => load.Points.Zip(load.SharesN())).ToLookup(one => (one.First.Brick, one.First.PlaceMm, one.First.Outward), one => one.Second * (1 / one.First.AreaMm2));
+        return new([.. questions.Select(question => question.Grid)], [.. answers.Select(answer => answer.MovementsMm)], finest.StiffnessMPa, finest.SideContraction,
+            point => pushes[(point.Brick, point.PlaceMm, point.Outward)].Aggregate(new Vector3D(0, 0, 0), (sum, push) => sum + push), questions[0].StressFault, finest.Layers);
     }
 
     // The place that pushes changes with the bricks, and the steps of three grids say nothing about where it ends on the next one (ADR-0404).
