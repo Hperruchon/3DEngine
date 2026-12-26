@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "switch",
+  "key": "d2f-01l",
+  "version": 1,
+  "name": "Limit switch D2F-01L",
+  "maker": "Omron",
+  "reference": "D2F-01L",
+  "values": [
+    {"key":"ampMax","value":"0.1","unit":"A","state":"sheet","source":"Data sheet D2F, B036-E1. At 30 V, with a load that is a resistance.","date":"2026-12-26"},
+    {"key":"ampMin","value":"1","unit":"mA","state":"sheet","source":"Data sheet D2F, B036-E1. At 5 V. The maker calls it a reference value.","date":"2026-12-26"},
+    {"key":"ohmMax","high":"0.1","unit":"ohm","state":"sheet","source":"Data sheet D2F, B036-E1. When the switch is new. A used contact can have more.","date":"2026-12-26"},
+    {"key":"voltsMax","value":"30","unit":"V","state":"sheet","source":"Data sheet D2F, B036-E1. Direct current.","date":"2026-12-26"}
+  ],
+  "pins": [
+    {"id":"com","name":"COM","role":"none"},
+    {"id":"no","name":"NO","role":"none"},
+    {"id":"nc","name":"NC","role":"none","state":"unknown","source":"Data sheet D2F, B036-E1. Closed with no force. This sheet has the current of COM and NO only."}
+  ],
+  "links": [
+    {"fromPin":"com","toPin":"no"}
+  ],
+  "sources": [
+    {"title":"Data sheet of the D2F series, B036-E1","link":"https://omronfs.omron.com/en_US/ecb/products/pdf/en-d2f.pdf","date":"2026-12-26","sha256":"d3f2ed08101cf7ec6f57577643225f73faa5475026dda0072bcddf2d99fb04db","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

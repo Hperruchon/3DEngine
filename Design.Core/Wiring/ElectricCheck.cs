@@ -11,7 +11,7 @@ namespace Design.Core.Wiring;
 // The words of the wiring of the project (ADR-0813 item 9). It reads the sheets and the connections, and no body.
 internal static class ElectricCheck
 {
-    private const int Method = 1;
+    private const int Method = 2;
 
     // The plugs of small batteries that makers sell with the two orders of the pins.
     private const string TwoOrders = "JST PH";

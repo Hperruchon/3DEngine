@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "connector",
+  "key": "xt30u",
+  "version": 1,
+  "name": "Pair of plugs XT30",
+  "maker": "AMASS",
+  "reference": "XT30U",
+  "values": [],
+  "pins": [
+    {"id":"plusA","name":"+, first half","role":"none"},
+    {"id":"minusA","name":"-, first half","role":"none"},
+    {"id":"plusB","name":"+, second half","role":"none"},
+    {"id":"minusB","name":"-, second half","role":"none"}
+  ],
+  "links": [
+    {"fromPin":"plusA","toPin":"plusB","ohm":"0.0012","ampMax":"15","state":"sheet","source":"Manual of the shop, XT30U. 1.2 mohm at most. Printed 20 A at most with a wire AWG 16. Other shops print 15 A, so 15 A is here."},
+    {"fromPin":"minusA","toPin":"minusB","ohm":"0.0012","ampMax":"15","state":"sheet","source":"Manual of the shop, XT30U. 1.2 mohm at most. Printed 20 A at most with a wire AWG 16. Other shops print 15 A, so 15 A is here."}
+  ],
+  "sources": [
+    {"title":"Manual of the shop that sells the pair","link":"https://www.rotorama.com/assets/docs/b44c1efac18d74bc06d6cbcc02bbcd47/45426-1/manual-xt30u-en.pdf","date":"2026-12-26","sha256":"a48af4afbb46e8ab5c7bf2f014913efa807b8288a81d7cefda514e4e61ca2431","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

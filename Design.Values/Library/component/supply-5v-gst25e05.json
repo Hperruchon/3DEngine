@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "supply",
+  "key": "supply-5v-gst25e05",
+  "version": 1,
+  "name": "Adapter 5 V, 4.0 A",
+  "maker": "MEAN WELL",
+  "reference": "GST25E05-P1J",
+  "edition": "2024-10-30",
+  "values": [
+    {"key":"ampsLimitMax","high":"6.316","unit":"A","state":"sheet","source":"Data sheet GST25E, 2024-10-30. Printed 150 % of 20 W at most, divided by the lowest voltage.","date":"2026-12-26"},
+    {"key":"ampsRated","value":"4","unit":"A","state":"sheet","source":"Data sheet GST25E, 2024-10-30.","date":"2026-12-26"},
+    {"key":"takesCurrentBack","unit":"1","state":"unknown","source":"Data sheet GST25E, 2024-10-30. Not printed.","date":"2026-12-26"},
+    {"key":"voltsHigh","value":"5.25","unit":"V","state":"sheet","source":"Data sheet GST25E, 2024-10-30. Printed 5 V ± 5 %, with the load.","date":"2026-12-26"},
+    {"key":"voltsLow","value":"4.75","unit":"V","state":"sheet","source":"Data sheet GST25E, 2024-10-30. Printed 5 V ± 5 %, with the load.","date":"2026-12-26"}
+  ],
+  "connectors": [
+    {"id":"plug","name":"Round plug","family":"5.5 mm outside, 2.1 mm inside","pinIds":["plus","minus"],"removable":true}
+  ],
+  "pins": [
+    {"id":"plus","name":"Centre","role":"plus"},
+    {"id":"minus","name":"Outside","role":"minus"}
+  ],
+  "sources": [
+    {"title":"Data sheet of the GST25E series, 2024-10-30","link":"https://meanwellaustralia.com.au/sites/default/files/2024-11/MEAN%20WELL%20GST25E%20Data%20Sheet.pdf","date":"2026-12-26","sha256":"7860609d548254f5382e8fc8f2808d0ba5120faaf3211b6e9bfa29ecbebee99f","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

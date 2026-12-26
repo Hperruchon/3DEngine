@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "driver",
+  "key": "tb6612fng-pololu-713",
+  "version": 1,
+  "name": "Driver of two motors, TB6612FNG",
+  "maker": "Pololu",
+  "reference": "713",
+  "values": [
+    {"key":"ampsLong","value":"1","unit":"A","state":"sheet","source":"Page of the board, Pololu 713. For one motor. The chip permits 0.4 A only below 5 V, so the pin VMOT of this sheet starts at 5 V.","date":"2026-12-26"},
+    {"key":"ampsPeak","value":"3","unit":"A","state":"sheet","source":"Page of the board, Pololu 713. For one motor and a short time.","date":"2026-12-26"},
+    {"key":"holdOffVolts","unit":"V","state":"unknown","source":"Data sheet of the chip TB6612FNG, 2007-06-30. Not printed.","date":"2026-12-26"},
+    {"key":"logicAmps","high":"2.2","unit":"mA","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. At 5.5 V.","date":"2026-12-26"},
+    {"key":"ohmPath","value":"0.5","high":"0.7","unit":"ohm","state":"supposed","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two switches together lose 0.5 V, and 0.7 V at most, at 1 A and 25 C. A warm chip loses more, and no number is printed. A typical number only, so it never gives \"good\".","date":"2026-12-26"}
+  ],
+  "pins": [
+    {"id":"gnd1","name":"GND","role":"minus"},
+    {"id":"vcc","name":"VCC","role":"plus","voltsMin":"2.7","voltsMax":"5.5","state":"sheet","source":"Page of the board, Pololu 713."},
+    {"id":"ao1","name":"AO1","role":"motorOut"},
+    {"id":"ao2","name":"AO2","role":"motorOut"},
+    {"id":"bo2","name":"BO2","role":"motorOut"},
+    {"id":"bo1","name":"BO1","role":"motorOut"},
+    {"id":"vmot","name":"VMOT","role":"plus","voltsMin":"5","voltsMax":"13.5","state":"sheet","source":"Page of the board, Pololu 713. Printed 4.5 V to 13.5 V. Below 5 V the chip permits 0.4 A only."},
+    {"id":"gnd2","name":"GND","role":"minus"},
+    {"id":"pwma","name":"PWMA","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"ain2","name":"AIN2","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"ain1","name":"AIN1","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"stby","name":"STBY","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"bin1","name":"BIN1","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"bin2","name":"BIN2","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"pwmb","name":"PWMB","role":"digitalIn","voltsMin":"-0.2","state":"sheet","source":"Data sheet of the chip TB6612FNG, 2007-06-30. The two levels are 0.3 and 0.7 times VCC, and the highest voltage is VCC and 0.2 V more, so they are not one number."},
+    {"id":"gnd3","name":"GND","role":"minus"}
+  ],
+  "links": [
+    {"fromPin":"vmot","toPin":"ao1"},
+    {"fromPin":"vmot","toPin":"ao2"},
+    {"fromPin":"vmot","toPin":"bo1"},
+    {"fromPin":"vmot","toPin":"bo2"}
+  ],
+  "sources": [
+    {"title":"Page of the maker of the board, item 713","link":"https://www.pololu.com/product/713","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"},
+    {"title":"Data sheet of the chip TB6612FNG, 2007-06-30","link":"https://www.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

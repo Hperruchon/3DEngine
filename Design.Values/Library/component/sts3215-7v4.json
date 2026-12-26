@@ -3,7 +3,7 @@
   "family": "component",
   "kind": "servo",
   "key": "sts3215-7v4",
-  "version": 1,
+  "version": 2,
   "name": "Servo STS3215, 7.4 V (1/345)",
   "maker": "FEETECH",
   "edition": "A/0",
@@ -34,7 +34,16 @@
     {"key":"voltsLow","value":"4","unit":"V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
     {"key":"windingOhms","value":"2.5","unit":"ohm","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"}
   ],
+  "connectors": [
+    {"id":"bus","name":"Plug of the servo","family":"5264-3P","pinIds":["gnd","vcc","signal"],"removable":true}
+  ],
+  "pins": [
+    {"id":"gnd","number":"1","name":"GND","role":"minus"},
+    {"id":"vcc","number":"2","name":"VCC","role":"plus"},
+    {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known. The table and the drawing of the plug number the pins 1 GND, 2 VCC, 3 signal. The circuit drawing of the same document counts from the other end."}
+  ],
   "sources": [
-    {"title":"Product specification STS3215, \"7.4V 19KG.CM\", edition A/0, 2020-04-10. This copy is a machine translation. It names no version: other versions with the name STS3215 have other efforts","link":"https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf","date":"2026-12-25","sha256":"6647638660ae4d5a5e8fc7ab02c2b1a8890613b1666590908881c636f6bc2ace","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25"}
+    {"title":"Product specification STS3215, \"7.4V 19KG.CM\", edition A/0, 2020-04-10. This copy is a machine translation. It names no version: other versions with the name STS3215 have other efforts","link":"https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf","date":"2026-12-25","sha256":"6647638660ae4d5a5e8fc7ab02c2b1a8890613b1666590908881c636f6bc2ace","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25"},
+    {"title":"The same specification, read again for its plug only","link":"https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf","date":"2026-12-26","sha256":"6647638660ae4d5a5e8fc7ab02c2b1a8890613b1666590908881c636f6bc2ace","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
   ]
 }

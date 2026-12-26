@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "servo",
+  "key": "xl330-m288",
+  "version": 1,
+  "name": "Servo XL330-M288-T",
+  "maker": "ROBOTIS",
+  "reference": "XL330-M288-T",
+  "values": [
+    {"key":"freeAmps","unit":"mA","condition":"3.7 V","state":"unknown","source":"Page of the maker, XL330-M288-T. Not printed.","date":"2026-12-26"},
+    {"key":"freeSpeed","value":"456","unit":"deg/s","condition":"3.7 V","state":"sheet","source":"Page of the maker, XL330-M288-T. Printed 76 rev/min. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"stallAmps","value":"1.11","unit":"A","condition":"3.7 V","state":"sheet","source":"Page of the maker, XL330-M288-T. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"stallTorque","value":"0.42","unit":"N.m","condition":"3.7 V","state":"sheet","source":"Page of the maker, XL330-M288-T. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"freeAmps","unit":"mA","condition":"5 V","state":"unknown","source":"Page of the maker, XL330-M288-T. Not printed.","date":"2026-12-26"},
+    {"key":"freeSpeed","value":"618","unit":"deg/s","condition":"5 V","state":"sheet","source":"Page of the maker, XL330-M288-T. Printed 103 rev/min. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"stallAmps","value":"1.47","unit":"A","condition":"5 V","state":"sheet","source":"Page of the maker, XL330-M288-T. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"stallTorque","value":"0.52","unit":"N.m","condition":"5 V","state":"sheet","source":"Page of the maker, XL330-M288-T. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"freeAmps","unit":"mA","condition":"6 V","state":"unknown","source":"Page of the maker, XL330-M288-T. Not printed.","date":"2026-12-26"},
+    {"key":"freeSpeed","value":"738","unit":"deg/s","condition":"6 V","state":"sheet","source":"Page of the maker, XL330-M288-T. Printed 123 rev/min. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"stallAmps","value":"1.74","unit":"A","condition":"6 V","state":"sheet","source":"Page of the maker, XL330-M288-T. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"stallTorque","value":"0.6","unit":"N.m","condition":"6 V","state":"sheet","source":"Page of the maker, XL330-M288-T. No tolerance is printed.","date":"2026-12-26"},
+    {"key":"gearRatio","value":"288.4","unit":"1","state":"sheet","source":"Page of the maker, XL330-M288-T.","date":"2026-12-26"},
+    {"key":"idleAmps","value":"17","unit":"mA","state":"sheet","source":"Page of the maker, XL330-M288-T. Printed as the standby current.","date":"2026-12-26"},
+    {"key":"mass","value":"18","unit":"g","state":"sheet","source":"Page of the maker, XL330-M288-T.","date":"2026-12-26"},
+    {"key":"voltsHigh","value":"6","unit":"V","state":"sheet","source":"Page of the maker, XL330-M288-T.","date":"2026-12-26"},
+    {"key":"voltsLow","value":"3.7","unit":"V","state":"sheet","source":"Page of the maker, XL330-M288-T.","date":"2026-12-26"}
+  ],
+  "connectors": [
+    {"id":"bus","name":"Plug of the servo","family":"JST EH, 3 pins","pinIds":["gnd","vdd","data"],"removable":true}
+  ],
+  "pins": [
+    {"id":"gnd","number":"1","name":"GND","role":"minus"},
+    {"id":"vdd","number":"2","name":"VDD","role":"plus"},
+    {"id":"data","number":"3","name":"DATA","role":"servoBus","addressDefault":"1","state":"sheet","source":"Page of the maker, XL330-M288-T. A bus of 3.3 V that accepts 5 V. The exact levels are not printed."}
+  ],
+  "sources": [
+    {"title":"Page of the maker for the XL330-M288-T, with the table of the pins","link":"https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

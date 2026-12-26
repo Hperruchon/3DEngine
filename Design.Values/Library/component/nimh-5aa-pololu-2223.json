@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "battery",
+  "key": "nimh-5aa-pololu-2223",
+  "version": 1,
+  "name": "Battery of 5 AA cells, NiMH, 6 V, 2200 mAh",
+  "maker": "Pololu",
+  "reference": "2223",
+  "values": [
+    {"key":"ampsLong","unit":"A","state":"unknown","source":"Page of the shop that sells the pack, Pololu 2223. Not printed.","date":"2026-12-26"},
+    {"key":"capacityAh","value":"2.2","unit":"Ah","state":"supposed","source":"Page of the shop that sells the pack, Pololu 2223. A typical number only, so it never gives \"good\".","date":"2026-12-26"},
+    {"key":"ohmHigh","unit":"ohm","state":"unknown","source":"Page of the shop that sells the pack, Pololu 2223. Not printed.","date":"2026-12-26"},
+    {"key":"ohmLow","unit":"ohm","state":"unknown","source":"Page of the shop that sells the pack, Pololu 2223. Not printed.","date":"2026-12-26"},
+    {"key":"voltsEmpty","unit":"V","state":"unknown","source":"Page of the shop that sells the pack, Pololu 2223. The page says that an empty pack can be well below 5 V. Type the voltage at which you stop.","date":"2026-12-26"},
+    {"key":"voltsFull","high":"7.5","unit":"V","state":"sheet","source":"Page of the shop that sells the pack, Pololu 2223. A full cell has almost 1.5 V, and the pack has 5 cells.","date":"2026-12-26"},
+    {"key":"voltsNominal","value":"6","unit":"V","state":"sheet","source":"Page of the shop that sells the pack, Pololu 2223.","date":"2026-12-26"}
+  ],
+  "connectors": [
+    {"id":"lead","name":"Plug of the battery","family":"JR, 3 pins","pinIds":["plus","minus","free"],"removable":true,"state":"unknown","source":"Page of the shop that sells the pack, Pololu 2223. The order of the pins is not printed. Look at it with a meter."}
+  ],
+  "pins": [
+    {"id":"plus","role":"plus"},
+    {"id":"minus","role":"minus"},
+    {"id":"free","role":"none"}
+  ],
+  "sources": [
+    {"title":"Page of the shop, item 2223. It does not print the order of the pins, so one reader only has his name here","link":"https://www.pololu.com/product/2223","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26"}
+  ]
+}

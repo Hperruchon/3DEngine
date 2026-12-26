@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "servo",
+  "key": "sts3215-c046",
+  "version": 1,
+  "name": "Servo STS3215-C046, 7.4 V",
+  "maker": "FEETECH",
+  "reference": "ST-3215-C046",
+  "edition": "A/0",
+  "values": [
+    {"key":"freeAmps","low":"378","value":"420","high":"462","unit":"mA","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 420 mA ± 10 %.","date":"2026-12-26"},
+    {"key":"freeSpeed","low":"491.4","value":"540.5","high":"600.6","unit":"deg/s","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 0.111 s/60 deg ± 10 %.","date":"2026-12-26"},
+    {"key":"idleAmps","value":"21","unit":"mA","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15.","date":"2026-12-26"},
+    {"key":"ratedAmps","value":"900","unit":"mA","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15.","date":"2026-12-26"},
+    {"key":"ratedTorque","value":"0.304","unit":"N.m","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 3.1 kg.cm; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-26"},
+    {"key":"stallAmps","low":"2.34","value":"2.6","high":"2.86","unit":"A","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 2.6 A ± 10 %.","date":"2026-12-26"},
+    {"key":"stallTorque","low":"0.812","value":"0.9022","high":"0.9924","unit":"N.m","condition":"6 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 9.2 kg.cm ± 10 %; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-26"},
+    {"key":"freeAmps","low":"450","value":"500","high":"550","unit":"mA","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 500 mA ± 10 %.","date":"2026-12-26"},
+    {"key":"freeSpeed","low":"580.27","value":"638.3","high":"709.22","unit":"deg/s","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 0.094 s/60 deg ± 10 %.","date":"2026-12-26"},
+    {"key":"idleAmps","value":"21","unit":"mA","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15.","date":"2026-12-26"},
+    {"key":"ratedAmps","value":"1100","unit":"mA","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15.","date":"2026-12-26"},
+    {"key":"ratedTorque","value":"0.471","unit":"N.m","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 4.8 kg.cm; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-26"},
+    {"key":"stallAmps","low":"2.97","value":"3.3","high":"3.63","unit":"A","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 3.3 A ± 10 %.","date":"2026-12-26"},
+    {"key":"stallTorque","low":"1.2709","value":"1.4122","high":"1.5534","unit":"N.m","condition":"7.4 V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 14.4 kg.cm ± 10 %; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-26"},
+    {"key":"gearRatio","unit":"1","state":"unknown","source":"Specification ST-3215-C046, A/0, 2025-04-15. The cover prints 1:191, and the table prints 1/147.","date":"2026-12-26"},
+    {"key":"mass","low":"54","value":"55","high":"56","unit":"g","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 55 ± 1.","date":"2026-12-26"},
+    {"key":"play","high":"0.5","unit":"deg","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. At most. Of the output shaft.","date":"2026-12-26"},
+    {"key":"protectionAmps","value":"2","unit":"A","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. The servo stops its output. The user of the servo can change this limit.","date":"2026-12-26"},
+    {"key":"protectionAmpsTime","value":"2","unit":"s","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. The user of the servo can change this limit.","date":"2026-12-26"},
+    {"key":"protectionPart","value":"80","unit":"%","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Of the blocked effort. The user of the servo can change this limit.","date":"2026-12-26"},
+    {"key":"protectionTime","value":"2","unit":"s","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. The user of the servo can change this limit.","date":"2026-12-26"},
+    {"key":"torquePerAmp","value":"0.4276","unit":"N.m/A","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 4.36 kg.cm/A; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-26"},
+    {"key":"voltsHigh","value":"8.4","unit":"V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 5 V to 8.4 V. The circuit drawing prints 6 V to 9 V.","date":"2026-12-26"},
+    {"key":"voltsLow","value":"5","unit":"V","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed 5 V to 8.4 V. The servo stops below 5 V.","date":"2026-12-26"},
+    {"key":"windingOhms","unit":"ohm","state":"unknown","source":"Specification ST-3215-C046, A/0, 2025-04-15. Not printed.","date":"2026-12-26"}
+  ],
+  "connectors": [
+    {"id":"bus","name":"Plug of the servo","family":"5264-3P","pinIds":["gnd","vcc","signal"],"removable":true}
+  ],
+  "pins": [
+    {"id":"gnd","number":"1","name":"GND","role":"minus"},
+    {"id":"vcc","number":"2","name":"VCC","role":"plus"},
+    {"id":"signal","number":"3","name":"Signal","role":"servoBus","lowInMax":"0.45","highInMin":"2","state":"sheet","source":"Specification ST-3215-C046, A/0, 2025-04-15. Printed low 0 to 0.45 V and high 2 to 5 V, with no word for input or output, so the output levels are not known. The table and the drawing of the plug number the pins 1 GND, 2 VCC, 3 signal. The circuit drawing of the same document counts from the other end."}
+  ],
+  "sources": [
+    {"title":"Product specification ST-3215-C046, edition A/0, 2025-04-15","link":"https://akizukidenshi.com/goodsaffix/ST-3215-C046%20SEPC.pdf","date":"2026-12-26","sha256":"0ae6bb53f7f361aaf363145daacc5b44536a31137c2d5aede3dc45f62aa99c2c","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

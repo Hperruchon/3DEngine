@@ -7,7 +7,10 @@ public static class SheetLibrary
     // The families in alphabetical order, then the keys. SheetLibraryTests compares this list with the files.
     private static readonly string[] Names =
     [
-        "component/sts3215-12v", "component/sts3215-7v4",
+        "component/as5600-adafruit", "component/atof-2a", "component/atof-3a", "component/atof-5a", "component/bus-servo-adapter-a", "component/d2f-01l",
+        "component/fuse-holder-fhac0001", "component/nimh-5aa-pololu-2223", "component/pico-h", "component/regulator-5v-d24v50f5", "component/sts3215-12v",
+        "component/sts3215-7v4", "component/sts3215-c046", "component/supply-12v-gst25e12", "component/supply-5v-gst25e05", "component/tb6612fng-pololu-713",
+        "component/wire-silicone-awg20", "component/xl330-m288", "component/xt30u",
         "material/6082-t6", "material/c24", "material/other", "material/petg-basic", "material/petg-hf", "material/pla-basic", "material/s235jr",
         "process/bought", "process/common-machining", "process/desktop-print", "process/measured-print", "process/other-process",
         "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "transmission/other-transmission",

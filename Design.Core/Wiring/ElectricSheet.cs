@@ -108,9 +108,10 @@ internal sealed class ElectricSheet
 
     private static bool Usable(string? state) => ValueStates.Read(state ?? string.Empty) is > ValueState.Unconfirmed;
 
-    private static double? Side(DataValue value, bool high)
+    // The number in the unit of its key: a sheet can give 420 mA or 85 %, and the calculation takes amperes and parts of 1.
+    private double? Side(DataValue value, bool high)
     {
-        var numbers = DataValues.Numbers(value, value.Unit);
+        var numbers = DataValues.Numbers(value, DataKeys.Of(DataKeys.ListOf(DataSheetRecord.Component, Kind), value.Key)?.Unit ?? value.Unit);
         return high ? numbers.High ?? numbers.Value : numbers.Low ?? numbers.Value;
     }
 

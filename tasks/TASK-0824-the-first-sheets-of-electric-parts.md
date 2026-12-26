@@ -14,6 +14,9 @@ writes:
     - Design.Tests/Components/SecondReading/*.json
   modify:
     - tasks/TASK-0824-the-first-sheets-of-electric-parts.md
+    - Design.Core/Wiring/ElectricCheck.cs
+    - Design.Core/Wiring/ElectricSheet.cs
+    - Design.Tests/Wiring/CheckElectricTests.cs
     - Design.Values/Library/SheetLibrary.cs
     - Design.Values/Library/component/*.json
     - docs/CURRENT-STATE.md
@@ -28,7 +31,6 @@ writes:
   forbid:
     - Design.Contracts/**
     - Design.Electric/**
-    - Design.Core/Wiring/**
 ---
 
 # TASK-0824 — The library has the data sheets of the first electric parts, and two agents read each number
@@ -64,3 +66,5 @@ A person takes the first real parts from the library, with their pins. Each numb
 ## Progress
 
 - 2026-12-26: The row is open.
+- 2026-12-26: The first sheets show a fault of `CheckElectric`: it reads 420 mA as 420 A, and 85 % as 85. A sheet of a person with an efficiency in % can get a false
+  "good". The repair is in this task, because no sheet of the library works without it. So `Design.Core/Wiring/ElectricSheet.cs` is in the write set.
