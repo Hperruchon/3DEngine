@@ -151,8 +151,8 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         Says(await Check(project, motion), Verdict.Depends, $"{MotionGround.NoFall}; {StandCase.NearBorder}");
     }
 
-    // The review of S7.21. A slider lifts 500 g by 10 mm above a foot of 10 mm, with 0.8 of the weight on the floor at the least. With the size of the start, 24 mm, it has 0.50 mm to
-    // turn over and needs 0.40 mm. With the largest one, 33 mm, it has 0.38 mm and needs 0.45 mm, and more for the energy that the slider can add.
+    // The review of S7.21. A slider lifts 500 g by 10 mm above a foot of 10 mm, with 0.77 of the weight on the floor at the least. With the size of the start, 24 mm, it has 0.51 mm to
+    // turn over and needs 0.42 mm. With the largest one, 33 mm, it has 0.38 mm and needs 0.47 mm, and more for the energy that the slider can add.
     [Fact]
     public async Task A_Machine_That_Becomes_High_Is_Not_Good()
     {
@@ -189,14 +189,16 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
     }
 
     // A ball of 100 g and of 10 mm falls by 2 mm on the floor. Softest leg: 2 m g. Hardest: the laws of Hertz for the stiffest PLA of the library, and 2.5 m g. With no material, no highest one.
+    // A ball that is not around the mass centre can turn during a soft shock, so its lowest force is 0 (the review of S7.21).
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task The_Force_Of_A_Shock_Is_A_Range(bool hasMaterial)
+    [InlineData(false, 3)]
+    public async Task The_Force_Of_A_Shock_Is_A_Range(bool hasMaterial, double beside = 0)
     {
         var project = await Floor(-2, bounce: "0");
         var ball = await project.Box((0, 0, 0), (20, 20, 20), "100");
-        await project.Do(new SetContactShapeCommand { BodyId = ball, Kind = ContactShapeRecord.Ball, CentreX = 0, CentreY = 0, CentreZ = 0, Radius = 10, Surface = "pla" });
+        await project.Do(new SetContactShapeCommand { BodyId = ball, Kind = ContactShapeRecord.Ball, CentreX = beside, CentreY = 0, CentreZ = 0, Radius = 10, Surface = "pla" });
         if (hasMaterial)
             await project.Do(new SetBodyMaterialCommand
             {
@@ -208,7 +210,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var line = Line(answer, MotionGround.ShockLine);
         const double weight = 0.1 * G, energy = 1.25 * 0.1 * 2 * G * 0.002;
         Assert.Equal((Verdict.Depends, hasMaterial ? MotionGround.Softness : MotionGround.NoHighest), (line.Verdict, line.Reason));
-        Assert.InRange(Number(line, "lowest force"), 2 * weight * 0.999, 2 * weight * 1.001);
+        Assert.InRange(Number(line, "lowest force"), beside > 0 ? 0 : 2 * weight * 0.999, beside > 0 ? 0 : 2 * weight * 1.001);
         Assert.Equal(hasMaterial ? 2 : 1, line.Numbers.Count);
         if (hasMaterial)
         {

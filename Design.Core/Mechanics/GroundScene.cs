@@ -61,6 +61,9 @@ internal sealed class GroundScene
     // The eight numbers of StandNumbers settle to this.
     private static readonly double[] StandMargins = [0.01, 1e-4, 1e-4, 1e-4, 0.01, Length, 0.05, Length];
 
+    // In m: the centre of a ball is the mass centre.
+    private const double Centred = 1e-6;
+
     // In m: the distance to another object when there is none.
     private const double Far = 1000;
 
@@ -435,29 +438,24 @@ internal sealed class GroundScene
             static Vector3D High(IEnumerable<Vector3D> places) => places.Aggregate((one, two) => new(Math.Max(one.X, two.X), Math.Max(one.Y, two.Y), Math.Max(one.Z, two.Z)));
         }
 
-        // Sheet 6.5. The body that hits feels at least its own mass at this place, and in a machine that nobody holds at most the mass of the whole machine: each other motion of the
+        // Sheet 6.5. The body that hits feels at least its own mass, and in a machine that nobody holds at most the mass of the whole machine: each other motion of the
         // joints is easier. With the softest leg, the force is two times the weight. The hardest one is a ball with nothing behind it that bends.
-        // A joint that moves, or another place that comes down a little later, can carry a part. Then the lowest force of a soft leg is 0: only one body with a ball has one place.
+        // A joint that moves, or another place that comes down a little later, can carry a part. And a body can turn during a soft shock.
+        // Then the lowest force of a soft leg is 0. Only one body has the full rule: a ball around its mass centre.
         void Hit(GroundState now, BodyMotion[] before)
         {
-            var isAlone = isFree && bodies is [{ Contact.Shape.Kind: ContactShapeRecord.Ball }];
+            var isAlone = isFree && bodies is [{ Contact.Shape.Kind: ContactShapeRecord.Ball }]
+                && new Vector3D[] { new(1, 0, 0), new(0, 1, 0), new(0, 0, 1) }.All(axis => Math.Abs(parts[1].Shape.Lowest(axis) - parts[1].Shape.Lowest(axis * -1)) < Centred);
             foreach (var (contact, name) in now.Contacts.Zip(now.Names!))
             {
                 var (pair, body) = (pairs[name.Pair], pairs[name.Pair].Second - 1);
                 if (pair.First != 0 || !contact.IsClosed && !contact.IsLeaving || -SpeedOf(before[body], contact.Place).Dot(normal) is not (> GroundShock.Slow and var speed))
                     continue;
                 var (own, mass) = (bodies[body], (machine.Parts[body + 1].Low ?? machine.Parts[body + 1].Value)!.Value);
-                var arm = before[body].Turn.Inverse() * (contact.Place - before[body].Position).Cross(normal);
-                var low = isAlone ? ShockForce.OnSpring(1 / (1 / mass.Mass + arm.Dot(Solve(mass.Inertia, arm))), speed, Math.Abs(machine.Gravity.Dot(normal)), 0) : 0;
+                var low = isAlone ? ShockForce.OnSpring(mass.Mass, speed, Math.Abs(machine.Gravity.Dot(normal)), 0) : 0;
                 var high = isFree && own is { Contact.Shape: { Kind: ContactShapeRecord.Ball, Radius: { } radius }, Young: { } young, Contraction: { } contraction }
                     ? ShockForce.Of(weight / machine.Gravity.Length(), speed, machine.Gravity.Length(), 0, radius / 1000, young, contraction) is { State: > ValueState.Unconfirmed, High: { } most } ? most : (double?)null : null;
                 watch.Hits(low, high ?? double.PositiveInfinity);
-            }
-
-            static Vector3D Solve(SymmetricMatrix inertia, Vector3D right)
-            {
-                var (x, y, z) = (inertia * new Vector3D(1, 0, 0), inertia * new Vector3D(0, 1, 0), inertia * new Vector3D(0, 0, 1));
-                return new Vector3D(right.Dot(y.Cross(z)), x.Dot(right.Cross(z)), x.Dot(y.Cross(right))) * (1 / x.Dot(y.Cross(z)));
             }
         }
 

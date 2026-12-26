@@ -38,7 +38,7 @@ turned lands on one corner after the other, and nobody knows such a shock, so mo
 5. **The error.** The room to each limit is more than ten errors. The mass ratio is at most 100, and there are at most 40 contacts.
 6. **The motors** of such a machine have the check of a held machine, because its first body stands still. Each other line that is not "good" takes the "good" from the floor.
 7. **A shock** has a force from a lowest one (the softest leg, with the mass that this body has at least) to a highest one (only the ball bends, with the whole mass). The highest one needs a
-   free machine, a given ball and a known stiffness. The lowest one is 0 when another place can carry a part of the shock: only a free machine of one body with a ball has one place. The word is "it depends".
+   free machine, a given ball and a known stiffness. The lowest one is 0 when another place can carry a part of the shock, or when the body can turn. It is known only for one free body with a ball around its mass centre. The word is "it depends".
 
 ## Alternatives considered
 
