@@ -17,6 +17,7 @@ affects:
   - Design.Core/ShapeSteps/LidShape.cs
   - Design.Core/ShapeSteps/LidCutStep.cs
   - Design.Core/ShapeSteps/LidStep.cs
+  - Design.Core/ShapeSteps/ShapeStep.cs
   - Design.Core/Queries/LidCatch.cs
   - Design.Core/Queries/CheckTravelQuery.cs
   - Design.Core/Queries/CheckTravelQueryHandler.cs

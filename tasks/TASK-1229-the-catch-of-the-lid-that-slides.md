@@ -5,7 +5,7 @@ status: Active
 phase: B5.5
 opened: 2026-12-26
 depends-on: [1225]
-governed-by: [0004, 0007, 0012, 0016, 0018, 0019, 0021, 0025, 0028, 0029, 0031, 0033, 0037, 0060, 0072, 0083, 0089, 0112, 0143, 0153, 0155, 0158, 0180, 0181, 0191, 0193, 0194, 0195, 0196, 0197, 0198, 0200, 0206, 0226, 0231, 0235, 0237, 0239, 0240, 0242, 0245, 0247, 0249, 0254, 0255, 0259, 0262, 0263, 0265, 0275, 0276, 0283, 0286, 0288, 0289, 0290, 0291, 0292, 0305, 0404, 0602, 0606, 0609, 0611, 0616, 0617, 0618, 0800, 0805, 0807]
+governed-by: [0004, 0007, 0012, 0016, 0018, 0019, 0021, 0025, 0028, 0029, 0031, 0033, 0037, 0060, 0072, 0083, 0089, 0112, 0143, 0153, 0155, 0158, 0180, 0181, 0191, 0193, 0194, 0195, 0196, 0197, 0198, 0200, 0206, 0226, 0231, 0235, 0237, 0239, 0240, 0242, 0245, 0247, 0249, 0254, 0255, 0259, 0262, 0263, 0265, 0275, 0276, 0283, 0286, 0288, 0289, 0290, 0291, 0292, 0305, 0404, 0602, 0606, 0609, 0611, 0616, 0617, 0618, 0800, 0805, 0807, 0810]
 writes:
   create:
     - Client.App.Tests/LidTextsTests.cs
@@ -104,3 +104,4 @@ Self-review: I read the diff of each file. I removed a second reading of the arm
 - 2026-12-26: another agent reviewed the change. It found no hidden contact in 168 random cases. One high finding is corrected with two tests: a content of the box or
   a part beside the box made the lid "stuck". A lid that is a copy or a mirror has no catch for the checks, and ADR-0618 and the limits now say it.
 - 2026-12-26: the quick check found a question about the type of a step outside `ShapeSteps`, and two French texts with a wrong space. Both are corrected.
+  After the rebase on v0.736, the floor of the tests is counted again.
