@@ -32,10 +32,17 @@ internal static class MachineReader
         var joints = document.Joints.OrderBy(joint => order.GetValueOrDefault(joint.Id, JointTree.Last)).ToList();
         var (edges, others) = Edges(joints, order, live, find);
         var held = motion.HeldBodyIds.Select(body => MotionResults.BodyOf(document, body)?.Handle.Id).OfType<Guid>().Distinct().ToList();
+        // ADR-0810 item 6 (row S7.5, TASK-1632): the calculation of a machine on its floor comes later, so a motion with a floor is not judged.
+        var floor = FloorResults.Of(document);
+        List<FloorContact> contacts = floor is null ? [] : [.. document.Bodies.Select(body => SurfaceFriction.Between(document, body, floor.Surface))];
+        if (floor is not null)
+            find(MachineWords.FloorNotUsed, Verdict.NotVerified, []);
+        if (contacts.Any(contact => !contact.ShapeIsCurrent))
+            find(MachineWords.OldContactShape, Verdict.NotVerified, contacts.Where(contact => !contact.ShapeIsCurrent).Select(contact => contact.BodyId));
         if (held.Count == 0)
         {
             find(MachineWords.NothingHeld, Verdict.NotVerified, []);
-            return new(motion, [], [], [], default, [], [], [], findings);
+            return new(motion, [], [], [], default, [], [], [], floor, contacts, findings);
         }
 
         var tree = MachineTree.Of(held, edges, live, find);
@@ -76,7 +83,7 @@ internal static class MachineReader
         }
 
         var bodies = tree.Bodies.Select(id => new MachineBody(id, live[id].Fault is not null, tree.Moves(id), CountsInTheMass(live[id]) ? GetInertiaQueryHandler.Read(document, backend, live[id]) : null));
-        return new(motion, held, [.. bodies], tree.Joints, weight, drives.Motors, drives.Springs, drives.Transmissions, findings);
+        return new(motion, held, [.. bodies], tree.Joints, weight, drives.Motors, drives.Springs, drives.Transmissions, floor, contacts, findings);
     }
 
     public static Find Into(List<MachineFinding> findings) => (kind, best, ids, reasons) => findings.Add(new(kind, best, [.. ids], reasons));

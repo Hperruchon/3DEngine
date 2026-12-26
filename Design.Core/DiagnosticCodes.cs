@@ -352,6 +352,12 @@ public static class DiagnosticCodes
     public const string MotionOrderInvalid = "E-MOTION-ORDER-INVALID";
     public const string MotionNoHolder = "E-MOTION-NO-HOLDER";
 
+    // ADR-0810 items 1, 2 and 4 (row S7.5, TASK-1632): the floor of the project and the contact shape of a body.
+    public const string FloorInvalid = "E-FLOOR-INVALID";
+    public const string FloorNotFound = "E-FLOOR-NOT-FOUND";
+    public const string FloorFrictionUnknown = "W-FLOOR-FRICTION-UNKNOWN";
+    public const string ContactShapeInvalid = "E-CONTACT-SHAPE-INVALID";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

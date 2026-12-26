@@ -54,7 +54,7 @@ internal static class DataKeys
             ["expansion"] = new("1/K", Range.Each),
             ["colour"] = new(null),
         },
-        // Row B5.4 (TASK-1207): the catch needs the friction before the ground of S7.5.
+        // Row B5.4 (TASK-1207): the catch reads the friction. Row S7.5 (TASK-1632): the floor reads the two.
         [DataSheetRecord.SurfacePair] = new(StringComparer.Ordinal)
         {
             ["friction"] = new("1", Range.ZeroOrMore),

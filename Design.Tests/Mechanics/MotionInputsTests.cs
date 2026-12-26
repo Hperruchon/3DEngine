@@ -42,7 +42,7 @@ public sealed class MotionInputsTests
         Assert.All(changes, change => Assert.True(first != Key((MachineReading)change.Value!), $"{change.Path} is not in the key of a motion."));
 
         // The walk itself: it reaches the lead of a screw, a stop, the number in a mass, an order and a limit of a motor.
-        Assert.Superset(new HashSet<string> { ".Transmissions[0].Ratio", ".Joints[0].High", ".Bodies[0].Mass.Matter.Typed.Range.High", ".Motion.Orders", ".Motors[0].Points[0].Limits[0].value.Low" }, changes.Select(change => change.Path).ToHashSet());
+        Assert.Superset(new HashSet<string> { ".Transmissions[0].Ratio", ".Joints[0].High", ".Bodies[0].Mass.Matter.Typed.Range.High", ".Motion.Orders", ".Floor.Height", ".Floor.NormalY", ".Floor.Surface", ".Contacts[0].Shape.Radius", ".Contacts[0].Start.Low", ".Motors[0].Points[0].Limits[0].value.Low" }, changes.Select(change => change.Path).ToHashSet());
         Assert.NotEqual(first, MotionInputs.Of("Test", 2, reading).Key());
         Assert.NotEqual(first, MotionInputs.Of("Other", 1, reading).Key());
     }
@@ -83,6 +83,8 @@ public sealed class MotionInputsTests
             [new(Id(6), 0, false, [new(7.4, Range(1), Range(2), Range(3), Range(4), Range(5), Range(6), Range(7), Range(8), Range(9), limits)])],
             [new(Id(7), 0, 0.5, Range(1), Range(2), Range(3))],
             [new(Id(8), 0, 0, 0.001, Range(1), Range(2), Range(3))],
+            new(12, 0, 0.1, 1, "steel"),
+            [new(Id(10), new(Id(10), ContactShapeRecord.Wheel, new(1, 2, 3), new(0, 1, 0), 20, 8, "pla", Id(11)), true, "pla", "pla+steel", Range(1), Range(2), Range(3))],
             [new("a joint is loose", Verdict.Depends, [Id(9)], ["a reason"])]);
     }
 

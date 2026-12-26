@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "family": "surface-pair",
+  "key": "petg+petg",
+  "version": 1,
+  "name": "PETG + PETG",
+  "values": [
+    {"key":"friction","low":"0.13","high":"0.21","unit":"1","condition":"start of the slip, two printed parts, threads at 0, 45 and 90 degrees","state":"published","source":"One study, and only its summary was read: https://api.crossref.org/works/10.1177/1464420720978997","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"Friction of printed PLA and PETG, summary","link":"https://api.crossref.org/works/10.1177/1464420720978997","date":"2026-12-24"}
+  ]
+}

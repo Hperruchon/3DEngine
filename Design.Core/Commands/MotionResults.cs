@@ -53,11 +53,12 @@ internal static class MotionResults
             : (new MotionRecord(id, name, text!, bodies!, weight.X, weight.Y, weight.Z, delay, gap, turn), null);
     }
 
-    // Item 3: with no floor, a machine that nothing holds falls, so a motion names one held body or more.
+    // Item 3: with no floor, a machine that nothing holds falls, so a motion names one held body or more. ADR-0810 item 6 (row S7.5, TASK-1632): with a floor, the machine can
+    // stand on it, so the list can be empty.
     private static (IReadOnlyList<Guid>? Bodies, CommandHandlerResult? Fault) Held(Document document, string held)
     {
         if (string.IsNullOrWhiteSpace(held))
-            return (null, MechanicsResults.Failure(DiagnosticCodes.MotionNoHolder, "No body is held, and the project has no floor, so nothing holds the machine. Give one body or more in heldBodyIds (ADR-0808 item 3)."));
+            return FloorResults.Of(document) is not null ? ([], null) : (null, MechanicsResults.Failure(DiagnosticCodes.MotionNoHolder, "No body is held, and the project has no floor, so nothing holds the machine. Give one body or more in heldBodyIds, or a floor with SetFloor (ADR-0808 item 3)."));
         var bodies = new List<Guid>();
         foreach (var item in held.Split(','))
         {

@@ -222,6 +222,18 @@ internal static class SchemaEventsEndpoint
         new("motion.created", MotionFields), // ADR-0808 item 1, TASK-1627
         new("motion.changed", MotionFields), // ADR-0808 item 1, TASK-1627
         new("motion.removed", Fields(("motionId", "guid"))), // ADR-0808 item 1, TASK-1627
+        new("floor.changed", Fields(("floorId", "guid"), ("height", "number"), ("normalX", "number"), ("normalY", "number"), ("normalZ", "number"), ("surface", "string"))), // ADR-0810 item 1, TASK-1632
+        new("floor.removed", Fields(("floorId", "guid"))), // ADR-0810 item 1, TASK-1632
+        new("contact-shape.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid"), ("kind", "string")), StringComparer.Ordinal)
+        {
+            ["centre"] = new FieldSchema("object", Required: false),
+            ["axis"] = new FieldSchema("object", Required: false),
+            ["radius"] = new FieldSchema("number", Required: false),
+            ["width"] = new FieldSchema("number", Required: false),
+            ["surface"] = new FieldSchema("string", Required: false),
+            ["geometry"] = new FieldSchema("guid", Required: false),
+        }), // ADR-0810 item 2, TASK-1632
+        new("contact-shape.removed", Fields(("bodyId", "guid"))), // ADR-0810 item 2, TASK-1632
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 
