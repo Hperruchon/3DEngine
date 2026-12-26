@@ -43,9 +43,10 @@ public sealed class FileMessagesTests
     {
         var display = new Vector2(width, height);
         using var ui = new AppWindow(Document.Millimetre);
-        foreach (var answer in Enum.GetValues<ChangeAnswer>())
+        string[][] questions = [[], [.. Enumerable.Range(1, 30).Select(number => $"lampe-Bras du support {number}.stl")]];
+        foreach (var (answer, replaces) in Enum.GetValues<ChangeAnswer>().SelectMany(answer => questions.Select(files => (answer, files))))
         {
-            ui.Pieces.FileMessages.Ask(true);
+            ui.Pieces.FileMessages.Ask(true, replaces);
             Step(ui, display);
             Step(ui, display);
             var place = ui.ItemRectangle(FileMessages.AnswerItem(answer)) ?? throw new InvalidOperationException($"No {answer}.");

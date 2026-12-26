@@ -195,6 +195,43 @@ public sealed class ProjectPathTests : IDisposable
         Assert.StartsWith("STL files saved", outcome.Line);
     }
 
+    // V262: the dialog of the system does not know the files of the parts, nor a name with no extension, so the window asks before it
+    // writes over them. No answer writes nothing, and each answer has its result.
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    public async Task An_Export_Asks_Before_It_Replaces_A_File_That_The_Person_Did_Not_Name(int parts, bool step)
+    {
+        var purpose = step ? DialogPurpose.ExportStep : DialogPurpose.ExportStl;
+        using var session = Started(Settings(Path.Combine(Projects, "EntryHallShelf.3de")));
+        for (var i = 0; i < parts; i++)
+            await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 + i });
+        var dialogs = new Dialogs();
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
+        var exported = Path.Combine(_folder, "export");
+        Assert.NotNull(projects.Take(exported, null, purpose).Line);
+        var file = Directory.GetFiles(_folder, "export*").Order().First();
+        Assert.False(projects.Asking);
+        File.WriteAllText(file, "work");
+
+        foreach (var answer in new[] { ChangeAnswer.Cancel, ChangeAnswer.SaveAs })
+        {
+            Assert.Equal(default, projects.Take(exported, null, purpose));
+            Assert.True(projects.Asking);
+            Assert.Contains(Path.GetFileName(file), projects.Replaces);
+            var before = dialogs.Asked.Count;
+            Assert.Equal(default, projects.Answer(answer));
+            Assert.Equal((false, 0), (projects.Asking, projects.Replaces.Count));
+            Assert.Equal(answer == ChangeAnswer.SaveAs ? 1 : 0, dialogs.Asked.Count - before);
+            Assert.Equal("work", File.ReadAllText(file));
+        }
+
+        projects.Take(exported, null, purpose);
+        Assert.Null(projects.Answer(ChangeAnswer.Discard).Refusal);
+        Assert.NotEqual("work", File.ReadAllText(file));
+    }
+
     // Row B2.6: a phone gives a content address. A write of the first part that fails names each part with no file.
     [Fact]
     public async Task A_First_Part_That_Is_Not_Written_Is_Named()

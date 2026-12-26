@@ -1083,7 +1083,7 @@ public sealed class SessionScreen : IDisposable
             .ToList());
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
-        _ui.Pieces.FileMessages.Ask(_projects?.Asking ?? false);
+        _ui.Pieces.FileMessages.Ask(_projects?.Asking ?? false, _projects?.Replaces);
         _ui.Pieces.SaveNotice.Show(_document?.Notice);
         // ADR-0127 items 1 to 3 (phase R18g, TASK-0354): the log, the agent, the step of Undo, and "saved" when the document has
         // its own file; a host with no folder of documents says nothing of a save.

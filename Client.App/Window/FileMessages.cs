@@ -4,7 +4,7 @@ using ImGuiNET;
 namespace Client.App.Ui;
 
 // Row B2.10 (TASK-0677): the message of a file that does not open (ADR-0083), and the question before a change of project while the
-// document has no file (ADR-0102 item 5). Each one is a window in the middle, over the other parts of the window.
+// document has no file (ADR-0102 item 5), or before an export over files that exist. Each one is a window in the middle, over the other parts of the window.
 internal sealed class FileMessages(WindowTexts texts)
 {
     // The keys of the drawn items.
@@ -12,6 +12,9 @@ internal sealed class FileMessages(WindowTexts texts)
 
     private const float Widest = 480f, Margin = 16f;
 
+    private const int MostNames = 4;
+
+    private IReadOnlyList<string> _replaces = [];
     private bool _project, _back;
 
     public static string AnswerItem(ChangeAnswer answer) => $"{QuestionItem}:{answer}";
@@ -26,7 +29,8 @@ internal sealed class FileMessages(WindowTexts texts)
     // Project is true for a refusal of a project, so the other file is a project too (ADR-0224 item 4).
     public void Show((string Code, string Text)? message, bool project = false) => (Message, _project) = (message, project);
 
-    public void Ask(bool asking) => Asking = asking;
+    // With names, the question is about these files; with none, it is about the change of project.
+    public void Ask(bool asking, IReadOnlyList<string>? replaces = null) => (Asking, _replaces) = (asking, replaces ?? []);
 
     // Escape, or Back of a phone: the message closes, and the question changes nothing.
     public bool TakeEscape()
@@ -65,13 +69,16 @@ internal sealed class FileMessages(WindowTexts texts)
             return boxes;
         }
 
-        Begin($"{texts.Get("unsaved.title")}###Question", display, inset);
-        Theme.Wrapped(texts.Get("unsaved.text"));
+        var files = _replaces.Count > 0;
+        Begin($"{(files ? texts.Get("replace.title") : texts.Get("unsaved.title"))}###Question", display, inset);
+        var names = string.Join(", ", _replaces.Take(MostNames));
+        Theme.Wrapped(!files ? texts.Get("unsaved.text")
+            : _replaces.Count > MostNames ? WindowTexts.Say("replace.more", names, _replaces.Count - MostNames) : WindowTexts.Say("replace.text", names));
         items[QuestionItem] = Rectangle();
         ChangeAnswer? taken = _back ? ChangeAnswer.Cancel : null;
-        if (Pressed(texts.Get("unsaved.save-as"), AnswerItem(ChangeAnswer.SaveAs), least, items))
+        if (Pressed(files ? texts.Get("replace.other") : texts.Get("unsaved.save-as"), AnswerItem(ChangeAnswer.SaveAs), least, items))
             taken = ChangeAnswer.SaveAs;
-        if (Pressed(texts.Get("unsaved.continue"), AnswerItem(ChangeAnswer.Discard), least, items))
+        if (Pressed(files ? texts.Get("replace.write") : texts.Get("unsaved.continue"), AnswerItem(ChangeAnswer.Discard), least, items))
             taken = ChangeAnswer.Discard;
         if (Pressed(texts.Get("unsaved.back"), AnswerItem(ChangeAnswer.Cancel), least, items))
             taken = ChangeAnswer.Cancel;

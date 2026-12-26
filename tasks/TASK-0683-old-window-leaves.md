@@ -120,12 +120,14 @@ writes:
     - Client.App/HistorySteps.cs
     - Client.App/OrderRun.cs
     - Client.App/PartSizes.cs
+    - Client.App/ProjectFiles.cs
     - Client.App/SceneRenderer.cs
     - Client.App/SessionScreen.cs
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
     - Client.App/Ui/Theme.cs
     - Client.App/Window/AnswerCard.cs
+    - Client.App/Window/FileMessages.cs
     - Client.App/Window/HistoryList.cs
     - Client.App/Window/PartsList.cs
     - Client.App/Window/SectionControls.cs
