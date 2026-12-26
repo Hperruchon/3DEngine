@@ -205,6 +205,15 @@ public sealed class PartFoldTests
 
     // A long list of sizes stays inside the display.
     [Fact]
+    public void The_Free_Part_Is_Below_An_Open_Fold_On_An_Upright_Phone()
+    {
+        using var window = Shown(Phone, open: true);
+        var details = window.Fold.Box!.Value;
+        var top = (1.0 - window.Ui.FreePart().Y1) / 2.0 * Phone.Y;
+        Assert.True(details.W > Phone.Y * 0.2f && top >= details.W, $"The fold ends at {details.W} and the free part starts at {top}.");
+    }
+
+    [Fact]
     public void A_Long_List_Stays_On_The_Display()
     {
         using var window = Shown(Phone, open: true);

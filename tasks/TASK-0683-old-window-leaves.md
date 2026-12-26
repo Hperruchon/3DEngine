@@ -252,7 +252,7 @@ Each function of the old window has its new place in this list.
 | Marks of a sketch, a face, a target and a plate | `Window/SceneMarks.cs` |
 | Outer sizes of the selected part | `Window/OuterSizes.cs` |
 | Paper and scale of the hidden and visible lines | `Window/LinePaper.cs` |
-| Name, rename, state, fault and "Made from" of the selected part | `Window/PartFold.cs`, closed until a press |
+| Name, rename, state, fault and "Made from" of the selected part | `Window/PartFold.cs`, closed until a press. The reason of a fault shows under the pointer too |
 | Values of the selected part | The sizes on the part, and in words in the open fold |
 | "Hidden too", and the text of a face, an edge and a size | The open fold |
 | Message of the document | `Window/TopBar.cs` (B2.7) |
@@ -273,7 +273,7 @@ Each function of the old window has its new place in this list.
 
 - No file `WindowUi*` is left, and each function of the list above has a test in its new place.
 - Proof B of `docs/design/annex.md`, section 6, passes.
-- An export to an existing file asks a question first (finding V262).
+- An export of STL, STEP or a drawing asks before it replaces a file that the person did not name (finding V262).
 
 ## Outcome
 
@@ -287,3 +287,4 @@ Status: Active
 
 Self-review: I read the whole diff against v0.761 and compared each member of the old files with the list above. The gate of the pieces found
 one real fault, `OuterSizes` that read `SizeLabels`; it is corrected. The pictures of both old projects were looked at on both sizes.
+The review (engine-review, one look) gave one medium and four low findings; the ledger says which ones are corrected.

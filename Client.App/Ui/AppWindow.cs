@@ -296,6 +296,10 @@ internal sealed class AppWindow : IDisposable
                 bottom = Math.Min(bottom, box.Y - 8f);
         }
 
+        // An open fold on an upright display is over the part, so the part goes below it if there is room.
+        if (portrait && Pieces.PartFold is { Open: true, Box: { } details } && bottom - details.W >= height * 0.25f)
+            top = Math.Max(top, details.W + 8f);
+
         (left, top, right, bottom) = Pieces.AnswerCard.Room(new(left, top, right, bottom)) is var room ? (room.X, room.Y, room.Z, room.W) : default;
         if (right - left < 100f || bottom - top < 100f)
             return null;

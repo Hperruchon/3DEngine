@@ -332,7 +332,11 @@ public sealed class SessionScreen : IDisposable
             if (waiting is { } export && export.Format == format)
             {
                 var session = _host.Session;
-                _sheetQueue.Send(() => SheetExports.Write(session, export.Sheet, format, path, Window.WriteFile));
+                void Write(string target) => _sheetQueue.Send(() => SheetExports.Write(session, export.Sheet, format, target, Window.WriteFile));
+                if (_projects is null)
+                    Write(path);
+                else
+                    _projects.ExportSheet(format, path, Write, () => _dispatch.ExportWaiting = export);
             }
 
             return;

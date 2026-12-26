@@ -134,6 +134,9 @@ internal sealed class PartFold(WindowTexts texts)
             return Field(frame.Body, at, new Vector2(width - least, least), items, actions);
         }
 
+        if (!Open && ImGui.IsItemHovered() && frame.Body.Fault is { } fault)
+            ImGui.SetTooltip(fault.Message);
+
         var list = ImGui.GetWindowDrawList();
         var x = at.X + Side;
         var y = at.Y + ((least - ImGui.GetTextLineHeight()) / 2f);

@@ -118,7 +118,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         if (_replace is { } replace)
         {
             _replace = null;
-            return answer switch { ChangeAnswer.Discard => replace.Write(), ChangeAnswer.SaveAs => replace.Other(), _ => default };
+            var answered = answer switch { ChangeAnswer.Discard => replace.Write(), ChangeAnswer.SaveAs => replace.Other(), _ => default };
+            // A change of project that waits behind this question asks its own question after it.
+            Asking |= _waiting is not null && !_saveForChange;
+            return answered;
         }
 
         var waiting = _waiting;
@@ -332,6 +335,32 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     {
         (_replace, Asking) = (([.. files.Select(NameOf)], write, other), true);
         return default;
+    }
+
+    // The file of a drawing sheet. Write starts the export to the path; again keeps the export for the second dialog.
+    public FileOutcome ExportSheet(SheetFormat format, string chosen, Action<string> write, Action again)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        ArgumentNullException.ThrowIfNull(again);
+        var (filter, pattern) = SheetExports.Filter(format);
+        var path = WithExtension(chosen, "." + pattern);
+        if (path != chosen && File.Exists(path))
+            return AskReplace([path], Write, Other);
+        return Write();
+
+        FileOutcome Write()
+        {
+            write(path);
+            return default;
+        }
+
+        FileOutcome Other()
+        {
+            if (!dialogs.Save(filter, pattern, SheetExports.Purpose(format), path))
+                return BusyOutcome;
+            again();
+            return default;
+        }
     }
 
     // The part at the head of the list has its file. The next part asks for its own file.

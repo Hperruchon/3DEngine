@@ -232,6 +232,39 @@ public sealed class ProjectPathTests : IDisposable
         Assert.NotEqual("work", File.ReadAllText(file));
     }
 
+    // V262 for a drawing: "plan" typed beside a file "plan.pdf". A change of project that waits asks its own question after this one.
+    [Fact]
+    public async Task The_File_Of_A_Drawing_Asks_Too_And_A_Waiting_Change_Asks_After_It()
+    {
+        using var session = Started(Settings());
+        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
+        var dialogs = new Dialogs();
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
+        var (chosen, file, written, again) = (Path.Combine(_folder, "plan"), Path.Combine(_folder, "plan.pdf"), new List<string>(), 0);
+        void Export(string path) => projects.ExportSheet(SheetFormat.Pdf, path, written.Add, () => again++);
+
+        Export(chosen);
+        Assert.Equal([file], written);
+        File.WriteAllText(file, "work");
+        Export(file);
+        Assert.Equal((2, false), (written.Count, projects.Asking));
+
+        Export(chosen);
+        Assert.Equal((2, true), (written.Count, projects.Asking));
+        Assert.Equal(["plan.pdf"], projects.Replaces);
+        projects.Answer(ChangeAnswer.Cancel);
+        Export(chosen);
+        projects.Answer(ChangeAnswer.SaveAs);
+        Assert.Equal((2, 1, 1), (written.Count, again, dialogs.Asked.Count));
+
+        projects.Change(() => new FileOutcome("changed"));
+        Export(chosen);
+        projects.Answer(ChangeAnswer.Discard);
+        Assert.Equal((3, true, 0), (written.Count, projects.Asking, projects.Replaces.Count));
+        Assert.Equal("changed", projects.Answer(ChangeAnswer.Discard).Line);
+        Assert.False(projects.Asking);
+    }
+
     // Row B2.6: a phone gives a content address. A write of the first part that fails names each part with no file.
     [Fact]
     public async Task A_First_Part_That_Is_Not_Written_Is_Named()
