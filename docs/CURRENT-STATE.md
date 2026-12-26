@@ -1778,3 +1778,12 @@ Each flat face is now prepared one time for each body. A box test with normal nu
 exact test leaves out too, so no word changes. Measured on the PC: 4.4 s for one check, and 48 s in place of 100 s for the whole test.
 
 New tests: none, because the object files hold each word. New diagnostic codes: none. Open findings: none. The proof on GitHub comes with the next run of `main`.
+
+## v0.784 — The faces beside a given wheel count in the check of the stance (P0.526, TASK-1658)
+
+R-0703 is closed. `CheckStance` could say "good" for a machine with a body that goes into the floor beside its given ball or wheel. Each face that is not inside the ball or the wheel must
+now be more than 1 mm over the floor. If not, or if nobody knows the faces, the word is "not verified" and the line names the body. The machine can also rock onto these faces.
+The wheel of a file with more than one piece is always "not verified" (docs/limits.md). A crash of the reading of a shape is open as R-0704.
+Another agent reviewed the calculation and found no false "good" on a real machine. No agent read the corrections after it. Proofs, on Windows only.
+
+New tests: 11. New diagnostic codes: none. Open entries: R-0704. Open findings: none.

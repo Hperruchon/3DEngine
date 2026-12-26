@@ -1,7 +1,7 @@
 ---
 id: 1658
 title: The faces beside a given ball or wheel in the check of the stance
-status: Active
+status: Done
 phase: P0.526
 opened: 2026-12-26
 depends-on: [1648, 1652]
@@ -51,6 +51,10 @@ The faces beside a given ball or wheel count in `CheckStance`.
 - 2026-12-26: with the old rule, a machine on four wheels with one box 20 mm in the floor was "good". The new test shows it.
 - 2026-12-26: the review found no false "good" on a real machine. Corrected with a test each: a tread with a hole was always "not verified", and feet with an error could rock onto the faces.
 - 2026-12-26: a half ball under a leg has the same correction. It was tried by hand only, because its Subtract takes 4 s. The try found R-0704.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.784
 
 ## Method
 Mechanical: the heights and the diagonals of the test are calculated by hand.

@@ -157,6 +157,16 @@ Exit: a command on a sheet starts no check, and a new wall limit starts the wall
 The design is good, and the word is only true for the open place. No bad object becomes good.
 Exit: a function between the two sides of a joint is judged at the start of the joint, or the title says that a joint is open.
 
+### R-0704 · Two corners at one place in double stop the reading of a shape
+- class: debt
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Mechanics/Ground/SolidShape.cs` (`EdgeOf`), TASK-1658
+The exact kernel can give two corners that are one place in double: a ball joined to a cylinder does. The edge between them has no direction, and `SolidShape` throws. `CheckStance`
+reads the faces beside a wheel with no edge, so it does not throw. In `CheckMotion` this ball stops earlier with "not verified". Nobody knows if another body can throw there.
+Exit: `SolidShape` leaves out such an edge or gives a word for it, with a test.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
