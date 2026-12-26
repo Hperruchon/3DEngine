@@ -60,7 +60,7 @@ only it. They left with TASK-0683: ADR-0084, 0087, 0088, 0093, 0095, 0097, 0099,
 | `docs/CURRENT-STATE.md` | The ledger: what is built. The authority for "does X exist". |
 | `docs/INDEX.md` | This map. |
 | `docs/android-test-sheet.md` | The test of the owner on the phone. |
-| `docs/fr/` | In French, for the owner: the charter (it wins if the English text differs), the present stage, the choices, what the app can do. |
+| `docs/fr/` | In French, for the owner: the charter (it wins if the English text differs), the present stage, the choices, what the app can do, and the page of each stop with its pictures (`docs/fr/arret-boites-1.md`). |
 | `docs/design/` | The plan: `docs/design/README.md` says what to read; `docs/design/order.md` is the order of the rows. |
 | `docs/guides/` | The guides for an agent on the HTTP surface and for the runs of the owner. |
 | `docs/adr/` | The decisions, the *why*. Start at [adr/README.md](adr/README.md). |

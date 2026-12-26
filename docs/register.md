@@ -245,6 +245,16 @@ Exit: the runs on the floor have the high estimate of the air too, or `docs/limi
 The two jobs stopped at 20 minutes before their last test, so nothing proved these systems. Their limit is 30 minutes now. The tests are faster on the PC, but the time on GitHub is not measured.
 Exit: three complete runs of `main` need less than 15 minutes on each system, and the limit is 20 minutes again, or an ADR keeps 30 minutes.
 
+### R-0201 · Two good boxes of the stop get a wrong line
+- class: risk
+- opened: 2026-12-26
+- due: 2027-01-25
+- extended: no
+- refs: B5.9, TASK-1702, ADR-0618, `Design.Core/Queries/LidCatch.cs`, `Design.Core/Queries/CheckFitsQueryHandler.cs`
+1. The engine knows a catch only when the lid commands made it (ADR-0618, item 6). A drawn catch is a rigid bump: the good lid of `box-1-set-2` is « refusé » after 0.665 mm, and fault 1-E gives 0.665 in place of 82 mm. With the lid commands the two answers are right.
+2. `BodyTest.RoundNear` uses the facet depth of each outward round face of the other body, also a far one. In `hinge-box-set-2` the knuckle of radius 7.2 mm makes the gap of the bits « pas vérifié » beside its right answer 0.16 to 0.218 mm.
+Exit: the two causes are corrected and a new second set of the two boxes passes, or the owner accepts a written limit.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
