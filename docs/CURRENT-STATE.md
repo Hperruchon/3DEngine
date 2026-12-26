@@ -2275,3 +2275,11 @@ A person types the free length between the two clamps. The project does not keep
 Corrected (S5.15): after a move of the second part, a drag of a point in the window put its points on the first part.
 Local result on Windows, with pictures at 1440 x 900, 384 x 823 and 360 x 640. Not tried on the real phone.
 New tests: 4. New diagnostic codes: none. Open findings: none.
+
+## v0.837 — A rigid machine that slides on the floor can be "good" (S7.23, TASK-1692)
+
+`CheckMotion` says "good" for a machine that slides or lands, only when each friction, each bounce and each order of the shocks gives the same word (ADR-0849).
+The machine must be rigid: each joint is fixed, it has no spring and nobody holds it. The way of each corner of each body must stay in the gap.
+A machine that walks with its motors, and a held machine that presses on the floor, stay "it depends" (R-0711).
+The review found one false "good" of the line of the floor: the top of a high body moved more than the gap. It is corrected, its input is a test, and the second look is sound.
+Local result on Windows. New diagnostic codes: none. Open findings: none.
