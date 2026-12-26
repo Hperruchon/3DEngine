@@ -1,7 +1,7 @@
 ---
 id: 0833
 title: CheckWireMotion says if a wire is long enough, bends enough and stays free during the whole travel of a joint
-status: Active
+status: Done
 phase: S6.3
 opened: 2026-12-26
 depends-on: [1670]
@@ -65,7 +65,7 @@ A person knows if a wire between two parts of a joint is too short, bends too mu
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.833
 
 ## Method
 

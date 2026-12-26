@@ -2146,3 +2146,12 @@ No line of the window breaks inside a number now, or between a number and its un
 Proofs, on Windows only: case 35 in the kernel and in the test window at three sizes. Two agents that saw only the PDF wrote the 14 connections without a fault. The steps that are done stay on the device. Not tried on the real phone or on paper.
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
+
+## v0.833 — A wire through a joint: long enough, not bent too much, and free, for the whole travel (S6.3, TASK-0833)
+
+The query `CheckWireMotion` judges each section of a wire path between two clamps that one joint moves (ADR-0414).
+It gives the missing length, the largest bend and the bodies that the wire can touch, with the angles of the joint.
+It needs the free length of the wire. Without it, the word is "depends" at best. The life of the wire is always "unknown".
+Clamps out of one plane and a second joint that moves give "depends". Several joints in one section give "not verified".
+The review found no false "good". It found a locked joint that counted as a full turn, and it is corrected.
+Local result on Windows. The window comes with S6.4. New tests: 35. New diagnostic codes: none. Open findings: none.
