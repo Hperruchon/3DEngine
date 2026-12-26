@@ -22,6 +22,9 @@ internal sealed record GroundLook(
 {
     // What the look saw of the feet and of the shocks. Null: there was no run.
     public GroundWatch? Watch { get; init; }
+
+    // The motion of the middle run, for the window.
+    public FloorLog? Log { get; init; }
 }
 
 // ADR-0829 (row S7.19, TASK-1662; docs/design/sheets/sol-chocs-marche.md, sections 3, 5 and 6.8): one machine with its floor, for each of its runs. It does not change after its
@@ -157,7 +160,11 @@ internal sealed class GroundScene
     public ValueState StateOf(ValueState middle) => (ValueState)Math.Min((int)middle, (int)(pairs.Any(pair => pair.First == 0 && !IsKnown(pair.Bounce)) ? ValueState.Supposed : middle));
 
     // The middle of each value. A friction that nobody knows is marked, and a bounce that nobody knows gives no answer.
-    public GroundLook Middle(CancellationToken stop, Action<double> tell, int slice) => Look(StepOf(Middles, new(centres[1], new(1, 0, 0, 0)), middles), orders.End, stop, tell, slice);
+    public GroundLook Middle(CancellationToken stop, Action<double> tell, int slice) => Look(StepOf(Middles, new(centres[1], new(1, 0, 0, 0)), middles), orders.End, stop, tell, slice,
+        log: new(point, normal, [.. centres.Skip(1)], orders.End, [.. moved.Select(drive => (EffortOf(drive.Joint), drive.Motor!(new double[GroundDrive.Sides]).Line.Stall))]));
+
+    // Where a state has the effort of the motor of a joint: after the friction of this joint, and after the two efforts of each moving joint before it.
+    private int EffortOf(int joint) => 2 * machine.Joints.Take(joint).Count(other => other.Link.Kind != JointKind.Fixed) + 1;
 
     // One of the 60 runs: "refused" when a body falls, "good" when none does, and another word when the run does not say it.
     public Verdict Word(IReadOnlyList<double> numbers, CancellationToken stop, int slice)
@@ -474,7 +481,7 @@ internal sealed class GroundScene
     // The height of the lowest point of each body over the floor, in m.
     private double[] Heights(IReadOnlyList<BodyMotion> places) => [.. places.Skip(first).Select((body, index) => parts[index + 1].Shape.Lowest(body.Turn.Inverse() * normal) + normal.Dot(body.Position - point))];
 
-    private GroundLook Look(SolidStep step, double end, CancellationToken stop, Action<double>? tell, int slice, IReadOnlyList<double>? more = null, double? room = null)
+    private GroundLook Look(SolidStep step, double end, CancellationToken stop, Action<double>? tell, int slice, IReadOnlyList<double>? more = null, double? room = null, FloorLog? log = null)
     {
         var start = StartOf(step);
         BodyMotion[] atStart = [.. step.Bodies(start)[0].Skip(first)];
@@ -490,7 +497,7 @@ internal sealed class GroundScene
 
         var run = GroundRun.Of(step, start, end, Math.Min(shortest, end), [.. margins.Select((margin, at) => at > 0 && at < FirstSlip + bodies.Count ? room ?? margin : margin), .. more ?? []], Read, stop, tell, slice);
         var near = Near + 2 * largestStep;
-        return new(run, false, hasUnknown, [.. others.Where(other => other.Box is not { } box || swept.Any(own => IsNear(own, box, near))).Select(other => other.Id)], otherSide, last, step.Status, step.Unknown) { Watch = watch };
+        return new(run, false, hasUnknown, [.. others.Where(other => other.Box is not { } box || swept.Any(own => IsNear(own, box, near))).Select(other => other.Id)], otherSide, last, step.Status, step.Unknown) { Watch = watch, Log = log };
 
         void Read(GroundPiece piece, double[] all)
         {
@@ -505,7 +512,7 @@ internal sealed class GroundScene
             all[0] = Math.Max(all[0], MeasureCurve.Angle(up.Dot(normal), up.Cross(normal).Length()));
             all[1] = (after[0].Position - atStart[0].Position).Length();
 
-            var slips = new double[bodies.Count];
+            var (slips, closed) = (new double[bodies.Count], new List<(int Body, Vector3D Place)>());
             for (var at = 0; at < now.Contacts.Length; at++)
             {
                 var (contact, pair) = (now.Contacts[at], pairs[now.Names![at].Pair]);
@@ -521,10 +528,13 @@ internal sealed class GroundScene
                     all[margins.Length - 1] = 1;
                 else
                     otherSide |= heights[body] > Stands || bodies[body].Contact.Shape?.Radius is null && HeightAtStart(body, after[body], contact.Place) > OtherPlace;
-                if (contact.IsClosed)
-                    slips[body] = Math.Max(slips[body], (Along(before[body], contact.Place) + Along(after[body], contact.Place)) / 2);
+                if (!contact.IsClosed)
+                    continue;
+                closed.Add((body, contact.Place));
+                slips[body] = Math.Max(slips[body], (Along(before[body], contact.Place) + Along(after[body], contact.Place)) / 2);
             }
 
+            log?.Read(piece, isNew, before, after, closed, slips);
             for (var body = 0; body < bodies.Count; body++)
             {
                 all[FirstSlip + body] += slips[body] * time;

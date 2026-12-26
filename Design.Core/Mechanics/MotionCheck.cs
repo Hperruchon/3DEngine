@@ -49,6 +49,8 @@ internal sealed class MotionCheck
     public const string TooMuchSpring = "the spring gets more than its largest effort";
     public const string CannotCalculate = "the machine cannot be calculated: see the other lines";
 
+    public const string PartOfMotor = "part of the motor that the motion uses";
+
     // The usual spread of a motor whose sheet has no tolerance (docs/design/registry.md, section 11.3).
     private const double Spread = 0.1;
 
@@ -207,7 +209,7 @@ internal sealed class MotionCheck
         ResultLine AsSure(ResultLine line, string reason) => line.Verdict == Verdict.Good && follows != Verdict.Good ? line with { Verdict = follows, Reason = reason } : line;
 
         // The worst line is the first one. Lines with the same word keep their order.
-        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = [.. notCounted], SelfChecks = checks };
+        CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = [.. notCounted], SelfChecks = checks, OnFloor = ground?.Motion };
     }
 
     internal static ResultLine NotAlone(ResultLine line) => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line;
@@ -329,7 +331,7 @@ internal sealed class MotionCheck
                 if (sheet.Curve is null || topSpeed / size <= sheet.Curve.LastSpeed)
                     found.Add(new("effort that the weakest motor gives at the top speed", sheet.Line(-1, -1).At(topSpeed / size).Effort, unit));
                 if (load.Share is { } share && double.IsFinite(share))
-                    found.Add(new("part of the motor that the motion uses", share, "1"));
+                    found.Add(new(PartOfMotor, share, "1"));
                 // The blocked effort and the speed, or the effort that the motor gives with no end: the one that is nearer to its limit.
                 found.Add(new("instant of the worst moment", load.Share is { } of && of >= sheet.PartOfRated(load) ? load.Instants.Share!.Value : load.Instants.Highest, "s"));
                 if (onLeg is { } fromFloor)
