@@ -1,7 +1,7 @@
 ---
 id: 0695
 title: The tool « Caméra et lumière », with saved views
-status: Active
+status: Done
 phase: B7.13
 opened: 2026-12-26
 depends-on: [1675]
@@ -20,6 +20,7 @@ writes:
     - tasks/TASK-0695-the-tool-camera-and-light.md
     - testdata/projects/saved-views.*
   modify:
+    - Client.App.Tests/HistoryListTests.cs
     - Client.App.Tests/StartScreen.cs
     - Client.App/**
     - Client.Core/**
@@ -53,7 +54,11 @@ The person keeps views with a name, a lens and a light. They come back the same 
 ## Progress
 - 2026-12-26: the record, the three commands, the query, the lens, the light and the card (ADR-0317).
 - 2026-12-26: the kept project `saved-views`, and the empty lens or height in the event.
+- 2026-12-26: the review accepted ADR-0317 with two low findings, both corrected: a direction too short, and the limits in the ADR.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.829
 
 ## Method
 Pictures at 1280 x 800, 384 x 823 and 360 x 640: the far plane cut the floor in a view with no perspective, corrected.
-Self-review: read the diff of each file before the commit.
+Self-review: the complete window tests found a missing no-break space and a history sentence with no name; both corrected.

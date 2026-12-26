@@ -51,7 +51,7 @@ A person makes parts from files. The present print export gives an STL in the pl
 **Bad:**
 - The checks run again at each export, so a large project waits.
 - An STL file of a refused part can go to the printer when nobody reads its name.
-- The picture of each part is the work of B7.13.
+- The picture of each part is the work of B7.8.
 
 ## History
 

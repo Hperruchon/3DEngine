@@ -2202,3 +2202,12 @@ New tests: 41. New diagnostic codes: none. Open findings: none.
 - REP-9, REP-17 and REP-23 pass. An old project does not change: the new fields can be absent.
 - One review by another agent: five findings, all corrected. A second tap on the same face no longer leaves the card with "Pas vérifié".
 - Open: a round hole and the other sections. On a phone of 360 x 640 the card hides about half of the part.
+
+## v0.829 — The tool « Caméra et lumière », with views that the project keeps (B7.13, TASK-0695)
+
+The person keeps a view with a name, a lens in millimetres or no perspective, and a light with its force and its shadow. The view comes back the same after save and open, on a computer and on a phone.
+The agent does the same with `AddSavedView`, `SetSavedView`, `RemoveSavedView` and `GetSavedViews`. No check and no calculation reads a view, and a test holds it (ADR-0317).
+A lens counts on the short side of the picture. Thus a long part framed on the PC can go over the edge on an upright phone.
+Proofs, on Windows only: the kept project `saved-views`, pictures in three sizes, and one review of the saved form. It found a light too short for the window, now refused. Not tried on the real phone.
+ADR-0817 gave the picture of the sheet to B7.13. The row B7.8 does it, and the line is corrected.
+New tests: 7. New diagnostic codes: 3. Open findings: none.

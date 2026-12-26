@@ -38,7 +38,7 @@ public sealed class SavedViewCommandTests
             Lens with { Name = " " }, Lens with { Eye = Lens.Target }, Lens with { Eye = new(double.NaN, 0, 0) }, Lens with { Target = new(2e6, 0, 0) },
             Lens with { Up = new(0, 0, 0) }, Lens with { Up = new(0, 0, -1) }, Lens with { Up = new(1, 0, 1) }, above with { Up = new(0, 0, 1) },
             Lens with { Lens = null }, Lens with { Height = 80 }, Lens with { Lens = 9 }, Lens with { Lens = 501 }, above with { Height = 0 },
-            Lens with { LightDirection = new(0, 0, 0) }, Lens with { LightDirection = new(1, 0, 0) }, Lens with { LightForce = 1.1 }, Lens with { Shadow = -0.1 }, Lens with { Shadow = double.NaN },
+            Lens with { LightDirection = new(0, 0, 0) }, Lens with { LightDirection = new(0, 0, 1e-50) }, Lens with { Up = new(0, 0, 1e-50) }, Lens with { LightDirection = new(1, 0, 0) }, Lens with { LightForce = 1.1 }, Lens with { Shadow = -0.1 }, Lens with { Shadow = double.NaN },
         })
         {
             await Refused(new AddSavedViewCommand { View = wrong }, DiagnosticCodes.SavedViewInvalid);

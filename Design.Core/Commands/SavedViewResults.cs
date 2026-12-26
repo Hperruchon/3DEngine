@@ -11,6 +11,8 @@ internal static class SavedViewResults
 {
     // The distances that a view takes, in millimetres: the numbers of a picture still hold a tenth of a millimetre at the far end.
     private const double Farthest = 1_000_000, Nearest = 1;
+    // The shortest direction. The window draws with floats, and a shorter one becomes 0 there.
+    private const double ShortestDirection = 1e-3;
     private const double ShortestLens = 10, LongestLens = 500;
     // The part of a length that counts as nothing: a view that leans less than this shows no lean.
     private const double Flat = 1e-3;
@@ -109,7 +111,7 @@ internal static class SavedViewResults
         if (view.Height is { } height && !(height >= Nearest && height <= Farthest)) return $"The height of a picture is from {Nearest} to {Farthest} mm";
 
         var sun = Length(view.LightDirection.X, view.LightDirection.Y, view.LightDirection.Z);
-        if (sun == 0 || view.LightDirection.Z < LowestSun * sun) return $"The light comes from above: its height is at least {LowestSun} of its length";
+        if (sun < ShortestDirection || view.LightDirection.Z < LowestSun * sun) return $"The light comes from above: its height is at least {LowestSun} of its length, and its length is at least {ShortestDirection}";
         if (!(view.LightForce is >= 0 and <= 1 && view.Shadow is >= 0 and <= 1)) return "The force of the light and the softness of the shadow are from 0 to 1";
         return null;
     }
@@ -118,7 +120,7 @@ internal static class SavedViewResults
     private static bool Lean(double x, double y, double z, DatumAxis up)
     {
         var length = Length(up.X, up.Y, up.Z);
-        if (length == 0) return true;
+        if (length < ShortestDirection) return true;
         double upX = up.X / length, upY = up.Y / length, upZ = up.Z / length;
         if (Math.Sqrt(x * x + y * y) <= Flat) return Math.Abs(upZ) > Flat;
         var along = x * upX + y * upY + z * upZ;
