@@ -108,7 +108,7 @@ public sealed class DimensionLineTests
         using var _ = host;
         var faces = (await host.Session.Query<FacesInfo>(new GetFacesQuery { BodyId = body })).Result ?? throw new InvalidOperationException("No faces.");
         var values = await ValuesOf(host, body, faces);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         for (var frame = 0; frame < 2; frame++)
         {
             ui.Route([]);

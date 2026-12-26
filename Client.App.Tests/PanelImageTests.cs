@@ -15,8 +15,7 @@ namespace Client.App.Tests;
 // of a device with no window. The picture is compared by structure, with no reference picture:
 //
 // 1. Inside the panel, some pixels are bright: the glyphs of the text. ADR-0174 item 3 (TASK-0419): the panel is the structure
-//    view, with the ground of a window, so few of its pixels have the colour of the clear. From TASK-0304 to TASK-0419 the
-//    panel had no ground (ADR-0093 item 2), and most of its pixels had the colour of the clear.
+//    view, with the ground of a window, so few of its pixels have the colour of the clear.
 // 2. Outside the panel, the pixels have the colour of the clear.
 //
 // The validation layer checks the synchronization, and each message fails the test.
@@ -31,7 +30,7 @@ public class PanelImageTests
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         byte[] pixels;
@@ -104,7 +103,7 @@ public class PanelImageTests
         const uint PadWidth = 1280, PadHeight = 720;
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         var display = new Vector2(PadWidth, PadHeight);
@@ -122,13 +121,13 @@ public class PanelImageTests
 
             for (var frame = 0; frame < 3; frame++)
                 ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-            ui.OpenNew(WindowUi.NewBoxLabel);
+            ui.Commands.OpenNew(WindowCommands.NewBoxLabel);
 
             // A new window of Dear ImGui is hidden for its first frame.
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-            Assert.NotNull(ui.Pad);
+            Assert.NotNull(ui.Pieces.NumberPad.Pad);
             pad = ui.PanelRectangles[^1];
 
             pixels = target.Render((commandBuffer, framebuffer, extent) =>

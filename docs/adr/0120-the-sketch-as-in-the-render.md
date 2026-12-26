@@ -6,7 +6,7 @@ topic: Clients, sketch
 date: 2026-11-11
 supersedes: []
 superseded-by: []
-amends: ['0085', '0086', '0097', '0098']
+amends: ['0085', '0086', '0098']
 amended-by: []
 affects:
   - Client.App/HistorySteps.cs

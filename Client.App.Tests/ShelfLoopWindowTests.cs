@@ -83,7 +83,7 @@ public sealed class ShelfLoopWindowTests
             Desk = new HostedSession(surface.Host);
             Session = surface.Host.Session;
             Bodies = Own(new SessionBodies(Desk));
-            Ui = Own(new WindowUi(surface.Address, Document.Millimetre));
+            Ui = Own(new AppWindow(Document.Millimetre));
             Camera = new Camera { ZUp = true, YawDegrees = -60, PitchDegrees = 25, FarPlane = 20000f };
             Actions = new BodyActions(Session);
             Line = new MessageLine();
@@ -102,7 +102,7 @@ public sealed class ShelfLoopWindowTests
 
         public SessionBodies Bodies { get; }
 
-        public WindowUi Ui { get; }
+        public AppWindow Ui { get; }
 
         public Camera Camera { get; }
 

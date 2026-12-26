@@ -6,7 +6,7 @@ topic: Clients, rendering
 date: 2026-11-14
 supersedes: []
 superseded-by: []
-amends: ['0092', '0111', '0131']
+amends: ['0092', '0111']
 amended-by: ['0141', '0310']
 affects:
   - Client.App/Window/ProposalPanel.cs

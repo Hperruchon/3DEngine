@@ -13,11 +13,8 @@ namespace Client.App.Tests;
 // Dear ImGui spreads a press and a release of one frame over later frames, so a tap here is a
 // frame with the press, a frame with the release, and two frames with no sample.
 [Collection(DearImGui.Collection)]
-public class WindowUiTests
+public class AppWindowTests
 {
-    // ADR-0131 item 1 (phase R18k, TASK-0360): on this portrait display the panel shows with no selected body, and the rows of
-    // a selected body show under the part, with the ring of the body under them. Until TASK-0360 the panel kept the controls
-    // of the selected body on a portrait display.
     private static readonly Vector2 Display = new(720, 1280);
 
     private static readonly LiveBody[] Bodies =
@@ -27,13 +24,13 @@ public class WindowUiTests
         .. Enumerable.Range(1, 6).Select(i => new LiveBody(Guid.Parse($"cccccccc-0000-0000-0000-{i:D12}"), "Cone", null, true)),
     ];
 
-    private static IReadOnlyList<InputSample> Step(WindowUi ui, params InputSample[] frame) => StepWith(ui, null, frame);
+    private static IReadOnlyList<InputSample> Step(AppWindow ui, params InputSample[] frame) => StepWith(ui, null, frame);
 
     // One frame with this selection (ADR-0029 item 7).
-    private static IReadOnlyList<InputSample> StepWith(WindowUi ui, Guid? selection, params InputSample[] frame)
+    private static IReadOnlyList<InputSample> StepWith(AppWindow ui, Guid? selection, params InputSample[] frame)
         => StepOf(ui, Bodies, selection, frame);
 
-    private static IReadOnlyList<InputSample> StepOf(WindowUi ui, IReadOnlyList<LiveBody> bodies, Guid? selection, params InputSample[] frame)
+    private static IReadOnlyList<InputSample> StepOf(AppWindow ui, IReadOnlyList<LiveBody> bodies, Guid? selection, params InputSample[] frame)
     {
         var intents = ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection);
@@ -44,9 +41,9 @@ public class WindowUiTests
     private static LiveBody[] FirstHidden => [Bodies[0] with { Visible = false }, .. Bodies[1..]];
 
     // Three frames, so that the window has its layout and its rectangles.
-    private static WindowUi Opened()
+    private static AppWindow Opened()
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui);
         Step(ui);
         Step(ui);
@@ -57,13 +54,13 @@ public class WindowUiTests
         => new(kind, 1, kind == DeviceKind.Mouse ? 0UL : 3UL, at.X, at.Y, 1,
             kind == DeviceKind.Mouse ? PointerButtons.Left : PointerButtons.None, KeyModifiers.None, phase, 0);
 
-    private static (double X, double Y) Centre(WindowUi ui, string label)
+    private static (double X, double Y) Centre(AppWindow ui, string label)
     {
         var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, (double X, double Y) at, Guid? selection = null)
+    private static void Tap(AppWindow ui, DeviceKind kind, (double X, double Y) at, Guid? selection = null)
     {
         StepWith(ui, selection, Pointer(kind, at, PointerPhase.Down));
         StepWith(ui, selection, Pointer(kind, at, PointerPhase.Up));
@@ -84,7 +81,7 @@ public class WindowUiTests
         Assert.NotEmpty(Drag(ui, kind, outside).OfType<OrbitIntent>());
     }
 
-    private static List<Intent> Drag(WindowUi ui, DeviceKind kind, (double X, double Y) from)
+    private static List<Intent> Drag(AppWindow ui, DeviceKind kind, (double X, double Y) from)
     {
         var machine = new IntentMachine();
         var intents = new List<Intent>();
@@ -112,10 +109,8 @@ public class WindowUiTests
         Assert.Equal(Display, data.DisplaySize);
     }
 
-    // ADR-0037 item 6 (K0c, TASK-0109): a body whose last rebuild failed has the word "fault" in
-    // its row, and the selected body gives the reason; a body with no fault gives none. ADR-0131 item 1 (phase R18k,
-    // TASK-0360): the first row of the rows of the selected body gives "failed" and the code in red, and a pointer over it
-    // gives the reason. Until TASK-0360 the panel gave a line "Fault" on a portrait display.
+    // ADR-0037 item 6 (K0c, TASK-0109): a body whose last rebuild failed has the word "fault" in its row, and the
+    // selected body gives the reason; a body with no fault gives none.
     [Fact]
     public void A_Body_With_A_Fault_Shows_The_Word_And_The_Reason()
     {
@@ -124,24 +119,21 @@ public class WindowUiTests
 
         LiveBody[] faulty = [new(id, "Extrude", "Plate", true, fault)];
         LiveBody[] sound = [new(id, "Extrude", "Plate", true)];
-        using var withFault = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        using var withNone = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var withFault = new AppWindow(Design.Contracts.Document.Millimetre);
+        using var withNone = new AppWindow(Design.Contracts.Document.Millimetre);
         for (var frame = 0; frame < 2; frame++)
         {
             withFault.Frame(1f / 60f, Display, Vector2.One, faulty, id);
             withNone.Frame(1f / 60f, Display, Vector2.One, sound, id);
         }
 
-        Assert.NotNull(withFault.ItemRectangle(WindowUi.RowsTitleItem));
-        Assert.NotNull(withNone.ItemRectangle(WindowUi.RowsTitleItem));
-        Assert.Contains(withFault.RowTitle(faulty[0]).State, part => part.Red && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
-        Assert.DoesNotContain(withNone.RowTitle(sound[0]).State, part => part.Red || part.Text.StartsWith("failed", StringComparison.Ordinal));
+        Assert.NotNull(withFault.ItemRectangle(PartFold.TitleItem));
+        Assert.NotNull(withNone.ItemRectangle(PartFold.TitleItem));
+        Assert.Contains(withFault.Pieces.PartFold.State(faulty[0]), part => part.Colour == Theme.Wrong && part.Text.StartsWith("failed W-SKETCH", StringComparison.Ordinal));
+        Assert.Empty(withNone.Pieces.PartFold.State(sound[0]));
     }
 
-    // The controls of the selected body give a rename, a hide and a show all, and the panel
-    // changes nothing itself. ADR-0131 item 1 (phase R18k, TASK-0360): a tap on the first row of the rows opens the name
-    // field, and Hide and Show all are tools. Until TASK-0360 the panel gave
-    // the name field, Rename and Hide on a portrait display.
+    // The controls of the selected body give a rename, a hide and a show all, and the panel changes nothing itself.
     [Fact]
     public void The_Controls_Of_The_Selected_Body_Give_A_Rename_A_Hide_And_A_Show_All()
     {
@@ -151,8 +143,8 @@ public class WindowUiTests
         StepWith(ui, selected);
 
         Rename(ui, "Plate", selected);
-        ui.Run(Bodies, selected, WindowUi.HideLabel);
-        ui.Commands(FirstHidden, null).Single(command => command.Name == WindowUi.ShowAllLabel).Run();
+        ui.Run(Bodies, selected, WindowCommands.HideLabel);
+        ui.Commands.Of(FirstHidden, null).Single(command => command.Name == WindowCommands.ShowAllLabel).Run();
 
         Assert.Equal(
             [new RenameBodyAction(selected, "Plate"), new SetVisibleAction(selected, false), new ShowAllAction()],
@@ -160,11 +152,10 @@ public class WindowUiTests
         Assert.Empty(ui.TakeActions());
     }
 
-    // ADR-0099 item 2: a tap on the first row of the rows opens the name field; the text and Enter rename the body. The focus
-    // of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
-    private static void Rename(WindowUi ui, string text, Guid selection)
+    // The focus of ImGui takes the field in a frame after the request, and the field is active in the frame after that.
+    private static void Rename(AppWindow ui, string text, Guid selection)
     {
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), selection);
+        Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), selection);
         StepWith(ui, selection);
         if (text.Length > 0)
             StepWith(ui, selection, new TextSample(text, 0));
@@ -173,8 +164,7 @@ public class WindowUiTests
         StepWith(ui, selection);
     }
 
-    // ADR-0027 item 6 for the controls of ADR-0029 item 7. ADR-0131 item 1 (phase R18k, TASK-0360): with a selected body the first row of the rows
-    // is at least 44 pixels high.
+    // ADR-0027 item 6 for the controls of ADR-0029 item 7.
     [Fact]
     public void Each_Control_Of_The_Selection_Is_At_Least_44_Pixels_High()
     {
@@ -182,10 +172,10 @@ public class WindowUiTests
         var selected = Bodies[0].Id;
         StepWith(ui, selected);
         StepWith(ui, selected);
-        foreach (var (label, rectangle) in new[] { (WindowUi.RowsTitleItem, ui.ItemRectangle(WindowUi.RowsTitleItem)) })
+        foreach (var (label, rectangle) in new[] { (PartFold.TitleItem, ui.ItemRectangle(PartFold.TitleItem)) })
         {
             var shown = rectangle ?? throw new InvalidOperationException($"The window has no control {label}.");
-            Assert.True(shown.W - shown.Y >= WindowUi.MinimumControlHeight, $"{label} is {shown.W - shown.Y} pixels high.");
+            Assert.True(shown.W - shown.Y >= AppWindow.LeastHeight, $"{label} is {shown.W - shown.Y} pixels high.");
         }
     }
 
@@ -209,9 +199,9 @@ public class WindowUiTests
         var body = Bodies[0].Id;
         StepWith(ui, body);
         StepWith(ui, body);
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), body);
+        Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), body);
         StepWith(ui, body, new TextSample("a", 0));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RenameItem));
+        Assert.NotNull(ui.ItemRectangle(PartFold.RenameItem));
 
         Tap(ui, DeviceKind.Mouse, (360, 300), body);
         var key = new KeySample(InputKey.H, true, KeyModifiers.None, 0);
@@ -220,9 +210,8 @@ public class WindowUiTests
         Assert.Contains(key, intents);
     }
 
-    // Finding V26: a name typed for one body and a click on another body gives no rename of
-    // the second body with the typed name. ADR-0131 item 1 (phase R18k, TASK-0360): the name field is in the rows; the click
-    // on the scene closes it with no command. Until TASK-0360 the panel had the name field on a portrait display.
+    // Finding V26: a name typed for one body and a click on another body gives no rename of the second body with the
+    // typed name.
     [Fact]
     public void A_Name_Typed_For_One_Body_Does_Not_Rename_The_Body_That_A_Click_Selects()
     {
@@ -231,13 +220,13 @@ public class WindowUiTests
         var second = Bodies[1].Id;
         StepWith(ui, first);
         StepWith(ui, first);
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.RowsTitleItem), first);
+        Tap(ui, DeviceKind.Touch, Centre(ui, PartFold.TitleItem), first);
         StepWith(ui, first);
         StepWith(ui, first, new TextSample("X", 0));
         StepWith(ui, first);
 
         Tap(ui, DeviceKind.Mouse, (360, 300), first);
-        Assert.Null(ui.ItemRectangle(WindowUi.RenameItem));
+        Assert.Null(ui.ItemRectangle(PartFold.RenameItem));
         StepWith(ui, second);
         StepWith(ui, second);
         Rename(ui, string.Empty, second);

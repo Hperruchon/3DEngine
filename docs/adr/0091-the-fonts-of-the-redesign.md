@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0027', '0078']
-amended-by: ['0117', '0175', '0800']
+amended-by: ['0800']
 affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Values.cs

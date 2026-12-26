@@ -71,7 +71,7 @@ internal sealed class PartsList(WindowTexts texts)
         if (!_open)
             return;
         var (display, safe, small) = (state.Display, state.Safe, Theme.Small(state.Display));
-        var least = small || state.On.Contains("Touch rows") ? Theme.Finger : 30f;
+        var least = small ? Theme.Finger : 30f;
         var side = small ? Theme.Finger : 32f;
         var all = Parts(state);
         var filtered = all.Count >= FilterFrom;

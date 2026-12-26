@@ -27,6 +27,9 @@ The commit `be2cb798` (v0.712) holds five documents that left with ADR-0614: the
 plan, the table of the old numbers of the charter and the run sheet of the STL demonstration. Each file is
 `git show be2cb798:<path>`, for example `git show be2cb798:docs/roadmap.md`.
 
+The commit `794175c9` (v0.757) is the last one that holds the old window, the files of the class `WindowUi`, and the eleven decisions that governed
+only it. They left with TASK-0683: ADR-0084, 0087, 0088, 0093, 0095, 0097, 0099, 0117, 0131, 0175 and 0178.
+
 ## The folders
 
 | Path | Purpose |

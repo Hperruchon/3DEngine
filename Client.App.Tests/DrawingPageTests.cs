@@ -43,7 +43,7 @@ public sealed class DrawingPageTests : IDisposable
             Record = Host.Session.Read((document, _) => document.Sheets.Single()).GetAwaiter().GetResult();
             _sheet = Host.Session.Query<SheetInfo>(new GetSheetQuery { SheetId = Record.Id }).GetAwaiter().GetResult().Result!;
             Shown = sheet;
-            Ui = new WindowUi(string.Empty, Document.Millimetre, phone);
+            Ui = new AppWindow(Document.Millimetre, phone);
             Frames();
         }
 
@@ -53,7 +53,7 @@ public sealed class DrawingPageTests : IDisposable
 
         public SheetRecord Record { get; }
 
-        public WindowUi Ui { get; }
+        public AppWindow Ui { get; }
 
         public bool Shown { get; set; }
 

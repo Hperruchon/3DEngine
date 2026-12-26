@@ -243,7 +243,7 @@ internal sealed class OrderRun(ISessionHost host, BodyActions actions, SketchAct
         if (actions.Size(size.Feature) is not { } now)
             return WindowTexts.Say("order.changed");
         double At(string field) => field == size.Field ? value : now.Values[field];
-        if (now.Kind == WindowUi.CylinderKind)
+        if (now.Kind == PartSizes.Cylinder)
         {
             steps.Expect(command, StepTexts.CylinderSizeText(At("radius"), At("height")));
             return actions.SetCylinderSize(size.Feature, At("radius"), At("height"), command);

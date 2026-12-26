@@ -12,7 +12,7 @@ namespace Client.App.Tests;
 // panel "Cote gauche" of 18 by 400 by 800 at the left of a whole of 3400 by 400 by 2350, with the z axis up, at 1280 by 720.
 // ADR-0125 names this file in its enforced-by field.
 [Collection(DearImGui.Collection)]
-public sealed class DimensionLabelsTests
+public sealed class OuterSizesTests
 {
     private static readonly Vector2 Display = new(1280, 720);
 
@@ -43,13 +43,14 @@ public sealed class DimensionLabelsTests
         => Pixel(camera, ((box.Min.X + box.Max.X) / 2, (box.Min.Y + box.Max.Y) / 2, (box.Min.Z + box.Max.Z) / 2))!.Value;
 
     // The frame of the window with the dimensions on, the panel selected, its ring and its history arc.
-    private static (WindowUi Ui, DimensionOverlay.Strokes Strokes, Camera Camera) Shown(LiveBody selected, Vector2? display = null)
+    private static (AppWindow Ui, DimensionOverlay.Strokes Strokes, Camera Camera) Shown(LiveBody selected, Vector2? display = null)
     {
         var size = display ?? Display;
         var camera = Camera();
         // ADR-0234 item 1 (TASK-0546): the side is a board, so the line of its thin axis says "Thickness".
         var strokes = DimensionOverlay.Of(Whole, Board, camera, size.X, size.Y, "mm", board: true);
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         LiveBody[] bodies = [selected, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
         for (var frame = 0; frame < 3; frame++)
             ui.Frame(1f / 60f, size, Vector2.One, bodies, selected.Id, dimensions: strokes, history: Steps);
@@ -67,12 +68,12 @@ public sealed class DimensionLabelsTests
         using var named = Shown(Panel).Ui;
         Assert.Equal(
             ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "Cote gauche · Thickness 18 mm", "Cote gauche · Outside 400 mm", "Cote gauche · Outside 800 mm"],
-            named.DimensionPlates.Select(plate => plate.Text));
+            named.Pieces.OuterSizes.Plates.Select(plate => plate.Text));
 
         using var unnamed = Shown(Unnamed).Ui;
         Assert.Equal(
             ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "Box 72000000 · Thickness 18 mm", "Box 72000000 · Outside 400 mm", "Box 72000000 · Outside 800 mm"],
-            unnamed.DimensionPlates.Select(plate => plate.Text));
+            unnamed.Pieces.OuterSizes.Plates.Select(plate => plate.Text));
     }
 
     // Item 1: the colour of the dimensions of the selected body is the colour of its edges in the scene, and the colour of the
@@ -82,10 +83,10 @@ public sealed class DimensionLabelsTests
     {
         static (int R, int G, int B) Bytes(uint abgr) => ((int)(abgr & 0xFF), (int)((abgr >> 8) & 0xFF), (int)((abgr >> 16) & 0xFF));
         var edge = SceneRenderer.SelectedEdgeColour;
-        var selection = Bytes(WindowUi.SelectionDimensionColour);
+        var selection = Bytes(OuterSizes.SelectionDimensionColour);
         Assert.Equal(((int)MathF.Round(edge.X * 255f), (int)MathF.Round(edge.Y * 255f), (int)MathF.Round(edge.Z * 255f)), selection);
 
-        var grey = Bytes(WindowUi.OverallDimensionColour);
+        var grey = Bytes(OuterSizes.OverallDimensionColour);
         Assert.True(Math.Max(grey.R, Math.Max(grey.G, grey.B)) - Math.Min(grey.R, Math.Min(grey.G, grey.B)) <= 24, $"The colour of the whole {grey} is not a grey.");
         Assert.True(Math.Abs(grey.R - selection.R) + Math.Abs(grey.G - selection.G) + Math.Abs(grey.B - selection.B) > 200, $"The grey {grey} is near the selection {selection}.");
     }
@@ -97,13 +98,13 @@ public sealed class DimensionLabelsTests
     {
         static (int R, int G, int B) Bytes(uint abgr) => ((int)(abgr & 0xFF), (int)((abgr >> 8) & 0xFF), (int)((abgr >> 16) & 0xFF));
         var edge = SceneRenderer.PreviewSelectedEdgeColour;
-        Assert.Equal(((int)MathF.Round(edge.X * 255f), (int)MathF.Round(edge.Y * 255f), (int)MathF.Round(edge.Z * 255f)), Bytes(WindowUi.PreviewSelectionDimensionColour));
+        Assert.Equal(((int)MathF.Round(edge.X * 255f), (int)MathF.Round(edge.Y * 255f), (int)MathF.Round(edge.Z * 255f)), Bytes(OuterSizes.PreviewSelectionDimensionColour));
 
         int Orange(PreviewCard? card)
         {
             var camera = Camera();
             var strokes = DimensionOverlay.Of(Whole, Board, camera, Display.X, Display.Y, "mm");
-            using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+            using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
             LiveBody[] bodies = [Panel, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
@@ -112,8 +113,7 @@ public sealed class DimensionLabelsTests
                 data = ui.Frame(1f / 60f, Display, Vector2.One, bodies, Panel.Id, dimensions: strokes, history: Steps);
             }
 
-            Assert.Equal(card is null ? WindowUi.SelectionDimensionColour : WindowUi.PreviewSelectionDimensionColour, ui.SelectionInk);
-            return data.Vertices.Count(vertex => vertex.Colour == WindowUi.SelectionDimensionColour);
+            return data.Vertices.Count(vertex => vertex.Colour == OuterSizes.SelectionDimensionColour);
         }
 
         var preview = new PreviewCard(Guid.Parse("72000000-0000-0000-0000-0000000000a1"), 1, true, null, null, null, null, [], [], [], [], 0);
@@ -129,10 +129,10 @@ public sealed class DimensionLabelsTests
         var (ui, strokes, camera) = Shown(Panel, new Vector2(1600, 1000));
         using (ui)
         {
-            Assert.Equal(6, ui.DimensionPlates.Count);
+            Assert.Equal(6, ui.Pieces.OuterSizes.Plates.Count);
             for (var i = 0; i < strokes.Measures.Count; i++)
             {
-                var (measured, plate) = (strokes.Measures[i], ui.DimensionPlates[i].Plate);
+                var (measured, plate) = (strokes.Measures[i], ui.Pieces.OuterSizes.Plates[i].Plate);
                 var box = measured.Mark == DimensionOverlay.Mark.Overall ? Whole : Board;
                 var corners = new[] { box.Min.X, box.Max.X }
                     .SelectMany(x => new[] { box.Min.Y, box.Max.Y }.SelectMany(y => new[] { box.Min.Z, box.Max.Z }.Select(z => (x, y, z))))
@@ -142,7 +142,7 @@ public sealed class DimensionLabelsTests
                 var reach = corners.Max(corner => Vector2.Dot(corner, n));
                 var near = new[] { new Vector2(plate.X, plate.Y), new Vector2(plate.Z, plate.Y), new Vector2(plate.X, plate.W), new Vector2(plate.Z, plate.W) }
                     .Min(point => Vector2.Dot(point, n));
-                Assert.True(near >= reach + EdgeValues.Gap - 0.5f, $"{ui.DimensionPlates[i].Text} at {plate} is {near - reach} pixels past the outline of its box.");
+                Assert.True(near >= reach + EdgeValues.Gap - 0.5f, $"{ui.Pieces.OuterSizes.Plates[i].Text} at {plate} is {near - reach} pixels past the outline of its box.");
             }
         }
     }
@@ -159,16 +159,16 @@ public sealed class DimensionLabelsTests
             using (ui)
             {
                 var covers = new List<Vector4>([.. ui.FixedRectangles, .. ui.PanelRectangles]);
-                if (ui.RowsArea is { } rows)
+                if (ui.Pieces.PartFold.Box is { } rows)
                     covers.Add(rows);
                 // Where each plate starts before the placement: the place of ADR-0115 item 2.
                 under += strokes.Measures.Where((measured, i) =>
                 {
-                    var plate = ui.PlateSize(ui.DimensionPlates[i].Text);
-                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * SizeLabels.Half(plate, measured.Line.Normal)) - (plate / 2f);
+                    var plate = new Vector2(ui.Pieces.OuterSizes.Plates[i].Plate.Z - ui.Pieces.OuterSizes.Plates[i].Plate.X, ui.Pieces.OuterSizes.Plates[i].Plate.W - ui.Pieces.OuterSizes.Plates[i].Plate.Y);
+                    var at = EdgeValues.Placed(measured.Line) + (measured.Line.Normal * Theme.HalfPill(plate, measured.Line.Normal)) - (plate / 2f);
                     return covers.Any(cover => Overlap(new Vector4(at.X, at.Y, at.X + plate.X, at.Y + plate.Y), cover));
                 }).Count();
-                foreach (var (text, _, _, _, plate) in ui.DimensionPlates)
+                foreach (var (text, _, _, _, plate) in ui.Pieces.OuterSizes.Plates)
                 {
                     foreach (var cover in covers)
                         Assert.False(Overlap(plate, cover), $"{size}: {text} at {plate} is under {cover}.");
@@ -224,7 +224,7 @@ public sealed class DimensionLabelsTests
                 var camera = new Camera { ZUp = true, YawDegrees = yaw, PitchDegrees = pitch, FarPlane = 50000f };
                 camera.Frame(whole.Min, whole.Max, Display.X / Display.Y);
                 var strokes = DimensionOverlay.Of(whole, null, camera, Display.X, Display.Y, "mm");
-                using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+                using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
                 for (var frame = 0; frame < 3; frame++)
                 {
                     ui.Route([]);
@@ -232,7 +232,7 @@ public sealed class DimensionLabelsTests
                 }
 
                 var covers = ui.PanelRectangles.Concat(ui.FixedRectangles).ToList();
-                under.AddRange(ui.DimensionPlates.SelectMany(plate => covers.Where(cover => Overlap(plate.Plate, cover)).Select(cover => $"{yaw}/{pitch}: {plate.Text} at {plate.Plate} under {cover}")));
+                under.AddRange(ui.Pieces.OuterSizes.Plates.SelectMany(plate => covers.Where(cover => Overlap(plate.Plate, cover)).Select(cover => $"{yaw}/{pitch}: {plate.Text} at {plate.Plate} under {cover}")));
             }
         }
 

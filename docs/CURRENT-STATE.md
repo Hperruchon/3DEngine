@@ -1495,3 +1495,62 @@ Not done here: the changes of the friction, the place and the angle for each run
 the plan asks for: the owner adds it.
 
 New tests: 31. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.764 — The old window left, and an export asks before it replaces a file (B2.15, TASK-0683)
+
+No file `WindowUi*` is left. `Ui/AppWindow.cs` takes the input and holds the frame, `Ui/LibraryContext.cs` holds the fonts, and
+`Ui/WindowCommands.cs` gives the commands. New pieces hold the last functions: `NumberPad`, `SceneMarks`, `OuterSizes`, `LinePaper` and
+`PartFold`. TASK-0683 lists each function of the old window and its new place. Two switches left with no place: "Compact rows" and "Touch rows".
+
+The rows of values no longer cover the part on a phone. The sizes are on the part, and a small closed fold holds the name, the state and the
+sizes in words. Each text of the window comes from the language files.
+
+An export of STL, STEP or a drawing asks before it replaces a file that the person did not name: Replace, Choose another name, or Back.
+
+The eleven decisions that governed only the old window left. `docs/INDEX.md` gives the commit that holds them. The list of its known faults
+is deleted, and `WindowPiecesGateTests` judges the new head.
+
+The window sends 54 of the 123 commands. `docs/limits.md` gives the row of each other command, or says that only the agent and old projects use it.
+
+Another agent compared the two windows. Its medium finding is corrected: the export of a drawing asked nothing. Three low ones are corrected too:
+the reason of a fault under the pointer, the free part below an open fold on a phone, and two questions that meet. One stays as it was: a name that
+is typed and not applied goes with no word when the person presses elsewhere or a proposal arrives. The same is true for a number in an open pad.
+
+Proof B passes in tests: task 1 with a box that is cut out, the change of space, and the STL file of task 5, on PC and phone size. The two kept
+old projects with a picture, the lamp and the bookcase, open at both sizes.
+
+Not verified: a finger on a real phone, and Linux and macOS.
+
+New diagnostic codes: none. Open entries: none. Open findings: V262 is corrected.
+
+## v0.765 — A lid turns on a bought pin, and a pressed pin leaves along its axis (B5.8, TASK-1645)
+
+`CutForLid`, `CreateLid` and `SetLid` have the kind `hinge`: the knuckles, their holes and the rim of the box and of the lid, with a bought pin (`HingeShape.cs`, `LidPair.cs`, ADR-0620).
+
+- The good hinge box is complete, and its lid is free from 0 to 110 degrees.
+- `CheckAssemblyOrder` opens the hole of a pair with the function `press` to the size of its pin, when the tightening is in its range (`PressedPins.cs`). The pin then
+  leaves along its axis only. Each other move stays stopped.
+- The pin between two closed ends (2-F) is refused with the name of the pin, and the six faults of the sheet are refused.
+- The five sizes of a lid that slides are now optional in the saved step. An old lid opens with the same design and is saved with the same bytes. There is no new kind of record.
+
+What the app does not say: that the weight keeps the lid closed, or that the bits fall (B11.15). A pair near a round face stops `CheckFits` (R-0200). A pin with a head less than about 1 %
+larger than itself stays stuck, also when it can leave on the other side (`docs/limits.md`).
+
+The review found one false "complete": a head that is 0.5 % larger than its pin left through the hole. It is corrected, and the second look accepts the change.
+
+New tests: 30. New diagnostic codes: none. Open entries: R-0200. Open findings: none.
+
+## v0.766 — The third codebase review of 2026-12-26 is a record (P0.518, TASK-1649)
+
+`docs/reviews/2026-12-26-c-codebase-review.md` examines `8f4c46ff` (v0.764). No finding is critical or high. 8 medium and 16 low findings are open.
+
+- **Fixed:** E289 (v0.753 and v0.755), E295 and E300 to E303 (v0.756), V254 (v0.752) and V262 (v0.764).
+- **New:** V263, low. A typed name of a part that is not applied is lost with no word.
+- The old window left, and each of its commands has a place in the new one. No old project opens with another design.
+- S7.12 must correct E296 first. S5.10 must correct E294 first.
+- The register has 13 open entries, and its limit is 15.
+
+The app does not change.
+
+Not verified: nobody started the app or the phone, and each state is read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.

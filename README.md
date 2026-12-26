@@ -2,12 +2,12 @@
 
 [Français](#français) · [English](#english)
 
-![La fenêtre avec une pièce choisie : ses cotes à gauche, l'anneau d'outils à droite](docs/images/window.png)
+![La fenêtre avec une pièce choisie et ses cotes, les cinq espaces en haut et les outils en bas](docs/images/window.png)
 
 ## Français
 
 3DEngine est un outil de dessin 3D pour concevoir, vérifier et fabriquer de vrais objets, avec l'aide d'un agent. C'est un
-projet open source, en cours de travail. La fenêtre est en anglais pour l'instant.
+projet open source, en cours de travail. La fenêtre est en français ou en anglais.
 
 **À lire en premier**
 

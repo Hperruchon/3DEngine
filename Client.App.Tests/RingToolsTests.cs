@@ -21,7 +21,7 @@ public sealed class RingToolsTests
         new(SketchStep, "CreateSketch", "Plate on XY", "correct", null, HistoryTap.EditSketch, MadeFrom: true),
     ];
 
-    private static void Step(WindowUi ui, Vector2 display, LiveBody body, IReadOnlyList<HistoryStep>? history)
+    private static void Step(AppWindow ui, Vector2 display, LiveBody body, IReadOnlyList<HistoryStep>? history)
     {
         ui.Frame(1f / 60f, display, Vector2.One, [body], body.Id, null, history: history);
     }
@@ -30,11 +30,11 @@ public sealed class RingToolsTests
     [Fact]
     public void Edit_Sketch_Is_A_Command_For_A_Body_That_A_Sketch_Made()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Landscape, Box, [Made[0]]);
-        Assert.DoesNotContain(WindowUi.EditSketchLabel, ui.Commands([Box], Body).Select(command => command.Name));
+        Assert.DoesNotContain(WindowCommands.EditSketchLabel, ui.Commands.Of([Box], Body).Select(command => command.Name));
         Step(ui, Landscape, Extrude, Made);
-        var edit = Assert.Single(ui.Commands([Extrude], Body), command => command.Name == WindowUi.EditSketchLabel);
+        var edit = Assert.Single(ui.Commands.Of([Extrude], Body), command => command.Name == WindowCommands.EditSketchLabel);
         ui.TakeActions();
         edit.Run();
         Assert.Equal([new EditSketchAction(SketchStep)], ui.TakeActions());

@@ -12,18 +12,15 @@ using Vortice.Vulkan;
 
 namespace Client.App.Tests;
 
-// ADR-0093 (the redesign, slice j, TASK-0304): the scene of the render "mix" of the designer brief at 1440 x 900, the size
-// at which the owner judges each slice of the redesign: a bracket of 60 x 40 x 10, selected, framed as the button Frame
-// does, with its ring and its values. The picture is kept for the owner, beside the render.
-// Phase R16q (TASK-0325): the sketch has the name "Plate", and the history arc of the bracket shows at the lower left of its
-// ring: "Bracket", then "Plate on XY".
-// Phase R16r (TASK-0326): a second picture holds one open proposal of an agent, "Widen the bracket to 75 mm", with one
-// command SetSketchConstraintValue on the distance of 60 of the sketch: the amber arc above the ring, with Reject and Accept.
-// Phase R16s (TASK-0327): a third picture holds the sketch "Plate" active, as a tap on its step of the history arc makes it:
-// under its body, with its rows at the left, its ring, and a chip on each of its two lengths.
-// Phase R16t (TASK-0334): a fourth picture holds the proposal of the second picture with the proposed value of its command,
-// as the host gives it: the chip of the width shows "60.000 → 75.000 mm" as a pending chip, and the line of the arc names the value,
-// "Plate · C1 : 60 → 75 mm"; the chip has three decimals (ADR-0115 item 1, TASK-0340), and the line keeps its form.
+// The picture is kept for the owner, beside the render. Phase R16q (TASK-0325): the sketch has the name "Plate", and the
+// history arc of the bracket shows at the lower left of its ring: "Bracket", then "Plate on XY". Phase R16r (TASK-0326):
+// a second picture holds one open proposal of an agent, "Widen the bracket to 75 mm", with one command
+// SetSketchConstraintValue on the distance of 60 of the sketch: the amber arc above the ring, with Reject and Accept.
+// Phase R16s (TASK-0327): a third picture holds the sketch "Plate" active, as a tap on its step of the history arc makes
+// it: under its body, with its rows at the left, its ring, and a chip on each of its two lengths. Phase R16t (TASK-0334):
+// a fourth picture holds the proposal of the second picture with the proposed value of its command, as the host gives it:
+// the chip of the width shows "60.000 → 75.000 mm" as a pending chip, and the line of the arc names the value, "Plate ·
+// C1 : 60 → 75 mm"; the chip has three decimals (ADR-0115 item 1, TASK-0340), and the line keeps its form.
 [Collection(DearImGui.Collection)]
 public class MixImageTests
 {
@@ -121,7 +118,7 @@ public class MixImageTests
         var info = (await host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = sketch })).Result!;
         var features = (await host.Session.Query<FeaturesInfo>(new GetFeaturesQuery())).Result;
 
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var scene = SessionScene.Create();
         var camera = scene.Cameras[0];
         var display = new Vector2(frameWidth, frameHeight);
@@ -142,7 +139,7 @@ public class MixImageTests
             camera.Frame(bounds.Min, bounds.Max, (float)frameWidth / frameHeight);
             if (flat is { } view)
                 camera.ShowFlat(view);
-            ui.ShowView(camera.Flat);
+            ui.Commands.View = camera.Flat;
             renderer.Update(scene, camera, (float)frameWidth / frameHeight);
 
             var extent = renderer.BoxOf(body) ?? throw new InvalidOperationException("The body has no mesh.");
@@ -216,7 +213,7 @@ public class MixImageTests
             Assert.All(sketchValues, value => Assert.NotNull(ui.ItemRectangle(value.Key)));
             Assert.All(values, value => Assert.Null(ui.ItemRectangle(value.Key)));
             // ADR-0120 (TASK-0347): the label of the plate, its caption and the row "Makes".
-            foreach (var item in new[] { WindowUi.PlateLabelItem, WindowUi.PlateCaptionItem, SketchControls.MakesItem })
+            foreach (var item in new[] { SceneMarks.PlateLabelItem, SceneMarks.PlateCaptionItem, SketchControls.MakesItem })
                 Assert.NotNull(ui.ItemRectangle(item));
         }
 
@@ -230,7 +227,7 @@ public class MixImageTests
             if (pending)
             {
                 // TASK-0334: the chip of the width is pending with the change, and the line names the value.
-                Assert.Contains((EdgeValues.ConstraintKey(width), "60.000 → 75.000 mm", true), ui.Pieces.SizeLabels.Shown);
+                Assert.Contains((EdgeValues.ConstraintKey(width), "60.000 → 75.000 mm", true), ui.Pieces.SizeLabels.Shown());
                 Assert.Equal("Plate · C1 : 60 → 75 mm", ui.Pieces.ProposalPanel.Shown[ProposalPanel.LineItem(0)]);
 
                 // ADR-0135 item 4 (phase R18o, TASK-0368): on a portrait display the chip of the width lies on no window and
@@ -239,7 +236,7 @@ public class MixImageTests
                 {
                     static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
                     Assert.DoesNotContain(ui.PanelRectangles, panel => Meets(chip, panel));
-                    Assert.False(ui.RowsArea is { } rows && Meets(chip, rows), $"The chip {chip} lies on the rows {ui.RowsArea}.");
+                    Assert.False(ui.Pieces.PartFold.Box is { } rows && Meets(chip, rows), $"The chip {chip} lies on the rows {ui.Pieces.PartFold.Box}.");
                 }
             }
             else

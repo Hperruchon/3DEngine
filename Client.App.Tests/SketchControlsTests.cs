@@ -120,12 +120,12 @@ public sealed class SketchControlsTests
     {
         using var screen = new StartScreen(phone);
         OnPlate(screen);
-        screen.Ui.OpenNextPointPad(chainOpen: false);
+        screen.Ui.Pieces.NumberPad.OpenNextPoint(chainOpen: false);
         screen.Frames(2);
-        Assert.NotNull(screen.Ui.Pad);
+        Assert.NotNull(screen.Ui.Pieces.NumberPad.Pad);
         Assert.Null(screen.Actions.Undo());
         screen.Frames(4);
-        Assert.Equal((null, null, null), (screen.Sketch.Active, screen.Ui.Pad, screen.Ui.Pieces.SketchControls.Box));
+        Assert.Equal((null, null, null), (screen.Sketch.Active, screen.Ui.Pieces.NumberPad.Pad, screen.Ui.Pieces.SketchControls.Box));
         Assert.Null(screen.Ui.ItemRectangle(SpaceBar.ToolItem("finish")));
         Assert.NotNull(screen.Ui.ItemRectangle(SpaceBar.MoreItem));
     }
@@ -245,7 +245,7 @@ public sealed class SketchControlsTests
         }
 
         screen.Frames(4);
-        Assert.Equal((SketchToolKind.Line, WindowTexts.Say("tool.next-point")), (screen.Sketch.Tool.Kind, screen.Ui.Pad?.Title));
+        Assert.Equal((SketchToolKind.Line, WindowTexts.Say("tool.next-point")), (screen.Sketch.Tool.Kind, screen.Ui.Pieces.NumberPad.Pad?.Title));
     }
 
     [VulkanImageFact]

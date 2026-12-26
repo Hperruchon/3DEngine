@@ -94,7 +94,7 @@ public sealed class ProjectPathTests : IDisposable
         using var session = Started(Settings());
         var host = new HostedSession(session.Host);
         Assert.Null(host.FileName);
-        using (var ui = new WindowUi(string.Empty, Document.Millimetre))
+        using (var ui = new AppWindow(Document.Millimetre))
         await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
         var dialogs = new Dialogs();
         var projects = new ProjectFiles(host, session.Document, dialogs);
@@ -193,6 +193,76 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal(2, files.Length);
         Assert.All(files, part => Assert.Equal(84 + (12 * 50), new FileInfo(part).Length));
         Assert.StartsWith("STL files saved", outcome.Line);
+    }
+
+    // V262: the dialog of the system does not know the files of the parts, nor a name with no extension, so the window asks before it
+    // writes over them. No answer writes nothing, and each answer has its result.
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    public async Task An_Export_Asks_Before_It_Replaces_A_File_That_The_Person_Did_Not_Name(int parts, bool step)
+    {
+        var purpose = step ? DialogPurpose.ExportStep : DialogPurpose.ExportStl;
+        using var session = Started(Settings(Path.Combine(Projects, "EntryHallShelf.3de")));
+        for (var i = 0; i < parts; i++)
+            await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 + i });
+        var dialogs = new Dialogs();
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
+        var exported = Path.Combine(_folder, "export");
+        Assert.NotNull(projects.Take(exported, null, purpose).Line);
+        var file = Directory.GetFiles(_folder, "export*").Order().First();
+        Assert.False(projects.Asking);
+        File.WriteAllText(file, "work");
+
+        foreach (var answer in new[] { ChangeAnswer.Cancel, ChangeAnswer.SaveAs })
+        {
+            Assert.Equal(default, projects.Take(exported, null, purpose));
+            Assert.True(projects.Asking);
+            Assert.Contains(Path.GetFileName(file), projects.Replaces);
+            var before = dialogs.Asked.Count;
+            Assert.Equal(default, projects.Answer(answer));
+            Assert.Equal((false, 0), (projects.Asking, projects.Replaces.Count));
+            Assert.Equal(answer == ChangeAnswer.SaveAs ? 1 : 0, dialogs.Asked.Count - before);
+            Assert.Equal("work", File.ReadAllText(file));
+        }
+
+        projects.Take(exported, null, purpose);
+        Assert.Null(projects.Answer(ChangeAnswer.Discard).Refusal);
+        Assert.NotEqual("work", File.ReadAllText(file));
+    }
+
+    // V262 for a drawing: "plan" typed beside a file "plan.pdf". A change of project that waits asks its own question after this one.
+    [Fact]
+    public async Task The_File_Of_A_Drawing_Asks_Too_And_A_Waiting_Change_Asks_After_It()
+    {
+        using var session = Started(Settings());
+        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
+        var dialogs = new Dialogs();
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
+        var (chosen, file, written, again) = (Path.Combine(_folder, "plan"), Path.Combine(_folder, "plan.pdf"), new List<string>(), 0);
+        void Export(string path) => projects.ExportSheet(SheetFormat.Pdf, path, written.Add, () => again++);
+
+        Export(chosen);
+        Assert.Equal([file], written);
+        File.WriteAllText(file, "work");
+        Export(file);
+        Assert.Equal((2, false), (written.Count, projects.Asking));
+
+        Export(chosen);
+        Assert.Equal((2, true), (written.Count, projects.Asking));
+        Assert.Equal(["plan.pdf"], projects.Replaces);
+        projects.Answer(ChangeAnswer.Cancel);
+        Export(chosen);
+        projects.Answer(ChangeAnswer.SaveAs);
+        Assert.Equal((2, 1, 1), (written.Count, again, dialogs.Asked.Count));
+
+        projects.Change(() => new FileOutcome("changed"));
+        Export(chosen);
+        projects.Answer(ChangeAnswer.Discard);
+        Assert.Equal((3, true, 0), (written.Count, projects.Asking, projects.Replaces.Count));
+        Assert.Equal("changed", projects.Answer(ChangeAnswer.Discard).Line);
+        Assert.False(projects.Asking);
     }
 
     // Row B2.6: a phone gives a content address. A write of the first part that fails names each part with no file.
@@ -421,7 +491,7 @@ public sealed class ProjectPathTests : IDisposable
     [Fact]
     public void A_Host_With_No_Files_Shows_No_Project_On_The_Home_Screen()
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.StartSheet.Show([], projects: false);
         for (var frame = 0; frame < 2; frame++)
         {
@@ -442,7 +512,7 @@ public sealed class ProjectPathTests : IDisposable
     [Fact]
     public void The_Command_Line_And_The_Question_Give_Their_Actions()
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.FileMessages.Ask(true);
         for (var frame = 0; frame < 2; frame++)
         {
@@ -450,12 +520,12 @@ public sealed class ProjectPathTests : IDisposable
             ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, new DocumentLine(null, null));
         }
 
-        var names = ui.Commands([], null).Select(command => command.Name).ToList();
-        Assert.Contains(WindowUi.OpenProjectLabel, names);
-        Assert.Contains(WindowUi.SaveAsLabel, names);
-        Assert.Contains(WindowUi.ExportStlLabel, names);
-        Assert.Contains(WindowUi.ExportStepLabel, names);
-        Assert.Contains(WindowUi.ImportStlLabel, names);
+        var names = ui.Commands.Of([], null).Select(command => command.Name).ToList();
+        Assert.Contains(WindowCommands.OpenProjectLabel, names);
+        Assert.Contains(WindowCommands.SaveAsLabel, names);
+        Assert.Contains(WindowCommands.ExportStlLabel, names);
+        Assert.Contains(WindowCommands.ExportStepLabel, names);
+        Assert.Contains(WindowCommands.ImportStlLabel, names);
 
         var discard = ui.ItemRectangle(FileMessages.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
         var (x, y) = ((discard.X + discard.Z) / 2, (discard.Y + discard.W) / 2);

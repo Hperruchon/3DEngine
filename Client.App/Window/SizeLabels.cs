@@ -15,17 +15,12 @@ internal sealed class SizeLabels(WindowTexts texts)
     // The smallest side of the touch zone of a label on a computer. The caller gives the side of a phone.
     public const float Least = 44f;
 
-    // The padding of the text in a pill, the length of an extension line past the dimension line, and its gap to the edge.
-    public static readonly Vector2 Padding = new(10f, 5f);
-    public const float Past = 6f, Gap = 4f;
-
     // The step of the search of a free place, and how far it goes from the part and along the edge.
     private const float Step = 12f;
     private const int StepsOut = 12, StepsAlong = 16;
 
     private List<(EdgeValues.Value Value, Vector4 Zone, Vector4 Pill)> _labels = [];
     private HashSet<string> _proposed = new(StringComparer.Ordinal);
-    private List<(string Key, Vector2 From, Vector2 To, Vector4 Pill)> _lines = [];
 
     // The key of the size whose pad is open.
     public string? Pending { get; set; }
@@ -41,11 +36,8 @@ internal sealed class SizeLabels(WindowTexts texts)
     // The touch zones of the last frame.
     public IReadOnlyList<Vector4> Places => [.. _labels.Select(label => label.Zone)];
 
-    // The key, the text and the pending style of each label, for a test.
-    internal IReadOnlyList<(string Key, string Text, bool Pending)> Shown => [.. _labels.Select(label => (label.Value.Key, label.Value.Text, IsPending(label.Value.Key)))];
-
     // The dimension line and the drawn pill of each size with an edge, for a test: the two ends of the line, or the point and the pill of a radius.
-    internal IReadOnlyList<(string Key, Vector2 From, Vector2 To, Vector4 Pill)> Lines => _lines;
+    internal List<(string Key, Vector2 From, Vector2 To, Vector4 Pill)> Lines { get; private set; } = [];
 
     // The text of the name of a value of the scene, in the language file.
     public static string ValueKey(string name) => name switch
@@ -59,24 +51,8 @@ internal sealed class SizeLabels(WindowTexts texts)
         _ => "value.value",
     };
 
-    // The name of a value in the rows of the details. A label with no text in the language file is a name of the drawing, as "L1".
-    public string RowName(EdgeValues.Value value) => value.Label switch
-    {
-        "Reference" => texts.Get("value.reference"),
-        "Value" => texts.Get("value.value"),
-        var label => ValueKey(label) is var key && key != "value.value" ? texts.Get(key) : label,
-    };
-
-    // The word of a key of the pad: a figure or a sign is its own word.
-    public string KeyWord(string key) => key switch
-    {
-        "Apply" => texts.Get("pad.apply"),
-        "Cancel" => texts.Get("pad.cancel"),
-        "Clear" => texts.Get("pad.clear"),
-        "Delete" => texts.Get("pad.delete"),
-        "Next" => texts.Get("pad.next"),
-        _ => key,
-    };
+    // The name of a value in the rows of the details.
+    public string RowName(EdgeValues.Value value) => texts.Get(value.Label == "Reference" ? "value.reference" : ValueKey(value.Label));
 
     // The pad of a size. A number that the person typed starts it, else the size now.
     public void Use(EdgeValues.Value value, string? typed, bool sketching, string unit, ICollection<WindowAction> actions)
@@ -119,7 +95,7 @@ internal sealed class SizeLabels(WindowTexts texts)
     // Draws the labels on the background list, and opens the pad of the size that the person pressed.
     public void Draw(SizeFrame frame, IDictionary<string, Vector4> items, ICollection<WindowAction> actions)
     {
-        (_labels, _lines, _proposed) = ([], [], new(StringComparer.Ordinal));
+        (_labels, Lines, _proposed) = ([], [], new(StringComparer.Ordinal));
         if (!frame.Pad)
             Pending = null;
         // No label over the pad of another tool.
@@ -153,7 +129,7 @@ internal sealed class SizeLabels(WindowTexts texts)
             Use(pressed, null, frame.Sketching, frame.Unit, actions);
     }
 
-    private bool IsPending(string key) => key == Pending || _proposed.Contains(key);
+    internal bool IsPending(string key) => key == Pending || _proposed.Contains(key);
 
     // A value has the font of a value, JetBrains Mono.
     private static Vector2 TextSize(SizeFrame frame, string text)
@@ -164,14 +140,11 @@ internal sealed class SizeLabels(WindowTexts texts)
         return size;
     }
 
-    // The half of the extent of a pill along a unit direction.
-    public static float Half(Vector2 pill, Vector2 direction) => ((Math.Abs(direction.X) * pill.X) + (Math.Abs(direction.Y) * pill.Y)) / 2f;
-
     // The first free place of a label: on its dimension line, then farther from the part, then along its edge. Each of them is outside the
     // part. When the room has none, the label goes to the free place nearest to its own.
     private void Add(SizeFrame frame, EdgeValues.Value value)
     {
-        var pill = TextSize(frame, value.Text) + (Padding * 2f);
+        var pill = TextSize(frame, value.Text) + (Theme.PillPadding * 2f);
         var size = Vector2.Max(pill, new(frame.Least));
         Vector4 Box(Vector2 middle) => new(middle.X - (size.X / 2f), middle.Y - (size.Y / 2f), middle.X + (size.X / 2f), middle.Y + (size.Y / 2f));
         var taken = frame.Covers.Concat(_labels.Select(label => label.Zone)).ToList();
@@ -181,7 +154,7 @@ internal sealed class SizeLabels(WindowTexts texts)
         Vector4? place = null;
         if (value.Line is { } line)
         {
-            var start = EdgeValues.Placed(line) + (line.Normal * Half(pill, line.Normal));
+            var start = EdgeValues.Placed(line) + (line.Normal * Theme.HalfPill(pill, line.Normal));
             var along = new Vector2(-line.Normal.Y, line.Normal.X);
             for (var side = 0; side <= 2 * StepsAlong && place is null; side++)
             {
@@ -248,13 +221,13 @@ internal sealed class SizeLabels(WindowTexts texts)
             var (from, to) = (line.A + (line.Normal * shift), line.B + (line.Normal * shift));
             if (line.Leader)
             {
-                list.AddLine(line.A + (line.Normal * Gap), middle, ink, 1f);
+                list.AddLine(line.A + (line.Normal * Theme.LineGap), middle, ink, 1f);
                 (from, to) = (line.A, middle);
             }
             else
             {
-                list.AddLine(line.A + (line.Normal * Gap), from + (line.Normal * Past), ink, 1f);
-                list.AddLine(line.B + (line.Normal * Gap), to + (line.Normal * Past), ink, 1f);
+                list.AddLine(line.A + (line.Normal * Theme.LineGap), from + (line.Normal * Theme.LinePast), ink, 1f);
+                list.AddLine(line.B + (line.Normal * Theme.LineGap), to + (line.Normal * Theme.LinePast), ink, 1f);
                 list.AddLine(from, to, ink, 1f);
                 // A label beside its edge keeps its line.
                 var nearest = Vector2.DistanceSquared(middle, from) < Vector2.DistanceSquared(middle, to) ? from : to;
@@ -262,7 +235,7 @@ internal sealed class SizeLabels(WindowTexts texts)
                     list.AddLine(nearest, middle, ink, 1f);
             }
 
-            _lines.Add((value.Key, from, to, new Vector4(min.X, min.Y, max.X, max.Y)));
+            Lines.Add((value.Key, from, to, new Vector4(min.X, min.Y, max.X, max.Y)));
         }
 
         list.AddRectFilled(min, max, Theme.Plate(0.85f), round);

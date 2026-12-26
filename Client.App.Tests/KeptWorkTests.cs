@@ -12,20 +12,20 @@ public sealed class KeptWorkTests
 {
     internal static readonly Vector2 Phone = new(384, 823);
 
-    internal static WindowUi Window(string language)
+    internal static AppWindow Window(string language)
     {
-        WindowUi? ui = null;
-        TestLanguage.In(language, () => ui = new WindowUi(string.Empty, Document.Millimetre, phone: true));
+        AppWindow? ui = null;
+        TestLanguage.In(language, () => ui = new AppWindow(Document.Millimetre, phone: true));
         return ui!;
     }
 
-    internal static UiDrawData Step(WindowUi ui, params InputSample[] frame)
+    internal static UiDrawData Step(AppWindow ui, params InputSample[] frame)
     {
         ui.Route(frame);
         return ui.Frame(1f / 60f, Phone, Vector2.One, [], null, new DocumentLine(null, null));
     }
 
-    internal static void Tap(WindowUi ui, Vector4 box)
+    internal static void Tap(AppWindow ui, Vector4 box)
     {
         var (x, y) = ((box.X + box.Z) / 2, (box.Y + box.W) / 2);
         Step(ui, new PointerSample(DeviceKind.Touch, 1, 3, x, y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
@@ -34,7 +34,7 @@ public sealed class KeptWorkTests
         Step(ui);
     }
 
-    private static IEnumerable<KeyValuePair<string, Vector4>> Drawn(WindowUi ui) => ui.ItemRectangles.Where(item => item.Key.StartsWith(nameof(KeptWork), StringComparison.Ordinal));
+    private static IEnumerable<KeyValuePair<string, Vector4>> Drawn(AppWindow ui) => ui.ItemRectangles.Where(item => item.Key.StartsWith(nameof(KeptWork), StringComparison.Ordinal));
 
     [Fact]
     public void A_Touch_Opens_The_Work_And_A_Delete_Asks_First()

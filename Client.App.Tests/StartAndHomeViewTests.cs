@@ -13,13 +13,13 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class StartAndHomeViewTests
 {
-    private static void Step(WindowUi ui, Vector2 display, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, [], null, null);
     }
 
-    private static void Tap(WindowUi ui, Vector2 display, string item)
+    private static void Tap(AppWindow ui, Vector2 display, string item)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
         var (x, y) = ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
@@ -35,7 +35,7 @@ public sealed class StartAndHomeViewTests
     public void The_Control_Of_The_Home_Screen_Is_Start()
     {
         var portrait = new Vector2(390, 844);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, portrait);
         Step(ui, portrait);
         Assert.NotNull(ui.ItemRectangle(TopBar.BackItem));
@@ -45,10 +45,10 @@ public sealed class StartAndHomeViewTests
         Tap(ui, portrait, TopBar.BackItem);
         Assert.Equal([new HomeAction()], ui.TakeActions());
 
-        var commands = ui.Commands([], null);
+        var commands = ui.Commands.Of([], null);
         Assert.DoesNotContain(commands, command => command.Name == "Home");
         commands.Single(command => command.Name == TopBar.BackItem).Run();
-        commands.Single(command => command.Name == WindowUi.HomeViewCommand).Run();
+        commands.Single(command => command.Name == WindowCommands.HomeViewCommand).Run();
         Assert.Equal([new HomeAction(), new HomeViewAction()], ui.TakeActions());
     }
 
@@ -58,7 +58,7 @@ public sealed class StartAndHomeViewTests
     public void The_Home_Screen_Of_Start_Goes_Back_To_The_Document()
     {
         var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.StartSheet.Empty = true;
         ui.Pieces.StartSheet.Show(["bracket"], projects: true);
         Step(ui, display);
@@ -85,7 +85,7 @@ public sealed class StartAndHomeViewTests
     {
         var display = new Vector2(390, 844);
         var files = new PhoneFiles();
-        using (var first = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
+        using (var first = new AppWindow(Document.Millimetre))
         {
             first.Pieces.StartSheet.Empty = true;
             SessionScreen.ShowStartHome(first, files);
@@ -94,7 +94,7 @@ public sealed class StartAndHomeViewTests
             Assert.Null(first.ItemRectangle(StartSheet.BackItem));
         }
 
-        using var again = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var again = new AppWindow(Document.Millimetre);
         SessionScreen.ShowStartHome(again, files);
         Step(again, display);
         Step(again, display);

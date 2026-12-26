@@ -23,7 +23,7 @@ affects:
   - Client.Desktop/HostedSession.cs
   - Client.Vulkan/EdgeLines.cs
   - Client.App.Tests/HiddenBodiesTests.cs
-  - Client.App.Tests/DimensionLabelsTests.cs
+  - Client.App.Tests/OuterSizesTests.cs
   - Client.App.Tests/FixedStatusTests.cs
   - Client.App.Tests/FixedStatusImageTests.cs
   - Client.App.Tests/BodyEdgesImageTests.cs

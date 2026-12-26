@@ -127,7 +127,7 @@ public sealed class GroupRowTests
     {
         using var scene = await Built();
         var (joints, groups) = await Records(scene.Host.Session);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.PartsList.Restore(true);
         ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(joints, scene.Live, groups));
         for (var i = 0; i < 3; i++)

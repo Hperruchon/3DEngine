@@ -124,6 +124,14 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             .Select(item => (Item: item, Lid: ids.IndexOf(item.LidId), Box: ids.IndexOf(item.BoxId)))
             .Where(item => unitOf[item.Lid] != unitOf[item.Box]).ToList();
 
+        // ADR-0620 (row B5.8, TASK-1645): for a pin with the function "press", the body with the hole at the size of the pin, for the moves along the axis of the hole.
+        var pressed = PressedPins.Of(document, id => ids.IndexOf(id) is >= 0 and var at ? parts[at].Solid : null, ct)
+            .ToDictionary(item => (Hole: ids.IndexOf(item.Key.Hole), Pin: ids.IndexOf(item.Key.Pin), item.Key.Axis), item => Part.Of(item.Key.Hole, item.Value));
+
+        // The two solids for a move of the body a at the body q along an axis.
+        (Part A, Part Q) Pair(int a, int q, int axis)
+            => (pressed.GetValueOrDefault((a, q, axis)) ?? parts[a], pressed.GetValueOrDefault((q, a, axis)) ?? parts[q]);
+
         // Item 7 of it: the bodies that go with the body at an index, through the groups of the query and through the fixed joints, also of a body that is not in the query.
         HashSet<Guid> Together(int index)
         {
@@ -153,7 +161,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         {
             for (var q = a + 1; q < parts.Count; q++)
             {
-                if (unitOf[a] == unitOf[q] || catches.Exists(item => item.Lid == a || item.Lid == q) || !Directions.Any(direction => Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null))
+                if (unitOf[a] == unitOf[q] || catches.Exists(item => item.Lid == a || item.Lid == q) || pressed.Keys.Any(key => (key.Hole, key.Pin) == (a, q) || (key.Hole, key.Pin) == (q, a)) || !Directions.Any(direction => Reach(parts[a], parts[q], direction.Axis, direction.Sign) is not null))
                     continue;
                 foreach (var (p, o) in new[] { (a, q), (q, a) })
                 {
@@ -217,7 +225,8 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 return [a == lid ? (full, parts[q]) : (parts[a], full)];
             }
 
-            return null;
+            var pair = Pair(a, q, Directions[d].Axis);
+            return pair == (parts[a], parts[q]) ? null : [pair];
         }
 
         (Rational? Distance, bool Within) StopOf(int a, int q, int d)
@@ -311,9 +320,10 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             next ??= free.FirstOrDefault();
             bool Pinched(int u, int d) => PinchedSlide.IsPinched([.. units[u].SelectMany(a => bodies.Where(q => unitOf[q] != u).SelectMany(q =>
             {
-                if (!contacts.TryGetValue((a, q, d), out var known))
-                    contacts[(a, q, d)] = known = PinchedSlide.Contacts(parts[a].Solid, parts[q].Solid, Directions[d].Axis, Directions[d].Sign, ct);
-                return known;
+                if (contacts.TryGetValue((a, q, d), out var known))
+                    return known;
+                var (one, other) = Pair(a, q, Directions[d].Axis);
+                return contacts[(a, q, d)] = PinchedSlide.Contacts(one.Solid, other.Solid, Directions[d].Axis, Directions[d].Sign, ct);
             }))]);
 
             if (next is not { } step)

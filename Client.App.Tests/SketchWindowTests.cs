@@ -12,7 +12,7 @@ namespace Client.App.Tests;
 // no GPU: the controls of each state, the buttons that fit a selection, the pads that start with
 // the current value, and a tap and a click that give the same actions.
 [Collection(DearImGui.Collection)]
-public sealed class SketchWindowUiTests
+public sealed class SketchWindowTests
 {
     private static readonly Vector2 Display = new(1280, 720);
 
@@ -34,28 +34,28 @@ public sealed class SketchWindowUiTests
 
     private static SketchPanel Panel(params Guid[] selection) => new([Sketch], Sketch, SketchToolKind.Select, false, selection, null);
 
-    private static void Step(WindowUi ui, SketchPanel? panel, params InputSample[] frame)
+    private static void Step(AppWindow ui, SketchPanel? panel, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, null, panel);
     }
 
-    private static WindowUi Opened(SketchPanel? panel)
+    private static AppWindow Opened(SketchPanel? panel)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui, panel);
         Step(ui, panel);
         Step(ui, panel);
         return ui;
     }
 
-    private static (double X, double Y) Centre(WindowUi ui, string item)
+    private static (double X, double Y) Centre(AppWindow ui, string item)
     {
         var rectangle = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The user interface has no control {item}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, string item, SketchPanel? panel)
+    private static void Tap(AppWindow ui, DeviceKind kind, string item, SketchPanel? panel)
     {
         var at = Centre(ui, item);
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
@@ -126,14 +126,14 @@ public sealed class SketchWindowUiTests
         foreach (var control in new[] { SketchControls.Item("C1"), SpaceBar.ToolItem("line"), SpaceBar.ToolItem("constraint"), SpaceBar.ToolItem("extrude"), SpaceBar.ToolItem("finish") })
         {
             var rectangle = line.ItemRectangle(control);
-            Assert.True(rectangle is { } r && r.W - r.Y >= WindowUi.MinimumControlHeight - 0.5f, $"The control {control} is absent or lower than 44 pixels.");
+            Assert.True(rectangle is { } r && r.W - r.Y >= AppWindow.LeastHeight - 0.5f, $"The control {control} is absent or lower than 44 pixels.");
         }
 
         foreach (var item in new[] { "O", "P1", "P2", "L1" })
             Assert.Null(line.ItemRectangle(SketchControls.Item(item)));
         string[] contour = ["End line", "Close contour"];
-        Assert.Equal(contour, line.Commands([], null).Select(command => command.Name).Intersect(contour));
-        Assert.Empty(select.Commands([], null).Select(command => command.Name).Intersect(contour));
+        Assert.Equal(contour, line.Commands.Of([], null).Select(command => command.Name).Intersect(contour));
+        Assert.Empty(select.Commands.Of([], null).Select(command => command.Name).Intersect(contour));
     }
 
     // ADR-0034 item 8: the buttons of the kinds that fit the selection, and nothing else.
@@ -184,9 +184,9 @@ public sealed class SketchWindowUiTests
         using var ui = Opened(panel);
         Tap(ui, DeviceKind.Touch, SketchControls.Item("Distance"), panel);
 
-        var pad = Assert.IsType<Core.Numeric.NumericPad>(ui.Pad);
+        var pad = Assert.IsType<Core.Numeric.NumericPad>(ui.Pieces.NumberPad.Pad);
         Assert.Equal("3", Assert.Single(pad.Fields).Text);
-        Tap(ui, DeviceKind.Touch, WindowUi.PadItem("Apply"), panel);
+        Tap(ui, DeviceKind.Touch, NumberPad.Item("Apply"), panel);
 
         var distance = Assert.IsType<AddConstraintAction>(Assert.Single(ui.TakeActions()));
         Assert.Equal("distance", distance.Kind);
@@ -255,9 +255,9 @@ public sealed class SketchWindowUiTests
         using var ui = Opened(panel);
         Tap(ui, DeviceKind.Touch, SketchControls.Item("Angle"), panel);
 
-        Assert.Equal(SketchControls.AngleUnit, ui.Pad!.Unit);
-        Assert.Equal("-90", Assert.Single(ui.Pad.Fields).Text);
-        Tap(ui, DeviceKind.Touch, WindowUi.PadItem("Apply"), panel);
+        Assert.Equal(SketchControls.AngleUnit, ui.Pieces.NumberPad.Pad!.Unit);
+        Assert.Equal("-90", Assert.Single(ui.Pieces.NumberPad.Pad.Fields).Text);
+        Tap(ui, DeviceKind.Touch, NumberPad.Item("Apply"), panel);
 
         var angle = Assert.IsType<AddConstraintAction>(Assert.Single(ui.TakeActions()));
         Assert.Equal("angle", angle.Kind);
@@ -314,8 +314,8 @@ public sealed class SketchWindowUiTests
         var panel = CurvePanel(Ring);
         using var ui = Opened(panel);
         Tap(ui, DeviceKind.Touch, SketchControls.Item("Radius"), panel);
-        Assert.Equal("2.5", Assert.Single(ui.Pad!.Fields).Text);
-        Tap(ui, DeviceKind.Touch, WindowUi.PadItem("Apply"), panel);
+        Assert.Equal("2.5", Assert.Single(ui.Pieces.NumberPad.Pad!.Fields).Text);
+        Tap(ui, DeviceKind.Touch, NumberPad.Item("Apply"), panel);
         var radius = Assert.IsType<AddConstraintAction>(Assert.Single(ui.TakeActions()));
         Assert.Equal("radius", radius.Kind);
         Assert.Equal([Ring], radius.Items);
@@ -356,10 +356,10 @@ public sealed class SketchWindowUiTests
         using var ui = Opened(panel);
         Tap(ui, DeviceKind.Mouse, SketchControls.Item(SketchControls.ValueLabel), panel);
 
-        Assert.Equal(SketchControls.AngleUnit, ui.Pad!.Unit);
-        Assert.Equal("90", Assert.Single(ui.Pad.Fields).Text);
+        Assert.Equal(SketchControls.AngleUnit, ui.Pieces.NumberPad.Pad!.Unit);
+        Assert.Equal("90", Assert.Single(ui.Pieces.NumberPad.Pad.Fields).Text);
         foreach (var key in new[] { "Clear", "4", "5", "Apply" })
-            Tap(ui, DeviceKind.Mouse, WindowUi.PadItem(key), panel);
+            Tap(ui, DeviceKind.Mouse, NumberPad.Item(key), panel);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
         Assert.Equal(SketchControls.CosineAndSine(45), set.Values);
 
@@ -377,8 +377,8 @@ public sealed class SketchWindowUiTests
         var fixedPanel = Panel(Fix);
         using var value = Opened(fixedPanel);
         Tap(value, DeviceKind.Mouse, SketchControls.Item(SketchControls.ValueLabel), fixedPanel);
-        Assert.Equal(["3", "4"], value.Pad!.Fields.Select(field => field.Text));
-        Tap(value, DeviceKind.Mouse, WindowUi.PadItem("Apply"), fixedPanel);
+        Assert.Equal(["3", "4"], value.Pieces.NumberPad.Pad!.Fields.Select(field => field.Text));
+        Tap(value, DeviceKind.Mouse, NumberPad.Item("Apply"), fixedPanel);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(value.TakeActions()));
         Assert.Equal(Fix, set.Constraint);
         Assert.Equal([3.0, 4.0], set.Values);
@@ -386,7 +386,7 @@ public sealed class SketchWindowUiTests
         var pointPanel = Panel(B);
         using var move = Opened(pointPanel);
         Tap(move, DeviceKind.Mouse, SketchControls.Item(SketchControls.MovePointLabel), pointPanel);
-        Assert.Equal(["3", "10"], move.Pad!.Fields.Select(field => field.Text));
+        Assert.Equal(["3", "10"], move.Pieces.NumberPad.Pad!.Fields.Select(field => field.Text));
     }
 
     // ADR-0036 item 9 (Q4 A): Extrude opens a pad of one field, distance, with the text 10, and its
@@ -400,15 +400,14 @@ public sealed class SketchWindowUiTests
         using var ui = Opened(panel);
         BarHand.Tool(ui, Space.Draw, "extrude", samples => Step(ui, panel, samples), kind);
 
-        var field = Assert.Single(ui.Pad!.Fields);
+        var field = Assert.Single(ui.Pieces.NumberPad.Pad!.Fields);
         Assert.Equal(("Distance", "10"), (field.Name, field.Text));
-        Tap(ui, kind, WindowUi.PadItem("Apply"), panel);
+        Tap(ui, kind, NumberPad.Item("Apply"), panel);
         Assert.Equal(10.0, Assert.IsType<ExtrudeAction>(Assert.Single(ui.TakeActions())).Distance);
     }
 
-    // ADR-0034 item 7: Next point opens a pad of x and y with no chain, and of dx and dy with a
-    // chain; a pad of the sketch does not cover the window of the sketch. ADR-0097 (TASK-0308): the rows of the active sketch
-    // take the place of the panel at the left, so the panel does not show and the pad opens to the right of the rows.
+    // ADR-0034 item 7: Next point opens a pad of x and y with no chain, and of dx and dy with a chain; a pad of the
+    // sketch does not cover the window of the sketch.
     [Fact]
     public void Next_Point_Opens_A_Pad_Beside_The_Window_Of_The_Sketch()
     {
@@ -417,15 +416,15 @@ public sealed class SketchWindowUiTests
         BarHand.Tool(ui, Space.Draw, "next-point", samples => Step(ui, panel, samples), DeviceKind.Touch);
         Step(ui, panel);
 
-        Assert.Equal(["x", "y"], ui.Pad!.Fields.Select(field => field.Name));
+        Assert.Equal(["x", "y"], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
         Assert.Equal(2, ui.PanelRectangles.Count);
         var (sketchWindow, padWindow) = (ui.PanelRectangles[0], ui.PanelRectangles[1]);
         Assert.Equal(16f, sketchWindow.X);
         Assert.True(padWindow.X >= sketchWindow.Z, $"The pad starts at {padWindow.X}, and the window of the sketch ends at {sketchWindow.Z}.");
 
-        ui.EndPad(null);
-        ui.OpenNextPointPad(chainOpen: true);
-        Assert.Equal(["dx", "dy"], ui.Pad!.Fields.Select(field => field.Name));
+        ui.Pieces.NumberPad.End(null);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: true);
+        Assert.Equal(["dx", "dy"], ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name));
     }
 
     // V32 of the second codebase review of 2026-10-28: a pad of a sketch that names a selection
@@ -436,18 +435,18 @@ public sealed class SketchWindowUiTests
         var both = Panel(A, B);
         using var ui = Opened(both);
         Tap(ui, DeviceKind.Touch, SketchControls.Item("Distance"), both);
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
 
         Step(ui, Panel(A, B));
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Step(ui, Panel(A));
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
 
         // The pad of the next point has the scope of the chain and not of the selection, so a
         // change of the selection with the tool Line keeps it (V40, TASK-0106).
-        ui.OpenNextPointPad(chainOpen: false);
+        ui.Pieces.NumberPad.OpenNextPoint(chainOpen: false);
         Step(ui, new SketchPanel([Sketch], Sketch, SketchToolKind.Line, false, [B], null));
         Step(ui, new SketchPanel([Sketch], Sketch, SketchToolKind.Line, false, [], null));
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
     }
 }

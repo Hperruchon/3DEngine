@@ -16,7 +16,7 @@ namespace Design.Tests.Objects;
 public sealed class ObjectFileTests
 {
     private static readonly string[] Names = ["box-1", "hinge-box"];
-    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops, HookOverlap, WayOut, NoWayToBend, TurnFree, TurnContact, FarCorner, FrontPass];
+    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops, HookOverlap, WayOut, NoWayToBend, TurnFree, TurnContact, FarCorner, FrontPass, Balance, OnTable, Holds, Tips];
 
     // Row B5.2: the two places where a slide stops. CheckTravel finds each one to 0.001 mm, also when the sheet has more digits.
     private const string HookTouches = "way before a hook touches";
@@ -33,6 +33,22 @@ public sealed class ObjectFileTests
     private const string TurnContact = "contact";
     private const string FarCorner = "farthest corner of a bit from the axis";
     private const string FrontPass = "nearest pass at the front wall";
+
+    // Row B5.8: the numbers of the weight of the hinge box. A later row says the word.
+    private const string Balance = "balance of the lid";
+    private const string OnTable = "touches the table with no limit";
+    private const string Holds = "moment that holds it";
+    private const string Tips = "moment that tips it";
+    private const double BitGrams = 6.73;
+    private const double Filling = 0.25;
+
+    // Row B5.8: the smallest bought part of each function: the part, the step that gives its size, and the size.
+    private static readonly Dictionary<string, (string Part, string Step, string Shape, double Size)> Smallest = new()
+    {
+        ["bit in its pocket"] = ("bits", "six sides", "hexagon", 6.292),
+        ["pin in the lid"] = ("pin", "pin", "rod", 2.986),
+        ["pin in the base"] = ("pin", "pin", "rod", 2.986),
+    };
 
     // Row B5.6: the lines of the catch.
     private const string CatchLines = "catch, ";
@@ -64,8 +80,7 @@ public sealed class ObjectFileTests
 
         await Compare(file, said, ObjectFile.Read(name).GetProperty("answers"), Later(name));
         Assert.Equal(Good(name), said.Lines);
-        // The order alone refuses a good file today, the hinge box: its lines name the overlap that a later row judges.
-        Assert.DoesNotContain(said.Lines, line => !line.StartsWith("order | fail |", StringComparison.Ordinal) && (line.Contains("| fail |", StringComparison.Ordinal) || line.Contains("| refused |", StringComparison.Ordinal)));
+        Assert.DoesNotContain(said.Lines, line => line.Contains("| fail |", StringComparison.Ordinal) || line.Contains("| refused |", StringComparison.Ordinal));
     }
 
     // A fault has the lines of its good file in each check that runs for it, less "gone", and the lines of today.json that are its own. The gaps of all the
@@ -118,15 +133,12 @@ public sealed class ObjectFileTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
-    // An answer is compared today, or it waits for a row. It is never in the two, and never in none. The sizes of a bought part are an answer apart: the
-    // program knows only the drawn size. The order of a good object waits or is compared: the program does not know yet that a pressed part is good.
+    // An answer is compared today, or it waits for a row. It is never in the two, and never in none.
     private static IEnumerable<string> Unknown(string file, JsonElement answers, JsonElement later)
     {
-        var names = answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!)
-            .Concat(answers.EnumerateArray().Where(answer => answer.TryGetProperty("bought", out _)).Select(answer => answer.GetProperty("name").GetString() + ", sizes of the bought part")).ToList();
+        var names = answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!).ToList();
         var waits = later.EnumerateObject().Select(answer => answer.Name).ToList();
-        var refused = answers.EnumerateArray().Any(answer => answer.GetProperty("name").GetString() == "order" && answer.GetProperty("verdict").GetString() == "refused");
-        return names.Where(answer => (refused || answer != "order") && waits.Contains(answer) == (IsMeasured(answer) || (refused && answer == "order"))).Select(answer => $"{file}: the answer \"{answer}\" is compared and waits, or none of the two")
+        return names.Where(answer => waits.Contains(answer) == IsMeasured(answer)).Select(answer => $"{file}: the answer \"{answer}\" is compared and waits, or none of the two")
             .Concat(waits.Except(names).Select(answer => $"{file}: no answer has the name \"{answer}\""));
     }
 
@@ -267,6 +279,27 @@ public sealed class ObjectFileTests
                     }
 
                     break;
+                case Balance:
+                    var (back, up, _) = await Centre(file, "lid");
+                    Near(value.GetDouble(), Math.Atan2(back, up) * 180 / Math.PI);
+                    break;
+                case OnTable:
+                    // The lid turns away from the base. A corner starts at an angle from the vertical through the axis, and it is on the table at a height of zero.
+                    var axis = await Axis(file);
+                    Near(value.GetDouble(), (await file.Objects.Solid(file.Body("lid"))).Polygons.SelectMany(piece => piece.Vertices)
+                        .Select(corner => (Y: corner.Y.ToDouble() - axis.Y, Z: corner.Z.ToDouble() - axis.Z)).Where(corner => Math.Sqrt((corner.Y * corner.Y) + (corner.Z * corner.Z)) > axis.Z)
+                        .Min(corner => Math.Acos(-axis.Z / Math.Sqrt((corner.Y * corner.Y) + (corner.Z * corner.Z))) - Math.Atan2(corner.Y, corner.Z)) * 180 / Math.PI);
+                    break;
+                case Holds:
+                    // About the lower back edge of the base, at y 36: the ten bits, and the base with the least filling.
+                    var (fromAxis, _, base2) = await Centre(file, "base");
+                    var edge = (await Axis(file)).Y - 36;
+                    Near(value.GetDouble(), (10 * BitGrams * (36 - 18)) + (base2 * Filling * (fromAxis - edge)));
+                    break;
+                case Tips:
+                    var (y, z, grams) = await Centre(file, "lid");
+                    Near(value.GetDouble(), grams * ((await Axis(file)).Y - 36 + Math.Sqrt((y * y) + (z * z))));
+                    break;
                 default:
                     var lines = said.Fits[of].ToList();
                     Assert.NotEmpty(lines);
@@ -286,6 +319,24 @@ public sealed class ObjectFileTests
                     break;
             }
         }
+
+        // The smallest bought part comes last: it is one more body in the place of the drawn one.
+        foreach (var answer in answers.EnumerateArray().Where(answer => answer.TryGetProperty("bought", out _)))
+        {
+            var (of, tightening) = (answer.GetProperty("name").GetString()!.Split(": ")[0], answer.GetProperty("name").GetString()!.EndsWith("tightening", StringComparison.Ordinal));
+            var (part, step, shape, size) = Smallest[of];
+            var small = (await file.WithSize(of, part, step, shape, size)).TotalGap!.Value;
+            var least = answer.GetProperty("bought").EnumerateArray().Select(end => end.GetDouble()).ToList();
+            Assert.Equal(tightening ? -least[0] : least[1], small, 1e-9);
+        }
+    }
+
+    // The centre of the mass of a part, from the axis of the hinge: how far to the front, how far up, and the mass in grams when it is printed full.
+    private static async Task<(double Front, double Up, double Grams)> Centre(ObjectFile file, string part)
+    {
+        var axis = await Axis(file);
+        var mass = await file.Objects.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = file.Body(part) });
+        return (axis.Y - mass.Centre.Y, mass.Centre.Z - axis.Z, mass.Volume * 1.24e-3);
     }
 
     // The box and the lid on the printer of the library, each on its floor. The two answers about the print share the sheet.
@@ -382,7 +433,7 @@ public sealed class ObjectFileTests
             StrengthCheckId = await file.Objects.Made(new AddStrengthCheckCommand { CheckName = "Catch", Kind = "catch", BodyId = file.Body("lid"), OtherBodyId = file.Body("box") }, "strengthCheckId"),
         });
 
-    private static bool IsMeasured(string answer) => answer is Sag or Plate || answer.StartsWith(CatchLines, StringComparison.Ordinal) || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
+    private static bool IsMeasured(string answer) => answer is "order" or Sag or Plate || answer.StartsWith(CatchLines, StringComparison.Ordinal) || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
 
     private static string CheckOf(string answer) => answer switch
     {

@@ -52,11 +52,11 @@ public class AffectsCitationGateTests
             ("Design.Core/Export/StepExport.cs", "// ADR-0083 item 4"),
             ("Design.Core/Queries/GetFacesQueryHandler.cs", "// ADR-0077 item 6"),
             ("Design.Tests/Import/StlImportTests.cs", "// ADR-0083 item 3"),
-            ("Client.Vulkan/Shaders/ui.frag", "// ADR-0099 item 1"),
+            ("Client.Vulkan/Shaders/ui.frag", "// ADR-9999 item 1"),
         ];
 
         Assert.Equal(
-            ["Design.Core/Export/StepExport.cs cites ADR-0083, whose affects field does not match it", "Client.Vulkan/Shaders/ui.frag cites ADR-0099, which has no file"],
+            ["Design.Core/Export/StepExport.cs cites ADR-0083, whose affects field does not match it", "Client.Vulkan/Shaders/ui.frag cites ADR-9999, which has no file"],
             Offences(files, adrs));
     }
 

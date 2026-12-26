@@ -129,7 +129,8 @@ public sealed class FreeSizeTests
             new(EdgeValues.ConstraintKey(width), "60.000 mm", new Vector2(700, 600), 60, plate, sketch, width, "Width"),
             new(EdgeValues.FreeKey(line), "20.000 mm", new Vector2(900, 400), 20, plate, sketch, null, "Not fixed", Free: true),
         ];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
+        ui.Pieces.PartFold.Open = true;
         void Frame(params InputSample[] samples)
         {
             ui.Route(samples);
@@ -140,8 +141,8 @@ public sealed class FreeSizeTests
         Frame();
         ui.TakeActions();
 
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RowItem(values[0].Key)));
-        Assert.Null(ui.ItemRectangle(WindowUi.RowItem(values[1].Key)));
+        Assert.NotNull(ui.ItemRectangle(PartFold.RowItem(values[0].Key)));
+        Assert.Null(ui.ItemRectangle(PartFold.RowItem(values[1].Key)));
         var chip = ui.ItemRectangle(values[1].Key);
         Assert.NotNull(chip);
 
@@ -152,7 +153,7 @@ public sealed class FreeSizeTests
         Frame();
         Frame();
 
-        Assert.Null(ui.Pad);
+        Assert.Null(ui.Pieces.NumberPad.Pad);
         Assert.Empty(ui.TakeActions());
     }
 }

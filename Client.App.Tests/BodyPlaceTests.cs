@@ -182,15 +182,15 @@ public sealed class BodyPlaceTests
     private static readonly IReadOnlyList<LiveBody> Bodies = [Base, Arm, Mesh];
     private static readonly FaceLine Face = new("Face -z of Arm", true, []);
 
-    private static void Step(WindowUi ui, Vector2 display, Guid selection, FaceLine? face, params InputSample[] frame)
+    private static void Step(AppWindow ui, Vector2 display, Guid selection, FaceLine? face, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null), face: face);
     }
 
-    private static WindowUi Selected(Vector2 display, Guid selection, FaceLine? face, JointShown? joint = null)
+    private static AppWindow Selected(Vector2 display, Guid selection, FaceLine? face, JointShown? joint = null)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         ui.Pieces.JointControls.Show(joint);
         for (var i = 0; i < 3; i++)
             Step(ui, display, selection, face);
@@ -205,7 +205,7 @@ public sealed class BodyPlaceTests
         var display = new Vector2(1440, 900);
         using (var ui = Selected(display, Arm.Id, null))
         {
-            Assert.Contains(WindowUi.MoveLabel, ui.Names(Bodies, Arm.Id));
+            Assert.Contains(WindowCommands.MoveLabel, ui.Names(Bodies, Arm.Id));
             Assert.Contains(CommandRun.Named(JointControls.TurnLabel), ui.Names(Bodies, Arm.Id));
             Assert.DoesNotContain(CommandRun.Named(PlaceControls.SnapLabel), ui.Names(Bodies, Arm.Id));
         }
@@ -239,7 +239,7 @@ public sealed class BodyPlaceTests
 
         Use(CommandRun.Named(JointControls.TurnLabel));
         Assert.Empty(ui.TakeActions());
-        var pad = ui.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("Turn opened no pad.");
         Assert.Equal("Turn about x", pad.Title);
         Assert.Equal(JointControls.DegreeUnit, pad.Unit);
         Assert.Equal([new Client.Core.Numeric.PadField("angle", "0")], pad.Fields);
@@ -248,7 +248,7 @@ public sealed class BodyPlaceTests
         Step(ui, display, Arm.Id, Face, new TextSample("90", 0));
         Step(ui, display, Arm.Id, Face, new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
         Assert.Equal([new TurnBodyAction(Arm.Id, 0, 90)], ui.TakeActions());
-        ui.EndPad(null);
+        ui.Pieces.NumberPad.End(null);
         Step(ui, display, Arm.Id, Face);
         Step(ui, display, Arm.Id, Face);
 

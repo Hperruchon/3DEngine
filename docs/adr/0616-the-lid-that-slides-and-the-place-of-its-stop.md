@@ -1,13 +1,13 @@
 ---
 id: 0616
 title: The lid that slides is made from its box, and the travel gives the place of its stop
-status: Accepted
+status: Amended
 topic: Contracts, geometry, assembly
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0239']
-amended-by: []
+amended-by: ['0620']
 affects:
   - Design.Core/Commands/CutForLidCommand.cs
   - Design.Core/Commands/RemoveFeatureCommandHandler.cs
@@ -17,6 +17,7 @@ affects:
   - Design.Core/Commands/SetLidCommand.cs
   - Design.Core/Commands/SetLidCommandHandler.cs
   - Design.Core/ShapeSteps/LidShape.cs
+  - Design.Core/ShapeSteps/LidPair.cs
   - Design.Core/ShapeSteps/LidCutStep.cs
   - Design.Core/ShapeSteps/LidStep.cs
   - Design.Core/Queries/CheckTravelQueryHandler.cs
@@ -43,7 +44,7 @@ commands for a lid. `CheckTravel` gave the first sample with an overlap, so the 
 
 ## Decision
 
-1. **`CutForLid`.** One step makes the walls, the groove and the opening of the lid. It consumes the body. It stores the inputs only: the kind, the open face, the direction
+1. **`CutForLid` (amended by ADR-0620 item 3: the kind `hinge`).** One step makes the walls, the groove and the opening of the lid. It consumes the body. It stores the inputs only: the kind, the open face, the direction
    in the frame of the body, five sizes, the function of the gap, and two optional differences. Only the kind `slide` exists. A later row adds its kind and its optional fields.
 2. **The shape.** The body must be a whole box that `HollowBody` made hollow with one open face, with no other step than moves. The space and the floor stay. `wallSide`
    replaces the thickness of the side walls, and the groove and the lip make the box higher. So a larger size makes the outside larger. The step takes three boxes away from
@@ -87,3 +88,4 @@ Bad:
 ## History
 
 - 2026-12-25 · TASK-1225 · Accepted. Amends ADR-0239 item 2.
+- 2026-12-26 · TASK-1645 · ADR-0620 amends item 1: the kind `hinge` with its seven sizes, and the five sizes of the slide are optional in the command.

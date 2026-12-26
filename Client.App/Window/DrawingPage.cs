@@ -37,7 +37,7 @@ internal sealed class DrawingPage(WindowTexts texts)
     private IReadOnlyList<SheetRecord> _liveSheets = [];
 
     // True while the row of the formats shows under the header of the page.
-    private bool _exportOpen;
+    internal bool ExportOpen { get; private set; }
 
     // The window sets it: one pad at a time, so the pad of a sheet closes the numeric pad.
     public Action CloseOther { get; set; } = () => { };
@@ -50,7 +50,6 @@ internal sealed class DrawingPage(WindowTexts texts)
 
     public static string ExportLabel(SheetFormat format) => $"Export {SheetExports.Label(format)}";
 
-    internal bool ExportOpen => _exportOpen;
 
     // The first live sheet, which "Add to sheet" and the scale of all the views take.
     public SheetRecord? First => _liveSheets.FirstOrDefault();
@@ -103,7 +102,7 @@ internal sealed class DrawingPage(WindowTexts texts)
         _sheetProposal = proposal;
         if (proposal is not null && proposal.Proposal != _sheetProposalSeen)
         {
-            (_pageSheetId, _pageView, _pagePlace, _pageSection, _exportOpen, _pageShown) = (proposal.SheetId, null, null, null, false, null);
+            (_pageSheetId, PageView, PagePlace, PageSection, ExportOpen, _pageShown) = (proposal.SheetId, null, null, null, false, null);
             _sheetProposalSeen = proposal.Proposal;
         }
     }
@@ -132,8 +131,8 @@ internal sealed class DrawingPage(WindowTexts texts)
     private float? _pageStateTop;
 
     // ADR-0168 items 2, 3 and 5: the selected view, the place of a tap on the free paper, "Keep aligned", and a drag.
-    private Guid? _pageView;
-    private (double X, double Y)? _pagePlace;
+    internal Guid? PageView { get; private set; }
+    internal (double X, double Y)? PagePlace { get; private set; }
     private bool _keepAligned = true;
     private (Guid View, Vector2 From, bool Moving)? _pageDrag;
 
@@ -144,18 +143,15 @@ internal sealed class DrawingPage(WindowTexts texts)
 
     // ADR-0171 items 2 to 4: the open section: its view, its look in the word of the command, and the place of its cut across its
     // line on the paper, or null before the tap on the view.
-    private (Guid View, string Look, double? Cut)? _pageSection;
+    internal (Guid View, string Look, double? Cut)? PageSection { get; private set; }
 
     public bool PageOpen { get; private set; }
 
     // The sheet that the page shows: the sheet that the person chose, or the first live sheet.
     public Guid? PageSheetId => _pageSheetId ?? First?.Id;
 
-    internal Guid? PageView => _pageView;
 
-    internal (double X, double Y)? PagePlace => _pagePlace;
 
-    internal (Guid View, string Look, double? Cut)? PageSection => _pageSection;
 
     // True while a drag moves a view, for a test.
     internal bool PageDragging => _pageDrag is { Moving: true };
@@ -183,7 +179,7 @@ internal sealed class DrawingPage(WindowTexts texts)
 
     public void ClosePage()
     {
-        (PageOpen, _pageView, _pagePlace, _pageDrag, _pageDragLost, _exportOpen, _pageSection) = (false, null, null, null, false, false, null);
+        (PageOpen, PageView, PagePlace, _pageDrag, _pageDragLost, ExportOpen, PageSection) = (false, null, null, null, false, false, null);
         _pageSent.Clear();
         (_pageSentSeen, _pageShown) = (false, null);
     }
@@ -204,14 +200,14 @@ internal sealed class DrawingPage(WindowTexts texts)
             _pointerShift = (pointer.Modifiers & KeyModifiers.Shift) != 0;
         if (!PageOpen || padHolds || !samples.Any(sample => sample is KeySample { Down: true, Key: InputKey.Escape }))
             return;
-        if (_exportOpen)
-            _exportOpen = false;
-        else if (_pageSection is not null)
-            _pageSection = null;
-        else if (_pagePlace is not null)
-            _pagePlace = null;
-        else if (_pageView is not null)
-            _pageView = null;
+        if (ExportOpen)
+            ExportOpen = false;
+        else if (PageSection is not null)
+            PageSection = null;
+        else if (PagePlace is not null)
+            PagePlace = null;
+        else if (PageView is not null)
+            PageView = null;
         else
             ClosePage();
     }
@@ -247,10 +243,10 @@ internal sealed class DrawingPage(WindowTexts texts)
             // Finding V204: a read without the view of the open section or of the selection ends them.
             if (ShownPage is { } current && current.SheetId == PageSheetId)
             {
-                if (_pageSection is { } open && current.Views.All(view => view.ViewId != open.View))
-                    _pageSection = null;
-                if (_pageView is { } selected && current.Views.All(view => view.ViewId != selected))
-                    _pageView = null;
+                if (PageSection is { } open && current.Views.All(view => view.ViewId != open.View))
+                    PageSection = null;
+                if (PageView is { } selected && current.Views.All(view => view.ViewId != selected))
+                    PageView = null;
             }
 
             var width = ImGui.GetContentRegionAvail().X;
@@ -341,7 +337,7 @@ internal sealed class DrawingPage(WindowTexts texts)
             {
                 // Finding V204: another sheet also ends the section and the row of the formats.
                 if (Button(PageItem($"Sheet {choice:N}"), name, least, choice == PageSheetId, colour: proposed ? Theme.Amber : null))
-                    (_pageSheetId, _pageView, _pagePlace, _pageSection, _exportOpen) = (choice, null, null, null, false);
+                    (_pageSheetId, PageView, PagePlace, PageSection, ExportOpen) = (choice, null, null, null, false);
             }
         }
         else if (ShownPage is { } named)
@@ -370,37 +366,37 @@ internal sealed class DrawingPage(WindowTexts texts)
             return;
 
         // Finding V205: the files also end a section, so only one of the two is open.
-        if (IconButton(PageItem(ExportSheetLabel), "export", texts.Get("sheet.files"), least, _exportOpen))
-            (_exportOpen, _pageView, _pagePlace, _pageSection) = (!_exportOpen, null, null, null);
+        if (IconButton(PageItem(ExportSheetLabel), "export", texts.Get("sheet.files"), least, ExportOpen))
+            (ExportOpen, PageView, PagePlace, PageSection) = (!ExportOpen, null, null, null);
         _pageStateTop = ImGui.GetCursorScreenPos().Y;
-        if (_exportOpen)
+        if (ExportOpen)
         {
             foreach (var format in SheetExports.Formats)
             {
                 if (Button(PageItem(ExportLabel(format)), texts.Get(ExportText(format)), least, first: format == SheetExports.Formats[0]))
                 {
                     _actions.Add(new SheetExportAction(sheet.SheetId, format));
-                    _exportOpen = false;
+                    ExportOpen = false;
                 }
             }
         }
-        else if (_pageSection is { } section && sheet.Views.Any(view => view.ViewId == section.View))
+        else if (PageSection is { } section && sheet.Views.Any(view => view.ViewId == section.View))
         {
             ImGui.TextUnformatted(texts.Get(section.Cut is null ? "sheet.tap-cut" : "sheet.tap-place"));
             foreach (var look in SectionLooks)
             {
                 if (Button(SectionLookItem(look), LookName(look), least, look.ToLowerInvariant() == section.Look, look == SectionLooks[0]))
-                    _pageSection = section with { Look = look.ToLowerInvariant(), Cut = null };
+                    PageSection = section with { Look = look.ToLowerInvariant(), Cut = null };
             }
 
             if (Button(PageItem(SectionCancelLabel), texts.Get("pad.cancel"), least))
-                _pageSection = null;
+                PageSection = null;
         }
-        else if (_pageView is { } id && sheet.Views.FirstOrDefault(view => view.ViewId == id) is { } selected)
+        else if (PageView is { } id && sheet.Views.FirstOrDefault(view => view.ViewId == id) is { } selected)
         {
             ViewActions(sheet, selected, least);
         }
-        else if (_pagePlace is { } place)
+        else if (PagePlace is { } place)
         {
             ImGui.TextUnformatted(texts.Get("sheet.place-here"));
             foreach (var view in Enum.GetValues<FlatView>())
@@ -408,12 +404,12 @@ internal sealed class DrawingPage(WindowTexts texts)
                 if (Button(PageItem($"Place {view}"), ViewName(view), least, first: view == FlatView.Front))
                 {
                     _actions.Add(new SheetAddAtAction(sheet.SheetId, view, place.X, place.Y));
-                    _pagePlace = null;
+                    PagePlace = null;
                 }
             }
 
             if (Button(PageItem(PlaceCancelLabel), texts.Get("pad.cancel"), least))
-                _pagePlace = null;
+                PagePlace = null;
         }
     }
 
@@ -433,11 +429,11 @@ internal sealed class DrawingPage(WindowTexts texts)
         if (Button(PageItem(RemoveViewLabel), texts.Get("sheet.remove"), least))
         {
             _actions.Add(new SheetRemoveAction(sheet.SheetId, selected.ViewId));
-            _pageView = null;
+            PageView = null;
         }
 
         if (flat is not null && Button(PageItem(SectionLabel), texts.Get("view.section"), least))
-            (_pageSection, _exportOpen) = ((selected.ViewId, "up", null), false);
+            (PageSection, ExportOpen) = ((selected.ViewId, "up", null), false);
         // Finding V206: the switches start from the values that the page sent last, and each change is kept.
         var (hidden, centre) = (selected.HiddenLines, selected.CentreLines);
         var changed = Check(PageItem(HiddenLinesLabel), texts.Get("sheet.hidden-lines"), least, ref hidden);
@@ -500,7 +496,7 @@ internal sealed class DrawingPage(WindowTexts texts)
         // read without the dragged view then marked the drag as lost; until TASK-0426 the mark stayed until a release on the
         // paper, so the release of the next tap gave nothing.
         if (ImGui.IsItemActivated() && taps)
-            (_pageDrag, _pageDragLost) = (_pageSection is null && SheetPage.Hit(sheet, paper.Millimetres(mouse)) is { } hit ? (hit, mouse, false) : null, false);
+            (_pageDrag, _pageDragLost) = (PageSection is null && SheetPage.Hit(sheet, paper.Millimetres(mouse)) is { } hit ? (hit, mouse, false) : null, false);
         (double X, double Y, bool Aligned)? moving = null;
         if (_pageDrag is { } drag && ImGui.IsItemActive())
         {
@@ -512,19 +508,19 @@ internal sealed class DrawingPage(WindowTexts texts)
             }
         }
 
-        if (ImGui.IsItemDeactivated() && _pageSection is { } open && sheet.Views.FirstOrDefault(view => view.ViewId == open.View) is { } cutView)
+        if (ImGui.IsItemDeactivated() && PageSection is { } open && sheet.Views.FirstOrDefault(view => view.ViewId == open.View) is { } cutView)
         {
             // ADR-0171 items 3 and 4: a tap on the view sets the cut; with a cut, a tap on the free paper places the section.
             var at = paper.Millimetres(mouse);
             var under = SheetPage.Hit(sheet, at);
             if (open.Cut is null && under == open.View)
-                _pageSection = open with { Cut = SheetPage.CutPlace(cutView, open.Look, at) };
+                PageSection = open with { Cut = SheetPage.CutPlace(cutView, open.Look, at) };
             else if (open.Cut is { } cut && under is null && at.X >= 0 && at.X <= sheet.Width && at.Y >= 0 && at.Y <= sheet.Height)
             {
                 var vertical = open.Look is "left" or "right";
                 var point = SheetPage.DesignPoint(cutView, vertical ? (cut, cutView.Y) : (cutView.X, cut));
                 _actions.Add(new SheetSectionAction(sheet.SheetId, open.View, open.Look, point.X, point.Y, point.Z, at.X, at.Y));
-                (_pageSection, _pageView) = (null, null);
+                (PageSection, PageView) = (null, null);
             }
 
             (_pageDrag, _pageDragLost) = (null, false);
@@ -547,12 +543,12 @@ internal sealed class DrawingPage(WindowTexts texts)
                 foreach (var view in sheet.Views.Where(view => aligned && OnLineOf(sheet, done.View, view)).ToList())
                     PageSend(view, view.X + (x - dragged.X), view.Y + (y - dragged.Y), view.HiddenLines, view.CentreLines);
                 PageSend(dragged, x, y, dragged.HiddenLines, dragged.CentreLines);
-                _pageView = done.View;
+                PageView = done.View;
             }
             else if (SheetPage.Hit(sheet, at) is { } view)
-                (_pageView, _pagePlace, _exportOpen) = (_pageView == view ? null : view, null, false);
+                (PageView, PagePlace, ExportOpen) = (PageView == view ? null : view, null, false);
             else if (at.X >= 0 && at.X <= sheet.Width && at.Y >= 0 && at.Y <= sheet.Height)
-                (_pageView, _pagePlace, _exportOpen) = (null, at, false);
+                (PageView, PagePlace, ExportOpen) = (null, at, false);
             (_pageDrag, _pageDragLost) = (null, false);
         }
 
@@ -645,7 +641,7 @@ internal sealed class DrawingPage(WindowTexts texts)
             }
 
             // ADR-0171 item 3: the cut of an open section across the box of its view, at the place of the pointer before the tap.
-            if (_pageSection is { } shown && shown.View == view.ViewId)
+            if (PageSection is { } shown && shown.View == view.ViewId)
             {
                 var (x0, y0, x1, y1) = SheetPage.Box(view);
                 var cut = shown.Cut ?? SheetPage.CutPlace(view, shown.Look, paper.Millimetres(mouse));
@@ -656,7 +652,7 @@ internal sealed class DrawingPage(WindowTexts texts)
                     list.AddLine(from, to, Theme.Accent, 2f);
             }
 
-            if (view.ViewId == _pageView || (_pageDrag is { Moving: true } held && held.View == view.ViewId))
+            if (view.ViewId == PageView || (PageDragging && _pageDrag?.View == view.ViewId))
             {
                 var (x0, y0, x1, y1) = SheetPage.Box(view);
                 list.AddRect(paper.Pixel(x0 - 2 + ox, y1 + 2 + oy), paper.Pixel(x1 + 2 + ox, y0 - 2 + oy), Theme.Accent, 4f, ImDrawFlags.None, 2f);
@@ -703,7 +699,7 @@ internal sealed class DrawingPage(WindowTexts texts)
         }
 
         // The mark of a tap on the free paper.
-        if (_pagePlace is { } place)
+        if (PagePlace is { } place)
         {
             var at = paper.Pixel(place.X, place.Y);
             list.AddCircle(at, 8f, Theme.Accent, 0, 2f);

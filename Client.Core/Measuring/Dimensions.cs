@@ -108,10 +108,6 @@ public static class Dimensions
         Spacing,
     }
 
-    // Item 5: the label of a dimension. ADR-0234 item 1 (the answer Q3 A of 2026-12-11): the word of its kind first and no axis
-    // letter, for example "Outside 1200 mm"; the line shows the direction. Until TASK-0546 the label was "X 1200 mm".
-    public static string Label(Kind kind, double value, string unit) => $"{kind} {Format(value)} {unit}";
-
     // Item 6 (Q1 A): the thickness of a body, the absolute value of the distance in effect of a live extrude, else the
     // smallest extent of its box.
     public static double Thickness((double X, double Y, double Z) min, (double X, double Y, double Z) max, double? distance)

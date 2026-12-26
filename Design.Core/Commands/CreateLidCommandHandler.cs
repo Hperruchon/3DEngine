@@ -60,7 +60,7 @@ public sealed class CreateLidCommandHandler : ICommandHandler, ICommandEncoder
         if (box.OwnFault() is { } broken)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{end}' has the fault {broken.Code}, so its solid comes from an earlier state and its lid cannot be made.");
 
-        var (shape, code, message) = LidShape.Of(cut, KernelWalk.Of(document).Graph);
+        var (shape, code, message) = LidPair.Of(cut, KernelWalk.Of(document).Graph);
         if (shape is null)
             return Failure(code!, message!);
         var (calls, missing) = shape.PlateCalls(backend);

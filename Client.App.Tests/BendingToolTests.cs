@@ -81,7 +81,7 @@ public sealed class BendingToolTests
 
         public Part Scene { get; private set; } = null!;
 
-        public WindowUi Ui { get; private set; } = null!;
+        public AppWindow Ui { get; private set; } = null!;
 
         public Camera Camera { get; } = new() { ZUp = true, YawDegrees = -65, PitchDegrees = 20, FarPlane = 20000f };
 
@@ -127,7 +127,7 @@ public sealed class BendingToolTests
             }
 
             var session = _host.Session;
-            Ui = Own(new WindowUi(string.Empty, Document.Millimetre, _phone));
+            Ui = Own(new AppWindow(Document.Millimetre, _phone));
             _dispatch = new WindowDispatch(new WindowParts(_host, Scene, new Port(Camera, _width, _height), Ui, new BodyActions(session), new MessageLine(), new StepTexts(),
                 new TurnActions(session), Own(new SessionSketches(_host)), new SketchActions(session), Own(new SessionSheets(_host)), new SheetActions(session),
                 new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null)));
@@ -191,10 +191,10 @@ public sealed class BendingToolTests
             Ui.Run(Scene.LiveBodies, Selection, Label);
             Frame();
             Frame();
-            Press(Ui.ItemRectangle(WindowUi.PadItem("Clear")) ?? throw new InvalidOperationException("No pad."));
+            Press(Ui.ItemRectangle(NumberPad.Item("Clear")) ?? throw new InvalidOperationException("No pad."));
             foreach (var sign in force)
-                Press(Ui.ItemRectangle(WindowUi.PadItem(sign.ToString()))!.Value);
-            Press(Ui.ItemRectangle(WindowUi.PadItem("Apply"))!.Value);
+                Press(Ui.ItemRectangle(NumberPad.Item(sign.ToString()))!.Value);
+            Press(Ui.ItemRectangle(NumberPad.Item("Apply"))!.Value);
         }
 
         // A tap on a place of the part. The way of the drawing on XZ goes along -y.

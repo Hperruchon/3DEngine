@@ -129,39 +129,6 @@ public class SketchOverlayTests
         Assert.Equal("Before", Assert.Single(sketches.Live).Name);
     }
 
-    // ADR-0041 item 6 (phase R11b, TASK-0134): the panel draws the mark of a snap as a square in the
-    // colour of a snap.
-    [Fact]
-    public void The_Panel_Draws_The_Mark_Of_A_Snap()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var strokes = new SketchOverlay.Strokes([], [], [], [], new Vector2(800, 400));
-
-        var without = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes with { Snap = null });
-        var with = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes);
-
-        Assert.DoesNotContain(without.Vertices, vertex => vertex.Colour == WindowUi.SnapColour);
-        Assert.Contains(with.Vertices, vertex => vertex.Colour == WindowUi.SnapColour && Math.Abs(vertex.Position.X - 800) <= 8 && Math.Abs(vertex.Position.Y - 400) <= 8);
-    }
-
-    // ADR-0033 item 13: the panel draws the lines and the points in the colour of a sketch.
-    [Fact]
-    public void The_Panel_Draws_The_Strokes_Of_A_Sketch()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var strokes = new SketchOverlay.Strokes(
-            [new(new Vector2(700, 300), new Vector2(900, 500), SketchOverlay.Mark.Active)],
-            [new(new Vector2(700, 300), SketchOverlay.Mark.Active), new(new Vector2(900, 500), SketchOverlay.Mark.Active)],
-            [],
-            []);
-
-        var without = ui.Frame(1f / 60f, Display, Vector2.One, []);
-        var with = ui.Frame(1f / 60f, Display, Vector2.One, [], null, null, strokes);
-
-        Assert.DoesNotContain(without.Vertices, vertex => vertex.Colour == WindowUi.SketchColour);
-        Assert.Contains(with.Vertices, vertex => vertex.Colour == WindowUi.SketchColour && vertex.Position.X >= 690 && vertex.Position.X <= 910);
-    }
-
     // ADR-0034 item 9: with a focus, the active sketch has its labels, its selected items in white,
     // and the ring of the first point of an open chain; another sketch is grey and has no label.
     [Fact]

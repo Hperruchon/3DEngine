@@ -213,6 +213,16 @@ pin in the base is "not verified, hold not calculated". Along +x, the same pair 
 of the lid also becomes "undecided". So a good object can be refused, and no bad object becomes good. The cause is not known. The good file draws along -x.
 Exit: the two files give the same words, with a test that turns the round steps.
 
+### R-0200 · A round face near a pair stops the check of its function
+- class: interim
+- opened: 2026-12-26
+- due: 2027-06-24
+- extended: no
+- refs: `Design.Core/Queries/CheckFitsQueryHandler.cs`, `Design.Tests/Objects/Cases/today.json`, ADR-0303, TASK-1645, rows B5.8 and B5.9
+`CheckFits` says "not verified, round face near the other body" for the ten bits in their pockets and for the ends of the knuckles of the good hinge box. It is a refusal to judge,
+not a false "good". Two edges of the arms of box 1 also touch the box, and an edge can have no function. No row of the plan corrects this, so `today.json` gives these lines to the boxes stop B5.9.
+Exit: the good hinge box has a word for each of these pairs, or a row of the plan has this work.
+
 ### R-0501 · A new size of a part that is removed is accepted and changes nothing
 - class: debt
 - opened: 2026-12-26

@@ -20,13 +20,11 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
     public override IReadOnlyList<Guid> Names => [cut.BodyId];
 
     // Item 6: the values in effect, with the names of the parameters of SetLid.
-    public override IReadOnlyDictionary<string, double>? Sizes => new (string Name, double? Value)[]
-    {
-        ("directionX", cut.DirectionX), ("directionY", cut.DirectionY), ("directionZ", cut.DirectionZ), ("wallSide", cut.WallSide), ("grooveDepth", cut.GrooveDepth),
-        ("grooveHeight", cut.GrooveHeight), ("lidThickness", cut.LidThickness), ("lipThickness", cut.LipThickness), ("lidLengthExtra", cut.LidLengthExtra), ("lidWidthExtra", cut.LidWidthExtra),
-        ("armLength", cut.ArmLength), ("armWidth", cut.ArmWidth), ("slitWidth", cut.SlitWidth), ("hookLength", cut.HookLength),
-        ("notchLength", cut.NotchLength), ("notchDepth", cut.NotchDepth), ("bumpHeight", cut.BumpHeight), ("bumpCrest", cut.BumpCrest),
-    }.Where(item => item.Value is not null).ToDictionary(item => item.Name, item => item.Value!.Value, StringComparer.Ordinal);
+    public override IReadOnlyDictionary<string, double>? Sizes => ((IEnumerable<(string Name, double? Value)>)
+    [
+        ("directionX", cut.DirectionX), ("directionY", cut.DirectionY), ("directionZ", cut.DirectionZ), .. LidPair.SlideSizes(cut), .. LidPair.HingeSizes(cut),
+        ("lidLengthExtra", cut.LidLengthExtra), ("lidWidthExtra", cut.LidWidthExtra), .. LidPair.CatchSizes(cut),
+    ]).Where(item => item.Value is not null).ToDictionary(item => item.Name, item => item.Value!.Value, StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, string> Words
         => new Dictionary<string, string>(StringComparer.Ordinal) { ["kind"] = cut.Kind, ["openFace"] = cut.OpenFace, ["gapFunction"] = cut.GapFunction, ["catch"] = cut.Catch ?? CutForLidCommand.NoCatch };
@@ -55,6 +53,13 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
         NotchDepth = set.NotchDepth,
         BumpHeight = set.BumpHeight,
         BumpCrest = set.BumpCrest,
+        PinDiameter = set.PinDiameter,
+        PinLength = set.PinLength,
+        KnuckleDiameter = set.KnuckleDiameter,
+        KnuckleWidth = set.KnuckleWidth,
+        KnuckleCount = set.KnuckleCount,
+        LidHeight = set.LidHeight,
+        Wall = set.Wall,
     };
 
     public override IEnumerable<Guid> Copies => [];
@@ -80,7 +85,7 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
             return (handle, false, failure);
         if (!changed && !run.HasNewSize(handle))
             return (handle, false, null);
-        var (shape, _, message) = LidShape.Of(cut, run.After.Graph);
+        var (shape, _, message) = LidPair.Of(cut, run.After.Graph);
         if (shape is null)
             return (handle, false, $"the CutForLid '{handle}': {message}");
         var (calls, missing) = shape.Calls(run.Backend);
@@ -89,14 +94,15 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
 
     public override (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
     {
-        var (shape, _, message) = LidShape.Of(cut, walk.Graph);
+        var (shape, _, message) = LidPair.Of(cut, walk.Graph);
         if (shape is null)
             return (null, $"The CutForLid '{cut.CommandId}': {message}");
         return shape.Box(walk.Document, cut) is { } solid ? (solid, null) : (null, $"The CutForLid '{cut.CommandId}' leaves no solid in the owned kernel.");
     }
 
-    // Each face of the box, of the groove and of the bumps is flat.
-    public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle) => [];
+    // ADR-0620 item 7: the round side of the knuckles and their hole, and no curve for a lid that slides.
+    public override Dictionary<FaceTag, SideCurve> Curves(KernelWalk walk, Guid handle)
+        => LidPair.Of(cut, walk.Graph).Pair?.BoxCurves.ToDictionary(round => new FaceTag(cut.CommandId, round.Element), round => round.Curve) ?? [];
 
     public override KernelProjection.Placement? Placed(FeatureGraph graph) => null;
 

@@ -28,27 +28,27 @@ public sealed class DesktopDocumentTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    private static void Step(WindowUi ui, params InputSample[] frame)
+    private static void Step(AppWindow ui, params InputSample[] frame)
     {
         ui.Route(frame);
         ui.Frame(1f / 60f, Display, Vector2.One, Bodies, null, Line);
     }
 
-    private static WindowUi Opened()
+    private static AppWindow Opened()
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Step(ui);
         Step(ui);
         return ui;
     }
 
-    private static (double X, double Y) Centre(WindowUi ui, string label)
+    private static (double X, double Y) Centre(AppWindow ui, string label)
     {
         var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
         return ((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
     }
 
-    private static void Tap(WindowUi ui, DeviceKind kind, (double X, double Y) at)
+    private static void Tap(AppWindow ui, DeviceKind kind, (double X, double Y) at)
     {
         var (device, pointer, buttons) = kind == DeviceKind.Mouse ? (1UL, 0UL, PointerButtons.Left) : (1UL, 3UL, PointerButtons.None);
         Step(ui, new PointerSample(kind, device, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0));
@@ -80,9 +80,9 @@ public sealed class DesktopDocumentTests : IDisposable
     {
         using var ui = Opened();
 
-        Tap(ui, DeviceKind.Touch, Centre(ui, WindowUi.UndoLabel));
-        Tap(ui, DeviceKind.Mouse, Centre(ui, WindowUi.RedoLabel));
-        Tap(ui, DeviceKind.Mouse, Centre(ui, WindowUi.UndoLabel));
+        Tap(ui, DeviceKind.Touch, Centre(ui, WindowCommands.UndoLabel));
+        Tap(ui, DeviceKind.Mouse, Centre(ui, WindowCommands.RedoLabel));
+        Tap(ui, DeviceKind.Mouse, Centre(ui, WindowCommands.UndoLabel));
 
         Assert.Equal([new UndoAction(), new RedoAction(), new UndoAction()], ui.TakeActions());
     }
@@ -123,11 +123,11 @@ public sealed class DesktopDocumentTests : IDisposable
     [Fact]
     public void A_Panel_With_No_Document_Line_Has_No_File_Controls()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
         ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
 
-        Assert.Null(ui.ItemRectangle(WindowUi.SaveAsLabel));
+        Assert.Null(ui.ItemRectangle(WindowCommands.SaveAsLabel));
     }
 
     // ADR-0030 item 5: a file that does not open leaves the window; a file that opens

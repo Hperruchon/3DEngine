@@ -179,9 +179,9 @@ public sealed class BodyFocusTests
     [Fact]
     public void Focus_Is_A_Command_For_A_Selected_Body()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Assert.DoesNotContain(WindowUi.FocusLabel, ui.Commands([Plate], null).Select(command => command.Name));
-        var focus = Assert.Single(ui.Commands([Plate], A), command => command.Name == WindowUi.FocusLabel);
+        using var ui = new AppWindow(Document.Millimetre);
+        Assert.DoesNotContain(WindowCommands.FocusLabel, ui.Commands.Of([Plate], null).Select(command => command.Name));
+        var focus = Assert.Single(ui.Commands.Of([Plate], A), command => command.Name == WindowCommands.FocusLabel);
         ui.TakeActions();
         focus.Run();
         Assert.Equal([new FocusAction()], ui.TakeActions());
@@ -198,7 +198,7 @@ public sealed class BodyFocusTests
         foreach (var focused in new[] { false, true })
         {
             const uint width = 1440, height = 900;
-            using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+            using var ui = new AppWindow(Document.Millimetre);
             var scene = SessionScene.Create();
             var camera = scene.Cameras[0];
             byte[] pixels;
@@ -214,7 +214,7 @@ public sealed class BodyFocusTests
                 using var panelRenderer = new UiRenderer(device, target.RenderPass);
                 var (atlasWidth, atlasHeight, rgba) = ui.FontAtlas();
                 ui.SetFontTexture(panelRenderer.CreateTexture(atlasWidth, atlasHeight, rgba));
-                ui.Focus = renderer.Focus;
+                ui.Commands.Focus = renderer.Focus;
                 var data = UiDrawData.Empty;
                 for (var frame = 0; frame < 3; frame++)
                 {

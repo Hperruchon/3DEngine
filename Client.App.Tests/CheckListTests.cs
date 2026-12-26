@@ -69,11 +69,11 @@ public sealed class CheckListTests
         list.ShowOthers([], new SessionStatus(0, null));
         Assert.Null(list.Summary);
         list.Show(new(true, true, [Line('g')]));
-        list.ShowOthers([new LiveBody(Guid.NewGuid(), WindowUi.BoxKind, "Socle", true)], new SessionStatus(1, null));
+        list.ShowOthers([new LiveBody(Guid.NewGuid(), PartSizes.Box, "Socle", true)], new SessionStatus(1, null));
         Assert.Equal(new ChecksSummary(SummaryWord.Good, 1), list.Summary);
         list.Asked = Line('n');
         Assert.Equal(new ChecksSummary(SummaryWord.NotVerified, 1), list.Summary);
-        list.ShowOthers([new LiveBody(Guid.NewGuid(), WindowUi.BoxKind, "Socle", true) { Fault = new("E-X", "x") }], new SessionStatus(1, null));
+        list.ShowOthers([new LiveBody(Guid.NewGuid(), PartSizes.Box, "Socle", true) { Fault = new("E-X", "x") }], new SessionStatus(1, null));
         Assert.Equal(new ChecksSummary(SummaryWord.Refused, 1), list.Summary);
     }
 

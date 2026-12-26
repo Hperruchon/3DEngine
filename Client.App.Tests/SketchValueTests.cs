@@ -65,15 +65,15 @@ public sealed class SketchValueTests
 
     private static SketchPanel Panel(params Guid[] selection) => new([Plate], Plate, SketchToolKind.Select, false, selection, null);
 
-    private static UiDrawData Step(WindowUi ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, IReadOnlyList<EdgeValues.Value>? edgeValues = null, Guid? selection = null, params InputSample[] samples)
+    private static UiDrawData Step(AppWindow ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, IReadOnlyList<EdgeValues.Value>? edgeValues = null, Guid? selection = null, params InputSample[] samples)
     {
         ui.Route(samples);
         return ui.Frame(1f / 60f, Display, Vector2.One, [], selection, null, sketchPanel: panel, values: edgeValues, sketchValues: values);
     }
 
-    private static WindowUi Opened(SketchPanel panel, IReadOnlyList<EdgeValues.Value> values)
+    private static AppWindow Opened(SketchPanel panel, IReadOnlyList<EdgeValues.Value> values)
     {
-        var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        var ui = new AppWindow(Document.Millimetre);
         Step(ui, panel, values);
         Step(ui, panel, values);
         return ui;
@@ -81,10 +81,10 @@ public sealed class SketchValueTests
 
     private static Vector2 Middle(Vector4 rectangle) => new((rectangle.X + rectangle.Z) / 2, (rectangle.Y + rectangle.W) / 2);
 
-    private static Vector4 Item(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+    private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
 
     // A press and a release at the middle of an item; it gives the samples that reach the scene.
-    private static List<InputSample> Tap(WindowUi ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, string item, DeviceKind kind)
+    private static List<InputSample> Tap(AppWindow ui, SketchPanel panel, IReadOnlyList<EdgeValues.Value> values, string item, DeviceKind kind)
     {
         var at = Middle(Item(ui, item));
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
@@ -199,7 +199,7 @@ public sealed class SketchValueTests
             new EdgeValues.Value(EdgeValues.DistanceKey(body), "10.000 mm", new Vector2(300, 700), 10, body, null, null, "Distance"),
             new EdgeValues.Value(EdgeValues.ConstraintKey(C1), "60.000 mm", new Vector2(900, 700), 60, body, Sketch, C1, "Length"),
         ];
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         Step(ui, Panel(), values, edgeValues, body);
         Step(ui, Panel(), values, edgeValues, body);
 
@@ -240,10 +240,10 @@ public sealed class SketchValueTests
         var selected = Panel(C1);
         using var row = Opened(selected, values);
         Tap(row, selected, values, SketchControls.Item(SketchControls.ValueLabel), kind);
-        var rowPad = row.Pad ?? throw new InvalidOperationException("The row opened no pad.");
+        var rowPad = row.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("The row opened no pad.");
         var (rowUnit, rowFields) = (rowPad.Unit, rowPad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })
-            Tap(row, selected, values, WindowUi.PadItem(key), kind);
+            Tap(row, selected, values, NumberPad.Item(key), kind);
         var rowSet = Assert.IsType<SetConstraintValueAction>(Assert.Single(row.TakeActions()));
 
         // The chip, with no selection.
@@ -251,12 +251,12 @@ public sealed class SketchValueTests
         using var ui = Opened(none, values);
         var scene = Tap(ui, none, values, SketchValues.Key(C1), kind);
         Assert.Empty(scene);
-        var pad = ui.Pad ?? throw new InvalidOperationException("The chip opened no pad.");
+        var pad = ui.Pieces.NumberPad.Pad ?? throw new InvalidOperationException("The chip opened no pad.");
         Assert.Equal(("Length", rowUnit), (pad.Title, pad.Unit));
         Assert.Equal(rowFields.Select(field => field.Text), pad.Fields.Select(field => field.Text));
         Assert.Equal([new PadField("Length", "60")], pad.Fields);
         foreach (var key in new[] { "Clear", "7", "5", "Apply" })
-            Tap(ui, none, values, WindowUi.PadItem(key), kind);
+            Tap(ui, none, values, NumberPad.Item(key), kind);
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
 
         Assert.Equal((C1, 75.0), (set.Constraint, Assert.Single(set.Values)));
@@ -273,9 +273,9 @@ public sealed class SketchValueTests
         using var ui = Opened(none, values);
 
         Assert.Empty(Tap(ui, none, values, SketchValues.Key(C4), DeviceKind.Touch));
-        Assert.Equal([new PadField("Radius", "8")], ui.Pad!.Fields);
+        Assert.Equal([new PadField("Radius", "8")], ui.Pieces.NumberPad.Pad!.Fields);
         foreach (var key in new[] { "Clear", "9", "Apply" })
-            Tap(ui, none, values, WindowUi.PadItem(key), DeviceKind.Touch);
+            Tap(ui, none, values, NumberPad.Item(key), DeviceKind.Touch);
 
         var set = Assert.IsType<SetConstraintValueAction>(Assert.Single(ui.TakeActions()));
         Assert.Equal((C4, 9.0), (set.Constraint, Assert.Single(set.Values)));
@@ -292,7 +292,7 @@ public sealed class SketchValueTests
         int Dimension(UiDrawData data, string key)
         {
             var chip = Item(ui, key);
-            return data.Vertices.Count(vertex => vertex.Colour == WindowUi.DimensionColour
+            return data.Vertices.Count(vertex => vertex.Colour == Theme.Amber
                 && vertex.Position.X >= chip.X - 2 && vertex.Position.X <= chip.Z + 2 && vertex.Position.Y >= chip.Y - 2 && vertex.Position.Y <= chip.W + 2);
         }
 
@@ -303,7 +303,7 @@ public sealed class SketchValueTests
         Tap(ui, none, values, SketchValues.Key(C2), DeviceKind.Touch);
         var during = Step(ui, none, values);
 
-        Assert.NotNull(ui.Pad);
+        Assert.NotNull(ui.Pieces.NumberPad.Pad);
         Assert.Equal(SketchValues.Key(C2), ui.Pieces.SizeLabels.Pending);
         // The dashes of 6 pixels with gaps of 4 pixels on a border of at least 4 times 44 pixels give at least 17 dashes,
         // each with at least 2 vertices of the full colour, and the text adds more.

@@ -30,7 +30,7 @@ internal static class DesktopHost
                     if (window is null)
                     {
                         window = new Window("3DEngine Desktop", 1280, 720, WindowFlags.Resizable);
-                        window.SetMinimumSize(Client.App.Ui.WindowUi.MinimumWindowWidth, Client.App.Ui.WindowUi.MinimumWindowHeight);
+                        window.SetMinimumSize(Client.App.Ui.AppWindow.MinimumWidth, Client.App.Ui.AppWindow.MinimumHeight);
                     }
                 }
                 catch (Exception ex)
@@ -186,7 +186,7 @@ internal static class DesktopHost
             if (surface.Measure)
                 surface.Document.Home = false;
             var scene = SessionScene.Create();
-            using var engine = new SessionScreen(window, new HostedSession(surface.Host, surface.Session.AgentDirect), synchronizationValidation: surface.SynchronizationValidation, address: surface.Address, document: surface.Document, assets: surface.Assets, device: surface.Session.Device);
+            using var engine = new SessionScreen(window, new HostedSession(surface.Host, surface.Session.AgentDirect), synchronizationValidation: surface.SynchronizationValidation, document: surface.Document, assets: surface.Assets, device: surface.Session.Device);
 
             engine.Initialize();
             engine.LoadScene(scene);

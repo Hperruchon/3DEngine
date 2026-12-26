@@ -6,7 +6,7 @@ topic: Window
 date: 2026-12-25
 supersedes: []
 superseded-by: []
-amends: ['0080', '0093', '0098', '0100', '0124', '0127', '0138', '0174', '0175', '0178', '0229', '0307']
+amends: ['0080', '0098', '0100', '0124', '0127', '0138', '0174', '0229', '0307']
 amended-by: []
 affects:
   - Client.App/Window/SpaceBar.cs

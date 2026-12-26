@@ -31,7 +31,7 @@ public sealed class MessageLanguageTests
         _ => ReasonTexts.Line(DiagnosticCodes.GeomInvalidParam, "The distance of the extrude must be a finite number that is greater than zero."),
     };
 
-    private static UiDrawData Frames(WindowUi ui, string scene, int width, int height)
+    private static UiDrawData Frames(AppWindow ui, string scene, int width, int height)
     {
         ui.ShowStatus(new SessionStatus(7, true));
         if (scene == File)
@@ -44,8 +44,8 @@ public sealed class MessageLanguageTests
                 new DocumentLine("support.3de", scene is Joint or Selected or Applying ? Text(scene) : null), history: history, proposals: scene == Applying ? [Card] : null);
             if (scene == Pad && frame == 0)
             {
-                ui.OpenDistancePad(Body.Id, 12);
-                ui.EndPad(Text(scene));
+                ui.Pieces.SizeLabels.Distance(Body.Id, "12", "mm");
+                ui.Pieces.NumberPad.End(Text(scene));
             }
         }
 
@@ -61,22 +61,22 @@ public sealed class MessageLanguageTests
     {
         foreach (var scene in new[] { Joint, Selected, Applying })
         {
-            using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
+            using var ui = new AppWindow(Document.Millimetre, phone);
             Frames(ui, scene, width, height);
-            var place = ui.ItemRectangle(WindowUi.DocumentMessageLabel) ?? throw new InvalidOperationException($"{scene}: no message.");
+            var place = ui.ItemRectangle(TopBar.MessageItem) ?? throw new InvalidOperationException($"{scene}: no message.");
             var lines = MathF.Ceiling(ui.TextWidths(Text(scene)).Sans / (place.Z - place.X));
             Assert.True(place.W - place.Y >= lines * 14f && place.Z <= width && place.W <= height, $"{language}, {scene}: the message of {lines} lines has {place} at {width} x {height}.");
         }
 
         // The keys of the pad are under a message with its lines, and the last one is on the display.
-        using var pad = new WindowUi(string.Empty, Document.Millimetre, phone);
+        using var pad = new AppWindow(Document.Millimetre, phone);
         Frames(pad, Pad, width, height);
         var (field, first, apply) = (Place(pad, WindowTexts.Say("value.length")), Place(pad, "7"), Place(pad, "Apply"));
         var textLines = MathF.Ceiling(pad.TextWidths(Text(Pad)).Sans / (field.Z - field.X));
         Assert.True(first.Y - field.W >= (textLines + 1f) * 14f && apply.W <= height, $"{language}: the pad has {field}, {first} and {apply} for {textLines} lines at {width} x {height}.");
     });
 
-    private static Vector4 Place(WindowUi ui, string label) => ui.ItemRectangle(WindowUi.PadItem(label)) ?? throw new InvalidOperationException($"The pad has no {label}.");
+    private static Vector4 Place(AppWindow ui, string label) => ui.ItemRectangle(NumberPad.Item(label)) ?? throw new InvalidOperationException($"The pad has no {label}.");
 
     [VulkanImageFact]
     public void The_Messages_Show_In_Each_Language()
@@ -99,7 +99,7 @@ public sealed class MessageLanguageTests
         byte[] pixels = [];
         TestLanguage.In(language, () =>
         {
-            using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
+            using var ui = new AppWindow(Document.Millimetre, phone);
             using var host = new DesignHost(new Design.Geometry.Manifold.ManifoldGeometryBackend());
             var scene = SessionScene.Create();
             var camera = scene.Cameras[0];

@@ -53,6 +53,13 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             NotchDepth = typed.NotchDepth,
             BumpHeight = typed.BumpHeight,
             BumpCrest = typed.BumpCrest,
+            PinDiameter = typed.PinDiameter,
+            PinLength = typed.PinLength,
+            KnuckleDiameter = typed.KnuckleDiameter,
+            KnuckleWidth = typed.KnuckleWidth,
+            KnuckleCount = typed.KnuckleCount,
+            LidHeight = typed.LidHeight,
+            Wall = typed.Wall,
         });
     }
 
@@ -87,6 +94,13 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             NotchDepth = cut.NotchDepth,
             BumpHeight = cut.BumpHeight,
             BumpCrest = cut.BumpCrest,
+            PinDiameter = cut.PinDiameter,
+            PinLength = cut.PinLength,
+            KnuckleDiameter = cut.KnuckleDiameter,
+            KnuckleWidth = cut.KnuckleWidth,
+            KnuckleCount = cut.KnuckleCount,
+            LidHeight = cut.LidHeight,
+            Wall = cut.Wall,
         };
     }
 
@@ -100,15 +114,15 @@ public sealed class SetLidCommandHandler : ICommandHandler, ICommandEncoder
             return Task.FromResult(Rebuilt());
 
         var walk = KernelWalk.Of(document);
-        var (shape, code, message) = LidShape.Of(cut, walk.Graph);
+        var (shape, code, message) = LidPair.Of(cut, walk.Graph);
         if (shape is null)
             return Failure(code!, message!);
         if (shape.Box(document.DocumentId, cut) is not { } solid)
-            return Failure(DiagnosticCodes.LidNoRoom, $"The groove of the lid leaves nothing of the body '{target}'.");
+            return Failure(DiagnosticCodes.LidNoRoom, $"The cut for the lid leaves nothing of the body '{target}'.");
         if (shape.Calls(backend).Missing is { } missing)
             return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot cut a body for a lid: {missing}.");
 
-        // Another direction changes the faces of the groove. A record that names a face that leaves would point at nothing.
+        // Another direction changes the faces of the groove or of the hinge. A record that names a face that leaves would point at nothing.
         var made = KernelProjection.Tags(solid);
         var now = KernelProjection.Solid(walk, target).Solid is { } present ? KernelProjection.Tags(present) : null;
         bool Gone(DatumReference face)

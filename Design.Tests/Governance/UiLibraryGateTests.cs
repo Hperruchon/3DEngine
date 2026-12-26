@@ -162,7 +162,7 @@ public class UiLibraryGateTests
     [Fact]
     public void The_Ui_Folder_And_The_Project_Of_The_Host_Are_Not_Offences()
     {
-        Assert.Empty(NamespaceOffences([("Client.App/Ui/WindowUi.cs", "using ImGuiNET;\ninternal static class C { }")]));
+        Assert.Empty(NamespaceOffences([("Client.App/Ui/AppWindow.cs", "using ImGuiNET;\ninternal static class C { }")]));
         Assert.Empty(NamespaceOffences([("Client.App/Window/Piece.cs", "using ImGuiNET;\ninternal static class C { }")]));
         Assert.Empty(PackageOffences([(PinningProject, "<PackageReference Include=\"ImGui.NET\" Version=\"1.91.6.1\" />")]));
     }

@@ -407,7 +407,7 @@ Cyan #30eaff = you: what you hold, what you ask, what you are about to create. A
 
 | # | Difference | Decision |
 |---|---|---|
-| C42 | Targets of 44 (`autres-fabrications-et-air`, the brief of the mock-up) against 48 (ADR-0221). | 48 on the phone. Rows of 30 on the PC (ADR-0175). |
+| C42 | Targets of 44 (`autres-fabrications-et-air`, the brief of the mock-up) against 48 (ADR-0221). | 48 on the phone. Rows of 30 on the PC. |
 | C43 | "Same functions, except the opening of KiCad" (`circuit-imprime`). | The app reads and writes the file on both devices. It starts KiCad on none. No exception stays. |
 | C44 | A whole-part strength run can be too big for the phone (`resistance`). | It stays « pas vérifié » and says to continue on the PC. This is a limit of memory. Write it on the page of each big stop. |
 | C45 | PC: folder. Phone: one .zip. | Accepted. Same button, same files inside. |

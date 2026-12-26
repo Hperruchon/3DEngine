@@ -259,7 +259,7 @@ public sealed class ProposalPanelTests
     public void Each_Button_Is_In_The_Display(int width, int height)
     {
         var display = new Vector2(width, height);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre, Theme.Small(display));
+        using var ui = new AppWindow(Document.Millimetre, Theme.Small(display));
         var card = new ProposalCard(Guid.NewGuid(), string.Join(' ', Enumerable.Repeat("Widen the bracket and move the hole", 20)), [.. Enumerable.Range(1, 12).Select(i => $"NoOp {i}")]);
         void Frames()
         {

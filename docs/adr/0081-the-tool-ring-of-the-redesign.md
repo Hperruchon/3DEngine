@@ -7,7 +7,7 @@ date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0084', '0086', '0095', '0101', '0108', '0113', '0116', '0119', '0132', '0174', '0309']
+amended-by: ['0086', '0101', '0108', '0113', '0116', '0119', '0132', '0174', '0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.cs

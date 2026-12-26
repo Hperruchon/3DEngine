@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0026', '0029', '0032']
-amended-by: ['0041', '0053', '0084', '0085', '0088', '0096', '0097']
+amended-by: ['0041', '0053', '0085', '0096']
 affects:
   - Client.Core/Input/**
   - Client.Core/Picking/**

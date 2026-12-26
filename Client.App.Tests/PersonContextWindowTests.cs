@@ -162,7 +162,7 @@ public sealed class PersonContextWindowTests
 
     private static readonly LiveBody Panel = new(Guid.Parse("74000000-0000-0000-0000-000000000002"), "Box", "Panel", true);
 
-    private static void Frames(WindowUi ui, IReadOnlyList<ProposalCard> cards, TargetLines? targets)
+    private static void Frames(AppWindow ui, IReadOnlyList<ProposalCard> cards, TargetLines? targets)
     {
         for (var i = 0; i < 2; i++)
             ui.Frame(1f / 60f, Display, Vector2.One, [Panel], Panel.Id, new DocumentLine("panel", null), proposals: cards, targets: targets);
@@ -176,19 +176,19 @@ public sealed class PersonContextWindowTests
     [Fact]
     public void The_Card_Of_A_Question_Asks_And_The_Targets_Show_While_It_Shows()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var target = new ProposalTarget(Panel.Id, null, null);
 
         Frames(ui, [], Lines);
-        Assert.Equal(0, ui.TargetStrokes);
+        Assert.Equal(0, ui.Pieces.SceneMarks.TargetStrokes);
 
         Frames(ui, [Card([target])], Lines);
-        Assert.Equal(4, ui.TargetStrokes);
+        Assert.Equal(4, ui.Pieces.SceneMarks.TargetStrokes);
         Assert.Equal("Is this the correct part?", ui.Pieces.ProposalPanel.Shown[ProposalPanel.QuestionItem]);
         Assert.Equal("Yes, this one", ui.Pieces.ProposalPanel.Shown[ProposalPanel.AcceptItem]);
 
         Frames(ui, [Card([target], commands: 1)], Lines);
-        Assert.Equal(4, ui.TargetStrokes);
+        Assert.Equal(4, ui.Pieces.SceneMarks.TargetStrokes);
         Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.QuestionItem));
         Assert.Equal("Accept", ui.Pieces.ProposalPanel.Shown[ProposalPanel.AcceptItem]);
 
@@ -267,10 +267,10 @@ public sealed class PersonContextWindowTests
                 Assert.Equal(panel, Assert.Single(card.Targets!).BodyId);
                 var lines = TargetOverlay.Of(card.Targets!, id => id == panel ? faces : null, _ => null, camera, Display.X, Display.Y);
                 Assert.Equal(faces.Edges.Sum(entry => entry.Segments.Count), lines.Body.Count);
-                using (var ui = new WindowUi(surface.Address, Document.Millimetre))
+                using (var ui = new AppWindow(Document.Millimetre))
                 {
                     Frames(ui, [card], lines);
-                    Assert.Equal(lines.Body.Count, ui.TargetStrokes);
+                    Assert.Equal(lines.Body.Count, ui.Pieces.SceneMarks.TargetStrokes);
                 }
 
                 Assert.True(await surface.Host.Session.Read((document, _) => document.Bodies.Single().Visible));

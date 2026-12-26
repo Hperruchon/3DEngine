@@ -14,7 +14,7 @@ public sealed class CommandLineTests
     private static readonly Vector2 Display = new(1440, 900);
     private static readonly LiveBody Extrude = new(Guid.NewGuid(), "Extrude", "Bracket", true);
 
-    private static void Frame(WindowUi ui, Vector2 display, SketchPanel? sketch = null, params InputSample[] samples)
+    private static void Frame(AppWindow ui, Vector2 display, SketchPanel? sketch = null, params InputSample[] samples)
     {
         ui.Route(samples);
         ui.Frame(1f / 60f, display, Vector2.One, [Extrude], Extrude.Id, null, sketchPanel: sketch);
@@ -25,7 +25,7 @@ public sealed class CommandLineTests
     private static KeySample Up(InputKey key) => new(key, false, KeyModifiers.None, 0);
 
     // Types the text after Control and K, then each key with its release, one frame each.
-    private static void Type(WindowUi ui, string text, SketchPanel? sketch = null, params InputKey[] keys)
+    private static void Type(AppWindow ui, string text, SketchPanel? sketch = null, params InputKey[] keys)
     {
         Frame(ui, Display, sketch, Key(InputKey.K, KeyModifiers.Control));
         // The focus of ImGui takes the field in a frame after the request, and the field is active in the frame after that;
@@ -49,7 +49,7 @@ public sealed class CommandLineTests
     [Fact]
     public void The_Empty_Field_Shows_Its_Text_And_Its_Keys()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Frame(ui, Display);
         Assert.Equal(ui.Pieces.Texts.Get("field.hint"), ui.Pieces.CommandField.HintShown);
@@ -67,7 +67,7 @@ public sealed class CommandLineTests
     [Fact]
     public void Control_K_Then_A_Text_And_Enter_Runs_The_First_Match()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Frame(ui, Display);
         var field = ui.ItemRectangle(CommandField.Item) ?? throw new InvalidOperationException("No command line.");
@@ -76,18 +76,18 @@ public sealed class CommandLineTests
         Type(ui, "und", null, InputKey.Enter);
 
         Assert.Contains(ui.TakeActions(), action => action is UndoAction);
-        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.UndoLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowCommands.UndoLabel)));
     }
 
     // Item 3: a command that needs a number opens its pad (ADR-0032), and the arrows choose another match.
     [Fact]
     public void A_Command_With_A_Number_Opens_Its_Pad_And_The_Arrows_Choose()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "box", null, InputKey.Enter);
-        Assert.Equal(WindowUi.NewBoxLabel, ui.Pad?.Title);
-        ui.EndPad(null);
+        Assert.Equal(WindowTexts.Say("tool.new-box"), ui.Pieces.NumberPad.Pad?.Title);
+        ui.Pieces.NumberPad.End(null);
         Frame(ui, Display);
 
         Type(ui, "sketch", null, InputKey.ArrowDown, InputKey.Enter);
@@ -98,14 +98,14 @@ public sealed class CommandLineTests
     [Fact]
     public void The_Commands_Follow_The_State()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "set dis");
-        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowUi.SetDistanceLabel)));
+        Assert.NotNull(ui.ItemRectangle(CommandField.ListItem(WindowCommands.SetDistanceLabel)));
         Frame(ui, Display, null, Key(InputKey.Escape));
         Frame(ui, Display, null, Up(InputKey.Escape));
         Frame(ui, Display);
-        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowUi.SetDistanceLabel)));
+        Assert.Null(ui.ItemRectangle(CommandField.ListItem(WindowCommands.SetDistanceLabel)));
 
         var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Datums.XY.Id, "Plate", [], [], [], [], [], true, 0);
         var panel = new SketchPanel([sketch], sketch, SketchToolKind.Select, false, [], null);
@@ -119,7 +119,7 @@ public sealed class CommandLineTests
     [Fact]
     public void Escape_Gives_The_Keys_Back_And_A_Tap_Runs_A_Listed_Command()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Frame(ui, Display);
         Type(ui, "fra");
         var listed = ui.ItemRectangle(CommandField.ListItem("Frame")) ?? throw new InvalidOperationException("No Frame in the list.");
@@ -139,7 +139,7 @@ public sealed class CommandLineTests
     [Fact]
     public void Only_A_Portrait_Window_Of_A_PC_Has_No_Command_Line()
     {
-        using var ui = new WindowUi(string.Empty, Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         Frame(ui, new Vector2(900, 1200));
         Frame(ui, new Vector2(900, 1200));
         Assert.Null(ui.ItemRectangle(CommandField.Item));
@@ -157,7 +157,7 @@ public sealed class CommandLineTests
     [Fact]
     public void The_Window_Of_The_Live_Sketches_Leaves_The_Command_Line_Free()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Datums.XY.Id, "Plate", [], [], [], [], [], true, 0);
         var panel = new SketchPanel([sketch], null, SketchToolKind.Line, false, [], null);
         void Step(params InputSample[] samples)
@@ -189,7 +189,7 @@ public sealed class CommandLineTests
     [Fact]
     public void Control_K_Where_The_Field_Does_Not_Show_Leaves_No_Request()
     {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
         var portrait = new Vector2(900, 1200);
         Frame(ui, portrait);
         Frame(ui, portrait, null, Key(InputKey.K, KeyModifiers.Control));

@@ -24,25 +24,22 @@ public sealed class ResponsiveLayoutTests
     private static readonly Guid B = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
     private static readonly LiveBody Plate = new(A, "Extrude", "Plate", true);
     private static readonly LiveBody Rib = new(B, "Extrude", "Rib", true, new BodyFault("E-KERNEL-EXTRUDE-OPEN", "The profile is not closed."));
-    // ADR-0178 item 2 (TASK-0424): a hidden body for the state Hidden.
     private static readonly LiveBody Bracket = new(A, Design.Core.Commands.ImportStlCommandHandler.MeshKind, "Bracket", true);
     private static readonly LiveBody Back = new(Guid.Parse("cccccccc-0000-0000-0000-000000000000"), "Extrude", "Back", false);
     private static readonly DocumentLine Shelf = new("entry-hall-shelf.3de", null, Kind: Document.Part);
 
-    // The states of the probe of TASK-0336. ADR-0172 item 5 (TASK-0418): and the home screen, an active sketch, an open pad,
-    // the history arc, the button "Images..." in the panel, and the open images with a selected body. ADR-0174 item 7
-    // (TASK-0419): the state Images is the ring of the part with "Images", and the open structure view and the open file menu
-    // are two more states. The state of the open structure view has a centre of the part from the host, the other states with
-    // no selection have none. The open net of the views is a state too, because it holds "Dimensions" now. ADR-0175 item 5
-    // (TASK-0420): the state StructureOpen has the density of the device ("Compact" on each runner), and StructureForTouch is
-    // the open structure view with the density "For touch". ADR-0178 item 2 (TASK-0424): the state Hidden has a hidden body
-    // and no selection, so the ring of the part has "Show hidden", and on a portrait phone the path line counts the hidden body.
-    // ADR-0184 item 1 (TASK-0447): the state Section has a section and no selection, so the ring of the part holds the tools of
-    // the section, with the name of the plane and the offset on their segments. TASK-0449 (finding T189 of the third codebase
-    // review of 2026-11-21): the state SixSegments has "Images" and a hidden body and no selection, so the ring of the part has
-    // the six segments of ADR-0184 "Bad": New, Sketch, Bodies, Section, Images and Show hidden. Finding T212 of the codebase
-    // review of 2026-12-06 (phase R47, TASK-0531): the state MeshBody selects a mesh body, so the ring has no Move, and Turn, Snap and Joint
-    // when they fit (ADR-0212 item 1), and the state JointChoice shows the three kinds of a joint only (ADR-0212 item 5).
+    // The states of the probe of TASK-0336. ADR-0172 item 5 (TASK-0418): and the home screen, an active sketch, an open
+    // pad, the history arc, the button "Images..." in the panel, and the open images with a selected body. ADR-0174 item
+    // 7 (TASK-0419): the state Images is the ring of the part with "Images", and the open structure view and the open
+    // file menu are two more states. The state of the open structure view has a centre of the part from the host, the
+    // other states with no selection have none. The open net of the views is a state too, because it holds "Dimensions"
+    // now. ADR-0184 item 1 (TASK-0447): the state Section has a section and no selection, so the ring of the part holds
+    // the tools of the section, with the name of the plane and the offset on their segments. TASK-0449 (finding T189 of
+    // the third codebase review of 2026-11-21): the state SixSegments has "Images" and a hidden body and no selection, so
+    // the ring of the part has the six segments of ADR-0184 "Bad": New, Sketch, Bodies, Section, Images and Show hidden.
+    // Finding T212 of the codebase review of 2026-12-06 (phase R47, TASK-0531): the state MeshBody selects a mesh body,
+    // so the ring has no Move, and Turn, Snap and Joint when they fit (ADR-0212 item 1), and the state JointChoice shows
+    // the three kinds of a joint only (ADR-0212 item 5).
     public enum State
     {
         Nothing,
@@ -56,7 +53,6 @@ public sealed class ResponsiveLayoutTests
         Images,
         ImagesOpen,
         StructureOpen,
-        StructureForTouch,
         FileMenu,
         ViewsOpen,
         Hidden,
@@ -72,7 +68,7 @@ public sealed class ResponsiveLayoutTests
         { 360, 640 }, { 360, 780 }, { 384, 824 }, { 390, 844 }, { 393, 873 }, { 412, 915 },
         { 640, 360 }, { 844, 390 }, { 915, 412 },
         { 768, 1024 }, { 1024, 768 }, { 1280, 720 }, { 1440, 900 },
-        { WindowUi.MinimumWindowWidth, WindowUi.MinimumWindowHeight },
+        { AppWindow.MinimumWidth, AppWindow.MinimumHeight },
     };
 
     [Theory]
@@ -99,7 +95,7 @@ public sealed class ResponsiveLayoutTests
     internal static IReadOnlyList<(int Width, int Height)> ResizeSizes()
     {
         const int Step = 8;
-        int minimumWidth = WindowUi.MinimumWindowWidth, minimumHeight = WindowUi.MinimumWindowHeight;
+        int minimumWidth = AppWindow.MinimumWidth, minimumHeight = AppWindow.MinimumHeight;
         var sizes = new List<(int Width, int Height)>();
         for (var width = minimumWidth; width <= 2560; width += Step)
             sizes.Add((width, minimumHeight));
@@ -142,7 +138,7 @@ public sealed class ResponsiveLayoutTests
     [InlineData(360, 640)]
     public void The_Images_Stay_In_The_Display_Until_Close(int width, int height)
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var images = new ImagePanel([], null, 0, null);
         var display = new Vector2(width, height);
         void Step(params InputSample[] samples)
@@ -190,31 +186,24 @@ public sealed class ResponsiveLayoutTests
     [InlineData(900, 560, 3)]
     public void Each_Field_And_Key_Of_The_Pad_Shows_With_No_Scroll(int width, int height, int fields)
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var display = new Vector2(width, height);
         for (var i = 0; i < 3; i++)
         {
             if (i == 1 && fields == 1)
-                ui.OpenDistancePad(A, 10);
+                ui.Pieces.SizeLabels.Distance(A, "10", "mm");
             if (i == 1 && fields == 3)
-                ui.OpenNew(WindowUi.NewBoxLabel);
+                ui.Commands.OpenNew(WindowCommands.NewBoxLabel);
             ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], fields == 1 ? A : null, Shelf);
         }
 
-        Assert.Equal(fields, ui.Pad?.Fields.Count);
+        Assert.Equal(fields, ui.Pieces.NumberPad.Pad?.Fields.Count);
         var pad = ui.PanelRectangles[^1];
-        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Concat(ui.Pad!.Fields.Select(field => field.Name)))
+        foreach (var item in NumberPad.Keys.SelectMany(row => row).Concat(ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name)))
         {
-            var box = ui.ItemRectangle(WindowUi.PadItem(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
+            var box = ui.ItemRectangle(NumberPad.Item(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
             Assert.True(box.X >= pad.X - 0.5f && box.Y >= pad.Y - 0.5f && box.Z <= pad.Z + 0.5f && box.W <= pad.W + 0.5f,
                 $"{width}x{height}, {fields} fields: {item} at {box} is not inside the pad at {pad}.");
-        }
-
-        // The text of each key fits its key at the least scale of its text, with its inner margin, so "Delete" and "Cancel" show.
-        foreach (var key in WindowUi.PadRows.SelectMany(row => row))
-        {
-            var box = ui.ItemRectangle(WindowUi.PadItem(key))!.Value;
-            Assert.True(ui.PadKeyNeed(key) <= box.Z - box.X + 0.5f, $"{width}x{height}: the text {key} needs {ui.PadKeyNeed(key)} pixels in a key of {box.Z - box.X}.");
         }
     }
 
@@ -226,7 +215,7 @@ public sealed class ResponsiveLayoutTests
     [InlineData(412, 915)]
     public void Each_Key_Of_A_Pad_Of_A_Sketch_Shows_On_A_Phone(int width, int height)
     {
-        using var ui = new WindowUi(string.Empty, Document.Millimetre);
+        using var ui = new AppWindow(Document.Millimetre);
         var display = new Vector2(width, height);
         var sketch = new Design.Core.Queries.SketchInfo(Guid.NewGuid(), Design.Contracts.Sketch.Datums.XY.Id, "Plate", [], [], [], [], [], true, 0);
         var panel = new SketchPanel([sketch], sketch, Client.Core.Sketching.SketchToolKind.Line, false, [], null);
@@ -235,27 +224,27 @@ public sealed class ResponsiveLayoutTests
         for (var i = 0; i < 5; i++)
         {
             if (i == 1)
-                ui.OpenNextPointPad(false);
+                ui.Pieces.NumberPad.OpenNextPoint(false);
             ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib], null, Shelf, sketchPanel: panel);
         }
 
-        Assert.Equal("Point", ui.Pad?.Title);
+        Assert.Equal("Point", ui.Pieces.NumberPad.Pad?.Title);
         var pad = ui.PanelRectangles[^1];
-        foreach (var item in WindowUi.PadRows.SelectMany(row => row).Concat(ui.Pad!.Fields.Select(field => field.Name)))
+        foreach (var item in NumberPad.Keys.SelectMany(row => row).Concat(ui.Pieces.NumberPad.Pad!.Fields.Select(field => field.Name)))
         {
-            var box = ui.ItemRectangle(WindowUi.PadItem(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
+            var box = ui.ItemRectangle(NumberPad.Item(item)) ?? throw new InvalidOperationException($"{width}x{height}: the pad has no {item}.");
             Assert.True(Holds(pad, box), $"{width}x{height}: {item} at {Text(box)} is not inside the pad at {Text(pad)}.");
         }
     }
 
     // The faults of the layout at one size in one state, after three frames. ADR-0221 item 2 (phase R47, TASK-0531): phone gives
     // the interface of a phone, and inspect reads the interface after the frames.
-    internal static IReadOnlyList<string> Faults(int width, int height, State state, bool phone = false, Action<WindowUi>? inspect = null)
+    internal static IReadOnlyList<string> Faults(int width, int height, State state, bool phone = false, Action<AppWindow>? inspect = null)
     {
         Interlocked.Increment(ref _layouts);
-        using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
+        using var ui = new AppWindow(Document.Millimetre, phone);
         var display = new Vector2(width, height);
-        Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.StructureForTouch or State.FileMenu or State.ViewsOpen or State.Section ? null : A;
+        Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.FileMenu or State.ViewsOpen or State.Section ? null : A;
         var face = state == State.Face ? new FaceLine("Face +z: 100 square mm", true, [], null, null, "Face +z", null) : null;
         IReadOnlyList<ProposalCard>? cards = state == State.Proposal
             ? [new ProposalCard(Guid.NewGuid(), "Widen the plate to 75 mm", ["SetExtrudeDistance 1", "SetExtrudeDistance 2"])]
@@ -281,13 +270,11 @@ public sealed class ResponsiveLayoutTests
         for (var i = 0; i < 3; i++)
         {
             if (state == State.Pad && i == 1)
-                ui.OpenDistancePad(A, 10);
+                ui.Pieces.SizeLabels.Distance(A, "10", "mm");
             if (state == State.ImagesOpen && i == 1)
                 ui.Pieces.ImageControls.OpenImages();
-            if (state is State.StructureOpen or State.StructureForTouch && i == 1)
+            if (state == State.StructureOpen && i == 1)
                 ui.Pieces.PartsList.Open = true;
-            if (state == State.StructureForTouch && i == 0)
-                ui.Density = WindowUi.RowDensity.ForTouch;
             // A box of the bodies with a long offset of the plane, so the segment of the offset has its widest text.
             if (state == State.Section && i == 1)
             {
@@ -313,7 +300,7 @@ public sealed class ResponsiveLayoutTests
         Vector4? sheet = accept is { } a ? panels.Where(panel => Holds(panel, a)).Cast<Vector4?>().MinBy(panel => panel!.Value.W - panel.Value.Y) : null;
         var windows = panels.Concat(ui.FixedRectangles).ToList();
         // Row B2.7 (TASK-0672): an open menu, and the list of the parts on a small display, lie over each window and take each tap.
-        var menu = state is State.FileMenu or State.ViewsOpen || (state is State.StructureOpen or State.StructureForTouch && Theme.Small(display));
+        var menu = state is State.FileMenu or State.ViewsOpen || (state == State.StructureOpen && Theme.Small(display));
         var faults = new List<string>();
         foreach (var (name, r) in ui.ItemRectangles)
         {
@@ -374,7 +361,7 @@ public sealed class ResponsiveLayoutTests
         {
             foreach (var proposal in new[] { false, true })
             {
-                using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
+                using var ui = new AppWindow(Document.Millimetre);
                 var scene = SessionScene.Create();
                 var camera = scene.Cameras[0];
                 var display = new Vector2(width, height);

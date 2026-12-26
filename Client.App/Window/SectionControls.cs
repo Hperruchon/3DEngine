@@ -17,8 +17,6 @@ internal sealed class SectionControls(WindowTexts texts)
     // The unit of the document, which the window gives.
     public string Unit { get; set; } = string.Empty;
 
-    // ADR-0184 item 3: the apply of the open pad of the distance, which changes a state of the window only, or null.
-    public Action<double[]>? PadApply { get; set; }
 
     // ADR-0184 item 2: the three origin planes. The direction of each is the side of the eye of the start view (yaw 135 degrees,
     // pitch 30 degrees), so a new section shows its caps: +z for XY, +y for XZ and +x for YZ.

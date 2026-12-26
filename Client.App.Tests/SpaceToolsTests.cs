@@ -14,14 +14,14 @@ public sealed class SpaceToolsTests
     private static readonly string[] Fixed =
     [
         "undo", "redo", "start", "frame", "open-project", "save", "save-as", "dimensions", "hidden-too", "home-view", "focus", "joints", "lines",
-        "section", "compact-rows", "touch-rows", "top-view", "bottom-view", "front-view", "back-view", "left-view", "right-view", "3d-view", "circle-here",
+        "section", "top-view", "bottom-view", "front-view", "back-view", "left-view", "right-view", "3d-view", "circle-here",
     ];
 
     // The commands that need a state that the window of this test does not make: a joint in the hand, a sheet, a primitive, a flat view.
     private static readonly string[] Others =
     [
         "Fixed", "Pivot", "Slider", "Status", "Set size", "Snap", "Show", "Scale the sheet views", "Export PDF", "Export SVG", "Export DXF", "Add view to sheet",
-        "Images", "Save", "Edit sketch", "Circle here", "Lines", "Section", "Joints", "Sheet page", "Compact rows", "Touch rows", "Hidden too",
+        "Images", "Save", "Edit sketch", "Circle here", "Lines", "Section", "Joints", "Sheet page", "Hidden too",
     ];
 
     [Theory]
@@ -44,7 +44,7 @@ public sealed class SpaceToolsTests
         // Row B2.9: the command field shows a command only with a text.
         Assert.All(seen.Where(command => command != "Circle here"), command => Assert.True(WindowFrame.TextOf(tools.KeyOf(command)) is not null, $"{command} has no text."));
 
-        void See() => seen.UnionWith(screen.Ui.Commands([new LiveBody(screen.Lid, "Extrude", "Couvercle", true), new LiveBody(screen.Box, "Extrude", "Boîte", true)], screen.Selection).Select(command => command.Name));
+        void See() => seen.UnionWith(screen.Ui.Commands.Of([new LiveBody(screen.Lid, "Extrude", "Couvercle", true), new LiveBody(screen.Box, "Extrude", "Boîte", true)], screen.Selection).Select(command => command.Name));
     }
 
     // Each tool of a sketch is in « Dessiner », so a phone has them all in the bar and in "Plus".

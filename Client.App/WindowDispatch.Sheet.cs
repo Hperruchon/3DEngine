@@ -38,7 +38,7 @@ internal sealed partial class WindowDispatch
         }
 
         start.Empty = empty;
-        start.InHand = empty && !start.Page && _sketchActions.Active is null && ProposalAccept is null && _ui.Pad is null && !_ui.Pieces.PageOpen && !_ui.Pieces.FileMessages.Waits;
+        start.InHand = empty && !start.Page && _sketchActions.Active is null && ProposalAccept is null && _ui.Pieces.NumberPad.Pad is null && !_ui.Pieces.PageOpen && !_ui.Pieces.FileMessages.Waits;
         // The arrow, Escape, an import or the first shape closed the start.
         if (_document is { Home: true } document && !start.Shown)
             document.Home = false;
@@ -71,7 +71,7 @@ internal sealed partial class WindowDispatch
     {
         if (_ui.Pieces.StartSheet.InHand)
             return new ShapeDrag.Target(SketchToolKind.Rectangle, SheetPlane, null);
-        if (_sketchActions.Tool.Kind is not (SketchToolKind.Rectangle or SketchToolKind.Circle) || ProposalAccept is not null || _ui.Pad is not null || _ui.Pieces.PageOpen || _ui.Pieces.StartSheet.Page
+        if (_sketchActions.Tool.Kind is not (SketchToolKind.Rectangle or SketchToolKind.Circle) || ProposalAccept is not null || _ui.Pieces.NumberPad.Pad is not null || _ui.Pieces.PageOpen || _ui.Pieces.StartSheet.Page
             || _sketchActions.Active is not { } active || _sketches.Live.FirstOrDefault(sketch => sketch.SketchId == active) is not { } sketch)
             return null;
         return SketchOverlay.PlaneOf(_sketchActions.Lift?.Apply(sketch) ?? sketch) is { } plane ? new ShapeDrag.Target(_sketchActions.Tool.Kind, plane, active) : null;

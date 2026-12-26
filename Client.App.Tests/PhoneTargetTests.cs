@@ -34,16 +34,15 @@ public sealed class PhoneTargetTests
     [Fact]
     public void A_Control_Of_A_Phone_Is_48_Units_High_And_Of_The_Desktop_44()
     {
-        using (var phone = new WindowUi(string.Empty, Document.Millimetre, phone: true))
+        using (var phone = new AppWindow(Document.Millimetre, phone: true))
         {
-            Assert.Equal(WindowUi.PhoneControlHeight, WindowUi.FontSize + (2f * phone.StyleSizes().FramePadding.Y));
+            Assert.Equal(AppWindow.PhoneLeastHeight, Theme.FontSize + (2f * phone.Library.Style.FramePadding.Y));
             Assert.Equal(48f, phone.LeastControlHeight);
             Assert.Equal(48f, phone.TargetSize);
-            Assert.Equal(WindowUi.RowDensity.ForTouch, phone.Density);
         }
 
-        using var desktop = new WindowUi(string.Empty, Document.Millimetre);
-        Assert.Equal(WindowUi.MinimumControlHeight, WindowUi.FontSize + (2f * desktop.StyleSizes().FramePadding.Y));
+        using var desktop = new AppWindow(Document.Millimetre);
+        Assert.Equal(AppWindow.LeastHeight, Theme.FontSize + (2f * desktop.Library.Style.FramePadding.Y));
         Assert.Equal(44f, desktop.LeastControlHeight);
         Assert.Equal(44f, desktop.TargetSize);
     }
@@ -54,14 +53,14 @@ public sealed class PhoneTargetTests
     {
         float width;
         long atlas;
-        using (var desktop = new WindowUi(string.Empty, Document.Millimetre))
+        using (var desktop = new AppWindow(Document.Millimetre))
         {
             width = desktop.TextWidths("Open project...").Sans;
             var (w, h, _) = desktop.FontAtlas();
             atlas = (long)w * h;
         }
 
-        using var phone = new WindowUi(string.Empty, Document.Millimetre, phone: true, fontDensity: 3.75f);
+        using var phone = new AppWindow(Document.Millimetre, phone: true, fontDensity: 3.75f);
         Assert.Equal(width, phone.TextWidths("Open project...").Sans, 1f);
         var (pw, ph, _) = phone.FontAtlas();
         Assert.True((long)pw * ph >= 8 * atlas, $"The atlas of the phone is {pw} by {ph} pixels, and the atlas of the desktop {atlas} pixels.");
@@ -96,7 +95,7 @@ public sealed class PhoneTargetTests
                 counts[state] = targets.Count;
                 foreach (var (name, r) in targets)
                 {
-                    if (r.Z - r.X < WindowUi.PhoneControlHeight - 0.5f || r.W - r.Y < WindowUi.PhoneControlHeight - 0.5f)
+                    if (r.Z - r.X < AppWindow.PhoneLeastHeight - 0.5f || r.W - r.Y < AppWindow.PhoneLeastHeight - 0.5f)
                         small.Add($"{width}x{height} {state}: {name} is {r.Z - r.X:0.#} by {r.W - r.Y:0.#} units");
                 }
             });
@@ -111,5 +110,5 @@ public sealed class PhoneTargetTests
     private static bool Target(string name)
         => name is StartSheet.OpenItem or StartSheet.AxisItem or StartSheet.ArmItem or StartSheet.BackItem or StartSheet.NewItem or "Frame" or TopBar.BackItem
             || name.StartsWith("Recent:", StringComparison.Ordinal)
-            || name.StartsWith(WindowUi.PadName + " ", StringComparison.Ordinal);
+            || name.StartsWith(NumberPad.Item(string.Empty), StringComparison.Ordinal);
 }

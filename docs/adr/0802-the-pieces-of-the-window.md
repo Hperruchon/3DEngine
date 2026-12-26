@@ -29,12 +29,12 @@ Milestone 2 replaces each of its screens. Two complete windows with a switch bet
 
 1. **A piece.** Each file of `Client.App/Window/` holds one class with the name of the file: its state, its drawing and nothing else.
    Its test is `Client.App.Tests/<Name>Tests.cs`. A small type of the piece is nested in its class.
-2. **The frame.** `WindowFrame` holds each piece. A piece never uses another piece, the frame or the class `WindowUi`. A piece gets each
+2. **The frame.** `WindowFrame` holds each piece. A piece never uses another piece, the frame or the head (item 4). A piece gets each
    other value as an argument. Drawing with no state that several pieces share is in `Ui/Theme.cs`.
 3. **The actions.** `Window/WindowAction.cs` (before: `Ui/PanelAction.cs`) holds what a piece asks from the host. Each piece can use it.
    It holds only records and enumerations, with no value that changes.
-4. **The old window.** `WindowUi` holds the frame and calls each piece at the place of the code that the piece replaces. A file of
-   `WindowUi` cannot become longer, and it cannot get a new member. `window-old-files.txt` gives the present state of each file.
+4. **The head.** `Ui/AppWindow.cs` takes the input and holds the frame. `Ui/LibraryContext.cs` holds the fonts and the context of Dear
+   ImGui. `Ui/WindowCommands.cs` gives the commands of the command line. The old window left with TASK-0683.
    `Client.App/Ui/` gets no new file.
 5. **The library.** The files of `Client.App/Window/` can name the namespace `ImGuiNET`, as the files of `Client.App/Ui/` (ADR-0027
    items 1 and 8).
@@ -55,3 +55,4 @@ number of lines. The gate counts lines and names: longer lines pass. A state tha
 ## History
 
 - 2026-12-25 · TASK-1604 · Accepted during the run (ADR-0289): another agent reviewed the record and the change.
+- 2026-12-26 · TASK-0683 · Items 2 and 4 say what holds the pieces now: the old window and its list of files left.

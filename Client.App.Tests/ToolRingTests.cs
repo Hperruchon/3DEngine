@@ -210,9 +210,9 @@ public sealed class ToolRingTests
         Assert.Equal(!parts, pieces.PartsList.Open);
         Assert.Null(pieces.RemoveCard.Shown);
         Key(InputKey.I);
-        Assert.Equal(screen.Lid, screen.Ui.Focus);
+        Assert.Equal(screen.Lid, screen.Ui.Commands.Focus);
         Key(InputKey.I);
-        Assert.Null(screen.Ui.Focus);
+        Assert.Null(screen.Ui.Commands.Focus);
         Key(InputKey.Delete);
         await screen.Wait();
         Assert.True(pieces.RemoveCard.Shown is not null || screen.Log()[^1] is RemoveBodyCommand);

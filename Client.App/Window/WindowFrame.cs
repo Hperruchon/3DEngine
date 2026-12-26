@@ -1,5 +1,7 @@
 using System.Numerics;
 using Client.Core.Input;
+using Client.Core.Models;
+using Design.Core.Queries;
 using ImGuiNET;
 
 namespace Client.App.Ui;
@@ -92,6 +94,23 @@ internal sealed class WindowFrame(WindowTexts texts)
     // The page takes the place of the 3D view. The start has no page.
     public bool PageOpen => DrawingPage.PageOpen && !StartSheet.Page;
 
+    // Row B2.15 (TASK-0683).
+    public SceneMarks SceneMarks { get; } = new(texts);
+
+    public OuterSizes OuterSizes { get; } = new();
+
+    public LinePaper LinePaper { get; } = new(texts);
+
+    public PartFold PartFold { get; } = new(texts);
+
+    public NumberPad NumberPad { get; } = new(texts);
+
+    // ADR-0176 item 2: the value of the open pad that can go on a sheet: a value of the selected body with an edge, while a sheet has a
+    // view of the flat view of the window.
+    public EdgeValues.Value? OnSheet(FlatView? view)
+        => view is { } flat && NumberPad.OfBody && SizeLabels.Pending is { } key && DrawingPage.HasView(SheetPlacement.FrameOf(flat))
+            && SizeLabels.Values.FirstOrDefault(size => size.Key == key) is { Model: not null, Reference: false, Free: false } value ? value : null;
+
     public PlaceControls PlaceControls { get; } = new(texts);
 
     public RemoveCard RemoveCard { get; } = new(texts);
@@ -126,6 +145,42 @@ internal sealed class WindowFrame(WindowTexts texts)
         card.LoadFont(io, data, font);
         io.Fonts.AddFontFromMemoryTTF(data.Pointer, data.Length, Theme.BarSize, font);
         io.Fonts.AddFontFromMemoryTTF(data.Pointer, data.Length, Theme.LabelSize, font);
+    }
+
+    // The marks over the scene, from the lowest: the paper of the lines, the active drawing on its plate, the marks of the joints, of the
+    // bending and of a function, the selected face, the targets of a proposal, and the handle of a joint. They stay under each control. The
+    // background list has two channels until the end of the frame: the outer sizes go on the first one, after the controls that they avoid.
+    public ImDrawListPtr DrawMarks(bool page, Vector4 room, SketchOverlay.Strokes? sketches, SketchInfo? sketch, FaceLine? face, TargetLines targets, float left, IDictionary<string, Vector4> items)
+    {
+        var background = ImGui.GetBackgroundDrawList();
+        var scene = !page && !StartSheet.Page;
+        if (scene)
+            LinePaper.Draw(room);
+        // ADR-0166 item 3: with the lines of a flat view, no outline of a sketch.
+        if (sketches is not null && !LinePaper.Waits && !page)
+        {
+            SceneMarks.Plate(sketches, sketch);
+            SceneMarks.Sketches(sketches);
+            if (sketch is not null)
+                SceneMarks.PlateText(sketches, sketch, SketchControls.Title(sketch), SketchControls.State(sketch), left, items);
+        }
+
+        background.ChannelsSplit(2);
+        background.ChannelsSetCurrent(1);
+        OuterSizes.Plates.Clear();
+        if (scene)
+        {
+            AssemblyMarks.Draw();
+            BendingTool.Draw();
+            FunctionTool.DrawMarks();
+        }
+
+        if (face is not null && !page)
+            SceneMarks.FaceOutline(face);
+        SceneMarks.Targets(!page && ProposalPanel.Cards.Count > 0 ? targets : TargetLines.None);
+        if (scene)
+            JointControls.Draw(items, SizeLabels.Places);
+        return background;
     }
 
     // The lists that the device kept.
