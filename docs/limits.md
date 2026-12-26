@@ -27,17 +27,17 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 105 of the 134 commands and 44 of the 66 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window.
-It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
+**Promise 8, the same commands for all.** The window sends 105 of the 134 commands and 48 of the 67 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 29 commands have no place in the window.
+It sends `SetJointLimits` and `RemoveFit` only for a lid:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
-- motion: `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
-- electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`;
+- motion: `RemoveContactShape`;
+- electric parts: `RenameComponent`, `SetComponentBody`, `SetComponentSetting`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
-  `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
+  `RemoveScrew`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
@@ -46,11 +46,11 @@ These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
 - S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
+- B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
-the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
+`RemoveContactShape`, the four commands of the electric parts, `SetStrengthCheck`, `RemoveStrengthCheck`, the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
 
 The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and the label « demandé » says so.
 « Jouer » also asks `CheckMotion` for its word and shows it on the card (S3.9). The card has no curve, and the window does not play the calculated motion beside the asked one: the calculation keeps no point of them. The kept answer replaces the query `GetMotionResult`.
