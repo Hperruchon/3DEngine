@@ -658,6 +658,12 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     SendSize(StepTexts.CylinderSizeText(setCylinder.Radius, setCylinder.Height),
                         command => _actions.SetCylinderSize(setCylinder.Cylinder, setCylinder.Radius, setCylinder.Height, command));
                     break;
+                case SetConeSizeAction setCone:
+                    SendSize(StepTexts.CylinderSizeText(setCone.Radius, setCone.Height), command => _actions.SetConeSize(setCone.Cone, setCone.Radius, setCone.Height, command));
+                    break;
+                case SetSphereSizeAction setSphere:
+                    SendSize(StepTexts.SphereSizeText(setSphere.Radius), command => _actions.SetSphereSize(setSphere.Sphere, setSphere.Radius, command));
+                    break;
                 // ADR-0127 item 2: a value of the window gives the text of its step, as "C3 = 75". ADR-0129 item 3 (V177): for the
                 // identifier of its command.
                 // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.

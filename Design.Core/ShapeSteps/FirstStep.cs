@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Geometry;
 using Design.Core.Features;
 using Design.Core.Queries;
 using Design.Kernel;
@@ -33,6 +34,12 @@ internal abstract class FirstStep(Command command) : ShapeStep(command)
 
     // ADR-0083 item 1 (TASK-0258): no edit changes the solid of a step that has no sketch and no new size.
     protected static (Guid Key, bool Changed, string? Failure) Kept(Guid handle) => (handle, false, null);
+
+    // ADR-0313 item 2: the solid of a mesh of the handler with its new size. The kernel makes it again, as the create does.
+    protected (Guid Key, bool Changed, string? Failure) Again(Regeneration.Solids run, Guid handle, Guid key, double[] positions, int[] triangles)
+        => run.Backend.TryGet<ISolidMeshOps>() is { } ops
+            ? Regeneration.Solids.Call(handle, key, () => ops.CreateSolid(new BodyHandle(key), positions, triangles))
+            : (handle, false, $"the active backend cannot make the {Command.Name} '{handle}' again");
 
     protected static Vector3R Origin => new(Rational.Zero, Rational.Zero, Rational.Zero);
 }

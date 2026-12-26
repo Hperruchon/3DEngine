@@ -7,7 +7,7 @@ date: 2026-12-15
 supersedes: []
 superseded-by: []
 amends: ['0054', '0229']
-amended-by: ['0609']
+amended-by: ['0609', '0313']
 enforced-by: Design.Tests/Commands/PrimitiveSizeTests.cs
 notes: P12. The owner answered four questions on 2026-12-15, each with the recommended option.
 ---
@@ -128,3 +128,4 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
 - 2026-12-25 · TASK-1214 · ADR-0609 amends item 6: `values` also gives the size of a chamfer and of a round. Its item 5 uses items 3 and 5 for three more commands.
 - 2026-12-25 · TASK-1219 · ADR-0606 items 11 and 12 use the same items for `SetRepeat`: `values` also gives the numbers of a row of ribs.
 - 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
+- 2026-12-26 · TASK-0688 · ADR-0313 gives the same edit to a cone and to a sphere.

@@ -191,7 +191,7 @@ internal static class SolidMesh
                 new ErrorDetail(DiagnosticCodes.GeomCapMissing, $"Active backend does not implement ISolidMeshOps; cannot create {what}.")));
         }
 
-        // ADR-0012 item 4: the handle is the identifier of the command, and no edit changes the body.
+        // ADR-0012 item 4: the handle is the identifier of the command. A new size gives the solid another key (ADR-0313 item 2).
         var handle = new BodyHandle(commandId);
         try
         {

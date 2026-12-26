@@ -1856,3 +1856,12 @@ The page calculates nothing: `MakingChecks` asks the queries off the thread of t
 
 Proofs, on Windows only: one test with the mouse on a PC and by touch on a phone size, and pictures in both sizes. The real phone was not tried. What is missing: the face on the plate, the filling and a swipe on the phone.
 New tests: 2. New diagnostic codes: none. Open entries: none new.
+
+## v0.784 — The size of a cone and of a ball (B2.16, TASK-0688)
+
+A cone and a ball take a new size, as a box and a cylinder do. The window, the field for an order and the agent change them, and each later step follows.
+`SetConeSize` and `SetSphereSize` follow ADR-0245 (ADR-0313). The changed body is equal to a new body of that size. A torus keeps its size.
+The page « Ce que l'app sait faire » said 59 commands and 22 questions for the window. The right numbers were 62 and 27, and they are now 64 and 27.
+
+Proofs, on Windows only: the judge of the test is a new body of the new size. What is missing: the drag of a face of a cone.
+New tests: 1. New diagnostic codes: none. Open entries: none new.

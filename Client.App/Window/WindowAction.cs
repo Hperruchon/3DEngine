@@ -293,6 +293,10 @@ internal sealed record SetBoxSizeAction(Guid Box, double SizeX, double SizeY, do
 // ADR-0245 item 7: the new radius and height of a cylinder from its pad, which shows the diameter.
 internal sealed record SetCylinderSizeAction(Guid Cylinder, double Radius, double Height) : WindowAction;
 
+internal sealed record SetConeSizeAction(Guid Cone, double Radius, double Height) : WindowAction;
+
+internal sealed record SetSphereSizeAction(Guid Sphere, double Radius) : WindowAction;
+
 // ADR-0246 item 8 (phase P25, TASK-0559): "Remove" on the ring or in the command line. The host reads the dependants of the body:
 // with none it removes the body, else it opens the card of the removal.
 internal sealed record RemoveBodyAction(Guid Body) : WindowAction;
