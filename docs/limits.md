@@ -27,15 +27,15 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 94 of the 131 commands and 38 of the 64 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 105 of the 134 commands and 44 of the 66 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only for the example of the start sheet:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
-- motion: `AddMotion`, `SetMotion`, `RemoveMotion`, `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
-- electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`, `SetWirePath`, `RemoveWirePath`;
+- motion: `SetFloor`, `RemoveFloor`, `SetContactShape`, `RemoveContactShape`;
+- electric parts: `RenameComponent`, `SetComponentSheet`, `SetComponentSetting`, `ConnectPlugs`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddStrengthCheck`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
@@ -45,13 +45,17 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid, and `HollowBody` only 
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
-- S3.8: the motions; S7.13: the floor and the contact shapes; S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
+- S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - S5.10: the electric parts; S8.11: the strength checks; B11.18: the screws.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
-the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308). The space
-Animer has no tool yet.
+the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
+
+The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and it says no word on the motion: S3.9 does.
+It makes one motion for a project that has none. It shows and changes each other motion of the agent, and it makes, names and copies none.
+A pull by hand is one order of 1 s at the end of the list. No order moves the tool in space (the inverse calculation).
+The drawing plays at most 1000 orders with their repeats.
 
 `CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper with no curve or faster than its curve, and a sheet with no rated effort. It does not count the resonance of a stepper. A stepper has no word on a floor, in `CheckStance` and in its circuit (ADR-0412). It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
@@ -65,25 +69,25 @@ holds its load alone, a spring with no sure stiffness, a body near the machine a
 It does not judge the rated effort of a motor on the floor. A machine whose flat foot slides and turns on its corners can have no number, because nobody knows the load of each corner (R-0709). A body with a given ball or wheel touches only with this ball or this wheel, and the answer says it.
 
 `CheckStance` checks a rigid machine at rest. It does not count a push, a shock, a soft floor and the bending of the parts. Its push is at the mass centre: a push at the top tips the machine
-sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". Its answer is not in the window yet (S7.13).
+sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". The window shows the answer. It has no place for the mass of a part (`SetBodyMass`), so a printed part gives "ça dépend" there until the agent writes a weighed mass.
 The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
 The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else. The wiring notice draws a plug as a row of numbered cells, not as it looks in reality. It writes a letter outside Latin-1 as "?" in the PDF. A device keeps the last 500 steps that are done, and the project does not hold them.
 It gives the heat of a linear regulator but does not judge it, and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
-`CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. The path of a wire is a line: no part shows it in the scene, in a drawing or in an export. `CheckWirePath` does not see the other wires, a part with no body, or a body of its own two parts in the way of the plug. It does not say if a hand can put the wire there. No sheet of the library gives the place of a plug, so a person or the agent must write it.
-`CheckWireMotion` never says "good" without the free length of the wire, because a person can only measure it. It wants one joint between two clamps, and clamps that stand off their bodies. Clamps out of one plane give "ça dépend" for the bend. Its rule for the bend is careful: approximately one good travel in eight gets "ça dépend". Another joint that can move gives "ça dépend" at best. The weight of the wire, its stiffness, the other wires and its life are not in it. It does not give the line of the wire at one pose. Its answer is not in the window yet (S6.4).
+`CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. The path of a wire is a line: only the tool « Câbler » shows it, over the parts, and no drawing or export does. The tool draws a path only when the two plugs have a place, and it does not know a countersunk hole as a hole. `CheckWirePath` does not see the other wires, a part with no body, or a body of its own two parts in the way of the plug. It does not say if a hand can put the wire there. No sheet of the library gives the place of a plug, so a person or the agent must write it.
+`CheckWireMotion` never says "good" without the free length of the wire, because a person can only measure it. It wants one joint between two clamps, and clamps that stand off their bodies. Clamps out of one plane give "ça dépend" for the bend. Its rule for the bend is careful: approximately one good travel in eight gets "ça dépend". It looks at each angle alone, and it supposes that the wire can keep its gentle shape from one angle to the next. A search on 2,717 travels found no failure, but nothing proves it (ADR-0414). Another joint that can move gives "ça dépend" at best. The weight of the wire, its stiffness, the other wires and its life are not in it. It does not give the line of the wire at one pose. Its answer is not in the window yet (S6.4).
 `CheckBoxHeat` knows a box of PLA with flat sides at right angles and one space. A round, slanted or divided box gives "pas vérifié", and so does a post or a rib that goes more than 5 mm into the space. The warmer air of a narrow channel at a wall, or of a pocket smaller than 2 % of a side, is not calculated. The high end counts only the heat that goes straight through the walls behind the space, so a small box with thick walls gets "ça dépend" more often than necessary. A box with an opening or a round edge never gets "refusé". It gives the air of the box, and not the heat of one part. `CheckElectric` does not take this air by itself.
 The body of an electric part from its sheet is the outside block that the maker prints. The source of each form says what is not in it, such as a cable, a plug or an ear. A clearance with it does not see these things. Its role is `context`, so its mass is not in the mass of a machine, and the stance then says at best "depends". A part of the library whose maker prints no size has no body.
 The current of a motion is not in it (S6.5). Its texts are not in the window yet. On the PC, 59 motors that are blocked on one weak source take 5 to 7 seconds. The phone was not tried.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
 
-« Répéter » in the window makes and changes ribs on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. It repeats ribs only, no other shape. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
+« Répéter » in the window makes and changes ribs, grooves and holes on a plane face, and its card shows them before the create (B6.4). The person writes the space and the height: no finger pulls them. In a row, a hole is a long slot; in a grid, each shape is a square. There is no round hole and no pointed or round section. A hole goes through one flat wall. A square with a cut place is left out. On a round face, the direction is one small edge of the circle, so it is arbitrary. On a phone, the card with all its fields covers most of the part.
 
 On a PC, one STL file for each printed part goes beside the chosen name, and the app asks before it replaces one. No test ran the dialogs of a phone.
 
 A complete project has at most 1000 files and 256 MiB, and 64 MiB of document. Only a ZIP file that the app wrote opens (ADR-0826). No test opened one on a phone.
-The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.13. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
+The files to make the parts (ADR-0817) come from the command line and from HTTP. The window has no button for them before the row B7.7. The sheet has no picture before the row B7.8. A refused part and an older shape keep an STL, with `_refuse` in its name. An open mesh gives none.
 On the phone, the card of « Réunir » can lie over parts; the person turns or moves the view.
 The shadow of the scene is a picture and no check: the floor under the parts is not the ground of a motion. On a card that needs more than 16 ms, it waits until the view stops (ADR-0838). Nobody measured it on a phone (R-0127).
 
@@ -103,7 +107,7 @@ A proposal shows "before" and "after" and accepts, refuses or asks a change. Nob
 Only a part that comes from an extrusion shows its sizes. A lid, a copy and a mirror follow the part that they come from.
 
 The start sheet has three examples: a linear axis, an arm of two pivots and a box with a lid that slides. The examples have no motor, and only their joints place their parts.
-The card of a lid has the slide and the hinge. The lid that is pushed on comes with row B5.13. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
+The card of a lid has the slide, the hinge and the lid that is put on. The card needs a hollow box with one open face. The sizes are typed in the card. They are not written on the lid itself. It has no button to remove the lid: « Annuler » does it.
 While a lid is open, its card shows no gap, and its functions are « Pas vérifié »: close it to read its gaps (ADR-0311). An open joint counts through each chain of joints. In a loop of joints, one open joint is enough for « Pas vérifié », also when it does not move the two bodies. A planar joint made from two faces has almost always a value, so it counts as open, also when nobody moved it.
 The numbers of « Bloquer la rotation » come through the assistant: the window has no field for them. The free turn in degrees is not shown. Sides that are not the same number on the two parts are « Pas vérifié ».
 A rectangle or a circle in one gesture goes on the plane XY of an empty design or on the open sketch, on the steps of the grid. The first gesture with a tool that a person takes in a design that has parts still
@@ -157,8 +161,12 @@ With the kind `hinge`, `CutForLid` makes a lid that turns on a bought pin (ADR-0
 parent of a joint, so the pin is the parent. The two holes are for a pin of the class h8. No check says that the weight keeps the lid closed, or that the parts in an
 open box fall (row B11.15). The check of the functions says "not verified" when a round face is near the pair in the direction of the function (ADR-0299 item 6.2).
 
+With the kind `rim`, `CutForLid` makes a lid that is put on: a plate, and a rim that goes into the opening (ADR-0318). One gap is on the four sides. An opening with a side of more than
+500 mm, or much longer than wide, has no such gap: type one. Its function is then not "good". `catch` = `arms` is only a word until row B5.10: no hook is made, and the force is not verified. The card adds
+20 mm of travel above the rim. No check says that the lid stays on the box when it turns over.
+
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. The rim and the clip wait for the rows B5.13 and B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
+the lid first. The lid goes out along one of the four sides. The clip waits for the row B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
 arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false. A lid with no catch can fall. `CreateLid` is refused after a move of the
 box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. For a slider, an overlap that starts and ends between two samples, at most 1 mm
@@ -234,7 +242,7 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
   in the list.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).
-- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.5) gives movements, their error and the forces of the supports only. `CheckStrength` uses it. The error comes from three
+- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.5) gives movements, the stress and the forces of the supports. `CheckStrength` uses it. The error comes from three
   grids (ADR-0404). It is an estimate and not a proof, and no outside program checked it. A part that lifts from a piece of its support has no error, and a
   support or a load that does not end on the lines of the grid has none. A part can have any closed surface of flat faces (ADR-0406). A wall or a neck that is thinner than the smallest brick
   has a reason and no number. The same is true for a sharp edge below 15 degrees, and for small letters in relief. The search for thin places does not see a
@@ -243,8 +251,10 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
   on a flat side that is lower than the rounding of an imported part becomes flat. At the limit of memory there is a reason and no number:
   with 2 GB, 11 of 41 random parts had none. A round side is many flat sides, thus an axis has no answer yet. The calculation refuses a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
-  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835). No phone and no emulator ran it.
-- `CheckStrength` gives how far a whole part bends (ADR-0837). It never says "good": no answer gives the highest stress yet, and nobody gives the largest permitted bend. It uses the softest material of the
+  read beside a support. A sharp inside corner and a round form smaller than a brick have no stress, and the part then has no highest stress (ADR-0835).
+  The number of times that the loads can grow before a held part goes out to the side takes half for a real form (ADR-0844). A round wall with a radius above 170 times its thickness can go out earlier.
+  A part that nothing holds in its calculation has no such number. No phone and no emulator ran it.
+- `CheckStrength` gives how far a whole part bends (ADR-0837). It gives the highest stress where the stress is known, with its error and its place. A part with a held face always has places beside its support where no stress is read. It never says "good": nothing judges the stress before S8.14, and nobody gives the largest permitted bend. Its highest stress is not a limit for the part: beside a support, on two bricks of the first grid, nobody reads a stress, and it is often the highest one there. The answer gives this length. The stress of a motion is the one of the instant that bends the part most, out of all its different instants. It uses the softest material of the
   sheet in all directions. The model with layers (S8.7) is calculated, and no program uses it before S8.14. An unknown print direction makes the part 2 to 5 % softer than its
   worst direction. A motion gives at most ten instants of each part. They are a choice, and no proof says that no other instant is worse (ADR-0832). For the bend of a whole part, a coarse grid compares each different instant (ADR-0837). Each one takes about half a second in a debug build, so 540 different instants take some minutes. A shock of a joint gives no force.
   Each joint follows its order exactly: `CheckMotion` tells if a motor cannot.
@@ -259,7 +269,7 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
 | No edit of a value before the accept, and no list of the steps of undo (ADR-0214 item 7). | No row asks for them. | When the owner asks |
 | The URDF export writes no inertia of a link. | No person needs that file in another program now. | When a person needs it |
 | No record of a run of an external program. | No run needs one now. | When a real run needs a record |
-| Saved views | No object needs them before the instructions for the assembly. | At the milestone of the instructions |
+| Saved views | Opened by the go of 2026-12-24: a view that the person saves goes into the project, with its light (ADR-0317). A view does not follow a part yet. | Row B7.14 |
 | Turned shapes: the revolve of a sketch | The estimate is 40 to 65 evenings (row K7). No box and no tool needs it now. | At the end of the boxes and the tools |
 | STEP import | An imported file is often not valid, and an exact import needs shape healing. Shape healing is 93,110 lines in OCCT. | At the start of the machines |
 | Calculation of air | No printed box needs it. The design takes it into account: a force from the air must be able to enter later with no rewrite. | At the start of the drones |
@@ -306,7 +316,7 @@ column gives the record of a rule, and the test with the part that the test hold
 
 | Rule | Held by |
 |---|---|
-| The two kernels, `Design.*` and `Client.Core`, never reference each other. A host that draws projects the events from one to the other. A camera and a light never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
+| The two kernels, `Design.*` and `Client.Core`, never reference each other. A host that draws projects the events from one to the other. Opened by the go of 2026-12-24: a view that the person saves enters the design with its light, and no calculation reads it (ADR-0317). The camera and the light in hand never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
 | Engine code knows nothing about HTTP or processes, and it starts no external program. | `DependencyDirectionGateTests` for the references; ADR-0207 item 1 and judgement for the rest |
 | The HTTP surface binds to localhost only. | `HostGuardTests`, ADR-0019 |
 | A query changes no state, writes nothing to the log, never replays and never streams. | `DocumentWriteGateTests` for the state and the log; judgement for the rest |

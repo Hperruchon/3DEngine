@@ -11,6 +11,7 @@ using Design.Contracts.Geometry;
 using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Strength;
+using Design.Contracts.View;
 using Design.Contracts.Wiring;
 using Design.Core;
 using Design.Core.Assets;
@@ -101,6 +102,7 @@ internal static class OldProjectContent
             PinOrders = document.Records<PinOrderRecord>().OrderBy(order => order.Id).ToList(),
             ElectricConditions = document.Records<ElectricConditionsRecord>().SingleOrDefault(),
             StrengthChecks = document.Records<StrengthCheckRecord>().OrderBy(check => check.Id).ToList(),
+            SavedViews = document.Records<SavedViewRecord>().OrderBy(view => view.Id).ToList(),
             Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();

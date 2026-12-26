@@ -290,7 +290,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
         if (Bending.Take(intent, out var bendingTap))
         {
-            _line.Text = bendingTap is null ? null : Bending.Tap(Pick(bendingTap.X, bendingTap.Y), _actions.FaceAt);
+            _line.Text = bendingTap is null ? null : TapBending(bendingTap);
             return true;
         }
 
@@ -428,8 +428,18 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case WiringAction wiring:
                     Wire(wiring);
                     break;
+                case ChangeOrdersAction change:
+                    _motion.Ask(change);
+                    break;
                 case DriveAction drive:
                     Drive(drive);
+                    break;
+                case FloorAction floor:
+                    Floor(floor);
+                    break;
+                case OpenBalanceAction:
+                    if (!_ui.Pieces.FloorTool.Open)
+                        _ui.Pieces.FloorTool.Toggle();
                     break;
                 case ChooseMakingAction choice:
                     Choose(choice);
@@ -633,6 +643,28 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case CatchAction question:
                     AskCatch(question.Body);
                     break;
+                // Row B7.13 (TASK-0695): the tool « Caméra et lumière ».
+                case CameraLightAction when CameraLight.Open:
+                    CameraLight.Open = false;
+                    break;
+                case CameraLightAction:
+                    OpenCameraLight();
+                    break;
+                case ShowViewAction recalled:
+                    ShowView(recalled.View);
+                    break;
+                case KeepViewAction kept:
+                    _line.Text = KeepView(kept.View, kept.Name);
+                    break;
+                case RenameViewAction renamed:
+                    _line.Text = RenameView(renamed.View, renamed.Name);
+                    break;
+                case RemoveViewAction gone:
+                    _line.Text = RemoveView(gone.View);
+                    break;
+                case LensAction lens:
+                    SetLens(lens.Lens);
+                    break;
                 case TiltBoxAction tilt:
                     Catch.Turn(tilt.Degrees);
                     break;
@@ -760,6 +792,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 // next tap.
                 case TurnBodyAction turnBody:
                     _ui.Pieces.NumberPad.End(TurnBody(turnBody));
+                    break;
+                case AskStrengthAction whole:
+                    AskStrength(whole.Body);
+                    break;
+                case ExaggerateAction exaggerate:
+                    Bending.Whole.Exaggerate(exaggerate.Factor);
+                    break;
+                case StrengthDetailAction:
+                    Bending.Whole.Turn();
                     break;
                 case AskBendingAction ask:
                     var valid = ask.ForceN is > 0 and <= 1e6;

@@ -94,6 +94,7 @@ public enum InputKey
     E,
     G,
     I,
+    J,
     L,
     N,
     O,

@@ -2147,6 +2147,98 @@ Proofs, on Windows only: case 35 in the kernel and in the test window at three s
 
 New tests: 12. New diagnostic codes: none. Open findings: none.
 
+## v0.823 — A lag near its limit has a larger error (P0.532, TASK-1686)
+
+Finding E307 is corrected. A motor that arrives late could have a false lag with a small last change, so a word near the limit could be wrong.
+`SettledMotion` makes one more run with 11/32 of the steps when a number is above its margin. `FollowedOrder` leaves to a limit 10 times the last change, 5 times the gap to that run, or 2 margins.
+`CheckMotion` shows this estimate. 531 machines keep their words, and their time goes from 5.6 s to 6.3 s. Proofs, on Windows only: 650 random arms against 16 times more steps, and a reviewer with 7913.
+Open: in 25 of 7913 arms the error is still above the estimate (R-0710). The motor of such an arm is above its limit, so "good" is not possible. R-0702 has another cause.
+New tests: 6. New diagnostic codes: none. Open entries: R-0710. Open findings: none.
+
+## v0.824 — CalculiX judges our strength of a solid part (S8.13, TASK-1684)
+
+The window shows no change. A person runs `eng/calculix-judge/run.js` on the PC, and CalculiX 2.24 does not run in a test (ADR-0600).
+
+- 21 expected answers of the cases 17, 20, 26, 27, 31, 32, 36 and 41 agree with CalculiX, with two elements on three grids. JUD-9 to JUD-12 pass.
+- On two fine grooves of 8 and 10 degrees and one round inside corner our stress is too small, and it says "not accurate" each time. No false "good", and no fault of S8.6.
+
+Proofs, on Windows only. On these three parts we refuse, so they do not show that an accurate number of ours is right. Tests: 24 more. New diagnostic codes: 0.
+
+## v0.825 — How far the loads can grow before a part goes out to the side (S8.12, TASK-1685)
+
+The window shows no change: row S8.10 uses the number (ADR-0844). `BucklingStudy` gives the number for a held solid part, with all its thin walls.
+
+- Case 22 holds at 2 %. A thin wall agrees with CalculiX at 2 %, and an angle with large bricks at 5 %.
+- A second calculation proves that no easier way out was missed. A free part, a coarse grid or a large movement gives a smaller number or no number.
+- Half of the number is for a real form, and a pressure loses one more quarter, because it turns with its wall.
+
+Proofs, on Windows only. The review found no false "good", one number that was too large and three smaller faults; all are corrected, and no other agent read the corrections. Two planted faults made tests fail. Tests: 7 more. New diagnostic codes: 0.
+
+## v0.826 — The floor and « Équilibre » in the window (S7.13, TASK-1688)
+
+The space « Vérifier » has the tool « Équilibre »: a person sets the height, the slope and the surface of the floor, and reads the word of `CheckStance`, the margin in mm and the reason in plain words.
+The scene shows the floor, the feet that touch, the line around them, the point below the mass centre, and an arrow at each foot that slides. The query `GetStanceMarks` gives these places (ADR-0846), and it gives no word.
+One tap makes a round foot from a body, or says that the floor of the person holds enough.
+The window cannot write the mass of a body yet. So a part that has only its material shows « Ça dépend », and never « Bon ».
+The marks during the play are not made: row S7.15. S7.15 waits for S7.21 again, and S7.13 did not wait for S3.9.
+Proofs, on Windows only: pictures on the four sizes. No try on a real phone.
+New tests: 14. New diagnostic codes: none. Open entries: none new.
+
+## v0.827 — The space « Animer », with its play bar and one list of orders (S3.8, TASK-1687)
+
+The space « Animer » has a play bar and one list « Ordres ». A person types a line, waits, pulls a part and undoes.
+The hand, the typed text and the agent store the same orders. A pull adds one order of 1 s at the end of the list.
+Playing changes nothing in the project. With no speed, the bar plays at 40 mm/s or 90° each second, and says « pour regarder ».
+A phone found one fault: a press on a line was lost when the sheet moved in the same frame. It is corrected.
+Proofs, on Windows only: `OrdersToolTests` at three sizes, `OrderWordsTests`, `PlayBarTests`, and 15 pictures. Not tried on the real phone.
+Open: the window makes one motion, and it does not play an order that waits for a sensor. The check of the motion is S3.9.
+New tests: 41. New diagnostic codes: none. Open findings: none.
+
+## v0.828 — Grooves, holes, a grid and copies left out in a repeat (B6.5, TASK-0694)
+
+- `RepeatShape` and `SetRepeat` have the shapes `groove` and `hole`, a grid (`pitch2`, `count2`) and the copies left out (`skip`) (ADR-0316).
+- The card of the repeat has these choices. A tap on a copy takes it out, and « Remettre » puts all back.
+- The card gives the thinnest wall behind a groove. It warns below the limit of the project, also when the result is undecided.
+- REP-9, REP-17 and REP-23 pass. An old project does not change: the new fields can be absent.
+- One review by another agent: five findings, all corrected. A second tap on the same face no longer leaves the card with "Pas vérifié".
+- Open: a round hole and the other sections. On a phone of 360 x 640 the card hides about half of the part.
+
+## v0.829 — The tool « Caméra et lumière », with views that the project keeps (B7.13, TASK-0695)
+
+The person keeps a view with a name, a lens in millimetres or no perspective, and a light with its force and its shadow. The view comes back the same after save and open, on a computer and on a phone.
+The agent does the same with `AddSavedView`, `SetSavedView`, `RemoveSavedView` and `GetSavedViews`. No check and no calculation reads a view, and a test holds it (ADR-0317).
+A lens counts on the short side of the picture. Thus a long part framed on the PC can go over the edge on an upright phone.
+Proofs, on Windows only: the kept project `saved-views`, pictures in three sizes, and one review of the saved form. It found a light too short for the window, now refused. Not tried on the real phone.
+ADR-0817 gave the picture of the sheet to B7.13. The row B7.8 does it, and the line is corrected.
+New tests: 7. New diagnostic codes: 3. Open findings: none.
+
+## v0.830 — Draw the path of a wire by hand (S5.15, TASK-1690)
+
+The tool « Câbler » has the page « Dessiner le chemin ». A touch on a hole gives a point before it and one behind it, and a touch on a part gives one point above its side. A drag moves a point, and a long press opens its ring: move, clip, delete. The two ends come from the plugs. The page shows the length to cut and the word of `CheckWirePath`.
+
+A path of a cable now gets its word in the window. Before, the window looked for it with the wrong id. `CheckPlugAccess` gives the place of the plug.
+
+Proofs, on Windows only: a path through two holes by touch only, in the test window at three sizes, with pictures. Not tried on the real phone. With no plug place, there is no drawing.
+
+New tests: 4. New diagnostic codes: none. Open findings: none.
+
+## v0.831 — A lid that is put on: a plate, and a rim that goes into the opening (B5.13, TASK-0696)
+
+`CutForLid` and `SetLid` have the kind `rim` (ADR-0318), with the added fields `rimDepth`, `rimThickness` and `gap`. The walls go up by the depth of the rim, so the space under it does not change.
+One gap is on the four sides. With an opening of 100 x 60, « Entrer facilement » permits 0.17 to 0.52. A gap of 0.35 is "good", and 0 is "refused". The lid comes off straight up.
+The card of the lid has « Emboîté ». `catch` = `arms` is only a word until B5.10: the card says that the force is not verified. In each card that scrolls, the bar no longer covers a button.
+A second agent wrote the volumes and the gap first. A reviewer found one false "good": a plate that left a wall when the rim moved to one side. It is corrected, with its two sizes as tests.
+New tests: 8. New diagnostic codes: none. Open findings: none.
+
+## v0.832 — The window shows how a whole part bends and where it is loaded most (S8.11, TASK-1691)
+
+`CheckStrength` gives the highest stress with its error and its place, or the reason that there is none. It never says "good". For a motion, it says that it looked at ten instants only.
+"Toute la pièce" on the card "Ça tient ?" shows the bend, five colours and the bent shape with a slider. The colours compare places of one part, not a limit of the material.
+The drawing is in the answer in memory only. A project and a kept answer do not have it. A part that is too large for the device is "pas vérifié".
+Proofs, on Windows only: the formula of a bar, one reviewer for the stress, pictures at 1440 x 900, 384 x 823 and 360 x 640. Not tried on the real phone.
+Not done: a section does not cut the bent shape, and a sharp corner has no button that shows it.
+New tests: 2. New diagnostic codes: none. Open findings: none.
+
 ## v0.833 — A wire through a joint: long enough, not bent too much, and free, for the whole travel (S6.3, TASK-0833)
 
 The query `CheckWireMotion` judges each section of a wire path between two clamps that one joint moves (ADR-0414).

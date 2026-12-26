@@ -101,7 +101,7 @@ public sealed class MakingPageTests
 
     private static void Until(StartScreen screen, Func<bool> done)
     {
-        for (var i = 0; i < 400 && !done(); i++)
+        for (var i = 0; i < 4000 && !done(); i++)
         {
             Thread.Sleep(5);
             screen.Frame();

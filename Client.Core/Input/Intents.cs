@@ -78,6 +78,9 @@ public enum GizmoHandle
 
     // Row B2.10 (TASK-0677): a press anywhere with a rectangle or a circle in hand, whose drag draws the shape.
     Draw,
+
+    // Row S5.15 (TASK-1690): a press on a point of the path of a wire, whose drag moves the point.
+    Wire,
 }
 
 // ADR-0038 item 5: a drag of a handle of the gizmo. The start gives the handle and the point of

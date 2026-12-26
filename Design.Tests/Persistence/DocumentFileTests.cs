@@ -57,6 +57,9 @@ public sealed class DocumentFileTests : IDisposable
     // One sample command for each handler of the catalog, with values that test the
     // encoding: a negative zero, a subnormal number, text outside ASCII, and an
     // expected version.
+    // A saved view takes the id of its command (ADR-0317). It stands before Samples, which reads it.
+    private static readonly Guid ViewId = Guid.NewGuid();
+
     private static readonly Dictionary<string, Command> Samples = new(StringComparer.Ordinal)
     {
         ["NoOp"] = new NoOpCommand { Echo = "a \"quoted\" line\n𝄞", ExpectedDocumentVersion = 3 },
@@ -148,6 +151,9 @@ public sealed class DocumentFileTests : IDisposable
         ["AddStrengthCheck"] = new AddStrengthCheckCommand { CheckName = "Couvercle", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "12.50" },
         ["SetStrengthCheck"] = new SetStrengthCheckCommand { StrengthCheckId = Guid.NewGuid(), CheckName = "Lid", Kind = "catch", BodyId = Guid.NewGuid(), OtherBodyId = Guid.NewGuid(), ContentsMass = "0" },
         ["RemoveStrengthCheck"] = new RemoveStrengthCheckCommand { StrengthCheckId = Guid.NewGuid() },
+        ["AddSavedView"] = new AddSavedViewCommand { CommandId = ViewId, View = new(ViewId, "Côté", new(0.1, -400, 200), new(0, 0, 0), new(0, 0, 1), 50, null, new(1, -1, 2), 0.8, 0.5) },
+        ["SetSavedView"] = new SetSavedViewCommand { View = new(Guid.NewGuid(), "Top", new(0, 0, 200), new(0, 0, 0), new(0, 1, 0), null, 80.5, new(1, -1, 2), 0, 1) },
+        ["RemoveSavedView"] = new RemoveSavedViewCommand { SavedViewId = Guid.NewGuid() },
         ["SetBodyMass"] = new SetBodyMassCommand { BodyId = Guid.NewGuid(), Mass = "50.0", MassLow = "49", MassHigh = "51.10", State = "measured", Source = "é" },
         ["SetBodyProcess"] = new SetBodyProcessCommand { BodyId = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DownX = 0.1, DownY = -2, DownZ = 0 },
         // ADR-0197 (phase P14, TASK-0494).
@@ -180,7 +186,7 @@ public sealed class DocumentFileTests : IDisposable
             BodyId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-wide", LidLengthExtra = -0.5, LidWidthExtra = 0.7,
             Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
-            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4,
+            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4, RimDepth = 5, RimThickness = 1.6, Gap = 0.1 + 0.2,
         },
         ["CreateLid"] = new CreateLidCommand { CutId = Guid.NewGuid(), BodyName = "lid" },
         ["SetLid"] = new SetLidCommand
@@ -188,7 +194,7 @@ public sealed class DocumentFileTests : IDisposable
             CutId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
             LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-fine", LidLengthExtra = 0.5, LidWidthExtra = -0.7,
             Catch = "arms", ArmLength = 55, ArmWidth = 0.1 + 5.5, SlitWidth = 1.6, HookLength = 2, NotchLength = 3.2, NotchDepth = 1.4, BumpHeight = 1, BumpCrest = 0.4,
-            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4,
+            PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 0.1 + 7.9, KnuckleCount = 3, LidHeight = 17.4, Wall = 2.4, RimDepth = 5, RimThickness = 1.6, Gap = 0.1 + 0.2,
         },
         ["AddTongue"] = new AddTongueCommand { BodyId = Guid.NewGuid(), Edges = "face:a", Thickness = 0.1 + 0.2, Height = 2 },
         ["CutTongueGroove"] = new CutTongueGrooveCommand { TongueId = Guid.NewGuid(), BodyId = Guid.NewGuid(), GapFunction = "drop-in" },

@@ -12,7 +12,7 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
 {
     public const string Pdf = ".pdf", Svg = ".svg", Csv = ".csv";
 
-    private const double PageWidth = 210, PageHeight = 297, Margin = 10, ColumnWidth = 95, StepHeight = 64, Head = 18, TextWidth = ColumnWidth - 7;
+    private const double PageWidth = 210, PageHeight = 297, Margin = 10, ColumnWidth = 95, StepHeight = 86, Head = 18, TextWidth = ColumnWidth - 7;
 
     // The pins of the plug that show on each side of the used ones.
     private const int Beside = 3;
@@ -74,13 +74,46 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
     private string? Length(WiringStep step) => step.Leads.Count == 0 ? null : step.Leads[0].Carrier == Design.Contracts.Wiring.ConnectionRecord.Plug ? Say("wiring.notice.plug")
         : step.Leads[0].LengthMillimetres is { } length ? Say("wiring.mm", FitCard.Length(length)) : Say("wiring.no-length");
 
-    private string Check(WiringStep step) => step.Kind switch
+    // The section of the copper. A plug on a plug has no wire.
+    private string? Core(WiringStep step) => step.Leads.Count == 0 || step.Leads[0].Carrier == Design.Contracts.Wiring.ConnectionRecord.Plug ? null
+        : step.Leads[0].CoreMm2 is { } core ? Say("wiring.notice.core", Number(core)) : Say("wiring.notice.no-core");
+
+    private string Check(WiringStep step)
     {
-        "address" => Say("wiring.notice.check-address", step.Address, step.FactoryAddress ?? "?"),
-        "battery" => Say("wiring.notice.check-source"),
-        "plus" => Say("wiring.notice.check-plus"),
-        _ => Say("wiring.notice.check"),
-    };
+        if (step.ComponentId is { } part)
+            return Address(step, part);
+        var ends = step.Leads.SelectMany(lead => new[] { lead.A, lead.B }).Select(end => end.ComponentId).ToHashSet();
+        var free = info.Sources.Select(source => (source.ComponentId, source.Component)).Concat(info.Motors.Select(motor => (motor.ComponentId, motor.Component))).Where(one => ends.Contains(one.ComponentId)).ToList();
+        return string.Join(' ',
+        [
+            .. info.Fuses.Where(fuse => ends.Contains(fuse.ComponentId)).Select(fuse => fuse.Amps is { } amps ? Say("wiring.notice.fuse", fuse.Component, Number(amps)) : Say("wiring.notice.no-fuse", fuse.Component)),
+            .. free.Count == 0 ? [] : new[] { Say("wiring.notice.free", string.Join(", ", free.Select(one => one.Component))) },
+            Say(step.Kind == "plus" ? "wiring.notice.check-plus" : "wiring.notice.check"),
+        ]);
+    }
+
+    // The part gets its address alone and with power: its own wires, and the part that gives it the plus.
+    private string Address(WiringStep step, Guid part)
+    {
+        var mine = info.Steps.Index().Where(one => one.Item.Leads.Any(lead => lead.A.ComponentId == part || lead.B.ComponentId == part)).ToList();
+        var from = mine.SelectMany(one => one.Item.Leads).Select(lead => lead.A.ComponentId == part ? (Mine: lead.A, Other: lead.B) : (Mine: lead.B, Other: lead.A))
+            .Where(lead => lead.Mine.Role == "plus").Select(lead => lead.Other.Component).Distinct().ToList();
+        return $"{(from.Count == 0 ? Say("wiring.notice.address-no-power") : Say("wiring.notice.address-power", string.Join(", ", mine.Select(one => one.Index + 1)), string.Join(", ", from), info.Sources.Count == 0 ? Say("wiring.notice.no-source") : Sources()))} {Say("wiring.notice.check-address", step.Address, step.FactoryAddress ?? "?")}";
+    }
+
+    // What to look at and what to measure, for each plug whose order nobody confirmed.
+    private IEnumerable<string> Orders(WiringStep step)
+        => step.Leads.SelectMany(lead => new[] { lead.A, lead.B }).Where(end => !end.IsSure).DistinctBy(end => (end.ComponentId, end.Connector)).Select(end =>
+        {
+            string? Pin(string role) => end.Cells.FirstOrDefault(cell => cell.Role == role)?.Label;
+            var measure = (Pin("minus"), Pin("plus") ?? Pin("plusOut")) switch
+            {
+                ({ } minus, { } plus) when info.Sources.Any(source => source.ComponentId == end.ComponentId) => Say("wiring.notice.measure-source", plus, minus),
+                ({ } minus, _) => Say("wiring.notice.measure-minus", minus),
+                _ => Say("wiring.notice.measure-none"),
+            };
+            return $"{Say("wiring.notice.order", end.Component, end.Connector)} {measure}";
+        });
 
     private string? Missing() => info.Lost.Count == 0 ? null : Say("wiring.notice.lost", info.Lost.Count);
 
@@ -89,8 +122,14 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
         Say("wiring.notice.power-short"), Say("wiring.notice.power-ends"),
         .. info.Sources.Select(source => source is { VoltsLow: { } low, VoltsHigh: { } high } ? Say("wiring.notice.power-source", source.Component, Number(low), Number(high))
             : Say("wiring.notice.power-unknown", source.Component)),
-        Say("wiring.notice.power-card"), Say("wiring.notice.power-motor"),
+        .. info.Motors.Count == 0 ? [] : new[] { Say("wiring.notice.power-off", Motors()) },
+        Say("wiring.notice.power-card", Sources()),
+        .. info.Motors.Count == 0 ? [] : new[] { Say("wiring.notice.power-motor", Motors()) },
     ];
+
+    private string Sources() => string.Join(", ", info.Sources.Select(source => source.Component));
+
+    private string Motors() => string.Join(", ", info.Motors.Select(motor => motor.Component));
 
     private static string Number(double value) => WindowTexts.Number(value.ToString("0.###", CultureInfo.InvariantCulture));
 
@@ -100,20 +139,20 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
         var rows = new List<string?[]> { new[]
         {
             "wiring.notice.column-number", "wiring.notice.column-step", "wiring.notice.column-from", "wiring.notice.column-pin", "wiring.notice.column-to", "wiring.notice.column-pin",
-            "wiring.notice.column-color", "wiring.notice.column-length", "wiring.notice.column-check",
+            "wiring.notice.column-color", "wiring.notice.column-length", "wiring.notice.column-core", "wiring.notice.column-check",
         }.Select(key => (string?)Say(key)).ToArray() };
         foreach (var (i, step) in info.Steps.Index())
         {
             var number = $"{i + 1}";
-            var check = (IsSure(step) ? "" : Say("wiring.say.pin-order") + " ") + Check(step);
+            var check = string.Join(' ', Orders(step).Append(Check(step)));
             if (step.Leads.Count == 0)
-                rows.Add([number, Kind(step), step.Component, null, null, null, null, null, check]);
+                rows.Add([number, Kind(step), step.Component, null, null, null, null, null, null, check]);
             rows.AddRange(step.Leads.Select(lead => new[] { number, Kind(step), Plug(lead.A), Label(lead.A), Plug(lead.B), Label(lead.B), Colors(step with { Leads = [lead] }),
-                lead.LengthMillimetres is { } length ? Number(length) : null, check }));
+                lead.LengthMillimetres is { } length ? Number(length) : null, lead.CoreMm2 is { } core ? Number(core) : null, check }));
         }
 
         if (Missing() is { } missing)
-            rows.Add([null, null, null, null, null, null, null, null, missing]);
+            rows.Add([null, null, null, null, null, null, null, null, null, missing]);
         var text = string.Concat(rows.Select(row => string.Join(comma ? ';' : ',', row.Select(Cell)) + "\r\n"));
         // The mark tells the table program that the letters are UTF-8.
         return [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(text)];
@@ -166,11 +205,11 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
 
     private List<TitleBlockLayout> Pages()
     {
-        const int rowsOfPage = 4;
+        const int rowsOfPage = 3;
         var last = BeforePower();
         // The list before the first power has the width of the page and stands after the last step.
         var rowsOfSteps = (info.Steps.Count + 1) / 2;
-        var rowsOfLast = Math.Min(rowsOfPage, 1 + (last.Count / 9));
+        var rowsOfLast = Math.Min(rowsOfPage, 1 + (last.Count / 8));
         var first = rowsOfSteps % rowsOfPage + rowsOfLast > rowsOfPage ? (rowsOfSteps + rowsOfPage - 1) / rowsOfPage * rowsOfPage : rowsOfSteps;
         var sheets = Enumerable.Range(0, (first + rowsOfLast + rowsOfPage - 1) / rowsOfPage).Select(_ => new Sheet()).ToList();
         foreach (var (i, sheet) in sheets.Index())
@@ -199,8 +238,8 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
         x += 2.5;
         sheet.Text(x, top - 5, $"{number}. {Kind(step)}", 3.2, TextWidth);
         var y = top - 10;
-        if (!IsSure(step))
-            y = sheet.Wrapped(x, y, Say("wiring.say.pin-order"), 2, TextWidth) - 0.6;
+        foreach (var order in Orders(step))
+            y = sheet.Wrapped(x, y, order, 2, TextWidth) - 0.6;
         if (step.Leads.Count == 0)
         {
             y = sheet.Wrapped(x, y - 2, Title(step), 3, TextWidth);
@@ -215,7 +254,7 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
                 sheet.Line(from(lead.A), above, to(lead.B), below + 6, thick: true);
             sheet.Text(x, below - 3.5, Caption(step, lead => lead.B), 2, TextWidth);
             y = below - 8;
-            sheet.Text(x, y, string.Join(" · ", new[] { Colors(step), Length(step) }.Where(part => part is not null)), 2.5, TextWidth);
+            sheet.Text(x, y, string.Join(" · ", new[] { Colors(step), Length(step), Core(step) }.Where(part => part is not null)), 2.5, TextWidth);
             y -= 4.5;
         }
 

@@ -230,6 +230,21 @@ internal sealed class StartScreen : IDisposable
         Frames(2);
     }
 
+    // Row S8.11 (TASK-1691): draws until the calculation of the whole part has its answer.
+    internal BendingChecks Bending => _dispatch.Bending;
+
+    public void SettleStrength()
+    {
+        Frames(2);
+        while (Bending.Whole is { Check: not null, Settled: false })
+        {
+            Thread.Sleep(5);
+            Frame();
+        }
+
+        Frames(3);
+    }
+
     public void SettleRepeat()
     {
         Frames(2);
@@ -300,9 +315,11 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowSheet();
         _intents.Mode = Sketch.Active is null ? IntentMode.Scene : IntentMode.Sketch;
         var target = _dispatch.ShapeTarget();
-        _intents.HitTest = target is null ? null : (_, _) => GizmoHandle.Draw;
+        _intents.HitTest = target is null ? _dispatch.WireHit : (_, _) => GizmoHandle.Draw;
         foreach (var intent in _intents.Step(Ui.Route(samples), _time * 1_000_000))
         {
+            if (_dispatch.TakeWire(intent, false))
+                continue;
             if (_shape.Apply(intent, target, Camera, Width, Height, _dispatch.StickPlaces, _dispatch.DrawShape, out var text))
                 Line.Text = text ?? Line.Text;
             else if (!_dispatch.TakeTap(intent, false) && intent is SelectIntent select)
@@ -329,8 +346,12 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowRound(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowTongue(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
+        _dispatch.ShowCameraLight(Steps.LogCount ?? 0);
         // Row B5.7: the card of the catch and the angle of the box.
         Tilted = _dispatch.ShowCatch(Ui.Pieces, Steps.LogCount ?? 0, Camera, Width, Height, body => _bodies.BoxOf(body) is null ? null : Around(body));
+        // Rows S4.1 and S8.11: the question « Ça tient ? ».
+        if (_bodies.LiveBodies.FirstOrDefault(one => one.Id == Actions.Selection) is { } asked)
+            _dispatch.Bending.Show(Ui.Pieces, _host.Session, Steps.LogCount, asked, Placement(asked.Id), Camera, Width, Height, Around(asked.Id));
         // Row B7.7: the words of « Fabriquer ».
         _dispatch.Making.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, _making, _ => null);
         // Row S5.8: the tool « Câbler ».
@@ -339,6 +360,10 @@ internal sealed class StartScreen : IDisposable
             Ui.Pieces.WiringTool.Show(change(wiring), body => _bodies.BoxOf(body) is null ? null : Around(body));
         // Row S3.7: the motor, the springs and the transmission.
         _dispatch.ShowDrives(Steps.LogCount ?? 0);
+        // Row S7.13: the floor and « Équilibre ».
+        _dispatch.ShowFloor(Steps.LogCount ?? 0, Width, Height);
+        // Row S3.8: the motion and its play bar.
+        Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -400,7 +425,7 @@ internal sealed class StartScreen : IDisposable
 
     public string? ReasonOf(Guid proposal) => _host.Proposals.Find(proposal) is { } found ? $"{found.State} {found.Answer?.Reason} {found.Answer?.Text}".Trim().Replace("  ", " ") : null;
 
-    private Vector4 Around(Guid body)
+    internal Vector4 Around(Guid body)
     {
         var (min, max) = _bodies.BoxOf(body)!.Value;
         var ends = new[] { min.X, max.X }.SelectMany(x => new[] { min.Y, max.Y }.SelectMany(y => new[] { Place(x, y, min.Z), Place(x, y, max.Z) })).ToList();
@@ -446,6 +471,12 @@ internal sealed class StartScreen : IDisposable
         Frames(4);
     }
 
+    // The end of a pull of a joint by hand, as the window sends it.
+    public bool Pull(Guid joint, Design.Contracts.Joints.JointValue value) => _dispatch.Pull(joint, value, out _);
+
+    // The drawing of the parts that a motion plays.
+    public IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, Vector3 Shift)>? Posed { get; private set; }
+
     public void Tap(Vector2 at)
     {
         Finger(PointerPhase.Down, at);
@@ -456,7 +487,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Making", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Balance ", StringComparison.Ordinal) || item.StartsWith("Order ", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
@@ -489,9 +520,14 @@ internal sealed class StartScreen : IDisposable
         using var panel = new UiRenderer(device, target.RenderPass);
         var (atlasWidth, atlasHeight, rgba) = Ui.FontAtlas();
         Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
+        renderer.Light = Ui.Pieces.CameraAndLight.Light;
+        renderer.Bent = Bending.Whole.Drawing;
         renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
+        if (Camera.NoPerspective && renderer.Bounds is { } box)
+            Camera.FarPlane = Camera.FarPlaneFor(box.Min, box.Max);
         Frame();
         renderer.PreviewTilt(Tilted, Query<JointsInfo>(new GetJointsQuery()).Joints);
+        renderer.PreviewMotion(Posed);
         var pixels = target.Render((commandBuffer, framebuffer, extent) =>
             renderer.Record(commandBuffer, framebuffer, extent, drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Actions.Selection));
         var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");

@@ -243,7 +243,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `LookRecord` | BodyId (origin, or the id of an instance), Colour? (`#rrggbb`), Texture? (`stripes`, `dots`, `checks`, `grid`, `wood`, `brushed`) | `look` | step-couleur-liaisons 1.3 | B18.1 |
 | `SketchRecord` [REPO] | gains Construction? (list of ids), then the item `curve` | as today | plus-de-formes A3, D5 | B17.19, B17.14 |
 | `DatumReference` [REPO] | gains Offset? | as today | plus-de-formes C3 | B17.11 |
-| `SavedViewRecord` | Id, Name, Eye, Target, Up, Lens? (mm; empty = no perspective, with Height), LightDirection, LightForce, Shadow, FollowsBodyId? (origin). Each direction is three numbers, never an angle | `saved-view` | `screens.md` 2.2 | B7.13 |
+| `SavedViewRecord` | Id, Name, Eye, Target, Up, Lens? (mm; empty = no perspective, with Height), LightDirection, LightForce, Shadow. The row B7.14 adds FollowsBodyId? (origin). Each direction is three numbers, never an angle | `saved-view` | `screens.md` 2.2 | B7.13 |
 | `RequirementRecord` [REPO] | gains Measure? (`wall`; a gap has its function, ADR-0307), Source? | `requirement` | annex §6 | B2.4 |
 | `DataSheetRecord` | 3.3 | `data-sheet` | this file | B2.1 |
 | `MakingRecord` | BodyId (origin), MaterialId?, Filling? (`full`, or the percent that he typed: a decimal text from 0 to 100. `100` is not `full`), ProcessId?, Down? (direction), Mass? (`DataValue`), StockId?, Grain? (direction) | `making` | this file | B2.1 makes it with MaterialId and Filling. S3.1 adds Mass and MassGeometry (the geometry key of the body that had this mass). B7.1 adds ProcessId and Down. B15.1 adds StockId and Grain |
@@ -309,7 +309,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `RemoveFit` | fitId | B1.1 |
 | `AddRequirement` [REPO] | gains measure?, source? | B2.4 |
 | `SetConeSize`, `SetSphereSize` | the fields of `SetCylinderSize` [REPO] with the sizes of `CreateCone` and of `CreateSphere` | B2.16 |
-| `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; viewId | B7.13 |
+| `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; savedViewId | B7.13 |
 | `ChamferEdges` | bodyId, edges, size | B3.1 |
 | `RoundEdges` | bodyId, edges, radius | B3.2 |
 | `SetChamfer` | chamferId, edges, size | B3.5 |
@@ -332,7 +332,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddStrengthCheck` | checkName, kind, bodyId, otherBodyId?, contentsMass? | B5.6 |
 | `SetStrengthCheck` | strengthCheckId, and the same fields | B5.6 |
 | `RemoveStrengthCheck` | strengthCheckId | B5.6 |
-| `RepeatShape` | nervures §6.4 and ADR-0606: the rib of B6.2 is there. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |
+| `RepeatShape` | nervures §6.4, ADR-0606 and ADR-0316: the rib, the groove, the hole and the grid are there. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |
 | `SetRepeat` | repeatId, and the values of `RepeatShape` | B6.3 |
 | `MirrorBody` | bodyId, mode (`new`, `joined`), plane | B6.6 |
 | `SetMirror` | mirrorId, plane | B6.6 |
@@ -455,6 +455,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `CheckMotion` | one motion. A machine that no body holds uses the ground solver when the project has a floor, and a held one when it touches the floor (ADR-0821, ADR-0829) | S3.6; floor S7.18; 60 runs S7.19; ranges, stops, losses, springs S7.20; "good" for a machine that stands S7.21, on several feet S7.22, for a walk S7.23 |
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
 | `CheckStance` | the machine of one body, at rest on the floor: the first line has the word, the limit and the reason (ADR-0818) | S7.12 |
+| `GetStanceMarks` | the places of one machine that touch the floor or are near it, their outline and the point below the mass centre, for a drawing. No word (ADR-0846) | S7.13 |
 | `GetComponents` | components with their sheets, their living bodies and their motors. No word before S5.6 | S5.5 |
 | `GetComponentBodySteps` | the commands that give an electric part its body, from the list `shape` of its sheet or with a living body (ADR-0409) | S5.11 |
 | `GetElectricNets`, `CheckElectric` | electronique §2. The first one gives the nets, the conditions and the pin orders | S5.6 |

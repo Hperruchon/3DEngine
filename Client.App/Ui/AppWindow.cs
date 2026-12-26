@@ -100,9 +100,9 @@ internal sealed class AppWindow : IDisposable
     // True when a point of the display is over a window of the last frame. While a menu is open, each point belongs to it, so a press
     // outside closes the menu and does not reach the scene.
     public bool OverPanel(double x, double y)
-        => Pieces.Covers(x, y)
+        => Pieces.Covers(x, y) || Pieces.CameraAndLight.Covers(x, y)
             || PanelRectangles.Concat(FixedRectangles).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
-            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y) || Pieces.CatchTool.Covers(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y) || Pieces.CatchTool.Covers(x, y) || Pieces.StrengthTool.Covers(x, y);
 
     // Gives the samples of a window to the library, and returns the samples for the scene. An open pad, a page, a menu and a field keep the
     // keys for the whole frame in which they show, so an Escape that closes one of them reaches nothing else.
@@ -191,7 +191,11 @@ internal sealed class AppWindow : IDisposable
         ItemRectangles.Clear();
         Pieces.NumberPad.Follow(bodies, selection, sketchPanel, _actions);
         if (bodies.Count == 0 || Pieces.StartSheet.Page)
+        {
             Pieces.SectionControls.Leave();
+            Pieces.CameraAndLight.Open = false;
+        }
+
         Pieces.SectionControls.Unit = _unit;
         if (Pieces.StartSheet.Page)
             Pieces.DrawingPage.Leave();
@@ -282,6 +286,9 @@ internal sealed class AppWindow : IDisposable
     {
         var (width, height) = (Math.Max(_display.X, 1f), Math.Max(_display.Y, 1f));
         var free = FreePixels(PanelRectangles.Concat(FixedRectangles)) ?? Pieces.AnswerCard.Room(new(0f, 0f, width, height));
+        // ADR-0317 item 6: the part shows above the card of the camera, which stands at the bottom.
+        if (Pieces.CameraAndLight.Rectangle is { } card)
+            free.W = Math.Clamp(card.Y - 8f, free.Y + 1f, free.W);
         return ((2.0 * free.X / width) - 1.0, 1.0 - (2.0 * free.W / height), (2.0 * free.Z / width) - 1.0, 1.0 - (2.0 * free.Y / height));
     }
 
@@ -311,8 +318,10 @@ internal sealed class AppWindow : IDisposable
         if (portrait && Pieces.PartFold is { Open: true, Box: { } details } && bottom - details.W >= height * 0.25f)
             top = Math.Max(top, details.W + 8f);
 
-        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling) is { } ceiling)
+        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling ?? Pieces.FloorTool.Column.Ceiling ?? Pieces.OrdersTool.Ceiling) is { } ceiling)
             bottom = Math.Min(bottom, ceiling - 8f);
+        if ((Pieces.DriveTool.Column.Side ?? Pieces.FloorTool.Column.Side) is { } side)
+            left = Math.Max(left, side + 8f);
         (left, top, right, bottom) = Pieces.AnswerCard.Room(new(left, top, right, bottom)) is var room ? (room.X, room.Y, room.Z, room.W) : default;
         if (right - left < 100f || bottom - top < 100f)
             return null;
@@ -341,12 +350,15 @@ internal sealed class AppWindow : IDisposable
         _dropFocus |= answer.DropKeys;
     }
 
-    // Control and K, a space or a digit give the command field the keys in the next frame.
+    // Control and K, a space or a digit give the command field the keys in the next frame. In « Animer », they open « Ordres » at its field (screens.md 2.2).
     private void WatchCommandKey(IReadOnlyList<InputSample> samples, bool scene)
     {
-        if (!Pieces.FieldKeys.Asks(samples, scene, Pieces.CommandField.Asked))
+        if (!Pieces.FieldKeys.Asks(samples, scene, Pieces.CommandField.Asked || Pieces.OrdersTool.Asked))
             return;
-        Pieces.CommandField.Ask();
+        if (Pieces.SpaceBar.Current == Space.Animate)
+            Pieces.OrdersTool.Ask();
+        else
+            Pieces.CommandField.Ask();
         _quietKeys = 3;
     }
 

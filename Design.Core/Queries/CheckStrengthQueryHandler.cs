@@ -17,12 +17,12 @@ using Design.Values;
 
 namespace Design.Core.Queries;
 
-// ADR-0837 (row S8.10, TASK-1674): the saved question about a whole part. No line has the word "good": nobody gives the largest bend that is permitted, and the highest stress has no known
-// error at a corner. The lines give the numbers, and each thing that stops a word has its own line.
+// ADR-0837 (row S8.10, TASK-1674): the saved question about a whole part. No line has the word "good": nobody gives the largest bend that is permitted, and nothing judges the
+// highest stress yet (row S8.14). The lines give the numbers, and each thing that stops a word has its own line.
 public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandler, ICalculationHandler
 {
     // Another number makes each kept result out of date.
-    private const int Method = 1;
+    private const int Method = 2;
 
     // The memory that one calculation may take here (docs/design/sheets/resistance.md, section B7). It is not in the key: it changes if there is an answer, and not the answer.
     internal long MostBytes { get; set; } = OperatingSystem.IsAndroid() ? GridStudy.MostBytesOnPhone : GridStudy.MostBytesOnPc;
@@ -212,16 +212,36 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
                 $"This part needs more than the {MostBytes / 1_000_000} MB that a calculation can take on this device. Open the project on the PC and start the calculation there. The project did not change."));
         if (!part.Matter.FillingIsKnown)
             lines.Add(Line(StrengthWords.Material, InertiaWords.FillingUnknown));
-        return Answer([bend.Line, .. lines], part.Matter, bend.Check);
+        return Answer([bend.Line, .. lines], part.Matter, bend);
     }
 
-    private static CalculationAnswer Answer(IReadOnlyList<ResultLine> lines, CheckBendingQueryHandler.Matter? matter, SelfCheck? check = null)
-        => new([.. lines, Strength(matter?.Strength)]) { NotCounted = StrengthWords.NotCounted, SelfChecks = check is null ? [] : [check] };
+    private static CalculationAnswer Answer(IReadOnlyList<ResultLine> lines, CheckBendingQueryHandler.Matter? matter, WholePart.Bend? bend = null)
+        => new([.. lines, .. Unknown(bend), Strength(matter?.Strength, bend)]) { NotCounted = StrengthWords.NotCounted, SelfChecks = bend?.Check is { } check ? [check] : [], Picture = bend?.Picture };
 
-    // Does the part break? The one place where the highest stress of the part comes in, with its error (row S8.6). Until then the line gives only the low side of what the print holds.
-    // "Good" also needs the fold of a thin part and the tested list (row S8.14).
-    private static ResultLine Strength(LayerStrength? holds) => new(StrengthWords.Strength, Verdict.NotVerified, holds is null ? StrengthWords.StrengthMissing : StrengthWords.StressNotVerified,
-        holds is null ? [] : [new(StrengthWords.InPlane, holds.InPlane.Low!.Value, "MPa"), new(StrengthWords.Across, holds.Across.Low!.Value, "MPa"), new(StrengthWords.Slip, holds.Slip.Low!.Value, "MPa")]);
+    // One line for each thing that takes the highest stress away, with the most loaded place that has it.
+    private static IEnumerable<ResultLine> Unknown(WholePart.Bend? bend)
+    {
+        foreach (var (why, place) in bend?.Stress?.NotKnown ?? [])
+            yield return new(StrengthWords.Stress, Verdict.NotVerified, StrengthWords.Of(why),
+                why == SolidFault.BesideASupport ? [.. Place(place), new(StrengthWords.NotReadUpTo, bend!.Stress!.NotReadMm, "mm")] : Place(place));
+        if (bend?.AtInstant is var (seconds, compared))
+            yield return new(StrengthWords.Stress, Verdict.NotVerified, StrengthWords.OneInstant, [new(StrengthWords.Instant, seconds, "s"), new(StrengthWords.Instants, compared, "1")]);
+    }
+
+    // Does the part break? The line gives the highest stress that has a number and the low side of what the print holds, and it compares nothing. "Good" also needs the fold of a thin part and the tested
+    // list (row S8.14).
+    private static ResultLine Strength(LayerStrength? holds, WholePart.Bend? bend)
+    {
+        List<ResultNumber> numbers = [];
+        if (holds is not null)
+            numbers.AddRange([new(StrengthWords.InPlane, holds.InPlane.Low!.Value, "MPa"), new(StrengthWords.Across, holds.Across.Low!.Value, "MPa"), new(StrengthWords.Slip, holds.Slip.Low!.Value, "MPa")]);
+        if (bend?.Stress?.Highest is { } most)
+            numbers.AddRange([new(StrengthWords.StressWhereKnown, most.SizeMPa, "MPa"), new(StrengthWords.StressError, most.AtMostMPa - most.SizeMPa, "MPa"),
+                new(StrengthWords.StressHigh, most.AtMostMPa, "MPa"), .. Place(most.PlaceMm)]);
+        return new(StrengthWords.Strength, Verdict.NotVerified, holds is null ? StrengthWords.StrengthMissing : StrengthWords.StressNotVerified, numbers);
+    }
+
+    private static ResultNumber[] Place(Vector3D place) => [new(StrengthWords.PlaceX, place.X, "mm"), new(StrengthWords.PlaceY, place.Y, "mm"), new(StrengthWords.PlaceZ, place.Z, "mm")];
 
     private static ResultLine Line(string name, string reason) => new(name, Verdict.NotVerified, reason, []);
 }

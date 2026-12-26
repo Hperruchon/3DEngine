@@ -37,7 +37,7 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             fields[extra] = new("number", Required: false, Unit: UnitKinds.Length);
         fields["catch"] = new("string", Required: false);
         foreach (var size in (string[])["armLength", "armWidth", "slitWidth", "hookLength", "notchLength", "notchDepth", "bumpHeight", "bumpCrest",
-            "pinDiameter", "pinLength", "knuckleDiameter", "knuckleWidth", "lidHeight", "wall"])
+            "pinDiameter", "pinLength", "knuckleDiameter", "knuckleWidth", "lidHeight", "wall", "rimDepth", "rimThickness", "gap"])
             fields[size] = new("number", Required: false, Unit: UnitKinds.Length);
         fields["knuckleCount"] = new("integer", Required: false, Unit: UnitKinds.Count);
         return fields;
@@ -71,6 +71,7 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             fields["catch"] = word;
         Add(LidPair.CatchSizes(typed));
         Add(LidPair.HingeSizes(typed));
+        Add(LidPair.RimSizes(typed));
         if (typed.KnuckleCount is { } count)
             fields["knuckleCount"] = count;
         return fields;
@@ -122,6 +123,9 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         KnuckleCount = input.Parameters.GetValueOrDefault("knuckleCount") as long?,
         LidHeight = input.Parameters.GetValueOrDefault("lidHeight") as double?,
         Wall = input.Parameters.GetValueOrDefault("wall") as double?,
+        RimDepth = input.Parameters.GetValueOrDefault("rimDepth") as double?,
+        RimThickness = input.Parameters.GetValueOrDefault("rimThickness") as double?,
+        Gap = input.Parameters.GetValueOrDefault("gap") as double?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)

@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
 using Design.Core.Drawing;
@@ -6,6 +7,7 @@ using Design.Core.Features;
 using Design.Core.Queries;
 using Design.Core.Sketch;
 using Design.Kernel;
+using Design.Values;
 
 namespace Design.Core.ShapeSteps;
 
@@ -36,6 +38,8 @@ internal static class LidPair
         ArgumentNullException.ThrowIfNull(cut);
         if (cut.Kind == CutForLidCommand.Hinge)
             return HingeShape.Of(cut, graph);
+        if (cut.Kind == CutForLidCommand.Rim)
+            return RimShape.Of(cut, graph);
         return LidShape.Of(cut, graph);
     }
 
@@ -50,6 +54,9 @@ internal static class LidPair
         ("pinDiameter", cut.PinDiameter), ("pinLength", cut.PinLength), ("knuckleDiameter", cut.KnuckleDiameter), ("knuckleWidth", cut.KnuckleWidth),
         ("knuckleCount", cut.KnuckleCount), ("lidHeight", cut.LidHeight), ("wall", cut.Wall),
     ];
+
+    // The kind `rim` also has `lidThickness`, which is a size of the slide too, and `gap`, which can be zero.
+    public static IEnumerable<(string Name, double? Value)> RimSizes(CutForLidCommand cut) => [("rimDepth", cut.RimDepth), ("rimThickness", cut.RimThickness), ("gap", cut.Gap)];
 
     public static IEnumerable<(string Name, double? Value)> CatchSizes(CutForLidCommand cut) =>
     [
@@ -71,4 +78,39 @@ internal static class LidPair
         return double.IsFinite(cut.LidLengthExtra ?? 0) && double.IsFinite(cut.LidWidthExtra ?? 0) ? null
             : "The differences lidLengthExtra and lidWidthExtra must be finite numbers of millimetres.";
     }
+
+    // The first solid, with each later one added or taken away.
+    public static KernelSolid? Made(IEnumerable<(KernelSolid Solid, bool Adds)> steps)
+        => steps.Skip(1).Aggregate((KernelSolid?)steps.First().Solid, (left, step) => left is null ? null
+            : (step.Adds ? PlanarBoolean.Union(left, step.Solid) : PlanarBoolean.Subtract(left, step.Solid))?.JoinedTiles(CancellationToken.None));
+
+    // The same steps in the backend. The solid before the step i and the solid of the step have their own keys, from the key of the result.
+    public static (Action<Guid>? Run, string? Missing) Calls(IGeometryBackend backend, List<(KernelSolid Solid, bool Adds)> steps, KernelProjection.Placement placed)
+    {
+        ArgumentNullException.ThrowIfNull(backend);
+        if (backend.TryGet<IBooleanOps>() is not { } boolean || backend.TryGet<ISolidMeshOps>() is not { } mesh)
+            return (null, "the active backend does not implement ISolidMeshOps and IBooleanOps");
+        return (result =>
+        {
+            BodyHandle Key(string part, int index) => new(GeometryKeys.Derive(result, new Guid($"a4c61c0e-5a0b-4a52-9d0e-51f7a3d2{part}{index:d3}")));
+            void Create(BodyHandle handle, KernelSolid solid)
+            {
+                var (positions, triangles) = HollowShape.Mesh(HollowShape.Moved(solid, placed));
+                mesh.CreateSolid(handle, positions, triangles);
+            }
+
+            Create(Key("d", 0), steps[0].Solid);
+            for (var i = 1; i < steps.Count; i++)
+            {
+                var (before, tool, after) = (Key("d", i - 1), Key("e", i), i + 1 == steps.Count ? new BodyHandle(result) : Key("d", i));
+                Create(tool, steps[i].Solid);
+                if (steps[i].Adds)
+                    boolean.Union(after, before, tool);
+                else
+                    boolean.Subtract(after, before, tool);
+            }
+        }, null);
+    }
+
+    public static Rational Middle(FitRange range) => (Rational.FromDouble(range.Minimum) + Rational.FromDouble(range.Maximum)) / 2;
 }

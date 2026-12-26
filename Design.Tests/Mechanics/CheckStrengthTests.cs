@@ -93,7 +93,20 @@ public sealed class CheckStrengthTests : IDisposable
         Assert.Equal(force == 0, answer.Lines.Any(line => line.Reason == StrengthWords.NoForce));
         var strength = answer.Lines.Single(line => line.Name == StrengthWords.Strength);
         Assert.Equal(isStrong ? StrengthWords.StressNotVerified : StrengthWords.StrengthMissing, strength.Reason);
-        Assert.Equal(isStrong ? [30.0, 20, 10] : [], strength.Numbers.Select(number => number.Value));
+        Assert.Equal(isStrong ? [30.0, 20, 10] : [], strength.Numbers.Where(number => number.Name.StartsWith("strength")).Select(number => number.Value));
+        double Of(string name) => strength.Numbers.Single(number => number.Name == name).Value;
+        // The second way: the formula of the stress in a bar that bends, at the place that the answer names. Beside the support no stress is read, and the answer says so.
+        var arm = Length - Of(StrengthWords.PlaceX);
+        var bends = (-force * arm + weight * arm * arm / (2 * Length)) * 6 / (Width * Height * Height);
+        Assert.InRange(Of(StrengthWords.StressWhereKnown) / bends, 0.97, 1.03);
+        Assert.InRange(bends, Of(StrengthWords.StressWhereKnown) - Of(StrengthWords.StressError), Of(StrengthWords.StressHigh));
+        Assert.Contains(answer.Lines, line => line.Name == StrengthWords.Stress && line.Reason == StrengthWords.Of(SolidFault.BesideASupport) && line.Numbers.Any(number => number is { Name: StrengthWords.NotReadUpTo, Value: 20 }));
+        // S8.11: the picture for the window has the same bend, and a piece beside the support has no colour. It is never in the written result.
+        var picture = answer.Picture!;
+        Assert.Equal(Number(answer, StrengthWords.Movement), picture.Pieces.SelectMany(piece => piece.MovementsMm).Max(moves => moves.Length()), Number(answer, StrengthWords.Movement) * 0.02);
+        Assert.All(picture.Pieces, piece => Assert.Equal(piece.Stress is null, picture.BandOf(piece) is null));
+        Assert.Contains(picture.Pieces, piece => piece.Fault == SolidFault.BesideASupport);
+        Assert.Equal([0, BentPart.Bands - 1], new[] { picture.Pieces.Min(picture.BandOf), picture.Pieces.Max(picture.BandOf) }.Select(band => band!.Value));
     }
 
     // A joint that was made at the place of its bodies has no face of the load, so the question gives it. The load moves: its own mass balances the force of the joint.
@@ -107,6 +120,10 @@ public sealed class CheckStrengthTests : IDisposable
         Assert.All([held, moving], answer => Assert.Equal(0.1 * FreeFall.Gravity, Number(answer, StrengthWords.Force), 1e-9));
         Assert.InRange(Number(held, StrengthWords.Movement) / Formula(0, 0.115 * FreeFall.Gravity), 0.99, 1.005);
         Assert.InRange(Number(moving, StrengthWords.MovementHigh), 1e-7, 1e-3);
+        Assert.All([held, moving], answer => Assert.Contains(answer.Lines, line => line.Name == StrengthWords.Stress && line.Reason == StrengthWords.OneInstant));
+        // Nothing holds the load, so its stress is known everywhere. A motion still gives it no name of a highest stress.
+        Assert.DoesNotContain(moving.Lines, line => line.Reason == StrengthWords.Of(SolidFault.BesideASupport));
+        Assert.Equal([StrengthWords.StressNotVerified, StrengthWords.StrengthMissing], new[] { held, moving }.Select(answer => answer.Lines.Single(line => line.Name == StrengthWords.Strength).Reason));
     }
 
     // The second way: the mass times the pull of the earth and the push of the order, 4.5 x 2 mm / (0.05 s)^2 = 3.6 m/s2 in its first and in its last third.

@@ -489,6 +489,9 @@ public sealed class SessionScreen : IDisposable
         _shapeShown = _dispatch?.ShapeTarget();
         if (_shapeShown is not null)
             _intents.HitTest = (_, _) => GizmoHandle.Draw;
+        // Row S5.15 (TASK-1690): a point of the wire that the person draws wins over the handles of a body.
+        if (_dispatch?.WireHit is { } wireHit)
+            _intents.HitTest = wireHit;
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
@@ -503,6 +506,8 @@ public sealed class SessionScreen : IDisposable
             if (hold)
                 _line.Text = AcceptHold.Text;
             if (passed is not { } intent)
+                continue;
+            if (_dispatch?.TakeWire(intent, held) == true)
                 continue;
 
             // Row B2.10 (TASK-0677): the end of the drag draws the shape.
@@ -521,7 +526,7 @@ public sealed class SessionScreen : IDisposable
 
             // ADR-0199 item 4 (phase R23, TASK-0497): a drag of the turn handle turns the drawing, and its end sends one SetJointValue.
             if (_turn is not null && _renderer is not null
-                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, _turn.Send, out var turnRejection))
+                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, (joint, value) => _dispatch?.Pull(joint, value, out var said) == true ? said : _turn.Send(joint, value), out var turnRejection))
             {
                 _line.Text = turnRejection ?? _line.Text;
                 continue;
@@ -529,7 +534,7 @@ public sealed class SessionScreen : IDisposable
 
             // ADR-0240 item 4 (phase R38b1, TASK-0553): a drag of the joint gizmo moves the drawing, and its end sends one SetJointValue.
             if (_jointMove is not null && _renderer is not null
-                && _jointMove.Apply(intent, Camera, window.width, window.height, _jointShown, PreviewMove, _jointMove.Send, out var moveRejection, BodyPoint))
+                && _jointMove.Apply(intent, Camera, window.width, window.height, _jointShown, PreviewMove, (joint, value) => _dispatch?.Pull(joint.Id, value, out var said) == true ? said : _jointMove.Send(joint, value), out var moveRejection, BodyPoint))
             {
                 _line.Text = moveRejection ?? _line.Text;
                 continue;
@@ -606,7 +611,7 @@ public sealed class SessionScreen : IDisposable
     private FaceDrag.Target? FaceShown()
     {
         var window = _window.Extent;
-        if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _actions is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || _dispatch?.Bending.WaitsForATap == true || Selection is not { } body
             || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera))
             return null;
         if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || !Design.Core.ExactSolid.HasExactSolid(live.Kind))
@@ -643,7 +648,7 @@ public sealed class SessionScreen : IDisposable
     private GizmoLayout? GizmoLayout()
     {
         var window = _window.Extent;
-        if (_renderer is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || _dispatch?.Bending.WaitsForATap == true || Selection is not { } body
             || window.width == 0 || window.height == 0)
             return null;
         // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): no gizmo behind the home screen, and none on a
@@ -676,7 +681,7 @@ public sealed class SessionScreen : IDisposable
     private Guid? HandleBody()
     {
         var window = _window.Extent;
-        if (_renderer is null || _joints is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+        if (_renderer is null || _joints is null || _ui?.Pieces.NumberPad.Pad is not null || _sketchActions?.Active is not null || _dispatch?.Bending.WaitsForATap == true || Selection is not { } body
             || window.width == 0 || window.height == 0 || _ui?.Pieces.StartSheet.Page == true || ViewLines.PaperShows(_ui?.Pieces.LinePaper.On == true, Camera)
             || _renderer.Pivot(body) is null)
             return null;
@@ -866,6 +871,8 @@ public sealed class SessionScreen : IDisposable
 
         // ADR-0184 items 1 and 4 (phase R26, TASK-0447): the plane of the section of the last frame of the window.
         _renderer.Section = _ui.Pieces.SectionControls.Section?.Cut;
+        // ADR-0317 item 5: the light in the hand of the person.
+        _renderer.Light = _ui.Pieces.CameraAndLight.Light;
         // Finding V86 of the codebase review of 2026-11-05 (b) (TASK-0191): the far plane holds the live images too.
         _renderer.Update(scene, Camera, (float)extent.width / extent.height, images);
 
@@ -941,7 +948,7 @@ public sealed class SessionScreen : IDisposable
 
         // Row B2.10 (TASK-0677): the shape under the finger, with its size.
         var drawn = _shapeDrag.Preview(Camera, window.width, window.height);
-        _ui.Pieces.StartSheet.Drawing = drawn is not null || _ui.Pieces.WiringTool.Open || _ui.Pieces.DriveTool.Open is not null;
+        _ui.Pieces.StartSheet.Drawing = drawn is not null || _ui.Pieces.WiringTool.Open || _ui.Pieces.DriveTool.Open is not null || _ui.Pieces.FloorTool.Open;
         if (drawn is { } shape)
         {
             var strokes = sketches ?? new SketchOverlay.Strokes([], [], [], []);
@@ -1163,10 +1170,11 @@ public sealed class SessionScreen : IDisposable
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
         _dispatch!.Bending.Show(_ui.Pieces, _host.Session, _steps.LogCount, askedBody, askedBody is null ? Design.Contracts.BodyPlacement.Identity : _renderer.PlacementOf(askedBody.Id),
             Camera, window.width, window.height, askedBody is null ? null : ScreenBox(askedBody.Id));
+        _renderer.Bent = _dispatch!.Bending.Whole.Drawing;
         _dispatch!.Orders.Refresh();
-        if (OperatingSystem.IsAndroid() && _ui.Pieces.CommandField.Writes && !_writes)
+        if (OperatingSystem.IsAndroid() && (_ui.Pieces.CommandField.Writes || _ui.Pieces.OrdersTool.Writes) && !_writes)
             _window.ShowKeys();
-        _writes = _ui.Pieces.CommandField.Writes;
+        _writes = _ui.Pieces.CommandField.Writes || _ui.Pieces.OrdersTool.Writes;
         // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check, which starts again only after an event
         // that changes a shape, a place or a function. ADR-0307: the walls too.
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
@@ -1174,6 +1182,8 @@ public sealed class SessionScreen : IDisposable
         _dispatch.Making.Show(_ui.Pieces, _host.Session, version, _renderer.LiveBodies, Selection, _making, ScreenBox);
         _dispatch.ShowWiring(version, ScreenBox);
         _dispatch.ShowDrives(version);
+        _dispatch.ShowFloor(version, window.width, window.height);
+        _renderer.PreviewMotion(_dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null));
         if (_making is not null)
             Report(_making.Next());
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);
@@ -1182,6 +1192,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowRound(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowTongue(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
+        _dispatch.ShowCameraLight(version);
         _renderer.PreviewTilt(_dispatch.ShowCatch(_ui.Pieces, version, Camera, window.width, window.height, ScreenBox), _joints?.Live);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
         var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);

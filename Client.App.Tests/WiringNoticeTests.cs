@@ -34,6 +34,8 @@ public sealed class WiringNoticeTests
             var rows = File.ReadAllLines(file).Skip(1).Select(line => line.Split(';').Select(cell => cell.Trim('"')).ToArray()).ToList();
             Assert.Equal(Wires.ToHashSet(), rows.Skip(2).Select(row => $"{row[2].Split(' ')[0]}.{Pins[row[2].Split(' ')[0]][row[3]]} {row[4].Split(' ')[0]}.{Pins[row[4].Split(' ')[0]][row[5]]} {row[7]} {Colors[row[6]]}").ToHashSet());
             Assert.Equal("1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16", string.Join(' ', rows.Select(row => row[0])));
+            Assert.All(rows, row => Assert.All(Says(row), said => Assert.Contains(said, row[9])));
+            Assert.All(rows.Skip(2), row => Assert.Equal(row[7] == "90" ? "" : "0,5", row[8]));
             // The device keeps the steps that are done.
             new DeviceSettings(file + ".json").WiringSteps = tool.Done;
             Assert.Equal([first], new DeviceSettings(file + ".json").WiringSteps);
@@ -49,6 +51,22 @@ public sealed class WiringNoticeTests
         screen.Press(WiringTool.MainItem);
         Assert.Equal(2, screen.Dialogs.Count(purpose => purpose == DialogPurpose.ExportNotice));
     });
+
+    // Two readers of the pages asked for these sentences: where the power of an address comes from, which end stays free, the fuse, and what to measure.
+    private static IEnumerable<string> Says(string[] row)
+    {
+        if (row[1] == "Adresse")
+            yield return row[2] == "S1" ? "étapes 3, 7, 10, et son courant vient de CARD" : "étapes 4, 8, 11, et son courant vient de CARD";
+        string[] ends = [row[2].Split(' ')[0], row[4].Split(' ')[0]];
+        foreach (var free in ends.Where(end => end is "BAT" or "M1" || (end is "S1" or "S2" && row[1] != "Adresse")))
+            yield return $"Laisse libre le bout sur {free}.";
+        if (ends.Contains("F1"))
+            yield return "Fusible F1\u00A0: 5 A.";
+        if (ends.Contains("BAT"))
+            yield return "pointe rouge sur la broche 2 et noire sur la broche 1";
+        if (row[1] != "Adresse" && ends.Contains("S1"))
+            yield return "la broche 1 bipe avec le moins connu";
+    }
 
     [VulkanImageFact]
     public void Each_State_Has_Its_Picture() => TestLanguage.In("fr", () =>
@@ -81,7 +99,7 @@ public sealed class WiringNoticeTests
         var ids = new Dictionary<string, Guid>();
         foreach (var (name, kind, pins, values, plug) in new[]
         {
-            ("BAT", "battery", "minus minus number=1, plus plus number=2", "voltsEmpty 5 V, voltsFull 7.25 V", "XT minus plus viewSide=mating"), ("F1", "fuse", "in none, out none", "", ""),
+            ("BAT", "battery", "minus minus number=1, plus plus number=2", "voltsEmpty 5 V, voltsFull 7.25 V", "XT minus plus viewSide=mating"), ("F1", "fuse", "in none, out none", "amps 5 A", ""),
             ("CARD", "card", "plus plus number=1, minus minus number=2, bus digitalBoth number=3, out digitalOut number=4", "", "J1 plus minus bus out viewSide=mating"),
             ("S1", "servo", "minus minus number=1, plus plus number=2, bus digitalBoth number=3 addressDefault=1", "", "J minus plus bus viewSide=wire"),
             ("S2", "servo", "minus minus number=1, plus plus number=2, bus digitalBoth number=3 addressDefault=1", "", "J minus plus bus viewSide=wire"),
@@ -90,8 +108,9 @@ public sealed class WiringNoticeTests
             ids[name] = screen.Sent(new AddComponentCommand { ComponentName = name, SheetId = screen.Sent(new AddDataSheetCommand { Sheet = WiringToolTests.Sheet(kind, pins, values, plug) }, "sheetId") }, "componentId");
         screen.Send(new SetComponentSettingCommand { ComponentId = ids["S1"], Key = "address", Value = "2" });
         screen.Send(new SetComponentSettingCommand { ComponentId = ids["S2"], Key = "address", Value = "3" });
+        var sheet = screen.Sent(new AddDataSheetCommand { Sheet = WiringToolTests.Sheet("wire", "", "coreMm2 0.5 mm2") }, "sheetId");
         foreach (var words in Wires.Select(wire => wire.Split(' ', '.')))
-            screen.Send(new ConnectPinsCommand { ComponentA = ids[words[0]], PinA = words[1], ComponentB = ids[words[2]], PinB = words[3], LengthMillimetres = words[4], Color = words[5] });
+            screen.Send(new ConnectPinsCommand { ComponentA = ids[words[0]], PinA = words[1], ComponentB = ids[words[2]], PinB = words[3], LengthMillimetres = words[4], Color = words[5], WireSheetId = words[4] == "90" ? null : sheet });
         WiringToolTests.Settle(screen);
         if (Environment.GetEnvironmentVariable("WIRING_NOTICE") is { Length: > 0 } folder)
             foreach (var format in new[] { WiringNotice.Pdf, WiringNotice.Svg, WiringNotice.Csv })

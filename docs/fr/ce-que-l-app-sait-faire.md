@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code le 26 décembre 2026.
 
-L'app compte 131 commandes, qui changent le dessin, et 64 questions, qui le lisent ou le vérifient. La fenêtre utilise 94
-commandes et 37 questions. Le reste passe par l'agent.
+L'app compte 134 commandes, qui changent le dessin, et 66 questions, qui le lisent ou le vérifient. La fenêtre utilise 105
+commandes et 44 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -19,6 +19,8 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas vérifié » ou « Contrôles en cours ». Une touche dessus ouvre la liste. Il dit « Bon » seulement si chaque contrôle de la liste a tourné et a répondu « bon ».
 Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
 Un **soleil** donne aux pièces une ombre douce, sur elles et sur le sol. Les couleurs des signes et les cotes ne sont jamais dans l'ombre.
+
+« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue.
 À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
 la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».
@@ -50,11 +52,14 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi, ou l'enlever, sans défaire la suite | Fenêtre |
 | Enlever un trou, des nervures ou le creux, sans défaire la suite | Agent |
 | Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
-| Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
+| Rangée de rainures ou de trous dans une face plate, avec la paroi qui reste sous une rainure (« Répéter ») | Fenêtre |
+| Grille de carrés sur une face plate, en relief, en creux ou à travers. Tu touches une copie pour l’enlever (« Répéter », « Grille ») | Fenêtre |
+| Changer une rangée ou une grille déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
+| Couvercle emboîté : une plaque, et un rebord qui entre dans l'ouverture. L'app calcule un seul jeu pour les quatre côtés, et le couvercle se retire tout droit | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |
 | Languette sur un bord ou sur tout le tour, avec sa rainure dans l'autre pièce. Tu touches l'arête, puis l'autre pièce. Les deux suivent quand la boîte change, et le jeu reste | Fenêtre |
 
@@ -72,18 +77,20 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Moteur, ressort et transmission d'une liaison (espace Assembler) : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, et lire ce qui manque | Fenêtre et agent |
 | Liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
+| Écrire les ordres d'un mouvement (taper une ligne, tirer une pièce, attendre, répéter), les changer dans une seule liste, et les jouer à l'écran. L'app ne dit pas encore si les moteurs suivent | Fenêtre |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si un moteur pas à pas garde sa place pendant un mouvement, avec la courbe de sa fiche | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |
 | Dire si le fusible tient pendant le mouvement, si un fil chauffe trop, et combien de temps la pile tient | Agent |
 | Le mouvement d'une machine posée sur le sol : de combien elle penche, avance et glisse, avec les chocs. Si une pièce peut tomber, l'app fait 60 essais avec de petites différences et dit combien de fois la machine tombe. « Bon » seulement pour une machine posée qui ne glisse pas et qui a de la marge, avec le frottement qu'il lui faut. Une marche est au mieux « ça dépend », et c'est « refusé » si elle tombe à chaque fois avec des valeurs sûres. Les fourchettes des masses et des moteurs, les butées, les ressorts et les pertes des engrenages comptent | Agent |
 | Comparer deux calculs, par exemple avant et après un autre moteur | Agent |
-| « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte | Agent |
-| Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Agent |
+| « Est-ce qu'elle tient debout ? » : si la machine à l'arrêt tient, tombe ou glisse sur le sol, de combien le sol peut pencher, et la poussée qu'elle supporte. La fenêtre (« Équilibre », dans Vérifier) montre le mot, la marge en mm, la raison et les marques des pieds | Fenêtre et agent |
+| Le sol : sa hauteur, sa pente et sa surface, et le contact de chaque pièce avec lui (ses faces, une boule ou une roue). La question « tient debout » et la vérification d'un mouvement s'en servent | Fenêtre et agent |
 | Les pièces électriques (pile, carte, moteur, fil, prise…) : leur nom, leur fiche, leur pièce dans le dessin et leurs réglages | Agent |
 | Câbler (espace Assembler) : ajouter une pièce électrique, toucher une broche, puis l'autre pièce et sa broche, et « Créer ». La réponse vient tout de suite, avec la raison en mots simples. Au téléphone, cinq touches suffisent | Fenêtre |
 | La liste des connexions, avec le nombre de refus, et un câble tout fait entre deux prises | Fenêtre |
 | La notice de câblage : une étape par fil, à cocher, avec la broche, la couleur, la longueur et le contrôle à faire. Elle s'enregistre en PDF, en image et en tableau, avec la liste à suivre avant d'allumer | Fenêtre |
+| Dessiner le chemin d'un fil dans la scène : toucher les trous et les pièces, glisser un point, l'attacher ou le supprimer. L'app donne la longueur à couper et dit si le fil passe. Il faut que la place des deux prises soit connue | Fenêtre |
 | « Corriger » un branchement : au plus trois propositions, avec les mots avant et après. L'app dit quand elle n'en a aucune | Fenêtre |
 | Le câblage complet : vérifier les tensions, les courants, la chaleur des fils, la protection et les signaux. Le plus souvent, l'app répond « pas vérifié » tant que tu n'as pas regardé l'ordre des broches | Agent |
 | Des fiches de vraies pièces électriques dans la bibliothèque : servos, cartes, adaptateurs, fusibles, interrupteur, batterie et un fil. Un chiffre que le fabricant ne donne pas reste « inconnu » | Agent |
@@ -118,7 +125,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Liste des parties plates et minces (parois, fond, languettes), avec les bords qui les tiennent et, quand le calcul est connu, combien elles plient | Agent |
-| De combien une pièce entière plie sous son poids, sous des forces, ou pendant un mouvement. L'app ne dit pas encore si elle casse : la réponse est « pas vérifié » | Agent |
+| De combien une pièce entière plie sous son poids, sous des forces, ou pendant un mouvement. La fenêtre montre où elle est le plus chargée, en cinq couleurs, et sa forme pliée. L'app ne dit pas encore si elle casse : la réponse est « pas vérifié » | Fenêtre et agent |
 | Taille du plateau, porte-à-faux, casse d'une pièce entière | Non |
 
 **À savoir avant d'imprimer.** La fenêtre compte les jeux et les parois : bon, refusé, pas vérifié. Pour les parois, il faut une

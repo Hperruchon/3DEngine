@@ -23,7 +23,7 @@ names. Do not read all of them.
 | [0006](0006-command-execution-model.md) | Command execution model | Amended | Contracts, runtime | — | 0008, 0020, 0031 |
 | [0007](0007-ui-ephemeral-state-boundary.md) | UI ephemeral state boundary | Amended | Boundary, clients | — | 0242 |
 | [0008](0008-command-query-event-triad.md) | Command, query and event triad with structured results | Amended | Contracts | 0006 | 0020 |
-| [0009](0009-3dengine-core-peer-render-kernel.md) | Client.Core is a peer render kernel | Amended | Boundary, clients | — | 0022, 0025 |
+| [0009](0009-3dengine-core-peer-render-kernel.md) | Client.Core is a peer render kernel | Amended | Boundary, clients | — | 0022, 0025, 0317 |
 | [0010](0010-subscription-reset-snapshot-format.md) | subscription.reset snapshot format | Amended | Contracts, observability | — | 0020, 0015 |
 | [0012](0012-geometry-backend-wiring.md) | Geometry backend wiring | Amended | Boundary, geometry, contracts | — | 0018, 0021, 0028, 0015, 0033, 0037, 0045, 0051, 0071, 0112, 0181, 0192, 0282, 0297 |
 | [0013](0013-command-query-schema-declaration.md) | Command and query schema declaration | Amended | Contracts, observability | — | 0060 |
@@ -36,7 +36,7 @@ names. Do not read all of them.
 | [0020](0020-document-version-meaning.md) | The meaning of the document version | Accepted | Contracts, runtime, observability | 0006, 0008, 0010 | — |
 | [0021](0021-operand-consumption.md) | Operand consumption and the live body set | Amended | Contracts, geometry, observability | 0012 | 0028, 0031, 0033, 0037, 0297 |
 | [0022](0022-first-render-pipeline.md) | The first render pipeline | Amended | Rendering, boundary | 0009, 0017 | 0025 |
-| [0023](0023-camera-depth-and-draw-list.md) | The camera, the depth and the draw list of the renderer | Amended | Rendering | — | 0024, 0026, 0096, 0137, 0140 |
+| [0023](0023-camera-depth-and-draw-list.md) | The camera, the depth and the draw list of the renderer | Amended | Rendering | — | 0024, 0026, 0096, 0137, 0140, 0317 |
 | [0024](0024-in-process-events-and-body-origin.md) | The events of a session in its host, and the origin of a body in double precision | Accepted | Rendering, clients | 0019, 0023 | — |
 | [0025](0025-observe-a-cut.md) | The first demonstration, a device with no window, and an image test | Amended | Rendering, boundary | 0009, 0017, 0022 | 0029, 0094 |
 | [0026](0026-intent-layer.md) | Device-tagged pointer samples, an intent layer, and a parity test of touch and mouse | Amended | Rendering, clients | 0023 | 0027, 0029, 0032, 0034, 0038, 0041, 0241, 0309 |
@@ -291,6 +291,8 @@ names. Do not read all of them.
 | [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | 0030, 0044 | — |
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
+| [0316](0316-grooves-holes-and-grids-of-a-repeat.md) | A repeat makes grooves, holes and grids, and leaves copies out | Accepted | Geometry, commands | 0606 | — |
+| [0317](0317-a-saved-view-goes-into-the-project.md) | A saved view goes into the project with its light, and the camera in hand stays out | Accepted | Clients, rendering | 0009, 0023 | — |
 | [0400](0400-the-calculation-of-electricity-and-the-form-of-its-drawing.md) | The calculation of electricity has one module, and the wiring has no schematic | Accepted | Calculation, electricity | 0118 | — |
 | [0401](0401-one-rule-for-a-body-with-a-fault.md) | One rule for a body with a fault, and a check that did not look does not pass | Amended | Queries, geometry | 0037, 0048, 0197, 0252, 0253, 0256, 0264 | 0305, 0403, 0817 |
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
@@ -322,12 +324,13 @@ names. Do not read all of them.
 | [0313](0313-the-size-of-a-cone-and-of-a-sphere.md) | The size of a cone and of a sphere | Accepted | Feature graph, window | 0245 | — |
 | [0314](0314-the-change-of-a-hollow.md) | The change of a hollow | Accepted | Geometry, commands | 0607, 0609 | — |
 | [0315](0315-the-tongue-and-its-groove.md) | The tongue and its groove | Accepted | Contracts, geometry, commands | — | — |
+| [0318](0318-the-lid-that-is-put-on.md) | A lid can be put on, with a rim that goes into the opening with one gap on its four sides | Accepted | Contracts, geometry, assembly | — | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
 | [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805, 0807, 0812 |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
-| [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
+| [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Amended | Geometry, commands | — | 0316 |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608, 0314 |
 | [0608](0608-a-hollow-contour-with-its-rounds.md) | A hollow contour with its rounds | Accepted | Geometry, commands | 0607 | — |
 | [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Amended | Geometry, commands | 0054, 0245, 0265 | 0314 |
@@ -366,9 +369,11 @@ names. Do not read all of them.
 | [0830](0830-the-ranges-the-stops-and-the-losses-on-the-floor.md) | The runs on the floor take the ranges, the stops, the springs and the losses | Amended | Calculation, queries | 0829 | 0839 |
 | [0838](0838-the-sun-its-shadow-and-the-light-of-the-sky.md) | One sun gives a soft shadow on the parts and on the floor, and a slow card waits with it | Accepted | Clients, rendering | — | — |
 | [0839](0839-a-machine-that-stands-on-the-floor-is-good.md) | A machine that stands on the floor can be "good", and the force of a shock is a range | Amended | Calculation, queries | 0829, 0830 | 0843 |
+| [0844](0844-how-far-the-loads-can-grow.md) | How far the loads can grow before a part goes out to the side | Accepted | Calculation, strength | — | — |
 | [0835](0835-the-stress-at-one-place-has-an-error.md) | The stress at one place has an error, and an uncertain place has a reason and no number | Accepted | Calculation, strength | 0406 | — |
 | [0843](0843-several-feet-and-the-friction-that-a-motion-needs.md) | A machine on several feet with motors can be "good", and a motion that slips gives the friction that it needs | Accepted | Calculation, queries | 0839 | — |
 | [0837](0837-the-question-about-a-whole-part.md) | The question about a whole part keeps its faces and forces as text, and it never says "good" by itself | Accepted | Contracts, calculation, strength | 0814, 0832 | — |
+| [0846](0846-the-marks-of-the-floor-come-from-a-query.md) | The marks of the floor in the window come from a query | Accepted | Clients, queries | — | — |
 
 ## Topics
 

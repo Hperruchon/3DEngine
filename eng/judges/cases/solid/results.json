@@ -1,0 +1,29 @@
+{
+  "program": "CalculiX", "version": "2.24", "sha256": "169fd8aa08231db949e8e68ab7cbf84c3b6d477638bf154593ab085936270f71", "date": "2026-12-26",
+  "results": [
+    {"case":"STR-17","answer":"steel: longer by","reduced":[0.047619,0.047619,0.0476191],"full":[0.047619,0.047619,0.0476191]},
+    {"case":"SOL-31","answer":"hoop stress inside","reduced":[102.625,100.66,100.159],"full":[100.794,100.24,100.071]},
+    {"case":"SOL-31","answer":"hoop stress outside","reduced":[39.9753,40.0593,40.0193],"full":[40.9625,40.1665,40.0367]},
+    {"case":"SOL-31","answer":"growth of the inside radius","reduced":[0.0590109,0.0590006,0.059],"full":[0.0589945,0.0589997,0.059]},
+    {"case":"SOL-31","answer":"growth of the outside radius","reduced":[0.0400061,0.0400003,0.04],"full":[0.0400014,0.0399999,0.04]},
+    {"case":"STR-20","answer":"extra length that the law uses","lengthOverHeight":5,"reduced":[0.423987,0.428061,0.42969],"full":[0.419263,0.427395,0.429515]},
+    {"case":"STR-20","answer":"extra length that the law uses","lengthOverHeight":10,"reduced":[0.409629,0.413789,0.415458],"full":[0.239342,0.388263,0.412819]},
+    {"case":"STR-20","answer":"extra length that the law uses","lengthOverHeight":20,"reduced":[0.402354,0.406555,0.408239],"full":[0.176154,0.365639,0.403103]},
+    {"case":"STR-20","answer":"factor of the stretch, radius 0.5 h","lengthOverHeight":10,"reduced":[1.12242,1.20169,1.18898],"full":[1.2251,1.19003,1.18472]},
+    {"case":"STR-20","answer":"factor of the stretch, radius 0.5 h","lengthOverHeight":40,"reduced":[1.17906,1.26307,1.25767],"full":[1.24848,1.24715,1.253]},
+    {"case":"STR-20","answer":"factor of the stretch, radius h","lengthOverHeight":10,"reduced":[1.07729,1.11254,1.13813],"full":[1.09439,1.12789,1.13131]},
+    {"case":"STR-20","answer":"factor of the stretch, radius h","lengthOverHeight":40,"reduced":[1.10373,1.11741,1.15279],"full":[1.06874,1.13696,1.14574]},
+    {"case":"SOL-26","answer":"softness against the clamp formula","reduced":[2.07622,2.08585,2.08843],"full":[2.03616,2.07887,2.08645]},
+    {"case":"SOL-27","answer":"peak factor, free lid","reduced":[1.21032,1.10056,1.04974],"full":[1.12922,1.04157,1.03411]},
+    {"case":"SOL-27","answer":"peak factor, held 1 mm behind the root","reduced":[1.76456,1.61553,1.55047],"full":[1.67425,1.52676,1.52809]},
+    {"case":"SOL-32","answer":"peak, flat strip","reduced":[77.9849,75.9572,75.1983],"full":[75.3995,75.0841,74.9779]},
+    {"case":"SOL-32","answer":"peak, thick strip, middle","reduced":[80.4828,78.2426,77.4249],"full":[78.0468,77.4029,77.2177]},
+    {"case":"SOL-32","answer":"peak, thick strip, face","reduced":[73.5126,71.7449,71.0577],"full":[70.922,70.8286,70.8259]},
+    {"case":"SOL-36","answer":"movement with no grid error","reduced":[0.215453,0.217907,0.218784],"full":[0.210219,0.216451,0.218228]},
+    {"case":"SOL-41","answer":"softness, round end","reduced":[1.43428,1.43528,1.43537],"full":[1.42758,1.43456,1.43527]},
+    {"case":"SOL-41","answer":"softness, square end","reduced":[1.52595,1.5313,1.53362],"full":[1.51825,1.52968,1.53309]},
+    {"case":"groove of 8 degrees","answer":"highest stress","size":[12,6,4],"bend":-2,"groove":[[0,0.017132],[0.005003,0.017044],[0.01,0.016782],[0.25,0]],"reduced":[14.4433,14.6835,14.8846],"full":[14.4171,14.6814,14.9189]},
+    {"case":"groove of 10 degrees","answer":"highest stress","size":[12,6,4],"bend":-4,"groove":[[0,0.042861],[0.005,0.042769],[0.01,0.042494],[0.5,0]],"reduced":[16.5432,16.7825,17.0129],"full":[16.4897,16.8081,17.0945]},
+    {"case":"round inside corner","answer":"highest stress","size":[60,30,10],"radius":10,"reduced":[1.34725,1.47924,1.47067],"full":[1.4641,1.49528,1.48129]}
+  ]
+}

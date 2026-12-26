@@ -120,13 +120,15 @@ public sealed class Camera : Entity
         // Finding V189 of the codebase review of 2026-11-14 (d) (TASK-0374): the depth of a flat view is linear, and the edge
         // lines pull by 0.002 of the distance to the far plane, so a flat view has its far plane just behind the box. Until
         // TASK-0374 the far plane of at least 1000 gave a pull of about 2 mm on a part of 20 mm.
-        if (_flat is not null)
+        if (NoPerspective)
         {
             var behind = Math.Max(reach * 1.05, NearPlane * 4.0);
             return double.IsFinite(behind) && behind < float.MaxValue ? (float)behind : float.MaxValue;
         }
 
-        var far = Math.Max(DefaultFarPlane, Math.Max(16.0 * radius, Math.Max(2.0 * reach, 2.0 * Distance)));
+        // A long lens stands further away for the same picture, in the ratio of the tangents (ADR-0317 item 4).
+        var longer = Math.Max(1.0, Math.Tan(Math.PI / 6.0) / Math.Tan(FieldOfViewDegrees * Math.PI / 360.0));
+        var far = Math.Max(DefaultFarPlane, Math.Max(16.0 * radius * longer, Math.Max(2.0 * reach, 2.0 * Distance)));
         return double.IsFinite(far) && far < float.MaxValue ? (float)far : float.MaxValue;
     }
 
@@ -210,7 +212,7 @@ public sealed class Camera : Entity
     public void ShowFlat(FlatView view)
     {
         _perspective ??= (YawDegrees, PitchDegrees);
-        if (_flat is null)
+        if (!NoPerspective)
             _flatScale = Distance;
         _flat = view;
         YawDegrees = view switch { FlatView.Right => 90.0, FlatView.Back => 180.0, FlatView.Left => 270.0, _ => 0.0 };
@@ -222,14 +224,90 @@ public sealed class Camera : Entity
     {
         if (_perspective is { } before)
             (YawDegrees, PitchDegrees) = before;
-        (_flat, _perspective) = (null, null);
+        LeaveFlat();
     }
 
     /// <summary>
     /// Finding V185 of the codebase review of 2026-11-14 (d) (TASK-0373): leaves a flat view, with the yaw and the pitch of
     /// that view, as an orbit does. A writer of the yaw and the pitch, as the view of a sketch, calls it first.
     /// </summary>
-    public void LeaveFlat() => (_flat, _perspective) = (null, null);
+    public void LeaveFlat() => (_flat, _perspective, _free) = (null, null, false);
+
+    /// <summary>
+    /// ADR-0317 item 4: true when the picture has no perspective, in a flat view or from each other direction. An orbit leaves
+    /// the flat view and keeps the picture without perspective that the person asked for.
+    /// </summary>
+    public bool NoPerspective => _flat is not null || _free;
+
+    private bool _free;
+
+    /// <summary>ADR-0317 item 4: half the short side of the picture on the film of a lens, in millimetres. A lens of 50 mm is the usual 50 mm.</summary>
+    public const double HalfFilm = 12.0;
+
+    /// <summary>The lens of the field of view for a picture of this aspect, in millimetres. The short side of the picture sets it.</summary>
+    public double Lens(float aspect) => HalfFilm / (Math.Tan(FieldOfViewDegrees * Math.PI / 360.0) * Math.Min(1.0, aspect));
+
+    /// <summary>The size in the scene of the short side of the picture, at the target.</summary>
+    public double ShortSide(float aspect) => 2.0 * HalfHeight * Math.Min(1.0, aspect);
+
+    /// <summary>ADR-0317 item 4: a lens, or null for no perspective. The part keeps its size at the target.</summary>
+    public void SetLens(double? lens, float aspect)
+    {
+        if (lens is not { } length)
+        {
+            if (!NoPerspective)
+                _flatScale = Distance;
+            _free = true;
+            return;
+        }
+
+        var half = HalfHeight;
+        LeaveFlat();
+        FieldOfViewDegrees = FieldOf(length, aspect);
+        Distance = Math.Max(NearPlane * 2.0, half / Math.Tan(FieldOfViewDegrees * Math.PI / 360.0));
+    }
+
+    private static float FieldOf(double lens, float aspect) => (float)(Math.Atan(HalfFilm / (lens * Math.Min(1.0, aspect))) * 360.0 / Math.PI);
+
+    /// <summary>
+    /// ADR-0317 item 4: puts the camera at a saved view: the eye, the target, the up of the picture, and a lens, or the size of
+    /// the short side for no perspective. The target shows at the shift, the centre of the free part of the picture.
+    /// </summary>
+    public void Place((double X, double Y, double Z) eye, (double X, double Y, double Z) target, (double X, double Y, double Z) up, double? lens, double shortSide,
+        float aspect, (double X, double Y) shift)
+    {
+        var way = FromWorld((eye.X - target.X, eye.Y - target.Y, eye.Z - target.Z));
+        var top = FromWorld(up);
+        var length = Math.Sqrt((way.X * way.X) + (way.Y * way.Y) + (way.Z * way.Z));
+        LeaveFlat();
+        (Target, Distance, Shift) = (target, length, shift);
+        // A sight along the vertical has no yaw of its own: the up of the picture gives it, away from the eye from above.
+        var upright = Math.Sqrt((way.X * way.X) + (way.Z * way.Z)) <= 1e-3 * length;
+        var side = Math.Sign(way.Y);
+        YawDegrees = (upright ? Math.Atan2(-side * top.X, -side * top.Z) : Math.Atan2(way.X, way.Z)) * 180.0 / Math.PI;
+        // The exact pitch, past the 89 degrees of an orbit.
+        _pitchDegrees = upright ? side * 90.0 : Math.Asin(Math.Clamp(way.Y / length, -1.0, 1.0)) * 180.0 / Math.PI;
+        if (lens is { } millimetres)
+        {
+            FieldOfViewDegrees = FieldOf(millimetres, aspect);
+            return;
+        }
+
+        if (Named() is { } view)
+            ShowFlat(view);
+        else
+            _free = true;
+        _flatScale = shortSide / (2.0 * Math.Min(1.0, aspect) * Math.Tan(FieldOfViewDegrees * Math.PI / 360.0));
+    }
+
+    // The flat view with this direction, or null.
+    private FlatView? Named()
+    {
+        bool Yaw(double degrees) => Math.Abs(Math.IEEERemainder(YawDegrees - degrees, 360.0)) < 1e-6;
+        if (Math.Abs(PitchDegrees) == 90.0)
+            return !Yaw(0) ? null : PitchDegrees > 0 ? FlatView.Top : FlatView.Bottom;
+        return Math.Abs(PitchDegrees) >= 1e-6 ? null : Yaw(0) ? FlatView.Front : Yaw(90) ? FlatView.Right : Yaw(180) ? FlatView.Back : Yaw(270) ? FlatView.Left : null;
+    }
 
     // The exact pitch of the view: 90 or -90 degrees for Top and Bottom, else the pitch.
     private double ViewPitchDegrees => _flat switch { FlatView.Top => 90.0, FlatView.Bottom => -90.0, _ => PitchDegrees };
@@ -260,7 +338,7 @@ public sealed class Camera : Entity
     /// picture: the distance with perspective, and in a flat view a scale of its own, which a zoom changes while the eye stays
     /// where Frame put it. Until TASK-0374 a zoom of ten times in a flat view put the eye inside the part.
     /// </summary>
-    public double ScaleDistance => _flat is null ? Distance : _flatScale;
+    public double ScaleDistance => NoPerspective ? _flatScale : Distance;
 
     private double _flatScale = 10.0;
 
@@ -282,7 +360,7 @@ public sealed class Camera : Entity
             throw new ArgumentOutOfRangeException(nameof(factor), factor, "A zoom factor is finite and positive.");
 
         // Finding V188: in a flat view a zoom changes the scale only.
-        if (_flat is not null)
+        if (NoPerspective)
         {
             _flatScale = Math.Max(_flatScale * factor, NearPlane * 0.01);
             return;
@@ -335,9 +413,9 @@ public sealed class Camera : Entity
     /// <summary>
     /// ADR-0140 item 1 (phase R21c, TASK-0372): the centre of the picture in normalized coordinates, from -1 to 1 with y up.
     /// The projection, the ray of a pick, the overlay and the gizmo move the picture by it, so the target shows there. Frame
-    /// sets it; it is 0 for a frame of the whole picture.
+    /// sets it, and a card that takes a part of the picture; it is 0 for a frame of the whole picture.
     /// </summary>
-    public (double X, double Y) Shift { get; private set; }
+    public (double X, double Y) Shift { get; set; }
 
     /// <summary>
     /// ADR-0140 item 1: frames a box in a part of the picture, a rectangle in normalized coordinates (left, bottom, right,
@@ -366,7 +444,7 @@ public sealed class Camera : Entity
         Distance = ClampDistance(radius / Math.Sin(filled));
         // ADR-0166 item 4 (phase R30a, TASK-0406): in a flat view the box as the view shows it fills the part. Until TASK-0406 a
         // flat view took the sphere of the perspective, so a plate of 60 x 40 x 10 filled about a quarter of the part.
-        _flatScale = _flat is not null && FlatScale(min, max, aspect, part, tangent) is { } flat ? flat : Distance;
+        _flatScale = NoPerspective && FlatScale(min, max, aspect, part, tangent) is { } flat ? flat : Distance;
         return Distance - radius >= NearPlane && Distance + radius <= FarPlane;
     }
 
@@ -407,7 +485,7 @@ public sealed class Camera : Entity
     // two planes are close, the lower limit wins; until TASK-0074 Math.Clamp threw
     // there, and the throw in the event loop ended the desktop (V11).
     private double ClampDistance(double distance)
-        => _flat is not null ? Math.Max(NearPlane * 2.0, distance) : Math.Max(NearPlane * 2.0, Math.Min(distance, FarPlane / 2.0));
+        => NoPerspective ? Math.Max(NearPlane * 2.0, distance) : Math.Max(NearPlane * 2.0, Math.Min(distance, FarPlane / 2.0));
 
     /// <summary>The position of the eye, in double precision.</summary>
     public (double X, double Y, double Z) Eye()
@@ -446,7 +524,7 @@ public sealed class Camera : Entity
 
         // ADR-0137 item 3: a flat view has no perspective. The half height of the picture at each depth is HalfHeight, and
         // the depth is reversed as in the perspective: 1 on the near plane and 0 on the far plane.
-        if (_flat is not null)
+        if (NoPerspective)
         {
             var half = (float)HalfHeight;
             return new Matrix4x4(

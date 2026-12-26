@@ -46,6 +46,7 @@ internal sealed class ViewControls(WindowTexts texts)
         ("section-plane", "turn", "view.section-plane"),
         ("section-offset", "sizes", "view.section-offset"),
         ("section-flip", "undo", "view.section-flip"),
+        ("camera-light", "light", "view.camera-light"),
     ];
 
     private static readonly (string Command, string Icon, string Text)[] Settings =

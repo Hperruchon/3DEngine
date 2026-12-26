@@ -81,15 +81,18 @@ Design.Tests.Mechanics.LinkedPartsTests | Design.Tests/Mechanics/Cases/MOT-16.js
 Design.Tests.Mechanics.FrictionAndStopsTests | Design.Tests/Mechanics/Cases/MOT-*.json
 Design.Tests.Mechanics.OutsideJudgeTests | eng/judges/cases/motion eng/judges/judges.json
 Design.Tests.Mechanics.OutsideGroundTests | eng/judges/cases/ground
+Design.Tests.Mechanics.OutsideSolidTests | eng/judges/cases/solid Design.Tests/Mechanics/Cases
 Design.Tests.Mechanics.MotorTests | Design.Tests/Mechanics/Cases/MOT-*.json
 Design.Tests.Mechanics.MotorWordTests | Design.Tests/Mechanics/Cases/MOT-*.json Design.Tests/Mechanics/Cases/DAT-*.json
 Design.Tests.Mechanics.GearedPushesTests | Design.Tests/Mechanics/Cases/MOT-41.json
 Design.Tests.Mechanics.MotionInTimeTests | Design.Tests/Mechanics/Cases/MOT-*.json Design.Tests/Mechanics/Cases/AIR-09.json
+Design.Tests.Repeat.GrooveHoleGridTests | Design.Tests/Repeat/Cases
 Design.Tests.Repeat.MirrorBodyTests | Design.Tests/Repeat/Cases
 Design.Tests.Repeat.RepeatShapeTests | Design.Tests/Repeat/Cases
 Design.Tests.Repeat.SetRepeatTests | Design.Tests/Repeat/Cases
 Design.Tests.Mechanics.Solids.HeldSolidTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
 Design.Tests.Mechanics.Solids.GridStudyTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
+Design.Tests.Mechanics.Solids.BucklingTests | Design.Tests/Mechanics/Cases/STR-22.json
 Design.Tests.Mechanics.Solids.CornerTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
 Design.Tests.Mechanics.Solids.SolidQuestionTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
 Design.Tests.Mechanics.InertiaTests | Design.Tests/Mechanics/Cases/MOT-15.json Design.Tests/Mechanics/Cases/MOT-15b.json testdata/stl/bracket.stl
@@ -105,3 +108,4 @@ Design.Tests.History.RecordKindsTests | Design.Core/CommandBus.cs Design.Core/St
 Design.Tests.Features.ShapeStepTests | Client.Android Client.App Client.Core Client.Desktop Client.Vulkan Design.Api.Http Design.Api.Http.Server Design.Cli Design.Contracts Design.Core Design.Electric Design.Geometry.Manifold Design.Kernel Design.Making Design.Mechanics Design.Values eng
 Client.App.Tests.ToolRingTests | Client.App/Texts/fr.json
 Design.Tests.Mechanics.Ground.WalkTests | Design.Tests/Mechanics/Cases/Ground
+Design.Tests.View.SavedViewCommandTests | Design.Api.Http Design.Api.Http.Server Design.Cli Design.Contracts Design.Core Design.Electric Design.Geometry.Manifold Design.Kernel Design.Making Design.Mechanics Design.Values

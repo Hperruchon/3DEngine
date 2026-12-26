@@ -134,13 +134,13 @@ public sealed class IntentMachine
     }
 
     // Row B2.8 (ADR-0309 item 1): one still contact, or the still left button, for the time of a long press. A press on a handle
-    // of the gizmo never opens the ring, except on the body that a joint holds: its drag starts with a motion.
+    // of the gizmo never opens the ring, except on the body that a joint holds and on a point of a wire: their drag starts with a motion.
     private void LongPress(ulong nowNs, List<Intent> intents)
     {
         Press? press = _contacts.Count == 1 && !_twoContactsSeen ? _contacts[0]
             : _contacts.Count == 0 && _mouse is { Button: PointerButtons.Left } ? _mouse : null;
         if (press is null || press.Moved || _hold != Hold.None || nowNs < press.DownNs || nowNs - press.DownNs < _settings.LongPressNanoseconds
-            || _gizmo is { Cancelled: true } or { Handle: not (GizmoHandle.Body or GizmoHandle.Draw) })
+            || _gizmo is { Cancelled: true } or { Handle: not (GizmoHandle.Body or GizmoHandle.Draw or GizmoHandle.Wire) })
             return;
         var action = _settings.ActionOf(Gesture.LongPress, _mode);
         if (action == IntentAction.None)

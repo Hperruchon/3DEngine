@@ -117,6 +117,8 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 pieces.DriveTool.Close();
                 pieces.WiringTool.Toggle(selection);
             }));
+            if (bodies.Count > 0)
+                commands.Add((_texts.Get("tool.balance"), pieces.FloorTool.Toggle));
             commands.Add((SketchOnFaceLabel, () => actions.Add(new SketchOnFaceAction())));
             commands.Add((DimensionsLabel, () => Dimensions = !Dimensions));
             if (Dimensions)
@@ -208,7 +210,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
         if (View is not null)
             bars.Add(("Lines", () => pieces.LinePaper.On = !pieces.LinePaper.On));
         if (bodies.Count > 0 && !SketchActive)
-            bars.AddRange([("Section", () => pieces.SectionControls.UseSection(SectionControls.SectionLabel)), ("Joints", () => pieces.AssemblyMarks.Shown = !pieces.AssemblyMarks.Shown)]);
+            bars.AddRange([("Section", () => pieces.SectionControls.UseSection(SectionControls.SectionLabel)), ("Joints", () => pieces.AssemblyMarks.Shown = !pieces.AssemblyMarks.Shown), ("Camera light", () => actions.Add(new CameraLightAction()))]);
         if (pieces.SectionControls.Section is not null)
             bars.AddRange([("Section plane", () => pieces.SectionControls.UseSection(SectionControls.SectionPlaneLabel)), ("Section offset", () => pieces.SectionControls.UseSection(SectionControls.SectionOffsetLabel)), ("Section flip", () => pieces.SectionControls.UseSection(SectionControls.SectionFlipLabel))]);
         if (pieces.DrawingPage.HasSheet)
@@ -222,7 +224,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
         string?[] on =
         [
             Dimensions ? DimensionsLabel : null, HiddenToo ? HiddenTooLabel : null, pieces.AssemblyMarks.Shown ? "Joints" : null, pieces.LinePaper.On ? "Lines" : null,
-            pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
+            pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, pieces.CameraAndLight.Open ? "Camera light" : null, Focus is null ? null : FocusLabel,
             FlatViews.First(flat => flat.View == View).Label, pieces.StartSheet.InHand ? "Rectangle" : null, .. pieces.SketchControls.On,
         ];
         return [.. on.OfType<string>()];

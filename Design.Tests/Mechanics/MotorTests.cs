@@ -511,7 +511,7 @@ public class MotorTests
     }
 
     [Theory]
-    [InlineData("2.4 s: word", 0.8, 8)]
+    [InlineData("2.4 s: word", 0.8, 3)]
     [InlineData("4.5 s: word", 1.5, 0.5)]
     [InlineData("5.7 s: word", 1.9, 0.5)]
     public void The_Effort_Of_The_Leg_Gives_The_Words_Of_Case_MOT_50(string name, double step, double margin)

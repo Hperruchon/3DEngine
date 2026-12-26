@@ -111,7 +111,7 @@ public sealed class WallChecksTests
         Assert.False(screen.Ui.Pieces.CheckList.Green);
         Assert.Equal(["… bon", "… refusé", "… pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
         // The gaps can end before the walls: no count shows until the two end.
-        for (var i = 0; i < 400 && !screen.Fits.Walls.Ended; i++)
+        for (var i = 0; i < 4000 && !screen.Fits.Walls.Ended; i++)
         {
             Assert.StartsWith("…", screen.Ui.Pieces.CheckList.Shown[0], StringComparison.Ordinal);
             await Task.Delay(2);

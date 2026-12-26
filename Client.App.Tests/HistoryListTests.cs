@@ -19,7 +19,7 @@ public sealed class HistoryListTests : IDisposable
     private static readonly string Projects = Path.Combine(HomeStateCollectionTests.RepositoryRoot(), "testdata", "projects");
 
     // The commands that name no other thing of the design. A step that makes a part shows that part, and the step of the floor shows its text only.
-    private static readonly string[] NameNothing = ["CreateBox", "CreateCone", "CreateCylinder", "CreateSphere", "CreateTorus", "RemoveFloor"];
+    private static readonly string[] NameNothing = ["AddSavedView", "CreateBox", "CreateCone", "CreateCylinder", "CreateSphere", "CreateTorus", "RemoveFloor"];
 
     private readonly string _folder = Directory.CreateTempSubdirectory("project-history-").FullName;
     private readonly CultureInfo _culture = CultureInfo.CurrentUICulture;
@@ -127,11 +127,13 @@ public sealed class HistoryListTests : IDisposable
                 var id = Guid.NewGuid();
                 if (property.PropertyType == typeof(Guid) || property.PropertyType == typeof(Guid?))
                     property.SetValue(command, id);
+                else if (property.PropertyType == typeof(Design.Contracts.View.SavedViewRecord))
+                    property.SetValue(command, new Design.Contracts.View.SavedViewRecord(id, "V", new(0, 0, 200), new(0, 0, 0), new(0, 1, 0), 50, null, new(0, 0, 1), 1, 1));
                 else if (property.PropertyType == typeof(string))
                     property.SetValue(command, $"{id:D}");
                 else
                     continue;
-                if (property.PropertyType != typeof(string))
+                if (property.PropertyType != typeof(string) && command.Name != "AddSavedView") // Its view takes the id of the command.
                     named.Add(id);
             }
 

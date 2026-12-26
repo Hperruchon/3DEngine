@@ -62,3 +62,5 @@ Next: S3.9 and S4.4 show the first line on the card. S6.1 compares two kept test
 ## History
 
 - 2026-12-26 · TASK-0823 · Written.
+- 2026-12-26 · TASK-1686 · The false last calculation is corrected, on the safe side. More than one small change does not help: the known machine has five. One more run with other instants
+  gives an estimate of the error, and the line shows it in place of the last change. A late motor can still have a larger error (R-0710), and it never has "good". So the band of "depends" at a limit is wider.

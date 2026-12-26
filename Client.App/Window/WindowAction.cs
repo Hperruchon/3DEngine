@@ -3,6 +3,7 @@ using Client.Core.Models;
 using Client.Core.Sketching;
 using System.Numerics;
 using Design.Contracts.Joints;
+using Design.Contracts.Mechanics;
 
 namespace Client.App.Ui;
 
@@ -102,6 +103,20 @@ internal sealed record CatchAction(Guid Body) : WindowAction;
 internal sealed record AddCatchAction : WindowAction;
 internal sealed record ChooseCatchMaterialAction(Guid Body) : WindowAction;
 internal sealed record TiltBoxAction(float Degrees) : WindowAction;
+
+// Row B7.13 (TASK-0695): the tool « Caméra et lumière » opens or closes, a saved view shows, a view is kept (null for a new one), gets a name or goes away.
+internal sealed record CameraLightAction : WindowAction;
+
+internal sealed record ShowViewAction(Guid View) : WindowAction;
+
+internal sealed record KeepViewAction(Guid? View, string Name) : WindowAction;
+
+internal sealed record RenameViewAction(Guid View, string Name) : WindowAction;
+
+internal sealed record RemoveViewAction(Guid View) : WindowAction;
+
+// The lens in mm; null is the picture with no perspective.
+internal sealed record LensAction(double? Lens) : WindowAction;
 internal sealed record FillingAction(bool Full, double? Percent = null) : WindowAction;
 internal sealed record HoleAction(Guid Body) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
@@ -249,6 +264,15 @@ internal sealed record SnapBodyAction(Guid Body) : WindowAction;
 
 // ADR-0803 item 10 (row S4.1, TASK-1617): "does it hold" for the body and a force in N. The next two taps give the place of the force and the held face.
 internal sealed record AskBendingAction(Guid Body, double ForceN) : WindowAction;
+
+// Row S8.11 (TASK-1691): « Toute la pièce » or « Voir le calcul », on the card of « Ça tient ? ».
+internal sealed record AskStrengthAction(Guid Body) : WindowAction;
+
+// Row S8.11: how many times the bent shape is drawn larger than it is, 1 to 50.
+internal sealed record ExaggerateAction(double Factor) : WindowAction;
+
+// Row S8.11: the three calculations of the card, or back to its answer.
+internal sealed record StrengthDetailAction : WindowAction;
 
 // Annex 4, "Window" (row B1.6, TASK-0669): the steps of the function of a gap. The start takes the selected face, or arms a tap.
 internal sealed record StartFunctionAction(Guid Body) : WindowAction;
@@ -585,6 +609,11 @@ internal sealed record ExportNoticeAction(string Format) : WiringAction;
 
 internal sealed record KeepStepsAction(IReadOnlyList<string> Done) : WiringAction;
 
+// Row S5.15 (TASK-1690): the path of a wire, with the points of SetWirePath, and what the person does with one point: it leaves, or its clip changes. No point removes the path.
+internal sealed record WirePathAction(Guid Wire, string Points) : WiringAction;
+
+internal sealed record WirePointAction(int Point, bool Remove) : WiringAction;
+
 // Row S3.7 (TASK-1682): what the person asks of the motor, the springs and the transmission of a joint. Origin is a word of ValueStates.
 internal abstract record DriveAction : WindowAction;
 
@@ -603,3 +632,21 @@ internal sealed record FreePlaceAction(Guid Spring, double? Place) : DriveAction
 internal sealed record SetDriveValueAction(Guid Sheet, string Key, string Unit, string? Condition, double? Value, string Origin) : DriveAction;
 
 internal sealed record RemoveDriveAction(Guid Id) : DriveAction;
+
+// Row S7.13 (TASK-1688): the line of « Vérifier » opens « Équilibre ».
+internal sealed record OpenBalanceAction : WindowAction;
+
+// Row S7.13: one step of the person on the floor, or on a part that touches it.
+internal abstract record FloorAction : WindowAction;
+
+internal sealed record SetFloorAction(FloorRecord Floor) : FloorAction;
+
+internal sealed record RemoveFloorAction : FloorAction;
+
+internal sealed record TouchAction(ContactShapeRecord Shape) : FloorAction;
+
+// The numbers of the person for each pair of a part and the floor. Low alone is « Mon sol accroche assez ».
+internal sealed record GripAction(IReadOnlyList<string> Surfaces, string Key, double? Low, double? Value, double? High) : FloorAction;
+
+// Row S3.8: a change of the list « Ordres ». Seen is the list that the person saw.
+internal sealed record ChangeOrdersAction(string Seen, OrderChange Change) : WindowAction;
