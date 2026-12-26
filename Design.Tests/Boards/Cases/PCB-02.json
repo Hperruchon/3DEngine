@@ -1,0 +1,32 @@
+{
+  "case": "PCB-02",
+  "title": "Gap that needs a square root",
+  "source": "circuit-imprime, case 2; section 3, one shape type",
+  "rows": ["S9.2", "S9.7"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "track, 0.3 wide", "value": "(0, 0) to (10, 10)", "unit": "mm" },
+    { "name": "round pad of 1.0", "value": "(6, 4)", "unit": "mm" },
+    { "name": "rectangle of 2 x 1", "value": "centre (6, 4), sides along x and y", "unit": "mm" },
+    { "name": "round pad of 1.0 past the end of the track", "value": "(11, 12)", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "gap to the round pad", "unit": "mm", "value": 0.764213562373, "tolerance": 0.000001, "sheet": "0.7642136", "how": "|6 - 4| / sqrt(2) - 0.15 - 0.5" },
+    { "name": "gap to the rectangle", "unit": "mm", "value": 0.203553390593, "tolerance": 0.000001, "sheet": "0.203553", "how": "corner (5, 4.5): 0.5 / sqrt(2) - 0.15" },
+    { "name": "gap to the pad past the end", "unit": "mm", "value": 1.5860679775, "tolerance": 0.000001, "sheet": "1.586068", "how": "sqrt(1 + 4) - 0.15 - 0.5" },
+    { "name": "round pad, gap of 0.764213 asked", "verdict": "good", "how": "exact comparison of squares" },
+    { "name": "round pad, gap of 0.764214 asked", "verdict": "refused", "how": "exact comparison of squares" },
+    { "name": "rectangle, gap of 0.203553 asked", "verdict": "good", "how": "exact comparison of squares" },
+    { "name": "rectangle, gap of 0.203554 asked", "verdict": "refused", "how": "exact comparison of squares" },
+    { "name": "pad past the end, gap of 1.586067 asked", "verdict": "good", "how": "exact comparison of squares" },
+    { "name": "pad past the end, gap of 1.586068 asked", "verdict": "refused", "how": "the gap is 1.58606798" }
+  ],
+  "plantedErrors": [
+    { "error": "The distance goes to the infinite line.", "name": "gap to the pad past the end", "unit": "mm", "value": 0.0571067811865 },
+    { "error": "The distance goes to the infinite line.", "name": "pad past the end, gap of 1.586067 asked", "verdict": "refused" },
+    { "error": "The gap is rounded to 0.000001 mm before the comparison.", "name": "round pad, gap of 0.764214 asked", "verdict": "good" }
+  ],
+  "readings": [
+    "The sheet shows 1.586068. This is the rounded number, and the exact gap is 1.58606798. So 1.586068 asked is refused."
+  ]
+}

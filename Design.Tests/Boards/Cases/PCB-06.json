@@ -1,0 +1,48 @@
+{
+  "case": "PCB-06",
+  "title": "Side and scale of the files for the maker",
+  "source": "circuit-imprime, case 6; section 8",
+  "rows": ["S9.17", "S9.18"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },
+    { "name": "tracks, 0.5 wide", "value": "+5V (5, 11.27) (5, 14) (6, 15) (12, 15); LED_A (22.16, 15) (29, 15) (30, 14) (30, 11.27); GND (30, 8.73) (30, 6) (29, 5) (6, 5) (5, 6) (5, 8.73)", "unit": "mm" },
+    { "name": "copper", "value": "below, one layer" },
+    { "name": "holes, bare", "value": "J1 1.1, D1 1.0, R1 0.8", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "copper, smallest x", "unit": "mm", "value": 4, "tolerance": 1e-9, "sheet": "4.0", "how": "5 - 1.0" },
+    { "name": "copper, largest x", "unit": "mm", "value": 30.95, "tolerance": 1e-9, "sheet": "30.95", "how": "30 + 0.95" },
+    { "name": "copper, smallest y", "unit": "mm", "value": 4.75, "tolerance": 1e-9, "sheet": "4.75", "how": "5 - 0.25" },
+    { "name": "copper, largest y", "unit": "mm", "value": 15.85, "tolerance": 1e-9, "sheet": "15.85", "how": "15 + 0.85" },
+    { "name": "flash of J1.1", "property": "X5000000Y11270000D03*", "how": "5 and 11.27 mm with 6 decimals, no zero before the number" },
+    { "name": "format line", "property": "%FSLAX36Y36*%", "how": "section 8" },
+    { "name": "unit line", "property": "%MOMM*%", "how": "section 8" },
+    { "name": "copper file", "property": "Copper,L1,Bot", "how": "section 8, one layer" },
+    { "name": "polarity of the mask file", "property": "Negative", "how": "the file holds the openings" },
+    { "name": "tools of the drill file of bare holes", "property": "T01C0.8 T02C1.0 T03C1.1", "how": "the three diameters, small to large" },
+    { "name": "holes for each tool", "unit": "count", "value": 2, "tolerance": 0, "sheet": "2", "how": "two pads for each part" },
+    { "name": "hole of J1.1", "property": "X5Y11.27", "how": "under T03; the same origin as the copper" },
+    { "name": "flashes", "unit": "count", "value": 6, "tolerance": 0, "sheet": "6", "how": "one for each pad" },
+    { "name": "mask openings", "unit": "count", "value": 6, "tolerance": 0, "sheet": "6", "how": "one for each pad, on the side of the copper" },
+    { "name": "bare holes", "unit": "count", "value": 6, "tolerance": 0, "sheet": "6", "how": "one layer: each hole is bare" },
+    { "name": "plated holes", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "one layer" },
+    { "name": "file of plated holes", "property": "absent", "how": "a file with no content is not written" },
+    { "name": "file of paste", "property": "absent", "how": "no surface part" }
+  ],
+  "plantedErrors": [
+    { "error": "The underside is mirrored.", "name": "copper, smallest x", "unit": "mm", "value": 9.05 },
+    { "error": "The underside is mirrored.", "name": "copper, largest x", "unit": "mm", "value": 36 },
+    { "error": "The file is read in inches.", "name": "copper, largest x", "unit": "mm", "value": 786.13 },
+    { "error": "The header says 4 whole digits.", "name": "format line", "property": "%FSLAX46Y46*%" },
+    { "error": "The bare holes are in the plated file.", "name": "plated holes", "unit": "count", "value": 6 },
+    { "error": "The drill file has the centre of the board as its origin.", "name": "hole of J1.1", "property": "X-15Y1.27" },
+    { "error": "The mask file says that it holds the mask.", "name": "polarity of the mask file", "property": "Positive" }
+  ],
+  "readings": [
+    "With no zero before the number, the text of a flash is the same for 3.6 and 4.6. Only the format line shows this error.",
+    "Gerber has no example of a board with one layer. The name of the copper file is the choice of the sheet (its weak point 2), and no maker confirmed it.",
+    "The case does not say if the upper side gets a mask file: there is no copper there. S9.17 decides it."
+  ]
+}

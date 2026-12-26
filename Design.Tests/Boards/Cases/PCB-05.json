@@ -1,0 +1,22 @@
+{
+  "case": "PCB-05",
+  "title": "Area of the copper",
+  "source": "circuit-imprime, case 5; section 8",
+  "rows": ["S9.2", "S9.17", "S9.18"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },
+    { "name": "tracks, 0.5 wide", "value": "+5V (5, 11.27) (5, 14) (6, 15) (12, 15); LED_A (22.16, 15) (29, 15) (30, 14) (30, 11.27); GND (30, 8.73) (30, 6) (29, 5) (6, 5) (5, 6) (5, 8.73)", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "six pads alone", "unit": "mm2", "value": 16.4933614313, "tolerance": 0.0001, "sheet": "16.4934", "how": "2 pi (1.0^2 + 0.95^2 + 0.85^2)" },
+    { "name": "pads and tracks together", "unit": "mm2", "value": 39.9250295236, "tolerance": 0.02, "sheet": "39.925", "how": "length of the copper on each line of constant y, exact, then the sum of 400000 lines" },
+    { "name": "one track of 1 x 10 with round ends", "unit": "mm2", "value": 10.7853981634, "tolerance": 0.0001, "sheet": "10.7854", "how": "10 + pi / 4" }
+  ],
+  "plantedErrors": [
+    { "error": "The ends of a track are square.", "name": "one track of 1 x 10 with round ends", "unit": "mm2", "value": 11 },
+    { "error": "One pad is not painted: J1.1.", "name": "pads and tracks together", "unit": "mm2", "value": 37.3763539989 },
+    { "error": "The copper under two shapes is counted two times.", "name": "pads and tracks together", "unit": "mm2", "value": 44.8616335054 }
+  ]
+}

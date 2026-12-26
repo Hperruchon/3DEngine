@@ -1,0 +1,25 @@
+{
+  "case": "PCB-13",
+  "title": "Power with square roots only",
+  "source": "circuit-imprime, case 13; section 3, numbers",
+  "rows": ["S9.8"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "exponent", "value": "1.15 = 1 + 0.15; 0.15 is cut to 30 binary digits: 161061273 / 2^30" },
+    { "name": "method", "value": "30 square roots one after the other; multiply where the digit is 1" }
+  ],
+  "answers": [
+    { "name": "20^1.15", "unit": "", "value": 31.3461707533, "tolerance": 1e-9, "sheet": "31.346170753", "how": "the true value" },
+    { "name": "20^1.15 with 30 roots", "unit": "", "value": 31.3461707008, "tolerance": 1e-9, "sheet": "31.346170701", "how": "20 x 20^(161061273 / 2^30)" },
+    { "name": "largest relative error from 0.5 to 20000", "unit": "", "value": 5.53400369974e-9, "tolerance": 1e-10, "added": true, "how": "at 20000: the cut part of the exponent, 5.6e-10, x ln(20000)" },
+    { "name": "64 bits of the result on Windows, Linux, macOS and the phone", "property": "equal", "how": "a square root and a product have one correct result" },
+    { "name": "gate of the calls when the block calls Math.Pow", "property": "fails", "how": "DeterminismCallGateTests" }
+  ],
+  "plantedErrors": [
+    { "error": "The exponent is 1.0.", "name": "20^1.15 with 30 roots", "unit": "", "value": 20 },
+    { "error": "The 30 digits are read in the wrong order.", "name": "20^1.15 with 30 roots", "unit": "", "value": 120.683525923 }
+  ],
+  "readings": [
+    "Two orders of the products can differ in the last bit. So this file gives the value and no bits. The test of the row compares the bits between the systems."
+  ]
+}

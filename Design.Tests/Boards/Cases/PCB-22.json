@@ -1,0 +1,36 @@
+{
+  "case": "PCB-22",
+  "title": "KiCad as judge",
+  "source": "circuit-imprime, case 22; section 9",
+  "rows": ["S9.15", "S10.7", "S10.8"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "command", "value": "kicad-cli pcb drc --format json --severity-all --exit-code-violations --refill-zones" },
+    { "name": "gap of the board, in the class of the nets", "value": 0.3, "unit": "mm" },
+    { "name": "limits, sheet \"Prudent\"", "value": "ring of a plated part 0.30, copper to edge 0.30, hole to hole 0.45", "unit": "mm" },
+    { "name": "boards", "value": "level 1 for S9.15; levels 2 and 3 later" }
+  ],
+  "answers": [
+    { "name": "correct board: exit code", "unit": "", "value": 0, "tolerance": 0, "sheet": "0", "how": "no fault" },
+    { "name": "one planted fault: exit code", "unit": "", "value": 5, "tolerance": 0, "sheet": "5", "how": "faults" },
+    { "name": "gap of 0.18", "property": "clearance", "how": "0.18 < 0.30" },
+    { "name": "track removed", "property": "unconnected_items", "how": "one connection is missing" },
+    { "name": "two nets cross", "property": "tracks_crossing or shorting_items", "how": "copper of two nets touches" },
+    { "name": "ring of 0.10, plated hole", "property": "annular_width", "how": "0.10 < 0.30" },
+    { "name": "copper at 0.05 from the edge", "property": "copper_edge_clearance", "how": "0.05 < 0.30" },
+    { "name": "holes at 0.1", "property": "hole_to_hole", "how": "0.1 < 0.45" },
+    { "name": "open outline", "property": "invalid_outline", "how": "the outline has a gap" },
+    { "name": "largest difference between our gap and the gap of KiCad", "unit": "mm", "value": 0, "tolerance": 0.001, "added": true, "how": "the same place, and the gap agrees" },
+    { "name": "KiCad absent", "property": "the script fails", "how": "an absent judge is not a judge that agrees" },
+    { "name": "any other exit code", "property": "the script fails", "how": "the judge did not run" }
+  ],
+  "plantedErrors": [
+    { "error": "KiCad is absent and the script passes.", "name": "KiCad absent", "property": "the script passes" },
+    { "error": "The option for the exit code is forgotten.", "name": "one planted fault: exit code", "unit": "", "value": 0 }
+  ],
+  "readings": [
+    "The gap of 0.18 mm is a fault only because the board asks for 0.30 mm (section 10 has this sentence). The limit of the maker is 0.15 mm. So the file for KiCad must carry the gap of the board, not the limit of the maker.",
+    "The names of the faults come from the sheet. No KiCad ran in this row: the first run of S9.15 confirms them.",
+    "The ring is planted on a plated hole. It is not known here if KiCad checks the ring of a bare hole. The board of level 1 has bare holes only, so S9.15 looks at this first. If KiCad does not, only our check judges this ring."
+  ]
+}

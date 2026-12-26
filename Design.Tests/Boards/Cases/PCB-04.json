@@ -1,0 +1,37 @@
+{
+  "case": "PCB-04",
+  "title": "Connections of the LED board",
+  "source": "circuit-imprime, case 4; section 3, joint rule",
+  "rows": ["S9.2", "S9.5", "S9.6", "S9.7", "S9.12"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "board", "value": "40 x 20 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
+    { "name": "pads: centre, diameter", "value": "J1.1 (5, 11.27) 2.0; J1.2 (5, 8.73) 2.0; R1.1 (12, 15) 1.7; R1.2 (22.16, 15) 1.7; D1.A (30, 11.27) 1.9; D1.K (30, 8.73) 1.9", "unit": "mm" },
+    { "name": "tracks, 0.5 wide", "value": "+5V (5, 11.27) (5, 14) (6, 15) (12, 15); LED_A (22.16, 15) (29, 15) (30, 14) (30, 11.27); GND (30, 8.73) (30, 6) (29, 5) (6, 5) (5, 6) (5, 8.73)", "unit": "mm" },
+    { "name": "copper", "value": "0.035 thick, 1.724e-8 ohm.m at 20 degrees C", "unit": "mm" },
+    { "name": "list of the connections", "value": "+5V: J1.1, R1.1. LED_A: R1.2, D1.A. GND: D1.K, J1.2" }
+  ],
+  "answers": [
+    { "name": "nets", "unit": "count", "value": 3, "tolerance": 0, "sheet": "3", "how": "the list" },
+    { "name": "connections", "unit": "count", "value": 3, "tolerance": 0, "sheet": "3", "how": "two pads for each net" },
+    { "name": "missing connections", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "each track end is on the centre of its pad" },
+    { "name": "short circuits", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "no copper of two nets touches" },
+    { "name": "length of +5V", "unit": "mm", "value": 10.1442135624, "tolerance": 0.000001, "sheet": "10.144214", "how": "2.73 + sqrt(2) + 6" },
+    { "name": "length of LED_A", "unit": "mm", "value": 10.9842135624, "tolerance": 0.000001, "sheet": "10.984214", "how": "6.84 + sqrt(2) + 2.73" },
+    { "name": "length of GND", "unit": "mm", "value": 31.2884271247, "tolerance": 0.000001, "sheet": "31.288427", "how": "2.73 + sqrt(2) + 23 + sqrt(2) + 2.73" },
+    { "name": "resistance of +5V", "unit": "mohm", "value": 9.9934995323, "tolerance": 0.01, "sheet": "9.99", "how": "1.724e-8 x length / (0.5 x 0.035)" },
+    { "name": "resistance of LED_A", "unit": "mohm", "value": 10.8210195323, "tolerance": 0.01, "sheet": "10.82", "how": "the same" },
+    { "name": "resistance of GND", "unit": "mohm", "value": 30.8235704932, "tolerance": 0.01, "sheet": "30.82", "how": "the same" },
+    { "name": "GND track removed: missing connections", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "D1.K and J1.2 are apart" },
+    { "name": "R1.2 on the net +5V: short circuits", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "the pad R1.2 and the track LED_A" },
+    { "name": "R1.2 on the net +5V: missing connections", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1", "how": "no copper of +5V goes to R1.2" }
+  ],
+  "plantedErrors": [
+    { "error": "The short circuit is not seen, because the drawn copper did not change.", "name": "R1.2 on the net +5V: short circuits", "unit": "count", "value": 0 },
+    { "error": "The corners are measured along x and y.", "name": "length of +5V", "unit": "mm", "value": 10.73 }
+  ],
+  "readings": [
+    "For R1.2 on the net +5V the sheet says \"at least 1\". One pair of nets touches, so the count is 1. A program that counts pairs of shapes must also find 1 here.",
+    "The resistance is at 20 degrees C, with the drawn sizes. Case 14 uses 1.25 times this resistance of copper, for a hot neck."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "case": "PCB-24",
+  "title": "Limits of the whole numbers",
+  "source": "circuit-imprime, case 24; section 3, numbers",
+  "rows": ["S9.2"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "board", "value": "200 x 200", "unit": "mm" },
+    { "name": "unit", "value": "half a nanometre, in a long" }
+  ],
+  "answers": [
+    { "name": "largest difference", "unit": "half nm", "value": 400000000, "tolerance": 0, "sheet": "400000000", "how": "200 x 2000000" },
+    { "name": "largest cross product", "unit": "", "value": 320000000000000000, "tolerance": 0, "sheet": "320000000000000000", "how": "2 x 400000000^2; it fits in a long (9.2e18)" },
+    { "name": "bits of its square", "unit": "count", "value": 117, "tolerance": 0, "sheet": "117", "how": "1.024e35, between 2^116 and 2^117" },
+    { "name": "square of 400000000000000", "property": "160000000000000000000000000000", "how": "in Int128" }
+  ],
+  "plantedErrors": [
+    { "error": "The square is in a long.", "name": "square of 400000000000000", "property": "-2139167968544686080" }
+  ],
+  "readings": [
+    "The sheet says \"example with 20 mm\". The number 1.6e29 is the square of the cross product 4e14, for example of the vectors (10 mm, 0) and (0, 10 mm). The number is right and the length in the sheet is not."
+  ]
+}

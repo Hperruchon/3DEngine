@@ -1,0 +1,33 @@
+{
+  "case": "PCB-14",
+  "title": "Short neck and via",
+  "source": "circuit-imprime, case 14; section 6, short neck",
+  "rows": ["S9.8"],
+  "checked": "one calculation",
+  "given": [
+    { "name": "neck", "value": "0.6 wide, 2 long, then 10 long; taken as 0.48 wide and 0.030 thick", "unit": "mm" },
+    { "name": "current", "value": "2, and 10 for the via", "unit": "A" },
+    { "name": "copper", "value": "1.724e-8 x 1.25 ohm.m, 390 W/mK" },
+    { "name": "via", "value": "hole 0.3, copper in the hole 0.018, length 1.6", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "neck of 2 mm: extra heat", "unit": "K", "value": 0.532951487813, "tolerance": 0.00533, "sheet": "0.533", "how": "rho J^2 L^2 / (8 k)" },
+    { "name": "neck of 10 mm: extra heat", "unit": "K", "value": 13.3237871953, "tolerance": 0.13324, "sheet": "13.324", "how": "the same, 25 times more" },
+    { "name": "via: section", "unit": "mm2", "value": 0.0179824763491, "tolerance": 0.000001, "sheet": "0.017982", "how": "pi (0.3 x 0.018 + 0.018^2)" },
+    { "name": "via: width of a track of 0.035 with the same section", "unit": "mm", "value": 0.513785038547, "tolerance": 0.001, "sheet": "0.514", "how": "section / 0.035" },
+    { "name": "via at 2 A", "unit": "K", "value": 0.21872259081, "tolerance": 0.00219, "sheet": "0.219", "how": "the same formula, L = 1.6" },
+    { "name": "via at 10 A", "unit": "K", "value": 5.46806477026, "tolerance": 0.05468, "sheet": "5.468", "how": "the same" },
+    { "name": "via, with no copper thickness in the maker sheet", "verdict": "not-verified", "how": "0.018 has one source" },
+    { "name": "via at 2 A, made-up maker sheet of state \"sheet\" with 0.018", "verdict": "good", "how": "the via alone: 0.219 <= 10" }
+  ],
+  "plantedErrors": [
+    { "error": "L in mm is used in place of L squared.", "name": "neck of 2 mm: extra heat", "unit": "K", "value": 0.266475743906 },
+    { "error": "The factor 8 is forgotten.", "name": "neck of 2 mm: extra heat", "unit": "K", "value": 4.2636119025 },
+    { "error": "The drawn width and 35 µm are used.", "name": "neck of 2 mm: extra heat", "unit": "K", "value": 0.250595964882 },
+    { "error": "A thickness that one source gives is enough.", "name": "via, with no copper thickness in the maker sheet", "verdict": "good" }
+  ],
+  "readings": [
+    "This heat is an upper bound: the neck gets no cooling. It adds to the heat of the wide track. The long track formula replaces the sum when it gives less.",
+    "The word of the made-up sheet is for the via alone, with no track beside it."
+  ]
+}
